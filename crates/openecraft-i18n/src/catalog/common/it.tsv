@@ -29,10 +29,6 @@ Add link	Aggiungi link
 Add to favorites	Aggiungi ai preferiti
 Address	Indirizzo
 Administrator	Amministratore
-Align bottom	Allinea in basso
-Align left	Allinea a sinistra
-Align right	Allinea a destra
-Align top	Allinea in alto
 Aluminium	Alluminio
 Ambient temperature	Temperatura ambiente
 Angle	Angolo
@@ -86,9 +82,7 @@ Catalog id	ID catalogo
 Category	Categoria
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categoria; \" / \" separa i suoi livelli, ad es. Motori / Stella-triangolo
 Centimetre	Centimetro
-Centre horizontally	Centra orizzontalmente
 Centre point	Centro
-Centre vertically	Centra verticalmente
 Centred	Centrato
 Certificates	Certificati
 Change	Modifica
@@ -124,6 +118,7 @@ Compacting the database…	Compattazione del database…
 Company	Azienda
 Component	Componente
 Components (assembly)	Componenti (assieme)
+Condition	Condizione
 Conductor	Conduttore
 Conductor material	Materiale del conduttore
 Configurator	Configuratore
@@ -175,6 +170,7 @@ Data type	Tipo di dati
 Datasheet	Scheda tecnica
 Date	Data
 Daylight factor	Fattore di luce diurna
+Default	Predefinito
 Default value	Valore predefinito
 Degree of protection	Grado di protezione
 Delete	Elimina
@@ -216,6 +212,8 @@ Downloading {}…	Download di {}…
 Drag to turn the model	Trascina per ruotare il modello
 Drawing	Disegno
 Drawings	Disegni
+Drive	Azionamento
+Drives	Azionamenti
 EMC clearance	Distanza EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal e altri nomi sono marchi dei rispettivi proprietari. OpenECraft è un progetto indipendente.
 Earth electrode resistance RA (Ω)	Resistenza del dispersore RA (Ω)
@@ -231,6 +229,7 @@ Enclosure	Armadio
 Enclosures	Armadi
 Engineering	Progettazione
 Enterprise integration	Integrazione aziendale
+Entire project	Progetto intero
 Equipotential bonding	Collegamento equipotenziale
 Error	Errore
 Errors	Errori
@@ -274,6 +273,7 @@ Full page name	Nome completo della pagina
 Function	Funzione
 Function (=)	Funzione (=)
 Function definition	Definizione di funzione
+Function definitions	Definizioni di funzione
 Function template	Modello di funzione
 Function test	Prova di funzionamento
 Function text	Testo funzione
@@ -283,10 +283,12 @@ Fuse	Fusibile
 General	Generale
 Generate	Genera
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Quadro di campo (apparecchio) a cui vanno le stringhe, da lì un cavo principale DC verso ogni inverter; vuoto: nessuno
+Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Abbandona un sottoprogetto: le sue pagine vengono sbloccate di nuovo
 Gland plate	Piastra passacavi
 Glare rating	Indice di abbagliamento
 Graphics	Grafica
+Grid	Griglia
 Group	Gruppo
 Group the pages by structure	Raggruppa le pagine per struttura
 Groups	Gruppi
@@ -338,6 +340,7 @@ Invalid segment name: {}	Nome del segmento non valido: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Non è affiliato, approvato o sponsorizzato dai proprietari di questi nomi.
 Italic	Corsivo
 Item ids (default: the whole page as a page macro)	ID elementi (predefinito: l'intera pagina come macro di pagina)
+Items	Elementi
 Its MPP tracker (input), from 1	Il suo inseguitore MPP (ingresso), da 1
 Job	Commessa
 Join the Discord server	Entra nel server Discord
@@ -397,6 +400,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Flusso luminoso
 MTTFd (years)	MTTFd (anni)
 Machine	Macchina
+Macro	Macro
 Macro name	Nome macro
 Macro of the library (default: its only macro)	Macro della libreria (predefinito: la sua unica macro)
 Main	Princ.
@@ -619,6 +623,7 @@ Plate standoff	Distanziale per piastra
 Plinth	Zoccolo
 Plot	Lotto
 Plot frame	Cornice di stampa
+Plot frames	Cornici di stampa
 Plug	Connettore
 Plug diagram	Schema connettori
 Plugins	Plugin
@@ -646,6 +651,7 @@ Printing failed: {}	Stampa non riuscita: {}
 Privacy	Privacy
 Problem	Problema
 Problems	Problemi
+Problems in the files of the project ({}):\n{}	Problemi nei file del progetto ({}):\n{}
 Process engineering	Ingegneria di processo
 Product	Prodotto
 Product group	Gruppo prodotti
@@ -716,8 +722,10 @@ Repair	Riparazione
 Report	Report
 Report blocks	Blocchi di report
 Report data and visual inspection	Dati del rapporto ed esame a vista
+Report forms	Moduli di report
 Report: {}	Report: {}
 Reports	Report
+Representation types	Tipi di rappresentazione
 Represented by	Rappresentato da
 Required	Richiesto
 Required illuminance	Illuminamento richiesto
@@ -789,6 +797,7 @@ Sign out	Esci
 Sign the report	Firma il rapporto
 Signal lamp	Lampada di segnalazione
 Signal type	Tipo di segnale
+Signature	Firma
 Signed	Firmato
 Signed by {} on {}	Firmato da {} il {}
 Signed in as {}	Accesso eseguito come {}
@@ -861,6 +870,7 @@ Text to find	Testo da trovare
 Texts	Testi
 The PLC plugin is switched off	Il plugin PLC è disattivato
 The change could not be made an undo step and was not made	La modifica non ha potuto diventare un passo di annullamento e non è stata fatta
+The changes are listed as files only: {}	Le modifiche sono elencate solo come file: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Le porte mostrate chiuse (altrimenti sono omesse e si vede l'interno)
 The first {} of {} rows	Le prime {} di {} righe
 The freestanding PV array {} stands outside the plot boundary	Il campo FV a terra {} è fuori dal confine del lotto
@@ -876,12 +886,15 @@ The plugin Sheets is switched off	Il plugin Fogli è disattivato
 The plugin of the lighting calculation is switched off	Il plugin del calcolo dell'illuminazione è disattivato
 The project changed: the simulation starts at rest again	Il progetto è cambiato: la simulazione riparte a riposo
 The project has no circuits fed from the mains	Il progetto non ha circuiti alimentati dalla rete
+The project has no collected file {}	Il progetto non ha alcun file raccolto {}
+The project is in no commit yet	Il progetto non è ancora in nessun commit
+The project is not a project folder or split project	Il progetto non è né una cartella di progetto né un progetto suddiviso
 The project name is empty	Il nome del progetto è vuoto
+The project was renamed or moved since the last commit, which has it as {}	Il progetto è stato rinominato o spostato dopo l'ultimo commit, dove si trova come {}
 The reference drawing {} has no linked file	Il disegno di riferimento {} non ha un file collegato
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Il punto di riferimento del lotto non ha latitudine e longitudine: il sole non può essere collocato
 The required values are not reached	I valori richiesti non sono raggiunti
 The required values are reached	I valori richiesti sono raggiunti
-The scheme needs a name	Lo schema richiede un nome
 The sign-in was cancelled	L'accesso è stato annullato
 The template has no parameter {}	Il modello non ha il parametro {}
 There is a connection symbol at this point already	C'è già un simbolo di collegamento in questo punto
@@ -890,6 +903,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tiristore, triac, transistor
 Time	Tempo
 Title block	Cartiglio
+Title blocks	Cartigli
 To	A
 To check	Da controllare
 Tools	Utensili
@@ -919,6 +933,7 @@ Unknown function definition: {}	Definizione di funzione sconosciuta: {}
 Unknown kind of library item: {}	Tipo di elemento di libreria sconosciuto: {}
 Unknown kind of library item: {} (kinds: {})	Tipo di elemento di libreria sconosciuto: {} (tipi: {})
 Unknown language: {}	Lingua sconosciuta: {}
+Unknown macro	Macro sconosciuta
 Unknown macro box	Riquadro macro sconosciuto
 Unknown name {} in the formula	Nome {} sconosciuto nella formula
 Unknown node: {}	Nodo sconosciuto: {}
@@ -928,6 +943,7 @@ Unknown part: {}	Articolo sconosciuto: {}
 Unknown property: {}	Proprietà sconosciuta: {}
 Unknown report step: {}	Passo di report sconosciuto: {}
 Unknown report: {}	Report sconosciuto: {}
+Unknown representation type: {}	Tipo di rappresentazione sconosciuto: {}
 Unknown scheme: {}	Schema sconosciuto: {}
 Unknown segment	Segmento sconosciuto
 Unknown segment: {}	Tratto sconosciuto: {}
@@ -948,6 +964,7 @@ Value	Valore
 Variant	Variante
 Variant of the macro (default: its first)	Variante della macro (predefinito: la prima)
 Version	Versione
+View	Visualizza
 Viewer	Visualizzatore
 Visual inspection	Esame a vista
 Voltage	Tensione
@@ -989,7 +1006,6 @@ left	verso sinistra
 missing	mancante
 mm	mm
 none	nessuno
-normal	normale
 not bonded	non collegato
 not connected	non collegato
 open	aperto

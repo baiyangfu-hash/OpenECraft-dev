@@ -6,7 +6,7 @@ use openecraft_core::block_format::{check_report_format, describe, elements, eva
 use openecraft_core::ext::{ReadsFn, Report, ReportSteps, StampFn, StepReads};
 use openecraft_core::fluid;
 use openecraft_core::frame::with_column_offsets;
-use openecraft_core::format_lang::{find_function, Value};
+use openecraft_core::format_lang::{find_function, Rich, Value};
 use openecraft_core::forms::{Aggregate, ReportColumn, ReportDef, ReportRoot};
 use openecraft_core::index::Index;
 use openecraft_core::marking;
@@ -19,7 +19,7 @@ use openecraft_core::properties::{device_place, find_symbol, keep_device_symbols
 use openecraft_core::report_queries::{Area, Reader};
 use openecraft_core::schema::path::Node;
 use openecraft_core::settings;
-use openecraft_core::table::Table;
+use openecraft_core::table::{CellParts, Table};
 use openecraft_core::units::UnitGroup;
 use openecraft_i18n::{tr_const, tr_fmt};
 use std::cmp::Ordering;
@@ -90,7 +90,7 @@ pub(crate) fn declared(def: &ReportDef, step: Option<StepReads>) -> (Arc<ReadsFn
     (reads, areas, key)
 }
 
-/// The report definitions of a project as reports named by them, for
+/// The report definitions of a project, each as its standards have it, as reports named by them, for
 /// [`openecraft_core::ext::Registry::report_source`]; `steps` are the code steps they may
 /// name. `run` looks its definition up by name in the project it runs on, so a later version of
 /// the project runs the later definition; `reads` holds the definition as this version of the
@@ -101,9 +101,8 @@ pub(crate) fn declared(def: &ReportDef, step: Option<StepReads>) -> (Arc<ReadsFn
 /// step that no plugin has or that failed) gives a table that says why ([`Table::failed`]):
 /// an error would be shown as an empty report.
 pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
-    prj.forms
-        .report_defs
-        .iter()
+    openecraft_core::forms::report_definitions(prj)
+        .into_iter()
         .filter(|d| !d.name.is_empty())
         .map(|d| {
             let (name, steps) = (d.name.clone(), steps.clone());
@@ -115,7 +114,7 @@ pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
                 title: Text::Owned(title),
                 keywords: Vec::new(),
                 run: Arc::new(move |prj: &Project, an: &Analysis| {
-                    let table = match prj.forms.report_defs.iter().find(|d| d.name == name) {
+                    let table = match prj.library_report_definition(&name) {
                         Some(d) => run_with(prj, an, d, &steps),
                         None => Err(tr_fmt!("Unknown report: {}", name)),
                     };
@@ -345,6 +344,21 @@ pub fn run_until(prj: &Project, derived: Option<&DerivedRows>, def: &ReportDef, 
             Some(a) => combine(a.clone(), values().collect()).text(),
         }
     };
+    // The cell of a column again as a text with parts, for those that have some.
+    let parts = |i: usize, objs: &[&At]| -> Option<CellParts> {
+        let c = &def.columns[i];
+        let values: Vec<Value> = match &c.aggregate {
+            None => objs.first().map(|o| eval(o, &c.format)).into_iter().collect(),
+            Some(Aggregate::List) => {
+                let mut seen: HashSet<String> = HashSet::new();
+                items(objs.iter().map(|o| eval(o, &c.format))).into_iter().filter(|v| seen.insert(key(v))).collect()
+            }
+            Some(_) => return None,
+        };
+        let rich = Rich::list(values)?;
+        Some(CellParts { column: i, targets: openecraft_core::props::parts::targets(prj, &rich), rich })
+    };
+    let with_parts: Vec<usize> = (0..def.columns.len()).filter(|&i| openecraft_core::block_format::gives_parts(&def.columns[i].format)).collect();
     let mut cells: Vec<Vec<String>> = groups.iter().map(|(_, objs)| def.columns.iter().map(|c| cell(c, objs, false)).collect()).collect();
     let mut targets: Vec<Option<(usize, u64)>> = groups.iter().map(|g| g.0).collect();
     // A report without rows has nothing to add up.
@@ -357,8 +371,16 @@ pub fn run_until(prj: &Project, derived: Option<&DerivedRows>, def: &ReportDef, 
     let shown: Vec<usize> = (0..def.columns.len()).filter(|&i| !def.columns[i].optional || cells.iter().any(|r| !r[i].is_empty())).collect();
     let mut t = Table::new(shown.iter().map(|&i| def.columns[i].header.clone()));
     t.widths = shown.iter().map(|&i| if def.columns[i].width > 0.0 { def.columns[i].width } else { 1.0 }).collect();
-    for (target, row) in targets.into_iter().zip(cells) {
+    for (r, (target, row)) in targets.into_iter().zip(cells).enumerate() {
         t.push(shown.iter().map(|&i| row[i].clone()).collect(), target);
+        // The total has no parts.
+        if let Some((_, objs)) = groups.get(r).filter(|_| !with_parts.is_empty()) {
+            let found = with_parts.iter().filter_map(|&i| {
+                let column = shown.iter().position(|&k| k == i)?;
+                Some(CellParts { column, ..parts(i, objs)? })
+            });
+            t.set_parts(found.collect());
+        }
     }
     t.tag_columns = shown.iter().enumerate().filter(|(_, &i)| def.columns[i].tags).map(|(k, _)| k).collect();
     t.device_link_columns = shown.iter().enumerate().filter(|(_, &i)| def.columns[i].device_links).map(|(k, _)| k).collect();
@@ -413,7 +435,7 @@ fn key(v: &Value) -> String {
 /// The place a row about an element of a set jumps to, if it has one of its own.
 fn element_place(prj: &Project, element: &Node) -> Target {
     match element {
-        Node::Pin { symbol: id, .. } | Node::Object(Object::Function(id)) => find_symbol(prj, *id).map(|(page, s)| (page, s.id)),
+        Node::Pin { symbol: id, .. } | Node::Channel { symbol: id, .. } | Node::Object(Object::Function(id)) => find_symbol(prj, *id).map(|(page, s)| (page, s.id)),
         Node::Object(Object::Device(tag)) => device_place(prj, tag),
         Node::Object(Object::Page(id)) => prj.pages.iter().position(|p| p.id == *id).map(|i| (i, 0)),
         Node::Object(_) | Node::PartReference { .. } => None,

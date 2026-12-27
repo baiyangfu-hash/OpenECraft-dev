@@ -10,6 +10,7 @@ A copper bar needs at least one segment	Для медной шины требу�
 A mounting plane cannot be parallel to {}	Монтажная плоскость не может быть параллельна {}
 A new formula {} needs its formula	Новой формуле {} нужно выражение
 A new page type needs the built-in type it is based on: {}	Новому типу листа нужен встроенный тип, на котором он основан: {}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	Схеме нумерации нужны сегменты, каждый со своим ключом и шагом не меньше 1
 A page type key is lower case letters, digits and _: {}	Ключ типа листа состоит из строчных букв, цифр и _: {}
 A page type that connects automatically must be analysed	Тип листа с автоматическим соединением должен анализироваться
 A pipe run keeps its corners: remove it and add it anew	Трасса трубопровода сохраняет свои углы: удалите её и добавьте заново
@@ -17,6 +18,7 @@ A report definition named {} exists already	Определение отчёта 
 A segment cannot be moved below itself	Сегмент нельзя переместить под самого себя
 A segment needs two different nodes	Для участка требуются два разных узла
 A standard cannot hold {} yet: only {}	Стандарт пока не может содержать {}: только {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Стандарт не может содержать {}: элементы этого вида относятся к установке или к этому проекту независимо от стандарта. К стандарту могут относиться только {}
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Определение представления в формате JSON вместо view, как его принимает define_view; оно не сохраняется
 A wire needs at least two points	Проводу нужны как минимум две точки
 A year without a file, made up of clear, partly cloudy and overcast days	Год без файла, составленный из ясных, переменно облачных и пасмурных дней
@@ -193,6 +195,7 @@ Column {} is listed twice	Столбец {} указан дважды
 Columns of the pattern	Столбцы массива
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Столбцы по страницам (page), продолжаемые по проекту (project) или по страницам одной структуры (ключ аспекта: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Столбцы через запятую: Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Схема сравнения для проекта без общей истории: объекты сопоставляются по её ключам сопоставления, а не по ID (standard: поставляемая схема)
 Conductive frame that needs equipotential bonding	Проводящая конструкция, требующая уравнивания потенциалов
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Конфигурация корпуса для конфигуратора производителя корпусов: система, размер, компоненты, принадлежности и обработка
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Условие конфигуратора, например HEATER=yes (пусто: переключается вручную)
@@ -450,7 +453,6 @@ Generates a report as table	Создаёт отчёт в виде таблицы
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Создаёт однолинейную схему для силовых устройств схемы, у которых её ещё нет, на новом обзорном листе после заданного листа
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Создаёт программу ЧПУ поверхности для её станка (ISO G-код, Heidenhain, код пробивки или CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Создаёт многолинейную схему (силовые символы, проводники, катушки контакторов) для однолинейных символов листа на новом листе после него
-Generates the pages of the report blocks again (replacing the pages they generated before)	Заново создаёт листы блоков отчётов (заменяя ранее созданные ими листы)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Заново создаёт страницы блоков отчётов на уровне структуры и ниже; остальные блоки и фиксированные страницы остаются без изменений
 Generates the program of the busbar machine: cuts, punched holes and bends	Создаёт программу станка для обработки шин: резы, пробитые отверстия и гибы
 Give a device tag or a part number	Укажите обозначение устройства или номер изделия
@@ -470,6 +472,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	Задаёт листу тип на основе встроенного типа его вида; графический тип для листа с функциями отклоняется
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Назначает изделию проекта светораспределение его изготовителя из текста файла EULUMDAT (.ldt) или IES (.ies) или убирает его; расчёт освещения использует его для каждого светильника с этим изделием
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Назначает окну в стене или мансардному окну — или каждому окну помещения — жалюзи для дневного света в момент времени или изменяет имеющиеся: ткань с долей пропускаемого света и долей отверстий, или ламели с их шириной, расстоянием, наклоном и коэффициентом отражения, и насколько они опущены. Новые жалюзи опущены полностью. Часть окна, закрытая жалюзи, пропускает солнце и небо только так, как это делают жалюзи, и рассеивает остальное, что жалюзи пропускают в помещение; коэффициент естественной освещённости рассчитывается без жалюзи
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	Задаёт номерам символов или определений функций проекта схему нумерации проекта, элемент библиотеки, вместо поставляемой; с remove снова действует поставляемая. Номера не меняет: в ответе перечислены элементы, номер которых не соответствует схеме
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Задаёт участку год погоды для дневного света помещений за год (calculate_daylight_year): текст файла погоды (EPW) с излучением солнца и неба в каждый из 8760 часов года или, если файла места нет под рукой, год из ясных, переменно облачных и пасмурных дней при заданных широте и долготе, который не является погодой какого-либо места. Освещённость, которой достигает половина светлых часов года, становится освещённостью участка (set_daylight). Даёт дневной свет участка с местом года, его часы солнечного сияния и что он посылает на плоскость на земле
 Greatest distance of the conductor holders, mm (default 1000)	Наибольшее расстояние между держателями проводника, мм (по умолчанию 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Наибольшее расстояние между кровельными крюками вдоль рейки (наземное поле: между стойками вдоль стола) в мм
@@ -555,6 +558,10 @@ Invalid title block elements: {}	Недопустимые элементы ос�
 Invalid value for {}: {}	Недопустимое значение для {}: {}
 Invalid view definition: {}	Недопустимое определение представления: {}
 It goes back by itself while nothing moves it forward	Оно возвращается само, пока ничто не двигает его вперёд
+It runs in a sandbox without files and network and does not see the project	Он работает в изолированной среде без файлов и сети и не видит проект
+It runs in a sandbox without files and network: it can read and change the open project	Он работает в изолированной среде без файлов и сети: может читать и изменять открытый проект
+It runs in a sandbox without files and network: it can read the open project	Он работает в изолированной среде без файлов и сети: может читать открытый проект
+It runs with your rights: it can read, change and send all files you have access to	Он работает с вашими правами: может читать, изменять и отправлять все файлы, к которым у вас есть доступ
 Item id	ID элемента
 Item id of the frame	Идентификатор элемента рамки
 Item id of the function it shows; 0: a function of its own	Id элемента функции, которую он показывает; 0: собственная функция
@@ -565,6 +572,7 @@ Item ids	ID элементов
 Item numbers	Номера элементов
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Элемент {} находится в компоновке шкафа: измените его с помощью set_panel_item или place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Элементы, отрисованные выделенными, которые показывает centre_view (в редакторе: по умолчанию выделение)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Элементы этих видов относятся к установке или к этому проекту независимо от стандарта: изменение списка не должно менять изделия, соединения и данные
 Its name	Его имя
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Объединить с устройством нового обозначения, если оно существует: функции, изделия и данные переходят к нему (по умолчанию выкл.)
 Jumper number	Номер перемычки
@@ -576,7 +584,7 @@ Key figures of the project and a list of its device tags	Ключевые пок
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Ключевые показатели проекта: листы, символы, провода, устройства, изделия, кабели и результаты проверок
 Key of a project symbol (list_symbols)	Ключ символа проекта (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Ключ встроенного типа, листы которого могут его принять (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Ключ элемента: его имя; project для таблицы стилей печати; ключ символа
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	Ключ элемента: его имя; project для таблицы стилей печати; ключ символа; имя отчёта для его формы, <report>/<scheme> для схемы отчёта, нумеруемый вид для схемы нумерации
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Ключ проложенного элемента: обозначение кабеля, hose:от|до для трубки, от|до для провода
 Key of the type	Ключ типа
 Key of the type (list_page_types)	Ключ типа (list_page_types)
@@ -587,7 +595,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Список цепей KiCad платы (содержимое файла .net)
 KiCad symbol library: the content of a .kicad_sym	Библиотека символов KiCad (содержимое файла .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Вид мебели: desk, shelf, partition или machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Вид элемента библиотеки, который может содержать стандарт: plot_frame, macro, page_template, plot_style_table или symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Вид элемента библиотеки, который может содержать стандарт, как его называет can_hold команды list_standards: например, plot_frame, title_block или symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Вид элемента библиотеки, как его называет list_numbering_schemes, например, symbol, function_definition, part, plot_frame (номера макросов файла библиотеки макросов: list_macros)
 Kind: machining, punching or busbar	Тип: machining, punching или busbar
 Known length of the cable in m (taken instead of the 3D route)	Известная длина кабеля в m (берётся вместо 3D-трассы)
@@ -666,7 +674,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Выводит строки текстов проекта без перевода для каждого целевого языка с местами, где они встречаются
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перечисляет монтажные плоскости шкафов с их поверхностями, листами и стойками
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Показывает точки монтажа реек шкафа и точки захвата его устройств с их местом на поверхности, а также пару, которой смонтировано каждое устройство
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Выводит схемы нумерации элементов библиотеки: вид, сегменты и уровни дерева
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Выводит схемы нумерации элементов библиотеки: вид, сегменты, уровни дерева и стандарт открытого проекта, из которого взята схема (general: собственная схема проекта, null: поставляемая)
 Lists the page templates (built-in and the project's own)	Выводит список шаблонов листов (встроенных и собственных шаблонов проекта)
 Lists the page types: the built-in ones and those of the project, with their flags	Выводит типы листов: встроенные и типы проекта, с их признаками
 Lists the pages of the project	Выводит список листов проекта
@@ -680,8 +688,6 @@ Lists the properties of an object with their values and where they come from	В�
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Выводит список определений свойств (встроенных и пользовательских) с классом объекта, группой, типом и единицей измерения
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Перечисляет опорные чертежи (DXF / DWG других специальностей) страниц и уровней с их размещением и слоями
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Перечисляет области листа (или всех листов) с их контуром, тем, что они задают, и устройствами, которые это получают
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Выводит блоки отчётов деревом по уровням структуры (функция, затем местоположение) с их страницами; фиксированные страницы из другого проекта помечены как замороженные
-Lists the report blocks with their report, scheme, groups and generated pages	Выводит список блоков отчётов с их отчётом, схемой, группами и созданными листами
 Lists the report definitions stored in the project	Выводит список определений отчётов, сохранённых в проекте
 Lists the report schemes (named report forms) with their settings	Выводит список схем отчётов (именованных форм отчётов) с их настройками
 Lists the reports (built-in and of plugins): name for report and title	Выводит список отчётов (встроенных и из плагинов): имя для report и заголовок
@@ -847,6 +853,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Нет встроенного типа листа {}
 No bus system {}	Нет шинной системы {}
 No checkpoint {}	Нет контрольной точки {}
+No comparison scheme {}	Нет схемы сравнения {}
 No connection class {}	Нет класса соединения {}
 No connection point {} on this page	На этом листе нет точки подключения {}
 No connection symbol with id {}	Нет символа соединения с id {}
@@ -1066,6 +1073,7 @@ Plot frame (list_frames); empty = the project default	Рамка листа (lis
 Plot frames, title blocks and page templates of the project	Рамки чертежа, основные надписи и шаблоны листов проекта
 Plug tag, e.g. -X10	Обозначение штекера, например -X10
 Plugin id '{}' is not snake_case	Идентификатор плагина «{}» не в формате snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Плагин {} – это программа: из файла загружаются только плагины WASM
 Plugin {} is loaded twice	Плагин {} загружен дважды
 Plugin {} needs a newer OpenECraft (API {})	Плагину {} требуется более новая версия OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Плагин {}: команде {} не нужен проект, но она может его изменить; без проекта может выполняться только команда с эффектом read
@@ -1240,6 +1248,7 @@ Seconds for the whole way (default: 1)	Секунд на весь путь (по
 Segment name or id	Имя или идентификатор участка
 Segment path, e.g. Plant/Area 1	Путь сегмента, например Plant/Area 1
 Segments not to use, comma separated	Участки, которые нельзя использовать, через запятую
+Segments of the scheme: {}	Сегменты схемы: {}
 Selective up to this short-circuit current in kA (0: not given)	Селективно до этого тока короткого замыкания в kA (0: не указано)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Селективность и резервная защита пар устройств по таблицам производителей, по номеру изделия; добавляет, заменяет или удаляет запись
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Перемещает символы, тексты, изображения и фигуры на задний план относительно других того же вида
@@ -1432,6 +1441,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Текст, пока изменение на проверке или было отклонено
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Текст; заполнители, например {page} или {prop:Name}, подставляются при отрисовке
 The ID this computer has in the project, as its entry in the client table holds it	ID этого компьютера в проекте, как его хранит запись в таблице клиентов
+The archive has no {}	В архиве нет {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Плечи угла – одно вертикальное и одно горизонтальное направление, например down left, а не {}
 The cable definition line crosses no wire	Линия определения кабеля не пересекает ни одного провода
 The cable definition line has no length	Линия определения кабеля не имеет длины
@@ -1466,6 +1476,7 @@ The items would leave the page	Элементы вышли бы за преде�
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Ключ элемента; для открепления также ID закрепления, как его выдаёт list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Ключ проекта в записи этого компьютера, под которым отмечаются отданные номера (по умолчанию: проект, которому принадлежит ID компьютера)
 The kind of the item, e.g. part, symbol or title_block	Вид элемента, например part, symbol или title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Схема маркировки {} выбрана для экспорта маркировки: после этого изменения её не будет ни в одном стандарте проекта
 The length must not be negative	Длина не может быть отрицательной
 The library items of the project with their IDs and content hashes	Элементы библиотеки проекта с их ID и хешами содержимого
 The line of a crossing is vertical or horizontal, not {}	Линия пересечения – vertical или horizontal, а не {}
@@ -1492,13 +1503,18 @@ The program as Structured Text	Программа в виде структури
 The project has no check scheme {}, and it cannot be read as a file: {}	В проекте нет схемы проверки {}, и её нельзя прочитать как файл: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	У проекта нет буквенных кодов: выберите систему или задайте коды классов
 The project has no library item {} of the kind {}	В проекте нет элемента библиотеки {} вида {}
+The project has no numbering scheme of the kind {}	В проекте нет схемы нумерации вида {}
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Проект базы слияния в виде JSON файла проекта (нет: ничего общего не было)
 The project of the other side, as the JSON of a project file	Проект другой стороны в виде JSON файла проекта
 The reference drawing {} has no layer {}	У опорного чертежа {} нет слоя {}
 The reference point of the plot has no latitude and longitude: give both	У опорной точки участка нет широты и долготы: задайте обе
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Области, содержащие точку или символ, сначала самая внутренняя, и действующая там структура
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Таблицу замен {} использует формат {}: после этого изменения её не будет ни в одном стандарте проекта
+The report definition {} is used by {}: after this change no standard of the project would have it	Определение отчёта {} используют {}: после этого изменения его не будет ни в одном стандарте проекта
+The report scheme {} is used by {}: after this change no standard of the project would have it	Схему отчёта {} используют {}: после этого изменения её не будет ни в одном стандарте проекта
 The rotation must be 0, 90, 180 or 270	Поворот должен быть 0, 90, 180 или 270
 The scheme names columns the report does not have: {}	Схема называет столбцы, которых нет в отчёте: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Сегменты по порядку: объекты с ключом key (сегмент points сравнивается с точками подключения элемента), отображаемым именем name (по умолчанию имя поставляемого сегмента с этим ключом) и шагом step новых номеров (по умолчанию 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Доля дневного света, которую загрязнение оставляет на стекле окон, больше 0 до 1 (по умолчанию 0.9)
 The share of the wire's length must be from 0 to 1	Доля длины провода должна быть от 0 до 1
 The standard to copy it from (default: the one it resolves from)	Стандарт, из которого копировать (по умолчанию: тот, из которого он находится)
@@ -1511,6 +1527,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Пр�
 The text height must be at least 0.5 mm	Высота текста должна быть не меньше 0,5 мм
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Текст, введённый в каждое поле ввода представления, по имени поля, например {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Время движения должно быть от 0,01 до 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Основная надпись {} используется листами {}: после этого изменения её не было бы ни в одном стандарте проекта
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Два плеча угла, вертикальное и горизонтальное, например down left (по умолчанию: по проводам в этой точке, иначе down right)
 The value must be a number	Значение должно быть числом
 The value of the input {} must be a text	Значение поля ввода {} должно быть текстом

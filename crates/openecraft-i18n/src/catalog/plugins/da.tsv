@@ -10,6 +10,7 @@ A copper bar needs at least one segment	En kobberskinne skal have mindst ét afs
 A mounting plane cannot be parallel to {}	Et monteringsplan kan ikke være parallelt med {}
 A new formula {} needs its formula	En ny formel {} skal have sin formel
 A new page type needs the built-in type it is based on: {}	En ny sidetype skal have den indbyggede type, den bygger på: {}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	Et nummereringsskema skal have segmenter, hver med sin egen nøgle og et trin på 1 eller mere
 A page type key is lower case letters, digits and _: {}	En sidetypenøgle består af små bogstaver, cifre og _: {}
 A page type that connects automatically must be analysed	En sidetype, der forbinder automatisk, skal analyseres
 A pipe run keeps its corners: remove it and add it anew	Et rørtracé beholder sine hjørner: fjern det, og tilføj det igen
@@ -17,6 +18,7 @@ A report definition named {} exists already	Der findes allerede en rapportdefini
 A segment cannot be moved below itself	Et segment kan ikke flyttes ind under sig selv
 A segment needs two different nodes	Et afsnit skal have to forskellige knuder
 A standard cannot hold {} yet: only {}	En standard kan endnu ikke indeholde {}: kun {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	En standard kan ikke indeholde {}: elementer af denne type hører til anlægget eller til dette projekt uanset standarden. Kun {} kan høre til en standard
 A view definition as JSON instead of view, as define_view takes it; it is not stored	En visningsdefinition som JSON i stedet for view, som define_view tager den; den gemmes ikke
 A wire needs at least two points	En ledning skal have mindst to punkter
 A year without a file, made up of clear, partly cloudy and overcast days	Et år uden fil, sammensat af klare, delvist skyede og overskyede dage
@@ -193,6 +195,7 @@ Column {} is listed twice	Kolonnen {} er angivet to gange
 Columns of the pattern	Mønstrets kolonner
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolonner pr. side (page), fortsat over projektet (project) eller over siderne i samme struktur (nøglen for et aspekt: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolonner, kommasepareret: Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Sammenligningsskema til et projekt uden fælles historik: objekter parres efter dets tilordningsnøgler, ikke efter id (standard: det medfølgende skema)
 Conductive frame that needs equipotential bonding	Ledende ramme, der kræver potentialudligning
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguration af en kapsling til kapslingsproducentens konfigurator: system, størrelse, komponenter, tilbehør og bearbejdning
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Konfiguratorbetingelse, f.eks. HEATER=yes (tom: skiftes manuelt)
@@ -450,7 +453,6 @@ Generates a report as table	Genererer en rapport som tabel
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Genererer et enstregsdiagram over diagrammets effektenheder, der endnu ikke har et, på en ny oversigtsside efter en side
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Genererer CNC-programmet for en flade til dens maskine (ISO G-kode, Heidenhain, stansekode eller CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Genererer det flerstregede diagram (effektsymboler, ledere, kontaktorspoler) for de enstregede symboler på en side på en ny side efter den
-Generates the pages of the report blocks again (replacing the pages they generated before)	Genererer siderne for rapportblokkene igen (erstatter de sider, de tidligere har genereret)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Genererer siderne for rapportblokkene på og under et strukturniveau igen; de andre blokke og faste sider forbliver som de er
 Generates the program of the busbar machine: cuts, punched holes and bends	Genererer programmet til skinnebearbejdningsmaskinen: snit, stansede huller og bukninger
 Give a device tag or a part number	Angiv en enhedsbetegnelse eller et artikelnummer
@@ -470,6 +472,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	Giver en side en type baseret på den indbyggede type for dens art; en grafisk type afvises for en side med funktioner
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Giver en artikel i projektet producentens lysfordeling fra teksten i en EULUMDAT-fil (.ldt) eller IES-fil (.ies), eller fjerner den; belysningsberegningen bruger den for hver armatur med denne artikel
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Giver et vindue i en væg eller et ovenlysvindue – eller hvert vindue i et rum – en solafskærmning til dagslyset på et tidspunkt, eller ændrer den, det har: et stof med den andel af lyset, det lader passere, og den andel, der er åbninger, eller lameller med deres bredde, afstand, hældning og reflektans, og hvor langt den er sænket. En ny solafskærmning er helt nede. Den del af et vindue, som dets solafskærmning dækker, lader kun sol og himmel slippe igennem, som solafskærmningen gør, og spreder resten af det, solafskærmningen lader passere, ind i rummet; dagslysfaktoren beregnes uden solafskærmning
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	Giver elementnumrene på projektets symboler eller funktionsdefinitioner et nummereringsskema i projektet, et bibliotekselement, i stedet for det medleverede; med remove gælder det medleverede igen. Ændrer intet nummer: svaret angiver de elementer, hvis nummer ikke passer til skemaet
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Giver grunden et vejrår til rummenes dagslys over et år (calculate_daylight_year): teksten i en vejrfil (EPW) med solens og himlens stråling i hver af årets 8760 timer, eller, hvor der ikke er en fil for stedet ved hånden, et år sammensat af klare, delvist skyede og overskyede dage ved en breddegrad og en længdegrad, som ikke er noget steds vejr. Den belysningsstyrke, som halvdelen af årets dagslystimer når, bliver grundens (set_daylight). Giver grundens dagslys med årets sted, dets solskinstimer og det, det sender til en flade på jorden
 Greatest distance of the conductor holders, mm (default 1000)	Største afstand mellem lederholderne, mm (standard 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Største afstand mellem tagkrogene langs en skinne (jordmonteret: mellem stolperne langs et bord) i mm
@@ -555,6 +558,10 @@ Invalid title block elements: {}	Ugyldige elementer i tegningshovedet: {}
 Invalid value for {}: {}	Ugyldig værdi for {}: {}
 Invalid view definition: {}	Ugyldig visningsdefinition: {}
 It goes back by itself while nothing moves it forward	Den går selv tilbage, så længe intet bevæger den fremad
+It runs in a sandbox without files and network and does not see the project	Det kører i en sandkasse uden filer og netværk og ser ikke projektet
+It runs in a sandbox without files and network: it can read and change the open project	Det kører i en sandkasse uden filer og netværk: det kan læse og ændre det åbne projekt
+It runs in a sandbox without files and network: it can read the open project	Det kører i en sandkasse uden filer og netværk: det kan læse det åbne projekt
+It runs with your rights: it can read, change and send all files you have access to	Det kører med dine rettigheder: det kan læse, ændre og sende alle filer, du har adgang til
 Item id	Element-id
 Item id of the frame	Element-id for rammen
 Item id of the function it shows; 0: a function of its own	Element-id for den funktion, den viser; 0: en egen funktion
@@ -565,6 +572,7 @@ Item ids	Element-id'er
 Item numbers	Elementnumre
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Element {} er i tavlelayoutet: ændr det med set_panel_item eller place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementer tegnet som markerede, som centre_view viser (i editoren: som standard markeringen)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Elementer af disse typer hører til anlægget eller til dette projekt uanset standarden: en ændring af listen må ikke ændre dele, forbindelser eller data
 Its name	Dets navn
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Sammenlæg med enheden med den nye betegnelse, hvis den findes: funktioner, varer og data går til den (standard fra)
 Jumper number	Bronummer
@@ -576,7 +584,7 @@ Key figures of the project and a list of its device tags	Projektets nøgletal og
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Projektets nøgletal: sider, symboler, forbindelser, enheder, artikler, kabler og kontrolresultater
 Key of a project symbol (list_symbols)	Nøgle for et projektsymbol (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Nøgle for den indbyggede type, hvis sider må tage den (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Elementets nøgle: dets navn; project for plotstiltabellen; nøglen til et symbol
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	Elementets nøgle: dets navn; project for plotstiltabellen; nøglen til et symbol; rapportens navn for dens formular, <report>/<scheme> for et rapportskema, den nummererede type for et nummereringsskema
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Nøgle for det førte element: kablets betegnelse, hose:fra|til for et rør, fra|til for en ledning
 Key of the type	Typens nøgle
 Key of the type (list_page_types)	Typens nøgle (list_page_types)
@@ -587,7 +595,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Printkortets KiCad-netliste (indholdet af .net-filen)
 KiCad symbol library: the content of a .kicad_sym	KiCad-symbolbibliotek (indholdet af .kicad_sym-filen)
 Kind of furniture: desk, shelf, partition or machine	Type møbel: desk, shelf, partition eller machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Type bibliotekselement, en standard kan indeholde: plot_frame, macro, page_template, plot_style_table eller symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Type bibliotekselement, en standard kan indeholde, som can_hold i list_standards angiver den: f.eks. plot_frame, title_block eller symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Type bibliotekselement, som list_numbering_schemes navngiver den, f.eks. symbol, function_definition, part, plot_frame (numrene på makroerne i en makrobiblioteksfil: list_macros)
 Kind: machining, punching or busbar	Type: machining, punching eller busbar
 Known length of the cable in m (taken instead of the 3D route)	Kendt længde af kablet i m (bruges i stedet for 3D-føringen)
@@ -666,7 +674,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Viser linjerne i projektteksterne uden oversættelse for hvert målsprog med de steder, hvor de bruges
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Viser skabenes monteringsplaner med deres flader, plader og afstandsbolte
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Viser monteringspunkterne på skinnerne i et skab og grebspunkterne på dets apparater med deres plads på fladen, og det par hvert apparat er monteret med
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Viser nummereringsskemaerne for bibliotekselementerne: type, segmenter og træets niveauer
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Viser nummereringsskemaerne for bibliotekselementerne: type, segmenter, træets niveauer og den standard i det åbne projekt, som skemaet kommer fra (general: projektets eget, null: medleveret)
 Lists the page templates (built-in and the project's own)	Viser sideskabelonerne (indbyggede og projektets egne)
 Lists the page types: the built-in ones and those of the project, with their flags	Viser sidetyperne: de indbyggede og projektets, med deres flag
 Lists the pages of the project	Viser projektets sider
@@ -680,8 +688,6 @@ Lists the properties of an object with their values and where they come from	Vis
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Viser egenskabsdefinitionerne (indbyggede og brugerdefinerede) med objektklasse, gruppe, type og enhed
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Viser referencetegningerne (DXF / DWG fra andre fag) for siderne og etagerne med deres placering og lag
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Viser områderne på en side (eller på alle sider) med deres omrids, hvad de giver, og de enheder, der får det
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Viser rapportblokkene som et træ efter strukturniveau (funktion, derefter placering) med deres sider; faste sider fra et andet projekt er markeret som frosne
-Lists the report blocks with their report, scheme, groups and generated pages	Viser rapportblokkene med deres rapport, skema, grupper og genererede sider
 Lists the report definitions stored in the project	Viser de rapportdefinitioner, der er gemt i projektet
 Lists the report schemes (named report forms) with their settings	Viser rapportskemaerne (navngivne rapportformularer) med deres indstillinger
 Lists the reports (built-in and of plugins): name for report and title	Viser rapporterne (indbyggede og fra plugins): navn til report og titel
@@ -847,6 +853,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Ingen indbygget sidetype {}
 No bus system {}	Intet bussystem {}
 No checkpoint {}	Intet kontrolpunkt {}
+No comparison scheme {}	Intet sammenligningsskema {}
 No connection class {}	Ingen forbindelsesklasse {}
 No connection point {} on this page	Intet tilslutningspunkt {} på denne side
 No connection symbol with id {}	Intet forbindelsessymbol med id {}
@@ -1066,6 +1073,7 @@ Plot frame (list_frames); empty = the project default	Plotramme (list_frames); t
 Plot frames, title blocks and page templates of the project	Tegningsrammer, tegningshoveder og sideskabeloner i projektet
 Plug tag, e.g. -X10	Stikmærkning, f.eks. -X10
 Plugin id '{}' is not snake_case	Plugin-id '{}' er ikke snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Plugin {} er et program: kun WASM-plugins indlæses fra en fil
 Plugin {} is loaded twice	Plugin {} er indlæst to gange
 Plugin {} needs a newer OpenECraft (API {})	Plugin {} kræver en nyere OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Plugin {}: kommandoen {} kræver intet projekt, men kan ændre det; kun en kommando med effekten read kan køre uden projekt
@@ -1240,6 +1248,7 @@ Seconds for the whole way (default: 1)	Sekunder for hele vejen (standard: 1)
 Segment name or id	Afsnittets navn eller id
 Segment path, e.g. Plant/Area 1	Segmentsti, f.eks. Plant/Area 1
 Segments not to use, comma separated	Afsnit, der ikke må bruges, kommasepareret
+Segments of the scheme: {}	Skemaets segmenter: {}
 Selective up to this short-circuit current in kA (0: not given)	Selektiv op til denne kortslutningsstrøm i kA (0: ikke angivet)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektivitet og backupbeskyttelse af enhedspar fra producenternes tabeller efter artikelnummer; tilføjer, erstatter eller fjerner en post
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Flytter symboler, tekster, billeder og figurer bag de andre af samme slags
@@ -1432,6 +1441,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Tekst, mens en revision er til gennemgang eller er afvist
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst; pladsholdere som {page} eller {prop:Name} udfyldes ved tegning
 The ID this computer has in the project, as its entry in the client table holds it	Det ID, denne computer har i projektet, som dens post i klienttabellen angiver det
+The archive has no {}	Arkivet har ingen {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Et hjørnes arme er en lodret og en vandret retning, f.eks. down left, ikke {}
 The cable definition line crosses no wire	Kabeldefinitionslinjen krydser ingen ledning
 The cable definition line has no length	Kabeldefinitionslinjen har ingen længde
@@ -1466,6 +1476,7 @@ The items would leave the page	Elementerne ville komme uden for siden
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Elementets nøgle; ved frigørelse også fastgørelsens ID, som list_library_items angiver det
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Projektets nøgle i denne computers register, hvorunder opgivne numre noteres (standard: det projekt, computer-ID'et hører til)
 The kind of the item, e.g. part, symbol or title_block	Elementets art, f.eks. part, symbol eller title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Mærkningsskemaet {} er valgt til eksporten af mærkaterne: efter denne ændring ville ingen standard i projektet have det
 The length must not be negative	Længden må ikke være negativ
 The library items of the project with their IDs and content hashes	Projektets bibliotekselementer med deres ID'er og indholdshashes
 The line of a crossing is vertical or horizontal, not {}	En krydsnings linje er vertical eller horizontal, ikke {}
@@ -1492,13 +1503,18 @@ The program as Structured Text	Programmet som struktureret tekst
 The project has no check scheme {}, and it cannot be read as a file: {}	Projektet har intet kontrolskema {}, og det kan ikke læses som en fil: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Projektet har ingen bogstavkoder: vælg et skema, eller angiv klassernes koder
 The project has no library item {} of the kind {}	Projektet har intet bibliotekselement {} af arten {}
+The project has no numbering scheme of the kind {}	Projektet har intet nummereringsskema for typen {}
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Fletningsbasens projekt som JSON for en projektfil (intet: intet blev delt)
 The project of the other side, as the JSON of a project file	Den anden sides projekt som JSON for en projektfil
 The reference drawing {} has no layer {}	Referencetegningen {} har intet lag {}
 The reference point of the plot has no latitude and longitude: give both	Grundens referencepunkt har ingen breddegrad og længdegrad: angiv begge
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Områderne, der indeholder et punkt eller et symbol, det inderste først, og den struktur, der gælder der
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Erstatningstabellen {} bruges af formatet for {}: efter denne ændring ville ingen standard i projektet have den
+The report definition {} is used by {}: after this change no standard of the project would have it	Rapportdefinitionen {} bruges af {}: efter denne ændring ville ingen standard i projektet have den
+The report scheme {} is used by {}: after this change no standard of the project would have it	Rapportskemaet {} bruges af {}: efter denne ændring ville ingen standard i projektet have det
 The rotation must be 0, 90, 180 or 270	Rotationen skal være 0, 90, 180 eller 270
 The scheme names columns the report does not have: {}	Skemaet nævner kolonner, som rapporten ikke har: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmenterne i rækkefølge: objekter med en nøgle key (et segment points sammenlignes med elementets tilslutningspunkter), et vist navn name (standard: det medleverede segments med nøglen) og trinnet step for nye numre (standard 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel af dagslyset, som snavs efterlader på vinduernes glas, over 0 op til 1 (standard 0.9)
 The share of the wire's length must be from 0 to 1	Andelen af ledningens længde skal være mellem 0 og 1
 The standard to copy it from (default: the one it resolves from)	Standarden, der kopieres fra (standard: den, den findes fra)
@@ -1511,6 +1527,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	En kr
 The text height must be at least 0.5 mm	Teksthøjden skal være mindst 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Teksten skrevet i hvert input i visningen, efter dets navn, f.eks. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Tiden for en bevægelse skal være mellem 0,01 og 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Tegningshovedet {} bruges af siderne {}: efter denne ændring ville ingen standard i projektet have det
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Et hjørnes to arme, lodret og vandret, f.eks. down left (standard: efter lederne der, ellers down right)
 The value must be a number	Værdien skal være et tal
 The value of the input {} must be a text	Værdien af inputtet {} skal være en tekst

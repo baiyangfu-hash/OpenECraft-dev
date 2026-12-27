@@ -2,6 +2,7 @@ use super::*;
 use crate::commands::{self, Kind};
 use crate::plugin_commands;
 use crate::ribbon::{self, Item, TabId, TABS};
+use openecraft_panes::app::commands_ui::{command_icon, CommandState};
 pub(crate) use openecraft_panes::app::ribbon_ui::*;
 
 /// Commands of plugins under a title: the text of each button and the command it starts.
@@ -136,6 +137,19 @@ impl App {
                     if hide.clicked() {
                         self.shell.discord_button = false;
                     }
+                }
+                let room = ui.available_width();
+                // The standards of the project, first match first; General alone is not worth the room.
+                let standards = super::standards_ui::title_text(&self.session.prj).filter(|_| room > 560.0 && !self.closed);
+                if let Some(standards) = standards {
+                    let r = ui.scope(|ui| {
+                        ui.set_max_width(200.0);
+                        ui.add(egui::Button::new(RichText::new(standards.as_str()).weak()).frame(false).truncate())
+                    }).inner;
+                    if r.on_hover_text(tr_fmt!("Standards of the project, first match first: {}", standards)).clicked() {
+                        self.run(&ui.ctx().clone(), Cmd::Standards);
+                    }
+                    ui.separator();
                 }
                 let room = ui.available_width();
                 if room > 420.0 && !self.closed {
@@ -423,17 +437,15 @@ impl App {
 
     /// A command as an icon button (quick access row, pane headers).
     pub(super) fn icon_cmd(&mut self, ui: &mut egui::Ui, cmd: Cmd) {
-        let def = commands::def(cmd);
-        let keys = self.editor.shortcuts.cmd_text(cmd);
-        let label = if keys.is_empty() { tr(def.title).to_string() } else { format!("{} ({keys})", tr(def.title)) };
-        let enabled = self.cmd_enabled(cmd);
-        let on = self.cmd_checked(cmd).unwrap_or(false);
-        let r = ui.add_enabled_ui(enabled, |ui| icons::toggle_button(ui, def.icon, &label, on)).inner;
-        let r = self.refusal_tip(r, cmd);
-        if r.clicked() {
+        if command_icon(ui, &self.editor.shortcuts, &self.command_state(cmd)) {
             let ctx = ui.ctx().clone();
             self.run(&ctx, cmd);
         }
+    }
+
+    /// A command as its buttons show it now.
+    pub(super) fn command_state(&self, cmd: Cmd) -> CommandState {
+        CommandState { cmd, enabled: self.cmd_enabled(cmd), on: self.cmd_checked(cmd).unwrap_or(false), refusal: self.cmd_refusal(cmd) }
     }
 
     // ------------------------------------------------------------------ plugins
@@ -441,9 +453,7 @@ impl App {
     /// The plugins with commands: name and commands (built-in areas first). The stored scripts of the project stand with
     /// the commands that keep them.
     pub(super) fn plugin_groups(&self) -> Vec<(String, Vec<openecraft_api::Command>)> {
-        let scripts = |id: &str| (id == openecraft_api::builtin::scripts::ID).then(|| self.plugins.script_commands(&self.session.prj)).into_iter().flatten();
-        let commands = |l: &openecraft_api::Loaded| l.registry.commands.iter().cloned().chain(scripts(&l.info.id)).collect();
-        self.plugins.list().iter().filter(|l| l.enabled && !l.registry.commands.is_empty()).map(|l| (text(&l.info.name).to_string(), commands(l))).collect()
+        super::plugins_ui::plugin_groups(&self.plugins, &self.session.prj)
     }
 
     /// The ribbon buttons of the enabled plugins by group, in the order they were added: the title of each button and

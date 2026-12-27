@@ -136,6 +136,19 @@ Der Bereich *Auswertungsblöcke* zeigt denselben Baum, einen Block mit der Zahl 
 Seiten und seiner eingefrorenen, und jede Ebene hat Schaltflächen, um ihre Blöcke neu zu
 erzeugen und um sie zu löschen.
 
+**Veraltet und eingefroren**: Ein Auswertungsblock merkt sich einen Hash der Auswertung, aus
+der seine Seiten erzeugt wurden. Hat sich die Auswertung seitdem geändert, zeigt der
+Bereich den Block als *Veraltet* und `list_report_blocks` und `list_report_tree` als
+`out_of_date`, bis er neu erzeugt wird (`null`: die Auswertung ist nicht verfügbar). Das
+Erzeugen ist ein Rückgängig-Schritt: Seiten, die noch passen, behalten Identität, Namen und
+Platz, andere kommen hinzu oder entfallen, und eine unveränderte Auswertung ergibt keinen
+Schritt. Die Seiten zeichnen die Zeilen auch dann in ihrem jetzigen Stand, wenn der Block
+veraltet ist; nur die Seitenumbrüche sind die alten. *Eingefroren*
+(`set_report_block name= frozen=true`) hält die Seiten eines Blocks fest, wie sie jetzt sind:
+Sie ändern sich nicht mehr mit dem Projekt, und kein Befehl erzeugt sie neu, bis der Block
+wieder freigegeben wird. Ein Block, der dem Projekt folgt, ist nur veraltet, wenn seine
+Seiten nicht folgen können.
+
 ## Formulare
 
 Schriftfelder sind Listen aus Linien, Rechtecken, Texten mit Platzhaltern
@@ -180,7 +193,9 @@ Strichelung. **QR-Codes** kodieren einen Text mit Platzhaltern (z. B. einen Link
 Projekt in der
 Dokumentenverwaltung mit `{project}` und `{page}`). Das Schriftfeld einer Seite ist ihr
 eigenes, sonst das ihres Seitentyps (*Schriftfeld nach Seitentyp*), ihres Plotrahmens
-(z. B. ein schmaleres für A4 hoch), die Projektvorgabe. `{rev.status}`,
+(z. B. ein schmaleres für A4 hoch), die Projektvorgabe. Ein Schriftfeld einer Norm
+(*Normen* unten) wird mit seiner Norm aufgeführt und kann nicht bearbeitet werden:
+Kopieren Sie es, um es zu ändern. `{rev.status}`,
 `{rev.approved_by}` und `{rev.approved_date}` zeigen den Stand des Revisionsablaufs
 und wer die letzte Revision genehmigt hat.
 **Plotrahmen** legen das Papier, den Abstand des Rahmens vom Papierrand (links und rechts,
@@ -207,7 +222,8 @@ Freigabe (*Formulare › Schriftfelder › Stempel*, `set_stamp`).
 Projekts werden
 auf dem Artikelserver veröffentlicht und in andere Projekte geladen (*Schriftfelder ›
 Firmenbibliothek*, `parts_company_forms` (`publish`); das Veröffentlichen braucht das
-Recht, Kataloge zu bearbeiten); Plotrahmen, die eine Norm des Projekts hat, werden beim
+Recht, Kataloge zu bearbeiten); Plotrahmen, Schriftfelder, Auswertungsschemata und
+Auswertungsdefinitionen, die eine Norm des Projekts hat, werden beim
 Laden ausgelassen und genannt. Berichtsformulare wählen die Spalten, ihre Reihenfolge
 (Befehl `move_report_column` für die mitgelieferten Auswertungen),
 die Überschrift und
@@ -243,6 +259,24 @@ steht nicht im Projekt; wo es die Ansicht nicht gibt, zeigt der Bereich seine ei
 Filter, die Reihenfolge, die Gruppen und die erste Eingabe (sein Filterfeld) aus der Ansicht; `leaf` betitelt die
 Zeilen der Bereiche Betriebsmittel und Seiten, die Zeilen der anderen und die Spalten des Bereichs Meldungen bleiben,
 wie sie sind.
+**Arbeitsabschnitte**: ein benannter Teil des Projekts als gespeicherter Filter. `define_working_section` speichert
+einen mit einem Namen (`name`, snake_case), einem Titel (`title`), dem, was er auswählt (`objects`: `page`, `device` oder `cable`), und
+einem Filter in der Formatsprache (`filter`, `page.location = "+CAB1"`; leer: alle) und ändert die angegebenen Werte eines
+vorhandenen; `delete_working_section` löscht einen. Er hält keine Liste seiner Objekte: der Filter wird bei jeder
+Verwendung ausgewertet. `list_working_sections` listet sie mit der Anzahl ihrer Objekte, ihren Seiten und den
+Abschnitten, mit denen sie sich überschneiden. Im Editor zeigt *Projektdaten › Berichte › Arbeitsabschnitte* sie mit der
+Anzahl ihrer Objekte und ihren Überschneidungen und legt einen an, ändert oder löscht ihn, jeweils als ein
+Rückgängig-Schritt: *Vorschau* listet die Objekte, die der Filter auswählt, oder nennt, warum er fehlschlägt. Die Exporte von Seiten (PDF, HTML, SVG, Bilder, DXF, DWG, Visio) nehmen einen als
+`working_section`, auf der Kommandozeile, über MCP, in einem Exportprofil und im Fenster von *Datei › Export*: sie
+schreiben die Seiten des Abschnitts oder die, auf denen seine Betriebsmittel oder Kabel gezeichnet sind. Ein in
+diesem Fenster gewählter Abschnitt leert die Seite einer DXF- oder DWG-Zeichnung; eine danach eingegebene Seite wird nur
+geschrieben, wenn der Abschnitt sie enthält. Auch das
+Werkzeug `report` nimmt einen, ebenso das Fenster *Berichte* für seine CSV- und Excel-Dateien: der Bericht behält die
+Zeilen über eine Seite, ein Betriebsmittel oder ein Kabel des Abschnitts, ohne seine Summenzeilen; die Verbindungsliste
+behält die Verbindungen, von denen ein Ende in ihm liegt, bei einem Abschnitt von Kabeln die seiner Kabel. Die
+Stückliste und die Kabelsummen zählen nur die Betriebsmittel und Kabel des Abschnitts zusammen, ohne das Material des
+Schaltschrankaufbaus, des Felds, der Kabelbäume und der Beschriftung. Ein Bericht, dessen Zeilen nicht jeweils für ein
+solches Objekt stehen (die Potenzialübersicht, die Schlauchliste), wird abgelehnt. Arbeitsabschnitte sind nicht die nummerierten Abschnitte der Seiten.
 **Grafische Formulare**: Ein Berichtsformular des Klemmen-, Kabel- oder Steckerplans oder
 der SPS-Zuordnung
 kann auf seine grafische Form umschalten – die Leiste, gezeichnet mit einem Kasten je Klemme (Etagen markiert), Endhaltern
@@ -352,11 +386,20 @@ immer ihre Pfeile zeigen.
 Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Prüfung
 *Geräte und Anschlüsse*.
 
-**Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, 3D-Makros,
-Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
-suchen (`set_standards`). Die Prüfung warnt, wenn ein Plotrahmen, den die Seiten verwenden,
-aus einer Norm weiter unten in der Liste kommt als die erste, die
-Elemente ihrer Art hat, damit kein Rahmen einer tieferen Norm aus Versehen genommen wird; ein
+**Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, Schriftfelder,
+Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale
+Ersetzungstabellen, Beschriftungsschemata, Importschemata und Exportprofile in einer geordneten Liste von Normen vor General
+suchen (Bereich *Normen* oder `set_standards`): Mit der Norm des Kunden an erster Stelle wird eine Seite, die das
+Schriftfeld `Client` nennt, mit dem des Kunden gezeichnet, auch im PDF, und eine Stückliste zeigt die Spalten des
+Formulars des Kunden. Schemata werden nach Auswertung und Name gefunden: `Compact` der Geräteliste und
+`Compact` der Stückliste sind zwei. Eine Auswertungsdefinition, die nur eine Norm hat, ist eine Auswertung
+des Projekts. Die Bereiche *Formulare* und *Auswertungsdesigner* zeigen die Elemente einer Norm mit deren
+Namen und schreibgeschützt: Legen Sie ein neues Schema an oder geben Sie der Definition einen anderen
+Namen, um sie zu ändern. Eine Änderung der Liste
+ändert auch freigegebene Seiten; der Befehl nennt sie. Die Prüfung warnt, wenn ein Plotrahmen, ein Schriftfeld, ein Berichtsformular, ein Auswertungsschema oder eine
+Auswertungsdefinition, die die Seiten verwenden, eine Ersetzungstabelle, die ein Format nennt, oder das gewählte
+Beschriftungsschema aus einer Norm weiter unten in der Liste kommt als die erste, die
+Elemente ihrer Art hat, damit kein Element einer tieferen Norm aus Versehen genommen wird; ein
 an eine Norm angeheftetes Element (`pin_library_item`), auch an General, ist gewollt und wird
 nicht gemeldet.
 

@@ -30,10 +30,6 @@ Add link	Hivatkozás hozzáadása
 Add to favorites	Hozzáadás a kedvencekhez
 Address	Cím
 Administrator	Rendszergazda
-Align bottom	Igazítás alulra
-Align left	Igazítás balra
-Align right	Igazítás jobbra
-Align top	Igazítás felülre
 Aluminium	Alumínium
 Ambient temperature	Környezeti hőmérséklet
 Angle	Szög
@@ -87,9 +83,7 @@ Catalog id	Katalógusazonosító
 Category	Kategória
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategória; a \" / \" választja el a szintjeit, pl. Motorok / Csillag-delta
 Centimetre	Centiméter
-Centre horizontally	Vízszintes középre igazítás
 Centre point	Középpont
-Centre vertically	Függőleges középre igazítás
 Centred	Középre igazítva
 Certificates	Tanúsítványok
 Change	Változás
@@ -125,6 +119,7 @@ Compacting the database…	Az adatbázis tömörítése…
 Company	Cég
 Component	Alkotóelem
 Components (assembly)	Alkotóelemek (szerelvény)
+Condition	Feltétel
 Conductor	Vezető
 Conductor material	Vezetőanyag
 Configurator	Konfigurátor
@@ -176,6 +171,7 @@ Data type	Adattípus
 Datasheet	Adatlap
 Date	Dátum
 Daylight factor	Nappali fénytényező
+Default	Alapértelmezett
 Default value	Alapértelmezett érték
 Degree of protection	Védettségi fokozat
 Delete	Törlés
@@ -217,6 +213,8 @@ Downloading {}…	{} letöltése…
 Drag to turn the model	Húzással forgathatja a modellt
 Drawing	Rajz
 Drawings	Rajzok
+Drive	Hajtás
+Drives	Hajtások
 EMC clearance	EMC-távolság
 EPLAN macro	EPLAN makró
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	Az EPLAN, a TIA Portal és más nevek a tulajdonosaik védjegyei. Az OpenECraft független projekt.
@@ -233,6 +231,7 @@ Enclosure	Szekrény
 Enclosures	Szekrények
 Engineering	Mérnöki tervezés
 Enterprise integration	Vállalati integráció
+Entire project	Teljes projekt
 Equipotential bonding	Potenciálkiegyenlítés
 Error	Hiba
 Errors	Hibák
@@ -276,6 +275,7 @@ Full page name	Teljes oldalnév
 Function	Funkció
 Function (=)	Funkció (=)
 Function definition	Funkciódefiníció
+Function definitions	Funkciódefiníciók
 Function template	Funkciósablon
 Function test	Működéspróba
 Function text	Funkciószöveg
@@ -285,10 +285,12 @@ Fuse	Biztosító
 General	Általános
 Generate	Generálás
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generátor csatlakozódoboz (eszköz), amelyhez a stringek futnak, onnan egy DC fővezeték minden inverterhez; üres: nincs
+Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Elvet egy alprojektet: oldalai zárolása feloldódik
 Gland plate	Kábelbevezető lemez
 Glare rating	Káprázási érték
 Graphics	Grafika
+Grid	Rács
 Group	Csoport
 Group the pages by structure	Oldalak csoportosítása struktúra szerint
 Groups	Csoportok
@@ -340,6 +342,7 @@ Invalid segment name: {}	Érvénytelen szegmensnév: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Nem áll kapcsolatban e nevek tulajdonosaival, azok nem hagyták jóvá és nem támogatják.
 Italic	Dőlt
 Item ids (default: the whole page as a page macro)	Elemazonosítók (alapértelmezés: a teljes oldal oldalmakróként)
+Items	Elemek
 Its MPP tracker (input), from 1	Az MPP-követője (bemenet), 1-től
 Job	Megbízás
 Join the Discord server	Csatlakozz a Discord-szerverhez
@@ -399,6 +402,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Fényáram
 MTTFd (years)	MTTFd (év)
 Machine	Gép
+Macro	Makró
 Macro name	Makrónév
 Macro of the library (default: its only macro)	A könyvtár makrója (alapértelmezés: egyetlen makrója)
 Main	Fő
@@ -621,6 +625,7 @@ Plate standoff	Laptávtartó
 Plinth	Lábazat
 Plot	Telek
 Plot frame	Rajzkeret
+Plot frames	Rajzkeretek
 Plug	Csatlakozódugó
 Plug diagram	Csatlakozódugó-terv
 Plugins	Bővítmények
@@ -648,6 +653,7 @@ Printing failed: {}	A nyomtatás sikertelen: {}
 Privacy	Adatvédelem
 Problem	Probléma
 Problems	Problémák
+Problems in the files of the project ({}):\n{}	Hibák a projekt fájljaiban ({}):\n{}
 Process engineering	Folyamattechnika
 Product	Termék
 Product group	Termékcsoport
@@ -718,8 +724,10 @@ Repair	Javítás
 Report	Kimutatás
 Report blocks	Kimutatásblokkok
 Report data and visual inspection	Jegyzőkönyvadatok és szemrevételezés
+Report forms	Kimutatás-űrlapok
 Report: {}	Kimutatás: {}
 Reports	Kimutatások
+Representation types	Ábrázolástípusok
 Represented by	Képviseli
 Required	Előírt
 Required illuminance	Előírt megvilágítás
@@ -792,6 +800,7 @@ Sign out	Kijelentkezés
 Sign the report	Jegyzőkönyv aláírása
 Signal lamp	Jelzőlámpa
 Signal type	Jeltípus
+Signature	Aláírás
 Signed	Aláírva
 Signed by {} on {}	Aláírta: {}, {}
 Signed in as {}	Bejelentkezve mint {}
@@ -864,6 +873,7 @@ Text to find	Keresendő szöveg
 Texts	Szövegek
 The PLC plugin is switched off	A PLC-bővítmény ki van kapcsolva
 The change could not be made an undo step and was not made	A módosításból nem lehetett visszavonási lépés, ezért nem történt meg
+The changes are listed as files only: {}	A módosítások csak fájlokként szerepelnek: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Az ajtók csukva látszanak (különben kimaradnak, és látszik a belső tér)
 The first {} of {} rows	Az első {} sor a(z) {} sorból
 The freestanding PV array {} stands outside the plot boundary	A(z) {} szabadföldi PV-mező a telekhatáron kívül áll
@@ -879,12 +889,15 @@ The plugin Sheets is switched off	A Rajzlapok bővítmény ki van kapcsolva
 The plugin of the lighting calculation is switched off	A világításszámítás bővítménye ki van kapcsolva
 The project changed: the simulation starts at rest again	A projekt megváltozott: a szimuláció újra nyugalmi állapotból indul
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
+The project has no collected file {}	A projektben nincs ilyen összegyűjtött fájl: {}
+The project is in no commit yet	A projekt még egyetlen commitban sincs
+The project is not a project folder or split project	A projekt nem projektmappa és nem osztott projekt
 The project name is empty	A projekt neve üres
+The project was renamed or moved since the last commit, which has it as {}	A projektet az utolsó commit óta átnevezték vagy áthelyezték, ott így szerepel: {}
 The reference drawing {} has no linked file	A(z) {} referenciarajznak nincs kapcsolt fájlja
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	A telek vonatkoztatási pontjának nincs szélessége és hosszúsága: a nap nem helyezhető el
 The required values are not reached	Az előírt értékek nincsenek elérve
 The required values are reached	Az előírt értékek el vannak érve
-The scheme needs a name	A sémához név szükséges
 The sign-in was cancelled	A bejelentkezés megszakadt
 The template has no parameter {}	A sablonnak nincs {} paramétere
 There is a connection symbol at this point already	Ezen a ponton már van kapcsolati szimbólum
@@ -893,6 +906,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tirisztor, triac, tranzisztor
 Time	Idő
 Title block	Szövegmező
+Title blocks	Szövegmezők
 To	Cél
 To check	Ellenőrizendő
 Tools	Szerszámok
@@ -922,6 +936,7 @@ Unknown function definition: {}	Ismeretlen funkciódefiníció: {}
 Unknown kind of library item: {}	Ismeretlen könyvtárelem-fajta: {}
 Unknown kind of library item: {} (kinds: {})	Ismeretlen könyvtárelem-fajta: {} (fajták: {})
 Unknown language: {}	Ismeretlen nyelv: {}
+Unknown macro	Ismeretlen makró
 Unknown macro box	Ismeretlen makródoboz
 Unknown name {} in the formula	Ismeretlen név a képletben: {}
 Unknown node: {}	Ismeretlen csomópont: {}
@@ -931,6 +946,7 @@ Unknown part: {}	Ismeretlen alkatrész: {}
 Unknown property: {}	Ismeretlen tulajdonság: {}
 Unknown report step: {}	Ismeretlen kimutatáslépés: {}
 Unknown report: {}	Ismeretlen kimutatás: {}
+Unknown representation type: {}	Ismeretlen ábrázolástípus: {}
 Unknown scheme: {}	Ismeretlen séma: {}
 Unknown segment	Ismeretlen szegmens
 Unknown segment: {}	Ismeretlen szakasz: {}
@@ -951,6 +967,7 @@ Value	Érték
 Variant	Változat
 Variant of the macro (default: its first)	A makró változata (alapértelmezés: az első)
 Version	Verzió
+View	Nézet
 Viewer	Megtekintő
 Visual inspection	Szemrevételezés
 Voltage	Feszültség
@@ -992,7 +1009,6 @@ left	balra
 missing	hiányzik
 mm	mm
 none	nincs
-normal	normál
 not bonded	nincs bekötve
 not connected	nincs csatlakoztatva
 open	nyitott

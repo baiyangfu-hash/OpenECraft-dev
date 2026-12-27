@@ -46,6 +46,30 @@ fn compress_project_lists_first_and_is_one_undo_step() {
 }
 
 #[test]
+fn remove_unused_library_items_lists_first_and_is_one_undo_step() {
+    use crate::builtin::step_testing::{attempt, setup, step};
+    let (p, mut prj) = setup();
+    prj.layers.push(openecraft_core::model::graphics::Layer::new("Nobody's layer"));
+    prj.marking.schemes.push(openecraft_core::marking::Scheme { name: "Nobody's labels".into(), ..Default::default() });
+    prj.page_templates.push(openecraft_core::model::page_templates::PageTemplate { name: "My page".into(), ..Default::default() });
+    let list = |args| attempt(&p, &prj, "remove_unused_library_items", args);
+    let (out, after, steps) = list(json!({}));
+    let out = out.unwrap();
+    assert!(after == prj && steps == 0, "the dry run changes nothing");
+    assert_eq!((out["dry_run"].clone(), out["removed"]["layer"].clone()), (json!(true), json!(["Nobody's layer"])));
+    let by_hand = out["not_judged"].as_array().unwrap().iter().find(|n| n["kind"] == "page_template").unwrap();
+    assert_eq!((by_hand["reason"].clone(), by_hand["items"].clone()), (json!("used_by_hand"), json!(["My page"])));
+    assert!(list(json!({ "kinds": "layer, script" })).0.unwrap_err().contains("script"));
+    let done = step(&p, &prj, "remove_unused_library_items", json!({ "dry_run": false, "kinds": "layer" }), true, &[]);
+    assert!(done.layers.iter().all(|l| l.name != "Nobody's layer") && done.marking.schemes.len() == prj.marking.schemes.len());
+    let done = step(&p, &prj, "remove_unused_library_items", json!({ "dry_run": false }), true, &[]);
+    assert!(done.marking.schemes.iter().all(|s| s.name != "Nobody's labels") && done.page_templates.len() == prj.page_templates.len());
+    // Nothing left to remove: no step.
+    let (again, _, steps) = attempt(&p, &done, "remove_unused_library_items", json!({ "dry_run": false }));
+    assert_eq!((again.unwrap()["removed"].clone(), steps), (json!({}), 0));
+}
+
+#[test]
 fn remove_resolved_state_drops_messages_no_check_finds() {
     use crate::builtin::step_testing::{setup, step};
     let (p, mut prj) = setup();
@@ -160,6 +184,14 @@ fn compare_projects_lists_the_changes_by_id_and_verify_incoming_changes_nothing(
     // The same with the other project given whole.
     let by_file = run("compare_projects", json!({ "other": serde_json::to_value(&prj).unwrap() })).unwrap();
     assert_eq!(by_file["changes"], by_baseline["changes"]);
+    // By a scheme, as for a project without common ids: the renamed device is another one there.
+    let by_scheme = run("compare_projects", json!({ "baseline": "B1", "scheme": "standard" })).unwrap();
+    assert_eq!(by_scheme["paired"]["Page"], json!(prj.pages.len()));
+    assert!(by_scheme["changes"].as_array().unwrap().iter().any(|c| c["object"] == "Device" && c["kind"] == "added" && c["name"] == "-Q99"));
+    assert!(by_scheme["ambiguous"].is_array() && by_baseline.get("ambiguous").is_none());
+    let unknown = run("compare_projects", json!({ "baseline": "B1", "scheme": "none" })).unwrap_err();
+    assert!(unknown.contains("none"), "{unknown}");
+    assert_eq!(run("verify_incoming", json!({ "baseline": "B1", "scheme": "standard" })).unwrap()["comparison"]["paired"], by_scheme["paired"]);
     assert!(run("compare_projects", json!({ "baseline": "none" })).is_err());
     assert!(run("compare_projects", json!({})).is_err());
 
@@ -167,6 +199,23 @@ fn compare_projects_lists_the_changes_by_id_and_verify_incoming_changes_nothing(
     assert_eq!(verified["comparison"]["changes"], by_baseline["changes"]);
     assert!(verified["new_findings"].is_array() && verified["rules"].is_array() && verified["findings"].is_array());
     assert_eq!(run("verify_incoming", json!({ "reference": serde_json::to_value(&cur).unwrap() })).unwrap()["comparison"]["changes"], json!([]));
+}
+
+/// Two projects without a common history can have the same id for different pages.
+#[test]
+fn a_removed_object_is_on_the_page_of_the_project_that_has_it() {
+    use crate::builtin::step_testing::setup;
+    let (p, prj) = setup();
+    let (tag, page) = prj.devices.keys().find_map(|t| openecraft_core::properties::device_place(&prj, t).map(|(page, _)| (t.clone(), page))).unwrap();
+    let mut other = prj.clone();
+    let next = (page + 1) % other.pages.len();
+    (other.pages[page].id, other.pages[next].id) = (prj.pages[next].id, prj.pages[page].id);
+    let mut cur = prj.clone();
+    openecraft_core::ops::rename_device(&mut cur, &tag, "-Q99");
+    let args = json!({ "other": serde_json::to_value(&other).unwrap(), "scheme": "standard" });
+    let out = p.run(p.command("compare_projects").unwrap(), &mut cur, args.as_object().unwrap()).unwrap();
+    let removed = out["changes"].as_array().unwrap().iter().find(|c| c["object"] == "Device" && c["kind"] == "removed" && c["name"] == tag).unwrap();
+    assert_eq!(removed["page"], json!(prj.pages[page].name));
 }
 
 #[test]

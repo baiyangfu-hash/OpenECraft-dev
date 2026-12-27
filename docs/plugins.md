@@ -128,8 +128,7 @@ as the parameter `charset` (the JSON of `accepts`; `interchange::charset_of`) an
 its names in them instead of its own. Import schemes and export
 profiles are library items (`import_scheme`, `export_profile`; `library/general/`): a library
 sync takes them from the company's master library (`set_library_master`, `sync_library`), and on
-the command line `import_into` and `export` also find one of the master library that the project lacks (the
-project's own of the same name wins). A folder of an older layout keeps them in its index until
+the command line `import_into` and `export` also find one of the master library that the project lacks (the project's of the same name, its own or one of its standards, wins). A standard of the project can hold them too. A folder of an older layout keeps them in its index until
 the next save.
 
 The drawing exports PDF, SVG, HTML, DXF and DWG take a revision marking of their own:
@@ -261,7 +260,10 @@ then those of the project (`Plugins::view_of` finds one by name); a name already
 left out. `list_views` lists them and `run_view` shows one group of a view: the groups below
 it, each with its `path` and its number of objects, and the objects directly in it (from
 `offset`, at most `limit`). A `path` given as `group` shows that group. An external plugin
-declares them with `views` in its answer to `describe`.
+declares them with `views` in its answer to `describe`. A view marked `working_section` is a
+working section of the project (`openecraft_core::working_sections`): an exporter that takes the
+parameter `exporters::WORKING_SECTION` and gets its pages from `exporters::selected_pages` can be
+limited to one.
 
 A **device model** tells the simulation what a placed symbol is in the circuit: the
 paths between its connection points (contacts, loads, sources) and what moves its
@@ -311,8 +313,8 @@ my_plugin/
 
 The folders containing plugin folders are given in the environment variable
 `OPENECRAFT_PLUGINS` (separated like `PATH`) for the editor and the command line, or
-with `openecraft-cli --plugins <folder>`. External plugins need processes and are not
-available in the browser.
+with `openecraft-cli --plugins <folder>`. Plugins that are programs are not
+available in the browser, [WASM plugins](#wasm-plugins) are.
 
 ### Install, update and uninstall
 
@@ -334,16 +336,48 @@ openecraft-cli plugin uninstall my_plugin
   higher one, without an id for all plugins; `--check true` only asks. A folder or an archive counts as newer when the
   `version` in its `plugin.json` differs.
 - **Safety.** Installing starts nothing of the plugin: its files are copied, without hooks and submodules, and its
-  `plugin.json` is read. From the next start on it runs with the rights of the user: install only plugins you trust.
+  `plugin.json` is read. Once you trust it ([Trust](#trust)) it is loaded: a program runs with the rights of
+  the user, a [WASM plugin](#wasm-plugins) in a sandbox.
   An id that is not snake_case, a path that leaves the source, a symbolic link and an address with a password are
   refused. An AI agent (MCP) can list the installed plugins, not change them.
 - **Files.** An update replaces the whole folder of the plugin: it must not keep data of its own there. The folder is
   `plugins` in the data folder of this computer (Windows: `%LOCALAPPDATA%\OpenECraft\data`), or the one in the
   environment variable `OPENECRAFT_INSTALLED_PLUGINS`.
 
-The tools are also called `plugin_install`, `plugin_list`, `plugin_update` and `plugin_uninstall`.
+The tools are also called `plugin_install`, `plugin_list`, `plugin_update`, `plugin_uninstall` and `plugin_trust`.
 
 The Plugins pane of the editor does the same: type the source and choose Install, Check for updates shows a button for each newer version, and Uninstall removes a plugin. A plugin just installed starts with Load plugin or at the next start; an update of a loaded plugin loads the new version at once.
+
+### Trust
+
+An external plugin that is a program has all your rights: it can read, change and send all files you have access to. The
+command line therefore loads no external plugin before you said that you trust it. Until then a note names the plugin, and everything else works
+as usual:
+
+```bash
+openecraft-cli plugin trust my_plugin
+openecraft-cli plugin trust my_plugin --digest <digest>
+openecraft-cli plugin trust my_plugin --digest <digest> --decline
+```
+
+The first line shows the plugin without starting it: who it says its author is, where it came from, the command line it
+starts, what it may do, the key that signed it and its digest. The second trusts these files, the third declines them; a
+plugin declined is not asked about again. The answer can be changed the same way. A [WASM plugin](#wasm-plugins) needs an
+answer too, but it starts no program: it runs in a sandbox without files and network, and the question shows which of its
+`capabilities` it declares: to read the open project, to change it too, or neither.
+
+- **The answer is for the digest**, that is for the names and contents of all files: after an update or any other change the
+  command line asks again.
+- **`--plugins <folder>`** counts as the answer for that one command, which suits a plugin you are developing. The folders of
+  `OPENECRAFT_PLUGINS` and the installed plugins need an answer.
+- **Where it is kept:** in `trusted-plugins.json` in the data folder of this computer, never in a project.
+- **An AI agent (MCP)** can neither answer nor name a file in the folders of the plugins or the file of the answers,
+  whatever `OPENECRAFT_MCP_ROOT` says. An agent that runs commands on this computer by itself is not held back by this.
+
+The editor asks in a window when it starts or when you load a plugin, with the same facts; its buttons take a click only after
+a second. The answers are the same file, so a plugin trusted in the editor also runs on the command line. The Plugins pane
+lists the plugins not started: **Answer…** opens the question again, also after a no, and **Do not trust any more** takes a
+loaded plugin out. The AI assistant and other agents connected to the editor can neither answer nor open the question.
 
 ### API versions
 
@@ -376,13 +410,44 @@ commit `plugin.sig.json` and set the version tag. A working copy with other line
 that signature itself.
 
 A plugin whose files do not match its signature is not loaded, and a signed plugin whose files change while it is loaded
-stops until it is loaded again; so it must not write into its own folder. Symbolic links cannot be signed. An unsigned
-plugin is loaded as before. An AI agent (MCP) can neither make keys nor sign.
+stops until it is loaded again; so it must not write into its own folder. Symbolic links cannot be signed. A signature
+alone does not make a plugin trusted. An AI agent (MCP) can neither make keys nor sign.
 
 The first entry of `run`, also of a PLC gateway, is the program. Given by a relative path (`bin/tool`) it must be a file in
 the folder of the plugin, or the plugin is not loaded; `..` does not lead out of it. A bare name (`python3`) is searched in
 `PATH`, and an absolute path is taken as it is: both lie outside the plugin, so its signature says nothing about them.
 `plugin sign` refuses a command line with a relative path that contains `..`.
+
+### Plugins of a company
+
+A company chooses plugins for all its computers in the file `plugins.json` beside the settings file that
+`OPENECRAFT_COMPANY_SETTINGS` names. They are installed and start without a question:
+
+```json
+{
+  "plugins": [
+    { "id": "house_rules", "source": "https://github.com/acme/openecraft-plugins", "folder": "house_rules", "version": "1.4" },
+    { "id": "sap_export", "source": "plugins/sap_export", "digest": "<digest>" }
+  ],
+  "keys": [{ "name": "ACME", "key": "<public key>" }]
+}
+```
+
+- **`digest`** names exactly these files; `plugin trust <id>` shows the digest of an installed plugin. Without it an entry needs
+  the exact `version` of its `plugin.json` and the signature of one of the `keys`. Of a repository the tag of that version
+  (`1.4` or `v1.4`) is installed.
+- **`source`** is what `plugin install` takes, or a path from the folder of the file. Without it the plugin may start, but is
+  not installed by itself.
+- **The company decides:** another version of a plugin named here is refused, also a signed one, and the answer of the user does
+  not count for it. A plugin signed with one of the `keys` starts on every computer, also when it is not named.
+  The same holds for a WASM plugin loaded from a ZIP file, also for one kept from an earlier session: when its key
+  is withdrawn, or the company no longer names it, it asks at the next start and does not run before you said yes.
+- **When it is installed:** the editor does it beside the window after its start, the command line before a command that uses
+  plugins. A plugin that cannot be fetched within a minute gives a note; what is installed stays.
+- **When the file cannot be read** (the folder is away, or one entry is wrong), nothing of it counts: a note says so, and its
+  plugins ask like any other.
+- **Who may change it** is decided by the rights on the folder: whoever can write the file can start programs on every computer.
+  AI agents (MCP) cannot name it, and a project cannot hold such entries.
 
 ### Protocol
 
@@ -393,7 +458,7 @@ not installed, as on Windows, `python` is started instead). Every request
 has `"api": 2`, a `method` and `lang`, the code of the language the host writes its texts in (`en`, `de`, `fr`, …), for texts a plugin writes in the language of the user. An answer `{"error": "message"}` (or a non-zero exit
 code, with the message on stderr) is an error. An error answer may name its kind with an optional `code`, one of the codes of the [command line](command-line.md#error-codes-and-the-log-file) (`{"error": "No pump P9", "code": "not_found"}`); the host passes it on to the command line, the MCP server and the editor, and an unknown or missing code is `failed`. A Rust plugin names it with `openecraft_api::coded(ErrorKind::NotFound, message)`, a front end reads it with `openecraft_api::kind_of`; `API_VERSION` stays the same. `project` is the project as in a
 `.oec` file. A program that has not answered after 5 minutes is stopped and the request
-fails. Plugins run with the rights of the user: load only plugin folders you trust.
+fails. A program runs with the rights of the user, a [WASM plugin](#wasm-plugins) in a sandbox: load only plugin folders you trust.
 
 Requests also include `project_features`, an array advertising model support in the
 running host (`PROJECT_FEATURES` in `openecraft-api`); each is described with the data
@@ -770,6 +835,39 @@ automatic labels; new wires show labels by default.
 
 A complete example is in [`examples/plugins/page_notes`](../examples/plugins/page_notes). [`examples/plugins/measuring_points`](../examples/plugins/measuring_points) keeps records of its own, adds an operation and refuses a deletion.
 
+### WASM plugins
+
+A plugin can also be a WebAssembly module, which runs in a sandbox: it reaches no files, no network, no clock and no random numbers, only the requests it gets. It is one file for every operating system. Its `plugin.json` has `wasm` instead of `run`:
+
+```json
+{
+  "id": "my_plugin",
+  "name": "My plugin",
+  "version": "1.0",
+  "api": 2,
+  "wasm": "my_plugin.wasm",
+  "capabilities": ["read_project"]
+}
+```
+
+`wasm` is the name of a file in the plugin folder that ends in `.wasm`; a signature of the plugin covers it. The requests and answers are those of the protocol above. The module exports its `memory` and two functions: `oec_alloc(len: i32) -> i32` gives the address the host writes a request of `len` bytes to, `oec_request(address: i32, len: i32) -> i64` answers it with the address of the answer in the upper 32 bits and its length in the lower 32 bits. A module that imports anything, WASI included, is refused with the names it asks for. Every request gets a new instance, so nothing stays in memory from one to the next.
+
+`capabilities` names what the plugin may do:
+
+| Capability | Needed for |
+| --- | --- |
+| `read_project` | every entry whose request carries the project: checks, reports, report steps, exporters, panes, prompts, operations, `before_removal`, `report_source` and commands without `"needs_project": false` |
+| `edit_project` | commands with another `effect` than `read`, operations, `mergers` and events with `edits` |
+
+A plugin that describes an entry without the capability it needs is not loaded, nor is one with a capability the host does not know. A file to import is the one the user chose and needs no capability.
+
+- **`reads` is required** of every check, report and report step (`layout`, `parts`, `pages`, `rest`): the plugin gets only those parts of the project, and its result is kept until one of them, the language or the plugin changes.
+- **Limits:** a module of 16 MB, 3 GB of memory and 250 billion steps per request (counted, not timed: the result is the same on every computer), 30 billion for an event and 20 billion for `before_removal`. The sample reads a project of 5,000 pages with all drawings in 110 billion steps and 2 GB, without them in 24 billion and 0.4 GB. A request that reaches a limit fails with a message that names it and is not run again while it stays the same. Checks end when their run is cancelled, `before_removal` after 2 seconds.
+- **Not available:** `plc_gateways` and the `interval` of events.
+- The web editor loads WASM plugins only, from a file (Manage plugins › Load WASM plugin…): a ZIP archive with `plugin.json` and the module. It keeps them in the browser, and their checks run in a worker of the page. The desktop editor loads such a file too. Before it loads a plugin that is unsigned, or signed with a key nobody confirmed, the editor names its author, its signature and what it may do, and asks whether you trust it; its card names them too. A plugin you trusted is kept and not asked about again, another version of it is. An archive whose signature does not match its files is refused. A kept plugin that does not load any more stays kept until you remove it.
+
+A complete example with its source in Rust is in [`examples/plugins/wasm_sample`](../examples/plugins/wasm_sample).
+
 ### CAD drawing coordinates
 
 The CLI/MCP `import_dxf` and `import_dwg` tools return `source_bounds` (`min` and
@@ -866,6 +964,14 @@ next free tag and one core per connection for each pair of devices whose connect
 cable (the `connections` given, else those between devices of different locations that are in no harness), with
 `dry_run`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
+A line bundles one medium (`media` of `add_cable` and `set_cable`: `cable`, `conduit`, `pipe`, `hose` or
+`busbar`). The cores of a pipe or hose line carry hoses, by the `key` of `list_hoses`, and refuse an electrical
+connection, as a cable refuses a hose; a hose carried by a core takes the line's tag as its number (`-H1`, with
+the core, `-H1:2`, where the line has several). `cable_cores` reports a core on a connection of the other medium.
+A harness owns lines (D-AG26): its `lines` (IDs of lines) and its single `wires` (keys of connections no line carries)
+replace the `connections` of an older file, which are moved onto them when it is opened. `set_harness_line`
+(`harness`, `line`, `remove`) makes a line a member, so that the connections its cores carry are wires of the harness;
+`list_harnesses` lists its `lines`. A connection a core carries goes to a harness with its whole line.
 The number of a connection is on its definition points (placed points first: on a
 connection between two connection points the one nearer its source along the wires, else
 the lowest ID), never on its wires; the check `conflicting_definition_points` reports a
@@ -908,6 +1014,10 @@ Parts representing complete PLC modules use one `FunctionTemplate` per channel, 
 `set_plc_card` preserves authored channel addresses for metadata-only changes. Supplying `start_byte`, `output_byte`, `readdress:true`, or a Rockwell `slot` rebuilds addresses from configuration. An imported head description with empty ports and no configured bus keeps an empty port list; it does not acquire an inferred PROFINET interface.
 
 Racks are rows of their station (`racks` of a station in `get_plc_hardware`: number, slots, part). `set_rack` creates or changes one, `remove_rack` removes it and leaves its cards on the station without rack. A card refers to its rack by a hidden ID; `set_plc_card` takes the rack number of the card's station and creates the rack when the station has none of that number. `plc_hardware` reports a card on a rack its station lacks and a slot beyond the slots of its rack.
+
+The PLC structure (F10.1): `set_configuration_project` creates, renames or removes a configuration project, which groups stations for an exchange (`configurations` in `get_plc_hardware`); `set_station` takes it as `configuration`, by name, and a station refers to it by a hidden ID. `set_plc_card` sets the structure data of a card: `cpu` with its `cpu_name`, `bus_coupler`, `power_supply`, `bus_distributor` and `on_head` (placed on the head station of its rack; a head station is a card with the CPU or the bus coupler), and refuses a tag that is no PLC device (a PLC box of the schematic, a configured card or a device with a PLC part). `set_plc_subdevice` edits up to 12 subdevices of a card by index (name, position, start bytes, data lengths, safety addresses, type designation, index in file with its prefix `D/`, `R/`, `DAP/` or `M/`). The cards of a rack are listed in the order of its table (`cards` of a rack): `move_plc_card` puts one before another, `number_rack` numbers their slots in that order from `start` by `step`. Names of configuration projects and CPUs contain no period. `plc_hardware` reports a configuration project without a CPU on a main rack, a CPU without a name, a CPU name used twice, a card on a head station its rack lacks and subdevices without name or position or with an index or position used twice.
+
+PLC points and drives (F10.1): `set_plc_point` sets the function definition group of a PLC point (`group`: `io`, `power_supply`, `card_supply` or `variable`, the property `plc.function_group`) and the subdevice of its card it belongs to (`subdevice`, 1 to 12, `plc.subdevice`). A supply point (`power_supply`, `card_supply`) has no direction and gets no address: `get_plc_points` lists it with the kind `PS` or `CS`, and several of them may share one description. A card is addressed from its start byte, the points of a subdevice from the start bytes of the subdevice; those of a subdevice without start bytes count with the card (`readdress`). `set_drive` puts a function into a drive by name (`function.drive[1]` to `function.drive[64]`) or takes it out of one, and sets its device type (`function.drive_device_type`; a function without one shows that of its part, `part.drive_device_type`); `get_drives` lists the drives with their functions. `plc_hardware` reports a point that names a subdevice its card lacks.
 
 Address areas (`areas` of a module in `get_plc_hardware`, as `I0:16`: inputs or outputs, start byte, size in bits) are derived from the start bytes and the description of a card. `set_plc_card` takes `areas` to store them, which sets the start bytes too; a new start byte moves stored areas with it, and an empty text goes back to the derived ones. `plc_hardware` reports two cards of one address space whose areas share a bit. `terminal_strips_and_plc` reports a symbolic address used by more than one point of an address space, without regard to case.
 
@@ -1084,6 +1194,18 @@ macro box (the answer's `macro_box`), as when placing it in the editor; a page m
 inserted as a new page after `page` (the answer's `page`). `make_macro` returns the
 macro of items of a page (`ids`) or of the whole page with the symbol definitions,
 devices, cables and parts it uses, without changing the project.
+
+A macro may hold several representation types (`representations`): multi-line (its own
+items unless `representation` names another type), single-line, panel layout
+(`panel_2d`) and pre-planning. `insert_macro` places the one of the page: the
+single-line items on an overview page, the panel items on a mounting layout (into the
+enclosure it shows, the answer's `items`), the multi-line items on every other page;
+with `segment` instead of `page` it adds the planned devices to that pre-planning
+segment (the answer's `planned`). A page without its type in the macro takes the
+macro's own items; a mounting layout or a segment refuses it. The answer's
+`representation` names the type placed. `set_macro_representation` returns the macro
+with a type added from items of a page (`ids`), panel items of a mounting layout or the
+planned devices of a `segment`, without changing the project.
 
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
@@ -1332,6 +1454,12 @@ representation type (one of each with `first_only`); a placement refers to its f
 The property is also available through `get_properties` and property pickers;
 `set_properties` rejects attempts to freeze its computed value.
 
+Hosts advertising `function_io_points` also resolve `function.io_address[n]`, `function.io_description[n]` and
+`function.io_location[n]` (`n` from 1 to 128) at the main function and the overviews of a device: the address, the
+function text and the cross reference of its n-th I/O point by address. They are read-only and empty without such a
+point; `function.io_location[n]` keeps its link to the point. A symbol with all channels of a card on it shows the
+address and the comment of its n-th channel instead, without a location.
+
 ### Property paths and queries
 
 A property path names a property of an object: `device.rated_power` (full name), `rated_power` (short name within the object's kind), `device.supplementary[2]` (index) or `device.part.manufacturer` (`.part.` and `.device.` hops to the related part or device). A missing relation has no value; a name no property has is an error.
@@ -1364,6 +1492,8 @@ Suggestions while typing (roadmap 4.13): the command `suggest_translations` of `
 
 Placed property texts: the command `remove_placed_property` (`id`, `key`) of the built-in plugin `properties` removes the text of the key, every copy of it, and answers `removed` and `placed`; a key not placed at the symbol and a key another text of the symbol is docked to are refused. `get_page` lists the `placed_properties` of each symbol: `key`, `dx`, `dy`, `size`, `hidden` and `dock_to`. `place_property` and `remove_placed_property` ignore blanks around `key`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
+List properties: a `format` of `define_property` that begins with `each` defines a list (`each point in connection_points`, then `name: point.name` and further parts, one per line). `list_property_definitions` gives its `parts` (`null` for any other property), and `get_properties` a value for every part of every entry, `user.io[2].address`; those keys work in `place_property` too. The command `place_list_property` (`id`, `key`, optional `parts` and `distance` in mm, 5 when not given) places the texts of all entries beside a symbol, one row per entry and one column per part; it answers `added`, the keys of the new texts, and `placed`. A text placed already stays where it is. `eval_format` gives a list as lines of key and value. The additions are backwards compatible; `API_VERSION` is unchanged.
+
 Local overrides of placement schemes: a text changed at a symbol that uses a scheme (`place_property`, or moved or formatted in the text mode of the editor) is marked as user defined, and placing the scheme again (`apply_property_scheme` without `ids`, `edit_property_schemes`) keeps it. `apply_property_scheme` with `ids` replaces every text. The command `reset_placed_property` (`id`, `key`) takes the scheme's text of the key again; a key the scheme does not place is removed as by `remove_placed_property`. It answers `scheme`, `placed` and `user_defined`. `get_page` gives every symbol of a scheme its `scheme` and `user_defined`, and every entry of `placed_properties` its `user_defined`. A project with such a text is written in format 2026.12.21. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 Further placements: a symbol that shows a function drawn elsewhere (roadmap 2.19) has `placement_of`, the item id of the symbol of that function, in `get_page`; its `label` and `function_text` are those of the function. `update_symbol` with `label` or `function_text` and the property commands change the function, and are refused where it is drawn on a released page.
@@ -1376,19 +1506,19 @@ Plug counterparts (roadmap 2.21): a row of `project.plugs` may have `mate`, the 
 
 ### Ordered standards
 
-Hosts advertising `library_standards` keep `standards` in the project: `order` (the standards in front of General, the first that has a key wins), `kinds` (lists of single kinds), `pins` (by kind and key, the standard an item stays with) and `libraries` (by standard, its `plot_frame`, `macro`, `page_template` and `plot_style_table`). A plot frame, 3D macro, page template or the plot style table is looked up by its key in the standards of the list down to General, the project's own items. A project whose standards held items was written in file format 9, one without in format 8; since format 2026.12.22 every project is written in the newest format. A plugin that answers with a project keeps `standards` as it got it; fields and kinds the host does not know are kept too.
+Hosts advertising `library_standards` keep `standards` in the project: `order` (the standards in front of General, the first that has a key wins), `kinds` (lists of single kinds), `pins` (by kind and key, the standard an item stays with) and `libraries` (by standard, its `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (an object by the name of the report), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile` and `numbering_scheme`). A plot frame, 3D macro, page template, title block, report form (key: the name of the report), report scheme (key: `<report>/<name>`), report definition, global replacement table (`table`), labeling scheme, import scheme, export profile, numbering scheme (key: the kind it numbers) or the plot style table is looked up by its key in the standards of the list down to General, the project's own items. A project whose standards held items was written in file format 9, one without in format 8; since format 2026.12.22 every project is written in the newest format. A plugin that answers with a project keeps `standards` as it got it; fields and kinds the host does not know are kept too.
 
 `adopt_us_conventions` (plugin `standards`) takes up the US conventions in one step: the project property `project.units` becomes `in` (lengths, coordinates and new dimensions in inches), `nfpa` goes in front of the standards and `Tabloid ladder (NFPA)` becomes the default frame of the pages that choose none; it answers with `units`, `default_frame` and `standards`.
 
-The built-in plugin `standards` has the commands `list_standards`, `set_standards` (`order`, `kind`), `copy_library_item`, `remove_library_item`, `pin_library_item` (an empty `standard` takes the pin back; refused when there is none) and `resolve_library_item` (`kind`, `key`). `set_library_master` (`folder`; empty takes it back) sets the master library of General, a folder of the company that `sync_library` takes as its `source` when none is named and the editor compares with when the project is opened (`masters` of `list_standards`). `set_library_follow` (`mode`: `offer` or `apply`; `followed` of `list_standards`) sets how the project follows that master: with `apply` the editor takes the items newer in the master without asking, as one undo step, when the project is opened and on *Synchronize library…*, and offers only the rest (never a new item, one changed on both sides, a newer project copy or a pinned item); refused without a master library, and taking the master back takes the mode with it. `set_standards` and `remove_library_item` are refused, naming the pages, when a plot frame the pages use would no longer be found. Editing or deleting an item a standard shadows is refused by `set_frame`, `delete_frame`, `save_page_template`, `delete_page_template`, `save_panel_macro` and `import_plot_styles`; `list_page_templates` gives `standard` (the standard a template comes from) and counts a template as `builtin` only while no standard has it; `parts_company_forms` leaves out the plot frames a standard shadows and lists them in `shadowed`. The check `standards` lists the plot frames of the pages taken from a standard further down the list than the first that has their kind. Names of standards are lower-cased and hold letters, digits, `_`, `-` and `.` only; names in a project file are normalised the same way when it is read (`general` is General: its items in `libraries` are left out). `copy_library_item` copies only into a standard of the kind's list. A shared project goes to format 9 on the project server only while no other session has it open (the save is refused until they close), since sessions of older builds would not notice the change. The additions are backwards compatible; `API_VERSION` is unchanged.
+The built-in plugin `standards` has the commands `list_standards`, `set_standards` (`order`, `kind`), `copy_library_item`, `remove_library_item`, `pin_library_item` (an empty `standard` takes the pin back; refused when there is none) and `resolve_library_item` (`kind`, `key`). `set_library_master` (`folder`; empty takes it back) sets the master library of General, a folder of the company that `sync_library` takes as its `source` when none is named and the editor compares with when the project is opened (`masters` of `list_standards`). `set_library_follow` (`mode`: `offer` or `apply`; `followed` of `list_standards`) sets how the project follows that master: with `apply` the editor takes the items newer in the master without asking, as one undo step, when the project is opened and on *Synchronize library…*, and offers only the rest (never a new item, one changed on both sides, a newer project copy or a pinned item); refused without a master library, and taking the master back takes the mode with it. `list_standards` names the kinds a standard can hold in `can_hold` and those that stay General's in `general_only` (`kinds` and `reason`). `set_standards`, `pin_library_item`, `copy_library_item` and `remove_library_item` answer with `changed`: the plot frames, title blocks, report forms, report schemes and report definitions, the global replacement tables the formats name, the labeling scheme chosen and the numbering schemes of the kinds whose items keep a number that differ after the change (`kind`, `key`, `from` and `to`: the standards, null for a built-in item), their `pages`, which of these are `released` and their `report_blocks`; released pages change too. `set_standards` and `remove_library_item` are refused, naming the pages, when a plot frame, a title block, a report scheme or a report definition the pages (or report blocks) use would no longer be found (a title block with the name of a built-in one falls back to that; a report without a form of its own shows all its columns), and when a format would lose its replacement table or the marking the labeling scheme chosen. Editing or deleting an item a standard shadows is refused by `set_frame`, `delete_frame`, `set_title_block`, `title_block_from_dxf`, `add_title_block_image`, `rename_title_block`, `delete_title_block`, `set_report_scheme`, `move_report_column`, `define_report`, `delete_report`, `save_page_template`, `delete_page_template`, `save_panel_macro`, `import_plot_styles`, `define_replacement_table` and `remove_replacement_table` (level `global`), `set_marking_scheme` (choosing it is not refused), `move_marking_column`, `set_import_scheme`, `remove_import_scheme`, `set_export_profile`, `remove_export_profile` and `set_numbering_scheme`; `list_page_templates` and `list_title_blocks` give `standard` (the standard an item comes from, null for a built-in one) and count an item as `builtin` only while no standard has it; `list_report_schemes`, `list_report_definitions`, `marking_schemes`, `list_import_schemes`, `list_export_profiles` and `list_numbering_schemes` give `standard` too; a property library that is loaded leaves out the replacement tables a standard shadows; `parts_company_forms` leaves out the plot frames, title blocks, report schemes and report definitions a standard shadows and lists them in `shadowed`. The check `standards` lists the plot frames, title blocks, report forms, report schemes and report definitions of the pages, the replacement tables of the formats, the labeling scheme chosen and the numbering schemes of the kinds whose items keep a number taken from a standard further down the list than the first that has their kind. Names of standards are lower-cased and hold letters, digits, `_`, `-` and `.` only; names in a project file are normalised the same way when it is read (`general` is General: its items in `libraries` are left out). `copy_library_item` copies only into a standard of the kind's list. A shared project goes to format 9 on the project server only while no other session has it open (the save is refused until they close), since sessions of older builds would not notice the change. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 ### Item numbers of the project
 
-The symbols and function definitions of the project keep an item number of their own (roadmap 3.7), by the numbering scheme of their kind (`list_numbering_schemes`): `number` of a symbol and of a function definition in the project file, left out when empty (a project that holds one is written in format 2026.12.21). `set_item_number` (plugin `numbering`; `kind` `symbol` or `function_definition`, `key`, `number`, empty takes it back) gives it in one undo step and refuses a number that does not fit the scheme, that another item of the kind has (for a function definition also a shipped one), or whose connection points segment (the fifth; `n` for any number) differs from the item's connection points; `list_item_numbers` (`kind`, optional) lists the items with their `number` (`null`: none). `list_function_definitions` and `define_function` show `number` (a shipped definition its derived one); a copy under another key (`from`) does not take the number of its base. The check `item_numbers` reports such numbers written into the files by hand. The additions are backwards compatible; `API_VERSION` is unchanged.
+The symbols and function definitions of the project keep an item number of their own (roadmap 3.7), by the numbering scheme of their kind (`list_numbering_schemes`): `number` of a symbol and of a function definition in the project file, left out when empty (a project that holds one is written in format 2026.12.21). `set_item_number` (plugin `numbering`; `kind` `symbol` or `function_definition`, `key`, `number`, empty takes it back) gives it in one undo step and refuses a number that does not fit the scheme, that another item of the kind has (for a function definition also a shipped one), or whose connection points segment (the fifth; `n` for any number) differs from the item's connection points; `set_numbering_scheme` (`kind`, `segments`: objects with `key`, `name` and `step`, or `remove`) gives the project a scheme of its own for one of the two kinds (`numbering_schemes` in the project file, left out when empty; the library kind `numbering_scheme`, which a standard can hold too), changes no number and answers with the items whose number does not fit (`misfits`), and the segment `points` of such a scheme is the one compared; `list_numbering_schemes` gives the schemes that apply in the open project with the standard they come from (`standard`; `null`: shipped); `list_item_numbers` (`kind`, optional) lists the items with their `number` (`null`: none). `list_function_definitions` and `define_function` show `number` (a shipped definition its derived one); a copy under another key (`from`) does not take the number of its base. The check `item_numbers` reports such numbers written into the files by hand. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 The command `edit_routing_path` (plugin `routing`; `enclosure`, `id`, and optionally `points`, `height`, `width`, `kind`, `classes`, `reserve`, `name`, `closed`, `length`) changes a routing path in one undo step (roadmap 2.27); what is not given stays, empty `classes` allow all. `closed` and `length` are new fields of a path in the project file, left out when they say nothing (they need format 2026.12.22, in which every project is written). The additions are backwards compatible; `API_VERSION` is unchanged.
 
-The commands `add_route_rule` (plugin `routing`; `wire` as `from|to`, `through` and `avoid` with IDs of cable ducts and routing paths, optionally `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) and `remove_route_rule` (`id`) change the ordered list of routing rules, one undo step each; `list_route_rules` gives the rules with their steps and problems (roadmap 2.27). The first rule has the highest priority. The check `route_rules` reports each step that is skipped. `route_rules` is a new field of the layout in the project file, left out when empty (it needs format 2026.12.22, in which every project is written): `{"id": 7, "applies_to": {"Wire": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Instead of `wire` a general rule has `potential` (a name), `class` (`power`, `control` or `signal`) or `all` (`cables` or `wires`), exactly one of them; `list_route_rules` gives the same key back, and the project file has `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` or `"Wires"` in `applies_to`. The additions are backwards compatible; `API_VERSION` is unchanged.
+The commands `add_route_rule` (plugin `routing`; `wire` as `from|to`, `through` and `avoid` with IDs of cable ducts and routing paths, optionally `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) and `remove_route_rule` (`id`) change the ordered list of routing rules, one undo step each; `list_route_rules` gives the rules with their steps and problems (roadmap 2.27). The first rule has the highest priority. The check `route_rules` reports each step that is skipped. `route_rules` is a new field of the layout in the project file, left out when empty (it needs format 2026.12.22, in which every project is written): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Instead of `wire` a general rule has `potential` (a name), `class` (`power`, `control` or `signal`) or `all` (`cables` or `wires`), exactly one of them; `list_route_rules` gives the same key back, and the project file has `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` or `"Wires"` in `applies_to`. Since format 2026.12.24 the list also holds how a route is laid by hand: a rule with the target `{"Route": "<route>"}` (which `{"Wire": …}` is still read as) whose steps are `{"point": {…}}` and `{"beside": {"route": …, "from": {…}, "to": {…}}}`. The layout field `controls` keeps only the layer and the stripped ends of a route; its older `points`, `slant_end` and `follow` are read and become such rules. The commands for routes keep their names, parameters and answers; `list_route_rules` gives these rules under the key `route`, and `edit_route_rule` refuses them. Such a rule may hold several `beside` steps, in order: the route runs beside each between its `from` and `to`, and the automatic routing lays the way between two of them; `follow_route` takes `stretch` (from 1) for a further one and answers the routes it follows further on under `further`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 The commands `add_door_crossing` (plugin `routing`; `enclosure`, `y`, and optionally `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` and what changes) and `remove_door_crossing` (`enclosure`, `id`) change the crossings of the door leaves, one undo step each; `list_door_crossings` gives them with their problems, which the check `door_crossings` reports too (roadmap 2.27). They are stored only: nothing is routed through them yet. `leaf` counts from 1 in the commands. `door_crossings` is a new field of an enclosure in the project file, left out when empty (it needs format 2026.12.22, in which every project is written), where `leaf` counts from 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
@@ -1398,8 +1528,9 @@ The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`,
 
 `list_library_items` (plugin `library`, read only) lists the library items of the project
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
-project folder writes as files of `library/`), each with `kind`, `key`, `id` and `hash`.
-`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`; another name is an error that
+project folder writes as files of `library/`), each with `standard` (`general`, or the
+standard of the project that holds it), `kind`, `key`, `id` and `hash`.
+`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`; another name is an error that
 lists these.
 
 `pin_library_revision` (`kind`, `key`; `unpin` takes it back) pins a library item at the
@@ -1408,6 +1539,16 @@ project's revision: `sync_library` and the *Synchronize library* dialog list it 
 refused. The pins are kept in `standards.revision_pins` (by kind, the IDs of the items, so that a
 pin follows a rename); `list_library_items` gives them as `revision_pins`. `unpin` also takes such an ID as `key`: the
 pin of an item that is gone is found by no key.
+
+A standard other than General has a master library of its own: `set_library_master`, `set_library_follow`,
+`sync_library` and `pin_library_revision` take `standard` (one the project names; General when left out). A sync
+is of one standard: it reads the files in `library/<standard>/` of its master, takes the same cases as General's,
+and changes neither the list, the pins nor the items of another standard. Its rows carry `standard` and are named
+`<standard>:<kind>:<key>` (`acme:title_block:Client`), also in `take`; General's names stay as they are. A new or
+renamed item after which the project would find an item it uses in another standard is not taken by default: its
+row has `moves` (`from`, `to`: the standards, null for a built-in item; `used_by`: the pages and report blocks,
+empty when the project as a whole uses it), and `take` with its name takes it. The answer has `changed`, as that
+of `set_standards`, and a take after which a page would no longer find its item is refused, naming the pages.
 
 The hash is the BLAKE3 hash, in 64 hex digits, of the item's content in a normal form: the
 `item` of its file as JSON without blanks, the keys of every object sorted by their UTF-8
@@ -1437,7 +1578,7 @@ its own. The other entries of a kind kept in its data file are still listed, wit
 their own file would have. The addition is backwards compatible; `API_VERSION` is unchanged.
 
 ```json
-{"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+{"items": [{"standard": "general", "kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
 ```
 
 ### Stored scripts

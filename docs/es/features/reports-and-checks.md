@@ -135,6 +135,18 @@ Cada uno es un paso de deshacer. El panel *Bloques de informes* muestra el mismo
 un bloque con el número de sus páginas y de las congeladas, y cada nivel tiene botones
 para generar de nuevo sus bloques y para eliminarlos.
 
+**Desactualizado y congelado**: un bloque de informes guarda un hash del informe del que se
+generaron sus páginas. Si el informe ha cambiado desde entonces, el panel muestra el bloque
+como *Desactualizado*, y `list_report_blocks` y `list_report_tree` como `out_of_date`, hasta
+que se genere de nuevo (`null`: su informe no está disponible). Generar es un paso de
+deshacer: las páginas que aún encajan conservan su identidad, nombre y lugar, otras se añaden
+o se quitan, y un informe sin cambios no da ningún paso. Las páginas dibujan las filas en su
+estado actual también cuando el bloque está desactualizado; solo los saltos de página son los
+antiguos. *Congelado* (`set_report_block name= frozen=true`) mantiene las páginas de un bloque
+como están ahora: ya no cambian con el proyecto y ningún comando las genera de nuevo hasta que
+el bloque se descongele. Un bloque que sigue el proyecto solo está desactualizado cuando sus
+páginas no pueden seguirlo.
+
 ## Formularios
 
 Los cajetines son listas de líneas, rectángulos, textos con marcadores de posición
@@ -175,7 +187,8 @@ QR** codifican un texto con marcadores de posición (p. ej. un enlace al proyect
 gestión documental con `{project}` y `{page}`). El cajetín de una página es el suyo
 propio, si no el de su tipo de página (*Cajetín por tipo de página*), el de su marco
 (p. ej. uno más estrecho para A4 vertical) o el predeterminado del proyecto.
-`{rev.status}`, `{rev.approved_by}` y `{rev.approved_date}` muestran el estado del flujo
+Un cajetín de una norma (*Normas* abajo) se lista con su norma y no se puede editar:
+cópielo para cambiarlo. `{rev.status}`, `{rev.approved_by}` y `{rev.approved_date}` muestran el estado del flujo
 de trabajo de revisiones y quién aprobó la última revisión.
 **Marcos de impresión**: fijan el papel, la distancia del marco al borde del papel
 (izquierda y derecha, arriba y abajo por separado si hace falta), las columnas y filas de
@@ -201,7 +214,7 @@ Sello*, `set_stamp`).
 **Biblioteca de la empresa**: los cajetines, los esquemas de informe, las definiciones de informe y los marcos
 propios del proyecto se publican en el servidor de artículos y se cargan en otros
 proyectos (*Cajetines › Biblioteca de la empresa*, `parts_company_forms` (`publish`);
-publicar requiere el derecho a editar catálogos); los marcos que tiene una norma del
+publicar requiere el derecho a editar catálogos); los marcos, cajetines, esquemas y definiciones de informe que tiene una norma del
 proyecto se dejan fuera de la carga y se nombran. Los formularios de informe eligen las
 columnas, su orden (comando `move_report_column` para los informes integrados), el
 encabezado y las filas por página de informe, la alineación de
@@ -233,6 +246,23 @@ proyecto, en un paso de deshacer, para cambiarla con `define_view`. La elección
 proyecto; donde la vista no existe, el panel muestra la integrada. Un panel toma de la vista el filtro, el orden, los
 grupos y la primera entrada (su campo de filtro); `leaf` da el título de las líneas de los paneles Dispositivos y
 Páginas, las líneas de los demás y las columnas del panel Mensajes quedan como están.
+**Secciones de trabajo**: una parte del proyecto con nombre, como filtro guardado. `define_working_section` guarda una
+con un nombre (`name`, snake_case), un título (`title`), lo que selecciona (`objects`: `page`, `device` o `cable`) y un filtro en el
+lenguaje de formatos (`filter`, `page.location = "+CAB1"`; vacío: todos), y cambia los valores indicados de una existente;
+`delete_working_section` elimina una. No guarda ninguna lista de objetos: el filtro se evalúa en cada uso.
+`list_working_sections` las lista con el número de sus objetos, sus páginas y las secciones con las que se solapan. En el
+editor, *Datos de proyecto › Informes › Secciones de trabajo* las muestra con el número de sus objetos y sus solapamientos, y crea,
+cambia o elimina una, cada vez en un solo paso de deshacer: *Vista previa* lista los objetos que selecciona el filtro, o dice por qué falla. Las
+exportaciones de páginas (PDF, HTML, SVG, imágenes, DXF, DWG, Visio) aceptan una como `working_section`, en la línea de comandos, por
+MCP, en un perfil de exportación y en la ventana de *Archivo › Exportar*: escriben las páginas de la sección, o
+aquellas en las que están dibujados sus dispositivos o cables. Una sección elegida en esa ventana vacía la
+página de un dibujo DXF o DWG; una página escrita después solo se exporta si la sección la contiene. La herramienta `report` también acepta una, igual que la
+ventana *Informes* para sus archivos CSV y Excel: el informe conserva las filas sobre una página, un dispositivo
+o un cable de la sección, sin sus filas de totales; la lista de conexiones conserva las que tienen un extremo en ella, o
+las de sus cables si es una sección de cables. La lista de materiales y los totales de cables suman solo los
+dispositivos y cables de la sección, sin el material del armario, del campo, de los mazos y del marcado. Un informe
+cuyas filas no tratan cada una de un solo objeto así (el resumen de potenciales, la lista de mangueras) se rechaza. Las secciones de trabajo no son las secciones numeradas de las
+páginas.
 **Formularios gráficos**: un formulario de informe del diagrama de bornes, de cables o
 de conectores o de la asignación PLC puede cambiar a su forma gráfica – la regleta
 dibujada con una caja por borne (los niveles marcados), soportes finales y tapas
@@ -333,11 +363,19 @@ de un punto definido como entrante en la primera página de su nombre o como sal
 entrantes, sea cual sea su flecha. Los puntos de interrupción sin contraparte y los símbolos no definidos los
 notifica la comprobación *Dispositivos y puntos de conexión*.
 
-**Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, macros 3D,
-plantillas de página y su tabla de estilos de trazado en una lista ordenada de normas
-delante de General (`set_standards`). La comprobación avisa cuando un marco que usan las
-páginas viene de una norma más abajo en la lista que la
-primera que tiene elementos de su tipo, para que no se tome por error un marco de una norma
+**Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, cajetines,
+formularios, esquemas y definiciones de informe, macros 3D, plantillas de página, su tabla de estilos de trazado, tablas de
+sustitución globales, esquemas de marcado, esquemas de importación y perfiles de exportación en una lista ordenada de normas
+delante de General (panel *Normas* o `set_standards`): con la norma del cliente delante, una página que nombra el
+cajetín `Client` se dibuja con el del cliente, también en el PDF, y una lista de materiales muestra las
+columnas del formulario del cliente. Los esquemas se encuentran por informe y nombre: `Compact` de la lista de
+dispositivos y `Compact` de la lista de materiales son dos. Una definición de informe que solo tiene una norma
+es un informe del proyecto. Los paneles *Formularios* y *Diseñador de informes* muestran los elementos de una
+norma con su nombre y de solo lectura: cree un nuevo esquema, o dé otro nombre a la definición, para
+cambiarlos. Un cambio de la lista cambia
+también las páginas liberadas; el comando las nombra. La comprobación avisa cuando un marco, un cajetín, un formulario, un esquema o una definición de informe que usan las páginas, una tabla de
+sustitución que nombra un formato o el esquema de marcado elegido viene de una norma más abajo en la lista que la
+primera que tiene elementos de su tipo, para que no se tome por error un elemento de una norma
 inferior; un elemento fijado a una norma (`pin_library_item`), también a General, es
 intencionado y no se notifica.
 

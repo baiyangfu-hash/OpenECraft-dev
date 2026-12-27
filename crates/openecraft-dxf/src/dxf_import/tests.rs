@@ -21,6 +21,8 @@ fn dxf(header: &str, blocks: &str, entities: &str) -> String {
 fn import(text: &str, fit: bool) -> (Project, DxfImport) {
     let mut prj = Project::default();
     let r = import_page(&mut prj, text, "Old drawing", 0, DxfOptions { fit, symbols: None }).unwrap();
+    let given = prj.numbering.given.last().unwrap();
+    assert_eq!((given.group.as_str(), given.scope.clone()), (openecraft_core::allocation::PAGE, prj.pages[1].id.to_string()), "its number is marked");
     (prj, r)
 }
 
@@ -115,6 +117,14 @@ fn exported_pages_come_back() {
     let (prj, r) = import(&text, true);
     assert!(r.lines > 50 && r.texts > 5, "{r:?}");
     assert!(prj.pages[r.page].texts.iter().any(|t| t.text.contains("-K1")));
+}
+
+#[test]
+fn a_text_keeps_its_width_factor() {
+    let (prj, r) = import(&dxf("", "", "0 TEXT\n10 0\n20 0\n40 3.5\n41 0.8\n1 Narrow\n0 TEXT\n10 0\n20 40\n40 3.5\n1 Usual\n0 MTEXT\n10 0\n20 60\n40 2.5\n41 50\n1 Framed"), false);
+    let factors: Vec<(&str, f32)> = prj.pages[r.page].texts.iter().map(|t| (t.text.as_str(), t.width_factor)).collect();
+    // 41 of a multiline text is the width of its frame.
+    assert_eq!(factors, [("Narrow", 0.8), ("Usual", 1.0), ("Framed", 1.0)]);
 }
 
 #[test]
@@ -571,7 +581,7 @@ fn the_drawing_of_a_symbol_opened_as_a_page_is_its_graphics_only() {
         letter: "M".into(),
         prims: vec![
             Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false, color: None, width: 0.0 },
-            Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: true, color: None },
+            Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: true, color: None, width: 0.0, dashed: false, paint: Default::default() },
             Prim::Field { kind: FieldKind::Tag, pos: p(1.0, 1.0), size: 2.0, anchor: Anchor::Left, angle: None },
             Prim::Image { name: "logo.png".into(), data: "QUJD".to_string().into(), corners: [p(0.0, 0.0), p(4.0, 0.0), p(4.0, 4.0), p(0.0, 4.0)] },
         ],
@@ -582,7 +592,7 @@ fn the_drawing_of_a_symbol_opened_as_a_page_is_its_graphics_only() {
         let mut prj = Project::default();
         let r = import_page(&mut prj, &crate::dxf::symbol_dxf(&u), "x", 0, DxfOptions { fit: false, symbols }).unwrap();
         assert_eq!((r.symbols, prj.symbols.len(), prj.devices.len()), (0, 0, 0), "the name of the symbol is no device");
-        assert_eq!((r.lines, r.texts), (1, 0), "neither markers nor settings");
+        assert_eq!((r.lines, r.texts), (1, 1), "no markers nor settings; the dynamic text shows its token");
         assert!(r.shapes > 1, "the filled circle");
     }
 }
@@ -593,4 +603,138 @@ fn a_turned_text_of_a_block_keeps_its_direction() {
     let mut prj = Project::default();
     import_page(&mut prj, &text, "x", 0, DxfOptions { fit: false, symbols: Some(AttMap::default()) }).unwrap();
     assert!(matches!(prj.symbols[0].prims[0], crate::symbols::Prim::Text { angle: Some(a), .. } if a == 90.0), "{:?}", prj.symbols[0].prims);
+}
+
+#[test]
+fn cad_hatches_come_back_as_filled_shapes() {
+    let text = dxf(
+        "",
+        "",
+        "0 HATCH\n2 SOLID\n70 1\n91 1\n92 7\n72 0\n73 1\n93 4\n10 0\n20 0\n10 10\n20 0\n10 10\n20 10\n10 0\n20 10\n97 0\n75 0\n76 1\n98 0\n\
+         0 HATCH\n2 SOLID\n70 1\n91 1\n92 0\n93 1\n72 2\n10 5\n20 5\n40 3\n50 0\n51 360\n73 1\n97 0\n75 0\n76 1\n98 0",
+    );
+    let (prj, r) = import(&text, false);
+    let shapes = prj.pages[r.page].graphics().shapes();
+    assert!(shapes.iter().any(|s| s.kind == ShapeKind::Polygon && s.fill && s.pts.len() == 4), "{shapes:?}");
+    assert!(shapes.iter().any(|s| s.kind == ShapeKind::Circle && s.fill), "{shapes:?}");
+}
+
+#[test]
+fn a_cad_hatch_of_an_ellipse_comes_back_as_a_filled_ellipse() {
+    let text = dxf(
+        "",
+        "",
+        "0 HATCH\n2 SOLID\n70 1\n91 1\n92 5\n93 1\n72 3\n10 -30.0\n20 88.0\n11 75.0\n21 -0.9\n40 0.25\n50 0\n51 360\n73 1\n97 0\n75 0\n76 1\n98 0",
+    );
+    let (prj, r) = import(&text, false);
+    let shapes = prj.pages[r.page].graphics().shapes();
+    assert!(shapes.iter().any(|s| s.kind == ShapeKind::Ellipse && s.fill), "{shapes:?}");
+}
+
+#[test]
+fn an_outline_and_the_hatch_of_its_boundary_are_one_filled_shape() {
+    let text = dxf(
+        "",
+        "",
+        "0 ELLIPSE\n8 0\n10 -30.0\n20 88.0\n11 75.0\n21 -0.9\n40 0.25\n41 0\n42 6.2831853\n\
+         0 HATCH\n2 SOLID\n70 1\n91 1\n92 5\n93 1\n72 3\n10 -30.0\n20 88.0\n11 75.0\n21 -0.9\n40 0.25\n50 0\n51 360\n73 1\n97 0\n75 0\n76 1\n98 0",
+    );
+    let (prj, r) = import(&text, false);
+    let shapes = prj.pages[r.page].graphics().shapes();
+    let ellipses: Vec<_> = shapes.iter().filter(|s| s.kind == ShapeKind::Ellipse).collect();
+    assert_eq!(ellipses.len(), 1, "{shapes:?}");
+    assert!(ellipses[0].fill);
+}
+
+/// The shapes of the page imported from a drawing with these entities.
+fn page_shapes(entities: &str) -> Vec<Shape> {
+    let (prj, r) = import(&dxf("", "", entities), false);
+    prj.pages[r.page].graphics().shapes().to_vec()
+}
+
+const ROUNDED: &str = "10 0\n20 0\n42 0\n10 15\n20 0\n42 0.41421356\n10 20\n20 5\n42 0\n10 20\n20 14\n42 0\n10 0\n20 14\n42 0";
+
+#[test]
+fn a_rounded_outline_is_one_polygon_on_the_page_and_merges_with_its_hatch() {
+    let outline = format!("0 LWPOLYLINE\n90 5\n70 1\n{ROUNDED}");
+    let shapes = page_shapes(&outline);
+    assert!(matches!(shapes.as_slice(), [s] if s.kind == ShapeKind::Polygon && !s.fill && s.pts.len() > 5), "{shapes:?}");
+    let shapes = page_shapes(&format!("{outline}\n0 HATCH\n62 5\n2 SOLID\n70 1\n91 1\n92 2\n72 1\n73 1\n93 5\n{ROUNDED}\n97 0\n75 0\n76 1\n98 0"));
+    assert!(matches!(shapes.as_slice(), [s] if s.kind == ShapeKind::Polygon && s.fill && s.color == Some([0, 0, 255])), "{shapes:?}");
+}
+
+#[test]
+fn shapes_and_texts_of_a_page_keep_their_own_colour() {
+    let text = dxf(
+        "",
+        "",
+        "0 LINE\n62 1\n10 0\n20 0\n11 10\n21 0\n0 CIRCLE\n420 1122867\n10 5\n20 5\n40 3\n0 LINE\n10 0\n20 9\n11 10\n21 9\n\
+         0 LINE\n62 255\n10 0\n20 12\n11 10\n21 12\n0 TEXT\n62 3\n10 0\n20 20\n40 3\n1 Green",
+    );
+    let (prj, r) = import(&text, false);
+    let colours: Vec<_> = prj.pages[r.page].graphics().shapes().iter().map(|s| s.color).collect();
+    // By layer and white (invisible on the page) take the colour of the layer.
+    assert_eq!(colours, [Some([255, 0, 0]), Some([17, 34, 51]), None, None]);
+    assert_eq!(prj.pages[r.page].texts[0].color, Some([0, 255, 0]));
+}
+
+#[test]
+fn an_outline_drawn_over_a_hatch_stays_on_the_page() {
+    let hatch = "0 HATCH\n62 5\n2 SOLID\n70 1\n91 1\n92 1\n93 1\n72 2\n10 5\n20 5\n40 3\n50 0\n51 360\n73 1\n97 0\n75 0\n76 1\n98 0";
+    let shapes = page_shapes(&format!("{hatch}\n0 CIRCLE\n62 1\n10 5\n20 5\n40 3"));
+    let looks: Vec<_> = shapes.iter().map(|s| (s.fill, s.color)).collect();
+    assert_eq!(looks, [(true, Some([0, 0, 255])), (false, Some([255, 0, 0]))]);
+}
+
+#[test]
+fn shapes_of_a_page_keep_their_own_line_width() {
+    // 370 in 1/100 mm; by layer (-1) and none are the normal line. The scale of the page does not change it.
+    let entities = "0 LINE\n370 50\n10 0\n20 0\n11 5000\n21 0\n0 LINE\n370 -1\n10 0\n20 9\n11 10\n21 9\n0 LINE\n10 0\n20 12\n11 10\n21 12";
+    for fit in [false, true] {
+        let (prj, r) = import(&dxf("", "", entities), fit);
+        let widths: Vec<_> = prj.pages[r.page].graphics().shapes().iter().map(|s| s.width).collect();
+        assert_eq!(widths, [0.5, 0.0, 0.0], "fit: {fit}");
+    }
+    // The hatch over an outline takes the width of the outline.
+    let shapes = page_shapes(
+        "0 CIRCLE\n370 70\n10 5\n20 5\n40 3\n\
+         0 HATCH\n62 5\n2 SOLID\n70 1\n91 1\n92 1\n93 1\n72 2\n10 5\n20 5\n40 3\n50 0\n51 360\n73 1\n97 0\n75 0\n76 1\n98 0",
+    );
+    assert!(matches!(shapes.as_slice(), [s] if s.fill && s.width == 0.7), "{shapes:?}");
+}
+
+#[test]
+fn a_drawing_is_placed_on_an_open_page_at_the_scale_chosen_with_its_layers() {
+    let text = dxf("9 $INSUNITS\n70 5", "", "0 LINE\n8 PLAN\n10 0\n20 0\n11 100\n21 50\n0 CIRCLE\n8 0\n10 50\n20 25\n40 5\n0 TEXT\n8 PLAN\n10 0\n20 0\n40 0.5\n1 Pump");
+    let mut prj = demo_project();
+    let before = prj.clone();
+    let d = DrawingClip::read(&prj, &text).unwrap();
+    assert_eq!(prj, before, "reading changes nothing");
+    // Centimetres, larger than any page and not scaled down.
+    assert!(near(d.size, p(1000.0, 500.0)), "{:?}", d.size);
+    let clip = d.into_clip(0.1, ("Mine", ""));
+    let (pages, at) = (prj.pages.len(), p(40.0, 60.0));
+    let ids = crate::ops::paste(&mut prj, 0, &clip, at);
+    assert_eq!((prj.pages.len(), ids.len()), (pages, 3));
+    let graphics = prj.pages[0].graphics();
+    let shapes: Vec<_> = graphics.shapes().iter().filter(|s| ids.contains(&s.id)).collect();
+    // The top left corner of the drawing lies at the click, give or take the grid.
+    assert!(shapes[0].a.dist(at + p(0.0, 50.0)) <= crate::geom::GRID && near(shapes[0].b - shapes[0].a, p(100.0, -50.0)), "{:?}", shapes[0]);
+    assert!((shapes[1].a.dist(shapes[1].b) - 5.0).abs() < 0.01);
+    assert_eq!((shapes[0].layer.as_str(), shapes[1].layer.as_str()), ("PLAN", "Mine"));
+    let t = prj.pages[0].texts.iter().find(|t| ids.contains(&t.id)).unwrap();
+    assert_eq!((t.text.as_str(), t.layer.as_str()), ("Pump", "PLAN"));
+    assert!((t.size - 0.5).abs() < 0.01);
+    // A second one takes the layer that is there now.
+    crate::ops::paste(&mut prj, 0, &clip, at);
+    assert_eq!(prj.layers.iter().filter(|l| l.name == "PLAN").count(), 1);
+    assert!(DrawingClip::read(&prj, "no drawing").is_err());
+}
+
+#[test]
+fn a_small_text_of_a_drawing_that_is_enlarged_keeps_its_height_to_the_rest() {
+    let text = dxf("9 $INSUNITS\n70 4", "", "0 LINE\n8 0\n10 0\n20 0\n11 10\n21 5\n0 TEXT\n8 0\n10 0\n20 0\n40 0.2\n1 Pump");
+    let clip = DrawingClip::read(&Project::default(), &text).unwrap().into_clip(20.0, ("", ""));
+    assert!((clip.texts[0].size - 4.0).abs() < 0.01, "{}", clip.texts[0].size);
+    assert!(near(clip.shapes[0].b - clip.shapes[0].a, p(200.0, -100.0)), "{:?}", clip.shapes[0]);
 }
