@@ -840,7 +840,9 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
     let cuts = panel::cut_pieces(prj);
     // Totals per currency: prices in different currencies are never added up.
     let mut sums: BTreeMap<String, (f32, bool)> = BTreeMap::new();
-    for (i, (part, BomGroup { qty, used: tags, components })) in groups.iter().enumerate() {
+    for (pos, part) in crate::bill::positions(prj, groups.keys()) {
+        let BomGroup { qty, used: tags, components } = &groups[part];
+        let below = |k: usize| if pos.is_empty() { String::new() } else { format!("{pos}.{k}") };
         let pd = openecraft_core::parts::find_part(prj, None, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
             description: "(part not in project – synchronize parts)".into(),
             ..Default::default()
@@ -858,7 +860,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         let cells = part_cells(&pd);
         t.push(
             [vec![
-                (i + 1).to_string(),
+                pos.clone(),
                 uncertain(if qty.fract() == 0.0 { format!("{qty:.0}") } else { format!("{qty:.2}") }, *qty == 0.0),
                 pd.quantity_unit.clone(),
                 part.clone(),
@@ -878,7 +880,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
             let cells = part_cells(&sd);
             t.push(
                 [vec![
-                    format!("{}.{}", i + 1, k + 1),
+                    below(k + 1),
                     uncertain(if n.fract() == 0.0 { format!("{n:.0}") } else { format!("{n:.2}") }, *qty == 0.0),
                     sd.quantity_unit.clone(),
                     sub.clone(),
@@ -894,10 +896,10 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         }
         // Rails, ducts and busbars: the pieces to cut from it, per enclosure (no part
         // number: the material is the row above).
-        for (k, (_, enclosure, length, n)) in cuts.iter().filter(|c| &c.0 == part).enumerate() {
+        for (k, (_, enclosure, length, n)) in cuts.iter().filter(|c| c.0 == *part).enumerate() {
             t.push(
                 [vec![
-                    format!("{}.{}", i + 1, first_cut + k),
+                    below(first_cut + k),
                     n.to_string(),
                     tr("pcs").to_string(),
                     String::new(),
@@ -1055,7 +1057,10 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
         (tr_const!("Conductor kind"), 0.5),
         (tr_const!("External wired"), 2.0),
         (tr_const!("Internal wired"), 2.0),
+        (tr_const!("PLC address"), 0.8),
     ]);
+    let columns = t.headers.len();
+    let addresses = addresses_by_net(prj, nl);
     use openecraft_core::strips::ElementKind;
     let mut phases = None;
     for strip in openecraft_core::strips::strip_tags(prj) {
@@ -1066,7 +1071,7 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
         for e in openecraft_core::strips::strip_layout(prj, &strip) {
             let accessory = |title: &str| {
                 let mut v = vec![strip.clone(), title.to_string(), String::new(), String::new(), e.part.clone()];
-                v.resize(13, String::new());
+                v.resize(columns, String::new());
                 v
             };
             match &e.kind {
@@ -1080,7 +1085,8 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
                         let level = if e.levels.is_empty() { String::new() } else { r.level.to_string() };
                         let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
                         let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, conns, &strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
-                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired], target);
+                        let address = target.map(|(_, id)| address_at(&addresses, nl, id)).unwrap_or_default();
+                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired, address], target);
                     }
                 }
                 ElementKind::EndBracket => t.push(accessory(tr("End bracket")), None),
@@ -1091,12 +1097,42 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
         for j in strip_jumpers {
             let level = if j.level > 1 { j.level.to_string() } else { String::new() };
             let mut row = vec![strip.clone(), openecraft_core::strips::jumper_kind_title(j.kind).into(), level, j.number.to_string(), j.part.clone(), j.length_text(), String::new(), j.broken_text(), j.span_text()];
-            row.resize(13, String::new());
+            row.resize(columns, String::new());
             t.push(row, None);
         }
     }
     t
 }
+
+/// The addresses of the PLC points on each net of `nl` (potentials joined through terminals and
+/// plugs), so what lies behind a terminal or pin there: several joined by a comma. The nets of
+/// supply potentials name none, also where a channel lands there with its common.
+pub(crate) fn addresses_by_net(prj: &Project, nl: &Netlist) -> std::collections::HashMap<usize, String> {
+    use openecraft_core::model::potentials::PotentialKind as K;
+    let mut found: std::collections::HashMap<usize, Vec<String>> = std::collections::HashMap::new();
+    for p in openecraft_core::plc::points(prj, nl).into_iter().filter(|p| !p.address.trim().is_empty()) {
+        let s = &prj.pages[p.page].symbols[p.sym];
+        let Some(def) = prj.symbol(&s.sym) else { continue };
+        let pins = match p.channel_index {
+            Some(i) => openecraft_core::plc::channels::definitions(prj, p.id).get(i).map(|c| c.signal_pin.map_or_else(|| c.pins.clone(), |pin| vec![pin])).unwrap_or_default(),
+            None => vec![def.plc_channel.as_ref().and_then(|c| c.signal_terminal()).and_then(|t| def.pins.iter().position(|q| q.label == t)).unwrap_or(0)],
+        };
+        for net in pins.iter().filter_map(|pin| nl.pin_net.get(&(p.id, *pin))) {
+            let kind = nl.nets[*net].named.then(|| openecraft_core::potentials::net_kind(prj, &nl.nets[*net].name));
+            let list = found.entry(*net).or_default();
+            if !matches!(kind, Some(K::L | K::N | K::Pe | K::DcPlus | K::DcMinus)) && !list.contains(&p.address) {
+                list.push(p.address.clone());
+            }
+        }
+    }
+    found.into_iter().filter(|(_, list)| !list.is_empty()).map(|(net, list)| (net, list.join(", "))).collect()
+}
+
+/// The PLC address behind the terminal or pin symbol `id` ([`addresses_by_net`]).
+fn address_at(addresses: &std::collections::HashMap<usize, String>, nl: &Netlist, id: u64) -> String {
+    nl.pin_net.get(&(id, 0)).and_then(|n| addresses.get(n)).cloned().unwrap_or_default()
+}
+
 fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Plug"), 0.8),
@@ -1106,11 +1142,14 @@ fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
         (tr_const!("Potential"), 1.0),
         (tr_const!("Location"), 0.8),
         (tr_const!("Function text"), 1.6),
+        (tr_const!("PLC address"), 0.8),
     ]);
+    let addresses = addresses_by_net(prj, nl);
     for plug in openecraft_core::plugs::plug_tags(prj) {
         for r in openecraft_core::plugs::rows(prj, &plug, nl, open) {
             let target = r.pins.first().map(|p| (p.page, p.id));
-            t.push(vec![plug.clone(), r.label, r.socket, r.pin, r.potential, r.location, r.function_text], target);
+            let address = target.map(|(_, id)| address_at(&addresses, nl, id)).unwrap_or_default();
+            t.push(vec![plug.clone(), r.label, r.socket, r.pin, r.potential, r.location, r.function_text, address], target);
         }
     }
     t

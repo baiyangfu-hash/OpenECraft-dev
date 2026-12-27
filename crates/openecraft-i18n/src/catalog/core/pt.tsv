@@ -759,7 +759,6 @@ Flow switch NO (NFPA)	Chave de fluxo NA (NFPA)
 Fluid	Fluido
 Fluid component	Componente de fluido
 Fluid port connected to an electrical connection point: {}	Porta de fluido conectada a um ponto de conexão elétrico: {}
-Fluid power	Tecnologia de fluidos
 Fluid power (ISO 1219)	Tecnologia de fluidos (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Fluídica e elétrica em um só projeto: esquema pneumático com unidade de conservação, terminal de válvulas, válvulas 5/2, reguladores de vazão e cilindros; bobinas e chaves fim de curso estão vinculadas às válvulas e aos cilindros.
 Fluid power and process	Tecnologia de fluidos e de processos
@@ -1540,7 +1539,6 @@ PV strings	Strings fotovoltaicas
 Page / column (3.4.1)	Página / coluna (3.4.1)
 Page designation	Designação da página
 Page designation (=A1+CAB1&EFS)	Designação da página (=A1+CAB1&EFS)
-Page name	Nome da página
 Page number	Número da página
 Page numbers used more than once	Números de página usados mais de uma vez
 Page order	Ordem das páginas

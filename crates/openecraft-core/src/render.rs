@@ -81,6 +81,10 @@ mod item_labels;
 pub use item_labels::{item_labels, ItemLabelKind, PlacedItemLabel};
 
 mod contact_cross;
+mod contact_rows;
+mod contact_table;
+pub use contact_rows::contact_image_origin;
+pub use references::shows_contact_image;
 mod interruption;
 pub mod jumps;
 mod part_picture;
@@ -199,7 +203,7 @@ fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
                     draw_report(d, &t, &frame);
                 }
             }
-            None => draw_missing_report(d, kind, &frame, an.behind),
+            None => draw_missing_report(d, kind, &frame, an.behind && an.reports().iter().any(|r| r.name == kind.as_str())),
         },
         PageKind::Mounting(id) => draw_mounting_page(d, prj, id, page.mounting_face, &frame),
         PageKind::Drilling(id) => drilling::draw_page(d, prj, id, &frame),
@@ -1635,7 +1639,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
 
     // Contact image (mirror) of coils and other main functions
     if let Some(image) = contact_image(prj, idx, page_i, def, s).filter(|_| xrefs) {
-        draw_contact_image(d, prj, export, s.contact_text.as_ref(), &image, text_ink);
+        contact_rows::draw_contact_image(d, prj, export, s.contact_text.as_ref(), &image, text_ink);
     }
 }
 
@@ -1653,24 +1657,6 @@ pub fn pin_label_at(def: &SymbolDef, s: &SymbolInst, i: usize) -> (P, Anchor, VA
     } else {
         (p(q.x - dlt.x.signum() * 1.1, q.y - 0.5), Anchor::Center, VAnchor::Bottom)
     }
-}
-
-/// Area of the designation of the first connection point (to pick and drag it).
-pub fn pin_label_bounds(def: &SymbolDef, s: &SymbolInst) -> Option<R> {
-    let label = s.pins.first().filter(|l| !l.is_empty() && def.show_pin_labels && !def.pins.is_empty())?;
-    let (q, h, v) = pin_label_at(def, s, 0);
-    let (w, ht) = (text::est_width(label, SMALL_SIZE), SMALL_SIZE * crate::text_height::EM);
-    let x0 = match h {
-        Anchor::Left => q.x,
-        Anchor::Center => q.x - w / 2.0,
-        Anchor::Right => q.x - w,
-    };
-    let y0 = match v {
-        VAnchor::Top => q.y,
-        VAnchor::Middle => q.y - ht / 2.0,
-        VAnchor::Bottom => q.y - ht,
-    };
-    Some(R::from_points(p(x0, y0), p(x0 + w, y0 + ht)))
 }
 
 /// The tag of a symbol is not written: a terminal or plug pin continuing its strip or
@@ -1957,7 +1943,7 @@ pub fn tag_block_baseline(prj: &Project, idx: &Index, page_i: usize, def: &Symbo
 
 /// The baseline of the first text of the contact image `image` of `s`.
 pub fn contact_image_baseline(prj: &Project, s: &SymbolInst, image: &ContactImage) -> Option<(P, f32)> {
-    readability::first_baseline(|d| draw_contact_image(d, prj, false, s.contact_text.as_ref(), image, Ink::Text))
+    readability::first_baseline(|d| contact_rows::draw_contact_image(d, prj, false, s.contact_text.as_ref(), image, Ink::Text))
 }
 
 /// Approximate area of the tag block (tag, function text and cross references) of a
@@ -2005,18 +1991,6 @@ pub fn props_bounds(prj: &Project, page_i: usize, s: &SymbolInst, def: Option<&S
             }
         })
         .collect()
-}
-
-/// Area of a placed property text.
-pub fn prop_bounds(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> R {
-    let symbols = prj.symbol_table();
-    let def = symbols.get(&s.sym);
-    let bounds = |s: &SymbolInst, i: usize| props_bounds(prj, page_i, s, def.as_deref()).into_iter().nth(i);
-    match s.props.iter().position(|q| std::ptr::eq(q, pp)) {
-        Some(i) => bounds(s, i),
-        None => bounds(&SymbolInst { props: vec![pp.clone()], ..s.clone() }, 0),
-    }
-    .unwrap_or_else(|| R::from_points(s.pos + pp.offset, s.pos + pp.offset))
 }
 
 /// A placed property text: its box, leader line and lines in its own font, colour and layer.
@@ -2149,66 +2123,36 @@ pub struct ContactRow {
 pub const CONTACT_ROW: f32 = 3.0;
 
 /// The contact image of a coil or another main function: its rows and the middle of the
-/// contact of its first row (a mirror) or the point where its lines cross (a cross).
+/// contact of its first row (a mirror), the point where its lines cross (a cross) or its
+/// top left corner (a table).
 pub struct ContactImage {
     pub origin: P,
     pub rows: Vec<ContactRow>,
-    pub form: ContactImageForm,
-    /// Height of its texts, by its arrangement entry and the layer of that, and their shift.
+    pub style: ContactImageStyle,
+    /// Height of its texts, by its arrangement entry, the layer of that and its options, and their shift.
     pub size: f32,
     pub shift: P,
 }
 
 impl ContactImage {
-    /// Middle of the contact of row `i`.
+    /// Middle of the contact of row `i` of a mirror.
     pub fn row_at(&self, i: usize) -> P {
-        self.origin + self.shift + p(0.0, i as f32 * self.pitch())
-    }
-
-    /// From row to row: further apart for larger texts.
-    fn pitch(&self) -> f32 {
-        CONTACT_ROW * (self.size / SMALL_SIZE).max(1.0)
-    }
-
-    /// Where the cross reference of a row begins.
-    fn reference_x(&self, row: &ContactRow) -> f32 {
-        let cx = self.origin.x + self.shift.x;
-        (cx + 4.2 + self.text_width(&row.right)).max(cx + 7.5)
-    }
-
-    fn text_width(&self, t: &str) -> f32 {
-        row_text_width(t) * self.size / SMALL_SIZE
+        self.origin + self.shift + contact_rows::step(self) * i as f32
     }
 
     /// Area of the contact image (to pick and drag it).
     pub fn bounds(&self) -> R {
-        if self.form == ContactImageForm::Cross {
-            return contact_cross::Cross::of(&self.rows, self.size).bounds(self.origin + self.shift);
+        let origin = self.origin + self.shift;
+        match self.style.form {
+            ContactImageForm::Mirror => contact_rows::bounds(self),
+            ContactImageForm::Cross => contact_cross::Cross::of(&self.rows, self.size).bounds(origin),
+            ContactImageForm::Table => contact_table::Table::of(&self.rows, &self.style.options, self.size).bounds(origin),
         }
-        let mut r = R::nothing();
-        for (i, row) in self.rows.iter().enumerate() {
-            let q = self.row_at(i);
-            let reference = row.reference.as_ref().map_or("reserve", |(t, ..)| t.as_str());
-            r.extend(p(q.x - 3.6 - self.text_width(&row.left), q.y - self.pitch() / 2.0));
-            r.extend(p(self.reference_x(row) + self.text_width(reference), q.y + self.pitch() / 2.0));
-        }
-        r
     }
 }
 
 fn row_text_width(t: &str) -> f32 {
     t.chars().count() as f32 * SMALL_SIZE * 0.6
-}
-
-/// Does the symbol draw a contact image: coils and overload relays (symbols with a
-/// contact image) and, if the project says so, every other main function of a device.
-pub fn shows_contact_image(prj: &Project, def: &SymbolDef, s: &SymbolInst) -> bool {
-    match s.func(def) {
-        Func::Main { mirror } => {
-            !prj.xref.hide_contact_image && s.box_role.is_device() && (mirror || prj.xref.contact_image_devices) && references::display(prj, s) != references::Display::Never
-        }
-        _ => false,
-    }
 }
 
 /// The contact image of a symbol, None if it draws none or its device has no contacts.
@@ -2219,42 +2163,24 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
     let dev = idx.devices.get(&s.tag)?;
     // A main function without a contact image of its own lists only its contacts.
     let contacts_only = !matches!(def.func, Func::Main { mirror: true });
-    let rows = contact_rows(prj, page_i, &s.tag, &references::main_auxs(prj, &s.tag, dev), contacts_only);
+    let style = s.contact_image_style(prj);
+    let mut rows = contact_rows(prj, page_i, s, &references::main_auxs(prj, &s.tag, dev), contacts_only);
+    if style.options.placed_only {
+        rows.retain(|r| r.reference.is_some());
+    }
     if rows.is_empty() {
         return None;
     }
-    let form = prj.xref.contact_image_form;
-    let origin = match s.contact_image_offset {
-        Some(o) => s.pos + o,
-        None if form == ContactImageForm::Cross => contact_cross::origin(prj, page_i, def, s, &rows),
-        None => contact_image_origin(prj, page_i, def, s, &rows),
+    let origin = match (s.contact_image_offset, style.form) {
+        (Some(o), _) => s.pos + o,
+        (None, ContactImageForm::Mirror) => contact_image_origin(prj, page_i, def, s, &rows, &style.options),
+        (None, ContactImageForm::Cross) => contact_cross::origin(prj, page_i, def, s, &rows),
+        (None, ContactImageForm::Table) => contact_table::origin(prj, page_i, def, s, &rows, &style.options),
     };
     let at = s.contact_text.as_ref();
-    let size = at.map_or(SMALL_SIZE, |a| graphics::Look::of(prj, &a.text.layer).text_size(a.height(SMALL_SIZE)));
-    Some(ContactImage { origin, rows, form, size, shift: at.map_or_else(P::default, |a| a.offset) })
-}
-
-/// Where the first row of the contact image of a symbol is drawn when it is not placed
-/// by hand. Right of the connection points of an upright symbol, so that neither the
-/// contacts nor the widest left designation ("1 3 5") overlap its wires or the
-/// conductors of the other poles; below a turned one, clear of its wires and connection
-/// point designations on both sides.
-pub fn contact_image_origin(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst, rows: &[ContactRow]) -> P {
-    let bounds = s.bounds(def);
-    let x = if s.rot.is_multiple_of(2) {
-        let right = pins_right(def, s);
-        let widest_left = rows.iter().map(|r| row_text_width(&r.left)).fold(0.0, f32::max);
-        right + 7.5_f32.max(3.6 + widest_left + 0.6)
-    } else {
-        bounds.center().x
-    };
-    match s.contact_image_place.unwrap_or(prj.xref.contact_image_place) {
-        ContactImagePlace::Symbol => p(x, bounds.max.y + 3.0),
-        ContactImagePlace::PageBottom => {
-            let bottom = crate::frame::of_page(prj, page_i).area().max.y;
-            p(x, bottom - 2.5 - rows.len().saturating_sub(1) as f32 * CONTACT_ROW)
-        }
-    }
+    let factor = style.options.text_factor();
+    let size = at.map_or(SMALL_SIZE * factor, |a| graphics::Look::of(prj, &a.text.layer).text_size(a.height(SMALL_SIZE) * factor));
+    Some(ContactImage { origin, rows, style, size, shift: at.map_or_else(P::default, |a| a.offset) })
 }
 
 /// The rightmost connection point of a symbol, at least the middle of its bounds.
@@ -2262,22 +2188,22 @@ fn pins_right(def: &SymbolDef, s: &SymbolInst) -> f32 {
     (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror).x).fold(s.bounds(def).center().x, f32::max)
 }
 
-/// The rows of the contact image of device `tag`: its placed contacts and other auxiliary
+/// The rows of the contact image of the main function `main`: its placed contacts and other auxiliary
 /// functions (`auxs`), these with their own symbol, then the unused contacts of its parts
 /// as reserve.
-fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
+fn contact_rows(prj: &Project, page_i: usize, main: &SymbolInst, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
     let mut rows = Vec::new();
     for loc in auxs {
         let (Some(def), Some(inst)) = (find_symbol(prj, loc), find_inst(prj, loc)) else { continue };
         let reference = Some((loc.reference_from(prj, page_i), loc.page, loc.sym_id));
         match def.contact_kind() {
             Some(kind) => rows.push(contact_row(kind, &inst.pins, reference)),
-            None if contacts_only || !references::in_contact_image(prj, &def, inst) => {}
+            None if contacts_only || !references::in_contact_image(prj, main, &def, inst) => {}
             None => rows.push(ContactRow { symbol: Some(inst.sym.clone()), ..contact_row(ContactKind::No, &inst.pins, reference) }),
         }
     }
     // Unused contacts of the assigned parts (function templates) are shown as reserve.
-    for f in parts::reserve_functions(prj, None, tag) {
+    for f in parts::reserve_functions(prj, None, &main.tag) {
         let kind = match f.kind {
             FnKind::No => ContactKind::No,
             FnKind::Nc => ContactKind::Nc,
@@ -2306,92 +2232,6 @@ fn contact_row(kind: ContactKind, pins: &[String], reference: Option<(String, us
         (pins.first().cloned().unwrap_or_default(), pins.get(1).cloned().unwrap_or_default())
     };
     ContactRow { kind, symbol: None, left, right, reference }
-}
-
-/// The contact image in the settings of its arrangement entry (`at`: layer, height and
-/// shift of the texts; the rows are further apart for larger texts).
-fn draw_contact_image(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&ArrangedText>, image: &ContactImage, ink: Ink) {
-    if at.is_some_and(|a| a.text.hidden || !graphics::shown(prj, &a.text.layer, export)) {
-        return;
-    }
-    // The rows, glyphs and links keep their upright place: the angle of the entry is no setting of the image.
-    let upright = at.map(|a| ArrangedText { angle: 0.0, ..a.clone() });
-    let at = upright.as_ref();
-    let layer = at.map(|a| a.text.layer.as_str()).filter(|l| !l.is_empty());
-    let size = image.size;
-    if image.form == ContactImageForm::Cross {
-        return contact_cross::draw(d, prj, export, at, image.origin + image.shift, &image.rows, size, ink);
-    }
-    for (i, row) in image.rows.iter().enumerate() {
-        let c = image.row_at(i);
-        let (text_ink, line_ink) = match (&row.reference, ink) {
-            (None, Ink::Text) => (Ink::FrameText, Ink::Frame),
-            (_, Ink::Text) => (Ink::Text, Ink::Line),
-            _ => (ink, ink),
-        };
-        d.layer(layer);
-        match &row.symbol {
-            Some(key) => own_glyph(d, prj, c, key, line_ink),
-            None => mirror_glyph(d, c, row.kind, line_ink),
-        }
-        d.layer(None);
-        arranged_text(d, prj, export, at, p(c.x - 3.6, c.y), &row.left, size, Anchor::Right, VAnchor::Middle, text_ink);
-        arranged_text(d, prj, export, at, p(c.x + 3.6, c.y), &row.right, size, Anchor::Left, VAnchor::Middle, text_ink);
-        let rx = image.reference_x(row);
-        match &row.reference {
-            Some((r, page, id)) => {
-                arranged_text(d, prj, export, at, p(rx, c.y), r, size, Anchor::Left, VAnchor::Middle, Ink::CrossRef);
-                d.layer(layer);
-                d.link_symbol(*id);
-                link_text(d, p(rx, c.y), r, size, Anchor::Left, *page);
-                d.layer(None);
-            }
-            None => arranged_text(d, prj, export, at, p(rx, c.y), "reserve", size, Anchor::Left, VAnchor::Middle, Ink::FrameText),
-        }
-    }
-}
-
-/// The graphics of the symbol `key` lying in the place of a contact of the contact image,
-/// without its texts and pictures; a box for a symbol without other graphics.
-fn own_glyph(d: &mut dyn Draw, prj: &Project, c: P, key: &str, ink: Ink) {
-    const SIZE: P = P { x: 6.0, y: 2.6 };
-    let def = prj.symbol(key);
-    let mut prims: Vec<Prim> = def.iter().flat_map(|def| def.prims.iter()).filter(|prim| !matches!(prim, Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) | Prim::Image { .. } | Prim::PartPicture { .. })).cloned().collect();
-    let b = crate::symbols::bounds_of(&prims, std::iter::empty());
-    let (w, h) = (b.max.x - b.min.x, b.max.y - b.min.y);
-    let (Some(def), true) = (def, !prims.is_empty() && w.max(h) > 0.0) else {
-        return d.rect(c - p(3.0, 1.0), c + p(3.0, 1.0), 0.18, ink, false);
-    };
-    let rot = u8::from(h > w);
-    let factor = (SIZE.x / w.max(h)).min(SIZE.y / w.min(h).max(0.01)).min(1.0);
-    prims = crate::symlib::scale_def(&SymbolDef { prims, ..SymbolDef::clone(&def) }, factor, key).prims;
-    let at = SymbolInst { pos: c - (b.center() * factor).transform(rot, false), rot, ..Default::default() };
-    draw_prims(d, &prims, &at, ink);
-}
-
-/// Small horizontal contact symbol used in the contact image.
-fn mirror_glyph(d: &mut dyn Draw, c: P, kind: ContactKind, ink: Ink) {
-    let w = 0.18;
-    d.line(c + p(-3.0, 0.0), c + p(-1.2, 0.0), w, ink, false);
-    d.line(c + p(1.2, 0.0), c + p(3.0, 0.0), w, ink, false);
-    match kind.base() {
-        ContactKind::Nc => {
-            d.line(c + p(-1.2, 0.0), c + p(-1.2, 0.9), w, ink, false);
-            d.line(c + p(1.2, 0.0), c + p(-1.6, 1.2), w, ink, false);
-        }
-        ContactKind::Changeover => {
-            d.line(c + p(-1.2, 0.0), c + p(-1.2, 0.9), w, ink, false);
-            d.line(c + p(1.2, 0.0), c + p(-1.6, 1.2), w, ink, false);
-            d.line(c + p(-1.2, 0.0), c + p(-1.2, -0.9), w, ink, false);
-        }
-        _ => d.line(c + p(1.2, 0.0), c + p(-1.5, -1.1), w, ink, false),
-    }
-    // Delayed contacts: a short stem from the blade with a bar, pointing up for on-delay.
-    if let Some(on) = kind.delay() {
-        let (y0, y1) = if on { (-0.4, -1.6) } else { (0.4, 1.6) };
-        d.line(c + p(0.0, y0), c + p(0.0, y1), w, ink, false);
-        d.line(c + p(-0.6, y1), c + p(0.6, y1), w, ink, false);
-    }
 }
 
 pub fn draw_frame(d: &mut dyn Draw, prj: &Project, page_i: usize) {
@@ -2548,7 +2388,7 @@ fn draw_cover(d: &mut dyn Draw, prj: &Project, frame: &crate::frame::PlotFrame, 
 const LINEUP_H: f32 = 58.0;
 
 /// A report page whose report no plugin provides (a plugin that is not loaded) and
-/// that has no frozen table: says so instead of staying empty.
+/// that has no frozen table: says so instead of staying empty. `pending`: it is provided and has no table yet.
 fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame, pending: bool) {
     let area = frame.area();
     d.text(p(area.min.x + 7.0, area.min.y + 9.0), &kind.title(), 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
