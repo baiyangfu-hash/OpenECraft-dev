@@ -583,7 +583,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("id_use", &["identity", "model", "options", "schema", "structure"]),
     ("identity", &["model", "objectid", "options", "properties", "schema", "uuid"]),
     ("names", &["issue", "model", "structure"]),
-    ("potentials", &["functions", "model", "netlist", "wirenum"]),
+    ("potentials", &["functions", "model", "netlist", "units", "wirenum"]),
     ("functions", &["model", "parts", "properties", "props", "symbols", "symlib"]),
     ("item_schemes", &["functions", "item_number", "model", "symbols"]),
     // text: device.shown_function_text is the function text a page shows (3.20, E6).
@@ -650,7 +650,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("safety", &["issue", "model", "sizing"]),
     ("rules", &["climate", "conductors", "electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "production", "routing3d", "sizing", "symbols"]),
     ("singleline", &["fluid", "geom", "index", "issue", "model", "netlist", "ops", "structure", "symbols"]),
-    ("simulation", &["analysis", "electrical", "electrofluid", "fluid", "functions", "geom", "issue", "loads", "model", "netlist", "params", "parts", "plc", "production", "properties", "protection", "ratings", "render", "sizing", "svg", "symbols", "table", "wirenum"]),
+    ("simulation", &["analysis", "electrical", "electrofluid", "fluid", "functions", "geom", "issue", "loads", "model", "netlist", "params", "parts", "plc", "potentials", "production", "properties", "protection", "ratings", "render", "sizing", "svg", "symbols", "table", "wirenum"]),
     ("snap_lines", &["geom", "model", "symbols"]),
     ("spatial", &["geom", "graphics", "model", "render"]),
     // cable_numbering: the devices the connections of a cable join (F09.8)
