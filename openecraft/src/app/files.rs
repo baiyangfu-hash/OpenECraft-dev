@@ -120,15 +120,18 @@ impl App {
                     // Unless another project took its place since.
                     if app.session.file_name.as_deref() == Some(path.as_str()) {
                         app.moved_to_file();
+                        app.tell_file_notes(ctx);
                         let kept = app.session.saved_as_kept();
                         if kept > 0 && io::is_split(&path) {
-                            let read = app.session.take_in_kept();
-                            return app.tell_kept(ctx, &path, kept, read);
+                            return app.read_kept(ctx, &path, kept);
                         }
                     }
                     app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
                 }
-                Err(e) => app.notify_error(ctx, tr_fmt!("Saving failed: {}", e)),
+                Err(e) => {
+                    app.tell_file_notes(ctx);
+                    app.notify_error(ctx, tr_fmt!("Saving failed: {}", e));
+                }
             });
         }
     }
@@ -514,6 +517,7 @@ impl App {
     /// split project that another program changed meanwhile (git), the project is
     /// read again: it then holds their changes next to those just saved.
     pub(super) fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, usize)>, String>) {
+        self.tell_file_notes(ctx);
         match result {
             Ok(Some((path, foreign))) => {
                 self.remember_recent(&path);
@@ -540,6 +544,7 @@ impl App {
                     self.notify_warning(ctx, tr_fmt!("Saved {}. Another program changed files of the project meanwhile ({}): they were kept; open the project again to see them", io::short_name(&path), foreign));
                     return;
                 }
+                self.session.saved_with_kept(foreign);
                 self.read_kept(ctx, &path, foreign);
             }
             Ok(None) => {}
@@ -549,13 +554,8 @@ impl App {
 
     /// The files of others in the split project at `path`, kept by a save, are read in; the undo steps keep them.
     fn read_kept(&mut self, ctx: &egui::Context, path: &str, foreign: usize) {
-        let names = self.session.tracked.as_ref().map(|t| t.foreign().clone()).unwrap_or_default();
-        let read = openecraft_core::store::FolderStore::read(std::path::Path::new(path)).map(|(disk, tracked)| self.session.take_over(&disk.project, &names, tracked));
-        self.tell_kept(ctx, path, foreign, read);
-    }
-
-    /// The files of others were read in, or could not be.
-    fn tell_kept(&mut self, ctx: &egui::Context, path: &str, foreign: usize, read: Result<(), String>) {
+        let read = self.session.take_in_kept();
+        self.tell_file_notes(ctx);
         match read {
             Ok(()) => {
                 self.editor.selection.clear();
@@ -564,6 +564,13 @@ impl App {
                 self.notify_ok(ctx, tr_fmt!("Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes", io::short_name(path), foreign));
             }
             Err(e) => self.notify_error(ctx, tr_fmt!("Saved {}, but the changes of another program could not be read: {}", io::short_name(path), e)),
+        }
+    }
+
+    /// What a save or read of the split project in front dealt with in its files ([`openecraft_core::store::Tracked::notes`]).
+    fn tell_file_notes(&mut self, ctx: &egui::Context) {
+        for note in self.session.tracked.as_mut().map(|seen| seen.take_notes()).unwrap_or_default() {
+            self.notify_warning(ctx, note);
         }
     }
 

@@ -163,7 +163,7 @@ impl Session {
         if own || !layout::is_manifest(&manifest) || !self.may_save_as() {
             return false;
         }
-        let fs = self.place_fs().unwrap_or_else(openecraft_core::fsys::native);
+        let fs = self.place_files();
         let (kind, id) = if fs.is_file(&manifest) {
             (Kind::Over, layout::project_id_in(&fs, &manifest))
         } else {
@@ -189,6 +189,11 @@ impl Session {
     /// The file system of its own the project is on: that of the folder of a branch shown.
     fn place_fs(&self) -> Option<Fs> {
         self.on_branch.as_ref().map_or_else(|| self.fs.clone(), |on| on.fs.clone())
+    }
+
+    /// The file system the project is saved to: [`Session::place_fs`], or the computer's.
+    fn place_files(&self) -> Fs {
+        self.place_fs().unwrap_or_else(openecraft_core::fsys::native)
     }
 
     fn may_save_as(&mut self) -> bool {
@@ -247,8 +252,7 @@ impl Session {
             drawings.set_folding(true);
         }
         let (manifest, project) = (place.manifest.clone(), committed.clone());
-        let own_fs = self.place_fs();
-        let (fs, own_fs) = (own_fs.clone().unwrap_or_else(openecraft_core::fsys::native), own_fs.is_some());
+        let (fs, own_fs) = (self.place_files(), self.place_fs().is_some());
         let mut writer = self.writer.lend();
         let work: Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send> = match &mut place.kind {
             Kind::New(folder) => {
@@ -361,7 +365,7 @@ impl Session {
             return;
         };
         // No wait in the browser, see `replace_in`.
-        let patience = self.save_as_patience.unwrap_or(if self.fs.is_some() { Duration::ZERO } else { PATIENCE });
+        let patience = self.save_as_patience.unwrap_or(if self.place_fs().is_some() { Duration::ZERO } else { PATIENCE });
         let lang = openecraft_i18n::lang();
         let cleaner = runner.clone();
         let job = runner.start("", move |_| {
@@ -403,7 +407,7 @@ impl Session {
                 self.not_saved_as(openecraft_i18n::tr_fmt!("{} was written without what another program changed, and the project stays where it was: {}", copy, why));
             }
             Some(Outcome::Done(Ok(()))) => {
-                let (path, mark) = (naming.place.manifest.display().to_string(), self.file_system().barrier());
+                let (path, mark) = (naming.place.manifest.display().to_string(), self.place_files().barrier());
                 self.saved_as_kept = naming.wrote.foreign;
                 if let Kind::File { own: true, .. } = naming.place.kind {
                     self.stay_in_file(naming.place.state, naming.written, naming.wrote);
@@ -480,11 +484,26 @@ impl Session {
         }
     }
 
-    /// Reads the files the last save kept ([`Session::saved_as_kept`]), if that is not done yet. Call it only where the
-    /// project may change under the front end. An error when they cannot be read now: they are tried again.
+    /// A save on the window's thread wrote the project as it is now and kept `files` files of a split project another
+    /// program changed: [`Session::take_in_kept`] reads them.
+    pub fn saved_with_kept(&mut self, files: usize) {
+        self.keep_foreign(Arc::new(self.prj.project.clone()), &Written { foreign: files, ..Written::default() });
+    }
+
+    /// Reads the files the last save kept ([`Session::saved_as_kept`]), if that is not done yet; an edit still open ends.
+    /// Call it only where the project may change under the front end. An error when they cannot be read now, told here
+    /// and not as one of a fold: they are tried again.
     pub fn take_in_kept(&mut self) -> Result<(), String> {
+        if self.foreign.is_some() && self.has_open_ops() {
+            self.commit(true);
+        }
         self.settle_foreign();
-        if self.foreign.is_some() { Err(self.foreign_unread()) } else { Ok(()) }
+        if self.foreign.is_none() {
+            return Ok(());
+        }
+        let why = self.foreign_unread();
+        self.save_error = None;
+        Err(why)
     }
 
     /// The file of the project holds it as it was at `state`.

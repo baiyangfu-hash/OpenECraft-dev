@@ -2172,16 +2172,15 @@ fn the_guard_of_switched_off_content_finds_every_way_to_it() {
 /// calls there are and how it asks the gate or why it need not.
 #[test]
 fn every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs() {
-    const WAYS: [(&str, usize, &str); 10] = [
+    const WAYS: [(&str, usize, &str); 9] = [
         ("cli/src/session.rs", 5, "edit_typed asks `settle_step`; the others take what the files or the journal of the project say, its working copy or its ID"),
         ("cli/src/session/hosting.rs", 2, "a step of another program of this computer, which asked the gate before it sent it; what the journal and the files hold"),
         ("crates/openecraft-api/src/host.rs", 2, "a command and a batch ask `settle_step`"),
         ("crates/openecraft-model/src/engine.rs", 1, "the engine itself"),
         ("crates/openecraft-model/src/history.rs", 3, "the undo history itself"),
         ("crates/openecraft-remote/src/remote.rs", 3, "states of the project server, whose steps asked the gate where they were made"),
-        ("crates/openecraft-session/src/session.rs", 9, "commit_checked asks `settle_step`; the pages of report blocks follow a step; the others take what the files or a server say, the working copy or the ID"),
+        ("crates/openecraft-session/src/session.rs", 8, "commit_checked asks `settle_step`; the pages of report blocks follow a step; the others take what the files or a server say, the working copy or the ID"),
         ("crates/openecraft-session/src/session/local.rs", 3, "states of the program that has the project open, whose steps asked the gate where they were made"),
-        ("openecraft/src/app/files.rs", 1, "the files of the project another program changed"),
         ("openecraft/src/app/remote_ui.rs", 1, "the next object ID of the project server"),
     ];
     let mut found: std::collections::BTreeMap<String, usize> = Default::default();
@@ -2197,7 +2196,7 @@ fn every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs() {
 
 /// Whether a line of code puts a step or a state into a project and its undo history.
 fn changes_a_project(code: &str) -> bool {
-    const CALLS: [&str; 9] = [".track_ops(", ".try_track_ops(", "history.rebase(", "h.rebase(", "self.rebase(", ".rebase_over(", "ession.sync(", ".sync_others(", "ession.take_over("];
+    const CALLS: [&str; 8] = [".track_ops(", ".try_track_ops(", "history.rebase(", "h.rebase(", "self.rebase(", ".rebase_over(", "ession.sync(", ".sync_others("];
     CALLS.iter().any(|c| code.contains(c)) || code.contains("self.sync(all)") || code.contains("self.sync(|_|")
 }
 

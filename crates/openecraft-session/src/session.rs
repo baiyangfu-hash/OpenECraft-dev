@@ -1202,18 +1202,6 @@ impl Session {
         }
     }
 
-    /// Takes over the files another program changed in the folder (`names`) from
-    /// the project read again, into the project and its undo and redo steps: undo
-    /// must not take back the changes of others. The result counts as saved.
-    pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
-        let after = |p: &Project| openecraft_core::storage::take_over(p, from, names);
-        // The files do not tell who changed them.
-        self.rebase_over(&after, &after, Some(&|_| Some((openecraft_core::engine::UNKNOWN, Default::default()))));
-        self.tracked = Some(tracked);
-        self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
-        self.mark_saved();
-    }
-
     /// Changes the project by `f` as a change the user did not make (the server of a shared project refused
     /// edits, or gave the id counter): into the project and its undo and redo steps (`History::rebase`,
     /// logged as one `Op::Rebase`), the route the server's newer states take. It is no undo step of its

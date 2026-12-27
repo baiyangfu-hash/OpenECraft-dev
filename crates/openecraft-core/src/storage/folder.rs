@@ -192,6 +192,26 @@ pub struct Tracked {
     /// `reformed` of a version before, with SHA-256 hashes.
     #[serde(rename = "reformed", skip_serializing_if = "BTreeMap::is_empty")]
     reformed_sha256: BTreeMap<String, String>,
+    /// The files of the last save while it is [`Tracked::pending`]. Stored with the stamps: a later run may finish it.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    unfinished: BTreeMap<String, Unfinished>,
+    /// The files a save that was pending did not put in place, which `last` has all the same, each with the content its
+    /// changes count from where that is known (group files).
+    #[serde(skip)]
+    unplaced: BTreeMap<String, Option<Vec<u8>>>,
+}
+
+/// A file of a save that is recorded but not finished: another program may write it before it takes its place.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+struct Unfinished {
+    /// The hash of the file the save wrote; none for one it removes.
+    wrote: Option<String>,
+    /// What was known of the file before the save.
+    was: Option<Stamp>,
+    /// The content of a group file the save was made from.
+    #[serde(skip)]
+    before: Option<Vec<u8>>,
 }
 
 impl Tracked {
@@ -223,6 +243,40 @@ impl Tracked {
     /// files another program changed or given up, a file beside the project that could not be written.
     pub fn notes(&self) -> &[String] {
         &self.notes
+    }
+
+    /// [`Tracked::notes`], each told once.
+    pub fn take_notes(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.notes)
+    }
+
+    /// Once [`recover`] ended a save that was pending: a file that is not as the save wrote it (another program's, or
+    /// the one of before after a save given up) is known as it was before the save, so that what the save
+    /// changed in it still counts as changed here.
+    fn settle(&mut self, fs: &dyn FileSystem) -> Result<(), String> {
+        let mut unplaced = Vec::new();
+        for (name, file) in &self.unfinished {
+            let path = file_path(folder(&self.index), &self.index, name);
+            let now = match fs.read(&path) {
+                Ok(content) => Some(hash(name, &content)),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+                Err(e) => return Err(cannot_read(&path, &e)),
+            };
+            if now != file.wrote {
+                unplaced.push(name.clone());
+            }
+        }
+        for name in unplaced {
+            let Unfinished { was, before, .. } = self.unfinished.remove(&name).unwrap_or_default();
+            match was {
+                Some(stamp) => self.files.insert(name.clone(), stamp),
+                None => self.files.remove(&name),
+            };
+            self.unplaced.insert(name, before);
+        }
+        self.unfinished.clear();
+        self.pending = None;
+        Ok(())
     }
 
     /// Puts `notes` of a step before the read ([`ready`]) before its own.
@@ -263,7 +317,7 @@ impl Tracked {
             };
             files.insert(name.clone(), Stamp { hash, taken: None, ..old.clone() });
         }
-        Ok(Tracked { index: self.index.clone(), files, sha256: Table::new(), last: self.last.clone(), foreign: self.foreign.clone(), pending: None, notes: Vec::new(), reformed: self.reformed.clone(), reformed_sha256: self.reformed_sha256.clone() })
+        Ok(Tracked { index: self.index.clone(), files, sha256: Table::new(), last: self.last.clone(), foreign: self.foreign.clone(), reformed: self.reformed.clone(), reformed_sha256: self.reformed_sha256.clone(), ..Default::default() })
     }
 }
 
@@ -403,6 +457,7 @@ pub fn save_tracked(index: &Path, prj: &Project, tracked: &mut Option<Tracked>) 
 /// [`save_tracked`] on the file system `fs`.
 pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>) -> Result<Saved, String> {
     let mut notes = recover(fs, index)?;
+    settled(fs, index, tracked, &notes)?;
     super::refuse_newer_index(fs.read(index).ok().as_deref())?;
     let Some(base) = tracked.as_ref().filter(|t| t.index == index) else {
         let files = split_in(prj, &|name| fs.is_file(&folder(index).join(name)))?;
@@ -424,7 +479,8 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
     // Only what differs from the project saved before is serialized. A large record keeps the
     // file of its own the folder has (`storage::split_in`), also one the stamps do not know.
     let present = |name: &str| base.files.contains_key(name) || disk.contains_key(name);
-    let (new, kept) = split_since_in(prj, base.last.as_ref(), false, &present)?;
+    // After a save that left files unplaced all of it: `last` has what they lack.
+    let (new, kept) = split_since_in(prj, base.last.as_ref().filter(|_| base.unplaced.is_empty()), false, &present)?;
     let names: BTreeSet<&String> = base.files.keys().chain(disk.keys()).chain(new.keys()).collect();
     // The graphics file of a page that stays stays too ([`graphics::stay`]).
     let (empty, empty_hash) = (graphics::empty_file(), stamps::hash(&graphics::empty_file()));
@@ -443,6 +499,10 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
     let before: Option<Files> = match &base.last {
         Some(last) if new.keys().any(|name| super::group_kind(name).is_some()) => Some(split_in(last, &present)?),
         _ => None,
+    };
+    let before_of = |name: &str| match base.unplaced.get(name) {
+        Some(content) => content.as_deref(),
+        None => before.as_ref().map(|before| before.get(name).map(Vec::as_slice).unwrap_or_default()),
     };
     let mut merged: Vec<(String, Vec<u8>)> = Vec::new();
     // What to write (content) or remove (none), files of others, files of both.
@@ -483,10 +543,10 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
             // A group file both changed: merged record by record from the file as we saved it;
             // the project takes theirs over when it is read again.
             (true, true) if content.is_some() && super::group_kind(name).is_some() => {
-                let base_file = before.as_ref().and_then(|before| before.get(name)).map(Vec::as_slice).unwrap_or_default();
+                let base_file = before_of(name);
                 let theirs = fs.read(&file_path(dir, index, name)).unwrap_or_default();
-                match super::merge::merge_file(name, base_file, content.unwrap_or(&empty), &theirs) {
-                    Ok(m) if m.conflicts.is_empty() && before.is_some() => {
+                match super::merge::merge_file(name, base_file.unwrap_or_default(), content.unwrap_or(&empty), &theirs) {
+                    Ok(m) if m.conflicts.is_empty() && base_file.is_some() => {
                         merged.push((name.clone(), m.content));
                         foreign.insert(name.clone());
                     }
@@ -521,7 +581,12 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
             None => removes.push(name.clone()),
         }
     }
-    let pending = commit(fs, dir, index, &writes.iter().map(|(name, content, _)| (name.as_str(), *content)).collect::<Vec<_>>(), &removes)?;
+    let recorded = commit(fs, dir, index, &writes.iter().map(|(name, content, _)| (name.as_str(), *content)).collect::<Vec<_>>(), &removes)?;
+    let (pending, mut unfinished) = Recorded::parts(recorded);
+    for (name, file) in &mut unfinished {
+        file.was = base.files.get(name).cloned();
+        file.before = before_of(name).filter(|_| super::group_kind(name).is_some()).map(<[u8]>::to_vec);
+    }
     for name in &removes {
         files.remove(name);
     }
@@ -534,8 +599,17 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
     notes.extend(write_attributes(fs, dir));
     let changed = writes.len() + removes.len();
     let saved = Saved { changed, foreign: foreign.len() };
-    *tracked = Some(Tracked { index: index.to_path_buf(), files, last: Some(prj.clone()), foreign, pending, notes, ..Default::default() });
+    *tracked = Some(Tracked { index: index.to_path_buf(), files, last: Some(prj.clone()), foreign, pending, notes, unfinished, ..Default::default() });
     Ok(saved)
+}
+
+/// Before a save or commit, after [`recover`]: what `tracked` knows of the files once a pending save ended
+/// ([`Tracked::settle`]), and the `notes` of its end, which are told when the save fails too.
+fn settled(fs: &dyn FileSystem, index: &Path, tracked: &mut Option<Tracked>, notes: &[String]) -> Result<(), String> {
+    let Some(seen) = tracked.as_mut().filter(|t| t.index == index) else { return Ok(()) };
+    seen.settle(fs)?;
+    seen.notes = notes.to_vec();
+    Ok(())
 }
 
 /// [`write`] with the stamps of the files written.
@@ -543,23 +617,31 @@ pub(crate) fn write_whole(fs: &dyn FileSystem, index: &Path, files: &Files) -> R
     // Taken before the files are compared and written: never after what it stamps.
     let _ = fs.create_dir_all(folder(index));
     let taken = stamps::now(fs, folder(index));
-    let (changed, pending, notes) = write_recorded(fs, index, files)?;
+    let (changed, recorded, notes) = write_recorded(fs, index, files)?;
+    let (pending, unfinished) = Recorded::parts(recorded);
     // The save is made: files that cannot be listed now are known by their content alone.
     let listed = if pending.is_none() { list(fs, index).ok() } else { None };
     let stamps = match listed {
         Some((listed, _)) => listed.into_iter().filter_map(|file| Some((file.name.clone(), file.stamp(fs, hash(&file.name, files.get(&file.name)?), taken)))).collect(),
         None => files.iter().map(|(name, content)| (name.clone(), Stamp { hash: hash(name, content), ..Stamp::default() })).collect(),
     };
-    Ok((changed, Tracked { index: index.to_path_buf(), files: stamps, pending, notes, ..Default::default() }))
+    Ok((changed, Tracked { index: index.to_path_buf(), files: stamps, pending, notes, unfinished, ..Default::default() }))
 }
 
 /// Writes the files `write` and removes those named in `remove` in the folder of the index file, as
 /// one step. Without `tracked` for this index the files count as they are now. A file another program
-/// changed since stays as it is ([`Saved::foreign`]), the others are written.
+/// changed since stays as it is ([`Saved::foreign`]), the others are written. A file the save before could not put in
+/// place has to be among them: the changes given count from the project of that save.
 pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Files], remove: &BTreeSet<String>, tracked: &mut Option<Tracked>) -> Result<Saved, String> {
     let mut notes = recover(fs, index)?;
+    settled(fs, index, tracked, &notes)?;
     super::refuse_newer_index(fs.read(index).ok().as_deref())?;
     let dir = folder(index);
+    let unplaced = tracked.iter().filter(|t| t.index == index).flat_map(|t| t.unplaced.keys());
+    let left: Vec<&str> = unplaced.filter(|name| !remove.contains(*name) && !write.iter().any(|files| files.contains_key(*name))).map(String::as_str).collect();
+    if !left.is_empty() {
+        return Err(changed_by_both(&left));
+    }
     let base = match tracked.as_ref().filter(|t| t.index == index) {
         // A file of the stamps of a version before that differs from them counts as another program's.
         Some(seen) if !seen.sha256.is_empty() => seen.migrated(fs, &Project::default())?,
@@ -596,7 +678,10 @@ pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Fil
         removes.retain(|name| !embedded(name));
     }
     check_folder(fs, dir, index)?;
-    let pending = commit(fs, dir, index, &writes, &removes)?;
+    let (pending, mut unfinished) = Recorded::parts(commit(fs, dir, index, &writes, &removes)?);
+    for (name, file) in &mut unfinished {
+        file.was = base.files.get(name).cloned();
+    }
     for name in &removes {
         files.remove(name);
     }
@@ -609,7 +694,7 @@ pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Fil
     notes.extend(write_attributes(fs, dir));
     let saved = Saved { changed: writes.len() + removes.len(), foreign: foreign.len() };
     let reformed = base.reformed.iter().filter(|(name, _)| !writes.iter().any(|(written, _)| written == name)).map(|(name, hash)| (name.clone(), hash.clone())).collect();
-    *tracked = Some(Tracked { index: index.to_path_buf(), files, foreign, reformed, pending, notes, ..Default::default() });
+    *tracked = Some(Tracked { index: index.to_path_buf(), files, foreign, reformed, pending, notes, unfinished, ..Default::default() });
     Ok(saved)
 }
 
@@ -623,7 +708,7 @@ pub fn write(index: &Path, files: &Files) -> Result<usize, String> {
 pub(crate) fn write_in(fs: &dyn FileSystem, index: &Path, files: &Files) -> Result<usize, String> {
     match write_recorded(fs, index, files)? {
         (changed, None, _) => Ok(changed),
-        (_, Some(error), _) => Err(recorded(&error)),
+        (_, Some(left), _) => Err(recorded(&left.why)),
     }
 }
 
@@ -642,7 +727,7 @@ fn written_stamp(fs: &dyn FileSystem, path: &Path, hash: String, pending: &Optio
 }
 
 /// [`write_in`], with why the save is not finished if it is only recorded, and the notes ([`Tracked::notes`]).
-fn write_recorded(fs: &dyn FileSystem, index: &Path, files: &Files) -> Result<(usize, Option<String>, Vec<String>), String> {
+fn write_recorded(fs: &dyn FileSystem, index: &Path, files: &Files) -> Result<(usize, Option<Recorded>, Vec<String>), String> {
     let dir = folder(index);
     check_folder(fs, dir, index)?;
     let mut notes = recover(fs, index)?;
@@ -820,13 +905,35 @@ impl Journal {
     fn hashed(&self) -> bool {
         self.blake3.len() == self.write.len() && self.before.len() == self.write.len() && self.removed.len() == self.remove.len()
     }
+
+    /// Its files as [`Tracked`] keeps them until it is finished.
+    fn unfinished(&self) -> BTreeMap<String, Unfinished> {
+        // An embedded file is known by its name ([`hash`]).
+        let known = |name: &str, hash: &str| if embedded(name) { String::new() } else { hash.to_string() };
+        let was = |name: &str, hash: &str| (!hash.is_empty()).then(|| Stamp { hash: known(name, hash), ..Stamp::default() });
+        let written = self.write.iter().zip(&self.blake3).zip(&self.before).map(|((name, new), before)| (name.clone(), Unfinished { wrote: Some(known(name, new)), was: was(name, before), before: None }));
+        let removed = self.remove.iter().zip(&self.removed).map(|(name, before)| (name.clone(), Unfinished { wrote: None, was: was(name, before), before: None }));
+        written.chain(removed).collect()
+    }
+}
+
+/// A save whose journal is on the disk while a file did not take its place.
+struct Recorded {
+    why: String,
+    files: BTreeMap<String, Unfinished>,
+}
+
+impl Recorded {
+    fn parts(recorded: Option<Recorded>) -> (Option<String>, BTreeMap<String, Unfinished>) {
+        recorded.map_or_else(Default::default, |r| (Some(r.why), r.files))
+    }
 }
 
 /// Writes and removes files of the project as one step: all of it happens, also
 /// after a crash, or nothing. The index takes its place last. Once the journal of the step is on
 /// the disk the save counts: the answer then is why a file did not take its place, if one did not,
 /// and the next access finishes the step ([`recover`]).
-fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])], removes: &[String]) -> Result<Option<String>, String> {
+fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])], removes: &[String]) -> Result<Option<Recorded>, String> {
     if writes.is_empty() && removes.is_empty() {
         return Ok(None);
     }
@@ -880,7 +987,7 @@ fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])
     // The names of the new files too: the journal counts on them.
     fsys::flush_folders(fs, dir, folders);
     let path = dir.join(JOURNAL);
-    let journal = || -> Result<(), String> {
+    let journal = || -> Result<Journal, String> {
         let before: Vec<PathBuf> = names.iter().map(|name| placed(fs, dir, index, name)).collect();
         let gone: Vec<PathBuf> = removes.iter().map(|name| file_path(dir, index, name)).collect();
         let hashes = |paths: &[PathBuf]| par_map(paths, |path| hash_of(fs, path)).into_iter().collect::<Result<Vec<_>, _>>();
@@ -893,10 +1000,11 @@ fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])
             before: hashes(&before)?,
             removed: hashes(&gone)?,
         };
-        fsys::write_durable(fs, &path, &serde_json::to_vec(&entry).map_err(|e| e.to_string())?).map_err(|e| cannot_write(&path, &e))
+        fsys::write_durable(fs, &path, &serde_json::to_vec(&entry).map_err(|e| e.to_string())?).map_err(|e| cannot_write(&path, &e))?;
+        Ok(entry)
     };
-    journal().map_err(unstage)?;
-    Ok(apply(fs, dir, index, &names, removes).and_then(|()| drop_journal(fs, dir, &path)).err())
+    let entry = journal().map_err(unstage)?;
+    Ok(apply(fs, dir, index, &names, removes).and_then(|()| drop_journal(fs, dir, &path)).err().map(|why| Recorded { why, files: entry.unfinished() }))
 }
 
 /// The hash of the file `path`, empty when there is none.

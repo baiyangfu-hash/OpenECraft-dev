@@ -334,8 +334,8 @@ fn open_as(name: &str, bytes: &[u8], edit: bool) -> Result<Opened, String> {
     }
     let store = FolderStore::open(Path::new(name))?;
     let store::Loaded { project, conversion, .. } = store.load()?;
-    let tracked = store.into_seen();
-    let notes = tracked.as_ref().map(|seen| seen.notes().to_vec()).unwrap_or_default();
+    let mut tracked = store.into_seen();
+    let notes = tracked.as_mut().map(openecraft_core::store::Tracked::take_notes).unwrap_or_default();
     Ok(Opened { project, conversion, archive: false, tracked, changed: Vec::new(), notes })
 }
 

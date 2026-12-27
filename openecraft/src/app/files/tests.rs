@@ -1478,6 +1478,88 @@ fn a_split_project_has_what_others_changed_between_the_save_and_the_read() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Undo after the files of others were read in: of an edit made while the project was written and of one before it.
+#[test]
+fn undo_after_a_split_project_took_the_files_of_others_in_leaves_theirs() {
+    let (mut app, ctx, dir, file) = split_project("save-split-undo");
+    let page = |app: &App| (app.session.prj.pages[0].name.clone(), app.session.prj.pages[0].description.clone(), app.session.prj.pages[1].name.clone());
+    let (_, description, name) = page(&app);
+    split_theirs(&file, 0, |p| p.name = "Theirs".into());
+    edit_page(&mut app, 1, |p| p.name = "Ours".into());
+    app.save(&ctx, false);
+    edit_page(&mut app, 0, |p| p.description = "Meanwhile".into());
+    app.finish_saves(&ctx);
+    assert_eq!(page(&app), ("Theirs".into(), "Meanwhile".into(), "Ours".into()));
+    app.session.undo();
+    assert_eq!(page(&app), ("Theirs".into(), description.clone(), "Ours".into()));
+    app.session.undo();
+    assert_eq!(page(&app), ("Theirs".into(), description.clone(), name.clone()));
+    app.session.commit(true);
+    app.save(&ctx, false);
+    app.finish_saves(&ctx);
+    let disk = openecraft_core::projects::read_path(&file).unwrap().0;
+    assert_eq!((disk.pages[0].name.as_str(), &disk.pages[0].description, &disk.pages[1].name), ("Theirs", &description, &name));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The save is over and an edit is open again: it ends, and the files of others are read in.
+#[test]
+fn an_edit_open_after_the_save_does_not_keep_the_files_of_others_out() {
+    use openecraft_core::engine::{PropRef, TypedOp, Value};
+    let (mut app, ctx, dir, file) = split_project("save-split-open");
+    split_theirs(&file, 0, |p| p.name = "Theirs".into());
+    edit_page(&mut app, 1, |p| p.name = "Ours".into());
+    app.save(&ctx, false);
+    assert!(app.session.finish_save_as());
+    let op = TypedOp::set(&app.session.prj, app.session.prj.pages[1].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
+    app.session.apply_typed(vec![op]).unwrap();
+    app.finish_saves(&ctx);
+    assert_eq!((app.session.prj.pages[0].name.as_str(), app.session.prj.pages[1].name.as_str()), ("Theirs", "Typed"));
+    assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Ok), "{:?}", app.messages.last().map(|m| &m.text));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Files of others that cannot be read are told once, and not as changes that could not be saved.
+#[test]
+fn files_of_others_that_cannot_be_read_are_told_once() {
+    let (mut app, ctx, dir, file) = split_project("save-split-unread");
+    split_theirs(&file, 0, |p| p.name = "Theirs".into());
+    edit_page(&mut app, 1, |p| p.name = "Ours".into());
+    app.save(&ctx, false);
+    assert!(app.session.finish_save_as());
+    let page = file.with_file_name("pages").join(format!("{}.json", app.session.prj.pages[2].id));
+    let whole = std::fs::read(&page).unwrap();
+    std::fs::write(&page, b"{").unwrap();
+    let told = app.messages.len();
+    app.finish_saves(&ctx);
+    let errors = app.messages.iter().skip(told).filter(|m| m.level == crate::style::Level::Error).count();
+    assert_eq!((errors, app.session.take_save_error()), (1, None));
+    std::fs::write(&page, whole).unwrap();
+    app.session.take_in_kept().unwrap();
+    assert_eq!(app.session.prj.pages[0].name, "Theirs");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// What a save found out of order in the folder is told, once.
+#[test]
+fn the_notes_of_a_save_of_a_split_project_are_told() {
+    let (mut app, ctx, dir, file) = split_project("save-split-notes");
+    std::fs::remove_file(file.with_file_name(".gitattributes")).unwrap();
+    std::fs::create_dir_all(file.with_file_name(".gitattributes.tmp").join("x")).unwrap();
+    edit_page(&mut app, 1, |p| p.name = "Ours".into());
+    let told = app.messages.len();
+    app.save(&ctx, false);
+    app.finish_saves(&ctx);
+    app.finish_saves(&ctx);
+    let notes = app.messages.iter().skip(told).filter(|m| m.level == crate::style::Level::Warning && m.text.contains(".gitattributes")).count();
+    assert_eq!((notes, app.messages.last().map(|m| m.level)), (1, Some(crate::style::Level::Ok)));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The error of a Save as beside the window is seen: a window that closes stays for it, once.
 #[test]
 fn closing_stays_open_with_the_error_of_a_save_as() {

@@ -941,6 +941,8 @@ The other ways to write a project:
   new files of a recorded save are lost, the save is given up while no file took its place, and the project is refused
   otherwise, as is one whose journal cannot be read: it never opens as a mix. A file another program changed before the
   save took its place is kept. Both are told: by the command line and the editor, on the server in its log and to the administrators.
+  A session that saves again after such a save knows the files that did not take their place as they were before it
+  (`Tracked`): its changes in them are written again, or merged or named as changed by both, never taken for the other program's.
 - **The revision of a project on the server** is in a state file beside it, written after the project. It names a
   fingerprint of the files (`Tracked::fingerprint`): files that are not those of the revision, because the state file was
   not written or another program changed them, get a revision of their own at the next start.
