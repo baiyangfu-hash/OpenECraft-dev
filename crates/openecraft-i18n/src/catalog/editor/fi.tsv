@@ -5141,3 +5141,13 @@ x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Putki- / putkistoluettelo
 🔎 Data portal	🔎 Dataportaali
 🗄 Parts database	🗄 Osatietokanta
+Earlier state of the target	Kohteen aiempi tila
+Library items of the master library could not be put back: their former contents are in {}	Pääkirjaston kohteita ei voitu palauttaa: niiden aiempi sisältö on tiedostoissa {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Mitään ei voi lähettää: pääkirjastoa ei voi lukea kokonaan, ja puuttuva osa voi olla uudempi tila ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Mitään ei voi lähettää: pääkirjastolla {} on vanhempi tiedostomuoto, ja sitä yhä lukevat vanhemmat ohjelmat lukisivat kohteet väärin. Avaa ja tallenna se ensin tällä versiolla
+Nothing can be sent: the master library {} was written by a newer version	Mitään ei voi lähettää: pääkirjaston {} on kirjoittanut uudempi versio
+The missing history of {} library items was added to the master library	{} kirjastokohteen puuttuva historia lisättiin pääkirjastoon
+another sender took over the lock	toinen lähettäjä otti lukon haltuunsa
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} sisältää kohteen {} aiemman sisällön, jonka keskeytynyt lähetys säilytti: vertaa niitä ja poista sitten tiedosto
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} on muutettu pääkirjastossa sen historian ulkopuolella (käsin, vanhemmalla versiolla tai kopiosta): lähetys korvaa sen tilan
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: pääkirjastolla oli tämä tila aiemmin, ja se on jatkanut siitä. Lähetys palauttaa kohteen taaksepäin kaikille

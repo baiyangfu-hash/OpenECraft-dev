@@ -63,6 +63,15 @@ fn send_back_writes_only_the_chosen_items_and_undo_does_not_reach_the_folder() {
     s.undo();
     s.fold_now();
     assert_eq!(name("user:x").as_deref(), Some("X 3"));
+    // Back to a state the target had before: not chosen, with a warning once the user chooses it.
+    s.fold_now();
+    st.open_send(&mut s);
+    let d = st.send.as_mut().unwrap();
+    let at = d.plan.rows.iter().position(|r| r.name() == "symbol:user:x").unwrap();
+    assert!(!d.is_chosen(&d.plan.rows[at]) && d.warnings().is_empty(), "{:?}", d.plan.rows[at]);
+    d.plan.rows[at].case = Case::Earlier;
+    d.choose("symbol:user:x", true);
+    assert_eq!((d.count(), d.warnings().len()), (1, 1));
     drop(s);
     let _ = std::fs::remove_dir_all(dir);
 }

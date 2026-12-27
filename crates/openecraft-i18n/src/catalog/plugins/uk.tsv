@@ -960,7 +960,7 @@ Only the pages of this work area (list_structure)	Лише сторінки ці
 Only the settings that come from this level: default, company, workstation, user or project	Лише налаштування цього рівня: default, company, workstation, user або project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Лише символи цього пристрою або визначення кабелю цього кабелю (його позначення)
 Only these identifying letters (separated by commas, e.g. K,Q)	Лише ці літерні коди (через кому, напр. K,Q)
-Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Лише ці елементи, у вигляді <kind>:<key> через кому (імена, які перелічує відповідь)
+Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item is sent only when named here if the master library had its state before (earlier_state) or was changed outside its history (outside_history): that takes a state away from everyone	Лише ці елементи, у вигляді <kind>:<key> через кому (імена, які перелічує відповідь). Елемент, стан якого вже був у головній бібліотеці (earlier_state) або який змінено там поза історією (outside_history), надсилається, лише якщо названий тут: це забирає стан у всіх
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Лише ці типи через кому: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Лише ці типи через кому: page, function_text, text, description
 Only these objects (ids of page items)	Лише ці об'єкти (ідентифікатори елементів сторінок)

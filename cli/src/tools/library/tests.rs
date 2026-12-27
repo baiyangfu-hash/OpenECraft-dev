@@ -372,4 +372,19 @@ fn publish_library_lists_first_and_sends_only_what_the_master_has_older() {
     s.commit();
     let listed = run(&mut s, "publish_library", json!({})).unwrap();
     assert_eq!(state(&listed), Some(("newer".into(), true)), "{listed}");
+
+    // A sync that only brought the master's newer state, undone: "not in my project", not "back for everyone".
+    run(&mut s, "publish_library", json!({ "dry_run": false })).unwrap();
+    let mut librarian = session();
+    librarian.open(manifest.to_str().unwrap()).unwrap();
+    rename_x(&mut librarian, "X 9");
+    run(&mut s, "sync_library", json!({})).unwrap();
+    s.commit();
+    assert_eq!(name(&s), "X 9");
+    run(&mut s, "undo", json!({})).unwrap();
+    s.commit();
+    let sent = run(&mut s, "publish_library", json!({ "dry_run": false })).unwrap();
+    assert_eq!(state(&sent), Some(("earlier_state".into(), false)), "{sent}");
+    let listed = run(&mut s, "publish_library", json!({ "items": "symbol:user:x" })).unwrap();
+    assert!(state(&listed) == Some(("earlier_state".into(), true)) && listed["notes"].as_array().unwrap().len() == 1, "{listed}");
 }

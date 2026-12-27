@@ -4016,3 +4016,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Buis- / leidinglijst
 🔎 Data portal	🔎 Dataportaal
 🗄 Parts database	🗄 Artikeldatabase
+Earlier state of the target	Eerdere toestand van het doel
+Library items of the master library could not be put back: their former contents are in {}	Items van de hoofdbibliotheek konden niet worden teruggezet: hun eerdere inhoud staat in {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Er kan niets worden verzonden: de hoofdbibliotheek is niet volledig leesbaar, en wat ontbreekt kan een nieuwere toestand zijn ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Er kan niets worden verzonden: de hoofdbibliotheek {} heeft een ouder bestandsformaat, en oudere programma's die haar nog lezen zouden de items verkeerd lezen. Open en bewaar haar eerst met deze versie
+Nothing can be sent: the master library {} was written by a newer version	Er kan niets worden verzonden: de hoofdbibliotheek {} is door een nieuwere versie geschreven
+The missing history of {} library items was added to the master library	De ontbrekende geschiedenis van {} bibliotheekitems is aan de hoofdbibliotheek toegevoegd
+another sender took over the lock	een andere afzender heeft de vergrendeling overgenomen
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} bevat de eerdere inhoud van {}, bewaard door een afgebroken verzending: vergelijk ze en verwijder daarna het bestand
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} is in de hoofdbibliotheek buiten haar geschiedenis gewijzigd (met de hand, door een oudere versie of uit een kopie): verzenden overschrijft die toestand
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: de hoofdbibliotheek had deze toestand eerder en is verdergegaan. Verzenden zet het item voor iedereen terug

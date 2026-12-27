@@ -1,7 +1,8 @@
 //! Send back… in the *Synchronize library* dialog (roadmap 3.8 PR 3): the library items of the project
 //! sent to the folder the dialog compares with, by the rule of `openecraft_core::store::library_send`. The
 //! items newer in the project are chosen, a new one only by the user; one the other folder has in a newer or another
-//! state is shown and cannot be chosen. Undo of the project does not reach that folder, and the view says so. The
+//! state is shown and cannot be chosen. One that would take a state of that folder away (an earlier state, an item changed there
+//! outside its history) is chosen only by the user, with a warning. Undo of the project does not reach that folder, and the view says so. The
 //! choices ([`SendDialog`]) are kept apart from the drawing.
 
 use super::library_items_ui::time_text;
@@ -51,7 +52,7 @@ impl SendDialog {
     pub fn choose(&mut self, name: &str, send: bool) {
         if !send {
             self.chosen.remove(name);
-        } else if self.plan.rows.iter().any(|r| r.case.sendable() && r.name() == name) {
+        } else if self.plan.rows.iter().any(|r| r.sendable() && r.name() == name) {
             self.chosen.insert(name.to_string());
         }
     }
@@ -59,6 +60,11 @@ impl SendDialog {
     /// The number of rows chosen.
     pub fn count(&self) -> usize {
         self.chosen.len()
+    }
+
+    /// What the user has to know of the items chosen.
+    pub fn warnings(&self) -> Vec<String> {
+        self.plan.rows.iter().filter(|r| self.is_chosen(r)).filter_map(SendRow::warning).collect()
     }
 
     /// Shows what sending the row of the name `name` changes.
@@ -82,6 +88,7 @@ impl SendDialog {
 pub fn case_text(case: Case) -> &'static str {
     match case {
         Case::Newer => tr("Newer in the project"),
+        Case::Earlier => tr("Earlier state of the target"),
         Case::New => tr("Only in the project"),
         Case::NewerInMaster => tr("Newer in the target"),
         Case::BothChanged => tr("Changed on both sides"),
@@ -107,6 +114,9 @@ pub fn library_send_body(d: &mut SendDialog, error: Option<&str>, ui: &mut egui:
         ui.label(tr_fmt!("Standard: {}", d.master.standard()));
     }
     ui.colored_label(ui.visuals().warn_fg_color, tr("The items are written into this folder for everyone who uses it. Undo does not take them back there."));
+    if let Some(why) = &d.plan.unsure {
+        ui.colored_label(ui.visuals().error_fg_color, why);
+    }
     if let Some(e) = error {
         ui.colored_label(ui.visuals().error_fg_color, e);
     }
@@ -126,8 +136,12 @@ pub fn library_send_body(d: &mut SendDialog, error: Option<&str>, ui: &mut egui:
                 for r in &rows {
                     let name = r.name();
                     let mut send = d.is_chosen(r);
-                    let hover = if r.case.sendable() { tr("Chosen: the item is written into the target with its revisions") } else { tr("The target's state is never overwritten: synchronize the item first") };
-                    if ui.add_enabled(r.case.sendable(), egui::Checkbox::without_text(&mut send)).on_hover_text(hover).on_disabled_hover_text(hover).changed() {
+                    let hover = match &r.blocked {
+                        Some(why) => why.clone(),
+                        None if r.case.sendable() => r.warning().unwrap_or_else(|| tr("Chosen: the item is written into the target with its revisions").to_string()),
+                        None => tr("The target's state is never overwritten: synchronize the item first").to_string(),
+                    };
+                    if ui.add_enabled(r.sendable(), egui::Checkbox::without_text(&mut send)).on_hover_text(&hover).on_disabled_hover_text(&hover).changed() {
                         d.choose(&name, send);
                     }
                     ui.label(&r.row.kind);
@@ -136,7 +150,7 @@ pub fn library_send_body(d: &mut SendDialog, error: Option<&str>, ui: &mut egui:
                     if key.clicked() {
                         d.show(&name);
                     }
-                    if r.case.sendable() {
+                    if r.sendable() && r.warning().is_none() {
                         ui.label(case_text(r.case));
                     } else {
                         ui.colored_label(ui.visuals().warn_fg_color, case_text(r.case));
@@ -153,6 +167,9 @@ pub fn library_send_body(d: &mut SendDialog, error: Option<&str>, ui: &mut egui:
         diff_body(ui, name, fields.as_deref(), [tr("Target folder"), tr("Project")]);
     }
     ui.separator();
+    for warning in d.warnings() {
+        ui.colored_label(ui.visuals().warn_fg_color, warning);
+    }
     ui.horizontal(|ui| {
         if ui.add_enabled(d.count() > 0, egui::Button::new(tr("Send"))).clicked() {
             action = Some(SendAction::Send);

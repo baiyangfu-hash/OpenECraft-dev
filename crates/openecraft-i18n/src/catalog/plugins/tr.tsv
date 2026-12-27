@@ -962,7 +962,7 @@ Only the pages of this work area (list_structure)	Yalnızca bu çalışma alanı
 Only the settings that come from this level: default, company, workstation, user or project	Yalnızca bu düzeyden gelen ayarlar: default, company, workstation, user veya project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Yalnızca bu cihazın sembolleri veya bu kablonun kablo tanımları (etiketi)
 Only these identifying letters (separated by commas, e.g. K,Q)	Yalnızca bu tanıtıcı harfler (virgülle ayrılmış, ör. K,Q)
-Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Yalnızca bu öğeler, virgülle ayrılmış <kind>:<key> olarak (yanıtın listelediği adlar)
+Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item is sent only when named here if the master library had its state before (earlier_state) or was changed outside its history (outside_history): that takes a state away from everyone	Yalnızca bu öğeler, virgülle ayrılmış <kind>:<key> olarak (yanıtın listelediği adlar). Durumu ana kitaplıkta daha önce bulunan (earlier_state) veya orada geçmişin dışında değiştirilen (outside_history) bir öğe yalnızca burada belirtilirse gönderilir: bu, herkesten bir durumu alır
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Yalnızca bu türler, virgülle ayrılmış: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Yalnızca bu türler, virgülle ayrılmış: page, function_text, text, description
 Only these objects (ids of page items)	Yalnızca bu nesneler (sayfa öğelerinin kimlikleri)

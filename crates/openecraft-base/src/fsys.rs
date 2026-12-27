@@ -395,6 +395,11 @@ impl Lock {
         Ok(Lock { fs: fs.clone(), path: path.to_path_buf(), content })
     }
 
+    /// Whether the lock file is still this one's: another program may have taken it for one left behind.
+    pub fn held(&self) -> bool {
+        self.fs.read(&self.path).is_ok_and(|b| b == self.content.as_bytes())
+    }
+
     /// Who holds the lock file `path`, if it exists.
     pub fn holder(fs: &dyn FileSystem, path: &Path) -> Option<String> {
         fs.read(path).ok().map(|b| String::from_utf8_lossy(&b).lines().next().unwrap_or_default().to_string())
@@ -403,7 +408,7 @@ impl Lock {
 
 impl Drop for Lock {
     fn drop(&mut self) {
-        if self.fs.read(&self.path).is_ok_and(|b| b == self.content.as_bytes()) {
+        if self.held() {
             let _ = self.fs.remove_file(&self.path);
         }
     }

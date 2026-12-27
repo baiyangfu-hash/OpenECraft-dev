@@ -4015,3 +4015,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
+Earlier state of the target	Stare anterioară a destinației
+Library items of the master library could not be put back: their former contents are in {}	Elemente ale bibliotecii principale nu au putut fi puse la loc: conținutul lor anterior este în {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Nu se poate trimite nimic: biblioteca principală nu poate fi citită în întregime, iar ce lipsește ar putea fi o stare mai nouă ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Nu se poate trimite nimic: biblioteca principală {} are un format de fișier mai vechi, iar programele mai vechi care încă o citesc ar citi greșit elementele. Deschideți-o și salvați-o întâi cu această versiune
+Nothing can be sent: the master library {} was written by a newer version	Nu se poate trimite nimic: biblioteca principală {} a fost scrisă de o versiune mai nouă
+The missing history of {} library items was added to the master library	Istoricul lipsă al {} elemente de bibliotecă a fost adăugat în biblioteca principală
+another sender took over the lock	alt expeditor a preluat blocarea
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} conține conținutul anterior al {}, păstrat de o trimitere întreruptă: comparați-le, apoi eliminați fișierul
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} a fost modificat în biblioteca principală în afara istoricului ei (manual, de o versiune mai veche sau dintr-o copie): trimiterea suprascrie acea stare
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: biblioteca principală a avut această stare înainte și a mers mai departe. Trimiterea readuce elementul înapoi pentru toți

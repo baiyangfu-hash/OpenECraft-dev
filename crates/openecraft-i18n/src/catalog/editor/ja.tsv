@@ -3895,3 +3895,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
+Earlier state of the target	ターゲットの以前の状態
+Library items of the master library could not be put back: their former contents are in {}	マスターライブラリの項目を元に戻せませんでした。以前の内容は {} にあります
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	何も送信できません。マスターライブラリの全体を読み取れず、不足部分がより新しい状態である可能性があります ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	何も送信できません。マスターライブラリ {} は古いファイル形式で、それを読み取る古いプログラムは項目を正しく読み取れません。先にこのバージョンで開いて保存してください
+Nothing can be sent: the master library {} was written by a newer version	何も送信できません。マスターライブラリ {} は新しいバージョンで書き込まれています
+The missing history of {} library items was added to the master library	{} 個のライブラリ項目の不足している履歴をマスターライブラリに追加しました
+another sender took over the lock	別の送信者がロックを取得しました
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} には、中断された送信が保存した {} の以前の内容があります。比較してから削除してください
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} はマスターライブラリで履歴の外で変更されました (手動、古いバージョン、またはコピー)。送信するとその状態が上書きされます
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: マスターライブラリは以前この状態で、その後変更されました。送信するとすべてのユーザーの項目が以前の状態に戻ります

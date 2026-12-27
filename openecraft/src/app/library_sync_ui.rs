@@ -197,7 +197,7 @@ impl App {
                 self.finish_folds();
                 if let Some(sent) = self.library_sync.send(&mut self.session) {
                     self.notify_ok(ctx, tr_fmt!("{} library items sent", sent.sent.len()));
-                    for note in sent.notes {
+                    for note in sent.plan.unsure.into_iter().chain(sent.notes) {
                         self.notify_warning(ctx, note);
                     }
                 }

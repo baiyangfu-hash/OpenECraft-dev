@@ -4016,3 +4016,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista tubi / tubazioni
 🔎 Data portal	🔎 Data Portal
 🗄 Parts database	🗄 Database articoli
+Earlier state of the target	Stato precedente della destinazione
+Library items of the master library could not be put back: their former contents are in {}	Non è stato possibile ripristinare elementi della libreria master: i loro contenuti precedenti sono in {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Non si può inviare nulla: la libreria master non è leggibile per intero e ciò che manca potrebbe essere uno stato più recente ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Non si può inviare nulla: la libreria master {} ha un formato di file meno recente e i programmi meno recenti che ancora la leggono leggerebbero male gli elementi. Apritela e salvatela prima con questa versione
+Nothing can be sent: the master library {} was written by a newer version	Non si può inviare nulla: la libreria master {} è stata scritta da una versione più recente
+The missing history of {} library items was added to the master library	La cronologia mancante di {} elementi di libreria è stata aggiunta alla libreria master
+another sender took over the lock	un altro mittente ha preso il blocco
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} contiene il contenuto precedente di {}, conservato da un invio interrotto: confrontateli, poi rimuovete il file
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} è stato modificato nella libreria master fuori dalla sua cronologia (a mano, da una versione meno recente o da una copia): l'invio sovrascrive quello stato
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: la libreria master aveva già questo stato ed è andata avanti. L'invio riporta indietro l'elemento per tutti

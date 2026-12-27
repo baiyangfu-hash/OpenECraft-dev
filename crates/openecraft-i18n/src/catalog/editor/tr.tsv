@@ -4029,3 +4029,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Tüp / boru listesi
 🔎 Data portal	🔎 Veri portalı
 🗄 Parts database	🗄 Parça veritabanı
+Earlier state of the target	Hedefin önceki durumu
+Library items of the master library could not be put back: their former contents are in {}	Ana kitaplığın öğeleri geri konulamadı: önceki içerikleri {} içinde
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Hiçbir şey gönderilemez: ana kitaplık tümüyle okunamıyor ve eksik olan daha yeni bir durum olabilir ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Hiçbir şey gönderilemez: ana kitaplık {} daha eski bir dosya biçiminde ve onu hâlâ okuyan eski programlar öğeleri yanlış okur. Önce bu sürümle açıp kaydedin
+Nothing can be sent: the master library {} was written by a newer version	Hiçbir şey gönderilemez: ana kitaplık {} daha yeni bir sürümle yazılmış
+The missing history of {} library items was added to the master library	{} kitaplık öğesinin eksik geçmişi ana kitaplığa eklendi
+another sender took over the lock	başka bir gönderen kilidi devraldı
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{}, yarıda kalan bir gönderimin sakladığı {} dosyasının önceki içeriğini tutuyor: karşılaştırın, sonra dosyayı kaldırın
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} ana kitaplıkta geçmişinin dışında değiştirildi (elle, eski bir sürümle veya bir kopyadan): gönderim bu durumun üzerine yazar
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: ana kitaplık daha önce bu durumdaydı ve ilerledi. Gönderim öğeyi herkes için geri alır

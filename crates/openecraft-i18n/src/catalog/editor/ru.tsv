@@ -4015,3 +4015,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Список труб / трубок
 🔎 Data portal	🔎 Портал данных
 🗄 Parts database	🗄 База данных изделий
+Earlier state of the target	Прежнее состояние цели
+Library items of the master library could not be put back: their former contents are in {}	Не удалось вернуть элементы главной библиотеки: их прежнее содержимое находится в {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Ничего нельзя отправить: главную библиотеку не удаётся прочитать целиком, а недостающее может быть более новым состоянием ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Ничего нельзя отправить: главная библиотека {} имеет более старый формат файла, и старые программы, которые её ещё читают, прочитали бы элементы неверно. Сначала откройте и сохраните её в этой версии
+Nothing can be sent: the master library {} was written by a newer version	Ничего нельзя отправить: главная библиотека {} записана более новой версией
+The missing history of {} library items was added to the master library	Недостающая история элементов библиотеки ({}) добавлена в главную библиотеку
+another sender took over the lock	другой отправитель перехватил блокировку
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} содержит прежнее содержимое {}, сохранённое прерванной отправкой: сравните их, затем удалите файл
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{}: элемент изменён в главной библиотеке вне её истории (вручную, старой версией или из копии), отправка перезапишет это состояние
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: главная библиотека уже имела это состояние и ушла дальше. Отправка вернёт элемент назад для всех

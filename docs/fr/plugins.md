@@ -1658,13 +1658,17 @@ comme `key` : l'épinglage d'un élément qui n'existe plus n'est trouvé par au
 `publish_library` (ligne de commande, MCP et l'assistant de l'éditeur) envoie des éléments dans l'autre sens, à la
 bibliothèque maître ou au dossier `target`. Il liste ce qui serait envoyé sauf si `dry_run` est `false`, car l'annulation
 n'atteint pas ce dossier. Sont envoyés les éléments plus récents dans le projet (`newer`) ; un élément que la bibliothèque maître
-n'a pas (`new`) seulement avec `items` (`<kind>:<key>`, séparés par des virgules : seulement ceux-ci) ou `new`. Les autres sont
+n'a pas (`new`) seulement avec `items` (`<kind>:<key>`, séparés par des virgules : seulement ceux-ci) ou `new`. Deux autres ne partent que s'ils sont nommés, car ils retirent à tous un état de la bibliothèque
+maître, et la réponse en avertit : un élément revenu à un état antérieur de celle-ci (`earlier_state`, par exemple après une
+synchronisation annulée) et un élément qui y a été modifié hors de l'historique (`outside_history`). Les autres sont
 listés avec leur cas et jamais écrits, même s'ils sont nommés : `newer_in_master`, `both_changed`, `no_history`,
 `removed_in_master` et `removed_in_project`. Pour envoyer un élément modifié des deux côtés, reprenez celui de la bibliothèque
 maître avec `sync_library`, puis annulez cette étape ou modifiez l'élément à nouveau : l'élément du projet suit alors celui de la
 bibliothèque maître. Les révisions vont dans `history/` de la bibliothèque maître, avec une entrée `publish_library` au
 nom de l'expéditeur. L'envoi tient le fichier de verrou `journal/library.lock` dans le dossier maître et compare encore une fois sous
-ce verrou : si deux personnes envoient en même temps, la seconde est jugée d'après ce que la première a envoyé. Un dossier
+ce verrou : si deux personnes envoient en même temps, la seconde est jugée d'après ce que la première a envoyé. Rien n'est envoyé tant que l'historique ou la bibliothèque n'est pas entièrement lisible, ni si la bibliothèque maître est un projet
+d'un autre format de fichier : ouvrez-la et enregistrez-la d'abord avec cette version. Un élément sans place dans la bibliothèque maître est
+listé avec la raison et ne retient pas les autres. Un dossier
 verrouillé, un dossier impossible à écrire et un fichier modifié entre-temps sont des erreurs, et rien n'est écrit. Dans l'éditeur, un agent
 n'envoie qu'à la bibliothèque maître que le projet nomme.
 

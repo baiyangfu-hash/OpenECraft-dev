@@ -49,6 +49,16 @@ master (offered, or applied automatically), stay **pinned at its revision**, or 
    on both sides is never written, also when named; taking the master's and undoing it makes the project's the newer
    one. The sender holds `journal/library.lock` in the master's folder and plans again under it. The master's save
    journal is not used, since it belongs to the program that has the master open.
+5. **What a sync calls newer is not enough for the master**, which is everybody's. The project of someone who undid a sync has
+   the longer history, but undo means "not in my project". So a state the master's history already has (`earlier_state`)
+   and an item changed outside that history go only when named. Nothing goes while the history or a folder of the
+   master cannot be read whole: what is missing could be the newer state.
+6. **No file of the master is lost on the way.** Every file is written beside its place first; an item goes into the file of
+   another only after that one has moved; for a swap the contents before stay in the folder (`*.kept.tmp`) until all are in
+   place, are put back on an error and named by the next send after a crash. That send also adds the history lines a
+   stopped one left out.
+7. **A master of another file format is refused.** Items have no format of their own, so programs that still read an older master would
+   take them for what they were in its format. Saving the master with this version raises it, by the choice of its owner.
 
 ## Pull requests
 

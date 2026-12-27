@@ -8,7 +8,7 @@ use openecraft_core::model::Project;
 use openecraft_core::fsys::{FileSystem, Fs};
 use openecraft_core::storage::library;
 use openecraft_core::{forms::{self, FormLibrary}, properties};
-use openecraft_core::store::{self, history::LibraryHistory, library_send, library_sync, library_watch};
+use openecraft_core::store::{self, history::LibraryHistory, library_send::{self, SendRow}, library_sync, library_watch};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -122,7 +122,7 @@ pub const PUBLISH: FolderTool = FolderTool {
         optional("target", Kind::Str, tr_const!("The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)")),
         optional("standard", Kind::Str, tr_const!("The standard of the project whose items are sent, to its own master library; default: general")),
         optional("dry_run", Kind::Bool, tr_const!("Only list what would be sent (default true); false sends it")),
-        optional("items", Kind::Str, tr_const!("Only these items, as <kind>:<key> separated by commas (the names the answer lists)")),
+        optional("items", Kind::Str, tr_const!("Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item is sent only when named here if the master library had its state before (earlier_state) or was changed outside its history (outside_history): that takes a state away from everyone")),
         optional("new", Kind::Bool, tr_const!("Also send every item the master library does not have")),
     ],
 };
@@ -143,19 +143,22 @@ pub fn publish(fs: &Fs, prj: &Project, folder: Option<&Path>, a: &Args, writer: 
     let named: BTreeSet<String> = a.str("items").unwrap_or_default().split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
     for name in &named {
         match plan.rows.iter().find(|r| r.name() == *name) {
-            Some(r) if r.case.sendable() => {}
+            Some(r) if r.sendable() => {}
+            Some(SendRow { blocked: Some(why), .. }) => return Err(crate::coded(crate::ErrorKind::Refused, why.clone())),
             Some(r) => return Err(crate::coded(crate::ErrorKind::Refused, tr_fmt!("{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)", name, json!(r.case).as_str().unwrap_or_default()))),
             None => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)", name))),
         }
     }
     let new = a.flag("new");
-    let chosen = |r: &library_send::SendRow| if named.is_empty() { r.by_default() || new && r.case == library_send::Case::New } else { named.contains(&r.name()) || new && r.case == library_send::Case::New };
+    let chosen = |r: &SendRow| if named.is_empty() { r.by_default() || new && r.case == library_send::Case::New } else { named.contains(&r.name()) || new && r.case == library_send::Case::New };
+    // One that cannot be sent is listed with the reason; only a name given is refused.
+    let names = plan.rows.iter().filter(|r| r.sendable() && chosen(r)).map(SendRow::name).collect();
     let mut answer = if a.value("dry_run").and_then(Value::as_bool).unwrap_or(true) {
-        library_send::answer(&plan, &dir, true, &chosen, &[])
+        let (would, notes) = library_send::preview(&ours, &theirs, &plan, Some(&names));
+        library_send::answer(&plan, &dir, true, &would, &notes)
     } else {
-        let names = plan.rows.iter().filter(|r| chosen(r)).map(library_send::SendRow::name).collect();
         let done = library_send::send(fs, &dir, &ours, Some(&names), writer)?;
-        library_send::answer(&done.plan, &dir, false, &|r| done.sent.contains(&r.name()), &done.notes)
+        library_send::answer(&done.plan, &dir, false, &done.sent, &done.notes)
     };
     if standard != library::STANDARD {
         answer["standard"] = json!(standard);

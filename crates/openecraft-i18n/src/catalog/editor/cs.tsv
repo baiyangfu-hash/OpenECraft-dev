@@ -4016,3 +4016,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Seznam trubek / potrubí
 🔎 Data portal	🔎 Datový portál
 🗄 Parts database	🗄 Databáze artiklů
+Earlier state of the target	Dřívější stav cíle
+Library items of the master library could not be put back: their former contents are in {}	Položky hlavní knihovny nebylo možné vrátit zpět: jejich dřívější obsah je v {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Nic nelze odeslat: hlavní knihovnu nelze přečíst celou a to, co chybí, by mohl být novější stav ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Nic nelze odeslat: hlavní knihovna {} má starší formát souboru a starší programy, které ji ještě čtou, by položky četly chybně. Nejprve ji otevřete a uložte v této verzi
+Nothing can be sent: the master library {} was written by a newer version	Nic nelze odeslat: hlavní knihovnu {} zapsala novější verze
+The missing history of {} library items was added to the master library	Chybějící historie {} položek knihovny byla doplněna do hlavní knihovny
+another sender took over the lock	zámek převzal jiný odesílatel
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} obsahuje dřívější obsah {}, uchovaný přerušeným odesláním: porovnejte je a pak soubor odstraňte
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} bylo v hlavní knihovně změněno mimo její historii (ručně, starší verzí nebo z kopie): odeslání tento stav přepíše
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: hlavní knihovna tento stav měla dříve a pokračovala od něj. Odeslání vrátí položku zpět pro všechny

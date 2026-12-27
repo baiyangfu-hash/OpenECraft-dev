@@ -4021,3 +4021,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
+Earlier state of the target	Wcześniejszy stan celu
+Library items of the master library could not be put back: their former contents are in {}	Nie udało się przywrócić elementów biblioteki głównej: ich wcześniejsza zawartość jest w {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Niczego nie można wysłać: biblioteki głównej nie można odczytać w całości, a to, czego brakuje, może być nowszym stanem ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Niczego nie można wysłać: biblioteka główna {} ma starszy format pliku, a starsze programy, które ją jeszcze czytają, odczytałyby elementy błędnie. Najpierw otwórz ją i zapisz w tej wersji
+Nothing can be sent: the master library {} was written by a newer version	Niczego nie można wysłać: bibliotekę główną {} zapisała nowsza wersja
+The missing history of {} library items was added to the master library	Brakującą historię {} elementów biblioteki dodano do biblioteki głównej
+another sender took over the lock	inny nadawca przejął blokadę
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} zawiera wcześniejszą zawartość {}, zachowaną przez przerwane wysyłanie: porównaj je, a potem usuń plik
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} zmieniono w bibliotece głównej poza jej historią (ręcznie, w starszej wersji lub z kopii): wysłanie nadpisuje ten stan
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: biblioteka główna miała wcześniej ten stan i poszła dalej. Wysłanie cofa element dla wszystkich

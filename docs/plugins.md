@@ -1553,12 +1553,16 @@ pin of an item that is gone is found by no key.
 `publish_library` (command line, MCP and the editor's assistant) sends items the other way, to the master library or
 the folder `target`. It lists what would be sent unless `dry_run` is `false`, since undo does not reach that folder.
 Sent are the items newer in the project (`newer`); one the master does not have (`new`) only with `items`
-(`<kind>:<key>`, separated by commas: only these) or `new`. The others are listed with their case and never written, also when named:
+(`<kind>:<key>`, separated by commas: only these) or `new`. Two more go only when named, since they take a state of the
+master away from everyone, and the answer warns of them: an item back at a state the master had before
+(`earlier_state`, such as after an undone sync) and one changed there outside its history (`outside_history`). The others are listed with their case and never written, also when named:
 `newer_in_master`, `both_changed`, `no_history`, `removed_in_master` and `removed_in_project`. To send an item
 changed on both sides, take the master's with `sync_library`, then undo that step or change the item again: the project's item then
 follows the master's. The revisions go into the master's `history/`, with an entry `publish_library` in the
 name of the sender. The send holds the lock file `journal/library.lock` in the master's folder and compares again under it, so of
-two people who send at once the second is judged by what the first sent. A locked folder, one that cannot be written and a file changed
+two people who send at once the second is judged by what the first sent. Nothing is sent while the master's history or
+library cannot be read whole, or when the master is a project of another file format: open it with this version and save it
+first. An item with no place in the master is listed with the reason and does not keep the others back. A locked folder, one that cannot be written and a file changed
 meanwhile are errors, and nothing is written. In the editor an agent sends only to the master library the project names.
 
 A standard other than General has a master library of its own: `set_library_master`, `set_library_follow`,

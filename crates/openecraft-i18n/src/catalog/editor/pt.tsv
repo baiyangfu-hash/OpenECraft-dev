@@ -4016,3 +4016,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista de tubos / tubulações
 🔎 Data portal	🔎 Portal de dados
 🗄 Parts database	🗄 Banco de dados de peças
+Earlier state of the target	Estado anterior do destino
+Library items of the master library could not be put back: their former contents are in {}	Não foi possível repor itens da biblioteca mestre: os conteúdos anteriores estão em {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Nada pode ser enviado: a biblioteca mestre não pode ser lida por inteiro, e o que falta pode ser um estado mais recente ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Nada pode ser enviado: a biblioteca mestre {} tem um formato de arquivo mais antigo, e programas mais antigos que ainda a leem leriam os itens de forma errada. Abra-a e salve-a primeiro com esta versão
+Nothing can be sent: the master library {} was written by a newer version	Nada pode ser enviado: a biblioteca mestre {} foi escrita por uma versão mais recente
+The missing history of {} library items was added to the master library	O histórico que faltava de {} itens de biblioteca foi adicionado à biblioteca mestre
+another sender took over the lock	outro remetente assumiu o bloqueio
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} contém o conteúdo anterior de {}, guardado por um envio interrompido: compare-os e depois remova o arquivo
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} foi alterado na biblioteca mestre fora do seu histórico (à mão, por uma versão mais antiga ou de uma cópia): o envio sobrescreve esse estado
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: a biblioteca mestre já teve este estado e seguiu adiante. O envio faz o item voltar atrás para todos

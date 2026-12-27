@@ -4015,3 +4015,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Перелік труб / шлангів
 🔎 Data portal	🔎 Портал даних
 🗄 Parts database	🗄 База даних виробів
+Earlier state of the target	Попередній стан цілі
+Library items of the master library could not be put back: their former contents are in {}	Не вдалося повернути елементи головної бібліотеки: їхній попередній вміст міститься в {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Нічого не можна надіслати: головну бібліотеку не вдається прочитати повністю, а те, чого бракує, може бути новішим станом ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Нічого не можна надіслати: головна бібліотека {} має старіший формат файлу, і старіші програми, які її ще читають, прочитали б елементи неправильно. Спершу відкрийте та збережіть її в цій версії
+Nothing can be sent: the master library {} was written by a newer version	Нічого не можна надіслати: головну бібліотеку {} записала новіша версія
+The missing history of {} library items was added to the master library	Відсутню історію елементів бібліотеки ({}) додано до головної бібліотеки
+another sender took over the lock	інший відправник перехопив блокування
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} містить попередній вміст {}, збережений перерваним надсиланням: порівняйте їх, потім видаліть файл
+{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{}: елемент змінено в головній бібліотеці поза її історією (вручну, старішою версією або з копії), надсилання перезапише цей стан
+{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: головна бібліотека вже мала цей стан і пішла далі. Надсилання поверне елемент назад для всіх
