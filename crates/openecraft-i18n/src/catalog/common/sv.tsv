@@ -63,8 +63,10 @@ Buildings	Byggnader
 Built-in	Inbyggd
 Built-in scheme: copy it to change it.	Inbyggt schema: kopiera det för att ändra det.
 Bundles	Knippen
+Bus coupler	Busskopplare
 Busbar	Samlingsskena
 Busbar holder	Samlingsskenhållare
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelfästskena
 Cable core	Kabelledare
@@ -80,6 +82,7 @@ Cannot read {}: {}	Det går inte att läsa {}: {}
 Cannot run git: {}	Kan inte köra git: {}
 Cannot start {}: {}	Det går inte att starta {}: {}
 Cannot write {}: {}	Det går inte att skriva {}: {}
+Card	Kort
 Catalog	Katalog
 Catalog id	Katalog-ID
 Category	Kategori
@@ -675,6 +678,7 @@ Potentials	Potentialer
 Power	Effekt
 Power (kW)	Effekt (kW)
 Power loss	Effektförlust
+Power supply	Matning
 Power supply unit	Nätaggregat
 Pre-planning	Förplanering
 Preferred: the routing takes a longer way along it	Föredragen: dragningen tar en längre väg längs den
@@ -780,6 +784,7 @@ Rework	Omarbetning
 Right	Höger
 Right side	Höger sida
 Role	Roll
+Roles	Roller
 Roof	Tak
 Room	Rum
 Room (location, e.g. +ROOM1); without: every room	Rum (plats, t.ex. +ROOM1); utan: alla rum
@@ -854,6 +859,7 @@ Single-line diagram	Enlinjeschema
 Site	Tomt
 Site plan	Situationsplan
 Size	Storlek
+Slot	Kortplats
 Smallest illuminance	Minsta belysningsstyrka
 Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
@@ -867,6 +873,7 @@ Standards	Standarder
 Start	Start
 Started	Påbörjad
 State	Tillstånd
+Station	Station
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	Steg {} i batchen ({}) misslyckades, batchen togs tillbaka: {}
 Stop	Stopp

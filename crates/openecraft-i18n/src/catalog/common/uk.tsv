@@ -63,8 +63,10 @@ Buildings	Будівлі
 Built-in	Вбудована
 Built-in scheme: copy it to change it.	Вбудована схема: скопіюйте її, щоб змінити.
 Bundles	Пучки
+Bus coupler	Шинний з’єднувач
 Busbar	Збірна шина
 Busbar holder	Тримач збірних шин
+CPU	CPU
 Cable	Кабель
 Cable clamp rail	Шина кріплення кабелів
 Cable core	Жила кабелю
@@ -80,6 +82,7 @@ Cannot read {}: {}	Не вдалося прочитати {}: {}
 Cannot run git: {}	Не вдається запустити git: {}
 Cannot start {}: {}	Не вдається запустити {}: {}
 Cannot write {}: {}	Не вдалося записати {}: {}
+Card	Плата
 Catalog	Каталог
 Catalog id	Ідентифікатор каталогу
 Category	Категорія
@@ -675,6 +678,7 @@ Potentials	Потенціали
 Power	Потужність
 Power (kW)	Потужність (kW)
 Power loss	Втрати потужності
+Power supply	Живлення
 Power supply unit	Блок живлення
 Pre-planning	Попереднє планування
 Preferred: the routing takes a longer way along it	Пріоритетна: прокладання йде нею навіть довшим шляхом
@@ -780,6 +784,7 @@ Rework	Доопрацювання
 Right	Праворуч
 Right side	Права сторона
 Role	Роль
+Roles	Ролі
 Roof	Дах
 Room	Приміщення
 Room (location, e.g. +ROOM1); without: every room	Приміщення (місце, напр. +ROOM1); без: кожне приміщення
@@ -854,6 +859,7 @@ Single-line diagram	Однолінійна схема
 Site	Ділянка
 Site plan	Генплан
 Size	Розмір
+Slot	Паз
 Smallest illuminance	Найменша освітленість
 Socket side	Сторона гнізд
 Solenoid not linked	Котушку не пов’язано
@@ -867,6 +873,7 @@ Standards	Стандарти
 Start	Пуск
 Started	Розпочато
 State	Стан
+Station	Станція
 Status	Стан
 Step {} of the batch ({}) failed, the batch was taken back: {}	Крок {} пакета ({}) не виконано, пакет скасовано: {}
 Stop	Стоп

@@ -60,11 +60,12 @@ fn two_pages_that_would_get_one_name_are_named_and_nothing_changes() {
 }
 
 #[test]
-fn a_released_page_keeps_its_name() {
-    let mut prj = project(&["3.a", "3.b"]);
+fn a_released_page_and_the_pages_of_a_report_keep_their_names() {
+    let mut prj = project(&["3.a", "3.b", "R1.a"]);
     prj.pages[0].locked = true;
+    prj.pages[2].kind = PageKind::Report(crate::model::ReportKind::BillOfMaterials.into());
     assert_eq!(set_style(&mut prj, SubpageStyle::Numbers), Ok(1));
-    assert_eq!(names(&prj), ["3.a", "3.2"]);
+    assert_eq!(names(&prj), ["3.a", "3.2", "R1.a"]);
 }
 
 #[test]

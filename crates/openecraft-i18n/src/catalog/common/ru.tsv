@@ -63,8 +63,10 @@ Buildings	Здания
 Built-in	Встроенная
 Built-in scheme: copy it to change it.	Встроенная схема: чтобы изменить, скопируйте её.
 Bundles	Пучки
+Bus coupler	Шинный соединитель
 Busbar	Шина
 Busbar holder	Держатель сборных шин
+CPU	CPU
 Cable	Кабель
 Cable clamp rail	Шина крепления кабелей
 Cable core	Жила кабеля
@@ -80,6 +82,7 @@ Cannot read {}: {}	Не удаётся прочитать {}: {}
 Cannot run git: {}	Не удаётся запустить git: {}
 Cannot start {}: {}	Не удаётся запустить {}: {}
 Cannot write {}: {}	Не удаётся записать {}: {}
+Card	Плата
 Catalog	Каталог
 Catalog id	ID каталога
 Category	Категория
@@ -675,6 +678,7 @@ Potentials	Потенциалы
 Power	Мощность
 Power (kW)	Мощность (kW)
 Power loss	Потери мощности
+Power supply	Электропитание
 Power supply unit	Блок питания
 Pre-planning	Предварительное планирование
 Preferred: the routing takes a longer way along it	Предпочтительный: прокладка идёт по нему и более длинным путём
@@ -780,6 +784,7 @@ Rework	Доработка
 Right	Справа
 Right side	Правая сторона
 Role	Роль
+Roles	Роли
 Roof	Крыша
 Room	Помещение
 Room (location, e.g. +ROOM1); without: every room	Помещение (место установки, напр. +ROOM1); без указания: каждое помещение
@@ -854,6 +859,7 @@ Single-line diagram	Однолинейная схема
 Site	Участок
 Site plan	Генплан
 Size	Размер
+Slot	Паз
 Smallest illuminance	Наименьшая освещённость
 Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
@@ -867,6 +873,7 @@ Standards	Стандарты
 Start	Начало
 Started	Начато
 State	Состояние
+Station	Станция
 Status	Состояние
 Step {} of the batch ({}) failed, the batch was taken back: {}	Шаг {} пакета ({}) не выполнен, пакет отменён: {}
 Stop	Стоп
