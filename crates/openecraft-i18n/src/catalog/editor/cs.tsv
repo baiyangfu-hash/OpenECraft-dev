@@ -486,6 +486,7 @@ Choose the building.	Vyberte budovu.
 Choose the symbol to draw instead	Vyberte symbol, který se nakreslí místo něj
 Choose the symbol to replace	Zvolte symbol, který se nahradí
 Chooses the pages whose structure starts with this	Vybere stránky, jejichž struktura tímto začíná
+Chosen: the item is written into the target with its revisions	Vybráno: položka se zapíše do cíle se svými revizemi
 Circle	Kružnice
 Circuits of a generic manifold	Okruhy obecného rozdělovače
 Circuits of the schematic	Obvody schématu
@@ -1794,6 +1795,8 @@ New terminal strip…	Nová svorkovnice…
 New token	Nový token
 New zone	Nová zóna
 New, empty placement scheme	Nové prázdné schéma umístění
+Newer in the project	Novější v projektu
+Newer in the target	Novější v cíli
 Newer version: {}	Novější verze: {}
 Next free contact numbers on this device	Další volná čísla kontaktů na tomto přístroji
 Next item	Další prvek
@@ -1913,6 +1916,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nic v projektu na tyto položky neodkazuje, ale používají se ručně nebo nahrazují vestavěnou položku.
 Nothing is measured here	Zde se nic neměří
 Nothing left in this list.	V tomto seznamu nic nezbývá.
+Nothing to send: the target has every library item of the project as it is.	Není co odeslat: cíl má každou položku knihovny projektu tak, jak je.
 Nothing to show	Nic k zobrazení
 Nothing to show.	Nic k zobrazení.
 Number contacts automatically (13/14, 21/22 …)	Číslovat kontakty automaticky (13/14, 21/22 …)
@@ -1951,6 +1955,7 @@ Only a join has separators	Oddělovače má jen join
 Only a project folder (.oecproj) has a project ID	ID projektu má jen složka projektu (.oecproj)
 Only devices on the current page	Pouze přístroje na aktuální stránce
 Only frames no page uses can be deleted	Odstranit lze jen rámečky, které nepoužívá žádná stránka
+Only in the project	Jen v projektu
 Only messages of the current page	Pouze hlášení aktuální stránky
 Only on pages of these types (none ticked: on all)	Jen na stránkách těchto typů (nic nezaškrtnuto: na všech)
 Only parts whose function template provides the device's main function	Jen artikly, jejichž šablona funkce poskytuje hlavní funkci přístroje
@@ -2412,6 +2417,7 @@ Remove {}	Odebrat: {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Odebrat {} z prohlížeče? Kopie uložená v prohlížeči se odstraní i se změnami, které v ní byly provedeny; nelze to vrátit zpět.
 Remove {} library items	Odebrat položky knihovny: {}
 Remove {} old marks	Odebrat staré značky ({})
+Removed in the target	Odebráno v cíli
 Removes the definitions no page or device uses	Odebere definice, které nepoužívá žádná stránka ani přístroj
 Removes the list of this kind: its items are looked up in the project's list again	Odebere seznam tohoto druhu: jeho položky se znovu hledají v seznamu projektu
 Removes the mounting plane with everything mounted on it	Odebere montážní rovinu se vším, co je na ní namontováno
@@ -2697,6 +2703,7 @@ Semicircle	Půlkruh
 Semicolon	Středník
 Send	Odeslat
 Send backward	Posunout dozadu
+Send back…	Odeslat zpět…
 Send to back	Přesunout dozadu
 Separator	Odlučovač
 Separator text	Oddělovací text
@@ -2785,6 +2792,7 @@ Shows the escape route in the lighting view	Zobrazí únikovou cestu v zobrazen�
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Zobrazí hodnocení oslnění (UGR) na předpokládaných místech k sezení v místnostech bez pozorovatelů, každé s pohledem ve směru, kde svítidla oslňují nejvíce
 Shows the illuminance at the points of the calculation, lx	Zobrazí osvětlenost v bodech výpočtu, lx
 Shows the illuminance on the working plane as bands of colour	Zobrazí osvětlenost na pracovní rovině jako barevné pásy
+Shows the items of the project that are newer than in this folder, to send them there	Zobrazí položky projektu, které jsou novější než v této složce, aby se tam daly odeslat
 Shows the levels beside each other, in 3D as they stand	Zobrazí podlaží vedle sebe, ve 3D tak, jak stojí
 Shows the lines of equal illuminance between the bands	Zobrazí čáry stejné osvětlenosti mezi pásy
 Shows the next tab of the tabs the pane in use is one of	Zobrazí další kartu z karet, k nimž patří používaný panel
@@ -2992,7 +3000,9 @@ Takes the point out of the route	Odebere bod z cesty
 Takes the rights of the role away, whatever other grants give	Odebere práva role bez ohledu na to, co dávají jiná přidělení
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Zvolí cestu s nejmenší váhou: její délka v krocích mřížky, 1,2 za ohyb a 1,5 za křížený vodič. Vypnuto: vodiče se natáhnou a ponechají si rohy.
 Takes the year of weather out of the project	Odebere meteorologický rok z projektu
+Target folder	Cílová složka
 Target languages	Cílové jazyky
+Target: {}	Cíl: {}
 Task area on it	Oblast zrakového úkolu na něm
 Tell me of new releases, install them when I say so	Oznamovat nové verze, instalovat je, až řeknu
 Temperature rise at the roof against the middle (IEC/TR 60890)	Nárůst teploty u stropu oproti středu (IEC/TR 60890)
@@ -3090,6 +3100,7 @@ The installation file {} could not be read and switches nothing	Instalační sou
 The installation file {} has a value of update_check OpenECraft does not know: {}	Instalační soubor {} má hodnotu update_check, kterou OpenECraft nezná: {}
 The installation file {} has settings OpenECraft does not know: {}	Instalační soubor {} obsahuje nastavení, která OpenECraft nezná: {}
 The items are selected and moved together	Prvky se vybírají a přesouvají společně
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Položky se zapíší do této složky pro všechny, kdo ji používají. Krok zpět je tam nevrátí.
 The items selected on the page go along with the request	Prvky vybrané na stránce se odešlou s požadavkem
 The key {} cannot be written in a format.	Klíč {} nelze zapsat do formátu.
 The labeling scheme comes from the standard {}: copy it to change it	Schéma popisování pochází z normy {}: chcete-li je změnit, zkopírujte je
@@ -3250,6 +3261,7 @@ The symbol is placed in the project	Symbol je v projektu použit
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Systém nesděluje, kde jsou okna: zkopírujte stránku přes její místní nabídku › Kopírovat do projektu.
 The tables the plugins show of the open project, up to date after every change	Tabulky, které pluginy zobrazují z otevřeného projektu, aktuální po každé změně
 The target languages changed meanwhile	Cílové jazyky se mezitím změnily
+The target's state is never overwritten: synchronize the item first	Stav cíle se nikdy nepřepíše: položku nejprve synchronizujte
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Artikly svorek neuvádějí žádné koncové příchytky ani koncové kryty (technické údaje End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	Text obsahuje chybu: opravte ji na kartě Text, abyste mohli upravit jeho prvky.
 The time on the clocks of the place: drag it through the day	Čas na hodinách místa: přetáhněte ho během dne
@@ -3819,6 +3831,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	Vybráno prvků: {}
 {} items, {} %	Prvky: {}, {} %
 {} library items removed	Odebrané položky knihovny: {}
+{} library items sent	Odeslané položky knihovny: {}
 {} links created, {} function texts copied	Vytvořeno propojení: {}, zkopírováno textů funkcí: {}
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, nouzové svítidlo: tmavé, dokud je přítomna síť
@@ -3987,35 +4000,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Seznam trubek / potrubí
 🔎 Data portal	🔎 Datový portál
 🗄 Parts database	🗄 Databáze artiklů
-Also send every item the master library does not have	Odeslat i každou položku, kterou hlavní knihovna nemá
-Cannot remove {}: {}	Nelze odebrat {}: {}
-Chosen: the item is written into the target with its revisions	Vybráno: položka se zapíše do cíle se svými revizemi
-Name the folder to send to: the project has no master library (set_library_master)	Uveďte složku, do které se má odeslat: projekt nemá hlavní knihovnu (set_library_master)
-Newer in the project	Novější v projektu
-Newer in the target	Novější v cíli
-Nothing to send: the target has every library item of the project as it is.	Není co odeslat: cíl má každou položku knihovny projektu tak, jak je.
-Nothing was sent: another program changed {} in the master library meanwhile. Try again	Nic nebylo odesláno: jiný program mezitím změnil {} v hlavní knihovně. Zkuste to znovu
-Nothing was sent: {} cannot be written ({})	Nic nebylo odesláno: nelze zapsat {} ({})
-Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Nic nebylo odesláno: {} právě odesílá položky do této hlavní knihovny ({}). Zkuste to za chvíli znovu
-Only in the project	Jen v projektu
-Only list what would be sent (default true); false sends it	Jen vypsat, co by se odeslalo (výchozí true); false to odešle
-Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Jen tyto položky, jako <kind>:<key> oddělené čárkami (názvy, které vypisuje odpověď)
-Only {} of {} items were sent: {} cannot be written ({})	Odesláno bylo jen {} z {} položek: nelze zapsat {} ({})
-Removed in the target	Odebráno v cíli
-Send back…	Odeslat zpět…
-Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Odešle položky knihovny projektu s jejich revizemi do hlavní knihovny (jiné složky projektu nebo knihovny), což krok zpět nevrátí: vypíše, co by se odeslalo, pokud dry_run není false. Odesílají se položky novější v projektu, nová jen když je uvedena, nebo s new. Položka novější v hlavní knihovně, změněná na obou stranách nebo na jedné straně odebraná se nikdy nezapíše a vypíše se se svým případem a oběma daty (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): nejprve synchronizujte (sync_library)
-Shows the items of the project that are newer than in this folder, to send them there	Zobrazí položky projektu, které jsou novější než v této složce, aby se tam daly odeslat
-Target: {}	Cíl: {}
-The items are written into this folder for everyone who uses it. Undo does not take them back there.	Položky se zapíší do této složky pro všechny, kdo ji používají. Krok zpět je tam nevrátí.
-The project cannot send its library items to its own folder	Projekt nemůže odeslat své položky knihovny do vlastní složky
-The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Složka projektu (nebo její manifest) nebo složka knihovny, do které se odesílá; výchozí: hlavní knihovna projektu (set_library_master)
-The standard of the project whose items are sent, to its own master library; default: general	Norma projektu, jejíž položky se odesílají, do její vlastní hlavní knihovny; výchozí: general
-The target's state is never overwritten: synchronize the item first	Stav cíle se nikdy nepřepíše: položku nejprve synchronizujte
-{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} nelze odeslat ({}): stav hlavní knihovny se nikdy nepřepíše. Nejprve synchronizujte (sync_library)
-{} cannot be sent: another item of the master library has its file {}	{} nelze odeslat: jiná položka hlavní knihovny má její soubor {}
-{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} nelze odeslat: jiná položka hlavní knihovny má tento klíč (odešlete i tu položku, nebo tuto přejmenujte)
-{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} nelze odeslat: projekt ji nemá ve vlastním souboru (její klíč nebo název souboru není jedinečný)
-{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} není položka knihovny, která se liší od hlavní knihovny (názvy jsou <kind>:<key>, jak je vypisuje zkušební běh)
-{} library items sent	Odeslané položky knihovny: {}
-{} was not sent: the master library has another state of it now	{} nebylo odesláno: hlavní knihovna má nyní její jiný stav
-Target folder	Cílová složka

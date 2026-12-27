@@ -274,6 +274,7 @@ Cannot delete {}: {}	Impossibile eliminare {}: {}
 Cannot read the DWG file: {}	Impossibile leggere il file DWG: {}
 Cannot read the position switch: {}	Impossibile leggere l'interruttore di posizione: {}
 Cannot read the simulation step: {}	Impossibile leggere il passo di simulazione: {}
+Cannot remove {}: {}	Impossibile rimuovere {}: {}
 Canteen, break room	Mensa, sala relax
 Capacitive sensor, 2-wire	Sensore capacitivo, 2 fili
 Capacitive sensor, 3-wire	Sensore capacitivo, 3 fili
@@ -1400,6 +1401,9 @@ Not undone: another program or user changed {} since this step	Non annullato: un
 Not undone: the project no longer holds what this step left	Non annullato: il progetto non contiene più ciò che questo passo ha lasciato
 Not undone: {} changed {} since this step	Non annullato: {} ha modificato {} dopo questo passo
 Nothing required	Nulla di richiesto
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Non è stato inviato nulla: nel frattempo un altro programma ha modificato {} nella libreria principale. Riprovare
+Nothing was sent: {} cannot be written ({})	Non è stato inviato nulla: impossibile scrivere {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Non è stato inviato nulla: {} sta inviando elementi a questa libreria principale proprio ora ({}). Riprovare tra un momento
 Number of NC contacts	Numero di contatti NC
 Number of NO contacts	Numero di contatti NA
 Number of auxiliary functions	Numero di funzioni ausiliarie
@@ -1442,6 +1446,7 @@ Only devices are mounted on a rail	Solo i dispositivi si montano su una guida
 Only revisions that are not released can be submitted	Possono essere inviate solo le revisioni non rilasciate
 Only symbols of the symbol library can be scaled	Solo i simboli della libreria dei simboli possono essere scalati
 Only {}	Solo {}
+Only {} of {} items were sent: {} cannot be written ({})	Sono stati inviati solo {} elementi su {}: impossibile scrivere {} ({})
 Open	Aperto
 Open area	Area antipanico
 Open connection point {} ({})	Punto di connessione aperto {} ({})
@@ -2369,6 +2374,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La cornice di stampa {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La tabella degli stili di stampa viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The project cannot be written as files: {}	Il progetto non può essere scritto come file: {}
+The project cannot send its library items to its own folder	Il progetto non può inviare i suoi elementi di libreria alla propria cartella
 The project does not open: {}	Il progetto non si apre: {}
 The project file {} is missing	Il file di progetto {} è mancante
 The project folder holds a backup of {}: {}	La cartella del progetto contiene un backup del {}: {}
@@ -2793,6 +2799,9 @@ yellow	giallo
 {} cannot be changed	{} non può essere modificato
 {} cannot be removed	{} non può essere rimosso
 {} cannot be renamed	{} non può essere rinominato
+{} cannot be sent: another item of the master library has its file {}	{} non può essere inviato: un altro elemento della libreria principale ha il suo file {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} non può essere inviato: un altro elemento della libreria principale ha questa chiave (inviare anche quell'elemento o rinominare questo)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} non può essere inviato: il progetto non lo tiene in un file proprio (la sua chiave o il nome del file non è univoco)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	{} modifiche del giornale delle operazioni sono in conflitto con modifiche apportate nel frattempo ai file: i file mantengono i loro valori
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	{} modifiche del giornale delle operazioni non erano ancora nei file: sono state riapplicate sui file che un altro programma ha modificato nel frattempo
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	{} modifiche di campi interi nel giornale delle operazioni non possono essere riapplicate: il giornale non contiene i loro valori
@@ -2916,6 +2925,7 @@ yellow	giallo
 {} unused device data records removed	{} record di dati dei dispositivi inutilizzati rimossi
 {} was changed by another program since it was read: open it again and repeat the changes	{} è stato modificato da un altro programma dopo la lettura: aprirlo di nuovo e ripetere le modifiche
 {} was not applied: {}	{} non è stato applicato: {}
+{} was not sent: the master library has another state of it now	{} non è stato inviato: la libreria principale ne ha ora un altro stato
 {} wiring marks belong to wires that no longer exist	{} contrassegni di cablatura appartengono a conduttori che non esistono più
 {} without device tag on page {}	{} senza sigla dispositivo a pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} non può essere instradato attraverso il suo punto di passaggio {}: nessun percorso che tenga metà del suo spessore libero da tutto e curvi con il suo raggio di {} mm. Viene posato senza i suoi punti di passaggio; spostare il punto di passaggio.

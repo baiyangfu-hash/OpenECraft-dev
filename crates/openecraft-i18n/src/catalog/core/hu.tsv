@@ -273,6 +273,7 @@ Cannot delete {}: {}	{} nem törölhető: {}
 Cannot read the DWG file: {}	A DWG-fájl nem olvasható: {}
 Cannot read the position switch: {}	A helyzetkapcsoló nem olvasható: {}
 Cannot read the simulation step: {}	A szimulációs lépés nem olvasható: {}
+Cannot remove {}: {}	{} nem távolítható el: {}
 Canteen, break room	Étkező, pihenőszoba
 Capacitive sensor, 2-wire	Kapacitív érzékelő, 2 vezetékes
 Capacitive sensor, 3-wire	Kapacitív érzékelő, 3 vezetékes
@@ -1397,6 +1398,9 @@ Not redone: {} changed {} since the undo	Nincs újra végrehajtva: {} módosíto
 Not undone: another program or user changed {} since this step	Nincs visszavonva: egy másik program vagy felhasználó módosította ezt: {} e lépés óta
 Not undone: {} changed {} since this step	Nincs visszavonva: {} módosította ezt: {} e lépés óta
 Nothing required	Semmi sincs előírva
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Semmi sem lett elküldve: egy másik program közben módosította a törzskönyvtárban: {}. Próbálja újra
+Nothing was sent: {} cannot be written ({})	Semmi sem lett elküldve: {} nem írható ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Semmi sem lett elküldve: {} éppen könyvtárelemeket küld ebbe a törzskönyvtárba ({}). Próbálja újra egy pillanat múlva
 Number of NC contacts	Nyitóérintkezők száma
 Number of NO contacts	Záróérintkezők száma
 Number of auxiliary functions	Segédfunkciók száma
@@ -1439,6 +1443,7 @@ Only devices are mounted on a rail	Sínre csak készülékek szerelhetők
 Only revisions that are not released can be submitted	Csak a ki nem adott revíziók küldhetők be
 Only symbols of the symbol library can be scaled	Csak a szimbólumtár szimbólumai méretezhetők
 Only {}	Csak {}
+Only {} of {} items were sent: {} cannot be written ({})	Csak {} elem lett elküldve ennyiből: {}; {} nem írható ({})
 Open	Nyitott
 Open area	Nyílt terület
 Open connection point {} ({})	Nyitott csatlakozási pont: {} ({})
@@ -2365,6 +2370,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} rajzkeret a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A nyomtatási stílustábla a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The project cannot be written as files: {}	A projekt nem írható ki fájlokként: {}
+The project cannot send its library items to its own folder	A projekt nem küldheti a könyvtárelemeit a saját mappájába
 The project does not open: {}	A projekt nem nyitható meg: {}
 The project file {} is missing	A(z) {} projektfájl hiányzik
 The project folder holds a backup of {}: {}	A projektmappában van egy {} napi biztonsági mentés: {}
@@ -2789,6 +2795,9 @@ yellow	sárga
 {} cannot be changed	{} nem módosítható
 {} cannot be removed	{} nem távolítható el
 {} cannot be renamed	{} nem nevezhető át
+{} cannot be sent: another item of the master library has its file {}	{} nem küldhető el: a törzskönyvtár egy másik eleméé a fájlja: {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} nem küldhető el: a törzskönyvtár egy másik elemének ez a kulcsa (küldje el azt az elemet is, vagy nevezze át ezt)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} nem küldhető el: a projekt nem saját fájlban tartja (a kulcsa vagy a fájlneve nem egyedi)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	A műveletnapló {} módosítása ütközik a fájlokon időközben végzett módosításokkal: a fájlok megtartják értékeiket
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	A műveletnapló {} módosítása még nem volt a fájlokban: újra alkalmazva azokra a fájlokra, amelyeket egy másik program időközben módosított
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	A műveletnapló egész mezőkre vonatkozó {} módosítása nem alkalmazható újra: a napló nem tartalmazza az értékeiket
@@ -2911,6 +2920,7 @@ yellow	sárga
 {} unused device data records removed	{} nem használt készülékadatrekord eltávolítva
 {} was changed by another program since it was read: open it again and repeat the changes	{} a beolvasás óta egy másik program által módosult: nyissa meg újra, és ismételje meg a módosításokat
 {} was not applied: {}	{} nem lett alkalmazva: {}
+{} was not sent: the master library has another state of it now	{} nem lett elküldve: a törzskönyvtárban most más állapota van
 {} wiring marks belong to wires that no longer exist	{} huzalozási jelölés már nem létező vezetékekhez tartozik
 {} without device tag on page {}	{0} készülékazonosító nélkül a(z) {1}. oldalon
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nem fektethető át a(z) {}. támpontján: nincs út, amely fél vastagságnyira marad mindentől és {} mm sugárral hajlik. A támpontjai nélkül lesz fektetve; helyezze át a támpontot.

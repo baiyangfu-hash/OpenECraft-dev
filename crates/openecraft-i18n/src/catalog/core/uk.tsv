@@ -273,6 +273,7 @@ Cannot delete {}: {}	Не вдалося видалити {}: {}
 Cannot read the DWG file: {}	Не вдається прочитати файл DWG: {}
 Cannot read the position switch: {}	Не вдається прочитати кінцевий вимикач: {}
 Cannot read the simulation step: {}	Не вдається прочитати крок симуляції: {}
+Cannot remove {}: {}	Не вдалося видалити {}: {}
 Canteen, break room	Їдальня, кімната відпочинку
 Capacitive sensor, 2-wire	Ємнісний датчик, 2-провідний
 Capacitive sensor, 3-wire	Ємнісний датчик, 3-провідний
@@ -1397,6 +1398,9 @@ Not redone: {} changed {} since the undo	Не повторено: {} зміни�
 Not undone: another program or user changed {} since this step	Не скасовано: інша програма або інший користувач змінили {} після цього кроку
 Not undone: {} changed {} since this step	Не скасовано: {} змінив {} після цього кроку
 Nothing required	Нічого не потрібно
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Нічого не надіслано: інша програма тим часом змінила {} в основній бібліотеці. Спробуйте ще раз
+Nothing was sent: {} cannot be written ({})	Нічого не надіслано: не вдалося записати {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Нічого не надіслано: {} саме зараз надсилає елементи до цієї основної бібліотеки ({}). Спробуйте ще раз трохи згодом
 Number of NC contacts	Кількість розмикальних контактів
 Number of NO contacts	Кількість замикальних контактів
 Number of auxiliary functions	Кількість допоміжних функцій
@@ -1439,6 +1443,7 @@ Only devices are mounted on a rail	На рейку монтуються лише
 Only revisions that are not released can be submitted	Подавати можна лише незатверджені ревізії
 Only symbols of the symbol library can be scaled	Масштабувати можна лише символи з бібліотеки символів
 Only {}	Лише {}
+Only {} of {} items were sent: {} cannot be written ({})	Надіслано лише {} з {} елементів: не вдалося записати {} ({})
 Open	Відкрито
 Open area	Антипанічна зона
 Open connection point {} ({})	Незайнята точка підключення {} ({})
@@ -2365,6 +2370,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Рамка аркуша {} походить зі стандарту {}: щоб змінити рамку проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Таблиця стилів друку походить зі стандарту {}: щоб змінити таблицю проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The project cannot be written as files: {}	Проєкт не можна записати у вигляді файлів: {}
+The project cannot send its library items to its own folder	Проєкт не може надіслати свої елементи бібліотеки до власної папки
 The project does not open: {}	Проєкт не відкривається: {}
 The project file {} is missing	Файл проєкту {} відсутній
 The project folder holds a backup of {}: {}	У теці проєкту є резервна копія від {}: {}
@@ -2789,6 +2795,9 @@ yellow	жовтий
 {} cannot be changed	{} не можна змінити
 {} cannot be removed	{} не можна вилучити
 {} cannot be renamed	{} не можна перейменувати
+{} cannot be sent: another item of the master library has its file {}	Не вдалося надіслати {}: його файл {} має інший елемент основної бібліотеки
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	Не вдалося надіслати {}: цей ключ має інший елемент основної бібліотеки (надішліть і той елемент або перейменуйте цей)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	Не вдалося надіслати {}: проєкт не зберігає його у власному файлі (його ключ або ім'я файлу не унікальні)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	Зміни журналу операцій, що суперечать змінам, внесеним тим часом у файли: {}; файли зберігають свої значення
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	Зміни журналу операцій, яких ще не було у файлах, застосовано повторно до файлів, які тим часом змінила інша програма: {}
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	Зміни цілих полів у журналі операцій не можна застосувати повторно, журнал не містить їхніх значень: {}
@@ -2911,6 +2920,7 @@ yellow	жовтий
 {} unused device data records removed	Вилучено невикористаних записів даних пристроїв: {}
 {} was changed by another program since it was read: open it again and repeat the changes	{} змінено іншою програмою після читання: відкрийте його знову й повторіть зміни
 {} was not applied: {}	{} не застосовано: {}
+{} was not sent: the master library has another state of it now	{} не надіслано: основна бібліотека має тепер інший його стан
 {} wiring marks belong to wires that no longer exist	Позначок монтажу проводів, що належать проводам, яких більше не існує: {}
 {} without device tag on page {}	{} без позначення пристрою на сторінці {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} неможливо прокласти через його опорну точку {}: немає шляху, який тримає половину товщини від усього і згинається з радіусом {} мм. Прокладається без опорних точок; перемістіть опорну точку.

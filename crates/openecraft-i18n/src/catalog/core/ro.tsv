@@ -274,6 +274,7 @@ Cannot delete {}: {}	{} nu poate fi șters: {}
 Cannot read the DWG file: {}	Fișierul DWG nu poate fi citit: {}
 Cannot read the position switch: {}	Limitatorul de cursă nu poate fi citit: {}
 Cannot read the simulation step: {}	Pasul de simulare nu poate fi citit: {}
+Cannot remove {}: {}	{} nu poate fi eliminat: {}
 Canteen, break room	Cantină, sală de pauză
 Capacitive sensor, 2-wire	Senzor capacitiv, 2 fire
 Capacitive sensor, 3-wire	Senzor capacitiv, 3 fire
@@ -1398,6 +1399,9 @@ Not redone: {} changed {} since the undo	Nu s-a refăcut: {} a modificat {} dup�
 Not undone: another program or user changed {} since this step	Nu s-a anulat: alt program sau utilizator a modificat {} după acest pas
 Not undone: {} changed {} since this step	Nu s-a anulat: {} a modificat {} după acest pas
 Nothing required	Nimic necesar
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Nu s-a trimis nimic: între timp alt program a modificat {} în biblioteca principală. Încercați din nou
+Nothing was sent: {} cannot be written ({})	Nu s-a trimis nimic: {} nu poate fi scris ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Nu s-a trimis nimic: {} trimite chiar acum elemente în această bibliotecă principală ({}). Încercați din nou peste o clipă
 Number of NC contacts	Număr de contacte NÎ
 Number of NO contacts	Număr de contacte ND
 Number of auxiliary functions	Număr de funcții auxiliare
@@ -1440,6 +1444,7 @@ Only devices are mounted on a rail	Numai aparatele se montează pe o șină
 Only revisions that are not released can be submitted	Pot fi trimise doar reviziile care nu sunt aprobate
 Only symbols of the symbol library can be scaled	Doar simbolurile din biblioteca de simboluri pot fi scalate
 Only {}	Doar {}
+Only {} of {} items were sent: {} cannot be written ({})	S-au trimis doar {} din {} elemente: {} nu poate fi scris ({})
 Open	Deschis
 Open area	Zonă anti-panică
 Open connection point {} ({})	Punct de conexiune deschis {} ({})
@@ -2367,6 +2372,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Chenarul {} provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tabelul stilurilor de plotare provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
 The project cannot be written as files: {}	Proiectul nu poate fi scris ca fișiere: {}
+The project cannot send its library items to its own folder	Proiectul nu își poate trimite elementele de bibliotecă în propriul folder
 The project does not open: {}	Proiectul nu se deschide: {}
 The project file {} is missing	Fișierul de proiect {} lipsește
 The project folder holds a backup of {}: {}	Folderul proiectului conține o copie de rezervă din {}: {}
@@ -2791,6 +2797,9 @@ yellow	galben
 {} cannot be changed	{} nu poate fi modificat
 {} cannot be removed	{} nu poate fi eliminat
 {} cannot be renamed	{} nu poate fi redenumit
+{} cannot be sent: another item of the master library has its file {}	{} nu poate fi trimis: alt element al bibliotecii principale are fișierul său {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} nu poate fi trimis: alt element al bibliotecii principale are această cheie (trimiteți și acel element sau redenumiți-l pe acesta)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} nu poate fi trimis: proiectul nu îl păstrează într-un fișier propriu (cheia sau numele fișierului nu este unic)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	{} modificări din jurnalul operațiilor sunt în conflict cu modificări făcute între timp în fișiere: fișierele își păstrează valorile
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	{} modificări din jurnalul operațiilor nu erau încă în fișiere: au fost aplicate din nou peste fișierele pe care un alt program le-a modificat între timp
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	{} modificări ale unor câmpuri întregi din jurnalul operațiilor nu pot fi aplicate din nou: jurnalul nu conține valorile lor
@@ -2913,6 +2922,7 @@ yellow	galben
 {} unused device data records removed	{} înregistrări neutilizate de date de dispozitiv eliminate
 {} was changed by another program since it was read: open it again and repeat the changes	{} a fost modificat de alt program de la citire: deschideți-l din nou și repetați modificările
 {} was not applied: {}	{} nu a fost aplicat: {}
+{} was not sent: the master library has another state of it now	{} nu a fost trimis: biblioteca principală are acum altă stare a sa
 {} wiring marks belong to wires that no longer exist	{} marcaje de cablare aparțin unor conductoare care nu mai există
 {} without device tag on page {}	{} fără identificator de dispozitiv pe pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nu poate fi pozat prin punctul său de trecere {}: nicio cale care păstrează jumătate din grosime liberă de tot și se curbează cu raza de {} mm. Este pozat fără punctele de trecere; mutați punctul de trecere.

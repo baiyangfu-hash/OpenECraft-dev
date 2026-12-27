@@ -255,6 +255,7 @@ Cannot delete {}: {}	{} を削除できません: {}
 Cannot read the DWG file: {}	DWG ファイルを読み取れません: {}
 Cannot read the position switch: {}	位置スイッチを読み取れません: {}
 Cannot read the simulation step: {}	シミュレーションのステップを読み取れません: {}
+Cannot remove {}: {}	{} を削除できません: {}
 Canteen, break room	食堂、休憩室
 Capacitive sensor, 2-wire	静電容量形センサー (2 線式)
 Capacitive sensor, 3-wire	静電容量形センサー (3 線式)
@@ -1337,6 +1338,9 @@ Not redone: {} changed {} since the undo	やり直せません: {} が元に戻�
 Not undone: another program or user changed {} since this step	元に戻せません: 別のプログラムまたはユーザーがこの手順の後に {} を変更しました
 Not undone: {} changed {} since this step	元に戻せません: {} がこの手順の後に {} を変更しました
 Nothing required	必要値なし
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	何も送信されませんでした: その間に別のプログラムがマスターライブラリの {} を変更しました。もう一度実行してください
+Nothing was sent: {} cannot be written ({})	何も送信されませんでした: {} に書き込めません ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	何も送信されませんでした: {} が現在このマスターライブラリにライブラリ項目を送信しています ({})。しばらくしてからもう一度実行してください
 Number of NC contacts	b接点の数
 Number of NO contacts	a接点の数
 Number of auxiliary functions	補助機能の数
@@ -1379,6 +1383,7 @@ Only devices are mounted on a rail	レールに取り付けられるのは機器
 Only revisions that are not released can be submitted	提出できるのはリリースされていないリビジョンのみです
 Only symbols of the symbol library can be scaled	シンボルライブラリのシンボルだけを拡大縮小できます
 Only {}	{} のみ
+Only {} of {} items were sent: {} cannot be written ({})	{1} 件中 {0} 件の項目のみ送信されました: {2} に書き込めません ({3})
 Open	未完了
 Open area	開放領域
 Open connection point {} ({})	未接続の接続ポイント {} ({})
@@ -2275,6 +2280,7 @@ The plot boundary encloses no area	敷地境界が面積を囲んでいません
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	敷地境界が多角形ではありません：自己交差しているか、頂点が3つ未満です
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	図枠 {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	印刷スタイルテーブルは規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
+The project cannot send its library items to its own folder	プロジェクトは自分のフォルダにライブラリ項目を送信できません
 The project does not open: {}	プロジェクトを開けません: {}
 The project folder holds a backup of {}: {}	プロジェクト フォルダーに {} のバックアップがあります: {}
 The project folder is too large for the daily backup (more than {} MB)	プロジェクトフォルダーが大きすぎるため、日次バックアップを作成できません（{} MB を超えています）
@@ -2689,6 +2695,9 @@ yellow	黄
 {} cannot be changed	{} は変更できません
 {} cannot be removed	{} は削除できません
 {} cannot be renamed	{} の名前は変更できません
+{} cannot be sent: another item of the master library has its file {}	{} は送信できません: マスターライブラリの別の項目がそのファイル {} を使用しています
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} は送信できません: マスターライブラリの別の項目がこのキーを使用しています (その項目も送信するか、この項目の名前を変更してください)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} は送信できません: プロジェクトはこれを専用のファイルに保存していません (キーまたはファイル名が一意ではありません)
 {} differences taken over	{} 件の相違点を反映しました
 {} does not take these values	{} はこれらの値を受け付けません
 {} does not take {} and {}	{} は {} と {} を受け付けません
@@ -2800,6 +2809,7 @@ yellow	黄
 {} texts are not translated into {}	{} 件のテキストが {} に翻訳されていません
 {} unused device data records removed	未使用のデバイスデータレコード {} 件を削除しました
 {} was changed by another program since it was read: open it again and repeat the changes	{} は読み取り後に別のプログラムによって変更されました。もう一度開いて変更をやり直してください
+{} was not sent: the master library has another state of it now	{} は送信されませんでした: マスターライブラリには現在、別の状態があります
 {} wiring marks belong to wires that no longer exist	{} 個の配線マークが存在しなくなった電線に属しています
 {} without device tag on page {}	ページ {1} にデバイスタグのない {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} を経由点 {} を通して配線できません: すべてから厚さの半分の間隔を保ち、半径 {} mm で曲がる経路がありません。経由点なしで配線されます。経由点を移動してください。

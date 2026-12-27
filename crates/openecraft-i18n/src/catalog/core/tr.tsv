@@ -273,6 +273,7 @@ Cannot delete {}: {}	{} silinemiyor: {}
 Cannot read the DWG file: {}	DWG dosyası okunamıyor: {}
 Cannot read the position switch: {}	Konum şalteri okunamıyor: {}
 Cannot read the simulation step: {}	Simülasyon adımı okunamıyor: {}
+Cannot remove {}: {}	{} kaldırılamıyor: {}
 Canteen, break room	Kantin, dinlenme odası
 Capacitive sensor, 2-wire	Kapasitif sensör, 2 telli
 Capacitive sensor, 3-wire	Kapasitif sensör, 3 telli
@@ -1397,6 +1398,9 @@ Not redone: {} changed {} since the undo	Yinelenmedi: {} geri almadan sonra {} �
 Not undone: another program or user changed {} since this step	Geri alınmadı: başka bir program veya kullanıcı bu adımdan sonra {} öğesini değiştirdi
 Not undone: {} changed {} since this step	Geri alınmadı: {} bu adımdan sonra {} öğesini değiştirdi
 Nothing required	Gerekli bir şey yok
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Hiçbir şey gönderilmedi: bu sırada başka bir program ana kütüphanede şunu değiştirdi: {}. Yeniden deneyin
+Nothing was sent: {} cannot be written ({})	Hiçbir şey gönderilmedi: {} yazılamıyor ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Hiçbir şey gönderilmedi: {} şu anda bu ana kütüphaneye kütüphane öğeleri gönderiyor ({}). Birazdan yeniden deneyin
 Number of NC contacts	NK kontak sayısı
 Number of NO contacts	NA kontak sayısı
 Number of auxiliary functions	Yardımcı işlev sayısı
@@ -1439,6 +1443,7 @@ Only devices are mounted on a rail	Raya yalnızca cihazlar monte edilir
 Only revisions that are not released can be submitted	Yalnızca yayımlanmamış revizyonlar gönderilebilir
 Only symbols of the symbol library can be scaled	Yalnızca sembol kitaplığındaki semboller ölçeklenebilir
 Only {}	Yalnızca {}
+Only {} of {} items were sent: {} cannot be written ({})	{1} öğeden yalnızca {0} tanesi gönderildi: {2} yazılamıyor ({3})
 Open	Açık
 Open area	Panik önleme alanı
 Open connection point {} ({})	Açık bağlantı noktası {} ({})
@@ -2364,6 +2369,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Çizim çerçevesi {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Çizim stili tablosu {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The project cannot be written as files: {}	Proje dosyalar olarak yazılamıyor: {}
+The project cannot send its library items to its own folder	Proje, kütüphane öğelerini kendi klasörüne gönderemez
 The project does not open: {}	Proje açılmıyor: {}
 The project file {} is missing	Proje dosyası {} eksik
 The project folder holds a backup of {}: {}	Proje klasöründe {} tarihli bir yedek var: {}
@@ -2788,6 +2794,9 @@ yellow	sarı
 {} cannot be changed	{} değiştirilemez
 {} cannot be removed	{} kaldırılamaz
 {} cannot be renamed	{} yeniden adlandırılamaz
+{} cannot be sent: another item of the master library has its file {}	{} gönderilemez: dosyası ana kütüphanenin başka bir öğesine ait: {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} gönderilemez: ana kütüphanenin başka bir öğesi bu anahtara sahip (o öğeyi de gönderin veya bunu yeniden adlandırın)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} gönderilemez: proje onu kendi dosyasında tutmuyor (anahtarı veya dosya adı benzersiz değil)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	İşlem günlüğünün {} değişikliği, bu arada dosyalarda yapılan değişikliklerle çakışıyor: dosyalar kendi değerlerini koruyor
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	İşlem günlüğünün dosyalarda henüz olmayan {} değişikliği, başka bir programın bu arada değiştirdiği dosyalara yeniden uygulandı
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	İşlem günlüğündeki tüm alanlara ait {} değişiklik yeniden uygulanamıyor: günlük değerlerini içermiyor
@@ -2910,6 +2919,7 @@ yellow	sarı
 {} unused device data records removed	Kullanılmayan {} cihaz veri kaydı kaldırıldı
 {} was changed by another program since it was read: open it again and repeat the changes	{} okunduktan sonra başka bir program tarafından değiştirildi: yeniden açın ve değişiklikleri tekrarlayın
 {} was not applied: {}	{} uygulanmadı: {}
+{} was not sent: the master library has another state of it now	{} gönderilmedi: ana kütüphanede şimdi başka bir durumu var
 {} wiring marks belong to wires that no longer exist	{} kablolama işareti artık var olmayan tellere ait
 {} without device tag on page {}	{} sayfasında cihaz etiketi olmayan {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {}, {} numaralı ara noktasından geçirilemiyor: her şeyden yarı kalınlığı kadar uzak kalan ve {} mm yarıçapla bükülen yol yok. Ara noktaları olmadan döşenir; ara noktayı taşıyın.

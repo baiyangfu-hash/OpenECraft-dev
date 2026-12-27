@@ -391,6 +391,7 @@ Cannot delete {}: {}	Kohdetta {} ei voi poistaa: {}
 Cannot read the DWG file: {}	DWG-tiedostoa ei voi lukea: {}
 Cannot read the position switch: {}	Asentokytkintä ei voi lukea: {}
 Cannot read the simulation step: {}	Simulaation askelta ei voi lukea: {}
+Cannot remove {}: {}	Kohdetta {} ei voi poistaa: {}
 Canteen, break room	Ruokala, taukotila
 Capacitive sensor, 2-wire	Kapasitiivinen anturi, 2-johtiminen
 Capacitive sensor, 3-wire	Kapasitiivinen anturi, 3-johtiminen
@@ -1743,6 +1744,9 @@ Not undone: the project no longer holds what this step left	Ei kumottu: projekti
 Not undone: {} changed {} since this step	Ei kumottu: {} muutti kohdetta {} tämän vaiheen jälkeen
 Nothing required	Ei vaadittu
 Nothing to show in this model view	Tässä mallinäkymässä ei ole näytettävää
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Mitään ei lähetetty: toinen ohjelma muutti sillä välin tiedostoa {} pääkirjastossa. Yritä uudelleen
+Nothing was sent: {} cannot be written ({})	Mitään ei lähetetty: {} ei ole kirjoitettavissa ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Mitään ei lähetetty: {} lähettää juuri nyt kirjastokohteita tähän pääkirjastoon ({}). Yritä hetken kuluttua uudelleen
 Number of NC contacts	Avautuvien koskettimien määrä
 Number of NO contacts	Sulkeutuvien koskettimien määrä
 Number of auxiliary functions	Aputoimintojen määrä
@@ -1791,6 +1795,7 @@ Only symbols of the symbol library can be scaled	Vain symbolikirjaston symboleja
 Only the command {} changes what is protected	Vain komento {} muuttaa suojattua sisältöä
 Only the last name of {} may have an index	Vain kohteen {} viimeisellä nimellä saa olla indeksi
 Only {}	Vain {}
+Only {} of {} items were sent: {} cannot be written ({})	Vain {} / {} kohdetta lähetettiin: {} ei ole kirjoitettavissa ({})
 Open	Avoin
 Open area	Avoin alue
 Open connection point {} ({})	Avoin liitäntäpiste {} ({})
@@ -2942,6 +2947,7 @@ The plot style table comes from the standard {}: to change the project's own, re
 The prefix of {} must be 1 to 4 characters long	Kohteen {} etuliitteen on oltava 1–4 merkkiä pitkä
 The profile {} has no id or no country	Profiililla {} ei ole ID:tä tai maata
 The project cannot be written as files: {}	Projektia ei voi kirjoittaa tiedostoina: {}
+The project cannot send its library items to its own folder	Projekti ei voi lähettää kirjastokohteitaan omaan kansioonsa
 The project does not open: {}	Projekti ei avaudu: {}
 The project file {} is missing	Projektitiedosto {} puuttuu
 The project folder holds a backup of {}: {}	Projektikansiossa on varmuuskopio päivältä {}: {}
@@ -3502,6 +3508,9 @@ yellow	keltainen
 {} cannot be changed for the project	Kohdetta {} ei voi muuttaa projektille
 {} cannot be removed	Kohdetta {} ei voi poistaa
 {} cannot be renamed	Kohdetta {} ei voi nimetä uudelleen
+{} cannot be sent: another item of the master library has its file {}	{} ei ole lähetettävissä: toisella pääkirjaston kohteella on sen tiedosto {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} ei ole lähetettävissä: toisella pääkirjaston kohteella on tämä avain (lähetä myös se kohde tai nimeä tämä uudelleen)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} ei ole lähetettävissä: projekti ei pidä sitä omassa tiedostossaan (sen avain tai tiedostonimi ei ole yksilöllinen)
 {} cannot be taken: another library item of the project has this key and is kept (take that item's row too, or rename it first)	Kohdetta {} ei voi ottaa käyttöön: projektin toisella kirjastokohteella on tämä avain ja se säilytetään (ota myös kyseisen kohteen rivi tai nimeä se ensin uudelleen)
 {} cards were found by their ID although their device tag changed	{} korttia löytyi ID:nsä perusteella, vaikka niiden laitetunnus oli muuttunut
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	Toimintolokin muutoksia on ristiriidassa tiedostoihin sillä välin tehtyjen muutosten kanssa: {}; tiedostot säilyttävät arvonsa
@@ -3720,6 +3729,7 @@ yellow	keltainen
 {} unused device data records removed	{} käyttämätöntä laitetietuetta poistettiin
 {} was changed by another program since it was read: open it again and repeat the changes	Toinen ohjelma on muuttanut kohdetta {} lukemisen jälkeen: avaa se uudelleen ja toista muutokset
 {} was not applied: {}	Kohdetta {} ei otettu käyttöön: {}
+{} was not sent: the master library has another state of it now	{} jäi lähettämättä: pääkirjastossa on nyt sen toinen tila
 {} wires crossed, {} assigned, {} free cores, {} unassigned	{} johdinta risteää, {} määritetty, {} vapaata johdinta, {} määrittämättä
 {} wires were drawn between the connection points that meet; the wires and wire numbers of the export were not read	{} johdinta piirrettiin toisensa kohtaavien liitäntäpisteiden välille; viennin johtimia ja johdinnumeroita ei luettu
 {} wiring marks belong to wires that no longer exist	{} johdotusmerkintää kuuluu johtoihin, joita ei enää ole

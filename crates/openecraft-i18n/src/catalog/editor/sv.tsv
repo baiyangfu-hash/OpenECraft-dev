@@ -486,6 +486,7 @@ Choose the building.	Välj byggnaden.
 Choose the symbol to draw instead	Välj symbolen som ritas i stället
 Choose the symbol to replace	Välj symbolen som ska ersättas
 Chooses the pages whose structure starts with this	Väljer de sidor vars struktur börjar med det här
+Chosen: the item is written into the target with its revisions	Valt: objektet skrivs till målet med sina revisioner
 Circle	Cirkel
 Circuits of a generic manifold	Kretsar för en generisk fördelare
 Circuits of the schematic	Kretsar i schemat
@@ -1794,6 +1795,8 @@ New terminal strip…	Ny plintrad…
 New token	Ny token
 New zone	Ny zon
 New, empty placement scheme	Nytt, tomt placeringsschema
+Newer in the project	Nyare i projektet
+Newer in the target	Nyare i målet
 Newer version: {}	Nyare version: {}
 Next free contact numbers on this device	Nästa lediga kontaktnummer på den här apparaten
 Next item	Nästa objekt
@@ -1913,6 +1916,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Inget i projektet hänvisar till dessa objekt, men de används för hand eller ersätter ett inbyggt objekt.
 Nothing is measured here	Ingenting mäts här
 Nothing left in this list.	Inget kvar i den här listan.
+Nothing to send: the target has every library item of the project as it is.	Inget att skicka: målet har varje biblioteksobjekt i projektet som det är.
 Nothing to show	Inget att visa
 Nothing to show.	Inget att visa.
 Number contacts automatically (13/14, 21/22 …)	Numrera kontakter automatiskt (13/14, 21/22 …)
@@ -1951,6 +1955,7 @@ Only a join has separators	Bara en join har avgränsare
 Only a project folder (.oecproj) has a project ID	Bara en projektmapp (.oecproj) har ett projekt-ID
 Only devices on the current page	Endast apparater på den aktuella sidan
 Only frames no page uses can be deleted	Endast ramar som ingen sida använder kan tas bort
+Only in the project	Endast i projektet
 Only messages of the current page	Endast meddelanden för den aktuella sidan
 Only on pages of these types (none ticked: on all)	Endast på sidor av dessa typer (ingen markerad: på alla)
 Only parts whose function template provides the device's main function	Endast artiklar vars funktionsmall tillhandahåller apparatens huvudfunktion
@@ -2412,6 +2417,7 @@ Remove {}	Ta bort {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Ta bort {} från webbläsaren? Kopian där raderas med de ändringar som gjorts i den; det kan inte ångras.
 Remove {} library items	Ta bort {} biblioteksobjekt
 Remove {} old marks	Ta bort {} gamla markeringar
+Removed in the target	Borttaget i målet
 Removes the definitions no page or device uses	Tar bort de definitioner som ingen sida eller apparat använder
 Removes the list of this kind: its items are looked up in the project's list again	Tar bort listan för detta slag: dess objekt söks i projektets lista igen
 Removes the mounting plane with everything mounted on it	Tar bort monteringsplanet med allt som är monterat på det
@@ -2697,6 +2703,7 @@ Semicircle	Halvcirkel
 Semicolon	Semikolon
 Send	Skicka
 Send backward	Flytta bakåt
+Send back…	Skicka tillbaka…
 Send to back	Flytta längst bak
 Separator	Avskiljare
 Separator text	Avgränsartext
@@ -2785,6 +2792,7 @@ Shows the escape route in the lighting view	Visar utrymningsvägen i belysningsv
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Visar bländningsvärderingen (UGR) vid de antagna sittplatserna i rum utan observatörer, var och en med blicken åt det håll där armaturerna bländar mest
 Shows the illuminance at the points of the calculation, lx	Visar belysningsstyrkan i beräkningspunkterna, lx
 Shows the illuminance on the working plane as bands of colour	Visar belysningsstyrkan på arbetsplanet som färgband
+Shows the items of the project that are newer than in this folder, to send them there	Visar de objekt i projektet som är nyare än i denna mapp, för att skicka dem dit
 Shows the levels beside each other, in 3D as they stand	Visar nivåerna bredvid varandra, i 3D som de står
 Shows the lines of equal illuminance between the bands	Visar linjerna med lika belysningsstyrka mellan banden
 Shows the next tab of the tabs the pane in use is one of	Visar nästa flik bland flikarna som panelen som används hör till
@@ -2992,7 +3000,9 @@ Takes the point out of the route	Tar bort punkten från vägen
 Takes the rights of the role away, whatever other grants give	Tar bort rollens behörigheter, oavsett vad andra tilldelningar ger
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Tar vägen med lägst vikt: dess längd i rastersteg, 1,2 per böj och 1,5 per korsad ledning. Av: ledningarna sträcks och behåller sina hörn.
 Takes the year of weather out of the project	Tar bort väderåret från projektet
+Target folder	Målmapp
 Target languages	Målspråk
+Target: {}	Mål: {}
 Task area on it	Synuppgiftsområde på den
 Tell me of new releases, install them when I say so	Berätta om nya versioner, installera dem när jag säger till
 Temperature rise at the roof against the middle (IEC/TR 60890)	Temperaturhöjning vid taket jämfört med mitten (IEC/TR 60890)
@@ -3090,6 +3100,7 @@ The installation file {} could not be read and switches nothing	Installationsfil
 The installation file {} has a value of update_check OpenECraft does not know: {}	Installationsfilen {} har ett värde för update_check som OpenECraft inte känner till: {}
 The installation file {} has settings OpenECraft does not know: {}	Installationsfilen {} har inställningar som OpenECraft inte känner till: {}
 The items are selected and moved together	Objekten markeras och flyttas tillsammans
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Objekten skrivs till denna mapp för alla som använder den. Ångra tar inte tillbaka dem där.
 The items selected on the page go along with the request	Objekten som är markerade på sidan följer med förfrågan
 The key {} cannot be written in a format.	Nyckeln {} kan inte skrivas i ett format.
 The labeling scheme comes from the standard {}: copy it to change it	Märkningsschemat kommer från standarden {}: kopiera det för att ändra det
@@ -3250,6 +3261,7 @@ The symbol is placed in the project	Symbolen är placerad i projektet
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Systemet talar inte om var fönstren är: kopiera sidan med dess snabbmeny › Kopiera till projekt.
 The tables the plugins show of the open project, up to date after every change	Tabellerna som pluginerna visar för det öppna projektet, aktuella efter varje ändring
 The target languages changed meanwhile	Målspråken har ändrats under tiden
+The target's state is never overwritten: synchronize the item first	Målets tillstånd skrivs aldrig över: synkronisera objektet först
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Plintartiklarna anger inga ändstopp eller gavelplattor (tekniska data End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	Texten har ett fel: rätta det på fliken Text för att redigera dess element.
 The time on the clocks of the place: drag it through the day	Tiden enligt platsens klockor: dra den genom dagen
@@ -3819,6 +3831,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} objekt markerade
 {} items, {} %	{} objekt, {} %
 {} library items removed	{} biblioteksobjekt borttagna
+{} library items sent	{} biblioteksobjekt skickade
 {} links created, {} function texts copied	{} länkar skapade, {} funktionstexter kopierade
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, en nödarmatur: mörk så länge nätet är på
@@ -3987,35 +4000,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Rör- / slanglista
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabas
-Also send every item the master library does not have	Skicka även varje objekt som huvudbiblioteket inte har
-Cannot remove {}: {}	Det går inte att ta bort {}: {}
-Chosen: the item is written into the target with its revisions	Valt: objektet skrivs till målet med sina revisioner
-Name the folder to send to: the project has no master library (set_library_master)	Ange mappen att skicka till: projektet har inget huvudbibliotek (set_library_master)
-Newer in the project	Nyare i projektet
-Newer in the target	Nyare i målet
-Nothing to send: the target has every library item of the project as it is.	Inget att skicka: målet har varje biblioteksobjekt i projektet som det är.
-Nothing was sent: another program changed {} in the master library meanwhile. Try again	Inget skickades: ett annat program har under tiden ändrat {} i huvudbiblioteket. Försök igen
-Nothing was sent: {} cannot be written ({})	Inget skickades: det går inte att skriva {} ({})
-Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Inget skickades: {} skickar biblioteksobjekt till detta huvudbibliotek just nu ({}). Försök igen om en stund
-Only in the project	Endast i projektet
-Only list what would be sent (default true); false sends it	Lista bara vad som skulle skickas (standard true); false skickar det
-Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Endast dessa objekt, som <kind>:<key> åtskilda av kommatecken (namnen som svaret listar)
-Only {} of {} items were sent: {} cannot be written ({})	Endast {} av {} objekt skickades: det går inte att skriva {} ({})
-Removed in the target	Borttaget i målet
-Send back…	Skicka tillbaka…
-Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Skickar biblioteksobjekt i projektet med deras revisioner till ett huvudbibliotek (en annan projektmapp eller biblioteksmapp), vilket ångra inte tar tillbaka: listar vad som skulle skickas om inte dry_run är false. De objekt som är nyare i projektet skickas, ett nytt bara när det nämns eller med new. Ett objekt som är nyare i huvudbiblioteket, ändrat på båda sidor eller borttaget på en sida skrivs aldrig och listas med sitt fall och båda datumen (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synkronisera först (sync_library)
-Shows the items of the project that are newer than in this folder, to send them there	Visar de objekt i projektet som är nyare än i denna mapp, för att skicka dem dit
-Target: {}	Mål: {}
-The items are written into this folder for everyone who uses it. Undo does not take them back there.	Objekten skrivs till denna mapp för alla som använder den. Ångra tar inte tillbaka dem där.
-The project cannot send its library items to its own folder	Projektet kan inte skicka sina biblioteksobjekt till sin egen mapp
-The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Projektmappen (eller dess manifest) eller biblioteksmappen att skicka till; standard: projektets huvudbibliotek (set_library_master)
-The standard of the project whose items are sent, to its own master library; default: general	Den standard i projektet vars objekt skickas, till dess eget huvudbibliotek; standard: general
-The target's state is never overwritten: synchronize the item first	Målets tillstånd skrivs aldrig över: synkronisera objektet först
-{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} kan inte skickas ({}): huvudbibliotekets tillstånd skrivs aldrig över. Synkronisera först (sync_library)
-{} cannot be sent: another item of the master library has its file {}	{} kan inte skickas: ett annat objekt i huvudbiblioteket har dess fil {}
-{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} kan inte skickas: ett annat objekt i huvudbiblioteket har denna nyckel (skicka även det objektet, eller byt namn på detta)
-{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} kan inte skickas: projektet har det inte i en egen fil (dess nyckel eller filnamn är inte unikt)
-{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} är inget biblioteksobjekt som skiljer sig från huvudbiblioteket (namnen är <kind>:<key>, som provkörningen listar dem)
-{} library items sent	{} biblioteksobjekt skickade
-{} was not sent: the master library has another state of it now	{} skickades inte: huvudbiblioteket har nu ett annat tillstånd av det
-Target folder	Målmapp

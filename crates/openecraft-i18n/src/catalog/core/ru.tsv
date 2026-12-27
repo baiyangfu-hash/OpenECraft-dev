@@ -273,6 +273,7 @@ Cannot delete {}: {}	Не удалось удалить {}: {}
 Cannot read the DWG file: {}	Не удаётся прочитать файл DWG: {}
 Cannot read the position switch: {}	Не удаётся прочитать позиционный выключатель: {}
 Cannot read the simulation step: {}	Не удаётся прочитать шаг симуляции: {}
+Cannot remove {}: {}	Не удаётся удалить {}: {}
 Canteen, break room	Столовая, комната отдыха
 Capacitive sensor, 2-wire	Ёмкостный датчик, 2-проводный
 Capacitive sensor, 3-wire	Ёмкостный датчик, 3-проводный
@@ -1398,6 +1399,9 @@ Not undone: another program or user changed {} since this step	Не отмене
 Not undone: the project no longer holds what this step left	Не отменено: проект больше не содержит того, что оставил этот шаг
 Not undone: {} changed {} since this step	Не отменено: {} изменил {} после этого шага
 Nothing required	Ничего не требуется
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Ничего не отправлено: другая программа тем временем изменила {} в основной библиотеке. Повторите попытку
+Nothing was sent: {} cannot be written ({})	Ничего не отправлено: не удаётся записать {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Ничего не отправлено: {} сейчас отправляет элементы в эту основную библиотеку ({}). Повторите попытку чуть позже
 Number of NC contacts	Число размыкающих контактов
 Number of NO contacts	Число замыкающих контактов
 Number of auxiliary functions	Число вспомогательных функций
@@ -1440,6 +1444,7 @@ Only devices are mounted on a rail	На рейку монтируются тол
 Only revisions that are not released can be submitted	Отправить можно только невыпущенные ревизии
 Only symbols of the symbol library can be scaled	Масштабировать можно только символы из библиотеки символов
 Only {}	Только {}
+Only {} of {} items were sent: {} cannot be written ({})	Отправлено только {} из {} элементов: не удаётся записать {} ({})
 Open	Открытые
 Open area	Открытая зона
 Open connection point {} ({})	Неподключённая точка подключения {} ({})
@@ -2366,6 +2371,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Рамка листа {} взята из стандарта {}: чтобы изменить рамку проекта, удалите её из стандарта или уберите стандарт из списка
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Таблица стилей печати взята из стандарта {}: чтобы изменить таблицу проекта, удалите её из стандарта или уберите стандарт из списка
 The project cannot be written as files: {}	Проект нельзя записать в виде файлов: {}
+The project cannot send its library items to its own folder	Проект не может отправить свои элементы библиотеки в собственную папку
 The project does not open: {}	Проект не открывается: {}
 The project file {} is missing	Файл проекта {} отсутствует
 The project folder holds a backup of {}: {}	В папке проекта есть резервная копия от {}: {}
@@ -2790,6 +2796,9 @@ yellow	жёлтый
 {} cannot be changed	{} нельзя изменить
 {} cannot be removed	{} нельзя удалить
 {} cannot be renamed	{} нельзя переименовать
+{} cannot be sent: another item of the master library has its file {}	Не удаётся отправить {}: его файл {} занят другим элементом основной библиотеки
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	Не удаётся отправить {}: этот ключ есть у другого элемента основной библиотеки (отправьте и тот элемент или переименуйте этот)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	Не удаётся отправить {}: проект не хранит его в отдельном файле (его ключ или имя файла не уникальны)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	Изменения журнала операций, противоречащие изменениям, внесённым тем временем в файлы: {}; файлы сохраняют свои значения
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	Изменения журнала операций, которых ещё не было в файлах, применены повторно к файлам, которые тем временем изменила другая программа: {}
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	Изменения целых полей в журнале операций нельзя применить повторно, журнал не содержит их значений: {}
@@ -2912,6 +2921,7 @@ yellow	жёлтый
 {} unused device data records removed	Удалено неиспользуемых записей данных устройств: {}
 {} was changed by another program since it was read: open it again and repeat the changes	{} изменён другой программой после чтения: откройте его снова и повторите изменения
 {} was not applied: {}	{} не применён: {}
+{} was not sent: the master library has another state of it now	{} не отправлен: в основной библиотеке теперь другое его состояние
 {} wiring marks belong to wires that no longer exist	Отметки монтажа ({}) относятся к проводам, которых больше нет
 {} without device tag on page {}	{} без обозначения устройства на листе {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} невозможно проложить через его опорную точку {}: нет пути, который держит половину толщины от всего и изгибается с радиусом {} мм. Прокладывается без опорных точек; переместите опорную точку.

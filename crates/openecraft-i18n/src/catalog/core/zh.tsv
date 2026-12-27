@@ -253,6 +253,7 @@ Cannot delete {}: {}	无法删除 {}：{}
 Cannot read the DWG file: {}	无法读取 DWG 文件：{}
 Cannot read the position switch: {}	无法读取位置开关：{}
 Cannot read the simulation step: {}	无法读取仿真步骤：{}
+Cannot remove {}: {}	无法删除 {}：{}
 Canteen, break room	食堂、休息室
 Capacitive sensor, 2-wire	电容式传感器，2 线制
 Capacitive sensor, 3-wire	电容式传感器，3 线制
@@ -1315,6 +1316,9 @@ Not redone: {} changed {} since the undo	未重做：{} 在撤销之后更改了
 Not undone: another program or user changed {} since this step	未撤销：其他程序或用户在此步骤之后更改了 {}
 Not undone: {} changed {} since this step	未撤销：{} 在此步骤之后更改了 {}
 Nothing required	无要求
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	未发送任何内容：其间另一个程序更改了主库中的 {}。请重试
+Nothing was sent: {} cannot be written ({})	未发送任何内容：无法写入 {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	未发送任何内容：{} 正在向此主库发送库条目 ({})。请稍后重试
 Number of NC contacts	常闭触点数
 Number of NO contacts	常开触点数
 Number of auxiliary functions	辅助功能数
@@ -1357,6 +1361,7 @@ Only devices are mounted on a rail	只有设备可以安装在导轨上
 Only revisions that are not released can be submitted	只能提交尚未发布的修订
 Only symbols of the symbol library can be scaled	只能缩放符号库中的符号
 Only {}	仅 {}
+Only {} of {} items were sent: {} cannot be written ({})	仅发送了 {} 个条目，共 {} 个：无法写入 {} ({})
 Open	待完成
 Open area	开放区域
 Open connection point {} ({})	开放的连接点 {}（{}）
@@ -2249,6 +2254,7 @@ The plot boundary encloses no area	场地边界未围成面积
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	场地边界不是多边形：它自相交或少于三个角点
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	图框 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	打印样式表来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
+The project cannot send its library items to its own folder	项目不能将其库条目发送到自己的文件夹
 The project does not open: {}	项目无法打开：{}
 The project folder holds a backup of {}: {}	项目文件夹中有 {} 的备份：{}
 The project folder is too large for the daily backup (more than {} MB)	项目文件夹太大，无法进行每日备份（超过 {} MB）
@@ -2660,6 +2666,9 @@ yellow	黄色
 {} cannot be changed	{} 无法更改
 {} cannot be removed	{} 无法删除
 {} cannot be renamed	{} 无法重命名
+{} cannot be sent: another item of the master library has its file {}	无法发送 {}：主库的另一个条目占用了其文件 {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	无法发送 {}：主库的另一个条目具有此键（请同时发送该条目，或重命名此条目）
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	无法发送 {}：项目没有将其保存在单独的文件中（其键或文件名重复）
 {} differences taken over	已采用 {} 处差异
 {} does not take these values	{} 不接受这些值
 {} does not take {} and {}	{} 不接受 {} 和 {}
@@ -2771,6 +2780,7 @@ yellow	黄色
 {} texts are not translated into {}	{} 个文本未翻译为 {}
 {} unused device data records removed	已删除 {} 条未使用的设备数据记录
 {} was changed by another program since it was read: open it again and repeat the changes	{} 在读取后已被其他程序更改：请重新打开并重复更改
+{} was not sent: the master library has another state of it now	未发送 {}：主库中现在是它的另一个状态
 {} wiring marks belong to wires that no longer exist	{} 个接线标记属于已不存在的导线
 {} without device tag on page {}	页 {1} 上没有设备标识符的 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} 无法经过其控制点 {} 布线：没有与一切保持半个厚度间距并以 {} mm 半径弯曲的路径。将不经过其控制点布线；请移动控制点。

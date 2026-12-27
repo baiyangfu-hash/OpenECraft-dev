@@ -486,6 +486,7 @@ Choose the building.	Kies het gebouw.
 Choose the symbol to draw instead	Kies het symbool dat in plaats daarvan wordt getekend
 Choose the symbol to replace	Kies het symbool dat wordt vervangen
 Chooses the pages whose structure starts with this	Kiest de pagina's waarvan de structuur hiermee begint
+Chosen: the item is written into the target with its revisions	Gekozen: het item wordt met zijn revisies naar het doel geschreven
 Circle	Cirkel
 Circuits of a generic manifold	Groepen van een generieke verdeler
 Circuits of the schematic	Stroomkringen van het schema
@@ -1794,6 +1795,8 @@ New terminal strip…	Nieuwe klemmenstrook…
 New token	Nieuw token
 New zone	Nieuwe zone
 New, empty placement scheme	Nieuw, leeg plaatsingsschema
+Newer in the project	Nieuwer in het project
+Newer in the target	Nieuwer in het doel
 Newer version: {}	Nieuwere versie: {}
 Next free contact numbers on this device	Volgende vrije contactnummers op dit apparaat
 Next item	Volgend element
@@ -1913,6 +1916,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Niets in het project verwijst naar deze items, maar ze worden met de hand gebruikt of vervangen een ingebouwd item.
 Nothing is measured here	Hier wordt niets gemeten
 Nothing left in this list.	Niets meer in deze lijst.
+Nothing to send: the target has every library item of the project as it is.	Niets te verzenden: het doel heeft elk bibliotheekitem van het project zoals het is.
 Nothing to show	Niets weer te geven
 Nothing to show.	Niets om weer te geven.
 Number contacts automatically (13/14, 21/22 …)	Contacten automatisch nummeren (13/14, 21/22 …)
@@ -1951,6 +1955,7 @@ Only a join has separators	Alleen een join heeft scheidingstekens
 Only a project folder (.oecproj) has a project ID	Alleen een projectmap (.oecproj) heeft een project-ID
 Only devices on the current page	Alleen apparaten op de huidige pagina
 Only frames no page uses can be deleted	Alleen kaders die door geen enkele pagina worden gebruikt, kunnen worden verwijderd
+Only in the project	Alleen in het project
 Only messages of the current page	Alleen meldingen van de huidige pagina
 Only on pages of these types (none ticked: on all)	Alleen op pagina's van deze typen (geen aangevinkt: op alle)
 Only parts whose function template provides the device's main function	Alleen artikelen waarvan de functiesjabloon de hoofdfunctie van het apparaat biedt
@@ -2412,6 +2417,7 @@ Remove {}	{} verwijderen
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	{} uit de browser verwijderen? De kopie die daar wordt bewaard, wordt verwijderd met de wijzigingen erin; dit kan niet ongedaan worden gemaakt.
 Remove {} library items	{} bibliotheekitems verwijderen
 Remove {} old marks	{} oude markeringen verwijderen
+Removed in the target	Verwijderd in het doel
 Removes the definitions no page or device uses	Verwijdert de definities die door geen enkele pagina of geen enkel apparaat worden gebruikt
 Removes the list of this kind: its items are looked up in the project's list again	Verwijdert de lijst van deze soort: de items worden weer in de lijst van het project gezocht
 Removes the mounting plane with everything mounted on it	Verwijdert het montagevlak met alles wat erop gemonteerd is
@@ -2697,6 +2703,7 @@ Semicircle	Halve cirkel
 Semicolon	Puntkomma
 Send	Verzenden
 Send backward	Naar achteren
+Send back…	Terugzenden…
 Send to back	Naar achtergrond
 Separator	Afscheider
 Separator text	Scheidingstekst
@@ -2785,6 +2792,7 @@ Shows the escape route in the lighting view	Toont de vluchtroute in de verlichti
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Toont de verblindingswaarde (UGR) op de aangenomen zitplaatsen van de ruimtes zonder waarnemers, elk kijkend in de richting waarin de armaturen het meest verblinden
 Shows the illuminance at the points of the calculation, lx	Toont de verlichtingssterkte in de punten van de berekening, lx
 Shows the illuminance on the working plane as bands of colour	Toont de verlichtingssterkte op het werkvlak als kleurbanden
+Shows the items of the project that are newer than in this folder, to send them there	Toont de items van het project die nieuwer zijn dan in deze map, om ze daarheen te verzenden
 Shows the levels beside each other, in 3D as they stand	Toont de niveaus naast elkaar, in 3D zoals ze staan
 Shows the lines of equal illuminance between the bands	Toont de lijnen van gelijke verlichtingssterkte tussen de banden
 Shows the next tab of the tabs the pane in use is one of	Toont het volgende tabblad van de tabbladen waartoe het gebruikte paneel behoort
@@ -2992,7 +3000,9 @@ Takes the point out of the route	Haalt het punt uit de route
 Takes the rights of the role away, whatever other grants give	Ontneemt de rechten van de rol, ongeacht wat andere toekenningen geven
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Neemt de weg met het laagste gewicht: de lengte in rasterstappen, 1,2 per bocht en 1,5 per gekruiste draad. Uit: de draden rekken op en houden hun hoeken.
 Takes the year of weather out of the project	Haalt het weerjaar uit het project
+Target folder	Doelmap
 Target languages	Doeltalen
+Target: {}	Doel: {}
 Task area on it	Taakgebied erop
 Tell me of new releases, install them when I say so	Nieuwe versies melden, installeren wanneer ik dat zeg
 Temperature rise at the roof against the middle (IEC/TR 60890)	Temperatuurstijging bij het dak ten opzichte van het midden (IEC/TR 60890)
@@ -3090,6 +3100,7 @@ The installation file {} could not be read and switches nothing	Het installatieb
 The installation file {} has a value of update_check OpenECraft does not know: {}	Het installatiebestand {} heeft een waarde van update_check die OpenECraft niet kent: {}
 The installation file {} has settings OpenECraft does not know: {}	Het installatiebestand {} bevat instellingen die OpenECraft niet kent: {}
 The items are selected and moved together	De elementen worden samen geselecteerd en verplaatst
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	De items worden in deze map geschreven voor iedereen die haar gebruikt. Ongedaan maken neemt ze daar niet terug.
 The items selected on the page go along with the request	De op de pagina geselecteerde elementen gaan mee met de aanvraag
 The key {} cannot be written in a format.	De sleutel {} kan niet in een indeling worden geschreven.
 The labeling scheme comes from the standard {}: copy it to change it	Het markeringsschema komt uit norm {}: kopieer het om het te wijzigen
@@ -3250,6 +3261,7 @@ The symbol is placed in the project	Het symbool wordt in het project gebruikt
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Het systeem geeft niet door waar de vensters zijn: kopieer de pagina via haar contextmenu › Naar project kopiëren.
 The tables the plugins show of the open project, up to date after every change	De tabellen die de plug-ins van het geopende project tonen, actueel na elke wijziging
 The target languages changed meanwhile	De doeltalen zijn intussen gewijzigd
+The target's state is never overwritten: synchronize the item first	De toestand van het doel wordt nooit overschreven: synchroniseer het item eerst
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	De klemartikelen noemen geen eindsteunen of afdekplaten (technische gegevens End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	De tekst bevat een fout: corrigeer die op het tabblad Tekst om de elementen te bewerken.
 The time on the clocks of the place: drag it through the day	De tijd op de klokken van de plaats: sleep hem door de dag
@@ -3819,6 +3831,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} elementen geselecteerd
 {} items, {} %	{} elementen, {} %
 {} library items removed	{} bibliotheekitems verwijderd
+{} library items sent	{} bibliotheekitems verzonden
 {} links created, {} function texts copied	{} koppelingen gemaakt, {} functieteksten gekopieerd
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, een noodarmatuur: donker zolang het net er is
@@ -3987,35 +4000,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Buis- / leidinglijst
 🔎 Data portal	🔎 Dataportaal
 🗄 Parts database	🗄 Artikeldatabase
-Also send every item the master library does not have	Ook elk item verzenden dat de hoofdbibliotheek niet heeft
-Cannot remove {}: {}	Kan {} niet verwijderen: {}
-Chosen: the item is written into the target with its revisions	Gekozen: het item wordt met zijn revisies naar het doel geschreven
-Name the folder to send to: the project has no master library (set_library_master)	Noem de map waarnaar moet worden verzonden: het project heeft geen hoofdbibliotheek (set_library_master)
-Newer in the project	Nieuwer in het project
-Newer in the target	Nieuwer in het doel
-Nothing to send: the target has every library item of the project as it is.	Niets te verzenden: het doel heeft elk bibliotheekitem van het project zoals het is.
-Nothing was sent: another program changed {} in the master library meanwhile. Try again	Er is niets verzonden: een ander programma heeft {} intussen in de hoofdbibliotheek gewijzigd. Probeer het opnieuw
-Nothing was sent: {} cannot be written ({})	Er is niets verzonden: kan {} niet schrijven ({})
-Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Er is niets verzonden: {} verzendt op dit moment bibliotheekitems naar deze hoofdbibliotheek ({}). Probeer het zo weer
-Only in the project	Alleen in het project
-Only list what would be sent (default true); false sends it	Alleen tonen wat zou worden verzonden (standaard true); false verzendt het
-Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Alleen deze items, als <kind>:<key> gescheiden door komma's (de namen die het antwoord toont)
-Only {} of {} items were sent: {} cannot be written ({})	Slechts {} van {} items zijn verzonden: kan {} niet schrijven ({})
-Removed in the target	Verwijderd in het doel
-Send back…	Terugzenden…
-Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Verzendt bibliotheekitems van het project met hun revisies naar een hoofdbibliotheek (een andere projectmap of bibliotheekmap), wat ongedaan maken niet terugneemt: toont wat zou worden verzonden, tenzij dry_run false is. De items die nieuwer zijn in het project worden verzonden, een nieuw item alleen als het wordt genoemd of met new. Een item dat nieuwer is in de hoofdbibliotheek, aan beide kanten is gewijzigd of aan een kant is verwijderd, wordt nooit geschreven en wordt getoond met zijn geval en beide datums (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchroniseer eerst (sync_library)
-Shows the items of the project that are newer than in this folder, to send them there	Toont de items van het project die nieuwer zijn dan in deze map, om ze daarheen te verzenden
-Target: {}	Doel: {}
-The items are written into this folder for everyone who uses it. Undo does not take them back there.	De items worden in deze map geschreven voor iedereen die haar gebruikt. Ongedaan maken neemt ze daar niet terug.
-The project cannot send its library items to its own folder	Het project kan zijn bibliotheekitems niet naar zijn eigen map verzenden
-The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	De projectmap (of haar manifest) of bibliotheekmap waarnaar wordt verzonden; standaard: de hoofdbibliotheek van het project (set_library_master)
-The standard of the project whose items are sent, to its own master library; default: general	De norm van het project waarvan de items worden verzonden, naar haar eigen hoofdbibliotheek; standaard: general
-The target's state is never overwritten: synchronize the item first	De toestand van het doel wordt nooit overschreven: synchroniseer het item eerst
-{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} kan niet worden verzonden ({}): de toestand van de hoofdbibliotheek wordt nooit overschreven. Synchroniseer eerst (sync_library)
-{} cannot be sent: another item of the master library has its file {}	{} kan niet worden verzonden: een ander item van de hoofdbibliotheek heeft zijn bestand {}
-{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} kan niet worden verzonden: een ander item van de hoofdbibliotheek heeft deze sleutel (verzend ook dat item, of hernoem dit)
-{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} kan niet worden verzonden: het project bewaart het niet in een eigen bestand (de sleutel of bestandsnaam is niet uniek)
-{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} is geen bibliotheekitem dat van de hoofdbibliotheek verschilt (namen zijn <kind>:<key>, zoals de proefrun ze toont)
-{} library items sent	{} bibliotheekitems verzonden
-{} was not sent: the master library has another state of it now	{} is niet verzonden: de hoofdbibliotheek heeft er nu een andere toestand van
-Target folder	Doelmap
