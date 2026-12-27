@@ -3,10 +3,11 @@
 
 use crate::session::Session;
 use egui::RichText;
-use openecraft_analysis::bill::{groups, restarts, Group, GroupBy, Line, Numbering, SortBy, Use, MAX_NUMBER, MAX_STEP};
+use openecraft_analysis::bill::{groups, restarts, without_device, Group, GroupBy, Line, Numbering, SortBy, Use, MAX_NUMBER, MAX_STEP};
 use openecraft_api::Plugins;
 use openecraft_i18n::{lang, tr, tr_fmt, Lang};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::part_editor::drag_row;
 use serde_json::json;
 
 #[derive(Default)]
@@ -17,6 +18,8 @@ pub struct BillUi {
     pub numbering: Numbering,
     /// The groups and the analysis, the grouping and the language they were made of.
     made: Option<((u64, GroupBy, Lang), Vec<Group>)>,
+    /// The parts of the project without a device, made with the groups.
+    spare: Vec<Line>,
     /// The quantity being typed or dragged: device, place of the part reference and value.
     typed: Option<(String, usize, u32)>,
     /// The position number being typed or dragged: part and value.
@@ -120,12 +123,15 @@ pub fn bill_pane(session: &mut Session, plugins: &Plugins, st: &mut BillUi, ui: 
     let key = (session.analysis.id, st.by, lang());
     // While the project is ahead of its analysis the list stays as it was: the places would not fit.
     if st.made.as_ref().is_none_or(|(k, _)| *k != key) && !session.analysis.behind {
-        st.made = Some((key, groups(&session.prj, &session.analysis, st.by)));
+        let made = groups(&session.prj, &session.analysis, st.by);
+        st.spare = without_device(&session.prj, &made);
+        st.made = Some((key, made));
     }
     let made = st.made.as_ref().map(|(_, g)| g.as_slice()).unwrap_or_default();
     let shown: Vec<(&Group, Vec<&Line>)> = made.iter().map(|g| (g, g.lines.iter().filter(|l| l.matches(&st.filter)).collect::<Vec<_>>())).filter(|(_, l)| !l.is_empty()).collect();
-    if shown.is_empty() {
-        ui.weak(if made.is_empty() { tr("No device has a part yet.") } else { tr("No part matches the filter.") });
+    let spare: Vec<&Line> = st.spare.iter().filter(|l| l.matches(&st.filter)).collect();
+    if shown.is_empty() && spare.is_empty() {
+        ui.weak(if made.is_empty() && st.spare.is_empty() { tr("No device has a part yet.") } else { tr("No part matches the filter.") });
         return out;
     }
     let typed = &mut st.typed;
@@ -140,6 +146,13 @@ pub fn bill_pane(session: &mut Session, plugins: &Plugins, st: &mut BillUi, ui: 
             let title = if g.title.is_empty() { tr("Without a value") } else { &g.title };
             egui::CollapsingHeader::new(RichText::new(tr_fmt!("{} ({} parts)", title, lines.len())).strong()).id_salt(("bill", &g.title)).default_open(true).show(ui, |ui| {
                 lines.into_iter().for_each(|l| numbered = numbered.take().or(line_ui(ui, l, &g.title, typed_item, typed, &mut done, &mut out)));
+            });
+        }
+        if !spare.is_empty() {
+            egui::CollapsingHeader::new(RichText::new(tr_fmt!("Parts without a device ({})", spare.len())).strong()).id_salt("bill_spare").default_open(true).show(ui, |ui| {
+                for l in spare {
+                    drag_row(ui, true, &l.part, |ui| ui.selectable_label(false, format!("{}   {}", l.part, l.description).trim_end()));
+                }
             });
         }
     });
