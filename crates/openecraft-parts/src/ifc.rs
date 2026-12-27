@@ -78,8 +78,8 @@ fn decoded(raw: &str) -> String {
             coded(8)
         } else if rest.starts_with("\\X\\") {
             rest.get(3..5).and_then(|h| u8::from_str_radix(h, 16).ok()).map(|b| (char::from(b).to_string(), 5))
-        } else if rest.starts_with("\\S\\") {
-            rest[3..].chars().next().filter(char::is_ascii).map(|c| (char::from(c as u8 | 0x80).to_string(), 4))
+        } else if let Some(shifted) = rest.strip_prefix("\\S\\") {
+            shifted.chars().next().filter(char::is_ascii).map(|c| (char::from(c as u8 | 0x80).to_string(), 4))
         } else if rest.starts_with("\\\\") {
             Some(("\\".to_string(), 2))
         } else {
