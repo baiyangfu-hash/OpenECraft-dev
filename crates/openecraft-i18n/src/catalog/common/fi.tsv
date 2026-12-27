@@ -176,6 +176,7 @@ Currency	Valuutta
 Current	Virta
 Current (A)	Virta (A)
 Custom	Mukautettu
+Cut threads on the machine	Tee kierteet koneella
 Cutout	Aukko
 Cutouts	Aukot
 DCavg (%)	DCavg (%)
@@ -232,6 +233,7 @@ Downloading {}…	Ladataan {}…
 Drag to turn the model	Käännä mallia vetämällä
 Drawing	Piirustus
 Drawings	Piirustukset
+Drill	Pora
 Drilling pattern	Porauskuvio
 Drilling pattern {}	Porauskuvio {}
 Drive	Käyttö
@@ -250,6 +252,7 @@ Emergency stop	Hätäpysäytys
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Tyhjä: oletus. Anna muut arvot, jos standardin painos, jonka mukaan asennus tarkastetaan, poikkeaa.
 Enclosure	Kotelo
 Enclosures	Kotelot
+End mill	Varsijyrsin
 Endpoint	Päätepiste
 Engineering	Suunnittelu
 Enterprise integration	Yritysintegraatio
@@ -391,6 +394,8 @@ Kind	Laji
 Label	Merkintä
 Language	Kieli
 Languages	Kielet
+Larger round holes are milled, mm	Suuremmat pyöreät reiät jyrsitään, mm
+Largest difference between hole and tool, mm	Suurin ero reiän ja työkalun välillä, mm
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Suurin sallittu häikäisyluku (UGR), 10–40; 0: käyttötarkoituksen arvo
 Largest illuminance	Suurin valaistusvoimakkuus
 Last change	Viimeisin muutos
@@ -623,6 +628,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft toimitetaan ilman takuuta. Sen laskelmat ja tarkistukset tukevat suunnittelua; pätevän henkilön on varmistettava tulokset sovellettavien standardien ja määräysten mukaan.
 Opening	Aukko
 Operating pressure	Käyttöpaine
+Operations	Työvaiheet
 Option {}: {} is not one of its choices	Vaihtoehto {}: {} ei ole sen valinnoissa
 Order number	Tilausnumero
 Orientation	Suunta
@@ -772,6 +778,7 @@ Reason for the test	Testauksen syy
 Rectangle	Suorakulmio
 Rectangle of the title block in drawing units: x1,y1,x2,y2 (default: the extents of what is read)	Nimiön suorakulmio piirustusyksiköissä: x1,y1,x2,y2 (oletus: luetun alueen rajat)
 Rectangular	Suorakulmainen
+Rectangular punch	Suorakulmainen lävistin
 Redo	Tee uudelleen
 Reference drawings	Viitepiirustukset
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Niiden komponenttien viitteet (J1) tai viitteiden etuliitteet (J), joiden nastoista tulee liitäntäpisteitä, pilkuin erotettuina (oletus: liittimet)
@@ -829,6 +836,7 @@ Room (location, e.g. +ROOM1); without: every room	Tila (sijainti, esim. +ROOM1);
 Rooms	Tilat
 Rotation	Kierto
 Round	Pyöreä
+Round punch	Pyöreä lävistin
 Route	Reititä
 Routing	Reititys
 Routing rules	Reitityssäännöt
@@ -870,6 +878,7 @@ Shape	Muoto
 Sheets	Arkit
 Short-circuit current	Oikosulkuvirta
 Short-circuit voltage	Oikosulkujännite
+Shortest path between the hits of a tool	Lyhyin reitti työkalun iskujen välillä
 Show accepted messages again when their text changes	Näytä hyväksytyt viestit uudelleen, kun niiden teksti muuttuu
 Show history	Näytä historia
 Show the logos of the catalogs	Näytä luetteloiden logot
@@ -938,6 +947,7 @@ Table of contents	Sisällysluettelo
 Tables	Taulukot
 Tag	Tunnus
 Tangent	Tangentti
+Tap	Kierretappi
 Target	Kohde
 Task area	Tehtäväalue
 Technical data	Tekniset tiedot
@@ -993,6 +1003,7 @@ The sign-in was cancelled	Kirjautuminen peruttiin
 The template has no parameter {}	Mallissa ei ole parametria {}
 There is a connection symbol at this point already	Tässä pisteessä on jo liitossymboli
 Thermal	Lämpö
+Thickest sheet or bar, mm	Paksuin levy tai kisko, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Tämä sivu ei aseta evästeitä, ei käytä seurantaa eikä lataa mitään muilta palvelimilta.
 This text cannot be typed into	Tähän tekstiin ei voi kirjoittaa
 Thyristor, triac, transistor	Tyristori, triac, transistori
@@ -1142,6 +1153,7 @@ yes	kyllä
 {} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder	{} kumoa-toimintoa varten säilytettyä piirustusta ei voitu lukea kansiosta, johon projekti oli aiemmin tallennettu: säilytä kyseinen kansio
 {} exists already	{} on jo olemassa
 {} exists already: pass overwrite to replace it	{} on jo olemassa: korvaa antamalla overwrite
+{} has nothing to manufacture	Kohteella {} ei ole mitään valmistettavaa
 {} is locked and cannot be changed	{} on lukittu eikä sitä voi muuttaa
 {} is missing at this revision	{} puuttuu tästä revisiosta
 {} is no 19-inch rack	{} ei ole 19 tuuman räkki
