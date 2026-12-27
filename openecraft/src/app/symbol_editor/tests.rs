@@ -624,3 +624,46 @@ fn the_dxf_of_a_symbol_holds_its_pictures_as_chosen() {
     frame(&mut app, &ctx);
     assert!(app.symed.export_ask.is_some());
 }
+
+#[test]
+fn variants_are_made_shown_drawn_in_and_deleted() {
+    use openecraft_core::symlib::variants;
+    let (ctx, mut app) = app_with_inputs();
+    let u = app.session.prj.symbols[0].clone();
+    let key = u.key.clone();
+    one_step(&mut app, "make_symbol_variant", |app| app.symbol_step(&ctx, Step::MakeVariant { key: key.clone(), from: None, rot: 1, mirror: false }));
+    assert_eq!(app.symed.preview.get(variants::INPUT).map(String::as_str), Some("B"), "the new one is shown");
+    for width in [700.0, 1400.0] {
+        let writes = app.session.prj.writes();
+        for _ in 0..3 {
+            ctx.run_ui(screen(width, 900.0), |ui| pane(&mut app, ui)).drop_without_applying_deltas();
+        }
+        assert!(app.symed.props.max.x <= width + 0.5, "{width}: {:?}", app.symed.props);
+        assert_eq!(app.session.prj.writes(), writes, "showing a variant writes nothing");
+    }
+    one_step(&mut app, "remove_symbol_variant", |app| app.symbol_step(&ctx, Step::RemoveVariant { key: key.clone(), letter: "B".into() }));
+    assert!(!app.symed.preview.contains_key(variants::INPUT));
+    assert_eq!(app.session.prj.symbols[0], u);
+    let told = app.messages.len();
+    app.symbol_step(&ctx, Step::RemoveVariant { key, letter: "B".into() });
+    assert_eq!(app.messages.len(), told + 1, "there is none any more");
+}
+
+#[test]
+fn tab_places_the_next_variant_and_is_left_to_the_widgets_without_one() {
+    let (ctx, mut app) = app_with_inputs();
+    let key = app.session.prj.symbols[0].key.clone();
+    let press = |app: &mut App| {
+        let tab = egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+        let mut raw = egui::RawInput { events: vec![tab], ..Default::default() };
+        eframe::App::raw_input_hook(app, &ctx, &mut raw);
+        raw.events.len()
+    };
+    let placed = app.session.prj.symbol(&key).unwrap().key;
+    app.editor.set_tool(crate::editor::Tool::Place(placed));
+    assert_eq!(press(&mut app), 1, "a symbol with one drawing leaves the key alone");
+    app.symbol_step(&ctx, Step::MakeVariant { key: key.clone(), from: None, rot: 1, mirror: false });
+    assert_eq!(press(&mut app), 0);
+    let crate::editor::Tool::Place(now) = app.editor.tool else { panic!("the tool stays") };
+    assert_eq!(now, format!("{key}?variant=B"));
+}

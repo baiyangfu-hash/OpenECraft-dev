@@ -423,9 +423,23 @@ impl App {
                 }
             }
             T::Potentials => {
-                if super::potentials_ui::potentials_pane(&mut self.session, ui) {
+                let asked = super::potentials_ui::potentials_pane(&mut self.session, ui);
+                if asked.overview {
                     self.report_kind = ReportKind::PotentialList.into();
                     self.show_reports = true;
+                }
+                if let Some((page, id)) = asked.jump {
+                    self.goto(page, id);
+                }
+                if let Some(wire) = asked.track {
+                    self.follow_wire(&ui.ctx().clone(), Some(wire), openecraft_core::potentials::Extent::Potential);
+                }
+            }
+            T::ObjectTable => {
+                let selection = self.editor.selection.iter().copied().collect();
+                let refused = openecraft_panes::app::object_table_ui::object_table_pane(&mut self.session, &self.plugins, &mut self.object_table, &selection, ui);
+                if let Some(e) = refused {
+                    self.notify_error(&ui.ctx().clone(), e);
                 }
             }
             T::BillOfMaterials => {
@@ -1286,6 +1300,7 @@ impl App {
                 for c in placed {
                     self.cmd_button(ui, c);
                 }
+                ui.menu_button(tr("Go to"), |ui| self.cmd_menu(ui, Cmd::GoTo));
             }
             // The definition of the placed symbol, in the symbol editor; another symbol for it.
             let symbol: Vec<Cmd> = [Cmd::EditSymbol, Cmd::CopySymbolToProject, Cmd::ReplaceSymbol, Cmd::PlaceInAnotherRepresentation, Cmd::UnplaceFunction].into_iter().filter(|c| self.cmd_enabled(*c)).collect();

@@ -26,6 +26,43 @@ pub(crate) fn is_terminal(prj: &Project, s: &SymbolInst) -> bool {
     prj.symbol(&s.sym).map(|d| s.func(&d)) == Some(Func::Terminal)
 }
 
+/// [`Terminal::page`] of a terminal the project keeps unplaced ([`Project::unplaced_functions`]).
+pub const OFF_PAGE: usize = usize::MAX;
+
+/// The symbol of a terminal of [`all_terminals`].
+fn symbol_of<'a>(prj: &'a Project, t: &Terminal) -> &'a SymbolInst {
+    if t.page == OFF_PAGE {
+        return prj.unplaced_functions().nth(t.sym).expect("a terminal of this project");
+    }
+    &prj.pages[t.page].symbols[t.sym]
+}
+
+fn symbol_of_mut<'a>(prj: &'a mut Project, t: &Terminal) -> &'a mut SymbolInst {
+    if t.page == OFF_PAGE {
+        return prj.unplaced_function_mut(t.id).expect("a terminal of this project");
+    }
+    &mut prj.pages[t.page].symbols[t.sym]
+}
+
+/// The terminals of `strip` that are on no page yet ([`Terminal::page`] is [`OFF_PAGE`]), in strip order.
+pub fn unplaced_terminals(prj: &Project, strip: &str) -> Vec<Terminal> {
+    let one = |(sym, s): (usize, &SymbolInst)| Terminal { page: OFF_PAGE, sym, id: s.id, label: s.label.clone(), level: s.own_level().unwrap_or(1), key: prj.terminal_key(s) };
+    let mut out: Vec<Terminal> = prj.unplaced_functions().enumerate().filter(|(_, s)| s.tag == strip && is_terminal(prj, s)).map(one).collect();
+    sort_terminals(prj, &mut out);
+    out
+}
+
+/// [`terminals`] and [`unplaced_terminals`] together in strip order.
+pub fn all_terminals(prj: &Project, strip: &str) -> Vec<Terminal> {
+    let mut out = terminals(prj, strip);
+    let unplaced = unplaced_terminals(prj, strip);
+    if !unplaced.is_empty() {
+        out.extend(unplaced);
+        sort_terminals(prj, &mut out);
+    }
+    out
+}
+
 /// The most spare terminals a strip can have.
 pub const MAX_SPARES: u32 = 1000;
 
@@ -149,6 +186,9 @@ fn terminals_where(prj: &Project, want: impl Fn(&str) -> bool) -> std::collectio
             }
         }
     }
+    for s in prj.unplaced_functions().filter(|s| want(s.tag.as_str())) {
+        ids.entry((s.id, s.tag.as_str())).or_insert(s);
+    }
     let mut out: std::collections::HashMap<String, Vec<Terminal>> = std::collections::HashMap::new();
     for (page, sym, s) in found {
         let base = ids.get(&(s.block, s.tag.as_str())).filter(|_| s.block != s.id).map(|b| b.label.as_str());
@@ -163,15 +203,23 @@ fn terminals_where(prj: &Project, want: impl Fn(&str) -> bool) -> std::collectio
 
 /// Sorts terminals in strip order ([`terminals`]).
 fn sort_terminals(prj: &Project, v: &mut Vec<Terminal>) {
-    terminal_order::sort(v, |t| prj.pages[t.page].symbols[t.sym].sort_key.as_str(), |t| &t.label, |a, b| natural_cmp(&a.label, &b.label).then(a.level.cmp(&b.level)).then((a.page, a.sym).cmp(&(b.page, b.sym))));
+    terminal_order::sort(v, |t| symbol_of(prj, t).sort_key.as_str(), |t| &t.label, |a, b| natural_cmp(&a.label, &b.label).then(a.level.cmp(&b.level)).then((a.page, a.sym).cmp(&(b.page, b.sym))));
 }
 
 /// Gives the symbols `order` (in their new order) the keys after a move of the `moved` ones
 /// ([`terminal_order::keys_after_move`]): a keyed symbol that did not move keeps its key.
-fn store_order(prj: &mut Project, order: &[(usize, usize)], moved: &[bool]) {
+pub(crate) fn store_order(prj: &mut Project, order: &[(usize, usize)], moved: &[bool]) {
     let keys: Vec<String> = order.iter().map(|&(p, s)| prj.pages[p].symbols[s].sort_key.clone()).collect();
     for (&(p, s), key) in order.iter().zip(terminal_order::keys_after_move(&keys, moved)) {
         prj.pages[p].symbols[s].sort_key = key;
+    }
+}
+
+/// [`store_order`] for a list of [`all_terminals`] in its new order.
+pub(crate) fn store_order_of_all(prj: &mut Project, order: &[Terminal], moved: &[bool]) {
+    let keys: Vec<String> = order.iter().map(|t| symbol_of(prj, t).sort_key.clone()).collect();
+    for (t, key) in order.iter().zip(terminal_order::keys_after_move(&keys, moved)) {
+        symbol_of_mut(prj, t).sort_key = key;
     }
 }
 
@@ -273,12 +321,13 @@ pub fn renumber_jumpers(_prj: &mut Project, _strip: &str) -> usize {
 /// Numbers the terminals 1, 2, 3 … in strip order; terminals with a non-numeric
 /// designation (e.g. PE) keep it. Jumpers stay on their terminals; the order is on the keys of the symbols,
 /// which stay (a terminal without a key in a strip with keys gets one, so that its new
-/// designation does not move it). Returns the number of changed designations.
+/// designation does not move it). The terminals on no page yet are numbered with the others.
+/// Returns the number of changed designations.
 pub fn renumber(prj: &mut Project, strip: &str) -> usize {
-    let list = terminals(prj, strip);
-    let keyed = |t: &Terminal| !prj.pages[t.page].symbols[t.sym].sort_key.is_empty();
+    let list = all_terminals(prj, strip);
+    let keyed = |t: &Terminal| !symbol_of(prj, t).sort_key.is_empty();
     if list.iter().any(keyed) && !list.iter().all(keyed) {
-        store_order(prj, &list.iter().map(|t| (t.page, t.sym)).collect::<Vec<_>>(), &vec![false; list.len()]);
+        store_order_of_all(prj, &list, &vec![false; list.len()]);
     }
     let mut n = 0;
     let mut changed = 0;
@@ -300,7 +349,7 @@ pub fn renumber(prj: &mut Project, strip: &str) -> usize {
         };
         last = Some((t.label.as_str(), new.clone()));
         if t.label != new {
-            prj.pages[t.page].symbols[t.sym].label = new;
+            symbol_of_mut(prj, t).label = new;
             changed += 1;
         }
     }
@@ -321,7 +370,7 @@ fn root(prj: &Project, list: &[Terminal], id: u64) -> u64 {
     let mut id = id;
     for _ in 0..=MAX_LEVEL {
         let Some(t) = list.iter().find(|t| t.id == id) else { break };
-        let block = prj.pages[t.page].symbols[t.sym].block;
+        let block = symbol_of(prj, t).block;
         if block == 0 || block == id || !list.iter().any(|o| o.id == block) {
             break;
         }
@@ -339,13 +388,25 @@ fn base_of(prj: &Project, list: &[Terminal], i: usize) -> Option<u64> {
     if t.level < 2 {
         return None;
     }
-    let block = prj.pages[t.page].symbols[t.sym].block;
+    let block = symbol_of(prj, t).block;
     let base = if block != 0 && list.iter().any(|o| o.id == block) {
         root(prj, list, block)
     } else {
         root(prj, list, list[..i].iter().find(|o| o.label == t.label)?.id)
     };
     (base != t.id).then_some(base)
+}
+
+/// The index in `list` (the [`terminals`] of a strip) of the terminal at the bottom of the block
+/// each stands on; its own for one that stands on none.
+pub fn block_bases(prj: &Project, list: &[Terminal]) -> Vec<usize> {
+    (0..list.len()).map(|i| base_of(prj, list, i).and_then(|id| list.iter().position(|t| t.id == id)).unwrap_or(i)).collect()
+}
+
+/// Gives the terminals of `list` that have no key one, so that they keep this order whatever
+/// their designations become.
+pub fn keep_order(prj: &mut Project, list: &[Terminal]) {
+    store_order(prj, &list.iter().map(|t| (t.page, t.sym)).collect::<Vec<_>>(), &vec![false; list.len()]);
 }
 
 /// The block symbol `(page, sym)` of `list` goes on when it gets an upper level (0: one of its
@@ -720,7 +781,8 @@ fn targets(prj: &Project, nl: &Netlist, net: Option<usize>, exclude: (usize, usi
     v.join(", ")
 }
 
-/// Terminal diagram rows of a strip including spare terminals. `nl`: potentials,
+/// Terminal diagram rows of a strip: its terminals, those on no page yet, then the spare
+/// terminals (both without [`Row::terminal`]). `nl`: potentials,
 /// `open`: terminal sides apart.
 pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
     let data = prj.strips.get(strip).cloned().unwrap_or_default();
@@ -752,19 +814,22 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
             terminal: Some(t),
         });
     }
-    for i in 1..=data.spares {
-        out.push(Row {
-            terminal: None,
-            label: (max + i).to_string(),
-            level: 1,
-            jumper: 0,
-            external: String::new(),
-            internal: String::new(),
-            potential: String::new(),
-            location: String::new(),
-            function_text: "spare".into(),
-        });
+    let spare = |label, level| Row {
+        terminal: None,
+        label,
+        level,
+        jumper: 0,
+        external: String::new(),
+        internal: String::new(),
+        potential: String::new(),
+        location: String::new(),
+        function_text: "spare".into(),
+    };
+    for t in unplaced_terminals(prj, strip) {
+        max = max.max(t.label.parse().unwrap_or(0));
+        out.push(spare(t.key, t.level));
     }
+    out.extend((1..=data.spares).map(|i| spare((max + i).to_string(), 1)));
     out
 }
 
@@ -821,7 +886,7 @@ fn part_by_number<'a>(prj: &'a Project, number: &str) -> Option<std::borrow::Cow
 pub enum ElementKind {
     /// A terminal of the schematic (designation).
     Terminal(String),
-    /// A spare terminal (designation).
+    /// A spare terminal (designation), or a block whose terminals are all on no page yet.
     Spare(String),
     /// Holds the strip on the rail, at both ends.
     EndBracket,
@@ -858,7 +923,7 @@ impl Element {
     /// Designations of the terminals on all levels of the block.
     pub fn designations(&self) -> Vec<&str> {
         let own = match &self.kind {
-            ElementKind::Terminal(_) if self.bottom_free => None,
+            ElementKind::Terminal(_) | ElementKind::Spare(_) if self.bottom_free => None,
             ElementKind::Terminal(l) | ElementKind::Spare(l) => Some(l.as_str()),
             _ => None,
         };
@@ -919,7 +984,8 @@ pub fn strip_length(prj: &Project, strip: &str) -> f32 {
     strip_layout(prj, strip).iter().map(|e| e.width).sum()
 }
 
-/// Terminals and spare terminals of a strip with their parts. A terminal on an upper level
+/// Terminals, those on no page yet and spare terminals of a strip with their parts. A block with a
+/// terminal on a page is one of the schematic ([`ElementKind::Terminal`]). A terminal on an upper level
 /// stands on the block its symbol names ([`SymbolInst::block`]) when that terminal is in the
 /// strip; else it starts a block of its own without a terminal on level 1
 /// ([`Element::bottom_free`]).
@@ -929,14 +995,14 @@ fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
         let width = part.as_ref().and_then(|p| p.size()).map(|s| s[0]).unwrap_or(TERMINAL_WIDTH);
         Element { kind, part: part.map(|p| p.number.clone()).unwrap_or_default(), width, levels: Vec::new(), bottom_free: false }
     };
-    let list = terminals(prj, strip);
+    let list = all_terminals(prj, strip);
     let on: Vec<Option<u64>> = (0..list.len()).map(|i| base_of(prj, &list, i)).collect();
     let mut out: Vec<Element> = Vec::new();
     // The terminal at the bottom of each block of `out`.
     let mut bases: Vec<u64> = Vec::new();
     let mut max = 0u32;
     for (t, _) in list.iter().zip(&on).filter(|(_, b)| b.is_none()) {
-        let symbol = &prj.pages[t.page].symbols[t.sym];
+        let symbol = symbol_of(prj, t);
         let pe = is_pe_symbol(&symbol.sym);
         max = max.max(t.label.parse().unwrap_or(0));
         let number = symbol.values.contains_key("function.part_number").then(|| symbol.selected_part_number(prj)).flatten();
@@ -962,6 +1028,14 @@ fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
                 block.bottom_free = true;
                 bases.push(t.id);
                 out.push(block);
+            }
+        }
+    }
+    if list.iter().any(|t| t.page == OFF_PAGE) {
+        let placed: Vec<u64> = list.iter().zip(&on).filter(|(t, _)| t.page != OFF_PAGE).map(|(t, b)| b.unwrap_or(t.id)).collect();
+        for (e, _) in out.iter_mut().zip(&bases).filter(|(_, base)| !placed.contains(base)) {
+            if let ElementKind::Terminal(label) = &e.kind {
+                e.kind = ElementKind::Spare(label.clone());
             }
         }
     }
@@ -1178,9 +1252,9 @@ pub fn level_problems(prj: &Project, strip: &str) -> Vec<String> {
 pub fn level_findings(prj: &Project, strip: &str) -> Vec<(String, Vec<u64>)> {
     let mut v = Vec::new();
     let layout = strip_layout(prj, strip);
-    let list = terminals(prj, strip);
+    let list = all_terminals(prj, strip);
     for e in &layout {
-        let ElementKind::Terminal(label) = &e.kind else { continue };
+        let (ElementKind::Terminal(label) | ElementKind::Spare(label)) = &e.kind else { continue };
         let block = || list.iter().filter(|t| e.designations().contains(&t.key.as_str())).map(|t| t.id).collect::<Vec<_>>();
         let top = e.levels.iter().map(|(l, _)| *l).max().unwrap_or(1);
         let has = part_by_number(prj, &e.part).map_or(1, |p| part_levels(&p));
@@ -1200,7 +1274,7 @@ pub fn level_findings(prj: &Project, strip: &str) -> Vec<(String, Vec<u64>)> {
         }
     }
     for (i, t) in list.iter().enumerate() {
-        let s = &prj.pages[t.page].symbols[t.sym];
+        let s = symbol_of(prj, t);
         if s.level.is_some_and(|l| l > MAX_LEVEL) {
             v.push((tr_fmt!("{}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level", strip, t.label), vec![t.id]));
         }
@@ -1420,7 +1494,7 @@ pub enum LinkProblem {
 
 /// The kinds of jumper connection point `point` of `s` takes (attribute `jumper_kinds`): those set
 /// on it, for point 0 (the terminal as a whole) those of all its points; empty: any.
-fn accepted_kinds(prj: &Project, s: &SymbolInst, point: u32) -> Vec<String> {
+pub(crate) fn accepted_kinds(prj: &Project, s: &SymbolInst, point: u32) -> Vec<String> {
     let Some(def) = prj.symbol(&s.sym) else { return Vec::new() };
     let pins: Vec<usize> = match point {
         0 => (0..def.pins.len()).collect(),

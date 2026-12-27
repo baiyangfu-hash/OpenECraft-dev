@@ -108,7 +108,7 @@ impl PlcPane {
                                     }
                                     PlcPoint::Free(u) => {
                                         let payload = PlacePayload { symbol: u.symbol, tag: u.tag.clone(), label: u.label.clone(), pins: u.pins.clone(), stored: 0 };
-                                        if free_entry(ui, ("plc_free", &u.tag, &u.label), payload.clone(), point.title()) {
+                                        if free_entry(ui, ("plc_free", &u.tag, &u.label), payload.clone(), point.title()).clicked() {
                                             out.place = Some(payload);
                                         }
                                     }

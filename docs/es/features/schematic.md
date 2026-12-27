@@ -346,6 +346,10 @@ orden manual es el del esquema (*Orden del esquema* vuelve a él); un punto colo
 ordenados. *Nombres* junto al nombre ofrece los nombres en uso, primero los que no tienen contraparte. Comandos:
 `list_interruption_points`, `sort_interruption_points`.
 
+*Origen de la estrella* en el mismo lugar (propiedad `function.interruption_star`, comando `set_properties`) convierte un nombre en
+estrella en cualquier modo: su origen remite a todos los demás puntos del nombre y estos a él; los demás nombres siguen el
+ajuste del proyecto. Con varios orígenes, cada uno de los demás puntos remite a todos ellos.
+
 El texto de la referencia cruzada es un patrón con marcadores, *Texto de la referencia
 cruzada* en el mismo diálogo: `{ref}` la referencia como arriba (por defecto), `{page}`
 y `{column}` de la contraparte, `{label}` su nombre, `{device}` la designación del
@@ -519,6 +523,13 @@ dispositivos y sus funciones tienen en común. Un valor compartido se muestra, *
 aparece donde difieren, y una entrada vale para todos en un solo paso, o para ninguno si uno
 la rechaza. *Inicio › Buscar › Seleccionar el mismo tipo* amplía la selección a los mismos
 símbolos, hilos, textos o formas de la página. Comando: `set_properties` con `objects`.
+
+*Tabla de objetos* (*Datos del proyecto › Tablas*) reúne objetos de varias páginas en una tabla:
+*Añadir la selección* toma las funciones seleccionadas con sus dispositivos y los cables de los
+hilos seleccionados, página tras página. *Añadir columna* elige las propiedades; un guion indica
+que un objeto no tiene la propiedad. La flecha de una columna escribe su primer valor en todas
+las filas que tienen la propiedad, como un paso de deshacer. Comandos: `list_property_table`,
+`set_properties` con `objects`.
 
 *Pegar* convierte los dispositivos copiados en nuevos con los siguientes identificadores
 libres. *Pegar conservando los identificadores* (`Shift+V`) los deja como están: las funciones
@@ -800,6 +811,10 @@ páginas.
 
 *Búsquedas guardadas* guarda una búsqueda con todos sus ajustes bajo un nombre y la repite con
 un clic, en cada proyecto; las búsquedas se guardan en los ajustes del usuario.
+
+*Ir a* (*Inicio › Buscar*, también con un clic derecho en un dispositivo) lista todos los lugares
+del dispositivo seleccionado: sus funciones en las páginas y sus elementos en el diseño del
+armario, en la vista 2D y en la 3D. Un clic lleva allí. Comando: `list_placements`.
 
 ## Navegadores
 

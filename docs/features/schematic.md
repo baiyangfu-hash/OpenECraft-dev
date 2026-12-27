@@ -309,6 +309,10 @@ order by hand it is the schematic order (*Schematic order* returns to it); a poi
 ones. *Names* beside the name offers the names in use, those without a counterpart first. Commands:
 `list_interruption_points`, `sort_interruption_points`.
 
+*Source of the star* in the same place (property `function.interruption_star`, command `set_properties`) makes one name a
+star in every mode: its source refers to all other points of the name and they refer to it, and the other names go on as
+the project sets. With several sources each of the other points refers to all of them.
+
 The text of the cross reference is a pattern with placeholders, *Cross reference text*
 in the same dialog: `{ref}` the reference as above (the default), `{page}` and
 `{column}` of the counterpart, `{label}` its name, `{device}` the tag of the device the
@@ -466,6 +470,12 @@ their functions have in common. A value they share is shown, *(several)* stands 
 differ, and an entry goes to all of them as one undo step, or to none when one refuses it.
 *Home › Find › Select same type* extends the selection to the same symbols, wires, texts or
 shapes of the page. Command: `set_properties` with `objects`.
+
+*Table of objects* (*Project data › Tables*) collects objects of several pages in one table: *Add
+the selection* adds the selected functions with their devices and the cables of the selected
+wires, page after page. *Add column* picks the properties; a dash stands where an object has no
+such property. The arrow of a column writes its first value to all rows that have the property,
+as one undo step. Commands: `list_property_table`, `set_properties` with `objects`.
 
 *Paste* makes the copied devices new ones with the next free tags. *Paste and keep tags*
 (`Shift+V`) leaves their tags as they are: the functions join the device of the same tag, a
@@ -723,6 +733,10 @@ hit* (`Ctrl+G`, `Ctrl+Shift+G`) go through the results on their pages.
 
 *Saved searches* keeps a search under a name with everything set for it and runs it again with
 one click, in every project; the searches are kept in the settings of the user.
+
+*Go to* (*Home › Find*, also with a right click on a device) lists every place of the selected
+device: its functions on the pages and its items in the panel layout, there in the 2D and the 3D
+view. A click goes there. Command: `list_placements`.
 
 ## Navigators
 
