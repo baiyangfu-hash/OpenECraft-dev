@@ -4076,6 +4076,17 @@ fn a_kept_layout_refuses_keys_and_drags_and_keeps_the_selection() {
     ui.keys_active = true;
     shut_frame(&ctx, &mut ui, &prj, &an, vec![key(Key::Delete)]);
     assert_eq!((&ui.selection, ui.status.as_str()), (&all, "kept by a branch"));
+    // Nor is what is selected dragged there: wherever the press is, no item goes with the pointer.
+    for at in [at, egui::pos2(450.0, 350.0)] {
+        ui.selection = all.clone();
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at)]);
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
+        for x in [20.0, 60.0] {
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at + vec2(x, 0.0))]);
+            assert!(!ui.busy());
+        }
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
+    }
 }
 
 #[test]

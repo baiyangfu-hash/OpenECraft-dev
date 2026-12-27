@@ -916,13 +916,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   las páginas que generaron. Cada uno es un paso de deshacer.
   `list_report_blocks` y `list_report_tree` dicen qué bloques están desactualizados
   (`out_of_date`); `set_report_block --frozen true` congela las páginas de un bloque,
-  `detach_report_pages --name List` las convierte en páginas propias,
-  `--empty_page true` conserva una página sin filas para un informe con páginas por grupo que no tiene ninguna, y
+  `detach_report_pages --name List` las convierte en páginas propias, y
   `generate_report_blocks --out_of_date true` genera solo los bloques desactualizados,
-  también como último paso de un lote. `set_setting --key regenerate_report_blocks --value true`
-  hace que se generen de nuevo al final de cada lote (`batch`, `run_code`, un script guardado, un
-  proyecto de `run_script`), en su paso de deshacer; este ajuste está desactivado de forma
-  predeterminada.
+  también como último paso de un lote.
+  `--empty_page true` conserva una página sin filas para un informe con páginas por grupo que no tiene ninguna.
+  `set_setting --key regenerate_report_blocks --value true` hace que se generen de nuevo al
+  final de cada lote (`batch`, `run_code`, un script guardado, un proyecto de `run_script`),
+  en su paso de deshacer; este ajuste está desactivado de forma predeterminada.
 
 El servidor MCP es el `openecraft-cli` de los paquetes: en Windows el componente del
 instalador *Línea de comandos y servidor MCP para agentes de IA* (tipo de instalación

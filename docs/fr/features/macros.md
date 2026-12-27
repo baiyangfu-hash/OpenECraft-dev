@@ -167,6 +167,17 @@ appareil entraîne ses données de bornier, de connecteur et de carte API.
 L'aller-retour fonctionne aussi avec des fichiers **Excel** (`.xlsx` : exporter,
 modifier, importer), et sans l'éditeur : `table_get --table devices --path devices.xlsx`
 écrit un tableau, `table_import` applique le fichier modifié (CSV ou Excel, reconnu à son
-contenu) ; les tableaux de rapport s'exportent comme classeurs Excel depuis la
+contenu). Une **nouvelle ligne** crée un nouvel objet : une ligne sans clé, ou une ligne copiée
+avec un nouveau repère, nom ou numéro, devient un appareil sans symbole (il reste dans le
+tableau et peut être placé plus tard), un câble, une page après la page de la ligne
+précédente ou un article, avec les valeurs de ses cellules ; une ligne dont l'objet a été
+supprimé entre-temps est signalée et non appliquée. Le tout est une seule étape d'annulation.
+Un **schéma** (*Schéma* dans le tableau) choisit les colonnes affichées et écrites dans un fichier, leur ordre, des
+titres propres, un filtre et la langue du fichier ; les colonnes *informatives seulement* sont écrites, mais leur
+modification dans le fichier n'est pas appliquée. Le fichier est relu avec le schéma avec lequel il a été écrit. Un texte
+que le fichier contient dans une traduction n'est pas modifié par lui : cela se fait dans le dictionnaire. Un schéma est un
+profil d'exportation des exportations `table` (Excel) et `table_csv` : `export --profile List --path list.xlsx`, puis
+`table_import --table devices --path list.xlsx --scheme List`.
+Les tableaux de rapport s'exportent comme classeurs Excel depuis la
 fenêtre Rapports et avec `report --format xlsx --path …` (ligne d'en-tête en gras et
 figée avec filtre, nombres comme nombres, codes tels que `007` conservés comme texte).
