@@ -811,7 +811,7 @@ impl App {
                 }
             }
             T::SymbolEditor => {
-                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.symbol_pictures_inside, ui);
+                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.drawing_export, ui);
                 self.symbols_asked(ui.ctx(), out);
             }
             T::BulkReplace => {
@@ -833,7 +833,7 @@ impl App {
                 let reports = super::windows::report_list(&self.session, "");
                 let server_ok = !self.parts_ui.server.read_only() && !self.parts_ui.server.busy();
                 let env = super::forms_ui::FormsEnv { project: self.current, reports: &reports, server_ok };
-                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, ui);
+                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, &mut self.shell.drawing_export, ui);
                 self.forms_asked(ui.ctx(), out);
             }
             T::ReportDesigner => {
@@ -1038,6 +1038,11 @@ impl App {
             self.placed(&ctx, page, id, &part);
             if matches!(self.editor.tool, Tool::Place(_)) {
                 self.arm_part(&ctx, &part, None);
+            } else if self.insert_center.all_functions {
+                let tag = self.session.prj.pages.get(page).and_then(|p| p.symbols.iter().find(|s| s.id == id)).map(|s| s.tag.clone());
+                if let Some(tag) = tag.filter(|t| !t.is_empty()) {
+                    self.place_open_functions(&tag);
+                }
             }
         } else if let Some(id) = out.placed {
             let linked = link_placed_channel(&mut self.session, &self.parts_db, page, id);
@@ -1187,7 +1192,7 @@ impl App {
                 ui.separator();
             }
             if self.selected_tag().is_some() {
-                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
+                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::ExchangeDeviceTags, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
                     self.cmd_button(ui, c);
                 }
                 // A device placed in a cabinet or room: there in the layout or in 3D.

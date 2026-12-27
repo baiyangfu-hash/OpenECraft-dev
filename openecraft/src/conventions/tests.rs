@@ -93,6 +93,7 @@ fn report_forms_are_read_through_the_standards() {
 /// through the standards of the project too (`tables::lookup`, `marking::schemes`, `interchange::schemes`,
 /// `interchange::profiles`, `Project::library_*`). Only these files name the fields that hold General's own.
 const GENERAL_NAMED_KINDS: &[&str] = &[
+    "crates/openecraft-api/src/builtin/management.rs",
     "crates/openecraft-api/src/builtin/numbering.rs",
     "crates/openecraft-api/src/builtin/wiring.rs",
     "crates/openecraft-core/src/storage/library.rs",
@@ -106,7 +107,7 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
 
 #[test]
 fn kinds_chosen_by_name_are_read_through_the_standards() {
-    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles", "prj.numbering_schemes"];
+    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles", "prj.numbering_schemes", "prj.comparison_schemes"];
     let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && fields.iter().any(|f| l.contains(f)));
     let found: Vec<String> = all_rust_files()
         .iter()
@@ -574,13 +575,16 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("translation", &["model"]),
     ("options", &["model"]),
     ("objectid", &[]),
+    // The ids an edit of pages syncs: what uses them is counted by the tags (identity) and the levels (structure).
+    ("id_use", &["identity", "model", "options", "schema", "structure"]),
     ("identity", &["model", "objectid", "options", "properties", "schema", "uuid"]),
     ("names", &["issue", "model", "structure"]),
     ("potentials", &["functions", "model", "netlist", "wirenum"]),
     ("functions", &["model", "parts", "properties", "props", "symbols", "symlib"]),
     ("item_schemes", &["functions", "item_number", "model", "symbols"]),
     // text: device.shown_function_text is the function text a page shows (3.20, E6).
-    ("properties", &["block_format", "format_lang", "frame", "functions", "model", "parts", "placements", "props", "references", "schema", "sections", "settings", "sizing", "structure", "symbols", "text", "text_height", "units"]),
+    // geom: the place a position is shown from (`position_from`, #1813)
+    ("properties", &["block_format", "format_lang", "frame", "functions", "geom", "model", "parts", "placements", "props", "references", "schema", "sections", "settings", "sizing", "structure", "symbols", "text", "text_height", "units"]),
     ("settings", &["history", "model", "properties", "representation", "text_height"]),
     ("text_sizes", &["forms", "model", "options", "settings", "symbols", "text_height"]),
     ("block_format", &["format_lang", "model", "properties", "schema"]),
@@ -627,14 +631,20 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("electrical", &["functions", "model", "netlist", "parts", "potentials", "properties", "protection", "sizing"]),
     ("protection", &["electrical", "model", "parts", "sizing"]),
     // sizing: the pairs of connection points the function definitions declare the current passes (#644)
-    ("sizing", &["electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "production", "rules", "symbols", "units", "wirenum"]),
+    // what lies beyond each wire of a net
+    ("beyond", &["geom", "model", "netlist", "strips", "symbols"]),
+    // the sizes and sizing tables of the standards; the factor and the cross-sections of IEC are read for their basis
+    ("conductors", &["electrical", "model", "parts", "production", "sizing"]),
+    ("sizing", &["beyond", "conductors", "electrical", "functions", "issue", "loads", "model", "netlist", "parts", "potentials", "production", "properties", "rules", "symbols", "units", "wirenum"]),
     ("inspection", &["electrical", "functions", "model", "netlist", "parts", "production", "properties", "protection", "rules", "shortcircuit", "sizing", "table", "xlsx"]),
     ("assembly", &["electrical", "issue", "loads", "model", "netlist", "panel", "protection", "shortcircuit", "sizing", "table"]),
-    ("shortcircuit", &["electrical", "issue", "loads", "model", "netlist", "panel", "parts", "production", "protection", "rules", "sizing"]),
+    // beyond: the cables in series behind a protective device
+    ("beyond", &["geom", "model", "netlist", "strips", "symbols"]),
+    ("shortcircuit", &["beyond", "electrical", "issue", "loads", "model", "netlist", "panel", "parts", "production", "protection", "rules", "sizing"]),
     ("loads", &["electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "rules", "sizing", "symbols"]),
     ("emc", &["electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "routing3d", "rules"]),
     ("safety", &["issue", "model", "sizing"]),
-    ("rules", &["climate", "electrical", "issue", "model", "netlist", "parts", "potentials", "production", "routing3d", "sizing", "symbols"]),
+    ("rules", &["climate", "conductors", "electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "production", "routing3d", "sizing", "symbols"]),
     ("singleline", &["fluid", "geom", "index", "issue", "model", "netlist", "ops", "structure", "symbols"]),
     ("simulation", &["analysis", "electrical", "functions", "geom", "issue", "loads", "model", "netlist", "params", "parts", "plc", "production", "properties", "protection", "render", "sizing", "svg", "symbols", "table", "electrofluid", "fluid", "wirenum"]),
     ("snap_lines", &["geom", "model", "symbols"]),
@@ -664,7 +674,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("cover", &["frame", "geom", "model", "ops", "page_templates", "properties", "symbols", "text"]),
     ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "sections", "strips", "symbols", "table"]),
     ("item_numbers", &["forms", "frame", "functions", "issue", "item_number", "item_schemes", "letter_codes", "model", "page_templates", "panel", "properties", "props", "symbols"]),
-    ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
+    ("testkit", &["analysis", "geom", "issue", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
     ("analysis", &["changes", "ext", "field", "frame", "harness", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "placements", "plc", "representation", "symbols"]),
@@ -714,7 +724,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("store", &["archive", "changes", "engine", "error_kind", "fsys", "model", "parallel", "phases", "storage", "uuid", "working_copy", "zip"]),
     ("object_history", &["compare", "engine", "fsys", "model", "revision", "store"]),
     ("merge_check", &["allocation", "engine", "model", "netlist", "ops", "placements", "storage", "store", "structure", "wirenum"]),
-    ("projects", &["archive", "fsys", "index", "issue", "model", "properties", "storage", "store", "verify"]),
+    ("projects", &["archive", "error_kind", "fsys", "index", "issue", "model", "properties", "revision", "signoff", "storage", "store", "verify"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
     ("share", &["archive", "model", "parts"]),
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
@@ -842,6 +852,56 @@ fn the_editor_names_core_modules_explicitly() {
     assert!(offending.is_empty(), "main.rs must not re-export core modules:
 {}", offending.join("
 "));
+}
+
+/// The crates `openecraft/Cargo.toml` names only for their features (the comments there).
+const NAMED_FOR_FEATURES: &[&str] = &["cc", "digest", "displaydoc", "futures-channel", "futures-core", "futures-sink", "serde_core", "time"];
+/// Those it names for Windows alone.
+const NAMED_FOR_FEATURES_ON_WINDOWS: &[&str] = &["windows-sys"];
+
+/// The lines of `cargo tree`: depth, crate with its version, features. `None` where the
+/// crates of the whole workspace are not downloaded; every other failure fails the test.
+fn cargo_tree(args: &[&str]) -> Option<Vec<(usize, String, String)>> {
+    let mut cargo = std::process::Command::new(std::env::var_os("CARGO").unwrap_or("cargo".into()));
+    let out = cargo.current_dir(root()).args(["tree", "--locked", "--offline", "--prefix", "depth", "-f", "{p}|{f}|"]).args(args).output().expect("cargo starts");
+    if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.contains("failed to download") && stderr.contains("--offline was specified"), "cargo tree {args:?} failed:\n{stderr}");
+        return None;
+    }
+    let line = |l: &str| {
+        let digits = l.bytes().take_while(u8::is_ascii_digit).count();
+        let (krate, features) = l[digits..].split_once('|')?;
+        Some((l[..digits].parse().ok()?, krate.to_string(), features.split('|').next()?.to_string()))
+    };
+    Some(String::from_utf8(out.stdout).unwrap().lines().filter_map(line).collect())
+}
+
+/// `cargo build -p openecraft` takes these crates from a build of the workspace, with
+/// everything compiled on top of them, only while their features are the same in both.
+/// Only the crates of the lists are compared: another crate whose features differ is not
+/// noticed, nor a feature the editor alone still turns on, as it is a member itself.
+#[test]
+fn the_crates_named_for_their_features_have_those_of_the_workspace() {
+    let editor = cargo_tree(&["-p", "openecraft", "-e", "normal,build"]);
+    let workspace = cargo_tree(&["--workspace", "-e", "normal,build,dev"]);
+    let (Some(editor), Some(workspace)) = (editor, workspace) else {
+        eprintln!("not checked: the crates of the whole workspace are not downloaded");
+        return;
+    };
+    let on_windows = if cfg!(windows) { NAMED_FOR_FEATURES_ON_WINDOWS } else { &[] };
+    let expected: BTreeSet<&str> = NAMED_FOR_FEATURES.iter().chain(on_windows).copied().collect();
+    let name = |krate: &str| krate.split(' ').next().unwrap_or_default().to_string();
+    let direct: Vec<_> = editor.iter().filter(|(depth, krate, _)| *depth == 1 && expected.contains(name(krate).as_str())).collect();
+    let found: BTreeSet<String> = direct.iter().map(|(_, krate, _)| name(krate)).collect();
+    assert!(found.iter().map(String::as_str).eq(expected.iter().copied()), "openecraft/Cargo.toml names {found:?}, the lists here {expected:?}");
+    for (_, krate, features) in direct {
+        let same = workspace.iter().any(|(_, k, f)| k == krate && f == features);
+        let others: BTreeSet<&str> = workspace.iter().filter(|(_, k, _)| k == krate).map(|(_, _, f)| f.as_str()).collect();
+        assert!(same, "{krate} has the features {features} for the editor and {others:?} in the workspace: name the missing ones in openecraft/Cargo.toml");
+        let needed = editor.iter().any(|(depth, k, _)| *depth > 1 && k == krate);
+        assert!(needed, "only openecraft/Cargo.toml names {krate}: remove it there and here, or name the version the other crates use");
+    }
 }
 
 /// Text files of the repository have no UTF-8 byte order mark: tools reading the
@@ -1782,6 +1842,28 @@ fn the_workspace_has_no_sqlite_project_store() {
     }
 }
 
+/// The version of a dependency several crates take is in `[workspace.dependencies]` of the root manifest only:
+/// a crate names it with `{ workspace = true }`.
+#[test]
+fn shared_dependencies_have_their_version_once() {
+    let manifest = std::fs::read_to_string(root().join("Cargo.toml")).unwrap();
+    let shared: Vec<&str> = manifest.split("[workspace.dependencies]").nth(1).unwrap().lines().take_while(|l| !l.starts_with('[')).filter_map(|l| l.split_once(" = ").map(|(name, _)| name)).collect();
+    assert!(shared.len() > 30, "{shared:?}");
+    // The JavaScript engine of code mode takes an older `getrandom`.
+    let other_version = [("crates/openecraft-codemode/Cargo.toml", "getrandom")];
+    let mut problems = Vec::new();
+    for src in source_dirs() {
+        let path = src.parent().unwrap().join("Cargo.toml");
+        for line in std::fs::read_to_string(&path).unwrap().lines() {
+            let Some((name, value)) = line.split_once(" = ") else { continue };
+            if shared.contains(&name) && !value.contains("workspace = true") && !other_version.contains(&(display(&path).as_str(), name)) {
+                problems.push(format!("{}: {line}", display(&path)));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "take the version from the workspace:\n{}", problems.join("\n"));
+}
+
 /// A manifest line outside comments that names `rusqlite` or `libsqlite3-sys`.
 fn sqlite_dependency(line: &str) -> bool {
     let code = line.split('#').next().unwrap_or_default();
@@ -1958,9 +2040,11 @@ fn the_strip_order_guard_finds_reads_and_rows_only() {
 /// netlist, checks, reports and exports cannot take it for part of the project.
 #[test]
 fn switched_off_content_is_read_by_the_listed_files_alone() {
-    const READERS: [(&str, &str); 53] = [
+    const READERS: &[(&str, &str)] = &[
+        ("crates/openecraft-api/src/builtin/devices.rs", "a device of a switched-off symbol is not left over"),
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
+        ("crates/openecraft-api/src/builtin/standards.rs", "the arrangement a switched-off symbol names is in use"),
         ("crates/openecraft-api/src/builtin/tables.rs", "the command find, when it is asked for"),
         ("crates/openecraft-canvas/src/editor.rs", "the page shown draws it faint"),
         ("crates/openecraft-core/src/collab.rs", "the locks and the merge of a page cover all it holds"),
@@ -1977,6 +2061,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-core/src/storage.rs", "the files of a project"),
         ("crates/openecraft-core/src/subproject.rs", "a subproject takes it along"),
         ("crates/openecraft-core/src/transfer.rs", "a copied page takes it along"),
+        ("crates/openecraft-core/src/unplaced.rs", "a device of a switched-off symbol is not to be placed"),
         ("crates/openecraft-core/src/verify.rs", "the integrity of all data"),
         ("crates/openecraft-design/src/conndef.rs", "an end that is switched off is no orphan"),
         ("crates/openecraft-design/src/interchange.rs", "ids in use"),
@@ -1987,6 +2072,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/changes.rs", "what an edit touched"),
         ("crates/openecraft-model/src/functions.rs", "the symbols of a removed function definition"),
         ("crates/openecraft-model/src/graphics.rs", "layers and line types follow a rename"),
+        ("crates/openecraft-model/src/id_use.rs", "ids in use, counted per page"),
         ("crates/openecraft-model/src/identity.rs", "ids in use"),
         ("crates/openecraft-model/src/maintenance.rs", "what only switched-off content uses is in use"),
         ("crates/openecraft-model/src/model.rs", "the field of a page"),
@@ -2021,7 +2107,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         .map(|p| display(&p))
         .collect();
     assert!(problems.is_empty(), "read `pages` and the lists of a page, they hold what is in effect; a file that has to know switched-off content is listed here with its reason:\n{}", problems.join("\n"));
-    assert_pins_in_use(&READERS.map(|(name, _)| name), reads);
+    assert_pins_in_use(&READERS.iter().map(|(name, _)| *name).collect::<Vec<_>>(), reads);
 }
 
 /// Whether a line of code reaches switched-off content ([`switched_off_content_is_read_by_the_listed_files_alone`]).

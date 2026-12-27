@@ -449,6 +449,7 @@ Name of the copy	Nome della copia
 Name of the plot, e.g. the cadastral parcel	Nome del lotto, p. es. la particella catastale
 Name of the point, e.g. a survey point	Nome del punto, p. es. un caposaldo
 Name of the template	Nome del modello
+Name of the title block	Nome del cartiglio
 Net	Rete
 Never	Mai
 New group	Nuovo gruppo
@@ -533,10 +534,12 @@ Not passed	Non superato
 Not rated	Non valutato
 Not signed	Non firmato
 Not tested	Non verificato
+Not verified	Non verificato
 Note	Nota
 Notes	Note
 Number	Numero
 Number of cables	Numero di cavi
+Number of devices	Numero di dispositivi
 Number of down conductors (0: as many as the class needs for the walls)	Numero di calate (0: quante ne richiede la classe per i muri)
 Number the sections 1, 2, 3 … on every level first	Numerare prima le sezioni 1, 2, 3 … a ogni livello
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numera le sigle dispositivo per struttura e lettera identificativa nell'ordine dello schema (pagina, colonna, dall'alto verso il basso)
@@ -573,6 +576,7 @@ PLC address {} used on several cards: {}	Indirizzo PLC {} usato su più schede: 
 PLC address {} used {} times on card {}	Indirizzo PLC {} usato {} volte sulla scheda {}
 PLC card	Scheda PLC
 PLC channels	Canali PLC
+PLC modules of the station	Moduli PLC della stazione
 PV array	Campo fotovoltaico
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Unità di imballaggio
@@ -765,6 +769,7 @@ Saved catalog {}	Catalogo {} salvato
 Saved user {}	Utente {} salvato
 Saved {}	{} salvato
 Scale	Scala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Scala del disegno: 20 per uno in 1:20, il cui cartiglio è disegnato 20 volte più grande (predefinito: 1)
 Scenarios	Scenari
 Schematic	Schema
 Screw	Vite

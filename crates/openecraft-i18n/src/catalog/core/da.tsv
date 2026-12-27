@@ -325,7 +325,6 @@ Circuit breaker 4-pole, thermal-magnetic	Maksimalafbryder 4-polet, termisk-magne
 Circuit breakers, fuses, disconnectors and overload relays	Automatsikringer, sikringer, adskillere og overbelastningsrelæer
 Circuit diagrams	Strømskemaer
 Circuits, protective devices, switches and terminals labelled	Kredse, beskyttelsesudstyr, afbrydere og klemmer mærket
-Circular milling	Cirkulær fræsning
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	Klasser i udgaven fra 2019 efter den iboende funktion: -KF1 relæ, -QA1 kontaktor, -SJ1 trykknap
 Classroom	Klasseværelse
 Clear sky	Klar himmel
@@ -356,6 +355,7 @@ Communication	Kommunikation
 Communication and data	Kommunikation og data
 Communication module	Kommunikationsmodul
 Compact enclosure (wall-mounted)	Kompaktkapsling (vægmonteret)
+Comparison schemes	Sammenligningsskemaer
 Completed	Afsluttet
 Components must be UL listed or recognized (UL 508A, 29)	Komponenter skal være UL listed eller recognized (UL 508A, 29)
 Compressed air	Trykluft
@@ -394,7 +394,6 @@ Contacts	Kontakter
 Contacts of relays, contactors and timers	Kontakter på relæer, kontaktorer og tidsrelæer
 Contents	Indhold
 Continued on the next page	Fortsættes på næste side
-Contour milling	Konturfræsning
 Contractor	Entreprenør
 Control cabinet	Styretavle
 Control circuit {}	Styrekreds {}
@@ -443,7 +442,6 @@ Counter switch NO	Tællerafbryder, slutte
 Country of origin	Oprindelsesland
 Cover	Forside
 Cover and front matter	Forside og indledende sider
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	Forside, enstreget oversigt, diagramsider, stykliste, rapporter over kapslingsklima, temperaturstigning og kortslutning
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Forside, indholdsfortegnelse, diagramsider med funktion og placering, enhedsliste, stykliste, klemme- og kabeldiagrammer
 Create projects	Opret projekter
 Creation date	Oprettelsesdato
@@ -478,7 +476,6 @@ Cylinder, single-acting	Cylinder, enkeltvirkende
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC-styrekredse bør være blå (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC-styrekredse bør være blå (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC-konverter
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (ældre diagrammer)
@@ -732,6 +729,7 @@ Field segment {} refers to the missing node {}	Føringsafsnit {} henviser til de
 Fieldbus	Feltbus
 File name written into the file header	Filnavn, der skrives i filhovedet
 Fill level (%)	Fyldningsgrad (%)
+Filled area	Udfyldt flade
 Filter fan with outlet filter	Filterventilator med udgangsfilter
 Filter rating	Filterfinhed
 Fire barriers and protection against thermal effects	Brandadskillelser og beskyttelse mod termiske påvirkninger
@@ -840,6 +838,7 @@ Gas flow switch NC	Gasstrømningsafbryder, bryde
 Gas flow switch NO	Gasstrømningsafbryder, slutte
 Gateway	Gateway
 Gear ratio	Udvekslingsforhold
+Generate report blocks that are out of date again after a batch	Generer forældede rapportblokke igen efter en batch
 Generated page {} is released	Den genererede side {} er frigivet
 Generic EtherCAT bus coupler	Generisk EtherCAT-buskobler
 Generic PLC CPU with EtherCAT master	Generisk PLC-CPU med EtherCAT-master
@@ -969,7 +968,6 @@ Inductive sensor, 2-wire	Induktiv sensor, 2-leder
 Inductive sensor, 3-wire	Induktiv sensor, 3-leder
 Inductor	Spole (induktans)
 Inductor, choke	Induktans, drosselspole
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Industrielle styretavler til Nordamerika: listede komponenter, AWG-tværsnit, lederfarver
 Info	Info
 Initial value	Startværdi
 Inner wall	Indervæg
@@ -979,6 +977,7 @@ Input voltage	Indgangsspænding
 Inputs from	Indgange fra
 Inrush current	Indkoblingsstrøm
 Inside (°C)	Indvendig (°C)
+Inside a square: a QR code with this content	I et kvadrat: en QR-kode med dette indhold
 Inspected circuit {}	Afprøvet kreds {}
 Inspection and test report: SELV, PELV and separation	Eftersyns- og afprøvningsrapport: SELV, PELV og adskillelse
 Inspection and test report: data	Eftersyns- og afprøvningsrapport: data
@@ -1173,7 +1172,6 @@ Manual switch NC	Manuel afbryder, bryde
 Manual switch NC, latching	Manuel afbryder, bryde, låsende
 Manual switch NO	Manuel afbryder, slutte
 Manual switch NO, latching	Manuel afbryder, slutte, låsende
-Manual work	Manuelt arbejde
 Manufacturer's table	Producenttabel
 Manufacturing line (stations as levels)	Produktionslinje (stationer som niveauer)
 Marker {}	Mærkat {}
@@ -1325,7 +1323,6 @@ Neutral (N)	Nulleder (N)
 Neutral and protective conductors identified	Nul- og beskyttelsesledere mærket
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Nulledere skal være lyseblå (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Nyt eget punkt i den visuelle kontrol
-Nibbling	Nibling
 No blind is \"{}\": {}	Ingen solafskærmning er \"{}\": {}
 No client number is left for this working copy	Der er intet klientnummer tilbage til denne arbejdskopi
 No connection between {} and {}	Ingen forbindelse mellem {} og {}
@@ -1405,7 +1402,6 @@ Number of auxiliary functions	Antal hjælpefunktioner
 Number of changeover contacts	Antal skiftekontakter
 Number of columns of the plot frame	Antal kolonner i plotrammen
 Number of cores	Antal ledere
-Number of devices	Antal enheder
 Number of functions	Antal funktioner
 Number of motor poles	Motorens poltal
 Number of pages	Antal sider
@@ -1555,7 +1551,6 @@ Page {} is locked	Side {} er låst
 Page {} is no schematic, overview or graphics page: it takes no objects	Side {} er ikke en diagram-, oversigts- eller grafikside: den kan ikke modtage objekter
 Page {} is out in subproject {}: insert or discard the subproject first	Side {} er udtaget i delprojektet {}: indsæt eller kassér delprojektet først
 Page {} is released: it cannot be changed	Side {} er frigivet: den kan ikke ændres
-Page {} is released: unlock it to rename its devices	Siden {} er frigivet: lås den op for at omdøbe dens enheder
 Page {} shows an enclosure that no longer exists	Side {} viser en kapsling, der ikke længere findes
 Page {} takes no placements of functions: its symbols are graphics	Side {} accepterer ingen placeringer af funktioner: dens symboler er grafik
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	Side {}: en strukturbetegnelse på siden, i en strukturboks eller i et område henviser til række {}, som filen mangler: angiv den igen
@@ -1759,7 +1754,6 @@ Pulse counter, electrical reset	Impulstæller, elektrisk nulstilling
 Pulse counter, manual reset	Impulstæller, manuel nulstilling
 Pulse frequency	Pulsfrekvens
 Pumps	Pumper
-Punching	Stansning
 Punching machine	Stansemaskine
 Push button (installation)	Trykknap (installation)
 Push button NC	Trykknap brydekontakt
@@ -1846,6 +1840,7 @@ Replace needs the text to find	Erstat kræver den tekst, der skal søges efter
 Replacement part number	Erstatningsartikelnummer
 Replacement table {} comes from standard {}, further down the list than {}	Erstatningstabellen {} kommer fra standarden {}, længere nede i listen end {}
 Replacement tables	Erstatningstabeller
+Report block {} stays out of date: {}	Rapportblok {} forbliver forældet: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer fra standarden {}, længere nede i listen end {}
 Report definitions	Rapportdefinitioner
 Report form	Rapportformular
@@ -2198,6 +2193,9 @@ Switchgear assembly {}	Tavle {}
 Switching frequency	Koblingshyppighed
 Switching output	Koblingsudgang
 Symbol {} belongs to no device: it is no placement of a function	Symbol {} hører ikke til nogen enhed: det er ikke en placering af en funktion
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Symbolet {} i standarden {} har en anden funktion end det medfølgende, som det erstatter: nettene på dets sider kan være anderledes
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Symbolet {} i standarden {} har andre tilslutningspunkter end det medfølgende, som det erstatter: ledninger når det måske ikke længere
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Symbolet {} i standarden {} forbinder sine tilslutningspunkter anderledes end det medfølgende, som det erstatter: nettene på dets sider kan være anderledes
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Symboler som enkelte linjer og tekster i stedet for blokke med enhedsbetegnelser og tilslutningspunkter som attributter
 Symbols {} and {} have the same item number {}	Symbolerne {} og {} har samme elementnummer {}
 Syntax error in the formula at {}	Syntaksfejl i formlen ved {}
@@ -2208,7 +2206,6 @@ Tank	Tank
 Tanks	Tanke
 Tap	Gevindtap
 Tapped hole	Gevindhul
-Tapping	Gevindskæring
 Task area {}	Synsopgaveområde {}
 Task areas	Synsopgaveområder
 Task areas that do not reach their values: {}	Synsopgaveområder, der ikke når deres værdier: {}
@@ -2266,6 +2263,7 @@ The board has no outline on the layer Edge.Cuts	Printkortet har intet omrids på
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Tavlerækken i sit rum: L-formet plan, indervæg, dør og vindue, tavlerækken på sin plads, en skinne med en stikkontakt på en væg, en vægmonteret nødbelysning og en kabelbakke under loftet.
 The cable of {} needs at least {} cores	Kablet til {} skal have mindst {} ledere
 The change would change what {} stands for in another element	Ændringen ville ændre, hvad {} står for i et andet element
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Det valgte kontrolskema findes ikke længere i nogen standard i projektet og gælder ikke: vælg et andet, eller gendan dets fil
 The codes set class by class for this project; a project template passes them on	Koderne angivet klasse for klasse for dette projekt; en projektskabelon giver dem videre
 The comment does not end	Kommentaren afsluttes ikke
 The comparison scheme {} has more than one rule for the kind {}	Sammenligningsskemaet {} har mere end én regel for typen {}
@@ -2298,6 +2296,7 @@ The first column must be Key	Den første kolonne skal være Key
 The first value of a variable has to be a constant	En variabels startværdi skal være en konstant
 The folder {} already holds the project {}: a split project needs a folder of its own	Mappen {} indeholder allerede projektet {}: et opdelt projekt skal have sin egen mappe
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Mappen {} indeholder filer, der ikke hører til noget projekt ({}): et opdelt projekt skal have sin egen mappe
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Mappen {} indeholder filerne fra et Gem som, der ikke blev færdigt: tøm den, eller vælg en anden mappe
 The form of the report {} comes from standard {}, further down the list than {}	Formularen til rapporten {} kommer fra standarden {}, længere nede i listen end {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formularen til rapporten {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The format ended with an error	Formatet endte med en fejl
@@ -2307,6 +2306,7 @@ The function definition needs a key and a name	Funktionsdefinitionen skal have e
 The function shown by {} is in an inactive option or outside this subproject	Funktionen vist af {} er i en inaktiv option eller uden for dette delprojekt
 The function shown by {} is not in the project	Funktionen vist af {} er ikke i projektet
 The glare from the windows at the seat with the most: DGP {}, {}	Blændingen fra vinduerne på pladsen med den kraftigste: DGP {}, {}
+The handle {} does not fit on the mounting point {}	Grebspunktet {} passer ikke på monteringspunktet {}
 The illuminance outside is above 0	Belysningsstyrken udenfor er over 0
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Importskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The index of the project names no file layout: it was not written by OpenECraft	Projektets indeks angiver intet fillayout: det er ikke skrevet af OpenECraft
@@ -2334,10 +2334,12 @@ The matching key {} cannot be computed for {}: {}	Tilordningsnøglen {} kan ikke
 The median illuminance outside is 0 or above	Medianen af belysningsstyrken udenfor er 0 eller derover
 The middle of the device would not be on the rail	Midten af apparatet ville ikke ligge på skinnen
 The middle of the furniture has to lie in the floor plan of {}	Møblets midte skal ligge i plantegningen for {}
+The middle of the item would not be on its support	Midten af elementet ville ikke ligge på dets underlag
 The middle of the task area has to lie in the floor plan of {}	Synsopgaveområdets midte skal ligge i plantegningen for {}
 The netlist has no component {} with connected pins	Netlisten har ingen komponent {} med tilsluttede ben
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Netlisten har ingen stik (referencer J, P, X, CN, TB): angiv de komponenter, hvis ben er printkortets tilslutninger
 The next free id is already in use	Det næste ledige id er allerede i brug
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Det nummereringsskema, der er valgt til revisionsindekset, findes ikke længere i nogen standard i projektet og gælder ikke: vælg et andet, eller gendan dets fil
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Nummereringsskemaet for typen {} kommer fra standarden {}, længere nede i listen end {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Nummereringsskemaet for typen {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The operation journal cannot be written ({}): {}	Operationsjournalen kan ikke skrives ({}): {}
@@ -2394,8 +2396,9 @@ The result of a format needs at least one part	Resultatet af et format skal have
 The revision is already released	Revisionen er allerede frigivet
 The revision is not approved	Revisionen er ikke godkendt
 The revision is not in review	Revisionen er ikke under gennemsyn
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Den valgte revisionsstil findes ikke længere i nogen standard i projektet og gælder ikke: vælg en anden, eller gendan dens fil
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Rummet med sammenbygningen og dens pumper: pumpemotorer forsynet gennem kabelforskruninger i skabenes tage, en pumpe og en tank på gulvet, kugleventiler og et manometer på væggen og vandkredsløbets DN25-rør ført i 3D langs et rørtracé på væggen.
-The row lies on a released page	Rækken ligger på en frigivet side
+The scale must be greater than 0	Målestokken skal være større end 0
 The scheme needs a name	Skemaet skal have et navn
 The separator of join stays its first argument	Separatoren for join forbliver dens første argument
 The slanted walls of {} rooms: they got corners at right angles	De skrå vægge i {} rum: de har fået retvinklede hjørner
@@ -2403,6 +2406,8 @@ The subproject needs a name	Delprojektet skal have et navn
 The symbol has no connection points.	Symbolet har ingen tilslutningspunkter.
 The symbol has no inputs	Symbolet har ingen indgange
 The symbol has no name.	Symbolet har intet navn.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Symbolet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Symbolet {} ville have andre tilslutningspunkter end det, det erstatter: mangler {}; nye {}. Giv begge de samme betegnelser og positioner
 The time of day is 0 to 24 hours	Klokkeslættet er 0 til 24 timer
 The time zone is -12 to 14 hours from UTC	Tidszonen er -12 til 14 timer fra UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tegningshovedet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
@@ -2779,7 +2784,6 @@ yellow	gul
 {} and {} are not selective	{} og {} er ikke selektive
 {} and {} both have results in the inspection and test report; clear those of one of them first	{} og {} har begge resultater i eftersyns- og afprøvningsrapporten; slet først resultaterne for den ene
 {} and {} join more than one connection	{} og {} forbinder mere end én forbindelse
-{} busbar systems have no short-circuit withstand data	{} samleskinnesystemer har ingen data for kortslutningsstyrke
 {} cannot be changed	{} kan ikke ændres
 {} cannot be removed	{} kan ikke fjernes
 {} cannot be renamed	{} kan ikke omdøbes
@@ -2810,6 +2814,7 @@ yellow	gul
 {} has no input {}	{} har ingen indgang {}
 {} has no part {}	{} har ingen artikel {}
 {} has nothing to manufacture	{} har intet at producere
+{} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} har projektet åbent med OpenECraft {} (forbindelsesversion {}), dette program er OpenECraft {} (forbindelsesversion {}): alle, der deler mappen, skal bruge samme version
 {} has three phases: it needs a three-phase protective device	{} har tre faser: det skal have en trefaset beskyttelsesenhed
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} indeholder en flettekonflikt fra git: to arbejdskopier tog det samme klientnummer. Afbryd fletningen (git merge --abort), kør resolve_client_clash i en kopi af en af de to grene, commit og flet igen (en fletning, ikke en rebase: git pull --no-rebase); opsæt flettedriveren; at tage én version ville beholde ID'er brugt to gange
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} indeholder en uløst flettekonflikt fra git: filen blev flettet som tekst. Tag én version af filen (git checkout --ours eller --theirs), og sæt derefter flettedriveren til opdelte projekter op (merge_project_file), før du fletter igen
@@ -2856,7 +2861,6 @@ yellow	gul
 {} is not in the library {} of {}	{} er ikke i biblioteket {} for {}
 {} is not on the same level as {}	{} er ikke på samme niveau som {}
 {} is not placed in the plant layout	{} er ikke placeret i anlægslayoutet
-{} is on page {}, which is released: renaming it would change the page	{} står på side {}, som er frigivet: omdøbning ville ændre siden
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} er fastgjort til projektets revision: frigør det først (pin_library_revision med unpin)
 {} is placed at the missing node {}	{} er placeret ved den manglende knude {}
 {} is planned twice ({} and {})	{} er planlagt to gange ({} og {})
@@ -2886,7 +2890,6 @@ yellow	gul
 {} placed properties converted to property keys	{} placerede egenskaber konverteret til egenskabsnøgler
 {} planned devices are not in the schematic yet	{} planlagte enheder er endnu ikke i diagrammet
 {} poles	{} poler
-{} protective devices of the mains have no breaking capacity data	{} beskyttelsesenheder i forsyningsnettet har ingen data for brydeevne
 {} regions were left out: a region cannot belong to a model option	{} områder blev udeladt: et område kan ikke høre til en modelindstilling
 {} report references converted to report names	{} rapporthenvisninger konverteret til rapportnavne
 {} revision lines of library items could not be written to the history of the project folder and were given up	{} revisionslinjer for bibliotekselementer kunne ikke skrives til projektmappens historik og blev opgivet
@@ -2895,6 +2898,7 @@ yellow	gul
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} ark er plantegninger med {} rum, {} døre og {} apparater
 {} single part assignments converted to part lists	{} enkelte artikeltildelinger konverteret til artikellister
 {} stands outside the plot boundary	{} står uden for grundgrænsen
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symboler eller standardvalg for symboler angiver en egenskabsplacering, der ikke længere findes i nogen standard i projektet: tildel en anden, eller gendan dens fil
 {} symbols, {} wires, {} texts / graphics	{} symboler, {} ledninger, {} tekster / grafik
 {} takes a colour written #rrggbb, not {}	{} tager en farve skrevet #rrggbb, ikke {}
 {} takes a number	{} tager et tal
@@ -3041,10 +3045,6 @@ yellow	gul
 {}: terminal {} does not stand next to its block {}	{}: klemme {} står ikke ved siden af sin blok {}
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: klemme {} findes allerede; et andet symbol på den etage ville være den samme klemme
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: klemme {} har i projektfilen en etage, der ikke er 1 til 9; den regnes som ingen etage
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: klemme {} har sin etage fra rækken; ændr den der (set_terminal uden id) eller sæt den først til 1
-{}: terminal {} has its levels on its symbols; change them there	{}: klemme {} har sine etager på sine symboler; ændr dem der
-{}: terminal {} has levels both from the strip and on its symbols	{}: klemme {} har etager både fra rækken og på sine symboler
-{}: terminal {} is on level {}, but no terminal block is before it	{}: klemme {} er på etage {}, men der er ingen klemmeblok foran den
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: klemme {} står på blokken af en klemme, der ikke er i klemrækken
 {}: terminal {} uses {} levels, its part {} has {}	{}: klemme {} bruger {} etager, dens artikel {} har {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmer {} er {} mm over gulvet, mindst {} mm påkrævet
@@ -3140,4 +3140,3 @@ yellow	gul
 {}{} has to be reworked: {}	{}{} skal efterbearbejdes: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} afviger {} mm fra sin position (tolerance {} mm)
 ~ length assumed: no wire of the connector has a length	~ længde antaget: ingen ledning i stikket har en længde
-… {} more rows – see Reports window / CSV export	… {} rækker mere – se rapportvinduet / CSV-eksport

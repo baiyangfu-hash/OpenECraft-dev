@@ -303,6 +303,14 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   commit of an older folder writes the files. Older builds refuse a folder of layout 29 by its layout; an archive of it
   names its standards in the manifest of the folder too, and the archive version rises to 20, because a build before would read it
   without these items.
+- Symbols of the other standards (folder layout 30, plan 3.6 PR 8): files `library/<standard>/symbol/<stem>.json`. A build
+  before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
+  the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
+  save or commit of an older folder only raises its layout.
+- Twelfth slice (folder layout 31): the comparison schemes (`Project::comparison_schemes`, roadmap 2.25) are the kind
+  `comparison_scheme`, keyed by their names, taken out of the index (`comparison_schemes`). No earlier version knew
+  them: the first save or commit of an older folder only raises its layout, and the mark of the index stays
+  `"library": 2`. Older builds refuse a folder of layout 31 by its layout and an archive of it by the archive version 22.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
@@ -903,14 +911,39 @@ project. The editor does not offer it yet.
 
 ## Backups and integrity
 
-**Can a project be damaged?** A half-finished write cannot damage it. Every operation is appended to the operation
+**Can a project be damaged?** A half-finished write to a project folder cannot damage the project in it. Every operation is appended to the operation
 journal at once; the files are written through the save journal (changed files beside the old ones, a journal that
 names them, then the renames), so after a crash or power cut the project is as it was before the save or after it,
 and the operation journal replays what was not folded yet. For a power cut this needs the order of a durable fold:
 the new files and the save journal are flushed to the disk before the renames, and the folder after them, before
 any journal line is dropped (plan [3.26](../roadmap/plans/3-26-operation-journal.md#folding); built with 3.26 PR 2
-for the commits of a project folder; the replay of lines not folded comes with PR 3). Library files are written to a temporary file and
-renamed. What can still damage a project is outside the software: a failing disk, a share that reports a write as
+for the commits of a project folder; the replay of lines not folded comes with PR 3).
+The other ways to write a project:
+
+- **A whole save over a project folder** (a command of the command line on a folder no program hosts, Save as over a
+  folder, reorganize) takes the same step as a commit, under the lease of a share in its fence.
+- **A new project folder** (also one unpacked from an archive) gets its files one by one; they and their folders are
+  flushed before the manifest is written, which makes it a project: a crash leaves a folder that is no project yet.
+- **A split project** (`.oecp`, also each project of the project server) has a save journal of its own, `.oecp-save`,
+  with the same order of flushes and the hashes of the files (`storage/folder`). Once the journal is on the disk the save
+  counts: when another program holds a file, the next save or open finishes it, and the project server confirms it. When
+  new files of a recorded save are lost, the save is given up while no file took its place, and the project is refused
+  otherwise: it never opens as a mix.
+- **The revision of a project on the server** is in a state file beside it, written after the project. It names a
+  fingerprint of the files (`Tracked::fingerprint`): files that are not those of the revision, because the state file was
+  not written or another program changed them, get a revision of their own at the next start.
+- **A project file** (`.oec`) and an archive (`.oecz`) are written beside their place, flushed and renamed
+  (`fsys::save_file`). A file whose owner or group cannot be given to a new file, or that cannot be renamed over, is
+  written in place, one program at a time and read back, while a copy of the new content lies beside it
+  (`<file>.unsaved-copy-<n>`) until it is on the disk. A crash then can leave the project file damaged; the message of an
+  open that fails names the copy. In a folder that lets the user make no file, it is written in place without a copy.
+
+Not flushed: the daily backup of a folder on a local disk, the copies made before an upgrade or a reorganize, the
+revision lines of library items in `history/` and `.cache/`; a power cut can cost the last of them, not the project.
+A file system that offers no flush (some network shares) gets the files written without one. An access list set on a
+project file itself is not kept (Windows, untested); that of its folder counts. The order of the flushes is tested, a
+real power cut is not. Windows cannot flush a folder: there the last save may be missing after a power cut, still as a
+whole. What can still damage a project is outside the software: a failing disk, a share that reports a write as
 done before it is, a bad text merge, or a project copied while it is open. Against these:
 
 - **Integrity check on open:** the hashes of the files against the index, a parse of every file read, and the
@@ -1118,8 +1151,8 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   it at, a new key of 32 bytes, its program and process into `.session/<n>.json` (`SessionFile::address`, `key`,
   `app`, `pid`), and a thread renews the heartbeat, in the time of the share (`lease::share_now`), while it runs (`share::Hosting`), also when nobody edits. The
   next finds the address there and joins it with the requests of one computer (`Request`, `Answer`), sealed
-  (`share::wire`: both sides prove the key with a keyed BLAKE3 hash of two random numbers, then every message is
-  encrypted with a key stream of BLAKE3 and carries a keyed hash; the key never crosses the network). The host
+  (`share::wire`: a handshake of the Noise Protocol Framework, `Noise_XXpsk0_25519_ChaChaPoly_BLAKE2s`, with the key as
+  the pre-shared key, which never crosses the network; [collaboration.md](collaboration.md#security-of-the-connections)). The host
   flushes every transaction to the share before it publishes it to a guest or confirms it, and checks the lease
   before it applies a guest's transaction and after the flush (`Host::confirm`, `share::confirmed`, which the
   session's `apply_for_client` uses): a check that fails, also for a moment (the share), answers nothing, so the
@@ -1462,12 +1495,28 @@ it runs at once on the calling thread; the command line and the servers do not u
   saves again on its own thread as before, which takes such files in or tells the error. With an edit in progress that
   waits for its end (`Session::save_unmade`), still shown as "Saving…". A Save that meets such files with an edit still
   open (`Session::fold_now`) ends the edit first: they are only read in with nothing open.
+- **Save as a project folder** (`Session::save_as_beside`, `session/saving_as.rs`) is a job in the same place, so no fold is
+  written while it runs. What the folder of before lacks is folded into it first, and files that fold kept because another
+  program changed them are read in (`Session::settle_foreign`); if they cannot be read, the Save as fails and says why.
+  The job then writes the project as it is into the new folder, under the new project ID, through a file system of its own
+  (`NewFolder`): it changes nothing the job did not make, and keeps the manifest under another name (`.saving`), so that
+  no program can open the folder yet. After an error the files the job wrote go, if they still have its content, and the
+  folders it made, if they are empty; a crash leaves them, without a project, and the next Save as to the folder says so. The session stays in the folder of before
+  until the job is over: the edits made meanwhile have lines in its journal. Then the manifest gets its name (`Session::name_place`;
+  tried again for a minute, or five seconds where the window waits, while a sync client or a virus scanner holds the
+  file or the share does not answer; if it stays held, a job removes the files) and the session moves
+  (`Session::move_to`): file name, project ID, client number, journal, host and drawings are those of the
+  new folder, whose journal gets the lines of these edits too (or the program that hosts the folder on a share, if this
+  one could not at once), and a fold beside the window writes them into its files. They stay in the folder of before as well: its next open replays
+  them. The project does not move while an edit is open, requests of other programs are answered or git changes the
+  folder of before. A failure is told and changes nothing. No other window opens the new folder meanwhile
+  (`Session::saving_to`), and Save waits for the move. A project without a folder gets its first one the same way.
 - **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
   (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
   so that the next start reads the folder and replays the journal. Changes without a line (a restored project, a line the
   journal refused), folds that fail or wait for the user's answer about the file format, and a session without a runner
   are folded first, as before.
-- **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, Save as, the
+- **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, the start of a Save as, the
   switch to a branch, an archive, a copy, a new project ID, the project database, a project read to compare or insert,
   the library sync, the assistant's reads of the folder, a fold another program asks for
   and the merge with files another program changed. The watch of the library files looks again once the fold is over.
@@ -1479,11 +1528,13 @@ it runs at once on the calling thread; the command line and the servers do not u
 
 What still runs on the window's thread:
 
-- the copy of the project at the start of a fold (numbers below). It stays for now: the pages are a plain `Vec<Page>` that
-  code all over the workspace reads and writes, so sharing them between copies is a refactoring of its own, and one shared
-  copy of the committed project would only move the copy to the next edit;
-- Save as, and a Save the job cannot do: with an edit still open (a value being typed, a drag), while the session
-  follows a host as its guest, and after a job that failed or found files another program changed;
+- the copy of the project at the start of a fold, a Save or a Save as. Its pages are shared with the project since the
+  numbers below were taken, so it copies what is beside the pages (the devices and the libraries);
+- a Save the job cannot do: with an edit still open (a value being typed, a drag), while the session follows a host as
+  its guest, and after a job that failed or found files another program changed;
+- a Save as the job does not do: as a single file or a split project, over a project that is there already (its files are
+  compared and may need an answer), of a branch, as a guest, with an edit open, and while the files of the folder of
+  before wait for a merge or for another program's changes;
 - the copy of the project the autosave takes when the state of the app is stored;
 - the operations file of a branch, written whole after every step on the branch;
 - the flush of the journal for every transaction while other programs follow this window as its guests, who are told of
