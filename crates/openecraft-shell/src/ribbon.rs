@@ -91,7 +91,7 @@ pub static TABS: &[Tab] = &[
         key_tip: 'H',
         context: false,
         groups: &[
-            g("clipboard", tr_const!("Clipboard"), &[L(C::Paste), S(C::PasteKeepTags), S(C::Cut), S(C::Copy), S(C::MultipleCopy), S(C::CopyToProject)]),
+            g("clipboard", tr_const!("Clipboard"), &[L(C::Paste), S(C::PasteKeepTags), S(C::Cut), S(C::CutSection), S(C::Copy), S(C::MultipleCopy), S(C::CopyToProject)]),
             g(
                 "page",
                 tr_const!("Page"),
@@ -113,7 +113,7 @@ pub static TABS: &[Tab] = &[
             g(
                 "connections",
                 tr_const!("Connections"),
-                &[L(C::WireTool), S(C::JunctionTool), S(C::CornerTool), S(C::CrossingTool), S(C::BridgeTool), S(C::ConnDefTool), S(C::CableDefTool), S(C::InterruptionPoint), S(C::PotentialPoint)],
+                &[L(C::WireTool), S(C::JunctionTool), S(C::CornerTool), S(C::CrossingTool), S(C::BridgeTool), S(C::BreakPointTool), S(C::ConnDefTool), S(C::CableDefTool), S(C::InterruptionPoint), S(C::PotentialPoint)],
             ),
             g("structure", tr_const!("Structure"), &[L(C::StructureBoxTool), S(C::RegionTool)]),
             g("macros", tr_const!("Macros"), &[L(C::InsertMacro), S(C::SaveSelectionAsMacro), S(C::SavePageAsMacro)]),
@@ -209,7 +209,7 @@ pub static TABS: &[Tab] = &[
             g("numbering", tr_const!("Numbering"), &[L(C::WireNumbering), S(C::NumberCables)]),
             g("ends", tr_const!("Source and target"), &[L(C::ExchangeConnectionEnds)]),
             g("cables", tr_const!("Cables"), &[L(C::CableEditor), L(C::GenerateCables), S(C::SelectCableParts), S(C::RenameCable), S(C::AlignCoreLabels)]),
-            g("potentials", tr_const!("Potentials"), &[L(C::Potentials), L(C::ConnectionClasses)]),
+            g("potentials", tr_const!("Potentials"), &[L(C::Potentials), L(C::ConnectionClasses), S(C::TrackNet), S(C::TrackSignal), S(C::TrackPotential)]),
             g("harnesses", tr_const!("Harnesses"), &[L(C::Harnesses)]),
             g("field", tr_const!("Field wiring"), &[L(C::FieldWiring)]),
             g("marking", tr_const!("Marking"), &[L(C::Marking)]),

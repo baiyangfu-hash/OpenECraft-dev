@@ -72,6 +72,7 @@ Bottom	Boden	Fond	Fondo
 Bottom with removable gland plate	Boden mit abnehmbarer Flanschplatte	Fond avec plaque passe-câbles amovible	Fondo con placa pasacables desmontable
 Brake	Bremse	Frein	Freno
 Branches need a project folder	Zweige brauchen einen Projektordner	Les branches ont besoin d'un dossier de projet	Las ramas necesitan una carpeta de proyecto
+Break point	Trennpunkt	Point de coupure	Punto de corte
 Breaking capacity	Ausschaltvermögen	Pouvoir de coupure	Poder de corte
 Breaking capacity of {} below the fault current at the origin	Ausschaltvermögen von {} unter dem Kurzschlussstrom am Speisepunkt	Pouvoir de coupure de {} inférieur au courant de défaut à l'origine	Poder de corte de {} inferior a la corriente de defecto en el origen
 Bridge	Brücke	Pont	Puente
@@ -563,6 +564,7 @@ No building named {}	Kein Gebäude namens {}	Aucun bâtiment nommé {}	Ningún e
 No cable {}	Kein Kabel {}	Aucun câble {}	No hay manguera {}
 No circuit {}	Kein Stromkreis {}	Aucun circuit {}	Ningún circuito {}
 No circuits found	Keine Stromkreise gefunden	Aucun circuit trouvé	No se encontraron circuitos
+No connection definition point {}	Kein Verbindungsdefinitionspunkt {}	Aucun point de définition de liaison {}	No hay ningún punto de definición de conexión {}
 No connection point {}	Kein Anschlusspunkt {}	Pas de point de connexion {}	No hay punto de conexión {}
 No connection {}	Keine Verbindung {}	Aucune liaison {}	No hay conexión {}
 No copper bar {}	Keine Kupferschiene {}	Pas de barre de cuivre {}	No hay pletina de cobre {}
@@ -1049,6 +1051,7 @@ The history segment {} fails its hash chain or cannot be read; project_history l
 The identifier must not be empty	Das Kennzeichen darf nicht leer sein	L'identificateur ne doit pas être vide	El identificador no debe estar vacío
 The import {} takes no import scheme	Der Import {} verwendet kein Importschema	L'import {} n'utilise pas de schéma d'importation	La importación {} no usa ningún esquema de importación
 The key of this computer cannot be kept, so it is another one in each run: {}	Der Schlüssel dieses Computers kann nicht gespeichert werden und ist daher bei jedem Programmlauf ein anderer: {}	La clé de cet ordinateur ne peut pas être conservée, elle est donc différente à chaque exécution : {}	No se puede guardar la clave de este equipo, por lo que es otra en cada ejecución: {}
+The line crosses no wire	Die Linie kreuzt keine Leitung	La ligne ne croise aucun fil	La línea no cruza ningún hilo
 The long side of the modules along the rows	Die lange Seite der Module entlang der Reihen	Le grand côté des modules le long des rangées	El lado largo de los módulos a lo largo de las filas
 The macro needs a name	Das Makro braucht einen Namen	La macro a besoin d'un nom	La macro necesita un nombre
 The month is 1 to 12 and the day one of that month	Der Monat ist 1 bis 12 und der Tag einer dieses Monats	Le mois va de 1 à 12 et le jour est un jour de ce mois	El mes va de 1 a 12 y el día es uno de ese mes

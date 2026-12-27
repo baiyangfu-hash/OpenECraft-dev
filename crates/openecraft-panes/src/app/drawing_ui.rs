@@ -12,6 +12,7 @@ use openecraft_api::Plugins;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_core::engine::Object;
 use openecraft_core::graphics::{self, DefaultLayers};
+use openecraft_core::index::{Index, Loc};
 use openecraft_core::model::*;
 use openecraft_core::symbols::Anchor;
 use openecraft_core::render::{self, Draw, Ink};
@@ -1418,6 +1419,10 @@ impl PropertiesState<'_> {
     pub fn junction_tool_properties(&mut self, ui: &mut egui::Ui) {
         let mut j = self.editor.symbol_proto.clone();
         ui.label(RichText::new(junctions::kind_name(j.kind)).strong());
+        if j.is_break() {
+            ui.weak(junctions::describe(&j));
+            return;
+        }
         if j.kind == JunctionKind::Tee {
             ui.horizontal(|ui| {
                 ui.label(tr("Direction"));
@@ -1453,6 +1458,13 @@ impl PropertiesState<'_> {
         let Some(before) = pg.junctions.iter().find(|j| j.id == id).cloned() else { return };
         ui.label(RichText::new(junctions::kind_name(before.kind)).strong());
         let fits = junctions::fits(&self.session.prj, pg, &before);
+        if before.is_break() {
+            ui.weak(junctions::describe(&before));
+            if !fits {
+                ui.colored_label(crate::style::warning(), tr("It lies on a wire: the connection is not interrupted."));
+            }
+            return;
+        }
         let mut j = before.clone();
         let mut clicked = false;
         // The orientations of a corner, crossing or bridge as previews to pick from.
@@ -1550,7 +1562,10 @@ impl PropertiesState<'_> {
         let mut cd = before.clone();
         egui::Grid::new("cdprops").num_columns(2).show(ui, |ui| {
             ui.label(tr("Wire number"));
-            ui.add(egui::TextEdit::singleline(&mut cd.number).hint_text(tr("not numbered")).desired_width(90.0));
+            ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut cd.number).hint_text(tr("not numbered")).desired_width(90.0));
+                super::properties_panel::next_number_button(ui, &self.session.prj, &self.session.analysis.open, &mut cd.number);
+            });
             ui.end_row();
             super::potentials_ui::wire_fields(ui, openecraft_core::potentials::Palette::of(&self.session.prj), &mut cd.color, &mut cd.cross_section, &auto);
             super::potentials_ui::class_field(ui, &mut cd.class, &self.session.prj.connection_classes);
@@ -1793,6 +1808,49 @@ impl PropertiesState<'_> {
         self.drawing_steps(steps);
     }
 
+    /// The interruption points with the name of `id` in their order, each to show, and moved up and
+    /// down where the order decides what refers to what.
+    pub fn interruption_order(&mut self, ui: &mut egui::Ui, idx: &Index, pi: usize, id: u64) {
+        let prj = &self.session.prj;
+        let Some(s) = prj.pages[pi].symbols.iter().find(|s| s.id == id && !s.label.is_empty()) else { return };
+        let all = idx.interruption_points(prj, &s.interruption_key());
+        let keyed = |l: &Loc| prj.pages[l.page].symbols.iter().any(|s| s.id == l.sym_id && !s.sort_key.is_empty());
+        let sorted = all.iter().any(keyed);
+        let decides = prj.xref.interruptions != InterruptionMode::All;
+        let can = self.plugins.command("sort_interruption_points").is_some();
+        let (mut jump, mut order) = (None, None);
+        ui.collapsing(tr_fmt!("Points with this name: {}", all.len()), |ui| {
+            for (i, l) in all.iter().enumerate() {
+                ui.horizontal(|ui| {
+                    if ui.selectable_label(l.sym_id == id, l.reference(prj)).on_hover_text(tr("Show")).clicked() {
+                        jump = Some((l.page, l.sym_id));
+                    }
+                    if !decides {
+                        return;
+                    }
+                    for (icon, tip, to) in [(Icon::ChevronUp, tr("Move up"), i.checked_sub(1)), (Icon::ChevronDown, tr("Move down"), (i + 1 < all.len()).then_some(i + 1))] {
+                        if ui.add_enabled_ui(can && to.is_some(), |ui| icons::button(ui, icon, tip)).inner.clicked() {
+                            let mut ids: Vec<u64> = all.iter().map(|l| l.sym_id).collect();
+                            ids.swap(i, to.unwrap_or(i));
+                            order = Some((ids, false));
+                        }
+                    }
+                });
+            }
+            if !decides {
+                ui.weak(tr("Each point refers to all others; pairs, a star or a chain in Connections › Cross references… follow this order."));
+            } else if sorted && ui.add_enabled(can, egui::Button::new(tr("Schematic order"))).clicked() {
+                order = Some((vec![id], true));
+            }
+        });
+        if jump.is_some() {
+            self.asked.jump = jump;
+        }
+        if let Some((ids, schematic)) = order {
+            self.drawing_steps(vec![Step::InterruptionOrder(ids, schematic)]);
+        }
+    }
+
     /// Tag position, placed properties and placement scheme of a symbol.
     pub fn placement_properties(&mut self, ui: &mut egui::Ui, pi: usize, si: usize) {
         let symbols = self.session.prj.symbol_table();
@@ -1996,6 +2054,31 @@ fn default_button(ui: &mut egui::Ui, plugins: &openecraft_api::Plugins, s: &Symb
 
 /// The two connection points a pre-planned definition point connects, by their designations;
 /// one that is gone by its key.
+/// A menu of the names of the interruption points, those without a counterpart first; the one
+/// clicked.
+pub fn interruption_names(ui: &mut egui::Ui, prj: &Project, idx: &Index) -> Option<String> {
+    let mut names: Vec<(bool, String)> = Vec::new();
+    for locs in idx.interruptions.values() {
+        let label = prj.pages[locs[0].page].symbols.iter().find(|s| s.id == locs[0].sym_id).map(|s| s.label.clone()).unwrap_or_default();
+        if !label.is_empty() {
+            names.push((locs.len() > 1, label));
+        }
+    }
+    names.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| natural_cmp(&a.1, &b.1)));
+    names.dedup();
+    let mut chosen = None;
+    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+        for (paired, name) in names {
+            let text = if paired { name.clone() } else { tr_fmt!("{} (no counterpart)", name) };
+            if ui.button(text).clicked() {
+                chosen = Some(name);
+                ui.close();
+            }
+        }
+    });
+    chosen
+}
+
 fn planned_ends(prj: &Project, cd: &ConnDef) -> Option<String> {
     let (a, b) = cd.planned()?;
     let name = |e: conndef::PinKey| conndef::locate(prj, e).map_or_else(|| e.to_string(), |(page, sym)| pin_designation(prj, PinRef { page, sym, pin: e.1 }));

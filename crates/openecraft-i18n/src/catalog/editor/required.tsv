@@ -53,6 +53,8 @@
 0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0: die Lamellen liegen flach; 90: geschlossen, die äußere Kante unten; unter 0: die äußere Kante oben	0 : les lames sont à plat ; 90 : fermées, le bord extérieur en bas ; en dessous de 0 : le bord extérieur en haut	0: las lamas están planas; 90: cerradas, el borde exterior hacia abajo; por debajo de 0: el borde exterior hacia arriba
 0: the voltage of the part, unlimited without one	0: die Spannung des Artikels, ohne sie unbegrenzt	0 : la tension de l'article, illimitée sans elle	0: la tensión del artículo, ilimitada si no la tiene
 1 cable duct	1 Kabelkanal	1 goulotte	1 canaleta
+1 connection	1 Verbindung	1 liaison	1 conexión
+1 connection definition point	1 Verbindungsdefinitionspunkt	1 point de définition de liaison	1 punto de definición de conexión
 1 connection drawn automatically	1 Verbindung automatisch gezeichnet	1 liaison tracée automatiquement	1 conexión dibujada automáticamente
 1 device	1 Gerät	1 appareil	1 equipo
 1 device gets a new tag	1 Betriebsmittel erhält ein neues BMK	1 appareil reçoit un nouveau repère	1 dispositivo recibe una nueva identificación
@@ -584,6 +586,7 @@ Branch {}	Zweig {}	Branche {}	Rama {}
 Branch {} of the project folder	Zweig {} des Projektordners	Branche {} du dossier de projet	Rama {} de la carpeta del proyecto
 Branches of the project folder: changes kept apart, reviewed and merged	Zweige des Projektordners: Änderungen getrennt gehalten, geprüft und zusammengeführt	Branches du dossier de projet : modifications gardées à part, revues et fusionnées	Ramas de la carpeta de proyecto: cambios mantenidos aparte, revisados y fusionados
 Branches of the repository	Zweige des Repositorys	Branches du dépôt	Ramas del repositorio
+Break point: automatic connections do not run across it; a connection drawn there is removed	Trennpunkt: automatische Verbindungen laufen nicht darüber; eine dort gezeichnete Verbindung wird entfernt	Point de coupure : les liaisons automatiques ne le traversent pas ; une liaison dessinée là est retirée	Punto de corte: las conexiones automáticas no lo atraviesan; una conexión dibujada allí se elimina
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Ausschaltvermögen gegen den Kurzschlussstrom an jedem Schutzorgan des Netzes, Abschaltung beim kleinsten Fehlerstrom am Ende seines Stromkreises, Kurzschlussfestigkeit der Leitungen und Selektivität zum vorgeschalteten Schutzorgan.	Pouvoir de coupure face au courant de court-circuit à chaque appareil de protection du réseau, coupure au courant de défaut minimal en bout de circuit, tenue au court-circuit des câbles et sélectivité avec l'appareil amont.	Poder de corte frente a la corriente de cortocircuito en cada dispositivo de protección de la red, desconexión con la corriente de defecto mínima al final de su circuito, resistencia al cortocircuito de los cables y selectividad con el dispositivo aguas arriba.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brücke: vier Verbindungslinien; die Verbindung kommt an einer Seite an und geht zu den drei anderen, zuerst zur gegenüberliegenden	Pont : quatre fils ; la liaison arrive d'un côté et va vers les trois autres, le côté opposé d'abord	Puente: cuatro cables; la conexión entra por un lado y va a los otros tres, primero al lado opuesto
 Bring forward	Eine Ebene nach vorn	Avancer	Traer adelante
@@ -797,6 +800,7 @@ Click	Klicken	Clic	Clic
 Click a cable duct or routing path on the mounting plate (Esc: cancel)	Einen Kabelkanal oder Verlegeweg auf der Montageplatte anklicken (Esc: abbrechen)	Cliquer sur une goulotte ou un chemin de routage de la plaque de montage (Échap : annuler)	Hacer clic en una canaleta o ruta de tendido de la placa de montaje (Esc: cancelar)
 Click a text or a cross reference: follow its link	Klick auf einen Text oder Querverweis: seinem Link folgen	Clic sur un texte ou un renvoi : suivre son lien	Clic en un texto o una referencia cruzada: seguir su enlace
 Click an element in the drawing to edit it.	Klicken Sie auf ein Element in der Zeichnung, um es zu bearbeiten.	Cliquez sur un élément du dessin pour le modifier.	Haz clic en un elemento del dibujo para editarlo.
+Click between two connection points: no automatic connection runs across the break point, one drawn there is removed · Esc or right click to finish	Zwischen zwei Anschlüsse klicken: über den Trennpunkt läuft keine automatische Verbindung, eine dort gezeichnete wird entfernt · Esc oder Rechtsklick beendet	Cliquer entre deux points de raccordement : aucune liaison automatique ne traverse le point de coupure, celle dessinée là est retirée · Échap ou clic droit pour terminer	Haga clic entre dos puntos de conexión: ninguna conexión automática atraviesa el punto de corte, la dibujada allí se elimina · Esc o clic derecho para terminar
 Click both ends of the diameter, then the side of the semicircle	Beide Enden des Durchmessers anklicken, dann die Seite des Halbkreises	Cliquez sur les deux extrémités du diamètre, puis du côté du demi-cercle	Haz clic en los dos extremos del diámetro y después en el lado del semicírculo
 Click centre, then a point on the circle	Klicken Sie auf den Mittelpunkt, dann auf einen Punkt des Kreises	Cliquez sur le centre, puis sur un point du cercle	Haz clic en el centro y luego en un punto del círculo
 Click in a room	In einen Raum klicken	Cliquez dans une pièce	Haga clic en una sala
@@ -817,8 +821,8 @@ Click on a wall or the ceiling of the room in the 3D view: the part goes there (
 Click on a wall or the ceiling: place the part · Esc: stop · drag: orbit · wheel: zoom	Auf eine Wand oder die Decke klicken: Artikel platzieren · Esc: beenden · Ziehen: drehen · Mausrad: zoomen	Cliquez sur un mur ou le plafond : placer l'article · Échap : arrêter · glisser : orbiter · molette : zoomer	Haga clic en una pared o el techo: colocar el artículo · Esc: terminar · arrastrar: orbitar · rueda: zoom
 Click on a wall where the door goes; it swings into the room. Size and position in the properties.	Auf die Wand klicken, wo die Tür hinkommt; sie schlägt in den Raum auf. Größe und Lage in den Eigenschaften.	Cliquez sur le mur à l'emplacement de la porte ; elle s'ouvre vers l'intérieur. Taille et position dans les propriétés.	Haga clic en la pared donde va la puerta; abre hacia dentro de la sala. Tamaño y posición en las propiedades.
 Click on a wall where the window goes. Size, position and sill height in the properties.	Auf die Wand klicken, wo das Fenster hinkommt. Größe, Lage und Brüstungshöhe in den Eigenschaften.	Cliquez sur le mur à l'emplacement de la fenêtre. Taille, position et hauteur d'allège dans les propriétés.	Haga clic en la pared donde va la ventana. Tamaño, posición y altura del alféizar en las propiedades.
+Click on a wire or drag across several: each point defines number, colour, cross-section and cable core of its connection · Esc or right click to finish	Auf eine Verbindung klicken oder über mehrere ziehen: jeder Punkt legt Nummer, Farbe, Querschnitt und Kabelader seiner Verbindung fest · Esc oder Rechtsklick beendet	Cliquer sur un fil ou glisser à travers plusieurs : chaque point définit le numéro, la couleur, la section et le conducteur de câble de sa liaison · Échap ou clic droit pour terminer	Haga clic en un cable o arrastre a través de varios: cada punto define número, color, sección y conductor de cable de su conexión · Esc o clic derecho para terminar
 Click on a wire to place the connection definition point	Auf eine Verbindung klicken, um den Verbindungsdefinitionspunkt zu setzen	Cliquer sur un fil pour placer le point de définition de liaison	Haga clic en un cable para colocar el punto de definición de conexión
-Click on a wire: the point defines number, colour, cross-section and cable core of the connection · Esc or right click to finish	Auf eine Verbindung klicken: der Punkt legt Nummer, Farbe, Querschnitt und Kabelader der Verbindung fest · Esc oder Rechtsklick beendet	Cliquer sur un fil : le point définit le numéro, la couleur, la section et le conducteur de câble de la liaison · Échap ou clic droit pour terminer	Haga clic en un cable: el punto define número, color, sección y conductor de cable de la conexión · Esc o clic derecho para terminar
 Click on an outer wall where the building entry goes; cables and pipes from outside the building come in through it. Size and height in the properties.	Auf eine Außenwand klicken, wo die Hauseinführung hinkommt; Kabel und Rohre von außerhalb des Gebäudes kommen durch sie herein. Größe und Höhe in den Eigenschaften.	Cliquez sur un mur extérieur à l'endroit de l'entrée de bâtiment ; câbles et tuyaux venant de l'extérieur du bâtiment entrent par elle. Taille et hauteur dans les propriétés.	Haga clic en una pared exterior donde va la entrada al edificio; cables y tuberías del exterior del edificio entran por ella. Tamaño y altura en las propiedades.
 Click on an outer wall where the wall penetration goes; cables, tubes and pipes pass through it into the room behind the wall. Size and height in the properties.	Auf eine Außenwand klicken, wo der Wanddurchbruch hinkommt; Kabel, Schläuche und Rohre führen durch ihn in den Raum hinter der Wand. Größe und Höhe in den Eigenschaften.	Cliquez sur un mur extérieur à l'endroit de la traversée de mur ; câbles, flexibles et tuyaux la traversent vers la salle derrière le mur. Taille et hauteur dans les propriétés.	Haga clic en una pared exterior donde va el pasamuros; cables, mangueras y tuberías pasan por él a la sala detrás de la pared. Tamaño y altura en las propiedades.
 Click on the 4 mm grid	Klicken Sie auf das 4-mm-Raster	Cliquez sur la grille de 4 mm	Haz clic en la cuadrícula de 4 mm
@@ -1157,8 +1161,10 @@ Cut length step	Schrittweite der Schnittlänge	Pas de la longueur de coupe	Paso 
 Cut length step cables	Ablängschritt Kabel	Pas de coupe câbles	Paso de corte mangueras
 Cut length step tubes	Ablängschritt Schläuche	Pas de coupe tuyaux	Paso de corte tubos
 Cut length step wires	Ablängschritt Drähte	Pas de coupe fils	Paso de corte cables
+Cut section	Ausschnitt trennen	Couper la section	Cortar sección
 Cutout {} × {} mm	Ausschnitt {} × {} mm	Découpe {} × {} mm	Recorte {} × {} mm
 Cuts the model open at a plane: what lies beyond it is left out	Schneidet das Modell an einer Ebene auf: was dahinter liegt, entfällt	Coupe le modèle selon un plan : ce qui est au-delà est omis	Corta el modelo por un plano: lo que queda más allá se omite
+Cuts the selection out with its connections kept: each wire cut gets an interruption point of the same new number here and in the section, ready to paste on another page	Schneidet die Auswahl aus und behält ihre Verbindungen: jede getrennte Leitung erhält hier und im Ausschnitt einen Unterbrechungspunkt mit derselben neuen Nummer, bereit zum Einfügen auf einer anderen Seite	Coupe la sélection en gardant ses liaisons : chaque fil coupé reçoit un point d'interruption du même nouveau numéro ici et dans la section, prête à coller sur une autre page	Corta la selección conservando sus conexiones: cada hilo cortado recibe un punto de interrupción con el mismo número nuevo aquí y en la sección, lista para pegar en otra página
 Cutting allowance per end	Schnittzugabe je Ende	Surlongueur de coupe par extrémité	Margen de corte por extremo
 Cycle time	Zykluszeit	Temps de cycle	Tiempo de ciclo
 DC leads	DC-Leitungen	Câbles DC	Cables CC
@@ -1227,6 +1233,7 @@ Delete node	Knoten löschen	Supprimer le nœud	Eliminar nodo
 Delete page	Seite löschen	Supprimer la page	Eliminar página
 Delete page {}? It holds 1 item.	Seite {} löschen? Sie enthält 1 Element.	Supprimer la page {} ? Elle contient 1 élément.	¿Eliminar la página {}? Contiene 1 elemento.
 Delete page {}? It holds {} items.	Seite {} löschen? Sie enthält {} Elemente.	Supprimer la page {} ? Elle contient {} éléments.	¿Eliminar la página {}? Contiene {} elementos.
+Delete placement	Platzierung löschen	Supprimer le placement	Eliminar colocación
 Delete report definition	Auswertungsdefinition löschen	Supprimer la définition de rapport	Eliminar la definición de informe
 Delete request	Antrag löschen	Supprimer la demande	Eliminar solicitud
 Delete revision	Revision löschen	Supprimer la révision	Eliminar revisión
@@ -1251,6 +1258,7 @@ Delete the script	Das Skript löschen	Supprimer le script	Eliminar el script
 Delete the workspace {}?	Arbeitsbereich {} löschen?	Supprimer l'espace de travail {} ?	¿Eliminar el espacio de trabajo {}?
 Delete the {} checked parts?	Die {} angehakten Artikel löschen?	Supprimer les {} articles cochés ?	¿Eliminar los {} artículos marcados?
 Delete this workspace	Diesen Arbeitsbereich löschen	Supprimer cet espace de travail	Eliminar este espacio de trabajo
+Delete unplaced connection	Unplatzierte Verbindung löschen	Supprimer la liaison non placée	Eliminar conexión sin colocar
 Delete variant	Variante löschen	Supprimer la variante	Eliminar variante
 Delete zone	Zone löschen	Supprimer la zone	Eliminar zona
 Delete {}?	{} löschen?	Supprimer {} ?	¿Eliminar {}?
@@ -1510,6 +1518,7 @@ Each click into the page places the next one; Esc ends it	Jeder Klick in die Sei
 Each cycle of the simulation is one cycle of the PLC: the simulation waits for it	Jeder Zyklus der Simulation ist ein Zyklus der SPS: die Simulation wartet auf sie	Chaque cycle de la simulation est un cycle de l'automate : la simulation l'attend	Cada ciclo de la simulación es un ciclo del PLC: la simulación lo espera
 Each device tag of the column links to its device on a report page	Jedes Betriebsmittelkennzeichen der Spalte verweist auf einer Auswertungsseite auf sein Betriebsmittel	Chaque repère d'appareil de la colonne renvoie à son appareil sur une page de rapport	Cada identificador de dispositivo de la columna enlaza con su dispositivo en una página de informe
 Each example builds on the one before and shows more of the features.	Jedes Beispiel baut auf dem vorigen auf und zeigt mehr der Funktionen.	Chaque exemple s'appuie sur le précédent et montre davantage de fonctions.	Cada ejemplo se basa en el anterior y muestra más funciones.
+Each point refers to all others; pairs, a star or a chain in Connections › Cross references… follow this order.	Jeder Punkt verweist auf alle anderen; Paare, ein Stern oder eine Kette unter Verbindungen › Querverweise… folgen dieser Reihenfolge.	Chaque point renvoie à tous les autres ; les paires, une étoile ou une chaîne sous Liaisons › Renvois… suivent cet ordre.	Cada punto remite a todos los demás; los pares, una estrella o una cadena en Conexiones › Referencias cruzadas… siguen este orden.
 Each point-to-point connection can belong to a harness	Jede Punkt-zu-Punkt-Verbindung kann zu einem Kabelbaum gehören	Chaque liaison point à point peut appartenir à un faisceau	Cada conexión punto a punto puede pertenecer a un mazo
 Each request can still be taken back with one undo or Restore	Jede Anfrage lässt sich weiterhin mit einem Rückgängig oder Wiederherstellen zurücknehmen	Chaque requête peut toujours être annulée par une annulation ou Restaurer	Cada solicitud se puede seguir deshaciendo con un deshacer o Restaurar
 Each side names only what a wire connects to the terminal there (device and connection point, cable and core) instead of every device of its potential	Jede Seite nennt nur, was ein Draht dort an die Klemme anschließt (Betriebsmittel und Anschluss, Kabel und Ader), statt aller Betriebsmittel ihres Potentials	Chaque côté ne nomme que ce qu'un fil y raccorde à la borne (appareil et point de raccordement, câble et conducteur) au lieu de tous les appareils de son potentiel	Cada lado nombra solo lo que un hilo conecta allí al borne (dispositivo y punto de conexión, cable y conductor) en lugar de todos los dispositivos de su potencial
@@ -1838,6 +1847,7 @@ From the start to the exit, in the floor plan of the building; in the lighting v
 From the supply	Ab Einspeisung	Depuis l'alimentation	Desde la alimentación
 From the top left corner of the drawing area	Von der linken oberen Ecke des Zeichenbereichs	Depuis le coin supérieur gauche de la zone de dessin	Desde la esquina superior izquierda del área de dibujo
 From – to	Von – bis	De – à	De – a
+From, e.g. -K1:A1	Von, z. B. -K1:A1	De, p. ex. -K1:A1	De, p. ej. -K1:A1
 From: {}	Aus: {}	Provenance : {}	Procede de: {}
 Front end	Oberfläche	Interface	Interfaz
 Frozen	Eingefroren	Figé	Congelado
@@ -2003,6 +2013,9 @@ Highest phase unbalance	Größte Phasenunsymmetrie	Déséquilibre des phases max
 Highest voltage (open circuit at the lowest temperature), mean and lowest voltage (at maximum power at the mean and the highest temperature), current at maximum power, peak power	Höchste Spannung (Leerlauf bei der niedrigsten Temperatur), mittlere und niedrigste Spannung (bei maximaler Leistung bei der mittleren und der höchsten Temperatur), Strom bei maximaler Leistung, Spitzenleistung	Tension la plus haute (à vide à la température la plus basse), tension moyenne et la plus basse (à puissance maximale à la température moyenne et la plus haute), courant à puissance maximale, puissance crête	Tensión más alta (circuito abierto a la temperatura más baja), tensión media y más baja (a máxima potencia a la temperatura media y la más alta), corriente a máxima potencia, potencia pico
 Highest: the lowest voltage	Höchste: die niedrigste Spannung	La plus haute : la tension la plus basse	Más alta: la tensión más baja
 Highlight device	Betriebsmittel hervorheben	Mettre l'appareil en évidence	Resaltar dispositivo
+Highlights the net of the selected wire on every page, up to the next connection points of devices and terminals; again switches it off	Hebt das Netz der ausgewählten Leitung auf jeder Seite hervor, bis zu den nächsten Anschlüssen von Betriebsmitteln und Klemmen; erneut schaltet es aus	Met en évidence le réseau du fil sélectionné sur chaque page, jusqu'aux prochains points de raccordement d'appareils et de bornes ; de nouveau pour l'arrêter	Resalta la red del hilo seleccionado en todas las páginas, hasta los siguientes puntos de conexión de dispositivos y bornes; de nuevo la desactiva
+Highlights the potential of the selected wire on every page, on through every device that passes it on; again switches it off	Hebt das Potenzial der ausgewählten Leitung auf jeder Seite hervor, weiter durch jedes Betriebsmittel, das es weitergibt; erneut schaltet es aus	Met en évidence le potentiel du fil sélectionné sur chaque page, à travers chaque appareil qui le transmet ; de nouveau pour l'arrêter	Resalta el potencial del hilo seleccionado en todas las páginas, a través de cada dispositivo que lo transmite; de nuevo lo desactiva
+Highlights the signal of the selected wire on every page, on through terminals and protective devices up to switching contacts and loads; again switches it off	Hebt das Signal der ausgewählten Leitung auf jeder Seite hervor, weiter durch Klemmen und Schutzgeräte bis zu schaltenden Kontakten und Verbrauchern; erneut schaltet es aus	Met en évidence le signal du fil sélectionné sur chaque page, à travers bornes et appareils de protection jusqu'aux contacts de commutation et aux récepteurs ; de nouveau pour l'arrêter	Resalta la señal del hilo seleccionado en todas las páginas, a través de bornes y dispositivos de protección hasta los contactos de maniobra y las cargas; de nuevo la desactiva
 Hinge	Scharnier	Charnière	Bisagra
 Holder distance	Halterabstand	Distance des supports	Distancia de soportes
 Holders on the roof	Halter auf dem Dach	Supports sur le toit	Soportes en el tejado
@@ -2192,6 +2205,7 @@ It changes the project with these commands:	Es ändert das Projekt mit diesen Be
 It goes over to the other route here; before that it runs through control points of its own	Hier geht sie zur anderen Verlegung hinüber; davor läuft sie durch eigene Stützpunkte	Il rejoint l'autre parcours ici ; avant, il passe par ses propres points de passage	Aquí pasa al otro recorrido; antes pasa por sus propios puntos de paso
 It keeps its way as control points of its own	Sie behält ihren Weg als eigene Stützpunkte	Il garde son chemin sous forme de points de passage propres	Conserva su camino como puntos de paso propios
 It leaves the other route here; from there on it runs through control points of its own	Hier verlässt sie die andere Verlegung; ab da läuft sie durch eigene Stützpunkte	Il quitte l'autre parcours ici ; ensuite, il passe par ses propres points de passage	Aquí deja el otro recorrido; a partir de ahí pasa por sus propios puntos de paso
+It lies on a wire: the connection is not interrupted.	Er liegt auf einer Leitung: die Verbindung ist nicht unterbrochen.	Il est sur un fil : la liaison n'est pas interrompue.	Está sobre un hilo: la conexión no se interrumpe.
 It only reads the project.	Es liest das Projekt nur.	Il ne fait que lire le projet.	Solo lee el proyecto.
 It runs with your rights and may reach machines on the network. Start it only if you trust its plugin.	Es läuft mit Ihren Rechten und kann Maschinen im Netzwerk erreichen. Starten Sie es nur, wenn Sie seinem Plugin vertrauen.	Il s'exécute avec vos droits et peut atteindre des machines du réseau. Ne le lancez que si vous faites confiance à son plugin.	Se ejecuta con sus permisos y puede llegar a máquinas de la red. Inícielo solo si confía en su plugin.
 It stands through the working plane: the points in it are no part of the plane	Es steht durch die Nutzebene: die Punkte darin gehören nicht zur Ebene	Il traverse le plan utile : les points qu'il contient ne font pas partie du plan	Atraviesa el plano de trabajo: los puntos que contiene no forman parte del plano
@@ -2637,6 +2651,7 @@ Name, parameters, formulas and page conditions of the project as a template	Name
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Name; Datentyp; Logische Adresse; Kommentar – für SPS-Programmierwerkzeuge	Nom ; Type de données ; Adresse logique ; Commentaire – pour les outils de programmation API	Nombre; Tipo de datos; Dirección lógica; Comentario – para herramientas de programación PLC
 Named copy of this form, for report blocks	Benannte Kopie dieses Formulars, für Auswertungsblöcke	Copie nommée de ce formulaire, pour les blocs de rapports	Copia con nombre de este formulario, para bloques de informes
 Named {} in the project	Im Projekt {} genannt	Nommé {} dans le projet	Llamado {} en el proyecto
+Names	Namen	Noms	Nombres
 Names as its author	Nennt als Autor	Nomme comme auteur	Nombra como autor
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Namen: letter (Kennbuchstaben), n (Zähler), page, column und row (Ort, an dem das Betriebsmittel platziert wird), verbunden mit &; pad_digits(page, 2) schreibt Seite 9 als 09. Ohne n erhält ein zweites Betriebsmittel am selben Ort .2.	Noms : letter (lettres repères), n (compteur), page, column et row (emplacement où l'appareil est placé), reliés par & ; pad_digits(page, 2) écrit la page 9 comme 09. Sans n, un deuxième appareil au même emplacement reçoit .2.	Nombres: letter (letras de código), n (contador), page, column y row (lugar donde se coloca el dispositivo), unidos con &; pad_digits(page, 2) escribe la página 9 como 09. Sin n, un segundo dispositivo en el mismo lugar recibe .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Namen: letter (Kennbuchstaben), n (Zähler), page, column und row (Ort der Hauptfunktion), verbunden mit &	Noms : letter (lettres repères), n (compteur), page, column et row (emplacement de la fonction principale), reliés par &	Nombres: letter (letras de código), n (contador), page, column y row (donde está la función principal), unidos con &
@@ -2728,11 +2743,13 @@ New terminal strip…	Neue Klemmleiste…	Nouveau bornier…	Nueva regleta de bo
 New title block	Neues Schriftfeld	Nouveau cartouche	Nuevo cajetín
 New token	Neues Token	Nouveau jeton	Nuevo token
 New tool	Neues Werkzeug	Nouvel outil	Herramienta nueva
+New unplaced connection	Neue unplatzierte Verbindung	Nouvelle liaison non placée	Nueva conexión sin colocar
 New zone	Neue Zone	Nouvelle zone	Nueva zona
 New, empty placement scheme	Neues, leeres Platzierungsschema	Nouveau schéma de placement vide	Nuevo esquema de colocación vacío
 Newer in the source	Neuer in der Quelle	Plus récent dans la source	Más reciente en el origen
 Newer version: {}	Neuere Version: {}	Version plus récente : {}	Versión más reciente: {}
 Next free contact numbers on this device	Nächste freie Kontaktnummern an diesem Betriebsmittel	Prochains numéros de contact libres sur cet appareil	Próximos números de contacto libres en este dispositivo
+Next free number: the last digits counted on; for an empty field the first free one of the wire numbering	Nächste freie Nummer: die letzten Ziffern weitergezählt; bei leerem Feld die erste freie der Leitungsnummerierung	Prochain numéro libre : les derniers chiffres comptés plus loin ; pour un champ vide, le premier libre de la numérotation des fils	Siguiente número libre: las últimas cifras contadas en adelante; con el campo vacío, el primero libre de la numeración de hilos
 Next handle of the layout item being moved or placed	Nächster Anfasspunkt des Layout-Elements, das verschoben oder platziert wird	Point d'accroche suivant de l'élément d'implantation déplacé ou placé	Siguiente punto de agarre del elemento de disposición que se mueve o coloca
 Next hit	Nächster Treffer	Résultat suivant	Resultado siguiente
 Next item	Nächstes Teil	Élément suivant	Elemento siguiente
@@ -3399,6 +3416,7 @@ Point at a project to see where it is kept.	Zeigen Sie auf ein Projekt, um zu se
 Point {}	Punkt {}	Point {}	Punto {}
 Points	Punkte	Points	Puntos
 Points of the centre line	Punkte der Mittellinie	Points de l'axe	Puntos del eje
+Points with this name: {}	Punkte mit diesem Namen: {}	Points de ce nom : {}	Puntos con este nombre: {}
 Polygon	Polygon	Polygone	Polígono
 Polyline	Polylinie	Polyligne	Polilínea
 Port	Port	Port	Puerto
@@ -4009,6 +4027,7 @@ Scale the drawing down if it does not fit on the page	Zeichnung verkleinern, wen
 Scale to keep the printed height	Skalieren, um die gedruckte Höhe zu behalten	Mettre à l’échelle pour garder la hauteur imprimée	Escalar para mantener la altura impresa
 Scenario {} with the PLC {}	Szenario {} mit der SPS {}	Scénario {} avec l'automate {}	Escenario {} con el PLC {}
 Schematic crosshair	Fadenkreuz des Schaltplans	Croix de repérage du schéma	Cruz filar del esquema
+Schematic order	Schaltplanreihenfolge	Ordre du schéma	Orden del esquema
 Scheme	Schema	Schéma	Esquema
 Scheme name	Name des Schemas	Nom du schéma	Nombre del esquema
 Scheme placed again at {} symbols	Schema an {} Symbolen neu platziert	Schéma replacé sur {} symboles	Esquema colocado de nuevo en {} símbolos
@@ -4038,6 +4057,7 @@ Second page below	Zweite Seite unten	Deuxième page en dessous	Segunda página d
 Second page in new window	Zweite Seite in neuem Programmfenster	Deuxième page dans une nouvelle fenêtre	Segunda página en una ventana nueva
 Second page on the right	Zweite Seite rechts	Deuxième page à droite	Segunda página a la derecha
 Seconds from a change to its automatic save (10 to 600)	Sekunden von einer Änderung bis zu ihrer automatischen Speicherung (10 bis 600)	Secondes entre une modification et son enregistrement automatique (10 à 600)	Segundos desde un cambio hasta su guardado automático (de 10 a 600)
+Section cut with {} interruption points; paste it on another page	Ausschnitt mit {} Unterbrechungspunkten getrennt; auf einer anderen Seite einfügen	Section coupée avec {} points d'interruption ; collez-la sur une autre page	Sección cortada con {} puntos de interrupción; péguela en otra página
 Section of its first page	Abschnitt seiner ersten Seite	Section de sa première page	Sección de su primera página
 Section properties	Abschnittseigenschaften	Propriétés de la section	Propiedades de la sección
 Section properties…	Abschnittseigenschaften…	Propriétés de la section…	Propiedades de la sección…
@@ -4656,6 +4676,7 @@ The commit was not looked up	Der Commit wurde nicht gesucht	Le commit n'a pas é
 The comparison failed: {}	Der Vergleich ist fehlgeschlagen: {}	La comparaison a échoué : {}	La comparación falló: {}
 The comparison was stopped.	Der Vergleich wurde abgebrochen.	La comparaison a été interrompue.	La comparación se detuvo.
 The connection runs from {} to {} now	Die Verbindung läuft jetzt von {} nach {}	La liaison va maintenant de {} à {}	La conexión va ahora de {} a {}
+The connection was removed at the break point	Die Verbindung am Trennpunkt wurde entfernt	La liaison a été retirée au point de coupure	La conexión se eliminó en el punto de corte
 The control points of all wires, cables and tubes snap to these lines, the same on all faces of an enclosure; 0: none	Auf diesen Linien rasten die Stützpunkte aller Leitungen, Kabel und Schläuche ein, auf allen Flächen eines Gehäuses auf denselben; 0: keins	Les points de passage de tous les fils, câbles et tubes s'accrochent à ces lignes, les mêmes sur toutes les faces d'une enveloppe ; 0 : aucune	Los puntos de paso de todos los hilos, cables y tubos se ajustan a estas líneas, las mismas en todas las caras de una envolvente; 0: ninguna
 The conversion cannot be applied, the column is not imported: {}	Die Umrechnung lässt sich nicht anwenden, die Spalte wird nicht importiert: {}	La conversion ne peut pas être appliquée, la colonne n'est pas importée : {}	No se puede aplicar la conversión, la columna no se importa: {}
 The coordinates start from the page origin again	Die Koordinaten beginnen wieder am Ursprung der Seite	Les coordonnées repartent de l'origine de la page	Las coordenadas vuelven a partir del origen de la página
@@ -4805,6 +4826,7 @@ The name is empty or used by another report block	Der Name ist leer oder wird vo
 The name on the server needs letters, digits, space, - _ . (up to 64 characters).	Der Name auf dem Server braucht Buchstaben, Ziffern, Leerzeichen, - _ . (bis zu 64 Zeichen).	Le nom sur le serveur se compose de lettres, de chiffres, d'espaces, de - _ . (64 caractères au plus).	El nombre en el servidor se compone de letras, dígitos, espacios, - _ . (hasta 64 caracteres).
 The name {} is used twice: rename one of them	Der Name {} kommt doppelt vor: einen davon umbenennen	Le nom {} est utilisé deux fois : renommer l'un des deux	El nombre {} se usa dos veces: renombre uno de ellos
 The names of its pages follow	Die Namen seiner Seiten ändern sich mit	Les noms de ses pages suivent	Los nombres de sus páginas cambian con ella
+The names of the interruption points of the project, those without a counterpart first	Die Namen der Unterbrechungspunkte des Projekts, die ohne Gegenstück zuerst	Les noms des points d'interruption du projet, ceux sans contrepartie d'abord	Los nombres de los puntos de interrupción del proyecto, primero los que no tienen contraparte
 The names of the pages follow	Die Namen der Seiten ändern sich mit	Les noms des pages suivent	Los nombres de las páginas cambian con ello
 The new features of every version of OpenECraft, one page per version	Die neuen Funktionen jeder Version von OpenECraft, eine Seite je Version	Les nouvelles fonctions de chaque version d'OpenECraft, une page par version	Las nuevas funciones de cada versión de OpenECraft, una página por versión
 The new symbol cuts {} wires	Das neue Symbol trennt {} Verbindungen	Le nouveau symbole coupe {} fils	El nuevo símbolo corta {} cables
@@ -5059,6 +5081,7 @@ The web version is updated on its server.	Die Webversion wird auf ihrem Server a
 The wire tool routes around symbols and other wires	Das Verbindungswerkzeug führt um Symbole und andere Verbindungen herum	L'outil fil contourne les symboles et les autres fils	La herramienta de cable rodea los símbolos y otros cables
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Die Leitungen hinter seinen Polen (1 zu 2, 3 zu 4, N zu N') erhalten das Potenzial davor mit dessen Farbe und Querschnitt: die Leitung hinter einem Leitungsschutzschalter ist weiterhin L1	Les fils après ses pôles (1 vers 2, 3 vers 4, N vers N') prennent le potentiel d'avant, avec sa couleur et sa section : le fil après un disjoncteur reste L1	Los hilos después de sus polos (1 a 2, 3 a 4, N a N') toman el potencial anterior, con su color y su sección: el hilo después de un interruptor automático sigue siendo L1
 The wires get the free cores of the cable in order (left to right)	Die Leitungen erhalten der Reihe nach (von links nach rechts) die freien Adern des Kabels	Les fils reçoivent dans l'ordre (de gauche à droite) les âmes libres du câble	Los hilos reciben en orden (de izquierda a derecha) los núcleos libres del cable
+The wires go; the connection stays unplaced with its values	Die Leitungen entfallen; die Verbindung bleibt unplatziert mit ihren Werten	Les fils disparaissent ; la liaison reste non placée avec ses valeurs	Los hilos desaparecen; la conexión queda sin colocar con sus valores
 The wires lie on the floor of the cable ducts, row on row; otherwise as high as they come through the walls	Die Leitungen liegen auf dem Boden der Kabelkanäle, Reihe auf Reihe; sonst so hoch, wie sie durch die Wände kommen	Les fils reposent au fond des goulottes, rangée sur rangée ; sinon à la hauteur où ils traversent les parois	Los hilos se apoyan en el fondo de las canaletas, fila sobre fila; si no, a la altura a la que atraviesan las paredes
 The wires of the connection take these values again	Die Verbindungsstücke übernehmen diese Werte erneut	Les fils de la liaison reprennent ces valeurs	Los cables de la conexión vuelven a tomar estos valores
 The wires of the drawing name this core: change it there	Die Leitungen der Zeichnung nennen diese Ader: dort ändern	Les fils du schéma nomment ce conducteur : modifiez-le là	Los hilos del dibujo nombran este conductor: cámbielo allí
@@ -5146,6 +5169,7 @@ To do	Offen	À faire	Pendiente
 To the bottom	Ganz nach unten	Tout en bas	Abajo del todo
 To the element selected first	Am zuerst gewählten Element	Sur l'élément sélectionné en premier	Respecto al primer elemento seleccionado
 To the top	Ganz nach oben	Tout en haut	Arriba del todo
+To, e.g. -X1:3	Nach, z. B. -X1:3	Vers, p. ex. -X1:3	A, p. ej. -X1:3
 Today	Heute	Aujourd'hui	Hoy
 Toggle corner direction while drawing wires	Eckrichtung beim Zeichnen von Leitungen umschalten	Changer le sens du coin pendant le tracé des fils	Cambiar la dirección de la esquina al dibujar hilos
 Toggle routing around symbols (wire tool)	Führung um Symbole ein / aus (Verbindungswerkzeug)	Activer / désactiver le contournement des symboles (outil fil)	Activar / desactivar el trazado alrededor de símbolos (herramienta de cable)
@@ -5165,6 +5189,10 @@ Total row	Summenzeile	Ligne de total	Fila de total
 Total selectivity	Vollselektivität	Sélectivité totale	Selectividad total
 Touch screen	Touchscreen	Écran tactile	Pantalla táctil
 Town	Ort	Ville	Localidad
+Track net	Netz verfolgen	Suivre le réseau	Seguir la red
+Track potential	Potenzial verfolgen	Suivre le potentiel	Seguir el potencial
+Track signal	Signal verfolgen	Suivre le signal	Seguir la señal
+Tracked over {} wires on pages {}	Verfolgt über {} Leitungen auf den Seiten {}	Suivi sur {} fils des pages {}	Seguido por {} hilos en las páginas {}
 Transfer project parts to database	Projektartikel in die Datenbank übernehmen	Transférer les articles du projet dans la base	Transferir los artículos del proyecto a la base de datos
 Translate the project texts; documentation per language	Projekttexte übersetzen; Dokumentation je Sprache	Traduire les textes du projet ; documentation par langue	Traducir los textos del proyecto; documentación por idioma
 Translate the values	Werte übersetzen	Traduire les valeurs	Traducir los valores
@@ -5228,6 +5256,7 @@ Unknown harness	Unbekannter Kabelbaum	Faisceau inconnu	Mazo desconocido
 Unlock all	Alle entsperren	Tout déverrouiller	Desbloquear todo
 Unpin from the top of the list	Nicht mehr oben in der Liste anheften	Ne plus épingler en haut de la liste	Dejar de fijar al principio de la lista
 Unplaced ({})	Nicht platziert ({})	Non placés ({})	No colocados ({})
+Unplaced: not drawn yet	Unplatziert: noch nicht gezeichnet	Non placée : pas encore dessinée	Sin colocar: aún no dibujada
 Unreadable property values	Nicht lesbare Eigenschaftswerte	Valeurs de propriétés illisibles	Valores de propiedades ilegibles
 Unresolved placements ({})	Nicht aufgelöste Platzierungen ({})	Placements non résolus ({})	Colocaciones sin resolver ({})
 Unused schemes: {}	Nicht verwendete Schemas: {}	Schémas inutilisés : {}	Esquemas sin usar: {}
@@ -5701,6 +5730,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} (in development)	{} (in Entwicklung)	{} (en développement)	{} (en desarrollo)
 {} (locked by {})	{} (gesperrt von {})	{} (verrouillé par {})	{} (bloqueado por {})
 {} (new)	{} (neu)	{} (nouveau)	{} (nuevo)
+{} (no counterpart)	{} (kein Gegenstück)	{} (sans contrepartie)	{} (sin contraparte)
 {} (no page)	{} (keine Seite)	{} (aucune page)	{} (ninguna página)
 {} (no such device)	{} (Gerät existiert nicht)	{} (appareil inexistant)	{} (el equipo no existe)
 {} (not placed in the layout)	{} (nicht im Aufbau platziert)	{} (non placé dans l'implantation)	{} (no colocado en el montaje)
@@ -5777,6 +5807,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} comments were imported before	{} Kommentare wurden schon früher importiert	{} commentaires ont déjà été importés	{} comentarios ya se importaron antes
 {} comments, {} replies and {} markups imported	{} Kommentare, {} Antworten und {} Markierungen importiert	{} commentaires, {} réponses et {} annotations importés	{} comentarios, {} respuestas y {} marcas importados
 {} commits ahead of {}, {} behind (as of the last fetch)	{} Commits vor {}, {} dahinter (Stand des letzten Fetch)	{} commits d'avance sur {}, {} de retard (au dernier fetch)	{} commits por delante de {}, {} por detrás (según el último fetch)
+{} connection definition points	{} Verbindungsdefinitionspunkte	{} points de définition de liaison	{} puntos de definición de conexión
 {} connections	{} Verbindungen	{} liaisons	{} conexiones
 {} connections assigned to {}	{} Verbindungen {} zugewiesen	{} liaisons affectées à {}	{} conexiones asignadas a {}
 {} connections drawn automatically	{} Verbindungen automatisch gezeichnet	{} liaisons tracées automatiquement	{} conexiones dibujadas automáticamente

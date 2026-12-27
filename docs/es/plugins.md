@@ -228,8 +228,8 @@ conserva los objetos en los que uno de sus formatos (`of`) lo contiene. El plugi
 `project_views` aporta `devices_by_structure` y `devices_by_type`, para las páginas
 `pages` y `pages_by_structure` (niveles `section`, `page_tree` y `panel_layout`), y `connections` y `cables`. La raíz
 `wire_unit` lista las unidades de numeración de las conexiones, a partir del análisis; una unidad es
-el objeto `wire:<id>` de su primer hilo y sus formatos leen `wire.number`, `wire.points` y
-`wire.name`. Las vistas `messages` (raíz `issue`: los mensajes de la comprobación por la categoría de su
+el objeto `wire:<id>` de su primer hilo y sus formatos leen `wire.number`, `wire.points`,
+`wire.name`, `wire.source`, `wire.target` (los dispositivos de su primera conexión), `wire.potential`, `wire.color`, `wire.cross_section`, `wire.class`, `wire.cable` y `wire.page`. Las vistas `messages` (raíz `issue`: los mensajes de la comprobación por la categoría de su
 comprobación, cada uno el objeto `issue:<key>` de su hallazgo; nombres `issue.severity`, `issue.check`,
 `issue.message`, `issue.code`, `issue.page`, `issue.object`, `issue.category`, `issue.accepted`) y `comments`
 (raíz `comment`: los comentarios de la revisión, `comment:<id>`; nombres `comment.number`, `comment.status`,
@@ -959,7 +959,7 @@ rechaza).
 
 La característica `physical_wire_routes` anuncia el seguimiento de conductores con
 conocimiento de los contactos.
-`list_connections` incluye `route_traced` y `wires` (identificador nativo de página e
+`list_connections` incluye `route_traced`, `kind`, `administration` y `wires` (identificador nativo de página e
 identificador de hilo).
 Cada conexión tiene además una `key`, sus dos puntos de conexión ordenados, escrita
 `<id de símbolo>:<pin>-<id de símbolo>:<pin>` (índice del pin desde 0): intercambiar los
@@ -988,6 +988,9 @@ ya no existe lo informa `orphan_definition_point`. Planificar de nuevo la misma 
 su punto; un punto planificado cuya conexión está dibujada lo informa
 `conflicting_definition_points`. La numeración automática no da su número a
 otra conexión.
+`place_definition_points` (`page`, una línea de dos `points`, sin ajustar a la cuadrícula) coloca un punto en cada hilo
+que cruza la línea y responde `ids`, `points` (`id`, `line`, `x`, `y`) y `wires_changed`; un punto
+que ya está allí se reutiliza. `update_definition_points` (`page`, `ids`) cambia solo los valores indicados.
 Los conductores de un cable llevan conexiones por su clave (hoja de ruta 2.29): `assign_core`
 (`cable`, `core`, `connection` como la `key` de `list_connections`; sin ella, el conductor
 queda libre) rechaza una conexión que lleva otro conductor, `set_core_spare` marca un

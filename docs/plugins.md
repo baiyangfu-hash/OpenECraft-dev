@@ -242,7 +242,7 @@ order, and each of the `inputs` is a text that keeps the objects where one of it
 `devices_by_type`, for the pages `pages` and `pages_by_structure` (levels `section`,
 `page_tree` and `panel_layout`), and `connections` and `cables`. The root `wire_unit` lists the numbering units of the
 connections, made from the analysis; a unit is the object `wire:<id>` of its first wire and its
-formats read `wire.number`, `wire.points` and `wire.name`. The views `messages` (root `issue`: the messages of the check by the category of their
+formats read `wire.number`, `wire.points`, `wire.name`, `wire.source`, `wire.target` (the devices of its first connection), `wire.potential`, `wire.color`, `wire.cross_section`, `wire.class`, `wire.cable` and `wire.page`. The views `messages` (root `issue`: the messages of the check by the category of their
 check, each the object `issue:<key>` of its finding; names `issue.severity`, `issue.check`, `issue.message`,
 `issue.code`, `issue.page`, `issue.object`, `issue.category`, `issue.accepted`) and `comments` (root `comment`:
 the comments of the review, `comment:<id>`; names `comment.number`, `comment.status`, `comment.page`,
@@ -926,7 +926,7 @@ lose the class and take their values from the potential or the default again
 none; an unknown name is refused).
 
 The `physical_wire_routes` feature advertises contact-aware conductor tracing.
-`list_connections` includes `route_traced` and `wires` (native page ID and wire ID).
+`list_connections` includes `route_traced`, `kind`, `administration` and `wires` (native page ID and wire ID).
 Each connection also has a `key`, its two connection points sorted, written
 `<symbol id>:<pin>-<symbol id>:<pin>` (pin index from 0): exchanging the ends, a
 rename and a move keep it, reconnecting an end changes it. The points of a net of three or
@@ -952,6 +952,9 @@ is reported by `orphan_definition_point`. Planning the same connection again
 changes its point; a planned point whose connection is drawn is reported by
 `conflicting_definition_points`. Automatic numbering does not give its number to
 another connection.
+`place_definition_points` (`page`, a line of two `points`, not snapped to the grid) places a point on every wire
+the line crosses and answers `ids`, `points` (`id`, `line`, `x`, `y`) and `wires_changed`; a point
+already there is used again. `update_definition_points` (`page`, `ids`) changes only the values given.
 The cores of a cable carry connections by key (roadmap 2.29): `assign_core` (`cable`, `core`,
 `connection` as the `key` of `list_connections`; without it the core is freed) refuses a
 connection another core carries, `set_core_spare` marks a spare core, `add_shield` (`extent`

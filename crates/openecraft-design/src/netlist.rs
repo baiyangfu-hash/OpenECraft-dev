@@ -14,6 +14,7 @@ pub mod landing;
 pub use landing::landings;
 mod page_edit;
 mod supply;
+pub(crate) use supply::on_potential_symbol;
 pub use supply::supply_connections;
 pub(crate) use page_edit::{same_connections, same_cored};
 
@@ -678,6 +679,39 @@ pub struct Connection {
     /// Shared by the connections of a net without traced routes.
     pub wires: Arc<[(usize,u64)]>,
     pub route_traced: bool,
+    /// Not drawn: a definition point plans it.
+    pub planned: bool,
+}
+
+impl Connection {
+    /// What joins its ends, as a code: `wire`, `cable` (a core), `jumper` (plug-in), `saddle_jumper`,
+    /// `wire_jumper`, `busbar` or `rail`.
+    pub fn kind(&self) -> &'static str {
+        use crate::model::JumperKind as K;
+        match self.joint {
+            j if j == K::PlugIn.code() => "jumper",
+            j if j == K::Saddle.code() => "saddle_jumper",
+            j if j == K::Wire.code() => "wire_jumper",
+            j if j == K::Busbar.code() => "busbar",
+            K::RAIL => "rail",
+            _ if !self.cable.is_empty() => "cable",
+            _ => "wire",
+        }
+    }
+
+    /// How the project holds it, as a code: `unplaced` (planned, not drawn), `jumper` (between two
+    /// terminals), `placed` (drawn with wires) or `direct` (its connection points touch).
+    pub fn administration(&self) -> &'static str {
+        if self.planned {
+            "unplaced"
+        } else if !self.joint.is_empty() {
+            "jumper"
+        } else if self.wires.is_empty() {
+            "direct"
+        } else {
+            "placed"
+        }
+    }
 }
 
 /// Point-to-point connections: the device connection points of each connection of
@@ -1087,13 +1121,13 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             joint,
             wires: route.map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
             route_traced: traced.is_some(),
+            planned: false,
         });
     }
 }
 
 /// The connections not drawn yet that pre-planned definition points name (F06.8): no
 /// wires, the values of the point. The first point of a connection names it.
-// shortcut: a drawn connection does not take the values of a point planned for it; read them through the point once 2.20 is followed up.
 fn planned(prj: &Project, nl: &Netlist, joints: &crate::strips::Joints, assigned: &HashMap<ConnectionKey, String>, drawn: &[Connection]) -> Vec<Connection> {
     let mut seen: HashSet<ConnectionKey> = drawn.iter().map(|c| c.key).collect();
     let mut out = Vec::new();
@@ -1122,6 +1156,7 @@ fn planned(prj: &Project, nl: &Netlist, joints: &crate::strips::Joints, assigned
             joint: joints.between(prj, a, b).unwrap_or_default(),
             wires: Arc::new([]),
             route_traced: false,
+            planned: true,
         });
     }
     out

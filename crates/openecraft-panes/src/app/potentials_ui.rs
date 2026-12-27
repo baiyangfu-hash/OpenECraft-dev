@@ -52,7 +52,8 @@ pub fn color_field(ui: &mut egui::Ui, palette: Palette, value: &mut String, auto
 pub fn wire_fields(ui: &mut egui::Ui, palette: Palette, color: &mut String, cross_section: &mut String, auto: &WireProps) {
     let hint = |value: &str, source: &Source, fallback: &str| {
         let h = WireProps::hint(value, source);
-        if h.is_empty() { fallback.to_string() } else { h }
+        // A value without a source is a note, as that several points differ.
+        [h, value.to_string(), fallback.to_string()].into_iter().find(|t| !t.is_empty()).unwrap_or_default()
     };
     ui.label(tr("Colour"));
     ui.horizontal(|ui| {
