@@ -670,6 +670,12 @@ und das Projekt bleibt, wie es war, im Editor, in der Kommandozeile und in MCP g
 Funktion, außer `export`. Prüfvermerke und Prüfergebnisse brauchen `review` oder ein Recht zum Bearbeiten, und eine
 Revision zu beginnen, freizugeben oder zu entfernen (auch mit `start_revision`) braucht `release`.
 
+Gleich welche Rechte gelten: Ein Schritt eines Plugins schließt keine Freigabe und keine sicherheitsrelevante Abnahme ab, auch wenn eine Person den Befehl im
+Editor startet ([Programme und KI-Agenten](features/revisions-and-review.md#programme-und-ki-agenten)): Er wird mit der Fehlerart
+`refused` abgelehnt, und was er an den Prüfeinstellungen ändert, wird unter der ID des Plugins aufgezeichnet. Der Host liest die Operationen
+des Schritts (`openecraft_core::signoff`), ein Plugin deklariert dafür nichts. `agents`, `agent_changes` und `suggestions` von
+`check_settings` im Projekt schreibt der Host.
+
 `graphics` eines Befehls, einer Prüfung, eines Berichts, eines Exports oder eines Prompts von `describe` ist `false`
 für einen, der keine Zeichnung liest (`document`, `shapes`, `dimensions`, `images` und `ref_drawings` einer Seite):
 seine Anfragen erhalten `project` dann in der Engineering-Form, jede Seite ohne diese fünf Felder, auch die Seiten von
@@ -900,7 +906,7 @@ Ein Plugin kann auch ein WebAssembly-Modul sein, das in einer Sandbox läuft: Es
 
 Ein Plugin, das einen Eintrag ohne die nötige Fähigkeit beschreibt, wird nicht geladen, ebenso eines mit einer Fähigkeit, die der Host nicht kennt. Eine zu importierende Datei hat der Benutzer gewählt, sie braucht keine Fähigkeit.
 
-- **`reads` ist Pflicht** für jede Prüfung, jede Auswertung und jeden Auswertungsschritt (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): Das Plugin bekommt nur diese Teile des Projekts und seiner Analyse, und sein Ergebnis bleibt erhalten, bis sich einer davon, die Sprache oder das Plugin ändert.
+- **`reads` ist Pflicht** für jede Prüfung, jede Auswertung und jeden Auswertungsschritt (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): Das Plugin bekommt nur diese Teile des Projekts und seiner Analyse, und sein Ergebnis bleibt erhalten, bis sich einer davon, die Sprache oder das Plugin ändert. In einem Projektordner bleiben die Befunde seiner Prüfungen auch von einer Sitzung zur nächsten erhalten, nach dem Inhalt des Moduls und dessen, was es bekam: Ein wieder geöffnetes Projekt fragt das Plugin nur nach dem, was sich geändert hat.
 - **Grenzen:** ein Modul von 16 MB, 3 GB Speicher und 250 Milliarden Schritte je Anfrage (gezählt, nicht gestoppt: Das Ergebnis ist auf jedem Computer gleich), 30 Milliarden für ein Ereignis und 20 Milliarden für `before_removal`. Das Beispiel liest ein Projekt mit 5.000 Seiten und allen Zeichnungen in 110 Milliarden Schritten und 2 GB, ohne sie in 24 Milliarden und 0,4 GB. Eine Anfrage, die eine Grenze erreicht, schlägt mit einer Meldung fehl, die sie nennt, und läuft nicht noch einmal, solange sie gleich bleibt. Prüfungen enden, wenn ihr Lauf abgebrochen wird, `before_removal` nach 2 Sekunden.
 - **Nicht verfügbar:** `plc_gateways` und das `interval` von Ereignissen.
 - Der Web-Editor lädt nur WASM-Plugins, und zwar aus einer Datei (Plugins verwalten › WASM-Plugin laden…): ein ZIP-Archiv mit `plugin.json` und dem Modul. Er behält sie im Browser, und ihre Prüfungen laufen in einem Worker der Seite. Der Desktop-Editor lädt eine solche Datei auch. Bevor er ein Plugin lädt, das nicht oder mit einem unbestätigten Schlüssel signiert ist, nennt der Editor den Autor, die Signatur und was es darf, und fragt, ob Sie ihm vertrauen; seine Karte nennt sie auch. Ein Plugin, dem Sie vertraut haben, wird behalten, und der Editor fragt nicht noch einmal danach, wohl aber nach einer anderen Version. Ein Archiv, dessen Signatur nicht zu seinen Dateien passt, wird abgelehnt. Ein behaltenes Plugin, das sich nicht mehr laden lässt, bleibt erhalten, bis Sie es entfernen.
@@ -1673,7 +1679,7 @@ Der Befehl `edit_routing_path` (Plugin `routing`; `enclosure`, `id` und wahlweis
 
 Die Befehle `add_route_rule` (Plugin `routing`; `wire` als `from|to`, `through` und `avoid` mit IDs von Kabelkanälen und Verlegewegen, wahlweise `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) und `remove_route_rule` (`id`) ändern die geordnete Liste der Verlegeregeln, je ein Rückgängig-Schritt; `list_route_rules` gibt die Regeln mit ihren Schritten und Problemen (Roadmap 2.27). Die erste Regel hat den höchsten Vorrang. Die Prüfung `route_rules` meldet jeden übersprungenen Schritt. `route_rules` ist ein neues Feld des Layouts in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Statt `wire` hat eine allgemeine Regel `potential` (ein Name), `class` (`power`, `control` oder `signal`) oder `all` (`cables` oder `wires`), genau eines davon; `list_route_rules` gibt denselben Schlüssel zurück, und in der Projektdatei steht `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` oder `"Wires"` in `applies_to`. Seit dem Format 2026.12.24 steht in der Liste auch, wie ein Weg von Hand verlegt ist: eine Regel mit dem Ziel `{"Route": "<route>"}` (als das `{"Wire": …}` weiterhin gelesen wird), deren Schritte `{"point": {…}}` und `{"beside": {"route": …, "from": {…}, "to": {…}}}` sind. Das Feld `controls` des Layouts behält nur die Lage und die abgesetzten Enden eines Wegs; seine älteren `points`, `slant_end` und `follow` werden gelesen und zu solchen Regeln. Die Befehle für Wege behalten Namen, Parameter und Antworten; `list_route_rules` gibt diese Regeln unter dem Schlüssel `route`, und `edit_route_rule` lehnt sie ab. Eine solche Regel kann mehrere Schritte `beside` haben, in ihrer Reihenfolge: Die Verlegung verläuft neben jeder zwischen deren `from` und `to`, und die automatische Verlegung legt den Weg zwischen zweien; `follow_route` nimmt `stretch` (ab 1) für einen weiteren und gibt die Verlegungen, denen sie weiter folgt, unter `further` zurück. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
-Die Befehle `add_door_crossing` (Plugin `routing`; `enclosure`, `y` und wahlweise `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` und was sich ändert) und `remove_door_crossing` (`enclosure`, `id`) ändern die Übergänge der Türflügel, je ein Rückgängig-Schritt; `list_door_crossings` gibt sie mit ihren Problemen, die auch die Prüfung `door_crossings` meldet (Roadmap 2.27). Sie werden nur gespeichert: Noch wird nichts durch sie verlegt. `leaf` zählt in den Befehlen ab 1. `door_crossings` ist ein neues Feld eines Schranks in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird); dort zählt `leaf` ab 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
+Die Befehle `add_door_crossing` (Plugin `routing`; `enclosure`, `y` und wahlweise `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` und was sich ändert) und `remove_door_crossing` (`enclosure`, `id`) ändern die Übergänge der Türflügel, je ein Rückgängig-Schritt; `list_door_crossings` gibt sie mit ihren Problemen, die auch die Prüfung `door_crossings` meldet (Roadmap 2.27). Drähte, Kabel und die berechnete Länge der Schläuche gehen durch sie: zuerst durch einen für ihre Art oder Klasse, dann durch den nächsten. `leaf` zählt in den Befehlen ab 1. `door_crossings` ist ein neues Feld eines Schranks in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird); dort zählt `leaf` ab 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b`, `kind`, `width`, `height`, `classes`, `divider`, `reserve`, `part`, `length`, `bend_radius`, `closed`, `name`) ändert einen Abschnitt des Trassennetzes der Anlage in einem Rückgängig-Schritt (Roadmap 2.27); was nicht angegeben ist, bleibt, leere `classes` erlauben alle. In einem Abschnitt mit `closed` wird kein Kabel verlegt; auch `field_add_segment` nimmt `closed`, und `field_plan` zeigt es. `closed` ist ein neues Feld eines Abschnitts in der Projektdatei, weggelassen, wenn es nicht gesetzt ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird). Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
@@ -1694,8 +1700,35 @@ die IDs der Elemente, sodass eine Anheftung einer Umbenennung folgt); `list_libr
 sie als `revision_pins` aus. `unpin` nimmt eine solche ID auch als `key`: die Anheftung eines
 Elements, das es nicht mehr gibt, findet kein Schlüssel.
 
+Eine Synchronisierung übernimmt ein in der Quelle neueres Element nur dann ungefragt, wenn die Historien zeigen, dass der Stand der
+Quelle aus dem des Projekts entstanden ist. Kehrte das Projekt von einem Stand, von dem die Quelle weiterging, zu seinem zurück (eine
+rückgängig gemachte Synchronisierung, eine Änderung zurück), ist das Element `both_changed`, und das Projekt wird vorgeschlagen, auch mit
+älterem Datum. Ist der Stand des Projekts nicht der seiner letzten Revision oder ging die Quelle über ihn hinaus und zurück, bleibt es
+`source_newer`, wird aber nicht übernommen. Beide Zeilen haben `uncertain` (Datum und Autor des Stands im Projekt), ein Hinweis
+sagt es, und `take` mit dem Namen übernimmt das Element. Eine eigene Änderung, die das Projekt zurücknahm, zählt nicht, ebenso wenig ein
+Element ohne Revisionen. Solange die Historie des Projekts nicht vollständig lesbar ist, wird jedes Element nur mit seinem Namen übernommen; die Hinweise sagen, was fehlt.
+Beschädigte Zeilen repariert kein Befehl: Stellen Sie die Dateien in `history/` aus git oder einer Sicherung wieder her.
+
+`publish_library` (Kommandozeile, MCP und der Assistent des Editors) sendet Elemente in die andere Richtung, an die
+Stammbibliothek oder den Ordner `target`. Es listet auf, was gesendet würde, außer `dry_run` ist `false`, denn Rückgängig
+reicht nicht bis in diesen Ordner. Gesendet werden die im Projekt neueren Elemente (`newer`); eines, das die Stammbibliothek nicht
+hat (`new`), nur mit `items` (`<kind>:<key>`, durch Kommas getrennt: nur diese) oder `new`. Eines mit `uncertain` (Datum und Autor des Stands der
+Stammbibliothek) geht nur, wenn es genannt ist: Die Historien zeigen nicht, dass der Stand des Projekts aus dem jetzigen der Stammbibliothek
+entstanden ist, etwa nach einer rückgängig gemachten Synchronisierung, auch mit einer Änderung danach, oder wenn die Stammbibliothek
+keine Historie des Elements hat. Das Senden überschreibt diesen Stand für alle, und die Antwort warnt davor. Die anderen werden mit ihrem
+Fall aufgelistet und nie geschrieben, auch wenn sie genannt werden: `newer_in_master`, `both_changed`, `no_history`,
+`removed_in_master` und `removed_in_project`. Um ein auf beiden Seiten geändertes Element zu senden, übernehmen Sie das der
+Stammbibliothek mit `sync_library` und ändern das Element dann erneut, oder machen den Schritt rückgängig und nennen das Element: Das Element des Projekts folgt dann auf
+das der Stammbibliothek. Die Revisionen kommen in `history/` der Stammbibliothek, mit einem Eintrag `publish_library` im
+Namen des Absenders. Das Senden hält die Sperrdatei `journal/library.lock` im Ordner der Stammbibliothek und vergleicht unter ihr
+noch einmal: Senden zwei zugleich, wird der zweite an dem gemessen, was der erste gesendet hat. Nichts wird gesendet, solange die Historie oder die Bibliothek nicht vollständig lesbar ist oder wenn die Stammbibliothek ein
+Projekt eines anderen Dateiformats ist: Öffnen und speichern Sie sie zuerst mit dieser Version. Ein Element, das dort keinen Platz hat, wird mit dem Grund
+aufgelistet und hält die anderen nicht auf. Ein gesperrter Ordner, einer, der
+nicht geschrieben werden kann, und eine inzwischen geänderte Datei sind Fehler, und nichts wird geschrieben. Im Editor sendet ein
+Agent nur an die Stammbibliothek, die das Projekt nennt.
+
 Eine andere Norm als General hat eine eigene Stammbibliothek: `set_library_master`, `set_library_follow`,
-`sync_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
+`sync_library`, `publish_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
 fehlt). Ein Abgleich gilt für eine Norm: Er liest die Dateien in `library/<Norm>/` ihrer Stammbibliothek, kennt
 dieselben Fälle wie der von General und ändert weder die Liste noch die Anheftungen noch die Elemente einer
 anderen Norm. Seine Zeilen tragen `standard` und heißen `<Norm>:<Art>:<Schlüssel>` (`acme:title_block:Client`),

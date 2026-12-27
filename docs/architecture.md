@@ -214,7 +214,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `inspection` (the inspection and test report: its data, visual inspection and
    signature, the circuits with their limits and results, the verdicts; shared projects
    merge the header and the results of each circuit as records, like the review),
-   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `review`, `compare`, `object_history` (roadmap 3.29: the lines of `history/` about one page or device, with the device tags as they were at each line), `transfer` (pages and objects copied
+   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `signoff` (what stays with a person, whichever way a step is made: `docs/architecture/automation.md`), `review`, `compare`, `object_history` (roadmap 3.29: the lines of `history/` about one page or device, with the device tags as they were at each line), `transfer` (pages and objects copied
    into another project with new ids, drawn in the target's standard: its library items
    of the same key are used, only those it lacks are copied), `simulation` (the circuits of the
    project simulated: `Circuit` with the nets as nodes and the paths through the symbols
@@ -478,8 +478,10 @@ refer to each other (the registry kinds take an `&Analysis`).
   still hold the same objects: `shape::of` hashes the ids and counts the analysis addresses by position, a
   move, a text or a property edit keeps it, adding, deleting or reordering pages, devices, wires, junctions or
   enclosures changes it and the session shows an empty analysis until the new one is adopted, so that no reader
-  looks up a place that is gone. A command that writes to the project from the analysis or exports from it
-  calls `Session::analysis_now`, which builds it at once. Without a runner (command line, MCP, the website,
+  looks up a place that is gone. A command that writes to the project from the analysis, prints or exports from it
+  waits in `App::when_analysed` (`app/waiting.rs`) until `Session::reports_ready` says that the analysis and the
+  tables it needs were made beside the window; `Session::analysis_now`, which builds the analysis at once, is what it
+  falls back to without a runner. An edit cancels the build, the checks and the report jobs of the state before. Without a runner (command line, MCP, the website,
   tests) everything runs in `refresh`, except in the web editor (roadmap 1.6): there `Session::check_elsewhere`
   builds the analysis without its checks, `Session::check_request` gives the job (`worker::check_input`) that
   `openecraft_ui::io::JobWorker` posts to a worker of the page (`worker.js`, a second instance of the module),
@@ -647,7 +649,9 @@ reads no page or graphics file and the page shown one, and prints the memory the
 global allocator that counts only while the project is dropped), and saved whole, which writes it
 again; the benchmark is
 built without a build ID and gives the cache with `store::layout::with_open_cache`), an edit of a symbol and one of
-the number of a part of a device with the analysis refreshed from the cache, a page drawn to the `Draw` trait (counting back end),
+the number of a part of a device with the analysis refreshed from the cache, the longest frame while the analysis and
+the checks of an edit run on a worker and while a command waits for four report tables made there (with an edit during
+every second run, which cancels it), each beside the same work in the frame, a page drawn to the `Draw` trait (counting back end),
 all built-in checks and the device view of roadmap 2.41 on the same project with structure in its tags
 (`sample::structured_bench_project`): opened (index, rows and tree), after the edit of one symbol
 (`Session::view`: the index patched, the rows of the devices of that page evaluated, which it asserts) and on a
@@ -811,7 +815,9 @@ runs only that part (a few minutes at all three sizes), `forms` only the forms.
   changed. The committed project, `Session::snapshot`, the inputs of the queries and the project a
   declared check or report gets (`Reader::view`) hold the same rows. A walk with `iter_mut` copies every
   shared row it is handed: pick the rows first (`iter_mut().filter(…)`, `.find(…)`,
-  `Project::whole_pages_mut_if`), or use `SharedList::update` when only the change itself tells. Derived state is written in one of four places, each
+  `Project::whole_pages_mut_if`), or use `SharedList::update` when only the change itself tells. A step shares the
+  pages it left alone again (`PageList::share_same`: `Ctx::edit` with the project before it, the engine with the working project),
+  and a comparison takes a page both sides share as unchanged without reading it (`stats::Counts::pages_read` counts the others). Derived state is written in one of four places, each
   before the history starts or inside a step: `Project::normalize` and the working copy of a
   project folder run on the project before `History::new` / `History::replace`; the client
   number a project takes when it becomes a working copy later (`Session::work_on_copy`) is
