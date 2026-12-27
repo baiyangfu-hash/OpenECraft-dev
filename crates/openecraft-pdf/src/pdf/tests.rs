@@ -892,3 +892,20 @@ fn bookmarks_are_grouped_by_page_type() {
     assert!(types.iter().all(|t| pdf.contains(&format!("/Title ({t}) /Parent 4 0 R"))), "{types:?}");
     assert!(pdf.contains(&format!("/Count {} >>", types.len() + prj.pages.len())), "every page has its bookmark");
 }
+
+#[test]
+fn a_document_of_several_languages_holds_an_attached_file_once() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    let mut doc = openecraft_core::model::Page::new(id, "8", "Data sheet", PageKind::Document);
+    *doc.graphics_mut().document_mut() = Some(openecraft_core::document::Document::new("sheet.pdf", b"%PDF-1.4 test"));
+    prj.pages.push(doc);
+    let an = openecraft_analysis::builtin_analysis(&prj);
+    let sel: Vec<usize> = (0..prj.pages.len()).collect();
+    for options in [Options::default(), Options { pdfa: true, ..Default::default() }] {
+        let parts = ["A", "B"].map(|title| part(&prj, &an, &sel, options, title.into())).into();
+        let pdf = document_of_parts(&prj, &sel, parts, options);
+        assert_eq!(pdf.matches("/Type /EmbeddedFile ").count(), 1);
+        assert_eq!(pdf.matches("/Subtype /FileAttachment").count(), 2, "an icon on the page of each language");
+    }
+}

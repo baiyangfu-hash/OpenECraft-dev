@@ -1756,7 +1756,6 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {} is an enclosure already	{} は既にエンクロージャーです
 {} is no EPLAN variant of part {} and no symbol of the project	{} は部品 {} の EPLAN バリアントでもプロジェクトのシンボルでもありません
 {} is not a connection point (TAG:PIN)	{} は接続ポイントではありません (TAG:PIN)
-{} is not a language of the project	{} はプロジェクトの言語ではありません
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} は check が表示するメッセージコードではありません (例: wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} は check が表示するメッセージのフィンガープリントではありません (code:hash:item)
 {} is not in that section	{} はそのセクションにありません

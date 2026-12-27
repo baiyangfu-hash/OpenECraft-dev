@@ -491,7 +491,22 @@ pub struct Exporter {
     /// block names); `None` if it takes every name as it is. The export maps the rest
     /// and lists every name it changed ([`Exported::changed`]).
     pub accepts: Option<Charset>,
+    /// The export translates by itself when its argument [`LANGUAGES`] names languages: the host then
+    /// hands it the project as it is written ([`Exporter::text_language`]).
+    pub own_languages: bool,
     pub run: Arc<ExportFn>,
+}
+
+/// The argument of an exporter with [`Exporter::own_languages`]: the languages of its texts.
+pub const LANGUAGES: &str = "languages";
+
+impl Exporter {
+    /// The language the host translates the project into for a run with `args`: `lang`, or that of the project
+    /// itself when the export makes the languages its arguments name.
+    pub fn text_language<'a>(&self, prj: &'a Project, args: &serde_json::Map<String, serde_json::Value>, lang: &'a str) -> &'a str {
+        let named = args.get(LANGUAGES).and_then(|v| v.as_str()).is_some_and(|l| !l.trim().is_empty());
+        if self.own_languages && named { &prj.languages.source } else { lang }
+    }
 }
 
 /// Reads the project file of another program as a new project (editor: File › Open,
@@ -1036,7 +1051,7 @@ impl Registry {
         run: impl Fn(&Project, &Analysis, &Args) -> Result<R, String> + Send + Sync + 'static,
     ) -> &mut Self {
         let run = move |prj: &Project, an: &Analysis, args: &Args| run(prj, an, args).map(Into::into);
-        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, run: Arc::new(run) });
+        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, own_languages: false, run: Arc::new(run) });
         self
     }
 
@@ -1044,6 +1059,14 @@ impl Registry {
     pub fn accepts(&mut self, charset: Charset) -> &mut Self {
         if let Some(e) = self.exporters.last_mut() {
             e.accepts = Some(charset);
+        }
+        self
+    }
+
+    /// The exporter added last translates by itself into the languages of its parameter [`LANGUAGES`].
+    pub fn own_languages(&mut self) -> &mut Self {
+        if let Some(e) = self.exporters.last_mut() {
+            e.own_languages = true;
         }
         self
     }
