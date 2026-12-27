@@ -685,6 +685,41 @@ fn a_run_that_changed_a_value_another_program_changed_too_writes_nothing_and_say
     assert_eq!((prj.pages[0].description.as_str(), &prj.info.name), ("Theirs", &name), "the run can be made again");
 }
 
+/// What a person decided meanwhile holds for the change of an agent that is made again on their files.
+#[test]
+fn a_change_made_again_is_judged_by_what_the_files_say_now() {
+    use openecraft_core::engine::Origin;
+    use openecraft_core::model::checks::AgentPolicy;
+    let dir = temp_dir("session-judged-again");
+    let file = demo_folder(&dir);
+    let person = |change: &dyn Fn(&mut Project)| {
+        let store = ProjectFolderStore::open(&file).unwrap();
+        let before = store.peek().unwrap().project;
+        let mut after = before.clone();
+        change(&mut after);
+        let changes = store.changes(Some(&before), &after, false).unwrap();
+        for (name, content) in changes.pages.iter().chain(&changes.records) {
+            let name = if name == openecraft_core::storage::INDEX { "project.json" } else { name };
+            std::fs::write(dir.join("plant").join(name), content).unwrap();
+        }
+    };
+    let open = || {
+        let mut s = session();
+        s.open(file.to_str().unwrap()).unwrap();
+        s.origin = Origin::Mcp;
+        s
+    };
+    let stored = || ProjectFolder::open(&file).unwrap().load().unwrap().project;
+    // An agent switches a check off, a person lets programs change none.
+    let mut s = open();
+    s.edit("set_check", |p| p.check_settings.set_enabled("wires", false)).unwrap();
+    person(&|p| p.check_settings.agents = AgentPolicy::None);
+    let e = s.write_back().unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{e}");
+    let now = stored();
+    assert_eq!((now.check_settings.agents, now.check_settings.agent_changes.len()), (AgentPolicy::None, 0));
+}
+
 #[test]
 fn a_conflict_shows_the_beginning_of_a_long_value() {
     let dir = temp_dir("session-long-value");
@@ -750,6 +785,22 @@ fn a_project_file_converted_to_another_one_is_looked_at_as_before() {
         crate::testing::run(&mut mcp, "convert_project", serde_json::json!({ "path": other.to_str().unwrap(), "output": path })).unwrap();
         assert!(mcp.save(None).is_err(), "{to}");
     }
+}
+
+/// A save that stops after its journal, as when a virus scanner holds a file, is finished by the next one: run again the
+/// command would make its change twice.
+#[test]
+fn a_command_whose_save_stopped_does_not_run_again() {
+    use openecraft_api::{coded, ErrorKind};
+    let mut s = session();
+    for (error, again) in [(coded(ErrorKind::ChangedElsewhere, "changed".into()), true), (coded(ErrorKind::Locked, "in use".into()), true), ("Cannot write pages/3.json: access denied".into(), false)] {
+        s.runs_again = true;
+        s.may_run_again(&Err::<(), _>(error));
+        assert_eq!(s.runs_again, again);
+    }
+    s.runs_again = true;
+    s.may_run_again(&Ok(()));
+    assert!(!s.runs_again);
 }
 
 /// A script that answers the change of a command writes too: another program between the two writes.

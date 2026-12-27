@@ -968,7 +968,8 @@ The other ways to write a project:
   files changed that it would not write (`ProjectFolderStore::as_read`): a name another program gave meanwhile is taken.
   Once something of it is written, as when a script answers its change with another one, it does not run again. The
   other tools, `run_script` and an MCP session make their changes again on the folder (`replay::redo`); where both
-  changed one value they write nothing and end with `changed_elsewhere`.
+  changed one value, or the files have a new object under the same ID, they write nothing and end with
+  `changed_elsewhere`. The programs of one computer give no ID twice ([ADR 0001](../adr/0001-object-ids.md)).
 
 Not flushed: the daily backup of a folder on a local disk, the copies made before an upgrade or a reorganize, the
 revision lines of library items in `history/` and `.cache/`; a power cut can cost the last of them, not the project.

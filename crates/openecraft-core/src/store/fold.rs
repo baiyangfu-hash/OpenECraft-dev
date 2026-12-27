@@ -121,6 +121,15 @@ impl Turn {
     }
 }
 
+/// How long after its last write a journal counts as that of a program still writing, where the file system has no locks.
+const FRESH: Duration = Duration::from_secs(5);
+
+/// Whether the journal of `dir` was written less than [`FRESH`] ago, by the clock of its file system.
+fn fresh_journal(fs: &dyn FileSystem, dir: &Path) -> bool {
+    let Some(made) = fs.stat(&dir.join(JOURNAL)).ok().and_then(|stat| stat.modified) else { return false };
+    stamps::now(fs, dir).is_some_and(|now| now.duration_since(made).unwrap_or_default() < FRESH)
+}
+
 fn turn_within(fs: &dyn FileSystem, dir: &Path, (tries, pause): (u32, Duration)) -> Result<Turn, String> {
     if fs.create_dir_all(&dir.join(DIR)).is_err() {
         return Ok(Turn::default());
@@ -130,7 +139,10 @@ fn turn_within(fs: &dyn FileSystem, dir: &Path, (tries, pause): (u32, Duration))
             Ok(Some(held)) => return Ok(Turn { _held: Some(held), busy: false }),
             Ok(None) if left > 0 => std::thread::sleep(pause),
             Ok(None) => {}
-            Err(_) => return Ok(Turn::default()),
+            // No locks here: a journal made just now is of a program that is writing, an older one of a stopped step.
+            Err(_) if !fresh_journal(fs, dir) => return Ok(Turn::default()),
+            Err(_) if left > 0 => std::thread::sleep(pause),
+            Err(_) => {}
         }
     }
     Err(coded(ErrorKind::Locked, tr_fmt!("Another program is writing the project folder {} and does not finish: nothing was written. Try again", dir.display())))

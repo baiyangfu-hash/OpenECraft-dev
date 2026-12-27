@@ -41,11 +41,12 @@ struct Faulty {
     held: Mutex<(String, usize)>,
     writes_fail_from: Mutex<Option<usize>>,
     renames: Mutex<usize>,
+    no_locks: bool,
 }
 
 impl Faulty {
     fn new(fs: &Arc<MemoryFs>) -> Faulty {
-        Faulty { fs: fs.clone(), fail_after: Mutex::new(None), held: Mutex::new((String::new(), 0)), writes_fail_from: Mutex::new(None), renames: Mutex::new(0) }
+        Faulty { fs: fs.clone(), fail_after: Mutex::new(None), held: Mutex::new((String::new(), 0)), writes_fail_from: Mutex::new(None), renames: Mutex::new(0), no_locks: false }
     }
 
     /// Counts a write of `writes_fail_from`.
@@ -61,6 +62,9 @@ impl Faulty {
 }
 
 impl FileSystem for Faulty {
+    fn try_hold(&self, _path: &Path) -> io::Result<Option<Box<dyn Send>>> {
+        if self.no_locks { Err(io::ErrorKind::Unsupported.into()) } else { Ok(Some(Box::new(()))) }
+    }
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
         self.fs.read(path)
     }
@@ -977,5 +981,26 @@ fn a_host_does_not_finish_the_step_of_a_program_that_is_making_it() {
     drop(held);
     assert!(turn_of_host(fs, &dir).unwrap().recover_as(fs, &dir, None, &quick()).unwrap().is_some());
     assert!(!dir.join(JOURNAL).exists() && dir.join("project.json").is_file());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Where the file system has no locks the age of the journal tells a program that is writing from one that died.
+#[test]
+fn without_locks_a_journal_made_just_now_is_left_alone() {
+    let (fs, dir) = folder();
+    let faulty = Faulty { no_locks: true, ..Faulty::new(&fs) };
+    drop(turn_within(&faulty, &dir, (1, Duration::ZERO)).unwrap());
+    fs.create_dir_all(&dir.join(DIR)).unwrap();
+    fs.write(&dir.join(JOURNAL), b"{}").unwrap();
+    let e = turn_within(&faulty, &dir, (2, Duration::ZERO)).map(|_| ()).unwrap_err();
+    assert_eq!(crate::error_kind::kind_of(&e), ErrorKind::Locked);
+
+    let dir = on_disk("journal-age");
+    std::fs::create_dir_all(dir.join(DIR)).unwrap();
+    assert!(!fresh_journal(&crate::fsys::Native, &dir));
+    let journal = std::fs::File::create(dir.join(JOURNAL)).unwrap();
+    assert!(fresh_journal(&crate::fsys::Native, &dir));
+    journal.set_modified(std::time::SystemTime::now() - 2 * FRESH).unwrap();
+    assert!(!fresh_journal(&crate::fsys::Native, &dir));
     let _ = std::fs::remove_dir_all(dir);
 }

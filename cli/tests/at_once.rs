@@ -21,7 +21,7 @@ fn start(manifest: &Path, args: &[&str]) -> Child {
     }
     let dir = manifest.parent().unwrap().parent().unwrap();
     // The record of the working copies of this computer is the test's own.
-    program.env("OPENECRAFT_INSTALLED_PLUGINS", dir.join("plugins")).env("HOME", dir).env("XDG_DATA_HOME", dir.join("data")).env("LOCALAPPDATA", dir.join("data"));
+    program.env("OPENECRAFT_SCRIPT_TRIGGERS", "mark").env("OPENECRAFT_INSTALLED_PLUGINS", dir.join("plugins")).env("HOME", dir).env("XDG_DATA_HOME", dir.join("data")).env("LOCALAPPDATA", dir.join("data"));
     program.args(["--lang", "en", "--project", manifest.to_str().unwrap()]).args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap()
 }
 
@@ -147,4 +147,57 @@ fn a_command_that_waited_too_long_runs_again_too() {
     assert_eq!(prj.pages[1].description, "Theirs");
     assert_eq!(prj.pages[1].texts.iter().filter(|t| t.text == "Waited").count(), 1);
     let _ = std::fs::remove_dir_all(dir);
+}
+
+fn texts_of(prj: &Project) -> Vec<String> {
+    prj.pages.iter().flat_map(|p| &p.texts).map(|t| t.text.clone()).collect()
+}
+
+/// The tools that do not run again, on one page and on two: every object is there under an id of its own.
+#[test]
+fn batches_and_scripts_started_together_give_no_id_twice() {
+    for round in 0..12 {
+        let (dir, manifest) = folder(&format!("ids-{round}"));
+        let page = |i: usize| if round % 2 == 0 { 2 } else { i % 2 + 2 };
+        let steps = |i: usize| {
+            let add = |n: usize| format!(r#"{{"command":"add_text","args":{{"page":"{}","x":{},"y":{},"text":"Text{i}-{n}"}}}}"#, page(i), 20 + 10 * i, 20 + 10 * n);
+            format!("[{},{}]", add(0), add(1))
+        };
+        let run = |i: usize| -> Vec<String> {
+            if i < 3 { vec!["batch".into(), "--steps".into(), steps(i)] } else { vec!["run_script".into(), "--files".into(), manifest.display().to_string(), "--steps".into(), steps(i)] }
+        };
+        let done = at_once(&manifest, &(0..5).map(run).collect::<Vec<_>>());
+        let prj = read(&manifest);
+        for (i, out) in done.iter().enumerate() {
+            assert!(out.status.success(), "{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+            for n in 0..2 {
+                assert_eq!(texts_of(&prj).iter().filter(|t| **t == format!("Text{i}-{n}")).count(), 1, "round {round}: Text{i}-{n}");
+            }
+        }
+        assert_eq!(repeated_ids(&prj), Vec::<u64>::new(), "round {round}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+/// A script that answers a new symbol with a text, while other commands add to the page.
+#[test]
+fn what_a_script_adds_beside_other_commands_is_there_once() {
+    let script = r#"{"name":"mark","on":{"kinds":["created"],"objects":["symbol"]},"params":[{"name":"created","kind":"ids","required":true,"help":""}],
+        "steps":[{"command":"add_text","for_each":"created","args":{"page":"2","x":10,"y":10,"text":{"=":"\"Mark \" & item"}}}]}"#;
+    for round in 0..6 {
+        let (dir, manifest) = folder(&format!("script-{round}"));
+        assert!(start(&manifest, &["define_script", "--definition", script]).wait_with_output().unwrap().status.success());
+        let before = read(&manifest).pages.iter().map(|p| p.symbols.len()).sum::<usize>();
+        let runs: Vec<Vec<String>> = (0..4).map(|i| if i % 2 == 0 { words(&format!("place_symbol --page 2 --symbol coil --x {} --y 60", 40 + 20 * i)) } else { words(&format!("add_text --page 2 --x {} --y 20 --text Text{i}", 20 + 10 * i)) }).collect();
+        for out in at_once(&manifest, &runs) {
+            assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        }
+        let prj = read(&manifest);
+        assert_eq!(prj.pages.iter().map(|p| p.symbols.len()).sum::<usize>(), before + 2, "round {round}");
+        let texts = texts_of(&prj);
+        assert_eq!(texts.iter().filter(|t| t.starts_with("Mark ")).count(), 2, "round {round}: {texts:?}");
+        assert!(["Text1", "Text3"].iter().all(|t| texts.iter().filter(|x| x == t).count() == 1), "round {round}: {texts:?}");
+        assert_eq!(repeated_ids(&prj), Vec::<u64>::new(), "round {round}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
 }
