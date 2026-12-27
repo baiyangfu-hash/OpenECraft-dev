@@ -580,7 +580,10 @@ impl App {
                 }
             }
             T::LibraryItems => super::library_items_ui::library_items_pane(&self.session, &mut self.library_items, ui),
-            T::Standards => super::standards_ui::standards_pane(&mut self.session, &self.plugins, &mut self.standards_ui, ui),
+            T::Standards => {
+                super::standards_ui::standards_pane(&mut self.session, &self.plugins, &mut self.standards_ui, ui);
+                self.standards_asked(ui.ctx());
+            }
             T::ImportPreview => {
                 let out = super::import_preview_ui::import_preview_pane(&mut self.session, &mut self.import_preview, ui);
                 let ctx = ui.ctx().clone();
@@ -793,6 +796,10 @@ impl App {
                 }
             }
             T::PropertyDatabase => {
+                if self.properties_ui.project != self.current {
+                    // The preview of the gallery is of an object of the other project.
+                    self.properties_ui.gallery = None;
+                }
                 self.properties_ui.project = self.current;
                 let out = super::properties_ui::property_db_pane(&mut self.session, &self.plugins, &mut self.properties_ui, ui);
                 let ctx = ui.ctx().clone();

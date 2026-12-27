@@ -284,7 +284,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   hold items is written in file format 9, which older versions refuse.
 - A **project folder** `Name.oecproj` keeps the project as readable files: the file
   `Name.oecproj` (name, file format, project ID, standards), `project.json`, and the
-  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set, labeling scheme and report definition, and one each for the plot style table and the dictionary, in `library/general/<kind>/`; a part in the folder of its manufacturer prefix, named by its part number, `library/general/part/SIE/3RT2015-1BB41.json`). Give a `.oecproj` file as
+  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set, labeling scheme and report definition, and one each for the plot style table and the dictionary, in `library/general/<kind>/`; a part in the folder of its manufacturer prefix, named by its part number, `library/general/part/SIE/3RT2015-1BB41.json`; the items of another standard of the project, each with an ID of its own, in `library/<standard>/<kind>/` (the `.oecproj` file names the standards; a folder of a standard it does not name is kept, told and not read, and `apply_library_files` takes it)). Give a `.oecproj` file as
   `--project` or `path`: every command that changes the project writes the changed files
   at once, so there is nothing to save. `convert_project --format oecproj` writes one,
   `--format oecz` packs it with its `library` files, `--format oec` exports it. A
@@ -358,6 +358,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `--kinds layer,symbol` limits it to these kinds. Any text of the project that mentions an item
   keeps it, and so does a revision (`kept_for_revisions`). Items used by hand, such as page
   templates, 3D macros and scripts, stay and are named (`not_judged`).
+  `collect_referenced_files` lists the files that links of texts, properties and parts name by a path, with their
+  size; `--dry_run false` takes those of the project folder into the project, so that archives, backups and copies
+  hold them, and changes the links to `document:<name>` in one undo step. A file outside the project folder, on
+  another computer or larger than 20 MB is only taken when `--files "<path>;<path>"` names it. The originals stay.
+  `list_referenced_files` lists what the project holds, `export_collected_file --name manual.pdf --path out.pdf`
+  writes a file out again, and `remove_collected_file` drops one no link names any more.
   `reorganize_project` keeps a copy of a project folder beside it
   (`<folder>.reorganized-<date>.bak`), writes every file again in the current layout and
   format, removes the files of pages and records the project no longer has and runs the
