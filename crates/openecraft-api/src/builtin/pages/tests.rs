@@ -506,15 +506,6 @@ fn duplicate_pages_takes_the_structure_and_names_of_the_copies() {
     }
 }
 
-#[test]
-fn the_text_of_a_plc_module_line_is_set_and_an_empty_one_is_the_default() {
-    let (p, prj) = setup();
-    let after = step(&p, &prj, "set_cross_references", json!({ "module_text": "{slot}: {tag}" }), true, &[]);
-    assert_eq!(after.xref.module_text, "{slot}: {tag}");
-    let reset = step(&p, &after, "set_cross_references", json!({ "module_text": "" }), true, &[]);
-    assert_eq!(reset.xref.module_text, openecraft_core::model::DEFAULT_MODULE_TEXT);
-}
-
 /// F02.3: a numbering of some pages that would name two pages alike changes nothing.
 #[test]
 fn renumber_pages_refuses_a_name_another_page_has() {
@@ -547,4 +538,27 @@ fn the_setting_of_the_subpages_renames_them_in_one_step_and_new_ones_follow_it()
     let e = run(&mut none, "add_subpage", json!({ "page": "3" })).unwrap_err();
     assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused);
     assert!(run(&mut none, "set_subpages", json!({ "style": "roman" })).is_err());
+}
+
+#[test]
+fn the_continuation_of_a_report_goes_with_its_first_page() {
+    use openecraft_core::model::ReportKind;
+    use openecraft_core::report_blocks::{ReportBlock, ReportPart};
+    let (p, mut prj) = setup();
+    prj.report_blocks.push(ReportBlock { name: "R1".into(), kind: ReportKind::BillOfMaterials.into(), auto: true, ..Default::default() });
+    for (name, first) in [("R1", 0), ("R1.1", 30), ("R1.2", 60)] {
+        let id = prj.new_id();
+        let mut page = Page::new(id, name, "", PageKind::Report(ReportKind::BillOfMaterials.into()));
+        page.report = Some(ReportPart { block: "R1".into(), first, ..Default::default() });
+        prj.pages.push(page);
+    }
+    let names = |prj: &Project| prj.pages.iter().map(|p| p.name.clone()).filter(|n| n.starts_with("R1")).collect::<Vec<_>>();
+    let one = step(&p, &prj, "delete_page", json!({ "page": "R1.1" }), true, &[]);
+    assert_eq!(names(&one), ["R1", "R1.2"], "a later page goes alone");
+    let all = step(&p, &prj, "delete_page", json!({ "page": "R1" }), true, &[]);
+    assert!(names(&all).is_empty() && all.report_blocks.is_empty(), "{:?}", names(&all));
+    // A fixed page output from another project has the name of a block there.
+    prj.pages.iter_mut().filter_map(|p| p.report.as_mut()).filter(|r| r.block == "R1" && r.first == 0).for_each(|r| r.frozen = Some(Default::default()));
+    let fixed = step(&p, &prj, "delete_page", json!({ "page": "R1" }), true, &[]);
+    assert_eq!((names(&fixed), fixed.report_blocks.len()), (vec!["R1.1".to_string(), "R1.2".to_string()], 1));
 }

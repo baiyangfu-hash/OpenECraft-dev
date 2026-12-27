@@ -276,6 +276,10 @@ position. Un article sans numéro n'y a pas de position, et le contrôle `bill_n
 ainsi qu'un numéro attribué deux fois. Commandes : `number_bill_of_materials`,
 `set_bill_position`, `remove_bill_positions`.
 
+*Articles sans appareil* à la fin du volet liste ce que le projet contient sans l'utiliser.
+Glissé sur une page de schéma, un article y devient un appareil. Commandes :
+`list_parts_without_device`, `place_part`.
+
 ## Import et export
 
 - **CSV** (séparé par `;`, noms d'en-tête) et **JSON**, import et export.

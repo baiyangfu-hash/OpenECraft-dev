@@ -71,7 +71,6 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("page", Kind::Str, tr_const!("Page of the target: full (default) or local (number within the section if both pages are in the same section)")),
             optional("interruptions", Kind::Str, tr_const!("Interruption points refer to: all (default), star, pairs or chain")),
             optional("interruption_text", Kind::Str, tr_const!("Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}")),
-            optional("module_text", Kind::Str, tr_const!("Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})")),
             optional("contact_image", Kind::Bool, tr_const!("Draw the contact image of coils and overload relays (default true)")),
             optional("contact_image_devices", Kind::Bool, tr_const!("Other main functions (motor protection switches, circuit breakers …) draw a contact image of their auxiliary contacts too (default false)")),
             optional_values("contact_image_place", tr_const!("Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)"), &ContactImagePlace::PROJECT_KEYS),
@@ -207,7 +206,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "delete_page",
-        help: tr_const!("Deletes a page"),
+        help: tr_const!("Deletes a page; with the first page of a report also the pages the report continues on"),
         params: &[PAGE],
         run: delete_page,
     },
@@ -823,9 +822,6 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = a.str("interruption_text") {
             x.interruption_text = if v.trim().is_empty() { DEFAULT_INTERRUPTION_TEXT.to_string() } else { v.to_string() };
         }
-        if let Some(v) = a.str("module_text") {
-            x.module_text = if v.trim().is_empty() { DEFAULT_MODULE_TEXT.to_string() } else { v.to_string() };
-        }
         let structure = match x.structure {
             XrefStructure::Different => "different",
             XrefStructure::Always => "always",
@@ -842,7 +838,7 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             InterruptionMode::Chain => "chain",
         };
         let f = &x.format;
-        Ok(json!({ "parentheses": f.parentheses, "row_first": f.row_first, "omit_same_page": f.omit_same_page, "differing_aspects": f.differing_aspects, "prefixes": f.prefixes, "prefix": x.prefix, "separator": x.separator, "row": x.row, "row_separator": x.effective_row_separator(), "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "module_text": x.module_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "no_references": x.unreferred.iter().map(|(a, b)| format!("{a}>{b}")).collect::<Vec<_>>().join(","), "first_only": x.first_only }))
+        Ok(json!({ "parentheses": f.parentheses, "row_first": f.row_first, "omit_same_page": f.omit_same_page, "differing_aspects": f.differing_aspects, "prefixes": f.prefixes, "prefix": x.prefix, "separator": x.separator, "row": x.row, "row_separator": x.effective_row_separator(), "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "no_references": x.unreferred.iter().map(|(a, b)| format!("{a}>{b}")).collect::<Vec<_>>().join(","), "first_only": x.first_only }))
     })
 }
 
@@ -921,8 +917,43 @@ fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if out_in_subproject(prj, i).is_some() {
         return Err(openecraft_core::model::released::Refusal::of(prj, [prj.pages[i].id]).refuse());
     }
-    let pg = ctx.edit(|p| ops::delete_page(p, i).map_err(|e| tr(e).to_string()))?;
-    Ok(json!({ "deleted": pg.name }))
+    let more = continuation(prj, i);
+    if let Some(id) = more.iter().find(|id| prj.pages.iter().position(|p| p.id == **id).is_some_and(|k| out_in_subproject(prj, k).is_some())) {
+        return Err(openecraft_core::model::released::Refusal::of(prj, [*id]).refuse());
+    }
+    let (page, continued) = ctx.edit(|p| {
+        let delete = |p: &mut Project, k: usize| ops::delete_page(p, k).map_err(|e| tr(e).to_string());
+        let mut names = Vec::new();
+        for id in &more {
+            if let Some(k) = p.pages.iter().position(|page| page.id == *id) {
+                names.push(delete(p, k)?.name);
+            }
+        }
+        let i = page_index(p, a.req("page"))?;
+        let page = delete(p, i)?;
+        // A block that follows the project would make its pages again.
+        let block = page.report.as_ref().and_then(|r| p.report_blocks.iter().position(|b| b.auto && r.is_of(b)));
+        if let Some(k) = block {
+            if !p.pages.iter().any(|page| page.report.as_ref().is_some_and(|r| r.is_of(&p.report_blocks[k]))) {
+                p.report_blocks.remove(k);
+            }
+        }
+        Ok::<_, String>((page, names))
+    })?;
+    let mut out = json!({ "deleted": page.name });
+    if !continued.is_empty() {
+        out["continuation_pages"] = json!(continued);
+    }
+    Ok(out)
+}
+
+/// The ids of the pages the report of page `i` continues on, when it is the first of them. Pages output from
+/// another project belong to no block here.
+fn continuation(prj: &Project, i: usize) -> Vec<u64> {
+    let own = |r: &openecraft_core::report_blocks::ReportPart| !r.block.is_empty() && (r.held || r.frozen.is_none());
+    let Some(first) = prj.pages[i].report.as_ref().filter(|r| own(r) && r.first == 0) else { return Vec::new() };
+    let follows = |r: &openecraft_core::report_blocks::ReportPart| own(r) && r.block_id == first.block_id && r.block == first.block && r.group == first.group && r.first > 0;
+    prj.pages.iter().filter(|page| page.report.as_ref().is_some_and(follows)).map(|page| page.id).collect()
 }
 
 fn page_type_json(t: &page_types::PageType) -> Value {
