@@ -145,6 +145,10 @@ impl Engine {
         // A comparison of the whole project costs as much as a copy; the pages-only one must not.
         let snapshot = pages.is_none().then(|| self.prj.clone());
         self.run(&txn)?;
+        // The pages that are as in `working` now are shared with it: this comparison and those of later steps skip them.
+        let named = pages.map(|pages| pages.iter().copied().collect::<std::collections::HashSet<u64>>());
+        let share = |prj: &mut Project| stats::read(prj.pages.share(&working.pages, |id| named.as_ref().is_none_or(|n| n.contains(&id))));
+        share(&mut self.prj);
         let beyond = match pages {
             Some(pages) => ctx::diff_pages_with(&self.prj, working, pages, tags),
             None => diff(&self.prj, working),
@@ -158,6 +162,9 @@ impl Engine {
                 None => _ = self.prj.apply_step(&txn.ops.iter().rev().map(Op::inverse).collect::<Vec<_>>()),
             }
             return Err(e);
+        }
+        if !beyond.is_empty() {
+            share(&mut self.prj);
         }
         txn.ops.extend(beyond);
         Ok((!txn.ops.is_empty()).then(|| self.record(txn)))

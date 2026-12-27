@@ -465,3 +465,216 @@ fn foreign_keys_changed_by_an_edit_become_key_ops() {
     ops.iter().rev().for_each(|o| o.inverse().apply(&mut back).unwrap());
     assert_eq!(back, before);
 }
+
+/// `prj` with every page a copy of its own, so that a comparison has to read them all.
+fn apart(prj: &Project) -> Project {
+    Project { pages: prj.pages.iter().cloned().collect(), ..prj.clone() }
+}
+
+/// How many pages `a` and `b` do not share.
+fn copied(a: &Project, b: &Project) -> usize {
+    a.pages.as_arcs().iter().zip(b.pages.as_arcs()).filter(|(a, b)| !std::sync::Arc::ptr_eq(a, b)).count()
+}
+
+/// Edits of one page, of all, of the list of pages and of what lies beside it, some of which copy pages they leave as they were.
+const EDITS: [(&str, fn(&mut Project)); 9] = [
+    ("change", |p| p.pages[2].description.push('x')),
+    ("change by a walk that copies every page", |p| p.pages.iter_mut().enumerate().filter(|(i, _)| *i == 3).for_each(|(_, pg)| pg.description.push('y'))),
+    ("delete", |p| _ = p.pages.remove(4)),
+    ("move", |p| {
+        let pg = p.pages.remove(1);
+        p.pages.insert(6, pg);
+    }),
+    ("duplicate", |p| _ = openecraft_core::transfer::duplicate_pages(p, &[5], None).unwrap()),
+    ("a symbol with a tag and its device", |p| {
+        let i = p.pages.iter().position(|pg| !pg.symbols.is_empty()).unwrap();
+        p.pages[i].symbols[0].set_tag("-Q77");
+        p.sync_device_ids();
+    }),
+    ("rename", |p| {
+        let tag = p.pages.iter().flat_map(|pg| &pg.symbols).map(|s| s.tag.clone()).find(|t| p.names.contains_key(t.as_str()) && t != "-Q77").unwrap();
+        openecraft_core::ops::rename_device(p, &tag, "-Q88");
+    }),
+    ("every page", |p| p.pages.iter_mut().for_each(|pg| pg.scale += 1.0)),
+    ("beside the pages", |p| p.wire_colors = !p.wire_colors),
+];
+
+/// What a page shares with the state before changes how much an edit costs, never what it records or what undo gives back.
+#[test]
+fn shared_pages_change_no_step_and_no_undo() {
+    use openecraft_core::history::History;
+    // The project before every edit shared, or with pages of its own; the steps known to hold their ops, or compared whole.
+    for (own, known) in [(false, false), (false, true), (true, false), (true, true)] {
+        let mut prj = openecraft_core::sample::bench_project(12, 1);
+        prj.sync_device_ids();
+        let mut h = History::new(&prj);
+        let mut states = vec![prj.clone()];
+        for round in 0..2 {
+            for (name, f) in EDITS {
+                if own {
+                    prj = apart(&prj);
+                }
+                let before = prj.clone();
+                let mut ctx = Ctx::new(&mut prj);
+                ctx.edit(|p| {
+                    f(p);
+                    Ok(())
+                })
+                .unwrap_or_else(|e| panic!("{name}: {e}"));
+                let ops = ctx.into_ops();
+                let mut wanted = before.clone();
+                f(&mut wanted);
+                assert_eq!(prj, wanted, "{name}");
+                let typed: Vec<Op> = diff(&apart(&before), &apart(&wanted)).into_iter().map(Op::Typed).collect();
+                assert_eq!(ops, typed, "{name} in round {round}: the ops of a comparison that reads every page");
+                h.set_known(known);
+                assert!(h.track_ops(&prj, ops, name), "{name}");
+                assert_eq!(h.committed(), &prj, "{name}");
+                assert_eq!(h.committed().clone().bound_ids(), prj.clone().bound_ids(), "{name}");
+                states.push(prj.clone());
+            }
+        }
+        for _ in 0..2 {
+            for state in states.iter().rev().skip(1) {
+                assert_eq!(h.undo(&mut prj), None);
+                assert_eq!(&prj, state);
+                assert_eq!(prj.clone().bound_ids(), state.clone().bound_ids());
+            }
+            assert!(!h.can_undo());
+            for state in &states[1..] {
+                assert_eq!(h.redo(&mut prj), None);
+                assert_eq!(&prj, state);
+                assert_eq!(prj.clone().bound_ids(), state.clone().bound_ids());
+            }
+            assert!(!h.can_redo());
+        }
+    }
+}
+
+/// An edit reads the page it changed, however many the project has and however many were changed before it.
+#[test]
+fn an_edit_reads_the_pages_it_changed_only() {
+    use openecraft_core::history::History;
+    let read = |pages: usize| {
+        let mut prj = openecraft_core::sample::bench_project(pages, 1);
+        prj.sync_device_ids();
+        let mut h = History::new(&prj);
+        let mut most = 0;
+        for i in 0..60 {
+            stats::reset();
+            let mut ctx = Ctx::new(&mut prj);
+            ctx.edit(|p| {
+                p.pages[i * 7 % pages].description = format!("edit {i}");
+                Ok(())
+            })
+            .unwrap();
+            let ops = ctx.into_ops();
+            // Without the claim of `set_known`: the project is compared whole.
+            assert!(h.track_ops(&prj, ops, "edit"));
+            let counts = stats::counts();
+            assert!(counts.pages_compared >= pages, "every page is looked at: {counts:?}");
+            most = most.max(counts.pages_read);
+            assert_eq!(copied(h.committed(), &prj), 0, "the step leaves no page apart");
+        }
+        most
+    };
+    let (small, large) = (read(20), read(200));
+    assert_eq!(small, large);
+    assert!((1..=6).contains(&large), "{large} pages read");
+}
+
+/// A function that walks all pages to change one copies them all: they are shared again after the edit.
+#[test]
+fn an_edit_that_walks_every_page_leaves_those_it_did_not_change_shared() {
+    let (mut prj, at) = large();
+    let before = prj.clone();
+    let mut ctx = Ctx::new(&mut prj);
+    ctx.edit(|p| {
+        p.pages.iter_mut().enumerate().for_each(|(i, pg)| if i == at { pg.description.push('x') });
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(ctx.ops().len(), 1);
+    assert_eq!(copied(&before, &prj), 1);
+}
+
+/// A page read from a file may hold a value that is not a number, which is not `==` to itself. A step that leaves the page
+/// alone is no change of it; one that changes the page is refused, as its undo would not find the page as it was.
+#[test]
+fn a_page_with_a_value_that_is_no_number_refuses_its_own_edits_only() {
+    use openecraft_core::history::History;
+    let (mut prj, at) = large();
+    prj.sync_device_ids();
+    let odd = prj.pages.iter().rposition(|pg| !pg.symbols.is_empty()).unwrap();
+    assert_ne!(odd, at);
+    prj.pages[odd].symbols[0].pos.x = f32::NAN;
+    let mut h = History::new(&prj);
+    let tags = |prj: &Project| (prj.pages[at].symbols[0].tag.clone(), prj.names.contains_key("-Q77"));
+    let before = tags(&prj);
+    let mut ctx = Ctx::new(&mut prj);
+    ctx.edit(|p| {
+        p.pages[at].symbols[0].set_tag("-Q77");
+        p.sync_device_ids();
+        Ok(())
+    })
+    .unwrap();
+    let ops = ctx.into_ops();
+    assert!(h.track_ops(&prj, ops, "tag"));
+    let after = tags(&prj);
+    assert_eq!(after, ("-Q77".to_string(), true));
+    for _ in 0..2 {
+        h.undo(&mut prj);
+        assert_eq!(tags(&prj), before);
+        h.redo(&mut prj);
+        assert_eq!(tags(&prj), after);
+    }
+    assert!(prj.pages[odd].symbols[0].pos.x.is_nan());
+    let mut ctx = Ctx::new(&mut prj);
+    let refused = ctx.edit(|p| {
+        p.pages[odd].description = "changed".into();
+        Ok(())
+    });
+    assert!(refused.is_err() && ctx.ops().is_empty());
+    assert_ne!(prj.pages[odd].description, "changed");
+}
+
+/// Old projects may hold an id twice: what cannot be told apart is refused, and a step that gives it takes back whole.
+#[test]
+fn pages_with_one_id_are_refused_by_an_edit_and_undone_whole() {
+    use openecraft_core::history::History;
+    let mut prj = project();
+    let before = prj.clone();
+    let twin = |p: &mut Project| {
+        let mut pg = p.pages[1].clone();
+        pg.description = "twin".into();
+        p.pages.push(pg);
+    };
+    let mut ctx = Ctx::new(&mut prj);
+    assert!(ctx
+        .edit(|p| {
+            twin(p);
+            Ok(())
+        })
+        .is_err());
+    assert!(ctx.ops().is_empty());
+    assert_eq!(prj, before);
+    // Written by another way, the history compares it whole; a further change of either of the two is found.
+    let mut h = History::new(&prj);
+    twin(&mut prj);
+    assert!(h.track_ops(&prj, Vec::new(), "twin"));
+    let twins = prj.clone();
+    prj.pages[3].description = "second".into();
+    assert!(h.track_ops(&prj, Vec::new(), "second"));
+    assert_eq!(h.committed(), &prj);
+    let second = prj.clone();
+    for _ in 0..2 {
+        for state in [&twins, &before] {
+            h.undo(&mut prj);
+            assert_eq!(&prj, state);
+        }
+        for state in [&twins, &second] {
+            h.redo(&mut prj);
+            assert_eq!(&prj, state);
+        }
+    }
+}

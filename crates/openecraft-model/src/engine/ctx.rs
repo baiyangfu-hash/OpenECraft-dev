@@ -138,6 +138,8 @@ impl<'a> Ctx<'a> {
         stats::cloned_project();
         let mut after = self.prj.clone();
         let result = f(&mut after)?;
+        // A walk of `f` may have copied pages it left as they were: they are the shared ones again.
+        stats::read(after.pages.share(&self.prj.pages, |_| true));
         let typed = diff(self.prj, &after);
         if typed.iter().any(TypedOp::is_whole_objects) {
             return Err(openecraft_i18n::tr("The change gives objects ids that repeat").into());
@@ -264,11 +266,12 @@ impl<'a> Ctx<'a> {
 pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
     let mut ops = Vec::new();
     stats::compared(before.pages.len().min(after.pages.len()));
-    if before.pages != after.pages || before.devices != after.devices || before.names != after.names || before.parts != after.parts {
+    let pages_differ = !same_pages(&before.pages, &after.pages);
+    if pages_differ || before.devices != after.devices || before.names != after.names || before.parts != after.parts {
         ops = object_ops(before, after).unwrap_or_else(|| {
             let mut whole = Vec::new();
             let field = |b: FieldValue, a: FieldValue| TypedOp::SetField { before: std::sync::Arc::new(b), after: std::sync::Arc::new(a) };
-            if before.pages != after.pages {
+            if pages_differ {
                 whole.push(field(FieldValue::pages(before.pages.clone()), FieldValue::pages(after.pages.clone())));
             }
             if before.devices != after.devices {
@@ -288,6 +291,19 @@ pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
         ops.extend(super::op::rebinds(before, after, &ops));
     }
     ops
+}
+
+/// Whether nothing changed from page `a` to page `b`: a page both sides share did not, whatever it holds (a value that is
+/// not a number is not `==` to itself, but no step wrote it), and is not read.
+fn same_page(a: &Page, b: &Page) -> bool {
+    std::ptr::eq(a, b) || {
+        stats::read(1);
+        a == b
+    }
+}
+
+fn same_pages(a: &PageList, b: &PageList) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same_page(a, b))
 }
 
 /// [`diff`] for a step that is known to have changed the pages `pages`, and beside the pages,
@@ -364,7 +380,7 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
     for pg in &before.pages {
         let Some(now) = now_of.get(&pg.id).copied() else { continue };
         stats::compared(1);
-        if now != pg {
+        if !same_page(pg, now) {
             page_change(pg, now, [&mut deletes, &mut creates, &mut moves, &mut changes])?;
             touched.push(pg);
         }
@@ -423,7 +439,7 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
         };
         ids_ok && check.pages.len() == touched.len() && check.pages.iter().all(|pg| now_of.get(&pg.id).is_some_and(|now| *now == pg))
     } else {
-        check.pages == after.pages
+        same_pages(&check.pages, &after.pages)
     };
     (pages_ok && check.devices == after.devices && check.names == after.names && check.parts == after.parts).then_some(ops)
 }
@@ -480,7 +496,7 @@ fn page_set_ops_of(was: &HashMap<u64, &Page>, now: &HashMap<u64, &Page>, ids: &[
     for id in &distinct {
         let (Some(pg), Some(now)) = (was.get(id).copied(), now.get(id).copied()) else { return None };
         stats::compared(1);
-        if pg != now {
+        if !same_page(pg, now) {
             page_change(pg, now, [&mut deletes, &mut creates, &mut moves, &mut changes])?;
             touched.push((pg, now));
         }

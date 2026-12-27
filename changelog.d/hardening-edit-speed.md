@@ -1,0 +1,1 @@
+- **Faster edits in large projects:** finding out what an edit changed no longer reads every page of the project, only the pages that changed. The panes and commands that change a project as a whole gain most.
