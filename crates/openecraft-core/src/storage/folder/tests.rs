@@ -273,7 +273,8 @@ fn a_save_stopped_by_a_crash_is_finished_or_never_happened() {
     // Stopped after the journal: the save is finished by the next access, also
     // when some files had taken their places already.
     stage();
-    let journal = Journal { index: "p.oecp".into(), new: false, write: changed.iter().map(|name| name.to_string()).collect(), remove: gone.clone() };
+    // As an earlier version writes it, without hashes.
+    let journal = Journal { index: "p.oecp".into(), write: changed.iter().map(|name| name.to_string()).collect(), remove: gone.clone(), ..Default::default() };
     std::fs::write(dir.join(JOURNAL), serde_json::to_vec(&journal).unwrap()).unwrap();
     let first = file_path(&dir, &index, changed[0]);
     std::fs::rename(tmp_path(&first), &first).unwrap();
@@ -330,58 +331,99 @@ fn a_save_flushes_its_files_before_the_step_that_needs_them() {
     assert_eq!(save_tracked_in(&fs, &index, &new, &mut tracked).unwrap().changed, 1);
     let calls = fs.calls();
     let placed = calls.iter().position(|call| matches!(call, Call::Rename(..))).unwrap();
-    assert!(unflushed(&calls[..placed]).iter().all(|open| open == dir) && unflushed(&calls).is_empty());
+    // The folders hold the name it was written under, which is about to go.
+    let open = unflushed(&calls[..placed]);
+    assert!(open.iter().all(|open| *open == dir || *open == dir.join("pages")) && unflushed(&calls).is_empty(), "{open:?}");
 }
 
-/// Files in memory whose file `.1` is held by another program: neither renamed over nor removed.
-#[derive(Debug)]
-struct Held(fsys::MemoryFs, std::sync::Mutex<String>);
+/// How a [`Faulty`] file system ends.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum End {
+    /// No change is made any more; the write under way is made in half.
+    Crash,
+    /// Nothing is written any more, files are still renamed and removed.
+    Full,
+}
 
-impl Held {
-    fn free(&self, path: &Path) -> std::io::Result<()> {
-        let held = self.1.lock().unwrap();
-        if !held.is_empty() && path.ends_with(&*held) { Err(std::io::ErrorKind::PermissionDenied.into()) } else { Ok(()) }
+/// Files in memory: the file `held` is neither renamed over nor removed (`busy`: held for a moment only, as the system
+/// tells it), and after `left` changes the end comes.
+#[derive(Debug)]
+struct Faulty {
+    fs: fsys::MemoryFs,
+    held: std::sync::Mutex<String>,
+    busy: bool,
+    left: std::sync::Mutex<Option<(usize, End)>>,
+}
+
+impl Faulty {
+    fn new() -> Faulty {
+        Faulty { fs: fsys::MemoryFs::new(), held: Default::default(), busy: false, left: Default::default() }
+    }
+
+    fn hold(&self, name: &str) {
+        *self.held.lock().unwrap() = name.into();
+    }
+
+    fn end_after(&self, end: Option<(usize, End)>) {
+        *self.left.lock().unwrap() = end;
+    }
+
+    /// Whether a change may be made; `write`: it needs room.
+    fn go(&self, path: &Path, write: bool) -> std::io::Result<()> {
+        let held = self.held.lock().unwrap();
+        if !write && !held.is_empty() && path.to_string_lossy().ends_with(&*held) {
+            return Err(if self.busy { std::io::ErrorKind::ResourceBusy } else { std::io::ErrorKind::PermissionDenied }.into());
+        }
+        match &mut *self.left.lock().unwrap() {
+            Some((0, End::Crash)) => Err(std::io::Error::other("stopped")),
+            Some((0, End::Full)) if write => Err(std::io::ErrorKind::StorageFull.into()),
+            Some((left, _)) => {
+                *left = left.saturating_sub(1);
+                Ok(())
+            }
+            None => Ok(()),
+        }
     }
 }
 
-impl FileSystem for Held {
+impl FileSystem for Faulty {
     fn read(&self, path: &Path) -> std::io::Result<Vec<u8>> {
-        self.0.read(path)
+        self.fs.read(path)
     }
     fn write(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-        self.0.write(path, bytes)
+        self.go(path, true).inspect_err(|_| _ = self.fs.write(path, &bytes[..bytes.len() / 2])).and_then(|()| self.fs.write(path, bytes))
     }
     fn create_new(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-        self.0.create_new(path, bytes)
+        self.go(path, true).and_then(|()| self.fs.create_new(path, bytes))
     }
     fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
-        self.free(to).and_then(|()| self.0.rename(from, to))
+        self.go(to, false).and_then(|()| self.fs.rename(from, to))
     }
     fn remove_file(&self, path: &Path) -> std::io::Result<()> {
-        self.free(path).and_then(|()| self.0.remove_file(path))
+        self.go(path, false).and_then(|()| self.fs.remove_file(path))
     }
     fn remove_dir(&self, path: &Path) -> std::io::Result<()> {
-        self.0.remove_dir(path)
+        self.fs.remove_dir(path)
     }
     fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
-        self.0.create_dir_all(path)
+        self.fs.create_dir_all(path)
     }
     fn list(&self, dir: &Path) -> std::io::Result<Vec<fsys::Entry>> {
-        self.0.list(dir)
+        self.fs.list(dir)
     }
     fn stat(&self, path: &Path) -> std::io::Result<fsys::Stat> {
-        self.0.stat(path)
+        self.fs.stat(path)
     }
     fn flush(&self, path: &Path) -> std::io::Result<()> {
-        self.0.flush(path)
+        self.fs.flush(path)
     }
     fn canonicalize(&self, path: &Path) -> std::io::Result<PathBuf> {
-        self.0.canonicalize(path)
+        self.fs.canonicalize(path)
     }
 }
 
-#[test]
-fn a_save_taken_back_is_not_finished_by_a_later_access() {
+/// A project and one with a page changed, added and removed.
+fn old_and_new() -> (Project, Project, u64) {
     let old = with_document();
     let mut new = old.clone();
     new.info.name = "New".into();
@@ -389,26 +431,102 @@ fn a_save_taken_back_is_not_finished_by_a_later_access() {
     let id = new.new_id();
     new.pages.push(Page::new(id, "9", "Added", PageKind::Schematic));
     let gone = new.pages.remove(1).id;
-    for held in [format!("pages/{}.json", new.pages[0].id), format!("pages/{gone}.json"), "p.oecp".into()] {
-        for take in [false, true] {
-            let (fs, index) = (Held(fsys::MemoryFs::new(), Default::default()), Path::new("/data/p.oecp"));
-            write_in(&fs, index, &split(&old).unwrap()).unwrap();
-            *fs.1.lock().unwrap() = held.clone();
-            let mut tracked = None;
-            assert!(save_tracked_in(&fs, index, &new, &mut tracked).is_err(), "{held}");
-            assert!(fs.exists(Path::new("/data").join(JOURNAL).as_path()), "{held}: recorded");
-            if take {
-                take_back(&fs, index, &old).unwrap();
+    (old, new, gone)
+}
+
+/// A save, then an open that finishes it, then a save of a third state, each stopped after any number of changes, with
+/// nothing, a page, a removed page or the index held: opened again the project is that of one save, never a mix, and
+/// a save that counted as made is never lost.
+#[test]
+fn a_save_stopped_at_any_step_leaves_the_project_of_one_save() {
+    let (old, new, gone) = old_and_new();
+    let mut third = new.clone();
+    third.info.name = "Third".into();
+    third.pages[0].description = "Third".into();
+    third.pages[1].description = "Third".into();
+    let index = Path::new("/data/p.oecp");
+    let before = split(&old).unwrap();
+    let states = [&old, &new, &third].map(|prj| split(prj).unwrap());
+    let (mut mixed, mut recorded) = (Vec::new(), 0);
+    for held in [String::new(), format!("pages/{}.json", new.pages[0].id), format!("pages/{gone}.json"), "p.oecp".into()] {
+        for end in [End::Crash, End::Full] {
+            // 0: the save itself is stopped; 1: the open after it; 2: the next save.
+            for stopped in 0..3 {
+                for left in 0..60 {
+                    let fs = Faulty::new();
+                    write_in(&fs, index, &before).unwrap();
+                    fs.hold(&held);
+                    let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+                    let stop = |at: usize| fs.end_after((at == stopped).then_some((left, end)));
+                    stop(0);
+                    // The oldest state that may be left.
+                    let mut least = 0;
+                    if save_tracked_in(&fs, index, &new, &mut tracked).is_ok() {
+                        least = 1;
+                        recorded += usize::from(tracked.as_ref().unwrap().pending().is_some());
+                    }
+                    stop(1);
+                    let _ = open_in(&fs, index);
+                    stop(2);
+                    if stopped == 2 && save_tracked_in(&fs, index, &third, &mut tracked).is_ok() {
+                        least = 2;
+                    }
+                    fs.end_after(None);
+                    fs.hold("");
+                    let read = read_in(&fs, index);
+                    if !read.as_ref().is_ok_and(|files| states[least..].contains(files)) {
+                        mixed.push(format!("held '{held}', {end:?} after {left} changes of part {stopped}: {:?}", read.map(|files| files.len())));
+                    }
+                }
             }
-            // The other program lets the file go; the next start reads the project.
-            fs.1.lock().unwrap().clear();
-            let (read, _) = open_in(&fs, index).unwrap();
-            assert!(read == if take { old.clone() } else { new.clone() }, "{held}, taken back: {take}");
-            assert!(!fs.exists(Path::new("/data").join(JOURNAL).as_path()));
-            let files = if take { split(&old) } else { split(&new) }.unwrap();
-            assert!(read_in(&fs, index).unwrap() == files, "{held}, taken back: {take}");
         }
     }
+    assert!(mixed.is_empty(), "{} mixed: {:#?}", mixed.len(), &mixed[..mixed.len().min(5)]);
+    assert!(recorded > 100, "{recorded}");
+}
+
+#[test]
+fn a_recorded_save_whose_files_are_lost_is_given_up_or_refused() {
+    let (old, new, _) = old_and_new();
+    let index = Path::new("/data/p.oecp");
+    // No file took its place yet: the save never was. One did: the folder is of two states.
+    for begun in [false, true] {
+        let fs = Faulty::new();
+        write_in(&fs, index, &split(&old).unwrap()).unwrap();
+        // The journal is written, then the program stops.
+        fs.hold(if begun { "p.oecp" } else { ".json" });
+        assert!(save_tracked_in(&fs, index, &new, &mut Some(open_tracked_in(&fs, index).unwrap().2)).is_ok());
+        fs.hold("");
+        for file in fs.fs.files().into_iter().filter(|file| file.extension().is_some_and(|e| e == "tmp")) {
+            fs.fs.remove_file(&file).unwrap();
+        }
+        match open_in(&fs, index) {
+            Ok((read, _)) => assert!(!begun && read == old),
+            Err(e) => assert!(begun && e.contains("two states"), "{e}"),
+        }
+    }
+}
+
+#[test]
+fn a_save_waits_once_for_all_files_held() {
+    let mut old = with_document();
+    for i in 0..40 {
+        let id = old.new_id();
+        old.pages.push(Page::new(id, &format!("p{i}"), "", PageKind::Schematic));
+    }
+    let mut new = old.clone();
+    for i in 0..new.pages.len() {
+        new.pages[i].description = "New".into();
+    }
+    let (fs, index) = (Faulty { busy: true, ..Faulty::new() }, Path::new("/data/p.oecp"));
+    write_in(&fs, index, &split(&old).unwrap()).unwrap();
+    fs.hold(".json");
+    let start = std::time::Instant::now();
+    let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+    save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+    assert!(tracked.unwrap().pending().is_some());
+    // 0.6 s in all, not for each of the 40 files.
+    assert!(start.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(4)), "{:?}", start.elapsed());
 }
 
 #[test]

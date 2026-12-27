@@ -120,7 +120,7 @@ impl Stopped {
         if !self.journaled {
             return self.error;
         }
-        tr_fmt!("{}. The save is recorded and is finished when the project is next opened or saved: close the other program that uses the file first", self.error)
+        crate::storage::folder::recorded(&self.error)
     }
 }
 

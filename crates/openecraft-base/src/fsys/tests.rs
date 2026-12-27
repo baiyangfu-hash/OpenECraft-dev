@@ -575,6 +575,47 @@ fn a_file_whose_owner_or_place_cannot_be_kept_is_written_in_place() {
     _ = std::fs::remove_dir_all(dir);
 }
 
+#[test]
+fn two_programs_that_write_a_file_in_place_never_mix_their_content() {
+    let (dir, file) = user_file("native-save-both");
+    let contents = [vec![b'a'; 3_000_000], vec![b'b'; 2_000_000]];
+    for _ in 0..15 {
+        std::thread::scope(|scope| {
+            for content in &contents {
+                scope.spawn(|| save_with(&file, content, |_, _| Err(ErrorKind::PermissionDenied.into()), rename_held).unwrap());
+            }
+        });
+        let now = std::fs::read(&file).unwrap();
+        assert!(contents.contains(&now), "{} bytes of neither", now.len());
+        assert_eq!(names(&dir), ["Plant.oec"]);
+    }
+    _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn content_that_does_not_reach_its_file_is_kept_under_a_name_people_find() {
+    let (dir, file) = user_file("native-save-copy");
+    let held = std::fs::File::open(&file).unwrap();
+    held.lock().unwrap();
+    for n in 1..3 {
+        let error = save_with(&file, b"new", |_, _| Err(ErrorKind::PermissionDenied.into()), rename_held).unwrap_err().to_string();
+        assert!(error.contains(&format!("Plant.oec.unsaved-copy-{n}")), "{error}");
+    }
+    assert_eq!(std::fs::read(&file).unwrap(), b"old");
+    let copies = unsaved_copies(&file);
+    assert_eq!(copies, [dir.join("Plant.oec.unsaved-copy-1"), dir.join("Plant.oec.unsaved-copy-2")]);
+    assert_eq!(std::fs::read(&copies[0]).unwrap(), b"new");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        // The group reads the copy as it reads the file; others do not.
+        let mode = std::fs::metadata(&file).unwrap().permissions().mode();
+        assert_eq!(std::fs::metadata(&copies[0]).unwrap().permissions().mode() & 0o777, 0o600 | mode & 0o070);
+    }
+    drop(held);
+    _ = std::fs::remove_dir_all(dir);
+}
+
 #[cfg(unix)]
 #[test]
 fn a_saved_file_keeps_its_owner_and_group() {

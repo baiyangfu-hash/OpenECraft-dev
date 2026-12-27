@@ -77,7 +77,8 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   neueres Dateiformat haben, wird beim Start übersprungen: Der Server lässt seine Dateien, wie sie
   sind, hält seinen Namen belegt, schreibt den Grund in sein Protokoll und stellt die anderen
   Projekte bereit. Administratoren sehen die Namen und die Gründe in der *Übersicht* der Webseite. Stellen Sie
-  die Dateien aus einer Sicherung wieder her und starten Sie den Server neu. Kann
+  die Dateien aus einer Sicherung wieder her: Der Server versucht ein übersprungenes Projekt nach
+  10 Sekunden erneut, dann in wachsenden Abständen bis zu 10 Minuten, und bei jedem Start. Kann
   `folders.json` nicht gelesen werden, liegen alle Projekte auf der obersten Ebene, und der Server
   lehnt Änderungen der Ordner ab, bis die Datei wiederhergestellt oder entfernt und der Server
   neu gestartet ist; die Zugriffsrechte bleiben, wie sie sind.

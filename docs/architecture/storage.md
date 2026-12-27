@@ -912,14 +912,18 @@ The other ways to write a project:
 - **A new project folder** (also one unpacked from an archive) gets its files one by one; they and their folders are
   flushed before the manifest is written, which makes it a project: a crash leaves a folder that is no project yet.
 - **A split project** (`.oecp`, also each project of the project server) has a save journal of its own, `.oecp-save`,
-  with the same order of flushes (`storage/folder`). The server flushes the project and its state file before
-  it confirms a save, and takes a save back that failed after its journal, so that a change it refused does not come
-  back with the next start; a crash while it takes one back can leave files of both.
+  with the same order of flushes and the hashes of the files (`storage/folder`). Once the journal is on the disk the save
+  counts: when another program holds a file, the next save or open finishes it, and the project server confirms it. When
+  new files of a recorded save are lost, the save is given up while no file took its place, and the project is refused
+  otherwise: it never opens as a mix.
+- **The revision of a project on the server** is in a state file beside it, written after the project. It names a
+  fingerprint of the files (`Tracked::fingerprint`): files that are not those of the revision, because the state file was
+  not written or another program changed them, get a revision of their own at the next start.
 - **A project file** (`.oec`) and an archive (`.oecz`) are written beside their place, flushed and renamed
   (`fsys::save_file`). A file whose owner or group cannot be given to a new file, or that cannot be renamed over, is
-  written in place, while the new content stays beside it until it is on the disk; a crash then can leave the project
-  file damaged with the new content beside it (`<file>.<16 digits>.tmp`). In a folder that takes no new file it is
-  written in place without that.
+  written in place, one program at a time and read back, while a copy of the new content lies beside it
+  (`<file>.unsaved-copy-<n>`) until it is on the disk. A crash then can leave the project file damaged; the message of an
+  open that fails names the copy. In a folder that lets the user make no file, it is written in place without a copy.
 
 Not flushed: the daily backup of a folder on a local disk, the copies made before an upgrade or a reorganize, the
 revision lines of library items in `history/` and `.cache/`; a power cut can cost the last of them, not the project.

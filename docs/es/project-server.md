@@ -73,7 +73,8 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   archivo más reciente, se omite al iniciar: el servidor deja sus archivos como están, mantiene
   su nombre ocupado, escribe el motivo en su registro y sirve los demás proyectos. Los
   administradores ven los nombres y los motivos en la *Vista general* de la página web. Restaure los archivos
-  desde una copia de seguridad y reinicie el servidor. Si `folders.json` no se puede leer, todos
+  desde una copia de seguridad: el servidor vuelve a intentar un proyecto omitido a los 10 segundos,
+  después a intervalos crecientes de hasta 10 minutos, y en cada inicio. Si `folders.json` no se puede leer, todos
   los proyectos están en el nivel superior y el servidor rechaza los cambios de las carpetas hasta
   que se restaure o se quite el archivo y se reinicie el servidor; los derechos de acceso quedan
   como están.

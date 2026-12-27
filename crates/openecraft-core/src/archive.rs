@@ -139,6 +139,15 @@ fn keep_bytes_in(fs: &dyn crate::fsys::FileSystem, path: &std::path::Path, bytes
     Ok(backup)
 }
 
+/// The error `error` of the project file `path` that cannot be read, with the copies of unsaved content beside it.
+pub fn with_copies(path: &std::path::Path, error: String) -> String {
+    let copies: Vec<String> = crate::fsys::unsaved_copies(path).iter().map(|copy| copy.display().to_string()).collect();
+    if copies.is_empty() {
+        return error;
+    }
+    tr_fmt!("{}. A save was stopped; its content is kept in {}: rename the copy to open it", error, copies.join(", "))
+}
+
 /// Where the original `bytes` of the file `path` of the format `from` are kept:
 /// `<file>.format<N>.bak`, or `<file>.format<N>.<k>.bak` when that holds another file
 /// (`<file>.format2026.12.18.bak` for a dated format).

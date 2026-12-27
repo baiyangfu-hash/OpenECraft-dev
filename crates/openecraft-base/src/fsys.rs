@@ -11,7 +11,7 @@ use std::fmt;
 use std::ops::Bound;
 use std::io::{self, ErrorKind};
 use std::path::{Component, Path, PathBuf};
-use openecraft_i18n::{io_error, tr_fmt};
+use openecraft_i18n::{io_error, tr, tr_fmt};
 use std::hash::{BuildHasher, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -393,8 +393,9 @@ pub fn held(e: &io::Error) -> bool {
 ///
 /// The file keeps its permissions, owner and group. Where they cannot be given to a new file (a file of another user),
 /// or the rename is refused (a folder that lets nobody else remove the file, a single file mounted), the file is written
-/// in place, while the new content stays beside it until that is on the disk. Where the folder takes no new file at all,
-/// it is written in place without that. An access list set on the file itself is not kept by a rename.
+/// in place ([`write_in_place`]), while a copy of the new content lies beside it ([`unsaved_copies`]) until the file is
+/// on the disk. In a folder that lets this user make no file at all, it is written in place without a copy. An access
+/// list set on the file itself is not kept by a rename.
 pub fn save_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
     save_with(path, bytes, give_owner, rename_held)
 }
@@ -409,9 +410,7 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
     if old.is_some() {
         std::fs::OpenOptions::new().write(true).open(path)?;
     }
-    let mut tmp = path.as_os_str().to_owned();
-    tmp.push(format!(".{:016x}.tmp", Native.nonce()));
-    let tmp = PathBuf::from(tmp);
+    let tmp = path.with_file_name(format!(".{:016x}.tmp", Native.nonce()));
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     // Nobody else reads the content of a private file meanwhile.
@@ -421,7 +420,7 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
     }
     let mut file = match options.open(&tmp) {
         Ok(file) => file,
-        Err(e) if old.is_some() && e.kind() != ErrorKind::StorageFull => return write_in_place(path, bytes),
+        Err(e) if old.is_some() && matches!(e.kind(), ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem) => return write_in_place(path, bytes),
         Err(e) => return Err(e),
     };
     let kept = io::Write::write_all(&mut file, bytes).map(|()| old.as_ref().map_or(Ok(()), |old| own(&file, old)));
@@ -434,25 +433,94 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
         }
     };
     if let Err(e) = kept.and_then(|()| rename(&tmp, path)) {
-        if old.is_none() {
+        let Some(old) = old else {
             let _ = std::fs::remove_file(&tmp);
             return Err(e);
-        }
-        // The new content stays beside a file that is written in part.
-        write_in_place(path, bytes).map_err(|e| io::Error::other(tr_fmt!("{}; the new content is kept in {}", io_error(&e), tmp.display())))?;
-        let _ = std::fs::remove_file(&tmp);
+        };
+        let copy = keep_copy(&tmp, path, &old);
+        // Its name too: a power cut while the file is written in part must not take the copy.
+        let _ = Native.flush(parent_of(path));
+        write_in_place(path, bytes).map_err(|e| io::Error::other(tr_fmt!("{}; the new content is kept in {}", io_error(&e), copy.display())))?;
+        let _ = std::fs::remove_file(&copy);
     }
     let _ = Native.flush(parent_of(path));
     Ok(())
 }
 
+/// What the name of a copy of unsaved content adds to that of its file, before a number.
+const UNSAVED: &str = ".unsaved-copy-";
+
+/// The copies of content that did not reach the file `path`, because writing it in place was stopped ([`save_file`]).
+pub fn unsaved_copies(path: &Path) -> Vec<PathBuf> {
+    let path = &written_path(&Native, path);
+    let Some(name) = path.file_name().map(|name| format!("{}{UNSAVED}", name.to_string_lossy())) else { return Vec::new() };
+    let mut copies: Vec<PathBuf> = std::fs::read_dir(parent_of(path)).into_iter().flatten().flatten().filter(|e| e.file_name().to_string_lossy().starts_with(&name)).map(|e| e.path()).collect();
+    copies.sort();
+    copies
+}
+
+/// Gives the new content `tmp` of `path` a name people find, `<file>.unsaved-copy-<n>`, and lets the group of the file
+/// `old` read it where the system allows. Under the name it has when it can get no other.
+fn keep_copy(tmp: &Path, path: &Path, old: &std::fs::Metadata) -> PathBuf {
+    share_with_group(tmp, old);
+    for n in 1..1000 {
+        let mut name = path.file_name().unwrap_or_default().to_owned();
+        name.push(format!("{UNSAVED}{n}"));
+        let copy = path.with_file_name(name);
+        // The empty file takes the name: another program that keeps a copy now gets the next one.
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&copy) {
+            Ok(_) if std::fs::rename(tmp, &copy).is_ok() => return copy,
+            Ok(_) => {
+                let _ = std::fs::remove_file(&copy);
+                break;
+            }
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+            Err(_) => break,
+        }
+    }
+    tmp.to_path_buf()
+}
+
+/// Gives the file `tmp` the group of `old` and that group its rights; others get none.
+#[cfg(unix)]
+fn share_with_group(tmp: &Path, old: &std::fs::Metadata) {
+    use std::os::unix::fs::{chown, MetadataExt, PermissionsExt};
+    let same = || std::fs::metadata(tmp).is_ok_and(|now| now.gid() == old.gid());
+    if same() || chown(tmp, None, Some(old.gid())).is_ok() {
+        let _ = std::fs::set_permissions(tmp, std::fs::Permissions::from_mode(0o600 | old.mode() & 0o070));
+    }
+}
+
+#[cfg(not(unix))]
+fn share_with_group(_: &Path, _: &std::fs::Metadata) {}
+
+/// How often the lock of a file is asked for, 50 ms apart.
+const LOCK_TRIES: u32 = if cfg!(test) { 40 } else { 200 };
+
 /// Writes over the existing file `path` and flushes it. It is cut to its new length last: a full disk refuses less.
+/// One writer at a time: the lock of the operating system is held meanwhile, and as a share may ignore it the file is
+/// read back. An error when it is not what was written.
 fn write_in_place(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    let mut file = std::fs::OpenOptions::new().write(true).open(path)?;
-    io::Write::write_all(&mut file, bytes)?;
+    use io::{Read, Seek, Write};
+    let mut file = std::fs::OpenOptions::new().read(true).write(true).open(path).or_else(|_| std::fs::OpenOptions::new().write(true).open(path))?;
+    // Another save takes a moment; who holds the file longer has it open.
+    for tries in 0.. {
+        match file.try_lock() {
+            Err(std::fs::TryLockError::WouldBlock) if tries < LOCK_TRIES => std::thread::sleep(Duration::from_millis(50)),
+            Err(std::fs::TryLockError::WouldBlock) => return Err(ErrorKind::ResourceBusy.into()),
+            // Held, or a file system without locks.
+            _ => break,
+        }
+    }
+    file.write_all(bytes)?;
     file.set_len(bytes.len() as u64)?;
-    drop(file);
-    Native.flush(path)
+    Native.flush(path)?;
+    let mut now = Vec::new();
+    // A file this user may write but not read cannot be compared.
+    if file.rewind().and_then(|()| file.read_to_end(&mut now)).is_ok() && now != bytes {
+        return Err(io::Error::other(tr("another program wrote the file at the same time")));
+    }
+    Ok(())
 }
 
 /// Gives the new file `file` the owner, group and permissions of `old`; an error when the system refuses one.

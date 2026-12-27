@@ -340,10 +340,10 @@ fn read(path: &std::path::Path, remember: bool) -> Result<(Project, archive::Con
     }
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
     if archive::is_archive(&bytes) {
-        let Loaded { project, conversion, .. } = ArchiveStore::of_bytes(&fsys::native(), path, &bytes)?.load()?;
+        let Loaded { project, conversion, .. } = ArchiveStore::of_bytes(&fsys::native(), path, &bytes).and_then(|store| store.load()).map_err(|e| archive::with_copies(path, e))?;
         return Ok((project, conversion, true));
     }
-    let (project, conversion) = archive::read_project(&bytes)?;
+    let (project, conversion) = archive::read_project(&bytes).map_err(|e| archive::with_copies(path, e))?;
     Ok((project, conversion, false))
 }
 
