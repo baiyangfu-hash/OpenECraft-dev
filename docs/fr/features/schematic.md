@@ -368,6 +368,10 @@ manuel, c'est l'ordre du schéma (*Ordre du schéma* y revient) ; un point plac�
 triés. *Noms* à côté du nom propose les noms utilisés, ceux sans contrepartie d'abord. Commandes :
 `list_interruption_points`, `sort_interruption_points`.
 
+Le volet *Points d'interruption* (*Liaisons › Navigateurs*) liste tous les noms avec leurs points dans l'ordre : ce à quoi chacun renvoie, les
+points sans contrepartie (aussi ces noms seuls), et les mêmes déplacements vers le haut et le bas. Le bouton à côté d'un nom en place un point
+de plus au prochain clic sur la page.
+
 *Source de l'étoile* au même endroit (propriété `function.interruption_star`, commande `set_properties`) fait d'un nom une étoile
 dans tous les modes : sa source renvoie à tous les autres points du nom et ceux-ci renvoient à elle ; les autres noms suivent
 toujours le réglage du projet. Avec plusieurs sources, chacun des autres points renvoie à toutes.
