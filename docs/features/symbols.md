@@ -64,6 +64,13 @@ the wires; one that would take away a connection point with a wire is refused an
 wire. The installation symbol *Socket outlet, 1 to 4 outlets* draws single to quadruple with
 and without USB and IP44 this way. The check *Inputs of symbols* lists inputs without a value.
 
+A symbol of the project can have up to eight drawn **variants**, A to H, with the same connection
+points. In the symbol editor *New variant* copies the one shown as drawn, turned or mirrored; it is
+then changed on its own, and new graphics belong to the variant shown. While a symbol is placed the
+Tab key (changed in *Keyboard shortcuts…*) runs through its variants, and the variant of a placed symbol is a
+field of its properties: tag, designations and wires stay. Commands: `make_symbol_variant` and
+`remove_symbol_variant`.
+
 The project's list of standards decides how the shipped symbols are drawn (command
 `set_standards`, also for symbols alone with `--kind symbol`): with `ch` in front every
 terminal is drawn square, with `nfpa` the coils, contacts, push buttons, switches,

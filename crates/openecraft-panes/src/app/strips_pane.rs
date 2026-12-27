@@ -45,6 +45,8 @@ pub struct StripsOut {
     pub new_strip: bool,
     /// The strip that gets a spare terminal.
     pub spare: Option<String>,
+    /// The strip the dialog Generate terminals opens for.
+    pub generate: Option<String>,
 }
 
 impl StripsPane {
@@ -101,9 +103,19 @@ impl StripsPane {
                         let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(format!("{tag}  ({})", terminals.len())).monospace()), ("strip_nav", tag), |ui| {
                             for t in terminals {
                                 if t.spare {
-                                    let payload = PlacePayload { symbol: "term", tag: tag.clone(), label: t.label.clone(), pins: Vec::new(), stored: 0 };
-                                    if free_entry(ui, ("strip_free", tag, &t.label), payload.clone(), t.title()) {
+                                    let (stored, symbol) = t.stored.unwrap_or((0, "term"));
+                                    let payload = PlacePayload { symbol, tag: tag.clone(), label: t.label.clone(), pins: Vec::new(), stored };
+                                    let entry = free_entry(ui, ("strip_free", tag, &t.label), payload.clone(), t.title());
+                                    if entry.clicked() {
                                         places.place = Some(payload);
+                                    }
+                                    if stored != 0 {
+                                        entry.context_menu(|ui| {
+                                            if ui.button(tr("Delete terminal")).clicked() {
+                                                places.delete = Some(stored);
+                                                ui.close();
+                                            }
+                                        });
                                     }
                                 } else if t.place.is_none() {
                                     ui.weak(t.title());
@@ -115,6 +127,10 @@ impl StripsPane {
                         header.header_response.context_menu(|ui| {
                             if ui.add_enabled(can_add, egui::Button::new(tr("Add a spare terminal"))).clicked() {
                                 out.spare = Some(tag.clone());
+                                ui.close();
+                            }
+                            if ui.add_enabled(can_add, egui::Button::new(tr("Generate terminals…"))).clicked() {
+                                out.generate = Some(tag.clone());
                                 ui.close();
                             }
                         });
@@ -133,7 +149,7 @@ impl StripsPane {
                             for p in pins {
                                 if p.place.is_none() {
                                     let payload = PlacePayload { symbol: "plug_pair", tag: plug.clone(), label: p.label.clone(), pins: Vec::new(), stored: 0 };
-                                    if free_entry(ui, ("plug_free", plug, &p.label), payload.clone(), p.title()) {
+                                    if free_entry(ui, ("plug_free", plug, &p.label), payload.clone(), p.title()).clicked() {
                                         places.place = Some(payload);
                                     }
                                 } else if ui.selectable_label(false, p.title()).clicked() {

@@ -59,8 +59,8 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
         });
     });
     egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("connection_classes").striped(true).num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Class"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Description"), tr("Wires"), ""] {
+        egui::Grid::new("connection_classes").striped(true).num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
+            for h in [tr("Class"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Part"), tr("Description"), tr("Wires"), ""] {
                 ui.label(RichText::new(h).strong());
             }
             ui.end_row();
@@ -71,6 +71,7 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
                 ui.horizontal(|ui| color_field(ui, palette, &mut c.color, "", "", 60.0));
                 ui.add(egui::TextEdit::singleline(&mut c.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
                 ui.add(egui::TextEdit::singleline(&mut c.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
+                ui.add(egui::TextEdit::singleline(&mut c.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.description, 180.0));
                 ui.label(wires.get(c.name.as_str()).copied().unwrap_or(0).to_string());
                 if icons::button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("Its wires take their values from the potential or the project default again")).clicked() {
