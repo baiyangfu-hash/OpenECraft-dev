@@ -2682,6 +2682,7 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
     draw_table(d, t, &TableArea { min: p(area.min.x + 7.0, area.min.y), max: p(area.max.x - 10.0, area.max.y), row_h, placed: false });
 }
 
+#[allow(clippy::too_many_lines)]
 fn draw_table(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, area: &TableArea) {
     let (x0, x1) = (area.min.x, area.max.x);
     let top = area.min.y;
@@ -2740,7 +2741,7 @@ fn draw_table(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, area: &Tabl
         .iter()
         .enumerate()
         // The text of a heading goes across the table.
-        .map(|(ri, row)| if is_heading(ri) { vec![row.first().map(String::clone).into_iter().collect()] } else { (0..t.headers.len()).map(|i| wrap_cell(row.get(i).map(String::as_str).unwrap_or(""), ((chars(i, depth_of(ri)) as f32 / grown(ri, i)) as usize).max(2), 3)).collect() })
+        .map(|(ri, row)| if is_heading(ri) { vec![row.first().cloned().into_iter().collect()] } else { (0..t.headers.len()).map(|i| wrap_cell(row.get(i).map(String::as_str).unwrap_or(""), ((chars(i, depth_of(ri)) as f32 / grown(ri, i)) as usize).max(2), 3)).collect() })
         .collect();
     let line_h = size * text::LINE;
     let heights: Vec<f32> =
