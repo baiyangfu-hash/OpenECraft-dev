@@ -1137,8 +1137,8 @@ Gas flow switch NO	Gasströmungsschalter Schließer	Contrôleur de débit de gaz
 Gateway	Gateway	Passerelle	Puerta de enlace
 Gear ratio	Übersetzung	Rapport de réduction	Relación de transmisión
 General supply	Allgemeinstrom	Services généraux	Servicios comunes
-Generated page	Generierte Seite	Page générée	Página generada
 Generate report blocks that are out of date again after a batch	Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen	Générer à nouveau les blocs de rapports périmés après un lot	Generar de nuevo los bloques de informes desactualizados tras un lote
+Generated page	Generierte Seite	Page générée	Página generada
 Generated page {} is released	Erzeugte Seite {} ist freigegeben	La page générée {} est validée	La página generada {} está liberada
 Generic EtherCAT bus coupler	Generischer EtherCAT-Buskoppler	Coupleur de bus EtherCAT générique	Acoplador de bus EtherCAT genérico
 Generic PLC CPU with EtherCAT master	Generische SPS-CPU mit EtherCAT-Master	CPU d'automate générique avec maître EtherCAT	CPU de PLC genérica con maestro EtherCAT
