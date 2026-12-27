@@ -846,8 +846,8 @@ fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let i = page_index(p, a.req("page"))?;
         let page = delete(p, i)?;
         // A block that follows the project would make its pages again.
-        if let Some(block) = page.report.as_ref().map(|r| r.block.clone()).filter(|b| !b.is_empty()) {
-            if !p.pages.iter().any(|page| page.report.as_ref().is_some_and(|r| r.block == block)) {
+        if let Some(block) = page.report.as_ref().filter(|r| r.is_of(&r.block)).map(|r| r.block.clone()) {
+            if !p.pages.iter().any(|page| page.report.as_ref().is_some_and(|r| r.is_of(&block))) {
                 p.report_blocks.retain(|b| b.name != block || !b.auto);
             }
         }
@@ -860,10 +860,11 @@ fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     Ok(out)
 }
 
-/// The ids of the pages the report of page `i` continues on, when it is the first of them.
+/// The ids of the pages the report of page `i` continues on, when it is the first of them. Pages output from
+/// another project belong to no block here.
 fn continuation(prj: &Project, i: usize) -> Vec<u64> {
-    let Some(first) = prj.pages[i].report.as_ref().filter(|r| !r.block.is_empty() && r.first == 0) else { return Vec::new() };
-    let follows = |r: &openecraft_core::report_blocks::ReportPart| r.block == first.block && r.group == first.group && r.first > 0;
+    let Some(first) = prj.pages[i].report.as_ref().filter(|r| r.is_of(&r.block) && r.first == 0) else { return Vec::new() };
+    let follows = |r: &openecraft_core::report_blocks::ReportPart| r.is_of(&first.block) && r.group == first.group && r.first > 0;
     prj.pages.iter().filter(|page| page.report.as_ref().is_some_and(follows)).map(|page| page.id).collect()
 }
 
