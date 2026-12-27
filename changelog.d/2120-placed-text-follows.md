@@ -1,1 +1,0 @@
-- The text of a property placed at a symbol follows its arrangement again once the arrangement has taken over the settings of the text. It stayed marked as changed at the symbol, so later changes of the arrangement passed it by (#2120).
