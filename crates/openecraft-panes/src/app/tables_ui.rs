@@ -3,6 +3,7 @@
 //! round trip through a spreadsheet.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu;
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use super::remote_ui::kept;
@@ -182,6 +183,7 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
                 }
                 ui.end_row();
                 for r in &rows {
+                    let menu = row_menu::begin(ui, &r.key);
                     let why = |c: usize| kept(sections, |l| l.cell(&session.prj, kind, r, c));
                     ui.horizontal(|ui| {
                         if let Some((page, id)) = r.target {
@@ -218,6 +220,7 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
                         }
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });

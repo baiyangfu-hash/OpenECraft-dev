@@ -12,6 +12,7 @@ use egui::RichText;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_integration::integration::{self, Change, Connector, Direction, Field, Preview, Profile, CONNECTORS};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -275,8 +276,9 @@ fn changes(prj: &Project, st: &mut IntegrationUi, ui: &mut egui::Ui, actions: &m
             }
             ui.end_row();
             for (i, ch) in p.changes.iter().enumerate() {
+                let menu = row_menu::begin(ui, ("change", i));
                 let mut on = imp.checked.contains(&i);
-                if ui.checkbox(&mut on, "").changed() {
+                if ui.checkbox(&mut on, "").offered_switch(tr("Select"), &mut on).changed() {
                     if on {
                         imp.checked.insert(i);
                     } else {
@@ -294,6 +296,7 @@ fn changes(prj: &Project, st: &mut IntegrationUi, ui: &mut egui::Ui, actions: &m
                     ui.label("");
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });
@@ -322,6 +325,7 @@ fn profiles(session: &mut Session, plugins: &Plugins, st: &mut IntegrationUi, ui
     let mut changed: Option<(usize, Profile)> = None;
     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         for (pi, p) in session.prj.integration.profiles.iter().enumerate() {
+            let menu = row_menu::begin(ui, ("profile", pi));
             let title = integration::connector(&p.connector).map(|c| tr(c.title)).unwrap_or_default();
             egui::CollapsingHeader::new(RichText::new(format!("{} – {}", p.name, title)).strong()).id_salt(("integration_profile", pi)).show(ui, |ui| {
                 let accepts: Vec<Field> = integration::connector(&p.connector).map(|c| c.accepts.to_vec()).unwrap_or_default();
@@ -344,10 +348,11 @@ fn profiles(session: &mut Session, plugins: &Plugins, st: &mut IntegrationUi, ui
                 if edited != *p {
                     changed = Some((pi, edited));
                 }
-                if ui.button(tr("Remove profile")).clicked() {
+                if ui.button(tr("Remove profile")).offered(tr("Remove profile")).clicked() {
                     actions.push(Action::RemoveProfile(pi, p.name.clone()));
                 }
             });
+            menu.end(ui);
         }
     });
     let (i, p) = changed?;

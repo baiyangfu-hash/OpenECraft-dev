@@ -6,6 +6,7 @@
 //! `openecraft_session::simulator` and `openecraft_core::simulation`.
 
 use super::*;
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_api::Plugins;
 use openecraft_canvas::simulation::{fault_title, rgb};
 use openecraft_core::model::simulation::{Fault, Step};
@@ -565,6 +566,18 @@ fn simulation_devices(st: &mut SimulationUi, ui: &mut egui::Ui, out: &mut Simula
                     out.jump = row.place;
                 }
                 tag.context_menu(|ui| {
+                    if ui.add_enabled(row.place.is_some(), egui::Button::new(tr("Show"))).clicked() {
+                        out.jump = row.place;
+                    }
+                    if row.operable && ui.button(tr("Operate")).clicked() {
+                        out.operate = Some(row.device);
+                    }
+                if ui.add_enabled(row.place.is_some(), egui::Button::new(tr("Show"))).clicked() {
+                    out.jump = row.place;
+                }
+                if row.operable && ui.button(tr("Operate")).clicked() {
+                    out.operate = Some(row.device);
+                }
                     let blocked = row.motor.then_some(Fault::Blocked);
                     for kind in [Fault::Short, Fault::Open, Fault::Earth].into_iter().chain(blocked) {
                         if ui.selectable_label(row.fault == Some(kind), fault_title(kind)).clicked() {
@@ -578,7 +591,7 @@ fn simulation_devices(st: &mut SimulationUi, ui: &mut egui::Ui, out: &mut Simula
                     }
                 });
                 if row.operable {
-                    if ui.small_button(tr("Operate")).on_hover_text(tr("As a click on the page: a switch changes over, a push button is pressed for a moment")).clicked() {
+                    if ui.small_button(tr("Operate")).on_hover_text(tr("As a click on the page: a switch changes over, a push button is pressed for a moment")).offered(tr("Operate")).clicked() {
                         out.operate = Some(row.device);
                     }
                 } else {
@@ -613,6 +626,7 @@ fn simulation_motions(session: &mut Session, plugins: &Plugins, st: &mut Simulat
     let stored: Vec<String> = if running { Vec::new() } else { session.prj.simulation.motions.iter().map(|m| m.name.clone()).collect() };
     let (mut put, mut chosen, mut delete) = (None, None, None);
     for row in &rows {
+        let menu = row_menu::begin(ui, ("motion", row.motion));
         ui.horizontal_wrapped(|ui| {
             ui.label(&row.name);
             let mut percent = (row.position * 100.0).round();
@@ -624,24 +638,27 @@ fn simulation_motions(session: &mut Session, plugins: &Plugins, st: &mut Simulat
                 -1 => ui.colored_label(crate::style::ok(), tr("Moves back")),
                 _ => ui.label(String::new()),
             };
-            if ui.small_button(tr("Edit")).clicked() {
+            if ui.small_button(tr("Edit")).offered(tr("Edit")).clicked() {
                 chosen = Some((row.name.clone(), Some(row.motion)));
             }
-            if !row.derived && ui.small_button(tr("Delete")).clicked() {
+            if !row.derived && ui.small_button(tr("Delete")).offered(tr("Delete")).clicked() {
                 delete = Some(row.name.clone());
             }
         });
+        menu.end(ui);
     }
     for name in &stored {
+        let menu = row_menu::begin(ui, ("stored motion", name));
         ui.horizontal(|ui| {
             ui.label(name);
-            if ui.small_button(tr("Edit")).clicked() {
+            if ui.small_button(tr("Edit")).offered(tr("Edit")).clicked() {
                 chosen = Some((name.clone(), None));
             }
-            if ui.small_button(tr("Delete")).clicked() {
+            if ui.small_button(tr("Delete")).offered(tr("Delete")).clicked() {
                 delete = Some(name.clone());
             }
         });
+        menu.end(ui);
     }
     if icons::text_button(ui, Icon::Plus, tr("New motion")).clicked() {
         st.motion = Some(MotionEdit::of(&Default::default(), None));
@@ -734,15 +751,16 @@ fn simulation_scenarios(session: &mut Session, plugins: &Plugins, st: &mut Simul
     }
     let mut chosen = None;
     for (i, s) in session.prj.simulation.scenarios.iter().enumerate() {
+        let menu = row_menu::begin(ui, ("scenario", i));
         ui.horizontal(|ui| {
             if icons::button(ui, Icon::Play, tr("Play")).clicked() {
                 chosen = Some(Chosen::Play(s.name.clone()));
             }
             ui.label(&s.name).on_hover_text(&s.description);
-            if ui.small_button(tr("Edit")).clicked() {
+            if ui.small_button(tr("Edit")).offered(tr("Edit")).clicked() {
                 chosen = Some(Chosen::Edit(i));
             }
-            if ui.small_button(tr("Delete")).clicked() {
+            if ui.small_button(tr("Delete")).offered(tr("Delete")).clicked() {
                 chosen = Some(Chosen::Delete(s.name.clone()));
             }
         });
@@ -764,6 +782,7 @@ fn simulation_scenarios(session: &mut Session, plugins: &Plugins, st: &mut Simul
                 });
             }
         });
+        menu.end(ui);
     }
     if icons::text_button(ui, Icon::Plus, tr("New scenario")).clicked() {
         chosen = Some(Chosen::New);

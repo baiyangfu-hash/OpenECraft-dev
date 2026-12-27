@@ -12,6 +12,7 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::part_editor::PartDrag;
 use openecraft_ui::ui_kit;
+use openecraft_ui::row_menu::{self, Offered};
 use crate::commands::Cmd;
 use crate::editor::{EguiDraw, Palette};
 use crate::gestures::{MouseAction, Role};
@@ -2063,11 +2064,12 @@ impl PanelUi {
         let f = self.device_filter.to_lowercase();
         egui::ScrollArea::vertical().id_salt("todo").max_height(ui.available_height() * 0.5).auto_shrink([false, true]).show(ui, |ui| {
             for d in todo.iter().filter(|d| f.is_empty() || d.tag.to_lowercase().contains(&f)) {
+                let menu = row_menu::begin(ui, ("to place", &d.tag));
                 let active = self.tool == Tool::PlaceDevice(d.tag.clone());
                 let text = format!("{}   {:.0}×{:.0}×{:.0}", d.tag, d.w, d.h, d.d);
                 let clicked = ui
                     .horizontal(|ui| {
-                        let r = ui.add_enabled(self.shut.is_none(), egui::Button::selectable(active, text)).on_hover_text(&d.part).clicked();
+                        let r = ui.add_enabled(self.shut.is_none(), egui::Button::selectable(active, text)).on_hover_text(&d.part).offered(tr("Place")).clicked();
                         let part = prj.parts.iter().find(|p| p.number == d.part).or_else(|| db.get(&d.part));
                         if part.is_some_and(|p| p.wall_mountable()) {
                             openecraft_ui::part_editor::wall_badge(ui);
@@ -2085,6 +2087,7 @@ impl PanelUi {
                         self.view = View::Front;
                     }
                 }
+                menu.end(ui);
             }
             if todo.is_empty() {
                 // Nothing placed and nothing to place: the devices have no parts with dimensions yet.
@@ -2105,18 +2108,20 @@ impl PanelUi {
         let e = &prj.layout.enclosures[ei];
         egui::ScrollArea::vertical().id_salt("placed").auto_shrink([false, false]).show(ui, |ui| {
             for it in placed {
+                let menu = row_menu::begin(ui, ("placed", it.id));
                 let text = match it.face {
                     Face::Plate => it.tag.clone(),
                     Face::Door => tr_fmt!("{}  (door)", it.tag),
                     f => format!("{}  ({})", it.tag, e.face_title(f)),
                 };
-                if ui.selectable_label(self.selection.contains(&it.id), text).clicked() {
+                if ui.selectable_label(self.selection.contains(&it.id), text).offered(tr("Select")).clicked() {
                     if self.face != it.face {
                         self.path_points.clear();
                     }
                     self.face = it.face;
                     self.select_item(it.id);
                 }
+                menu.end(ui);
             }
         });
     }
@@ -2521,11 +2526,13 @@ impl PanelUi {
                     let mut clicked = None;
                     egui::Grid::new("pwires").striped(true).num_columns(2).show(ui, |ui| {
                         for w in wires {
-                            if ui.selectable_label(false, format!("{} – {}", w.from, w.to)).on_hover_text(tr("Show this wire")).clicked() {
+                            let menu = row_menu::begin(ui, ("wire", w.key()));
+                            if ui.selectable_label(false, format!("{} – {}", w.from, w.to)).on_hover_text(tr("Show this wire")).offered(tr("Show")).clicked() {
                                 clicked = Some(w.key());
                             }
                             ui.label(format!("{:.0} mm", w.length));
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                     if let Some(key) = clicked {
@@ -2887,15 +2894,17 @@ impl PanelUi {
         ui.label(RichText::new(tr("Cabinets in the room")).strong());
         let inside = panel::cabinets_in(&prj.layout, ei);
         for &c in &inside {
+            let menu = row_menu::begin(ui, ("cabinet", c));
             let place = panel::room_place(prj, c).unwrap_or_default();
             let (x, z, angle) = (format!("{:.0}", place.x), format!("{:.0}", place.z), format!("{:.0}", place.angle));
             let label = tr_fmt!("{}  x {} mm, z {} mm, turned {} °", prj.layout.enclosures[c].name, x, z, angle);
-            if ui.selectable_label(false, label).on_hover_text(tr("Show this cabinet; its place in the room is in its properties")).clicked() {
+            if ui.selectable_label(false, label).on_hover_text(tr("Show this cabinet; its place in the room is in its properties")).offered(tr("Show")).clicked() {
                 self.enclosure = c;
                 self.selection.clear();
                 self.fit_pending = true;
                 self.cam = None;
             }
+            menu.end(ui);
         }
         if inside.is_empty() {
             ui.weak(tr("No cabinet stands in this room yet."));
@@ -2932,8 +2941,9 @@ impl PanelUi {
             let e = &prj.layout.enclosures[ei];
             let walls = panel::walls(e);
             for f in e.faces() {
+                let menu = row_menu::begin(ui, ("face", f));
                 let items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == f).collect();
-                if ui.selectable_label(self.face == f && self.view == View::Front, panel::room_face_title(e, f)).on_hover_text(tr("Show and equip this face")).clicked() {
+                if ui.selectable_label(self.face == f && self.view == View::Front, panel::room_face_title(e, f)).on_hover_text(tr("Show and equip this face")).offered(tr("Show and equip this face")).clicked() {
                     self.front_face(f, false);
                 }
                 match f {
@@ -2953,6 +2963,7 @@ impl PanelUi {
                 }
                 ui.label(face_summary(&items));
                 ui.end_row();
+                menu.end(ui);
             }
         });
         if let Some(o) = new_outline {
@@ -3008,7 +3019,8 @@ impl PanelUi {
         let mut remove = None;
         egui::Grid::new("roominner").num_columns(4).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
             for (k, w) in prj.layout.enclosures[ei].inner_walls.iter().enumerate() {
-                if ui.selectable_label(self.plan_inner == Some(w.id), format!("I{}", k + 1)).on_hover_text(tr("Select it in the floor plan")).clicked() {
+                let menu = row_menu::begin(ui, ("inner wall", w.id));
+                if ui.selectable_label(self.plan_inner == Some(w.id), format!("I{}", k + 1)).on_hover_text(tr("Select it in the floor plan")).offered(tr("Select")).clicked() {
                     self.plan_inner = Some(w.id);
                     self.floor_plan_on();
                 }
@@ -3023,6 +3035,7 @@ impl PanelUi {
                     remove = Some(w.id);
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
         if let Some((id, length, thickness)) = change {
@@ -3319,16 +3332,18 @@ impl PanelUi {
         ui.label(RichText::new(tr("Connected devices")).strong());
         let mut select = None;
         for (ei, id) in [(w.enclosure, w.items.0), (w.last_enclosure(), w.items.1)] {
+            let menu = row_menu::begin(ui, ("connected", ei, id));
             if let Some(it) = prj.layout.enclosures.get(ei).and_then(|e| e.item(id)) {
                 ui.horizontal(|ui| {
-                    if ui.link(RichText::new(&it.tag).monospace()).on_hover_text(tr("Select device")).clicked() {
+                    if ui.link(RichText::new(&it.tag).monospace()).on_hover_text(tr("Select device")).offered(tr("Select device")).clicked() {
                         select = Some((ei, id));
                     }
-                    if ui.small_button(tr("Show in schematic")).clicked() {
+                    if ui.small_button(tr("Show in schematic")).offered(tr("Show in schematic")).clicked() {
                         self.goto_schematic = Some(it.tag.clone());
                     }
                 });
             }
+            menu.end(ui);
         }
         if let Some((ei, id)) = select {
             self.switch_enclosure(ei);

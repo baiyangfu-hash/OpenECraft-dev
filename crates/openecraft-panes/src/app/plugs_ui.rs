@@ -3,6 +3,7 @@
 //! pins.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::session::Session;
 use openecraft_api::Plugins;
@@ -177,6 +178,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                         ui.end_row();
                         let placed = rows.iter().filter(|r| !r.pins.is_empty()).count();
                         for (i, r) in rows.iter().enumerate() {
+                            let menu = row_menu::begin(ui, ("pin", i));
                             let emphasised = st.hover.as_deref() == Some(r.label.as_str());
                             let label = if emphasised { RichText::new(&r.label).monospace().strong().underline() } else { RichText::new(&r.label).monospace() };
                             if r.pins.is_empty() {
@@ -207,10 +209,11 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                             let cores: Vec<&str> = po.pins.iter().filter(|p| p.label == r.label).flat_map(|p| [p.pin.core.as_str(), p.socket.core.as_str()]).filter(|c| !c.is_empty()).collect();
                             ui.label(cores.join(", "));
                             ui.label(&r.function_text);
-                            if ui.link(&r.location).clicked() {
+                            if ui.link(&r.location).offered(tr("Show")).clicked() {
                                 jump = r.pins.first().map(|p| (p.page, p.id));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });

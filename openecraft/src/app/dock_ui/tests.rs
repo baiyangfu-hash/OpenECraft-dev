@@ -657,3 +657,53 @@ fn the_pages_messages_and_review_panes_show_why_a_format_of_their_view_failed() 
         assert!(texts.iter().any(|t| t.contains(name)), "{name}: {texts:?}");
     }
 }
+
+/// A frame of 0.4 s of `pane` alone in the window with `events`.
+fn pane_frame(app: &mut App, ctx: &egui::Context, pane: Pane, events: Vec<egui::Event>) {
+    let time = Some(ctx.input(|i| i.time) + 0.4);
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 700.))), events, time, ..Default::default() };
+    ctx.run_ui(input, |ui| {
+        let idx = std::mem::take(&mut app.session.index);
+        app.pane_content(ui, pane, &idx);
+        app.session.index = idx;
+    })
+    .drop_without_applying_deltas();
+}
+
+/// Whether a right click somewhere in `pane` opens a menu.
+fn has_menu(app: &mut App, ctx: &egui::Context, pane: Pane) -> bool {
+    (0..4).for_each(|_| pane_frame(app, ctx, pane, vec![]));
+    let click = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Secondary, pressed, modifiers: egui::Modifiers::NONE };
+    for y in (6..700).step_by(14) {
+        for x in [40., 150., 290., 420., 700.] {
+            let pos = egui::pos2(x, y as f32);
+            pane_frame(app, ctx, pane, vec![egui::Event::PointerMoved(pos)]);
+            pane_frame(app, ctx, pane, vec![click(pos, true)]);
+            pane_frame(app, ctx, pane, vec![click(pos, false)]);
+            pane_frame(app, ctx, pane, vec![]);
+            if egui::Popup::is_any_open(ctx) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Why `pane` has no menu of a right click with the project of the test; `None`: it must have one.
+fn no_menu(_pane: Pane) -> Option<&'static str> {
+    None
+}
+
+/// #221, roadmap 1.16: a new pane needs a menu for its rows, or a reason in [`no_menu`].
+#[test]
+fn a_right_click_opens_a_menu_in_every_pane_with_rows() {
+    let mut wrong = Vec::new();
+    for pane in Pane::all() {
+        let (ctx, mut app) = app(openecraft_core::sample::demo_project());
+        let menu = has_menu(&mut app, &ctx, pane);
+        if menu == no_menu(pane).is_some() {
+            wrong.push((pane, menu));
+        }
+    }
+    assert!(wrong.is_empty(), "a menu of a right click is missing, or there is one now (true) although `no_menu` tells why not: {wrong:?}");
+}

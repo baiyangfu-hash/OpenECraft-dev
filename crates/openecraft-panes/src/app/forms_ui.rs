@@ -19,6 +19,7 @@ use super::pages_ui::{frame_tab, template_tab, PagesUi, TemplatesOut};
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_ui::ui_kit::{card, card_column, card_header, segmented_tabs, toolbar};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::handles::{Handle, Handles, Turn};
 use openecraft_canvas::text_host::{Screen, TextHost};
 use openecraft_core::text_fields::{self, Format, TextField};
@@ -315,6 +316,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
     let n = shown.len();
     let mut step = None;
     for (pos, (c, on)) in order.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("column", headers[*c]));
         ui.horizontal(|ui| {
             if ui.add_enabled_ui(pos > 0 && pos < n, |ui| icons::button(ui, Icon::Upload, tr("Move up"))).inner.clicked() {
                 step = Some((pos, true));
@@ -360,8 +362,9 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
                     form.totals.push(h.to_string());
                 }
             }
-            changed |= ui.checkbox(on, titles[*c]).changed();
+            changed |= ui.checkbox(on, titles[*c]).offered_switch(tr("Shown"), on).changed();
         });
+        menu.end(ui);
     }
     edit.changed(changed);
     if let Some((column, before)) = step.and_then(|(pos, up)| openecraft_core::model::list_step(&shown, pos, up)) {
@@ -391,6 +394,7 @@ pub fn filter_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str],
     let mut edit = Edit::None;
     let mut remove = None;
     for (i, f) in form.filters.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("filter", i));
         ui.horizontal(|ui| {
             let mut changed = column_combo(ui, ("rffcol", i), &mut f.column, headers, titles);
             egui::ComboBox::from_id_salt(("rffop", i)).selected_text(f.op.title()).width(120.0).show_ui(ui, |ui| {
@@ -406,6 +410,7 @@ pub fn filter_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str],
                 remove = Some(i);
             }
         });
+        menu.end(ui);
     }
     if let Some(i) = remove {
         form.filters.remove(i);
@@ -423,6 +428,7 @@ pub fn sort_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], t
     let mut edit = Edit::None;
     let mut remove = None;
     for (i, k) in form.sort.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("sort", i));
         ui.horizontal(|ui| {
             edit.changed(column_combo(ui, ("rfscol", i), &mut k.column, headers, titles));
             edit.changed(ui.checkbox(&mut k.descending, tr("Descending")).changed());
@@ -430,6 +436,7 @@ pub fn sort_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], t
                 remove = Some(i);
             }
         });
+        menu.end(ui);
     }
     if let Some(i) = remove {
         form.sort.remove(i);
@@ -655,7 +662,7 @@ pub fn item_list(ui: &mut egui::Ui, id: &str, items: &[FormItem], selected: Opti
                     format!("{}: {:.1},{:.1} – {:.1},{:.1}", it.kind_name(), a.x, a.y, b.x, b.y)
                 }
             };
-            if ui.selectable_label(selected == Some(i), summary).clicked() {
+            if ui.selectable_label(selected == Some(i), summary).opens("form_item", selected == Some(i)).clicked() {
                 clicked = Some(i);
             }
         }
@@ -796,10 +803,12 @@ pub fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut Vec<Form
     });
     changed |= show_editor(ui, items[i].show_mut());
     edit.changed(changed);
+    let menu = row_menu::actions(ui, "form_item");
     ui.horizontal(|ui| {
-        duplicate = ui.button(tr("Duplicate")).clicked();
+        duplicate = ui.button(tr("Duplicate")).offered(tr("Duplicate")).clicked();
         delete = icons::text_button(ui, Icon::Delete, tr("Delete")).clicked();
     });
+    menu.end_actions(ui.ctx());
     if duplicate {
         let mut copy = items[i].clone();
         copy.translate(p(2.0, 2.0));

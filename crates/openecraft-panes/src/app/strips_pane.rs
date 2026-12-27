@@ -4,6 +4,7 @@
 //! ([`StripsPane::update`]), so an idle frame evaluates no row.
 
 use super::navigator::free_entry;
+use openecraft_ui::row_menu::{self, Offered};
 use super::plc_pane::{by_tag, PlacesOut};
 use super::pane_views::{self, PaneViews};
 use super::*;
@@ -100,6 +101,7 @@ impl StripsPane {
                     for (tag, terminals) in strips {
                         let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(format!("{tag}  ({})", terminals.len())).monospace()), ("strip_nav", tag), |ui| {
                             for t in terminals {
+                                let menu = row_menu::begin(ui, ("terminal", tag, &t.label, t.place));
                                 if t.spare {
                                     let payload = PlacePayload { symbol: "term", tag: tag.clone(), label: t.label.clone(), pins: Vec::new() };
                                     if free_entry(ui, ("strip_free", tag, &t.label), payload.clone(), t.title()) {
@@ -107,9 +109,10 @@ impl StripsPane {
                                     }
                                 } else if t.place.is_none() {
                                     ui.weak(t.title());
-                                } else if ui.selectable_label(false, t.title()).clicked() {
+                                } else if ui.selectable_label(false, t.title()).offered(tr("Show")).clicked() {
                                     places.jump = t.place;
                                 }
+                                menu.end(ui);
                             }
                         });
                         header.header_response.context_menu(|ui| {
@@ -131,14 +134,16 @@ impl StripsPane {
                     for (plug, pins) in plugs {
                         openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(format!("{plug}  ({})", pins.len())).monospace()), ("plug_nav", plug), |ui| {
                             for p in pins {
+                                let menu = row_menu::begin(ui, ("pin", plug, &p.label, p.place));
                                 if p.place.is_none() {
                                     let payload = PlacePayload { symbol: "plug_pair", tag: plug.clone(), label: p.label.clone(), pins: Vec::new() };
                                     if free_entry(ui, ("plug_free", plug, &p.label), payload.clone(), p.title()) {
                                         places.place = Some(payload);
                                     }
-                                } else if ui.selectable_label(false, p.title()).clicked() {
+                                } else if ui.selectable_label(false, p.title()).offered(tr("Show")).clicked() {
                                     places.jump = p.place;
                                 }
+                                menu.end(ui);
                             }
                         });
                     }

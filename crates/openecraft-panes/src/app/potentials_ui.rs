@@ -3,6 +3,7 @@
 //! presets. Fields of the wire properties that fall back to these automatic values.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu;
 use openecraft_i18n::{tr, tr_fmt};
 use crate::session::Session;
 use super::{edit_copy, keep_refusal, show_refusal, stale_list};
@@ -181,6 +182,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                         }
                         ui.end_row();
                         for (i, d) in prj.potentials.iter_mut().enumerate() {
+                            let menu = row_menu::begin(ui, ("potential", i));
                             ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(70.0));
                             egui::ComboBox::from_id_salt(("potkind", i)).selected_text(d.kind.title()).show_ui(ui, |ui| {
                                 for k in PotentialKind::ALL {
@@ -196,6 +198,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                                 steps.push(Step::Remove(i, d.name.clone()));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });
@@ -226,6 +229,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                         ui.end_row();
                         let height = ui.spacing().interact_size.y;
                         for (i, c) in prj.wire_defaults.colors.iter_mut().enumerate() {
+                            let menu = row_menu::begin(ui, ("colour code", i));
                             ui.add_sized([60.0, height], egui::TextEdit::singleline(&mut c.code).hint_text(tr("e.g. LBU")));
                             ui.add_sized([140.0, height], egui::TextEdit::singleline(&mut c.name).hint_text(tr("e.g. light blue")));
                             ui.color_edit_button_srgb(&mut c.rgb);
@@ -238,6 +242,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                                 steps.push(Step::RemoveCode(i, c.code.clone()));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });

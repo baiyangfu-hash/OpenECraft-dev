@@ -3,6 +3,7 @@
 //! revision.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::revision_style::MarkerLook;
@@ -131,6 +132,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                             ui.label("");
                             ui.end_row();
                             for (i, r) in session.prj.revisions.iter().enumerate() {
+                                let menu = row_menu::begin(ui, ("revision", i));
                                 let s = revision::status(&session.prj, i);
                                 ui.label(&r.name);
                                 ui.label(RichText::new(s.title()).color(status_color(s)));
@@ -148,6 +150,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                                     }
                                 });
                                 ui.end_row();
+                                menu.end(ui);
                             }
                         });
                     });
@@ -318,10 +321,11 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                         };
                         egui::CollapsingHeader::new(title).id_salt(("chg", pc.page_id)).show(ui, |ui| {
                             for c in &pc.changes {
+                                let menu = row_menu::begin(ui, (pc.page_id, c.what, c.id, &c.label));
                                 let text = if c.details.is_empty() { format!("{} {} {}", tr(c.what), c.kind.title(), c.label) } else { format!("{} {} {} ({})", tr(c.what), c.kind.title(), c.label, c.details_text()) };
                                 match pc.page {
                                     Some(pi) if c.kind != revision::ChangeKind::Removed => {
-                                        if ui.link(text.trim()).clicked() {
+                                        if ui.link(text.trim()).offered(tr("Show")).clicked() {
                                             out.jump = Some((pi, if c.what == "Page" { 0 } else { c.id }));
                                         }
                                     }
@@ -329,6 +333,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                                         ui.label(RichText::new(text.trim()).color(crate::style::error()));
                                     }
                                 }
+                                menu.end(ui);
                             }
                         });
                     }

@@ -3,6 +3,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit;
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::editor::{EguiDraw, Palette};
 use openecraft_core::geom::{p, P, R, GRID};
@@ -2044,14 +2045,15 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     if let Some(a) = ui_kit::card(ui, |ui| input_properties(ui, se, u)) {
                         action = Some(a);
                     }
+                    let menu = row_menu::actions(ui, "symbol");
                     ui.horizontal_wrapped(|ui| {
                         if ui.add_enabled_ui(symlib::problems(u).is_empty(), |ui| icons::text_button(ui, Icon::Markup, tr("Place in schematic"))).inner.clicked() {
                             action = Some(Action::Place(u.key.clone()));
                         }
-                        if ui.button(tr("Duplicate")).clicked() {
+                        if ui.button(tr("Duplicate")).offered(tr("Duplicate")).clicked() {
                             action = Some(Action::Duplicate(si, prj.symbols[si].key.clone()));
                         }
-                        let del = ui.add_enabled_ui(usage == 0, |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.on_disabled_hover_text(tr("The symbol is placed in the project"));
+                        let del = ui.add_enabled_ui(usage == 0, |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.refused(tr("The symbol is placed in the project"));
                         if del.clicked() {
                             action = Some(Action::Delete(si, prj.symbols[si].key.clone()));
                         }
@@ -2059,6 +2061,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                             action = Some(Action::SaveShipped(prj.symbols[si].key.clone()));
                         }
                     });
+                    menu.end_actions(ui.ctx());
                 });
             });
             se.props = panel.response.rect;
@@ -2153,7 +2156,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                         for r in rows {
                             let text = if r.count > 0 { format!("{}  ({}×)", r.name, r.count) } else { r.name.clone() };
                             let text = if r.builtin { RichText::new(text).italics() } else { RichText::new(text) };
-                            let row = ui.selectable_label(se.sel.as_ref() == Some(&r.key), text);
+                            let row = ui.selectable_label(se.sel.as_ref() == Some(&r.key), text).opens("symbol", se.sel.as_ref() == Some(&r.key));
                             let row = if r.builtin {
                                 row.on_hover_text(tr("Built-in symbol: read only. Copy it into the project to change it."))
                             } else if let Some(d) = builtin_def(&r.based_on) {
