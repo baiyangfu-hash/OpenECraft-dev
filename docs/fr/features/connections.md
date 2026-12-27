@@ -44,6 +44,10 @@ appareils de protection (fusibles, disjoncteurs) jusqu'aux contacts principaux q
 les contacts principaux et interrupteurs principaux aussi. Le suivi s'arrête où un fil a son propre nom de potentiel (`1L1` derrière un disjoncteur). La commande
 `track_connection` (`wire`, `extent` net, signal ou potential) liste les pages, fils et points de raccordement atteints.
 
+La carte *Emplacements dans le schéma* du volet Potentiels (*Liaisons › Potentiels*) liste chaque potentiel qui a un symbole,
+même sans définition : les renvois de ses symboles de potentiel et points d'interruption (un clic en montre un), ses pages et
+*Suivre le potentiel*, qui le suit à partir de là. La commande `list_potential_places` (`name` facultatif) donne la même chose avec les fils.
+
 ## Classes de liaison
 
 Les **classes de liaison** (*Liaisons › Classes de liaison*) donnent aux fils
@@ -61,6 +65,18 @@ rend à ses fils les valeurs de leur potentiel ; renommer ou supprimer une class
 des fils se trouvent sur des pages publiées demande la révision suivante. Les pages
 copiées dans un autre projet apportent les classes qui manquent à la cible. La
 vérification signale les fils d'une classe que le projet n'a pas.
+
+Le **type de conducteur** et l'**article** (référence) d'un fil ont des valeurs par défaut dans le même ordre que la
+couleur : une classe de liaison, la définition du potentiel et, pour les liaisons sans potentiel défini, le projet
+(*Liaisons › Potentiels*, commandes `set_connection_class`, `set_potential` et `set_wire_defaults`) peuvent les nommer. Un
+champ vide d'un fil ou d'un point de définition montre la valeur en vigueur et son origine. Les conducteurs d'un câble ne prennent
+aucune valeur par défaut, car leur matériel est le câble.
+
+Dans un nouveau projet, les valeurs par défaut du projet passent par les potentiels : une liaison d'un potentiel défini prend du projet
+chaque valeur (couleur, section, type de conducteur, article) que ni son fil, ni sa classe, ni le potentiel ne définissent. Un conducteur
+de protection ne prend pas de couleur par défaut. Un projet plus ancien montre toujours la même chose jusqu'à ce que *Transmettre par les
+potentiels* soit activé dans le volet Potentiels, qui indique d'abord combien de liaisons reçoivent d'autres valeurs ; la commande
+`set_wire_defaults` prend `through_potentials`, et `dry_run` ne fait que compter.
 
 ## Câbles
 

@@ -559,7 +559,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("points", &["model", "symbols", "symlib"]),
     ("representation", &["model", "settings", "symbols"]),
     ("symbol_inputs", &["geom", "issue", "model", "netlist", "ops", "symbols", "symlib"]),
-    ("placement_ops", &["device_boxes", "geom", "model", "ops", "panel", "placements", "properties", "representation", "routing", "symbols", "symlib"]),
+    ("adoption", &["device_boxes", "model", "ops", "placement_ops", "strips", "symbols"]),
+    ("placement_ops", &["adoption", "device_boxes", "geom", "model", "ops", "panel", "placements", "properties", "representation", "routing", "symbols", "symlib"]),
     ("engine", &["geom", "model", "objectid", "options"]),
     ("page_tree", &["model", "sections", "structure"]),
     ("allocation", &["frame", "geom", "model"]),
@@ -568,7 +569,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("dxf_header", &[]),
     ("text", &["frame", "geom", "model", "symbols", "text_height"]),
     ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure"]),
-    ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
+    ("arrange", &["adoption", "geom", "model", "ops", "routing", "symlib"]),
     // the patterns of a query are those of the format language, its scope a node of the structure
     ("search", &["format_lang", "model", "properties", "schema", "structure", "symbols"]),
     ("unplaced", &["index", "letter_codes", "model", "ops", "parts", "plc", "plc_hw", "symbols"]),

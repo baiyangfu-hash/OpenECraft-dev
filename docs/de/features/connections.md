@@ -45,6 +45,10 @@ Schutzgeräte (Sicherungen, Leitungsschutzschalter) bis zu den Hauptkontakten, d
 durch Hauptkontakte und Hauptschalter. Das Verfolgen endet, wo eine Leitung einen eigenen Potenzialnamen hat (`1L1` hinter einem Schutzschalter). Der Befehl
 `track_connection` (`wire`, `extent` net, signal oder potential) listet die erreichten Seiten, Leitungen und Anschlüsse.
 
+Die Karte *Stellen im Schaltplan* im Bereich Potenziale (*Verbindungen › Potenziale*) listet jedes Potenzial mit einem Symbol,
+auch eines ohne Definition: die Querverweise seiner Potenzialsymbole und Unterbrechungspunkte (ein Klick zeigt einen), seine Seiten
+und *Potenzial verfolgen*, das es von dort aus verfolgt. Der Befehl `list_potential_places` (wahlweise `name`) liefert dasselbe mit den Leitungen.
+
 ## Verbindungsklassen
 
 **Verbindungsklassen** (*Verbindungen › Verbindungsklassen*) geben Verbindungen, die
@@ -64,6 +68,18 @@ Potenzials zurück; das Umbenennen oder Entfernen einer Klasse, deren Verbindung
 freigegebenen Seiten liegen, fragt nach der nächsten Revision. In ein anderes Projekt
 kopierte Seiten bringen die Klassen mit, die dem Ziel fehlen. Die Prüfung nennt
 Verbindungen einer Klasse, die das Projekt nicht hat.
+
+**Leitertyp** und **Artikel** (Artikelnummer) einer Leitung haben Vorgaben in derselben Reihenfolge wie die Farbe: Eine
+Verbindungsklasse, die Definition des Potenzials und, für Verbindungen ohne definiertes Potenzial, das Projekt
+(*Verbindungen › Potenziale*, Befehle `set_connection_class`, `set_potential` und `set_wire_defaults`) können sie nennen. Ein
+leeres Feld einer Leitung oder eines Definitionspunkts zeigt den geltenden Wert und seine Herkunft. Kabeladern übernehmen keine
+Vorgabe, denn ihr Material ist das Kabel.
+
+In einem neuen Projekt gehen die Vorgaben des Projekts durch die Potenziale weiter: Eine Verbindung eines definierten Potenzials
+übernimmt vom Projekt jeden Wert (Farbe, Querschnitt, Leitertyp, Artikel), den weder ihre Leitung noch ihre Klasse noch das Potenzial
+setzt. Ein Schutzleiter übernimmt keine Farbvorgabe. Ein älteres Projekt zeigt weiter, was es zeigte, bis im Bereich Potenziale *Über die
+Potenziale weitergeben* eingeschaltet wird; vorher wird genannt, wie viele Verbindungen andere Werte erhalten. Der Befehl
+`set_wire_defaults` nimmt `through_potentials`, und `dry_run` zählt nur.
 
 ## Kabel
 

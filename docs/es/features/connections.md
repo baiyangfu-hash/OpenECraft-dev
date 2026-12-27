@@ -45,6 +45,10 @@ dispositivos de protección (fusibles, interruptores automáticos) hasta los con
 también a través de los contactos e interruptores principales. El seguimiento termina donde un hilo tiene un nombre de potencial propio (`1L1` tras un interruptor automático). El comando
 `track_connection` (`wire`, `extent` net, signal o potential) lista las páginas, hilos y puntos de conexión alcanzados.
 
+La tarjeta *Lugares en el esquema* del panel Potenciales (*Conexiones › Potenciales*) lista cada potencial con un símbolo,
+también sin definición: las referencias cruzadas de sus símbolos de potencial y puntos de interrupción (un clic muestra uno), sus páginas y
+*Seguir el potencial*, que lo sigue desde allí. El comando `list_potential_places` (`name` opcional) da lo mismo con los hilos.
+
 ## Clases de conexión
 
 Las **clases de conexión** (*Conexiones › Clases de conexión*) dan a los cables que
@@ -62,6 +66,18 @@ cables los valores de su potencial; renombrar o eliminar una clase cuyos cables 
 en páginas publicadas pide la siguiente revisión. Las páginas copiadas a otro proyecto
 traen las clases que le faltan al destino. La comprobación señala los cables de una
 clase que el proyecto no tiene.
+
+El **tipo de conductor** y el **artículo** (referencia) de un hilo tienen valores por defecto en el mismo orden que el
+color: una clase de conexión, la definición del potencial y, para conexiones sin potencial definido, el proyecto
+(*Conexiones › Potenciales*, comandos `set_connection_class`, `set_potential` y `set_wire_defaults`) pueden nombrarlos. Un
+campo vacío de un hilo o de un punto de definición muestra el valor vigente y su procedencia. Los conductores de una manguera no toman
+ningún valor por defecto, porque su material es la manguera.
+
+En un proyecto nuevo los valores por defecto del proyecto pasan a través de los potenciales: una conexión de un potencial definido toma
+del proyecto cada valor (color, sección, tipo de conductor, artículo) que no definen ni su hilo, ni su clase, ni el potencial. Un conductor
+de protección no toma ningún color por defecto. Un proyecto anterior sigue mostrando lo mismo hasta que se activa *Transmitir a través de
+los potenciales* en el panel Potenciales, que indica antes cuántas conexiones reciben otros valores; el comando `set_wire_defaults` admite
+`through_potentials`, y `dry_run` solo cuenta.
 
 ## Cables
 

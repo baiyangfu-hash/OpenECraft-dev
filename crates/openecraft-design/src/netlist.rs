@@ -15,7 +15,7 @@ pub mod landing;
 pub use landing::landings;
 mod page_edit;
 mod supply;
-pub(crate) use supply::on_potential_symbol;
+pub(crate) use supply::{name_given, on_potential_symbol};
 pub use supply::supply_connections;
 pub(crate) use page_edit::{same_connections, same_cored};
 
@@ -223,7 +223,7 @@ pub fn block_bases(prj: &Project) -> BlockBases {
         return BlockBases::new();
     }
     let mut out = BlockBases::new();
-    for b in symbols().filter(|b| blocks.contains(&b.id)) {
+    for b in symbols().chain(prj.unplaced_functions()).filter(|b| blocks.contains(&b.id)) {
         out.entry(b.id).or_insert_with(|| (b.tag.clone(), b.label.clone()));
     }
     out
@@ -1114,7 +1114,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
     let net_core = net_wires.iter().copied().find(|w| !w.cable.is_empty());
     let net_list: Arc<[(usize, u64)]> = net.wires.as_slice().into();
     let net_props = std::cell::OnceCell::new();
-    let net_type = std::cell::OnceCell::new();
+    let net_data = std::cell::OnceCell::new();
     let net_number = std::cell::OnceCell::new();
     let net_points = std::cell::OnceCell::new();
     let own = match sourced {
@@ -1167,6 +1167,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             Some((cable, core)) => crate::potentials::core_props(prj, cable, core, from, props),
             None => props,
         };
+        let named = if props.potential.is_empty() { potential.clone() } else { props.potential.clone() };
         let shown = if props.passed { props.potential } else { potential.clone() };
         let (color,cross_section) = if joint.is_empty() { (props.color,props.cross_section) } else { Default::default() };
         let part = parts.as_ref().and_then(|v| v.iter().find(|u| u.pins.contains(&pair[0]) && u.pins.contains(&pair[1])));
@@ -1193,7 +1194,17 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             _ => pairs.len() == 1,
         };
         let length = given.iter().find(|c| c.length > 0.0 && alone(c.line)).map_or(0.0, |c| c.length);
-        let part = given.iter().find(|c| !c.part.is_empty()).map(|c| c.part.clone()).unwrap_or_default();
+        let data = || crate::potentials::WireData::of(prj, wires, given);
+        let mut data = if scoped.is_some() || !joint.is_empty() { data() } else { net_data.get_or_init(data).clone() };
+        if let Some(own) = core_wire.filter(|w| !w.wire_type.is_empty()) {
+            data.wire_type.clone_from(&own.wire_type);
+        }
+        // A single wire takes the defaults of its class, potential and project; a core and a jumper are material of their own.
+        if cored || !joint.is_empty() {
+            data.part = if data.part_source == crate::potentials::Source::Manual { data.part } else { String::new() };
+        } else {
+            data = data.or_defaults(prj, &named);
+        }
         let [a, b] = ends::orient(prj, *pair, stated);
         out.push(Connection {
             key: connection_key(prj, a, b),
@@ -1203,8 +1214,8 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             b,
             color: color.clone(),
             cross_section: [pair[0], pair[1]].into_iter().filter(|_| joint.is_empty()).filter_map(at_pin).min_by(|a, b| crate::harness::outer_diameter(a).total_cmp(&crate::harness::outer_diameter(b))).unwrap_or_else(|| cross_section.clone()),
-            wire_type: core_wire.filter(|w|!w.wire_type.is_empty()).map(|w|w.wire_type.as_str()).unwrap_or_else(||if scoped.is_some() {crate::potentials::wire_type_of(prj,wires)} else {net_type.get_or_init(||crate::potentials::wire_type_of(prj,wires))}).to_string(),
-            part,
+            wire_type: data.wire_type,
+            part: data.part,
             length,
             number,
             cable,

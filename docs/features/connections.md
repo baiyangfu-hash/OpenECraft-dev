@@ -43,6 +43,10 @@ devices (fuses, circuit breakers) up to the main contacts that switch it and the
 main contacts and main switches too. Tracking stops where a wire has a potential name of its own (`1L1` behind a breaker). The command
 `track_connection` (`wire`, `extent` net, signal or potential) lists the pages, wires and connection points reached.
 
+The card *Places in the drawing* of the Potentials pane (*Connections › Potentials*) lists every potential with a symbol, also one
+without a definition: the cross references of its potential symbols and interruption points (a click shows one), its pages, and
+*Track potential*, which tracks it from there. The command `list_potential_places` (optional `name`) gives the same with the wires.
+
 ## Connection classes
 
 **Connection classes** (*Connections › Connection classes*) give wires that are
@@ -59,6 +63,18 @@ value of its own. Removing a class gives its wires the values of their potential
 renaming or removing a class whose wires lie on released pages asks for the next
 revision. Pages copied into another project bring the classes the target lacks. The
 check names wires of a class the project does not have.
+
+The **wire type** and the **part** (part number) of a wire have defaults in the same order as the colour: a
+connection class, the definition of the potential and, for connections without a defined potential, the project
+(*Connections › Potentials*, commands `set_connection_class`, `set_potential` and `set_wire_defaults`) can name them. An
+empty field of a wire or a definition point shows the value in effect and where it comes from. Cable cores take no default, because
+the cable is their material.
+
+In a new project the defaults of the project pass on through the potentials: a connection of a defined potential takes from the
+project each value (colour, cross-section, wire type, part) that neither its wire, its class nor the potential sets. A protective
+conductor takes no default colour. A project from before keeps showing what it did until *Pass on through the potentials* is
+switched on in the Potentials pane, which says first how many connections get other values; the command `set_wire_defaults` takes
+`through_potentials`, and `dry_run` only counts.
 
 ## Cables
 

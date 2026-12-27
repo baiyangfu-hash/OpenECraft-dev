@@ -788,6 +788,9 @@ key: `user:socket?outlets=3&usb=true`. A condition that cannot be decided shows 
 `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `graphics`) the inputs and conditions of a user
 symbol; both refuse to take a connection point away that has a wire. The check `symbol_inputs`
 reports missing and wrong values and conditions that do not work.
+Drawn variants are the text input `variant` with the letters `A` to `H`; their elements have the
+condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`, `mirror`)
+copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one; `user:lamp?variant=B` places it.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side

@@ -819,6 +819,10 @@ d'un symbole placé, `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `graphi
 conditions d'un symbole utilisateur ; les deux refusent de retirer un point de connexion qui a un fil.
 La vérification `symbol_inputs` signale les valeurs manquantes ou fausses et les conditions qui ne
 fonctionnent pas.
+Les variantes dessinées sont l'entrée de texte `variant` avec les lettres `A` à `H` ; leurs éléments
+ont la condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
+`mirror`) en copie une, `remove_symbol_variant` (`symbol`, `variant`) en supprime une ;
+`user:lamp?variant=B` la place.
 La propriété de page `page.explicit_wire_junctions` rend non conducteurs les croisements
 d'une extrémité avec l'intérieur d'un fil, sauf si une jonction les relie, et les ports
 d'appareil ne se connectent qu'aux extrémités de fil dessinées. Les rattachements internes

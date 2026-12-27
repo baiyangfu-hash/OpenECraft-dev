@@ -1394,7 +1394,7 @@ fn a_placed_connection_symbol_keeps_its_routing_when_the_next_one_changes() {
     assert!(out.open_properties, "the properties with the next symbol are shown again");
     let first = prj.pages[0].junctions.last().cloned().unwrap();
     assert!(ed.selection.is_empty(), "the placed symbol is not selected while the tool stays");
-    ed.next_routing();
+    ed.next_routing(&prj);
     ed.symbol_proto.turn();
     click(&mut ed, &mut prj, pos2(700.0, 400.0));
     let page = &prj.pages[0];
@@ -1403,7 +1403,7 @@ fn a_placed_connection_symbol_keeps_its_routing_when_the_next_one_changes() {
     assert_ne!(page.junctions[1].links(), first.links(), "the second one has the new arms");
     // The next routing only changes the tool's symbol.
     let before = ed.symbol_proto.clone();
-    ed.next_routing();
+    ed.next_routing(&prj);
     assert_ne!(ed.symbol_proto.links(), before.links());
     assert_eq!(prj.pages[0].junctions[0], first);
 }
@@ -4699,4 +4699,53 @@ fn a_cross_reference_of_a_cable_line_leads_to_the_line_on_the_other_page() {
     let idx = Index::build(&prj);
     let area = render::cable_reference_targets(&prj, &idx, 0, &prj.pages[0].cable_defs[0])[0].0;
     assert_eq!(ed.link_at(&prj, &idx, 0, area.center()), Some((1, 8)));
+}
+
+#[test]
+fn the_key_of_the_next_routing_places_the_next_variant_of_a_symbol() {
+    let mut prj = Project::new_default();
+    let line = openecraft_core::symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 };
+    let pin = |y: f32| openecraft_core::symlib::UserPin { pos: p(0.0, y), label: y.to_string(), ..Default::default() };
+    prj.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:lamp".into(), name: "Lamp".into(), prims: vec![line], pins: vec![pin(-8.0), pin(8.0)], ..Default::default() });
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    let lamp = prj.symbol("user:lamp").unwrap().key;
+    ed.set_tool(Tool::Place(lamp));
+    assert!(!ed.has_next_routing(&prj) && ed.variant_hint(&prj).is_none());
+    openecraft_core::symbol_inputs::make_symbol_variant(&mut prj, "user:lamp", None, None, 1, false).unwrap();
+    ed.place_mirror = true;
+    assert!(ed.variant_hint(&prj).unwrap().contains("A B"));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(pos2(500.0, 400.0))]);
+    ed.next_routing(&prj);
+    assert_eq!(ed.tool, Tool::Place("user:lamp?variant=B"));
+    assert!(ed.place_mirror, "the turn of the placement stays");
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(pos2(500.0, 400.0), true)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(pos2(500.0, 400.0), false)]);
+    assert_eq!(prj.pages[0].symbols.last().unwrap().sym, "user:lamp?variant=B");
+    ed.next_routing(&prj);
+    assert_eq!(ed.tool, Tool::Place("user:lamp"), "the first one follows the last");
+    ed.set_tool(Tool::Place("coil"));
+    ed.next_routing(&prj);
+    assert_eq!(ed.tool, Tool::Place("coil"));
+}
+
+/// F04.4: only the place of the drop counts, not the rows passed on the way.
+#[test]
+fn a_dragged_terminal_adopts_the_strip_where_it_is_dropped() {
+    let mut prj = Project::default();
+    for (id, tag, x, y) in [(1, "-X1", 40.0, 40.0), (2, "-X2", 40.0, 80.0), (3, "-X3", 40.0, 120.0), (7, "-X1", 100.0, 40.0)] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "term".into(), tag: tag.into(), label: id.to_string(), pos: p(x, y), adopted: id == 7, ..Default::default() });
+    }
+    prj.fix_next_id();
+    openecraft_core::settings::set(&mut prj, openecraft_core::settings::SEARCH_DIRECTION, "Left").unwrap();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let to_row = |ed: &mut Editor, prj: &mut Project, from: f32, to: f32| {
+        drag(ed, &ctx, prj, 0, p(100.0, from), p(100.0, to));
+        let s = prj.pages[0].symbols.iter().find(|s| s.id == 7).unwrap();
+        (s.pos.y, s.tag.clone())
+    };
+    assert_eq!(to_row(&mut ed, &mut prj, 40.0, 160.0), (160.0, "-X1".into()), "no strip there: it keeps its own");
+    assert_eq!(to_row(&mut ed, &mut prj, 160.0, 120.0), (120.0, "-X3".into()));
 }
