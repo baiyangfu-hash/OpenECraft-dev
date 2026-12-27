@@ -50,6 +50,7 @@ même sans définition : les renvois de ses symboles de potentiel et points d'in
 La carte est un arbre : les signaux d'un potentiel se trouvent sous lui, et *Réseaux* ouvre les réseaux que chaque nom atteint, aussi à travers
 les fusibles et les contacts principaux, avec leurs numéros de fil et points de raccordement ; un clic montre un réseau, le bouton devant lui
 le suit. La commande `list_potential_nets` (`name` facultatif) donne l'arbre. Les réseaux sans potentiel n'y figurent pas.
+*Placer le symbole* pose un symbole de potentiel de ce nom sur la page au prochain clic.
 
 Un nom peut être un **signal** d'un potentiel : `1L1` derrière le disjoncteur de `L1`, choisi dans *Signal de* du volet Potentiels ou
 avec `signal_of` de `set_potential`. Le signal prend de son potentiel le type, la tension, la couleur, la section, le type de conducteur et
@@ -61,6 +62,8 @@ Un potentiel et un point de définition de liaison peuvent nommer un **calque** 
 point, `line_layer` de `set_potential` et des commandes des points de définition) : les liaisons sont dessinées avec le type et l'épaisseur
 de ligne du calque, et avec sa couleur là où elles ne montrent pas de couleur de fil, à l'écran, à l'impression et dans les exports. Le point passe avant
 le potentiel, un signal prend le calque de son potentiel. Masquer le calque, ou ne pas l'imprimer, ne masque pas les liaisons.
+Un calque pour tout un **type de potentiel** (*Calque par type de potentiel* sous les définitions, `set_potential_type_layer`) vaut là où ni le
+potentiel ni un point n'en nomme un : toutes les phases épaisses, le conducteur de protection en tirets.
 
 ## Classes de liaison
 
