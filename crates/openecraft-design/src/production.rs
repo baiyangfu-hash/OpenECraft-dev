@@ -140,6 +140,28 @@ pub fn item_holes(it: &PanelItem, parts: &[Part]) -> Vec<Hole> {
         .collect()
 }
 
+/// The drill holes the data of an item's part gives it: those of the drilling pattern it is
+/// fitted with (which may have none), otherwise the part's own, with their thread and their
+/// places on the face, turned with the item. `None` for a part without such data.
+pub fn part_hole_places(it: &PanelItem, parts: &[Part]) -> Option<(String, Vec<P>)> {
+    let part = parts.iter().find(|x| x.number == it.part).or_else(|| crate::parts::catalog().iter().find(|x| x.number == it.part))?;
+    let (thread, places) = match part.drilling_pattern(&it.pattern) {
+        Some(dp) => {
+            let thread = if dp.hole_thread.is_empty() { &part.mounting_data.hole_thread } else { &dp.hole_thread };
+            (thread.clone(), dp.holes.iter().map(|[x, y]| p(*x, *y)).collect())
+        }
+        None => part_holes(part)?,
+    };
+    // Turned devices (width and height swapped) turn their pattern.
+    let swapped = (part.width - part.height).abs() > 0.5 && (it.w - part.height).abs() < 0.5 && (it.h - part.width).abs() < 0.5;
+    let rotation = it.rotation.unwrap_or(if swapped { PanelRotation::Deg90 } else { PanelRotation::Deg0 });
+    let turned = |q: P| {
+        let [x, y] = rotation.map([q.x, q.y], [part.width, part.height]);
+        p(it.x + x, it.y + y)
+    };
+    Some((thread, places.into_iter().map(turned).collect()))
+}
+
 /// Fixing points of an item as tapped holes (the pattern, independent of the
 /// fastening).
 fn pattern_holes(it: &PanelItem, parts: &[Part]) -> Vec<Hole> {
@@ -170,27 +192,8 @@ fn pattern_holes(it: &PanelItem, parts: &[Part]) -> Vec<Hole> {
             v
         }
         ItemKind::Device | ItemKind::Accessory | ItemKind::MountingPlate => {
-            let part = parts.iter().find(|x| x.number == it.part).or_else(|| crate::parts::catalog().iter().find(|x| x.number == it.part));
-            // The drilling pattern the device is fitted with (it may have no holes),
-            // otherwise the part's own.
-            let spec = match part.and_then(|pd| pd.drilling_pattern(&it.pattern).map(|dp| (pd, dp))) {
-                Some((pd, dp)) => {
-                    let thread = if dp.hole_thread.is_empty() { &pd.mounting_data.hole_thread } else { &dp.hole_thread };
-                    Some((thread.clone(), dp.holes.iter().map(|[x, y]| p(*x, *y)).collect()))
-                }
-                None => part.and_then(part_holes),
-            };
-            match spec {
-                Some((thread, pts)) => {
-                    // Turned devices (width and height swapped) turn their pattern.
-                    let pd = part.unwrap();
-                    let inferred=if (pd.width - pd.height).abs() > 0.5 && (it.w - pd.height).abs() < 0.5 && (it.h - pd.width).abs() < 0.5 {crate::panel::PanelRotation::Deg90} else {crate::panel::PanelRotation::Deg0};
-                    let rotation=it.rotation.unwrap_or(inferred);
-                    pts.into_iter()
-                        .map(|q| {let [x,y]=rotation.map([q.x,q.y],[pd.width,pd.height]);p(it.x+x,it.y+y)})
-                        .map(|q| hole(it.id, q, &thread))
-                        .collect()
-                }
+            match part_hole_places(it, parts) {
+                Some((thread, places)) => places.into_iter().map(|q| hole(it.id, q, &thread)).collect(),
                 None if it.kind!=ItemKind::MountingPlate && it.w > 2.0 * DEVICE_HOLE_INSET && it.h > 2.0 * DEVICE_HOLE_INSET => {
                     let i = DEVICE_HOLE_INSET;
                     vec![hole(it.id, p(it.x + i, it.y + i), "M4"), hole(it.id, p(it.x + it.w - i, it.y + it.h - i), "M4")]
@@ -830,18 +833,32 @@ pub fn nc_dxf(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
 pub fn cross_section_mm2(s: &str) -> Option<f32> {
     let lower = s.trim().to_ascii_lowercase();
     if lower.contains("awg") {
-        // The gauge before or after "AWG": "14 AWG", "AWG14", "#14 AWG".
-        let spaced = lower.replace("awg", " awg ");
-        let words: Vec<&str> = spaced.split_whitespace().collect();
-        let i = words.iter().position(|w| *w == "awg")?;
-        let gauge = |w: &str| awg_gauge(w.trim_start_matches('#'));
-        let g = i.checked_sub(1).and_then(|j| gauge(words[j])).or_else(|| words.get(i + 1).and_then(|w| gauge(w)))?;
-        return Some(crate::parts::awg_mm2(g));
+        return awg(&lower).map(crate::parts::awg_mm2);
     }
-    let num: String = lower.chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect();
+    // The conductors of a cable before the cross-section of one: "5G1.5", "3x1.5 mm²", "2 x 35". Conductors of
+    // different cross-sections ("3x120+70") have no single one.
+    let digits = |s: &str| s.chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect::<String>();
+    let mut num = digits(&lower);
+    let mut rest = lower[num.len()..].trim_start();
+    if let Some(one) = rest.strip_prefix(['g', 'x', '×']) {
+        num = digits(one.trim_start());
+        rest = one.trim_start()[num.len()..].trim_start();
+    }
+    if rest.contains('+') || rest.starts_with(['g', 'x', '×']) {
+        return None;
+    }
     let v: f32 = num.replace(',', ".").parse().ok()?;
     let v = if lower.contains("kcmil") || lower.contains("mcm") { v * 0.506_707 } else { v };
     (v > 0.0).then_some(v)
+}
+
+/// The gauge of an American wire size in lower case ("14 awg", "awg14", "#14 awg"); `None` for another text.
+pub(crate) fn awg(lower: &str) -> Option<f32> {
+    let spaced = lower.replace("awg", " awg ");
+    let words: Vec<&str> = spaced.split_whitespace().collect();
+    let i = words.iter().position(|w| *w == "awg")?;
+    let gauge = |w: &str| awg_gauge(w.trim_start_matches('#'));
+    i.checked_sub(1).and_then(|j| gauge(words[j])).or_else(|| words.get(i + 1).and_then(|w| gauge(w)))
 }
 
 /// The number of an AWG gauge: "14" → 14, "1/0" → 0, "4/0" (or "0000") → -3.

@@ -340,10 +340,10 @@ fn read(path: &std::path::Path, remember: bool) -> Result<(Project, archive::Con
     }
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
     if archive::is_archive(&bytes) {
-        let Loaded { project, conversion, .. } = ArchiveStore::of_bytes(&fsys::native(), path, &bytes)?.load()?;
+        let Loaded { project, conversion, .. } = ArchiveStore::of_bytes(&fsys::native(), path, &bytes).and_then(|store| store.load()).map_err(|e| archive::with_copies(path, e))?;
         return Ok((project, conversion, true));
     }
-    let (project, conversion) = archive::read_project(&bytes)?;
+    let (project, conversion) = archive::read_project(&bytes).map_err(|e| archive::with_copies(path, e))?;
     Ok((project, conversion, false))
 }
 
@@ -361,7 +361,7 @@ pub fn write_new(path: &std::path::Path, prj: &Project, opts: &archive::ArchiveO
     if ext.eq_ignore_ascii_case(archive::ARCHIVE_EXT) {
         return ArchiveStore::write(path, prj, opts, if opts.pdf.is_some() { reports.to_vec() } else { Vec::new() }).map(|_| ());
     }
-    std::fs::write(path, prj.checked_json()?).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+    archive::write_file(path, prj.checked_json()?.as_bytes())
 }
 
 /// The project a file or folder dropped onto the window opens: a project file
@@ -393,6 +393,8 @@ pub struct Batch {
     pub replace: Vec<(String, String, String)>,
     /// Property renames (old → new name).
     pub rename: Vec<(String, String)>,
+    /// Made by a program: it writes no revision index of a released project ([`crate::signoff`]).
+    pub by_program: bool,
 }
 
 /// A changed value.
@@ -410,6 +412,16 @@ impl Batch {
 
     /// Applies the changes to a project. Returns the changed values.
     pub fn apply(&self, prj: &mut Project) -> Result<Vec<Change>, String> {
+        let index = prj.info.revision.clone();
+        let changes = self.applied(prj)?;
+        // The one guarded value a batch can write.
+        if self.by_program && index != prj.info.revision && crate::revision::last_released(prj).is_some() {
+            return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::Refused, crate::signoff::set_by_release().to_string()));
+        }
+        Ok(changes)
+    }
+
+    fn applied(&self, prj: &mut Project) -> Result<Vec<Change>, String> {
         let mut changes = Vec::new();
         for (from, to) in &self.rename {
             if FIELDS.contains(&from.as_str()) || FIELDS.contains(&to.as_str()) {
@@ -476,7 +488,7 @@ impl Batch {
         }
         match self.apply_to_file(&bytes, date, pdf)? {
             (changes, Some(new)) => {
-                std::fs::write(file, &new).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+                crate::fsys::save_file(file, &new).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
                 Ok((changes, Some(Entry::read(path, &new, None))))
             }
             (changes, _) => Ok((changes, None)),
