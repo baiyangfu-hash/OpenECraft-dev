@@ -42,7 +42,7 @@ fn a_block_keeps_an_empty_page_while_no_group_has_rows() {
     prj.report_blocks.push(ReportBlock { groups: "-Y*".into(), ..block("Strips", ReportKind::TerminalDiagram) });
     let an = openecraft_analysis::checked_analysis(&prj);
     assert_eq!(generate(&mut prj, &an, 0), Ok(0), "no page without the option");
-    prj.report_blocks[0].empty_page = true;
+    prj.report_blocks[0].empty_page = Some(true);
     assert_eq!(out_of_date_blocks(&prj, || openecraft_analysis::checked_analysis(&prj)), [Some(true)]);
     assert_eq!(generate(&mut prj, &an, 0), Ok(1));
     let page = block_pages_of(&prj, "Strips")[0];
@@ -72,7 +72,7 @@ fn a_block_keeps_an_empty_page_while_no_group_has_rows() {
     assert_eq!((prj.pages[page].id, prj.pages[page].report.as_ref().unwrap().groups.as_str()), (id, "-Z*"));
     assert_eq!(now(&prj), [Some(false)]);
     // Without the option the page goes again.
-    prj.report_blocks[0].empty_page = false;
+    prj.report_blocks[0].empty_page = None;
     assert_eq!(generate(&mut prj, &an, 0), Ok(0));
     assert!(block_pages_of(&prj, "Strips").is_empty());
 }
@@ -80,7 +80,7 @@ fn a_block_keeps_an_empty_page_while_no_group_has_rows() {
 #[test]
 fn a_block_that_follows_the_project_keeps_its_page_when_the_last_group_goes() {
     let mut prj = demo_project();
-    prj.report_blocks.push(ReportBlock { auto: true, empty_page: true, ..block("Cables", ReportKind::CableConnections) });
+    prj.report_blocks.push(ReportBlock { auto: true, empty_page: Some(true), ..block("Cables", ReportKind::CableConnections) });
     let an = openecraft_analysis::checked_analysis(&prj);
     assert_eq!(follow(&mut prj, &an), 1);
     let ids = |prj: &Project| block_pages_of(prj, "Cables").into_iter().map(|i| prj.pages[i].id).collect::<Vec<_>>();

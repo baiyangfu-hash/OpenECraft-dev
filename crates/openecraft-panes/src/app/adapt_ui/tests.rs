@@ -4,7 +4,8 @@ use openecraft_core::sample::demo_project;
 fn state() -> (AdaptPages, Project) {
     let mut target = demo_project();
     target.structures.aspects = vec![Aspect::Location];
-    let source = demo_project();
+    let mut source = demo_project();
+    source.pages.iter_mut().for_each(|p| p.function = "A1".into());
     let chosen: Vec<usize> = (0..source.pages.len()).filter(|&i| !source.pages[i].symbols.is_empty() && transfer::copies(source.pages[i].kind)).take(2).collect();
     (AdaptPages::new(source, chosen, Some((None, None)), &target), target)
 }
@@ -13,7 +14,6 @@ fn state() -> (AdaptPages, Project) {
 fn the_dialog_starts_without_the_aspects_the_target_does_not_use_and_can_go_back() {
     let (mut state, target) = state();
     let function = state.source.pages[state.chosen[0]].function.clone();
-    assert!(!function.is_empty(), "the demo has functions");
     assert!(state.rows.iter().all(|r| r.structure.function.is_empty()));
     let at = target.pages.len();
     let made = state.preview(&target, 0, at).clone().unwrap();

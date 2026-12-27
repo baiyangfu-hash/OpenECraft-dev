@@ -810,3 +810,23 @@ fn the_output_of_a_supply_needs_a_protective_device() {
     size_all(&mut k, "22 AWG");
     assert_eq!(found(&k), [(Severity::Warning, "-T1: not verified, wires on its output without a protective device are not checked".into())]);
 }
+
+/// Motors on 16 AWG: up to 5.5 A a relay of class 20 at most, above it class 10; class 30 or none stated
+/// is never enough.
+#[test]
+fn small_motor_conductors_need_a_fast_relay() {
+    for tables in ["nfpa79-2024", "nfpa70-2026"] {
+        for (hp, class, needed) in [("3 hp", "20", None), ("3 hp", "10A", None), ("3 hp", "30", Some(20)), ("3 hp", "", Some(20)), ("5 hp", "10", None), ("5 hp", "20", Some(10))] {
+            let mut k = group("10 A", &[(hp, "4 - 8 A")]);
+            k.prj.electrical.conditions.nfpa.tables = tables.into();
+            set_tech(&mut k, "-Q1", "Marked for: 16 AWG");
+            set_tech(&mut k, "-F1", &if class.is_empty() { String::new() } else { format!("Trip class: {class}") });
+            size_all(&mut k, "16 AWG");
+            let about: Vec<String> = found(&k).into_iter().map(|i| i.1).filter(|m| m.contains("overload relay of class")).collect();
+            match needed {
+                None => assert!(about.is_empty(), "{tables} {hp} {class}: {about:?}"),
+                Some(n) => assert!(about.len() == 1 && about[0].contains(&format!("of class {n} at most")), "{tables} {hp} {class}: {about:?}"),
+            }
+        }
+    }
+}
