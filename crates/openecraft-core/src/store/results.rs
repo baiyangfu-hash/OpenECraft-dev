@@ -175,7 +175,7 @@ pub fn content_key(view: &Project, graphics: bool, besides: &impl Serialize) -> 
 }
 
 /// The files the drawings on disk of `prj` are read from: another list after a run that read one from a file changed
-/// since the open, kept or not ([`DiskCell::reread`](crate::model::DiskCell::reread)).
+/// since the open, kept or not (`DiskCell::reread`).
 pub fn drawing_files(prj: &Project) -> Vec<Option<(String, bool)>> {
     let revisions = prj.revisions.iter().flat_map(|r| r.pages.0.iter());
     prj.pages.iter().chain(revisions).map(|page| page.graphics_on_disk().map(|cell| (cell.file_hash(), cell.reread()))).collect()
