@@ -430,6 +430,7 @@ Changes	更改
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	更改尚未保存到项目服务器：已完成的更改会在 {} 秒内自动保存
 Changes not saved on the project server: save them when the server answers again.	更改未保存到项目服务器：请在服务器恢复响应后保存。
 Changes not saved on the project server: they are saved as soon as the server answers again.	更改未保存到项目服务器：服务器恢复响应后将立即保存。
+Changes not written	更改未写入
 Changes of agents run without asking	不经询问执行智能体的更改
 Changes since revision {}	自修订 {} 以来的更改
 Changes the page order; the name stays	更改页顺序；名称不变
@@ -1874,6 +1875,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	不是共享项目：在项目服务器上重新打开之前，更改将保存在本地
 Not this time	这次不安装
 Not working	未工作
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.	无法向项目文件夹写入任何内容：更改仅保存在本程序的内存中。请保持程序打开，并释放驱动器上的空间或恢复与它的连接。或者用“另存为”将项目保存到其他位置。程序会自动重试。
 Nothing exchanged yet.	尚未进行任何交换。
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	尚无任何变化。操作一个设备，或在页上的导线或符号上按 Alt+单击，以跟踪其电压或电流。
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	项目中没有任何内容引用这些项目，但它们由人工使用或替换了内置项目。

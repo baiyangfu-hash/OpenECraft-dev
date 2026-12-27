@@ -263,8 +263,12 @@ impl App {
     }
 }
 
-/// What it means that the operation journal cannot be written (`Session::journal_error`).
-pub(super) fn journal_lost() -> &'static str {
+/// What it means that the operation journal cannot be written (`Session::journal_error`); `folder_failed`: nor can the
+/// project files (`Session::folder_failed`), so that nothing of the changes is on the disk.
+pub(super) fn journal_lost(folder_failed: bool) -> &'static str {
+    if folder_failed {
+        return tr("Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.");
+    }
     tr("The operation journal of the project cannot be written: as long as this lasts, each change goes into the project files at once")
 }
 
@@ -314,10 +318,11 @@ impl App {
         let journal = self.session.journal_error();
         let (color, icon, tip) = match &journal {
             Some(why) => {
-                text = format!("{text} – {}", tr("Journal not written"));
+                let lost = self.session.folder_failed();
+                text = format!("{text} – {}", if lost { tr("Changes not written") } else { tr("Journal not written") });
                 // The writer tries again beside the window: the note goes once it succeeds.
                 ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
-                (if color == c.error { color } else { c.warning }, icon.or(Some(Icon::Warning)), format!("{tip}\n{}\n{why}", journal_lost()))
+                (if lost || color == c.error { c.error } else { c.warning }, icon.or(Some(Icon::Warning)), format!("{tip}\n{}\n{why}", journal_lost(lost)))
             }
             None => (color, icon, tip),
         };

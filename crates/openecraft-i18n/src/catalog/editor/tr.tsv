@@ -449,6 +449,7 @@ Changes	Değişiklikler
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Değişiklikler henüz proje sunucusuna kaydedilmedi: tamamlanan değişiklikler {} sn içinde otomatik olarak kaydedilir
 Changes not saved on the project server: save them when the server answers again.	Değişiklikler proje sunucusuna kaydedilmedi: sunucu yeniden yanıt verdiğinde kaydedin.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Değişiklikler proje sunucusuna kaydedilmedi: sunucu yeniden yanıt verir vermez kaydedilir.
+Changes not written	Değişiklikler yazılmadı
 Changes of agents run without asking	Ajanların değişikliklerini sormadan uygula
 Changes since revision {}	{} revizyonundan bu yana değişiklikler
 Changes the page order; the name stays	Sayfa sırasını değiştirir; ad aynı kalır
@@ -1942,6 +1943,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Paylaşılan proje değil: proje sunucusunda yeniden açılana kadar değişiklikler yerel olarak kaydedilir
 Not this time	Bu sefer değil
 Not working	Çalışmıyor
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.	Proje klasörüne hiçbir şey yazılamıyor: değişiklikler yalnızca bu programın belleğinde. Programı açık tutun ve sürücüde yer açın ya da bağlantıyı yeniden kurun. Veya projeyi Farklı kaydet ile başka bir yere kaydedin. Program kendiliğinden yeniden dener.
 Nothing exchanged yet.	Henüz hiçbir şey değiş tokuş edilmedi.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Henüz hiçbir şey değişmedi. Bir cihaza kumanda edin veya gerilimini ya da akımını izlemek için sayfadaki bir tele veya sembole Alt+tıklayın.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Projede hiçbir şey bu öğelere başvurmuyor, ancak elle kullanılıyorlar veya yerleşik bir öğenin yerini alıyorlar.

@@ -444,6 +444,7 @@ Changes	Изменения
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Изменения ещё не сохранены на сервере проектов: завершённые изменения сохраняются автоматически в течение {} с
 Changes not saved on the project server: save them when the server answers again.	Изменения не сохранены на сервере проектов: сохраните их, когда сервер снова ответит.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Изменения не сохранены на сервере проектов: они будут сохранены, как только сервер снова ответит.
+Changes not written	Изменения не записаны
 Changes of agents run without asking	Выполнять изменения агентов без запроса
 Changes since revision {}	Изменения с ревизии {}
 Changes the page order; the name stays	Меняет порядок листов; имя сохраняется
@@ -1932,6 +1933,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Это не общий проект: изменения сохраняются локально, пока он снова не будет открыт на сервере проектов
 Not this time	Не сейчас
 Not working	Не работает
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.	В папку проекта ничего нельзя записать: изменения есть только в памяти этой программы. Не закрывайте её и освободите место на диске или восстановите соединение с ним. Или сохраните проект в другом месте командой «Сохранить как». Программа сама повторяет попытки.
 Nothing exchanged yet.	Обмена ещё не было.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Пока ничего не изменилось. Приведите устройство в действие или щёлкните с Alt по проводу или символу на листе, чтобы отслеживать его напряжение или ток.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ничто в проекте не ссылается на эти элементы, но они используются вручную или заменяют встроенный элемент.

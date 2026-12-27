@@ -432,6 +432,7 @@ Changes	変更
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	変更はまだプロジェクトサーバーに保存されていません: 完了した変更は {} 秒以内に自動保存されます
 Changes not saved on the project server: save them when the server answers again.	変更はプロジェクトサーバーに保存されていません: サーバーが再び応答したら保存してください。
 Changes not saved on the project server: they are saved as soon as the server answers again.	変更はプロジェクトサーバーに保存されていません: サーバーが再び応答するとただちに保存されます。
+Changes not written	変更は未書き込み
 Changes of agents run without asking	エージェントの変更を確認なしで実行
 Changes since revision {}	リビジョン {} 以降の変更
 Changes the page order; the name stays	ページの順序を変更します。名前は変わりません
@@ -1878,6 +1879,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	共有プロジェクトではありません：プロジェクトサーバーで再度開くまで変更はローカルに保存されます
 Not this time	今回はしない
 Not working	非動作
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.	プロジェクトフォルダーに何も書き込めません。変更はこのプログラムのメモリにのみあります。プログラムを開いたままにして、ドライブの空き容量を増やすか、接続を回復してください。または「名前を付けて保存」でプロジェクトを別の場所に保存してください。プログラムは自動的に再試行します。
 Nothing exchanged yet.	まだ何も交換されていません。
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	まだ何も変化していません。デバイスを操作するか、ページ上の電線またはシンボルを Alt+クリックして電圧や電流を追跡してください。
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	プロジェクト内でこれらの項目を参照するものはありませんが、手動で使用されるか、組み込みの項目を置き換えています。

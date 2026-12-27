@@ -431,6 +431,7 @@ Changes	변경 내용
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	변경 내용이 아직 프로젝트 서버에 저장되지 않았습니다: 완료된 변경 내용은 {}초 안에 자동으로 저장됩니다
 Changes not saved on the project server: save them when the server answers again.	변경 내용이 프로젝트 서버에 저장되지 않았습니다: 서버가 다시 응답하면 저장하십시오.
 Changes not saved on the project server: they are saved as soon as the server answers again.	변경 내용이 프로젝트 서버에 저장되지 않았습니다: 서버가 다시 응답하면 바로 저장됩니다.
+Changes not written	변경 내용이 기록되지 않음
 Changes of agents run without asking	에이전트의 변경을 묻지 않고 실행
 Changes since revision {}	개정 {} 이후 변경 내용
 Changes the page order; the name stays	페이지 순서를 바꿉니다. 이름은 그대로입니다
@@ -1876,6 +1877,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	공유 프로젝트가 아닙니다: 프로젝트 서버에서 다시 열 때까지 변경 사항은 로컬에 저장됩니다
 Not this time	이번에는 안 함
 Not working	동작 안 함
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.	프로젝트 폴더에 아무것도 쓸 수 없습니다. 변경 내용은 이 프로그램의 메모리에만 있습니다. 프로그램을 열어 두고 드라이브의 공간을 확보하거나 연결을 복원하십시오. 또는 다른 이름으로 저장을 사용하여 프로젝트를 다른 위치에 저장하십시오. 프로그램이 자동으로 다시 시도합니다.
 Nothing exchanged yet.	아직 교환된 내용이 없습니다.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	아직 변경된 것이 없습니다. 장치를 조작하거나, 페이지의 전선 또는 심볼을 Alt+클릭하여 전압이나 전류를 추적하세요.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	프로젝트에서 이 항목을 참조하는 것은 없지만 수동으로 사용되거나 기본 제공 항목을 대신합니다.

@@ -444,6 +444,7 @@ Changes	Wijzigingen
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Wijzigingen nog niet opgeslagen op de projectserver: voltooide wijzigingen worden binnen {} s automatisch opgeslagen
 Changes not saved on the project server: save them when the server answers again.	Wijzigingen niet opgeslagen op de projectserver: sla ze op zodra de server weer antwoordt.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Wijzigingen niet opgeslagen op de projectserver: ze worden opgeslagen zodra de server weer antwoordt.
+Changes not written	Wijzigingen niet geschreven
 Changes of agents run without asking	Wijzigingen van agents zonder vragen uitvoeren
 Changes since revision {}	Wijzigingen sinds revisie {}
 Changes the page order; the name stays	Wijzigt de paginavolgorde; de naam blijft
@@ -1933,6 +1934,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Niet het gedeelde project: wijzigingen worden lokaal opgeslagen tot het opnieuw op de projectserver wordt geopend
 Not this time	Deze keer niet
 Not working	Niet in bedrijf
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.	Er kan niets in de projectmap worden geschreven: de wijzigingen staan alleen in het geheugen van dit programma. Houd het open en maak ruimte vrij op het station, of herstel de verbinding ermee. Of sla het project op een andere plaats op met Opslaan als. Het programma probeert het vanzelf opnieuw.
 Nothing exchanged yet.	Nog niets uitgewisseld.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Er is nog niets veranderd. Bedien een apparaat, of Alt+klik op een draad of een symbool op de pagina om de spanning of stroom ervan te volgen.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Niets in het project verwijst naar deze items, maar ze worden met de hand gebruikt of vervangen een ingebouwd item.

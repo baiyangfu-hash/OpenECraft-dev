@@ -444,6 +444,7 @@ Changes	Změny
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Změny ještě nejsou uloženy na projektovém serveru: dokončené změny se automaticky uloží do {} s
 Changes not saved on the project server: save them when the server answers again.	Změny nejsou uloženy na projektovém serveru: uložte je, až server znovu odpoví.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Změny nejsou uloženy na projektovém serveru: uloží se, jakmile server znovu odpoví.
+Changes not written	Změny nezapsány
 Changes of agents run without asking	Provádět změny agentů bez ptaní
 Changes since revision {}	Změny od revize {}
 Changes the page order; the name stays	Změní pořadí stránek; název zůstane
@@ -1933,6 +1934,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Nejde o sdílený projekt: změny se ukládají místně, dokud nebude znovu otevřen na serveru projektů
 Not this time	Tentokrát ne
 Not working	Nepracuje
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.	Do složky projektu nelze nic zapsat: změny jsou jen v paměti tohoto programu. Nechte jej otevřený a uvolněte místo na jednotce, nebo obnovte připojení k ní. Nebo uložte projekt na jiné místo pomocí Uložit jako. Program to zkouší znovu sám.
 Nothing exchanged yet.	Zatím nebylo nic vyměněno.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Zatím se nic nezměnilo. Ovládejte přístroj nebo klikněte s klávesou Alt na vodič či symbol na stránce a sledujte jeho napětí nebo proud.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nic v projektu na tyto položky neodkazuje, ale používají se ručně nebo nahrazují vestavěnou položku.

@@ -6586,6 +6586,211 @@ fn a_journal_that_could_not_be_opened_is_an_error_of_its_folder_only() {
     assert_eq!(s.journal_error(), None);
 }
 
+/// How a [`Blocked`] file system fails.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Block {
+    /// The disk is full once so many writes more went through; the last one leaves half of its bytes.
+    Full(usize),
+    /// Nothing may be changed, everything can be read.
+    ReadOnly,
+    /// The share is gone: nothing can be reached. Windows says that nothing is there (`NotFound`).
+    Gone(std::io::ErrorKind),
+}
+
+/// A memory file system whose folder `/projects/plant` ([`folder_on`]) fails as told while [`Blocked::how`] says so.
+#[derive(Debug)]
+struct Blocked {
+    fs: Arc<openecraft_core::fsys::MemoryFs>,
+    how: std::sync::Mutex<Option<Block>>,
+}
+
+impl Blocked {
+    fn new() -> Arc<Blocked> {
+        Arc::new(Blocked { fs: openecraft_core::fsys::MemoryFs::shared(), how: std::sync::Mutex::new(None) })
+    }
+
+    fn set(&self, how: Option<Block>) {
+        *self.how.lock().unwrap() = how;
+    }
+
+    /// How a use of `path` fails: only the folder does, not another drive.
+    fn block(&self, path: &std::path::Path) -> Option<Block> {
+        self.how.lock().unwrap().filter(|_| path.starts_with("/projects/plant"))
+    }
+
+    fn read_there(&self, path: &std::path::Path) -> std::io::Result<()> {
+        match self.block(path) {
+            Some(Block::Gone(kind)) => Err(kind.into()),
+            _ => Ok(()),
+        }
+    }
+
+    /// A change that needs no room: a name given or removed.
+    fn change(&self, path: &std::path::Path) -> std::io::Result<()> {
+        self.read_there(path)?;
+        match self.block(path) {
+            Some(Block::ReadOnly) => Err(std::io::ErrorKind::PermissionDenied.into()),
+            _ => Ok(()),
+        }
+    }
+
+    /// Writes `bytes` with `write`; on a disk that gets full half of them.
+    fn fill(&self, path: &std::path::Path, bytes: &[u8], write: impl Fn(&[u8]) -> std::io::Result<()>) -> std::io::Result<()> {
+        self.change(path)?;
+        if self.block(path).is_none() {
+            return write(bytes);
+        }
+        if let Some(Block::Full(room)) = &mut *self.how.lock().unwrap() {
+            if *room <= 1 {
+                if *room == 1 {
+                    *room = 0;
+                    write(&bytes[..bytes.len() / 2])?;
+                }
+                return Err(std::io::ErrorKind::StorageFull.into());
+            }
+            *room -= 1;
+        }
+        write(bytes)
+    }
+}
+
+impl openecraft_core::fsys::FileSystem for Blocked {
+    fn read(&self, path: &std::path::Path) -> std::io::Result<Vec<u8>> {
+        self.read_there(path)?;
+        self.fs.read(path)
+    }
+    fn write(&self, path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.fill(path, bytes, |bytes| self.fs.write(path, bytes))
+    }
+    fn create_new(&self, path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.fill(path, bytes, |bytes| self.fs.create_new(path, bytes))
+    }
+    fn append(&self, path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.fill(path, bytes, |bytes| self.fs.append(path, bytes))
+    }
+    fn rename(&self, from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+        self.change(from)?;
+        self.change(to)?;
+        self.fs.rename(from, to)
+    }
+    fn remove_file(&self, path: &std::path::Path) -> std::io::Result<()> {
+        self.change(path)?;
+        self.fs.remove_file(path)
+    }
+    fn remove_dir(&self, path: &std::path::Path) -> std::io::Result<()> {
+        self.change(path)?;
+        self.fs.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &std::path::Path) -> std::io::Result<()> {
+        self.change(path)?;
+        self.fs.create_dir_all(path)
+    }
+    fn list(&self, dir: &std::path::Path) -> std::io::Result<Vec<openecraft_core::fsys::Entry>> {
+        self.read_there(dir)?;
+        self.fs.list(dir)
+    }
+    fn stat(&self, path: &std::path::Path) -> std::io::Result<openecraft_core::fsys::Stat> {
+        self.read_there(path)?;
+        self.fs.stat(path)
+    }
+    fn flush(&self, path: &std::path::Path) -> std::io::Result<()> {
+        self.change(path)?;
+        self.fs.flush(path)
+    }
+    fn canonicalize(&self, path: &std::path::Path) -> std::io::Result<std::path::PathBuf> {
+        self.read_there(path)?;
+        self.fs.canonicalize(path)
+    }
+    fn id(&self) -> u64 {
+        self.fs.id()
+    }
+}
+
+/// Neither the journal nor the files can be written (roadmap 3.26): no step is lost while the program runs, undo goes
+/// on, the user is told, and the folder has everything once it can be written again, without a further edit.
+#[test]
+fn steps_made_while_nothing_can_be_written_reach_the_folder_once_it_can() {
+    use std::io::ErrorKind;
+    // A disk that gets full at any write of a line or a fold, and the ways a folder is lost whole.
+    let blocks = (0..24).map(Block::Full).chain([Block::ReadOnly, Block::Gone(ErrorKind::NotFound), Block::Gone(ErrorKind::TimedOut)]);
+    for block in blocks {
+        let blocked = Blocked::new();
+        let fs: openecraft_core::fsys::Fs = blocked.clone();
+        let (mut s, manifest) = folder_on(&fs);
+        s.set_fold_times(FoldTimes::default());
+        let clock = test_clock(&mut s);
+        let kept = s.prj.pages[1].name.clone();
+        rename_page(&mut s, 0, "Before");
+        frame(&mut s, &clock, 2_000);
+        assert!(!s.dirty() && s.take_save_error().is_none(), "{block:?}");
+
+        blocked.set(Some(block));
+        rename_page(&mut s, 0, "One");
+        frame(&mut s, &clock, 2_000);
+        rename_page(&mut s, 1, "Taken back");
+        frame(&mut s, &clock, 60_000);
+        s.undo();
+        frame(&mut s, &clock, 60_000);
+        rename_page(&mut s, 2, "Two");
+        let pages = s.prj.pages.len();
+        for _ in 0..8 {
+            frame(&mut s, &clock, 60_000);
+        }
+        let names = |p: &Project| (p.pages.len(), p.pages[0].name.clone(), p.pages[1].name.clone(), p.pages[2].name.clone());
+        let ours = (pages, "One".to_string(), kept.clone(), "Two".to_string());
+        assert_eq!(names(&s.prj), ours, "{block:?}: the project in memory");
+        // The room for a few writes may be enough for the first steps, never for all of them.
+        assert!(s.dirty() && s.folder_failed(), "{block:?}: unsaved");
+        assert!(s.take_save_error().is_some() && s.journal_error().is_some(), "{block:?}: told");
+        assert!(s.replay_conflicts().is_empty(), "{block:?}: nobody else changed a file");
+
+        blocked.set(None);
+        for _ in 0..3 {
+            frame(&mut s, &clock, 60_000);
+        }
+        assert!(!s.dirty() && !s.folder_failed(), "{block:?}: {:?}", s.take_save_error());
+        assert_eq!(s.journal_error(), None, "{block:?}");
+        let read = || ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+        assert_eq!(names(&read()), ours, "{block:?}: the files");
+        // The steps are steps still: the one before the outage too.
+        for _ in 0..3 {
+            s.undo();
+        }
+        frame(&mut s, &clock, 60_000);
+        assert_ne!(s.prj.pages[2].name, "Two", "{block:?}");
+        assert_eq!(names(&read()), names(&s.prj), "{block:?}: undone after it");
+        assert!(!s.dirty());
+    }
+}
+
+/// Save as into another place while the folder cannot be written: the project moves there with every step.
+#[test]
+fn save_as_to_another_place_works_while_the_folder_cannot_be_written() {
+    for block in [Block::Full(0), Block::Full(1), Block::ReadOnly] {
+        let blocked = Blocked::new();
+        let fs: openecraft_core::fsys::Fs = blocked.clone();
+        let (mut s, _manifest) = folder_on(&fs);
+        s.set_runner(Some(Runner::inline()));
+        s.set_fold_times(FoldTimes::default());
+        let clock = test_clock(&mut s);
+        blocked.set(Some(block));
+        rename_page(&mut s, 0, "One");
+        (0..3).for_each(|_| frame(&mut s, &clock, 60_000));
+        rename_page(&mut s, 1, "Two");
+        frame(&mut s, &clock, 1);
+        assert!(s.folder_failed() && s.journal_error().is_some(), "{block:?}");
+        let there = std::path::PathBuf::from("/other/plant/plant.oecproj");
+        assert!(s.save_as_beside(&there.display().to_string()), "{block:?}");
+        (0..3).for_each(|_| frame(&mut s, &clock, 60_000));
+        assert_eq!(s.take_saved_as(), Some(Ok(there.display().to_string())), "{block:?}");
+        rename_page(&mut s, 2, "Three");
+        (0..3).for_each(|_| frame(&mut s, &clock, 60_000));
+        assert!(!s.dirty() && !s.folder_failed() && s.journal_error().is_none(), "{block:?}: {:?}", s.take_save_error());
+        let copy = ProjectFolderStore::open_in(&fs, &there).unwrap().load().unwrap().project;
+        assert_eq!([0, 1, 2].map(|i| copy.pages[i].name.clone()), ["One", "Two", "Three"], "{block:?}");
+    }
+}
+
 /// The demo project with a device list of two rows per page, generated, shown, with out-of-date blocks generated again
 /// after a batch; and the queue its work beside the window waits in.
 fn with_device_list() -> (Session, Plugins, Queue) {

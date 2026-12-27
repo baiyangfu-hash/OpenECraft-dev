@@ -1486,7 +1486,41 @@ fn a_journal_that_cannot_be_written_shows_in_the_status_bar() {
     app.session.fold_now();
     app.tell_session_notes(&ctx);
     app.tell_session_notes(&ctx);
-    let told = app.messages.iter().filter(|m| m.text == status_bar::journal_lost()).count();
+    let told = app.messages.iter().filter(|m| m.text == status_bar::journal_lost(false)).count();
     assert_eq!(told, 1, "{:?}", app.session.journal_error());
     assert!(shown(&mut app));
+}
+
+/// Neither the journal nor the project files can be written (roadmap 3.26): the status bar and one message say that
+/// nothing is on the disk and what to do, not that the files have the changes; both go once it works again.
+#[test]
+fn changes_that_cannot_be_written_anywhere_are_told_as_such() {
+    let (mut app, ctx, fs) = app_on_own_file_system();
+    let dir = std::path::PathBuf::from(app.session.file_name.clone().unwrap()).parent().unwrap().to_path_buf();
+    let shown = |app: &mut App, text: &str| {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| _ = app.source_segment(ui));
+        out.textures_delta.clear();
+        out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().contains(text)))
+    };
+    // A file where the folder was: nothing can be written below it.
+    let away = dir.with_file_name("away");
+    fs.rename(&dir, &away).unwrap();
+    fs.write(&dir, b"in the way").unwrap();
+    for name in ["Edited", "Edited again"] {
+        app.session.prj.test_edit().info.name = name.into();
+        app.session.commit(true);
+        app.session.fold_now();
+        app.tell_session_notes(&ctx);
+        app.tell_session_notes(&ctx);
+    }
+    assert!(app.session.folder_failed() && app.session.journal_error().is_some());
+    assert!(shown(&mut app, "Changes not written") && !shown(&mut app, "Journal not written"));
+    let told = |app: &App, text: &str| app.messages.iter().filter(|m| m.text == text).count();
+    assert_eq!(told(&app, status_bar::journal_lost(true)), 1, "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
+    assert_eq!(told(&app, status_bar::journal_lost(false)), 0, "the files do not have the changes");
+    fs.remove_file(&dir).unwrap();
+    fs.rename(&away, &dir).unwrap();
+    app.session.fold_now();
+    assert!(!app.session.folder_failed(), "{:?}", app.session.take_save_error());
+    assert!(!shown(&mut app, "Changes not written"));
 }
