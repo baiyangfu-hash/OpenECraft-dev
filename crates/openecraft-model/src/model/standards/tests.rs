@@ -673,6 +673,16 @@ fn what_an_own_symbol_changes_beside_the_drawing_is_told() {
     let mut own = own_drawing("coil");
     own.pins[1].internal = true;
     assert_eq!(with(own), told(false, false, true));
+    let mut own = own_drawing("coil");
+    own.pin_directions.insert(0, 1);
+    assert_eq!(with(own), told(false, false, true));
+    // All directions are what a point without any has.
+    let mut own = own_drawing("coil");
+    own.pin_directions.insert(0, 15);
+    assert!(with(own).is_empty());
+    // Only a junction can join with directions (`to_def`): beside its function that is told too.
+    let own = crate::symlib::UserSymbol { func: crate::symbols::Func::Junction, directed_junction: true, ..own_drawing("coil") };
+    assert_eq!(with(own), told(false, true, true));
     // The points in another order are the same points.
     let mut own = own_drawing("coil");
     own.pins.reverse();

@@ -711,7 +711,7 @@ pub struct OtherThanShipped {
     pub points: bool,
     /// Another function ([`Func`]).
     pub function: bool,
-    /// Other bridges, internal points or fluid ports at the same points.
+    /// Other bridges, internal points, fluid ports or directions at the same points.
     pub connections: bool,
 }
 
@@ -731,7 +731,9 @@ pub fn other_than_shipped(prj: &Project) -> Vec<OtherThanShipped> {
         let bridges: BTreeSet<_> = d.bridges.iter().map(|&(a, b)| (point(d, a), point(d, b))).map(|(a, b)| if a <= b { (a, b) } else { (b, a) }).collect();
         let internal: BTreeSet<_> = (0..d.pins.len()).filter(|&i| d.pins[i].internal).map(|i| point(d, i)).collect();
         let ports: BTreeSet<_> = d.fluid_ports.iter().map(|(&i, kind)| (point(d, i), *kind)).collect();
-        (bridges, internal, ports)
+        // The directions a junction joins and the sides a wire may come from decide which ends meet.
+        let directions: BTreeSet<_> = d.pin_directions.iter().filter(|(_, mask)| **mask != 15).map(|(&i, mask)| (point(d, i), *mask)).collect();
+        (bridges, internal, ports, d.directed_junction, directions)
     };
     keys.into_iter()
         .filter_map(|key| {
