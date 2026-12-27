@@ -551,3 +551,8 @@
 551	project.tag_counter_characters
 552	project.tag_prefix_digits
 553	project.tag_special_characters
+554	page.sheet_supplement
+555	project.pages_alike_by
+556	page.alike_count
+557	page.alike_names
+558	page.alike_counter
