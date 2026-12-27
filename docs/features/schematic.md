@@ -710,6 +710,10 @@ hit* (`Ctrl+G`, `Ctrl+Shift+G`) go through the results on their pages.
 *Saved searches* keeps a search under a name with everything set for it and runs it again with
 one click, in every project; the searches are kept in the settings of the user.
 
+*Go to* (*Home › Find*, also with a right click on a device) lists every place of the selected
+device: its functions on the pages and its items in the panel layout, there in the 2D and the 3D
+view. A click goes there. Command: `list_placements`.
+
 ## Navigators
 
 Pages (optionally grouped by structure with the descriptions of the

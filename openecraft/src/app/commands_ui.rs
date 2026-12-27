@@ -128,6 +128,7 @@ impl App {
             Cmd::EditFormat => !self.view_only() && format_ui::formattable(&self.session.prj).next().is_some(),
             Cmd::ShowInLayout | Cmd::ShowIn3d => self.page_pick_shown() || self.selected_tag().is_some_and(|t| openecraft_core::panel::locate(&self.session.prj, &t).is_some()),
             Cmd::ShowInSchematic => !self.panel_ui.pick().is_empty(),
+            Cmd::GoTo => self.go_to_tag().is_some(),
             Cmd::LightingArrange => self.lighting.can_arrange(),
             Cmd::LightingFurniture | Cmd::LightingTaskArea | Cmd::LightingObserver | Cmd::LightingEscapeRoute => self.lighting.can_furnish(),
             Cmd::DeleteCompletely if self.active_doc == Pane::LayoutView => !self.panel_ui.selection.is_empty(),
@@ -374,6 +375,37 @@ impl App {
     pub(super) fn selected_tag(&self) -> Option<String> {
         let page = self.session.prj.pages.get(self.session.page)?;
         page.symbols.iter().find(|s| self.editor.selection.contains(&s.id) && !s.tag.is_empty()).map(|s| s.tag.clone())
+    }
+
+    /// The device whose places *Go to* lists: that of the item picked in the panel layout while it is the document
+    /// worked in, otherwise the one selected on the page.
+    fn go_to_tag(&self) -> Option<String> {
+        if self.active_doc != Pane::LayoutView {
+            return self.selected_tag();
+        }
+        let (enclosure, id) = *self.panel_ui.pick().items.first()?;
+        let item = self.session.prj.layout.enclosures.get(enclosure)?.item(id)?;
+        (!item.tag.is_empty()).then(|| item.tag.clone())
+    }
+
+    fn go_to_menu(&mut self, ui: &mut egui::Ui) {
+        use openecraft_panes::app::go_to_ui::{self, Target};
+        let Some(tag) = self.go_to_tag() else {
+            ui.weak(tr("Select a device first"));
+            return;
+        };
+        let here = if self.active_doc == Pane::LayoutView {
+            let three_d = self.panel_ui.view == crate::panel_ui::View::ThreeD;
+            self.panel_ui.pick().items.first().map(|&(enclosure, id)| Target::Layout { enclosure, id, three_d })
+        } else {
+            let page = self.session.page;
+            self.session.prj.pages.get(page).and_then(|p| p.symbols.iter().find(|s| s.tag == tag && self.editor.selection.contains(&s.id))).map(|s| Target::Page { page, id: s.id })
+        };
+        match go_to_ui::go_to_menu(ui, &self.session.prj, &tag, here) {
+            Some(Target::Page { page, id }) => self.goto(page, id),
+            Some(Target::Layout { enclosure, id, three_d }) => self.focus_item(enclosure, id, three_d),
+            None => {}
+        }
     }
 
     /// The tags of the devices selected on the page, when they are exactly two.
@@ -1380,6 +1412,7 @@ impl App {
                 self.lighting_year_asked(&ctx, ask);
             }
             Cmd::CopyToProject => self.copy_to_project_menu(ui),
+            Cmd::GoTo => self.go_to_menu(ui),
             Cmd::SimulationExport => self.simulation_export_menu(ui),
             Cmd::NewPage => {
                 for (label, kind) in [

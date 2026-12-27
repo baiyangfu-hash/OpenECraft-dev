@@ -592,3 +592,33 @@ fn tracking_a_potential_is_switched_on_and_off_by_its_command() {
     app.run(&ctx, Cmd::TrackPotential);
     assert_eq!(app.cmd_checked(Cmd::TrackPotential), Some(false), "without a wire selected it ends");
 }
+
+#[test]
+fn go_to_leads_from_the_page_to_the_layout_and_back() {
+    use crate::app::testkit::click;
+    let (mut app, ctx) = app();
+    let (page, sym, item) = placed_main(&app);
+    app.active_doc = Pane::Page;
+    app.session.page = page;
+    app.editor.selection.clear();
+    assert!(!app.cmd_enabled(Cmd::GoTo), "nothing is selected");
+    app.editor.selection = [sym].into_iter().collect();
+    assert!(app.cmd_enabled(Cmd::GoTo));
+    let rev = app.session.history.rev;
+    let menu = egui::Context::default();
+    click(&menu, "Panel layout", egui::Modifiers::NONE, &mut |ui| app.cmd_menu(ui, Cmd::GoTo));
+    assert_eq!((app.panel_ui.pick().items, app.panel_ui.view == View::ThreeD), (vec![item], false));
+    assert!(app.pane_shown(Pane::LayoutView));
+    // From the item back to the first function of the device.
+    app.active_doc = Pane::LayoutView;
+    app.session.page = (page + 1) % app.session.prj.pages.len();
+    assert!(app.cmd_enabled(Cmd::GoTo));
+    let tag = app.session.prj.pages[page].symbols.iter().find(|s| s.id == sym).unwrap().tag.clone();
+    let (text, target) = openecraft_panes::app::go_to_ui::entries(&app.session.prj, &tag).remove(0);
+    click(&menu, &text, egui::Modifiers::NONE, &mut |ui| app.cmd_menu(ui, Cmd::GoTo));
+    let openecraft_panes::app::go_to_ui::Target::Page { page: to, id } = target else { panic!("the pages come first") };
+    assert_eq!(app.session.page, to);
+    assert!(app.editor.selection.contains(&id));
+    assert_eq!(app.session.history.rev, rev, "nothing is written");
+    app.run(&ctx, Cmd::GoTo);
+}

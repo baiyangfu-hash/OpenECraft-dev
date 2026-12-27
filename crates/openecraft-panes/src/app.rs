@@ -52,6 +52,7 @@ pub mod project_windows_ui;
 pub mod fault_marks;
 pub mod files;
 pub mod find_ui;
+pub mod go_to_ui;
 pub mod help_pane;
 pub mod layout_panes;
 pub mod insert_center_ui;
@@ -386,6 +387,8 @@ pub enum Deferred {
     Cmd(Cmd),
     /// A device shown in the panel layout (`true`: in the 3D view).
     Focus(String, bool),
+    /// An item of the panel layout shown there: enclosure, item id, in the 3D view.
+    FocusItem(usize, u64, bool),
     /// A page shown (and an item on it selected) by a reference: where a frozen page sends it.
     Goto(usize, u64),
     /// A page shown in the page pane worked in, frozen or not; `true`: opened, not turned
