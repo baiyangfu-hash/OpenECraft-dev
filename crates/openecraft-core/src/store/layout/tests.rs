@@ -3332,8 +3332,8 @@ fn a_new_host_removes_the_fences_and_sessions_of_the_hosts_before_after_its_firs
 struct Crashing {
     fs: Fs,
     renames_left: std::sync::Mutex<Option<usize>>,
-    /// A file another program writes in the middle of a save: once the folder of the models is made.
-    meanwhile: std::sync::Mutex<Option<(PathBuf, Vec<u8>)>>,
+    /// The files another program writes in the middle of a save: once the folder of the models is made.
+    meanwhile: std::sync::Mutex<Vec<(PathBuf, Vec<u8>)>>,
 }
 
 impl FileSystem for Crashing {
@@ -3363,7 +3363,7 @@ impl FileSystem for Crashing {
     }
     fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
         if path.ends_with(MODELS) {
-            if let Some((file, bytes)) = self.meanwhile.lock().unwrap().take() {
+            for (file, bytes) in std::mem::take(&mut *self.meanwhile.lock().unwrap()) {
                 self.fs.write(&file, &bytes)?;
             }
         }
@@ -3567,21 +3567,29 @@ fn a_project_replaced_takes_the_steps_of_its_journal_along_wherever_the_save_is_
 #[test]
 fn a_project_another_program_edits_during_the_save_is_not_replaced() {
     use super::super::journal;
-    let (crashing, manifest) = folder_with_a_line_left();
-    let fs: Fs = crashing.clone();
-    let segment = fs.list(&manifest.parent().unwrap().join(journal::DIR)).unwrap().into_iter().map(|e| e.path).find(|p| p.extension().is_some_and(|e| e == journal::SEGMENT_EXT)).unwrap();
-    let line = fs.read(&segment).unwrap();
-    // The other program writes its first line once the save has begun.
-    fs.remove_file(&segment).unwrap();
-    assert_eq!(opened_names(&fs, &manifest).1, 0);
-    *crashing.meanwhile.lock().unwrap() = Some((segment, line));
-    let mut ours = demo_project();
-    ours.pages[0].name = "Ours".into();
-    let e = ProjectFolder::open_in(&fs, &manifest).unwrap().save_over(&ours, None).unwrap_err();
-    assert!(e.contains("is open in another program"), "{e}");
-    assert!(crashing.meanwhile.lock().unwrap().is_none(), "written during the save");
-    let (names, lines) = opened_names(&fs, &manifest);
-    assert_eq!((names[0].as_str(), lines), ("Left", 1));
+    for folded in [false, true] {
+        let (crashing, manifest) = folder_with_a_line_left();
+        let fs: Fs = crashing.clone();
+        let dir = manifest.parent().unwrap().join(journal::DIR);
+        let segment = fs.list(&dir).unwrap().into_iter().map(|e| e.path).find(|p| p.extension().is_some_and(|e| e == journal::SEGMENT_EXT)).unwrap();
+        let line = fs.read(&segment).unwrap();
+        // The other program writes its first line once the save has begun, and may fold it at once.
+        fs.remove_file(&segment).unwrap();
+        let before = opened_names(&fs, &manifest);
+        assert_eq!(before.1, 0);
+        let mut theirs = vec![(segment, line)];
+        if folded {
+            theirs.push((dir.join(journal::SEQ_FILE), journal::seq_json(1)));
+        }
+        *crashing.meanwhile.lock().unwrap() = theirs;
+        let mut ours = demo_project();
+        ours.pages[0].name = "Ours".into();
+        let e = ProjectFolder::open_in(&fs, &manifest).unwrap().save_over(&ours, None).unwrap_err();
+        assert!(e.contains("is open in another program"), "{e}");
+        assert!(crashing.meanwhile.lock().unwrap().is_empty(), "written during the save");
+        let (names, lines) = opened_names(&fs, &manifest);
+        assert_eq!((names[0].as_str(), lines), if folded { (before.0[0].as_str(), 0) } else { ("Left", 1) });
+    }
 }
 
 #[test]

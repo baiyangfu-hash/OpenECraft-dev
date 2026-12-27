@@ -955,6 +955,15 @@ fn a_project_saved_over_one_whose_host_on_a_share_died_gets_none_of_its_steps() 
     let journal = first.journal.as_mut().unwrap();
     journal.flush().unwrap();
     journal.release_live();
+    // Its last heartbeat was long ago.
+    let sessions = manifest.with_file_name(local::SESSION_DIR);
+    for file in std::fs::read_dir(sessions).unwrap().flatten().map(|e| e.path()).filter(|p| p.is_file()) {
+        let Ok(mut lease) = serde_json::from_slice::<serde_json::Value>(&std::fs::read(&file).unwrap()) else { continue };
+        if lease.get("heartbeat").is_some() {
+            lease["heartbeat"] = 0.into();
+            std::fs::write(&file, lease.to_string()).unwrap();
+        }
+    }
     let own = dir.join("own").join("own.oecproj");
     ProjectFolder::create(own.parent().unwrap(), &demo_project()).unwrap();
     let own = std::fs::read_dir(own.parent().unwrap()).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();

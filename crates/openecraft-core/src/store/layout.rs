@@ -1625,18 +1625,16 @@ impl ProjectFolder {
         Ok(index.and_then(|index| storage::index_library(&index).ok()).unwrap_or_default())
     }
 
-    /// The last number of the journal when lines are left that no fold wrote ([`ProjectFolder::save_over`]).
-    fn lines_left(&self) -> Result<Option<u64>, String> {
+    /// The last number of the journal, and whether lines are left that no fold wrote ([`ProjectFolder::save_over`]).
+    fn lines_left(&self) -> Result<(u64, bool), String> {
         let (dir, fs) = (self.dir(), &*self.fs);
         let read = |seq: std::io::Result<u64>| seq.map_err(|e| cannot_read(&dir.join(super::journal::DIR), &e));
         let last = read(super::journal::last_seq(fs, dir))?;
-        if last == read(super::journal::folded_seq(fs, dir))? {
-            return Ok(None);
-        }
-        if super::journal::live_floor(fs, dir, None).is_some() {
+        let left = last != read(super::journal::folded_seq(fs, dir))?;
+        if left && super::journal::live_floor(fs, dir, None).is_some() {
             return Err(self.in_use());
         }
-        Ok(Some(last))
+        Ok((last, left))
     }
 
     fn in_use(&self) -> String {
@@ -1651,7 +1649,7 @@ impl ProjectFolder {
         let repaired = fold::recover_as(&*self.fs, self.dir(), under, &fold::Retry::default())?;
         self.step_finished();
         // After the step finished, which may have folded some, and before anything of this save is written.
-        let left = if replaces { self.lines_left()? } else { None };
+        let left = if replaces { Some(self.lines_left()?) } else { None };
         let theirs = repaired.as_ref().map_or(0, |done| done.damaged.len()) + self.lease.as_ref().map_or(0, lease::Held::take_damaged);
         let marked = self.index_marked()?;
         let mut prj = prj.clone();
@@ -1785,9 +1783,13 @@ impl ProjectFolder {
         let Staged { mut writes, written, .. } = staged;
         // The record is a cache: a folder of the journal that cannot be made leaves it out.
         let record = self.record_change(&seen).filter(|_| fs.create_dir_all(&dir.join(super::journal::DIR)).is_ok());
-        // A large project takes a while: a program that opened the folder meanwhile has lines the number does not count.
-        if replaces && self.lines_left()? != left {
-            return Err(self.in_use().into());
+        // A large project takes a while: a program that opened the folder meanwhile may have lines the number does not
+        // count, or have folded them already.
+        if let Some((last, _)) = left {
+            let hosted = self.lease.is_none() && (super::local::is_hosted(fs, dir) || super::local::is_leased(fs, dir));
+            if hosted || self.lines_left()?.0 != last {
+                return Err(self.in_use().into());
+            }
         }
         // Before the files of a raised layout or of a standard it names now, as by a commit.
         if raised && over {
@@ -1800,7 +1802,7 @@ impl ProjectFolder {
             write_new_folder(fs, dir, &std::mem::take(&mut writes), manifest.as_ref())?;
         }
         // Also when files of another program stayed: the lines belong to the replaced project either way.
-        writes.extend(left.map(|seq| (format!("{}/{}", super::journal::DIR, super::journal::SEQ_FILE), super::journal::seq_json(seq))));
+        writes.extend(left.filter(|(_, open)| *open).map(|(seq, _)| (format!("{}/{}", super::journal::DIR, super::journal::SEQ_FILE), super::journal::seq_json(seq))));
         saved.changed += gone.len();
         let seen = self.put_in_place(Places { under, backed, writes, written, gone, record }, seen, &fold::Retry::default())?;
         // The open cache shows the folder as this save left it: not when files of another

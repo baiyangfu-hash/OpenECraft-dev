@@ -485,6 +485,10 @@ impl App {
         if let Some(name) = self.session.branch_name().filter(|_| self.session.has_folder_of(std::path::Path::new(&path))) {
             return Err(tr_fmt!("The branch {} is written as you edit; go back to the project to save it", name));
         }
+        // The own folder written in another way is the own place: a Save.
+        if let Some(own) = self.session.own_name(std::path::Path::new(&path)) {
+            return Ok(own.to_string());
+        }
         Ok(path)
     }
 
