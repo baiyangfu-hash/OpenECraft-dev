@@ -1593,6 +1593,7 @@ impl App {
         self.report_designer_ui.forget_project(self.current);
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
+        self.structure_ui.forget_project(self.current);
         self.review_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
@@ -1626,6 +1627,7 @@ impl App {
         self.report_designer_ui.forget_project(self.current);
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
+        self.structure_ui.forget_project(self.current);
         self.review_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
