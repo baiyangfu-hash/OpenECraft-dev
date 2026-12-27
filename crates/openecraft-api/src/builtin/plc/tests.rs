@@ -711,10 +711,11 @@ fn a_station_is_addressed_in_one_step_after_a_preview() {
     assert_eq!(done["points"], dry["points"]);
     assert_eq!([20, 21, 22].map(|id| address(&mut s, id)), ["I30.0", "I0.1", "I30.1"]);
     // The bytes of a card of the remote station stand against a run.
-    s.edit("test", |prj| {
-        prj.plc.stations.push(Station { id: 900, name: "ET1".into(), kind: StationKind::IoDevice, controller: prj.plc.station_id("PLC1"), ..Default::default() });
-        prj.plc_cards.insert("-A2".into(), openecraft_core::model::PlcCard { station: 900, areas: vec![plc_hw::AddressArea::new(true, 40, 8)], start_byte: 40, ..Default::default() });
-    });
+    let mut prj = s.project().unwrap().clone();
+    let controller = prj.plc.station_id("PLC1");
+    prj.plc.stations.push(Station { id: 900, name: "ET1".into(), kind: StationKind::IoDevice, controller, ..Default::default() });
+    prj.plc_cards.insert("-A2".into(), openecraft_core::model::PlcCard { station: 900, areas: vec![plc_hw::AddressArea::new(true, 40, 8)], start_byte: 40, ..Default::default() });
+    let mut s = with_project(prj);
     let before = serde_json::to_value(s.project().unwrap()).unwrap();
     assert!(run(&mut s, "address_station", json!({ "station": "PLC1", "input_start": 40 })).unwrap_err().contains("-A2"));
     assert_eq!(serde_json::to_value(s.project().unwrap()).unwrap(), before, "refused as a whole");
