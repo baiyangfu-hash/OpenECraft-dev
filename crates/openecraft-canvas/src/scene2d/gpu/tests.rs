@@ -52,14 +52,17 @@ fn a_pan_sends_nothing_and_an_edit_only_the_changed_chunk() {
 
 #[test]
 fn a_kept_scene_is_taken_once() {
-    let (gpu, mut prj) = (PageGpu::default(), sample());
+    let (gpu, mut card, mut prj) = (PageGpu::default(), CardPage::default(), sample());
     let mut s = record(&prj, None);
-    let (steps, first) = gpu.prepare(&mut s);
+    let first = gpu.prepare(&mut card, &mut s).unwrap();
+    let steps = card.steps.clone();
     assert!(first.bytes > 0 && !steps.is_empty());
-    assert_eq!(gpu.prepare(&mut s), (steps, SceneStats { bytes: 0, ..first }), "drawn the same, nothing sent");
+    assert_eq!(card.geometry_bytes(), total(&s));
+    assert_eq!(gpu.prepare(&mut card, &mut s), Some(SceneStats { bytes: 0, ..first }), "nothing sent");
+    assert_eq!(card.steps, steps, "drawn the same");
     prj.pages[0].symbols[1].pos.x += 10.0;
     let mut moved = record(&prj, Some(&s));
-    assert!(gpu.prepare(&mut moved).1.bytes > 0);
+    assert!(gpu.prepare(&mut card, &mut moved).unwrap().bytes > 0);
 }
 
 #[test]
@@ -195,8 +198,20 @@ fn the_palette_uniform_follows_the_ink_codes() {
 }
 
 #[test]
-fn from_env_is_off_without_the_variable() {
-    if std::env::var("OEC_GPU_PAGES").is_err() {
-        assert!(!from_env());
+fn the_setting_decides_unless_the_variable_says_otherwise() {
+    for setting in [false, true] {
+        assert_eq!(overridden(None, setting), setting);
+        assert_eq!(overridden(Some(""), setting), setting);
+        assert!(overridden(Some("1"), setting));
+        assert!(!overridden(Some("0"), setting));
     }
+}
+
+#[test]
+fn a_renderer_that_failed_draws_nothing_in_any_editor() {
+    let (gpu, mut card, mut s) = (PageGpu::default(), CardPage::default(), record(&sample(), None));
+    let clone = gpu.clone();
+    clone.fail();
+    assert!(gpu.failed() && gpu.same(&clone) && !gpu.same(&PageGpu::default()));
+    assert_eq!(gpu.prepare(&mut card, &mut s), None);
 }

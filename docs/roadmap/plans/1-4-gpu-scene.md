@@ -43,6 +43,18 @@ of the page) is not a set known for sure, and a missed one is drawn stale. The r
 half still the recording, 4 ms finding and writing the changed objects as ops (`TypedOp::apply` looks for each on all
 pages), 3 ms the cores of the page (`wire_cores_on_page` walks all connections in every frame although a drag keeps
 the analysis). The last two are the next to take for the 16 ms.
+PR 6 built: on by default, in the editor and on the website; *Settings › Appearance › Graphics card* (`shell.gpu_3d`,
+the stored name unchanged) governs the pages and the 3D views, `OEC_GPU_PAGES` (1 or 0) overrides it for the pages in
+tests. The pages shown before are kept up to 64 MB per editor, 16 MB in the browser, also on phones and tablets.
+Buffers are made and filled while the UI runs, so a frame the graphics card refuses is the painter's, and the renderer
+stays off until the next start with one line in the log. Measured on a busy desktop (scene, painter in brackets; 95th
+percentile, on the big page the median): a pan frame of the 1,000 pages 0.3 ms (12.5), of the 5,000 pages 0.4 ms (75),
+of the 100,000 entities 1.2 ms; turning back to a page of the 5,000 pages 16 ms (88). Memory of the scene and its
+buffers: 420 KB for a page of the benchmark project (1.7 MB the largest), 183 MB for the 100,000 entities, six times the
+estimate of [9](#9-memory-browsers-phones-and-tablets): such a page is not kept when another one is shown. The drag
+misses its budget with both: 35 ms on 1,000 pages (37), 233 ms on 5,000 pages (224), 223 s on the 100,000 entities
+(258), whose page takes about as long to record once when it is opened. PR 5 is not needed for the memory of ordinary
+pages. Still open of the plan: the drag, the GL test in both contexts, the GPU time in `frame_stats`.
 
 ## Goal and done-when
 
@@ -261,7 +273,7 @@ repaints with the painter.
   tooltip names pages and the 3D view, and the warning shows when either renderer's `failed()` is set (catalog entries
   in the four required and the further languages). The website sets the editor's flag from `gl` beside
   `studio.panel.gpu_3d = gl`. Users who turned the setting off for the 3D view keep the painter for pages too; the
-  changelog fragment says so.
+  changelog fragment says so. Built so.
 
 ### 9. Memory, browsers, phones and tablets
 
