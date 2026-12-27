@@ -654,4 +654,6 @@ pub(super) const ROWS: &[Row] = &[
     r("page.counter", tr_const!("Page counter"), Page, General, Integer, "").ro(),
     // The prices are never converted: a part without one in this currency has none (roadmap 4.4).
     r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
+    // Where a function looks for the tag it adopts, other than its page (F04.4, `ops::SearchMode`).
+    r("function.tag_search_direction", tr_const!("Search direction of tag adoption"), Function, General, Choice, "").of(&["Alternative", "Only from boxes"]),
 ];
