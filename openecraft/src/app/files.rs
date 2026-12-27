@@ -883,6 +883,8 @@ impl App {
                     }
                 }
                 Ok(Done::Reorganized(done)) => self.reorganized(ctx, done),
+                Ok(Done::Referenced { of, found }) => self.referenced_found(of, found),
+                Ok(Done::Collected { of, files, failed }) => self.files_collected(ctx, &of, files, &failed),
                 Err(err) => self.notify_error(ctx, tr_fmt!("{} stopped with an error: {}", job.label, err)),
             }
         }

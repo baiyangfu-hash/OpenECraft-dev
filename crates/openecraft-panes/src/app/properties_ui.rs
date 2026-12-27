@@ -1191,6 +1191,10 @@ pub fn property_row(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, st: &mu
                 }
             }
         }
+        let link = if own.is_empty() { &inherited } else { &own };
+        if d.ty == DataType::Link && openecraft_ui::links::opens(ui.ctx(), link) && icons::button(ui, Icon::FolderOpen, tr("Open link")).clicked() {
+            openecraft_ui::links::open(ui.ctx(), link);
+        }
         if !d.unit.is_empty() && !matches!(d.ty, DataType::Bool | DataType::Choice) && d.unit_group().is_none() {
             ui.weak(&d.unit);
         }

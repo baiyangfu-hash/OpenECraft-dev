@@ -15,10 +15,10 @@ use crate::{fsys, properties};
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::io::Read as _;
 use std::path::{Component, Path, PathBuf};
 
-/// What a link to a collected file starts with; its name follows.
-pub const SCHEME: &str = "document:";
+pub use openecraft_parts::COLLECTED as SCHEME;
 
 /// A larger file is only taken when the caller names it: the project keeps its files in memory.
 pub const LARGE: u64 = 20 << 20;
@@ -257,9 +257,14 @@ pub fn choose<'a>(found: &'a [Found], named: &[&str]) -> Result<Vec<&'a Found>, 
     Ok(found.iter().filter(|f| f.taken() || named.iter().any(|name| f.is(name))).collect())
 }
 
-/// Reads a file that was chosen.
-pub fn read(found: &Found) -> Result<Document, String> {
-    let bytes = std::fs::read(&found.real).map_err(|e| tr_fmt!("Cannot read {}: {}", found.path, io_error(&e)))?;
+/// Reads a file that was chosen, refused when it has more than `most` bytes: it may have grown, and the size of one on
+/// another computer is not known before.
+pub fn read(found: &Found, most: u64) -> Result<Document, String> {
+    let mut bytes = Vec::new();
+    std::fs::File::open(&found.real).and_then(|f| f.take(most.saturating_add(1)).read_to_end(&mut bytes)).map_err(|e| tr_fmt!("Cannot read {}: {}", found.path, io_error(&e)))?;
+    if bytes.len() as u64 > most {
+        return Err(tr_fmt!("{} is too large to be taken with the others", found.path));
+    }
     let name = found.path.rsplit(['/', '\\']).next().unwrap_or_default();
     Ok(Document::new(name, &bytes))
 }
