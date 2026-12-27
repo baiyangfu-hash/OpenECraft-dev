@@ -70,10 +70,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("page", Kind::Str, tr_const!("Page of the target: full (default) or local (number within the section if both pages are in the same section)")),
             optional("interruptions", Kind::Str, tr_const!("Interruption points refer to: all (default), star, pairs or chain")),
             optional("interruption_text", Kind::Str, tr_const!("Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}")),
+            optional("module_text", Kind::Str, tr_const!("Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})")),
             optional("contact_image", Kind::Bool, tr_const!("Draw the contact image of coils and overload relays (default true)")),
             optional("contact_image_devices", Kind::Bool, tr_const!("Other main functions (motor protection switches, circuit breakers …) draw a contact image of their auxiliary contacts too (default false)")),
-            optional_values("contact_image_place", tr_const!("Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)"), &ContactImagePlace::KEYS),
-            optional_values("contact_image_form", tr_const!("How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)"), &ContactImageForm::KEYS),
+            optional_values("contact_image_place", tr_const!("Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)"), &ContactImagePlace::PROJECT_KEYS),
+            optional_values("contact_image_form", tr_const!("How contact images are drawn: mirror (the contacts with their connection points, default), cross (the cross references below a normally open and a normally closed contact) or table (a ruled table with a column per kind of contact)"), &ContactImageForm::KEYS),
             optional("first_only", Kind::Bool, tr_const!("Show only the first cross reference to each representation type: the first main function, device box (default false)")),
         ],
         run: set_cross_references,
@@ -720,7 +721,7 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             x.first_only = v;
         }
         if let Some(v) = a.str("contact_image_place") {
-            x.contact_image_place = ContactImagePlace::from_code(v.trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", v)))?;
+            x.contact_image_place = ContactImagePlace::from_code(v.trim()).filter(|p| ContactImagePlace::PROJECT.contains(p)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", v)))?;
         }
         if let Some(v) = a.str("contact_image_form") {
             x.contact_image_form = ContactImageForm::from_code(v.trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", v)))?;
@@ -752,6 +753,9 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = a.str("interruption_text") {
             x.interruption_text = if v.trim().is_empty() { DEFAULT_INTERRUPTION_TEXT.to_string() } else { v.to_string() };
         }
+        if let Some(v) = a.str("module_text") {
+            x.module_text = if v.trim().is_empty() { DEFAULT_MODULE_TEXT.to_string() } else { v.to_string() };
+        }
         let structure = match x.structure {
             XrefStructure::Different => "different",
             XrefStructure::Always => "always",
@@ -767,7 +771,7 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             InterruptionMode::Pairs => "pairs",
             InterruptionMode::Chain => "chain",
         };
-        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "row_separator": x.effective_row_separator(), "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "first_only": x.first_only }))
+        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "row_separator": x.effective_row_separator(), "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "module_text": x.module_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "first_only": x.first_only }))
     })
 }
 

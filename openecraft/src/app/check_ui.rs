@@ -39,11 +39,12 @@ impl App {
         let (known, stale) = self.session.stale_accepted().map_or((false, Vec::new()), |s| (true, s));
         let (mut export, mut import) = (false, false);
         let commands = commands_on(&self.plugins);
+        let (user, date) = (self.user_name(), self.today());
         // Typing a note edits the copy (an open edit, see `open_check_settings`), the clicks become steps.
         let mut settings = self.session.prj.check_settings.clone();
         let s = &mut settings;
         // The checks switched off and the levels of the check scheme the project uses.
-        let (disabled, levels) = (s.disabled_checks(), s.message_levels());
+        let (disabled, levels) = (self.session.prj.checks().disabled_checks(), self.session.prj.checks().message_levels());
         let mut step = None;
         ui.scope(|ui| {
             openecraft_ui::ui_kit::toolbar(ui, |ui| {
@@ -119,6 +120,7 @@ impl App {
                     }
                 });
             });
+            openecraft_ui::ui_kit::card(ui, |ui| step = agents_section(ui, s, commands, &user, &date).or(step.take()));
         });
         if let Err(e) = open_check_settings(&mut self.session, settings) {
             self.notify_error(ctx, e);

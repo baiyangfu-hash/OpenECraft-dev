@@ -27,7 +27,6 @@ Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, sim
 CSV content instead of a file	파일 대신 CSV 내용
 CSV file	CSV 파일
 CSV or Excel file	CSV 또는 Excel 파일
-CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV, JSON, BMEcat, EPLAN XML 또는 EDZ 파일
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV, JSON, BMEcat, EPLAN XML, EDZ 또는 ZIP 파일
 Catalog data; without id it is derived from the name	카탈로그 데이터. ID가 없으면 이름에서 생성됩니다
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	여러 프로젝트 파일의 프로젝트 속성을 한 번에 변경합니다(필드 name, description, company, creator, date, revision 또는 프로젝트 속성)
@@ -68,6 +67,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	열린 프로젝트의 저장되지 않은 변경 내용 취소
 Downloads a file of a part from the parts server	부품 서버에서 부품의 파일을 다운로드합니다
 Downloads a file version from the vault	Vault에서 파일 버전을 다운로드합니다
+Draw the grid points as guides, which are not read back (default false)	그리드 점을 다시 읽지 않는 안내선으로 그리기 (기본값 false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	페이지 프레임과 자리 표시자를 다시 읽지 않는 안내선으로 그리기 (기본값 true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	파일(PDF, Office 문서, 이미지 …)을 문서 페이지로 포함합니다. PDF 내보내기 시 페이지에 첨부됩니다
 Ends the running simulation	실행 중인 시뮬레이션을 종료합니다
 Error: {}	오류: {}
@@ -120,6 +121,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	매크로 라이브러리 파일의 매크로를 삽입합니다. 창 매크로는 페이지에 매크로 박스로, 페이지 매크로는 그 뒤의 새 페이지로 삽입합니다
 Inserts an edited subproject: its pages replace the pages taken out	편집된 하위 프로젝트를 삽입합니다. 해당 페이지가 반출된 페이지를 대체합니다
 Keep the file checked out after the check-in	체크 인 후에도 파일을 체크 아웃 상태로 유지
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	이미지를 옆에 파일로 저장하지 않고 상자로 표시하여 도면 안에 유지 (기본값 false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	서버 종류: OpenECraft(부품 서버) 또는 Eplan(EPLAN Data Portal: 검색 및 읽기 전용, 토큰은 EPLAN 계정의 개인 액세스 토큰)
 LDT or IES file	LDT 또는 IES 파일
 Language of the export (a project language)	내보내기 언어(프로젝트 언어)
@@ -189,10 +191,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	정렬: Number, Manufacturer, Description, Price 또는 Modified
 Output file	출력 파일
 Output file (JSON)	출력 파일(JSON)
+Output file: .dwg for a DWG drawing, else DXF	출력 파일: DWG 도면은 .dwg, 그 외에는 DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	보고서 페이지를 고정 페이지로 다른 프로젝트 파일에 출력합니다. 이전에 이 프로젝트에서 출력된 페이지는 교체됩니다
 PDF file with comments	주석이 있는 PDF 파일
 Page after which the copies are inserted (default: at the end)	복사본을 삽입할 위치 앞의 페이지(기본값: 끝)
 Page of the export	내보낼 페이지
+Page whose frame, placeholders and grid the guides show (default: the first)	안내선이 프레임, 자리 표시자, 그리드를 표시할 페이지 (기본값: 첫 페이지)
 Page {} has no embedded document	페이지 {}에 포함된 문서가 없습니다
 Pages whose structure starts with this, e.g. =A1+CAB1	구조가 이 값으로 시작하는 페이지(예: =A1+CAB1)
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	가져오기 도구의 매개 변수, 이름=값 형식으로 쉼표로 구분, 예: fit=true
@@ -267,7 +271,6 @@ Sign in in the web browser: {}	웹 브라우저에서 로그인하세요: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	웹 브라우저에서 Cloudflare Access 뒤의 부품 서버에 로그인하고(관리형 OAuth) 이 Windows 사용자의 로그인을 저장합니다. OpenECraft, 명령줄, MCP가 이를 사용합니다
 Start anew at rest before the steps	단계 전에 초기 상태에서 새로 시작
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	프로젝트 템플릿(list_project_templates: 기계, 모터 기동기(직입 기동) 등 기본 제공 템플릿과 템플릿 폴더의 템플릿) 또는 템플릿 파일에서 시작
-Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	프로젝트 템플릿으로 시작: 기본 제공 템플릿(Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) 또는 프로젝트 파일
 Start from an example project (names: list_examples)	예제 프로젝트에서 시작 (이름: list_examples)
 Start from the demo project	데모 프로젝트에서 시작
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	부품 서버의 부품에 파일(데이터시트, 이미지, 모델, 매크로 …)을 저장합니다
@@ -300,7 +303,6 @@ This project is from before text sizes were heights of the capitals (ISO 3098): 
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	부품 서버의 모든 부품 기록을 줄이고, 더 이상 사용하지 않는 파일을 제거하고, 데이터베이스를 압축합니다(관리자만)
 Unknown command: {}. Run openecraft-cli help for a list.	알 수 없는 명령: {}. 목록을 보려면 openecraft-cli help를 실행하세요.
 Unknown example {}: see list_examples	알 수 없는 예제 {}: list_examples 참조
-Unknown format {}: give oec, oecp or oecz	알 수 없는 형식 {}: oec, oecp 또는 oecz를 지정하세요
 Unknown letter code scheme: {}	알 수 없는 문자 코드 스키마: {}
 Unknown pane: {}	알 수 없는 창: {}
 Unknown plugin: {}	알 수 없는 플러그인: {}
@@ -318,12 +320,12 @@ Values to set (name: value; an empty value removes a property)	설정할 값(이
 Variant (default A): another variant of a macro of this name	변형(기본값 A): 이 이름을 가진 매크로의 다른 변형
 Vault user name (signs in)	Vault 사용자 이름(로그인)
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	사본에 포함되는 내용: full(기본값), without_reports, header(헤더 데이터만) 또는 interactive(헤더 데이터와 대화형 페이지)
-What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	기록할 형식: oec(프로젝트 파일), oecp(전용 폴더의 분할 프로젝트) 또는 oecz(아카이브). 기본값: 출력의 확장자에 따름
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	기록할 형식: oec(프로젝트 파일), oecproj(전용 폴더의 프로젝트 폴더), oecp(전용 폴더의 분할 프로젝트) 또는 oecz(아카이브). 기본값: 출력의 확장자에 따름
 Who creates the project (Created by)	프로젝트를 만드는 사람(작성자)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	프로젝트를 시작하지 않고 주어진 매개 변수에 대한 프로젝트 템플릿의 값(정격 전류, 설정 범위, 부품)을 계산합니다
 Workspace file (JSON, exported by the editor)	작업 공간 파일 (JSON, 편집기에서 내보냄)
 Workspace file to take the workspaces of	작업 공간을 가져올 작업 공간 파일
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	표제란을 CAD 프로그램에서 변경할 DXF 또는 DWG 도면으로 저장합니다. title_block_from_file로 다시 읽습니다
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	아무것도 쓰지 않습니다: 정규 형식이 아닌 파일을 나열하고 있으면 실패합니다
 Writes the check scheme of the project (checks switched off, message levels) to a file	프로젝트의 검사 스키마(꺼진 검사, 메시지 수준)를 파일에 씁니다
 Writes the embedded file of a document page	문서 페이지의 포함된 파일을 씁니다

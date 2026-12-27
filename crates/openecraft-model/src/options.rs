@@ -132,6 +132,13 @@ impl ModelOptions {
         self.options.iter().filter(|o| !o.active).flat_map(|o| o.members.iter().copied()).collect()
     }
 
+    /// The items of [`switched_off_in`] that no page of the project holds.
+    pub(crate) fn held_items(&self) -> impl Iterator<Item = &Item> {
+        let held = || self.switched_off_pages.iter().chain(&self.lost).map(|p| &p.item);
+        let on_pages = held().filter_map(|item| if let Item::Page(pg) = item { Some(&pg.switched_off) } else { None });
+        held().chain(on_pages.flatten().map(|s| &s.item))
+    }
+
     /// The structure identifiers of the structure boxes that are on no page.
     pub(crate) fn lost_structures(&self) -> impl Iterator<Item = &structure::Dt> {
         self.lost.iter().filter_map(|p| p.item.structure())
@@ -428,24 +435,6 @@ pub fn item_ids(pg: &Page) -> Vec<u64> {
     ids.extend(pg.wires.iter().map(|x| x.id));
     ids.extend(pg.texts.iter().map(|x| x.id));
     ids.extend(pg.drawn_ids());
-    ids.extend(pg.conn_defs.iter().map(|x| x.id));
-    ids.extend(pg.cable_defs.iter().map(|x| x.id));
-    ids.extend(pg.junctions.iter().map(|x| x.id));
-    ids.extend(pg.structure_boxes.iter().map(|x| x.id));
-    ids.extend(pg.regions.iter().map(|x| x.id));
-    ids
-}
-
-/// Ids of a page's items, the drawn ones read from `g`, the graphics of `pg` (of
-/// [`Page::with_graphics`] for a reader of the whole project); in the order of [`item_ids_mut`].
-pub fn item_ids_with(pg: &Page, g: page_graphics::PageGraphics<'_>) -> Vec<u64> {
-    let mut ids: Vec<u64> = pg.symbols.iter().map(|x| x.id).collect();
-    ids.extend(pg.wires.iter().map(|x| x.id));
-    ids.extend(pg.texts.iter().map(|x| x.id));
-    ids.extend(g.shapes().iter().map(|x| x.id));
-    ids.extend(g.dimensions().iter().map(|x| x.id));
-    ids.extend(g.images().iter().map(|x| x.id));
-    ids.extend(g.ref_drawings().iter().map(|x| x.id));
     ids.extend(pg.conn_defs.iter().map(|x| x.id));
     ids.extend(pg.cable_defs.iter().map(|x| x.id));
     ids.extend(pg.junctions.iter().map(|x| x.id));

@@ -133,7 +133,9 @@ tel que `<LABEL>`, les points de connexion en blocs `OEC_PIN` avec des champs et
 lignes du calque `OEC_BRIDGE` ; ce qu'aucun objet d'un dessin ne contient, comme les conditions,
 est gardé dans des champs masqués. Pour un symbole avec des images PNG ou JPEG, une boîte de
 dialogue demande si elles sont écrites en fichiers à côté du dessin ou si le dessin est un seul
-fichier avec des emplacements réservés. *Importer…*
+fichier avec des emplacements réservés. La boîte de dialogue propose aussi les **points de la
+grille** autour du symbole, pour aligner des points de connexion dans le programme de CAO : ils sont
+sur le calque verrouillé `OEC_GRID` et ne sont jamais relus. *Importer…*
 relit un tel dessin, même modifié dans un programme de CAO, et le dessin de tout autre
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
 l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et
@@ -228,6 +230,11 @@ aussi vers d'autres pages, jusqu'au premier appareil qui l'interrompt : une entr
 capteur. `enter_automatic_function_texts` saisit les textes là où il n'y en a pas, pour qu'ils restent quand le circuit
 change.
 
+L'éditeur de symboles montre aussi les entrées d'une liste : choisissez-en une pour une ligne d'un bloc d'attributs, et
+**Répéter** copie les textes, cadres et lignes sélectionnés pour les entrées suivantes, comme ci-dessous pour les points
+d'E/S. **Position comme renvoi** est l'emplacement d'une fonction aussi court qu'un renvoi sur la page qui le montre
+(`/4.2`).
+
 Le symbole d'une carte d'API ou sa vue d'ensemble peut montrer les points d'E/S de l'appareil : **Adresse du point
 d'E/S [n]**, **Description du point d'E/S [n]** et **Emplacement du point d'E/S [n]** sont l'adresse, le texte de
 fonction et le renvoi du n-ième point, triés par adresse. Ils suivent les points, où les valeurs se modifient ; un
@@ -236,6 +243,15 @@ numéro pour lequel la carte n'a pas de point ne montre rien. Un symbole qui por
 Ctrl + clic dans l'éditeur, un clic dans le PDF. **Ajouter les textes d'un point d'E/S** (menu contextuel de l'éditeur
 de symboles) place les trois textes du point suivant. Quand ils sont sélectionnés, **Répéter** sous **Points d'E/S**
 copie la sélection, cadres et lignes compris, pour le nombre de points et à la distance indiqués.
+
+**Modules d'API de la station** liste les cartes d'une CPU : une ligne par carte avec son repère, son texte de
+fonction (ou la description de la carte) et son emplacement, par châssis et dans l'ordre de son tableau. La liste
+grandit avec la station et ne demande aucun format. Placez-la au symbole de la CPU comme toute autre propriété, ou
+ajoutez-la comme ligne d'un bloc d'attributs. Chaque ligne est un lien vers le symbole de la carte : Ctrl + clic dans
+l'éditeur, un clic dans le PDF. À une carte, la même propriété montre la CPU de sa station. La CPU est le repère de la
+station dans la fenêtre du matériel d'automate, sinon sa carte marquée comme CPU ; une carte sans station n'est pas
+listée. **Texte d'une ligne** dans les réglages des renvois fixe ce que montre chaque ligne, avec les espaces réservés
+`{tag}`, `{description}`, `{ref}`, `{rack}`, `{slot}`, `{addresses}` et `{part}` ; ce qu'une carte n'a pas est omis.
 
 ## Contribuer un symbole
 
