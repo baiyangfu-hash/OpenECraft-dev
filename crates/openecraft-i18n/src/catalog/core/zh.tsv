@@ -329,6 +329,7 @@ Communication	通信
 Communication and data	通信与数据
 Communication module	通信模块
 Compact enclosure (wall-mounted)	紧凑型机柜（壁挂式）
+Comparison schemes	比较方案
 Completed	已完成
 Components must be UL listed or recognized (UL 508A, 29)	元件必须经过 UL 列名或认可 (UL 508A, 29)
 Compressed air	压缩空气
@@ -500,7 +501,6 @@ Device model {}: the symbols or the paths are missing	设备模型 {}：缺少�
 Device tag {} must not contain blanks or the separators ; | , :	设备标识 {} 不能包含空格或分隔符 ; | , :
 Device tag {} must not contain the reserved character {}	设备标识 {} 不得包含保留字符 {}
 Device tag {} must start with -, =, + or #	设备标识 {} 必须以 -、=、+ 或 # 开头
-Device {} already exists	设备 {} 已存在
 Device {} does not exist	设备 {} 不存在
 Devices and connection points	设备和连接点
 Devices by structure	按结构列出设备
@@ -695,6 +695,7 @@ Field segment {} refers to the missing node {}	布线段 {} 引用了不存在�
 Fieldbus	现场总线
 File name written into the file header	写入文件头的文件名
 Fill level (%)	填充率 (%)
+Filled area	填充区域
 Filter fan with outlet filter	带出风过滤器的过滤风扇
 Filter rating	过滤精度
 Firmware version	固件版本
@@ -798,6 +799,7 @@ Gas flow switch NC	气体流量开关，常闭
 Gas flow switch NO	气体流量开关，常开
 Gateway	网关
 Gear ratio	传动比
+Generate report blocks that are out of date again after a batch	批处理后重新生成过期的报表块
 Generated page {} is released	生成的页 {} 已发布
 Generic EtherCAT bus coupler	通用 EtherCAT 总线耦合器
 Generic PLC CPU with EtherCAT master	带 EtherCAT 主站的通用 PLC CPU
@@ -934,6 +936,7 @@ Input voltage	输入电压
 Inputs from	输入来自
 Inrush current	浪涌电流
 Inside (°C)	内部 (°C)
+Inside a square: a QR code with this content	在正方形内：包含此内容的二维码
 Inspected circuit {}	检验回路 {}
 Inspection and test report: SELV, PELV and separation	检验和测试报告：SELV、PELV 和隔离
 Inspection and test report: data	检验和测试报告：数据
@@ -1746,6 +1749,7 @@ Replace needs the text to find	替换需要提供要查找的文本
 Replacement part number	替换部件编号
 Replacement table {} comes from standard {}, further down the list than {}	替换表 {} 来自标准 {}，在列表中位于 {} 之后
 Replacement tables	替换表
+Report block {} stays out of date: {}	报表块 {} 仍为过期状态：{}
 Report definition {} comes from standard {}, further down the list than {}	报表定义 {} 来自标准 {}，在列表中位于 {} 之后
 Report definitions	报表定义
 Report form	报表表单
@@ -1935,7 +1939,6 @@ Signal	信号
 Signal and operating devices	信号和操作设备
 Signal devices	信号设备
 Signal name	信号名称
-Signal range	信号范围
 Signed by	签名人
 Signed on	签名日期
 Silencer	消声器
@@ -2178,6 +2181,7 @@ The file {} is outside the folder that may be used	文件 {} 位于允许使用�
 The first column must be Key	第一列必须是 Key
 The first value of a variable has to be a constant	变量的初始值必须是常量
 The folder {} already holds the project {}: a split project needs a folder of its own	文件夹 {} 已包含项目 {}：拆分项目需要单独的文件夹
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	文件夹 {} 中有未完成的另存为的文件：请清空该文件夹或选择其他文件夹
 The form of the report {} comes from standard {}, further down the list than {}	报表 {} 的表单来自标准 {}，在列表中位于 {} 之后
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	报表 {} 的表单来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The format ended with an error	格式以错误结束
@@ -2267,6 +2271,7 @@ The revision is already released	该修订已发布
 The revision is not approved	该修订未获批准
 The revision is not in review	该修订不在审阅中
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	并柜排列所在的房间及其泵：泵电机经柜顶的电缆密封接头供电，泵和储罐落地放置，球阀和压力表装在墙上，水回路的 DN25 管道沿墙面管道走线进行 3D 布线。
+The scale must be greater than 0	比例必须大于 0
 The scheme needs a name	方案需要名称
 The separator of join stays its first argument	join 的分隔符仍是其第一个参数
 The slanted walls of {} rooms: they got corners at right angles	{} 个房间的斜墙：已改为直角
@@ -2813,6 +2818,7 @@ yellow	黄色
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{0}：{3} 上 {1} 和 {2} 的开孔距离太近（筋宽 {4} mm，至少 {5} mm）
 {}: designation '{}' used more than once	{}：标识“{}”被多次使用
 {}: device tag without device name	{}：设备标识符没有设备名称
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}：绘制为保护设备，但其部件均不是具有额定电流的保护设备，保护计算不包含它
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}：接地极 {} 没有可沿着敷设的墙：建筑物没有房间或屋顶
 {}: earth rod {} stands inside the walls of the building	{}：垂直接地极 {} 位于建筑物墙体以内
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}：{2} 处的故障电流 {1} A 无法在 {3} s 内切断（需要 {4} A）
@@ -2914,6 +2920,8 @@ yellow	黄色
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：防雷没有可沿着敷设的墙：建筑物没有房间或屋顶
 {}: the module {} of PV array {} has no electrical data	{0}：光伏阵列 {2} 的组件 {1} 没有电气数据
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: 电流通过的连接点对与功能定义的连接点不符，计算在此停止
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}：为设备设置的额定电流 \"{}\" 不是大于 0 的数值，计算使用其部件的值
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}：为设备设置的额定功率 \"{}\" 不是大于 0 的数值，计算使用其部件的值
 {}: the representation type {} is not active in this project	{}：表示类型 {} 在此项目中未启用
 {}: the station has no port {}	{}：该站没有端口 {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}：光伏阵列 {} 的组串连接了 {} 块组件，阵列共有 {} 块

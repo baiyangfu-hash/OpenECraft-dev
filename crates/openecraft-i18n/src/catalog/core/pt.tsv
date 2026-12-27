@@ -355,6 +355,7 @@ Communication	Comunicação
 Communication and data	Comunicação e dados
 Communication module	Módulo de comunicação
 Compact enclosure (wall-mounted)	Caixa compacta (montagem na parede)
+Comparison schemes	Esquemas de comparação
 Completed	Concluído
 Components must be UL listed or recognized (UL 508A, 29)	Os componentes devem ser listados ou reconhecidos pela UL (UL 508A, 29)
 Compressed air	Ar comprimido
@@ -532,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Modelo de dispositivo {}: 
 Device tag {} must not contain blanks or the separators ; | , :	A identificação {} não pode conter espaços nem os separadores ; | , :
 Device tag {} must not contain the reserved character {}	A identificação {} não pode conter o caractere reservado {}
 Device tag {} must start with -, =, + or #	A identificação {} deve começar com -, =, + ou #
-Device {} already exists	O dispositivo {} já existe
 Device {} does not exist	O dispositivo {} não existe
 Devices and connection points	Dispositivos e pontos de conexão
 Devices by structure	Dispositivos por estrutura
@@ -729,6 +729,7 @@ Field segment {} refers to the missing node {}	O trecho {} faz referência ao n�
 Fieldbus	Barramento de campo
 File name written into the file header	Nome do arquivo gravado no cabeçalho do arquivo
 Fill level (%)	Grau de ocupação (%)
+Filled area	Área preenchida
 Filter fan with outlet filter	Ventilador com filtro e filtro de saída
 Filter rating	Grau de filtragem
 Fire barriers and protection against thermal effects	Barreiras corta-fogo e proteção contra efeitos térmicos
@@ -837,6 +838,7 @@ Gas flow switch NC	Chave de fluxo de gás NF
 Gas flow switch NO	Chave de fluxo de gás NA
 Gateway	Gateway
 Gear ratio	Relação de transmissão
+Generate report blocks that are out of date again after a batch	Gerar novamente os blocos de relatório desatualizados após um lote
 Generated page {} is released	A página gerada {} está liberada
 Generic EtherCAT bus coupler	Acoplador de barramento EtherCAT genérico
 Generic PLC CPU with EtherCAT master	CPU de CLP genérica com mestre EtherCAT
@@ -976,6 +978,7 @@ Input voltage	Tensão de entrada
 Inputs from	Entradas de
 Inrush current	Corrente de partida
 Inside (°C)	Interna (°C)
+Inside a square: a QR code with this content	Dentro de um quadrado: um código QR com este conteúdo
 Inspected circuit {}	Circuito inspecionado {}
 Inspection and test report: SELV, PELV and separation	Relatório de inspeção e ensaio: SELV, PELV e separação
 Inspection and test report: data	Relatório de inspeção e ensaio: dados
@@ -1840,6 +1843,7 @@ Replace needs the text to find	Substituir precisa do texto a localizar
 Replacement part number	Número da peça substituta
 Replacement table {} comes from standard {}, further down the list than {}	A tabela de substituição {} vem da norma {}, mais abaixo na lista que {}
 Replacement tables	Tabelas de substituição
+Report block {} stays out of date: {}	O bloco de relatório {} continua desatualizado: {}
 Report definition {} comes from standard {}, further down the list than {}	A definição de relatório {} vem da norma {}, mais abaixo na lista que {}
 Report definitions	Definições de relatório
 Report form	Formulário de relatório
@@ -2030,7 +2034,6 @@ Signal	Sinal
 Signal and operating devices	Dispositivos de sinalização e comando
 Signal devices	Dispositivos de sinalização
 Signal name	Nome do sinal
-Signal range	Faixa do sinal
 Signed by	Assinado por
 Signed on	Assinado em
 Silencer	Silenciador
@@ -2291,6 +2294,7 @@ The first column must be Key	A primeira coluna deve ser Key
 The first value of a variable has to be a constant	O valor inicial de uma variável deve ser uma constante
 The folder {} already holds the project {}: a split project needs a folder of its own	A pasta {} já contém o projeto {}: um projeto dividido precisa de uma pasta própria
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	A pasta {} contém arquivos que não pertencem a nenhum projeto ({}): um projeto dividido precisa de uma pasta própria
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	A pasta {} contém os arquivos de um Salvar como que não terminou: esvazie-a ou escolha outra pasta
 The form of the report {} comes from standard {}, further down the list than {}	O formulário do relatório {} vem da norma {}, mais abaixo na lista que {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O formulário do relatório {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The format ended with an error	O formato terminou com um erro
@@ -2390,6 +2394,7 @@ The revision is already released	A revisão já está liberada
 The revision is not approved	A revisão não está aprovada
 The revision is not in review	A revisão não está em análise
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	A sala da fileira com suas bombas: motores de bomba alimentados por prensa-cabos nos tetos dos gabinetes, uma bomba e um tanque apoiados no piso, válvulas de esfera e um manômetro na parede e a tubulação DN25 do circuito de água roteada em 3D ao longo de um percurso de tubulação na parede.
+The scale must be greater than 0	A escala deve ser maior que 0
 The scheme needs a name	O esquema precisa de um nome
 The separator of join stays its first argument	O separador de join continua sendo seu primeiro argumento
 The slanted walls of {} rooms: they got corners at right angles	As paredes oblíquas de {} salas: receberam cantos em ângulo reto
@@ -2805,6 +2810,7 @@ yellow	amarelo
 {} has no input {}	{} não tem nenhuma entrada {}
 {} has no part {}	{} não tem a peça {}
 {} has nothing to manufacture	{} não tem nada a fabricar
+{} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} está com o projeto aberto no OpenECraft {} (versão de conexão {}), este programa é o OpenECraft {} (versão de conexão {}): todos os que compartilham a pasta precisam usar a mesma versão
 {} has three phases: it needs a three-phase protective device	{} tem três fases: precisa de um dispositivo de proteção trifásico
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} contém um conflito de mesclagem do git: duas cópias de trabalho pegaram o mesmo número de cliente. Cancele a mesclagem (git merge --abort), execute resolve_client_clash numa cópia de um dos dois ramos, faça commit e mescle novamente (uma mesclagem, não um rebase: git pull --no-rebase); configure o driver de mesclagem; ficar com uma versão manteria IDs usados duas vezes
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} contém um conflito de mesclagem do git não resolvido: o arquivo foi mesclado como texto. Use uma versão do arquivo (git checkout --ours ou --theirs) e depois configure o driver de mesclagem para projetos divididos (merge_project_file) antes de mesclar novamente
@@ -2959,6 +2965,7 @@ yellow	amarelo
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: os recortes de {} e {} em {} estão muito próximos ({} mm de nervura, pelo menos {} mm)
 {}: designation '{}' used more than once	{}: designação '{}' usada mais de uma vez
 {}: device tag without device name	{}: identificador de dispositivo sem nome de dispositivo
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: desenhado como dispositivo de proteção, mas nenhuma das suas peças o é com uma corrente nominal, os cálculos de proteção o deixam de fora
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: o eletrodo de aterramento {} não tem paredes para acompanhar: o edifício não tem ambientes nem telhados
 {}: earth rod {} stands inside the walls of the building	{}: a haste de aterramento {} está dentro das paredes do edifício
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: a corrente de falta {} A em {} não secciona em {} s (requer {} A)
@@ -3065,6 +3072,8 @@ yellow	amarelo
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: a proteção contra descargas atmosféricas não tem paredes para acompanhar: o edifício não tem ambientes nem telhados
 {}: the module {} of PV array {} has no electrical data	{}: o módulo {} do sistema fotovoltaico {} não tem dados elétricos
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: os pares pelos quais a corrente passa não correspondem aos pontos de conexão de sua definição de função, os cálculos param ali
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a corrente nominal \"{}\" definida para o dispositivo não é um número maior que 0, os cálculos usam a da sua peça
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a potência nominal \"{}\" definida para o dispositivo não é um número maior que 0, os cálculos usam a da sua peça
 {}: the representation type {} is not active in this project	{}: o tipo de representação {} não está ativo neste projeto
 {}: the station has no port {}	{}: a estação não tem a porta {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: as strings do sistema fotovoltaico {} ligam {} módulos, o sistema tem {}

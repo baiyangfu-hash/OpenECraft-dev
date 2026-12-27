@@ -4522,3 +4522,17 @@ fn the_corner_tool_draws_a_device_box_of_any_shape() {
     drag(&mut ed, &ctx, &mut prj, 0, p(80.0, 80.0), p(60.0, 60.0));
     assert_eq!(openecraft_core::device_boxes::corners(&prj, &prj.pages[0].symbols[0]).unwrap()[3], p(60.0, 60.0));
 }
+
+#[test]
+fn spikes_on_an_outline_do_not_fill_its_notch() {
+    // A HATCH drawn over points of the grid, which are spikes of 0.005 mm on its boundary.
+    let pts = [(298.0, 179.0), (270.0, 139.0), (270.005, 139.0), (270.0, 139.0), (302.0, 111.0), (302.0, 111.005), (302.0, 111.0), (302.005, 111.0), (302.0, 111.0), (302.0, 110.995), (302.0, 111.0), (246.0, 67.0), (350.0, 87.0), (349.995, 87.0), (350.0, 87.0), (298.0, 179.0), (298.0, 178.995)].map(|(x, y)| p(x, -y));
+    assert!(!convex(&pts) && unfit_for_egui(&pts));
+    let v: Vec<Pos2> = pts.iter().map(|q| pos2(q.x, q.y)).collect();
+    let mesh = fill_mesh(&pts, &v, Color32::WHITE);
+    let filled: f32 = mesh.indices.chunks(3).map(|t| {
+        let [a, b, c] = [0, 1, 2].map(|k| v[t[k] as usize]);
+        ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)).abs() / 2.0
+    }).sum();
+    assert!((filled - 4344.0).abs() < 1.0, "{filled}");
+}

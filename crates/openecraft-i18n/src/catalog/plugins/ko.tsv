@@ -279,7 +279,6 @@ Deletes a configurator rule	컨피규레이터 규칙을 삭제합니다
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	장치를 전체 프로젝트에서 삭제합니다: 모든 페이지의 기능, 패널 레이아웃의 위치, 장치 데이터
 Deletes a fluid device group	유체 장치 그룹을 삭제합니다
 Deletes a motion of the simulation	시뮬레이션의 모션을 삭제합니다
-Deletes a page	페이지를 삭제합니다
 Deletes a page template of the project	프로젝트의 페이지 템플릿을 삭제합니다
 Deletes a plot frame of the project that no page uses	어떤 페이지도 사용하지 않는 프로젝트의 플롯 프레임을 삭제합니다
 Deletes a potential definition	전위 정의를 삭제합니다
@@ -811,7 +810,6 @@ Name of the scenario	시나리오 이름
 Name of the scheme	스키마 이름
 Name of the scheme (empty: the selected one)	스키마 이름(비우면: 선택된 스키마)
 Name of the segment	세그먼트 이름
-Name of the title block	표제란 이름
 Name of the title block (with page_type: empty removes the choice)	표제란 이름(page_type과 함께: 비어 있으면 선택 제거)
 Name of the view definition	보기 정의의 이름
 Name of the work area	작업 영역 이름
@@ -1665,6 +1663,7 @@ Wires crossing without connection: none, arc, bridge or gap	연결 없이 교차
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	보호 장치에 비해 너무 가는 전선과 케이블의 전압 강하(IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	line이 0일 때: 연결이 이어지는 연결점, <심볼 ID>:<핀 인덱스>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	line이 0일 때: 연결이 시작되는 연결점, <심볼 ID>:<핀 인덱스>
+With pages for every group: one page without rows while no group has any (default false)	그룹마다 새 페이지일 때: 어느 그룹에도 행이 없는 동안 행 없는 페이지 하나(기본값 false)
 With the daylight factor of every point of the grid	그리드의 모든 점의 주광률 포함
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	보고서의 제목, 이름, 검색어 (VDE 0100-600 등 표준) 에서 찾을 단어
 Working area in x, mm	x 방향 작업 영역(mm)
