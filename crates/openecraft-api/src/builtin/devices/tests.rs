@@ -956,6 +956,11 @@ fn devices_only_their_data_is_left_of_are_listed_until_deleted() {
     assert_eq!(listed.iter().collect::<std::collections::BTreeSet<_>>(), with.iter().collect());
     run(&mut s, "delete_device", json!({ "tag": "-Q95" })).unwrap();
     assert_eq!(tags(&mut s), before);
+    // A device of the plant layout has its place there.
+    let prj = s.project_mut().unwrap();
+    prj.devices.insert("-Q96".into(), DeviceData { description: "Fan".into(), ..Default::default() });
+    prj.field.places.push(openecraft_core::model::field::Place { tag: "-Q96".into(), ..Default::default() });
+    assert_eq!(tags(&mut s), before);
 }
 
 #[test]
