@@ -324,7 +324,7 @@ fn open_as(name: &str, bytes: &[u8], edit: bool) -> Result<Opened, String> {
         return Ok(Opened { project: loaded.project, conversion: loaded.conversion, archive: false, tracked: None, changed: loaded.changed });
     }
     if !is_split(name) {
-        let (project, conversion) = archive::read_project(bytes)?;
+        let (project, conversion) = archive::read_project(bytes).map_err(|e| archive::with_copies(Path::new(name), e))?;
         return Ok(Opened { project, conversion, archive: archive::is_archive(bytes), tracked: None, changed: Vec::new() });
     }
     if !openecraft_ui::io::has_file_system() {
