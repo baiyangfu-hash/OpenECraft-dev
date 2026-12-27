@@ -133,7 +133,9 @@ tel que `<LABEL>`, les points de connexion en blocs `OEC_PIN` avec des champs et
 lignes du calque `OEC_BRIDGE` ; ce qu'aucun objet d'un dessin ne contient, comme les conditions,
 est gardé dans des champs masqués. Pour un symbole avec des images PNG ou JPEG, une boîte de
 dialogue demande si elles sont écrites en fichiers à côté du dessin ou si le dessin est un seul
-fichier avec des emplacements réservés. *Importer…*
+fichier avec des emplacements réservés. La boîte de dialogue propose aussi les **points de la
+grille** autour du symbole, pour aligner des points de connexion dans le programme de CAO : ils sont
+sur le calque verrouillé `OEC_GRID` et ne sont jamais relus. *Importer…*
 relit un tel dessin, même modifié dans un programme de CAO, et le dessin de tout autre
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
 l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et
@@ -185,8 +187,8 @@ symbole de bibliothèque manque ne sont pas échangés.
 **Remplacer tous les N symboles de ce type** dans ce sélecteur remplace tous les
 placements de ce type de symbole dans le projet (un facteur d'échelle est ignoré),
 chacun gardant son échelle, en une seule étape d'annulation (`replace_symbol_for_all`) ; les placements sur les
-pages libérées et sur les pages verrouillées par d'autres utilisateurs restent
-inchangés.
+pages libérées, sur les pages verrouillées par d'autres utilisateurs et sur les pages qu'une section de travail retient restent
+inchangés ; le sélecteur dit avant combien une section en retient.
 Sans rien sélectionner sur les pages, le panneau **Remplacer des symboles en masse**
 (ruban **Données de base**, groupe **Symboles**, ou **Affichage › Panneaux**) liste chaque
 symbole placé dans le projet avec le nombre de ses placements (`list_symbol_types`). En
@@ -241,6 +243,15 @@ numéro pour lequel la carte n'a pas de point ne montre rien. Un symbole qui por
 Ctrl + clic dans l'éditeur, un clic dans le PDF. **Ajouter les textes d'un point d'E/S** (menu contextuel de l'éditeur
 de symboles) place les trois textes du point suivant. Quand ils sont sélectionnés, **Répéter** sous **Points d'E/S**
 copie la sélection, cadres et lignes compris, pour le nombre de points et à la distance indiqués.
+
+**Modules d'API de la station** liste les cartes d'une CPU : une ligne par carte avec son repère, son texte de
+fonction (ou la description de la carte) et son emplacement, par châssis et dans l'ordre de son tableau. La liste
+grandit avec la station et ne demande aucun format. Placez-la au symbole de la CPU comme toute autre propriété, ou
+ajoutez-la comme ligne d'un bloc d'attributs. Chaque ligne est un lien vers le symbole de la carte : Ctrl + clic dans
+l'éditeur, un clic dans le PDF. À une carte, la même propriété montre la CPU de sa station. La CPU est le repère de la
+station dans la fenêtre du matériel d'automate, sinon sa carte marquée comme CPU ; une carte sans station n'est pas
+listée. **Texte d'une ligne** dans les réglages des renvois fixe ce que montre chaque ligne, avec les espaces réservés
+`{tag}`, `{description}`, `{ref}`, `{rack}`, `{slot}`, `{addresses}` et `{part}` ; ce qu'une carte n'a pas est omis.
 
 ## Contribuer un symbole
 

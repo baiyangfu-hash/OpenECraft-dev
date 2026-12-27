@@ -21,7 +21,7 @@ use std::collections::{BTreeSet, BinaryHeap, HashMap};
 
 /// A three pole main contact with a wire up from each upper and down from each lower
 /// connection point.
-fn contact_with_wires() -> (Project, u64) {
+pub(crate) fn contact_with_wires() -> (Project, u64) {
     let mut prj = Project::default();
     let id = sym(&mut prj, "main3", p(100.0, 100.0));
     let symbols = prj.symbol_table();
@@ -33,13 +33,13 @@ fn contact_with_wires() -> (Project, u64) {
     (prj, id)
 }
 
-fn symbol_pins(prj: &Project, symbols: &Symbols, id: u64) -> Vec<P> {
+pub(crate) fn symbol_pins(prj: &Project, symbols: &Symbols, id: u64) -> Vec<P> {
     let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
     let def = symbols.get(&s.sym).unwrap();
     (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror)).collect()
 }
 
-fn all_attached(prj: &Project, id: u64) -> bool {
+pub(crate) fn all_attached(prj: &Project, id: u64) -> bool {
     symbol_pins(prj, &prj.symbol_table(), id).iter().all(|q| prj.pages[0].wires.iter().any(|w| w.a.same(*q) || w.b.same(*q)))
 }
 
@@ -148,7 +148,7 @@ fn explicit_imported_port_directions_drive_new_automatic_wires_after_reopen() {
     }
 }
 
-fn sym(prj: &mut Project, key: &str, pos: P) -> u64 {
+pub(crate) fn sym(prj: &mut Project, key: &str, pos: P) -> u64 {
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst { id, sym: key.into(), pos, ..Default::default() });
     id
@@ -285,7 +285,7 @@ fn junctions_are_not_merged() {
     assert_eq!(merge_collinear(&Symbols::default(), &mut page), 0);
 }
 
-fn wire(prj: &mut Project, a: P, b: P) -> u64 {
+pub(crate) fn wire(prj: &mut Project, a: P, b: P) -> u64 {
     let id = prj.new_id();
     prj.pages[0].wires.push(Wire { id, a, b, ..Default::default() });
     id
@@ -1448,4 +1448,78 @@ fn a_wire_stays_where_a_symbol_on_it_is_not_in_its_course() {
     let before = prj.pages[0].wires.clone();
     assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([contact, sensor])), 0);
     assert_eq!(prj.pages[0].wires, before);
+}
+
+fn break_at(prj: &mut Project, at: P) -> usize {
+    let n = break_wires(prj, 0, at);
+    let id = prj.new_id();
+    prj.pages[0].junctions.push(Junction { id, ..Junction::new(JunctionKind::Break, at) });
+    n
+}
+
+/// F06.1: two connection points in line stay apart, also in the project read back.
+#[test]
+fn a_break_point_keeps_facing_connection_points_apart() {
+    let mut prj = Project::default();
+    let top = sym(&mut prj, "no", p(40.0, 40.0));
+    let coil = sym(&mut prj, "coil", p(40.0, 80.0));
+    assert_eq!(apply_autoconnect(&mut prj, 0, &BTreeSet::from([top])), 1);
+    assert_eq!(break_at(&mut prj, p(40.0, 60.0)), 1, "the connection drawn there goes");
+    assert!(prj.pages[0].wires.is_empty());
+    let mut prj: Project = serde_json::from_str(&serde_json::to_string(&prj).unwrap()).unwrap();
+    assert_eq!(apply_autoconnect(&mut prj, 0, &BTreeSet::from([top, coil])), 0);
+    // Beside the line, or on a connection point, it stops nothing.
+    for at in [p(44.0, 60.0), p(40.0, 44.0)] {
+        prj.pages[0].junctions[0].pos = at;
+        assert_eq!(autoconnect(&prj.symbol_table(), &prj.pages[0], &BTreeSet::from([top]), 400.0).len(), 1, "{at:?}");
+    }
+}
+
+/// Only the piece up to the branch goes; the rest of the rail stays connected.
+#[test]
+fn a_break_point_cuts_a_wire_up_to_the_next_branch() {
+    let mut prj = Project::default();
+    let wire = |id, a, b| Wire { id, a, b, ..Default::default() };
+    prj.pages[0].wires = vec![wire(1, p(20.0, 40.0), p(120.0, 40.0)), wire(2, p(40.0, 40.0), p(40.0, 60.0)), wire(3, p(100.0, 40.0), p(100.0, 60.0))];
+    prj.pages[0].conn_defs = vec![ConnDef { id: 10, pos: p(60.0, 40.0), ..Default::default() }, ConnDef { id: 11, pos: p(110.0, 40.0), ..Default::default() }];
+    prj.next_id = prj.next_id.max(100);
+    let wires = prj.pages[0].wires.clone();
+    prj.pages[0].conn_defs.iter_mut().for_each(|c| c.bind(&wires));
+    assert_eq!(break_at(&mut prj, p(72.0, 40.0)), 1);
+    let pg = &prj.pages[0];
+    let mut ends: Vec<(f32, f32)> = pg.wires.iter().filter(|w| w.a.y == w.b.y).map(|w| (w.a.x, w.b.x)).collect();
+    ends.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(ends, [(20.0, 40.0), (100.0, 120.0)]);
+    assert_eq!(pg.wires.len(), 4);
+    // The point on the piece that went is gone, the other is on the new wire.
+    assert_eq!(pg.conn_defs.iter().map(|c| c.id).collect::<Vec<_>>(), [11]);
+    assert!(pg.wires.iter().any(|w| w.id == pg.conn_defs[0].line && w.a.x == 100.0));
+}
+
+/// A connection round a bend goes whole, up to the connection points of its symbols.
+#[test]
+fn a_break_point_takes_a_bent_connection_away() {
+    let mut prj = Project::default();
+    sym(&mut prj, "no", p(40.0, 40.0));
+    sym(&mut prj, "coil", p(80.0, 80.0));
+    let wire = |id, a, b| Wire { id, a, b, ..Default::default() };
+    prj.pages[0].wires = vec![wire(901, p(40.0, 44.0), p(40.0, 60.0)), wire(902, p(40.0, 60.0), p(80.0, 60.0)), wire(903, p(80.0, 60.0), p(80.0, 76.0))];
+    prj.next_id = prj.next_id.max(1000);
+    assert_eq!(break_at(&mut prj, p(60.0, 60.0)), 3);
+    assert!(prj.pages[0].wires.is_empty(), "{:?}", prj.pages[0].wires);
+}
+
+/// It joins nothing: wires crossing under it stay two connections, with explicit junctions too.
+#[test]
+fn a_break_point_connects_no_wires() {
+    for explicit in [None, Some(true)] {
+        let mut prj = Project::default();
+        let wire = |id, a, b| Wire { id, a, b, explicit_junctions: explicit, ..Default::default() };
+        prj.pages[0].wires = vec![wire(1, p(20.0, 40.0), p(60.0, 40.0)), wire(2, p(40.0, 20.0), p(40.0, 60.0))];
+        prj.pages[0].junctions.push(Junction { id: 9, ..Junction::new(JunctionKind::Break, p(40.0, 40.0)) });
+        let nl = openecraft_core::netlist::Netlist::build(&prj, false);
+        assert_ne!(nl.wire_net[&1], nl.wire_net[&2], "{explicit:?}");
+        let issues = openecraft_core::netlist::junctions::problems(&prj, &nl);
+        assert_eq!(issues.len(), 1, "it lies on a wire, which the check says");
+    }
 }

@@ -253,3 +253,36 @@ fn projects_are_read_from_and_written_to_every_kind_of_file() {
     assert!(read_path(&dir.join("missing.oec")).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The file is replaced, never written over: a full disk or a crash leaves the old project whole.
+#[test]
+fn a_batch_replaces_a_project_file_and_an_archive_whole() {
+    let dir = std::env::temp_dir().join(format!("openecraft-batch-whole-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    for ext in ["oec", "oecz"] {
+        let (file, witness) = (dir.join(format!("a.{ext}")), dir.join(format!("{ext}.witness")));
+        write_new(&file, &Project::default(), &Default::default(), &[]).unwrap();
+        let before = std::fs::read(&file).unwrap();
+        // A second name of the old file shows what is written to it.
+        std::fs::hard_link(&file, &witness).unwrap();
+        let batch = Batch { set: [("customer".to_string(), "ACME".to_string())].into(), ..Default::default() };
+        let (changes, written) = batch.apply_on_disk(file.to_str().unwrap(), "2026-12-26", true, None).unwrap();
+        assert!(!changes.is_empty() && written.is_some(), "{ext}");
+        assert!(std::fs::read(&witness).unwrap() == before && std::fs::read(&file).unwrap() != before, "{ext}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The index of a released project is that of its release, which a program does not write.
+#[test]
+fn a_batch_of_a_program_leaves_the_index_of_a_released_project() {
+    let mut prj = crate::sample::demo_project();
+    prj.revisions.clear();
+    let batch = |by_program| Batch { set: [("revision".to_string(), "Z".to_string())].into(), by_program, ..Default::default() };
+    assert!(batch(true).apply(&mut prj.clone()).is_ok(), "nothing is released");
+    prj.workflow = Default::default();
+    crate::revision::create(&mut prj, "A", "", "", "", false);
+    assert!(batch(true).apply(&mut prj.clone()).is_err());
+    assert!(batch(false).apply(&mut prj).is_ok());
+}

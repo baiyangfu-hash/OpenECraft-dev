@@ -1,4 +1,5 @@
 use super::*;
+use crate::test_steps::{one_step, project};
 // uses of the module
 use openecraft_core::sample;
 
@@ -8,30 +9,6 @@ fn plugins() -> Plugins {
 
 fn session() -> Session {
     Session::new(sample::demo_project(), None)
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-fn last_command(session: &Session) -> String {
-    session.history.log().entries().last().expect("a step").txn.command.clone()
-}
-
-/// Runs `f`, checks that it wrote one undo step named `name` that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, name: &str, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "{name} changed the project");
-    assert_eq!(session.history.rev, rev + 1, "{name}: one undo step");
-    assert_eq!(last_command(session), name);
-    session.undo();
-    assert_eq!(project(session), before, "{name}: undo");
-    session.redo();
-    assert_eq!(project(session), after, "{name}: redo");
-    r
 }
 
 /// Runs `step`, which must fail and leave the project, the history and the open edit as they were.
@@ -88,6 +65,24 @@ fn cable_definition(session: &mut Session) -> (usize, u64, String) {
     let (page, name, points, _) = crossing(session);
     let answer = run_named(session, &plugins(), "add_cable_definition", json!({ "page": name, "points": points, "cable": tag })).unwrap();
     (page, answer["id"].as_u64().unwrap(), tag)
+}
+
+/// F06.7: the values typed in the Connections pane are one step for all connections chosen.
+#[test]
+fn the_values_of_several_connections_are_one_step() {
+    use openecraft_core::geom::p;
+    let mut prj = Project::new_default();
+    for (i, y) in [40.0, 60.0].into_iter().enumerate() {
+        prj.pages[0].wires.push(Wire { id: 900 + i as u64, a: p(40.0, y), b: p(80.0, y), ..Default::default() });
+    }
+    prj.next_id = prj.next_id.max(1000);
+    let mut session = Session::new(prj, None);
+    let change = conndef::Change { color: Some("RD".into()), ..Default::default() };
+    drawing_step(&mut session, &Plugins::new(Vec::<String>::new()), Step::Connections(vec![900, 901], change)).unwrap();
+    let colors = |s: &Session| s.prj.pages[0].wires.iter().map(|w| w.color.clone()).collect::<Vec<_>>();
+    assert_eq!((colors(&session), session.prj.pages[0].conn_defs.len()), (vec!["RD".to_string(); 2], 2));
+    session.undo();
+    assert_eq!((colors(&session), session.prj.pages[0].conn_defs.len()), (vec![String::new(); 2], 0));
 }
 
 #[test]

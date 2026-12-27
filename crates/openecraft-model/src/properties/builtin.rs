@@ -639,4 +639,9 @@ pub(super) const ROWS: &[Row] = &[
     r("function.automatic_text_format", tr_const!("Format of the automatic function text"), Function, General, MultiLine, ""),
     // The location as a cross reference shows it on the page it is drawn on (#1813).
     r("function.short_position", tr_const!("Position as a cross reference"), Function, General, Text, "").ro(),
+    // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
+    r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
+    r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
+    r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
+    r("function.station_modules", tr_const!("PLC modules of the station"), Function, General, MultiLine, "").ro(),
 ];

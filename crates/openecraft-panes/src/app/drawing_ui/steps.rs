@@ -2,7 +2,7 @@
 //! runs them after the frame: typing, dragging, combos and checkboxes as an edit that stays open (one undo step when the
 //! gesture ends), a click as one named undo step.
 
-use super::super::{edit_copy, plugins_ui::run_named};
+use super::super::{connections_pane::PlanStep, edit_copy, plugins_ui::run_named};
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::engine::{self, EngineError, FieldValue, Object, Op, TypedOp};
@@ -38,6 +38,10 @@ pub enum Step {
     AddLayer,
     /// The wires of the connection of the point at page row and id take its values again.
     ReapplyConnDef(usize, u64),
+    /// The values of the connections of these wires, as changed in the Connections pane.
+    Connections(Vec<u64>, conndef::Change),
+    /// An unplaced connection made or deleted, or the drawing of one taken away.
+    Unplaced(PlanStep),
     /// A connection definition point in the middle of the wire at page row and id.
     NewConnDef(usize, u64),
     /// The cable definition at page row and id takes the cable (a tag), and its crossed wires get cores of it.
@@ -53,6 +57,8 @@ pub enum Step {
     /// Interruption points made incoming or outgoing in a chain (`Incoming`, `Outgoing`), or with an empty value taken
     /// from their arrows again (page row, symbol rows and ids).
     InterruptionDirection(usize, Vec<(usize, u64)>, String),
+    /// The interruption points of a name in the order given, or with `true` in schematic order again.
+    InterruptionOrder(Vec<u64>, bool),
     /// The placement scheme (ID or name) placed again at the symbol with the id.
     ApplyScheme(u64, String),
     /// The properties placed at the symbol with the id saved as a scheme of the name.
@@ -253,6 +259,24 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             })?;
             Ok(Done::Nothing)
         }
+        Step::Connections(wires, change) => {
+            let mut args = json!({ "wires": wires });
+            for (name, value) in [("number", change.number), ("color", change.color), ("cross_section", change.cross_section), ("class", change.class), ("description", change.description)] {
+                if let Some(v) = value {
+                    args[name] = json!(v);
+                }
+            }
+            run_named(session, plugins, "update_connections", args)?;
+            Ok(Done::Nothing)
+        }
+        Step::Unplaced(step) => {
+            match step {
+                PlanStep::Add(from, to) => run_named(session, plugins, "add_unplaced_connection", json!({ "from": from, "to": to }))?,
+                PlanStep::Delete(id) => run_named(session, plugins, "delete_unplaced_connection", json!({ "id": id }))?,
+                PlanStep::Unplace(wire) => run_named(session, plugins, "unplace_connection", json!({ "wire": wire }))?,
+            };
+            Ok(Done::Nothing)
+        }
         Step::NewConnDef(page, wire) => {
             let pg = session.prj.pages.get(page).ok_or_else(|| EngineError::Missing(wire).to_string())?;
             let w = pg.wires.iter().find(|w| w.id == wire).ok_or_else(|| EngineError::Missing(wire).to_string())?;
@@ -306,6 +330,10 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             set_interruption_direction(session, page, &rows, &direction)?;
             Ok(Done::Nothing)
         }
+        Step::InterruptionOrder(ids, schematic) => {
+            run_named(session, plugins, "sort_interruption_points", json!({ "ids": ids, "schematic": schematic }))?;
+            Ok(Done::Nothing)
+        }
         Step::ApplyScheme(id, name) => {
             run_named(session, plugins, "apply_property_scheme", json!({ "name": name, "ids": [id] }))?;
             Ok(Done::Nothing)
@@ -320,6 +348,7 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
         }
         Step::DropScheme(name) => {
             edit_copy(session, "remove_property_scheme", |prj| {
+                prj.refuse_shadowed(props::KIND, &name)?;
                 props::remove_scheme(prj, &name);
                 Ok(())
             })?;
@@ -330,7 +359,7 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             Ok(Done::Nothing)
         }
         Step::NewCable(structure) => {
-            let answer = run_named(session, plugins, "add_cable", json!({ "structure": structure }))?;
+            let answer = run_named(session, plugins, "add_cable", json!({ "structure": structure, "cores": "BN BK GY GNYE", "cross_section": "1.5 mm²" }))?;
             Ok(Done::Tag(answer["cable"].as_str().unwrap_or_default().to_string()))
         }
         Step::RenameDevice(old, new) if old.trim() != old => {
