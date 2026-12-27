@@ -217,9 +217,10 @@ fn a_file_found_changed_while_a_check_is_named_keeps_nothing() {
         cache.take_found().content.len()
     };
     let empty = storage::graphics_file(Page::default().graphics()).unwrap();
-    let (peek, load): (fn(&Page), fn(&Page)) = (|p| p.with_graphics(|_| ()), |p| {
+    let peek: fn(&Page) = |p| p.with_graphics(|_| ());
+    let load: fn(&Page) = |p| {
         let _ = p.graphics();
-    });
+    };
     for other in [peek, load] {
         assert_eq!(found(None, false, other), 1, "the file of the open");
         assert_eq!(found(Some(&empty), false, other), 0, "another file");
