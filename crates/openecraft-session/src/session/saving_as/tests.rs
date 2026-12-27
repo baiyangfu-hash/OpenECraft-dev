@@ -1,6 +1,6 @@
 use super::*;
 use crate::session::folding::{gated, lines, manifest, names, open, rarely, rename_page, threads, Gated};
-use openecraft_core::engine::{PropRef, Value};
+use openecraft_core::engine::{Origin, PropRef, Value};
 use openecraft_core::fsys::MemoryFs;
 use openecraft_core::sample::demo_project;
 
@@ -20,6 +20,11 @@ fn opened(fs: &Fs, manifest: &Path) -> Session {
 
 fn save_as(s: &mut Session) -> bool {
     s.save_as_beside(&target().display().to_string())
+}
+
+/// The files in `dir` and its folders.
+fn files(fs: &dyn FileSystem, dir: &Path) -> Vec<PathBuf> {
+    fs.list(dir).unwrap().into_iter().flat_map(|e| if e.stat.is_dir { files(fs, &e.path) } else { vec![e.path] }).collect()
 }
 
 fn is_there(gated: &Gated) -> bool {
@@ -172,6 +177,7 @@ fn the_project_moves_once_the_edit_is_over_and_closing_waits() {
     s.wait_folded();
     s.take_folded();
     assert!(s.is_saving() && s.has_open_ops(), "not under the hands of the user");
+    assert!(!is_there(&gated), "no program opens the folder before the project is there");
     s.replace(Project::default(), None, None);
     assert_eq!(s.take_saved_as(), Some(Ok(target().display().to_string())), "another project was opened");
     let files: Fs = gated.fs.clone();
@@ -204,4 +210,135 @@ fn a_save_as_is_left_to_the_caller_where_it_cannot_run_beside_the_window() {
     s.create_branch("variant").unwrap();
     s.enter_branch("variant").unwrap();
     assert!(!save_as(&mut s) && s.saving_to().is_none(), "a branch");
+}
+
+/// The share does not answer for a moment, so that nobody can tell what is in the folder.
+#[test]
+fn a_project_that_is_there_already_outlives_a_save_as_to_its_folder() {
+    let (gated, mut s) = gated();
+    let fs: Fs = gated.clone();
+    let dir = target().parent().unwrap().to_path_buf();
+    ProjectFolderStore::create_in(&fs, &target(), &demo_project()).unwrap();
+    let there = gated.fs.list(&dir).unwrap().len();
+    gated.set(|g| g.unlisted = Some(dir.clone()));
+    assert!(!save_as(&mut s), "left to the caller");
+    let write = || write_new(&Arc::new(NewFolder::new(fs.clone(), &target())), &target(), &s.prj.project);
+    assert!(write().is_err());
+    gated.set(|g| g.unlisted = None);
+    assert!(write().is_err());
+    // Without the look into the folder: nothing of others is written over.
+    let folder: Fs = Arc::new(NewFolder::new(fs.clone(), &target()));
+    let index = dir.join("project.json");
+    let before = gated.fs.read(&index).unwrap();
+    assert!(folder.write(&index, b"x").is_err() && folder.write_atomic(&index, b"x").is_err() && folder.remove_file(&index).is_err());
+    assert_eq!(gated.fs.read(&index).unwrap(), before);
+    assert_eq!(gated.fs.list(&dir).unwrap().len(), there);
+    assert_eq!(names(&load(&gated.fs, &target())), names(&demo_project()));
+}
+
+#[test]
+fn a_save_as_that_fails_removes_only_the_files_it_wrote() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let dir = target().parent().unwrap().to_path_buf();
+    gated.fs.create_dir_all(&dir).unwrap();
+    gated.set(|g| g.pass = Some(0));
+    assert!(save_as(&mut s));
+    // One of the job's own in a folder, which a sync client writes over.
+    let replaced = loop {
+        assert!(gated.stopped(&s), "no file in a folder: {:?}", files(&*gated.fs, &dir));
+        if let Some(file) = files(&*gated.fs, &dir).into_iter().find(|f| f.parent() != Some(&dir) && f.extension().is_none_or(|e| e != "tmp")) {
+            break file;
+        }
+        gated.set(|g| g.pass = Some(1));
+    };
+    let theirs = [dir.join("notes.txt"), replaced.with_file_name("notes.txt")];
+    for path in theirs.iter().chain([&replaced]) {
+        gated.fs.write(path, b"theirs").unwrap();
+    }
+    gated.set(|g| (g.fail_once, g.pass) = (true, None));
+    s.finish_fold();
+    assert!(matches!(s.take_saved_as(), Some(Err(_))));
+    for path in theirs.iter().chain([&replaced]) {
+        assert_eq!(gated.fs.read(path).unwrap(), b"theirs", "{}", path.display());
+    }
+    let left = files(&*gated.fs, &dir);
+    assert_eq!(left.len(), 3, "{left:?}");
+}
+
+#[test]
+fn a_project_put_there_before_the_move_is_not_written_over() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    s.serving = true;
+    assert!(save_as(&mut s));
+    s.wait_folded();
+    gated.fs.write(&target(), b"theirs").unwrap();
+    s.serving = false;
+    s.finish_fold();
+    assert!(matches!(s.take_saved_as(), Some(Err(_))) && s.file_name.as_deref() == manifest().to_str());
+    assert_eq!(gated.fs.read(&target()).unwrap(), b"theirs");
+    assert_eq!(gated.fs.list(target().parent().unwrap()).unwrap().len(), 1, "the job's files are gone");
+}
+
+/// Another program changed the page edited here in the folder of before.
+#[test]
+fn the_new_folder_has_what_another_program_changed_in_the_folder_before() {
+    for (at_once, readable) in [(false, true), (true, true), (true, false)] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        let files: Fs = gated.fs.clone();
+        let theirs = manifest().parent().unwrap().join(format!("pages/{}.json", s.prj.pages[0].id));
+        let old = String::from_utf8(files.read(&theirs).unwrap()).unwrap();
+        let new = if readable { old.replace(&format!("\"{}\"", s.prj.pages[0].name), "\"Theirs\"") } else { "{".into() };
+        assert_ne!(old, new);
+        files.write(&theirs, new.as_bytes()).unwrap();
+        s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+        s.commit(true);
+        assert!(save_as(&mut s));
+        if !at_once {
+            s.wait_folded();
+            s.commit(true);
+            assert!(s.foreign.is_some() && s.is_saving() && s.folding.is_none(), "waits for the files");
+            s.serve_clients(true);
+            assert!(s.foreign.is_none() && s.folding.is_some());
+        }
+        s.finish_fold();
+        if !readable {
+            assert!(matches!(s.take_saved_as(), Some(Err(_))) && !gated.fs.exists(target().parent().unwrap()));
+            assert_eq!((s.file_name.as_deref(), s.prj.pages[0].description.as_str()), (manifest().to_str(), "Ours"));
+            continue;
+        }
+        assert!(matches!(s.take_saved_as(), Some(Ok(_))));
+        for page in [&load(&files, &target()).pages[0], &s.prj.pages[0]] {
+            assert_eq!((page.name.as_str(), page.description.as_str()), ("Theirs", "Ours"), "{at_once}");
+        }
+    }
+}
+
+/// The log of the history dropped the first steps made during the job; the program ends before the fold after the move.
+#[test]
+fn the_journal_of_the_new_folder_has_every_step_of_a_long_save_as() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    s.history.set_limit(2);
+    gated.set(|g| g.pass = Some(0));
+    assert!(save_as(&mut s) && gated.stopped(&s));
+    rename_page(&mut s, 1, "Second");
+    s.commit(true);
+    for i in 0..20 {
+        rename_page(&mut s, 0, &format!("First {i}"));
+        s.commit(true);
+    }
+    assert!(s.history.log().entries()[0].seq > 2, "the first ones are gone");
+    gated.open();
+    s.wait_folded();
+    gated.set(|g| g.pass = Some(0));
+    s.commit(true);
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))) && gated.stopped(&s));
+    s.journal.as_mut().unwrap().flush().unwrap();
+    gated.set(|g| (g.killed, g.pass) = (true, None));
+    s.wait_folded();
+    std::mem::forget(s);
+    assert_eq!(names(&opened(&gated.fs.clone(), &target()).prj), ["First 19", "Second"]);
 }

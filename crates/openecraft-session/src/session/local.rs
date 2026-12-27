@@ -232,7 +232,7 @@ pub(super) fn keep_own_line(lines: &mut VecDeque<(u64, u64, Txn)>, seq: u64, ste
 }
 
 /// Whether a guest sends the step: not a change of others or a replacement.
-fn sent(txn: &Txn) -> bool {
+pub(super) fn sent(txn: &Txn) -> bool {
     txn.ops.iter().all(|op| matches!(op, openecraft_core::engine::Op::Typed(_)))
 }
 
@@ -895,7 +895,12 @@ impl Session {
         let mut followed = self.follow(can_commit) || retried;
         self.take_merged();
         if can_commit && self.foreign_due() {
+            let due = self.save_as_for_foreign();
             followed |= self.settle_foreign();
+            if let Some(due) = due {
+                self.save_as_settled(due);
+                self.start_save_as();
+            }
         }
         if followed {
             self.clamp_page();

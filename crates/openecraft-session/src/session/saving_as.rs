@@ -7,24 +7,49 @@
 //! - What the folder of before lacks is folded into it first, as for a Save as on the window's thread.
 //! - The edits made meanwhile go into the journal of the folder of before, so that a crash loses none.
 //!   At the move they become lines of the journal of the new folder too, and the next fold writes them.
-//! - The manifest is the last file written: a folder without it is no project. One that could not be
-//!   written whole is removed, and the session stays where it was.
+//! - The manifest gets its name at the move ([`NewFolder::finish`]): until then the folder is no project and no other
+//!   program opens it. Of one that could not be written whole the files of the job are removed, no others, and the
+//!   session stays where it was.
+//! - Files another program changed in the folder of before are read first ([`Session::settle_foreign`]), so that the
+//!   new folder has them.
 //! - The session does not move while an edit is open, a job changes the files of its folder, or it
 //!   answers other programs. What replaces or leaves the project waits ([`Session::finish_fold`]).
 
+mod new_folder;
+
 use super::folding::{Folded, Folding};
 use super::*;
+use new_folder::NewFolder;
+use openecraft_core::engine::Txn;
 use openecraft_core::fsys::FileSystem;
+use openecraft_core::store::fold::Retry;
 use std::path::{Path, PathBuf};
 
 /// The new folder of a Save as.
-#[derive(Clone)]
 pub(super) struct Place {
     manifest: PathBuf,
+    folder: Arc<NewFolder>,
     /// The project ID it gets.
     id: String,
-    /// The last step of the history the job writes.
+    /// The last step of the history the job writes, then the last one in `steps`.
     step: u64,
+    /// The steps made since, which the new folder lacks: the log of the history keeps few.
+    steps: Vec<(u64, Txn)>,
+    /// Some of them are missing here.
+    gap: bool,
+}
+
+impl Place {
+    /// Takes the steps of `history` made since the last time.
+    pub(super) fn note(&mut self, history: &History) {
+        let entries = history.log().entries();
+        let last = entries.last().map_or(0, |e| e.seq);
+        let fresh = &entries[entries.partition_point(|e| e.seq <= self.step)..];
+        // The log starts anew with a replacement.
+        self.gap |= last < self.step || fresh.first().is_some_and(|e| e.seq > self.step + 1);
+        self.steps.extend(fresh.iter().map(|e| (e.seq, local::step_txn(e))));
+        self.step = last;
+    }
 }
 
 /// A Save as asked for.
@@ -34,35 +59,21 @@ pub(super) struct Due {
     folded: bool,
 }
 
-/// Writes `prj` as the project folder of `manifest`. After an error nothing of it is left, unless
-/// something was in the folder before.
-fn write_new(fs: &Fs, manifest: &Path, prj: &Project) -> Result<ProjectFolderStore, String> {
+/// Writes `prj` into `folder`, all but the name of its manifest. After an error nothing of it is left.
+fn write_new(folder: &Arc<NewFolder>, manifest: &Path, prj: &Project) -> Result<ProjectFolderStore, String> {
+    let fs: Fs = folder.clone();
     let dir = manifest.parent().unwrap_or(Path::new(""));
-    let (there, free) = (fs.exists(dir), is_free(&**fs, dir));
-    ProjectFolderStore::create_in(fs, manifest, prj).inspect_err(|_| {
-        if free {
-            // The manifest first, so that what cannot be removed is no project.
-            _ = fs.remove_file(manifest);
-            remove_content(&**fs, dir);
-            if !there {
-                _ = fs.remove_dir(dir);
-            }
-        }
-    })
+    let free = is_free(&*fs, dir).map_err(|e| openecraft_i18n::tr_fmt!("Cannot read {}: {}", dir.display(), openecraft_i18n::io_error(&e)));
+    // One that is not free is refused there.
+    free.and_then(|_| ProjectFolderStore::create_in(&fs, manifest, prj)).inspect_err(|_| folder.clear())
 }
 
-fn is_free(fs: &dyn FileSystem, dir: &Path) -> bool {
-    fs.list(dir).map_or(true, |entries| entries.is_empty())
-}
-
-fn remove_content(fs: &dyn FileSystem, dir: &Path) {
-    for entry in fs.list(dir).unwrap_or_default() {
-        if entry.stat.is_dir {
-            remove_content(fs, &entry.path);
-            _ = fs.remove_dir(&entry.path);
-        } else {
-            _ = fs.remove_file(&entry.path);
-        }
+/// Whether the folder `dir` is empty or missing; an error when it cannot be read.
+fn is_free(fs: &dyn FileSystem, dir: &Path) -> std::io::Result<bool> {
+    match fs.list(dir) {
+        Ok(entries) => Ok(entries.is_empty()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(true),
+        Err(e) => Err(e),
     }
 }
 
@@ -77,14 +88,15 @@ impl Session {
         let manifest = PathBuf::from(path);
         let here = self.runner.is_some() && self.on_branch.is_none() && self.guest.is_none() && self.unhosted.is_none();
         let settled = !self.files_held() && !self.lost && self.foreign.is_none() && !self.has_open_ops() && !self.is_saving();
-        if !here || !settled || !layout::is_manifest(&manifest) || self.stored_at.as_ref() == Some(&manifest) || !manifest.parent().is_some_and(|dir| is_free(&*self.file_system(), dir)) {
+        if !here || !settled || !layout::is_manifest(&manifest) || self.stored_at.as_ref() == Some(&manifest) || !manifest.parent().is_some_and(|dir| is_free(&*self.file_system(), dir).unwrap_or(false)) {
             return false;
         }
         // A project of its own, as `Session::id_for_save` has it.
         let before = &self.prj.info.id;
         let id = if self.file_name.is_none() && !before.is_empty() { before.clone() } else { openecraft_core::uuid::v7() };
         self.saved_as = None;
-        self.save_as_due = Some(Due { place: Place { manifest, id, step: 0 }, folded: false });
+        let folder = Arc::new(NewFolder::new(self.file_system(), &manifest));
+        self.save_as_due = Some(Due { place: Place { manifest, folder, id, step: 0, steps: Vec::new(), gap: false }, folded: false });
         self.start_save_as();
         true
     }
@@ -108,8 +120,13 @@ impl Session {
                 return;
             }
         }
+        if self.foreign.is_some() {
+            // Where the project may change: [`Session::serve_clients`], [`Session::finish_fold`].
+            self.save_as_due = Some(due);
+            return;
+        }
         let mut place = due.place;
-        place.step = self.last_step();
+        place.step = self.history.log().entries().last().map_or(0, |e| e.seq);
         let mut prj = self.history.committed().clone();
         prj.info.id.clone_from(&place.id);
         let committed = Arc::new(prj);
@@ -118,21 +135,32 @@ impl Session {
             // The job reads those of the pages not loaded from the folder of before.
             drawings.set_folding(true);
         }
-        let (fs, manifest, written) = (self.file_system(), place.manifest.clone(), committed.clone());
+        let (folder, manifest, written) = (place.folder.clone(), place.manifest.clone(), committed.clone());
         let writer = self.writer.lend();
         let lang = openecraft_i18n::lang();
         let job = runner.start("", move |_| {
-            let store = openecraft_i18n::with_lang(lang, || write_new(&fs, &manifest, &written));
-            let result = store.map(|store| (store, openecraft_core::store::Saved::default(), fs.barrier()));
+            let store = openecraft_i18n::with_lang(lang, || write_new(&folder, &manifest, &written));
+            let result = store.map(|store| (store, openecraft_core::store::Saved::default(), 0));
             Folded { result: result.map_err(Into::into), seq: None, writer, saved: false }
         });
         self.folding = Some(Folding::of_place(job, committed, self.history.rev, place));
         self.take_folded();
     }
 
-    /// The number of the last step of the history.
-    fn last_step(&self) -> u64 {
-        self.history.log().entries().last().map_or(0, |e| e.seq)
+    /// The Save as that waits for the files another program changed, once the fold before it kept them.
+    pub(super) fn save_as_for_foreign(&mut self) -> Option<Due> {
+        self.save_as_due.take_if(|due| due.folded && self.foreign.is_some())
+    }
+
+    /// The Save as `due` goes on after [`Session::settle_foreign`]; it fails when the files could not be read.
+    pub(super) fn save_as_settled(&mut self, due: Due) {
+        if self.foreign.is_none() || self.has_open_ops() {
+            self.save_as_due = Some(due);
+            return;
+        }
+        let file = self.stored_at.as_deref().unwrap_or(Path::new("")).display().to_string();
+        let why = self.save_error.clone().unwrap_or_else(|| openecraft_i18n::tr_fmt!("Cannot write {}: {}", file, openecraft_i18n::tr("another program changed it")));
+        self.saved_as = Some(Err(why));
     }
 
     /// The manifest a Save as beside the window writes, until the project moved there.
@@ -158,11 +186,16 @@ impl Session {
     }
 
     /// The job of the Save as is over: the project moves to its folder, or stays with the error.
-    pub(super) fn placed(&mut self, place: Place, committed: Arc<Project>, rev: u64, result: Result<u64, String>) {
+    pub(super) fn placed(&mut self, place: Place, committed: Arc<Project>, rev: u64, result: Result<(), String>) {
+        // No wait in the browser, see `replace_in`.
+        let retry = if self.fs.is_some() { Retry { tries: 1, ..Retry::default() } } else { Retry::default() };
+        // A job that ended with a panic left its files.
+        let result = result.and_then(|()| place.folder.finish(&retry)).inspect_err(|_| place.folder.clear());
         self.saved_as = Some(match result {
-            Ok(mark) => {
-                self.move_to(&place, committed, rev, mark);
-                Ok(place.manifest.display().to_string())
+            Ok(()) => {
+                let (path, mark) = (place.manifest.display().to_string(), self.file_system().barrier());
+                self.move_to(place, committed, rev, mark);
+                Ok(path)
             }
             Err(why) if why.is_empty() => Err(openecraft_i18n::tr("Cancelled").into()),
             Err(why) => Err(why),
@@ -171,7 +204,7 @@ impl Session {
 
     /// The project goes on in the folder of `place`, which holds `written`: the project of the revision
     /// `rev`. The steps made since are written into its journal and folded into its files.
-    fn move_to(&mut self, place: &Place, written: Arc<Project>, rev: u64, mark: u64) {
+    fn move_to(&mut self, mut place: Place, written: Arc<Project>, rev: u64, mark: u64) {
         self.feed_journal();
         if self.unfolded_since != Some(0) {
             // The journal of the folder of before has every step: nothing waits for its files.
@@ -179,7 +212,7 @@ impl Session {
         }
         // With the last steps of its guests.
         self.leave_host();
-        let steps: Vec<_> = self.history.log().entries().iter().filter(|e| e.seq > place.step).map(|e| (e.seq, local::step_txn(e))).collect();
+        place.note(&self.history);
         let same = self.history.rev == rev;
         self.take_project_id(place.id.clone());
         self.file_name = Some(place.manifest.display().to_string());
@@ -187,7 +220,9 @@ impl Session {
         let mut base = Arc::unwrap_or_clone(written);
         base.go_on_as(&self.prj.working_copy());
         let from = self.drawings.take();
-        self.attach(from, Some(base));
+        // Another program may host the folder of a share by now, or do so before this one can: it gets the steps.
+        let resend = place.steps.iter().filter(|(_, txn)| local::sent(txn)).map(|(step, txn)| (*step, local::named(txn.clone()))).collect();
+        self.attach(from, Some(base), resend);
         // A folder this session wrote first is no older project.
         self.agree_raise();
         if same {
@@ -198,8 +233,12 @@ impl Session {
         }
         // No state of the project is in the files; the fold compares the whole project.
         self.saved = None;
-        if !steps.is_empty() {
-            self.record_steps(steps, false);
+        if self.guest.is_some() {
+            return;
+        }
+        // Lines without those before them would be replayed over the files after a crash: the folder of before has them all.
+        if !place.gap && !place.steps.is_empty() {
+            self.record_steps(place.steps, false);
         }
         (self.unfolded_since, self.last_edit) = (Some(0), 0);
         if self.unfolded() {

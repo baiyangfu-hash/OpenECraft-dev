@@ -100,6 +100,13 @@ impl Folding {
         self.place.as_ref()
     }
 
+    /// Takes the steps made since a Save as started ([`saving_as::Place::note`]).
+    pub(super) fn note_steps(&mut self, history: &History) {
+        if let Some(place) = &mut self.place {
+            place.note(history);
+        }
+    }
+
     /// It writes changes the journal does not have.
     pub(super) fn without_lines(&self) -> bool {
         self.since == Some(0)
@@ -336,6 +343,11 @@ impl Session {
                 return;
             }
             self.start_save();
+            // With an edit committed above.
+            if let Some(due) = self.save_as_for_foreign() {
+                self.settle_foreign();
+                self.save_as_settled(due);
+            }
             self.start_save_as();
         }
     }
@@ -372,7 +384,7 @@ impl Session {
         };
         self.writer.take_back(writer);
         if let Some(place) = place {
-            return self.placed(place, committed, rev, result.map(|(_, _, mark)| mark).map_err(|stopped| stopped.error));
+            return self.placed(place, committed, rev, result.map(|_| ()).map_err(|stopped| stopped.error));
         }
         if save {
             self.saved_beside = Some(written);

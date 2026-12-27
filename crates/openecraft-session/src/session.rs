@@ -993,7 +993,7 @@ impl Session {
         // Agreed for the project before.
         self.raise = Raise::default();
         // A new project: no drawings of a folder before.
-        self.attach(None, None);
+        self.attach(None, None, Vec::new());
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
         self.restart_history("replace_project");
@@ -1205,13 +1205,13 @@ impl Session {
         // A branch saved as a project of its own is that project from now on.
         self.on_branch = None;
         let from = self.drawings.take();
-        self.attach(from, None);
+        self.attach(from, None, Vec::new());
     }
 
     /// [`Session::attach_store`]; `from`: the folder the project was saved to before (none for a
     /// new project), whose drawings its undo steps may hold; `written`: the project the folder holds,
-    /// if that is not the one of now.
-    fn attach(&mut self, from: Option<Arc<layout::FolderGraphics>>, written: Option<Project>) {
+    /// if that is not the one of now; `resend`: the steps it lacks then, for a program that hosts it.
+    fn attach(&mut self, from: Option<Arc<layout::FolderGraphics>>, written: Option<Project>, resend: Vec<(u64, openecraft_core::engine::Txn)>) {
         self.finish_fold();
         let fs = self.file_system();
         let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && fs.is_file(f)).map(std::path::Path::to_path_buf);
@@ -1232,7 +1232,7 @@ impl Session {
             // Saved elsewhere (a download in the browser): the folder takes no more steps.
             self.fs = None;
         }
-        self.attach_journal(folder);
+        self.attach_journal(folder, resend);
         if self.stored.is_some() && self.history.rev != rev {
             self.unfolded_since = Some(0);
         }
@@ -1260,7 +1260,7 @@ impl Session {
     pub fn detach_store(&mut self) {
         self.finish_fold();
         self.stored = None;
-        self.attach_journal(None);
+        self.attach_journal(None, Vec::new());
     }
 
     /// The file system of the project file: the one given to [`Session::replace_in`], else the
@@ -1296,7 +1296,7 @@ impl Session {
     /// The folder of `manifest` (none: no folder) takes the committed changes from now on,
     /// through a journal of its own: written by a thread on the computer's disk, on this one on
     /// a file system of its own (the browser has no threads).
-    fn attach_journal(&mut self, manifest: Option<std::path::PathBuf>) {
+    fn attach_journal(&mut self, manifest: Option<std::path::PathBuf>, resend: Vec<(u64, openecraft_core::engine::Txn)>) {
         // The journal before writes what waits before the new one counts on.
         self.leave_host();
         // Saved to the same folder it stays in it.
@@ -1319,7 +1319,7 @@ impl Session {
         }
         // Another program hosts the folder: this session follows it instead of journaling beside it.
         // The programs of the computer join a folder on its disk, not one of the browser.
-        if let Some(local::Found::Joined(joined)) = manifest.as_deref().filter(|_| self.fs.is_none()).map(|m| self.host_or_join(m, Vec::new(), local::ANNOUNCE_TRIES)) {
+        if let Some(local::Found::Joined(joined)) = manifest.as_deref().filter(|_| self.fs.is_none()).map(|m| self.host_or_join(m, resend, local::ANNOUNCE_TRIES)) {
             self.guest = Some(*joined);
             self.journal = None;
         }
@@ -1443,7 +1443,7 @@ impl Session {
         }
         self.stored = Some(Arc::new(base));
         let folder = self.file_name.as_deref().map(std::path::PathBuf::from).filter(|f| layout::is_manifest(f));
-        self.attach_journal(folder);
+        self.attach_journal(folder, Vec::new());
         self.hold_for_open_merge();
     }
 
@@ -1606,6 +1606,9 @@ impl Session {
     /// Hands the committed transactions (an edit, undo or redo) to the journal and folds them
     /// into the files when it is time ([`FoldTimes`]).
     fn flush_store(&mut self) {
+        if let Some(folding) = &mut self.folding {
+            folding.note_steps(&self.history);
+        }
         self.flush_branch();
         if self.stored.is_none() {
             // A project without a folder may be saved to its first one.

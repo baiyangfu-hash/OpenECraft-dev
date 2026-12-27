@@ -1458,12 +1458,16 @@ it runs at once on the calling thread; the command line and the servers do not u
   waits for its end (`Session::save_unmade`), still shown as "Saving…". A Save that meets such files with an edit still
   open (`Session::fold_now`) ends the edit first: they are only read in with nothing open.
 - **Save as a project folder** (`Session::save_as_beside`, `session/saving_as.rs`) is a job in the same place, so no fold is
-  written while it runs. What the folder of before lacks is folded into it first. The job then writes the project as it is
-  into the new folder, under the new project ID; the manifest is the last file, so a folder that is not whole is no
-  project, and one that could not be written is removed again. The session stays in the folder of before until the job is
-  over: the edits made meanwhile have lines in its journal. Then it moves (`Session::move_to`): file name, project ID, client
-  number, journal, host and drawings are those of the new folder, whose journal gets the lines of these edits too, and a
-  fold beside the window writes them into its files. They stay in the folder of before as well: its next open replays
+  written while it runs. What the folder of before lacks is folded into it first, and files that fold kept because another
+  program changed them are read in (`Session::settle_foreign`); if they cannot be read, the Save as fails and says why.
+  The job then writes the project as it is into the new folder, under the new project ID, through a file system of its own
+  (`NewFolder`): it changes nothing the job did not make, and keeps the manifest under another name (`.saving`), so that
+  no program can open the folder yet. After an error the files the job wrote go, if they still have its content, and the
+  folders it made, if they are empty; a crash leaves them, without a project. The session stays in the folder of before
+  until the job is over: the edits made meanwhile have lines in its journal. Then the manifest gets its name and the
+  session moves (`Session::move_to`): file name, project ID, client number, journal, host and drawings are those of the
+  new folder, whose journal gets the lines of these edits too (or the program that hosts the folder on a share, if this
+  one could not at once), and a fold beside the window writes them into its files. They stay in the folder of before as well: its next open replays
   them. The project does not move while an edit is open, requests of other programs are answered or git changes the
   folder of before. A failure is told and changes nothing. No other window opens the new folder meanwhile
   (`Session::saving_to`), and Save waits for the move. A project without a folder gets its first one the same way.
