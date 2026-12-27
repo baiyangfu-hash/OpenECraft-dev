@@ -183,6 +183,8 @@ pub enum Step {
     ReopenChanged(bool),
     /// Runs the quick fix of a message: the command of the plugins with its arguments.
     Fix(String, serde_json::Value),
+    /// The quick fixes of the messages of one kind ([`fixes_of_kind`]), as one step.
+    FixAll(Vec<(String, serde_json::Value)>),
 }
 
 /// What the hover of a message tells about its acceptance: who accepted it when and why, or that it was accepted
@@ -261,11 +263,42 @@ pub fn check_step(session: &mut Session, plugins: &Plugins, step: Step) -> Resul
         Step::UseScheme(name) => plugins_ui::run_named(session, plugins, "use_check_scheme", json!({ "name": name })).map(|_| ()),
         Step::ReopenChanged(on) => plugins_ui::run_named(session, plugins, "reopen_changed_messages", json!({ "enabled": on })).map(|_| ()),
         Step::Fix(command, args) => plugins_ui::run_named(session, plugins, &command, args).map(|_| ()),
+        Step::FixAll(fixes) => fix_all(session, plugins, &fixes),
         Step::ApplyScheme(json) => edit_copy(session, "import_check_scheme", |prj| openecraft_core::checks::apply_scheme(prj, &json)),
         Step::RemoveStale(ids) => edit_copy(session, "remove_stale_accepted", |prj| {
             prj.check_settings.accepted.retain(|a| !ids.contains(&a.id));
             Ok(())
         }),
+    }
+}
+
+/// The quick fixes of the open messages with `code`, each command with its arguments once.
+pub fn fixes_of_kind(issues: &[Issue], code: &str) -> Vec<(String, serde_json::Value)> {
+    let mut out: Vec<(String, serde_json::Value)> = Vec::new();
+    for fix in issues.iter().filter(|i| !i.accepted && i.fix.is_some() && i.code() == code).filter_map(|i| i.fix.as_ref()) {
+        if !out.iter().any(|(command, args)| *command == fix.command && *args == fix.args) {
+            out.push((fix.command.clone(), fix.args.clone()));
+        }
+    }
+    out
+}
+
+/// Runs `fixes` as one undo step. One that fails (the message is gone since) leaves the others; the error tells how many.
+fn fix_all(session: &mut Session, plugins: &Plugins, fixes: &[(String, serde_json::Value)]) -> Result<(), String> {
+    let failed = session.with_dynamic_batch(openecraft_core::engine::Origin::Editor, openecraft_api::output::BATCH.name, |batch| {
+        let mut failed = Vec::new();
+        for (name, args) in fixes {
+            let ran = match plugins.command(name) {
+                Some(command) => batch.step_command(plugins, command, &args.as_object().cloned().unwrap_or_default()),
+                None => Err(tr_fmt!("Unknown command: {}", name)),
+            };
+            failed.extend(ran.err());
+        }
+        Ok((failed, true))
+    })?;
+    match failed.first() {
+        Some(e) => Err(tr_fmt!("{} of {} messages could not be fixed: {}", failed.len(), fixes.len(), e)),
+        None => Ok(()),
     }
 }
 
@@ -466,6 +499,11 @@ pub fn check_pane(session: &mut Session, plugins: &Plugins, st: &mut CheckUi, se
                             let fix_btn = ui.add_enabled(known, egui::Button::new(fix.title())).on_hover_text(tr("Quick fix: one undo step")).on_disabled_hover_text(tr("The plugin of the quick fix is switched off"));
                             if fix_btn.clicked() {
                                 action = Some(Action::Edit(Step::Fix(fix.command.clone(), fix.args.clone())));
+                                ui.close();
+                            }
+                            let all = fixes_of_kind(&issues, &issue.code());
+                            if all.len() > 1 && ui.add_enabled(known, egui::Button::new(tr_fmt!("Fix all {} of this kind", all.len()))).on_hover_text(tr("The quick fixes of all open messages of this kind in the project: one undo step")).clicked() {
+                                action = Some(Action::Edit(Step::FixAll(all)));
                                 ui.close();
                             }
                         }

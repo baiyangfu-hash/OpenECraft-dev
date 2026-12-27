@@ -362,3 +362,37 @@ fn the_quick_fix_of_a_message_runs_its_command_as_one_step() {
     assert_eq!(session.prj.function_id(second.id), Ok(contact.id));
     assert!(step(&mut session, Step::Fix("no_such_command".into(), serde_json::json!({}))).is_err());
 }
+
+/// #1259: the quick fixes of all messages of a kind are one undo step; one that fails leaves the others.
+#[test]
+fn the_quick_fixes_of_a_kind_of_message_are_one_step() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let pages: Vec<usize> = prj.pages.iter().enumerate().filter(|(_, p)| p.kind == openecraft_core::model::PageKind::Schematic && prj.analysed(p)).map(|(pi, _)| pi).take(3).collect();
+    for (n, &pi) in pages.iter().enumerate() {
+        let y = 200.0 + 10.0 * n as f32;
+        let id = prj.new_id();
+        prj.pages[pi].wires.push(openecraft_core::model::Wire { id, points: vec![openecraft_core::geom::p(380.0, y), openecraft_core::geom::p(390.0, y)], ..Default::default() });
+    }
+    let mut session = Session::new(prj, None);
+    let plugins = plugins();
+    let open = |s: &Session| {
+        let an = openecraft_analysis::builtin_analysis(&s.prj);
+        plugins.check(&s.prj, &an).into_iter().filter(|i| i.check == "open_wire_ends").collect::<Vec<_>>()
+    };
+    let before = open(&session);
+    assert!(before.len() >= 3, "{before:?}");
+    let code = before[0].code();
+    let mut fixes = fixes_of_kind(&before, &code);
+    assert!(fixes.len() >= 3);
+    let mut accepted = before.clone();
+    accepted[0].accepted = true;
+    assert_eq!(fixes_of_kind(&accepted, &code).len(), fixes.len() - 1, "an accepted message stays");
+    one_step_of_any_name(&mut session, |s| step(s, Step::FixAll(fixes.clone())).unwrap());
+    assert!(open(&session).iter().all(|i| i.fix.is_none()));
+    // Undone, with one fix that no longer works among them.
+    session.undo();
+    assert_eq!(open(&session).len(), before.len());
+    fixes.push(("no_such_command".into(), serde_json::json!({})));
+    assert!(step(&mut session, Step::FixAll(fixes)).unwrap_err().contains("no_such_command"));
+    assert!(open(&session).iter().all(|i| i.fix.is_none()));
+}
