@@ -686,7 +686,8 @@ fn classes_page() -> Project {
     openecraft_core::device_boxes::add_box(&mut prj, 0, p(40.0, 40.0), p(120.0, 120.0), "-A1", "").unwrap();
     for (sym, tag, x, y) in [("coil", "-K1", 160.0, 80.0), ("no", "-K2", 160.0, 80.0), ("coil", "-K3", 1.0, 80.0), ("intr", "", 200.0, 80.0)] {
         let id = prj.new_id();
-        prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), pos: p(x, y), ..Default::default() });
+        let pins = prj.symbol(sym).unwrap().pins.iter().map(|pin| pin.label.to_string()).collect();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), pos: p(x, y), pins, ..Default::default() });
     }
     prj.pages[0].frame = "ZZ frame".into();
     prj
