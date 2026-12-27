@@ -326,12 +326,12 @@ fn a_device_created_without_a_symbol_is_placed_from_the_navigator() {
     let (ctx, mut app) = opened_demo();
     app.open_new_device();
     let new = app.new_device.as_mut().unwrap();
-    let offered = new.spec.tag.clone();
+    let offered = new.spec.first.clone();
     new.take_part(&app.session.prj, &app.parts_db, "GEN.LMP-GN-24");
-    assert_ne!(new.spec.tag, offered, "the letters of the part");
-    new.spec.tag = "-P90".into();
+    assert_ne!(new.spec.first, offered, "the letters of the part");
+    new.spec.first = "-P90".into();
     new.take_part(&app.session.prj, &app.parts_db, "GEN.LMP-GN-24");
-    assert_eq!(new.spec.tag, "-P90", "a typed tag stays");
+    assert_eq!(new.spec.first, "-P90", "a typed tag stays");
     assert_eq!(create_devices(&mut app.session, &app.parts_db, &new.spec).unwrap(), ["-P90"]);
     app.device_action(&ctx, "-P90", DeviceAction::Place);
     assert!(matches!(app.editor.tool, Tool::Place(_)), "the symbol of its part hangs at the pointer");

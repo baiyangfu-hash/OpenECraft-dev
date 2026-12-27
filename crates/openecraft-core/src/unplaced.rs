@@ -219,6 +219,17 @@ pub fn devices<'a>(prj: &'a Project, idx: &Index) -> Vec<&'a String> {
     out
 }
 
+/// The devices a list of all devices shows: those of the index and those without a symbol, in the order of their tags.
+pub fn all_devices<'a>(prj: &'a Project, idx: &'a Index) -> Vec<&'a String> {
+    let mut tags = idx.sorted_tags();
+    let unplaced = devices(prj, idx);
+    if !unplaced.is_empty() {
+        tags.extend(unplaced);
+        tags.sort_by(|a, b| natural_cmp(a, b).then_with(|| a.cmp(b)));
+    }
+    tags
+}
+
 /// The functions of the parts of the device `tag` that no symbol uses, in the order of the parts and
 /// their templates; those of a strip, a plug or a card have their own places.
 pub fn open_functions(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<Unplaced> {
@@ -232,7 +243,7 @@ pub const MAX_NEW: u32 = 1000;
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct NewDevices {
     /// The tag of the first one; the next ones count its number on.
-    pub tag: String,
+    pub first: String,
     pub count: u32,
     pub description: String,
     /// The number of the main part of each; empty: none.
@@ -278,7 +289,7 @@ pub fn next_tag(prj: &Project, db: Option<&PartsDb>, structure: &str, number: &s
 /// the part's required accessories too), to be placed later. Gives their tags; on an error nothing
 /// is created.
 pub fn create_devices(prj: &mut Project, db: &PartsDb, new: &NewDevices, required: bool) -> Result<Vec<String>, String> {
-    let tags = new_tags(prj, &new.tag, new.count)?;
+    let tags = new_tags(prj, &new.first, new.count)?;
     let number = new.part.trim();
     match parts::find_part(prj, Some(db), number) {
         None if !number.is_empty() => return Err(tr_fmt!("Unknown part: {}", number)),

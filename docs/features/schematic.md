@@ -655,7 +655,7 @@ that no potential connection point carries yet; drag one into the page (or click
 into the page) to place it with tag, address and designations. Command:
 `list_unplaced`.
 
-The *Devices* tab lists the devices without a symbol too, marked *(not placed)*: those planned
+The *Devices* tab lists the devices without a symbol too, marked *(no symbol)*: those planned
 ahead and those whose symbols were deleted while their data stayed. *New device…* (the button
 of the tab and *Devices › Devices* of the ribbon) creates them with tag, part and description, one or a
 row whose last number is counted on (`-K08`, `-K09`, `-K10`). Their context menu places
