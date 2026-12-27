@@ -654,6 +654,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("spatial", &["geom", "graphics", "model", "render"]),
     ("cabledef", &["geom", "issue", "line", "model", "ops", "structure"]),
     ("structure_boxes", &["device_boxes", "geom", "issue", "model", "ops", "structure", "symbols"]),
+    ("structure_edit", &["model", "ops", "structure"]),
     ("conndef", &["geom", "issue", "line", "model", "netlist", "potentials", "wirenum"]),
     ("line", &["model", "netlist", "potentials"]),
     ("wiring", &["model", "panel", "production"]),
