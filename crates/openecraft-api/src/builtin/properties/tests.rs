@@ -392,7 +392,7 @@ fn a_text_changed_at_a_symbol_survives_placing_its_scheme_again_until_it_is_rese
 #[test]
 fn both_texts_of_a_property_stay_when_one_of_them_is_changed_at_the_symbol() {
     let (mut s, id) = motor_session();
-    let entry = |y: f32| PlacedProp { key: "device.speed".into(), offset: openecraft_core::geom::p(0.0, y), ..Default::default() };
+    let entry = |y: f32| openecraft_core::model::PlacedProp { key: "device.speed".into(), offset: openecraft_core::geom::p(0.0, y), ..Default::default() };
     let prj = s.project_mut().unwrap();
     openecraft_core::props::define_scheme(prj, openecraft_core::props::Scheme { name: "Twice".into(), entries: vec![entry(0.0), entry(5.0)], ..Default::default() }).unwrap();
     openecraft_core::props::apply_to(prj, "Twice", &[id]).unwrap();
