@@ -5,6 +5,7 @@ use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::editor::{EguiDraw, Palette};
+use openecraft_core::dxf::DxfStyle;
 use openecraft_core::geom::{p, P, R, GRID};
 use openecraft_core::grips::symbol as symbol_grips;
 use openecraft_core::letter_codes;
@@ -57,8 +58,8 @@ impl SymTool {
     /// A graphic with the attributes of those the tool draws with the pen.
     fn draws(self) -> Option<Prim> {
         match self {
-            SymTool::Line | SymTool::Arc | SymTool::HalfCircle => Some(Prim::Line { a: P::default(), b: P::default(), dashed: false, color: None, width: 0.0 }),
-            SymTool::Polyline | SymTool::Polygon | SymTool::Rect | SymTool::Circle => Some(Prim::Circle { c: P::default(), r: 1.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }),
+            SymTool::Line | SymTool::Arc | SymTool::HalfCircle => Some(Prim::Line { a: P::default(), b: P::default(), dashed: Default::default(), color: None, width: 0.0 }),
+            SymTool::Polyline | SymTool::Polygon | SymTool::Rect | SymTool::Circle => Some(Prim::Circle { c: P::default(), r: 1.0, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() }),
             _ => None,
         }
     }
@@ -572,8 +573,8 @@ impl SymbolEditor {
 
     fn add_line(&mut self, u: &mut UserSymbol, pts: Vec<P>, closed: bool) {
         u.prims.push(self.pen.draw(match pts[..] {
-            [a, b] => Prim::Line { a, b, dashed: false, color: None, width: 0.0 },
-            _ => Prim::Poly { pts, closed, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
+            [a, b] => Prim::Line { a, b, dashed: Default::default(), color: None, width: 0.0 },
+            _ => Prim::Poly { pts, closed, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() },
         }));
         self.hit = Some(Hit::Prim(u.prims.len() - 1));
     }
@@ -1698,14 +1699,14 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
             None => se.start = Some(q),
             Some(a) if !a.same(q) => {
                 let prim = match se.tool {
-                    SymTool::Line => Prim::Line { a, b: q, dashed: false, color: None, width: 0.0 },
-                    SymTool::Rect => Prim::Poly { pts: vec![a, p(q.x, a.y), q, p(a.x, q.y)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
+                    SymTool::Line => Prim::Line { a, b: q, dashed: Default::default(), color: None, width: 0.0 },
+                    SymTool::Rect => Prim::Poly { pts: vec![a, p(q.x, a.y), q, p(a.x, q.y)], closed: true, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() },
                     SymTool::PartPicture => {
                         let r = openecraft_core::geom::R::from_points(a, q);
                         let corners = [r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)];
                         Prim::PartPicture { source: PictureSource::default(), corners, name: String::new(), data: Default::default() }
                     }
-                    _ => Prim::Circle { c: a, r: a.dist(q), fill: false, color:None, width: 0.0, dashed: false, paint: Default::default() },
+                    _ => Prim::Circle { c: a, r: a.dist(q), fill: false, color:None, width: 0.0, dashed: Default::default(), paint: Default::default() },
                 };
                 u.prims.push(se.pen.draw(prim));
                 se.hit = Some(Hit::Prim(u.prims.len() - 1));
@@ -1937,17 +1938,27 @@ pub struct DrawingExport {
     pub frame: bool,
     /// The drawing has the points of the grid on a locked layer.
     pub grid: bool,
+    /// The parts of [`DxfStyle`], for a DXF drawing.
+    pub index_colors: bool,
+    pub no_line_weights: bool,
+    pub utf8: bool,
+}
+
+impl DrawingExport {
+    pub fn style(&self) -> DxfStyle {
+        DxfStyle { index_colors: self.index_colors, no_line_weights: self.no_line_weights, utf8: self.utf8 }
+    }
 }
 
 impl Default for DrawingExport {
     fn default() -> Self {
-        Self { pictures_inside: false, frame: true, grid: false }
+        Self { pictures_inside: false, frame: true, grid: false, index_colors: false, no_line_weights: false, utf8: false }
     }
 }
 
 /// Asks before a drawing is exported how it holds its `pictures`, when it has some, and with which guides it comes, the
-/// page `frame` only for a title block; gives true for Export and false for Cancel.
-pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool, choice: &mut DrawingExport) -> Option<bool> {
+/// page `frame` only for a title block, and how a `dxf` file is written; gives true for Export and false for Cancel.
+pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool, dxf: bool, choice: &mut DrawingExport) -> Option<bool> {
     let mut export = None;
     egui::Modal::new(egui::Id::unique("drawing_pictures")).show(ctx, |ui| {
         ui.set_width(380.0);
@@ -1963,6 +1974,13 @@ pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool
             ui.checkbox(&mut choice.frame, tr("Page frame and placeholders")).on_hover_text(tr("On a locked layer that is not plotted and not imported"));
         }
         ui.checkbox(&mut choice.grid, tr("Grid points")).on_hover_text(tr("On a locked layer that is not plotted and not imported"));
+        if dxf {
+            ui.add_space(4.0);
+            ui.label(tr("For programs that do not read every DXF file"));
+            ui.checkbox(&mut choice.index_colors, tr("Colours of the colour index only")).on_hover_text(tr("The nearest of 255 colours instead of the exact one; black and white become the line colour"));
+            ui.checkbox(&mut choice.no_line_weights, tr("Without line weights"));
+            ui.checkbox(&mut choice.utf8, tr("Texts in UTF-8 (AutoCAD 2007)")).on_hover_text(tr("Otherwise characters beyond ASCII are written as codes, which programs read from AutoCAD 2004 on"));
+        }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if ui.button(tr("Export…")).clicked() {
@@ -1976,10 +1994,10 @@ pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool
     export
 }
 
-/// The DXF drawing of a symbol with the files of its pictures, none when the drawing holds them `inside`, and with the points of the `grid`.
-pub fn symbol_dxf_files(u: &UserSymbol, inside: bool, grid: bool, stem: &str, taken: &dyn Fn(&str, &[u8]) -> bool) -> Result<FileSet, String> {
-    let pictures = if inside { Vec::new() } else { openecraft_core::dxf::symbol_pictures(u, stem, taken) };
-    let content = openecraft_dwg::dwg::symbol_dxf_2004(u, &pictures, grid)?.into_bytes();
+/// The DXF drawing of a symbol with the files of its pictures, written as `choice` says.
+pub fn symbol_dxf_files(u: &UserSymbol, choice: DrawingExport, stem: &str, taken: &dyn Fn(&str, &[u8]) -> bool) -> Result<FileSet, String> {
+    let pictures = if choice.pictures_inside { Vec::new() } else { openecraft_core::dxf::symbol_pictures(u, stem, taken) };
+    let content = openecraft_dwg::dwg::symbol_dxf_2004(u, &pictures, choice.grid, choice.style())?.into_bytes();
     Ok(FileSet { content, beside: pictures.into_iter().map(|f| (f.name, f.bytes)).collect() })
 }
 
@@ -2091,10 +2109,10 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     if icons::text_button(ui, Icon::Plus, tr("New")).clicked() {
                         let mut u = UserSymbol::default();
                         u.key = symlib::new_key(&prj.symbols, &u.name);
-                        u.prims.push(Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() });
+                        u.prims.push(Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() });
                         u.pins = vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }];
-                        u.prims.push(Prim::Line { a: p(0.0, -8.0), b: p(0.0, -4.0), dashed: false, color: None, width: 0.0 });
-                        u.prims.push(Prim::Line { a: p(0.0, 4.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 });
+                        u.prims.push(Prim::Line { a: p(0.0, -8.0), b: p(0.0, -4.0), dashed: Default::default(), color: None, width: 0.0 });
+                        u.prims.push(Prim::Line { a: p(0.0, 4.0), b: p(0.0, 8.0), dashed: Default::default(), color: None, width: 0.0 });
                         action = Some(Action::Add("new_user_symbol", Box::new(u)));
                     }
                     // Stays open while the search is used; the search has the focus when it opens.
@@ -2282,7 +2300,7 @@ fn symbol_export_ask(prj: &Project, se: &mut SymbolEditor, choice: &mut DrawingE
     let shown = se.export_ask.as_ref().and_then(|key| prj.symbols.iter().find(|u| &u.key == key));
     let pictures = shown.is_some_and(|u| !openecraft_core::dxf::symbol_pictures(u, "symbol", |_, _| false).is_empty());
     let title = if pictures { tr("Pictures of the symbol") } else { tr("Symbol") };
-    let export = drawing_ask(ctx, title, pictures, false, choice)?;
+    let export = drawing_ask(ctx, title, pictures, false, true, choice)?;
     se.export_ask.take().filter(|_| export)
 }
 
