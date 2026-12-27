@@ -31,6 +31,9 @@ Strukturkennzeichenverwaltung und jeden Code der Seitenaspekte (`=POWER`, `+CAB1
 tragen, die Ebenen des Seitenbaums zuerst: die Legende vorne in der Dokumentation.
 *Kabelsummen je Typ* summiert die Kabellängen je Artikel (Kabel ohne Artikel je Typ,
 Adern und Querschnitt) mit einer Summenzeile; Kabel ohne Länge ergänzen `+ ?`.
+Er nennt das längste Kabel und, für einen Artikel mit `Stock length: 100 m` in seinen Daten,
+die zu bestellenden Trommeln: Kein Kabel besteht aus zwei Stücken, drei Kabel von 57 m brauchen
+also drei Trommeln von 100 m.
 *Summen Kabelkanäle und Tragschienen (Stangen)* summiert die Zuschnittlängen der
 Kabelkanäle und Tragschienen aller Gehäuse je Artikel und nennt die zu bestellenden
 Stangen: von der Länge in den Daten des Artikels `Stock length: 2000 mm`, sonst von der
@@ -334,6 +337,13 @@ beginnt mit der
 Tabelle des Berichts und zeigt die Seite mit ihren echten Zeilen, während Linien,
 Rechtecke und
 Texte hinzugefügt und gezogen werden.
+
+*Ansicht wählen › Filter…* listet nur die Objekte, deren Eigenschaften passen: Zeilen aus
+Eigenschaft, Operator (*enthält*, *ist* mit `*`, `?` und Alternativen wie `K*; Q?`, *kleiner
+als*, *größer als*, *ist leer*) und Wert, jede auch verneint, von denen alle oder eine
+zutreffen müssen. Eine eingebaute Ansicht wird als gefilterte Kopie im Projekt gespeichert. Ein
+Filter, den die Zeilen nicht wiedergeben können, wird als Ausdruck bearbeitet. Befehl:
+`set_view_filter`.
 
 ![Die grafische Form des Klemmenplans mit Endhaltern, Abschlussdeckeln und den Zielen jeder Klemme](../../images/terminal-diagram.png)
 
