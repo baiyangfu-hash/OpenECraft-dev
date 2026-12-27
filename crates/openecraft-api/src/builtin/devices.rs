@@ -113,6 +113,33 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| Ok(list_bill_of_materials(c.project(), a)),
     },
     CtxSpec {
+        name: "number_bill_of_materials",
+        help: tr_const!("Gives the parts of the bill of materials position numbers that stay when parts are added or removed; the report shows them as position. Without only_missing every number is given anew"),
+        params: &[
+            optional("start", Kind::Int, tr_const!("First number (default 1)")),
+            optional("step", Kind::Int, tr_const!("Distance of two numbers (default 1)")),
+            optional_values("sort_by", tr_const!("What the parts are sorted by before: part_number (default), type_number, manufacturer or description"), &openecraft_analysis::bill::SortBy::KEYS),
+            optional_values("restart", tr_const!("Where the numbers begin again: never (default), manufacturer or product_group; with only_missing as they were given"), &openecraft_analysis::bill::RESTART_KEYS),
+            optional("only_missing", Kind::Bool, tr_const!("Keep the numbers given and number only the parts without one")),
+        ],
+        run: number_bill_of_materials,
+    },
+    CtxSpec {
+        name: "set_bill_position",
+        help: tr_const!("Sets the position number of a part in the bill of materials, or removes it"),
+        params: &[param("part", Kind::Str, tr_const!("Part number")), optional("number", Kind::Int, tr_const!("The position number; left out it is removed"))],
+        run: set_bill_position,
+    },
+    CtxSpec {
+        name: "remove_bill_positions",
+        help: tr_const!("Removes all position numbers of the bill of materials; the report counts its lines again"),
+        params: &[],
+        run: |c, _| {
+            let removed = c.project().bill_numbers.numbers.len();
+            c.edit(|prj| { prj.bill_numbers = Default::default(); Ok(json!({ "removed": removed })) })
+        },
+    },
+    CtxSpec {
         name:"set_device_part_quantity",
         help:tr_const!("Changes the quantity and counting mode of an assigned part"),
         params:&[param("tag",Kind::Str,tr_const!("Device tag")),param("index",Kind::Int,tr_const!("Assigned part index (1-based)")),
@@ -407,7 +434,7 @@ fn list_bill_of_materials(prj: &Project, a: &Args) -> Value {
     let text = a.str("part").unwrap_or_default();
     let line = |l: &bill::Line| {
         json!({
-            "part": l.part, "quantity": l.quantity, "unit": l.unit, "type_number": l.type_number, "manufacturer": l.manufacturer, "product_group": l.product_group,
+            "part": l.part, "position": l.item, "quantity": l.quantity, "unit": l.unit, "type_number": l.type_number, "manufacturer": l.manufacturer, "product_group": l.product_group,
             "description": l.description, "part_data": l.known, "others": l.others,
             "devices": l.uses.iter().map(|u| json!({ "tag": u.tag, "index": Some(u.index).filter(|i| *i > 0), "quantity": u.quantity, "count": u.count })).collect::<Vec<_>>(),
             "components": l.components.iter().map(|(part, n)| json!({ "part": part, "quantity": n })).collect::<Vec<_>>(),
@@ -420,6 +447,46 @@ fn list_bill_of_materials(prj: &Project, a: &Args) -> Value {
         .filter(|(_, lines)| !lines.is_empty())
         .map(|(g, lines)| json!({ "group": g.title, "parts": lines }))
         .collect()
+}
+
+fn number_bill_of_materials(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_analysis::bill::{self, Numbering, SortBy, MAX_NUMBER, MAX_STEP};
+    let only_missing = a.flag("only_missing");
+    let restart = a.str("restart").and_then(|key| bill::restarts().into_iter().find(|r| r.1 == key)).map(|r| r.0);
+    let stored = &ctx.project().bill_numbers;
+    if only_missing && !stored.is_empty() && restart.is_some_and(|r| r != stored.restart) {
+        return Err(tr("The numbers given begin again elsewhere: leave restart out, or number all parts anew").into());
+    }
+    let how = Numbering {
+        start: int_in(a, "start", 1, MAX_NUMBER.into())?.unwrap_or(1) as u32,
+        step: int_in(a, "step", 1, MAX_STEP.into())?.unwrap_or(1) as u32,
+        sort: a.str("sort_by").and_then(SortBy::from_key).unwrap_or_default(),
+        restart: restart.unwrap_or_default(),
+        only_missing,
+    };
+    let next = bill::number(ctx.project(), &openecraft_core::analysis::Analysis::build(ctx.project()), how);
+    let before = &ctx.project().bill_numbers.numbers;
+    let changed = next.numbers.iter().filter(|(part, n)| before.get(*part) != Some(n)).count();
+    ctx.edit(|prj| {
+        prj.bill_numbers = next;
+        Ok(json!({ "changed": changed, "numbers": prj.bill_numbers.numbers }))
+    })
+}
+
+fn set_bill_position(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let part = a.req("part").trim();
+    let number = int_in(a, "number", 1, openecraft_analysis::bill::MAX_NUMBER.into())?.map(|n| n as u32);
+    let prj = ctx.project();
+    if number.is_some() && !prj.bill_numbers.numbers.contains_key(part) && parts::find_part(prj, None, part).is_none() && !prj.devices.values().any(|d| d.parts.iter().any(|r| r.number == part)) {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No part {}", part)));
+    }
+    ctx.edit(|prj| {
+        match number {
+            Some(n) => _ = prj.bill_numbers.numbers.insert(part.into(), n),
+            None => _ = prj.bill_numbers.numbers.remove(part),
+        }
+        Ok(json!({ "part": part, "number": number }))
+    })
 }
 
 fn set_device_part_quantity(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
