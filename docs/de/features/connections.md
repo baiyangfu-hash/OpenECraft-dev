@@ -145,6 +145,10 @@ Reserveadern und die Spannung jedes Eintrags gehören zum Projekt; ohne Liste ko
 in Frage. *Artikel nur von Hand wählen* im Kabel-Navigator nimmt ein Kabel von der Auswahl aus.
 *Kabel erzeugen…* kann die Kabel im selben Schritt nummerieren und ihre Artikel wählen.
 
+Das Filterfeld des Kabel-Navigators behält die Kabel, deren Kennzeichen, Typ, Artikel oder
+Beschreibung den Text enthält. *Ansicht wählen* im Bereichsmenü (`⋯`) bietet *Kabel nach Struktur*,
+*Kabel nach Typ* und *Kabel nach Artikel* an; dieselben Ansichten zeigt `run_view`, mit dem Text als Eingabe `text`.
+
 **Adern neu zuordnen** im Kontextmenü eines Kabels im Kabel-Navigator legt seine Verbindungen auf
 passende Adern: einen Schutzleiter auf eine Schutzleiterader, einen Schirm auf einen Schirm und eine
 Verbindung, deren Leitung oder Potenzial einen Querschnitt oder deren Leitung eine Farbe angibt, nur

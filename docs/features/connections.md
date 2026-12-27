@@ -136,6 +136,10 @@ project; without a list every cable part is a candidate. *Choose the part by han
 navigator keeps a cable out of the selection. *Generate cables…* can number the cables and choose
 their parts in the same step.
 
+The filter box of the cable navigator keeps the cables whose tag, type, part or description contains
+the text. *Choose view* in the pane menu (`⋯`) offers *Cables by structure*, *Cables by type* and *Cables by part*;
+the same views run with `run_view`, with the text as its input `text`.
+
 **Reassign cores** in the context menu of a cable in the cable navigator puts its connections on
 cores that fit: a protective conductor on a protective core, a shield on a shield, and a connection
 whose wire or potential states a cross-section, or whose wire states a colour, only on a core that
