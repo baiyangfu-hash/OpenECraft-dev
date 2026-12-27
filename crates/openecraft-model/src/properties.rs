@@ -2686,6 +2686,17 @@ pub fn pages_alike(prj: &Project, page: usize) -> Vec<usize> {
     alike
 }
 
+/// What the property `key` of a page says about the [`pages_alike`].
+fn alike_text(prj: &Project, page: usize, key: &str) -> String {
+    let alike = pages_alike(prj, page);
+    match key {
+        "page.alike_names" => alike.iter().map(|&i| prj.printed_page_name(i, &prj.page_full_name(&prj.pages[i]))).collect::<Vec<_>>().join(", "),
+        _ if alike.is_empty() => String::new(),
+        "page.alike_count" => alike.len().to_string(),
+        _ => alike.iter().position(|&i| i == page).map_or_else(String::new, |n| (n + 1).to_string()),
+    }
+}
+
 pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
     let yes_no = |b: bool| if b { "true".to_string() } else { "false".to_string() };
     match obj {
@@ -2717,15 +2728,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "page.document" => pg.designation.get("document").cloned().unwrap_or_default(),
                 "page.document.description" => prj.structures.code_description("document", pg.designation.get("document").map_or("", String::as_str)).to_string(),
                 "page.local_name" => crate::sections::local_name(prj,page_i).to_owned(),
-                "page.alike_count" | "page.alike_names" | "page.alike_counter" => {
-                    let alike = pages_alike(prj, page_i);
-                    match key {
-                        "page.alike_names" => alike.iter().map(|&i| prj.printed_page_name(i, &prj.page_full_name(&prj.pages[i]))).collect::<Vec<_>>().join(", "),
-                        _ if alike.is_empty() => String::new(),
-                        "page.alike_count" => alike.len().to_string(),
-                        _ => alike.iter().position(|&i| i == page_i).map_or_else(String::new, |n| (n + 1).to_string()),
-                    }
-                }
+                "page.alike_count" | "page.alike_names" | "page.alike_counter" => alike_text(prj, page_i, key),
                 "page.section_pages" => {
                     let section=crate::sections::of_page(prj,page_i);
                     prj.pages.iter().enumerate().filter(|(i,_)|crate::sections::of_page(prj,*i)==section).count().to_string()
