@@ -452,12 +452,12 @@ fn a_save_stopped_at_any_step_leaves_the_project_of_one_save() {
         for end in [End::Crash, End::Full] {
             // 0: the save itself is stopped; 1: the open after it; 2: the next save.
             for stopped in 0..3 {
-                for left in 0..60 {
+                for left in 0.. {
                     let fs = Faulty::new();
                     write_in(&fs, index, &before).unwrap();
                     fs.hold(&held);
                     let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
-                    let stop = |at: usize| fs.end_after((at == stopped).then_some((left, end)));
+                    let stop = |at: usize| if at == stopped { fs.end_after(Some((left, end))) } else if at < stopped { fs.end_after(None) };
                     stop(0);
                     // The oldest state that may be left.
                     let mut least = 0;
@@ -471,11 +471,16 @@ fn a_save_stopped_at_any_step_leaves_the_project_of_one_save() {
                     if stopped == 2 && save_tracked_in(&fs, index, &third, &mut tracked).is_ok() {
                         least = 2;
                     }
+                    // Every part is over before the end came: more steps change nothing.
+                    let whole = matches!(*fs.left.lock().unwrap(), Some((1.., _)) | None);
                     fs.end_after(None);
                     fs.hold("");
                     let read = read_in(&fs, index);
                     if !read.as_ref().is_ok_and(|files| states[least..].contains(files)) {
                         mixed.push(format!("held '{held}', {end:?} after {left} changes of part {stopped}: {:?}", read.map(|files| files.len())));
+                    }
+                    if whole {
+                        break;
                     }
                 }
             }
