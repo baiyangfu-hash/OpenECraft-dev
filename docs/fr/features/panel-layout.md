@@ -78,6 +78,16 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   et dans la vue 3D, où l'élément sélectionné est glissé sur sa face et où un appareil à
   placer va sur la face cliquée. Les propriétés affichent et modifient *Point d'accroche* et
   *Point de montage* ; choisir un point y déplace l'élément.
+- **Contraintes.** *Dessiner › Contrainte* fixe la position de deux éléments d'une armoire l'un
+  par rapport à l'autre : cliquez un point du premier et un du deuxième, en vue de face ou en vue
+  3D ; les points proches du pointeur sont marqués. Le type se choisit sous *Contraintes* dans
+  les propriétés : points superposés, alignés, distance, décalage, angle, ou un élément qui reste
+  à sa place. Les deux vues dessinent chaque contrainte avec la valeur mesurée : en vert quand
+  elle est respectée, en rouge avec la valeur demandée quand elle ne l'est pas. Les propriétés de
+  l'armoire et d'un élément les énumèrent, changent la valeur et l'axe et les suppriment ; sans
+  *doit être respectée*, une contrainte mesure seulement. Aucun élément ne bouge à cause d'une
+  contrainte, et le contrôle `layout_constraints` signale celle qui n'est pas respectée.
+  Commandes : `add_constraint`, `edit_constraint`, `delete_constraint`, `list_constraints`.
 - Plusieurs appareils en une fois : Ctrl+clic ou Maj+clic les choisit dans la liste, *Placer
   … appareils en rangée* prend tous ceux qu'elle montre (le filtre la réduit). Un clic pose
   le premier et chaque autre à côté du précédent : dans la direction et à la *Distance*

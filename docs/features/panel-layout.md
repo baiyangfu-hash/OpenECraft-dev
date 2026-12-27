@@ -75,6 +75,15 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   front view and in the 3D view, where the selected item is dragged on its face and a device to place
   goes on the face clicked. The properties show *Handle* and *Mounting point* and change them;
   choosing a point moves the item there.
+- **Constraints.** *Draw › Constraint* states how two items of an enclosure lie to each other:
+  click a point of the first and one of the second, in the front view or the 3D view; the points
+  next to the pointer are marked. The kind is chosen under *Constraints* in the properties:
+  points on each other, in line, distance, offset, angle, or an item that stays in its place.
+  Both views draw each constraint with what is measured: green when it holds, red with the value
+  it should have when it is broken. The properties of the enclosure and of an item list them,
+  change value and axis and delete them; without *is to hold* a constraint only measures. No item
+  moves by a constraint, and the check `layout_constraints` reports a broken one. Commands:
+  `add_constraint`, `edit_constraint`, `delete_constraint`, `list_constraints`.
 - Cut, copy and paste in the front view: right click an item for *Cut*, *Copy*,
   *Paste*, *Properties* and *Remove* (devices go back to the devices to place), or
   `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Rails, ducts, busbars, cutouts and accessories are
