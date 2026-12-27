@@ -761,7 +761,7 @@ impl Rights {
     /// Why the change from `before` to `after` is not allowed: a page needs [`ProjectRight::EditPages`], everything
     /// else [`ProjectRight::EditProject`]; review records and inspection results need one of them or
     /// [`ProjectRight::Review`], as on the project server. A revision started, released, renamed or removed, the
-    /// revision marking (style, since, marker), the approval workflow and the protection need
+    /// revision marking (style, since, marker, draft watermark), the revision data of a page, the approval workflow and the protection need
     /// [`FunctionRight::Release`], whatever did it (an open gesture too); a checkpoint is none. Coded as
     /// [`ErrorKind::Refused`].
     pub fn refused(&self, before: &Project, after: &Project) -> Option<String> {
@@ -771,9 +771,14 @@ impl Rights {
         }
         let marking = |a: &Project, b: &Project| {
             let (a, b) = (&a.revision_marking, &b.revision_marking);
-            a.style != b.style || a.since != b.since || a.marker != b.marker
+            a.style != b.style || a.since != b.since || a.marker != b.marker || a.drafts != b.drafts
         };
-        let released = || !revisions(before).eq(revisions(after)) || marking(before, after) || before.workflow != after.workflow || before.protection != after.protection;
+        // The revision data of a page that was there: completing it is part of the release (roadmap F19.3).
+        let completed = || {
+            let was: BTreeMap<u64, &Page> = before.pages.iter().map(|p| (p.id, p)).collect();
+            after.pages.iter().any(|p| was.get(&p.id).is_some_and(|w| w.revision_data != p.revision_data))
+        };
+        let released = || !revisions(before).eq(revisions(after)) || marking(before, after) || completed() || before.workflow != after.workflow || before.protection != after.protection;
         if !self.may_function(FunctionRight::Release) && released() {
             return Some(refusal(FunctionRight::Release.title()));
         }
