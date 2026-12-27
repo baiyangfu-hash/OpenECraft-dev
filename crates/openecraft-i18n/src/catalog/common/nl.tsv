@@ -191,6 +191,7 @@ Device tag	Apparaataanduiding
 Device tag of the board (default: the next free one)	Apparaataanduiding van de printplaat (standaard: de volgende vrije)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparaat waar de aardgeleider van de onderconstructie naartoe loopt (aard- of potentiaalvereffeningsrail); leeg: geen
 Device {}	Apparaat {}
+Device {} already exists	Apparaat {} bestaat al
 Devices	Apparaten
 Diameter (mm)	Diameter (mm)
 Dimensions	Afmetingen
@@ -366,7 +367,7 @@ Legal and privacy	Juridisch en privacy
 Legal notice	Colofon
 Legal notice of the operator, disclaimer and privacy notice	Colofon van de exploitant, disclaimer en privacyverklaring
 Length	Lengte
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Lengte in mm die telt voor draden en slangen tussen kabelgoten (0: zoals getekend)
+Length counted for what runs along it, in mm (0: as drawn)	Lengte in mm die telt voor alles wat erlangs loopt (0: zoals getekend)
 Letter-code class	Lettercodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letters A tot en met Z, verdere toegestane codes na | (QA|FC); leeg: de letters van de symbolen
 Level	Niveau
@@ -449,6 +450,7 @@ Name of the copy	Naam van de kopie
 Name of the plot, e.g. the cadastral parcel	Naam van het perceel, bijv. het kadastrale perceel
 Name of the point, e.g. a survey point	Naam van het punt, bijv. een meetpunt
 Name of the template	Naam van de sjabloon
+Name of the title block	Naam van het titelblok
 Net	Net
 Never	Nooit
 New accessory list	Nieuwe accessoirelijst
@@ -645,6 +647,7 @@ Power (kW)	Vermogen (kW)
 Power loss	Vermogensverlies
 Power supply unit	Voeding
 Pre-planning	Voorplanning
+Preferred: the routing takes a longer way along it	Voorkeur: de routering neemt er een langere weg voor
 Press	Pers
 Previous page	Vorige pagina
 Price	Prijs
@@ -719,6 +722,7 @@ Remove the level	Niveau verwijderen
 Remove the lightning protection system	De bliksembeveiliging verwijderen
 Remove the reference point	Referentiepunt verwijderen
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} geschiedenisitems en {} bestanden verwijderd; de database is {} MB in plaats van {} MB
+Removes the point	Verwijdert het punt
 Rename the devices whose letters do not fit the scheme	De apparaten hernoemen waarvan de letters niet bij het schema passen
 Repair	Reparatie
 Report	Rapport
@@ -766,6 +770,7 @@ Saved catalog {}	Catalogus {} opgeslagen
 Saved user {}	Gebruiker {} opgeslagen
 Saved {}	{} opgeslagen
 Scale	Schaal
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Schaal van de tekening: 20 bij 1:20, waarvan het titelblok 20 keer zo groot is getekend (standaard: 1)
 Scenarios	Scenario's
 Schematic	Schema
 Screw	Schroef
@@ -798,6 +803,7 @@ Sign in with Cloudflare Access in the web browser…	Aanmelden met Cloudflare Ac
 Sign out	Afmelden
 Sign the report	Rapport ondertekenen
 Signal lamp	Signaallamp
+Signal range	Signaalbereik
 Signal type	Signaaltype
 Signature	Handtekening
 Signed	Ondertekend

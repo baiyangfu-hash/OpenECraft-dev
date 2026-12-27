@@ -326,7 +326,6 @@ Circuit breaker 4-pole, thermal-magnetic	Disjuntor 4 polos, termomagnético
 Circuit breakers, fuses, disconnectors and overload relays	Disjuntores, fusíveis, seccionadores e relés de sobrecarga
 Circuit diagrams	Esquemas elétricos
 Circuits, protective devices, switches and terminals labelled	Circuitos, dispositivos de proteção, interruptores e bornes identificados
-Circular milling	Fresamento circular
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	Classes da edição de 2019 segundo a função inerente: -KF1 relé, -QA1 contator, -SJ1 botão
 Classroom	Sala de aula
 Clear sky	Céu limpo
@@ -357,6 +356,7 @@ Communication	Comunicação
 Communication and data	Comunicação e dados
 Communication module	Módulo de comunicação
 Compact enclosure (wall-mounted)	Caixa compacta (montagem na parede)
+Comparison schemes	Esquemas de comparação
 Completed	Concluído
 Components must be UL listed or recognized (UL 508A, 29)	Os componentes devem ser listados ou reconhecidos pela UL (UL 508A, 29)
 Compressed air	Ar comprimido
@@ -395,7 +395,6 @@ Contacts	Contatos
 Contacts of relays, contactors and timers	Contatos de relés, contatores e temporizadores
 Contents	Conteúdo
 Continued on the next page	Continua na próxima página
-Contour milling	Fresamento de contorno
 Contractor	Contratada
 Control cabinet	Painel de comando
 Control circuit {}	Circuito de comando {}
@@ -444,7 +443,6 @@ Counter switch NO	Chave contadora NA
 Country of origin	País de origem
 Cover	Capa
 Cover and front matter	Capa e páginas preliminares
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	Folha de rosto, visão geral unifilar, páginas de esquema elétrico, lista de materiais, relatórios de clima do gabinete, de elevação de temperatura e de curto-circuito
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Folha de rosto, sumário, páginas de esquema elétrico com função e localização, lista de dispositivos, lista de materiais, diagramas de bornes e de cabos
 Create projects	Criar projetos
 Creation date	Data de criação
@@ -536,7 +534,6 @@ Device model {}: the symbols or the paths are missing	Modelo de dispositivo {}: 
 Device tag {} must not contain blanks or the separators ; | , :	A identificação {} não pode conter espaços nem os separadores ; | , :
 Device tag {} must not contain the reserved character {}	A identificação {} não pode conter o caractere reservado {}
 Device tag {} must start with -, =, + or #	A identificação {} deve começar com -, =, + ou #
-Device {} already exists	O dispositivo {} já existe
 Device {} does not exist	O dispositivo {} não existe
 Devices and connection points	Dispositivos e pontos de conexão
 Devices by structure	Dispositivos por estrutura
@@ -733,6 +730,7 @@ Field segment {} refers to the missing node {}	O trecho {} faz referência ao n�
 Fieldbus	Barramento de campo
 File name written into the file header	Nome do arquivo gravado no cabeçalho do arquivo
 Fill level (%)	Grau de ocupação (%)
+Filled area	Área preenchida
 Filter fan with outlet filter	Ventilador com filtro e filtro de saída
 Filter rating	Grau de filtragem
 Fire barriers and protection against thermal effects	Barreiras corta-fogo e proteção contra efeitos térmicos
@@ -841,6 +839,7 @@ Gas flow switch NC	Chave de fluxo de gás NF
 Gas flow switch NO	Chave de fluxo de gás NA
 Gateway	Gateway
 Gear ratio	Relação de transmissão
+Generate report blocks that are out of date again after a batch	Gerar novamente os blocos de relatório desatualizados após um lote
 Generated page {} is released	A página gerada {} está liberada
 Generic EtherCAT bus coupler	Acoplador de barramento EtherCAT genérico
 Generic PLC CPU with EtherCAT master	CPU de CLP genérica com mestre EtherCAT
@@ -980,6 +979,7 @@ Input voltage	Tensão de entrada
 Inputs from	Entradas de
 Inrush current	Corrente de partida
 Inside (°C)	Interna (°C)
+Inside a square: a QR code with this content	Dentro de um quadrado: um código QR com este conteúdo
 Inspected circuit {}	Circuito inspecionado {}
 Inspection and test report: SELV, PELV and separation	Relatório de inspeção e ensaio: SELV, PELV e separação
 Inspection and test report: data	Relatório de inspeção e ensaio: dados
@@ -1174,7 +1174,6 @@ Manual switch NC	Chave manual NF
 Manual switch NC, latching	Chave manual NF, com retenção
 Manual switch NO	Chave manual NA
 Manual switch NO, latching	Chave manual NA, com retenção
-Manual work	Trabalho manual
 Manufacturer's table	Tabela do fabricante
 Manufacturing line (stations as levels)	Linha de produção (estações como níveis)
 Marker {}	Marcador {}
@@ -1326,7 +1325,6 @@ Neutral (N)	Neutro (N)
 Neutral and protective conductors identified	Condutores neutro e de proteção identificados
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Os condutores neutros devem ser azul-claro (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Novo item próprio da inspeção visual
-Nibbling	Roedura
 No blind is \"{}\": {}	Nenhuma persiana é \"{}\": {}
 No client number is left for this working copy	Não resta nenhum número de cliente para esta cópia de trabalho
 No connection between {} and {}	Nenhuma conexão entre {} e {}
@@ -1557,7 +1555,6 @@ Page {} is locked	A página {} está bloqueada
 Page {} is no schematic, overview or graphics page: it takes no objects	A página {} não é uma página de esquema elétrico, de visão geral ou de gráficos: não aceita objetos
 Page {} is out in subproject {}: insert or discard the subproject first	A página {} está fora no subprojeto {}: insira ou descarte primeiro o subprojeto
 Page {} is released: it cannot be changed	A página {} está liberada: não pode ser alterada
-Page {} is released: unlock it to rename its devices	A página {} está liberada: desbloqueie-a para renomear seus dispositivos
 Page {} shows an enclosure that no longer exists	A página {} mostra um gabinete que não existe mais
 Page {} takes no placements of functions: its symbols are graphics	A página {} não aceita posicionamentos de funções: os seus símbolos são gráficos
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	Página {}: um identificador de estrutura da página, de uma caixa de estrutura ou de uma região indica a linha {}, que falta no arquivo: defina-o novamente
@@ -1761,7 +1758,6 @@ Pulse counter, electrical reset	Contador de pulsos, reset elétrico
 Pulse counter, manual reset	Contador de pulsos, reset manual
 Pulse frequency	Frequência de pulsos
 Pumps	Bombas
-Punching	Puncionamento
 Punching machine	Puncionadeira
 Push button (installation)	Botão (instalação)
 Push button NC	Botão NF
@@ -1848,6 +1844,7 @@ Replace needs the text to find	Substituir precisa do texto a localizar
 Replacement part number	Número da peça substituta
 Replacement table {} comes from standard {}, further down the list than {}	A tabela de substituição {} vem da norma {}, mais abaixo na lista que {}
 Replacement tables	Tabelas de substituição
+Report block {} stays out of date: {}	O bloco de relatório {} continua desatualizado: {}
 Report definition {} comes from standard {}, further down the list than {}	A definição de relatório {} vem da norma {}, mais abaixo na lista que {}
 Report definitions	Definições de relatório
 Report form	Formulário de relatório
@@ -2038,7 +2035,6 @@ Signal	Sinal
 Signal and operating devices	Dispositivos de sinalização e comando
 Signal devices	Dispositivos de sinalização
 Signal name	Nome do sinal
-Signal range	Faixa do sinal
 Signed by	Assinado por
 Signed on	Assinado em
 Silencer	Silenciador
@@ -2210,7 +2206,6 @@ Tank	Tanque
 Tanks	Tanques
 Tap	Macho de roscar
 Tapped hole	Furo roscado
-Tapping	Rosqueamento
 Task area {}	Área de tarefa {}
 Task areas	Áreas de tarefa
 Task areas that do not reach their values: {}	Áreas de tarefa que não atingem seus valores: {}
@@ -2301,6 +2296,7 @@ The first column must be Key	A primeira coluna deve ser Key
 The first value of a variable has to be a constant	O valor inicial de uma variável deve ser uma constante
 The folder {} already holds the project {}: a split project needs a folder of its own	A pasta {} já contém o projeto {}: um projeto dividido precisa de uma pasta própria
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	A pasta {} contém arquivos que não pertencem a nenhum projeto ({}): um projeto dividido precisa de uma pasta própria
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	A pasta {} contém os arquivos de um Salvar como que não terminou: esvazie-a ou escolha outra pasta
 The form of the report {} comes from standard {}, further down the list than {}	O formulário do relatório {} vem da norma {}, mais abaixo na lista que {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O formulário do relatório {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The format ended with an error	O formato terminou com um erro
@@ -2310,6 +2306,7 @@ The function definition needs a key and a name	A definição de função precisa
 The function shown by {} is in an inactive option or outside this subproject	A função mostrada por {} está em uma opção inativa ou fora deste subprojeto
 The function shown by {} is not in the project	A função mostrada por {} não está no projeto
 The glare from the windows at the seat with the most: DGP {}, {}	O ofuscamento causado pelas janelas no assento com mais ofuscamento: DGP {}, {}
+The handle {} does not fit on the mounting point {}	O ponto de fixação {} não se encaixa no ponto de montagem {}
 The illuminance outside is above 0	A iluminância externa é maior que 0
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O esquema de importação {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The index of the project names no file layout: it was not written by OpenECraft	O índice do projeto não indica nenhuma estrutura de arquivos: ele não foi gravado pelo OpenECraft
@@ -2337,6 +2334,7 @@ The matching key {} cannot be computed for {}: {}	A chave de correspondência {}
 The median illuminance outside is 0 or above	A iluminância externa mediana é 0 ou maior
 The middle of the device would not be on the rail	O meio do dispositivo não ficaria sobre o trilho
 The middle of the furniture has to lie in the floor plan of {}	O centro da mobília precisa ficar na planta baixa de {}
+The middle of the item would not be on its support	O meio do elemento não ficaria sobre o seu suporte
 The middle of the task area has to lie in the floor plan of {}	O centro da área de tarefa precisa ficar na planta baixa de {}
 The netlist has no component {} with connected pins	A netlist não tem nenhum componente {} com pinos conectados
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	A netlist não tem conectores (referências J, P, X, CN, TB): indique os componentes cujos pinos são as conexões da placa
@@ -2398,7 +2396,7 @@ The revision is already released	A revisão já está liberada
 The revision is not approved	A revisão não está aprovada
 The revision is not in review	A revisão não está em análise
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	A sala da fileira com suas bombas: motores de bomba alimentados por prensa-cabos nos tetos dos gabinetes, uma bomba e um tanque apoiados no piso, válvulas de esfera e um manômetro na parede e a tubulação DN25 do circuito de água roteada em 3D ao longo de um percurso de tubulação na parede.
-The row lies on a released page	A linha está em uma página liberada
+The scale must be greater than 0	A escala deve ser maior que 0
 The scheme needs a name	O esquema precisa de um nome
 The separator of join stays its first argument	O separador de join continua sendo seu primeiro argumento
 The slanted walls of {} rooms: they got corners at right angles	As paredes oblíquas de {} salas: receberam cantos em ângulo reto
@@ -2860,7 +2858,6 @@ yellow	amarelo
 {} is not in the library {} of {}	{} não está na biblioteca {} de {}
 {} is not on the same level as {}	{} não está no mesmo nível que {}
 {} is not placed in the plant layout	{} não está posicionado no layout da planta
-{} is on page {}, which is released: renaming it would change the page	{} está na página {}, que está liberada: renomeá-lo alteraria a página
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} está fixado na revisão do projeto: solte-o primeiro (pin_library_revision com unpin)
 {} is placed at the missing node {}	{} está posicionado no nó ausente {}
 {} is planned twice ({} and {})	{} está planejado duas vezes ({} e {})
@@ -2969,6 +2966,7 @@ yellow	amarelo
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: os recortes de {} e {} em {} estão muito próximos ({} mm de nervura, pelo menos {} mm)
 {}: designation '{}' used more than once	{}: designação '{}' usada mais de uma vez
 {}: device tag without device name	{}: identificador de dispositivo sem nome de dispositivo
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: desenhado como dispositivo de proteção, mas nenhuma das suas peças o é com uma corrente nominal, os cálculos de proteção o deixam de fora
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: o eletrodo de aterramento {} não tem paredes para acompanhar: o edifício não tem ambientes nem telhados
 {}: earth rod {} stands inside the walls of the building	{}: a haste de aterramento {} está dentro das paredes do edifício
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: a corrente de falta {} A em {} não secciona em {} s (requer {} A)
@@ -3045,10 +3043,6 @@ yellow	amarelo
 {}: terminal {} does not stand next to its block {}	{}: o borne {} não está ao lado do seu bloco {}
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: o borne {} já existe; um segundo símbolo nesse nível seria o mesmo borne
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: o borne {} tem no arquivo do projeto um nível que não é de 1 a 9; conta como nenhum nível
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: o borne {} tem o nível da régua; altere-o lá (set_terminal sem id) ou ponha-o antes em 1
-{}: terminal {} has its levels on its symbols; change them there	{}: o borne {} tem os níveis nos seus símbolos; altere-os lá
-{}: terminal {} has levels both from the strip and on its symbols	{}: o borne {} tem níveis tanto da régua como nos seus símbolos
-{}: terminal {} is on level {}, but no terminal block is before it	{}: o borne {} está no nível {}, mas não há bloco de bornes antes dele
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: o borne {} está no bloco de um borne que não está na régua
 {}: terminal {} uses {} levels, its part {} has {}	{}: o borne {} usa {} níveis, sua peça {} tem {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: os bornes {} estão a {} mm acima do piso, são necessários pelo menos {} mm
@@ -3079,6 +3073,8 @@ yellow	amarelo
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: a proteção contra descargas atmosféricas não tem paredes para acompanhar: o edifício não tem ambientes nem telhados
 {}: the module {} of PV array {} has no electrical data	{}: o módulo {} do sistema fotovoltaico {} não tem dados elétricos
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: os pares pelos quais a corrente passa não correspondem aos pontos de conexão de sua definição de função, os cálculos param ali
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a corrente nominal \"{}\" definida para o dispositivo não é um número maior que 0, os cálculos usam a da sua peça
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a potência nominal \"{}\" definida para o dispositivo não é um número maior que 0, os cálculos usam a da sua peça
 {}: the representation type {} is not active in this project	{}: o tipo de representação {} não está ativo neste projeto
 {}: the station has no port {}	{}: a estação não tem a porta {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: as strings do sistema fotovoltaico {} ligam {} módulos, o sistema tem {}
@@ -3144,4 +3140,3 @@ yellow	amarelo
 {}{} has to be reworked: {}	{}{} precisa ser retrabalhado: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} está deslocado {} mm de sua posição (tolerância {} mm)
 ~ length assumed: no wire of the connector has a length	~ comprimento presumido: nenhum fio do conector tem comprimento
-… {} more rows – see Reports window / CSV export	… mais {} linhas – consulte a janela Relatórios / exportação CSV
