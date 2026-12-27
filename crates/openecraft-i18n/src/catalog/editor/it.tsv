@@ -1386,7 +1386,6 @@ In the middle of the first wire	Al centro del primo conduttore
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Al centro della falda anteriore o destra, su un tetto piano inclinato verso il davanti; spostalo al suo posto
 In the project	Nel progetto
 In the structure of the current page	Nella struttura della pagina corrente
-Include manually set numbers	Includi i numeri impostati manualmente
 Incoming point	Punto entrante
 Increment	Incremento
 Index	Indice
@@ -1938,7 +1937,6 @@ Number prefix	Prefisso numero
 Number wires	Numera conduttori
 Number within the section if the target is in the same section	Numero nella sezione se la destinazione è nella stessa sezione
 Numbering	Numerazione
-Numbers removed from {} wires	Numeri rimossi da {} conduttori
 Numeric	Numerico
 Observer	Osservatore
 Of the outer diameter, as laid fixed	Del diametro esterno, in posa fissa
@@ -2979,7 +2977,6 @@ Symbols using it keep their placed properties	I simboli che lo utilizzano manten
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	Simboli, macro, dispositivi e funzioni non posizionate: ricerca, preferiti, usati di recente
 Synchronize	Sincronizza
 Synchronize function texts	Sincronizza testi di funzione
-Synchronize project parts from database	Sincronizza articoli del progetto dal database
 T-connections	Giunzioni a T
 Tab	Tabulazione
 Table import failed: {}	Importazione della tabella non riuscita: {}
@@ -3397,7 +3394,6 @@ Update report blocks	Aggiorna blocchi di report
 Update {} changed macros	Aggiorna {} macro modificate
 Updates	Aggiornamenti
 Updates are looked for at every start of this installation ({})	Gli aggiornamenti vengono cercati a ogni avvio di questa installazione ({})
-Updates the project parts with the current database data	Aggiorna gli articoli del progetto con i dati attuali del database
 Updating the 3D routing	Aggiornamento dell'instradamento 3D
 Upgrade	Converti
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	Convertire {} dal formato di file {} al {}? Il salvataggio sovrascrive l'originale: non viene conservata alcuna copia di sicurezza.

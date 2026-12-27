@@ -273,6 +273,13 @@ set numbers are kept. Shown on the schematic, in the connection list and the pan
 wire list; checks for conflicting and duplicate numbers. A project with connection numbers
 is written in file format 2026.12.20, which version 0.1.6 and older refuse to open.
 
+A numbering run is for the whole project, the current page or the selected wires, and
+replaces the automatic numbers, all of them, or none: then only connections without a
+number get one, the next free. It can start at a number of its own. *Preview* lists the
+old and new numbers first; *Remove numbers* takes away the automatic ones, those set by
+hand or all. Connections on released pages keep their numbers. On the command line:
+`renumber_wires --pages 7 --overwrite none --dry_run` and `remove_wire_numbers`.
+
 For pre-cut wires the project can number every wire instead (*One number per wire*
 in the wire numbering, `set_wire_numbering --per wire`): a connection is split into
 its wires as drawn between device connection points, so a connection looped from A
