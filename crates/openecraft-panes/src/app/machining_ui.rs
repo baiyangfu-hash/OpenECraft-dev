@@ -18,6 +18,9 @@ use openecraft_ui::ui_kit;
 use serde_json::{json, Value};
 use std::rc::Rc;
 
+/// What the sheets are made of: the state of the project (`Prj::generation`), the enclosure and the language.
+pub type MadeOf = (u64, usize, Lang);
+
 #[derive(Default)]
 pub struct MachiningUi {
     pub open: bool,
@@ -29,8 +32,8 @@ pub struct MachiningUi {
     pub draft: Option<Machine>,
     /// The strategy while a number of it is dragged or typed.
     pub numbers: Option<Strategy>,
-    /// What the sheets are made of: the state of the project, the enclosure and the language.
-    pub sheets: Option<((u64, usize, Lang), Rc<Vec<SheetRow>>)>,
+    /// The sheets as they were last planned, and what of.
+    pub sheets: Option<(MadeOf, Rc<Vec<SheetRow>>)>,
 }
 
 /// A sheet of the enclosure as its machine makes it.
