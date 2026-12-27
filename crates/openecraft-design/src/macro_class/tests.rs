@@ -101,6 +101,13 @@ fn a_further_representation_type_takes_the_values_and_not_the_bindings() {
     let m = lib.get("Socket").unwrap();
     assert_eq!((m.representations[0].clip.texts[0].text.as_str(), m.clip.texts[0].text.as_str()), ("changed", "{ROOM}"));
     assert!(m.children.contains_key(&child) && m.combinations.len() == 2);
+    // So it does in a library without the macro, from the one the project keeps.
+    let id = prj.pages[0].macro_boxes[0].id;
+    prj.pages[0].texts[0].text = "again".into();
+    let mut empty = MacroLibrary::default();
+    macro_boxes::save_to_library(&mut prj, 0, id, &mut empty).unwrap();
+    let m = empty.get("Socket").unwrap();
+    assert_eq!((m.representations[0].clip.texts[0].text.as_str(), m.clip.texts[0].text.as_str()), ("again", "{ROOM}"));
 }
 
 #[test]

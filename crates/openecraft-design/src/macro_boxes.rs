@@ -324,14 +324,14 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     crate::placements::detach_lone(&mut m.clip.symbols.iter_mut().collect::<Vec<_>>(), prj, crate::properties::row_texts);
     crate::line::give_shown(prj, &mut m.clip.wires);
     m.include_properties(prj);
-    // The box shows the macro's own items, not those of a further type.
-    let own = lib.get(&b.name).is_none_or(|old| b.representation.is_empty() || b.representation == old.representation_key());
-    m.representation = b.representation.clone();
-    let mut variant = b.variant.clone();
     // The parameters of a macro this library does not have are those of the one the project keeps.
     if let Some(kept) = crate::macros::kept(prj, &b.name).filter(|_| lib.get(&b.name).is_none()) {
         lib.upsert(kept.clone());
     }
+    // The box shows the macro's own items, not those of a further type.
+    let own = lib.get(&b.name).is_none_or(|old| b.representation.is_empty() || b.representation == old.representation_key());
+    m.representation = b.representation.clone();
+    let mut variant = b.variant.clone();
     if let Some(old) = lib.get(&b.name) {
         if old.is_class() {
             // Its symbols with inputs and its devices are needed wherever it is inserted.
