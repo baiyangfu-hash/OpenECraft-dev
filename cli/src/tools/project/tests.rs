@@ -938,6 +938,12 @@ fn an_unattended_run_generates_the_report_blocks_of_each_project_once_more() {
     assert_eq!(device_list(&mut s), (false, pages + 1));
 }
 
+/// Runs a batch of `steps`; gives the warnings of its answer.
+fn batch_warnings(s: &mut Session, steps: Value) -> Vec<String> {
+    let done = run(s, "batch", json!({ "steps": steps })).unwrap();
+    done["warning"].as_str().map(|w| w.lines().map(String::from).collect()).unwrap_or_default()
+}
+
 #[test]
 fn a_locked_report_page_is_named_after_the_first_batch_only() {
     let mut s = with_device_list(true);
@@ -951,18 +957,16 @@ fn a_locked_report_page_is_named_after_the_first_batch_only() {
     };
     lock(&mut s, true);
     for (from, named) in [(0, 1), (4, 0)] {
-        run(&mut s, "batch", json!({ "steps": coils(from, 4) })).unwrap();
-        let warnings = s.take_warnings();
+        let warnings = batch_warnings(&mut s, coils(from, 4));
         assert_eq!(warnings.iter().filter(|w| w.contains("Devices")).count(), named, "{warnings:?}");
         assert!(device_list(&mut s).0, "it stays out of date");
     }
     // Generated once more, the same reason is news again.
     lock(&mut s, false);
-    run(&mut s, "batch", json!({ "steps": coils(8, 1) })).unwrap();
-    assert!(s.take_warnings().is_empty() && !device_list(&mut s).0);
+    assert_eq!(batch_warnings(&mut s, coils(8, 1)), Vec::<String>::new());
+    assert!(!device_list(&mut s).0);
     lock(&mut s, true);
-    run(&mut s, "batch", json!({ "steps": coils(9, 4) })).unwrap();
-    assert_eq!(s.take_warnings().len(), 1);
+    assert_eq!(batch_warnings(&mut s, coils(9, 4)).len(), 1);
 }
 
 #[test]
@@ -983,8 +987,7 @@ fn a_batch_without_the_right_to_new_report_pages_names_the_block_once() {
     coils(0, 4).as_array().unwrap().iter().for_each(|c| _ = run(&mut s, "place_symbol", c["args"].clone()).unwrap());
     s.plugins.set_rights(Rights { project: Some([ProjectRight::View, ProjectRight::EditPages].into()), functions: None });
     for (text, named) in [("One", 1), ("Two", 0)] {
-        run(&mut s, "batch", json!({ "steps": [{ "command": "set_page", "args": { "page": "S1", "description": text } }] })).unwrap();
-        let warnings = s.take_warnings();
+        let warnings = batch_warnings(&mut s, json!([{ "command": "set_page", "args": { "page": "S1", "description": text } }]));
         assert_eq!((warnings.len(), warnings.iter().filter(|w| w.contains("Devices")).count()), (named, named), "{warnings:?}");
         assert!(s.project().unwrap().pages.iter().any(|p| p.name == "S1" && p.description == text));
         assert!(device_list(&mut s).0, "it stays out of date");
@@ -1013,12 +1016,16 @@ impl openecraft_api::Plugin for Adder {
 fn report_blocks_are_up_to_date_after_the_answer_of_an_event_handler_to_a_batch() {
     let mut s = with_device_list(true);
     s.plugins.add(&Adder, openecraft_api::Origin::BuiltIn).unwrap();
-    let steps = s.steps().len();
+    let answered = |s: &Session| s.project().unwrap().pages.iter().any(|p| p.symbols.iter().any(|y| y.tag == "-K950"));
+    let list = |s: &Session| s.project().unwrap().pages.iter().filter(|p| p.report.is_some()).count();
+    let (before, pages) = (s.project().unwrap().clone(), list(&s));
     run(&mut s, "batch", json!({ "steps": coils(0, 2) })).unwrap();
-    assert!(s.project().unwrap().pages.iter().any(|p| p.symbols.iter().any(|y| y.tag == "-K950")), "answered");
-    assert!(!device_list(&mut s).0);
-    assert_eq!(s.steps().len(), steps + 2, "the batch, and the answer with the pages that follow it");
-    // An undo takes the answer back with its pages: the list is that of the batch again.
-    run(&mut s, "undo", json!({})).unwrap();
-    assert!(!device_list(&mut s).0);
+    assert!(answered(&s) && !device_list(&mut s).0);
+    // Two undo steps: the answer with the pages that follow it, and the batch with its own. Not by the command `undo`,
+    // which the handler would answer again.
+    assert!(s.undo().unwrap());
+    assert!(!answered(&s));
+    assert_eq!(list(&s), pages + 1, "the list of the batch");
+    assert!(s.undo().unwrap());
+    assert!(*s.project().unwrap() == before);
 }

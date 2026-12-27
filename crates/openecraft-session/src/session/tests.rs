@@ -6569,9 +6569,8 @@ fn report_pages_a_branch_holds_are_neither_generated_again_nor_removed() {
             p.subprojects.held.push(HeldSection { branch: "work".into(), section: "Lists".into(), project: p.info.id.clone(), objects, ..Default::default() });
         });
         let pages = list_pages(&s);
-        let tags: BTreeSet<String> = s.prj.pages.iter().flat_map(|p| p.symbols.iter()).map(|y| y.tag.clone()).filter(|t| t.starts_with("-K")).collect();
-        let steps: Vec<_> = tags.iter().map(|tag| serde_json::json!({ "command": "delete_device", "args": { "tag": tag } })).collect();
-        assert!(steps.len() >= 2, "enough to empty a page: {tags:?}");
+        // Enough to leave a page of two rows empty.
+        let steps = ["-S1", "-S2", "-S3", "-S4"].map(|tag| serde_json::json!({ "command": "delete_device", "args": { "tag": tag } }));
         batch(&mut s, &plugins, &steps);
         let after = s.prj.project.clone();
         settle(&mut s, &plugins, &queue);
