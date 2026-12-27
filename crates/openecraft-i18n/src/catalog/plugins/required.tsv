@@ -2533,8 +2533,8 @@ State of the jobs handed off to production: progress, failures, rework, programs
 Station name (empty: unassigned)	Stationsname (leer: ohne Zuordnung)	Nom de station (vide : sans affectation)	Nombre de estación (vacío: sin asignar)
 Station name, e.g. PLC1	Stationsname, z. B. PLC1	Nom de station, p. ex. PLC1	Nombre de estación, p. ej. PLC1
 Station {} exists already	Station {} existiert bereits	La station {} existe déjà	La estación {} ya existe
-Step from one number to the next (1 by default)	Schritt von einer Nummer zur nächsten (Vorgabe 1)	Pas d'un numéro au suivant (1 par défaut)	Paso de un número al siguiente (1 de forma predeterminada)
 Step downwards from one function to the next in mm (default 0)	Schritt nach unten von einer Funktion zur nächsten in mm (Standard 0)	Pas vers le bas d'une fonction à la suivante en mm (par défaut 0)	Paso hacia abajo de una función a la siguiente en mm (predeterminado 0)
+Step from one number to the next (1 by default)	Schritt von einer Nummer zur nächsten (Vorgabe 1)	Pas d'un numéro au suivant (1 par défaut)	Paso de un número al siguiente (1 de forma predeterminada)
 Step of the counter in this run (default: the project's setting)	Schrittweite des Zählers in diesem Lauf (Standard: Einstellung des Projekts)	Pas du compteur de cette numérotation (par défaut : le réglage du projet)	Paso del contador en esta numeración (predeterminado: el ajuste del proyecto)
 Step to the right from one function to the next in mm (default 24)	Schritt nach rechts von einer Funktion zur nächsten in mm (Standard 24)	Pas vers la droite d'une fonction à la suivante en mm (par défaut 24)	Paso hacia la derecha de una función a la siguiente en mm (predeterminado 24)
 Step {} of the batch ({}): {}	Schritt {} des Stapels ({}): {}	Étape {} du lot ({}) : {}	Paso {} del lote ({}): {}
