@@ -704,6 +704,7 @@ fn the_property_commands_make_typed_steps_that_undo() {
         ("check_format", json!({ "text": "user.label" })),
         ("query_property", json!({ "path": "device.rated_power" })),
         ("get_properties", json!({ "object": "device:-M1" })),
+        ("list_property_table", json!({ "objects": "device:-M1", "keys": "device.description" })),
         ("list_function_definitions", json!({ "filter": "motor" })),
         ("list_property_schemes", json!({})),
         ("list_unused_property_schemes", json!({})),
