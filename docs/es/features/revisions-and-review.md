@@ -89,6 +89,15 @@ objetos que no se pueden distinguir figuran como ambiguos, no como añadidos o e
 hallazgos de las comprobaciones se siguen reconociendo por los ID: entre proyectos así,
 `verify_incoming` da casi todos como nuevos.
 
+Un proyecto puede guardar esquemas de comparación propios, elementos de biblioteca que también
+puede contener una norma: `set_comparison_scheme` fija para cada tipo de objeto las claves de
+emparejamiento (formatos, probados en orden) y las propiedades comparadas, o elimina un esquema;
+`list_comparison_schemes` lista los que puede nombrar `scheme`.
+
+En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos, MCP) nombra, según
+el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
+tiene, y cuándo.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en
@@ -158,6 +167,10 @@ que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo
   sus *Propiedades* nombran la sección, en el proyecto también la rama que la retiene. En una página así, los textos de un
   dispositivo que aún puede cambiar siguen editables en *Propiedades*; en una página sin marca, *Propiedades* nombra el
   dispositivo retenido.
+- **Las listas junto a las páginas** marcan lo mismo con 🔒 y el motivo: un dispositivo, un cable o una fila de *Editar en tabla* de
+  los que algo está retenido, con los comandos y celdas que se rechazarían desactivados, y en una rama o con derechos sobre una
+  sección, los artículos del proyecto y el diseño del armario en su conjunto. *Rellenar* y *Reemplazar* en la tabla y un
+  reemplazo de símbolos en todo el proyecto omiten lo retenido y dicen antes cuántos y por qué.
 - **Los cambios del proyecto desde entonces** llegan a la rama con *Tomar los cambios del proyecto*: lo de fuera de la sección se toma
   tal como está, lo de dentro se fusiona. La rama conserva sus objetos y los que creó. Lo que el proyecto añadió entretanto a la
   sección queda de solo lectura en la rama, porque el proyecto no lo retiene, y los objetos nuevos siguen el filtro tal como lo
@@ -224,6 +237,9 @@ hacer sobre los archivos recibidos. *Push* nunca reemplaza commits de otros: cua
 ofrece el pull. El primer push de una rama define su rama upstream, y con varios remotos usted elige uno. git inicia sesión como
 en el resto de este equipo (asistente de credenciales, agente SSH); nada pregunta en un terminal, y *Cancelar* termina un
 servidor que no responde.
+Si un repositorio aún no tiene remoto, cree uno vacío en GitHub o en otro servidor, escriba su dirección en el panel y haga clic
+en *Añadir el remoto*. *Cambiar la dirección* la corrige mientras no se haya enviado ni obtenido nada; después use
+`git remote set-url`.
 
 Una fusión con conflictos sigue en curso: el panel lista los archivos, que conservan por ahora el lado de su rama, y sus cambios
 se conservan sin escribirse en los archivos. Para cada valor que cambiaron los dos lados muestra el objeto, la propiedad, el
