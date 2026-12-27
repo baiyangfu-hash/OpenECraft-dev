@@ -120,5 +120,36 @@ fn project_decided(there: &str, ours: &[Step], theirs: &[Step]) -> Option<Standi
     doubt
 }
 
+/// Whether a project went back from a state of the source (`now` or one before it) and did not come to it again: the user
+/// undid a sync, also with edits of their own before or after it. Such an item is never proposed from the source by its
+/// date. `ours` are the revisions of the source, `theirs` those of the project, `there` its state. Not when the source went
+/// back.
+pub fn went_back(now: &str, there: &str, ours: &[Step], theirs: &[Step]) -> bool {
+    let mut of_source = before(ours, now, None);
+    of_source.insert(now);
+    let mut had = before(theirs, there, None);
+    had.insert(there);
+    // From a state of the source to one the project had before it. Not when the source itself went on from the one to the
+    // other. An edit of its own taken back and made again looks the same, and is asked for too.
+    let is_back = |from: &str, to: &str| {
+        let on_in_source = from != now && of_source.contains(to) && !before(ours, from, None).contains(to);
+        of_source.contains(from) && before(theirs, from, None).contains(to) && !on_in_source
+    };
+    let (mut back, mut on) = (BTreeSet::new(), Vec::new());
+    for s in theirs {
+        let Some(to) = s.hash.filter(|h| had.contains(h)) else { continue };
+        for from in s.prev.iter().copied().filter(|p| *p != to) {
+            if is_back(from, to) {
+                back.insert(from);
+            } else {
+                on.push(Step { line: s.line, hash: Some(to), prev: vec![from] });
+            }
+        }
+    }
+    let mut came_from = before(&on, there, None);
+    came_from.insert(there);
+    back.iter().any(|from| !came_from.contains(from))
+}
+
 #[cfg(test)]
 mod tests;

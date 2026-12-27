@@ -1674,7 +1674,7 @@ rückgängig gemachte Synchronisierung, eine Änderung zurück), ist das Element
 älterem Datum. Ist der Stand des Projekts nicht der seiner letzten Revision oder ging die Quelle über ihn hinaus und zurück, bleibt es
 `source_newer`, wird aber nicht übernommen. Beide Zeilen haben `uncertain` (Datum und Autor des Stands im Projekt), ein Hinweis
 sagt es, und `take` mit dem Namen übernimmt das Element. Eine eigene Änderung, die das Projekt zurücknahm, zählt nicht, ebenso wenig ein
-Element ohne Revisionen.
+Element ohne Revisionen. Solange die Historie des Projekts nicht vollständig lesbar ist, wird jedes Element nur mit seinem Namen übernommen.
 
 `publish_library` (Kommandozeile, MCP und der Assistent des Editors) sendet Elemente in die andere Richtung, an die
 Stammbibliothek oder den Ordner `target`. Es listet auf, was gesendet würde, außer `dry_run` ist `false`, denn Rückgängig

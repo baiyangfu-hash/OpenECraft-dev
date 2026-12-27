@@ -3931,3 +3931,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 Another program changed library items of the master library during the send: the contents before that are in {}	전송 중에 다른 프로그램이 마스터 라이브러리의 항목을 변경했습니다. 이전 내용은 {}에 있습니다
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: 프로젝트가 해당 상태({})로 되돌아갔거나, 소스의 상태가 그 상태에서 만든 것임을 기록이 보여 주지 않습니다. 항목을 선택한 경우에만 바뀝니다
 Project (stays unless chosen)	프로젝트(선택하지 않으면 유지)
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: 프로젝트의 기록을 모두 읽을 수 없으며, 프로젝트가 이 항목을 제거했을 수 있습니다. 선택한 경우에만 가져옵니다

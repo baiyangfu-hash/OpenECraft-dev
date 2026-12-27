@@ -58,7 +58,11 @@ master (offered, or applied automatically), stay **pinned at its revision**, or 
    saves is asked for too. Nothing goes while the history or a folder of the master cannot be read whole. A sync follows
    the same rule for the project's state (`library_sync::standing`), with two differences, since it is an undo step: an
    edit of its own that the project took back is no decision against the source, and an item without revisions is taken as
-   before, since the items a project started with have none.
+   before, since the items a project started with have none; a project whose history cannot be read whole is asked for every
+   item. An undone sync is not proposed by its date either. Known limits: a third project that synced from this one and
+   then sends its own state brings this one's undo line to the master, which then counts as sent, so the next sync replaces the
+   state unasked (an undo step). After a git merge of the history or a change by hand the last revision may be another
+   state: the item is asked for until its next change.
 6. **No file of the master is lost on the way.** Every file is written beside its place first; an item goes into the file of
    another only after that one has moved; for a swap the contents before stay in the folder (`*.kept.tmp`) until all are in
    place, are put back on an error and named by the next send after a crash. That send also adds the history lines a

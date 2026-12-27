@@ -154,7 +154,8 @@ pub struct Row {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub held_by: Option<String>,
     /// The project's state (its date and author) is one it went back to, or the histories do not show that the source's was
-    /// made from it ([`standing`]): taken only by the user.
+    /// made from it ([`standing`]): taken only by the user. Empty for an item the project does not have, but may have removed:
+    /// its history cannot be read whole.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uncertain: Option<String>,
     /// A take changes where the project finds an item it uses ([`ask_for_used`]).
@@ -204,6 +205,9 @@ impl Row {
 
     /// What the user has to know before the item is taken.
     pub fn warning(&self) -> Option<String> {
+        if self.case == Case::New && self.uncertain.is_some() {
+            return Some(tr_fmt!("{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it", self.name()));
+        }
         self.uncertain.as_ref().map(|state| tr_fmt!("{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item", self.name(), state))
     }
 
@@ -229,6 +233,8 @@ pub(super) fn plan_over(ours: &Side, theirs: &Side, replaced: Replaced) -> SyncP
     let by_id: BTreeMap<(&str, &str), &Item> = ours.items.iter().map(|i| ((i.kind.as_str(), i.id.as_str()), i)).collect();
     let by_key: BTreeMap<(&str, &str), &Item> = ours.items.iter().map(|i| ((i.kind.as_str(), i.key.as_str()), i)).collect();
     let current: BTreeSet<(&str, &str)> = by_id.keys().copied().collect();
+    // What cannot be read of the project's history may be a decision for its state: nothing is replaced unasked.
+    let unread = replaced == Replaced::Project && !ours.history.check(&[]).is_empty();
     // A project item the source holds by its ID is not matched by key with another.
     let source_ids: BTreeSet<(&str, &str)> = theirs.items.iter().map(|t| (t.kind.as_str(), t.id.as_str())).collect();
     let mut matched = BTreeSet::new();
@@ -251,8 +257,7 @@ pub(super) fn plan_over(ours: &Side, theirs: &Side, replaced: Replaced) -> SyncP
                     // (the copied ones of an earlier take) went on after it, such as an undo of a take.
                     let lines = |side: &Side, item: &Item| side.history.revisions(&item.kind, &item.id).iter().map(|r| (r.copy.clone(), r.seq)).collect::<BTreeSet<_>>();
                     let (ours_lines, theirs_lines) = (lines(ours, o), lines(theirs, t));
-                    let chains = (theirs.chain(t).contains(&o.hash), ours.chain(o).contains(&t.hash));
-                    let case = match chains {
+                    let case = match (theirs.chain(t).contains(&o.hash), ours.chain(o).contains(&t.hash)) {
                         (true, false) => Case::SourceNewer,
                         (false, true) => Case::OlderInSource,
                         (true, true) if theirs_lines.is_subset(&ours_lines) && !ours_lines.is_subset(&theirs_lines) => Case::OlderInSource,
@@ -265,15 +270,17 @@ pub(super) fn plan_over(ours: &Side, theirs: &Side, replaced: Replaced) -> SyncP
                         let dated = last.map(|r| format!("{} {}", r.time, r.author).trim().to_string()).or_else(|| row.project_changed.clone());
                         dated.unwrap_or_else(|| o.hash.chars().take(12).collect())
                     };
-                    let stands = || standing::standing(&t.hash, &o.hash, &standing::steps(theirs, &t.kind, Some(&t.id)), &standing::steps(ours, &o.kind, Some(&o.id)), replaced);
+                    let (source, own) = (standing::steps(theirs, &t.kind, Some(&t.id)), standing::steps(ours, &o.kind, Some(&o.id)));
                     let (case, uncertain) = match case {
-                        Case::SourceNewer => match stands() {
+                        Case::SourceNewer if unread => (case, Some(state())),
+                        Case::SourceNewer => match standing::standing(&t.hash, &o.hash, &source, &own, replaced) {
                             Standing::Builds => (case, None),
                             Standing::Returned => (Case::BothChanged, (replaced == Replaced::Project).then(state)),
                             Standing::Uncertain => (case, Some(state())),
                         },
-                        // The project had the source's state and left it.
-                        Case::BothChanged if chains == (true, true) && replaced == Replaced::Project => (case, Some(state())),
+                        // Not proposed by its date, although the user decides.
+                        Case::BothChanged | Case::NoHistory if unread => (case, Some(state())),
+                        Case::BothChanged if replaced == Replaced::Project && standing::went_back(&t.hash, &o.hash, &source, &own) => (case, Some(state())),
                         _ => (case, None),
                     };
                     row.uncertain = uncertain;
@@ -293,6 +300,8 @@ pub(super) fn plan_over(ours: &Side, theirs: &Side, replaced: Replaced) -> SyncP
                     let last = ours.removed(&t.kind).filter(|(id, _)| *id == t.id).map(|(_, r)| r.time.clone()).next();
                     row.case = Case::RemovedInProject;
                     row.project_changed = last;
+                } else if unread {
+                    row.uncertain = Some(String::new());
                 }
             }
         }
@@ -643,7 +652,11 @@ pub fn sync_standard(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, 
     }
     let chosen = |r: &Row| r.by_default || named.contains(r.name().as_str());
     let taken = if dry_run { None } else { apply(prj, &ours, &theirs, &plan, chosen)? };
-    let answer = sync_json(&plan, &source_dir, dry_run, &chosen);
+    let mut answer = sync_json(&plan, &source_dir, dry_run, &chosen);
+    if let Some(notes) = answer["notes"].as_array_mut() {
+        // Why items are not taken unasked.
+        notes.extend(ours.history.check(&[]).into_iter().map(Value::from));
+    }
     Ok(Outcome { answer, taken })
 }
 

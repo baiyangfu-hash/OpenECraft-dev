@@ -1680,7 +1680,8 @@ procede del estado del proyecto. Si el proyecto volvió a su estado desde uno a 
 cambio hacia atrás), el elemento es `both_changed` y se propone el lado del proyecto, también con una fecha más antigua. Si el estado del
 proyecto no es el de su última revisión, o el origen pasó de él y volvió, sigue siendo `source_newer` pero no se toma. Ambas filas tienen
 `uncertain` (fecha y autor del estado del proyecto), una nota lo dice, y `take` con el nombre toma el elemento. Un cambio propio que el
-proyecto deshizo no cuenta, ni un elemento sin revisiones.
+proyecto deshizo no cuenta, ni un elemento sin revisiones. Mientras el historial del proyecto no se pueda leer por completo, cada
+elemento se toma solo por su nombre.
 
 `publish_library` (línea de comandos, MCP y el asistente del editor) envía elementos en el otro sentido, a la biblioteca
 maestra o a la carpeta `target`. Lista lo que se enviaría salvo que `dry_run` sea `false`, pues deshacer no llega a esa carpeta.

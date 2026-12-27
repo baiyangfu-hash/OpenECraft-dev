@@ -4056,3 +4056,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 Another program changed library items of the master library during the send: the contents before that are in {}	Un altro programma ha modificato elementi della libreria master durante l'invio: i contenuti precedenti sono in {}
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: il progetto è tornato al suo stato ({}), oppure la cronologia non mostra che quello della sorgente ne derivi. Viene sostituito solo se si sceglie l'elemento
 Project (stays unless chosen)	Progetto (resta se non scelto)
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: la cronologia del progetto non è leggibile per intero e il progetto potrebbe aver rimosso l'elemento. Viene preso solo se lo si sceglie

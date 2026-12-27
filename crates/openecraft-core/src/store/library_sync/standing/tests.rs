@@ -21,6 +21,8 @@ struct Model {
     theirs: Vec<Step<'static>>,
     /// The contents the project had in turn, since the master last had one from it.
     held: Vec<&'static str>,
+    /// The contents of the master the project went back from, since it last took or sent one or came to it again.
+    undone: BTreeSet<&'static str>,
     /// The versions and lines made so far.
     count: usize,
 }
@@ -41,7 +43,7 @@ impl Model {
         let first = Version { content: "a", number: 0, made_from: BTreeSet::from([0]), contents: vec!["a"] };
         let line = Step { line: ("master", 0), hash: Some("a"), prev: Vec::new() };
         let lines = if born { vec![line] } else { Vec::new() };
-        Model { project: vec![first.clone()], ours: lines.clone(), master: first, theirs: lines, held: vec!["a"], count: 0 }
+        Model { project: vec![first.clone()], ours: lines.clone(), master: first, theirs: lines, held: vec!["a"], undone: BTreeSet::new(), count: 0 }
     }
 
     fn edited(&mut self, from: &Version, content: &'static str) -> Version {
@@ -75,10 +77,29 @@ impl Model {
         there.iter().rposition(|c| *c == now).is_some_and(|at| self.held.iter().all(|h| *h == now || !there[at..].contains(h)))
     }
 
+    /// The master's state is the content `u` the project went back from, or was made from it. Not when the master itself
+    /// went on from `u` to the project's state, or went back to another one the project had.
+    fn still_undone(&self, u: &str) -> bool {
+        let (now, there) = (self.now().content, &self.master.contents);
+        let last = |c: &str| there.iter().rposition(|x| *x == c);
+        last(now) < last(u) && (self.master.content == u || !self.held.contains(&self.master.content))
+    }
+
+    /// The plan of a sync keeps the project's state without a question (`Case::OlderInSource`).
+    fn older_in_the_master(&self) -> bool {
+        let has = |of: &[Step], content: &str| of.iter().any(|s| s.hash == Some(content) || s.prev.contains(&content));
+        let lines = |of: &[Step<'static>]| of.iter().map(|s| s.line).collect::<BTreeSet<_>>();
+        has(&self.ours, self.master.content) && (!has(&self.theirs, self.now().content) || lines(&self.theirs).is_subset(&lines(&self.ours)))
+    }
+
     /// Every way to go on with up to `edits` steps of the project and `master` of the master.
     fn go_on(&self, edits: usize, master: usize, seen: &mut Seen) {
-        seen.histories += 1;
         let (now, there) = (self.now().content, self.master.content);
+        if now == there && !self.undone.is_empty() {
+            // Both have the same: nothing is left of what the project went back from.
+            return Model { undone: BTreeSet::new(), ..self.clone() }.go_on(edits, master, seen);
+        }
+        seen.histories += 1;
         if master > 0 {
             for content in ["a", "b", "c"].into_iter().filter(|c| *c != there) {
                 let mut next = self.clone();
@@ -95,6 +116,9 @@ impl Model {
             assert!(self.takes_nothing_from_the_project(), "{there} made over {:?} replaces {now} of a project that had {:?}\nproject {:#?}\nmaster {:#?}", self.master.contents, self.held, self.ours, self.theirs);
         }
         seen.kept += usize::from(taken == Standing::Returned);
+        if now != there && !self.older_in_the_master() && self.undone.iter().any(|u| self.still_undone(u)) {
+            assert!(taken != Standing::Builds && went_back(there, now, &self.theirs, &self.ours), "{now} of a project that went back from {:?} may be proposed to become {there}\nproject {:#?}\nmaster {:#?}", self.undone, self.ours, self.theirs);
+        }
         if standing == Standing::Builds {
             seen.sent += 1;
             assert!(self.built_on_the_master(), "{now} made over {:?} replaces {there} made over {:?}\nproject {:#?}\nmaster {:#?}", self.now().contents, self.master.contents, self.ours, self.theirs);
@@ -108,6 +132,7 @@ impl Model {
             let version = next.edited(self.now(), content);
             next.project.push(version);
             next.held.push(content);
+            next.undone.remove(content);
             let line = next.line("project", content, now);
             next.ours.push(line);
             next.go_on(edits - 1, master, seen);
@@ -116,6 +141,10 @@ impl Model {
             let mut next = self.clone();
             next.project.pop();
             next.held.push(next.now().content);
+            if self.master.made_from.contains(&self.now().number) {
+                next.undone.insert(now);
+            }
+            next.undone.remove(next.now().content);
             let line = next.line("project", next.now().content, now);
             next.ours.push(line);
             next.go_on(edits - 1, master, seen);
@@ -131,6 +160,7 @@ impl Model {
         next.ours.push(line);
         next.project.push(self.master.clone());
         next.held.push(there);
+        next.undone.clear();
         next.go_on(edits - 1, master, seen);
         // The project's state sent, unasked or by name.
         if standing != Standing::Returned {
@@ -140,6 +170,7 @@ impl Model {
             next.theirs.push(line);
             next.master = self.now().clone();
             next.held = vec![now];
+            next.undone.clear();
             next.go_on(edits - 1, master, seen);
         }
     }
@@ -166,6 +197,31 @@ fn everyday_changes_are_sent_and_taken_unasked() {
         let m = walk(way);
         let (now, there) = (m.now().content, m.master.content);
         assert_eq!(now != there && standing(there, now, &m.theirs, &m.ours, Replaced::Project) == Standing::Builds, taken, "{way} s");
+    }
+}
+
+#[test]
+fn a_project_that_undid_a_sync_is_told_from_a_source_that_went_back() {
+    for (way, back) in [
+        // An edit of its own, the source's state taken by name and undone; the source goes on, also after another edit.
+        ("dBs<C", true),
+        ("dBs<aC", true),
+        ("Bs<C", true),
+        ("Bs<dC", true),
+        ("dBsaC", true),
+        // The source goes back, alone or after the project went on from it; an ordinary edit on both sides.
+        ("BsA", false),
+        ("BsdA", false),
+        ("BsdC", false),
+        ("dB", false),
+        ("d<cB", false),
+        // One taken back and made again looks like an undone sync.
+        ("d<dB", true),
+        // Undone, but taken again.
+        ("Bs<sdC", false),
+    ] {
+        let m = walk(way);
+        assert_eq!(went_back(m.master.content, m.now().content, &m.theirs, &m.ours), back, "{way}");
     }
 }
 

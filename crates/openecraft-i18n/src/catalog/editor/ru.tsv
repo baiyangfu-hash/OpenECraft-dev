@@ -4055,3 +4055,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 Another program changed library items of the master library during the send: the contents before that are in {}	Другая программа изменила элементы главной библиотеки во время отправки: прежнее содержимое находится в {}
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: проект вернулся к своему состоянию ({}), или история не показывает, что состояние источника получено из него. Оно заменяется, только если вы выберете элемент
 Project (stays unless chosen)	Проект (остаётся, если не выбрано)
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: историю проекта нельзя прочитать полностью, и проект мог удалить этот элемент. Он берётся, только если вы его выберете

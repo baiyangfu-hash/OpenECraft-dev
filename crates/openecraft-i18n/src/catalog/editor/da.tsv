@@ -4056,3 +4056,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 Another program changed library items of the master library during the send: the contents before that are in {}	Et andet program ændrede elementer i masterbiblioteket under afsendelsen: indholdet før det er i {}
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: projektet gik tilbage til sin tilstand ({}), eller historikken viser ikke, at kildens er lavet ud fra den. Den erstattes kun, når du vælger elementet
 Project (stays unless chosen)	Projekt (bliver, hvis ikke valgt)
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: projektets historik kan ikke læses helt, og projektet kan have fjernet elementet. Det tages kun, når du vælger det
