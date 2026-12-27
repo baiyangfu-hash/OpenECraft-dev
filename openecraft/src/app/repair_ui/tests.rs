@@ -263,7 +263,8 @@ fn a_repair_that_ends_while_a_close_is_asked_about_waits_for_the_answer() {
     app.request_replace(&ctx, Replace::Close { restart: false });
     assert!(app.discard.pending().is_some());
     let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
-    while plant.copies().is_none() || std::fs::read(plant.page(1)).unwrap() == DAMAGED.as_bytes() {
+    // A read can be refused while the file is renamed.
+    while !std::fs::read(plant.page(1)).is_ok_and(|page| page != DAMAGED.as_bytes()) {
         assert!(std::time::Instant::now() < end, "the repair does not end");
         std::thread::sleep(std::time::Duration::from_millis(2));
         app.poll_repair(&ctx);
