@@ -620,7 +620,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("pinout", &["geom", "issue", "line", "model", "netlist", "parts", "plugs", "potentials", "render", "structure", "svg", "symbols"]),
     ("harness", &["analysis", "geom", "model", "netlist", "panel", "plugs", "production", "routing3d", "symbols"]),
     ("nailboard", &["analysis", "geom", "harness", "model", "render", "svg", "symbols"]),
-    ("marking", &["analysis", "forms", "index", "model", "netlist", "panel", "params", "report_blocks", "strips", "structure", "xlsx"]),
+    ("marking", &["analysis", "forms", "index", "model", "netlist", "panel", "params", "report_blocks", "strips", "structure", "table", "xlsx", "xml"]),
     ("fluid", &["issue", "model", "netlist", "panel", "symbols", "wirenum"]),
     ("references", &["frame", "functions", "index", "model", "netlist", "properties", "representation", "structure", "symbols"]),
     ("electrofluid", &["fluid", "index", "issue", "model", "references", "structure", "symbols"]),
