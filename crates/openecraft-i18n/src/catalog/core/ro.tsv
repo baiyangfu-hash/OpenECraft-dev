@@ -124,6 +124,7 @@ Ammeter, reactive current	Ampermetru, curent reactiv
 Ampere	Amper
 Ampere-hour meter	Contor de amperi-oră
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Un ID al clientului {}, care nu are fișierul {} ({} ID-uri ale acestui client în fișiere)
+An accessory list needs a name	O listă de accesorii are nevoie de un nume
 An address expected instead of {}	Se așteaptă o adresă în loc de {}
 An enclosure or panel item shows a tag other than the name of its device	O carcasă sau un element de tablou afișează un identificator diferit de numele dispozitivului său
 An escape route has at least two points	O cale de evacuare are cel puțin două puncte
@@ -782,6 +783,8 @@ Foot switch NO	Comutator de picior ND
 Foot switch NO (NFPA)	Comutator de picior ND (NFPA)
 Force	Forță
 Fork terminal	Papuc furcă
+Form of the report {}: nothing fills in the placeholder {}	Formularul raportului {}: nimic nu completează substituentul {}
+Form of the report {}: the report has no column {}	Formularul raportului {}: raportul nu are coloana {}
 Form {}	Forma {}
 Format (placeholders)	Format (substituenți)
 Forms documentation	Documentația formularelor
@@ -1074,6 +1077,7 @@ Kilowatt	Kilowatt
 Kilowatt-hour	Kilowatt-oră
 Kitchen	Bucătărie
 LED	LED
+Label schemes of the mounting layouts	Scheme de etichete ale planurilor de montaj
 Labeling file of a scheme (text or XML)	Fișier de etichetare al unei scheme (text sau XML)
 Labeling scheme (default: the scheme selected in the project)	Schemă de marcare (implicit: schema selectată în proiect)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schema de marcare {} provine din standardul {}, mai jos în listă decât {}
@@ -1084,7 +1088,6 @@ Larger than 20 MB	Mai mare de 20 MB
 Last column of the page	Ultima coloană a paginii
 Last edited by	Ultima editare de
 Last inspection	Ultima inspecție
-Last revision	Ultima revizie
 Latching	Cu reținere
 Latitude is within ±90° and longitude within ±180°	Latitudinea este în ±90°, iar longitudinea în ±180°
 Lead time (days)	Timp de livrare (zile)
@@ -1238,7 +1241,6 @@ Minimum height of the texts on the pages	Înălțimea minimă a textelor de pe p
 Minimum operating temperature	Temperatură minimă de funcționare
 Minute	Minut
 Mirror contacts	Contacte oglindă
-Mirrored	Oglindit
 Mission time	Durată de misiune
 Moisture	Umiditate
 Moment of inertia	Moment de inerție
@@ -1632,6 +1634,7 @@ Pins	Pini
 Pipe	Conductă
 Piston diameter	Diametrul pistonului
 Piston rod diameter	Diametrul tijei pistonului
+Placeholders and columns of the forms	Substituenții și coloanele formularelor
 Planned	Planificat
 Plant	Instalație
 Plant number	Număr instalație
@@ -1643,6 +1646,7 @@ Plate {}	Placă {}
 Plot frame documentation	Documentația chenarelor
 Plot frame of the page	Chenarul paginii
 Plot frame {} comes from standard {}, further down the list than {}	Chenarul {} provine din standardul {}, mai jos în listă decât {}
+Plot frame {}: nothing fills in the placeholder {}	Chenar {}: nimic nu completează substituentul {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Conectori cu piesele lor: un senzor pe M12 și o supapă pe M8, un ventilator și termostatul său pe conectori GX16 și GX12, un buzzer pe un D-sub 9 și un panou de operare pe un cablu panglică între două mufe IDC; fereastra conectorilor arată configurația pinilor fiecărui conector pe fețele de cuplare cu culorile firelor și conductorilor.
 Plug data of {} without pins	Date de conector pentru {} fără pini
 Plug female socket	Mufă mamă de conector
@@ -1975,6 +1979,8 @@ Scenario	Scenariu
 Scenario step	Pas de scenariu
 Schematic (multi-line)	Schemă (multifilar)
 Schematic A4 portrait	Schemă A4 portret
+Scheme {} of the report {}: nothing fills in the placeholder {}	Schema {} a raportului {}: nimic nu completează substituentul {}
+Scheme {} of the report {}: the report has no column {}	Schema {} a raportului {}: raportul nu are coloana {}
 Screen fabric, 5 % open	Țesătură screen, 5 % deschidere
 Second	Secundă
 Second end only	Doar al doilea capăt
@@ -2116,6 +2122,7 @@ Square metre	Metru pătrat
 Square millimetre	Milimetru pătrat
 Stainless steel	Oțel inoxidabil
 Stainless steel V4A	Oțel inoxidabil V4A
+Stamp: nothing fills in the placeholder {}	Ștampilă: nimic nu completează substituentul {}
 Star	Stea
 Star contactor	Contactor de stea
 Star time	Durata în stea
@@ -2273,6 +2280,7 @@ The PLC has no input or output {}	PLC-ul nu are nicio intrare sau ieșire {}
 The SolidCraft design has no bodies	Proiectul SolidCraft nu are corpuri
 The SolidCraft design is damaged	Proiectul SolidCraft este deteriorat
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Proiectul SolidCraft a fost salvat fără modelul său: salvați-l în SolidCraft cu memoria cache a modelului
+The accessory list {} is empty	Lista de accesorii {} este goală
 The answer is OK, Not OK or Not applicable, not {}	Răspunsul este OK, Neconform sau Nu se aplică, nu {}
 The archive contains no project	Arhiva nu conține niciun proiect
 The archive has no manifest	Arhiva nu are manifest
@@ -2492,6 +2500,7 @@ Timer coil, on-delay	Bobină de releu de timp, temporizare la anclanșare
 Timer relay coil, off-delay	Bobină releu de timp, temporizare la revenire
 Timer relay coil, on-delay	Bobină releu de timp, temporizare la anclanșare
 Title block {} comes from standard {}, further down the list than {}	Cartușul {} provine din standardul {}, mai jos în listă decât {}
+Title block {}: nothing fills in the placeholder {}	Indicator {}: nimic nu completează substituentul {}
 Title blocks and report forms	Cartușe și formulare de raport
 To order	De comandat
 To the left	Spre stânga
@@ -3040,6 +3049,7 @@ yellow	galben
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: niciun articol de punte pentru puntea {} (date tehnice Jumper ale articolului de bornă)
 {}: no light	{}: fără lumină
 {}: no part assigned	{}: niciun articol atribuit
+{}: no report has a scheme {}, so its pages take that of the report block	{}: niciun raport nu are o schemă {}, deci paginile sale o iau pe cea a blocului de raport
 {}: no service space of {} mm in front of {} (the door is too close)	{}: nu există spațiu de service de {} mm în fața {} (ușa este prea aproape)
 {}: none for this cross-section	{}: niciunul pentru această secțiune
 {}: not in the single-line diagram	{}: nu este în schema monofilară

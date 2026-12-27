@@ -41,6 +41,28 @@ Seiten, die eine freigegebene aufbewahrt hat, gehen verloren, die Revision des P
 die letzte verbliebene freigegebene zurück und die Änderungen werden seit ihr markiert. Die Befehle
 sind `edit_revision` und `delete_revision`.
 
+**Entwurfsseiten**: Eine seit der letzten freigegebenen Revision geänderte Seite ist ein Entwurf, bis sie abgeschlossen wird.
+*Wasserzeichen auf Entwurfsseiten* im Bereich *Revisionen* schreibt ENTWURF quer über diese Seiten, auf dem Bildschirm und in
+den Exporten (vorgegeben aus). *Entwurfsseiten* listet sie auf: Geben Sie eine *Beschreibung* oder einen *Grund der Änderung*
+an und schließen Sie eine Seite oder alle ab. Die Seite behält dann den Revisionsindex, beide Texte, das Datum und den
+Benutzer, einen Eintrag je Revision. Eine abgeschlossene Seite, die wieder geändert wird, ist wieder ein Entwurf. Ein
+Schriftfeld zeigt die Daten des letzten Eintrags mit `{page.revision}`, `{page.revision.description}`,
+`{page.revision.reason}`, `{page.revision.date}` und `{page.revision.user}` und den höchsten Index aller Seiten mit
+`{revision.highest}`. Seiten werden abgeschlossen, bevor die Revision zur Prüfung eingereicht wird, und die Freigabe wartet
+nicht auf sie. Der Inhalt von Auswertungsseiten folgt aus dem Projekt und wird nicht betrachtet. Befehle: `page_revisions`
+listet die Seiten auf, `complete_pages` schließt sie ab, `set_revision_marking` mit `drafts` schaltet das Wasserzeichen.
+
+**Gelöschte Seiten** im Bereich *Revisionen* listet die seit der letzten freigegebenen Revision gelöschten Seiten und die der
+Revisionen davor auf, jede mit dem Index der Revision ohne die Seite. Geben Sie einen *Grund für das Löschen* an und behalten
+Sie ihn für die Seiten ohne Grund; eine Freigabe hält auch die übrigen fest, ohne Grund. Eine Seite, die wieder da ist, wird
+nicht mehr aufgeführt. Befehle: `deleted_pages` und `explain_deleted_pages`.
+
+**Revisionen zusammenführen** macht aus freigegebenen Revisionen, die aufeinander folgen, eine (*Erste Revision*, *Letzte Revision*, ein *Name*,
+vorgegeben der der letzten). Sie behält den Stand der letzten; die Stände dazwischen gehen verloren, und Rückgängig holt sie
+zurück, solange das Projekt offen ist. Die Änderungen seit der Revision davor bleiben vergleichbar. Die Beschreibungen werden
+verbunden, die Einträge der Seiten und der gelöschten Seiten gehen auf die zusammengeführte Revision über, Prüfpunkte und
+aufgezeichnete Genehmigungen bleiben. Befehl: `merge_revisions`.
+
 Eine Änderung, die freigegebene Seiten ändern würde (Umbenennen eines Geräts oder Kabels, einer
 Kennung der Struktur, eine Tabellenzelle, ein Symbol auf einer Seite, die Buchstabencodes), wird
 nicht einfach abgelehnt: Der Editor nennt die freigegebenen Seiten und bietet an, die nächste
@@ -58,6 +80,8 @@ Freigaben und sicherheitsrelevante Abnahmen bleiben einer Person vorbehalten. Ei
 bereitet sie vor und wird abgelehnt, wenn ein Schritt eine abschließen würde, gleich mit welchem Befehl:
 
 - eine Revision freigeben, eine freigegebene ändern oder löschen, Genehmigungen und Genehmiger;
+- Entwurfsseiten abschließen, ihre Revisionsdaten ändern und das Wasserzeichen der Entwurfsseiten ausschalten;
+- den Grund für gelöschte Seiten angeben und Revisionen zusammenführen;
 - eine Meldung einer Sicherheitsprüfung akzeptieren (Sicherheitsfunktionen, Kurzschluss, Bemessungswerte der
   Sammelschienen und der Schaltgerätekombination);
 - Prüfer, die Antworten OK und Nicht OK, die Grenzwerte und die Unterschrift des Prüfprotokolls sowie jede Änderung
@@ -74,7 +98,9 @@ Standard), für die Sicherheitsprüfungen, einen niedrigeren geforderten Perform
 Vorschläge, oder nur Vorschläge. Senkt ein Programm einen solchen Level, zählen die akzeptierten Meldungen dieser Sicherheitsfunktion wieder. Ein Programm kann diese Einstellung nicht
 ändern. Jede Änderung eines Programms wird mit Datum, Programm und vorherigem Wert aufgezeichnet; der Bereich *Revisionen* listet die
 seit der letzten Freigabe neben der Schaltfläche zum Freigeben auf und zeigt immer die geltende Einstellung. Sie wird im Projekt gespeichert; eine ältere
-Version von OpenECraft, die das Projekt speichert, setzt sie auf den Standard zurück.
+Version von OpenECraft, die das Projekt speichert, setzt sie auf den Standard zurück. Daneben steht, ob sie sagen dürfen, dass ein
+verdrahteter Draht richtig ist ([Prüfung der Verdrahtung](workshop.md#verdrahtungsassistent)); standardmäßig dürfen sie es, immer
+unter ihrem eigenen Namen (`set_wiring_check_policy`).
 
 Eine Bearbeitung im Editor gilt als die einer Person, außer ein Plugin oder ein gespeichertes Skript hat sie gemacht. Die
 Frage am Terminal schützt vor Versehen und gewöhnlichen Agenten, nicht vor jemandem mit einem eigenen Terminal. Das Programm
@@ -214,7 +240,12 @@ Abschnitt, wie er ist, bis der Zweig zusammengeführt ist; beide lehnen jede and
   *In Tabelle bearbeiten*, von denen etwas bleiben muss, wobei die Befehle und Zellen gesperrt sind, die abgelehnt würden, und auf
   einem Zweig oder mit Rechten an einem Abschnitt die Artikel des Projekts und den Schaltschrankaufbau als Ganzes. *Füllen* und
   *Ersetzen* in der Tabelle und ein Ersetzen von Symbolen im ganzen Projekt lassen aus, was bleiben muss, und nennen vorher Anzahl
-  und Grund.
+  und Grund; ebenso eine in eine Tabelle eingelesene CSV- oder Excel-Datei, *In das Projekt kopieren und alle N Platzierungen
+  bearbeiten* und eine Aktualisierung von Makrokästen.
+- **Klemmenleisten, Stecker, SPS und Nicht platziert** sperren mit dem Grund, was abgelehnt würde: die Brücken und Einstellungen einer
+  Leiste, eine Klemme oder einen Stift, die nicht verschoben werden dürfen, eine Karte, ihr Startbyte und ihre Punkte. Die
+  Potenziale, die SPS-Hardware und die Symbole des Projekts sind auf einem Zweig und mit Rechten an einem Abschnitt als Ganzes
+  schreibgeschützt.
 - **Änderungen des Projekts seitdem** erreichen den Zweig mit *Projektänderungen übernehmen*: Was außerhalb des Abschnitts liegt,
   wird übernommen, wie es ist, was darin liegt, wird zusammengeführt. Der Zweig behält seine Objekte und die, die er erzeugt hat.
   Was das Projekt dem Abschnitt inzwischen hinzugefügt hat, bleibt auf dem Zweig schreibgeschützt, weil das Projekt es nicht

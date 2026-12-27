@@ -26,6 +26,7 @@ Above	Oberhalb	Au-dessus	Arriba
 Above {} V: no SELV or PELV	Über {} V: keine SELV oder PELV	Au-delà de {} V : ni TBTS ni TBTP	Por encima de {} V: ni MBTS ni MBTP
 Access token	Zugriffstoken	Jeton d'accès	Token de acceso
 Accessories	Zubehör	Accessoires	Accesorios
+Accessories several parts share: the parts refer to the list, it is edited once	Zubehör, das mehrere Artikel teilen: die Artikel verweisen auf die Liste, sie wird einmal bearbeitet	Accessoires partagés par plusieurs articles : les articles renvoient à la liste, modifiée une seule fois	Accesorios que comparten varios artículos: los artículos remiten a la lista, que se edita una sola vez
 Accessory	Zubehör	Accessoire	Accesorio
 Active	Aktiv	Active	Activa
 Actuated	Betätigt	Actionné	Accionado
@@ -44,6 +45,7 @@ Aluminium	Aluminium	Aluminium	Aluminio
 Ambient temperature	Umgebungstemperatur	Température ambiante	Temperatura ambiente
 An export profile needs a name	Ein Exportprofil braucht einen Namen	Un profil d'exportation a besoin d'un nom	Un perfil de exportación necesita un nombre
 Angle	Winkel	Angle	Ángulo
+Another accessory list has the name {}	Eine andere Zubehörliste hat den Namen {}	Une autre liste d'accessoires porte le nom {}	Otra lista de accesorios tiene el nombre {}
 Applies to	Gilt für	S'applique à	Se aplica a
 Apply	Übernehmen	Appliquer	Aplicar
 Approve	Genehmigen	Approuver	Aprobar
@@ -118,6 +120,7 @@ Centre point	Zentrum	Centre	Centro
 Centred	Zentriert	Centré	Centrado
 Certificates	Zertifikate	Certificats	Certificados
 Change	Änderung	Modification	Cambio
+Change nothing: run the commands on a copy and answer with the changes they would make to each object	Nichts ändern: die Befehle auf einer Kopie ausführen und mit den Änderungen antworten, die sie an jedem Objekt vornehmen würden	Ne rien modifier : exécuter les commandes sur une copie et répondre avec les modifications qu'elles apporteraient à chaque objet	No cambiar nada: ejecutar los comandos en una copia y responder con los cambios que harían en cada objeto
 Changing the data or the results afterwards takes the signature away.	Werden Daten oder Ergebnisse danach geändert, entfällt die Unterschrift.	Modifier ensuite les données ou les résultats retire la signature.	Cambiar después los datos o los resultados retira la firma.
 Channel	Kanal	Canal	Canal
 Channel designation	Kanalbezeichnung	Désignation du canal	Designación del canal
@@ -203,6 +206,7 @@ Cut threads on the machine	Gewinde auf der Maschine schneiden	Tarauder sur la ma
 Cutout	Ausschnitt	Découpe	Recorte
 Cutouts	Ausschnitte	Découpes	Recortes
 DCavg (%)	DCavg (%)	DCavg (%)	DCavg (%)
+DRAFT	ENTWURF	BROUILLON	BORRADOR
 DWG drawing	DWG-Zeichnung	Dessin DWG	Dibujo DWG
 DXF drawing	DXF-Zeichnung	Dessin DXF	Dibujo DXF
 Dark	Dunkel	Sombre	Oscuro
@@ -237,7 +241,7 @@ Device the earthing conductor of the mounting runs to (earthing or equipotential
 Device {}	Betriebsmittel {}	Appareil {}	Dispositivo {}
 Device {} already exists	Betriebsmittel {} existiert bereits	L'appareil {} existe déjà	El equipo {} ya existe
 Devices	Betriebsmittel	Appareils	Dispositivos
-Devices the project has already: new (default; the macro brings devices with tags of their own) or keep (its functions join the device of the same tag); on pages of the schematic	Betriebsmittel, die das Projekt schon hat: new (Vorgabe; das Makro bringt Betriebsmittel mit eigenen Kennzeichen) oder keep (seine Funktionen kommen zum Betriebsmittel mit demselben Kennzeichen); auf Schaltplanseiten	Appareils que le projet a déjà : new (par défaut ; la macro apporte des appareils avec leurs propres repères) ou keep (ses fonctions rejoignent l'appareil du même repère) ; sur les folios de schéma	Equipos que el proyecto ya tiene: new (predeterminado; la macro trae equipos con identificadores propios) o keep (sus funciones se unen al equipo del mismo identificador); en páginas de esquema
+Devices the project has already: new (default; the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic	Betriebsmittel, die das Projekt schon hat: new (Vorgabe; das Makro bringt Betriebsmittel mit eigenen Kennzeichen), keep (seine Funktionen kommen zum Betriebsmittel mit demselben Kennzeichen) oder later (eigene Betriebsmittel mit einem Kennzeichen wie -K1? für renumber_devices mit only_open); auf Schaltplanseiten	Appareils que le projet a déjà : new (par défaut ; la macro apporte des appareils avec leurs propres repères), keep (ses fonctions rejoignent l'appareil du même repère) ou later (des appareils à part avec un repère comme -K1? pour renumber_devices avec only_open) ; sur les folios de schéma	Equipos que el proyecto ya tiene: new (predeterminado; la macro trae equipos con identificadores propios), keep (sus funciones se unen al equipo del mismo identificador) o later (equipos propios con un identificador como -K1? para renumber_devices con only_open); en páginas de esquema
 Diameter (mm)	Durchmesser (mm)	Diamètre (mm)	Diámetro (mm)
 Dimensions	Abmessungen	Dimensions	Dimensiones
 Diode	Diode	Diode	Diodo
@@ -313,6 +317,7 @@ Files	Dateien	Fichiers	Archivos
 Files are left that are not merged here: resolve them with git first	Es bleiben Dateien, die hier nicht zusammengeführt werden: Lösen Sie sie zuerst mit git	Il reste des fichiers qui ne sont pas fusionnés ici : résolvez-les d'abord avec git	Quedan archivos que no se fusionan aquí: resuélvalos primero con git
 Fill level	Füllgrad	Taux de remplissage	Grado de llenado
 Filter	Filter	Filtre	Filtro
+Filter cables…	Kabel filtern…	Filtrer les câbles…	Filtrar cables…
 Filter circuits…	Stromkreise filtern…	Filtrer les circuits…	Filtrar circuitos…
 Filter connections…	Verbindungen filtern…	Filtrer les liaisons…	Filtrar conexiones…
 Filter devices…	Betriebsmittel filtern …	Filtrer les appareils…	Filtrar dispositivos…
@@ -440,6 +445,7 @@ Largest illuminance	Größte Beleuchtungsstärke	Éclairement maximal	Iluminanci
 Last change	Letzte Änderung	Dernière modification	Último cambio
 Last changed	Zuletzt geändert	Dernière modification	Última modificación
 Last changed by	Zuletzt geändert von	Dernière modification par	Última modificación por
+Last revision	Letzte Revision	Dernière révision	Última revisión
 Layer	Ebene	Calque	Capa
 Layers	Ebenen	Calques	Capas
 Leave out checkpoints, release projects and wiring marks	Zwischenstände, Projektstände der Freigaben und Verdrahtungsmarkierungen weglassen	Omettre les points de contrôle, les projets des diffusions et les marques de câblage	Omitir los puntos de control, los proyectos de las liberaciones y las marcas de cableado
@@ -526,6 +532,7 @@ Midpoint	Mittelpunkt	Milieu	Punto medio
 Millimetre	Millimeter	Millimètre	Milímetro
 Miniature circuit breaker	Leitungsschutzschalter	Disjoncteur divisionnaire	Interruptor magnetotérmico
 Minimum digits of the counter (leading zeros)	Mindestanzahl Stellen des Zählers (führende Nullen)	Nombre minimal de chiffres du compteur (zéros en tête)	Número mínimo de dígitos del contador (ceros a la izquierda)
+Mirrored	Gespiegelt	En miroir	Reflejado
 Missing parameter: {}	Fehlender Parameter: {}	Paramètre manquant : {}	Falta el parámetro: {}
 Missing value for --{}	Fehlender Wert für --{}	Valeur manquante pour --{}	Falta el valor de --{}
 Model import failed: {}	Modellimport fehlgeschlagen: {}	Échec de l'import du modèle : {}	Error al importar el modelo: {}
@@ -557,6 +564,7 @@ Name of the working section (snake_case)	Name des Arbeitsabschnitts (snake_case)
 Names changed because the target does not accept them: {}	Namen geändert, weil das Ziel sie nicht annimmt: {}	Noms modifiés parce que la cible ne les accepte pas : {}	Nombres cambiados porque el destino no los acepta: {}
 Net	Netz	Réseau	Red
 Never	Nie	Jamais	Nunca
+New accessory list	Neue Zubehörliste	Nouvelle liste d'accessoires	Nueva lista de accesorios
 New group	Neue Gruppe	Nouveau groupe	Nuevo grupo
 New identifier	Neues Kennzeichen	Nouvel identificateur	Nuevo identificador
 New installation	Neuanlage	Installation neuve	Instalación nueva
@@ -569,6 +577,7 @@ No	Nein	Non	No
 No PLC is linked to the simulation	Mit der Simulation ist keine SPS verbunden	Aucun automate n'est relié à la simulation	No hay ningún PLC conectado a la simulación
 No PLC named {}	Keine SPS namens {}	Aucun automate nommé {}	Ningún PLC llamado {}
 No Vault item matches a part of the project	Kein Vault-Element passt zu einem Artikel des Projekts	Aucun élément Vault ne correspond à un article du projet	Ningún elemento de Vault coincide con un artículo del proyecto
+No accessory list {}	Keine Zubehörliste {}	Aucune liste d'accessoires {}	No existe la lista de accesorios {}
 No building named {}	Kein Gebäude namens {}	Aucun bâtiment nommé {}	Ningún edificio llamado {}
 No cable {}	Kein Kabel {}	Aucun câble {}	No hay manguera {}
 No circuit {}	Kein Stromkreis {}	Aucun circuit {}	Ningún circuito {}
@@ -614,6 +623,7 @@ No protection {}	Kein Schutz {}	Aucune protection {}	Ninguna protección {}
 No protective measure of its own	Keine eigene Schutzmaßnahme	Pas de mesure de protection propre	Sin medida de protección propia
 No report block named {}	Kein Auswertungsblock namens {}	Aucun bloc de rapports nommé {}	Ningún bloque de informes llamado {}
 No report block {}	Kein Auswertungsblock {}	Aucun bloc de rapports {}	Ningún bloque de informes {}
+No revision is released yet	Noch keine Revision ist freigegeben	Aucune révision n'est encore diffusée	Todavía no hay ninguna revisión liberada
 No revision {}	Keine Revision {}	Aucune révision {}	No hay revisión {}
 No room named {}	Kein Raum namens {}	Aucune pièce nommée {}	Ninguna sala llamada {}
 No routed wire {} – {}	Kein verlegter Draht {} – {}	Aucun fil acheminé {} – {}	Ningún cable enrutado {} – {}
@@ -651,6 +661,7 @@ Not a settings file: {}	Keine Einstellungsdatei: {}	Pas un fichier de réglages 
 Not a symbol id: {}	Keine Symbol-ID: {}	Pas un identifiant de symbole : {}	No es un id de símbolo: {}
 Not a title block file: {}	Keine Schriftfelddatei: {}	Ce n'est pas un fichier de cartouches : {}	No es un archivo de cajetines: {}
 Not a valid design specification: {}	Keine gültige Entwurfsspezifikation: {}	Spécification de conception non valide : {}	No es una especificación de diseño válida: {}
+Not a valid part: {}	Kein gültiger Artikel: {}	Article non valide : {}	No es un artículo válido: {}
 Not a valid rule set file: {}	Keine gültige Regelwerksdatei: {}	Fichier de règles non valide : {}	Archivo de reglas no válido: {}
 Not applicable	Entfällt	Sans objet	No aplicable
 Not imported	Nicht importiert	Non importé	No importado
@@ -685,6 +696,7 @@ Only rows containing this text, or rows whose property satisfies a comparison su
 Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	Nur die Gruppen, die diesen Mustern entsprechen, z. B. -X* (durch Kommas getrennt); leer: alle	Seulement les groupes correspondant à ces motifs, p. ex. -X* (séparés par des virgules) ; vide : tous	Solo los grupos que coinciden con estos patrones, p. ej. -X* (separados por comas); vacío: todos
 Only the rows that lead to an item of this page	Nur die Zeilen, die zu einem Objekt dieser Seite führen	Seulement les lignes qui mènent à un élément de cette page	Solo las filas que llevan a un elemento de esta página
 Only web and e-mail addresses (http, https, mailto) are links	Nur Web- und E-Mail-Adressen (http, https, mailto) sind Links	Seules les adresses web et e-mail (http, https, mailto) sont des liens	Solo las direcciones web y de correo (http, https, mailto) son enlaces
+Open link	Link öffnen	Ouvrir le lien	Abrir enlace
 Open the dialogs again that were open at exit in the reopened project	Im wieder geöffneten Projekt die beim Beenden offenen Dialoge wieder öffnen	Rouvrir dans le projet rouvert les boîtes de dialogue ouvertes à la fermeture	Volver a abrir en el proyecto reabierto los diálogos abiertos al salir
 OpenECraft	OpenECraft	OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft wird ohne Gewährleistung bereitgestellt. Seine Berechnungen und Prüfungen unterstützen die Planung; eine Fachkraft muss die Ergebnisse anhand der geltenden Normen und Vorschriften prüfen.	OpenECraft est fourni sans garantie. Ses calculs et ses contrôles assistent l'étude ; une personne qualifiée doit vérifier les résultats au regard des normes et des règlements applicables.	OpenECraft se ofrece sin garantía. Sus cálculos y comprobaciones ayudan en el diseño; una persona cualificada debe verificar los resultados conforme a las normas y los reglamentos aplicables.
@@ -731,6 +743,7 @@ Page type	Seitentyp	Type de page	Tipo de página
 Page {}	Seite {}	Page {}	Página {}
 Page {} is no report page	Seite {} ist keine Berichtsseite	La page {} n'est pas une page de rapport	La página {} no es una página de informe
 Page {} of {}	Seite {} von {}	Page {} sur {}	Página {} de {}
+Page {} was not deleted since the last released revision	Seite {} wurde seit der letzten freigegebenen Revision nicht gelöscht	La page {} n'a pas été supprimée depuis la dernière révision diffusée	La página {} no se ha eliminado desde la última revisión liberada
 Page {}: {}	Seite {}: {}	Page {} : {}	Página {}: {}
 Pages	Seiten	Pages	Páginas
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Seiten: Namen und Bereiche, z. B. 1-3, 5 (Standard: alle Seiten)	Pages : noms et plages, p. ex. 1-3, 5 (par défaut : toutes les pages)	Páginas: nombres y rangos, p. ej. 1-3, 5 (por defecto: todas las páginas)
@@ -844,6 +857,7 @@ Rated voltage	Bemessungsspannung	Tension assignée	Tensión nominal
 Read only	Nur lesen	Lecture seule	Solo lectura
 Rear	Hinten	Arrière	Atrás
 Rear wall	Rückwand	Paroi arrière	Pared trasera
+Reason	Grund	Motif	Motivo
 Reason for the test	Anlass der Prüfung	Motif de la vérification	Motivo del ensayo
 Records of plugins	Datensätze von Plugins	Enregistrements des plugins	Registros de complementos
 Rectangle	Rechteck	Rectangle	Rectángulo
@@ -994,6 +1008,7 @@ Socket side	Buchsenseite	Côté douille	Lado hembra
 Solenoid not linked	Magnetspule nicht verknüpft	Bobine non liée	Bobina no vinculada
 Sort by	Sortieren nach	Trier par	Ordenar por
 Source	Quelle	Source	Origen
+Source of the star	Quelle des Sterns	Source de l'étoile	Origen de la estrella
 Spare	Reserve	Réserve	Reserva
 Stairs	Treppen	Escaliers	Escaleras
 Stand-offs	Abstandsbolzen	Entretoises	Separadores
@@ -1059,6 +1074,7 @@ The change could not be made an undo step and was not made	Die Änderung konnte 
 The change gives objects ids that repeat	Die Änderung gibt Objekten Kennungen, die sich wiederholen	La modification donne aux objets des identifiants qui se répètent	El cambio da a los objetos identificadores que se repiten
 The changes are listed as files only: {}	Die Änderungen sind nur als Dateien aufgelistet: {}	Les modifications ne sont listées que comme fichiers : {}	Los cambios se listan solo como archivos: {}
 The changes could not be written to the files of the project	Die Änderungen konnten nicht in die Dateien des Projekts geschrieben werden	Les modifications n'ont pas pu être écrites dans les fichiers du projet	Los cambios no se pudieron escribir en los archivos del proyecto
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Die Befehle in ihrer Reihenfolge: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Les commandes dans leur ordre : [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Los comandos en su orden: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The contacts stand upright side by side; a table has its headings on the left	Die Kontakte stehen aufrecht nebeneinander; eine Tabelle hat ihre Überschriften links	Les contacts sont debout côte à côte ; un tableau a ses en-têtes à gauche	Los contactos están en vertical uno junto a otro; una tabla tiene sus encabezados a la izquierda
 The copies get the next number after the highest one of their structure or section	Die Kopien erhalten die nächste Nummer nach der höchsten ihrer Struktur oder ihres Abschnitts	Les copies reçoivent le numéro suivant le plus élevé de leur structure ou section	Las copias reciben el número siguiente al más alto de su estructura o sección
 The doors shown closed (otherwise they are left out and the inside shows)	Die Türen geschlossen gezeigt (sonst werden sie weggelassen und das Innere ist zu sehen)	Les portes montrées fermées (sinon elles sont omises et l'intérieur est visible)	Las puertas mostradas cerradas (si no, se omiten y se ve el interior)
@@ -1079,6 +1095,7 @@ The mounting layout shows no enclosure	Der Montageplan zeigt keinen Schaltschran
 The operation journal cannot be read: {}	Das Operationsjournal kann nicht gelesen werden: {}	Le journal des transactions ne peut pas être lu : {}	No se puede leer el diario de operaciones: {}
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Gesamtbreite und -höhe bemaßt (die Tiefe in einer Draufsicht; nicht in einer isometrischen Ansicht)	La largeur et la hauteur hors tout cotées (la profondeur dans une vue de dessus ; pas dans une vue isométrique)	El ancho y el alto totales acotados (la profundidad en una vista superior; no en una vista isométrica)
 The pages of a group take the function and location of its device tag instead of those of the block	Die Seiten einer Gruppe übernehmen Funktion und Ort ihres Betriebsmittelkennzeichens statt denen des Blocks	Les pages d'un groupe prennent la fonction et l'emplacement de son repère au lieu de ceux du bloc	Las páginas de un grupo toman la función y la ubicación de su identificador de aparato en lugar de las del bloque
+The part number must not be empty	Die Artikelnummer darf nicht leer sein	Le numéro d'article ne doit pas être vide	El número de artículo no puede estar vacío
 The plugin Project management is switched off	Das Plugin Projektverwaltung ist ausgeschaltet	Le plugin Gestion de projets est désactivé	El plugin Gestión de proyectos está desactivado
 The plugin Sheets is switched off	Das Plugin Blätter ist ausgeschaltet	Le plugin Feuilles est désactivé	El plugin Hojas está desactivado
 The plugin of the lighting calculation is switched off	Das Plugin der Beleuchtungsberechnung ist ausgeschaltet	Le plugin du calcul d'éclairage est désactivé	El plugin del cálculo de iluminación está desactivado
@@ -1086,6 +1103,7 @@ The project changed: the simulation starts at rest again	Das Projekt wurde geän
 The project has no circuits fed from the mains	Das Projekt hat keine aus dem Netz gespeisten Stromkreise	Le projet n'a aucun circuit alimenté par le réseau	El proyecto no tiene circuitos alimentados desde la red
 The project has no collected file {}	Das Projekt hat keine gesammelte Datei {}	Le projet n'a pas de fichier collecté {}	El proyecto no tiene ningún archivo recopilado {}
 The project has no finding {} now: check it again	Das Projekt hat jetzt keine Meldung {}: Prüfen Sie es erneut	Le projet n'a pas de message {} maintenant : vérifiez-le de nouveau	El proyecto no tiene ahora ningún mensaje {}: compruébelo de nuevo
+The project has no label scheme {}	Das Projekt hat kein Layout-Beschriftungsschema {}	Le projet n'a pas de schéma d'étiquettes {}	El proyecto no tiene el esquema de etiquetas {}
 The project is in no commit yet	Das Projekt ist noch in keinem Commit	Le projet n'est encore dans aucun commit	El proyecto aún no está en ningún commit
 The project is not a project folder or split project	Das Projekt ist weder ein Projektordner noch ein geteiltes Projekt	Le projet n'est ni un dossier de projet ni un projet fractionné	El proyecto no es una carpeta de proyecto ni un proyecto dividido
 The project name is empty	Der Projektname ist leer	Le nom du projet est vide	El nombre del proyecto está vacío
@@ -1099,6 +1117,7 @@ The required values are reached	Die geforderten Werte werden erreicht	Les valeur
 The ridge (or the slope of a shed roof) runs along z instead of x	Der First (oder die Neigung eines Pultdachs) verläuft entlang z statt x	Le faîtage (ou la pente d'un toit en appentis) suit z au lieu de x	La cumbrera (o la pendiente de una cubierta a un agua) va a lo largo de z en lugar de x
 The selected symbols are drawn with different symbols	Die ausgewählten Symbole sind mit verschiedenen Symbolen gezeichnet	Les symboles sélectionnés sont dessinés avec des symboles différents	Los símbolos seleccionados están dibujados con símbolos distintos
 The sign-in was cancelled	Die Anmeldung wurde abgebrochen	La connexion a été annulée	Se canceló el inicio de sesión
+The symbol is placed in the project	Das Symbol wird im Projekt verwendet	Le symbole est utilisé dans le projet	El símbolo se usa en el proyecto
 The template has no parameter {}	Die Vorlage hat keinen Parameter {}	Le modèle n'a pas de paramètre {}	La plantilla no tiene ningún parámetro {}
 The two sides have no common commit in this repository: fetch the whole history if it is shallow (git fetch --unshallow)	Die beiden Seiten haben in diesem Repository keinen gemeinsamen Commit: Holen Sie den ganzen Verlauf, falls es flach ist (git fetch --unshallow)	Les deux côtés n'ont aucun commit commun dans ce dépôt : récupérez tout l'historique s'il est superficiel (git fetch --unshallow)	Los dos lados no tienen ningún commit común en este repositorio: obtenga todo el historial si es superficial (git fetch --unshallow)
 The upstream branch {} is gone	Der Upstream-Branch {} ist nicht mehr da	La branche amont {} n'existe plus	La rama upstream {} ya no existe

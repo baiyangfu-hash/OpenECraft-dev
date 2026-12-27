@@ -3,6 +3,8 @@ use openecraft_i18n::{tr, tr_fmt};
 use super::App;
 use crate::dock::{Pane, ToolPane};
 use crate::io::Purpose;
+use openecraft_core::collab::kept_boxes;
+use openecraft_panes::app::replace_symbol::Outside;
 use openecraft_core::macro_boxes;
 use openecraft_panes::app::insert_center_ui::{insert_center_step, Done, Step as InsertStep};
 use openecraft_core::macros::{self, Macro, MacroKind};
@@ -173,8 +175,10 @@ impl App {
         match out.action {
             Some(MacroAction::Insert(i)) => self.insert_listed_macro(ctx, i),
             Some(MacroAction::UpdateBoxes(name)) => {
-                let held = self.pages_held_by_others();
-                self.engineering_step(ctx, Step::UpdateBoxes { name, held });
+                let sections = self.sections();
+                let (boxes, outside) = kept_boxes(&self.session.prj, &self.macro_lib, name.as_deref(), &sections);
+                let held = self.pages_held_by_others().into_iter().chain(boxes).collect();
+                self.engineering_step(ctx, Step::UpdateBoxes { name, held, outside: outside.map(|(count, why)| Outside { count, why }) });
             }
             Some(MacroAction::GotoBox(pi, id)) => {
                 if pi != self.session.page {
@@ -245,6 +249,21 @@ impl App {
                 self.eng.strip = out["strip"].as_str().unwrap_or_default().to_string();
                 self.show_pane(Pane::Tool(ToolPane::TerminalStrips));
             }
+        }
+    }
+
+    /// Generate terminals: the pattern with the designations it gives.
+    pub(super) fn generate_terminals_dialog(&mut self, ctx: &egui::Context) {
+        let Some(mut dialog) = self.eng.generate.take() else { return };
+        let (window, esc) = self.dialogs.window(ctx, tr("Generate terminals"), "generate_terminals", None);
+        let (mut args, mut cancel) = (None, false);
+        window.resizable(false).show(ctx, |ui| {
+            args = dialog.ui(ui, &self.session.prj);
+            cancel = ui.button(tr("Cancel")).clicked();
+        });
+        let made = args.and_then(|args| self.named_step(ctx, "generate_terminals", args)).is_some();
+        if !(made || cancel || esc) {
+            self.eng.generate = Some(dialog);
         }
     }
 

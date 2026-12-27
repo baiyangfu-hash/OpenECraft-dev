@@ -71,6 +71,13 @@ entfernen würde, wird abgelehnt und nennt die Leitung. Das Installationssymbol 
 bis 4-fach* zeichnet so einfach bis vierfach mit und ohne USB und IP44. Die Prüfung *Eingaben
 von Symbolen* listet Eingaben ohne Wert.
 
+Ein Symbol des Projekts kann bis zu acht gezeichnete **Varianten** haben, A bis H, mit denselben
+Anschlusspunkten. Im Symboleditor kopiert *Neue Variante* die angezeigte wie gezeichnet, gedreht oder
+gespiegelt; danach wird sie für sich geändert, und neue Grafik gehört zur angezeigten Variante. Beim
+Platzieren läuft die Tabulatortaste (änderbar unter *Tastenkürzel…*) durch die Varianten, und die Variante
+eines platzierten Symbols ist ein Feld seiner Eigenschaften: Kennzeichen, Bezeichnungen und Leitungen
+bleiben. Befehle: `make_symbol_variant` und `remove_symbol_variant`.
+
 Die Liste der Normen des Projekts entscheidet, wie die mitgelieferten Symbole gezeichnet
 werden (Befehl `set_standards`, mit `--kind symbol` auch nur für Symbole): mit `ch` vorn
 wird jede Klemme quadratisch gezeichnet, mit `nfpa` erhalten Spulen, Kontakte, Taster,
@@ -106,8 +113,8 @@ Symbole des Projekts, zeichnet die ausgewählten Symbole mit der Kopie und öffn
 (`copy_symbol_to_project`); sie behalten die Funktionsdefinition des eingebauten Symbols, sodass Prüfungen, Auswertungen und
 die Simulation sie wie zuvor behandeln. Für alle Platzierungen auf einmal listet der Symboleditor die eingebauten Symbole,
 die die Seiten verwenden: **In das Projekt kopieren und alle N Platzierungen bearbeiten** zeichnet jede von ihnen mit einer
-Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten und auf Seiten, die ein anderer
-Benutzer hält, bleiben, wie sie sind.
+Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten, auf Seiten, die ein anderer
+Benutzer hält, und auf Seiten, die ein Arbeitsabschnitt behält, bleiben, wie sie sind; der Editor nennt vorher, wie viele ein Abschnitt behält.
 **Aus Zeichnung oder Bild…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
 fragt nach der Größe (Maßstab, Breite oder Höhe; die Proportionen bleiben) und ob daraus ein neues, nach der Datei
 benanntes Symbol wird oder ob sie an das geöffnete angehängt wird. Ein Bild wird zu einem Bild von 40 mm Breite,

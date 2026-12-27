@@ -97,6 +97,7 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
     "crates/openecraft-api/src/builtin/management.rs",
     "crates/openecraft-api/src/builtin/numbering.rs",
     "crates/openecraft-api/src/builtin/wiring.rs",
+    "crates/openecraft-core/src/panel_labels.rs",
     "crates/openecraft-core/src/storage/library.rs",
     "crates/openecraft-core/src/storage/merge.rs",
     "crates/openecraft-core/src/unused_items.rs",
@@ -105,12 +106,14 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
     "crates/openecraft-model/src/model/standards.rs",
     // The rename of a property follows General and every standard.
     "crates/openecraft-model/src/schema.rs",
+    // The upgrade of the text heights does too.
+    "crates/openecraft-model/src/text_sizes.rs",
     "crates/openecraft-panes/src/app/engineering/steps.rs",
 ];
 
 #[test]
 fn kinds_chosen_by_name_are_read_through_the_standards() {
-    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles", "prj.numbering_schemes", "prj.comparison_schemes"];
+    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles", "prj.numbering_schemes", "prj.comparison_schemes", "prj.panel_label_schemes"];
     let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && fields.iter().any(|f| l.contains(f)));
     let found: Vec<String> = all_rust_files()
         .iter()
@@ -559,7 +562,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("points", &["model", "symbols", "symlib"]),
     ("representation", &["model", "settings", "symbols"]),
     ("symbol_inputs", &["geom", "issue", "model", "netlist", "ops", "symbols", "symlib"]),
-    ("placement_ops", &["device_boxes", "geom", "model", "ops", "panel", "placements", "properties", "representation", "routing", "symbols", "symlib"]),
+    ("adoption", &["device_boxes", "model", "ops", "placement_ops", "strips", "symbols"]),
+    ("placement_ops", &["adoption", "device_boxes", "geom", "model", "ops", "panel", "placements", "properties", "representation", "routing", "symbols", "symlib"]),
     ("engine", &["geom", "model", "objectid", "options"]),
     ("page_tree", &["model", "sections", "structure"]),
     ("allocation", &["frame", "geom", "model"]),
@@ -568,7 +572,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("dxf_header", &[]),
     ("text", &["frame", "geom", "model", "symbols", "text_height"]),
     ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure"]),
-    ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
+    ("arrange", &["adoption", "geom", "model", "ops", "routing", "symlib"]),
     // the patterns of a query are those of the format language, its scope a node of the structure
     ("search", &["format_lang", "model", "properties", "schema", "structure", "symbols"]),
     ("unplaced", &["index", "letter_codes", "model", "ops", "parts", "plc", "plc_hw", "symbols"]),
@@ -577,7 +581,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("wirenum", &["frame", "model", "netlist"]),
     ("changes", &["engine", "model", "options"]),
     ("history", &["changes", "model", "engine"]),
-    ("translation", &["model"]),
+    ("translation", &["model", "structure"]),
     ("options", &["model"]),
     ("objectid", &[]),
     // The ids an edit of pages syncs: what uses them is counted by the tags (identity) and the levels (structure).
@@ -611,6 +615,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("panel", &["climate", "electrofluid", "functions", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "shortest", "sizing", "strips", "symbols", "wallscan"]),
     // climate: the power loss of a device is its property `device.power_loss` (#1473)
     ("climate", &["issue", "model", "panel", "parts", "properties", "ratings", "sizing", "strips", "table"]),
+    ("panel_labels", &["block_format", "model", "properties"]),
     ("manufacturing", &["dxf_header", "geom", "model", "panel", "parts", "production", "zip"]),
     ("routing", &["cabledef", "conndef", "device_boxes", "frame", "geom", "model", "netlist", "ops", "settings", "symbols", "symlib"]),
     ("routing3d", &["engine", "fluid", "geom", "harness", "issue", "model", "netlist", "panel", "parallel", "parts", "plc_hw", "potentials", "production"]),
@@ -656,6 +661,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("simulation", &["analysis", "electrical", "electrofluid", "fluid", "functions", "geom", "issue", "loads", "model", "netlist", "params", "parts", "plc", "potentials", "production", "properties", "protection", "ratings", "render", "sizing", "svg", "symbols", "table", "wirenum"]),
     ("snap_lines", &["geom", "model", "symbols"]),
     ("spatial", &["geom", "graphics", "model", "render"]),
+    // cable_ends: the ends of the connections of a cable, their devices and structure (F09.6)
+    ("cable_ends", &["model", "netlist", "structure", "symbols"]),
     // cable_numbering: the devices the connections of a cable join (F09.8)
     ("cable_numbering", &["geom", "letter_codes", "model", "netlist", "ops", "structure"]),
     // cable_selection: what the connections of a cable need of its part (F09.9)
@@ -664,14 +671,16 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("core_rules", &["cablegen", "model", "netlist", "potentials", "production"]),
     ("cabledef", &["geom", "issue", "line", "model", "ops", "structure"]),
     // cablegen: the devices, protective conductors and cross-sections of the connections a cable is made for (F09.7)
-    ("cablegen", &["cabledef", "geom", "model", "netlist", "ops", "potentials", "production", "strips", "structure"]),
+    ("cablegen", &["cable_ends", "cabledef", "geom", "model", "netlist", "ops", "potentials", "production", "strips", "structure"]),
     ("structure_boxes", &["device_boxes", "geom", "issue", "model", "ops", "structure", "symbols"]),
     ("structure_edit", &["model", "ops", "structure"]),
     ("conndef", &["geom", "issue", "line", "model", "netlist", "potentials", "wirenum"]),
     ("line", &["model", "netlist", "potentials"]),
     ("wiring", &["model", "panel", "production"]),
     ("production", &["dxf", "dxf_header", "geom", "model", "netlist", "panel", "parts"]),
-    ("parts", &["model", "symbols"]),
+    // `settings`: whether a part placed or assigned brings its required accessories, one rule for every caller;
+    // `uuid`: the keys of new accessory lists (F13.4).
+    ("parts", &["model", "settings", "symbols", "uuid"]),
     ("tables", &["electrical", "index", "inspection", "interchange", "line", "model", "netlist", "ops", "panel", "params", "parts", "plc", "plugs", "potentials", "properties", "schema", "sections", "sizing", "strips", "symbols", "translation", "wirenum", "xlsx"]),
     ("revision", &["compare", "geom", "graphics", "line", "model", "netlist", "properties", "review", "settings", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols", "text"]),
@@ -737,7 +746,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("solidcraft", &["zip"]),
     ("integration", &["analysis", "cross_select", "freecad", "interchange", "issue", "kicad", "model", "netlist", "objectid", "panel", "parts", "structure", "wiring"]),
     // 8 project files, sharing, verification
-    ("collab", &["checks", "engine", "error_kind", "inspection", "model", "ops", "options", "placements", "properties", "report_blocks", "review", "routing3d", "structure", "symlib", "tables", "working_sections"]),
+    // the terminal strips, plugs, PLC cards, connections and macro boxes a working section keeps (roadmap 2.39 PR 8)
+    ("collab", &["checks", "engine", "error_kind", "inspection", "macro_boxes", "macros", "model", "netlist", "ops", "options", "panel", "placements", "plc", "properties", "report_blocks", "review", "routing3d", "sort_key", "strips", "structure", "symlib", "tables", "wirenum", "working_sections"]),
     ("archive", &["analysis", "document", "error_kind", "ext", "fsys", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "error_kind", "format_lang", "fsys", "model", "objectid", "options", "parallel", "phases", "properties", "schema"]),
     ("store", &["archive", "changes", "engine", "error_kind", "fsys", "model", "parallel", "phases", "storage", "uuid", "working_copy", "zip"]),

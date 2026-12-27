@@ -964,7 +964,7 @@ pub struct ViewInput {
 }
 
 /// Placeholders offered in the title block editor: (placeholder, meaning).
-pub const PLACEHOLDERS: [(&str, &str); 48] = [
+pub const PLACEHOLDERS: [(&str, &str); 54] = [
     ("{project}", tr_const!("Project name")),
     ("{project.description}", tr_const!("Project description")),
     ("{project.description.line}", tr_const!("Project description on one line")),
@@ -972,6 +972,12 @@ pub const PLACEHOLDERS: [(&str, &str); 48] = [
     ("{creator}", tr_const!("Created by")),
     ("{date}", tr_const!("Date")),
     ("{revision}", tr_const!("Project revision")),
+    ("{revision.highest}", tr_const!("Highest revision index of the pages")),
+    ("{page.revision}", tr_const!("Revision index of the page")),
+    ("{page.revision.description}", tr_const!("Description of the page's revision")),
+    ("{page.revision.reason}", tr_const!("Reason for the change of the page")),
+    ("{page.revision.date}", tr_const!("Date the page was completed")),
+    ("{page.revision.user}", tr_const!("Who completed the page")),
     ("{software}", tr_const!("OpenECraft")),
     ("{page}", tr_const!("Full page name (=A1+CAB1&EFS/3)")),
     ("{page.name}", tr_const!("Page number")),

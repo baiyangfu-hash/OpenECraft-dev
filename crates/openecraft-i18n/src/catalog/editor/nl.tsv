@@ -2,6 +2,7 @@
    |  Potential {}	   |  Potentiaal {}
   (built-in)	  (ingebouwd)
 (as the room)	(als de ruimte)
+(automatic)	(automatisch)
 (choose a part)	(kies een artikel)
 (choose)	(kiezen)
 (custom size)	(aangepast formaat)
@@ -178,6 +179,7 @@ Add user	Gebruiker toevoegen
 Add view	Aanzicht toevoegen
 Added to both ends of the length for the cut length (insertion depth)	Wordt voor de snijlengte aan beide uiteinden bij de lengte opgeteld (insteekdiepte)
 Added to each cable end in the enclosure	Wordt aan elk kabeleinde in de behuizing toegevoegd
+Added to the device with the part	Wordt met het artikel aan het apparaat toegevoegd
 Added {} to Vault	{} toegevoegd aan Vault
 Additional power loss	Extra vermogensverlies
 Address scheme	Adresschema
@@ -311,6 +313,7 @@ Assign to harness	Aan kabelboom toewijzen
 Assign wires: select them in the schematic › Assign to cable.	Draden toewijzen: selecteer ze in het schema › Aan kabel toewijzen.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Asynchrone motoren aan het net verhogen de hoogste kortsluitstroom (IEC 60909-0)
 At a moment	Op een moment
+At least	Minstens
 At least, mm (0: any)	Minstens, mm (0: willekeurig)
 At most, mm (0: any)	Hoogstens, mm (0: willekeurig)
 At the bottom of the page	Onder aan de pagina
@@ -396,6 +399,7 @@ Bus system	Bussysteem
 Bus systems	Bussystemen
 Bus topology	Bustopologie
 Busbar systems in the duct and rail totals	Stroomrailsystemen in de totalen van goten en rails
+Busbars	Stroomrails
 By placement: the end placed first	Op plaatsing: het eerst geplaatste uiteinde
 By tag order: the end whose device tag comes first	Op volgorde van codes: het uiteinde waarvan de apparaatcode eerst komt
 Byte order mark	Bytevolgordemarkering (BOM)
@@ -409,6 +413,7 @@ Cable accessories	Kabeltoebehoren
 Cable definition	Kabeldefinitie
 Cable definition on page {}	Kabeldefinitie op pagina {}
 Cable definition: draw a line across the wires that are cores of a cable	Kabeldefinitie: trek een lijn over de draden die aders van een kabel zijn
+Cable ducts	Kabelgoten
 Cable end reserve	Reserve per kabeleinde
 Cable ends	Kabeleinden
 Cable from	Kabel van
@@ -735,7 +740,6 @@ Cutting allowance per end	Snijtoeslag per uiteinde
 Cycle time	Cyclustijd
 DC leads	DC-kabels
 DGP {}, {}	DGP {}, {}
-DRAFT	CONCEPT
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	CONCEPT, TER GOEDKEURING en GOEDGEKEURD in de huidige taal; niets na vrijgave
 DWG import failed: {}	DWG-import mislukt: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG geïmporteerd als pagina {}: {} tekenelementen, {} teksten
@@ -817,6 +821,7 @@ Deselect	Selectie opheffen
 Designation side	Zijde van de benaming
 Designations separated by blanks; empty: those of the symbol	Aanduidingen gescheiden door spaties; leeg: die van het symbool
 Destination: each end shows the connection point at the other end	Bestemming: elk uiteinde toont het aansluitpunt aan het andere uiteinde
+Device box with corners	Apparaatbox met hoeken
 Device description (GSDML, ESI)	Apparaatbeschrijving (GSDML, ESI)
 Device descriptions	Apparaatbeschrijvingen
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Apparaatbeschrijvingen van PROFINET-apparaten (GSDML) en EtherCAT-apparaten (ESI)
@@ -866,6 +871,7 @@ Disconnection of distribution circuits	Uitschakeling van verdeelstroomkringen
 Disconnection of final circuits	Uitschakeling van eindgroepen
 Distance	Afstand
 Distance from devices, rails and busbars	Afstand tot apparaten, rails en stroomrails
+Distance from the edge	Afstand tot de rand
 Distance from the last page before the block; 1: the next number	Afstand tot de laatste pagina vóór het blok; 1: het volgende nummer
 Distance of signals and fluids from power	Afstand van signalen en fluïda tot vermogen
 Distance of the opening from the left end of the wall, seen from inside the room	Afstand van de opening tot het linkeruiteinde van de wand, gezien vanuit de ruimte
@@ -953,6 +959,7 @@ Drawn as a connection dot; the routing stays	Getekend als verbindingspunt; de ro
 Drawn form	Getekend formulier
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Tekent gekozen plaatsingen van een symbool in het hele project met een ander symbool in één ongedaanmaakstap, zonder ze op de pagina's te selecteren
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Tekent de functie van het geselecteerde symbool nog een keer, bijv. op een eenlijnige of overzichtspagina: het nieuwe symbool toont de gegevens ervan
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Tekent de pagina's en de 3D-weergaven met OpenGL 3 / WebGL 2, veel sneller bij grote pagina's en ruimtes; uit: getekend door de processor
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen boven de andere van hun soort
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen onder de andere van hun soort
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tekent de strook met de klemmen en bruggen, de kabels met hun aders, of de koperrails voor de werkplaats, in plaats van een tabel; de kolommen van het formulier worden niet gebruikt
@@ -1140,6 +1147,7 @@ Fit page	Pagina passend maken
 Fits {}	Past op {}
 Fitted	Aangebracht
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	In de rechthoek ingepast met behoud van de beeldverhouding (PNG, JPEG)
+Fixed	Vast
 Float	Losmaken
 Floor	Bodem
 Floor above ground	Vloer boven maaiveld
@@ -1250,6 +1258,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafische lijn
 Graphic rectangle	Grafische rechthoek
 Graphical form	Grafisch formulier
+Graphics card	Grafische kaart
 Greatest distance of the conductor holders on the roof and on the walls	Grootste afstand van de geleiderhouders op het dak en aan de muren
 Greatest distance of the posts along a table	Grootste afstand van de palen langs een tafel
 Greatest distance of the roof hooks along a rail	Grootste afstand van de dakhaken langs een rail
@@ -1507,6 +1516,7 @@ KiCad netlist	KiCad-netlijst
 LM Studio (on this computer)	LM Studio (op deze computer)
 Label (grey)	Label (grijs)
 Label field	Labelveld
+Label scheme	Labelschema
 Labeling file	Labelbestand
 Labeling scheme	Markeringsschema
 Labels side by side	Labels naast elkaar
@@ -1713,6 +1723,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	Montagevlakken
 Mounting plate: {} holes, {} cutouts	Montageplaat: {} boringen, {} uitsparingen
 Mounting point	Montagepunt
+Mounting rails	Montagerails
 Mounting system	Montagesysteem
 Mouse	Muis
 Move	Verplaatsen
@@ -1770,6 +1781,7 @@ Names as its author	Noemt als auteur
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Namen: letter (kenletters), n (teller), page, column en row (waar het apparaat geplaatst wordt), verbonden met &; pad_digits(page, 2) schrijft pagina 9 als 09. Zonder n krijgt een tweede apparaat op dezelfde plek .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Namen: letter (kenletters), n (teller), page, column en row (waar de hoofdfunctie staat), verbonden met &
 Navigators	Navigators
+Nested in {}	Genest in {}
 Neutral exchange file…	Neutraal uitwisselingsbestand…
 New	Nieuw
 New barrier	Nieuwe afscherming
@@ -1808,6 +1820,7 @@ New project ID	Nieuwe project-ID
 New project from template	Nieuw project uit sjabloon
 New project from {}	Nieuw project uit {}
 New project in new window	Nieuw project in nieuw venster
+New project scheme	Nieuw projectschema
 New project scheme from the selected one	Nieuw projectschema op basis van het geselecteerde
 New project, not saved yet	Nieuw project, nog niet opgeslagen
 New report definition	Nieuwe rapportdefinitie
@@ -1879,6 +1892,7 @@ No harnesses defined.	Geen kabelbomen gedefinieerd.
 No importer reads {}	Geen importeerder leest {}
 No inverter	Geen omvormer
 No jump: plain crossing, connections have dots	Geen sprong: gewone kruising, verbindingen hebben punten
+No labels	Geen labels
 No local recovery copy of these changes has been written yet	Er is nog geen lokale herstelkopie van deze wijzigingen geschreven
 No longer reported	Wordt niet meer gemeld
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Er is geen armatuur voor het plafond met een lichtverdeling of een lichtstroom bekend
@@ -2017,7 +2031,6 @@ Open demo project	Demoproject openen
 Open door	Deur openen
 Open in a new page tab	In een nieuw paginatabblad openen
 Open in new window	Openen in nieuw venster
-Open link	Koppeling openen
 Open local recovery copy	Lokale herstelkopie openen
 Open or create a project first	Open of maak eerst een project
 Open project	Project openen
@@ -2534,6 +2547,7 @@ Representation {} added to macro {}	Weergave {} toegevoegd aan macro {}
 Representation {} of macro {} replaced	Weergave {} van macro {} vervangen
 Requester	Aanvrager
 Required in the surroundings	Vereist in de omgeving
+Required: it comes with the part	Verplicht: komt met het artikel mee
 Reservation	Reservering
 Reservations	Reserveringen
 Reserve per cable end	Toeslag per kabeleinde
@@ -3079,11 +3093,13 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Verbinding testen
 Test joints	Meetverbindingen
 Text contrast	Tekstcontrast
+Text height	Teksthoogte
 Text height of the rows	Teksthoogte van de rijen
 Text of a line	Tekst van een regel
 Text of the heading or of the sums	Tekst van de kop of van de sommen
 Text offset	Tekstverschuiving
 Text size	Tekstgrootte
+Texts in the page scale	Teksten in de schaal van de pagina
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	Het EPLAN Data Portal biedt alleen het zoeken en lezen van artikelen: open het venster Dataportaal om de artikelen ervan toe te voegen.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Het invoegcentrum vindt symbolen, macro's, apparaten en niet geplaatste functies; favorieten en recent gebruikte komen eerst.
 The PLC runs: {} cycles of {} ms	De PLC loopt: {} cycli van {} ms
@@ -3332,7 +3348,6 @@ The sun does not rise or set on this day	De zon komt op deze dag niet op of gaat
 The sun is below the horizon	De zon staat onder de horizon
 The sun is seen from a seat	De zon wordt gezien vanaf een zitplaats
 The symbol is no longer in the library	Het symbool staat niet meer in de bibliotheek
-The symbol is placed in the project	Het symbool wordt in het project gebruikt
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Het systeem geeft niet door waar de vensters zijn: kopieer de pagina via haar contextmenu › Naar project kopiëren.
 The tables the plugins show of the open project, up to date after every change	De tabellen die de plug-ins van het geopende project tonen, actueel na elke wijziging
 The target languages changed meanwhile	De doeltalen zijn intussen gewijzigd
@@ -3561,6 +3576,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Of de kolommen op elke pagina opnieuw beginnen of doorlopen over de pagina's van het project of van dezelfde structuur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Terwijl een gereedschap op een punt wacht: typ het in mm als x y vanaf het basispunt, @dx dy of @lengte<hoek vanaf het laatste punt, of !x y op de pagina; werkt als een klik
 Who created the project on the project server and when; not the drawing author below	Wie het project op de projectserver heeft aangemaakt en wanneer; niet de auteur van de tekening hieronder
+Whole accessory list: {}	Hele accessoirelijst: {}
 Whole building	Heel gebouw
 Whole line-up	Hele rij
 Whole words	Hele woorden

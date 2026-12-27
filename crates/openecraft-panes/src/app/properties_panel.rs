@@ -343,7 +343,7 @@ impl PropertiesState<'_> {
                 };
             });
             if !change.is_empty() {
-                out.opens.push(Open::Points { page: PageRef::of(prj, pi), points: points.iter().map(|c| c.id).collect(), change });
+                out.opens.push(Open::Points { page: PageRef::of(prj, pi), points: points.iter().map(|c| c.id).collect(), change: Box::new(change) });
             }
         });
     }
@@ -435,6 +435,9 @@ impl PropertiesState<'_> {
                 ui.add_space(6.0);
             }
             ui.weak(self.editor.hint());
+            if let Some(variant) = self.editor.variant_hint(&self.session.prj) {
+                ui.label(variant);
+            }
             return;
         }
         if sel.len() > 1 {
@@ -470,10 +473,11 @@ impl PropertiesState<'_> {
                     let mut wire_type = first.wire_type.clone();
                     let mut class = first.class.clone();
                     let auto = potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
+                    let data = potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
                     egui::Grid::new("wprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                         potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut color, &mut cs, &auto);
                         ui.label(tr("Wire type"));
-                        ui.text_edit_singleline(&mut wire_type);
+                        ui.add(egui::TextEdit::singleline(&mut wire_type).hint_text(potentials::WireProps::hint(&data.wire_type, &data.wire_type_source)));
                         ui.end_row();
                         potentials_ui::class_field(ui, &mut class, &self.session.prj.connection_classes);
                     });
@@ -629,6 +633,17 @@ impl PropertiesState<'_> {
                 ui.end_row();
             }
         });
+        let mut scaled = s.scale_texts;
+        if ui.checkbox(&mut scaled, tr("Texts in the page scale")).on_hover_text(tr("On schematic pages the texts of the box are drawn in the scale of the page: at 1 : 2 half as large. On other pages they keep their size")).changed() {
+            out.opens.push(Open::DeviceBox { page, id: s.id, edit: BoxEdit::ScaleTexts(scaled) });
+        }
+        if let Some(outer) = device_boxes::outer_box(&self.session.prj, &self.session.prj.pages[pi], s.id).filter(|_| s.box_role.is_device()) {
+            let mut nested = device_boxes::nested_in(&s.tag, &outer.tag);
+            let label = tr_fmt!("Nested in {}", notation.show(&here.relative(&outer.tag)));
+            if ui.checkbox(&mut nested, label).on_hover_text(tr("Puts the device tag of the box around it before its own, or takes it away again; the device is renamed everywhere")).changed() {
+                out.opens.push(Open::DeviceBox { page, id: s.id, edit: BoxEdit::Nested(nested) });
+            }
+        }
         if role != s.box_role {
             out.opens.push(Open::DeviceBox { page, id: s.id, edit: BoxEdit::Role(role) });
         }
@@ -862,17 +877,27 @@ impl PropertiesState<'_> {
                             let notation = self.session.prj.structures.notation.clone();
                             let now = notation.show(&here.relative(&edited.tag));
                             let mut typed: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| now.clone());
+                            // A connection point is typed with its designation: `-A1:L`.
+                            let known = |t: &str| idx.devices.contains_key(&here.complete(&notation.read(t)));
+                            let entered = |typed: &str| -> (String, String) {
+                                let (tag, designation) = if def.func == Func::Connection { device_boxes::split_point(typed, known) } else { (typed, "") };
+                                (tag.to_string(), designation.to_string())
+                            };
                             ui.add_enabled_ui(!linked, |ui| {
                                 let r = ui
                                     .add(egui::TextEdit::singleline(&mut typed).id(key.with("edit")).desired_width(90.0).font(egui::TextStyle::Monospace))
                                     .on_hover_text(tr_fmt!("Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.", notation.show(&edited.tag)));
                                 if r.lost_focus() {
                                     let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
-                                    if let TagEdit::Move(tag) = typed_tag_edit(&notation, &typed, &edited.tag, &here, esc) {
+                                    let (tag, designation) = entered(&typed);
+                                    if let TagEdit::Move(tag) = typed_tag_edit(&notation, &tag, &edited.tag, &here, esc) {
                                         edited.set_tag(tag);
                                     }
+                                    if !esc && !designation.is_empty() && edited.pins.len() == 1 {
+                                        edited.pins[0] = designation;
+                                    }
                                 }
-                                tag_note = if r.has_focus() { tag_note_of(&notation, &typed, &edited.tag, &here, idx) } else { None };
+                                tag_note = if r.has_focus() { tag_note_of(&notation, &entered(&typed).0, &edited.tag, &here, idx) } else { None };
                                 if r.has_focus() {
                                     ui.data_mut(|d| d.insert_temp(key, typed));
                                 } else {
@@ -903,6 +928,15 @@ impl PropertiesState<'_> {
                                 ui.colored_label(crate::style::error(), text);
                             } else {
                                 ui.weak(text);
+                            }
+                            ui.end_row();
+                        }
+                        if ops::search_direction(&self.session.prj, pi).is_some() && !linked && openecraft_core::adoption::can_adopt(&self.session.prj, pi, &s) {
+                            ui.label("");
+                            if s.adopted {
+                                ui.weak(tr("Adopted from the neighbour")).on_hover_text(tr("The tag of the nearest function in the search direction; moved, it adopts again. A typed tag is its own and stays."));
+                            } else if ui.small_button(tr("Adopt tag")).on_hover_text(tr("Takes the tag of the nearest function in the search direction, now and whenever it is moved")).clicked() {
+                                out.steps.push(Step::AdoptTag { symbol: s.id });
                             }
                             ui.end_row();
                         }
@@ -1213,7 +1247,7 @@ impl PropertiesState<'_> {
                         if !choices.is_empty() {
                             egui::ComboBox::from_id_salt("devacc").selected_text(tr("➕ Add accessory")).width(200.0).show_ui(ui, |ui| {
                                 for (acc, main) in &choices {
-                                    let text = format!("{}  ({})", acc.number, acc.description);
+                                    let text = if acc.is_accessory_list() { tr_fmt!("Whole accessory list: {}", acc.description) } else { format!("{}  ({})", acc.number, acc.description) };
                                     if ui.selectable_label(false, text).on_hover_text(tr_fmt!("Fits {}", main)).clicked() {
                                         add_accessory = Some(acc.number.clone());
                                     }
@@ -1466,7 +1500,8 @@ impl PropertiesState<'_> {
                 }
                 potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut w.color, &mut w.cross_section, &auto);
                 ui.label(tr("Wire type"));
-                ui.text_edit_singleline(&mut w.wire_type);
+                let data = potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, id);
+                ui.add(egui::TextEdit::singleline(&mut w.wire_type).hint_text(potentials::WireProps::hint(&data.wire_type, &data.wire_type_source)));
                 ui.end_row();
                 potentials_ui::class_field(ui, &mut w.class, &self.session.prj.connection_classes);
                 for (name, value) in [(openecraft_i18n::tr_const!("Colour"), &given.color), (openecraft_i18n::tr_const!("Cross-section"), &given.cross_section), (openecraft_i18n::tr_const!("Connection class"), &given.class), (openecraft_i18n::tr_const!("Cable"), &given.cable), (openecraft_i18n::tr_const!("Core"), &given.core)] {

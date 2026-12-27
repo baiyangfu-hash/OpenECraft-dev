@@ -45,6 +45,24 @@ dispositivos de protección (fusibles, interruptores automáticos) hasta los con
 también a través de los contactos e interruptores principales. El seguimiento termina donde un hilo tiene un nombre de potencial propio (`1L1` tras un interruptor automático). El comando
 `track_connection` (`wire`, `extent` net, signal o potential) lista las páginas, hilos y puntos de conexión alcanzados.
 
+La tarjeta *Lugares en el esquema* del panel Potenciales (*Conexiones › Potenciales*) lista cada potencial con un símbolo,
+también sin definición: las referencias cruzadas de sus símbolos de potencial y puntos de interrupción (un clic muestra uno), sus páginas y
+*Seguir el potencial*, que lo sigue desde allí. El comando `list_potential_places` (`name` opcional) da lo mismo con los hilos.
+La tarjeta es un árbol: las señales de un potencial están debajo de él, y *Redes* abre las redes que alcanza cada nombre, también a través de
+fusibles y contactos principales, con sus números de hilo y puntos de conexión; un clic muestra una red, el botón delante de ella la sigue.
+El comando `list_potential_nets` (`name` opcional) da el árbol. Las redes sin potencial no figuran en él.
+
+Un nombre puede ser una **señal** de un potencial: `1L1` tras el interruptor automático de `L1`, elegido en *Señal de* del panel
+Potenciales o con `signal_of` de `set_potential`. La señal toma de su potencial el tipo, la tensión, el color, la sección, el tipo de
+conductor y el artículo que no define. *Seguir el potencial* recorre las señales de un potencial, *Seguir la señal* se queda en una.
+`list_connections` da la `signal`, los formatos de informe leen `connection.signal` y `connection.signal_potential`, y la comprobación de las
+definiciones de potencial notifica una señal cuyo potencial no está definido.
+
+Un potencial y un punto de definición de conexión pueden nombrar una **capa** (*Capa* en el panel Potenciales y en las propiedades del
+punto, `line_layer` de `set_potential` y de los comandos de los puntos de definición): las conexiones se dibujan con el tipo y el grosor de
+línea de la capa, y con su color donde no muestran un color de hilo, en pantalla, al imprimir y en las exportaciones. El punto va antes que el
+potencial, una señal toma la capa de su potencial. Ocultar la capa, o no imprimirla, no oculta las conexiones.
+
 ## Clases de conexión
 
 Las **clases de conexión** (*Conexiones › Clases de conexión*) dan a los cables que
@@ -63,6 +81,18 @@ en páginas publicadas pide la siguiente revisión. Las páginas copiadas a otro
 traen las clases que le faltan al destino. La comprobación señala los cables de una
 clase que el proyecto no tiene.
 
+El **tipo de conductor** y el **artículo** (referencia) de un hilo tienen valores por defecto en el mismo orden que el
+color: una clase de conexión, la definición del potencial y, para conexiones sin potencial definido, el proyecto
+(*Conexiones › Potenciales*, comandos `set_connection_class`, `set_potential` y `set_wire_defaults`) pueden nombrarlos. Un
+campo vacío de un hilo o de un punto de definición muestra el valor vigente y su procedencia. Los conductores de una manguera no toman
+ningún valor por defecto, porque su material es la manguera.
+
+En un proyecto nuevo los valores por defecto del proyecto pasan a través de los potenciales: una conexión de un potencial definido toma
+del proyecto cada valor (color, sección, tipo de conductor, artículo) que no definen ni su hilo, ni su clase, ni el potencial. Un conductor
+de protección no toma ningún color por defecto. Un proyecto anterior sigue mostrando lo mismo hasta que se activa *Transmitir a través de
+los potenciales* en el panel Potenciales, que indica antes cuántas conexiones reciben otros valores; el comando `set_wire_defaults` admite
+`through_potentials`, y `dry_run` solo cuenta.
+
 ## Cables
 
 Definiciones de cable (identificador, tipo, conductores, sección, longitud, artículo del
@@ -79,6 +109,12 @@ seleccionado se pueden arrastrar a su sitio y conservan su desplazamiento desde 
 cables y
 diagrama de cables, cables en la lista de materiales por longitud, comprobaciones de
 cables desconocidos y de conductores usados dos veces o que no están en el cable.
+
+Los conductores de un cable se introducen como designaciones separadas por espacios (`BN BK GY GNYE`) o en
+notación abreviada: `4x1.5` da los conductores 1 a 4 de 1,5 mm², `4G1.5` tres conductores y el conductor de
+protección GNYE, `2x2x0.5` dos pares, `3x14 AWG` un tamaño en AWG y `4G` solo los conductores. Los hilos
+siguen en los conductores de su lugar. Intro o salir del campo toma los conductores; una notación que no da
+un cable (`3x120+70`, `0x1.5`) se rechaza con el motivo. `add_cable` y `set_cable` toman lo mismo en `cores`.
 
 **Generar cables…** en *Conexiones › Cables* crea cables para las conexiones que no tienen:
 las que unen dispositivos de ubicaciones distintas (`+`) en todo el proyecto o en la página actual,
@@ -106,6 +142,10 @@ falta de datos aparece como *No verificado*. La lista, los conductores de reserv
 entrada pertenecen al proyecto; sin lista, todo cable es candidato. *Elegir el artículo solo a mano*
 en el navegador de cables excluye un cable de la selección. *Generar cables…* puede numerar los
 cables y elegir sus artículos en el mismo paso.
+
+El campo de filtro del navegador de cables conserva los cables cuyo identificador, tipo, artículo o
+descripción contiene el texto. *Elegir vista* en el menú del panel (`⋯`) ofrece *Cables por estructura*,
+*Cables por tipo* y *Cables por artículo*; `run_view` muestra las mismas vistas, con el texto como entrada `text`.
 
 **Reasignar conductores** en el menú contextual de un cable del navegador de cables pone sus
 conexiones en conductores que sirven: un conductor de protección en un conductor de protección, una
@@ -362,6 +402,22 @@ conexiones, la lista de hilos de fabricación con las terminaciones de ambos ext
    dondequiera y cuandoquiera que se dibujen). Los extremos sin identificación conservan la
    colocación.
 
+Un cable tiene su propio origen y su propio destino, que el resumen de cables, el diagrama de cables
+y las conexiones de cable muestran en primer y segundo lugar. *Origen y destino de los cables* en
+*Conexiones › Cruces de cables…* (`cable_end_rules`) contiene las reglas en su orden; decide la primera
+que distingue los dos extremos, según la primera conexión del cable. Un proyecto nuevo tiene estas:
+
+1. el extremo en un borne o un conector es el origen, cuando el otro no está en ninguno;
+2. el extremo cuyos identificadores de estructura van primero en la gestión de identificadores de estructura es el origen;
+3. un extremo con la letra X es el destino de uno con otras letras;
+4. el extremo cuya identificación va primero es el origen, los números por su valor (`-X4` antes que `-X33`).
+
+Las reglas se pueden mover, invertir, añadir y quitar; si ninguna decide, cuenta el origen de la primera
+conexión. Un proyecto anterior a estas reglas no tiene ninguna, así que sus informes quedan como estaban;
+*Reglas predeterminadas* (`cable_end_rules --default true`) toma las de un proyecto nuevo. La tabla pertenece al proyecto y acompaña a un esquema de ajustes.
+*Intercambiar origen y destino* en el menú contextual de un cable en el navegador de cables
+(`set_cable --exchange_ends true`) da la vuelta a un solo cable. Las conexiones mismas conservan su origen.
+
 ## Números de hilo
 
 Un número por conexión (todos sus segmentos de hilo; los dos lados de un
@@ -419,7 +475,9 @@ con inicio y paso, reiniciando por estructura y conservando las subpáginas (`3.
 actual). La forma del nombre de las subpáginas es un ajuste del proyecto
 (*Gestión de identificadores de estructura › Subpáginas*, `set_subpages`): minúsculas (`3.a`), mayúsculas (`3.A`), números (`3.1`) o ninguna
 subpágina; sin elección son números, y letras en cuanto hay secciones. Un cambio renombra las subpáginas existentes, su orden
-y las referencias a ellas se mantienen; se rechaza mientras dos páginas tuvieran el mismo nombre. Las secciones de páginas contienen páginas y subsecciones como directorios
+y las referencias a ellas se mantienen; se rechaza mientras dos páginas tuvieran el mismo nombre. *Longitud mínima de los nombres de página*, al lado (`set_page_name_length`),
+escribe los nombres de página con ceros delante: con 3 caracteres la página `7` se lee `007` en informes, referencias cruzadas y cajetines, `3.a` queda igual y
+la página conserva su nombre `7`. Las secciones de páginas contienen páginas y subsecciones como directorios
 (*Inicio › Nueva sección*, arrastre páginas sobre ellas en el navegador *Páginas*); los
 nombres de las páginas llevan los números de sección (`2.3.1`), siguen cuando una
 sección se renumera o se mueve, y la renumeración cuenta por sección. *Propiedades de la sección* define lo que hay entre la sección y el número de página en los nombres de todas las secciones: `.` (`C.1`, el predeterminado), nada (`C1`) u otro carácter (`C-1`); una página movida a otra sección conserva su número (`C3` pasa a ser `D3`; `set_section_separator`). La numeración de

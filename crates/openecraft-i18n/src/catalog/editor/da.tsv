@@ -2,6 +2,7 @@
    |  Potential {}	   |  Potentiale {}
   (built-in)	  (indbygget)
 (as the room)	(som rummet)
+(automatic)	(automatisk)
 (choose a part)	(vælg en artikel)
 (choose)	(vælg)
 (custom size)	(brugerdefineret størrelse)
@@ -178,6 +179,7 @@ Add user	Tilføj bruger
 Add view	Tilføj visning
 Added to both ends of the length for the cut length (insertion depth)	Lægges til længden i begge ender for at få skærelængden (indstiksdybde)
 Added to each cable end in the enclosure	Lægges til hver kabelende i kapslingen
+Added to the device with the part	Føjes til apparatet med artiklen
 Added {} to Vault	{} er føjet til Vault
 Additional power loss	Yderligere effekttab
 Address scheme	Adresseskema
@@ -311,6 +313,7 @@ Assign to harness	Tildel til ledningsnet
 Assign wires: select them in the schematic › Assign to cable.	Tildel ledninger: Vælg dem i diagrammet › Tildel til kabel.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Asynkronmotorer på nettet øger den største kortslutningsstrøm (IEC 60909-0)
 At a moment	På et tidspunkt
+At least	Mindst
 At least, mm (0: any)	Mindst, mm (0: vilkårligt)
 At most, mm (0: any)	Højst, mm (0: vilkårligt)
 At the bottom of the page	Nederst på siden
@@ -396,6 +399,7 @@ Bus system	Bussystem
 Bus systems	Bussystemer
 Bus topology	Bustopologi
 Busbar systems in the duct and rail totals	Samleskinnesystemer i summerne for kanaler og skinner
+Busbars	Samleskinner
 By placement: the end placed first	Efter placering: den ende, der blev placeret først
 By tag order: the end whose device tag comes first	Efter betegnelsesrækkefølge: den ende, hvis apparatbetegnelse kommer først
 Byte order mark	Byte order mark
@@ -409,6 +413,7 @@ Cable accessories	Kabeltilbehør
 Cable definition	Kabeldefinition
 Cable definition on page {}	Kabeldefinition på side {}
 Cable definition: draw a line across the wires that are cores of a cable	Kabeldefinition: Tegn en linje hen over de ledninger, der er ledere i et kabel
+Cable ducts	Kabelkanaler
 Cable end reserve	Reserve pr. kabelende
 Cable ends	Kabelender
 Cable from	Kabel fra
@@ -735,7 +740,6 @@ Cutting allowance per end	Skæretillæg pr. ende
 Cycle time	Cyklustid
 DC leads	DC-ledninger
 DGP {}, {}	DGP {}, {}
-DRAFT	UDKAST
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	UDKAST, TIL GODKENDELSE og GODKENDT på det aktuelle sprog; intet når det er frigivet
 DWG import failed: {}	DWG-import mislykkedes: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importeret som side {}: {} tegneelementer, {} tekster
@@ -817,6 +821,7 @@ Deselect	Fravælg
 Designation side	Betegnelsens side
 Designations separated by blanks; empty: those of the symbol	Betegnelser adskilt af mellemrum; tom: symbolets
 Destination: each end shows the connection point at the other end	Destination: Hver ende viser tilslutningspunktet i den anden ende
+Device box with corners	Enhedsboks med hjørner
 Device description (GSDML, ESI)	Enhedsbeskrivelse (GSDML, ESI)
 Device descriptions	Enhedsbeskrivelser
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Enhedsbeskrivelser for PROFINET-enheder (GSDML) og EtherCAT-enheder (ESI)
@@ -866,6 +871,7 @@ Disconnection of distribution circuits	Udkobling af fordelingskredse
 Disconnection of final circuits	Udkobling af slutkredse
 Distance	Afstand
 Distance from devices, rails and busbars	Afstand fra enheder, skinner og samleskinner
+Distance from the edge	Afstand fra kanten
 Distance from the last page before the block; 1: the next number	Afstand fra den sidste side før blokken; 1: det næste nummer
 Distance of signals and fluids from power	Afstand fra signaler og fluider til kraft
 Distance of the opening from the left end of the wall, seen from inside the room	Åbningens afstand fra væggens venstre ende, set inde fra rummet
@@ -953,6 +959,7 @@ Drawn as a connection dot; the routing stays	Tegnes som et forbindelsespunkt; f�
 Drawn form	Tegnet formular
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Tegner valgte placeringer af et symbol i hele projektet med et andet symbol i ét fortryd-trin uden at markere dem på siderne
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Tegner det valgte symbols funktion en gang til, f.eks. på en enstreget side eller en oversigtsside: det nye symbol viser funktionens data
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Tegner siderne og 3D-visningerne med OpenGL 3 / WebGL 2, meget hurtigere ved store sider og rum; fra: tegnes af processoren
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Tegner de markerede symboler, tekster, billeder og figurer over de andre af samme slags
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Tegner de markerede symboler, tekster, billeder og figurer under de andre af samme slags
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tegner klemrækken med dens klemmer og broer, kablerne med deres ledere eller kobberskinnerne til værkstedet i stedet for en tabel; formularens kolonner bruges ikke
@@ -1140,6 +1147,7 @@ Fit page	Tilpas side
 Fits {}	Passer til {}
 Fitted	Monteret
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	Tilpasses rektanglet med bevaret billedformat (PNG, JPEG)
+Fixed	Fast
 Float	Frigør
 Floor	Bund
 Floor above ground	Gulv over terræn
@@ -1250,6 +1258,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafisk linje
 Graphic rectangle	Grafisk rektangel
 Graphical form	Grafisk formular
+Graphics card	Grafikkort
 Greatest distance of the conductor holders on the roof and on the walls	Største afstand mellem lederholderne på taget og på væggene
 Greatest distance of the posts along a table	Største afstand mellem stolperne langs et bord
 Greatest distance of the roof hooks along a rail	Største afstand mellem tagkrogene langs en skinne
@@ -1507,6 +1516,7 @@ KiCad netlist	KiCad-netliste
 LM Studio (on this computer)	LM Studio (på denne computer)
 Label (grey)	Etiket (grå)
 Label field	Etiketfelt
+Label scheme	Etiketskema
 Labeling file	Mærkningsfil
 Labeling scheme	Mærkningsskema
 Labels side by side	Etiketter side om side
@@ -1713,6 +1723,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	Monteringsplaner
 Mounting plate: {} holes, {} cutouts	Monteringsplade: {} huller, {} udskæringer
 Mounting point	Monteringspunkt
+Mounting rails	Monteringsskinner
 Mounting system	Monteringssystem
 Mouse	Mus
 Move	Flyt
@@ -1770,6 +1781,7 @@ Names as its author	Angiver som sin forfatter
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Navne: letter (kendingsbogstaver), n (tæller), page, column og row (hvor enheden placeres), forbundet med &; pad_digits(page, 2) skriver side 9 som 09. Uden n får en anden enhed på samme sted .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Navne: letter (kendingsbogstaver), n (tæller), page, column og row (hvor hovedfunktionen står), forbundet med &
 Navigators	Navigatorer
+Nested in {}	Indlejret i {}
 Neutral exchange file…	Neutral udvekslingsfil…
 New	Ny
 New barrier	Ny afskærmning
@@ -1808,6 +1820,7 @@ New project ID	Nyt projekt-ID
 New project from template	Nyt projekt fra skabelon
 New project from {}	Nyt projekt fra {}
 New project in new window	Nyt projekt i nyt vindue
+New project scheme	Nyt projektskema
 New project scheme from the selected one	Nyt projektskema ud fra det valgte
 New project, not saved yet	Nyt projekt, ikke gemt endnu
 New report definition	Ny rapportdefinition
@@ -1879,6 +1892,7 @@ No harnesses defined.	Ingen ledningsnet defineret.
 No importer reads {}	Ingen importør læser {}
 No inverter	Ingen inverter
 No jump: plain crossing, connections have dots	Intet spring: almindelig krydsning, forbindelser har prikker
+No labels	Ingen etiketter
 No local recovery copy of these changes has been written yet	Der er endnu ikke skrevet nogen lokal gendannelseskopi af disse ændringer
 No longer reported	Rapporteres ikke længere
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Ingen loftarmatur med lysfordeling eller lysstrøm er kendt
@@ -2017,7 +2031,6 @@ Open demo project	Åbn demoprojekt
 Open door	Åbn dør
 Open in a new page tab	Åbn i en ny sidefane
 Open in new window	Åbn i nyt vindue
-Open link	Åbn link
 Open local recovery copy	Åbn den lokale gendannelseskopi
 Open or create a project first	Åbn eller opret først et projekt
 Open project	Åbn projekt
@@ -2534,6 +2547,7 @@ Representation {} added to macro {}	Repræsentation {} tilføjet til makro {}
 Representation {} of macro {} replaced	Repræsentation {} af makro {} erstattet
 Requester	Anmoder
 Required in the surroundings	Krævet i omgivelserne
+Required: it comes with the part	Påkrævet: følger med artiklen
 Reservation	Reservation
 Reservations	Reservationer
 Reserve per cable end	Tillæg pr. kabelende
@@ -3079,11 +3093,13 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Test forbindelse
 Test joints	Målesamlinger
 Text contrast	Tekstkontrast
+Text height	Teksthøjde
 Text height of the rows	Rækkernes teksthøjde
 Text of a line	Tekst for en linje
 Text of the heading or of the sums	Tekst for overskriften eller summerne
 Text offset	Tekstforskydning
 Text size	Tekststørrelse
+Texts in the page scale	Tekster i sidens målestok
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal giver kun mulighed for at søge efter og læse artikler: åbn dataportalvinduet for at tilføje dets artikler.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Indsætningscentret finder symboler, makroer, enheder og ikke-placerede funktioner; favoritter og senest brugte kommer først.
 The PLC runs: {} cycles of {} ms	PLC'en kører: {} cyklusser på {} ms
@@ -3332,7 +3348,6 @@ The sun does not rise or set on this day	Solen står ikke op eller går ned denn
 The sun is below the horizon	Solen står under horisonten
 The sun is seen from a seat	Solen ses fra en siddeplads
 The symbol is no longer in the library	Symbolet er ikke længere i biblioteket
-The symbol is placed in the project	Symbolet bruges i projektet
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Systemet oplyser ikke, hvor vinduerne er: kopiér siden med dens genvejsmenu › Kopiér til projekt.
 The tables the plugins show of the open project, up to date after every change	Tabellerne, som plugins viser for det åbne projekt, opdateret efter hver ændring
 The target languages changed meanwhile	Målsprogene er ændret i mellemtiden
@@ -3561,6 +3576,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Om kolonnerne starter forfra på hver side eller fortsætter over projektets sider eller siderne i samme struktur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Mens et værktøj venter på et punkt: skriv det i mm som x y fra basispunktet, @dx dy eller @længde<vinkel fra det sidste punkt, eller !x y på siden; virker som et klik
 Who created the project on the project server and when; not the drawing author below	Hvem der oprettede projektet på projektserveren og hvornår; ikke tegningens forfatter nedenfor
+Whole accessory list: {}	Hele tilbehørslisten: {}
 Whole building	Hele bygningen
 Whole line-up	Hele rækken
 Whole words	Hele ord

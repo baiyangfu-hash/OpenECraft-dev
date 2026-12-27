@@ -2,6 +2,7 @@
    |  Potential {}	   |  전위 {}
   (built-in)	  (기본 제공)
 (as the room)	(방과 같음)
+(automatic)	(자동)
 (choose a part)	(부품 선택)
 (choose)	(선택)
 (custom size)	(사용자 지정 크기)
@@ -304,6 +305,7 @@ Assign to harness	하네스에 지정
 Assign wires: select them in the schematic › Assign to cable.	전선 지정: 회로도에서 전선을 선택 › 케이블에 지정.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	전원에 연결된 비동기 모터가 최대 단락 전류를 증가시킵니다(IEC 60909-0)
 At a moment	특정 시점
+At least	최소
 At least, mm (0: any)	최소, mm (0: 제한 없음)
 At most, mm (0: any)	최대, mm (0: 제한 없음)
 At the bottom of the page	페이지 아래쪽
@@ -387,6 +389,7 @@ Bus system	버스 시스템
 Bus systems	버스 시스템
 Bus topology	버스 토폴로지
 Busbar systems in the duct and rail totals	덕트 및 레일 합계에 부스바 시스템 포함
+Busbars	부스바
 By placement: the end placed first	배치 기준: 먼저 배치된 끝
 By tag order: the end whose device tag comes first	태그 순서 기준: 장치 태그가 먼저 오는 끝
 Byte order mark	바이트 순서 표시
@@ -399,6 +402,7 @@ Cable accessories	케이블 부속품
 Cable definition	케이블 정의
 Cable definition on page {}	페이지 {}의 케이블 정의
 Cable definition: draw a line across the wires that are cores of a cable	케이블 정의: 케이블의 심선인 전선을 가로질러 선을 그립니다
+Cable ducts	케이블 덕트
 Cable end reserve	케이블 끝 여유 길이
 Cable ends	케이블 끝단
 Cable from	케이블 시작점
@@ -715,7 +719,6 @@ Cutting allowance per end	끝당 절단 여유
 Cycle time	사이클 타임
 DC leads	직류 케이블
 DGP {}, {}	DGP {}, {}
-DRAFT	초안
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	현재 언어의 '초안', '승인 대기', '승인됨'. 릴리스 후에는 없음
 DWG import failed: {}	DWG 가져오기 실패: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG를 {} 페이지로 가져왔습니다: 도면 요소 {}개, 텍스트 {}개
@@ -842,6 +845,7 @@ Disconnection of distribution circuits	배전 회로의 차단
 Disconnection of final circuits	최종 회로의 차단
 Distance	거리
 Distance from devices, rails and busbars	장치, 레일 및 부스바와의 거리
+Distance from the edge	가장자리에서의 거리
 Distance from the last page before the block; 1: the next number	블록 앞 마지막 페이지와의 간격. 1: 다음 번호
 Distance of signals and fluids from power	신호 및 유체와 전력 간의 거리
 Distance of the opening from the left end of the wall, seen from inside the room	방 안에서 볼 때 벽 왼쪽 끝에서 개구부까지의 거리
@@ -927,6 +931,7 @@ Drawings and images (DXF, DWG, SVG, PNG, JPEG)	도면 및 이미지(DXF, DWG, SV
 Drawn as a connection dot; the routing stays	연결점으로 그려집니다. 경로는 유지됩니다
 Drawn form	그린 양식
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	선택한 심볼의 기능을 한 번 더 그립니다(예: 단선 또는 개요 페이지). 새 심볼은 해당 기능의 데이터를 표시합니다
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	페이지와 3D 보기를 OpenGL 3 / WebGL 2로 그립니다. 큰 페이지와 방에서 더 빠릅니다. 끄기: 프로세서가 그립니다
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	선택한 기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 위에 그립니다
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	선택한 기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 아래에 그립니다
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	표 대신 단자와 점퍼가 있는 단자대, 심선이 있는 케이블 또는 작업장용 동바를 그립니다. 양식의 열은 사용되지 않습니다
@@ -1109,6 +1114,7 @@ Fit page	페이지 맞춤
 Fits {}	{}에 호환
 Fitted	장착됨
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	가로세로 비율을 유지하며 사각형에 맞춤(PNG, JPEG)
+Fixed	고정
 Float	분리
 Floor	바닥
 Floor plan with {} walls	벽 {}개의 평면도
@@ -1217,6 +1223,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	그래픽 선
 Graphic rectangle	그래픽 사각형
 Graphical form	그래픽 양식
+Graphics card	그래픽 카드
 Greatest distance of the conductor holders on the roof and on the walls	지붕과 벽의 도체 지지대 최대 간격
 Greatest distance of the posts along a table	가대를 따라 말뚝의 최대 간격
 Greatest distance of the roof hooks along a rail	레일을 따른 지붕 후크의 최대 간격
@@ -1465,6 +1472,7 @@ Keywords: {}	키워드: {}
 LM Studio (on this computer)	LM Studio(이 컴퓨터)
 Label (grey)	레이블(회색)
 Label field	레이블 필드
+Label scheme	라벨 구성표
 Labeling file	라벨 파일
 Labeling scheme	라벨링 스키마
 Labels side by side	나란히 놓인 라벨
@@ -1667,6 +1675,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	장착면
 Mounting plate: {} holes, {} cutouts	장착 플레이트: 구멍 {}개, 컷아웃 {}개
 Mounting point	장착점
+Mounting rails	장착 레일
 Mounting system	설치 시스템
 Mouse	마우스
 Move	이동
@@ -1760,6 +1769,7 @@ New project ID	새 프로젝트 ID
 New project from template	템플릿에서 새 프로젝트
 New project from {}	{}에서 새 프로젝트
 New project in new window	새 창에서 새 프로젝트
+New project scheme	새 프로젝트 구성표
 New project scheme from the selected one	선택한 스키마에서 새 프로젝트 스키마
 New project, not saved yet	새 프로젝트, 아직 저장되지 않음
 New report definition	새 보고서 정의
@@ -1829,6 +1839,7 @@ No harnesses defined.	정의된 하네스가 없습니다.
 No importer reads {}	{}을(를) 읽는 가져오기 도구가 없습니다
 No inverter	인버터 없음
 No jump: plain crossing, connections have dots	점프 없음: 단순 교차, 연결에 점 표시
+No labels	라벨 없음
 No local recovery copy of these changes has been written yet	이 변경 내용의 로컬 복구 사본이 아직 기록되지 않았습니다
 No longer reported	더 이상 보고되지 않음
 No luminaire for the ceiling with a light distribution or a luminous flux is known	배광이나 광속을 아는 천장용 조명기구가 없습니다
@@ -1958,7 +1969,6 @@ Open demo project	데모 프로젝트 열기
 Open door	도어 열기
 Open in a new page tab	새 페이지 탭에서 열기
 Open in new window	새 창에서 열기
-Open link	링크 열기
 Open local recovery copy	로컬 복구 사본 열기
 Open or create a project first	먼저 프로젝트를 열거나 만드세요
 Open project	프로젝트 열기
@@ -2988,6 +2998,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	연결 테스트
 Test joints	시험 단자
 Text contrast	텍스트 대비
+Text height	문자 높이
 Text height of the rows	행의 글자 높이
 Text of a line	한 줄의 텍스트
 Text of the heading or of the sums	제목 또는 합계의 텍스트
@@ -3229,7 +3240,6 @@ The sun does not rise or set on this day	이날 태양은 뜨거나 지지 않�
 The sun is below the horizon	태양이 지평선 아래에 있습니다
 The sun is seen from a seat	태양이 좌석에서 보입니다
 The symbol is no longer in the library	심볼이 더 이상 라이브러리에 없습니다
-The symbol is placed in the project	심볼이 프로젝트에 배치되어 있습니다
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	시스템이 창의 위치를 알려 주지 않습니다. 페이지의 오른쪽 클릭 메뉴 › 프로젝트로 복사로 복사하세요.
 The tables the plugins show of the open project, up to date after every change	플러그인이 열린 프로젝트에 대해 보여 주는 표, 변경할 때마다 최신 상태
 The target languages changed meanwhile	그동안 대상 언어가 변경되었습니다

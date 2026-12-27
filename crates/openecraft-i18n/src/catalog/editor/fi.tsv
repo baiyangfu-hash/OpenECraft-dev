@@ -2,6 +2,7 @@
    |  Potential {}	   |  Potentiaali {}
   (built-in)	  (sisäinen)
 (as the room)	(kuten tila)
+(automatic)	(automaattinen)
 (choose a part)	(valitse osa)
 (choose)	(valitse)
 (custom size)	(mukautettu koko)
@@ -259,6 +260,7 @@ Add user	Lisää käyttäjä
 Add view	Lisää näkymä
 Added to both ends of the length for the cut length (insertion depth)	Lisätään pituuden molempiin päihin katkaisupituutta varten (työntösyvyys)
 Added to each cable end in the enclosure	Lisätään jokaiseen kaapelin päähän kotelossa
+Added to the device with the part	Lisätään laitteeseen artikkelin mukana
 Added {} symbols. {} variants have unresolved graphics or functions.	Lisättiin {} symbolia. {} muunnelmassa on selvittämättömiä grafiikoita tai toimintoja.
 Added {} to Vault	{} lisättiin Vaultiin
 Additional power loss	Lisähäviöteho
@@ -424,6 +426,7 @@ Assignment order from line start	Kohdistusjärjestys viivan alusta
 Assume Windows trackpad (default) pans unknown point-based or fractional-line scrolling; whole-line and page scrolling zoom. Strict treats every unknown source as a mouse wheel.	Oleta Windows-kosketuslevy (oletus) vierittää tuntemattomat piste- tai osarivivieritykset panoroimalla; kokonaiset rivi- ja sivuvieritykset zoomaavat. Tiukka käsittelee jokaisen tuntemattoman lähteen hiiren rullana.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Verkkoon liitetyt epätahtimoottorit lisäävät suurinta oikosulkuvirtaa (IEC 60909-0)
 At a moment	Hetkellä
+At least	Vähintään
 At least 1.1 times the inlet	Vähintään 1,1 kertaa sisääntulo
 At least, mm (0: any)	Vähintään, mm (0: mikä tahansa)
 At most, mm (0: any)	Enintään, mm (0: mikä tahansa)
@@ -531,6 +534,7 @@ Bus system	Väyläjärjestelmä
 Bus systems	Väyläjärjestelmät
 Bus topology	Väylätopologia
 Busbar systems in the duct and rail totals	Kokoojakiskojärjestelmät kourujen ja kiskojen summiin
+Busbars	Kokoojakiskot
 By placement: the end placed first	Sijoituksen mukaan: ensin sijoitettu pää
 By tag order: the end whose device tag comes first	Tunnusjärjestyksen mukaan: pää, jonka laitetunnus tulee ensin
 Byte order mark	Tavujärjestysmerkki
@@ -546,6 +550,7 @@ Cable accessories	Kaapelitarvikkeet
 Cable definition	Kaapelimääritys
 Cable definition on page {}	Kaapelimääritys sivulla {}
 Cable definition: draw a line across the wires that are cores of a cable	Kaapelimääritys: piirrä viiva niiden johtojen poikki, jotka ovat kaapelin johtimia
+Cable ducts	Johtokourut
 Cable end reserve	Kaapelin päävara
 Cable ends	Kaapelin päät
 Cable from	Kaapeli kohteesta
@@ -990,7 +995,6 @@ Cutting allowance per end	Katkaisuvara päätä kohden
 Cycle time	Kiertoaika
 DC leads	DC-johtimet
 DGP {}, {}	DGP {}, {}
-DRAFT	LUONNOS
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	LUONNOS, HYVÄKSYTTÄVÄNÄ ja HYVÄKSYTTY nykyisellä kielellä; ei mitään julkaisun jälkeen
 DWG import failed: {}	DWG-tuonti epäonnistui: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG tuotiin sivuksi {}: {} piirustuselementtiä, {} tekstiä
@@ -1100,6 +1104,7 @@ Deselect	Poista valinta
 Designation side	Merkinnän puoli
 Designations separated by blanks; empty: those of the symbol	Tunnukset välilyönnein erotettuina; tyhjä: symbolin tunnukset
 Destination: each end shows the connection point at the other end	Kohde: kumpikin pää näyttää toisen pään liitäntäpisteen
+Device box with corners	Laitelaatikko kulmilla
 Device box: draw a box of any size as a device (power supply, measuring instrument, control module)	Laitelaatikko: piirrä minkä tahansa kokoinen laatikko laitteeksi (teholähde, mittalaite, ohjausyksikkö)
 Device connection point: placed on a device box it is a connection of its device, numbered on	Laitteen liitäntäpiste: laitelaatikkoon sijoitettuna se on laitteen liitäntä, numeroituna eteenpäin
 Device description (GSDML, ESI)	Laitekuvaus (GSDML, ESI)
@@ -1162,6 +1167,7 @@ Disconnection of final circuits	Ryhmäjohtojen poiskytkentä
 Display unit; values are stored in SI	Näyttöyksikkö; arvot tallennetaan SI-yksiköissä
 Distance	Etäisyys
 Distance from devices, rails and busbars	Etäisyys laitteista, kiskoista ja kokoojakiskoista
+Distance from the edge	Etäisyys reunasta
 Distance from the last page before the block; 1: the next number	Etäisyys lohkoa edeltävästä sivusta; 1: seuraava numero
 Distance of signals and fluids from power	Signaalien ja fluidien etäisyys teholinjoista
 Distance of the opening from the left end of the wall, seen from inside the room	Aukon etäisyys seinän vasemmasta päästä tilan sisältä katsottuna
@@ -1265,8 +1271,8 @@ Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reiti
 Drawn form	Piirretty lomake
 Drawn with	Piirretty symbolilla
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Piirtää symbolin valitut sijoitukset koko projektissa toisella symbolilla yhdessä kumoamisvaiheessa valitsematta niitä sivuilla
-Draws the 3D view of the panel layout with OpenGL 3 / WebGL 2, much faster for large rooms; off: drawn by the processor	Piirtää keskusasettelun 3D-näkymän OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurille tiloille; pois: prosessoripiirto
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Piirtää valitun symbolin toiminnon vielä kerran, esim. yksinapaiselle tai yleiskuvasivulle: uusi symboli näyttää sen tiedot
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Piirtää sivut ja 3D-näkymät OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurilla sivuilla ja tiloilla; pois: prosessori piirtää
 Draws the selected symbols with another symbol: their data stay and their wires follow the connection points	Piirtää valitut symbolit toisella symbolilla: niiden tiedot säilyvät ja johtimet seuraavat liitäntäpisteitä
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten päälle
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten alle
@@ -1504,6 +1510,7 @@ Fits {}	Sopii osaan {}
 Fitted	Asennettu
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	Sovitetaan suorakulmioon kuvasuhde säilyttäen (PNG, JPEG)
 Fitted to the text	Sovitettu tekstiin
+Fixed	Kiinteä
 Fixed page output from another project	Kiinteä sivutuloste toisesta projektista
 Fixing	Kiinnitys
 Float	Irrota
@@ -1651,6 +1658,7 @@ Graphic	Grafiikka
 Graphic line	Grafiikkaviiva
 Graphic rectangle	Grafiikkasuorakulmio
 Graphical form	Graafinen lomake
+Graphics card	Näytönohjain
 Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement	Grafiikka tarttuu 0,5 mm:n ja liitäntäpisteet 4 mm:n ruudukkoon; pois: vapaa sijoitus
 Greatest distance of the conductor holders on the roof and on the walls	Johdinpidikkeiden suurin väli katolla ja seinillä
 Greatest distance of the posts along a table	Paalujen suurin väli pöytää pitkin
@@ -1962,6 +1970,7 @@ L1 brown, L2 black, L3 grey, N blue, PE green and yellow; without, everything bl
 LM Studio (on this computer)	LM Studio (tällä tietokoneella)
 Label (grey)	Merkintä (harmaa)
 Label field	Merkintäkenttä
+Label scheme	Nimilappukaavio
 Labeling file	Merkintätiedosto
 Labeling scheme	Merkintäskeema
 Labels	Merkinnät
@@ -2216,6 +2225,7 @@ Mounting panel	Asennuslevy
 Mounting planes	Asennustasot
 Mounting plate: {} holes, {} cutouts	Asennuslevy: {} reikää, {} aukkoa
 Mounting point	Asennuspiste
+Mounting rails	Asennuskiskot
 Mounting system	Kiinnitysjärjestelmä
 Mouse	Hiiri
 Move	Siirrä
@@ -2284,6 +2294,7 @@ Names as its author	Ilmoittaa tekijäkseen
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (mihin laite sijoitetaan), yhdistettynä merkillä &; pad_digits(page, 2) kirjoittaa sivun 9 muodossa 09. Ilman n:ää toinen laite samassa paikassa saa .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (missä päätoiminto on), yhdistettynä merkillä &
 Navigators	Navigaattorit
+Nested in {}	Sisäkkäin laitteessa {}
 Network system	Jakelujärjestelmä
 Neutral exchange file…	Neutraali siirtotiedosto…
 New	Uusi
@@ -2334,6 +2345,7 @@ New project ID	Uusi projektitunnus
 New project from template	Uusi projekti mallista
 New project from {}	Uusi projekti mallista {}
 New project in new window	Uusi projekti uudessa ikkunassa
+New project scheme	Uusi projektin kaavio
 New project scheme from the selected one	Uusi projektiskeema valitusta
 New project, not saved yet	Uusi projekti, ei vielä tallennettu
 New report definition	Uusi raporttimääritys
@@ -2373,7 +2385,7 @@ Next multiple of	Seuraava monikerta luvulle
 Next open pane	Seuraava avoin ruutu
 Next page tab	Seuraava sivuvälilehti
 Next pane	Seuraava ruutu
-Next routing of the connection symbol, or next variant of the macro, to place	Sijoitettavan kytkentäsymbolin seuraava reititys tai makron seuraava variantti
+Next routing of the connection symbol, or next variant of the symbol or macro, to place	Sijoitettavan kytkentäsymbolin seuraava reititys tai symbolin tai makron seuraava variantti
 Next row	Seuraava rivi
 Next tab	Seuraava välilehti
 Next wire	Seuraava johto
@@ -2424,6 +2436,7 @@ No import reads {}	Mikään tuonti ei lue kohdetta {}
 No importer reads {}	Mikään tuoja ei lue kohdetta {}
 No inverter	Ei vaihtosuuntaajaa
 No jump: plain crossing, connections have dots	Ei hyppyä: tavallinen risteys, liitoksissa on pisteet
+No labels	Ei nimilappuja
 No library file was changed by another program	Mikään muu ohjelma ei muuttanut yhtään kirjastotiedostoa
 No local recovery copy of these changes has been written yet	Näistä muutoksista ei ole vielä kirjoitettu paikallista palautuskopiota
 No longer reported	Ei enää ilmoiteta
@@ -2603,7 +2616,6 @@ Open demo project	Avaa esittelyprojekti
 Open door	Avaa ovi
 Open in a new page tab	Avaa uudessa sivuvälilehdessä
 Open in new window	Avaa uudessa ikkunassa
-Open link	Avaa linkki
 Open local recovery copy	Avaa paikallinen palautuskopio
 Open mounting assembly: no enclosure walls, the devices give off their heat to the room air (no IEC/TR 60890 calculation)	Avoin asennuskokoonpano: ei koteloseiniä, laitteet luovuttavat lämpönsä huoneilmaan (ei IEC/TR 60890 -laskentaa)
 Open or create a project first	Avaa tai luo ensin projekti
@@ -3256,6 +3268,7 @@ Representation {} of macro {} replaced	Makron {1} esitystapa {0} korvattu
 Representations	Esitystavat
 Requester	Pyytäjä
 Required in the surroundings	Vaadittu ympäristössä
+Required: it comes with the part	Pakollinen: tulee artikkelin mukana
 Reservation	Varaus
 Reservations	Varaukset
 Reserve per cable end	Varapituus kaapelin päätä kohden
@@ -3932,6 +3945,7 @@ Test joints	Mittausliitokset
 Test program	Testaa ohjelma
 Text box	Tekstikehys
 Text contrast	Tekstin kontrasti
+Text height	Tekstin korkeus
 Text height of the rows	Rivien tekstin korkeus
 Text mode	Tekstitila
 Text mode works in the front view of an enclosure and in the floor plan of a room	Tekstitila toimii kotelon etunäkymässä ja tilan pohjapiirroksessa
@@ -3940,6 +3954,7 @@ Text of a line	Rivin teksti
 Text of the heading or of the sums	Otsikon tai summien teksti
 Text offset	Tekstin siirtymä
 Text size	Tekstin koko
+Texts in the page scale	Tekstit sivun mittakaavassa
 That of the symbol	Symbolin oma
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal tarjoaa vain osien haun ja lukemisen: avaa dataportaalin ikkuna lisätäksesi sen osia.
 The EPLAN master data could not be read: {}	EPLAN-perustietoja ei voitu lukea: {}
@@ -4283,7 +4298,6 @@ The sun does not rise or set on this day	Aurinko ei nouse eikä laske tänä pä
 The sun is below the horizon	Aurinko on horisontin alapuolella
 The sun is seen from a seat	Aurinko näkyy istuimelta
 The symbol is no longer in the library	Symboli ei ole enää kirjastossa
-The symbol is placed in the project	Symbolia käytetään projektissa
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Järjestelmä ei kerro, missä ikkunat ovat: kopioi sivu sen pikavalikosta › Kopioi projektiin.
 The tables the plugins show of the open project, up to date after every change	Taulukot, jotka laajennukset näyttävät avoimesta projektista, ajan tasalla jokaisen muutoksen jälkeen
 The target languages changed meanwhile	Kohdekielet ovat muuttuneet sillä välin
@@ -4567,6 +4581,7 @@ Whether the columns start again on every page or continue over the pages of the 
 Which columns of the file hold the device tag, the ID and the fields, and what happens to devices the file no longer names	Mitkä tiedoston sarakkeet sisältävät laitetunnuksen, tunnisteen ja kentät, ja mitä tapahtuu laitteille, joita tiedosto ei enää mainitse
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Kun työkalu odottaa pistettä: kirjoita se millimetreinä x y peruspisteestä, @dx dy tai @pituus<kulma viimeisestä pisteestä tai !x y sivulla; toimii kuin napsautus
 Who created the project on the project server and when; not the drawing author below	Kuka loi projektin projektipalvelimelle ja milloin; ei alla oleva piirustuksen tekijä
+Whole accessory list: {}	Koko lisävarusteluettelo: {}
 Whole building	Koko rakennus
 Whole line-up	Koko rivi
 Whole words	Kokonaiset sanat

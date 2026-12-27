@@ -1208,7 +1208,7 @@ fn cable_table(prj: &Project, conns: &[Connection]) -> Table {
         ("Cross-section", 0.8),
     ]);
     for cable in crate::reports::sorted_cables(prj) {
-        let used = crate::reports::cable_connections(prj, conns, &cable.tag);
+        let used = openecraft_core::cable_ends::connections_of(prj, conns, &cable.tag);
         let length = if cable.length > 0.0 { format!("{}", cable.length) } else { String::new() };
         let mut cores = cable.core_list();
         for c in &used {
@@ -2470,4 +2470,15 @@ fn connections_are_filtered_by_kind_and_administration() {
         assert_eq!(c(kind.code(), "", &[], false), (name, "jumper"));
     }
     assert_eq!(c(JumperKind::RAIL, "", &[], false), ("rail", "jumper"));
+}
+
+/// Roadmap F13.4: an accessory list is stored among the parts, but a report about the parts does not list it.
+#[test]
+fn a_report_of_the_parts_leaves_out_the_accessory_lists() {
+    let mut prj = demo_project();
+    let def = ReportDef { root: ReportRoot::Part, columns: vec![col("Part", "part.number", 1.0)], ..ReportDef::default() };
+    let before = run(&prj, &Analysis::build(&prj), &def).unwrap().rows;
+    assert_eq!(before.len(), prj.parts.len());
+    prj.parts.push(openecraft_core::parts::accessory::new_list("LIST.1".into(), "Contacts"));
+    assert_eq!(run(&prj, &Analysis::build(&prj), &def).unwrap().rows, before);
 }

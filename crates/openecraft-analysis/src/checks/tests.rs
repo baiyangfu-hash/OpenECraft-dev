@@ -557,6 +557,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "temperature_rise" => openecraft_core::climate::rise::problems(prj),
         "separation" => openecraft_core::panel::separation::problems(prj, &an.netlist),
         "loads" => openecraft_core::loads::problems(prj, &an.netlist),
+        "motor_rotation" => check_motor_rotation(prj, &an.netlist),
         "cable_sizing" => openecraft_core::sizing::problems(prj, &an.netlist, &an.open, &an.connections),
         "short_circuit" => openecraft_core::shortcircuit::problems(prj, &an.netlist, &an.connections),
         "terminal_clamps" => check_terminal_clamps(prj, &an.connections, &an.ends),
@@ -607,7 +608,6 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "grid_operator" => openecraft_core::grid::problems(prj),
         "routing_3d" => check_routing(&an.routing),
         "harnesses" => check_harnesses(prj, an),
-        "motor_rotation" => check_motor_rotation(prj, &an.netlist),
         "moved_lines" => check_moved_lines(prj),
         "interruption_points" => classes::interruption_points(prj),
         "device_boxes" => classes::device_boxes(prj),
@@ -694,6 +694,8 @@ fn odd_demo() -> Project {
     odd.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:odd".into(), name: "Odd".into(), inputs: vec![input], ..Default::default() });
     let id = odd.new_id();
     odd.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: "user:odd".into(), pos: openecraft_core::geom::P { x: 180.0, y: 200.0 }, ..Default::default() });
+    // Two phases exchanged at a motor.
+    odd.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.tag == "-M1").expect("the motor -M1").pins.swap(0, 1);
     with_a_missing_required_accessory(&mut odd);
     with_a_strict_rule_set(&mut odd);
     with_a_clamp_for_thick_wires(&mut odd);
@@ -1695,6 +1697,14 @@ fn a_part_without_its_required_accessory_is_reported() {
     let aux = openecraft_core::model::PartRef { number: "ZZ.AUX".into(), id: prj.new_id(), role: PartRole::Accessory, accessory_of: id, ..Default::default() };
     prj.devices.entry("-ZZ-K1".into()).or_default().parts.push(aux);
     assert!(report(&prj).is_empty());
+    // Of a list to choose from any one, reported by the name of the list (roadmap F13.4).
+    let mut list = openecraft_core::parts::accessory::new_list("LIST.1".into(), "Contacts");
+    list.components.push(openecraft_core::parts::Component { number: "ZZ.OTHER".into(), quantity: 1.0 });
+    prj.parts.push(list);
+    prj.parts.iter_mut().find(|p| p.number == "ZZ.K").unwrap().required_accessories = vec!["LIST.1".into()];
+    assert_eq!(report(&prj), ["-ZZ-K1: part ZZ.K lacks an accessory of the list Contacts"]);
+    prj.parts.last_mut().unwrap().components.push(openecraft_core::parts::Component { number: "ZZ.AUX".into(), quantity: 1.0 });
+    assert!(report(&prj).is_empty());
 }
 
 /// Roadmap 2.22 PR 4: every part on the way of an assembly that contains itself is reported; a
@@ -1887,6 +1897,45 @@ fn the_safety_checks_are_all_on_the_list_of_the_sign_offs() {
     assert!(SAFETY_CHECKS.iter().all(|c| trade_of(c) == SAFETY_TRADE));
 }
 
+/// The "done when" of roadmap F04.5.
+#[test]
+fn a_device_box_with_corners_and_points_entered_with_their_device_passes_the_checks() {
+    use openecraft_core::device_boxes;
+    use openecraft_core::geom::p;
+    use openecraft_core::model::Wire;
+    let mut prj = Project::default();
+    prj.pages[0].scale = 0.5;
+    let mut ids = Vec::new();
+    for x in [0.0, 120.0] {
+        let outline = [p(40.0, 40.0), p(80.0, 40.0), p(80.0, 60.0), p(120.0, 60.0), p(120.0, 100.0), p(40.0, 100.0)].map(|q| q + p(x, 0.0));
+        let id = device_boxes::add_outline_box(&mut prj, 0, &outline, "", "Control module").unwrap();
+        device_boxes::set_scale_texts(&mut prj, 0, id, true).unwrap();
+        let tag = prj.pages[0].symbols.last().unwrap().tag.clone();
+        for (dx, name) in [(92.0, "L"), (100.0, "N")] {
+            let at = p(x + dx, 60.0);
+            let (device, designation) = device_boxes::entered_point(&prj, 0, at, &format!("{tag}:{name}")).unwrap();
+            ids.push(device_boxes::place_point(&mut prj, 0, at, 0, &device, &designation).unwrap());
+        }
+    }
+    for (x, y) in [(92.0, 20.0), (100.0, 28.0)] {
+        let id = prj.new_id();
+        prj.pages[0].wires.push(Wire { id, a: p(x, 56.0), b: p(x, y), ..Default::default() });
+        let id = prj.new_id();
+        prj.pages[0].wires.push(Wire { id, a: p(x, y), b: p(x + 120.0, y), ..Default::default() });
+        let id = prj.new_id();
+        prj.pages[0].wires.push(Wire { id, a: p(x + 120.0, y), b: p(x + 120.0, 56.0), ..Default::default() });
+    }
+    let found = |prj: &Project| -> Vec<String> { crate::checked_analysis(prj).issues.iter().filter(|i| i.severity != Severity::Info).map(|i| i.message()).collect() };
+    assert!(found(&prj).is_empty(), "{:?}", found(&prj));
+    // Texts drawn half as large are measured as drawn: too small to read.
+    prj.pages[0].scale = 2.0;
+    let small = found(&prj);
+    assert!(small.len() == 2 && small.iter().all(|m| m.contains("mm high")), "{small:?}");
+    let at = |id: &u64| prj.pages[0].symbols.iter().position(|s| s.id == *id).unwrap();
+    let names: Vec<String> = ids.iter().map(|id| openecraft_core::netlist::pin_designation(&prj, openecraft_core::netlist::PinRef { page: 0, sym: at(id), pin: 0 })).collect();
+    assert_eq!(names, ["-A1:L", "-A1:N", "-A2:L", "-A2:N"]);
+}
+
 /// The messages of the errors of the checks with these names.
 fn errors_of(prj: &Project, names: &[&str]) -> Vec<String> {
     let an = openecraft_core::analysis::Analysis::build(prj);
@@ -1984,4 +2033,21 @@ fn the_colour_of_a_common_net_is_checked_where_its_potentials_tell_it() {
     for (a, b, color) in [("0V", "PE", "BU"), ("0V", "PE", "GNYE"), ("N", "PE", "BU"), ("N", "PE", "GNYE")] {
         assert!(errors(a, b, color).is_empty(), "{a} {b} {color}");
     }
+}
+
+#[test]
+fn a_terminal_part_no_terminal_uses_is_reported() {
+    let mut prj = Project::default();
+    for i in 0..3 {
+        let id = prj.new_id();
+        prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id, sym: "term".into(), tag: "-X1".into(), label: (i + 1).to_string(), pos: openecraft_core::geom::p(40.0 + 10.0 * i as f32, 100.0), ..Default::default() });
+    }
+    let found = |prj: &Project| -> Vec<String> { check_strips_and_plc(prj, &Netlist::build(prj, true)).into_iter().map(|i| i.message()).filter(|m| m.contains("bill of materials")).collect() };
+    for number in ["GEN.TB-2.5", "GEN.TB-35"] {
+        assert!(found(&prj).is_empty());
+        prj.devices.entry("-X1".into()).or_default().parts.push(openecraft_core::parts::PartRef { number: number.into(), count: 1, ..Default::default() });
+    }
+    assert_eq!(found(&prj), ["-X1: no terminal uses part GEN.TB-35, it is missing from the bill of materials"]);
+    prj.devices.get_mut("-X1").unwrap().parts[1].total = true;
+    assert!(found(&prj).is_empty());
 }

@@ -39,6 +39,14 @@ pub fn shipped() -> Vec<ViewDef> {
         inputs: vec![ViewInput { name: "text".into(), label: tr_const!("Filter connections…").into(), of: crate::WIRE_NAMES[..3].iter().map(|n| n.to_string()).collect() }],
         ..Default::default()
     };
+    let cables = |name: &str, title: &'static str, by: Option<LevelKey>| ViewDef {
+        name: name.into(),
+        title: title.into(),
+        root: ReportRoot::Cable,
+        levels: by.into_iter().map(|by| ViewLevel { by }).collect(),
+        inputs: vec![ViewInput { name: "text".into(), label: tr_const!("Filter cables…").into(), of: ["cable.tag", "cable.type", "cable.part", "cable.description"].map(String::from).to_vec() }],
+        ..Default::default()
+    };
     vec![
         devices("devices_by_structure", tr_const!("Devices by structure"), LevelKey::Structure),
         devices("devices_by_type", tr_const!("Devices by type"), LevelKey::Type),
@@ -50,7 +58,10 @@ pub fn shipped() -> Vec<ViewDef> {
         connections("connections_by_class", tr_const!("Connections by class"), &["wire.class"]),
         connections("connections_by_cable", tr_const!("Connections by cable"), &["wire.cable"]),
         connections("connections_by_page", tr_const!("Connections by page"), &["wire.page"]),
-        ViewDef { name: "cables".into(), title: tr_const!("Cables").into(), root: ReportRoot::Cable, ..Default::default() },
+        cables("cables", tr_const!("Cables"), None),
+        cables("cables_by_structure", tr_const!("Cables by structure"), Some(LevelKey::Structure)),
+        cables("cables_by_type", tr_const!("Cables by type"), Some(LevelKey::Format("cable.type".into()))),
+        cables("cables_by_part", tr_const!("Cables by part"), Some(LevelKey::Format("cable.part".into()))),
         ViewDef {
             name: "messages".into(),
             title: tr_const!("Messages").into(),

@@ -4,14 +4,17 @@
 //! ([`StripsPane::update`]), so an idle frame evaluates no row.
 
 use super::navigator::free_entry;
-use super::plc_pane::{by_tag, PlacesOut};
+use super::plc_pane::{by_tag, kept_device, PlacesOut};
 use super::pane_views::{self, PaneViews};
+use super::remote_ui::kept as why_kept;
 use super::*;
 use crate::editor::PlacePayload;
 use openecraft_api::Plugins;
+use openecraft_core::collab::ReadOnly;
 use openecraft_core::forms::{ReportRoot, ViewDef};
 use openecraft_core::strips;
 use openecraft_view::{PlugContact, StripTerminal, ViewParams};
+use std::sync::Arc;
 
 /// The groups of a view by heading, each with its strips or plugs by tag and what these list.
 type Groups<T> = Vec<(String, Vec<(String, Vec<T>)>)>;
@@ -45,6 +48,8 @@ pub struct StripsOut {
     pub new_strip: bool,
     /// The strip that gets a spare terminal.
     pub spare: Option<String>,
+    /// The strip the dialog Generate terminals opens for.
+    pub generate: Option<String>,
 }
 
 impl StripsPane {
@@ -72,8 +77,9 @@ impl StripsPane {
 
     /// The strips (terminals in rail order, spares) and the plugs (pins, unused pins of the plug
     /// parts): a click on a placed one leads to it, the others are dragged into the page or placed
-    /// by a click. `can_add`: strips and spare terminals can be added.
-    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, can_add: bool) -> StripsOut {
+    /// by a click. `can_add`: strips and spare terminals can be added. `sections`: what working sections keep off the
+    /// project, with the reason.
+    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, can_add: bool, sections: &[Arc<ReadOnly>]) -> StripsOut {
         let mut out = StripsOut::default();
         openecraft_ui::ui_kit::toolbar(ui, |ui| {
             ui.horizontal(|ui| {
@@ -99,11 +105,24 @@ impl StripsPane {
                 pane_views::headed(ui, n, heading, |ui| {
                     for (tag, terminals) in strips {
                         let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(format!("{tag}  ({})", terminals.len())).monospace()), ("strip_nav", tag), |ui| {
+                            kept_device(ui, sections, tag);
+                            let shut = why_kept(sections, |l| l.symbols(tag));
                             for t in terminals {
                                 if t.spare {
-                                    let payload = PlacePayload { symbol: "term", tag: tag.clone(), label: t.label.clone(), pins: Vec::new(), stored: 0 };
-                                    if free_entry(ui, ("strip_free", tag, &t.label), payload.clone(), t.title()) {
+                                    let (stored, symbol) = t.stored.unwrap_or((0, "term"));
+                                    let kept = shut.or_else(|| why_kept(sections, ReadOnly::unplaced).filter(|_| stored != 0));
+                                    let payload = PlacePayload { symbol, tag: tag.clone(), label: t.label.clone(), pins: Vec::new(), stored };
+                                    let entry = free_entry(ui, ("strip_free", tag, &t.label), payload.clone(), t.title(), kept);
+                                    if entry.as_ref().is_some_and(|r| r.clicked()) {
                                         places.place = Some(payload);
+                                    }
+                                    if let Some(entry) = entry.filter(|_| stored != 0) {
+                                        entry.context_menu(|ui| {
+                                            if ui.button(tr("Delete terminal")).clicked() {
+                                                places.delete = Some(stored);
+                                                ui.close();
+                                            }
+                                        });
                                     }
                                 } else if t.place.is_none() {
                                     ui.weak(t.title());
@@ -113,8 +132,13 @@ impl StripsPane {
                             }
                         });
                         header.header_response.context_menu(|ui| {
-                            if ui.add_enabled(can_add, egui::Button::new(tr("Add a spare terminal"))).clicked() {
+                            let shut = why_kept(sections, |l| l.spares(&session.prj, tag));
+                            if ui.add_enabled(can_add && shut.is_none(), egui::Button::new(tr("Add a spare terminal"))).on_disabled_hover_text(shut.unwrap_or_default()).clicked() {
                                 out.spare = Some(tag.clone());
+                                ui.close();
+                            }
+                            if ui.add_enabled(can_add, egui::Button::new(tr("Generate terminals…"))).clicked() {
+                                out.generate = Some(tag.clone());
                                 ui.close();
                             }
                         });
@@ -130,10 +154,12 @@ impl StripsPane {
                 pane_views::headed(ui, self.kept.strips.len() + n, heading, |ui| {
                     for (plug, pins) in plugs {
                         openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(format!("{plug}  ({})", pins.len())).monospace()), ("plug_nav", plug), |ui| {
+                            kept_device(ui, sections, plug);
+                            let shut = why_kept(sections, |l| l.symbols(plug));
                             for p in pins {
                                 if p.place.is_none() {
                                     let payload = PlacePayload { symbol: "plug_pair", tag: plug.clone(), label: p.label.clone(), pins: Vec::new(), stored: 0 };
-                                    if free_entry(ui, ("plug_free", plug, &p.label), payload.clone(), p.title()) {
+                                    if free_entry(ui, ("plug_free", plug, &p.label), payload.clone(), p.title(), shut).is_some_and(|r| r.clicked()) {
                                         places.place = Some(payload);
                                     }
                                 } else if ui.selectable_label(false, p.title()).clicked() {

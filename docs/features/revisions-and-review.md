@@ -37,6 +37,26 @@ a draft as well as a released revision after asking: the pages a released one ke
 the project's revision goes back to the last released one left and the changes are marked since
 it. The commands are `edit_revision` and `delete_revision`.
 
+**Draft pages**: a page changed since the last released revision is a draft until it is completed. *Watermark on draft
+pages* in the *Revisions* pane writes DRAFT across these pages, on screen and in the exports (off by default). *Draft pages*
+lists them: give a *Description* or a *Reason for the change* and complete one page or all of them. The page then keeps the
+revision index, both texts, the date and the user, one entry per revision. A completed page that is changed again is a draft
+again. A title block shows the data of the latest entry with `{page.revision}`, `{page.revision.description}`,
+`{page.revision.reason}`, `{page.revision.date}` and `{page.revision.user}`, and the highest index of all pages with
+`{revision.highest}`. Pages are completed before the revision is submitted for review, and releasing does not wait for them.
+The content of report pages follows from the project and is not looked at. Commands: `page_revisions` lists the pages,
+`complete_pages` completes them, `set_revision_marking` with `drafts` switches the watermark.
+
+**Deleted pages** in the *Revisions* pane lists the pages deleted since the last released revision and those of the revisions
+before, each with the index of the revision without the page. Give a *Reason for deleting* and keep it for the pages without
+one; a release records the others too, without a reason. A page that is back is no longer listed. Commands: `deleted_pages`
+and `explain_deleted_pages`.
+
+**Merge revisions** makes one of released revisions that follow each other (*First revision*, *Last revision*, a *Name*, by default that of the last
+one). It keeps the state of the last; the states between are lost, and undo brings them back while the project is open. The
+changes since the revision before stay comparable. The descriptions are joined, the entries of the pages and of the deleted
+pages go to the merged revision, and checkpoints and recorded approvals stay. Command: `merge_revisions`.
+
 A change that would edit released pages (renaming a device or cable, an identifier of the
 structure, a cell of a table, a symbol on a page, the letter codes) is not just refused: the
 editor says which pages are released and offers to start the next revision. Yes keeps what the
@@ -53,6 +73,8 @@ Releases and safety sign-offs are left to a person. A script, a plugin or an AI 
 step would complete one, by whatever command:
 
 - releasing a revision, changing or deleting a released one, approvals and approvers;
+- completing draft pages, changing their revision data and switching the watermark of draft pages off;
+- giving the reason for deleted pages and merging revisions;
 - accepting a finding of a safety check (safety functions, short circuit, busbar and assembly ratings);
 - the inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report, and any
   change of a signed report;
@@ -67,7 +89,8 @@ only suggestions for the safety checks, for a lower required performance level o
 suggestions. Where a program lowers such a level, the accepted messages of that safety function count again. A program cannot change this setting. Each
 change a program makes is recorded with its date, the program and the value before; the *Revisions* pane lists those since the last
 release beside the button that releases, and always shows the setting in force. The setting is saved in the project; an older version
-of OpenECraft that saves the project resets it to the default.
+of OpenECraft that saves the project resets it to the default. Beside it stands whether they may say that a wired wire is correct
+([wiring check](workshop.md#wiring-assistant)); they may by default, always under their own name (`set_wiring_check_policy`).
 
 The program takes an edit in the editor as made by a person, unless a plugin or a stored script made it. The question
 at a terminal protects against accidents and ordinary agents, not against somebody with a terminal of their own. Nor can the
@@ -188,7 +211,11 @@ until the branch is merged; both refuse any other edit with the reason.
 - **The lists beside the pages** mark the same with 🔒 and the reason: a device, a cable or a row of *Edit in table* of which
   something is kept, with the commands and cells off that would be refused, and on a branch or with rights on a section the parts
   of the project and the panel layout as a whole. *Fill* and *Replace* in the table and a replacement of symbols throughout the
-  project leave out what is kept and say before how many and why.
+  project leave out what is kept and say before how many and why; so do a CSV or Excel file read into a table, *Copy into project and
+  edit all N placements* and an update of macro boxes.
+- **Terminal strips, Plugs, PLC and Unplaced** turn off what would be refused, with the reason: the jumpers and settings of a strip, a
+  terminal or pin that may not be moved, a card, its start byte and its points. The potentials, the PLC hardware and the
+  symbols of the project are read only as a whole on a branch and with rights on a section.
 - **Changes of the project since** reach the branch with *Take project changes*: what is outside the section is taken as it is, what
   is inside is merged. The branch keeps its objects and those it made. What the project added to the section meanwhile stays
   read only on the branch, since the project does not hold it, and new objects follow the filter as the project has it now.

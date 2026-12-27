@@ -106,6 +106,7 @@ pub fn next_contact_pins(prj: &Project, tag: &str, kind: ContactKind, exclude: O
 
 fn next_terminal(prj: &Project, strip: &str) -> String {
     let max = symbols_with_tag(prj, strip)
+        .chain(prj.unplaced_functions().filter(|s| s.tag == strip))
         .filter(|s| prj.symbol(&s.sym).map(|d| s.func(&d)) == Some(Func::Terminal))
         .filter_map(|s| s.label.parse::<u32>().ok())
         .max()
@@ -124,6 +125,21 @@ fn next_plug_pin(prj: &Project, plug: &str, kind: PinKind) -> String {
         .max()
         .unwrap_or(0);
     (max + 1).to_string()
+}
+
+/// The designation and the connection point designations of the function `s` in the strip, plug or
+/// device `tag`: its own, or the next free ones where `tag` has them already.
+pub fn designation_for(prj: &Project, def: &SymbolDef, s: &SymbolInst, tag: &str) -> (String, Vec<String>) {
+    let same = |o: &SymbolInst, func: fn(Func) -> bool| o.id != s.id && prj.symbol(&o.sym).is_some_and(|d| func(o.func(&d)));
+    let others = |func: fn(Func) -> bool| symbols_with_tag(prj, tag).filter(move |o| same(o, func));
+    let (mut label, mut pins) = (s.label.clone(), s.pins.clone());
+    match def.func {
+        Func::Terminal if others(|f| f == Func::Terminal).any(|o| o.label == label) => label = next_terminal(prj, tag),
+        Func::Plug(kind) if others(|f| matches!(f, Func::Plug(_))).any(|o| o.label == label) => label = next_plug_pin(prj, tag, kind),
+        Func::Aux(kind) if def.auto_number && others(|_| true).any(|o| o.pins.iter().any(|x| !x.is_empty() && pins.contains(x))) => pins = next_contact_pins(prj, tag, kind, Some(s.id)),
+        _ => {}
+    }
+    (label, pins)
 }
 
 /// Name for a new page inserted at `at`: one more than the highest page number of the
@@ -379,6 +395,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
         }
         Func::Potential | Func::Interruption | Func::Junction | Func::Graphic => {}
     }
+    s.adopted = !s.tag.is_empty() && adopted.flatten().as_ref() == Some(&s.tag);
     if ctx.tag_given {
         prj.numbering.given.truncate(marks);
     }
@@ -718,6 +735,16 @@ pub fn replacements_for(prj: &Project, placed: &[(usize, u64)]) -> Vec<Replaceme
         .filter(|(key, new)| placed.iter().all(|(page, s, old)| refuse_replace(prj, *page, s, old, key, new).is_ok()))
         .map(|(key, new)| Replacement { pins: new.pins.len(), key })
         .collect()
+}
+
+/// The one of the built-in symbols `keys` the placed symbol `s` is drawn with a copy of, by the
+/// function definition it kept ([`copy_symbol_to_project`]); `None` for a symbol that says nothing about it.
+pub fn copied_from(prj: &Project, s: &SymbolInst, keys: impl IntoIterator<Item = &'static str>) -> Option<&'static str> {
+    let def = prj.function_of(s).function_def.as_str();
+    if def.is_empty() || def == "fn.generic" || !prj.symbols.iter().any(|u| u.key == s.sym) {
+        return None;
+    }
+    keys.into_iter().find(|key| crate::functions::default_for_symbol(prj, key).key == def)
 }
 
 /// Copies the symbol the placed symbols `ids` of page `page` are drawn with into the user symbols of the project and

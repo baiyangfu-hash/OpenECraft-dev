@@ -13,7 +13,8 @@ use crate::model::checks::{Accepted, AgentChange, AgentPolicy, CheckEntry, Check
 use crate::model::inspection::{Inspection, TestResult};
 use crate::model::revision::{Revision, State};
 use crate::model::safety::SafetyFunction;
-use crate::model::Project;
+use crate::model::wiring::{WireCheck, WiringMark};
+use crate::model::{Page, Project};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -86,7 +87,7 @@ impl Maker<'_> {
 }
 
 /// The project fields that hold what the gate guards.
-const GUARDED: &[&str] = &["revisions", "workflow", "protection", "review", "check_settings", "electrical", "inspection", "info", "standards", "library_ids"];
+const GUARDED: &[&str] = &["revisions", "workflow", "protection", "review", "check_settings", "electrical", "inspection", "info", "standards", "library_ids", "revision_marking", "wiring_marks"];
 
 /// What of the guarded parts the ops of a step touch.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -94,6 +95,8 @@ pub struct Touched {
     fields: BTreeSet<&'static str>,
     /// Pages the step unlocks.
     unlocked: Vec<u64>,
+    /// Pages whose revision data the step writes, or that it adds with some.
+    completed: Vec<u64>,
     /// The page list is set whole (files that repeat ids): only the locks of the pages are compared.
     pages_replaced: bool,
 }
@@ -110,6 +113,8 @@ impl Touched {
                 }
                 Op::Typed(TypedOp::SetProp { object, prop: PropRef::PageLocked, after: Value::Flag(false), .. }) => t.unlocked.push(*object),
                 Op::Typed(TypedOp::Update { object, before: Object::Page(was), after: Object::Page(is), .. }) if was.locked && !is.locked => t.unlocked.push(*object),
+                Op::Typed(TypedOp::Update { object, before: Object::Page(was), after: Object::Page(is), .. }) if was.revision_data != is.revision_data => t.completed.push(*object),
+                Op::Typed(TypedOp::Create { object: Object::Page(is), .. }) if !is.revision_data.is_empty() => t.completed.push(is.id),
                 Op::Typed(_) => {}
                 // No step of a program: the project as a whole.
                 Op::Rebase(_) | Op::ReplaceProject => {
@@ -195,6 +200,10 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
         sign_as(before, after, ops, maker, &found);
         return Ok(());
     }
+    // The verdicts a program gave on wires carry its name, whatever it wrote there.
+    if touched.has("wiring_marks") {
+        name_checks(before, after, ops, &maker.label(), maker.date);
+    }
     let rules = touched.has("electrical") && (rules_of(before) != rules_of(after) || !level_changes(before, after).is_empty());
     if !touched.has("check_settings") && !rules && !touched.standards() {
         return Ok(());
@@ -275,6 +284,7 @@ fn sign_as(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &Mak
         }
     }
     push_settings(old, after, ops);
+    name_checks(before, after, ops, maker.person, maker.date);
     let (was, is) = (&before.inspection.header, &after.inspection.header);
     if is.signed_by != was.signed_by && !is.signed_by.is_empty() && is.signed_by != maker.person {
         let old = after.inspection.clone();
@@ -292,13 +302,15 @@ pub fn completed(before: &Project, after: &Project, touched: &Touched, own: bool
 /// All that [`completed`] looks for, one kind after another.
 fn signs<'a>(before: &'a Project, after: &'a Project, touched: &'a Touched, own: bool) -> impl Iterator<Item = Sign> + 'a {
     let written = ["revisions", "workflow", "review", "info"].iter().any(|f| touched.has(f));
-    let kinds: [Box<dyn FnOnce() -> Option<Sign> + 'a>; 6] = [
+    let kinds: [Box<dyn FnOnce() -> Option<Sign> + 'a>; 8] = [
         Box::new(|| policy(before, after)),
         Box::new(move || if written { revisions(before, after) } else { None }),
         Box::new(|| unlocked(before, after, touched)),
+        Box::new(move || page_revisions(before, after, touched, own)),
         Box::new(move || if own { None } else { unprotected(before, after) }),
         Box::new(|| accepted(before, after)),
         Box::new(|| inspected(&before.inspection, &after.inspection)),
+        Box::new(|| wiring_checked(before, after)),
     ];
     kinds.into_iter().filter_map(|kind| kind())
 }
@@ -306,7 +318,56 @@ fn signs<'a>(before: &'a Project, after: &'a Project, touched: &'a Touched, own:
 fn policy(before: &Project, after: &Project) -> Option<Sign> {
     let (was, is) = (before.check_settings.agents, after.check_settings.agents);
     let reason = tr("What programs may change of the check settings is set by a person: in the check settings of the editor");
-    if was == is { None } else { sign(reason, vec![format!("set_agent_check_policy: {} › {}", was.key(), is.key())]) }
+    let mut what = Vec::new();
+    if was != is {
+        what.push(format!("set_agent_check_policy: {} › {}", was.key(), is.key()));
+    }
+    let (was, is) = (before.check_settings.person_checks_wiring, after.check_settings.person_checks_wiring);
+    if was != is {
+        what.push(format!("set_wiring_check_policy: agents={} › agents={}", !was, !is));
+    }
+    if what.is_empty() { None } else { sign(reason, what) }
+}
+
+/// The marks of `of` whose verdict is not one of `other`: given, changed or taken back. The mark of a renamed device
+/// keeps its verdict.
+fn verdicts_only_in<'a>(of: &'a [WiringMark], other: &[WiringMark]) -> Vec<(usize, &'a WiringMark, &'a WireCheck)> {
+    let ends = |a: &WiringMark, b: &WiringMark| (a.from == b.from && a.to == b.to) || (a.from == b.to && a.to == b.from);
+    let renamed = |m: &WiringMark| {
+        let same = |o: &WiringMark| WiringMark { from: m.from.clone(), to: m.to.clone(), ..o.clone() } == *m;
+        !other.iter().any(|o| ends(o, m)) && other.iter().any(|o| same(o) && !of.iter().any(|n| ends(n, o)))
+    };
+    let kept = |m: &WiringMark| other.iter().any(|o| ends(o, m) && o.check == m.check) || renamed(m);
+    of.iter().enumerate().filter_map(|(i, m)| Some((i, m, m.check.as_ref()?))).filter(|(_, m, _)| !kept(m)).collect()
+}
+
+/// Verdicts on wires, where the project leaves them to a person.
+fn wiring_checked(before: &Project, after: &Project) -> Option<Sign> {
+    let (was, is) = (&before.wiring_marks, &after.wiring_marks);
+    if !before.check_settings.person_checks_wiring || was == is {
+        return None;
+    }
+    let line = |m: &WiringMark| tr_fmt!("Check of the wire {} – {}", m.from, m.to);
+    let mut what: Vec<String> = verdicts_only_in(is, was).into_iter().map(|(_, m, _)| line(m)).collect();
+    what.extend(verdicts_only_in(was, is).into_iter().map(|(_, m, _)| line(m)).filter(|w| !what.contains(w)).collect::<Vec<_>>());
+    if what.is_empty() {
+        return None;
+    }
+    sign(tr("Whether a wired wire is correct is left to a person by the check settings of this project: in the wiring assistant of the editor"), what)
+}
+
+/// Puts the name `by` and the date on the verdicts on wires the step gave.
+fn name_checks(before: &Project, after: &mut Project, ops: &mut Vec<Op>, by: &str, date: &str) {
+    let given: Vec<usize> = verdicts_only_in(&after.wiring_marks, &before.wiring_marks).into_iter().map(|(i, ..)| i).collect();
+    let old = after.wiring_marks.clone();
+    for i in given {
+        if let Some(c) = &mut after.wiring_marks[i].check {
+            (c.by, c.date) = (by.to_string(), date.to_string());
+        }
+    }
+    if old != after.wiring_marks {
+        ops.push(Op::Typed(TypedOp::set_field(FieldValue::wiring_marks(old), FieldValue::wiring_marks(after.wiring_marks.clone()))));
+    }
 }
 
 /// The step `ops` takes a branch or the journal over: refused for a program when it brings a sign-off, whoever signed it
@@ -356,6 +417,7 @@ pub fn moved(prj: &Project, ops: &[Op], own: bool) -> Option<String> {
         standards: prj.standards.clone(),
         library_ids: prj.library_ids.clone(),
         subprojects: prj.subprojects.clone(),
+        wiring_marks: prj.wiring_marks.clone(),
         ..Project::default()
     };
     let mut after = before.clone();
@@ -429,6 +491,30 @@ fn unlocked(before: &Project, after: &Project, touched: &Touched) -> Option<Sign
     }
     let names = after.pages.iter().filter(|p| pages.contains(&p.id)).map(|p| tr_fmt!("Unlock page {}", p.name)).collect();
     sign(tr("Released pages are unlocked by a person, or by starting the next revision"), names)
+}
+
+/// Pages completed for a revision, or their data changed, and the watermark of the others switched off.
+fn page_revisions(before: &Project, after: &Project, touched: &Touched, own: bool) -> Option<Sign> {
+    let mut what = Vec::new();
+    if before.revision_marking.drafts && !after.revision_marking.drafts {
+        what.push(tr("Switch the watermark of draft pages off").to_string());
+    }
+    let (was, is) = (&before.revision_marking.deleted, &after.revision_marking.deleted);
+    if was != is {
+        let new: Vec<_> = is.iter().filter(|d| !was.contains(d)).map(|d| tr_fmt!("Reason for the deleted page {}: {}", d.name, d.reason)).collect();
+        what.extend(if new.is_empty() { vec![tr("Change the list of deleted pages").to_string()] } else { new });
+    }
+    if touched.pages_replaced || !touched.completed.is_empty() {
+        let was: BTreeMap<u64, &[crate::revision::PageRevision]> = before.pages.iter().map(|p| (p.id, p.revision_data.as_slice())).collect();
+        // A page a program adds may bring data, but none that makes it a completed one.
+        let differs = |p: &Page| match was.get(&p.id) {
+            Some(w) => *w != p.revision_data.as_slice(),
+            None => !own && crate::revision::pages::carries_completion(p),
+        };
+        let changed = after.pages.iter().filter(|p| (touched.pages_replaced || touched.completed.contains(&p.id)) && differs(p));
+        what.extend(changed.map(|p| tr_fmt!("Complete page {} for revision {}", p.name, p.revision_data.last().map_or("", |r| r.index.as_str()))));
+    }
+    if what.is_empty() { None } else { sign(tr("Pages are completed for a revision by a person: in the Revisions pane of the editor"), what) }
 }
 
 fn unprotected(before: &Project, after: &Project) -> Option<Sign> {
