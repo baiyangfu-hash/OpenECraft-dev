@@ -122,6 +122,7 @@ Ampere	Amper
 Ampere-hour meter	Contor de amperi-oră
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Un ID al clientului {}, care nu are fișierul {} ({} ID-uri ale acestui client în fișiere)
 An address expected instead of {}	Se așteaptă o adresă în loc de {}
+An enclosure named {} already exists	Există deja un dulap cu numele {}
 An enclosure or panel item shows a tag other than the name of its device	O carcasă sau un element de tablou afișează un identificator diferit de numele dispozitivului său
 An escape route has at least two points	O cale de evacuare are cel puțin două puncte
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	O cale de evacuare are între {} și {} mm lățime; una mai lată este o zonă anti-panică sau mai multe căi
@@ -231,6 +232,7 @@ Buzzer	Buzer
 Buzzer BZ (JIS)	Buzer BZ (JIS)
 By cross-section (thickest first)	După secțiune (întâi cele mai groase)
 By device	După dispozitiv
+By device tag	După marcajul aparatului
 By position (top left first)	După poziție (întâi stânga sus)
 By wire number	După numărul conductorului
 CH (Switzerland)	CH (Elveția)
@@ -348,6 +350,7 @@ Colour of highlighted objects	Culoarea obiectelor evidențiate
 Colour of new objects being placed	Culoarea obiectelor noi în curs de plasare
 Colour of selected objects	Culoarea obiectelor selectate
 Column Segment is missing	Lipsește coloana Segment
+Column by column	Coloană cu coloană
 Column of the main function	Coloana funcției principale
 Column {} cannot be changed	Coloana {} nu poate fi modificată
 Commercial kitchen	Bucătărie profesională
@@ -594,11 +597,13 @@ Door leaf {} (front view)	Canatul {} (vedere frontală)
 Double socket outlet with PE	Priză dublă cu PE
 Downstream	Aval
 Downward shift of the connection point designations	Deplasarea denumirilor punctelor de conexiune în jos
+Downwards	În jos
 Drag chain	Lanț portcablu
 Drawing number	Număr desen
 Drill	Burghiu
 Drilling	Găurire
 Drilling and milling centre	Centru de găurire și frezare
+Drilling data	Date de găurire
 Drive type	Tip de transmisie
 Driven by	Antrenat de
 Driven machine	Mașină antrenată
@@ -1918,6 +1923,7 @@ Round punch	Poanson rotund
 Route {}	Traseu {}
 Route {} has no control point {}	Traseul {} nu are punctul de trecere {}
 Routing list (3D)	Listă de pozare (3D)
+Row by row	Rând cu rând
 Row {} not found	Rândul {} nu a fost găsit
 Row {}: no job	Rândul {}: nicio comandă de lucru
 Row {}: unknown status {}	Rândul {}: stare necunoscută {}
@@ -2464,6 +2470,8 @@ Timer relay coil, on-delay	Bobină releu de timp, temporizare la anclanșare
 Title block {} comes from standard {}, further down the list than {}	Cartușul {} provine din standardul {}, mai jos în listă decât {}
 Title blocks and report forms	Cartușe și formulare de raport
 To order	De comandat
+To the left	Spre stânga
+To the right	Spre dreapta
 Tonne	Tonă
 Total length (m)	Lungime totală (m)
 Total length (mm)	Lungime totală (mm)
@@ -2553,6 +2561,7 @@ Unknown variable {}	Variabilă necunoscută {}
 Unused connection points	Puncte de conexiune neutilizate
 Upper limit of the setting range	Limita superioară a domeniului de reglaj
 Upstream	Amonte
+Upwards	În sus
 User defined	Definit de utilizator
 User symbols	Simboluri ale utilizatorului
 Utilisation (%)	Grad de utilizare (%)
@@ -2995,6 +3004,7 @@ yellow	galben
 {}: mounting planes {} and {} run into each other	{}: planurile de montaj {} și {} se intersectează
 {}: mounting problem {}: {}	{}: problemă de montaj {}: {}
 {}: no consumption data for {}	{}: nu există date de consum pentru {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: fără date de găurire, găurile sau decupajele pe {} sunt presupuse: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: niciun articol de punte pentru puntea {} (date tehnice Jumper ale articolului de bornă)
 {}: no light	{}: fără lumină
 {}: no part assigned	{}: niciun articol atribuit

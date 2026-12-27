@@ -186,6 +186,7 @@ Ampere	Ampeeri
 Ampere-hour meter	Ampeerituntimittari
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Asiakkaan {} tunnus, jolla ei ole tiedostoa {} (tämän asiakkaan tunnuksia tiedostoissa: {} kpl)
 An address expected instead of {}	Odotetaan osoitetta eikä {}
+An enclosure named {} already exists	Kotelo nimeltä {} on jo olemassa
 An enclosure or panel item shows a tag other than the name of its device	Kotelo tai asennusosa näyttää muun tunnuksen kuin laitteensa nimen
 An escape route has at least two points	Poistumisreitillä on vähintään kaksi pistettä
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Poistumisreitin leveys on {}–{} mm; leveämpi on avoin alue tai useita reittejä
@@ -334,6 +335,7 @@ Buzzer	Summeri
 Buzzer BZ (JIS)	Summeri BZ (JIS)
 By cross-section (thickest first)	Poikkipinta-alan mukaan (paksuin ensin)
 By device	Laitteen mukaan
+By device tag	Laitetunnuksen mukaan
 By position (top left first)	Paikan mukaan (vasen ylä ensin)
 By wire number	Johtonumeron mukaan
 B{}: {}° down, R {} mm, at {} mm	B{}: {}° alas, R {} mm, kohdassa {} mm
@@ -478,6 +480,7 @@ Colour of highlighted objects	Korostettujen objektien väri
 Colour of new objects being placed	Sijoitettavien uusien objektien väri
 Colour of selected objects	Valittujen objektien väri
 Column Segment is missing	Sarake Segment puuttuu
+Column by column	Sarake sarakkeelta
 Column of the main function	Päätoiminnon sarake
 Column {} cannot be changed	Saraketta {} ei voi muuttaa
 Comment {}	Kommentti {}
@@ -762,11 +765,13 @@ Doors and windows go into walls	Ovet ja ikkunat sijoitetaan seiniin
 Double socket outlet with PE	Maadoitettu 2-osainen pistorasia
 Downstream	Jälkeinen
 Downward shift of the connection point designations	Liitäntäpisteiden merkintöjen siirto alaspäin
+Downwards	Alaspäin
 Drag chain	Kaapelinvetoketju
 Drawing number	Piirustusnumero
 Drill	Pora
 Drilling	Poraus
 Drilling and milling centre	Pora- ja jyrsinkeskus
+Drilling data	Poraustiedot
 Drive type	Käytön tyyppi
 Driven by	Käyttävä laite
 Driven machine	Käytettävä kone
@@ -2357,6 +2362,7 @@ Route {}	Reitti {}
 Route {} has no control point {}	Reitillä {} ei ole ohjauspistettä {}
 Routing cables and pipes in 3D	Reititetään kaapeleita ja putkia 3D-tilassa
 Routing list (3D)	Reititysluettelo (3D)
+Row by row	Rivi riviltä
 Row {} not found	Riviä {} ei löytynyt
 Row {}: no job	Rivi {}: ei työtä
 Row {}: unknown status {}	Rivi {}: tuntematon tila {}
@@ -3079,6 +3085,8 @@ Timer relay coil, on-delay	Aikareleen kela, vetoviive
 Title block {} comes from standard {}, further down the list than {}	Nimiö {} tulee standardista {}, listassa alempana kuin {}
 Title blocks and report forms	Nimiöt ja raporttilomakkeet
 To order	Tilattava
+To the left	Vasemmalle
+To the right	Oikealle
 Tonne	Tonni
 Too warm: {}	Liian lämmin: {}
 Total length (m)	Kokonaispituus (m)
@@ -3193,6 +3201,7 @@ Unterminated symbol record	Päättämätön symbolitietue
 Unused connection points	Käyttämättömät liitäntäpisteet
 Upper limit of the setting range	Asettelualueen yläraja
 Upstream	Edeltävä
+Upwards	Ylöspäin
 Use drawn wire targets	Käytä piirrettyjä johdinkohteita
 User defined	Käyttäjän määrittämä
 User symbols	Käyttäjän symbolit
@@ -3837,6 +3846,7 @@ yellow	keltainen
 {}: mounting problem {}: {}	{}: asennusongelma {}: {}
 {}: neither a rated short-time withstand current (Icw) nor a rated conditional short-circuit current (Icc) is declared	{}: lyhytaikaista mitoituskestovirtaa (Icw) eikä ehdollista mitoitusoikosulkuvirtaa (Icc) ole ilmoitettu
 {}: no consumption data for {}	{}: ei kulutustietoja kohteelle {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: ei poraustietoja, reiät tai aukot pinnalla {} ovat oletettuja: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: sillalle {} ei ole siltaosaa (riviliitinosan tekninen tieto Jumper)
 {}: no light	{}: ei valoa
 {}: no part assigned	{}: osaa ei ole määritetty

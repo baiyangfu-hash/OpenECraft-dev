@@ -324,6 +324,7 @@ Diameter of the rod, mm (default 16)	Diâmetro da haste, mm (padrão 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Direção da haste: left, right, up ou down (padrão: conforme os fios no local)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Direção do olhar em graus, no sentido horário na planta: 0 olha ao longo de x
 Distance between power and signal or fluid in mm	Distância entre potência e sinal ou fluido em mm
+Distance downwards in mm	Distância para baixo em mm
 Distance from devices, rails and busbars in mm	Distância de dispositivos, trilhos e barramentos em mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Distância entre fileiras num telhado plano ou no solo em mm (0: sem sombra no inverno)
 Distance from the face in mm (rails: standoff height)	Distância da face em mm (trilhos: altura do espaçador)
@@ -334,6 +335,7 @@ Distance of devices to cable ducts	Distância dos dispositivos às canaletas
 Distance of devices to the plate edge	Distância dos dispositivos à borda da placa
 Distance of the border from the paper edge in mm	Distância da moldura até a borda do papel em mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Distância dos pontos do cálculo em mm; 0: conforme o tamanho da sala
+Distance to the right in mm	Distância para a direita em mm
 Distribute vertically (default horizontally)	Distribuir verticalmente (padrão: horizontalmente)
 Distributes symbols, texts and graphics evenly between the first and the last one	Distribui símbolos, textos e gráficos uniformemente entre o primeiro e o último
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Fator de simultaneidade das cargas (0: IEC 61439-1, tabela 101)
@@ -1803,5 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {}: part {} is discontinued, successor {}	{}: a peça {} foi descontinuada, sucessora {}
 {}: the program to run is missing	{}: o programa a executar está ausente
 {}: {} is too large	{}: {} é grande demais
-Distance to the right in mm	Distância para a direita em mm
-Distance downwards in mm	Distância para baixo em mm

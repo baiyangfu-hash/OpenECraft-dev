@@ -808,6 +808,8 @@ Devices in the box: {}	框内设备：{}
 Devices of a channel	通道的设备
 Devices of the second channel; empty = like the first	第二通道的设备；留空 = 与第一通道相同
 Devices placed on the page get its structure; their tags are shown without it.	放置在页上的设备将获得该页的结构；其标识符显示时不含该结构。
+Devices placed: {}	已放置设备：{}
+Devices placed: {}, no room here for {}	已放置设备：{}，此处放不下 {} 个
 Devices to place	待放置的设备
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	主功能位于框内的设备采用此处设置的标识符；空的结构部分继承自页或外围的框。
 Devices, connections and terminals: filter, fill, find and replace, CSV	设备、连接和端子：筛选、填充、查找和替换、CSV
@@ -1253,6 +1255,7 @@ Holders on the roof	屋顶上的支架
 Holders on the walls	墙上的支架
 Holds the time of the simulation; devices can still be operated	挂起仿真时间；仍可操作设备
 Hole to sheet edge	孔到板边距离
+Holes and cutouts by machine	由机器加工孔和开孔
 Home	开始
 Hook distance	挂钩间距
 Horizontal	水平
@@ -1390,6 +1393,7 @@ Items copied: {}	已复制的元素：{}
 Items copied: {} (devices left out: {}, a device is placed once)	已复制的元素：{}（省略的设备：{}，设备只放置一次）
 Items cut: {}	已剪切的元素：{}
 Items cut: {} (devices back to the devices to place: {})	已剪切的元素：{}（回到待放置设备中的设备：{}）
+Items numbered: {}	已编号的项目：{}
 Items on the layer	图层上的元素
 Items pasted: {}	已粘贴的元素：{}
 Items with an anchor keep it; the others are inserted relative to the click.	带锚定的元素保留其锚定；其他元素相对于单击位置插入。
@@ -1467,6 +1471,8 @@ Left button	左键
 Left edges	左边缘
 Left leaf	左门扇
 Left out when it is empty in every row	若在每一行中均为空则省略
+Legend number	图例编号
+Legend numbers	图例编号
 Legend plates (door devices)	铭牌（柜门设备）
 Length from the node to the device	节点到设备的长度
 Length inside an enclosure	机柜内长度
@@ -1544,6 +1550,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	灯�
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	灯具：{} ({} × {})，平均 {} lx，均匀度 {}
 Luminance of the background	背景亮度
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	此灯具在应急运行时使用自带应急装置给出的光通量，不论其部件如何规定；0：按其部件的规定
+Machining	加工
 Macro boxes	宏边框
 Macro boxes ({})	宏边框 ({})
 Macro saved to the library	宏已保存到库
@@ -1623,6 +1630,7 @@ Mounted on	安装在
 Mounting assistant: the panel items in mounting order with their place and part	安装助手：按安装顺序列出布局元件及其位置和部件
 Mounting clearance side by side; parts add theirs (Clearance left / right)	并排安装间距；部件可添加各自的间距 (Clearance left / right)
 Mounting height: {}	安装高度：{}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	安装布局 – 拖动设备、导轨和线槽可在机柜中移动它们；双击显示属性
 Mounting planes	安装平面
 Mounting plate: {} holes, {} cutouts	安装板：{} 个孔，{} 个开孔
 Mounting system	安装系统
@@ -1862,6 +1870,7 @@ Number cores	为芯线编号
 Number devices	为设备编号
 Number of points	点数
 Number prefix	编号前缀
+Number the legend	为图例编号
 Number wires	为导线编号
 Numbering	编号
 Numbers removed from {} wires	已移除 {} 条导线的编号
@@ -2120,6 +2129,7 @@ Place in the site plan	在总平面图中放置
 Place text	放置文本
 Place the georeferenced point everything is measured from	放置用于测量一切的地理参考点
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	在总平面图中放置设施的地理参考点；其坐标在建筑窗格中输入，所有点都从它测量
+Place {} devices in a row	成排放置 {} 个设备
 Placed	已放置
 Placed by hand	手动放置
 Placed by hand; choosing a side places them anew.	已手动放置；选择一侧会重新放置它们。
@@ -2135,8 +2145,10 @@ Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {ro
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	占位符: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	放置方案
 Places	位置数
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	一次放置列表中的所有设备，每个紧挨前一个。在列表中 Ctrl+单击或 Shift+单击可选择其中一些。
 Placing symbols	放置符号
 Placing {}	正在放置 {}
+Placing {} devices in a row	正在成排放置 {} 个设备
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	在单线图中规划设备，生成原理图并保持两者同步
 Plant layout	工厂布局
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	工厂布局、布线网络、现场电缆规划、等电位联结和电缆附件
@@ -2327,6 +2339,7 @@ Remove the folder from the database	从数据库中删除该文件夹
 Remove the language (its translations stay in the dictionary)	移除该语言（其翻译保留在词典中）
 Remove the macro box (its items stay)	删除宏边框（其元素保留）
 Remove the mounting plane with everything mounted on it	删除该安装平面及其上安装的所有内容
+Remove the numbers	删除编号
 Remove the value	删除值
 Remove the {} messages no longer reported	删除 {} 条不再报告的消息
 Remove unused	移除未使用的
@@ -2486,6 +2499,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	经过 {} 个点
 SVG drawing	SVG 图纸
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	ISO 13849-1 的安全功能：每个子系统（输入、逻辑、输出）及一个通道的设备、其类别、诊断覆盖率和每年操作次数。设备按其部件的 PL / PFHd、MTTFd 或 B10d 计入。
+Same number for the same part	相同部件使用相同编号
 Save a selection under this name with another variant to add one.	以此名称和另一个变体保存所选内容即可添加变体。
 Save access	保存访问权限
 Save and release	保存并释放
@@ -2788,6 +2802,7 @@ Start again when the page structure changes	页结构更改时重新开始
 Start at	起始值
 Start byte	起始字节
 Start of a move: Keep connections the other way round	开始移动时：保持连接反向
+Start value	起始值
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	从初始状态启动项目的仿真，再次单击则结束仿真；仿真运行期间无法编辑页
 Station	站
 Stations and racks	站和机架
@@ -3463,6 +3478,7 @@ changed in the library	已在库中更改
 computed	计算值
 connection point	连接点
 connection point (generated)	连接点（生成）
+counted	自动计数
 current	最新
 description	说明
 device centre	设备中心
@@ -3859,29 +3875,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 管材 / 管道列表
 🔎 Data portal	🔎 数据门户
 🗄 Parts database	🗄 部件数据库
-Machining	加工
-Holes and cutouts by machine	由机器加工孔和开孔
-Drilling data	钻孔数据
-{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}：无钻孔数据，{} 上的孔或开孔为假定值：{}
-Legend numbers	图例编号
-Legend number	图例编号
-counted	自动计数
-Start value	起始值
-Row by row	逐行
-Column by column	逐列
-By device tag	按设备标识
-Same number for the same part	相同部件使用相同编号
-Number the legend	为图例编号
-Items numbered: {}	已编号的项目：{}
-Remove the numbers	删除编号
-Placing {} devices in a row	正在成排放置 {} 个设备
-Place {} devices in a row	成排放置 {} 个设备
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	一次放置列表中的所有设备，每个紧挨前一个。在列表中 Ctrl+单击或 Shift+单击可选择其中一些。
-Devices placed: {}	已放置设备：{}
-Devices placed: {}, no room here for {}	已放置设备：{}，此处放不下 {} 个
-To the right	向右
-To the left	向左
-Downwards	向下
-Upwards	向上
-An enclosure named {} already exists	名为 {} 的机柜已存在
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	安装布局 – 拖动设备、导轨和线槽可在机柜中移动它们；双击显示属性

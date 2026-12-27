@@ -324,6 +324,7 @@ Diameter of the rod, mm (default 16)	Diametrul tijei, mm (implicit 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Direcția tijei: left, right, up sau down (implicit: după firele de acolo)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Direcția privirii în grade, în sens orar pe plan: 0 privește de-a lungul lui x
 Distance between power and signal or fluid in mm	Distanța dintre putere și semnal sau fluid în mm
+Distance downwards in mm	Distanța în jos în mm
 Distance from devices, rails and busbars in mm	Distanța față de dispozitive, șine și bare colectoare în mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Distanța dintre rânduri pe un acoperiș plat sau la sol în mm (0: fără umbră iarna)
 Distance from the face in mm (rails: standoff height)	Distanța de la față în mm (șine: înălțimea distanțierului)
@@ -334,6 +335,7 @@ Distance of devices to cable ducts	Distanța dispozitivelor față de canalele d
 Distance of devices to the plate edge	Distanța dispozitivelor față de marginea plăcii
 Distance of the border from the paper edge in mm	Distanța chenarului față de marginea hârtiei în mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Distanța dintre punctele calculului în mm; 0: după dimensiunea încăperii
+Distance to the right in mm	Distanța spre dreapta în mm
 Distribute vertically (default horizontally)	Distribuire verticală (implicit orizontală)
 Distributes symbols, texts and graphics evenly between the first and the last one	Distribuie simbolurile, textele și grafica uniform între primul și ultimul
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Factorul de simultaneitate al consumatorilor (0: IEC 61439-1, tabelul 101)
@@ -1803,5 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {}: part {} is discontinued, successor {}	{}: articolul {} este scos din fabricație, succesor {}
 {}: the program to run is missing	{}: lipsește programul de executat
 {}: {} is too large	{}: {} este prea mare
-Distance to the right in mm	Distanța spre dreapta în mm
-Distance downwards in mm	Distanța în jos în mm

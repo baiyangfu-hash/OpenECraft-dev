@@ -324,6 +324,7 @@ Diameter of the rod, mm (default 16)	Diameter van de staaf, mm (standaard 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Richting van de steel: left, right, up of down (standaard: volgens de draden daar)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Kijkrichting in graden, rechtsom op de plattegrond: 0 kijkt langs x
 Distance between power and signal or fluid in mm	Afstand tussen vermogen en signaal of fluïdum in mm
+Distance downwards in mm	Afstand naar beneden in mm
 Distance from devices, rails and busbars in mm	Afstand tot apparaten, rails en stroomrails in mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Afstand van rij tot rij op een plat dak of vrijstaand in mm (0: in de winter schaduwvrij)
 Distance from the face in mm (rails: standoff height)	Afstand tot het vlak in mm (rails: afstandshoogte)
@@ -334,6 +335,7 @@ Distance of devices to cable ducts	Afstand van apparaten tot kabelgoten
 Distance of devices to the plate edge	Afstand van apparaten tot de plaatrand
 Distance of the border from the paper edge in mm	Afstand van de rand tot de papierrand in mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Afstand van de punten van de berekening in mm; 0: naar de grootte van de ruimte
+Distance to the right in mm	Afstand naar rechts in mm
 Distribute vertically (default horizontally)	Verticaal verdelen (standaard horizontaal)
 Distributes symbols, texts and graphics evenly between the first and the last one	Verdeelt symbolen, teksten en grafiek gelijkmatig tussen de eerste en de laatste
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Gelijktijdigheidsfactor van de belastingen (0: IEC 61439-1, tabel 101)
@@ -1803,5 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {}: part {} is discontinued, successor {}	{}: artikel {} is niet meer leverbaar, opvolger {}
 {}: the program to run is missing	{}: het uit te voeren programma ontbreekt
 {}: {} is too large	{}: {} is te groot
-Distance to the right in mm	Afstand naar rechts in mm
-Distance downwards in mm	Afstand naar beneden in mm

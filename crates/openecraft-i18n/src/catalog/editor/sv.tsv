@@ -833,6 +833,8 @@ Devices of a channel	Apparater i en kanal
 Devices of the second channel; empty = like the first	Apparater i den andra kanalen; tomt = som den första
 Devices of {}	Enheter för {}
 Devices placed on the page get its structure; their tags are shown without it.	Apparater som placeras på sidan får dess struktur; deras beteckningar visas utan den.
+Devices placed: {}	Placerade apparater: {}
+Devices placed: {}, no room here for {}	Placerade apparater: {}, ingen plats här för {}
 Devices to place	Apparater att placera
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Apparater vars huvudfunktion ligger i rutan får beteckningarna som anges här; tomma aspekter ärvs från sidan eller en omgivande ruta.
 Devices, connections and terminals: filter, fill, find and replace, CSV	Apparater, förbindelser och plintar: filtrera, fyll, sök och ersätt, CSV
@@ -1287,6 +1289,7 @@ Holders on the roof	Hållare på taket
 Holders on the walls	Hållare på väggarna
 Holds the time of the simulation; devices can still be operated	Stoppar simuleringens tid; apparater kan fortfarande manövreras
 Hole to sheet edge	Hål till plåtkant
+Holes and cutouts by machine	Hål och urtag med maskin
 Home	Start
 Hook distance	Krokavstånd
 Horizontal	Horisontell
@@ -1429,6 +1432,7 @@ Items copied: {}	Kopierade element: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopierade element: {} (utelämnade apparater: {}, en apparat placeras bara en gång)
 Items cut: {}	Urklippta element: {}
 Items cut: {} (devices back to the devices to place: {})	Urklippta element: {} (apparater tillbaka bland apparater att placera: {})
+Items numbered: {}	Numrerade element: {}
 Items on the layer	Objekt på lagret
 Items pasted: {}	Inklistrade element: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Objekt med förankring behåller den; de övriga infogas relativt klicket.
@@ -1510,6 +1514,8 @@ Left button	Vänster knapp
 Left edges	Vänsterkanter
 Left leaf	Vänster blad
 Left out when it is empty in every row	Utelämnas när den är tom i varje rad
+Legend number	Förklaringsnummer
+Legend numbers	Förklaringsnummer
 Legend plates (door devices)	Märkskyltar (dörrapparater)
 Length from the node to the device	Längd från noden till apparaten
 Length inside an enclosure	Längd inne i en kapsling
@@ -1591,6 +1597,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Armat
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Armaturer: {} ({} × {}), {} lx i medel, jämnhet {}
 Luminance of the background	Bakgrundens luminans
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Ljusflöde som denna armatur ger vid nöddrift med en egen nödljusenhet, oavsett vad dess artikel anger; 0: som dess artikel anger
+Machining	Bearbetning
 Macro boxes	Makrorutor
 Macro boxes ({})	Makrorutor ({})
 Macro saved to the library	Makrot sparat i biblioteket
@@ -1670,6 +1677,7 @@ Mounted on	Monterad på
 Mounting assistant: the panel items in mounting order with their place and part	Monteringsassistent: skåplayoutens objekt i monteringsordning med deras plats och artikel
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Monteringsavstånd sida vid sida; artiklar lägger till sitt eget (Clearance left / right)
 Mounting height: {}	Monteringshöjd: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Monteringslayout – dra apparater, skenor och kanaler för att flytta dem i skåpet; dubbelklicka för egenskaperna
 Mounting planes	Monteringsplan
 Mounting plate: {} holes, {} cutouts	Monteringsplåt: {} hål, {} urtag
 Mounting system	Monteringssystem
@@ -1920,6 +1928,7 @@ Number cores	Numrera ledare
 Number devices	Numrera apparater
 Number of points	Antal punkter
 Number prefix	Nummerprefix
+Number the legend	Numrera förklaringen
 Number wires	Numrera ledningar
 Number within the section if the target is in the same section	Nummer inom avsnittet om målet ligger i samma avsnitt
 Numbering	Numrering
@@ -2185,6 +2194,7 @@ Place in the site plan	Placera i situationsplanen
 Place text	Placera text
 Place the georeferenced point everything is measured from	Placera den georefererade punkten som allt mäts från
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Placera anläggningens georefererade punkt i situationsplanen; dess koordinater anges i panelen Byggnader, varje punkt mäts sedan från den
+Place {} devices in a row	Placera {} apparater i rad
 Placed	Placerad
 Placed by hand	Placerad manuellt
 Placed by hand; choosing a side places them anew.	Placerade manuellt; att välja en sida placerar dem på nytt.
@@ -2201,8 +2211,10 @@ Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	
 Placement schemes	Placeringsscheman
 Placements: {} of {} checked	Placeringar: {} av {} markerade
 Places	Platser
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Placerar alla apparater i listan på en gång, var och en bredvid den föregående. Ctrl+klick eller Skift+klick i listan väljer några av dem.
 Placing symbols	Placera symboler
 Placing {}	Placerar {}
+Placing {} devices in a row	Placerar {} apparater i rad
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planera apparater i enlinjeschemat, generera kretsschemat och håll båda synkroniserade
 Plant layout	Anläggningslayout
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Anläggningslayout, kabelvägsnät, fältkabelplanering, potentialutjämning och kabeltillbehör
@@ -2403,6 +2415,7 @@ Remove the folder from the database	Ta bort mappen från databasen
 Remove the language (its translations stay in the dictionary)	Ta bort språket (dess översättningar finns kvar i ordlistan)
 Remove the macro box (its items stay)	Ta bort makrorutan (dess objekt behålls)
 Remove the mounting plane with everything mounted on it	Ta bort monteringsplanet med allt som är monterat på det
+Remove the numbers	Ta bort numren
 Remove the value	Ta bort värdet
 Remove the {} messages no longer reported	Ta bort de {} meddelanden som inte längre rapporteras
 Remove unused	Ta bort oanvända
@@ -2566,6 +2579,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	Går genom {} punkter
 SVG drawing	SVG-ritning
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Säkerhetsfunktioner enligt ISO 13849-1: varje delsystem (ingång, logik, utgång) med apparaterna i en kanal, dess kategori, diagnostisk täckning och antal manövrer per år. Apparater räknas med PL / PFHd, MTTFd eller B10d för sina artiklar.
+Same number for the same part	Samma nummer för samma artikel
 Save a selection under this name with another variant to add one.	Spara en markering under det här namnet med en annan variant för att lägga till en.
 Save access	Spara åtkomst
 Save and release	Spara och lås upp
@@ -2881,6 +2895,7 @@ Start byte	Startbyte
 Start of a move: Keep connections the other way round	Början av en flytt: Behåll anslutningar omvänt
 Start of the arc	Bågens början
 Start point	Startpunkt
+Start value	Startvärde
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Startar simuleringen av projektet i vila, en gång till avslutar den; medan simuleringen pågår kan sidorna inte redigeras
 Station	Station
 Stations and racks	Stationer och rack
@@ -3577,6 +3592,7 @@ changed in the library	ändrat i biblioteket
 computed	beräknad
 connection point	anslutningspunkt
 connection point (generated)	anslutningspunkt (genererad)
+counted	räknat
 current	aktuellt
 description	beskrivning
 device centre	apparatens mitt
@@ -3987,29 +4003,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Rör- / slanglista
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabas
-Machining	Bearbetning
-Holes and cutouts by machine	Hål och urtag med maskin
-Drilling data	Borrdata
-{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: inga borrdata, hål eller urtag på {} är antagna: {}
-Legend numbers	Förklaringsnummer
-Legend number	Förklaringsnummer
-counted	räknat
-Start value	Startvärde
-Row by row	Rad för rad
-Column by column	Kolumn för kolumn
-By device tag	Efter apparatbeteckning
-Same number for the same part	Samma nummer för samma artikel
-Number the legend	Numrera förklaringen
-Items numbered: {}	Numrerade element: {}
-Remove the numbers	Ta bort numren
-Placing {} devices in a row	Placerar {} apparater i rad
-Place {} devices in a row	Placera {} apparater i rad
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Placerar alla apparater i listan på en gång, var och en bredvid den föregående. Ctrl+klick eller Skift+klick i listan väljer några av dem.
-Devices placed: {}	Placerade apparater: {}
-Devices placed: {}, no room here for {}	Placerade apparater: {}, ingen plats här för {}
-To the right	Åt höger
-To the left	Åt vänster
-Downwards	Nedåt
-Upwards	Uppåt
-An enclosure named {} already exists	Ett skåp med namnet {} finns redan
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Monteringslayout – dra apparater, skenor och kanaler för att flytta dem i skåpet; dubbelklicka för egenskaperna
