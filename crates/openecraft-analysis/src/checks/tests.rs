@@ -581,6 +581,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
             v
         }
         "tag_adoption" => openecraft_core::adoption::problems(prj),
+        "tag_syntax" => openecraft_core::tag_syntax::problems(prj),
         "wires" => check_wires(prj, &an.netlist, &an.open, &an.connections),
         "terminal_strips_and_plc" => check_strips_and_plc(prj, &an.netlist),
         "letter_codes" => openecraft_core::letter_codes::problems(prj),
@@ -703,6 +704,8 @@ fn odd_demo() -> Project {
     odd.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:odd".into(), name: "Odd".into(), inputs: vec![input], ..Default::default() });
     let id = odd.new_id();
     odd.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: "user:odd".into(), pos: openecraft_core::geom::P { x: 180.0, y: 200.0 }, ..Default::default() });
+    // No tag has digits for letters.
+    openecraft_core::settings::set(&mut odd, openecraft_core::tag_syntax::LETTERS, "Digits only").expect("a setting");
     // Two phases exchanged at a motor.
     odd.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.tag == "-M1").expect("the motor -M1").pins.swap(0, 1);
     with_a_missing_required_accessory(&mut odd);
