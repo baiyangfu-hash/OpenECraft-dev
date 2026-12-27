@@ -12,7 +12,7 @@ fn a_plug_without_a_placed_pin_is_deleted_from_the_pane() {
     }
     let ctx = egui::Context::default();
     let mut st = PlugsUi::default();
-    let out = click(&ctx, "Delete", egui::Modifiers::NONE, &mut |ui| plugs_pane(&mut session, &plugins, &mut st, ui));
+    let out = click(&ctx, "Delete", egui::Modifiers::NONE, &mut |ui| plugs_pane(&mut session, &plugins, &mut st, &[], ui));
     assert_eq!(out, PlugsOut::default());
     assert!(plugs::plug_tags(&session.prj).is_empty() && !session.prj.devices.contains_key("-X100"));
     session.undo();
