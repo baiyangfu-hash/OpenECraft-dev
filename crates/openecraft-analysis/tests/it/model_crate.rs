@@ -1,5 +1,6 @@
 //! Tests of `openecraft-model` that need the rest of core (the sample project, edits, the analysis).
 
+mod automatic_text;
 mod block_format;
 mod changes;
 mod document;
@@ -21,6 +22,7 @@ mod names;
 mod options;
 mod parts;
 mod properties;
+mod property_gallery;
 pub(crate) mod props;
 mod props_layout;
 mod sections;
