@@ -782,7 +782,7 @@ pub fn draw_layout(d: &mut dyn Draw, layout: &FormLayout, t: &crate::model::repo
     let bounds = items_bounds(&layout.row);
     let mut at = o + layout.first_row;
     // The total row and the carried sums come after the rows of the page.
-    let total = (!t.totals.is_empty()).then(|| (&t.totals, RowMark { kind: RowKind::Sum, level: 0 }));
+    let total = (!t.totals.is_empty()).then_some((&t.totals, RowMark { kind: RowKind::Sum, level: 0 }));
     let rows = t.rows.iter().enumerate().map(|(ri, row)| (row, t.marks.get(ri).copied().unwrap_or_default()));
     for (ri, (row, mark)) in rows.chain(total).enumerate() {
         let own = match mark.kind {
