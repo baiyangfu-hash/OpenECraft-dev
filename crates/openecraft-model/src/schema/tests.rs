@@ -186,7 +186,7 @@ fn rename_follows_into_the_items_of_the_project_and_its_standards() {
 fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of_rules() {
     use crate::model::forms::{FormLayout, ReportForm, ReportScheme};
     use crate::model::rules::{Check, Condition, Level, Op, RuleSet, Scope};
-    use crate::model::{Page, TextItem};
+    use crate::model::TextItem;
     use crate::options::Item;
     // Not `site`: the short name of the built-in `project.site` means that one.
     let mut prj = project();
@@ -215,7 +215,8 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
         let check = |field: &str| Check::new(Scope::Project, &[(field, Op::NotEmpty, "")], (field, Op::Equals, "x"), Level::Info, "Site");
         RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.hall_code"), check("user.hall")], ..Default::default() }
     };
-    let mut page = Page { id: 900, texts: vec![text(901, "user.hall"), text(902, "hall")], ..prj.pages[0].clone() };
+    let mut page = prj.pages[0].clone();
+    (page.id, page.texts) = (900, vec![text(901, "user.hall"), text(902, "hall")]);
     page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.hall")) });
     prj.pages.push(page);
     prj.forms.reports = library("user.hall").report_form;
