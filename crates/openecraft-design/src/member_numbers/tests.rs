@@ -117,3 +117,15 @@ fn a_rule_that_cannot_number_is_refused() {
         assert!(rule.problem().is_some(), "{rule:?}");
     }
 }
+
+/// The external side of a terminal is that its strip chooses (#1826).
+#[test]
+fn the_external_cable_is_that_of_the_chosen_side() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 7, sym: "term".into(), tag: "-X1".into(), label: "1".into(), ..Default::default() });
+    let pin = |pin| PinRef { page: 0, sym: 0, pin };
+    let cables = Cables { at: [(pin(0), (0, 3)), (pin(1), (1, 0))].into() };
+    assert_eq!(cables.of(&prj, 0, 0), Some((0, 3)));
+    prj.strips.entry("-X1".into()).or_default().external_below = true;
+    assert_eq!(cables.of(&prj, 0, 0), Some((1, 0)));
+}
