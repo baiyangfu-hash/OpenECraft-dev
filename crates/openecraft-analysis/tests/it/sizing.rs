@@ -182,7 +182,7 @@ fn parallel(cables: &[(&str, &str, f32)]) -> Kit {
             for (a, b) in [(a, p(140.0, a.y)), (p(140.0, a.y), p(140.0, b.y)), (p(140.0, b.y), b)] {
                 let id = k.prj.new_id();
                 let mut w = Wire { id, a, b, core: "1".into(), ..Default::default() };
-                w.set_cable(tag);
+                w.set_cable(*tag);
                 k.prj.pages[0].wires.push(w);
             }
         }
