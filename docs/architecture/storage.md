@@ -311,6 +311,12 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
   the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
   save or commit of an older folder only raises its layout.
+- Thirteenth slice (folder layout 31, roadmap 2.49): the macros with parameters the project uses
+  (`Project::component_classes`) are the kind `component_class`, keyed by their name, taken out of the index
+  (`component_classes`). They are written as the macro library has them, tags as text, so their hash is that of the same
+  macro in any other project. The first save or commit of a folder of layout 30 only raises its layout; a project
+  without such a macro gets no other file or key. Older builds refuse a folder of layout 31 by its layout and an archive
+  of it by the archive version 22.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
@@ -944,6 +950,10 @@ The other ways to write a project:
 - **The revision of a project on the server** is in a state file beside it, written after the project. It names a
   fingerprint of the files (`Tracked::fingerprint`): files that are not those of the revision, because the state file was
   not written or another program changed them, get a revision of their own at the next start.
+- **A save on the project server** has three steps (`store::writing`): rights, revision and page locks are judged under the
+  lock of the project (`project_locks`) and that of the server, the files are written under that of the project alone, and
+  the server takes over what came of it. The save is made once its journal is on the disk. One that is broken off by a
+  fault of the program is read again from its files, so that the server never works from a state they do not have.
 - **A project file** (`.oec`) and an archive (`.oecz`) are written beside their place, flushed and renamed
   (`fsys::save_file`). A file whose owner or group cannot be given to a new file, or that cannot be renamed over, is
   written in place, one program at a time and read back, while a copy of the new content lies beside it
