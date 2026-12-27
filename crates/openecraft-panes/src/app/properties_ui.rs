@@ -26,6 +26,7 @@ pub enum Tab {
     Functions,
     Schemes,
     Values,
+    Gallery,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -74,6 +75,9 @@ pub struct PropertiesUi {
     pub device_grid: GridState,
     pub function_grid: GridState,
     pub values_grid: GridState,
+    pub gallery_filter: String,
+    /// The entry of the gallery selected, with the object it is shown at and what it gives there.
+    pub gallery: Option<(String, Option<(String, String)>)>,
 }
 
 impl PropertiesUi {
@@ -172,6 +176,8 @@ pub enum Step {
     Project(String, String),
     /// Adds what a property library holds.
     Import(Box<Library>),
+    /// Adds the entry of the property gallery to the project.
+    FromGallery(String),
 }
 
 /// An edit of the function definition or placement scheme being typed into: it stays open while the user types or
@@ -497,6 +503,56 @@ pub fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) -> bool
         }
     });
     format
+}
+
+/// The premade properties: a list to search, and the selected one with a preview and the button that adds it.
+pub fn gallery_tab(ui: &mut egui::Ui, prj: &Project, entries: &[&openecraft_core::property_gallery::Entry], st: &mut PropertiesUi, out: &mut Out, commands: bool) {
+    use openecraft_core::property_gallery::preview;
+    egui::Panel::left("gallery_list_panel").resizable(true).default_size(260.0).size_range(160.0..=440.0).show(ui, |ui| {
+        card(ui, |ui| {
+            ui.add(egui::TextEdit::singleline(&mut st.gallery_filter).hint_text(tr("Filter")).desired_width(f32::INFINITY));
+            ui.add_space(4.0);
+            egui::ScrollArea::vertical().id_salt("gallery_list").auto_shrink([false, false]).show(ui, |ui| {
+                for e in entries.iter().filter(|e| e.matches(&st.gallery_filter)) {
+                    let selected = st.gallery.as_ref().is_some_and(|(k, _)| *k == e.key);
+                    if ui.selectable_label(selected, e.title()).on_hover_text(e.description()).clicked() {
+                        // Looked for once, when it is selected: it may read the whole project.
+                        st.gallery = Some((e.key.to_string(), preview(prj, e).map(|(o, text)| (o.title(prj), text))));
+                    }
+                }
+            });
+        });
+    });
+    egui::CentralPanel::default().show(ui, |ui| {
+        card(ui, |ui| {
+            let Some((e, shown)) = st.gallery.as_ref().and_then(|(k, shown)| Some((entries.iter().find(|e| e.key == *k)?, shown))) else {
+                ui.weak(tr("Select a premade property. It is not part of the project until you add it; then its format can be changed like that of any other."));
+                return;
+            };
+            egui::ScrollArea::vertical().id_salt("gallery_details").auto_shrink([false, false]).show(ui, |ui| {
+                card_header(ui, &e.title());
+                ui.label(e.description());
+                ui.weak(format!("{}: {}", tr("Object"), e.class.title()));
+                ui.add_space(4.0);
+                if ui.add_enabled(commands, egui::Button::new(tr("Add to project"))).on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
+                    out.steps.push(Step::FromGallery(e.key.to_string()));
+                }
+                ui.add_space(6.0);
+                match shown {
+                    Some((object, text)) => {
+                        ui.label(RichText::new(tr_fmt!("Preview at {}", object)).strong());
+                        ui.label(RichText::new(text).monospace());
+                    }
+                    None => {
+                        ui.weak(tr("No object of this project gives a text for it"));
+                    }
+                }
+                ui.add_space(6.0);
+                ui.label(RichText::new(tr("Format")).strong());
+                ui.label(RichText::new(e.format.as_ref()).monospace());
+            });
+        });
+    });
 }
 
 /// The estimated steps of a format, in the warning colour above the limit of a slow one.
@@ -946,18 +1002,21 @@ pub fn property_grid_edits(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, 
         .map(|(k, d)| (k, d.clone()))
         .collect();
     for g in Group::ALL {
-        let rows: Vec<&(String, PropDef)> = keys.iter().filter(|(_, d)| d.group == g).collect();
-        if rows.is_empty() {
+        let (lists, rows): (Vec<_>, Vec<_>) = keys.iter().filter(|(_, d)| d.group == g).partition::<Vec<&(String, PropDef)>, _>(|(_, d)| d.is_list());
+        if rows.is_empty() && lists.is_empty() {
             continue;
         }
         let open = !f.is_empty() || st.filled || matches!(g, Group::General);
-        egui::CollapsingHeader::new(format!("{} ({})", g.title(), rows.len())).id_salt((id_source, g)).open(if !f.is_empty() || st.filled { Some(true) } else { None }).default_open(open).show(ui, |ui| {
+        egui::CollapsingHeader::new(format!("{} ({})", g.title(), rows.len() + lists.chunk_by(|a, b| a.1.key == b.1.key).count())).id_salt((id_source, g)).open(if !f.is_empty() || st.filled { Some(true) } else { None }).default_open(open).show(ui, |ui| {
             egui::Grid::new((id_source, "grid", g)).num_columns(2).striped(true).show(ui, |ui| {
                 for (k, d) in rows {
                     property_row(ui, values, obj, st, k, d, &mut edits);
                     ui.end_row();
                 }
             });
+            for entries in lists.chunk_by(|a, b| a.1.key == b.1.key) {
+                list_rows(ui, values, obj, &entries[0].1, entries.iter().map(|(k, _)| k.as_str()), id_source);
+            }
         });
     }
     let other = properties::undefined_values(prj, obj);
@@ -973,6 +1032,37 @@ pub fn property_grid_edits(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, 
         });
     }
     edits
+}
+
+/// A list in one line that opens to its entries, a row for each with a column for every part.
+fn list_rows<'k>(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, d: &PropDef, keys: impl Iterator<Item = &'k str>, id_source: &str) {
+    let Some(list) = block_format::lists::list_of(d) else { return };
+    let keys: Vec<&str> = keys.collect();
+    let rows = keys.chunks(list.parts.len());
+    let _kept = block_format::lists::keep(values.prj);
+    egui::CollapsingHeader::new(format!("{} ({})", d.title(), rows.len())).id_salt((id_source, "list", &d.key)).show(ui, |ui| {
+        egui::Grid::new((id_source, "entries", &d.key)).num_columns(list.parts.len() + 1).striped(true).show(ui, |ui| {
+            ui.label("");
+            for (part, _) in &list.parts {
+                ui.weak(part);
+            }
+            ui.end_row();
+            for row in rows {
+                let entry = row[0].strip_prefix(d.key.as_str()).and_then(|r| r.rsplit_once('.')).map_or("", |(at, _)| at);
+                ui.label(entry);
+                for k in row {
+                    let v = values.display(obj, k);
+                    let shown = ui.add(egui::Label::new(if v.is_empty() { "–" } else { v.as_str() })).on_hover_text(*k);
+                    if v == block_format::ERROR_TEXT {
+                        if let Some(message) = block_format::error(values.prj, obj, k) {
+                            shown.on_hover_text(message);
+                        }
+                    }
+                }
+                ui.end_row();
+            }
+        });
+    });
 }
 
 /// Width of the value column of the property grid (egui shrinks grid columns otherwise).
@@ -1192,6 +1282,12 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
                 }
                 ui.label(RichText::new(c.title()).strong());
                 for d in defs {
+                    if d.is_list() {
+                        if let Some(key) = entry_picker(ui, d, id) {
+                            picked = Some(key);
+                        }
+                        continue;
+                    }
                     if d.indices == 0 {
                         if ui.button(d.title()).on_hover_text(&d.key).clicked() {
                             picked = Some(d.key.clone());
@@ -1214,6 +1310,51 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
         if picked.is_some() {
             ui.close();
         }
+    });
+    picked
+}
+
+/// The lists a symbol can show with a button that places all entries of one; gives its key and the distance of the entries in mm.
+pub fn whole_list_row(ui: &mut egui::Ui, lists: &[&PropDef]) -> Option<(String, f32)> {
+    if lists.is_empty() {
+        return None;
+    }
+    let mut chosen = None;
+    ui.horizontal_wrapped(|ui| {
+        let id = egui::Id::unique("place_list_distance");
+        let mut distance: f32 = ui.data(|x| x.get_temp(id)).unwrap_or(5.0);
+        for d in lists {
+            if ui.button(tr_fmt!("Place all: {}", d.title())).on_hover_text(tr("Places the texts of every entry of the list, one row per entry; texts placed already stay where they are")).clicked() {
+                chosen = Some((d.key.clone(), distance));
+            }
+        }
+        ui.label(tr("Distance"));
+        ui.add(egui::DragValue::new(&mut distance).range(0.5..=100.0).clamp_existing_to_range(false).speed(0.5).suffix(" mm"));
+        ui.data_mut(|x| x.insert_temp(id, distance));
+    });
+    chosen
+}
+
+/// The number of an entry of a list and a button for each of its parts; gives the key of the part picked.
+fn entry_picker(ui: &mut egui::Ui, d: &PropDef, id: egui::Id) -> Option<String> {
+    use openecraft_core::format_lang::{entry_text, At};
+    let list = block_format::lists::list_of(d)?;
+    let mut picked = None;
+    ui.horizontal(|ui| {
+        let iid = id.with(&d.key);
+        let mut at: Vec<usize> = ui.data_mut(|x| x.get_temp(iid)).unwrap_or_default();
+        at.resize(list.levels.len(), 1);
+        for (n, level) in at.iter_mut().zip(&list.levels) {
+            ui.add(egui::DragValue::new(n).range(1..=block_format::lists::MAX_ENTRIES).clamp_existing_to_range(false)).on_hover_text(&level.name);
+        }
+        ui.label(d.title()).on_hover_text(&d.key);
+        for (part, _) in &list.parts {
+            if ui.button(part).clicked() {
+                let places: Vec<At> = at.iter().map(|n| At::Number(*n)).collect();
+                picked = Some(format!("{}{}", d.key, entry_text(&places, part)));
+            }
+        }
+        ui.data_mut(|x| x.insert_temp(iid, at));
     });
     picked
 }
@@ -1278,6 +1419,10 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, st: &mut Proper
         Step::Define(draft) => {
             edit_copy(session, "save_user_property", |prj| draft_definition(*draft).and_then(|d| properties::define(prj, d)))?;
             st.set_draft(None);
+        }
+        Step::FromGallery(entry) => {
+            let answer = super::plugins_ui::run_named(session, plugins, "add_gallery_property", serde_json::json!({ "entry": entry }))?;
+            return Ok(Some(tr_fmt!("Property {} added", answer["key"].as_str().unwrap_or_default())));
         }
         Step::Undefine(key, id) => {
             if !session.prj.property_db.properties.iter().any(|d| d.key == key && d.id == id) {
@@ -1489,6 +1634,7 @@ pub fn property_db_pane(session: &mut Session, plugins: &Plugins, st: &mut Prope
                 (Tab::Functions, tr("Function definitions")),
                 (Tab::Schemes, tr("Placement schemes")),
                 (Tab::Values, tr("Values")),
+                (Tab::Gallery, tr("Gallery")),
             ],
             &mut st.tab,
         );
@@ -1510,6 +1656,7 @@ pub fn property_db_pane(session: &mut Session, plugins: &Plugins, st: &mut Prope
             Tab::Functions => functions_tab(ui, prj, st, &mut out, commands),
             Tab::Schemes => schemes_tab(ui, prj, st, &mut out, commands),
             Tab::Values => values_tab(ui, session.values(), st, &mut out),
+            Tab::Gallery => gallery_tab(ui, prj, &plugins.gallery().collect::<Vec<_>>(), st, &mut out, commands),
         }
     });
     action = action.or(out.action.take());
