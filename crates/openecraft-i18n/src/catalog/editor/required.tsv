@@ -247,6 +247,7 @@ Add New	Neu hinzufügen	Ajouter	Añadir nuevo
 Add a cable part…	Kabelartikel hinzufügen…	Ajouter un article de câble…	Añadir un artículo de cable…
 Add a command	Befehl hinzufügen	Ajouter une commande	Añadir un comando
 Add a level	Ebene hinzufügen	Ajouter un niveau	Añadir un nivel
+Add a rule…	Regel hinzufügen…	Ajouter une règle…	Añadir una regla…
 Add a spare terminal	Reserveklemme hinzufügen	Ajouter une borne de réserve	Añadir un borne de reserva
 Add a standard	Norm hinzufügen	Ajouter une norme	Añadir una norma
 Add a target language to translate the project texts.	Fügen Sie eine Zielsprache hinzu, um die Projekttexte zu übersetzen.	Ajoutez une langue cible pour traduire les textes du projet.	Añada un idioma de destino para traducir los textos del proyecto.
@@ -2100,6 +2101,7 @@ Identifiers in use that are not defined are reported by the check.	Verwendete Ke
 Identifiers of the structure management	Kennzeichen der Strukturkennzeichenverwaltung	Identificateurs de la gestion de structure	Identificadores de la gestión de estructura
 Identifying letter: {}	Kennbuchstabe: {}	Lettre d'identification : {}	Letra de identificación: {}
 Identifying letters	Kennbuchstaben	Lettres repères	Letras de código
+Identifying letters separated by blanks, e.g. X M	Kennbuchstaben, durch Leerzeichen getrennt, z. B. X M	Lettres d'identification séparées par des espaces, p. ex. X M	Letras de identificación separadas por espacios, p. ej. X M
 Illuminance outside	Beleuchtungsstärke im Freien	Éclairement extérieur	Iluminancia exterior
 Image drawn when the part has no picture	Bild, das gezeichnet wird, wenn der Artikel kein Bild hat	Image dessinée quand l'article n'a pas d'image	Imagen que se dibuja cuando el artículo no tiene imagen
 Images (PNG, JPEG)	Bilder (PNG, JPEG)	Images (PNG, JPEG)	Imágenes (PNG, JPEG)
@@ -4445,6 +4447,7 @@ Sort pages by designation	Seiten nach Kennzeichnung sortieren	Trier les pages pa
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sortiert die Seiten innerhalb ihrer Abschnitte nach ihrer Kennzeichnung: die Ebenen des Seitenbaums und die Reihenfolge der Dokumentarten (Strukturkennzeichenverwaltung)	Trie les pages dans leurs sections par leur désignation : les niveaux de l'arborescence des pages et l'ordre des types de document (gestion des identificateurs de structure)	Ordena las páginas dentro de sus secciones por su designación: los niveles del árbol de páginas y el orden de los tipos de documento (gestión de identificadores de estructura)
 Source (newer)	Quelle (neuer)	Source (plus récente)	Origen (más reciente)
 Source and target	Quelle und Ziel	Source et cible	Origen y destino
+Source and target of cables	Quelle und Ziel von Kabeln	Source et cible des câbles	Origen y destino de los cables
 Source and target of connections	Quelle und Ziel von Verbindungen	Source et cible des liaisons	Origen y destino de las conexiones
 Source language	Quellsprache	Langue source	Idioma de origen
 Source or target	Quelle oder Ziel	Source ou cible	Origen o destino
@@ -4819,6 +4822,10 @@ The element is there while this holds for the inputs of the symbol, e.g. usb or 
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Der gezeigte Schrank oder Raum (sein Name) und seine Ansicht: eine Seite, der Grundriss oder 3D	L'armoire ou la pièce affichée (son nom) et sa vue : une face, le plan ou la 3D	El armario o la sala mostrados (su nombre) y su vista: una cara, la planta o 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Der Schrank steht mit seiner linken Seite an der rechten Seite des gewählten; Drähte laufen durch Kabeldurchführungen hinüber	L'armoire est placée avec son côté gauche contre le côté droit de celle choisie ; les fils passent par des passages de câbles	El armario se coloca con su lado izquierdo contra el lado derecho del elegido; los cables pasan por pasos de cables
 The enclosures bayed with this one beside it, as they stand in the line-up	Die an dieses Gehäuse angereihten Gehäuse daneben, wie sie in der Anreihung stehen	Les armoires juxtaposées à celle-ci à côté d'elle, telles qu'elles se trouvent dans la juxtaposition	Las envolventes acopladas a esta a su lado, tal como están en la fila
+The end at a terminal or plug	Das Ende an einer Klemme oder einem Stecker	L'extrémité à une borne ou un connecteur	El extremo en un borne o un conector
+The end whose device has these letters	Das Ende, dessen Betriebsmittel diese Kennbuchstaben hat	L'extrémité dont l'appareil a ces lettres	El extremo cuyo aparato tiene estas letras
+The end whose device tag comes first	Das Ende, dessen Betriebsmittelkennzeichen zuerst kommt	L'extrémité dont le repère d'appareil vient en premier	El extremo cuya identificación de aparato va primero
+The end whose structure identifiers come first	Das Ende, dessen Strukturkennzeichen zuerst kommen	L'extrémité dont les identifiants de structure viennent en premier	El extremo cuyos identificadores de estructura van primero
 The endpoint cannot start: {}	Der Endpunkt kann nicht starten: {}	Le point d'accès ne peut pas démarrer : {}	El punto de acceso no puede iniciarse: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Die Fläche des Schaltschranks, zu der das Blech parallel liegt: Lage und Abstand werden auf und von dieser Fläche gemessen	La face de l'armoire à laquelle la tôle est parallèle : sa position et sa distance sont mesurées sur cette face et à partir d'elle	La cara del armario a la que la chapa es paralela: su posición y su distancia se miden sobre esa cara y desde ella
 The file changes nothing	Die Datei ändert nichts	Le fichier ne change rien	El archivo no cambia nada
@@ -4834,6 +4841,7 @@ The finding is not among the messages shown: check the project again	Die Meldung
 The findings are those of an earlier state of the project	Die Befunde sind die eines früheren Stands des Projekts	Les constats sont ceux d’un état antérieur du projet	Los hallazgos son los de un estado anterior del proyecto
 The first hour	Die erste Stunde	La première heure	La primera hora
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Die erste Hauptfunktion und Gerätebox, keine Liste aller; die Hilfskontakte einer Hauptfunktion werden immer aufgeführt	La première fonction principale et boîte d'appareil, pas une liste de toutes ; les contacts auxiliaires d'une fonction principale sont toujours listés	La primera función principal y caja de dispositivo, no una lista de todas; los contactos auxiliares de una función principal se listan siempre
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Die erste Regel, die die beiden Enden unterscheidet, entscheidet; ohne eine solche ist die Quelle der ersten Verbindung des Kabels die des Kabels. Kabelauswertungen nennen die Quelle zuerst.	La première règle qui distingue les deux extrémités décide ; sans elle, la source de la première liaison du câble est celle du câble. Les rapports de câbles indiquent la source en premier.	Decide la primera regla que distingue los dos extremos; sin ninguna, el origen de la primera conexión del cable es el del cable. Los informes de cables muestran primero el origen.
 The folder and its files stay where they are	Der Ordner und seine Dateien bleiben, wo sie sind	Le dossier et ses fichiers restent où ils sont	La carpeta y sus archivos se quedan donde están
 The folder holds no project folder (.oecproj file).	Der Ordner enthält keinen Projektordner (.oecproj-Datei).	Le dossier ne contient aucun dossier de projet (fichier .oecproj).	La carpeta no contiene ninguna carpeta de proyecto (archivo .oecproj).
 The folder holds several project folders: choose the folder of one of them.	Der Ordner enthält mehrere Projektordner: Wählen Sie den Ordner eines davon.	Le dossier contient plusieurs dossiers de projet : choisissez le dossier de l'un d'eux.	La carpeta contiene varias carpetas de proyecto: elija la carpeta de una de ellas.
@@ -4949,6 +4957,7 @@ The other branch	Der andere Zweig	L'autre branche	La otra rama
 The other branch deleted it, this one changed it	Der andere Zweig hat es gelöscht, dieser hat es geändert	L'autre branche l'a supprimé, celle-ci l'a modifié	La otra rama lo eliminó, esta lo cambió
 The other branch: {}	Der andere Zweig: {}	L'autre branche : {}	La otra rama: {}
 The other computer shows the same code. Comparing it is optional.	Der andere Computer zeigt denselben Code. Ihn zu vergleichen ist freiwillig.	L'autre ordinateur affiche le même code. Le comparer est facultatif.	El otro equipo muestra el mismo código. Compararlo es opcional.
+The other way round than the rules for cables say; the reports of the cable follow	Andersherum, als die Regeln für Kabel es sagen; die Auswertungen des Kabels folgen	À l'inverse de ce que disent les règles des câbles ; les rapports du câble suivent	Al revés de lo que dicen las reglas de los cables; los informes del cable lo siguen
 The page belongs to a switched-off option – read only	Die Seite gehört zu einer ausgeschalteten Option – nur lesen	La page appartient à une option désactivée – lecture seule	La página pertenece a una opción desactivada: solo lectura
 The page has changed	Die Seite hat sich geändert	La page a changé	La página ha cambiado
 The page has no wires	Die Seite hat keine Leitungen	La page n'a pas de fils	La página no tiene hilos

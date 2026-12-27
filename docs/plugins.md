@@ -990,6 +990,9 @@ made (`generated` in `list_cables`) and keeps its tag, part and length; `delete_
 `part` and `max_voltage`, `spares`, `spares_from`), which `select_line` takes too; `select_cable_parts` chooses the
 parts of the generated cables from it (`cables`, `manual`: those made by hand too, `dry_run`) and names in
 `not_verified` what missing data left uncompared. A cable with `manual_part` (`set_cable`) is left alone.
+`cable_end_rules` shows and sets the rules that say which end of a cable is its source (`rules`: objects with
+`by`, one of `terminal`, `structure`, `letters` and `tag`, `letters` and `end`; `default`); `set_cable` with
+`exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
 `dry_run`) and names in `not_fitting` those no core fits. `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
