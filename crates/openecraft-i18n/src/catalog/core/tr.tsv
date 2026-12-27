@@ -1913,6 +1913,8 @@ Round punch	Yuvarlak zımba
 Route {}	Güzergah {}
 Route {} has no control point {}	{} güzergâhında {} numaralı ara nokta yok
 Routing list (3D)	Yönlendirme listesi (3D)
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Yönlendirme kuralı {}: {}. adımın kablo kanalı, yönlendirme yolu veya kapı geçişi artık yok, adım atlanıyor
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Yönlendirme kuralı {}: {} teli şuradaki menteşenin üzerinden geçmiyor: {}. Adım {} atlanıyor
 Row {} not found	{} satırı bulunamadı
 Row {}: no job	Satır {}: iş emri yok
 Row {}: unknown status {}	Satır {}: bilinmeyen durum {}
@@ -2686,6 +2688,7 @@ direct (no ducts)	doğrudan (kanal yok)
 disturbing	rahatsız edici
 does not contain	içermez
 does not equal	eşit değildir
+door crossing {} ({})	kapı geçişi {} ({})
 draft	taslak
 enclosures not bayed	panolar yan yana bağlı değil
 equals	eşittir
