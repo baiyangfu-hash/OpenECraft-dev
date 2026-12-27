@@ -104,6 +104,7 @@ fn what_the_project_chooses_or_places_stays() {
     let mut prj = stocked();
     let mut page = page_with("");
     page.frame = "Own frame".into();
+    page.label_scheme = "Own page labels".into();
     page.symbols.push(crate::model::SymbolInst { sym: "user:own@2".into(), ..Default::default() });
     prj.pages.push(page);
     prj.forms.default_title_block = "Own block".into();
