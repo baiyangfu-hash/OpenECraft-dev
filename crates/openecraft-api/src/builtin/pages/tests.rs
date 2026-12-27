@@ -531,3 +531,20 @@ fn renumber_pages_refuses_a_name_another_page_has() {
     assert_eq!(crate::kind_of(&e), crate::ErrorKind::NameConflict);
     assert_eq!(work.pages[b].name, prj.pages[b].name);
 }
+
+#[test]
+fn the_setting_of_the_subpages_renames_them_in_one_step_and_new_ones_follow_it() {
+    let (p, prj) = setup();
+    let added = step(&p, &prj, "add_subpage", json!({ "page": "3" }), false, &[]);
+    let at = added.pages.iter().position(|pg| pg.name == "3.1").unwrap();
+    let id = added.pages[at].id;
+    let lettered = step(&p, &added, "set_subpages", json!({ "style": "lower_case" }), true, &[id]);
+    assert_eq!(lettered.pages[at].name, "3.a");
+    let next = step(&p, &lettered, "add_subpage", json!({ "page": "3.a" }), false, &[]);
+    assert_eq!(next.pages[at + 1].name, "3.b");
+    let mut none = step(&p, &next, "set_subpages", json!({ "style": "none" }), true, &[]);
+    let run = |prj: &mut Project, name: &str, args: Value| p.run(p.command(name).unwrap(), prj, args.as_object().unwrap());
+    let e = run(&mut none, "add_subpage", json!({ "page": "3" })).unwrap_err();
+    assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused);
+    assert!(run(&mut none, "set_subpages", json!({ "style": "roman" })).is_err());
+}

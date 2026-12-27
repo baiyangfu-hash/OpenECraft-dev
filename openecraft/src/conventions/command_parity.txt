@@ -31,7 +31,6 @@ add_report_filter	gap	set_report_scheme changes named schemes, not the standard 
 add_request	gap	change requests	crates/openecraft-panes/src/app/requests_ui.rs
 add_scheme_property	gap	edit_property_schemes changes settings; not certain that it adds a property	crates/openecraft-panes/src/app/properties_ui.rs
 add_sort_key	gap	set_report_scheme changes named schemes, not the standard form of a report	crates/openecraft-panes/src/app/forms_ui.rs
-add_subpage	gap	add_page: not certain that it gives the name of a subpage	openecraft/src/app/commands_ui.rs
 add_subsection	command	add_section
 add_template_formula	command	set_template_formula
 add_template_parameter	command	set_template_parameter
