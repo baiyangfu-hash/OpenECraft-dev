@@ -536,7 +536,9 @@ pub fn draw_stamp(d: &mut dyn Draw, prj: &Project, page_i: usize) {
 /// The watermark of a page that is a draft ([`crate::revision::pages`]), across the diagonal the stamp of the
 /// project leaves free.
 pub fn draw_draft_mark(d: &mut dyn Draw, prj: &Project, page_i: usize) {
-    let stamp = Stamp::default();
+    // Small and pale enough to read the drawing through it, on the smallest frame too.
+    let area = crate::frame::of_page(prj, page_i).area();
+    let stamp = Stamp { size: (area.width().min(area.height()) * 0.2).min(45.0), color: [244, 208, 208], ..Stamp::default() };
     let angle = if stamp_text(prj).is_some() && prj.forms.stamp.angle > 0.0 { -stamp.angle } else { stamp.angle };
     draw_diagonal(d, prj, page_i, tr("DRAFT"), &Stamp { angle, ..stamp });
 }
