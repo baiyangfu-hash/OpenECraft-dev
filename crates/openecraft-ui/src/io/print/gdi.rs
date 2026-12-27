@@ -296,8 +296,6 @@ impl Canvas<'_> {
                 if !matches!(char, 0x20..=0x58f | 0x1e00..=0x1fff | 0x2010..=0x2027 | 0x2030..=0x205e | 0x2070..=0x2bff) {
                     return None;
                 }
-                // GDI names a glyph by 16 bits.
-                let glyph_id = u16::try_from(glyph.id.0).ok()?;
                 let font = self.font(glyph.font)?;
                 let at = ts.pre_concat(glyph.transform());
                 // The place of the glyph on the line of the run before, in units of the font.
@@ -312,7 +310,7 @@ impl Canvas<'_> {
                 }
                 let run = runs.last_mut()?;
                 run.chars.push(char);
-                run.glyphs.push(glyph_id);
+                run.glyphs.push(u16::try_from(glyph.id.0).ok()?);
                 run.starts.push(start.unwrap_or(0));
             }
         }
