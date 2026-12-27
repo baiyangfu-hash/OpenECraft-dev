@@ -152,12 +152,12 @@ pub fn publish(fs: &Fs, prj: &Project, folder: Option<&Path>, a: &Args, writer: 
     let new = a.flag("new");
     let chosen = |r: &SendRow| if named.is_empty() { r.by_default() || new && r.case == library_send::Case::New } else { named.contains(&r.name()) || new && r.case == library_send::Case::New };
     // One that cannot be sent is listed with the reason; only a name given is refused.
-    let names = plan.rows.iter().filter(|r| r.sendable() && chosen(r)).map(SendRow::name).collect();
+    let choice = plan.choose(chosen);
     let mut answer = if a.value("dry_run").and_then(Value::as_bool).unwrap_or(true) {
-        let (would, notes) = library_send::preview(&ours, &theirs, &plan, Some(&names));
+        let (would, notes) = library_send::preview(&ours, &theirs, &plan, &choice);
         library_send::answer(&plan, &dir, true, &would, &notes)
     } else {
-        let done = library_send::send(fs, &dir, &ours, Some(&names), writer)?;
+        let done = library_send::send(fs, &dir, &ours, &choice, writer)?;
         library_send::answer(&done.plan, &dir, false, &done.sent, &done.notes)
     };
     if standard != library::STANDARD {

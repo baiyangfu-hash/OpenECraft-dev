@@ -73,14 +73,15 @@ impl SendDialog {
         self.shown = row.map(|r| (r.name(), library_sync::item_diff(&self.master, &self.project, &r.row)));
     }
 
-    /// Writes the chosen items into the folder. When the project changed since the plan was made, nothing is sent.
+    /// Writes the chosen items into the folder. When the project changed since the plan was made, nothing is sent; an item
+    /// the folder has in another state than the one shown is kept.
     pub fn send(&self, session: &Session) -> Result<Sent, String> {
         if writes(session) != self.made {
             return Err(super::stale_list().to_string());
         }
         let mut writer = session.writer.beside();
         writer.set_origin(Origin::Editor);
-        library_send::send(&self.fs, &self.target, &self.project, Some(&self.chosen), writer)
+        library_send::send(&self.fs, &self.target, &self.project, &self.plan.choose(|r| self.is_chosen(r)), writer)
     }
 }
 

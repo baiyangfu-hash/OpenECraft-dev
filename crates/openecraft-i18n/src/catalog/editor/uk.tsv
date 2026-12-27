@@ -4024,4 +4024,4 @@ The missing history of {} library items was added to the master library	Відс
 another sender took over the lock	інший відправник перехопив блокування
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} містить попередній вміст {}, збережений перерваним надсиланням: порівняйте їх, потім видаліть файл
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: історія не показує, що стан проєкту отримано зі стану в головній бібліотеці ({}). Надсилання перезапише цей стан для всіх
-{}; it is not known whether the item arrived, the next send tells	{}; невідомо, чи дійшов елемент, це покаже наступне надсилання
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Невідомо, чи надіслано {}: папка не відповідає ({}). Це покаже наступне надсилання

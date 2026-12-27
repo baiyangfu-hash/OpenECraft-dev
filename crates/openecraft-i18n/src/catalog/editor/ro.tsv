@@ -4024,4 +4024,4 @@ The missing history of {} library items was added to the master library	Istoricu
 another sender took over the lock	alt expeditor a preluat blocarea
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} conține conținutul anterior al {}, păstrat de o trimitere întreruptă: comparați-le, apoi eliminați fișierul
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: istoricul nu arată că starea proiectului provine din cea a bibliotecii principale ({}). Trimiterea suprascrie acea stare pentru toți
-{}; it is not known whether the item arrived, the next send tells	{}; nu se știe dacă elementul a ajuns, următoarea trimitere o va arăta
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Nu se știe dacă {} a fost trimis: dosarul nu răspunde ({}). Următoarea trimitere o va arăta

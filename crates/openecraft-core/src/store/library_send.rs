@@ -256,10 +256,21 @@ pub fn plan(project: &Side, master: &Side) -> SendPlan {
     SendPlan { rows: sync.rows.into_iter().filter_map(row).collect(), same, unsure }
 }
 
-/// The names of the items a send of `names` (none: [`SendRow::by_default`]) would write, and what the user is told of them.
-pub fn preview(project: &Side, master: &Side, plan: &SendPlan, names: Option<&BTreeSet<String>>) -> (BTreeSet<String>, Vec<String>) {
+/// The items chosen for a send ([`SendPlan::choose`]): the name of each ([`SendRow::name`]) with the hash of the master's
+/// state the choice was made for, none for an item the master did not have. In another state it is not sent.
+pub type Choice = BTreeMap<String, Option<String>>;
+
+impl SendPlan {
+    /// The rows `chosen` that can be sent, with the master's states of this plan.
+    pub fn choose(&self, chosen: impl Fn(&SendRow) -> bool) -> Choice {
+        self.rows.iter().filter(|r| r.sendable() && chosen(r)).map(|r| (r.name(), r.row.project_hash.clone())).collect()
+    }
+}
+
+/// The names of the items a send of `choice` would write, and what the user is told of them.
+pub fn preview(project: &Side, master: &Side, plan: &SendPlan, choice: &Choice) -> (BTreeSet<String>, Vec<String>) {
     let mut notes = Vec::new();
-    let changes = select(project, master, plan, names, &mut notes);
+    let changes = select(project, master, plan, choice, &mut notes);
     let would: BTreeSet<String> = changes.iter().map(|c| c.row.name()).collect();
     notes.extend(plan.rows.iter().filter(|r| would.contains(&r.name())).filter_map(SendRow::warning));
     (would, notes)
@@ -297,18 +308,19 @@ impl Change<'_> {
     }
 }
 
-/// Sends the items `names` ([`SendRow::name`]; none: [`SendRow::by_default`]) of `project` to the master library in `dir`,
-/// with a line of `writer` in its history. An item named that the master no longer lets in is kept and noted.
-pub fn send(fs: &Fs, dir: &Path, project: &Side, names: Option<&BTreeSet<String>>, mut writer: Writer) -> Result<Sent, String> {
+/// Sends the items of `choice` of `project` to the master library in `dir`, with a line of `writer` in its history. One the
+/// master no longer lets in, or has in another state than the choice was made for, is kept and noted.
+pub fn send(fs: &Fs, dir: &Path, project: &Side, choice: &Choice, mut writer: Writer) -> Result<Sent, String> {
     storage::refuse_links(&**fs, dir, ["journal", history::DIR])?;
     let lock = lock(fs, dir, &writer)?;
     fits(&**fs, dir)?;
     let mut done = Sent::default();
     leftovers(&**fs, dir, project.standard(), &mut done.notes);
-    // What a stopped send left may be why the folder cannot be read: told with the error.
-    let master = library_sync::side_of(&**fs, dir, project.standard()).map_err(|e| [&[e][..], &done.notes].concat().join("; "))?;
+    // What was noted before an error is told with it: the files a stopped send left, contents that were kept.
+    let with_notes = |e: String, notes: &[String]| [&[e][..], notes].concat().join("; ");
+    let master = library_sync::side_of(&**fs, dir, project.standard()).map_err(|e| with_notes(e, &done.notes))?;
     done.plan = plan(project, &master);
-    for row in done.plan.rows.iter().filter(|r| !r.sendable() && names.is_some_and(|n| n.contains(&r.name()))) {
+    for row in done.plan.rows.iter().filter(|r| choice.get(&r.name()).is_some_and(|there| !r.sendable() || *there != r.row.project_hash)) {
         match &row.blocked {
             // Told once, by the plan.
             Some(why) if done.plan.unsure.as_ref() == Some(why) => {}
@@ -316,8 +328,9 @@ pub fn send(fs: &Fs, dir: &Path, project: &Side, names: Option<&BTreeSet<String>
             None => done.notes.push(tr_fmt!("{} was not sent: the master library has another state of it now", row.name())),
         }
     }
-    let changes = select(project, &master, &done.plan, names, &mut done.notes);
-    let written = if changes.is_empty() { Vec::new() } else { write(&**fs, dir, &changes, &|| lock.held(), &mut done.notes)? };
+    let changes = select(project, &master, &done.plan, choice, &mut done.notes);
+    let written = if changes.is_empty() { Ok(Vec::new()) } else { write(&**fs, dir, &changes, &|| lock.held(), &mut done.notes) };
+    let written = written.map_err(|e| with_notes(e, &done.notes))?;
     // Told of what was written, not of an item kept in the end.
     let warned = |row: &&SendRow| written.iter().any(|i| changes[*i].row.name() == row.name());
     done.notes.extend(done.plan.rows.iter().filter(warned).filter_map(SendRow::warning));
@@ -452,10 +465,9 @@ fn left_behind(fs: &dyn FileSystem, path: &Path) -> bool {
     old && dated(path) == Some(made) && fs.read(path).is_ok_and(|now| now == before)
 }
 
-/// The items `names` (none: [`SendRow::by_default`]) as the master gets them. One that has no place there is left out and
-/// noted, the others go.
-fn select<'a>(project: &Side, master: &Side, plan: &'a SendPlan, names: Option<&BTreeSet<String>>, notes: &mut Vec<String>) -> Vec<Change<'a>> {
-    let chosen: Vec<&SendRow> = plan.rows.iter().filter(|r| r.sendable() && names.map_or_else(|| r.by_default(), |n| n.contains(&r.name()))).collect();
+/// The items of `choice` as the master gets them. One that has no place there is left out and noted, the others go.
+fn select<'a>(project: &Side, master: &Side, plan: &'a SendPlan, choice: &Choice, notes: &mut Vec<String>) -> Vec<Change<'a>> {
+    let chosen: Vec<&SendRow> = plan.rows.iter().filter(|r| r.sendable() && choice.get(&r.name()) == Some(&r.row.project_hash)).collect();
     let (ours, theirs) = (filed(&master.files), filed(&project.files));
     let mut out: Vec<Change> = Vec::new();
     for r in chosen {
@@ -548,7 +560,18 @@ struct Places<'a> {
 }
 
 /// Why a file did not take its place.
-type Stop = (PathBuf, String);
+struct Stop {
+    path: PathBuf,
+    why: String,
+    /// Its place did not answer after the move: it may be there.
+    unknown: bool,
+}
+
+impl Stop {
+    fn at(path: &Path, why: String) -> Stop {
+        Stop { path: path.to_path_buf(), why, unknown: false }
+    }
+}
 
 /// Whether the lock is still held ([`Lock::held`]).
 type Held<'a> = &'a dyn Fn() -> io::Result<bool>;
@@ -560,7 +583,8 @@ fn write(fs: &dyn FileSystem, dir: &Path, changes: &[Change], held: Held, notes:
     holds.extend(changes.iter().filter_map(|c| c.old.as_ref()).map(|(rel, content)| (rel.to_lowercase(), Some(content.as_slice()))));
     let mut places = Places { fs, dir, changes, holds, nonce: fs.nonce() };
     let mut staged: Vec<(PathBuf, PathBuf)> = Vec::new();
-    let failed = |(path, why): Stop| tr_fmt!("Nothing was sent: {} cannot be written ({})", fsys::display_path(&path), why);
+    let failed = |stop: Stop| tr_fmt!("Nothing was sent: {} cannot be written ({})", fsys::display_path(&stop.path), stop.why);
+    let unknown = |stop: &Stop| tr_fmt!("It is not known whether {} was sent: the folder does not answer ({}). The next send tells", fsys::display_path(&stop.path), stop.why);
     let made = places.stage(&mut staged).map_err(failed).and_then(|()| places.unchanged());
     if let Err(e) = made {
         clear(fs, staged.iter().map(|(tmp, _)| tmp));
@@ -579,9 +603,10 @@ fn write(fs: &dyn FileSystem, dir: &Path, changes: &[Change], held: Held, notes:
     clear(fs, staged.iter().enumerate().filter(|(i, _)| !written.contains(i)).map(|(_, (tmp, _))| tmp));
     places.leave_former(&written, true, notes);
     match stopped {
-        Some(stop) if written.is_empty() => Err(failed(stop)),
-        Some((path, why)) => {
-            notes.push(tr_fmt!("Only {} of {} items were sent: {} cannot be written ({})", written.len(), changes.len(), fsys::display_path(&path), why));
+        Some(stop) if written.is_empty() => Err(if stop.unknown { unknown(&stop) } else { failed(stop) }),
+        Some(stop) => {
+            notes.push(tr_fmt!("Only {} of {} items were sent: {} cannot be written ({})", written.len(), changes.len(), fsys::display_path(&stop.path), stop.why));
+            notes.extend(stop.unknown.then(|| unknown(&stop)));
             Ok(written)
         }
         None => Ok(written),
@@ -594,11 +619,11 @@ impl Places<'_> {
         for c in self.changes {
             let path = fsys::written_path(self.fs, &self.dir.join(&c.rel));
             if let Some(parent) = path.parent() {
-                self.fs.create_dir_all(parent).map_err(|e| (parent.to_path_buf(), io_error(&e)))?;
+                self.fs.create_dir_all(parent).map_err(|e| Stop::at(parent, io_error(&e)))?;
             }
             let tmp = beside(&path, self.nonce, TMP);
             staged.push((tmp.clone(), path.clone()));
-            create(self.fs, &tmp, &c.content).map_err(|e| (path, io_error(&e)))?;
+            create(self.fs, &tmp, &c.content).map_err(|e| Stop::at(&path, io_error(&e)))?;
         }
         Ok(())
     }
@@ -632,22 +657,23 @@ impl Places<'_> {
                 kept.push(path.clone());
                 if let Err(e) = create(self.fs, &path, content) {
                     clear(self.fs, kept.iter());
-                    return Err((path, io_error(&e)));
+                    return Err(Stop::at(&path, io_error(&e)));
                 }
             }
         }
         let before = self.holds.clone();
         for i in group {
-            if let Err(why) = self.place(*i, &staged[*i], held) {
+            if let Err(mut stop) = self.place(*i, &staged[*i], held) {
                 // The kept contents go only when every place was seen to hold its own again.
-                if kept.is_empty() || self.put_back(group, &before) {
+                if !kept.is_empty() && self.put_back(group, &before) {
                     clear(self.fs, kept.iter());
-                } else {
+                    stop.unknown = false;
+                } else if !kept.is_empty() {
                     let paths: Vec<String> = kept.iter().map(|p| fsys::display_path(p).to_string()).collect();
                     notes.push(tr_fmt!("Library items of the master library could not be put back: their former contents are in {}", paths.join(", ")));
                 }
                 self.holds = before;
-                return Err((staged[*i].1.clone(), why));
+                return Err(stop);
             }
         }
         clear(self.fs, kept.iter());
@@ -656,7 +682,7 @@ impl Places<'_> {
 
     /// Moves the file of the change `i` into its place, tried again while another program holds it or the folder does not
     /// answer. The lock and the file it takes the place of are looked at right before.
-    fn place(&mut self, i: usize, (tmp, path): &(PathBuf, PathBuf), held: Held) -> Result<(), String> {
+    fn place(&mut self, i: usize, (tmp, path): &(PathBuf, PathBuf), held: Held) -> Result<(), Stop> {
         let c = &self.changes[i];
         let mut wait = Duration::from_millis(20);
         let mut failed: Option<io::Error> = None;
@@ -673,14 +699,13 @@ impl Places<'_> {
             }
             let ready = arrived.and_then(|_| Ok((held()?, self.look(&c.rel)?)));
             let e = match ready {
-                Ok((false, _)) => return Err(tr("another sender took over the lock").to_string()),
-                Ok((_, false)) => return Err(tr("another program changed it").to_string()),
+                Ok((false, _)) => return Err(Stop::at(path, tr("another sender took over the lock").to_string())),
+                Ok((_, false)) => return Err(Stop::at(path, tr("another program changed it").to_string())),
                 Ok(_) => match self.fs.rename(tmp, path) {
                     Ok(()) => break,
                     Err(e) => failed.insert(e),
                 },
-                Err(e) if tries >= TRIES && failed.is_some() => return Err(tr_fmt!("{}; it is not known whether the item arrived, the next send tells", io_error(&e))),
-                Err(e) if tries >= TRIES => return Err(io_error(&e)),
+                Err(e) if tries >= TRIES => return Err(Stop { unknown: failed.is_some(), ..Stop::at(path, io_error(&e)) }),
                 Err(_) => {
                     std::thread::sleep(wait);
                     wait *= 2;
@@ -691,8 +716,8 @@ impl Places<'_> {
                 let why = io_error(e);
                 match holds(self.fs, path, Some(&c.content)) {
                     Ok(true) => break,
-                    Ok(false) => return Err(why),
-                    Err(_) => return Err(tr_fmt!("{}; it is not known whether the item arrived, the next send tells", why)),
+                    Ok(false) => return Err(Stop::at(path, why)),
+                    Err(_) => return Err(Stop { unknown: true, ..Stop::at(path, why) }),
                 }
             }
             std::thread::sleep(wait);

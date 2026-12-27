@@ -4025,4 +4025,4 @@ The missing history of {} library items was added to the master library	Den sakn
 another sender took over the lock	en annan avsändare tog över låset
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} innehåller det tidigare innehållet i {}, sparat av en avbruten sändning: jämför dem och ta sedan bort filen
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historiken visar inte att projektets läge gjordes av det i huvudbiblioteket ({}). Sändningen skriver över det läget för alla
-{}; it is not known whether the item arrived, the next send tells	{}; det är inte känt om objektet kom fram, nästa sändning visar det
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Det är inte känt om {} skickades: mappen svarar inte ({}). Nästa sändning visar det

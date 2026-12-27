@@ -181,8 +181,8 @@ impl Folders {
     }
 
     fn send_on(&self, fs: &Fs, who: &str, names: &[&str]) -> Result<Sent, String> {
-        let names: BTreeSet<String> = names.iter().map(|n| n.to_string()).collect();
-        send(fs, &self.dir("master"), &self.sides(who).0, (!names.is_empty()).then_some(&names), self.writer(who))
+        let (ours, master) = self.sides(who);
+        send(fs, &self.dir("master"), &ours, &choice(&ours, &master, names), self.writer(who))
     }
 
     /// The newer items of the master taken into the project of `who`, as a sync by the front ends does.
@@ -227,6 +227,15 @@ impl Folders {
     fn master_files(&self) -> BTreeMap<PathBuf, Vec<u8>> {
         self.memory.files().into_iter().filter(|p| p.starts_with(self.dir("master"))).map(|p| (p.clone(), self.memory.read(&p).unwrap())).collect()
     }
+}
+
+/// The items `names` as the plan of now has them, also those it does not let go; none: those sent unasked.
+fn choice(ours: &Side, master: &Side, names: &[&str]) -> Choice {
+    let p = plan(ours, master);
+    if names.is_empty() {
+        return p.choose(SendRow::by_default);
+    }
+    p.rows.iter().filter(|r| names.contains(&r.name().as_str())).map(|r| (r.name(), r.row.project_hash.clone())).collect()
 }
 
 fn name(prj: &Project, key: &str) -> Option<String> {
@@ -342,7 +351,8 @@ fn a_locked_folder_names_who_holds_it_and_a_lock_left_behind_is_taken_over() {
     // The clock of this computer does not make the lock old, that of the disk does.
     let mut ahead = f.writer("ann");
     ahead.now_ms = || 4_000_000_000_000;
-    assert!(send(&f.fs, &f.dir("master"), &f.sides("ann").0, None, ahead).is_err());
+    let (ours, master) = f.sides("ann");
+    assert!(send(&f.fs, &f.dir("master"), &ours, &choice(&ours, &master, &[]), ahead).is_err());
     f.memory.advance(STALE + Duration::from_secs(1));
     assert_eq!(f.send("ann", &[]).unwrap().sent.len(), 1);
     drop(held);
@@ -498,7 +508,7 @@ fn an_item_changed_outside_the_masters_history_is_overwritten_only_when_named() 
     assert!(done.sent.len() == 1 && done.notes.iter().any(|n| n.contains("overwrites")), "{done:?}");
 }
 
-/// The side of a project in which `user:x` and `user:y` have each other's key, so that each takes the other's file.
+/// The side of a project, made from the state of `master`, in which `user:x` and `user:y` have each other's key, so that each takes the other's file.
 fn swap(master: &Side) -> Side {
     let mut project = master.clone();
     let of = |key: &str| {
@@ -513,6 +523,14 @@ fn swap(master: &Side) -> Side {
         project.files.insert(rel, canonical(&item).unwrap());
     }
     project.items = library::items_of(&project.files).unwrap().items.into_iter().filter(|i| i.standard == GENERAL).collect();
+    for item in project.items.iter().filter(|i| i.kind == "symbol") {
+        let old = &master.items.iter().find(|i| i.kind == item.kind && i.id == item.id).unwrap().hash;
+        if *old != item.hash {
+            let revisions = project.history.items.get_mut(&(item.kind.clone(), item.id.clone())).unwrap();
+            let last = revisions.last().unwrap().clone();
+            revisions.push(history::Revision { copy: "swapped".into(), key: item.key.clone(), hash: Some(item.hash.clone()), prev: vec![old.clone()], ..last });
+        }
+    }
     project
 }
 
@@ -555,6 +573,12 @@ fn items_that_swap_their_files_all_arrive_or_none_and_a_crash_leaves_the_content
         assert!(now.values().any(|c| c == content), "{} is lost", path.display());
     }
     assert!(notes.iter().any(|n| n.contains(KEPT)), "{notes:?}");
+    f.restore(&before);
+    // The send tells it too, although nothing counts as sent.
+    let chosen = choice(&project, &master, &[]);
+    assert_eq!(chosen.len(), 2);
+    let error = send(&losing(&f, &second, usize::MAX), &dir, &project, &chosen, f.writer("ann")).unwrap_err();
+    assert!(error.contains(KEPT), "{error}");
     f.restore(&before);
 
     // The program stops there: every content is still in the folder, and the next send names it.
@@ -651,7 +675,7 @@ fn an_item_that_cannot_be_sent_does_not_keep_the_others_back() {
     ours.files.retain(|rel, content| library::item_of_file(rel, content).is_none_or(|i| i.key != "user:y"));
     let p = plan(&ours, &master);
     assert!(p.rows.iter().any(|r| r.row.key == "user:y" && r.blocked.is_some()), "listed with the reason");
-    let done = send(&f.fs, &f.dir("master"), &ours, None, f.writer("ann")).unwrap();
+    let done = send(&f.fs, &f.dir("master"), &ours, &p.choose(SendRow::by_default), f.writer("ann")).unwrap();
     assert_eq!(done.sent, BTreeSet::from(["symbol:user:x".to_string()]));
 }
 
@@ -659,20 +683,59 @@ fn an_item_that_cannot_be_sent_does_not_keep_the_others_back() {
 fn a_master_of_another_file_format_is_refused() {
     let f = Folders::new("format");
     f.rename("ann", "user:x", "X 1");
-    let ours = f.sides("ann").0;
+    let (ours, master) = f.sides("ann");
+    let chosen = choice(&ours, &master, &[]);
     let whole: Value = serde_json::from_slice(&f.memory.read(&f.manifest("master")).unwrap()).unwrap();
     for (field, value) in [("layout", FOLDER_LAYOUT - 1), ("layout", FOLDER_LAYOUT + 1), ("format", 11), ("format", 99_991_231)] {
         let mut other = whole.clone();
         other[field] = json!(value);
         f.memory.write(&f.manifest("master"), other.to_string().as_bytes()).unwrap();
         let before = f.master_files();
-        assert!(send(&f.fs, &f.dir("master"), &ours, None, f.writer("ann")).is_err(), "{field} {value}");
+        assert!(send(&f.fs, &f.dir("master"), &ours, &chosen, f.writer("ann")).is_err(), "{field} {value}");
         assert!(sides(&*f.fs, &f.load("ann"), Some(&f.dir("ann")), &f.dir("master"), GENERAL).is_err());
         assert_eq!(f.master_files(), before);
     }
     // A library folder that is no project states no format.
     f.memory.remove_file(&f.manifest("master")).unwrap();
-    assert_eq!(send(&f.fs, &f.dir("master"), &ours, None, f.writer("ann")).unwrap().sent.len(), 1);
+    assert_eq!(send(&f.fs, &f.dir("master"), &ours, &chosen, f.writer("ann")).unwrap().sent.len(), 1);
+}
+
+#[test]
+fn an_item_goes_only_over_the_state_of_the_master_it_was_chosen_for() {
+    let f = Folders::new("shown");
+    let file = f.file_of("master", "user:x");
+    let old = f.memory.read(&file).unwrap();
+    f.rename("ann", "user:x", "X 1");
+    f.send("ann", &[]).unwrap();
+    f.rename("ann", "user:x", "X 2");
+    let (ours, master) = f.sides("ann");
+    let shown = choice(&ours, &master, &[]);
+    assert_eq!(shown.len(), 1, "made from the master's state: sent unasked");
+    // While ann looks at the list, someone puts the old file back by hand.
+    f.memory.write(&file, &old).unwrap();
+    let done = send(&f.fs, &f.dir("master"), &ours, &shown, f.writer("ann")).unwrap();
+    assert!(done.sent.is_empty() && done.notes.len() == 1, "{done:?}");
+    assert_eq!(f.memory.read(&file).unwrap(), old);
+    // Shown again, it goes only when named.
+    let row = done.plan.rows.iter().find(|r| r.row.key == "user:x").unwrap();
+    assert!(row.sendable() && !row.by_default() && row.uncertain.is_some(), "{row:?}");
+    assert!(f.send("ann", &[]).unwrap().sent.is_empty());
+    assert_eq!(f.send("ann", &["symbol:user:x"]).unwrap().sent.len(), 1);
+}
+
+#[test]
+fn an_item_that_may_have_arrived_is_not_called_unsent() {
+    let f = Folders::new("unknown");
+    f.rename("ann", "user:x", "X 1");
+    let place = f.file_of("master", "user:x").file_name().unwrap().to_string_lossy().to_string();
+    let (ours, master) = f.sides("ann");
+    let chosen = choice(&ours, &master, &[]);
+    // The place answers until the move, then no more.
+    let error = write(&*losing(&f, &place, usize::MAX), &f.dir("master"), &select(&ours, &master, &plan(&ours, &master), &chosen, &mut Vec::new()), &|| Ok(true), &mut Vec::new()).unwrap_err();
+    assert!(error.contains("not known") && !error.contains("Nothing"), "{error}");
+    // It did arrive: the next send adds its lines.
+    assert!(f.send("ann", &[]).unwrap().sent.is_empty());
+    assert_eq!((f.case("ann", "user:x"), f.sends()), (None, 1));
 }
 
 #[test]
@@ -701,7 +764,7 @@ fn a_file_changed_after_it_was_read_ends_the_send() {
     f.rename("ann", "user:x", "X 1");
     let (ours, master) = f.sides("ann");
     let p = plan(&ours, &master);
-    let changes = select(&ours, &master, &p, None, &mut Vec::new());
+    let changes = select(&ours, &master, &p, &p.choose(SendRow::by_default), &mut Vec::new());
     f.rename("master", "user:x", "X master");
     let before = f.master_files();
     let error = write(&*f.fs, &f.dir("master"), &changes, &|| Ok(true), &mut Vec::new()).unwrap_err();
