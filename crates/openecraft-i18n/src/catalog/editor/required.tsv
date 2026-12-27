@@ -101,6 +101,7 @@
 8. File › Export and Print: PDF, DXF / DWG, SVG and the production data.	8. Datei › Exportieren und Drucken: PDF, DXF / DWG, SVG und die Fertigungsdaten.	8. Fichier › Exporter et Imprimer : PDF, DXF / DWG, SVG et les données de production.	8. Archivo › Exportar e Imprimir: PDF, DXF / DWG, SVG y los datos de producción.
 =A1+CAB1	=A1+CAB1	=A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = noch nicht im Schaltplan	? = pas encore dans le schéma	? = aún no está en el esquema
+A ? is the place of a number not given yet	Ein ? steht für eine noch nicht vergebene Nummer	Un ? tient la place d’un numéro pas encore attribué	Un ? ocupa el lugar de un número aún no asignado
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	Eine DXF- oder DWG-Zeichnung als Grafik auf der offenen Seite, im gewählten Maßstab	Un dessin DXF ou DWG comme graphiques sur la page ouverte, à l'échelle choisie	Un dibujo DXF o DWG como gráficos en la página abierta, a la escala elegida
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Eine DXF oder DWG eines anderen Gewerks unter der Zeichnung: mit ihrer Datei verknüpft, als eingebettete Kopie gespeichert, an ihrem Ursprung platziert	Un DXF ou DWG d'un autre corps de métier sous le dessin : lié à son fichier, conservé en copie incorporée, placé par son origine	Un DXF o DWG de otro oficio bajo el dibujo: vinculado a su archivo, guardado como copia incrustada, colocado por su origen
 A PLC on its own clock runs in real time.	Eine SPS mit eigener Uhr läuft in Echtzeit.	Un automate sur sa propre horloge tourne en temps réel.	Un PLC con su propio reloj funciona en tiempo real.
@@ -340,6 +341,7 @@ All pages in the simulated state (PDF)	Alle Seiten im simulierten Zustand (PDF)	
 All properties	Alle Eigenschaften	Toutes les propriétés	Todas las propiedades
 All recent projects (File › Open project)	Alle zuletzt verwendeten Projekte (Datei › Projekt öffnen)	Tous les projets récents (Fichier › Ouvrir le projet)	Todos los proyectos recientes (Archivo › Abrir proyecto)
 All report pages	Alle Auswertungsseiten	Toutes les pages de rapport	Todas las páginas de informe
+All rows are numbered; mark rows to number only these.	Alle Zeilen werden nummeriert; markieren Sie Zeilen, um nur diese zu nummerieren.	Toutes les lignes sont numérotées ; marquez des lignes pour ne numéroter que celles-ci.	Se numeran todas las filas; marque filas para numerar solo estas.
 All segments	Alle Segmente	Tous les segments	Todos los segmentos
 All tabs	Alle Registerkarten	Tous les onglets	Todas las pestañas
 All the way down	Ganz unten	Entièrement descendu	Bajada del todo
@@ -445,6 +447,7 @@ Assembly {}	Baugruppe {}	Ensemble {}	Conjunto {}
 Assembly: {}	Baugruppe: {}	Ensemble : {}	Conjunto: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Verbindungen zuweisen: Wählen Sie im Schaltplan die Leitungen zwischen zwei Betriebsmitteln › Kabelbaum zuweisen.	Affecter des liaisons : sélectionnez dans le schéma les fils entre deux appareils › Affecter au faisceau.	Asignar conexiones: selecciona en el esquema los hilos entre dos dispositivos › Asignar al mazo.
 Assign crossed wires	Gekreuzte Verbindungen zuordnen	Affecter les fils croisés	Asignar los cables cruzados
+Assign numbers	Nummern vergeben	Attribuer les numéros	Asignar números
 Assign page	Seite zuordnen	Affecter la page	Asignar página
 Assign selection	Auswahl zuordnen	Affecter la sélection	Asignar selección
 Assign to cable	Kabel zuweisen	Affecter au câble	Asignar al cable
@@ -1206,6 +1209,7 @@ Descriptions	Beschreibungen	Descriptions	Descripciones
 Deselect	Abwählen	Désélectionner	Deseleccionar
 Designation side	Seite der Bezeichnung	Côté de la désignation	Lado de la designación
 Designations separated by blanks; empty: those of the symbol	Bezeichnungen durch Leerzeichen getrennt; leer: die des Symbols	Désignations séparées par des espaces ; vide : celles du symbole	Designaciones separadas por espacios; vacío: las del símbolo
+Designations with letters	Bezeichnungen mit Buchstaben	Désignations avec lettres	Designaciones con letras
 Destination: each end shows the connection point at the other end	Ziel: jedes Ende zeigt den Anschluss am anderen Ende	Destination : chaque extrémité indique le point de connexion à l'autre extrémité	Destino: cada extremo muestra el punto de conexión del otro extremo
 Device ID	Betriebsmittel-ID	ID de l'appareil	ID del dispositivo
 Device box: draw a box of any size as a device (power supply, measuring instrument, control module)	Gerätebox: einen Kasten beliebiger Größe als Betriebsmittel zeichnen (Netzteil, Messgerät, Steuerbaugruppe)	Boîte d'appareil : dessiner une boîte de taille quelconque comme appareil (alimentation, appareil de mesure, module de commande)	Caja de dispositivo: dibuja una caja de cualquier tamaño como dispositivo (fuente de alimentación, instrumento de medida, módulo de control)
@@ -1595,6 +1599,7 @@ File…	Datei…	Fichier…	Archivo…
 Fill	Füllen	Remplir	Rellenar
 Fill and stroke	Füllung und Kontur	Fond et contour	Relleno y trazo
 Fill cable ducts from the floor up	Kabelkanäle vom Boden her füllen	Remplir les goulottes depuis le fond	Llenar las canaletas desde el fondo
+Fill gaps	Lücken füllen	Combler les lacunes	Rellenar huecos
 Fill the gaps of deleted devices	Lücken gelöschter Betriebsmittel füllen	Combler les trous des appareils supprimés	Rellenar los huecos de dispositivos borrados
 Fill:	Füllung:	Fond :	Relleno:
 Filled	Gefüllt	Rempli	Relleno
@@ -2207,6 +2212,7 @@ Level on top	Ebene oben	Niveau au-dessus	Nivel encima
 Level {} added to building {}; new rooms go onto it	Ebene {} zu Gebäude {} hinzugefügt; neue Räume kommen auf sie	Niveau {} ajouté au bâtiment {} ; les nouvelles pièces y vont	Nivel {} añadido al edificio {}; los nuevos recintos van en él
 Level {} of building {}	Ebene {} von Gebäude {}	Niveau {} du bâtiment {}	Nivel {} del edificio {}
 Levels	Ebenen	Niveaux	Niveles
+Levels of a block	Etagen eines Blocks	Étages d’un bloc	Niveles de un bloque
 Library	Bibliothek	Bibliothèque	Biblioteca
 Library files changed by another program were applied ({}): {}	Von einem anderen Programm geänderte Bibliotheksdateien wurden übernommen ({}): {}	Des fichiers de bibliothèque modifiés par un autre programme ont été appliqués ({}) : {}	Se aplicaron archivos de biblioteca modificados por otro programa ({}): {}
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Beleuchtungsberechnung: die Räume einer Etage mit ihren Leuchten und der berechneten Beleuchtungsstärke als Karte	Calcul d'éclairage : les salles d'un niveau avec leurs luminaires et l'éclairement calculé sous forme de carte	Cálculo de iluminación: las salas de un nivel con sus luminarias y la iluminancia calculada como mapa
@@ -2317,6 +2323,8 @@ Mark as not mountable; describe the problem in the note	Als nicht montierbar mar
 Mark as not wirable; describe the problem in the note	Als nicht verdrahtbar markieren; Problem in der Notiz beschreiben	Marquer comme non câblable ; décrire le problème dans la note	Marcar como no cableable; describir el problema en la nota
 Mark as open	Als offen markieren	Marquer comme ouvert	Marcar como pendiente
 Mark as wired	Als verdrahtet markieren	Marquer comme câblé	Marcar como cableado
+Mark the row; with Shift all rows from the one marked last	Zeile markieren; mit Umschalt alle Zeilen ab der zuletzt markierten	Marquer la ligne ; avec Maj, toutes les lignes depuis la dernière marquée	Marcar la fila; con Mayús, todas las filas desde la última marcada
+Marked rows: {}	Markierte Zeilen: {}	Lignes marquées : {}	Filas marcadas: {}
 Marker material	Markierungsmaterial	Matériel de repérage	Material de marcado
 Marking…	Beschriftung…	Marquage…	Marcado…
 Marks of items that no longer exist	Markierungen von Teilen, die es nicht mehr gibt	Marques d'éléments qui n'existent plus	Marcas de elementos que ya no existen
@@ -2464,6 +2472,7 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Namen: letter (Kennbuchstaben), n (Zähler), page, column und row (Ort der Hauptfunktion), verbunden mit &	Noms : letter (lettres repères), n (compteur), page, column et row (emplacement de la fonction principale), reliés par &	Nombres: letter (letras de código), n (contador), page, column y row (donde está la función principal), unidos con &
 Navigators	Navigatoren	Navigateurs	Navegadores
 Network system	Netzform	Schéma de liaison à la terre	Esquema de conexión a tierra
+Neutral conductor (N)	Neutralleiter (N)	Conducteur neutre (N)	Conductor neutro (N)
 Neutral exchange file…	Neutrale Austauschdatei…	Fichier d'échange neutre…	Archivo de intercambio neutro…
 New	Neu	Nouveau	Nuevo
 New and recent projects, the demo and example projects, the tutorial and what is new	Neue und zuletzt verwendete Projekte, das Demo- und die Beispielprojekte, das Tutorial und die Neuerungen	Projets nouveaux et récents, le projet de démonstration et les exemples, le tutoriel et les nouveautés	Proyectos nuevos y recientes, el proyecto de demostración y los de ejemplo, el tutorial y las novedades
@@ -2588,6 +2597,7 @@ No computer was met yet.	Noch kein Computer bekannt.	Aucun ordinateur rencontré
 No conflicts of the operation journal are waiting.	Es warten keine Konflikte des Operationsjournals.	Aucun conflit du journal des transactions n'est en attente.	No hay conflictos del diario de operaciones pendientes.
 No connection	Keine Verbindung	Aucune liaison	Sin conexión
 No data of other systems imported yet.	Noch keine Daten anderer Systeme importiert.	Aucune donnée d'autres systèmes importée pour l'instant.	Aún no se han importado datos de otros sistemas.
+No designation changes.	Keine Bezeichnung ändert sich.	Aucune désignation ne change.	No cambia ninguna designación.
 No device has its main function in the box.	Kein Betriebsmittel hat seine Hauptfunktion im Kasten.	Aucun appareil n'a sa fonction principale dans le cadre.	Ningún dispositivo tiene su función principal en el recuadro.
 No device has mounting data yet: assign parts with dimensions to the devices (Properties › Parts).	Noch kein Gerät hat Montagedaten: den Geräten Artikel mit Abmessungen zuweisen (Eigenschaften › Artikel).	Aucun appareil n'a encore de données de montage : affectez aux appareils des articles avec dimensions (Propriétés › Articles).	Ningún dispositivo tiene aún datos de montaje: asigne a los dispositivos artículos con dimensiones (Propiedades › Artículos).
 No device or object {}	Kein Betriebsmittel oder Objekt {}	Aucun appareil ni objet {}	Ningún aparato ni objeto {}
@@ -2734,12 +2744,15 @@ Nothing to show.	Nichts anzuzeigen.	Rien à afficher.	Nada que mostrar.
 Nothing to synchronize: the library of the project is up to date.	Nichts abzugleichen: die Bibliothek des Projekts ist aktuell.	Rien à synchroniser : la bibliothèque du projet est à jour.	Nada que sincronizar: la biblioteca del proyecto está al día.
 Nothing was committed	Es wurde nichts committet	Aucun commit n'a été fait	No se hizo ningún commit
 Nothing was committed in {}: open the project to see why	In {} wurde nichts committet: Öffnen Sie das Projekt, um den Grund zu sehen	Aucun commit n'a été fait dans {} : ouvrez le projet pour voir pourquoi	No se hizo ningún commit en {}: abra el proyecto para ver por qué
+Number by rule…	Nach Regel nummerieren…	Numéroter selon une règle…	Numerar según una regla…
 Number contacts automatically (13/14, 21/22 …)	Kontakte automatisch nummerieren (13/14, 21/22 …)	Numéroter les contacts automatiquement (13/14, 21/22 …)	Numerar los contactos automáticamente (13/14, 21/22 …)
 Number cores	Adern nummerieren	Numéroter les conducteurs	Numerar conductores
 Number devices	Betriebsmittel nummerieren	Numéroter les appareils	Numerar dispositivos
 Number of objects	Anzahl der Objekte	Nombre d'objets	Número de objetos
 Number of points	Anzahl der Punkte	Nombre de points	Número de puntos
+Number pins	Pins nummerieren	Numéroter les broches	Numerar pines
 Number prefix	Nummernpräfix	Préfixe de numéro	Prefijo de número
+Number terminals	Klemmen nummerieren	Numéroter les bornes	Numerar bornes
 Number the rows as rungs	Zeilen als Sprossen nummerieren	Numéroter les lignes comme barreaux	Numerar las filas como peldaños
 Number wires	Leitungen nummerieren	Numéroter les fils	Numerar hilos
 Number within the section if the target is in the same section	Nummer im Abschnitt, wenn das Ziel im selben Abschnitt liegt	Numéro dans la section si la cible est dans la même section	Número dentro de la sección si el destino está en la misma sección
@@ -2786,6 +2799,7 @@ Only a join has separators	Nur ein join hat Trenntexte	Seul un join a des sépar
 Only a project folder (.oecproj) has a project ID	Nur ein Projektordner (.oecproj) hat eine Projekt-ID	Seul un dossier de projet (.oecproj) a un ID de projet	Solo una carpeta de proyecto (.oecproj) tiene un ID de proyecto
 Only a project folder keeps a history of its changes	Nur ein Projektordner führt einen Verlauf seiner Änderungen	Seul un dossier de projet garde un historique de ses modifications	Solo una carpeta de proyecto guarda un historial de sus cambios
 Only a project saved in a project folder on this computer can be reorganised	Nur ein Projekt, das in einem Projektordner auf diesem Computer gespeichert ist, kann reorganisiert werden	Seul un projet enregistré dans un dossier de projet sur cet ordinateur peut être réorganisé	Solo se puede reorganizar un proyecto guardado en una carpeta de proyecto de este equipo
+Only designations with ?	Nur Bezeichnungen mit ?	Seulement les désignations avec ?	Solo designaciones con ?
 Only devices on the current page	Nur Betriebsmittel auf der aktuellen Seite	Seulement les appareils de la page courante	Solo los dispositivos de la página actual
 Only frames no page uses can be deleted	Nur Rahmen, die keine Seite verwendet, sind löschbar	Seuls les cadres qu'aucune page n'utilise peuvent être supprimés	Solo se pueden eliminar marcos que ninguna página usa
 Only messages of the current page	Nur Meldungen der aktuellen Seite	Seulement les messages de la page courante	Solo los mensajes de la página actual
@@ -2897,6 +2911,7 @@ Other service (OpenAI compatible)	Anderer Dienst (OpenAI-kompatibel)	Autre servi
 Other side	Andere Seite	Autre côté	Otro lado
 Other values ({})	Weitere Werte ({})	Autres valeurs ({})	Otros valores ({})
 Otherwise along its way from entry to entry	Sonst entlang ihres Wegs von Einführung zu Einführung	Sinon le long de son tracé d'entrée à entrée	Si no, a lo largo de su recorrido de entrada a entrada
+Otherwise everything keeps its place	Sonst behält alles seinen Platz	Sinon tout garde sa place	Si no, todo conserva su lugar
 Otherwise from the plant layout, or next to the other line-ups	Sonst aus dem Anlagenlayout oder neben den anderen Anreihungen	Sinon d'après le plan d'installation, ou à côté des autres juxtapositions	Si no, según el plano de la instalación o junto a las demás alineaciones
 Out of date	Veraltet	Périmé	Desactualizado
 Out since {} (pages locked)	Ausgelagert seit {} (Seiten gesperrt)	Extrait depuis le {} (pages verrouillées)	Extraído desde {} (páginas bloqueadas)
@@ -3265,6 +3280,7 @@ Proposal	Vorschlag	Proposition	Propuesta
 Propose to delete it	Zum Löschen vorschlagen	Proposer de le supprimer	Proponer su eliminación
 Proposed	Vorgeschlagen	Proposé	Propuesto
 Protections and fixings ({})	Schutz und Befestigungen ({})	Protections et fixations ({})	Protecciones y fijaciones ({})
+Protective conductor (PE)	Schutzleiter (PE)	Conducteur de protection (PE)	Conductor de protección (PE)
 Protective device up to	Schutzeinrichtung bis	Dispositif de protection jusqu'à	Dispositivo de protección hasta
 Publish	Veröffentlichen	Publier	Publicar
 Pull	Pull	Pull	Pull
@@ -3795,6 +3811,7 @@ Sends the commits of this branch to the remote. Commits of others there are neve
 Sends the {} lines without a translation to {}; what it answers is marked as machine-made	Sendet die {} Zeilen ohne Übersetzung an {}; was er antwortet, wird als maschinell markiert	Envoie les {} lignes sans traduction à {} ; ce qu'il répond est marqué comme automatique	Envía las {} líneas sin traducción a {}; lo que responde se marca como automático
 Separator	Abscheider	Collecteur	Colector
 Separator text	Trenntext	Texte de séparation	Texto separador
+Sequence	Reihenfolge	Ordre	Orden
 Server URL	Server-URL	URL du serveur	URL del servidor
 Server address and sign-in	Serveradresse und Anmeldung	Adresse du serveur et connexion	Dirección del servidor e inicio de sesión
 Server project properties	Eigenschaften des Serverprojekts	Propriétés du projet du serveur	Propiedades del proyecto del servidor
@@ -4021,6 +4038,7 @@ Some wires have no length: place their devices in the panel layout or set the fi
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Jemand an einem Platz, der in eine Richtung blickt: Die Blendung der Leuchten wird dort bewertet und nicht mehr an angenommenen Sitzplätzen	Quelqu'un à un emplacement qui regarde dans une direction : l'éblouissement des luminaires y est évalué, et non plus à des places supposées	Alguien en una posición que mira en una dirección: el deslumbramiento de las luminarias se evalúa allí, y ya no en asientos supuestos
 Sort	Sortierung	Tri	Ordenación
 Sort by designation	Nach Bezeichnung sortieren	Trier par désignation	Ordenar por designación
+Sort by the new designations	Nach den neuen Bezeichnungen sortieren	Trier par nouvelles désignations	Ordenar por las nuevas designaciones
 Sort order	Sortierung	Ordre de tri	Orden
 Sort pages by designation	Seiten nach Kennzeichnung sortieren	Trier les pages par désignation	Ordenar páginas por designación
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sortiert die Seiten innerhalb ihrer Abschnitte nach ihrer Kennzeichnung: die Ebenen des Seitenbaums und die Reihenfolge der Dokumentarten (Strukturkennzeichenverwaltung)	Trie les pages dans leurs sections par leur désignation : les niveaux de l'arborescence des pages et l'ordre des types de document (gestion des identificateurs de structure)	Ordena las páginas dentro de sus secciones por su designación: los niveles del árbol de páginas y el orden de los tipos de documento (gestión de identificadores de estructura)
@@ -4066,6 +4084,9 @@ Start of the branch {}	Beginn des Zweigs {}	Début de la branche {}	Inicio de la
 Start point	Startpunkt	Point de départ	Punto inicial
 Start revision {}	Revision {} starten	Démarrer la révision {}	Iniciar la revisión {}
 Start the program	Programm starten	Lancer le programme	Iniciar el programa
+Start value	Startwert	Valeur de départ	Valor inicial
+Start, step, prefix, sequence and what becomes of letters, N and PE; the pins of a coupled counterpart follow	Startwert, Schrittweite, Präfix, Reihenfolge und was mit Buchstaben, N und PE geschieht; die Pins eines gekoppelten Gegensteckers folgen	Départ, pas, préfixe, ordre et ce que deviennent les lettres, N et PE ; les broches d’un contre-connecteur couplé suivent	Inicio, paso, prefijo, orden y qué ocurre con letras, N y PE; los pines de un conector complementario acoplado los siguen
+Start, step, prefix, sequence and what becomes of letters, levels, N and PE	Startwert, Schrittweite, Präfix, Reihenfolge und was mit Buchstaben, Etagen, N und PE geschieht	Départ, pas, préfixe, ordre et ce que deviennent les lettres, les étages, N et PE	Inicio, paso, prefijo, orden y qué ocurre con letras, niveles, N y PE
 Starts a new empty parts database in a parts folder of its own, e.g. after importing a huge database; the current one stays in its folder	Beginnt eine neue leere Artikeldatenbank in einem eigenen Artikelordner, z. B. nach dem Import einer riesigen Datenbank; die bisherige bleibt in ihrem Ordner	Commence une nouvelle base d'articles vide dans un dossier d'articles à elle, p. ex. après l'import d'une base énorme ; la base actuelle reste dans son dossier	Empieza una base de datos de artículos nueva y vacía en una carpeta de artículos propia, p. ej. tras importar una base enorme; la actual se queda en su carpeta
 Starts a project in a window of its own beside the open ones; the panes follow the window in front	Beginnt ein Projekt in einem eigenen Fenster neben den offenen; die Bereiche folgen dem vorderen Fenster	Démarre un projet dans sa propre fenêtre à côté de ceux qui sont ouverts ; les volets suivent la fenêtre au premier plan	Inicia un proyecto en una ventana propia junto a los abiertos; los paneles siguen a la ventana en primer plano
 Starts the program to see that it is installed	Startet das Programm, um zu prüfen, ob es installiert ist	Lance le programme pour vérifier qu'il est installé	Inicia el programa para comprobar que está instalado
@@ -4124,6 +4145,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Teilprojekt al
 Subproject {} inserted: {} pages replaced by {}	Teilprojekt {} eingefügt: {} Seiten durch {} ersetzt	Sous-projet {} inséré : {} pages remplacées par {}	Subproyecto {} insertado: {} páginas sustituidas por {}
 Subprojects	Teilprojekte	Sous-projets	Subproyectos
 Subsystem {}	Teilsystem {}	Sous-système {}	Subsistema {}
+Suffix	Suffix	Suffixe	Sufijo
 Suggested texts	Vorgeschlagene Texte	Textes suggérés	Textos sugeridos
 Sum of the prices	Summe der Preise	Somme des prix	Suma de los precios
 Sums the column in a row below the last row of the report	Summiert die Spalte in einer Zeile unter der letzten Zeile der Auswertung	Additionne la colonne dans une ligne sous la dernière ligne du rapport	Suma la columna en una fila bajo la última fila del informe
@@ -4185,6 +4207,7 @@ Tags shown as	BMK anzeigen als	Repères affichés	Identificadores mostrados como
 Take	Übernehmen	Reprendre	Tomar
 Take a side for each conflict and finish the merge, or take it back. Until then your edits are kept and not written to the files	Wählen Sie für jeden Konflikt eine Seite, und schließen Sie den Merge ab, oder nehmen Sie ihn zurück. Bis dahin werden Ihre Änderungen aufbewahrt und nicht in die Dateien geschrieben	Choisissez un côté pour chaque conflit et terminez la fusion, ou annulez-la. D'ici là, vos modifications sont gardées et ne sont pas écrites dans les fichiers	Elija un lado para cada conflicto y termine la fusión, o deshágala. Hasta entonces sus cambios se conservan y no se escriben en los archivos
 Take a side for each conflict and finish the merge, or take it back. Your edits are written to the files as always: after an edit of a file of the merge neither can be done here	Wählen Sie für jeden Konflikt eine Seite, und schließen Sie den Merge ab, oder nehmen Sie ihn zurück. Ihre Änderungen werden wie immer in die Dateien geschrieben: Nach der Änderung einer Datei des Merges geht hier beides nicht mehr	Choisissez un côté pour chaque conflit et terminez la fusion, ou annulez-la. Vos modifications sont écrites dans les fichiers comme toujours : après la modification d'un fichier de la fusion, ni l'un ni l'autre n'est possible ici	Elija un lado para cada conflicto y termine la fusión, o deshágala. Sus cambios se escriben en los archivos como siempre: tras cambiar un archivo de la fusión, aquí ya no se puede hacer ninguna de las dos cosas
+Take free numbers from the start value on; otherwise go on after the highest number of what is not numbered	Freie Nummern ab dem Startwert vergeben; sonst nach der höchsten Nummer dessen fortfahren, was nicht nummeriert wird	Prendre les numéros libres à partir de la valeur de départ ; sinon continuer après le numéro le plus élevé de ce qui n’est pas numéroté	Tomar los números libres desde el valor inicial; si no, continuar tras el número más alto de lo que no se numera
 Take it	Übernehmen	Le prendre	Tomarla
 Take multi-line from the open page	Mehrpolig aus der offenen Seite übernehmen	Reprendre le multifilaire de la page ouverte	Tomar multifilar de la página abierta
 Take off all plastic covers	Alle Kunststoffabdeckungen abnehmen	Retirer tous les capots plastiques	Quitar todas las cubiertas de plástico
@@ -5122,6 +5145,7 @@ all, or e.g. K, Q	alle, oder z. B. K, Q	toutes, ou p. ex. K, Q	todas, o p. ej. K
 along z	entlang z	le long de z	a lo largo de z
 always	immer	toujours	siempre
 always last	immer zuletzt	toujours en dernier	siempre la última
+and {} more	und {} weitere	et {} de plus	y {} más
 and {} more objects	und {} weitere Objekte	et {} autres objets	y {} objetos más
 any	beliebig	quelconque	cualquiera
 both ends	beide Enden	les deux extrémités	ambos extremos

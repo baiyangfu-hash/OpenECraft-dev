@@ -25,6 +25,7 @@ pub mod loads;
 pub mod macro_boxes;
 pub mod macros;
 pub mod manufacturing;
+pub mod member_numbers;
 pub mod netlist;
 pub mod ops;
 pub mod panel;

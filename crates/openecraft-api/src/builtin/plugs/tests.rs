@@ -184,3 +184,23 @@ fn coupling_and_uncoupling_are_typed_steps_that_undo() {
     let coupled = step(&p, s.project().unwrap(), "couple_plugs", json!({ "plug": "-X2", "counterpart": "-X3" }), true, &[]);
     step(&p, &coupled, "uncouple_plugs", json!({ "plug": "-X3" }), true, &[]);
 }
+
+/// Roadmap F08.13: the pins of a plug are numbered by rule, and those of its coupled counterpart
+/// follow, so that they still mate.
+#[test]
+fn numbered_pins_still_mate_with_their_counterpart() {
+    let mut s = two_plugs();
+    let pins = |s: &mut Session, plug: &str| {
+        let plug = run(s, "get_plug", json!({ "plug": plug })).unwrap();
+        plug["pins"].as_array().unwrap().iter().filter(|p| p["spare"] == false).map(|p| p["pin"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    run(&mut s, "couple_plugs", json!({ "plug": "-X2", "counterpart": "-X3" })).unwrap();
+    let before = (pins(&mut s, "-X2"), pins(&mut s, "-X3"));
+    assert_eq!(before.0, before.1);
+    let plug = run(&mut s, "number_plug_pins", json!({ "plug": "-X2", "start": 11, "letters": "replace" })).unwrap();
+    assert_eq!(plug["numbered"].as_array().unwrap().len(), before.0.len());
+    let after: Vec<String> = (0..before.0.len()).map(|n| (n + 11).to_string()).collect();
+    assert_eq!((pins(&mut s, "-X2"), pins(&mut s, "-X3")), (after.clone(), after));
+    assert!(run(&mut s, "number_plug_pins", json!({ "plug": "-X9" })).is_err());
+    assert!(run(&mut s, "number_plug_pins", json!({ "plug": "-X2", "ids": [999_999] })).is_err());
+}
