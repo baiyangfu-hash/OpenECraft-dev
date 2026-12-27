@@ -19,6 +19,8 @@ use openecraft_core::symbols::Func;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+mod kinds;
+
 /// A check that reads the `areas` of its reader and nothing else: `run` gets the project with only the project
 /// areas among them ([`Reader::view`]) and the reader for the rest.
 fn reading(name: &'static str, title: &'static str, areas: &'static [Area], run: impl Fn(&Project, &Reader) -> Vec<Issue> + Send + Sync + 'static) -> Check {
@@ -162,7 +164,7 @@ pub fn builtin() -> Vec<Check> {
         Check::declared("values_at_disallowed_levels", tr_const!("Property values at levels no longer allowed"), openecraft_core::properties::disallowed_values, |found| check_disallowed_values(found)).explained(tr_const!("The definition of a property was narrowed to fewer levels, but values set before stay at a level it no longer allows. They no longer apply and cannot be changed; they apply again when the level is allowed again. Fix: remove them, or allow the level in the property definition again.")),
         Check::declared("property_arrangements", tr_const!("Property arrangements"), |prj| (prj.property_db.clone(), prj.whole_project().scheme_usage(), prj.library_ids.get(openecraft_core::props::KIND).cloned().unwrap_or_default()), |(db, used, ids)| db.unused_schemes(used, &|name| ids.get(name).cloned().unwrap_or_else(|| Project::derived_library_id(openecraft_core::props::KIND, name))).into_iter().map(|s| openecraft_core::issue!(Severity::Info, None, "Property arrangement {} is not used", s.name).fixed_by(quick_fix(tr_const!("Delete the property arrangement {} from the project"), &[&s.name], "delete_property_scheme", json!({ "name": s.name })))).collect()).explained(tr_const!("No object of the project uses this property arrangement. Fix: assign it where it is needed, or delete it from the project.")),
     ];
-    checks.into_iter().map(|c| { let trade = trade_of(&c.name); Check { stored: true, ..c.of_trade(trade) } }).collect()
+    checks.into_iter().map(|c| { let (trade, kinds) = (trade_of(&c.name), kinds::of(&c.name)); Check { stored: true, ..c.of_trade(trade).explain_kinds(kinds) } }).collect()
 }
 
 /// Symbols of devices drawn in a representation type the project does not use

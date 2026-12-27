@@ -11,7 +11,7 @@ use crate::params::{Args, Param, Text};
 use crate::analysis::Analysis;
 use crate::charset::{Changed, Charset};
 use crate::interchange::Proposal;
-use crate::issue::Issue;
+use crate::issue::{Issue, IssueText};
 use crate::model::forms::ViewDef;
 use crate::report_queries::{Area, Reader};
 use crate::simulation::plc::{PlcError, PlcLink, PlcProgram, PlcSetup};
@@ -208,6 +208,9 @@ pub struct Check {
     pub pages: Option<Arc<PageCheckFn>>,
     /// What its messages mean and how to fix them (roadmap 6.10), shown beside each message.
     pub explanation: Option<Text>,
+    /// The explanations of single kinds of its messages, for a check that finds several; [`Check::explanation`] is
+    /// the one of the others.
+    pub kinds: Kinds,
     /// The trade of the check (F15.2): `electrical`, `fluid`, `installation`, `process`, …; empty: every trade. A
     /// check scheme that keeps other trades only ([`CheckScheme::trades`](crate::model::checks::CheckScheme::trades))
     /// does not run it.
@@ -222,6 +225,10 @@ pub struct Check {
     /// one, and kept only when it was the same before and after the run.
     pub stored_while: Option<Arc<StoredWhileFn>>,
 }
+
+/// Explanations by kind of message: the English templates of the messages (`issue!`), so their codes
+/// ([`Issue::code`]), and the catalog text that explains them.
+pub type Kinds = &'static [(&'static [&'static str], &'static str)];
 
 /// [`Check::stored_while`].
 pub type StoredWhileFn = dyn Fn() -> Option<u64> + Send + Sync;
@@ -365,7 +372,7 @@ impl Check {
             run: Arc::new(move |prj, _| Ok(whole_run(&whole_read(prj)))),
             scope: Scope::Global,
             pages: None,
-            explanation: None,
+            explanation: None, kinds: &[],
             trade: String::new(),
             stored: false,
             stored_while: None,
@@ -383,7 +390,7 @@ impl Check {
             run: Arc::new(move |prj, an| whole(&Reader::plain(prj, an))),
             scope: Scope::Global,
             pages: None,
-            explanation: None,
+            explanation: None, kinds: &[],
             trade: String::new(),
             stored: false,
             stored_while: None,
@@ -404,6 +411,21 @@ impl Check {
     pub fn explained(mut self, text: impl Into<Text>) -> Check {
         self.explanation = Some(text.into());
         self
+    }
+
+    /// Gives kinds of its messages explanations of their own ([`Check::kinds`]).
+    pub fn explain_kinds(mut self, kinds: Kinds) -> Check {
+        self.kinds = kinds;
+        self
+    }
+
+    /// The explanation of a message of the check: that of its kind, else that of the check.
+    pub fn explanation_of(&self, issue: &Issue) -> Option<Text> {
+        let own = match &issue.text {
+            IssueText::Template { key, .. } => self.kinds.iter().find(|(keys, _)| keys.contains(key)).map(|(_, text)| Text::from(*text)),
+            IssueText::Plain(_) => None,
+        };
+        own.or_else(|| self.explanation.clone())
     }
 
     /// Gives the check its trade ([`Check::trade`]).
@@ -911,7 +933,7 @@ impl Registry {
     }
 
     pub fn check(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
-        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, trade: String::new(), stored: false, stored_while: None });
+        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, kinds: &[], trade: String::new(), stored: false, stored_while: None });
         self
     }
 
@@ -919,6 +941,14 @@ impl Registry {
     pub fn explain(&mut self, text: impl Into<Text>) -> &mut Self {
         if let Some(c) = self.checks.last_mut() {
             c.explanation = Some(text.into());
+        }
+        self
+    }
+
+    /// Gives kinds of the messages of the check added last explanations of their own ([`Check::kinds`]).
+    pub fn explain_kinds(&mut self, kinds: Kinds) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.kinds = kinds;
         }
         self
     }
