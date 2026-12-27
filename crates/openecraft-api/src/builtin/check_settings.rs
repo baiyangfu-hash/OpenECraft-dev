@@ -129,8 +129,11 @@ fn set_policy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn suggest(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let command = a.req("command").trim().to_string();
     let spec = suggestible(&command).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("{} is no command that can be suggested", command)))?;
-    let args = a.value("args").and_then(Value::as_object).cloned().unwrap_or_default();
+    let mut args = a.value("args").and_then(Value::as_object).cloned().unwrap_or_default();
     crate::params::check(spec.params, &args)?;
+    if command == "accept_message" {
+        as_found(ctx.project(), &mut args)?;
+    }
     // Tried on a copy: what would fail when it is confirmed is told now.
     (spec.run)(&mut Ctx::new(&mut ctx.project().clone()), &Args(&args))?;
     ctx.edit(|prj| {
@@ -144,6 +147,17 @@ fn suggest(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+/// Puts what the finding says now into the arguments of `accept_message`; refused for one the project does not have, or
+/// one of the check of a plugin, which only the Messages pane shows.
+fn as_found(prj: &Project, args: &mut serde_json::Map<String, Value>) -> Result<(), String> {
+    let key = args.get("fingerprint").and_then(Value::as_str).unwrap_or_default().trim().to_string();
+    let found = crate::host::finding_of(&openecraft_analysis::checks::builtin(), prj, &key);
+    let issue = found.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no finding {} now: check it again", key)))?;
+    args.insert("message".into(), issue.message().into());
+    args.insert("content".into(), issue.content_key().into());
+    Ok(())
+}
+
 fn decide(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let id = a.int("id").and_then(|id| u64::try_from(id).ok()).unwrap_or_default();
     let found = ctx.project().check_settings.suggestions.iter().find(|s| s.id == id).cloned();
@@ -152,7 +166,8 @@ fn decide(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let spec = suggestible(&s.command).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("{} is no command that can be suggested", s.command)))?;
         let mut args = s.args.clone();
         if s.command == "accept_message" {
-            // The acceptance names who confirms it, not what the program wrote.
+            // The finding as it is now, and who confirms it: not what the program wrote.
+            as_found(ctx.project(), &mut args)?;
             for key in ["user", "date"] {
                 args.insert(key.into(), a.str(key).unwrap_or_default().into());
             }

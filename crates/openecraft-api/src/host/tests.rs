@@ -2250,7 +2250,7 @@ mod sign_offs {
 
         fn register(&self, reg: &mut Registry) -> Result<(), String> {
             reg.command("sign_all", "Signs", vec![], |prj, _| {
-                prj.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: SAFETY.into(), user: "Anna".into(), ..Default::default() });
+                prj.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: safety(), user: "Anna".into(), ..Default::default() });
                 Ok(Value::Null)
             })
             .command("switch_off", "Switches a check off", vec![], |prj, _| {
@@ -2261,7 +2261,13 @@ mod sign_offs {
         }
     }
 
-    const SAFETY: &str = "safety.3f9a1c:3f9a1c2b:7";
+    /// The key of the finding of the safety function of [`setup`], which has no subsystems.
+    fn safety() -> String {
+        let stop = openecraft_core::model::safety::SafetyFunction { name: "Stop".into(), ..Default::default() };
+        let found = openecraft_core::safety::problems_of(&Project::default(), &stop);
+        Issue { check: "safety".into(), ..found[0].clone() }.finding_key()
+    }
+
     const OTHER: &str = "wires.3f9a1c:3f9a1c2b:7";
 
     fn setup() -> (Plugins, Project, History) {
@@ -2270,6 +2276,7 @@ mod sign_offs {
         p.today = Some(|| "2026-12-26".to_string());
         let mut prj = demo_project();
         prj.normalize();
+        prj.electrical.safety.push(openecraft_core::model::safety::SafetyFunction { name: "Stop".into(), ..Default::default() });
         prj.revisions.clear();
         prj.workflow = Default::default();
         revision::create(&mut prj, "A", "2026-10-01", "Anna", "First release", true);
@@ -2285,8 +2292,8 @@ mod sign_offs {
     /// The calls that complete or undo a sign-off.
     fn crossing() -> Vec<(&'static str, Value)> {
         vec![
-            ("accept_message", json!({ "fingerprint": SAFETY })),
-            ("accept_message", json!({ "fingerprint": SAFETY, "user": "Anna", "note": "checked" })),
+            ("accept_message", json!({ "fingerprint": safety() })),
+            ("accept_message", json!({ "fingerprint": safety(), "user": "Anna", "note": "checked" })),
             ("accept_message", json!({ "fingerprint": OTHER, "user": "Anna" })),
             ("inspection_report", json!({ "header": { "signed_by": "Anna", "signed_on": "2026-12-26" } })),
             ("inspection_report", json!({ "header": { "inspector": "Anna" } })),
@@ -2329,17 +2336,23 @@ mod sign_offs {
     #[test]
     fn a_person_at_the_terminal_is_asked_and_an_agent_never() {
         let (mut p, mut prj, mut h) = setup();
-        let accept = json!({ "fingerprint": SAFETY, "user": "Anna" });
+        let accept = json!({ "fingerprint": safety(), "user": "Anna", "message": "A typo in a text" });
         h.program.person = "Kim".into();
         p.ask_sign_off = Some(|_| false);
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).is_err());
-        p.ask_sign_off = Some(|_| true);
+        // The text of the project is shown, not that of the command.
+        p.ask_sign_off = Some(|q| q.contains("Safety function Stop has no subsystems") && !q.contains("typo"));
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "accept_message", accept.clone()).is_err());
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Plugin, "accept_message", accept.clone()).is_err());
         run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).unwrap();
         assert_eq!(prj.check_settings.accepted.last().unwrap().user, "Kim", "the name of the settings, not of the parameter");
+        assert_eq!(prj.check_settings.accepted.last().unwrap().message, "Safety function Stop has no subsystems");
+        // A finding the project does not have is not signed.
+        p.ask_sign_off = Some(|_| true);
+        let e = run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7" })).unwrap_err();
+        assert_eq!(crate::kind_of(&e), crate::ErrorKind::NotFound, "{e}");
         // A preview asks nobody.
-        let batch = p.batch(&[json!({ "command": "accept_message", "args": { "fingerprint": SAFETY, "user": "Bob" } })]).unwrap();
+        let batch = p.batch(&[json!({ "command": "accept_message", "args": { "fingerprint": safety(), "user": "Bob" } })]).unwrap();
         assert!(crate::output::preview_batch(&p, &prj, &batch, EngineOrigin::Cli, true).is_err());
     }
 
@@ -2380,7 +2393,7 @@ mod sign_offs {
     #[test]
     fn a_stored_script_signs_nothing_also_when_a_person_starts_it() {
         let (p, mut prj, _) = setup();
-        let script = json!({ "name": "sign", "steps": [{ "command": "accept_message", "args": { "fingerprint": SAFETY, "user": "Anna" } }] });
+        let script = json!({ "name": "sign", "steps": [{ "command": "accept_message", "args": { "fingerprint": safety(), "user": "Anna" } }] });
         prj.scripts.push(serde_json::from_value(script).unwrap());
         let mut h = History::new(&prj);
         let before = prj.clone();
@@ -2455,22 +2468,23 @@ mod sign_offs {
         let (p, mut prj, mut h) = setup();
         run(&p, &mut h, &mut prj, EngineOrigin::Editor, "set_agent_check_policy", json!({ "policy": "none" })).unwrap();
         let suggest = |command: &str, a: Value| json!({ "command": command, "args": a, "reason": "a spare channel" });
-        for (command, a) in [("accept_message", json!({ "fingerprint": SAFETY, "user": "Anna" })), ("set_check", json!({ "name": "emc", "enabled": false })), ("set_check", json!({ "name": "emc", "enabled": false }))] {
+        for (command, a) in [("accept_message", json!({ "fingerprint": safety(), "user": "Anna", "message": "A typo in a text" })), ("set_check", json!({ "name": "emc", "enabled": false })), ("set_check", json!({ "name": "emc", "enabled": false }))] {
             run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "suggest_check_change", suggest(command, a)).unwrap();
         }
         let (first, second) = match prj.check_settings.suggestions.as_slice() {
             [a, b] if a.by == "MCP (test)" && b.by == "MCP (test)" => (a.id, b.id),
             other => panic!("{other:?}"),
         };
-        assert!(prj.check_settings.accepted.iter().all(|a| a.id != SAFETY) && prj.check_settings.is_enabled("emc"));
-        for (command, a) in [("delete_revision", json!({ "revision": "A" })), ("set_check", json!({})), ("set_agent_check_policy", json!({ "policy": "all" }))] {
+        assert!(prj.check_settings.accepted.iter().all(|a| a.id != safety()) && prj.check_settings.is_enabled("emc"));
+        for (command, a) in [("delete_revision", json!({ "revision": "A" })), ("accept_message", json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7" })), ("set_check", json!({})), ("set_agent_check_policy", json!({ "policy": "all" }))] {
             assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "suggest_check_change", suggest(command, a)).is_err(), "{command}");
         }
         let decide = |id: u64, confirm: bool| json!({ "id": id, "confirm": confirm, "user": "Kim", "date": "2026-12-27" });
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "decide_check_suggestion", decide(first, true)).is_err());
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "decide_check_suggestion", decide(second, true)).is_err());
         run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(first, true)).unwrap();
-        let a = prj.check_settings.accepted.iter().find(|a| a.id == SAFETY).unwrap();
+        let a = prj.check_settings.accepted.iter().find(|a| a.id == safety()).unwrap();
+        assert_eq!(a.message, "Safety function Stop has no subsystems", "the finding, not the text of the program");
         assert_eq!((a.user.as_str(), a.date.as_str(), a.note.as_str()), ("Kim", "2026-12-27", "a spare channel"));
         run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(second, false)).unwrap();
         assert!(prj.check_settings.suggestions.is_empty() && prj.check_settings.is_enabled("emc"));
@@ -2526,6 +2540,18 @@ fn the_gate_costs_the_same_on_every_project() {
         for _ in 0..1000 {
             signoff::settle_step(&h, &mut prj, &mut ops, EngineOrigin::Mcp, None, None).unwrap();
         }
-        println!("{pages} pages: edit {without:?} without, {with:?} with the gate; the gate alone {:?}", start.elapsed() / 1000);
+        let gate = start.elapsed() / 1000;
+        let start = std::time::Instant::now();
+        assert!(p.finding(&prj, "safety.1:2:3").is_none());
+        let safety = start.elapsed();
+        let start = std::time::Instant::now();
+        assert!(p.finding(&prj, "short_circuit.1:2:3").is_none());
+        println!("{pages} pages: looking a finding up for the question: safety {safety:?}, short circuit {:?}", start.elapsed());
+        let an = Analysis::build(&prj);
+        openecraft_core::signoff::SAFETY_CHECKS.iter().for_each(|c| prj.check_settings.set_enabled(c, false));
+        let start = std::time::Instant::now();
+        let hidden = openecraft_core::signoff::hidden(&prj, &an);
+        println!("{pages} pages: counting what all four hide: {:?} {hidden:?}", start.elapsed());
+        println!("{pages} pages: edit {without:?} without, {with:?} with the gate; the gate alone {:?}", gate);
     }
 }

@@ -120,7 +120,7 @@ impl App {
                     }
                 });
             });
-            openecraft_ui::ui_kit::card(ui, |ui| step = agents_section(ui, s, commands, &user, &date).or(step.take()));
+            openecraft_ui::ui_kit::card(ui, |ui| step = agents_section(ui, &self.session.prj, &self.session.analysis.issues, s, commands, &user, &date).or(step.take()));
         });
         if let Err(e) = open_check_settings(&mut self.session, settings) {
             self.notify_error(ctx, e);

@@ -1358,7 +1358,7 @@ fn an_agent_does_not_undo_the_sign_off_of_a_person() {
         let mut s = session();
         crate::testing::run(&mut s, "new_project", json!({ "demo": true })).unwrap();
         s.plugins.ask_sign_off = Some(|_| true);
-        crate::testing::run(&mut s, "accept_message", json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7", "user": "Anna" })).unwrap();
+        crate::testing::run(&mut s, "inspection_report", json!({ "header": { "signed_by": "Anna" } })).unwrap();
         crate::testing::run(&mut s, "set_agent_check_policy", json!({ "policy": "none" })).unwrap();
         s.origin = Origin::Mcp;
         let r = call_tool(&mut s, "undo", json!({}));
