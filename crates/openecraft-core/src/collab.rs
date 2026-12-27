@@ -71,7 +71,7 @@ mod kept;
 mod section_rights;
 pub use folders::{folder_path, folders_path, valid_folder, valid_folder_name, FolderList, FolderRename, FolderRequest, ProjectMove};
 pub use kept::{keep, kept_from_json, kept_to_json, restore, Kept, KeptReason, MAX_KEPT};
-pub use section_rights::{held, check_section_grants, section_scope, ReadOnly, SectionRights};
+pub use section_rights::{held, check_section_grants, kept_symbols, section_scope, ReadOnly, SectionRights};
 
 pub const API_PREFIX: &str = "/api/v1";
 pub const DEFAULT_PORT: u16 = 8091;
@@ -128,6 +128,10 @@ pub struct ServerInfo {
     /// format). It left their files as they are. Name → reason.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub skipped: BTreeMap<String, String>,
+    /// For administrators: what the server found out of order in the files of a project since its start and dealt
+    /// with (a stopped save given up, files of another program kept). Name → notes.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub notes: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

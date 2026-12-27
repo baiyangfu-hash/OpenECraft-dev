@@ -69,8 +69,9 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
 - **Projects the server cannot open:** a project whose files are damaged, or of a newer file format, is
   skipped at the start: the server leaves its files as they are, keeps its name taken, writes
   the reason to its log and serves the other projects. Administrators see the names and the reasons in the
-  *Overview* of the web page. Restore the files from a backup: the server tries a skipped
-  project again after 10 seconds, then in growing steps of up to 10 minutes, and at every start.
+  *Overview* of the web page. Restore the project from a backup: copy it to another folder of
+  the same drive first, then move the complete folder and its `<name>.state.json` into place. The server tries a skipped
+  project again after 10 seconds, then in growing steps of up to 10 minutes, once its files stay as they are, and at every start.
   When `folders.json` cannot be read, all projects are at the top level and the server refuses
   changes of the folders until the file is restored or removed and the server started again;
   the access rights stay as they are.
@@ -323,7 +324,7 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   `SessionList`) (see
   `openecraft_core::collab`). `GET /info` also tells the signed-in `user` (the server
   token signs in as `admin`), what the caller may do (`access`) and whether the web
-  page is on (`web`), and administrators the projects that could not be opened (`skipped`). With `--web` also `GET /texts?lang=de` (the page's texts),
+  page is on (`web`), and administrators the projects that could not be opened (`skipped`) and notes on their saves (`notes`). With `--web` also `GET /texts?lang=de` (the page's texts),
   `GET /projects/{name}/view?lang=de` (pages, sections, structures, devices, locks and
   the caller's rights, from `openecraft_view`) and `GET /projects/{name}/pages/{id}/svg`
   (a page as SVG); both need the right to view the project and are drawn from one
