@@ -63,6 +63,8 @@ pub struct Analysis {
     made: Vec<(String, Arc<Table>)>,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
+    /// The connections and nets as external plugins get them, made when first asked for.
+    pub(crate) sent: crate::report_queries::sent::Made,
 }
 
 /// Id of the next analysis built.
@@ -287,6 +289,7 @@ impl Analysis {
             report_db: kept_reports.share(),
             made: Vec::new(),
             layout: Mutex::default(),
+            sent: Default::default(),
         }
     }
 
@@ -314,6 +317,7 @@ impl Analysis {
             report_db: ReportDb::default(),
             made: Vec::new(),
             layout: Mutex::default(),
+            sent: Default::default(),
         }
     }
 

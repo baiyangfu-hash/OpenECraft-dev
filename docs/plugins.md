@@ -1675,11 +1675,14 @@ derive them from the pages:
 `connections` are the point-to-point connections, `nets` the nets with terminals bridged. A `page` is the index of the
 page, as in the answers of a plugin (`list_connections` gives the ID instead), and `symbol` serves as their `item`: an entry
 that reads no pages can point there too. `joint` is the code of the jumper that joins the ends, empty for a wire. A net
-that is not `named` has a generated name (`N14`), which changes with the nets before it.
+that is not `named` has a generated name (`N14`), which changes with the nets before it. Hoses and pipes are not in
+`connections`; `nets` has them with `fluid`.
 
 The result is kept until one of the rows sent changes: renaming a device or deleting a wire asks the plugin again,
 moving a symbol without a change of the wiring does not. A page inserted before others changes the indices and asks
-again. `analysis` has only what the entry names and is missing without it. A host without
+again. `analysis` has only what the entry names and is missing without it. It is missing too when `reads` has another
+name the host does not know: the entry then gets the whole project, so a missing `analysis` does not mean that there are
+no connections. A host without
 `analysis_reads` sends such a plugin the whole project and no `analysis`, and refuses a WASM plugin with these names.
 
 ### Source and target of connections

@@ -1014,17 +1014,19 @@ fn table_targets(table: &Table) -> Vec<Value> {
 }
 
 /// The answer of the plugin to `report_step` for the table of a definition, sent with `prj`: the whole project or a
-/// view of it, which may hold none of its `pages`; `graphics` as of [`project_value`], `analysis` as of [`add_analysis`].
-fn ask_step(t: &Transport, name: &str, table: &Table, (prj, graphics): (&Project, bool), analysis: Option<(&Reader, &[Area])>, pages: usize) -> Result<Table, String> {
+/// view of it, which may hold none of its pages; `graphics` as of [`project_value`], `analysis` as of [`add_analysis`]. A
+/// target may lead to the pages sent and to those the table or the analysis names: to count the pages of the project
+/// would read them, and a definition that is only a step declares what the step does.
+fn ask_step(t: &Transport, name: &str, table: &Table, (prj, graphics): (&Project, bool), analysis: Option<(&Reader, &[Area])>) -> Result<Table, String> {
     let headers: Vec<&str> = table.headers.iter().map(crate::params::text).collect();
     let mut request = json!({
         "method": "report_step", "name": name, "headers": headers, "rows": table.rows, "targets": table_targets(table),
         "widths": table.widths, "sum_rows": table.sum_rows, "not_summed": table.not_summed,
         "tag_columns": table.tag_columns, "device_link_columns": table.device_link_columns, "project": project_value(prj, graphics)?
     });
-    if let Some((rd, areas)) = analysis {
-        add_analysis(&mut request, rd, areas);
-    }
+    let named = table.targets.iter().flatten().map(|(page, _)| page + 1).max().unwrap_or_default();
+    let read = analysis.map_or(0, |(rd, areas)| add_analysis(&mut request, rd, areas));
+    let pages = prj.pages.len().max(named).max(read);
     step_table(table, ask(t, request)?, pages)
 }
 
@@ -1157,12 +1159,10 @@ impl Plugin for External {
                 let declared = areas.clone();
                 reg.report_step_reads(s.name.clone(), text(s.title, &s.name), &areas, move |rd, table| {
                     let view = rd.view(&declared);
-                    // The pages a target may lead to; the definition reads them, so the step need not.
-                    let pages = rd.project(&[Area::Pages]).pages.len();
-                    ask_step(&t, &name, &table, (&view, g), Some((rd, &declared[..])), pages)
+                    ask_step(&t, &name, &table, (&view, g), Some((rd, &declared[..])))
                 });
             } else {
-                reg.report_step(s.name.clone(), text(s.title, &s.name), move |prj, _, table| ask_step(&t, &name, &table, (prj, g), None, prj.pages.len()));
+                reg.report_step(s.name.clone(), text(s.title, &s.name), move |prj, _, table| ask_step(&t, &name, &table, (prj, g), None));
             }
         }
         for e in desc.exporters {

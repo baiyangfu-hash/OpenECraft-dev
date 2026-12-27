@@ -6,9 +6,29 @@
 //! [`Area::SentConnections`]: super::Area::SentConnections
 //! [`Area::SentNets`]: super::Area::SentNets
 
+use crate::analysis::Analysis;
 use crate::model::Project;
 use crate::netlist::{pin_designation, Netlist, PinRef};
 use serde::Serialize;
+use std::sync::{Arc, OnceLock};
+
+/// The rows of one analysis, made once from the project it was built from: the checks and the reports compare and send
+/// the same ones.
+#[derive(Default)]
+pub(crate) struct Made {
+    connections: OnceLock<Arc<Vec<Connection>>>,
+    nets: OnceLock<Arc<Vec<Net>>>,
+}
+
+impl Made {
+    pub(crate) fn connections(&self, prj: &Project, an: &Analysis) -> &Arc<Vec<Connection>> {
+        self.connections.get_or_init(|| Arc::new(connections(prj, &an.connections)))
+    }
+
+    pub(crate) fn nets(&self, prj: &Project, an: &Analysis) -> &Arc<Vec<Net>> {
+        self.nets.get_or_init(|| Arc::new(nets(prj, &an.netlist)))
+    }
+}
 
 /// A connection point of a placed symbol.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -74,7 +94,7 @@ fn drawn(wires: &[(usize, u64)]) -> Vec<Wire> {
     wires.iter().map(|&(page, id)| Wire { page, id }).collect()
 }
 
-pub fn connections(prj: &Project, connections: &[crate::netlist::Connection]) -> Vec<Connection> {
+fn connections(prj: &Project, connections: &[crate::netlist::Connection]) -> Vec<Connection> {
     let sent = |c: &crate::netlist::Connection| {
         Some(Connection {
             key: c.key.to_string(),
@@ -98,7 +118,7 @@ pub fn connections(prj: &Project, connections: &[crate::netlist::Connection]) ->
 }
 
 /// The nets of the netlist with bridged terminals.
-pub fn nets(prj: &Project, netlist: &Netlist) -> Vec<Net> {
+fn nets(prj: &Project, netlist: &Netlist) -> Vec<Net> {
     let sent = |n: &crate::netlist::Net| Net {
         name: n.name.clone(),
         named: n.named,

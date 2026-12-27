@@ -1787,11 +1787,14 @@ tenga que deducirlos de las páginas:
 `connections` son las conexiones punto a punto, `nets` las redes con los bornes puenteados. Una `page` es el índice de la
 página, como en las respuestas de un plugin (`list_connections` da en su lugar el ID), y `symbol` sirve como su `item`: una
 entrada que no lee páginas también puede señalar allí. `joint` es el código del puente que une los extremos, vacío en un
-hilo. Una red que no es `named` tiene un nombre generado (`N14`), que cambia con las redes anteriores.
+hilo. Una red que no es `named` tiene un nombre generado (`N14`), que cambia con las redes anteriores. Las mangueras y los
+tubos no están en `connections`; `nets` los contiene con `fluid`.
 
 El resultado se conserva hasta que cambia una de las filas enviadas: cambiar el nombre de un dispositivo o eliminar un hilo
 pregunta de nuevo al plugin, mover un símbolo sin cambiar el cableado no. Una página insertada delante de otras cambia los
-índices y pregunta de nuevo. `analysis` contiene solo lo que nombra la entrada y falta en otro caso. Un anfitrión sin
+índices y pregunta de nuevo. `analysis` contiene solo lo que nombra la entrada y falta en otro caso. También
+falta cuando `reads` tiene otro nombre que el anfitrión no conoce: la entrada recibe entonces todo el proyecto, así que un
+`analysis` ausente no significa que no haya conexiones. Un anfitrión sin
 `analysis_reads` envía a un plugin así todo el proyecto y ningún `analysis`, y rechaza un plugin WASM con estos nombres.
 
 ### Origen y destino de las conexiones

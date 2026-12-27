@@ -1783,11 +1783,13 @@ Plugin sie nicht aus den Seiten ableiten muss:
 Seite wie in den Antworten eines Plugins (`list_connections` gibt stattdessen die ID), und `symbol` dient als deren `item`:
 Auch ein Eintrag, der keine Seiten liest, kann dorthin zeigen. `joint` ist der Code der Brücke, die die Enden verbindet,
 leer bei einem Draht. Ein Netz, das nicht `named` ist, hat einen erzeugten Namen (`N14`), der sich mit den Netzen davor
-ändert.
+ändert. Schläuche und Rohre stehen nicht in `connections`; `nets` enthält sie mit `fluid`.
 
 Das Ergebnis bleibt erhalten, bis sich eine der gesendeten Zeilen ändert: Ein umbenanntes Betriebsmittel oder ein
 gelöschter Draht fragt das Plugin erneut, ein verschobenes Symbol ohne Änderung der Verdrahtung nicht. Eine vor anderen
-eingefügte Seite ändert die Indizes und fragt erneut. `analysis` enthält nur, was der Eintrag nennt, und fehlt sonst. Ein
+eingefügte Seite ändert die Indizes und fragt erneut. `analysis` enthält nur, was der Eintrag nennt, und fehlt sonst. Es
+fehlt auch, wenn `reads` einen weiteren Namen enthält, den der Host nicht kennt: Der Eintrag bekommt dann das ganze
+Projekt, ein fehlendes `analysis` heißt also nicht, dass es keine Verbindungen gibt. Ein
 Host ohne `analysis_reads` sendet einem solchen Plugin das ganze Projekt und kein `analysis` und lehnt ein WASM-Plugin mit
 diesen Namen ab.
 

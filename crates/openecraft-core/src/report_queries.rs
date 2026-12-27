@@ -283,15 +283,15 @@ impl<'a> Reader<'a> {
     }
 
     /// The connections as an external plugin gets them.
-    pub fn sent_connections(&self) -> Vec<sent::Connection> {
+    pub fn sent_connections(&self) -> &'a [sent::Connection] {
         self.read(Area::SentConnections);
-        sent::connections(self.prj, &self.an.connections)
+        self.an.sent.connections(self.prj, self.an)
     }
 
     /// The nets as an external plugin gets them.
-    pub fn sent_nets(&self) -> Vec<sent::Net> {
+    pub fn sent_nets(&self) -> &'a [sent::Net] {
         self.read(Area::SentNets);
-        sent::nets(self.prj, &self.an.netlist)
+        self.an.sent.nets(self.prj, self.an)
     }
 
     /// The part of the project a check made with [`crate::ext::Check::declared`] reads.
@@ -427,11 +427,6 @@ fn keep_shared<V: PartialEq>(held: &mut Option<Arc<V>>, now: &Arc<V>) -> bool {
     changed
 }
 
-/// Like [`keep`] for an area that is made to be compared.
-fn keep_made<V: PartialEq>(held: &mut Option<Arc<V>>, now: V) -> bool {
-    let same = held.as_deref() == Some(&now);
-    keep(held, |_| same, || now)
-}
 
 /// The areas of a project and its analysis as inputs of a query database: each area is the input
 /// `area(n)`, a number raised whenever the area differs from the copy compared last.
@@ -459,7 +454,11 @@ impl Areas {
                 Area::Layout => keep(&mut c.layout, |(l, s)| *l == prj.layout && *s == prj.standards, || (prj.layout.clone(), prj.standards.clone())),
                 Area::Parts => keep(&mut c.parts, |p| *p == prj.parts, || prj.parts.clone()),
                 Area::Pages => keep(&mut c.pages, |(p, s, t)| *p == prj.pages && *s == prj.sections && *t == prj.page_types, || (prj.pages.clone(), prj.sections.clone(), prj.page_types.clone())),
-                Area::Rest => keep_made(&mut c.rest, rest(prj)),
+                Area::Rest => {
+                    let now = rest(prj);
+                    let same = c.rest.as_deref() == Some(&now);
+                    keep(&mut c.rest, |_| same, || now)
+                }
                 Area::Forms => keep(&mut c.forms, |(f, s)| *f == prj.forms && *s == prj.standards, || (prj.forms.clone(), prj.standards.clone())),
                 Area::Template => keep(&mut c.template, |t| *t == prj.template, || prj.template.clone()),
                 Area::Netlist => keep(&mut c.netlist, |v| *v == an.netlist, || an.netlist.clone()),
@@ -479,8 +478,8 @@ impl Areas {
                 Area::OpenWires => keep(&mut c.open_wires, |v| *v == an.open_wires, || an.open_wires.clone()),
                 Area::DuctFill => keep(&mut c.duct_fill, |v| *v == an.duct_fill, || an.duct_fill.clone()),
                 Area::Issues => keep(&mut c.issues, |v| *v == an.issues, || an.issues.clone()),
-                Area::SentConnections => keep_made(&mut c.sent_connections, sent::connections(prj, &an.connections)),
-                Area::SentNets => keep_made(&mut c.sent_nets, sent::nets(prj, &an.netlist)),
+                Area::SentConnections => keep_shared(&mut c.sent_connections, an.sent.connections(prj, an)),
+                Area::SentNets => keep_shared(&mut c.sent_nets, an.sent.nets(prj, an)),
             };
             if new {
                 *self.numbers.entry(*area).or_default() += 1;

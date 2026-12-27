@@ -1743,6 +1743,12 @@ fn analyst(reads: &'static [&'static str], log: Arc<Mutex<Vec<Value>>>) -> Plugi
                 "describe" => json!({ "checks": entry, "reports": entry, "report_steps": entry }),
                 "check" => json!({ "issues": [{ "message": "seen", "page": 0 }, { "message": "nowhere", "page": 100_000 }] }),
                 "report" => json!({ "headers": ["Count"], "rows": [["1"]], "targets": [{ "page": 0 }] }),
+                "report_step" => {
+                    // A row for the last page the connections name, and one for a page the project does not have.
+                    let rows = req["analysis"]["connections"].as_array().into_iter().flatten();
+                    let last = rows.filter_map(|c| c["to"]["page"].as_u64()).max();
+                    json!({ "headers": ["Count"], "rows": [["1"], ["2"]], "targets": [last.map(|page| json!({ "page": page })), { "page": 100_000 }] })
+                }
                 _ => json!({}),
             })
         }),
@@ -1813,6 +1819,40 @@ fn a_plugin_that_reads_connections_or_nets_is_asked_again_only_when_they_change(
         }
         assert_eq!(ask(&prj).1, 3, "{key}: asked again after a wire was deleted");
     }
+}
+
+/// A definition that is only a step declares what the step reads: counting the pages for the targets is no read of them.
+#[test]
+fn a_definition_of_one_step_that_reads_connections_is_kept_until_they_change() {
+    use openecraft_core::analysis::QueryDb;
+    use openecraft_core::model::ReportId;
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let p = analyst(&["connections"], log.clone());
+    let mut prj = demo_project();
+    prj.forms.report_defs.push(openecraft_core::forms::ReportDef { name: "wired".into(), code: "wiring_seen".into(), ..Default::default() });
+    assert!(prj.forms.report_defs.last().unwrap().is_step());
+    let mut cache = QueryDb::default();
+    let mut table = |prj: &Project| {
+        let mut an = cache.analyse(prj);
+        an.set_reports(p.reports_of(prj));
+        let table = an.report(prj, ReportId::new("wired")).unwrap();
+        assert!(an.reports_undeclared().is_empty(), "{:?}", an.reports_undeclared());
+        (table, log.lock().unwrap().iter().filter(|r| r["method"] == "report_step").count())
+    };
+    let an = QueryDb::default().analyse(&prj);
+    let last = an.connections.iter().map(|c| c.b.page).max().unwrap();
+    assert!(last > 0, "a page beyond the one an empty project has");
+    let (first, asked) = table(&prj);
+    assert_eq!((first.targets.clone(), asked), (vec![Some((last, 0)), None], 1));
+
+    let (page, sym) = loose_symbol(&prj);
+    prj.pages[page].symbols[sym].pos.x += 1.0;
+    let (kept, asked) = table(&prj);
+    assert!(Arc::ptr_eq(&first, &kept) && asked == 1, "kept after an edit that changes no connection");
+    for (page, id) in an.connections.iter().find(|c| !c.wires.is_empty()).unwrap().wires.iter() {
+        prj.pages[*page].wires.retain(|w| w.id != *id);
+    }
+    assert_eq!(table(&prj).1, 2);
 }
 
 #[test]
