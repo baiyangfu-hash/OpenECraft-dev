@@ -283,7 +283,6 @@ Deletes a configurator rule	Șterge o regulă de configurator
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Șterge un dispozitiv din întregul proiect: funcțiile sale de pe toate paginile, locurile sale în dispunerea dulapului și datele sale de dispozitiv
 Deletes a fluid device group	Șterge un grup de dispozitive de fluid
 Deletes a motion of the simulation	Șterge o mișcare a simulării
-Deletes a page	Șterge o pagină
 Deletes a page template of the project	Șterge un șablon de pagină al proiectului
 Deletes a plot frame of the project that no page uses	Șterge un chenar al proiectului pe care nu îl folosește nicio pagină
 Deletes a potential definition	Șterge o definiție de potențial
@@ -366,7 +365,6 @@ Elements (Line, Rect, Text, Image) in mm from the top left corner of the title b
 Emergency lighting: escape routes, open areas and high-risk task areas	Iluminat de siguranță: căi de evacuare, zone anti-panică și zone de lucru cu risc ridicat
 Enclosure (location, e.g. +CAB1)	Carcasă (loc de montare, de ex. +CAB1)
 Enclosure (location, e.g. +CAB1) whose settings change	Carcasa (loc de montare, de ex. +CAB1) ale cărei setări se modifică
-Enclosure climate and electrical sizing	Climatul carcasei și dimensionarea electrică
 Enclosure it stands right of; empty to take it out of its line-up	Carcasa în dreapta căreia stă; gol pentru a o scoate din rând
 Enclosure name (all if missing)	Nume carcasă (toate, dacă lipsește)
 Enclosure or room it goes before or after	Carcasa sau încăperea înainte sau după care se mută
@@ -418,7 +416,6 @@ Forgets the manual order of the pins of a plug: they follow their designations	U
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formular: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (scheme de borne și de cabluri ca desene), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Formatul numelui dispozitivului, o expresie a limbajului de format: letter, n (contor, singur sau ca pad(n, width)), page, column și row unite cu &; implicit formatul de marcare al proiectului (device_tags), altfel letter & n
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; e.g. letter & pad_digits(page, 2) & \".\" & column & row gives -Q09.2B	Formatul numelui dispozitivului, o expresie a limbajului de format: letter, n (contor, singur sau ca pad(n, width)), page, column și row unite cu &; de ex. letter & pad_digits(page, 2) & \".\" & column & row dă -Q09.2B
-Format of the device name: {letter}, {n} (counter), {page}, {column}, {row}; default {letter}{n}	Formatul numelui dispozitivului: {letter}, {n} (contor), {page}, {column}, {row}; implicit {letter}{n}
 Format of the scheme format: {n} (counter), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}	Formatul schemei format: {n} (contor), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}
 Formula: numbers, \"texts\", names, + - * / ^, comparisons, & and sqrt, abs, round, ceil, floor, min, max, if, step	Formulă: numere, \"texte\", nume, + - * / ^, comparații, & și sqrt, abs, round, ceil, floor, min, max, if, step
 Foundation earth electrode: how far inside the outer walls (default 100), ring: how far outside them (default 1000), mm	Priză de fundație: cât de mult în interiorul pereților exteriori (implicit 100), inelară: cât de mult în afara lor (implicit 1000), mm
@@ -479,7 +476,7 @@ Greatest distance of the roof hooks along a rail (freestanding: of the posts alo
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor snaps to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies	Dimensiunea grilei paginii în mm, una dintre dimensiunile grilei editorului (Vizualizare › Dimensiunea grilei), la care editorul se aliniază pe ea (doar pagini de schemă, de ansamblu și grafice); 0: niciuna proprie, se aplică dimensiunea grilei utilizatorului
 Groups items into an assembly that is selected and moved together; without a name the items leave their assemblies	Grupează elemente într-un ansamblu care se selectează și se mută împreună; fără nume, elementele își părăsesc ansamblurile
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupe de generat, caractere joker permise (-X*, -W1); gol: toate
-Handle of the device: start (left or top edge), center (default) or end (right or bottom edge)	Punctul de prindere al aparatului: start (marginea stângă sau de sus), center (implicit) sau end (marginea dreaptă sau de jos)
+Handle of the item: start (left or top edge), center (default) or end of the rail clip of a device; top_left, top, top_right, left, middle, right, bottom_left, bottom or bottom_right of its back; hole1, hole2 … for the drill holes of its part	Punctul de prindere al elementului: start (marginea stângă sau de sus), center (implicit) sau end al clemei de șină a unui aparat; top_left, top, top_right, left, middle, right, bottom_left, bottom sau bottom_right al spatelui; hole1, hole2 … pentru găurile articolului său
 Hands the programs of an enclosure off to production as a job: manifest and programs of all its faces and copper bars	Predă programele unei carcase către producție ca o comandă de lucru: manifestul și programele tuturor fețelor și barelor de cupru
 Has a divider between power and signal cables	Are un separator între cablurile de putere și cele de semnal
 Height above the floor in metres	Înălțime deasupra podelei în metri
@@ -521,6 +518,7 @@ Id of a symbol on the page: the regions at its insertion point are listed	Id-ul 
 Id of one terminal symbol (see get_strip): its level is set on that symbol alone, so terminals with the same designation on several levels can differ; a jumper belongs to the key of the terminal (designation@level)	Id-ul unui simbol de bornă (vezi get_strip): nivelul se setează doar pe acel simbol, astfel încât bornele cu aceeași denumire pe mai multe niveluri pot diferi; o punte aparține cheii bornei (denumire@nivel)
 Id of the cable, for cables that share the tag (old files)	Id-ul cablului, pentru cabluri cu același marcaj (fișiere vechi)
 Id of the door or window (as listed by list_rooms)	Id-ul ușii sau ferestrei (așa cum îl listează list_rooms)
+Id of the item it is mounted on, 0 for the face; by default the rail, or for a handle of its back what it is on already	ID-ul elementului pe care este montat, 0 pentru față; implicit șina sau, pentru un punct de prindere al spatelui, cel pe care se află deja
 Id of the panel item (from mounting_list)	ID-ul elementului de tablou (din mounting_list)
 Id of the path or reservation	ID-ul căii sau al rezervării
 Id of the region	Id-ul regiunii
@@ -536,7 +534,6 @@ Illuminance on the working plane the field is to reach, in lx; without: what the
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Iluminarea exterioară pe care o atinge jumătate din orele de zi ale unui an, în lx; 0: necunoscută
 Illuminance under the open, overcast sky in lx, above 0 (default 10000)	Iluminarea sub cerul liber și înnorat în lx, peste 0 (implicit 10000)
 Illuminance under the open, overcast sky in lx; without: that of the plot	Iluminarea sub cerul liber și înnorat în lx; fără: cea a terenului
-Imported EPLAN symbol key	Cheia simbolului EPLAN importat
 In front of the page name (default /)	În fața numelui paginii (implicit /)
 Inner height in mm (0 = no limit)	Înălțime interioară în mm (0 = fără limită)
 Inner radius as a multiple of the thickness	Raza interioară ca multiplu al grosimii
@@ -673,7 +670,7 @@ Lists the letter-code classes with the letters of their symbols and their code i
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Listează elementele de bibliotecă ale proiectului cu tip, cheie, ID și hash de conținut; hash-ul se schimbă la fiecare modificare a elementului, inclusiv la redenumire, acolo unde elementul își conține numele
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Listează liniile textelor proiectului fără traducere, pentru fiecare limbă țintă, cu locurile în care apar
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Listează planurile de montaj ale dulapurilor cu fețele, tablele și distanțierele lor
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Listează punctele de montaj ale șinelor unui dulap și punctele de prindere ale aparatelor sale, cu locul lor pe față, și perechea prin care este montat fiecare aparat
+Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Listează punctele de montaj ale unui dulap (fețe, șine, plăci de montaj), punctele de prindere ale clemelor de șină ale aparatelor sale și perechile prin care sunt montate elementele, cu locul lor pe față; cu id toate punctele de prindere și de montaj ale acelui element
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Listează schemele de numerotare ale elementelor de bibliotecă: tip, segmente, nivelurile arborelui și standardul proiectului deschis din care provine schema (general: cea a proiectului, null: livrată)
 Lists the page templates (built-in and the project's own)	Listează șabloanele de pagină (cele integrate și cele proprii ale proiectului)
 Lists the page types: the built-in ones and those of the project, with their flags	Listează tipurile de pagină: cele încorporate și cele ale proiectului, cu indicatorii lor
@@ -767,9 +764,9 @@ Motions of the simulation	Mișcările simulării
 Mounting height above the floor in mm (default: that of the part)	Înălțimea de montaj deasupra pardoselii în mm (implicit: cea a articolului)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Plan de montaj: numele său sau numărul său în dulap (1 este primul)
 Mounting plate size as width and height; empty object restores the centred plate	Dimensiunea plăcii de montaj ca lățime și înălțime; un obiect gol restabilește placa centrată
-Mounting point of the rail: line (anywhere along it, default), start (left or top end), center or end (right or bottom end)	Punctul de montaj al șinei: line (oriunde, implicit), start (capătul stâng sau de sus), center sau end (capătul drept sau de jos)
+Mounting point: line (anywhere along it, default), start (left or top end), center or end of a rail; top_left to bottom_right of the face or of the front of an item; hole1, hole2 … of an item	Punctul de montaj: line (oriunde, implicit), start (capătul stâng sau de sus), center sau end al unei șine; de la top_left la bottom_right al feței sau al părții din față a unui element; hole1, hole2 … ale unui element
 Mounting size must contain a positive width and height	Dimensiunea de montaj trebuie să conțină o lățime și o înălțime pozitive
-Mounts a device on a rail by a pair of points: its handle comes to lie on the mounting point of the rail (list_mounting_points)	Montează un aparat pe o șină printr-o pereche de puncte: punctul său de prindere ajunge pe punctul de montaj al șinei (list_mounting_points)
+Mounts an item by a pair of points: its handle comes to lie on a mounting point of a rail, of the face or of another item (list_mounting_points)	Montează un element printr-o pereche de puncte: punctul său de prindere ajunge pe un punct de montaj al unei șine, al feței sau al altui element (list_mounting_points)
 Moves a column of a labeling scheme before another column; the order is the one of the exported marking	Mută o coloană a unei scheme de marcare înaintea altei coloane; marcarea exportată urmează această ordine
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Mută un punct de trecere al traseului unui conductor, cablu sau tub; pozarea raportează o eroare acolo unde traseul nu poate trece prin el
 Moves a core of a cable before another core; wires keep their cores	Mută un fir al unui cablu înaintea altui fir; conductoarele își păstrează firele
@@ -931,13 +928,13 @@ Numbers the wires by the numbering scheme of the project	Numerotează conductoar
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=valoare, OPTION!=valoare, OPTION=a|b legate prin & (gol: întotdeauna)
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Obiecte ale proiectului deschis repetă un ID: reparați-le mai întâi (Validare proiect, check_project_data cu repair)
 Observer: its id as list_lighting shows it	Observator: id-ul său așa cum îl arată list_lighting
-Offset from the symbol position in mm (default: below the symbol)	Decalaj față de poziția simbolului în mm (implicit: sub simbol)
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Decalajul identificatorului cablului afișat la fir față de poziția automată, un punct [dx, dy] în mm (fără punct = automat)
 Offset of the core designation from its automatic place, one point [dx, dy] in mm (no point = automatic)	Decalajul denumirii firului față de poziția automată, un punct [dx, dy] în mm (fără punct = automat)
 On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined by & (parameters and formulas of get_template); a project started from the template leaves the page out when it does not hold. Empty: always	Pe o pagină a unui șablon de proiect: OPTION=valoare, OPTION!=valoare, OPTION=a|b, legate prin & (parametrii și formulele din get_template); un proiect pornit din șablon omite pagina când condiția nu este îndeplinită. Gol: întotdeauna
 One end of the connection, e.g. -K1:13	Un capăt al conexiunii, de ex. -K1:13
 One end, e.g. -K1:A1	Un capăt, de ex. -K1:A1
 One row per printed label instead of a count	Un rând per etichetă tipărită în locul unui număr
+Only a cable duct can be closed or preferred	Numai un canal de cablu poate fi închis sau preferat
 Only devices on these pages (names separated by commas)	Numai dispozitivele de pe aceste pagini (nume separate prin virgule)
 Only doors and windows open	Doar ușile și ferestrele se deschid
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Doar pentru paginile de acest tip: schematic, cover, report, mounting, overview, graphic sau document
@@ -1044,7 +1041,6 @@ Place of the handle on the line in mm from the start of the rail; the place near
 Placed by hand: X offset of its first contact from the insertion point in mm	Plasat manual: decalajul X al primului contact față de punctul de inserare în mm
 Placed by hand: Y offset of its first contact from the insertion point in mm	Plasat manual: decalajul Y al primului contact față de punctul de inserare în mm
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Valori de substituenți KEY=valoare; KEY2=valoare (poate folosi {OPTION})
-Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Plasează un card PLC (modul I/O) într-o stație: rack, slot, adrese de start și descriere de dispozitiv; readresează punctele sale
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Plasează o punte unde se întâlnesc patru fire: conexiunea intră pe o latură și merge spre celelalte trei, întâi spre cea opusă, apoi spre cea stângă / superioară, apoi spre cea dreaptă / inferioară
 Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Plasează un punct de definire a conexiunii pe un conductor după ID-ul său și fracțiunea din lungimea sa de la început; conexiunea preia numărul, culoarea, secțiunea și clasa de conexiune ale acestuia
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Plasează un punct de definire a conexiunii pe un conductor; conexiunea preia numărul, culoarea, secțiunea și clasa de conexiune ale acestuia
@@ -1085,6 +1081,7 @@ Plugin {}: unknown event {}	Plugin {}: eveniment necunoscut {}
 Plugin {}: unknown kind of change or object {}	Plugin {}: tip de modificare sau de obiect necunoscut {}
 Plugin {}: {}	Plugin {}: {}
 Plugs and their pins	Conectori și pinii lor
+Point of the item: origin (its left top corner on its mounting surface, default), start, center or end of a device's rail clip or of a rail, or a point of its back or a drill hole as mount_panel_item names them	Punctul elementului: origin (colțul său stânga sus pe suprafața de montaj, implicit), start, center sau end al clemei de șină a unui aparat sau al unei șine, ori un punct al spatelui sau o gaură, numite ca în mount_panel_item
 Points in between: [[x, y], …]	Puncte intermediare: [[x, y], …]
 Points in mm: [[x, y], …]	Puncte în mm: [[x, y], …]
 Port must be given as station:port: {}	Portul trebuie indicat ca stație:port: {}
@@ -1457,11 +1454,8 @@ The counters this computer kept for the project, by client number	Contoarele pă
 The counting step must be at least 1	Pasul de numărare trebuie să fie cel puțin 1
 The cross references (default: shown)	Referințele încrucișate (implicit: afișate)
 The cycle time has to be between 1 and 10000 ms	Timpul de ciclu trebuie să fie între 1 și 10000 ms
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (device, page, cable, wire_unit, issue, comment), filter, levels (by: structure, type, page_tree, section, panel_layout sau {\"format\": \"…\"}), leaf (titlul unui obiect ca format), sorts (format, descending), columns (header, format, width) și inputs (name, label, of: formatele în care se caută)
 The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout sau {\"format\": \"…\"}), leaf (titlul unui obiect ca format), sorts (format, descending), columns (header, format, width) și inputs (name, label, of: formatele în care se caută)
-The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety or rule_check), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety sau rule_check), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (un pas din list_report_steps)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load sau assembly), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (un pas din list_report_steps)
-The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety or rule_check), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Definiția ca JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety sau rule_check), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Definiția ca JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load sau assembly), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Dispozitivele nu încap pe șina {}
 The drawing as DXF text	Desenul ca text DXF
@@ -1614,7 +1608,6 @@ Unknown numbering scheme: {}	Schemă de numerotare necunoscută: {}
 Unknown order: {}	Ordine necunoscută: {}
 Unknown page type flag {} (use analysed, autoconnect, report, graphic, planning, topology)	Indicator de tip de pagină necunoscut {} (folosiți analysed, autoconnect, report, graphic, planning, topology)
 Unknown page type: {}	Tip de pagină necunoscut: {}
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Tip de pagină necunoscut: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan sau un raport din list_reports)
 Unknown paper format: {}	Format de hârtie necunoscut: {}
 Unknown part {} (parts server: {})	Articol necunoscut {} (server de articole: {})
 Unknown path kind: {}	Tip de cale necunoscut: {}
@@ -1692,6 +1685,7 @@ Wires crossing without connection: none, arc, bridge or gap	Fire care se încruc
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Conductoare prea subțiri pentru dispozitivul lor de protecție și căderea de tensiune a cablurilor (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Cu line 0: punctul de conexiune spre care duce conexiunea, <id simbol>:<index pin>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Cu line 0: punctul de conexiune din care pornește conexiunea, <id simbol>:<index pin>
+With pages for every group: one page without rows while no group has any (default false)	Cu pagini pentru fiecare grupă: o pagină fără rânduri cât timp nicio grupă nu are (implicit false)
 With the daylight factor of every point of the grid	Cu factorul de lumină naturală al fiecărui punct al grilei
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Cuvinte de căutat în titlurile, numele și termenii de căutare (standarde precum VDE 0100-600) ale rapoartelor
 Working area in x, mm	Zonă de lucru pe x, mm
@@ -1720,7 +1714,6 @@ error, warning, info, off, or default to take the change back	error, warning, in
 false takes the acceptance back (default true)	false anulează acceptarea (implicit true)
 foundation, ring or rod	foundation, ring sau rod
 free_standing, wall_mounted, end_free_standing, end_wall_mounted, middle_free_standing, middle_wall_mounted or middle_wall_mounted_covered	free_standing, wall_mounted, end_free_standing, end_wall_mounted, middle_free_standing, middle_wall_mounted sau middle_wall_mounted_covered
-function (=), installation (++), location (+), product (-) or document (&)	function (=), installation (++), location (+), product (-) sau document (&)
 gland, emc_gland, connector, strain_relief, shield_clamp, protective_hose, end_sleeve, marker or other	gland, emc_gland, connector, strain_relief, shield_clamp, protective_hose, end_sleeve, marker sau other
 holder (a rod holder on the roof) or concrete_base (on flat roofs)	holder (un suport de tijă pe acoperiș) sau concrete_base (pe acoperișuri plate)
 hose, tube or pipe	hose, tube sau pipe
@@ -1729,7 +1722,6 @@ json (default), csv or xlsx (Excel, needs path)	json (implicit), csv sau xlsx (E
 keepout (default), power, control, signal or fluid	keepout (implicit), power, control, signal sau fluid
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal sau other
 left, center, right, top, middle or bottom	left, center, right, top, middle sau bottom
-left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail sau pattern
 left, right, above or below in the symbol's own orientation, or auto	left, right, above sau below în orientarea proprie a simbolului, sau auto
 left, right, above or below on the page, or auto (default)	left, right, above sau below pe pagină, sau auto (implicit)
 limit must be at least 1 and offset at least 0	limit trebuie să fie cel puțin 1 și offset cel puțin 0
@@ -1742,7 +1734,6 @@ per_section (default: a number once per section) or per_designation (&EFS/1 and 
 plate (on stand-offs), partition, barrier or swing_frame	plate (pe distanțiere), partition, barrier sau swing_frame
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof sau bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom sau o parte a unui plan de montaj (plane1a, plane1b)
-plug_in, saddle or wire	plug_in, saddle sau wire
 plug_in, saddle, wire or busbar	plug_in, saddle, busbar sau wire
 profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp or canopen	profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp sau canopen
 project, page, device, function, terminal, plc or cable	project, page, device, function, terminal, plc sau cable
