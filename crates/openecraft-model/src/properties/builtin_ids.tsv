@@ -539,8 +539,8 @@
 539	plc.channel_designation
 540	device.motors_together
 541	project.motors_together
-620	project.tag_identifier_characters
-621	project.tag_letter_characters
-622	project.tag_counter_characters
-623	project.tag_prefix_digits
-624	project.tag_special_characters
+542	project.tag_identifier_characters
+543	project.tag_letter_characters
+544	project.tag_counter_characters
+545	project.tag_prefix_digits
+546	project.tag_special_characters
