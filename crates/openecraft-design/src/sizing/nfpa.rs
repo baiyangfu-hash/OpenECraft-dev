@@ -57,6 +57,8 @@ enum Finding {
     /// Nothing.
     None,
     Open(IssueText),
+    /// A branch thinner than the device asks for, right only under the rules for taps.
+    Tap,
     /// Too thin.
     Wrong(IssueText),
 }
@@ -292,14 +294,14 @@ impl<'a> Circuit<'a> {
             return Finding::None;
         }
         if self.tap(c, fed) {
-            return Finding::Open(match &self.tables.group_protection {
+            return match &self.tables.group_protection {
                 Some(g) if fed.direct() => {
                     let text = tr_const!("{}: not verified, {} A for the motor group {}: the conditions of {}, {} are not checked");
                     let of = names(self.of(&self.all).filter(|l| l.motor()));
-                    IssueText::new(text, &[&tag, &amps(self.rated), &of, &title, &crate::conductors::table_name(&g.table)])
+                    Finding::Open(IssueText::new(text, &[&tag, &amps(self.rated), &of, &title, &crate::conductors::table_name(&g.table)]))
                 }
-                _ => IssueText::new(tr_const!("{}: not verified, thinner wires branch off to protective devices or motors: the rules for taps are not checked (NFPA 70, 240.4(E) and 430.53(D))"), &[&tag]),
-            });
+                _ => Finding::Tap,
+            };
         }
         if motors && fed.direct() {
             if let (Some(g), Some(most)) = (&self.tables.group_protection, self.group(size)) {
@@ -420,6 +422,8 @@ pub(super) fn device(
     let (mut first, mut thinner) = (None, None);
     // A feeder drawn without a trunk: its branches start at the device.
     let (mut trunk, mut thin_branch) = (false, None);
+    // The thinnest branch right only as a tap, with its wire.
+    let mut tap: Option<(f32, String, (usize, u64))> = None;
     let mut told: HashSet<&'static str> = HashSet::new();
     for n in nets {
         let ons: BTreeSet<usize> = nl.nets[n].wires.iter().filter_map(|w| wiring.open.wire_net.get(&w.1).copied()).collect();
@@ -461,6 +465,11 @@ pub(super) fn device(
             }
             match circuit.judge(&c, fed, &cs) {
                 Finding::None => {}
+                Finding::Tap => {
+                    if tap.as_ref().is_none_or(|t| c.basis.size.mm2() < t.0) {
+                        tap = Some((c.basis.size.mm2(), cs, wire));
+                    }
+                }
                 Finding::Open(text) => {
                     if !circuit.carries(&c, fed) {
                         out.sizes.extend(circuit.size(fed, cores).map(|size| (wire, size)));
@@ -482,6 +491,15 @@ pub(super) fn device(
         }
     }
     let Some(first) = first else { return };
+    if let Some((_, cs, wire)) = tap {
+        out.not_verified(
+            IssueText::new(
+                tr_const!("{}: not verified, wires for less than its {} A branch off to protective devices or motors, the thinnest {}: a person has to check the rules for taps, the length, the capacity against the device, the protection from damage and the device at the end (NFPA 70, 240.4(E) and 430.53(D))"),
+                &[&s.tag, &amps(circuit.rated), &cs],
+            ),
+            wire,
+        );
+    }
     // 125 % of a motor whose current is not known is not checked, whatever the wires carry.
     let unknown = names(motors().filter(|l| l.current.is_none()));
     if !unknown.is_empty() {

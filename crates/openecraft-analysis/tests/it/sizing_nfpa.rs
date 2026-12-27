@@ -65,13 +65,13 @@ fn draw(k: &mut Kit, a: P, b: P) {
     k.prj.pages[0].wires.push(openecraft_core::model::Wire { id, a, b, ..Default::default() });
 }
 
-const TAPS: &str = "-Q0: not verified, thinner wires branch off to protective devices or motors: the rules for taps are not checked (NFPA 70, 240.4(E) and 430.53(D))";
+const TAPS: &str = "-Q0: not verified, wires for less than its ";
 
 /// The findings but the one about the taps of the feeder, which has to be there.
 fn but_taps(k: &Kit) -> Vec<(Severity, String)> {
     let mut all = found(k);
     let n = all.len();
-    all.retain(|i| i.1 != TAPS);
+    all.retain(|i| !i.1.starts_with(TAPS));
     assert_eq!(all.len() + 1, n, "{all:?}");
     all
 }
@@ -461,7 +461,7 @@ fn a_thin_branch_to_a_small_motor_behind_a_large_breaker_is_found() {
     assert!(!all.is_empty() && all.iter().all(|i| *i == (Severity::Error, text.into())), "{all:?}");
     k.prj.electrical.conditions.nfpa.tables = "nfpa70-2026".into();
     let all = found(&k);
-    assert!(all.len() == 1 && all[0].0 == Severity::Warning && all[0].1.contains("the rules for taps are not checked (NFPA 70, 240.4(E) and 430.53(D))"), "{all:?}");
+    assert!(all.len() == 1 && all[0].0 == Severity::Warning && all[0].1.contains("the thinnest 14 AWG: a person has to check the rules for taps"), "{all:?}");
 }
 
 /// The overload protection is set by the nameplate current: 125 % at most, 115 % for every motor.
@@ -586,7 +586,7 @@ fn a_main_is_judged_by_its_trunk() {
     // 1 AWG: 110 A at 60 °C.
     set(&mut k, "1 AWG");
     let all = found(&k);
-    assert!(all.len() == 1 && all[0].0 == Severity::Warning && all[0].1.contains("the rules for taps are not checked"), "{all:?}");
+    assert!(all.len() == 1 && all[0].0 == Severity::Warning && all[0].1.contains("than its 100 A branch off to protective devices or motors, the thinnest 12 AWG"), "{all:?}");
     set(&mut k, "6 AWG");
     let all = found(&k);
     assert!(all.iter().any(|i| i.0 == Severity::Error && i.1.starts_with("Cross-section 6 AWG carries 55 A, less than the 100 A of -Q0")), "{all:?}");
