@@ -7,9 +7,11 @@ use super::library::FolderTool;
 use super::management;
 use crate::params::{optional, optional_values, Args, Kind};
 use openecraft_core::compare::changes::{changes, Kind as ChangeKind};
+use openecraft_core::compare::kept_project;
 use openecraft_core::fsys::FileSystem;
 use openecraft_core::model::Project;
 use openecraft_core::object_history;
+use openecraft_core::revision::by_name;
 use openecraft_core::store::journal_history::{self, Query};
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -56,7 +58,7 @@ pub fn query(fs: &dyn FileSystem, dir: &Path, a: &Args) -> Result<Value, String>
 /// The objects deleted since another state of the project, with who deleted them and when (2.25 PR 3).
 pub const DELETIONS: FolderTool = FolderTool {
     name: "list_deletions",
-    help: tr_const!("Lists the objects deleted since another state of the project in a project folder, by id: each with its page, and the time, author, client, session, front end and command of its deletion from the history of the folder (null when the history does not tell); compares with a revision or checkpoint by name, the last released revision when nothing is named, or with an earlier copy of the project given as JSON. Parts, potentials and connection classes have no id and are left out"),
+    help: tr_const!("Lists the objects deleted since another state of the project in a project folder, by id: each with its page, and the time, author, client, session, front end and command of its deletion from the history of the folder (null when the history does not tell); compares with a revision or checkpoint by name, the last released revision when nothing is named, or with an earlier copy of the project given as JSON. A revision that keeps only its pages gives pages_only true: deleted devices, cables, harnesses and enclosures are then not listed. A deleted page stands for what was on it; parts, potentials and connection classes have no id and are left out"),
     params: &[
         optional("revision", Kind::Str, tr_const!("Name of the revision; the last released one when left out")),
         optional("other", Kind::Object, tr_const!("The project compared with, as the JSON of a project file")),
@@ -67,7 +69,7 @@ pub const DELETIONS: FolderTool = FolderTool {
 pub fn deletions(fs: &dyn FileSystem, dir: &Path, prj: &Project, a: &Args) -> Result<Value, String> {
     let (revision, other) = management::earlier_state(prj, a)?;
     let removed: Vec<_> = changes(&other, prj).into_iter().filter(|c| c.kind == ChangeKind::Removed && c.id.is_some()).collect();
-    let told = object_history::deletions(fs, dir, removed.iter().filter_map(|c| c.id));
+    let told = object_history::deletions(fs, dir, removed.iter().filter_map(|c| Some((c.id?, c.object))));
     let page = |id: Option<u64>| id.and_then(|id| prj.pages.iter().chain(&other.pages).find(|p| p.id == id)).map(|p| p.name.clone());
     let list: Vec<Value> = removed
         .iter()
@@ -82,7 +84,9 @@ pub fn deletions(fs: &dyn FileSystem, dir: &Path, prj: &Project, a: &Args) -> Re
         })
         .collect();
     let revision = Some(revision).filter(|r| !r.is_empty());
-    Ok(json!({ "revision": revision, "deleted": list, "cleaned_before": told.cleaned }))
+    // Such a revision is compared with the devices, cables, harnesses and enclosures of now.
+    let pages_only = revision.as_deref().and_then(|name| by_name(prj, name)).is_some_and(|i| kept_project(prj, i).is_none());
+    Ok(json!({ "revision": revision, "pages_only": pages_only, "deleted": list, "cleaned_before": told.cleaned }))
 }
 
 #[cfg(test)]
