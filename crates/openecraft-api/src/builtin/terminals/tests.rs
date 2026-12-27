@@ -565,3 +565,16 @@ fn entering_accessories_is_a_typed_step_that_undoes() {
     step(&p, &prj, "move_strip_accessory", json!({ "strip": "-X1", "accessory": 1, "terminal": "1" }), true, &[]);
     step(&p, &prj, "remove_strip_accessory", json!({ "strip": "-X1", "accessory": 1 }), true, &[]);
 }
+
+/// A part both on the rail and in the parts list of the strip (as a required accessory comes there, F13.4) is counted once.
+#[test]
+fn an_accessory_on_the_rail_and_in_the_parts_list_counts_once() {
+    use openecraft_core::parts::PartRef;
+    let mut s = demo_session();
+    run(&mut s, "add_strip_accessory", json!({ "strip": "-X1", "part": "GEN.TB-END", "terminal": "1" })).unwrap();
+    let count = |prj: &Project| strips::device_parts(prj, "-X1", true, &|_| false).iter().filter(|p| p.0 == "GEN.TB-END").map(|p| p.1).sum::<f32>();
+    let mut prj = s.project().unwrap().clone();
+    let before = count(&prj);
+    prj.devices.get_mut("-X1").unwrap().parts.push(PartRef { number: "GEN.TB-END".into(), ..Default::default() });
+    assert_eq!(count(&prj), before);
+}
