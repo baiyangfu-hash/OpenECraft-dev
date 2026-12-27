@@ -118,6 +118,8 @@ lado.
 
 **Puentes a partir del dibujo** (ventana de regletas, *Líneas dibujadas entre bornes*): una línea dibujada entre dos bornes de una regleta que están uno junto a otro en un mismo nivel y tienen el mismo artículo pasa a ser un puente de montura, un puente enchufable o una pletina con *Convertir las líneas en puentes* (`jumpers_from_drawing`). La ventana nombra cada línea que sigue siendo un hilo y por qué: otros bornes o una tapa final entre los dos, niveles diferentes, artículos diferentes o un borne que no admite este tipo de puente. Las líneas se quedan en el dibujo y se listan entonces como ese puente.
 
+**Dirección de PLC detrás de un borne o pin**: el plano de bornes y el plano de conectores tienen la columna *Dirección de PLC* con las direcciones de los puntos de PLC a los que lleva un borne o pin, también a través de otros bornes, puentes y conectores. La forma de tabla la muestra cuando el formulario de informe la nombra; las definiciones de informe sobre bornes y pines la tienen como `plc_address`. Los potenciales de alimentación no nombran ninguna dirección.
+
 **Mismo número de hilo a ambos lados** (ventana de la regleta, `set_strip same_number=true`):
 los bornes de la regleta son bornes de paso para los números de hilo. Al numerar las
 conexiones, los hilos a ambos lados de un borne reciben un solo número, el del primero de

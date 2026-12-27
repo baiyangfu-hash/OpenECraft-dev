@@ -119,6 +119,8 @@ le plan de bornes nomme les deux conducteurs d'un côté.
 
 **Ponts à partir du dessin** (fenêtre des borniers, *Lignes dessinées entre bornes*) : une ligne dessinée entre deux bornes d'un bornier qui se trouvent côte à côte au même étage et ont le même article devient un pont à cavalier, un pont enfichable ou une barre de cuivre avec *Faire des ponts de ces lignes* (`jumpers_from_drawing`). La fenêtre nomme chaque ligne qui reste un fil et pourquoi : d'autres bornes ou un flasque d'extrémité entre les deux, des étages différents, des articles différents ou une borne qui n'accepte pas ce type de pont. Les lignes restent dans le dessin et sont alors listées comme ce pont.
 
+**Adresse API derrière une borne ou une broche** : le plan de bornes et le plan de connecteurs ont la colonne *Adresse API* avec les adresses des points API auxquels mène une borne ou une broche, aussi à travers d'autres bornes, ponts et connecteurs. La forme tableau la montre quand le formulaire de rapport la nomme ; les définitions de rapport sur les bornes et les broches l'ont comme `plc_address`. Les potentiels d'alimentation ne nomment aucune adresse.
+
 **Même numéro de fil des deux côtés** (fenêtre du bornier, `set_strip same_number=true`) :
 les bornes du bornier sont des bornes de passage pour les numéros de fil. Lors de la
 numérotation des liaisons, les fils des deux côtés d'une borne reçoivent un seul numéro,
