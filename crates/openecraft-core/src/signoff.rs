@@ -233,10 +233,11 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
         return Ok(());
     }
     let by = if way == Way::Files { "library files".to_string() } else { maker.label() };
-    let judged = judge(before, after, ops, &by, way, false);
-    let stops: Vec<&Sign> = if way == Way::Files { Vec::new() } else { judged.signs.iter().chain(&judged.refused).collect() };
-    if let Some(first) = stops.first() {
-        let refuse = || Err(coded(ErrorKind::Refused, first.reason.clone()));
+    let mut judged = judge(before, after, ops, &by, way, false);
+    let stop = judged.signs.iter().chain(&judged.refused).next().filter(|_| way != Way::Files).map(|s| s.reason.clone());
+    let asked = stop.is_some();
+    if let Some(reason) = stop {
+        let refuse = || Err(coded(ErrorKind::Refused, reason.clone()));
         let Some(ask) = maker.ask.filter(|_| maker.origin == Origin::Cli) else { return refuse() };
         if maker.person.trim().is_empty() {
             return Err(coded(ErrorKind::Refused, tr("A sign-off needs your name: set project.identity in the settings of this computer, then run the command again").to_string()));
@@ -248,9 +249,11 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
         }
         if way == Way::Step {
             sign_as(before, after, ops, maker, &found);
+            // The record tells what was signed, not the text of the caller.
+            judged.records = judge(before, after, ops, &by, way, false).records;
         }
     }
-    let (old, asked) = (after.check_settings.clone(), !stops.is_empty());
+    let old = after.check_settings.clone();
     let s = &mut after.check_settings;
     s.accepted.retain(|a| !judged.lapsed.contains(&a.id));
     if way == Way::Step && !asked {
