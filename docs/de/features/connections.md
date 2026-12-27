@@ -115,6 +115,14 @@ Reserveadern und die Spannung jedes Eintrags gehören zum Projekt; ohne Liste ko
 in Frage. *Artikel nur von Hand wählen* im Kabel-Navigator nimmt ein Kabel von der Auswahl aus.
 *Kabel erzeugen…* kann die Kabel im selben Schritt nummerieren und ihre Artikel wählen.
 
+**Adern neu zuordnen** im Kontextmenü eines Kabels im Kabel-Navigator legt seine Verbindungen auf
+passende Adern: einen Schutzleiter auf eine Schutzleiterader, einen Schirm auf einen Schirm und eine
+Verbindung, deren Leitung oder Potenzial einen Querschnitt oder deren Leitung eine Farbe angibt, nur
+auf eine Ader, die das auch angibt. Eine Ader ohne Querschnitt ist keine Antwort auf eine Verbindung,
+die einen verlangt. Passende Verbindungen bleiben; *Alle Adern neu zuordnen* nimmt sie neu in der
+Reihenfolge der Zeichnung. Wozu keine Ader passt, bleibt, wo es ist, und wird genannt. Reserveadern
+bleiben frei.
+
 ## Verbindungs- und Kabeldefinitionen
 
 Adertexte von Kabeln halten automatisch Abstand zur Definitionslinie und zu ihrer Leitung.
@@ -454,6 +462,8 @@ erhält ein Schema *Format* mit Platzhaltern (`{page}`, `{column}`, `{row}`,
 Wert des Rests), Zählerstellen und Schrittweite sowie Potenzialarten, die keine Nummer
 erhalten
 (z. B. PE). Befehle: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+Die Seitennummerierung führt die alten und neuen Namen auf; ein Name, den dann auch eine andere Seite derselben Kennzeichnung hat, etwa eine freigegebene oder eine nicht gewählte Seite, ist rot, und die Nummerierung wird abgelehnt, bis keiner übrig ist.
 
 **Kennzeichen neuer Betriebsmittel**: *Betriebsmittel › Betriebsmittelkennzeichen…*
 legt fest, wie ein Betriebsmittel beim Platzieren sein Kennzeichen erhält.

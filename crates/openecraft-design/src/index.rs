@@ -4,7 +4,6 @@ use crate::geom::P;
 use crate::model::page_types::DeviceScope;
 use crate::model::{natural_cmp, InterruptionMode, Project, SymbolInst};
 use crate::properties::{by_place, device_role, DeviceRole};
-use crate::structure;
 use crate::symbols::Func;
 use std::collections::{BTreeMap, HashMap};
 
@@ -19,7 +18,7 @@ impl Loc {
     /// Complete cross reference, e.g. `/3.4` or `=A1+CAB1&EFS/3.4`.
     pub fn reference(&self, prj: &Project) -> String {
         let page = &prj.pages[self.page];
-        format!("{}{}", structure::page_designation(page), crate::frame::reference(prj, self.page, self.pos))
+        format!("{}{}", prj.page_designation(page), crate::frame::reference(prj, self.page, self.pos))
     }
 
     /// Cross reference as shown on page `from` ([`crate::properties::position_from`]).
@@ -114,9 +113,9 @@ impl Index {
         Self::collect(prj, |_| true)
     }
 
-    /// The index with the functions of these devices alone, for a single question about them.
-    pub fn of_devices(prj: &Project, tags: &[&str]) -> Index {
-        Self::collect(prj, |s| tags.contains(&&*s.tag))
+    /// The index with the functions of one device alone, for a single question about it.
+    pub fn of_device(prj: &Project, tag: &str) -> Index {
+        Self::collect(prj, |s| s.tag == tag)
     }
 
     fn collect(prj: &Project, wanted: impl Fn(&SymbolInst) -> bool) -> Index {
