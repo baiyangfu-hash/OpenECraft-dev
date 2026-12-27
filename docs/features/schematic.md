@@ -223,6 +223,14 @@ marked, page 3 of `=F1+MC` is `=F1/3` in cross references, reports and page numb
 then have one full name, the change is refused and names them, ten at most. Command:
 `set_structure_aspects --describing`.
 
+**Which aspects name a device.** *Device tags* in the structure management says for general devices, terminal strips,
+cables and device boxes what each aspect does: *Identifying* aspects are part of the tag, a *Describing* one is not
+and is that of the place of the device, one that is *Not available* the devices do not have. With the location
+describing the terminal strips, `=F1+MC-X1` becomes `=F1-X1` and new strips are named like that; its property
+Location still says `MC`. The devices are renamed in one step. While two of them would then have one tag, or a
+released page would change, it is refused. The check *Aspects of device tags* finds tags that came in another way.
+Command: `set_device_scheme`.
+
 **Several identifiers at once.** *Edit several identifiers* in the structure management replaces a text in the
 identifiers and their descriptions, turns identifiers into upper case or defines the rows copied from a
 spreadsheet (identifier, description). It shows what changes before; a character that is not allowed is
