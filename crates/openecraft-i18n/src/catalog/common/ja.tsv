@@ -1021,6 +1021,7 @@ Width and height must be greater than 0	幅と高さは 0 より大きくなけ�
 Wire	電線
 Wire colour code {} is used {} times (wires, potentials, wire default)	電線色コード {} は {} 回使われています (電線、電位、既定値)
 Wire colours	電線色
+Wire list	電線リスト
 Wire number	電線番号
 Wire numbering	電線番号付け
 Wired	配線済み

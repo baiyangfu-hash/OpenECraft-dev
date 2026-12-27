@@ -242,6 +242,13 @@ die in den Eigenschaften eingegeben werden, gelten für alle, und *Ausrichten* u
 Punkte auf ihren Leitungen. Die Befehle `place_definition_points` (eine Linie aus zwei
 `points`) und `update_definition_points` (`ids` und die Werte) tun dasselbe.
 
+Ein Definitionspunkt legt auch den **Leitertyp**, den **Artikel** (die Artikelnummer der Leitung) und die **Länge** in
+Metern seiner Verbindung fest. Der Leitertyp geht wie die Farbe auf die Leitungen; Artikel und Länge werden vom
+Punkt gelesen. Die Länge gilt für eine Verbindung: Auf Leitungen, die sich mehrere Verbindungen teilen, wird sie nicht
+verwendet, und die Listen lassen die Länge leer. Die Befehle, die Definitionspunkte setzen oder ändern, und
+`update_connections` nehmen `wire_type`, `part` und `length`; `list_connections` und die Auswertungsformate
+`connection.wire_type`, `connection.part` und `connection.length` geben sie aus.
+
 ## Verbindungssymbole: T-Stücke, Ecken, Kreuzungen und Brücken
 
 Drei Betriebsmittel auf einem Potenzial können als A–B und A–C oder als A–B und B–C
@@ -452,7 +459,10 @@ die nicht platziert sind
 Seiten neu nummerieren…* nummeriert Seiten
 mit Startwert und Schrittweite, je Struktur neu beginnend und unter Beibehaltung der
 Unterseiten (`3.a`; *Start › Neue Seite › Neue
-Unterseite* fügt `3.1`, `3.2`, … nach der aktuellen Seite ein). Seitenabschnitte
+Unterseite* fügt `3.1`, `3.2`, … nach der aktuellen Seite ein). Wie Unterseiten heißen, ist eine Einstellung des Projekts
+(*Strukturkennzeichenverwaltung › Unterseiten*, `set_subpages`): Kleinbuchstaben (`3.a`), Großbuchstaben (`3.A`), Zahlen (`3.1`) oder keine
+Unterseiten; ohne Wahl sind es Zahlen, und Buchstaben, sobald es Abschnitte gibt. Eine Änderung benennt die vorhandenen Unterseiten um, ihre
+Reihenfolge und die Verweise auf sie bleiben; sie wird abgelehnt, solange zwei Seiten einen Namen bekämen. Seitenabschnitte
 enthalten Seiten
 und Unterabschnitte wie Verzeichnisse (*Start › Neuer Abschnitt*, Seiten im Navigator
 *Seiten* darauf ziehen); die Seitennamen tragen die Abschnittsnummern (`2.3.1`), folgen,

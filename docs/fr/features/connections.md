@@ -234,6 +234,13 @@ description saisies dans les propriétés vont sur tous, et *Aligner* et *Répar
 points le long de leurs fils. Les commandes `place_definition_points` (une ligne de deux
 `points`) et `update_definition_points` (`ids` et les valeurs) font de même.
 
+Un point de définition fixe aussi le **type de conducteur**, l'**article** (la référence du fil) et la **longueur** en
+mètres de sa liaison. Le type de conducteur va sur les fils comme la couleur ; l'article et la longueur sont lus sur
+le point. La longueur vaut pour une seule liaison : sur des fils que plusieurs liaisons partagent, elle n'est pas
+utilisée et les listes laissent la longueur vide. Les commandes qui placent ou modifient des points de définition et
+`update_connections` prennent `wire_type`, `part` et `length` ; `list_connections` et les formats de rapport
+`connection.wire_type`, `connection.part` et `connection.length` les donnent.
+
 ## Symboles de liaison : pièces en T, coins, croisements et ponts
 
 Trois appareils sur un même potentiel peuvent être câblés A–B et A–C ou A–B et B–C ; la
@@ -424,7 +431,10 @@ connecteurs, données API, implantation d'armoire, faisceaux) ; les repères d'a
 qui ne sont pas placés (liste des appareils, implantation d'armoire) ne sont pas donnés à
 d'autres. *Accueil › Renuméroter les pages…* numérote les pages avec départ et pas, en
 recommençant par structure et en gardant les sous-pages (`3.a` ; *Accueil › Nouvelle page
-› Nouvelle sous-page* insère `3.1`, `3.2`, … après la page courante). Les sections de
+› Nouvelle sous-page* insère `3.1`, `3.2`, … après la page courante). La forme du nom des sous-pages est un réglage du projet
+(*Gestion des identificateurs de structure › Sous-pages*, `set_subpages`) : minuscules (`3.a`), majuscules (`3.A`), nombres (`3.1`) ou aucune
+sous-page ; sans choix ce sont des nombres, et des lettres dès qu'il y a des sections. Un changement renomme les sous-pages existantes, leur
+ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. Les sections de
 pages contiennent des pages et des sous-sections comme des répertoires (*Accueil ›
 Nouvelle section*, faites glisser des pages dessus dans le navigateur *Pages*) ; les noms
 des pages portent les numéros de section (`2.3.1`), suivent quand une section est

@@ -195,6 +195,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// builds before would drop on a save.
 /// Functions can be kept unplaced ([`Project::unplaced_functions`], roadmap F04.12), which the builds before would drop on
 /// a save.
+/// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
+/// which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -836,10 +838,11 @@ pub enum ReportKind {
     FormsOverview,
     FrameOverview,
     OptionsOverview,
+    ConnectionTracking,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 64] = [
+    pub const ALL: [ReportKind; 65] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -904,6 +907,7 @@ impl ReportKind {
         ReportKind::FormsOverview,
         ReportKind::FrameOverview,
         ReportKind::OptionsOverview,
+        ReportKind::ConnectionTracking,
     ];
 
     /// English catalog key of the title.
@@ -973,6 +977,7 @@ impl ReportKind {
             ReportKind::FormsOverview => tr_const!("Forms documentation"),
             ReportKind::FrameOverview => tr_const!("Plot frame documentation"),
             ReportKind::OptionsOverview => tr_const!("Project options overview"),
+            ReportKind::ConnectionTracking => tr_const!("Connection tracking"),
         }
     }
 
@@ -1048,6 +1053,7 @@ impl ReportKind {
             ReportKind::FormsOverview => "forms_overview",
             ReportKind::FrameOverview => "frame_overview",
             ReportKind::OptionsOverview => "options_overview",
+            ReportKind::ConnectionTracking => "connection_tracking",
         }
     }
 
@@ -3891,6 +3897,15 @@ pub struct ConnDef {
     /// Connection class the wires of the connection take.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub class: String,
+    /// Wire type (conductor construction) the wires of the connection take, e.g. `H07V-K`.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub wire_type: String,
+    /// Part number of the wire.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub part: String,
+    /// Length of the connection set by hand in metres (0: not set).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub length: f32,
     /// Cable and core of the wire it sits on.
     #[serde(skip_serializing_if = "String::is_empty", serialize_with = "device_ref::pair::first", deserialize_with = "device_ref::pair::read_first")]
     pub cable: String,
