@@ -5,11 +5,11 @@
 
 use crate::functions::kind_of;
 use crate::issue::{Issue, Severity};
-use crate::loads::{output_voltage, parse_apparent, parse_power, MAINS_LOADS};
+use crate::loads::{demand, output_voltage, parse_apparent, parse_power, MAINS_LOADS};
 use crate::model::*;
 use crate::parts::{FnKind, Part};
 use crate::properties::{self, Object, Origin};
-use crate::sizing::{device_parts, parse_current, part, PROTECTIVE};
+use crate::sizing::{device_parts, parse_current, parse_voltage, part, PROTECTIVE};
 use std::borrow::Cow;
 
 const CURRENT: &str = "device.rated_current";
@@ -121,6 +121,15 @@ impl OwnRatings {
         }
         Some(Cow::Owned(p))
     }
+}
+
+/// Current of a load given by its power, A, at the voltage of its part, else that of the supply (`potential`, the
+/// one of its conductor, for a load that is not three-phase).
+pub(crate) fn current_of(prj: &Project, p: &Part, kind: FnKind, potential: Option<f32>) -> Option<f32> {
+    let supply = &prj.electrical.supply;
+    let three_phase = matches!(kind, FnKind::Motor3 | FnKind::FrequencyConverter | FnKind::SoftStarter);
+    let u = parse_voltage(&p.voltage).or(if three_phase { Some(supply.voltage) } else { potential }).unwrap_or_else(|| supply.u0()).max(1.0);
+    demand(p, kind, u, three_phase).map(|(_, va)| va / (if three_phase { 3f32.sqrt() } else { 1.0 } * u))
 }
 
 /// The main part of a device: the part with that role; only when none has it (rows without an id have no role yet)

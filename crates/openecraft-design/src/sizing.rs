@@ -454,7 +454,7 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             let bare = own.on(None).filter(|_| parts.is_empty());
             let potential = || on.iter().find_map(|c| prj.potential(&c.net).and_then(|d| parse_voltage(&d.voltage)));
             for part in parts.into_iter().filter(|p| !any || provides(p)).filter_map(|p| own.on(Some(p))).chain(bare) {
-                let by_power = || kind.filter(|_| own.power.is_some()).and_then(|k| crate::loads::current_of(prj, &part, k, potential()));
+                let by_power = || kind.filter(|_| own.power.is_some()).and_then(|k| crate::ratings::current_of(prj, &part, k, potential()));
                 if let Some(i) = parse_current(&part.current).or_else(by_power) {
                     if load.as_ref().is_none_or(|l| i > l.1) {
                         load = Some((s.tag.clone(), i, parse_voltage(&part.voltage), by));

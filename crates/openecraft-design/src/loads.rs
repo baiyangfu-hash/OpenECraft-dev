@@ -167,15 +167,6 @@ pub fn demand(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<(f32,
     }
 }
 
-/// Current of a load given by its power, A, at the voltage of its part, else that of the supply (`potential`, the
-/// one of its conductor, for a load that is not three-phase).
-pub(crate) fn current_of(prj: &Project, p: &Part, kind: FnKind, potential: Option<f32>) -> Option<f32> {
-    let supply = &prj.electrical.supply;
-    let three_phase = matches!(kind, FnKind::Motor3 | FnKind::FrequencyConverter | FnKind::SoftStarter);
-    let u = parse_voltage(&p.voltage).or(if three_phase { Some(supply.voltage) } else { potential }).unwrap_or_else(|| supply.u0()).max(1.0);
-    demand(p, kind, u, three_phase).map(|(_, va)| va / (if three_phase { 3f32.sqrt() } else { 1.0 } * u))
-}
-
 /// Consumption of a device on a power supply in A, at the voltage `u`.
 fn consumption(prj: &Project, tag: &str, u: f32) -> Option<f32> {
     let own = OwnRatings::of(prj, tag, FnKind::MotorDc);
