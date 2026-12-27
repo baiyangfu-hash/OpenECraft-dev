@@ -3539,7 +3539,9 @@ fn an_unplaced_connection_is_adopted_by_its_drawing_and_back() {
     assert_eq!(listed(&mut s), ["W42 BU 1.5 mm² 0"]);
     // Drawn: one connection with the values, and no plan left.
     let ids: Vec<u64> = s.project().unwrap().pages[0].symbols.iter().map(|x| x.id).collect();
-    run(&mut s, "autoconnect", json!({ "page": "1", "ids": ids })).unwrap();
+    // As one step, which hands the values over.
+    let drawn = step(&s.plugins, s.project().unwrap(), "autoconnect", json!({ "page": "1", "ids": ids }), true, &[]);
+    *s.project_mut().unwrap() = drawn;
     assert_eq!(listed(&mut s), ["W42 BU 1.5 mm² 1"]);
     let pg = &s.project().unwrap().pages[0];
     assert_eq!((pg.conn_defs.len(), Some(pg.conn_defs[0].id), pg.conn_defs[0].line, pg.wires[0].color.as_str()), (1, plan["id"].as_u64(), pg.wires[0].id, "BU"));
