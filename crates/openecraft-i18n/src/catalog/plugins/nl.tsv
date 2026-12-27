@@ -278,12 +278,12 @@ Defines a user property or changes it	Definieert een gebruikerseigenschap of wij
 Defines all identifiers in use and / or removes the definitions nobody uses	Definieert alle gebruikte aanduidingen en / of verwijdert de definities die niemand gebruikt
 Definition to start from	Uitgangsdefinitie
 Deletes a PCT loop of the pre-planning	Verwijdert een PCT-lus van de voorplanning
+Deletes a cable; its wires stay and lose cable and core	Verwijdert een kabel; de draden blijven en verliezen kabel en ader
 Deletes a configurator option	Verwijdert een configuratoroptie
 Deletes a configurator rule	Verwijdert een configuratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Verwijdert een apparaat uit het hele project: zijn functies op alle pagina's, zijn plaatsen in de kastindeling en zijn apparaatgegevens
 Deletes a fluid device group	Verwijdert een vloeistoftechnische apparaatgroep
 Deletes a motion of the simulation	Verwijdert een beweging van de simulatie
-Deletes a page	Verwijdert een pagina
 Deletes a page template of the project	Verwijdert een paginasjabloon van het project
 Deletes a plot frame of the project that no page uses	Verwijdert een plotkader van het project dat door geen enkele pagina wordt gebruikt
 Deletes a potential definition	Verwijdert een potentiaaldefinitie
@@ -823,7 +823,6 @@ Name of the scenario	Naam van het scenario
 Name of the scheme	Naam van het schema
 Name of the scheme (empty: the selected one)	Naam van het schema (leeg: het geselecteerde)
 Name of the segment	Naam van het segment
-Name of the title block	Naam van het titelblok
 Name of the title block (with page_type: empty removes the choice)	Naam van het titelblok (met page_type: leeg verwijdert de keuze)
 Name of the view definition	Naam van de weergavedefinitie
 Name of the work area	Naam van het werkgebied

@@ -216,7 +216,8 @@ Public descriptions only; the exact content of each is **not confirmed**.
   `ch`, `general`), so a list of `nfpa` alone still finds every IEC symbol and the check `standards` names it. A
   project's standard holds symbols of its own under `user:` keys or in place of shipped ones, and is asked before the
   shipped standard of its name (`SymbolStandards::own_standard`); their definitions are kept with the list until it
-  or a symbol changes. One with other connection points than the symbol it replaces is refused
+  or a symbol changes. One with other connection points than the symbol it replaces, or the same ones in another order
+  (a placed symbol keeps its designations by their order), is refused
   (`symlib::refuse_other_points`). Only the drawing and what the nets read of it (points, function, bridges) are the
   company's: what the symbol is in calculations and the simulation, its function kind and whether it latches, stays that
   of the shipped key (`parts::kind_of_symbol`). What differs beside the drawing is named by the commands

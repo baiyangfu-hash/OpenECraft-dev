@@ -3240,6 +3240,27 @@ fn replace_symbol_for_all_draws_every_placement_with_the_other_symbol() {
 }
 
 #[test]
+fn replace_symbol_for_all_leaves_out_what_a_working_section_keeps() {
+    use openecraft_core::{collab::held, forms::{ReportRoot, ViewDef}};
+    let mut s = crate::builtin::testing::new_session();
+    let prj = s.project_mut().unwrap();
+    *prj = two_coils();
+    let mut second = Page::new(prj.new_id(), "2", "", PageKind::Schematic);
+    second.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(60.0, 100.0), tag: "-K2".into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
+    prj.pages.push(second);
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Page, filter: "page.name = \"2\"".into(), working_section: true, ..Default::default() });
+    prj.sync_device_ids();
+    let limit = held::take(prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let done = run(&mut s, "replace_symbol_for_all", json!({"symbol": "coil", "replacement": "coil_on"})).unwrap();
+    assert_eq!((&done["replaced"], &done["kept_by_working_sections"]), (&json!(2), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    assert_eq!(s.project_mut().unwrap().pages[1].symbols[0].sym, "coil");
+    let err = run(&mut s, "replace_symbol_for_all", json!({"symbol": "coil", "replacement": "coil_on"})).unwrap_err();
+    assert!(err.to_string().contains("Kept (sub)"), "{err}");
+}
+
+#[test]
 fn a_symbol_copied_into_the_project_keeps_what_its_functions_are() {
     let (p, _) = setup();
     let prj = openecraft_core::sample::demo_project();
@@ -3426,4 +3447,25 @@ fn a_macro_with_parameters_is_defined_and_inserted() {
     }
     assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Quad"})).unwrap_err().contains("Quad"));
     assert_eq!(*s.project().unwrap(), before);
+}
+
+#[test]
+fn a_symbol_can_be_placed_without_a_tag() {
+    let mut s = new_session();
+    let bare = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb3", "x": 100, "y": 100, "untagged": true })).unwrap();
+    assert_eq!(bare["tag"], "", "{bare}");
+    let next = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb3", "x": 160, "y": 100, "tag": "" })).unwrap();
+    assert_ne!(next["tag"], "", "an empty tag is still the next free one");
+    assert!(run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb3", "x": 220, "y": 100, "tag": "-Q9", "untagged": true })).is_err());
+    assert_eq!(s.project().unwrap().pages[0].symbols.len(), 2);
+}
+
+#[test]
+fn added_symbols_of_a_name_in_use_are_named() {
+    let mut s = new_session();
+    let items = |key: &str| json!({ "definitions": { "items": [{ "key": key, "name": "Pump", "pins": [{ "label": key }] }] } });
+    let first = run(&mut s, "merge_symbol_definitions", items("user:a")).unwrap();
+    assert!(first.get("same_name").is_none(), "{first}");
+    let second = run(&mut s, "merge_symbol_definitions", items("user:b")).unwrap();
+    assert_eq!((second["added"].as_u64(), &second["same_name"][0]["name"], &second["same_name"][0]["others"][0]), (Some(1), &json!("Pump"), &json!("user:a")), "{second}");
 }

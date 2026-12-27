@@ -533,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Modelul de dispozitiv {}: 
 Device tag {} must not contain blanks or the separators ; | , :	Marcajul {} nu poate conține spații sau separatorii ; | , :
 Device tag {} must not contain the reserved character {}	Marcajul echipamentului {} nu trebuie să conțină caracterul rezervat {}
 Device tag {} must start with -, =, + or #	Marcajul {} trebuie să înceapă cu -, =, + sau #
-Device {} already exists	Dispozitivul {} există deja
 Device {} does not exist	Dispozitivul {} nu există
 Devices and connection points	Dispozitive și puncte de conexiune
 Devices by structure	Dispozitive după structură
@@ -730,6 +729,7 @@ Field segment {} refers to the missing node {}	Segmentul de traseu {} face refer
 Fieldbus	Magistrală de câmp
 File name written into the file header	Numele fișierului scris în antetul fișierului
 Fill level (%)	Grad de umplere (%)
+Filled area	Zonă umplută
 Filter fan with outlet filter	Ventilator cu filtru și filtru de evacuare
 Filter rating	Finețe de filtrare
 Fire barriers and protection against thermal effects	Bariere antifoc și protecție împotriva efectelor termice
@@ -978,6 +978,7 @@ Input voltage	Tensiune de intrare
 Inputs from	Intrări de la
 Inrush current	Curent de pornire
 Inside (°C)	Interior (°C)
+Inside a square: a QR code with this content	Într-un pătrat: un cod QR cu acest conținut
 Inspected circuit {}	Circuit verificat {}
 Inspection and test report: SELV, PELV and separation	Raport de verificare: SELV, PELV și separare
 Inspection and test report: data	Raport de verificare: date
@@ -2031,7 +2032,6 @@ Signal	Semnal
 Signal and operating devices	Dispozitive de semnalizare și comandă
 Signal devices	Dispozitive de semnalizare
 Signal name	Nume semnal
-Signal range	Domeniu de semnal
 Signed by	Semnat de
 Signed on	Semnat la
 Silencer	Amortizor de zgomot
@@ -2398,6 +2398,7 @@ The revision is not approved	Revizia nu este avizată
 The revision is not in review	Revizia nu este în examinare
 The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Stilul de revizie ales nu mai există în niciun standard al proiectului și nu se aplică: alegeți altul sau restaurați fișierul lui
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Încăperea rândului de carcase cu pompele sale: motoare de pompă alimentate prin presetupe în acoperișurile dulapurilor, o pompă și un rezervor pe pardoseală, robinete cu bilă și un manometru pe perete și conductele DN25 ale circuitului de apă pozate 3D de-a lungul unui traseu de conducte pe perete.
+The scale must be greater than 0	Scara trebuie să fie mai mare decât 0
 The scheme needs a name	Schema necesită un nume
 The separator of join stays its first argument	Separatorul lui join rămâne primul său argument
 The slanted walls of {} rooms: they got corners at right angles	Pereții oblici ai {} încăperi: au primit colțuri în unghi drept
@@ -2969,6 +2970,7 @@ yellow	galben
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: decupajele {} și {} pe {} sunt prea apropiate (punte de material de {} mm, cel puțin {} mm)
 {}: designation '{}' used more than once	{}: denumirea '{}' este folosită de mai multe ori
 {}: device tag without device name	{}: identificator de dispozitiv fără nume de dispozitiv
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: desenat ca aparat de protecție, dar niciunul dintre articolele sale nu este unul cu un curent nominal, calculele de protecție îl omit
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: priza de pământ {} nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri
 {}: earth rod {} stands inside the walls of the building	{}: electrodul vertical {} stă în interiorul pereților clădirii
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: curentul de defect {} A la {} nu deconectează în {} s (necesită {} A)
@@ -3075,6 +3077,8 @@ yellow	galben
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: protecția contra trăsnetului nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri
 {}: the module {} of PV array {} has no electrical data	{}: modulul {} al câmpului fotovoltaic {} nu are date electrice
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: perechile prin care trece curentul nu se potrivesc cu punctele de conexiune ale definiției sale de funcție, calculele se opresc acolo
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: curentul nominal \"{}\" setat pentru aparat nu este un număr mai mare decât 0, calculele îl iau pe cel al articolului
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: puterea nominală \"{}\" setată pentru aparat nu este un număr mai mare decât 0, calculele o iau pe cea a articolului
 {}: the representation type {} is not active in this project	{}: tipul de reprezentare {} nu este activ în acest proiect
 {}: the station has no port {}	{}: stația nu are portul {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: șirurile câmpului fotovoltaic {} conectează {} module, câmpul are {}
