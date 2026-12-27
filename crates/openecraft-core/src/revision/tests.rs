@@ -711,3 +711,19 @@ fn a_moved_corner_of_a_device_box_is_a_change_of_the_box() {
     let changes: Vec<(u64, ChangeKind)> = compare(&old.pages, &new.pages).into_iter().flat_map(|pc| pc.changes).map(|c| (c.id, c.kind)).collect();
     assert_eq!(changes, vec![(id, ChangeKind::Modified)]);
 }
+
+/// #2144: a revision created again under a name used before does not take over the approvals of the earlier one.
+#[test]
+fn a_new_revision_of_an_earlier_name_needs_new_approvals() {
+    let mut prj = demo_project();
+    prj.workflow = Workflow { approvers: vec!["Bob".into()], required: 0 };
+    create(&mut prj, "A", "", "", "", false);
+    submit(&mut prj, 0).unwrap();
+    decide(&mut prj, 0, "Bob", "", true, "").unwrap();
+    assert_eq!(status(&prj, 0), Status::Approved);
+    delete(&mut prj, 0).unwrap();
+    create(&mut prj, "A", "", "", "", false);
+    submit(&mut prj, 0).unwrap();
+    assert_eq!(status(&prj, 0), Status::InReview);
+    assert!(release(&mut prj, 0, false).is_err());
+}
