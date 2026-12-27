@@ -444,6 +444,8 @@ fn a_station_with_a_held_card_is_neither_removed_nor_silently_kept() {
         app.session.analysis_now(&app.plugins);
         let sections = app.sections();
         assert!(sections.iter().all(|l| l.plc().is_none()), "the hardware itself is open");
+        let shown = texts(&ctx, |ui| _ = plc_hw_pane(&mut app.session, &app.plugins, &mut app.plc_ui, &sections, ui));
+        assert_eq!(shown.iter().filter(|t| *t == "🔒 -A1").count(), 2 * left, "in the rack table and in the modules");
         let out = crate::app::test_steps::click(&ctx, "Remove station", |ui| plc_hw_pane(&mut app.session, &app.plugins, &mut app.plc_ui, &sections, ui));
         assert_eq!((app.session.prj.plc.stations.len(), out.told.len()), (left, 0));
         if left == 1 {
