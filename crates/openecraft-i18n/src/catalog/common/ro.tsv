@@ -347,7 +347,6 @@ Invalid item number: {}	Număr de element nevalid: {}
 Invalid segment name: {}	Nume de segment nevalid: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Nu este afiliat, aprobat sau sponsorizat de proprietarii acestor denumiri.
 Italic	Cursiv
-Item ids (default: the whole page as a page macro)	ID-uri elemente (implicit: întreaga pagină ca macro de pagină)
 Item ids (default: the whole page)	ID-uri elemente (implicit: întreaga pagină)
 Items	Elemente
 Its MPP tracker (input), from 1	Urmăritorul său MPP (intrare), de la 1

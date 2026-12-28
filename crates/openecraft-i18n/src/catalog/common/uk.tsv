@@ -347,7 +347,6 @@ Invalid item number: {}	Неприпустимий номер елемента: 
 Invalid segment name: {}	Недійсна назва сегмента: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Він не пов'язаний із власниками цих назв, не схвалений і не спонсорується ними.
 Italic	Курсив
-Item ids (default: the whole page as a page macro)	Ідентифікатори елементів (за замовчуванням: уся сторінка як макрос сторінки)
 Item ids (default: the whole page)	Ідентифікатори елементів (за замовчуванням: уся сторінка)
 Items	Елементи
 Its MPP tracker (input), from 1	Його MPP-трекер (вхід), з 1
