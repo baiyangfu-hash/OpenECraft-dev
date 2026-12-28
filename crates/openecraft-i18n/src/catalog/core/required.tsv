@@ -4385,8 +4385,8 @@ yellow	gelb	jaune	amarillo
 {} frozen routes changed their length	{} eingefrorene Verlegungen haben ihre Länge geändert	{} tracés figés ont changé de longueur	{} recorridos congelados han cambiado de longitud
 {} further placements repaired	{} weitere Platzierungen repariert	{} placements supplémentaires réparés	{} colocaciones adicionales reparadas
 {} further values could not be taken	{} weitere Werte konnten nicht übernommen werden	{} autres valeurs n'ont pas pu être reprises	{} valores más no se pudieron tomar
-{} has an unknown placeholder. Known are: {}	{} hat einen unbekannten Platzhalter. Bekannt sind: {}	{} contient un espace réservé inconnu. Sont connus : {}	{} tiene un marcador desconocido. Los conocidos son: {}
 {} has an aspect that does not identify devices of the kind {}: {}	{} hat einen Aspekt, der Betriebsmittel der Art {} nicht identifiziert: {}	{} a un aspect qui n'identifie pas les appareils du type {} : {}	{} tiene un aspecto que no identifica los dispositivos del tipo {}: {}
+{} has an unknown placeholder. Known are: {}	{} hat einen unbekannten Platzhalter. Bekannt sind: {}	{} contient un espace réservé inconnu. Sont connus : {}	{} tiene un marcador desconocido. Los conocidos son: {}
 {} has neither a light distribution nor a luminous flux	{} hat weder Lichtverteilung noch Lichtstrom	{} n'a ni distribution lumineuse ni flux lumineux	{} no tiene distribución luminosa ni flujo luminoso
 {} has no MTTFd, B10d, PL or PFHd	{} hat weder MTTFd, B10d, PL noch PFHd	{} n'a ni MTTFd, ni B10d, ni PL, ni PFHd	{} no tiene MTTFd, B10d, PL ni PFHd
 {} has no accessory {}	{} hat kein Zubehör {}	{} n'a pas d'accessoire {}	{} no tiene el accesorio {}
