@@ -144,6 +144,14 @@ pub(super) fn plug_overview(prj: &Project, nl: &Netlist, open: &Netlist) -> Tabl
     t
 }
 
+/// A part over all its uses.
+#[derive(Default)]
+struct Whole {
+    quantity: f32,
+    tags: Vec<String>,
+    target: Option<(usize, u64)>,
+}
+
 /// The assemblies among the parts of the project, each with its number in the project and below it its components at
 /// any depth: how many one assembly has and how many the project needs with it.
 pub(super) fn assembly_overview(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) -> Table {
@@ -159,16 +167,16 @@ pub(super) fn assembly_overview(prj: &Project, idx: &Index, wiring: &[RoutedWire
         (tr_const!("Devices"), 1.8),
     ]);
     let missing = missing_part();
-    let mut used: BTreeMap<String, (f32, Vec<String>, Option<(usize, u64)>)> = BTreeMap::new();
+    let mut used: BTreeMap<String, Whole> = BTreeMap::new();
     for u in used_parts(prj, idx, wiring, conns).into_iter().filter(|u| u.within.is_empty()) {
         let e = used.entry(u.part).or_default();
-        e.0 += u.quantity;
-        if !u.tag.is_empty() && !e.1.contains(&u.tag) {
-            e.1.push(u.tag);
+        e.quantity += u.quantity;
+        if !u.tag.is_empty() && !e.tags.contains(&u.tag) {
+            e.tags.push(u.tag);
         }
-        e.2 = e.2.or(u.target);
+        e.target = e.target.or(u.target);
     }
-    for (assembly, (total, tags, target)) in used {
+    for (assembly, Whole { quantity: total, tags, target }) in used {
         let components = openecraft_core::parts::assembly_rows(prj, &assembly, 1.0);
         if components.is_empty() {
             continue;
