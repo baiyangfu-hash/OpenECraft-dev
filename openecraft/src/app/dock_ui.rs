@@ -850,6 +850,12 @@ impl App {
                 if out.import_csv {
                     self.io.open(&ctx, Purpose::Dictionary);
                 }
+                if out.import_missing {
+                    self.io.open(&ctx, Purpose::MissingWords);
+                }
+                if let Some((e, args)) = out.missing_words.and_then(|(name, args)| Some((self.plugins.exporter(name)?.clone(), args))) {
+                    self.run_exporter_with(&ctx, &e, None, args);
+                }
                 if let Some(l) = out.pdf {
                     self.export_pdf_in(&ctx, &l);
                 }
@@ -1322,7 +1328,7 @@ impl App {
                 ui.separator();
             }
             if self.selected_tag().is_some() {
-                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::ExchangeDeviceTags, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
+                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::ExchangeDeviceTags, Cmd::FunctionTexts, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
                     self.cmd_button(ui, c);
                 }
                 // A device placed in a cabinet or room: there in the layout or in 3D.

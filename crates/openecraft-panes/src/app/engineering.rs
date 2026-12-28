@@ -974,6 +974,11 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     if button.on_hover_text(hint).on_disabled_hover_text(kept_state.unwrap_or(&off)).clicked() {
                         out.steps.push(Step::SetOpen { strip: strip.clone(), ids: st.numbering.ids(), open });
                     }
+                    let kept_sides = shut.list.iter().filter(|t| st.numbering.marked.contains(&t.id)).find_map(|t| kept(sections, |l| l.sides(&session.prj, t)));
+                    let swap = ui.add_enabled(commands && kept_sides.is_none(), egui::Button::new(tr("Swap sides")));
+                    if swap.on_hover_text(tr("Swaps the external and internal side of the marked terminals")).on_disabled_hover_text(kept_sides.unwrap_or(&off)).clicked() {
+                        out.steps.push(Step::SwapSides { strip: strip.clone(), ids: st.numbering.ids() });
+                    }
                 }
                 ui.separator();
                 let mut auto = !data.manual_accessories;
@@ -1206,7 +1211,12 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     if jumper.on_hover_text(tr("0 = no jumper")).on_disabled_hover_text(why(&shut.data)).changed() {
                         opens.push(Open::Jumper { strip: strip.clone(), key: t.key.clone(), jumper: j });
                     }
-                    ui.label(&r.external);
+                    ui.horizontal(|ui| {
+                        ui.label(&r.external);
+                        if strips::symbol_of(&session.prj, t).sides_swapped {
+                            ui.weak(tr("(sides swapped)"));
+                        }
+                    });
                     ui.label(&r.internal);
                     ui.label(&r.potential);
                     ui.label(&r.function_text);
@@ -1293,7 +1303,7 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
                 });
                 ui.separator();
                 export = icons::text_button(ui, Icon::Download, tr("Export symbol table (CSV)…")).on_hover_text(tr("Name; Data Type; Logical Address; Comment – for PLC programming tools")).clicked();
-                out.import = icons::text_button(ui, Icon::Upload, tr("Import symbol table…")).on_hover_text(tr("Takes the comments as function texts (matched by address)")).clicked();
+                out.import = icons::text_button(ui, Icon::Upload, tr("Import symbol table…")).on_hover_text(tr("Takes over names and comments, or addresses, from a list changed in the PLC tool: the preview shows the changes first")).clicked();
             });
         });
         if !card.is_empty() {

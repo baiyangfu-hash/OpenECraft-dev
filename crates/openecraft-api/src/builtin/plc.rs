@@ -12,6 +12,8 @@ use openecraft_core::table::Table;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
+mod lists;
+
 pub struct Plc;
 
 impl Plugin for Plc {
@@ -21,6 +23,7 @@ impl Plugin for Plc {
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
         add_ctx_commands(reg, CTX_COMMANDS)?;
+        lists::register(reg);
         // The descriptions of the cards come from the parts.
         reg.report("plc_racks", tr_const!("PLC racks"), |prj, _| Ok(rack_report(prj)))
             .reads(&[Area::Rest, Area::Parts], None, |rd| Ok(rack_report(&rd.view(&[Area::Rest, Area::Parts]))));

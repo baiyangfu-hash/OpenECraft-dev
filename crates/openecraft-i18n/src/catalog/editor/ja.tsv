@@ -1317,7 +1317,6 @@ How far the enclosure door opens in the 3D view of the panel layout	パネルレ
 How fast the time of the simulation runs: slower to watch relays and timers	シミュレーションの時間が進む速さ: 遅くするとリレーやタイマーの動作を確認できます
 How often every label is written	各ラベルを書き出す回数
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	扉の開き方：左または右の端に吊り元（室内から見て）、室内側または室外側へ開く、または壁に沿って引く
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	この端での電線の端末処理。既定では接続点またはその機器に選んだもの、なければレイアウトのフェルール設定に従います
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	部屋の外壁の厚さ: その窓の開口部も同じ深さで、空の一部を隠します
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	配線が交差する配線をどのように越えるか、T 接続をどのように示すか、接続のどちらの端をソースにするか、移動した項目の接続を再配線するか
 I/O points	I/O点
@@ -2955,7 +2954,6 @@ Switches the options with a condition by the configurator options	条件付き�
 Switches to this workspace with its panes at their default places	このワークスペースに切り替え、ペインを既定の位置に戻します
 Switches, push buttons and room thermostats	スイッチ、押しボタン、室温サーモスタット
 Symbol editor	シンボルエディター
-Symbol table import failed: {}	シンボルテーブルのインポートに失敗しました: {}
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	このページのシンボルと電線は描画されますが、評価されません (デバイス、接続、レポートは生成されません)。
 Symbols placed next get this device tag (contacts are numbered on)	次に配置するシンボルにこのデバイスタグが付きます (接点には続き番号が付きます)
 Symbols using it go back to their built-in definition	使用しているシンボルは組み込みの定義に戻ります
@@ -2989,7 +2987,6 @@ Take the panel layout from the open mounting layout	開いている取付レイ�
 Take the room out of the building; it stays where it stands	部屋を建物から外します。位置はそのままです
 Taken into the drawing: drawn faded	図面に反映済み: 薄く表示
 Takes over the layers of a settings scheme, e.g. exported from another project	設定スキームのレイヤーを取り込みます (例: 別のプロジェクトからエクスポートしたもの)
-Takes the comments as function texts (matched by address)	コメントを機能テキストとして取り込みます (アドレスで照合)
 Takes the connection point designations of all functions of this device from the function templates of its parts	このデバイスのすべての機能の接続ポイント名称を、部品の機能テンプレートから取り込みます
 Takes the point out of the route	経路から点を取り除きます
 Takes the rights of the role away, whatever other grants give	他の付与内容にかかわらず、ロールの権限を取り消します
@@ -3721,7 +3718,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (template of the user)	{} (ユーザーテンプレート)
 {} ({} open)	{} (未翻訳 {})
 {} / {} mm  (column {})	{} / {} mm  (列 {})
-{} PLC function texts updated	{} 件の PLC 機能テキストを更新しました
 {} Vault items found for the project parts	プロジェクト部品の Vault アイテムが {} 件見つかりました
 {} Vault items found: review the changes in the integration window	Vault アイテムが {} 件見つかりました: 統合ウィンドウで変更を確認してください
 {} added	{} を追加しました

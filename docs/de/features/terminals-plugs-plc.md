@@ -80,7 +80,7 @@ von ihnen steht daher in der Verbindungsliste als diese Brücke und wird nicht v
 abgelängt oder beschriftet, und eine Kette von Betriebsmitteln bekommt keinen zweiten
 Draht zu ihnen; eine Kabelader bleibt eine Ader. Ein Draht zwischen zwei Klemmen einer Leiste (eine Drahtbrücke oder eine Linie ohne Brücke) wird verdrahtet: Er steht mit seiner Länge in der Verdrahtungs-Checkliste, als Verbindung innerhalb der Leiste, die nicht durch die Kanäle gelegt wird. Befehle:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Klemmenplan: Verdrahtung, Sammelschienen, Farben.** Neben allen Betriebsmitteln seines
 Potentials nennt der Klemmenplan die direkt an jede Seite verdrahteten Betriebsmittel mit
@@ -161,6 +161,12 @@ Klemme ist im Klemmenplan und in den Klemmenverbindungen die externe. Bei einer 
 zwischen den Geräten des Schaltschranks darüber und dem Feld darunter gezeichnet ist, ist es die
 untere.
 
+**Seiten von Klemmen tauschen** (Leistenfenster, *Seiten tauschen* für die markierten Zeilen;
+`swap_terminal_sides`): die externe und die interne Seite dieser Klemmen liegen umgekehrt, als ihre
+Leiste es sagt, z. B. bei einer Klemme, deren Feldkabel von der anderen Seite kommt. Der
+Klemmenplan, der Klemmenanschlussplan und die Reihenfolge nach externen Kabeln folgen, und das
+Fenster kennzeichnet eine solche Klemme. Ein zweites Mal macht es rückgängig; die Zeichnung bleibt.
+
 **Anschlussbezeichnungen** einer Klemme (z. B. `a` / `b`, `a` … `d` an der Klemme mit
 vier Anschlusspunkten) werden in *Eigenschaften › Anschlusspunkte* eingetragen und an den
 Enden ihrer Zuleitungen gezeichnet, platziert wie die anderer Symbole; Berichte und
@@ -185,6 +191,14 @@ werden als Reserve aufgeführt). Die Prüfung meldet doppelt platzierte Pins und
 als die Steckerartikel
 haben; der KBL-Export nennt den Gehäuseartikel von Steckverbindern mit allen
 Kammern des Artikels.
+
+**Gegenstecker mit anderem Kennzeichen.** Er wird im Steckerfenster unter *Gegenstecker* gewählt (*keins* löst ihn) oder
+mit `couple_plugs`. Der Stecker eines Betriebsmittels hat dessen Kennzeichen vor seinem eigenen (`-A1-X1`) und wird
+ebenso mit einem Steckverbinder wie `-X5` gekoppelt. Jeder Pin zeigt das Kennzeichen des Gegensteckers und den Ort des
+Pins, mit dem er gesteckt ist (`-X5 /2.4`), im Editor und im PDF als Link. Einen Pin, den die Definition des
+Gegensteckers hat und keine Seite zeigt, nennt nur das Kennzeichen; ein Pin ohne Partner zeigt nichts. In einer Reihe
+von Pins nennt der erste den Gegenstecker, wie das Kennzeichen, und die übrigen zeigen nur den Ort (`/2.4`). Anzeige und Aussehen des Verweises folgen den
+Einstellungen der übrigen Querverweise. Stift und Buchse eines Kennzeichens zeigen keinen.
 
 **Definition eines Steckers.** Ein Stecker kann definiert werden, bevor ein Pin platziert ist: sein Kennzeichen unter
 *Neuer Stecker* im Steckerfenster eingeben (`define_plug`) oder bei einem Stecker mit platzierten Pins *Definieren* drücken;
@@ -308,6 +322,15 @@ erprobt: *Hinzufügen › Vorhandenes Element* übernimmt sie unverändert, und 
 `qualified_only` ist, nennt das Programm ihre Variablen mit dem Namen der Liste,
 `GVL_IO.Start`. Die Simulation kann mit TwinCAT selbst laufen ([Eine externe
 SPS](simulation.md#eine-externe-sps)).
+
+*Symboltabelle importieren…* übernimmt eine im SPS-Werkzeug geänderte Liste: eine CSV-Datei
+mit Kopfzeile oder die Symboltabelle von STEP 7 (SDF). Eine Vorschau zeigt jeden Anschluss
+mit alten und neuen Werten, einzeln anzukreuzen. Die Zeilen finden ihre Anschlüsse über die
+Adresse und bringen Namen und Kommentare, oder über den Namen und bringen Adressen und
+Kommentare, für alle Stationen oder eine. Eine leere Zelle ändert nichts. Ein Anschluss, der
+in der Liste fehlt, steht als *Nicht in der Datei* da und bleibt; eine Zeile ohne Anschluss,
+mit einer Adresse, die ihr Anschluss nicht haben kann, oder einer, die zu mehreren passt,
+steht mit dem Grund da. Die angekreuzten Zeilen sind ein Schritt zum Rückgängigmachen.
 
 ## Beschriftung
 
