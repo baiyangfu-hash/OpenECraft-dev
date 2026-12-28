@@ -23,6 +23,7 @@ pub mod dxf_header;
 pub mod electrical;
 pub mod electrofluid;
 pub mod fluid;
+pub mod function_texts;
 pub mod harness;
 pub mod index;
 pub mod installation;

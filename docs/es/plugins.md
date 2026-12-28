@@ -1478,6 +1478,10 @@ existente.
 conserva su id, funciones, artículos, datos, lugares y conexiones. Se rechazan los cables y mazos, y los
 dispositivos con funciones en páginas liberadas.
 
+`list_function_texts` muestra las funciones de un dispositivo (`tag`), colocadas o no, con sus textos de función;
+`set_function_texts` da a todas un mismo `text`, o a algunas los `texts` (`[{id, text}]`), en un paso. Con `text`, las
+funciones de páginas liberadas conservan el suyo y figuran en `released`; en `texts` se rechaza una función así.
+
 `create_devices` crea dispositivos sin símbolo para colocarlos más tarde: `count` dispositivos (predeterminado
 1) a partir de `tag`, cuyo último número se sigue contando y conserva sus ceros iniciales, cada uno con
 `description` y el artículo principal `part`. Sin `tag` se toma el siguiente identificador libre, con las

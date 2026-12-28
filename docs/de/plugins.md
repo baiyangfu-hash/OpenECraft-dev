@@ -1477,6 +1477,11 @@ Kennzeichen abgelehnt.
 behält ID, Funktionen, Artikel, Daten, Plätze und Verbindungen. Kabel und Kabelbäume sowie Betriebsmittel mit
 Funktionen auf freigegebenen Seiten werden abgelehnt.
 
+`list_function_texts` listet die Funktionen eines Betriebsmittels (`tag`), platziert oder nicht, mit ihren
+Funktionstexten; `set_function_texts` gibt allen einen `text` oder einzelnen die `texts` (`[{id, text}]`), in einem
+Schritt. Mit `text` behalten Funktionen auf freigegebenen Seiten ihren und stehen in `released`; in `texts` wird eine
+solche Funktion abgelehnt.
+
 `create_devices` legt Betriebsmittel ohne Symbol an, die später platziert werden: `count` Stück (Standard 1)
 ab `tag`, dessen letzte Nummer weitergezählt wird und ihre führenden Nullen behält, jedes mit
 `description` und dem Hauptartikel `part`. Ohne `tag` gilt das nächste freie Kennzeichen, mit den

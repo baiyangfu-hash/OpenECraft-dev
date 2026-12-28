@@ -124,6 +124,7 @@ pub fn representation_title(key: &str) -> &'static str {
         "overview" => tr("Overview"),
         "pid" => tr("P&I diagram"),
         "fluid" => tr("Fluid power"),
+        "topology" => tr("Topology"),
         _ => tr("Functional"),
     }
 }

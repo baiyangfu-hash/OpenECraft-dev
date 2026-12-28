@@ -1303,7 +1303,7 @@ impl App {
                 ui.separator();
             }
             if self.selected_tag().is_some() {
-                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::ExchangeDeviceTags, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
+                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::ExchangeDeviceTags, Cmd::FunctionTexts, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
                     self.cmd_button(ui, c);
                 }
                 // A device placed in a cabinet or room: there in the layout or in 3D.

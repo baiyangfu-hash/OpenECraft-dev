@@ -986,6 +986,24 @@ fn two_devices_exchange_their_tags_with_all_that_is_theirs() {
 }
 
 #[test]
+fn the_function_texts_of_a_device_are_listed_and_brought_into_line() {
+    let mut s = demo_session();
+    let list = |s: &mut Session| run(s, "list_function_texts", json!({ "tag": "-K1" })).unwrap().as_array().unwrap().clone();
+    let rows = list(&mut s);
+    assert!(rows.len() > 1, "{rows:?}");
+    let one = rows[1]["id"].clone();
+    run(&mut s, "set_function_texts", json!({ "tag": "-K1", "texts": [{ "id": one, "text": "Pump on" }] })).unwrap();
+    assert_eq!(list(&mut s)[1]["text"], "Pump on");
+    let done = run(&mut s, "set_function_texts", json!({ "tag": "-K1", "text": "Pump" })).unwrap();
+    assert_eq!((done["changed"].as_array().unwrap().len(), &done["released"]), (rows.len(), &json!([])));
+    assert!(list(&mut s).iter().all(|r| r["text"] == "Pump"));
+    for args in [json!({ "tag": "-K1" }), json!({ "tag": "-K1", "text": "a", "texts": [] }), json!({ "tag": "-K1", "texts": [{ "id": one }] }), json!({ "tag": "-Q1", "texts": [{ "id": one, "text": "a" }] }), json!({ "tag": "-NOT-THERE", "text": "a" })] {
+        assert!(run(&mut s, "set_function_texts", args.clone()).is_err(), "{args}");
+    }
+    assert!(run(&mut s, "list_function_texts", json!({ "tag": "-NOT-THERE" })).is_err());
+}
+
+#[test]
 fn devices_are_created_listed_placed_and_deleted_without_a_symbol() {
     let mut s = demo_session();
     let made = run(&mut s, "create_devices", json!({ "tag": "-P90", "count": 2, "part": "GEN.LMP-GN-24", "description": "Ready" })).unwrap();

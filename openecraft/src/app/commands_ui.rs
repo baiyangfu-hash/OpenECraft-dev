@@ -109,6 +109,7 @@ impl App {
             Cmd::UpdateReportBlocks => !self.session.prj.report_blocks.is_empty(),
             Cmd::RenameDevice => self.selected_tag().is_some_and(|tag| !self.name_outside(&tag)),
             Cmd::ExchangeDeviceTags => !self.view_only() && self.plugins.command("exchange_device_tags").is_some() && self.two_selected_devices().is_some_and(|(a, b)| !self.name_outside(&a) && !self.name_outside(&b)),
+            Cmd::FunctionTexts => !self.view_only() && self.plugins.command("set_function_texts").is_some() && self.selected_tag().is_some_and(|tag| !self.device_outside(&tag)),
             Cmd::PartSelection => self.selected_tag().is_some_and(|tag| !self.device_outside(&tag)),
             Cmd::EditSymbol => self.selected_symbol().is_some(),
             Cmd::ReplaceSymbol => !self.view_only() && self.plugins.command("update_symbol").is_some() && !self.replace_targets().is_empty(),
@@ -975,6 +976,11 @@ impl App {
             Cmd::ExchangeDeviceTags => {
                 if let Some((a, b)) = self.two_selected_devices() {
                     self.exchange_device_tags(ctx, &a, &b);
+                }
+            }
+            Cmd::FunctionTexts => {
+                if let Some(tag) = self.selected_tag() {
+                    self.function_texts = Some(function_texts_ui::Draft::new(&self.session, &tag));
                 }
             }
             Cmd::GenerateCables => self.open_cable_generation(),

@@ -1385,6 +1385,10 @@ report. Without `merge` a tag that exists is refused.
 functions, parts, data, places and connections. Cables and harnesses, and devices with functions on released
 pages, are refused.
 
+`list_function_texts` lists the functions of a device (`tag`), placed or not, with their function texts;
+`set_function_texts` gives all of them one `text`, or single ones the `texts` (`[{id, text}]`), in one step. With `text`
+the functions on released pages keep theirs and are named in `released`; in `texts` such a function is refused.
+
 `create_devices` makes devices without a symbol, to be placed later: `count` devices (default 1) from `tag` on,
 whose last number is counted on and keeps its leading zeros, each with `description` and the main part
 `part`. Without `tag` the next free one is taken, by the letters of the part and in `structure`. When one of
