@@ -732,6 +732,7 @@ Field segment {} is filled to {} % (allowed {} %)	Güzergâh segmenti {} %{} dol
 Field segment {} refers to the missing node {}	Güzergâh segmenti {}, mevcut olmayan {} düğümüne başvuruyor
 Fieldbus	Saha veri yolu
 File name written into the file header	Dosya başlığına yazılan dosya adı
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Onaylanmış bir kaydın dosyaları, yerlerini almadan önce başka bir program tarafından değiştirildi: onun sürümü korunur, kaydın sürümü dosyalarda değil: {}
 Fill level (%)	Doluluk oranı (%)
 Filled area	Dolu alan
 Filter fan with outlet filter	Çıkış filtreli filtreli fan
@@ -2884,6 +2885,7 @@ yellow	sarı
 {} is no input of the symbol	{} sembolün bir girişi değil
 {} is no luminaire for the ceiling	{} bir tavan armatürü değil
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} bir giriş adı değil: küçük harfler, rakamlar ve _, biçim dilinin bir sözcüğü olmamalı
+{} is no structure: enter it as =A1+CAB1	{} bir yapı değil: =A1+CAB1 biçiminde girin
 {} is no valid library item of the kind {}: it was not applied	{} geçerli bir {} türü kütüphane öğesi değil: uygulanmadı
 {} is no valid name: letters, digits and _, not starting with a digit	{} geçerli bir ad değil: harfler, rakamlar ve _, rakamla başlamamalı
 {} is not a busbar machine	{} bir bara işleme makinesi değil
@@ -3056,6 +3058,7 @@ yellow	sarı
 {}: not placed in the panel layout	{}: pano yerleşiminde yerleştirilmemiş
 {}: only a single-line or overview symbol can be a further placement	{}: yalnızca tek hat veya genel bakış sembolü ek yerleştirme olabilir
 {}: only terminals on schematic pages have levels ({})	{}: yalnızca şema sayfalarındaki klemenslerin katı olur ({})
+{}: open the project and save it before the folder is reorganised	{}: klasör yeniden düzenlenmeden önce projeyi açıp kaydedin
 {}: operations per year needed for the B10d of {}	{}: {} cihazının B10d değeri için yıllık çalışma sayısı gerekli
 {}: part {} is not in the project parts	{}: {} parçası proje parçalarında yok
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: {} parçası proje parçalarında yok (Parça yönetimi › eşitle)

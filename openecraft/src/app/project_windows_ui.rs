@@ -112,20 +112,27 @@ impl App {
     /// comes back instead, with a note.
     fn close_orphans(&mut self, ctx: &egui::Context) {
         let orphans = self.projects.orphans(&self.shell.windows);
+        // Its folder is written beside the other windows first, which go on as ever: it is closed in a later frame.
+        let goes = |project: u32| orphans.contains(&project);
+        if !orphans.is_empty() && !self.settle_folders(ctx, goes, goes) {
+            return;
+        }
         // A Save as that is not over, or failed, is told in the window that comes back: whether it is over.
         let mut copies = Vec::new();
         if !orphans.is_empty() {
-            self.fold_projects();
             // The one whose window was in front is not parked yet.
             let parked = self.parked.iter_mut().map(|p| (p.project, &mut p.session));
             for (project, session) in std::iter::once((self.current, &mut self.session)).chain(parked).filter(|(project, _)| orphans.contains(project)) {
+                session.fold_committed();
                 let over = session.finish_save_as();
                 if !over || session.save_as_failed() {
                     copies.push((project, over));
                 }
             }
+            self.send_to_browser();
             self.tell_saves(ctx, true);
         }
+        let waits_on = self.is_leaving();
         for n in orphans {
             self.activate(MAIN);
             let dirty = self.session_of(n).is_some_and(|s| s.leaves_unsaved());
@@ -133,12 +140,17 @@ impl App {
             if dirty || copy.is_some() {
                 let name = self.project_label(n);
                 self.shell.windows.open(&mut self.dock, Pane::Project(n));
+                if let Some(p) = self.parked.iter_mut().find(|p| p.project == n && !waits_on) {
+                    p.session.stop_settling();
+                }
                 if copy == Some(false) {
                     self.notify_warning(ctx, tr("The project is being saved."));
                 } else if dirty {
                     self.notify_warning(ctx, tr_fmt!("Save {} before closing its window.", name));
                 }
             } else {
+                // They go with its session.
+                self.with_project(n, |app| app.tell_notes(ctx));
                 // The write of its open cache its last commits left due goes on without it.
                 if let Some(p) = self.parked.iter_mut().find(|p| p.project == n) {
                     p.session.close_cache();
@@ -149,6 +161,7 @@ impl App {
                 self.assistant.programs.forget_project(n);
                 self.report_designer_ui.forget_project(n);
                 self.working_sections_ui.forget_project(n);
+                self.forget_library_sync(n);
                 self.projects.close(n);
             }
         }
@@ -156,26 +169,21 @@ impl App {
 
     /// Opens a project in a window of its own beside the others.
     pub(super) fn open_project_window(&mut self, mut prj: Project, file_name: Option<String>) {
-        parts::link_unassigned_plc_parts(&mut prj, &self.parts_db, None);
-        if let Some(p) = &file_name {
-            self.remember_recent(p);
+        // The window of a file has no Discard: opened only to look, it closes again. A folder gets the links as a step.
+        if !file_name.as_deref().is_some_and(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f))) {
+            parts::link_unassigned_plc_parts(&mut prj, &self.parts_db, None);
         }
-        let mut session = Session::new(prj, file_name);
-        // The files of a split project as they were just read.
-        if let Some(t) = self.opened.take() {
-            session.tracked = Some(t);
-        }
-        session.seen_file = self.opened_file.take();
+        let session = Session::new(Project::new_default(), None);
         let mut editor = Editor::default();
         editor.shortcuts = self.editor.shortcuts.clone();
         editor.gestures = self.editor.gestures.clone();
         editor.share_graphics_card(&self.editor);
-        editor.fit_pending = true;
         let n = self.projects.add();
         self.parked.push(Parked { project: n, session, editor, review_ui: Default::default(), compare_ui: Default::default(), languages_ui: Default::default() });
         if let Some(id) = self.shell.windows.open(&mut self.dock, Pane::Project(n)) {
             self.raise_window = Some(id);
         }
+        self.with_project(n, |app| app.take_project(None, false, prj, file_name));
     }
 
     /// The project, but `except`, whose session writes the project folder of the file
