@@ -530,6 +530,8 @@ anders als bei einem T-Stück, das nur sagt, wie ein Netz verdrahtet ist. *Durch
 (`function.continuous_points`, z. B. `1:2`, oder `1:2 3:4` bei vier Anschlüssen) nennt die Anschlüsse, zwischen denen ein Leiter ungeschnitten durchläuft,
 wie bei einer Abzweigklemme auf einer Leitung: Das ist eine Verbindung mit einer Nummer und einer Länge, die Listen nennen den Verteiler als einen, durch den
 sie läuft (`feedthroughs`), und der Abzweig endet weiterhin am Verteiler.
+Die Prüfung *Durchgehende Verbindungen von Verbindungsverteilern* (`continuous_connections`) meldet ein Paar, an dem kein Leiter durchläuft, etwa eines mit
+einem Anschluss, den der Verteiler nicht hat.
 
 ## Einen Ausschnitt trennen
 
