@@ -7031,7 +7031,8 @@ fn a_failed_journal_is_told_while_the_files_wait() {
         }
         blocked.set(Some(Block::ReadOnly));
         rename_page(&mut s, 1, "Waiting");
-        // No project of this build needs a newer format, so the question is set here.
+        // No project of this build needs a newer format, so the question is set here: the fold it stops was not tried.
+        s.fold_retry = None;
         s.raise.held = true;
         assert!(s.dirty() && s.journal_error().is_some() && !s.folder_failed());
         assert!(s.folds_wait() && !s.journal_in_doubt());
