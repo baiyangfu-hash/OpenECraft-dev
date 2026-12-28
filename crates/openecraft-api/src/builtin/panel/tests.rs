@@ -488,6 +488,10 @@ fn the_panel_commands_make_typed_steps_that_undo() {
     c.step("set_mounting_plane", json!({ "enclosure": "+CAB2", "plane": "Chain plane", "distance": 80 }));
     c.step("exchange_mounting_surfaces", json!({ "enclosure": "+CAB2", "face": "plate", "other": "plane1a" }));
     c.step("remove_mounting_plane", json!({ "enclosure": "+CAB2", "plane": "Chain plane" }));
+    // Sides of items.
+    let host = c.prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap().items.iter().find(|i| i.kind == panel::ItemKind::Duct && i.face == Face::Plate).unwrap().id;
+    c.step("add_item_surface", json!({ "enclosure": "+CAB1", "item": host, "side": "left" }));
+    c.step("remove_item_surface", json!({ "enclosure": "+CAB1", "item": host, "side": "left" }));
     // Labels of the pages.
     c.step("set_panel_label_scheme", json!({ "name": "Workshop", "rules": [{ "item": "duct", "hidden": true }] }));
     // Profiles, deleting and renaming.
@@ -987,4 +991,21 @@ fn an_assembly_is_moved_by_its_handle() {
     for bad in [json!({ "enclosure": "+C1", "group": group }), json!({ "enclosure": "+C1", "group": group, "x": 1, "y": 1, "receiver": "top" }), json!({ "enclosure": "+C1", "group": 7, "x": 1, "y": 1 })] {
         assert!(run(&mut s, "move_panel_group", bad.clone()).is_err(), "{bad}");
     }
+}
+
+#[test]
+fn an_item_is_put_on_the_side_of_another_one() {
+    let mut prj = Project::default();
+    let item = |id: u64, x: f32| PanelItem { id, kind: panel::ItemKind::Accessory, x, y: 100.0, w: 60.0, h: 80.0, d: 70.0, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), width: 600.0, height: 800.0, depth: 300.0, items: vec![item(901, 100.0), item(902, 300.0)], ..Default::default() });
+    let mut s = with_project(prj);
+    let made = run(&mut s, "add_item_surface", json!({ "enclosure": "+C1", "item": 901, "side": "right" })).unwrap();
+    assert_eq!((&made["face"], &made["size"], &made["key"]), (&json!("item901_right"), &json!([70.0, 80.0]), &json!("901/right")));
+    run(&mut s, "set_panel_item", json!({ "enclosure": "+C1", "id": 902, "face": "item901_right", "x": 0, "y": 0 })).unwrap();
+    let listed = run(&mut s, "list_surfaces", json!({ "key": "901/right" })).unwrap();
+    assert_eq!((&listed[0]["face"], &listed[0]["item"], &listed[0]["takes_items"]), (&json!("item901_right"), &json!(901), &json!(true)));
+    assert!(run(&mut s, "set_panel_item", json!({ "enclosure": "+C1", "id": 901, "face": "item901_right" })).is_err());
+    assert!(run(&mut s, "add_item_surface", json!({ "enclosure": "+C1", "item": 901, "side": "back" })).is_err());
+    assert_eq!(run(&mut s, "remove_item_surface", json!({ "enclosure": "+C1", "item": 901, "side": "right" })).unwrap()["items_removed"], 1);
+    assert!(run(&mut s, "remove_item_surface", json!({ "enclosure": "+C1", "item": 901, "side": "right" })).is_err());
 }

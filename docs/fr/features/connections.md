@@ -191,6 +191,12 @@ conducteur sans section ne répond pas à une liaison qui en demande une. Les li
 restent ; *Réaffecter tous les conducteurs* les reprend dans l'ordre du dessin. Ce à quoi rien ne
 convient reste où il est et est nommé. Les conducteurs de réserve restent libres.
 
+**Collecter les liaisons** dans le même menu trouve les fils à côté d'un câble : les liaisons qui ne sont sur
+aucun câble, dans aucun faisceau et ne sont pas des ponts, et qui relient les deux mêmes appareils qu'une
+liaison dessinée du câble. Chacune reçoit un conducteur libre qui convient selon les règles ci-dessus ; les
+liaisons du câble restent sur leurs conducteurs. Une liaison à laquelle aucun conducteur libre ne convient reste
+un fil simple et est nommée. C'est une seule étape d'annulation, et *Aucune liaison* au conducteur en retire une.
+
 **Raccorder les conducteurs libres à des bornes de réserve** dans le même menu sert à un câble entre deux
 borniers dont tous les conducteurs ne sont pas dessinés. Chaque conducteur libre reçoit une nouvelle borne de
 réserve à la fin des deux borniers, numérotée à la suite du numéro le plus élevé, et est raccordé entre elles ;
@@ -198,7 +204,17 @@ un conducteur de protection reçoit des bornes de terre. Une liaison du câble d
 l'autre : elle indique quels borniers et quel côté des bornes. Les nouvelles bornes ne sont encore sur aucune
 page. Les borniers et le schéma de câbles les montrent, et une borne placée plus tard garde son conducteur. Un
 conducteur de blindage libre reste libre et est nommé, car il n'y a pas de borne de blindage. Supprimer une de
-ces bornes libère son conducteur.
+ces bornes libère son conducteur. *Raccorder les conducteurs libres à des bornes libres* prend des bornes que
+les borniers ont déjà au lieu d'en créer : celles qui ne sont encore sur aucune page, sans conducteur ni pont,
+dans l'ordre du bornier, un conducteur de protection seulement sur une borne de terre. Les conducteurs sans borne
+libre sur les deux borniers sont nommés.
+
+Un câble prédéfini, avec un repère et des conducteurs mais sans liaison dessinée, se pose avec **Poser depuis le
+bornier** : choisissez le bornier d'où il vient, celui où il va, et si ses conducteurs reçoivent de nouvelles bornes de
+réserve ou des bornes libres. Il quitte le premier bornier en bas des bornes et arrive en haut sur l'autre. La vue
+d'ensemble des câbles nomme alors les deux borniers ; les conducteurs comptent comme réserve tant qu'ils ne sont pas
+dessinés, et le dimensionnement du câble est signalé comme non vérifié. Un câble dont les conducteurs relient déjà plusieurs paires de borniers met ses conducteurs libres sur la
+paire choisie ici.
 
 ## Définitions de liaison et de câble
 
@@ -551,6 +567,8 @@ fils reçoit un schéma *Format* avec des espaces réservés (`{page}`, `{column
 valeur du reste), le nombre de chiffres du compteur et le pas, et les types de potentiel
 qui ne reçoivent pas de numéro (par exemple PE). Commandes : `renumber_devices`,
 `renumber_pages`, `set_wire_numbering`.
+
+La numérotation des pages peut ne prendre que les pages choisies dans le navigateur. *Garder les écarts entre les numéros* les déplace telles quelles : les pages 1, 2, 3 et 8 à partir de 2 deviennent 2, 3, 4 et 9, et le pas ne compte pas. *Garder le texte autour des numéros* change `E12b` en `E5b` et laisse son nom à une page sans numéro ; sinon le texte disparaît. Les sous-pages restent avec la page précédente, sont comptées à partir de 1 pour chaque page ou deviennent des pages. `renumber_pages` prend `keep_interval`, `keep_text`, `count_subpages` et `subpages` ; avec `dry_run`, elle liste seulement les nouveaux noms et les conflits.
 
 La numérotation des pages liste les anciens et les nouveaux noms ; un nom qu'une autre page de la même désignation a alors aussi, par exemple une page validée ou non choisie, est en rouge, et la numérotation est refusée tant qu'il en reste.
 
