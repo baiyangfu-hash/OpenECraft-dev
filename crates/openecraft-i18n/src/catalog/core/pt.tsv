@@ -131,8 +131,8 @@ An option cannot hide all pages	Uma opção não pode ocultar todas as páginas
 Analog input module	Módulo de entrada analógica
 Analog output module	Módulo de saída analógica
 Analysis	Análise
-Another program is writing the project folder {} and does not finish: nothing was written. Try again	Outro programa está gravando a pasta do projeto {} e não termina: nada foi gravado. Tente novamente
 Another program changed library items of the master library during the send: the contents before that are in {}	Outro programa alterou itens da biblioteca mestre durante o envio: os conteúdos anteriores estão em {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Outro programa está gravando a pasta do projeto {} e não termina: nada foi gravado. Tente novamente
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Outro programa que tem o projeto aberto tem alterações no diário de operações que ainda não estão nos arquivos: elas ficam a cargo dele
 Another section here has this number	Outra seção aqui já tem este número
 Antenna outlet	Tomada de antena
