@@ -2,6 +2,8 @@
 //! descriptions and device tags, and pages of the target they replace.
 
 use super::*;
+use crate::numbering::{self, PageNumbering};
+use crate::sections;
 use crate::structure::{Aspect, Dt, PageAspectKind};
 
 /// The changes of one page; what is `None` stays as in the source.
@@ -15,6 +17,21 @@ pub struct PageAdapt {
     /// the source, or the next free one.
     pub name: Option<String>,
     pub description: Option<String>,
+}
+
+impl PageAdapt {
+    /// Changes structure, page aspects and description of a page; its name is the caller's.
+    fn apply_to(&self, page: &mut Page) {
+        if let Some(dt) = &self.structure {
+            dt.apply_to(page);
+        }
+        if let Some(codes) = &self.designation {
+            page.designation = codes.iter().filter(|(_, c)| !c.is_empty()).map(|(k, c)| (k.clone(), c.clone())).collect();
+        }
+        if let Some(description) = &self.description {
+            page.description = description.trim().to_string();
+        }
+    }
 }
 
 /// The changes of copied pages.
@@ -46,6 +63,47 @@ impl Adapt {
             PageAdapt { structure: (fitted != dt).then_some(fitted), designation: (codes != page.designation).then_some(codes), ..Default::default() }
         };
         Adapt { pages: chosen.iter().filter_map(|&i| from.pages.get(i)).map(fit).collect(), ..Default::default() }
+    }
+
+    /// The names `opts` gives the copies inserted at `at`, counted in the order of `chosen` with the structures of
+    /// these changes: start, step, sub-pages, distances and text; its pages, sections and single names are not used.
+    pub fn numbered(&self, from: &Project, chosen: &[usize], to: &Project, at: usize, opts: &PageNumbering) -> Vec<String> {
+        let trial = self.trial(from, chosen, to, at);
+        let opts = PageNumbering { pages: Vec::new(), names: BTreeMap::new(), sections: false, ..opts.clone() };
+        let mut names: Vec<String> = trial.pages.iter().map(|p| p.name.clone()).collect();
+        for (n, name) in numbering::plan_pages(&trial, &opts) {
+            names[n] = name;
+        }
+        names
+    }
+
+    /// The number the first copy gets by itself when the copies go on after the pages of the target.
+    pub fn next_number(&self, from: &Project, chosen: &[usize], to: &Project, at: usize) -> u32 {
+        let section = sections::section_at(to, at);
+        let first = self.trial(from, &chosen[..chosen.len().min(1)], to, at).pages.first().cloned().unwrap_or_default();
+        let name = sections::next_page_name_like(to, section, &first);
+        name.strip_prefix(sections::prefix(to, section).as_str()).unwrap_or(&name).parse().unwrap_or(1)
+    }
+
+    /// The target with only the copies, empty pages with their structure and the names of the source.
+    fn trial(&self, from: &Project, chosen: &[usize], to: &Project, at: usize) -> Project {
+        let section = sections::section_at(to, at);
+        let prefix = sections::prefix(to, section);
+        let mut trial = Project { structures: to.structures.clone(), sections: to.sections.clone(), ..Default::default() };
+        // A new project has a page already.
+        trial.pages.clear();
+        for (n, &i) in chosen.iter().enumerate().filter(|(_, i)| **i < from.pages.len()) {
+            let source = &from.pages[i];
+            let mut page = Page::new(n as u64 + 1, &format!("{prefix}{}", sections::local_name(from, i)), "", source.kind);
+            Dt::of_page(source).apply_to(&mut page);
+            page.designation = source.designation.clone();
+            if let Some(change) = self.pages.get(n) {
+                change.apply_to(&mut page);
+            }
+            page.section = section;
+            trial.pages.push(page);
+        }
+        trial
     }
 
     /// Does anything change on the way that an unchanged copy keeps.
@@ -194,15 +252,8 @@ impl Plan {
 
     /// Changes structure, page aspects and description of the copy of chosen page `n`.
     fn change(&self, n: usize, page: &mut Page) {
-        let Some(change) = self.adapt.pages.get(n) else { return };
-        if let Some(dt) = &change.structure {
-            dt.apply_to(page);
-        }
-        if let Some(codes) = &change.designation {
-            page.designation = codes.iter().filter(|(_, c)| !c.is_empty()).map(|(k, c)| (k.clone(), c.clone())).collect();
-        }
-        if let Some(description) = &change.description {
-            page.description = description.trim().to_string();
+        if let Some(change) = self.adapt.pages.get(n) {
+            change.apply_to(page);
         }
     }
 

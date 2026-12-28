@@ -1133,6 +1133,7 @@ File {}	{} fájl
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Más rendszerek fájljai (CSV, JSON, KiCad, FreeCAD)
 Fill	Kitöltés
 Fill and stroke	Kitöltés és körvonal
+Fill in the page names	Oldalnevek kitöltése
 Fill:	Kitöltés:
 Filled	Kitöltött
 Filled arrow	Kitöltött nyíl
@@ -1999,6 +2000,7 @@ Number cores	Erek számozása
 Number devices	Készülékek számozása
 Number of points	Pontok száma
 Number prefix	Számelőtag
+Number the copies…	Másolatok számozása…
 Number the legend	Jelmagyarázat számozása
 Number the pages with every generation	Oldalak számozása minden létrehozáskor
 Number wires	Vezetékek számozása
@@ -3689,6 +3691,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Importált munkaterületek: {}
 Wrap width (mm)	Tördelési szélesség (mm)
 Write the file for the other system; later imports detect conflicts against this export	Fájl írása a másik rendszer számára; a későbbi importok ehhez az exporthoz képest észlelik az ütközéseket
+Writes the names of the numbering into the table, where each can still be changed	A számozás neveit a táblázatba írja, ahol mindegyik még módosítható
 Writes the program into the project; a running simulation starts at rest with it	A programot a projektbe írja; a futó szimuláció ezzel nyugalmi állapotból indul újra
 Writes the saved workspaces to a file for another computer	A mentett munkaterületeket fájlba írja egy másik számítógéphez
 Writing the cache of the project folder	A projektmappa gyorsítótárának írása

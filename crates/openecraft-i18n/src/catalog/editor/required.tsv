@@ -1880,6 +1880,7 @@ Fill	Füllen	Remplir	Rellenar
 Fill and stroke	Füllung und Kontur	Fond et contour	Relleno y trazo
 Fill cable ducts from the floor up	Kabelkanäle vom Boden her füllen	Remplir les goulottes depuis le fond	Llenar las canaletas desde el fondo
 Fill gaps	Lücken füllen	Combler les lacunes	Rellenar huecos
+Fill in the page names	Seitennamen eintragen	Remplir les noms de page	Rellenar los nombres de página
 Fill the gaps of deleted devices	Lücken gelöschter Betriebsmittel füllen	Combler les trous des appareils supprimés	Rellenar los huecos de dispositivos borrados
 Fill:	Füllung:	Fond :	Relleno:
 Filled	Gefüllt	Rempli	Relleno
@@ -3264,6 +3265,7 @@ Number of the second part	Nummer des zweiten Artikels	Numéro du deuxième artic
 Number pins	Pins nummerieren	Numéroter les broches	Numerar pines
 Number prefix	Nummernpräfix	Préfixe de numéro	Prefijo de número
 Number terminals	Klemmen nummerieren	Numéroter les bornes	Numerar bornes
+Number the copies…	Kopien nummerieren…	Numéroter les copies…	Numerar las copias…
 Number the legend	Legende nummerieren	Numéroter la légende	Numerar la leyenda
 Number the pages with every generation	Seiten bei jedem Erzeugen nummerieren	Numéroter les pages à chaque génération	Numerar las páginas en cada generación
 Number the parts	Artikel nummerieren	Numéroter les articles	Numerar los artículos
@@ -6065,6 +6067,7 @@ Write the file for the other system; later imports detect conflicts against this
 Write the first value of the column to all rows that have the property	Den ersten Wert der Spalte in alle Zeilen schreiben, die die Eigenschaft haben	Écrire la première valeur de la colonne dans toutes les lignes qui ont la propriété	Escribir el primer valor de la columna en todas las filas que tienen la propiedad
 Writes the lengths of the cables of the circuits (of their 3D routes, estimated where not routed yet) into the cable list	Schreibt die Längen der Kabel der Stromkreise (ihrer 3D-Wege, geschätzt, wo noch nicht verlegt) in die Kabelliste	Écrit les longueurs des câbles des circuits (de leurs tracés 3D, estimées là où ils ne sont pas encore tracés) dans la liste des câbles	Escribe las longitudes de los cables de los circuitos (de sus recorridos 3D, estimadas donde aún no están trazados) en la lista de cables
 Writes the merged files, checks the project and commits the merge. Nothing is sent	Schreibt die zusammengeführten Dateien, prüft das Projekt und macht den Commit des Merge. Nichts wird gesendet	Écrit les fichiers fusionnés, vérifie le projet et fait le commit de la fusion. Rien n'est envoyé	Escribe los archivos fusionados, comprueba el proyecto y hace el commit de la fusión. No se envía nada
+Writes the names of the numbering into the table, where each can still be changed	Schreibt die Namen der Nummerierung in die Tabelle, wo sich jeder noch ändern lässt	Écrit les noms de la numérotation dans le tableau, où chacun peut encore être modifié	Escribe los nombres de la numeración en la tabla, donde cada uno aún se puede cambiar
 Writes the program into the project; a running simulation starts at rest with it	Schreibt das Programm ins Projekt; eine laufende Simulation beginnt damit wieder im Ruhezustand	Écrit le programme dans le projet ; une simulation en cours repart du repos avec lui	Escribe el programa en el proyecto; una simulación en curso vuelve a empezar en reposo con él
 Writes the saved workspaces to a file for another computer	Schreibt die gespeicherten Arbeitsbereiche in eine Datei für einen anderen Computer	Écrit les espaces de travail enregistrés dans un fichier pour un autre ordinateur	Escribe los espacios de trabajo guardados en un archivo para otro equipo
 Writing the cache of the project folder	Cache des Projektordners wird geschrieben	Écriture du cache du dossier de projet	Escribiendo la caché de la carpeta del proyecto

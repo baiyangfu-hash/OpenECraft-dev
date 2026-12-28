@@ -111,19 +111,7 @@ impl App {
         let prj = &self.session.prj;
         let sectioned = !prj.sections.is_empty();
         window.open(&mut open).resizable(false).show(ctx, |ui| {
-            egui::Grid::new("pagenum").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Start at"));
-                ui.add(egui::DragValue::new(&mut st.pages.start).range(0..=100_000).clamp_existing_to_range(false));
-                ui.end_row();
-                ui.label(tr("Step"));
-                ui.add_enabled(!st.pages.keep_interval, egui::DragValue::new(&mut st.pages.step).range(1..=1000).clamp_existing_to_range(false));
-                ui.end_row();
-                ui.label(tr("Sub-pages"));
-                subpage_choice(ui, &mut st.pages);
-                ui.end_row();
-            });
-            ui.checkbox(&mut st.pages.keep_interval, tr("Keep the distances between the numbers")).on_hover_text(tr("Pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9"));
-            ui.checkbox(&mut st.pages.keep_text, tr("Keep the text around the numbers")).on_hover_text(tr("E12b becomes E5b; a page without a number keeps its name"));
+            count_fields(ui, &mut st.pages);
             ui.checkbox(&mut st.chosen_pages, tr_fmt!("Only the pages chosen in the navigator ({})", chosen.len()));
             ui.checkbox(&mut st.pages.per_structure, tr("Start again when the page structure changes"));
             if sectioned {

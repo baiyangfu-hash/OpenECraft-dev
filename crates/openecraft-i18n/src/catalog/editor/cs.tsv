@@ -1130,6 +1130,7 @@ File {}	Soubor {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Soubory jiných systémů (CSV, JSON, KiCad, FreeCAD)
 Fill	Vyplnit
 Fill and stroke	Výplň a tah
+Fill in the page names	Vyplnit názvy stránek
 Fill:	Výplň:
 Filled	Vyplněné
 Filled arrow	Vyplněná šipka
@@ -1994,6 +1995,7 @@ Number cores	Očíslovat žíly
 Number devices	Očíslovat přístroje
 Number of points	Počet bodů
 Number prefix	Předpona čísla
+Number the copies…	Číslovat kopie…
 Number the legend	Číslovat legendu
 Number the pages with every generation	Číslovat stránky při každém vytvoření
 Number wires	Očíslovat vodiče
@@ -3684,6 +3686,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Importované pracovní prostory: {}
 Wrap width (mm)	Šířka zalomení (mm)
 Write the file for the other system; later imports detect conflicts against this export	Zapsat soubor pro jiný systém; pozdější importy zjistí konflikty vůči tomuto exportu
+Writes the names of the numbering into the table, where each can still be changed	Zapíše názvy z číslování do tabulky, kde lze každý ještě změnit
 Writes the program into the project; a running simulation starts at rest with it	Zapíše program do projektu; běžící simulace s ním začne znovu v klidu
 Writes the saved workspaces to a file for another computer	Zapíše uložené pracovní prostory do souboru pro jiný počítač
 Writing the cache of the project folder	Zápis mezipaměti složky projektu

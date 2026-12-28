@@ -130,6 +130,43 @@ fn automatic_names_follow_the_highest_number() {
 }
 
 #[test]
+fn a_numbering_names_the_copies_with_their_new_structure() {
+    let from = source();
+    let mut to = Project::new_default();
+    to.pages[0].name = "7".into();
+    let all = [0, 1, 2];
+    let mut adapt = Adapt::default();
+    assert_eq!(adapt.next_number(&from, &all, &to, 1), 8);
+    let opts = PageNumbering { start: 8, step: 2, ..Default::default() };
+    assert_eq!(adapt.numbered(&from, &all, &to, 1, &opts), ["8", "10", "12"]);
+    let per = PageNumbering { per_structure: true, ..opts.clone() };
+    assert_eq!(adapt.numbered(&from, &all, &to, 1, &per), ["8", "10", "8"], "page 3 is of another structure");
+    adapt.pages = vec![structure("=A5"); 3];
+    assert_eq!(adapt.numbered(&from, &all, &to, 1, &per), ["8", "10", "12"], "all copies are of one now");
+    let distances = PageNumbering { start: 20, keep_interval: true, ..Default::default() };
+    assert_eq!(adapt.numbered(&from, &[0, 2], &to, 1, &distances), ["20", "22"]);
+    let names = adapt.numbered(&from, &all, &to, 1, &opts);
+    for (page, name) in adapt.pages.iter_mut().zip(names) {
+        page.name = Some(name);
+    }
+    copy(&from, &all, &mut to, &adapt).unwrap();
+    assert_eq!(to.pages.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["7", "8", "10", "12"]);
+}
+
+#[test]
+fn a_numbering_counts_in_the_section_the_copies_come_into() {
+    let from = source();
+    let mut to = Project::new_default();
+    let section = sections::add(&mut to, 0, "Part");
+    to.pages[0].section = section;
+    to.pages[0].name = format!("{}4", sections::prefix(&to, section));
+    let adapt = Adapt::default();
+    assert_eq!(adapt.next_number(&from, &[0, 1], &to, 1), 5);
+    let names = adapt.numbered(&from, &[0, 1], &to, 1, &PageNumbering { start: 5, ..Default::default() });
+    assert_eq!(names, ["1.5", "1.6"]);
+}
+
+#[test]
 fn a_page_of_the_same_name_is_replaced_in_its_place() {
     let mut from = source();
     from.pages[1].description = "Changed".into();
