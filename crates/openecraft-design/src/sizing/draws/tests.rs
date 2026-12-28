@@ -12,8 +12,9 @@ pub(super) fn step(n: usize) {
     STEPS.with(|s| s.set(s.get() + n));
 }
 
-/// `n` circuits, each on a page of its own: +24V → breaker → cable → PLC card → valve.
-fn circuits(n: usize) -> Project {
+/// `n` circuits, each on a page of its own: +24V → breaker → cable → PLC card → valve; `direct`: the cable between the
+/// potential and the breaker.
+fn circuits(n: usize, direct: bool) -> Project {
     let mut prj = Project::new_default();
     for (number, kind, data) in [("CARD", FnKind::Generic, "Current consumption: 50 mA"), ("VALVE", FnKind::Valve, "Current consumption: 500 mA")] {
         prj.parts.push(Part { number: number.into(), functions: vec![FunctionTemplate::new(kind, "")], tech_data: data.into(), ..Default::default() });
@@ -40,7 +41,7 @@ fn circuits(n: usize) -> Project {
             let s = &prj.pages[c].symbols[s];
             prj.symbol(&s.sym).unwrap().pin_world(s.pins.iter().position(|x| x == pin).unwrap(), s.pos, s.rot, s.mirror)
         };
-        for (a, b, cable) in [((0, ""), (1, "1"), false), ((1, "2"), (2, "L+"), true), ((2, "0"), (3, "A1"), false)] {
+        for (a, b, cable) in [((0, ""), (1, "1"), direct), ((1, "2"), (2, "L+"), !direct), ((2, "0"), (3, "A1"), false)] {
             let mut w = Wire { id: prj.new_id(), a: at(&prj, a.0, a.1), b: at(&prj, b.0, b.1), ..Default::default() };
             if cable {
                 w.set_cable(&format!("-W{c}"));
@@ -56,14 +57,19 @@ fn circuits(n: usize) -> Project {
 
 #[test]
 fn the_work_grows_with_the_project_not_with_its_square() {
-    let steps = |n: usize| {
-        let prj = circuits(n);
-        let conns = crate::netlist::connections(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
-        STEPS.with(|s| s.set(0));
-        let drops = cable_drops(&prj, &conns);
-        assert!(drops.len() == n && drops.iter().all(|d| d.current.is_some_and(|i| (i - 0.55).abs() < 0.001)), "{:?}", drops[0]);
-        STEPS.with(Cell::get)
-    };
-    let (few, many) = (steps(10), steps(80));
-    assert!(few > 0 && many <= 8 * few, "{few} steps for 10 circuits, {many} for 80");
+    for direct in [false, true] {
+        let steps = |n: usize| {
+            let prj = circuits(n, direct);
+            let conns = crate::netlist::connections(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+            STEPS.with(|s| s.set(0));
+            let drops = cable_drops(&prj, &conns);
+            // Straight on a potential of several pages the drawing does not tell the connections of the cable.
+            let right = |d: &CableDrop| if direct { d.untraced } else { d.current.is_some_and(|i| (i - 0.55).abs() < 0.001) };
+            assert!(drops.len() == n && drops.iter().all(right), "{:?}", drops[0]);
+            STEPS.with(Cell::get)
+        };
+        let (few, many) = (steps(10), steps(80));
+        // Ten points on a common net have nine connections.
+        assert!(few > 0 && many <= 9 * few, "{direct}: {few} steps for 10 circuits, {many} for 80");
+    }
 }

@@ -23,6 +23,7 @@ use crate::symbols::{ContactKind, Func};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 pub use motors::{motor_overloads, overload_setting, relay_wires, MotorOverload};
 use draws::{Draw, Open, Search};
+pub use draws::Idle;
 use parallel::{Parallel, Share};
 
 mod draws;
@@ -374,13 +375,14 @@ impl FeedSides {
 }
 
 /// The connection point is the live output of a power supply: the plus where the symbol has one only, the second one
-/// of a DC converter (`L+'`), the phase of an inverter; or that of a frequency converter to its motor. A supply that works both ways (`psu_bidir`) does not tell.
+/// of a DC converter (`L+'`), the phase of an inverter; or that of a converter or a soft starter to its motor. A supply that works both ways (`psu_bidir`) does not tell.
 pub(crate) fn supply_output(prj: &Project, s: &SymbolInst, pin: usize) -> bool {
     let name = |i: usize| s.pins[i].trim();
     let plus = |i: usize| matches!(name(i), "L+" | "+" | "V+" | "24V" | "+24V");
-    let named = pin < s.pins.len() && (plus(pin) || matches!(name(pin), "L+'" | "L" | "U" | "V" | "W"));
+    let named = pin < s.pins.len() && (plus(pin) || matches!(name(pin), "L+'" | "L" | "U" | "V" | "W" | "T1" | "T2" | "T3" | "2T1" | "4T2" | "6T3"));
     match kind_of(prj, s).filter(|_| named) {
         Some(FnKind::FrequencyConverter) => return matches!(name(pin), "U" | "V" | "W"),
+        Some(FnKind::SoftStarter) => return name(pin).contains('T'),
         Some(FnKind::PowerSupply) => {}
         _ => return false,
     }
@@ -390,6 +392,13 @@ pub(crate) fn supply_output(prj: &Project, s: &SymbolInst, pin: usize) -> bool {
         "psu_dcac" => name(pin) == "L",
         _ => name(pin) == "L+'" || (plus(pin) && !second && (0..s.pins.len()).filter(|&i| plus(i)).count() == 1),
     }
+}
+
+/// The lower end of a voltage range (`10 - 30 V DC`, `24...60 V`): there a load takes most and a voltage drop counts most.
+pub(crate) fn lowest_voltage(text: &str) -> Option<f32> {
+    let (low, high) = [" - ", "...", "…", " to ", "–"].iter().find_map(|sep| text.split_once(sep))?;
+    let low: f32 = low.trim().trim_end_matches('V').trim().replace(',', ".").parse().ok()?;
+    parse_voltage(high.trim()).filter(|high| low > 0.0 && low <= *high).map(|_| low)
 }
 
 /// The connection point is the minus of a power supply: the return of what it feeds.
@@ -684,6 +693,10 @@ pub struct CableDrop {
     /// The socket outlets behind it, of which the largest counts, at most with what the protective device in front
     /// leaves beside the other loads.
     pub outlets: usize,
+    /// Why nothing flows over it, for a cable without a load.
+    pub idle: Option<Idle>,
+    /// Only return conductors: what comes back over them is not added.
+    pub returning: bool,
     /// A load at the cable's ends whose parts state no rated current.
     pub unrated: Option<String>,
     /// A load that does not state what it draws; one that states what its contacts carry only where that is more than
@@ -740,6 +753,9 @@ impl CableDrop {
         if let Some(load) = &self.unstated {
             out.push(IssueText::new(tr_const!("{}: not verified, what {} draws is not stated"), &[&self.cable, load]));
         }
+        if self.returning {
+            out.push(IssueText::new(tr_const!("{}: not verified, only return conductors run in it: the currents that come back over them are not added"), &[&self.cable]));
+        }
         if let Some(coil) = &self.no_voltage {
             out.push(IssueText::new(tr_const!("{}: not verified, the voltage of {} is missing: its coil power alone gives no current"), &[&self.cable, coil]));
         }
@@ -772,7 +788,7 @@ impl CableDrop {
 
     /// The result with the voltage drop limit `limit` (%); `None` without a load.
     pub fn verdict(&self, limit: f32) -> Option<Verdict> {
-        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && !self.untraced {
+        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && !self.returning && !self.untraced {
             return None;
         }
         let failed = self.carries == Some(false) || self.drop.is_some_and(|d| d.1 > limit);
@@ -806,7 +822,9 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
     let search = Search::new(prj, conns, &joined, turned, nl, open);
     for cable in &prj.cables {
         let on = search.conns(&cable.tag);
-        let mut found = search.behind(&cable.tag, on);
+        let untraced = joined.untraced(&cable.tag, on);
+        // Which loads are behind it is not told: what a search along the common potential finds means nothing.
+        let mut found = if untraced { draws::Found::default() } else { search.behind(&cable.tag, on) };
         let of_cable = search.live_cores(&cable.tag) >= 3;
         let potential = search.potential(&cable.tag);
         let mm2 = crate::production::cross_section_mm2(&cable.cross_section);
@@ -815,7 +833,6 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
             Some(Share::Uneven) => (1.0, true),
             None => (1.0, false),
         };
-        let untraced = joined.untraced(&cable.tag, on);
         let uneven = uneven || untraced;
         let evaluate = |found: &draws::Found| {
             let (counted, sum) = found.highest(|_, i| i);
@@ -842,6 +859,8 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
                 load: shortened(&counted.iter().map(|x| x.0.tag).collect::<Vec<_>>()),
                 loads: counted.iter().map(|(d, i)| (d.tag.to_string(), *i)).collect(),
                 outlets: found.draws.iter().filter(|d| d.outlet).count(),
+                idle: None,
+                returning: false,
                 unrated: found.named(Open::Unrated),
                 unstated: None,
                 source: None,
@@ -862,6 +881,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
             (found, bound)
         };
         let fails = |d: &CableDrop| d.carries == Some(false) || d.drop.is_some_and(|d| d.1 > limit);
+        let idle = found.idle().filter(|_| !on.is_empty() && !untraced);
         // What a load can draw at most is enough to pass, not to fail: there it is left out and named.
         let (mut unstated, mut source): (BTreeSet<String>, BTreeSet<String>) = (found.open.iter().filter(|o| o.0 == Open::Unstated).map(|o| o.1.to_string()).collect(), BTreeSet::new());
         // The side it is fed at is only taken from the designations: enough for the loads of the other one too?
@@ -885,7 +905,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
         };
         let named = |tags: BTreeSet<String>| (!tags.is_empty()).then(|| shortened(&tags.iter().map(String::as_str).collect::<Vec<_>>()));
         let (unstated, source) = (named(unstated), named(source));
-        out.push(CableDrop { unstated, source, undirected, ..checked });
+        out.push(CableDrop { unstated, source, undirected, idle, returning: found.returning, ..checked });
     }
     out
 }

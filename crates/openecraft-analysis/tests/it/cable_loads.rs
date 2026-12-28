@@ -523,7 +523,7 @@ fn what_is_behind_a_device_with_a_consumption_of_its_own_counts() {
     // The rating of a converter contains what is behind it.
     let d = behind_a("psu", FnKind::PowerSupply, ["L", "L+"], |p| (p.power, p.voltage) = ("120 W".into(), "230 V AC / 24 V DC".into()));
     assert!(d.current.unwrap() < 1.0 && d.loads.len() == 1, "{d:?}");
-    // The motor of a soft starter flows through it: the larger of the two.
+    // The motor of a soft starter flows through it: its own rating is a limit, no load.
     let starter = |a: &str| {
         let (mut k, ends) = feeder(&["L1", "L2", "L3"]);
         let def = library().iter().find(|d| kind_of_symbol(d.key) == Some(FnKind::SoftStarter)).unwrap();
@@ -541,5 +541,5 @@ fn what_is_behind_a_device_with_a_consumption_of_its_own_counts() {
         drops_of(&k)[0].clone()
     };
     let (small, large) = (starter("16 A"), starter("25 A"));
-    assert_eq!((small.current, large.current), (Some(20.0), Some(25.0)), "{large:?}");
+    assert_eq!((small.current, large.current), (Some(20.0), Some(20.0)), "{large:?}");
 }

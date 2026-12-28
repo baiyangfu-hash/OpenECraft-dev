@@ -311,6 +311,7 @@ fn electrical_sizing(prj: &Project, _: &Args) -> Result<Value, String> {
                 "voltage_drop_v": d.drop.map(|x| x.0),
                 "voltage_drop_percent": d.drop.map(|x| x.1),
                 "capacity_a": d.ampacity,
+                "no_load": d.idle.map(|i| i.key()),
                 "result": d.verdict(limit).map(|v| v.key()),
                 "missing": d.missing().iter().map(|t| t.text()).collect::<Vec<_>>(),
             })
