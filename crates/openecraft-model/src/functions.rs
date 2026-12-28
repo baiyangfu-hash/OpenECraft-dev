@@ -587,8 +587,12 @@ pub fn category_of_symbol(prj: &Project, sym: &str) -> Option<FnCategory> {
     if let Some(row) = u.function_kind.filter(|k| *k != FnKind::Generic).and_then(|k| ROWS.iter().find(|r| r.3 == k)) {
         return Some(row.2);
     }
+    // Not asked for its own category in turn: the symbol of a standard can have the key of the one it is a copy of.
     if symbols::builtin(&u.based_on).is_some_and(|d| d.func == u.func) {
-        return category_of_symbol(prj, &u.based_on);
+        let base = default_for_symbol(prj, &u.based_on);
+        if base.key != "fn.generic" {
+            return Some(base.category);
+        }
     }
     matches!(u.func, Func::Aux(_)).then_some(FnCategory::Contacts)
 }

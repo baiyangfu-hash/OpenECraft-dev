@@ -415,3 +415,16 @@ fn the_category_of_a_symbol_follows_its_definition_its_kind_or_the_symbol_it_cop
     let assigned = SymbolInst { function_def: "fn.coil".into(), ..placed("user:plain") };
     assert!(fits(&assigned, "coil") && !fits(&assigned, "lamp"));
 }
+
+#[test]
+fn a_symbol_of_a_standard_based_on_its_own_key_has_no_category_of_its_own() {
+    let mut prj = Project::default();
+    let plain = |d: &&symbols::SymbolDef| matches!(d.func, Func::Main { .. }) && symbols::alias(d.key).is_none() && default_for_symbol(&Project::default(), d.key).key == "fn.generic";
+    let shipped = symbols::library().iter().find(plain).expect("a shipped symbol without a definition");
+    let mut own = crate::model::standards::Library::default();
+    own.symbol.push(crate::symlib::UserSymbol { key: shipped.key.into(), based_on: shipped.key.into(), func: shipped.func, ..Default::default() });
+    prj.standards.libraries.insert("acme".into(), own);
+    prj.standards.order = vec!["acme".into()];
+    assert!(crate::symlib::library_symbol(&prj, shipped.key).is_some());
+    assert_eq!(category_of_symbol(&prj, shipped.key), None);
+}
