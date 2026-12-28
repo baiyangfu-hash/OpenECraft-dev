@@ -43,6 +43,7 @@ pub mod bill_numbers;
 pub mod graphics;
 pub mod potentials;
 pub mod cable_ends;
+pub mod wiring_rules;
 pub mod cable_selection;
 pub mod checks;
 pub mod mounting;
@@ -3436,6 +3437,9 @@ pub struct WireSettings {
     /// without one the source of its first connection.
     #[serde(skip_serializing_if = "cable_ends::EndRules::is_empty")]
     pub cable_ends: cable_ends::EndRules,
+    /// How nets without drawn targets are wired when the software works out their order: the first rule for a net counts.
+    #[serde(skip_serializing_if = "wiring_rules::WiringRules::is_empty")]
+    pub wiring_rules: wiring_rules::WiringRules,
 }
 
 /// How the source of a connection is chosen.
@@ -4035,6 +4039,9 @@ pub struct ConnDef {
     /// With `order`: every other connection point is joined to the first one, not one to the next.
     #[serde(skip_serializing_if = "is_zero")]
     pub star: bool,
+    /// With `order`: the software worked it out ([`wiring_rules`]) and may do so again; one set by hand it leaves alone.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub worked_out: bool,
     /// The number is set by hand: automatic numbering keeps it.
     #[serde(skip_serializing_if = "is_zero")]
     pub fixed: bool,
