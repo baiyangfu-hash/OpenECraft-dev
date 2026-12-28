@@ -415,6 +415,31 @@ fn the_lines_after_a_cut_that_cannot_be_read_now_do_not_count() {
     assert_eq!(pending(&fs, &dir).unwrap().seqs().collect::<Vec<_>>(), [2]);
 }
 
+/// The files have what the fold wrote: a change of it since, or its undo, is no conflict with another program.
+#[test]
+fn what_a_fold_wrote_and_was_changed_since_is_no_conflict_with_the_files() {
+    let before = crate::sample::demo_project();
+    let with = |ours: &str, text: &str| {
+        let mut prj = before.clone();
+        (prj.pages[0].description, prj.pages[1].description) = (ours.into(), text.into());
+        prj
+    };
+    let mut files = with("Theirs", "A");
+    files.pages[0].name = "Theirs".into();
+    let was = before.pages[1].description.as_str();
+    for now in ["B", was] {
+        let (next, report) = redo_since(&files, &before, &[&with(&before.pages[0].description, "A")], &with(&before.pages[0].description, now), 0);
+        assert_eq!((next.pages[1].description.as_str(), next.pages[0].name.as_str(), report.conflicts.len()), (now, "Theirs", 0));
+    }
+    // A value both changed is one conflict, with the last value of here; none once it was taken back here.
+    let folded = with("Ours", "A");
+    let (next, report) = redo_since(&files, &before, &[&folded], &with("Ours since", "A"), 0);
+    assert_eq!((next.pages[0].description.as_str(), report.conflicts.len()), ("Theirs", 1));
+    assert_eq!(report.conflicts[0].values(&next).1, Some("Ours since".into()));
+    let (next, report) = redo_since(&files, &before, &[&folded], &with(&before.pages[0].description, "A"), 0);
+    assert_eq!((next.pages[0].description.as_str(), report.conflicts.len()), ("Theirs", 0));
+}
+
 /// An external plugin counts the ids of its objects itself, so two programs may still give the same one.
 #[test]
 fn a_new_object_under_an_id_the_files_have_for_another_is_a_conflict() {

@@ -1083,6 +1083,9 @@ impl Session {
         self.keep_approvals(&host);
         drop(host);
         self.lease = None;
+        // The new host has the files with the lines of this one; a session that follows it writes none.
+        self.leave_reading();
+        self.foreign = None;
         // The new host has the steps or gets them: none is discarded.
         self.discarded = false;
         let dir = self.stored_at.as_deref().and_then(Path::parent).map(Path::to_path_buf);

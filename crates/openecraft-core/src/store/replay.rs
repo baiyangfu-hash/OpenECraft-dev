@@ -210,10 +210,20 @@ impl Replayed {
 /// `seq`. The counter of the ids and the client number are of the working copy: they go on from
 /// `now` and conflict with nothing.
 pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64) -> (Project, Report) {
+    redo_since(files, before, &[], now, seq)
+}
+
+/// [`redo`] in the steps from `before` over the states `folded` to `now`: a fold that kept files of the other program
+/// wrote its state into all others, so what was changed again since is compared with that state and not with `before`.
+pub fn redo_since(files: &Project, before: &Project, folded: &[&Project], now: &Project, seq: u64) -> (Project, Report) {
     let counts = |op: &TypedOp| matches!(op, TypedOp::SetField { after, .. } if matches!(after.name(), "next_id" | "client"));
     // The ops themselves, also those of whole fields, which a line of the journal only names.
-    let ops = engine::diff(before, now).into_iter().filter(|op| !counts(op)).map(LineOp::Typed).collect();
-    let line = Line { ops, ..Line::at(seq, 0, "", &Txn::new(ClientId(0), Origin::Editor, "foreign_files", 0, Vec::new()), 0) };
+    let line = |before: &Project, now: &Project| {
+        let ops = engine::diff(before, now).into_iter().filter(|op| !counts(op)).map(LineOp::Typed).collect();
+        Line { ops, ..Line::at(seq, 0, "", &Txn::new(ClientId(0), Origin::Editor, "foreign_files", 0, Vec::new()), 0) }
+    };
+    let states: Vec<&Project> = std::iter::once(before).chain(folded.iter().copied()).chain([now]).collect();
+    let lines: Vec<Line> = states.windows(2).map(|step| line(step[0], step[1])).collect();
     let mut next = files.clone();
     next.next_id = if next.client == now.client { next.next_id.max(now.next_id) } else { now.next_id };
     next.client = now.client;
@@ -228,9 +238,9 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64) -> (Proj
         }
         _ => None,
     };
-    let taken: Vec<replay::Conflict> = line.ops.iter().filter_map(taken).collect();
+    let taken: Vec<replay::Conflict> = lines.iter().flat_map(|line| &line.ops).filter_map(taken).collect();
     let mut report = Report::default();
-    replay::replay(&mut next, &line, &mut report);
+    lines.iter().for_each(|line| replay::replay(&mut next, line, &mut report));
     report.settle(&next);
     report.conflicts.extend(taken);
     (next, report)

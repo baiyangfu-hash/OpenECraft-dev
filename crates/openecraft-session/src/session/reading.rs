@@ -1,10 +1,11 @@
 //! The files another program changed ([`super::Foreign`]) read beside the window (roadmap 3.14), and the changes made here
-//! made again on them ([`replay::redo`]): both take as long as an open of the project. The window only puts the result in
+//! made again on them ([`replay::redo_since`]): both take as long as an open of the project. The window only puts the result in
 //! place, with no edit open ([`Session::settle_beside`]).
 //!
 //! - Nothing is written into the folder from the start of the read until its result is in place (`Foreign::unread`): a read
 //!   makes the files known to the program, and a fold in between would take those of the other program for its own and
 //!   write over them.
+//! - The last fold wrote all files but those it kept: what was changed since is made again as a step after it.
 //! - A step made meanwhile is not in the result: a further job makes the changes again on the files read. After
 //!   [`REDONE`] of them the window does it, so that a user who does not pause is not kept from the files.
 //! - What waits for the files on the window's thread ([`Session::settle_foreign`]) takes the read under way.
@@ -52,6 +53,8 @@ pub(super) struct Reading {
 /// What a job needs of the session to make its changes again.
 struct Changes {
     base: Arc<Project>,
+    /// The project of the last fold, which the files not of others hold.
+    folded: Option<Arc<Project>>,
     now: Arc<Project>,
     seq: u64,
     rev: u64,
@@ -59,7 +62,8 @@ struct Changes {
 
 impl Changes {
     fn redo(&self, files: Files) -> Read {
-        let (project, report) = replay::redo(&files.project, &self.base, &self.now, self.seq);
+        let folded: Vec<&Project> = self.folded.as_ref().filter(|folded| !Arc::ptr_eq(folded, &self.base)).map(|folded| &**folded).into_iter().collect();
+        let (project, report) = replay::redo_since(&files.project, &self.base, &folded, &self.now, self.seq);
         Read { files, project, report, rev: self.rev }
     }
 }
@@ -85,14 +89,17 @@ impl Session {
     fn changes_here(&self) -> Option<Changes> {
         let base = self.foreign.as_ref()?.base.clone();
         let seq = self.journal.as_ref().filter(|_| self.stored.is_some()).map_or(0, |j| j.seq());
-        Some(Changes { base, now: Arc::new(self.history.committed().clone()), seq, rev: self.history.rev })
+        Some(Changes { base, folded: self.stored.clone(), now: Arc::new(self.history.committed().clone()), seq, rev: self.history.rev })
     }
 
     /// The files of others with the changes made here, read on this thread, or by the job that reads them already.
     pub(super) fn read_now(&mut self) -> Option<Result<Read, String>> {
         let place = self.place_of_files()?;
         let changes = self.changes_here()?;
-        if let Some(reading) = self.reading.take().filter(|reading| reading.place == place) {
+        if self.reading.as_ref().is_some_and(|reading| reading.place != place) {
+            self.leave_reading();
+        }
+        if let Some(reading) = self.reading.take() {
             reading.job.wait();
             return Some(self.outcome(reading).map(|read| if read.rev == changes.rev { read } else { changes.redo(read.files) }));
         }
@@ -100,15 +107,17 @@ impl Session {
     }
 
     fn outcome(&mut self, reading: Reading) -> Result<Read, String> {
-        let result = match reading.job.take() {
-            Some(Outcome::Done(result)) => result,
+        // After a panic the files may be known to the program: nothing is folded into them before they are read.
+        match reading.job.take() {
+            Some(Outcome::Done(result)) => {
+                if let (Err(_), Some(foreign)) = (&result, &mut self.foreign) {
+                    foreign.unread = reading.unread;
+                }
+                result
+            }
             Some(Outcome::Failed(why)) => Err(why),
             Some(Outcome::Cancelled) | None => Err(String::new()),
-        };
-        if let (Err(_), Some(foreign)) = (&result, &mut self.foreign) {
-            foreign.unread = reading.unread;
         }
-        result
     }
 
     /// [`Session::settle_foreign`] beside the window: starts the read, or takes what came of it, then folds. Call it only
@@ -179,7 +188,8 @@ impl Session {
         }
     }
 
-    /// The project is left: nothing reads its files any more.
+    /// The project is left: nothing reads its files any more. A read that goes on would make files known which the next
+    /// session of the folder has not read.
     pub(super) fn leave_reading(&mut self) {
         if let Some(reading) = self.reading.take() {
             reading.job.wait();

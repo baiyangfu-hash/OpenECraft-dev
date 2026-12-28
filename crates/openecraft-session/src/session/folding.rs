@@ -253,6 +253,10 @@ impl Session {
         }
         (self.raise.held, self.raise.told, self.discarded) = (false, false, false);
         (self.save_tries, self.save_refused) = (0, None);
+        // Files that could not be read are tried again at once, as after an edit.
+        if let Some((at, _)) = &mut self.fold_retry {
+            *at = 0;
+        }
         self.save_due = true;
         self.start_save();
         true
@@ -292,12 +296,17 @@ impl Session {
     }
 
     /// After a save beside the window that kept files another program changed ([`Session::take_saved`]): takes them in and
-    /// starts the save again. False where none waits to be read, or it cannot run beside the window.
+    /// starts the save again. Files that cannot be read refuse it ([`Session::take_save_refused`]). False where none waits
+    /// to be read, or it cannot run beside the window.
     pub fn save_again_beside(&mut self) -> bool {
         if self.foreign.is_none() {
             return false;
         }
         self.fold_now();
+        if let Some(why) = self.fold_error.clone().filter(|_| self.foreign.is_some()) {
+            (self.saved_beside, self.save_refused, self.save_error) = (Some(false), Some(why), None);
+            return true;
+        }
         self.save_beside()
     }
 

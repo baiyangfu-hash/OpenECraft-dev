@@ -1548,12 +1548,14 @@ it runs at once on the calling thread; the command line and the servers do not u
   open (a value being typed, a drag) ends it the same way before the job starts: the files get what the window shows, and
   what the user goes on with is the next step.
 - **Files another program changed** in a project folder are read by a job (`session/reading.rs`), which also makes the changes
-  made here on them again (`replay::redo`). Nothing is written into the folder until the result is in place, as the read makes
+  made here on them again (`replay::redo_since`), first those up to the last fold, which wrote all files but the ones it kept,
+  then those since. Nothing is written into the folder until the result is in place, as the read makes
   the files known to the program: a fold in between would write over them. The window puts the result in place with no edit
   open. After steps made meanwhile a further job makes the changes again on the files read, three times at most, then the
   window does. Where both changed one value the files keep theirs and the conflict is listed. A Save that met such files
   goes on by itself afterwards, also when only the comparison of the whole project found them, and a fold a guest asked for
-  is answered after it. What leaves the project waits for the read and puts the result in place itself.
+  is answered after it. What leaves the project waits for the read and puts the result in place itself. After a panic of the
+  job nothing is folded until the files are read. A host that lost the lease of a share meanwhile leaves them to the new one.
 - **Save of a guest** (`Session::save_beside` of a session that follows a host) writes no file: it asks the host to fold,
   after the steps sent to it before (`Guest::fold`, the request `Fold` of the protocol, so an older host answers it too),
   and the status bar shows "Saving…" until the answer. An edit made meanwhile is sent after it and is no part of the

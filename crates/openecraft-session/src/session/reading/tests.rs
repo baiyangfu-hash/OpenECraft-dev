@@ -121,6 +121,150 @@ fn a_user_who_does_not_pause_gets_the_files_of_others() {
     assert_eq!(names(&on_disk(&gated)), ["Theirs", format!("Name {}", frames - 1).as_str()]);
 }
 
+/// How the files read come in place.
+#[derive(Debug, PartialEq)]
+enum Way {
+    Job,
+    /// After the last repeat, on the window's thread.
+    Window,
+    /// What waits takes the read under way.
+    Now,
+}
+
+/// The fold wrote all files but the one of the other program: what it wrote is no change of others.
+#[test]
+fn steps_since_the_fold_on_what_it_wrote_are_kept_without_a_conflict() {
+    for way in [Way::Job, Way::Window, Way::Now] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        rename_theirs(&gated, &s, 0);
+        let was = s.prj.pages[1].name.clone();
+        let id = s.prj.project.clone().new_id();
+        s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+        s.edit(Origin::Editor, "add_text", |p| {
+            let id = p.new_id();
+            p.pages[1].texts.push(openecraft_core::model::TextItem { id, text: "Made".into(), ..Default::default() });
+        });
+        s.edit(Origin::Editor, "describe_page", |p| p.pages[1].description = "A".into());
+        rename_page(&mut s, 1, "Taken back");
+        assert!(s.save_beside());
+        s.wait_folded();
+        s.commit(true);
+        assert!(s.foreign.is_some());
+        let files = on_disk(&gated);
+        assert_eq!((names(&files), files.pages[1].description.as_str()), (["Theirs", "Taken back"], "A"), "the fold wrote the other page");
+        gated.set(|g| g.stuck = true);
+        s.serve_clients(true);
+        assert!(s.reading.is_some());
+        s.undo();
+        s.edit(Origin::Editor, "change_text", |p| p.pages[1].texts.iter_mut().filter(|t| t.id == id).for_each(|t| t.text = "Changed".into()));
+        s.edit(Origin::Editor, "describe_page", |p| p.pages[1].description = "B".into());
+        s.commit(true);
+        if way == Way::Window {
+            s.reading.as_mut().unwrap().redone = REDONE;
+        }
+        gated.set(|g| g.stuck = false);
+        match way {
+            Way::Job => {}
+            Way::Window => {
+                s.reading.as_ref().unwrap().job.wait();
+                s.serve_clients(true);
+                assert!(s.foreign.is_none(), "the window did it");
+            }
+            Way::Now => s.fold_now(),
+        }
+        until_saved(&mut s);
+        s.finish_fold();
+        for prj in [&on_disk(&gated), &s.prj.project] {
+            let text = prj.pages[1].texts.iter().find(|t| t.id == id).map(|t| t.text.as_str());
+            assert_eq!((names(prj), prj.pages[0].description.as_str()), (["Theirs", was.as_str()], "Ours"), "{way:?}");
+            assert_eq!((prj.pages[1].description.as_str(), text), ("B", Some("Changed")), "{way:?}");
+        }
+        assert_eq!(s.replay_conflicts().len(), 0, "{way:?}");
+    }
+}
+
+/// A read that ended with a panic may have made the files known: a fold would write over them.
+#[test]
+fn after_a_panic_of_the_read_nothing_is_folded_before_the_files_are_read() {
+    let (gated, mut s) = found();
+    let job = threads().start::<_, ()>("", |_| -> Result<Read, String> { panic!("of the test") });
+    job.wait();
+    s.foreign.as_mut().unwrap().unread = true;
+    s.reading = Some(Reading { job, place: s.place_of_files().unwrap(), unread: false, redone: 0 });
+    s.serve_clients(true);
+    assert!(s.reading.is_none() && s.foreign.as_ref().unwrap().unread && s.take_saved() == Some(false));
+    rename_page(&mut s, 1, "Since");
+    s.commit(true);
+    s.fold_beside();
+    assert!(s.folding.is_none());
+    assert_eq!(on_disk(&gated).pages[0].name, "Theirs");
+    assert!(s.save_beside());
+    until_saved(&mut s);
+    assert_eq!((s.take_saved(), names(&on_disk(&gated))), (Some(true), ["Theirs", "Since"]));
+}
+
+/// Only the comparison of the whole project found the file, and nothing was changed since; or the user discards.
+#[test]
+fn closing_waits_for_the_read_under_way() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for discard in [false, true] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        rename_theirs(&gated, &s, 0);
+        rename_page(&mut s, 1, "Ours");
+        assert!(s.save_beside());
+        s.wait_folded();
+        s.commit(true);
+        assert!(s.foreign.is_some() && s.unfolded_since.is_none());
+        gated.set(|g| g.stuck = true);
+        s.serve_clients(true);
+        assert!(s.reading.is_some());
+        if discard {
+            s.discard_unfolded();
+        }
+        let open = Arc::new(AtomicBool::new(false));
+        let opener = std::thread::spawn({
+            let (gated, open) = (gated.clone(), open.clone());
+            move || {
+                std::thread::sleep(Duration::from_millis(50));
+                open.store(true, Ordering::SeqCst);
+                gated.set(|g| g.stuck = false);
+            }
+        });
+        drop(s);
+        assert!(open.load(Ordering::SeqCst), "left while the job read, discard: {discard}");
+        opener.join().unwrap();
+        assert_eq!(names(&on_disk(&gated)), ["Theirs", "Ours"]);
+    }
+}
+
+/// The question about unsaved changes comes after it: nothing made here is unsaved.
+#[test]
+fn before_the_question_of_a_close_the_project_has_the_files_of_others() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    rename_theirs(&gated, &s, 0);
+    rename_page(&mut s, 1, "Ours");
+    assert!(s.save_beside());
+    s.wait_folded();
+    s.commit(true);
+    assert!(s.foreign.is_some() && s.dirty());
+    assert!(s.fold_committed());
+    assert_eq!((s.dirty(), names(&s.prj)), (false, ["Theirs", "Ours"]));
+}
+
+#[test]
+fn a_save_made_again_over_files_that_cannot_be_read_tells_why() {
+    let (gated, mut s) = found();
+    gated.fs.write(&page_file(&s, 0), b"{").unwrap();
+    s.finish_fold();
+    assert_eq!((s.take_saved(), s.take_save_refused()), (Some(false), None));
+    assert!(s.save_again_beside());
+    assert_eq!((s.take_saved(), s.take_save_error()), (Some(false), None), "told once");
+    assert!(s.take_save_refused().is_some_and(|why| !why.is_empty()));
+}
+
 #[test]
 fn closing_while_the_files_are_read_loses_neither_change() {
     let (gated, mut s) = found();
@@ -152,6 +296,8 @@ fn files_that_cannot_be_read_end_the_save_with_the_reason_and_are_tried_again() 
     assert_eq!(gated.fs.read(&path).unwrap(), b"{", "not written over");
     gated.fs.write(&path, &whole).unwrap();
     assert!(s.save_beside());
+    s.serve_clients(true);
+    assert!(s.reading.is_some() || s.foreign.is_none(), "at once, not after the wait");
     until_saved(&mut s);
     assert_eq!((s.take_saved(), on_disk(&gated).pages[0].description.as_str(), s.prj.pages[0].name.as_str()), (Some(true), "Ours", "Theirs"));
 }

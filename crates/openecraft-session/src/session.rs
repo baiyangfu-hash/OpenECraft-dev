@@ -1838,7 +1838,9 @@ impl Session {
             return false;
         }
         // A host folds, not the session that follows it: one that lost the folder of a share follows the new one too.
-        if self.unfolded_since.is_none() || self.discarded || self.guest.is_some() {
+        // Files of others that only a whole save found: the project counts as unsaved until it has them.
+        let found = self.foreign.is_some() && self.in_folder().is_none();
+        if self.unfolded_since.is_none() && !found || self.discarded || self.guest.is_some() {
             return false;
         }
         self.fold();
@@ -1871,6 +1873,7 @@ impl Session {
         }
         self.fold_committed();
         self.keep_undecided();
+        self.leave_reading();
         if self.discarded {
             self.drop_discarded();
         }
