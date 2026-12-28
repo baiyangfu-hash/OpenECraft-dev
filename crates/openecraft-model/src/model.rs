@@ -227,7 +227,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
 /// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
 /// The bus systems have further kinds ([`devdesc::BusKind`], roadmap F10.3), which the builds before cannot read, and a
-/// station and a bus port network data ([`plc_hw::PortNet`]), which they would drop on a save.
+/// station and a bus port network data ([`plc_hw::PortNet`]), which they would drop on a save. The
+/// PLC hardware has schemes of the numbering with PLC data ([`plc_hw::numbering`], F10.11), which they would drop too.
 /// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release

@@ -653,6 +653,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("process", &["index", "model", "symbols"]),
     ("plc", &["charset", "frame", "issue", "model", "netlist", "parts", "plc_hw", "symbols", "symlib", "text"]),
     ("plc_hw", &["devdesc", "issue", "model", "ops", "parts", "plc", "properties"]),
+    ("plc_numbering", &["frame", "functions", "geom", "member_numbers", "model", "netlist", "ops", "parts", "placements", "plc", "plc_hw", "plugs", "strips", "structure", "symbols", "tracking"]),
     ("devdesc", &["model", "parts", "xml"]),
     ("lighting", &["installation", "issue", "loads", "model", "panel", "parallel", "parts", "table"]),
     ("installation", &["electrical", "frame", "functions", "geom", "issue", "letter_codes", "loads", "model", "netlist", "ops", "panel", "parts", "protection", "ratings", "rules", "shortcircuit", "sizing", "symbols"]),
