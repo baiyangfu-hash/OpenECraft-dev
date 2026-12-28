@@ -148,7 +148,7 @@ fn cable_reports_follow_the_rules_for_the_ends() {
 fn cable_reports_show_the_devices_behind_a_plug() {
     let mut k = openecraft_core::testkit::Kit::new();
     k.cable("-W1", "1 2", "1.5 mm²", 5.0);
-    let (strip, plug, coil) = (k.sym("term", 60.0, 40.0, "-X1", "1"), k.sym("plug_pair", 60.0, 80.0, "-XP1", "1"), k.sym("coil", 60.0, 120.0, "-K1", ""));
+    let (strip, plug, coil) = (k.sym("term", 60.0, 40.0, "-T1", "1"), k.sym("plug_pair", 60.0, 80.0, "-XP1", "1"), k.sym("coil", 60.0, 120.0, "-K1", ""));
     let w = k.wire_at((strip, 1), (plug, 0));
     let wire = k.prj.pages[0].wires.iter_mut().find(|v| v.id == w).unwrap();
     wire.set_cable("-W1");
