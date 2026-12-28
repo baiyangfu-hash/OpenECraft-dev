@@ -9,9 +9,8 @@ use super::remote_ui::{kept, kept_note};
 use super::{edit_copy, keep_refusal, show_refusal, stale_list};
 use openecraft_core::collab::ReadOnly;
 use openecraft_core::conndef;
-use openecraft_core::model::ConnDef;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
-use openecraft_core::potentials::{self, ColorCode, ConnectionClass, Extent, Palette, PotentialDef, PotentialKind, Preset, Source, WireProps};
+use openecraft_core::potentials::{self, ColorCode, ConnectionClass, Extent, Palette, PotentialDef, PotentialKind, Preset};
 use egui::{Color32, RichText};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -50,37 +49,6 @@ pub fn color_field(ui: &mut egui::Ui, palette: Palette, value: &mut String, auto
             });
         }
     });
-}
-
-/// Colour and cross-section fields of the wire properties: empty fields show the
-/// automatic value; ⟲ removes a manual value.
-pub fn wire_fields(ui: &mut egui::Ui, prj: &openecraft_core::model::Project, color: &mut String, cross_section: &mut String, auto: &WireProps) {
-    let hint = |value: &str, source: &Source, fallback: &str| {
-        let h = WireProps::hint(value, source);
-        // A value without a source is a note, as that several points differ.
-        [h, value.to_string(), fallback.to_string()].into_iter().find(|t| !t.is_empty()).unwrap_or_default()
-    };
-    ui.label(tr("Colour"));
-    ui.horizontal(|ui| {
-        let h = hint(&auto.color, &auto.color_source, tr("e.g. BU, BK, GNYE"));
-        color_field(ui, Palette::of(prj), color, &auto.color, &h, 120.0);
-        if ui.add_enabled_ui(!color.is_empty(), |ui| icons::button(ui, Icon::Undo, tr("Automatic (from the potential definition)"))).inner.clicked() {
-            color.clear();
-        }
-    });
-    ui.end_row();
-    ui.label(tr("Cross-section"));
-    ui.horizontal(|ui| {
-        ui.add_space(16.0);
-        let h = hint(&auto.cross_section, &auto.cross_section_source, tr("e.g. 1.5 mm²"));
-        cross_section_field(ui, prj, "wire", cross_section, &h, 100.0);
-        if ui.add_enabled_ui(!cross_section.is_empty(), |ui| icons::button(ui, Icon::Undo, tr("Automatic (from the potential definition)"))).inner
-            .clicked()
-        {
-            cross_section.clear();
-        }
-    });
-    ui.end_row();
 }
 
 /// The field of a cross-section with the menu of those to choose from ([`openecraft_core::conductors::sizes_of`]); what is typed
@@ -131,36 +99,32 @@ pub fn class_field(ui: &mut egui::Ui, value: &mut String, classes: &[ConnectionC
     ui.end_row();
 }
 
-/// The wire type, the part and the length a definition point gives its connection.
-pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef, auto: &potentials::WireData) {
-    ui.label(tr("Wire type"));
-    ui.add(egui::TextEdit::singleline(&mut cd.wire_type).hint_text(WireProps::hint(&auto.wire_type, &auto.wire_type_source)));
-    ui.end_row();
-    ui.label(tr("Part"));
-    ui.add(egui::TextEdit::singleline(&mut cd.part).hint_text(WireProps::hint(&auto.part, &auto.part_source))).on_hover_text(tr("Part number of the wire"));
-    ui.end_row();
-    ui.label(tr("Length"));
-    ui.add(egui::DragValue::new(&mut cd.length).speed(0.1).range(0.0..=conndef::MAX_LENGTH).clamp_existing_to_range(false).max_decimals(3).suffix(" m")).on_hover_text(tr("Length of the connection in metres (0: not set)"));
-    ui.end_row();
-}
-
-/// The menu of the layers a potential or a definition point draws its connections as.
-fn line_layer_menu(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, layer: &mut String, prj: &openecraft_core::model::Project) {
-    let shown = if layer.is_empty() { tr("(none)").to_string() } else { layer.clone() };
+/// The menu of the layers a potential or a definition point draws its connections as; `varies`: several points have different
+/// ones. Gives whether one was chosen.
+pub fn line_layer_menu(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, layer: &mut String, prj: &openecraft_core::model::Project, varies: bool) -> bool {
+    let mut chosen = false;
+    let shown = if varies { tr("(several)") } else if layer.is_empty() { tr("(none)") } else { layer.as_str() }.to_string();
     egui::ComboBox::from_id_salt(id).selected_text(shown).width(80.0).show_ui(ui, |ui| {
-        ui.selectable_value(layer, String::new(), tr("(none)"));
+        if ui.selectable_label(!varies && layer.is_empty(), tr("(none)")).clicked() {
+            layer.clear();
+            chosen = true;
+        }
         for n in openecraft_core::graphics::layer_names(prj).iter().filter(|n| !n.is_empty()) {
-            ui.selectable_value(layer, n.clone(), n);
+            if ui.selectable_label(!varies && layer == n, n).clicked() {
+                layer.clone_from(n);
+                chosen = true;
+            }
         }
     })
     .response
     .on_hover_text(tr("The connections are drawn with the line type and line weight of the layer, and with its colour where they show no wire colour; hiding the layer does not hide them"));
+    chosen
 }
 
 /// [`line_layer_menu`] as a row of the properties.
 pub fn line_layer_row(ui: &mut egui::Ui, layer: &mut String, prj: &openecraft_core::model::Project) {
     ui.label(tr("Layer"));
-    line_layer_menu(ui, "line_layer", layer, prj);
+    line_layer_menu(ui, "line_layer", layer, prj, false);
     ui.end_row();
 }
 
@@ -179,7 +143,7 @@ pub fn length_of(text: &str) -> Option<f32> {
 }
 
 /// The values of a class as one line: `BU  0.75 mm²  H07V-K`.
-fn class_values(c: &ConnectionClass) -> String {
+pub fn class_values(c: &ConnectionClass) -> String {
     [&c.color, &c.cross_section, &c.wire_type, &c.part].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
 }
 
@@ -466,7 +430,7 @@ fn definition_fields(ui: &mut egui::Ui, (i, name): (usize, &String), d: &mut Pot
     title(ui, tr("Wire ends"));
     ui.horizontal(|ui| end_default_field(ui, ("potential", i), &mut d.ends));
     title(ui, tr("Layer"));
-    line_layer_menu(ui, ("potlayer", i), &mut d.layer, known.prj);
+    line_layer_menu(ui, ("potlayer", i), &mut d.layer, known.prj, false);
     title(ui, tr("Description"));
     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 180.0));
 }
@@ -582,7 +546,7 @@ fn type_layers(ui: &mut egui::Ui, defaults: &mut potentials::WireDefaults, prj: 
             ui.label(kind.title());
             let was = defaults.type_layer(kind).to_string();
             let mut layer = was.clone();
-            line_layer_menu(ui, ("typelayer", kind.title()), &mut layer, prj);
+            line_layer_menu(ui, ("typelayer", kind.title()), &mut layer, prj, false);
             if layer != was {
                 defaults.set_type_layer(kind, &layer);
             }

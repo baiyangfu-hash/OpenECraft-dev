@@ -14,7 +14,6 @@
 (project default)	(výchozí nastavení projektu)
 (repairable)	(opravitelné)
 (set, type to replace)	(nastaven, pište pro nahrazení)
-(several)	(více)
 (standard columns)	(standardní sloupce)
 (top level)	(nejvyšší úroveň)
 (whole project)	(celý projekt)
@@ -282,7 +281,6 @@ Approving needs an approver; you are \"{}\".	Schvalovat může jen schvalovatel;
 Arc	Oblouk
 Archive and version	Archiv a verze
 Archive project…	Archivovat projekt…
-Arms	Ramena
 Arrange	Uspořádat
 Array	Pole
 Arrow at the end	Šipka na konci
@@ -1303,7 +1301,6 @@ Headings	Nadpisy
 Heat map	Tepelná mapa
 Heated to {} % of what trips it	Zahřátí na {} % hodnoty vybavení
 Heating elements, heating circuit manifolds and control boxes	Topná tělesa, rozdělovače topných okruhů a regulační boxy
-Height (mm)	Výška (mm)
 Height above sea level	Nadmořská výška
 Height above the floor	Výška nad podlahou
 Height above the plate	Výška nad deskou

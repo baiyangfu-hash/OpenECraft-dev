@@ -309,7 +309,7 @@ fn a_preset_inserts_its_macro_with_its_values_also_after_the_question() {
     let preset = Entry::Preset("Socket".into(), "Triple".into());
     app.insert_entry(&ctx, preset.clone());
     assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "inst_socket_outlet?outlets=3");
-    assert_eq!(app.editor.insert_macro.as_ref().unwrap().1["outlets"], "3");
+    assert_eq!(app.editor.insert_macro.as_ref().unwrap().values()["outlets"], "3");
     assert_eq!(app.insert_center.recent(), std::slice::from_ref(&preset));
     // Of one the library has no more nothing is inserted.
     app.editor.insert = None;
@@ -342,7 +342,7 @@ fn a_preset_of_a_macro_without_parameters_chooses_its_variant() {
     app.macro_lib.macros = vec![m];
     app.insert_entry(&ctx, Entry::Preset("Motor".into(), "Star-delta".into()));
     assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "lamp");
-    assert_eq!(app.editor.insert_macro.as_ref().unwrap().0.variant, "SD");
+    assert_eq!(app.editor.insert_macro.as_ref().unwrap().placing().variant, "SD");
     // One whose variant is gone inserts nothing instead of another drawing.
     app.editor.insert = None;
     app.insert_entry(&ctx, Entry::Preset("Motor".into(), "Gone".into()));

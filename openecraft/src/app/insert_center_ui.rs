@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::macro_class::MacroClassExt;
 use crate::insert_center::Entry;
 use openecraft_core::macros::Macro;
 use openecraft_core::part_macros;

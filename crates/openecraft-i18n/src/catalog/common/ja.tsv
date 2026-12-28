@@ -4,6 +4,7 @@
 (no structure)	(構造なし)
 (none)	(なし)
 (optional)	(省略可能)
+(several)	(複数)
 --json needs a JSON object	--json には JSON オブジェクトが必要です
 3D	3D
 3D model	3D モデル
@@ -799,7 +800,6 @@ Room	部屋
 Room (location, e.g. +ROOM1); without: every room	部屋(ロケーション、例: +ROOM1)。省略時: すべての部屋
 Room for so many rows; more of them are counted below the table	この行数分の領域。残りは表の下に件数を表示
 Rooms	部屋
-Rotation	回転
 Round	円形
 Round punch	丸パンチ
 Route	ルート
@@ -1113,9 +1113,7 @@ yes	はい
 {} on page {}	ページ {1} 上の {0}
 {} parts	{} 個の部品
 {} projects	{} 件のプロジェクト
-{} symbols	{} 個のシンボル
 {} users	ユーザー {} 人
-{} wires	{} 本の電線
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}、{} への電線と共用
 {}: {}	{}: {}

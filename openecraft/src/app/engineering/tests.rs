@@ -120,7 +120,7 @@ fn the_tags_chosen_in_the_macro_list_go_with_a_window_and_a_page_macro() {
         app.session.page = 1;
     }
     // A macro of the Insert center has no list with the choice: new tags again.
-    app.ask_macro_properties(app.macro_lib.macros[0].clone(), Vec::new());
+    app.ask_macro_properties(app.macro_lib.macros[0].clone(), Vec::new(), Default::default());
     assert_eq!(app.eng.macro_tags, PasteTags::New);
 }
 

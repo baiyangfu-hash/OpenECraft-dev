@@ -4,6 +4,7 @@
 (no structure)	(geen structuur)
 (none)	(geen)
 (optional)	(optioneel)
+(several)	(meerdere)
 --json needs a JSON object	--json verwacht een JSON-object
 3D	3D
 3D model	3D-model
@@ -809,7 +810,6 @@ Room	Ruimte
 Room (location, e.g. +ROOM1); without: every room	Ruimte (locatie, bijv. +ROOM1); zonder: elke ruimte
 Room for so many rows; more of them are counted below the table	Ruimte voor zoveel rijen; de overige worden onder de tabel geteld
 Rooms	Ruimtes
-Rotation	Draaiing
 Round	Rond
 Round punch	Ronde stempel
 Route	Routeren
@@ -1131,9 +1131,7 @@ yes	ja
 {} on page {}	{} op pagina {}
 {} parts	{} artikelen
 {} projects	{} projecten
-{} symbols	{} symbolen
 {} users	{} gebruikers
-{} wires	{} draden
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, samen met de draad naar {}
 {}: {}	{}: {}

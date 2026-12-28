@@ -4,6 +4,7 @@
 (no structure)	(fără structură)
 (none)	(niciunul)
 (optional)	(opțional)
+(several)	(diverse)
 --json needs a JSON object	--json necesită un obiect JSON
 3D	3D
 3D model	Model 3D
@@ -809,7 +810,6 @@ Room	Încăpere
 Room (location, e.g. +ROOM1); without: every room	Încăpere (loc, de ex. +ROOM1); fără: fiecare încăpere
 Room for so many rows; more of them are counted below the table	Loc pentru atâtea rânduri; restul sunt numărate sub tabel
 Rooms	Încăperi
-Rotation	Rotire
 Round	Rotund
 Round punch	Poanson rotund
 Route	Traseu
@@ -1132,9 +1132,7 @@ yes	da
 {} on page {}	{} pe pagina {}
 {} parts	{} articole
 {} projects	{} proiecte
-{} symbols	Simboluri: {}
 {} users	{} utilizatori
-{} wires	{} conductoare
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, împreună cu conductorul spre {}
 {}: {}	{}: {}
