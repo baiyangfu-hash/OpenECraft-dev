@@ -13,7 +13,7 @@ use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
 use openecraft_core::ops::PasteTags;
 use openecraft_core::parts::PartsDb;
 use openecraft_core::properties::PropDef;
-use openecraft_core::symlib::ema;
+use openecraft_core::symlib::{self, ema, variants};
 use std::collections::BTreeMap;
 
 impl Entry {
@@ -193,7 +193,7 @@ struct Entries<'a> {
 impl Entries<'_> {
     /// Whether a favorite or a recently used entry is still offered: not a retired symbol.
     fn offered(&self, e: &Entry) -> bool {
-        !matches!(e, Entry::Symbol(k) if openecraft_core::symlib::project_symbol(self.prj, k).is_some_and(|u| u.retired))
+        !matches!(e, Entry::Symbol(k) if symlib::library_symbol(self.prj, k).is_some_and(|u| u.retired))
     }
 
     /// The values of a preset of a macro.
@@ -283,6 +283,10 @@ impl Entries<'_> {
                     full = format!("{full}
 {}", tr_fmt!("Keywords: {}", keywords));
                 }
+                let drawn = self.variants(e);
+                if !drawn.is_empty() {
+                    full = format!("{full}\n{}", tr_fmt!("Variants: {} (right click to choose one)", drawn.join(" ")));
+                }
                 // Below its macro a preset needs no name of it.
                 let text = if let Entry::Preset(_, preset) = e { preset.clone() } else { title.clone() };
                 let selected = active.as_ref() == Some(e);
@@ -333,6 +337,7 @@ impl Entries<'_> {
                         ui.close();
                     }
                     self.symbol_move_buttons(ui, e, len, |i| entry(i).0, pick);
+                    self.variant_tiles(ui, e, pick);
                 });
             });
         });
@@ -358,6 +363,38 @@ impl Entries<'_> {
                 *pick = self.prj.symbols.move_step(key, &shown, up).map(|(key, before)| Pick::MoveSymbol(key, before));
                 ui.close();
             }
+        }
+    }
+
+    /// The letters of the drawn variants to choose from; none for a symbol with one drawing.
+    fn variants(&self, e: &Entry) -> &[String] {
+        let Entry::Symbol(key) = e else { return &[] };
+        symlib::library_symbol(self.prj, key).map(variants::letters).filter(|all| all.len() > 1).unwrap_or_default()
+    }
+
+    /// The drawn variants of the symbol `e` in its context menu: a click places the symbol in that one.
+    fn variant_tiles(&self, ui: &mut egui::Ui, e: &Entry, pick: &mut Option<Pick>) {
+        let (Entry::Symbol(key), all) = (e, self.variants(e)) else { return };
+        let Some(u) = symlib::library_symbol(self.prj, key).filter(|_| !all.is_empty()) else { return };
+        ui.separator();
+        ui.weak(tr("Variants"));
+        for row in all.chunks(4) {
+            ui.horizontal(|ui| {
+                for letter in row {
+                    let key = variants::key_of(u, key, letter);
+                    ui.vertical(|ui| {
+                        ui.set_width(56.0);
+                        let picture = symbol_icon(ui, self.prj, &key, egui::vec2(56.0, 40.0));
+                        let default = variants::default_letter(u) == Some(letter.as_str());
+                        let name = ui.selectable_label(default, letter);
+                        let name = if default { name.on_hover_text(tr("New placements start with this variant")) } else { name };
+                        if picture.clicked() || name.clicked() {
+                            *pick = Some(Pick::Insert(Entry::Symbol(key)));
+                            ui.close();
+                        }
+                    });
+                }
+            });
         }
     }
 
@@ -403,6 +440,7 @@ impl Entries<'_> {
                         if moves == Moves::Symbols {
                             self.symbol_move_buttons(ui, e, len, &entry, pick);
                         }
+                        self.variant_tiles(ui, e, pick);
                         if moves == Moves::Favorites {
                             for (up, title) in [(true, tr("Move up")), (false, tr("Move down"))] {
                                 let step = openecraft_core::model::list_step(&keys, index, up);

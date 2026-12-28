@@ -3005,6 +3005,7 @@ New page from template	Neue Seite aus Vorlage	Nouvelle page depuis un modèle	Nu
 New page in this section	Neue Seite in diesem Abschnitt	Nouvelle page dans cette section	Nueva página en esta sección
 New pages for every group (strip, plug, cable, device …)	Neue Seiten für jede Gruppe (Leiste, Stecker, Kabel, Gerät …)	Nouvelles pages pour chaque groupe (bornier, connecteur, câble, appareil …)	Páginas nuevas para cada grupo (regleta, conector, cable, equipo …)
 New partition	Neue Trennwand	Nouvelle séparation	Nueva pared de separación
+New placements start with this variant	Neue Platzierungen beginnen mit dieser Variante	Les nouveaux placements commencent par cette variante	Las nuevas colocaciones empiezan con esta variante
 New placements start with this variant; the symbols placed keep the one they have	Neue Platzierungen beginnen mit dieser Variante; die platzierten Symbole behalten ihre	Les nouveaux placements commencent par cette variante ; les symboles placés gardent la leur	Las nuevas colocaciones empiezan con esta variante; los símbolos colocados conservan la suya
 New plate on stand-offs	Neue Platte auf Abstandsbolzen	Nouvelle plaque sur entretoises	Nueva placa sobre separadores
 New plug	Neuer Stecker	Nouveau connecteur	Nuevo conector
@@ -5643,6 +5644,7 @@ The sums so far below the last row of a page that continues and above the first 
 The sun does not rise or set on this day	Die Sonne geht an diesem Tag nicht auf oder unter	Le soleil ne se lève ni ne se couche ce jour-là	El sol no sale ni se pone este día
 The sun is below the horizon	Die Sonne steht unter dem Horizont	Le soleil est sous l'horizon	El sol está bajo el horizonte
 The sun is seen from a seat	Von einem Sitzplatz aus ist die Sonne zu sehen	Le soleil est vu depuis une place	El sol se ve desde un puesto
+The symbol has no variant {}; {} is shown	Das Symbol hat keine Variante {}; gezeigt wird {}	Le symbole n'a pas de variante {} ; {} est affichée	El símbolo no tiene la variante {}; se muestra {}
 The symbol is no longer in the library	Das Symbol ist nicht mehr in der Bibliothek	Le symbole n'est plus dans la bibliothèque	El símbolo ya no está en la biblioteca
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Das System gibt nicht an, wo die Fenster liegen: Kopieren Sie die Seite über ihr Kontextmenü › In Projekt kopieren.	Le système n'indique pas où se trouvent les fenêtres : copiez la page par son menu contextuel › Copier dans le projet.	El sistema no indica dónde están las ventanas: copie la página con su menú contextual › Copiar al proyecto.
 The tables the plugins show of the open project, up to date after every change	Die Tabellen, die die Plugins zum geöffneten Projekt zeigen, nach jeder Änderung aktuell	Les tableaux que les plugins affichent du projet ouvert, à jour après chaque modification	Las tablas que los plugins muestran del proyecto abierto, actualizadas tras cada cambio
@@ -5936,6 +5938,7 @@ Variant {} ({}) · {} next variant · Ctrl and the pointer around the symbol cho
 Variant {} of macro {} replaced	Variante {} von Makro {} ersetzt	Variante {} de la macro {} remplacée	Variante {} de la macro {} reemplazada
 Variant {} of macro {} saved	Variante {} von Makro {} gespeichert	Variante {} de la macro {} enregistrée	Variante {} de la macro {} guardada
 Variants	Varianten	Variantes	Variantes
+Variants: {} (right click to choose one)	Varianten: {} (Rechtsklick zum Auswählen)	Variantes : {} (clic droit pour choisir)	Variantes: {} (clic derecho para elegir)
 Vault	Vault	Coffre	Almacén
 Vault Professional 2025.2 or newer (Vault Data API)	Vault Professional 2025.2 oder neuer (Vault Data API)	Vault Professional 2025.2 ou plus récent (Vault Data API)	Vault Professional 2025.2 o posterior (Vault Data API)
 Vault: the session names no vault	Vault: Die Sitzung nennt keinen Vault	Vault : la session n'indique aucun coffre	Vault: la sesión no indica ningún almacén
