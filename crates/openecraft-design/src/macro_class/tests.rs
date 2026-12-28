@@ -396,7 +396,7 @@ fn a_macro_is_found_by_its_name_in_the_standards_then_the_library_then_the_copy_
     assert_eq!(told(&prj, &lib), "library", "no list names them");
     prj.standards.order = vec!["acme".into(), "iec".into()];
     assert_eq!((told(&prj, &none), told(&prj, &lib)), ("acme".into(), "acme".into()));
-    let mut pin = |prj: &mut Project, standard: &str| prj.standards.pins.entry("component_class".into()).or_default().insert("Socket".into(), standard.into());
+    let pin = |prj: &mut Project, standard: &str| prj.standards.pins.entry("component_class".into()).or_default().insert("Socket".into(), standard.into());
     pin(&mut prj, "iec");
     assert_eq!(told(&prj, &lib), "iec");
     pin(&mut prj, "general");
