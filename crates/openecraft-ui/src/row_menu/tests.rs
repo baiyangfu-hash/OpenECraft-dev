@@ -80,7 +80,7 @@ fn a_right_click_on_a_row_selects_it_and_shows_the_actions_on_the_selection() {
     let (mut selected, mut renamed) = (None, Vec::new());
     let mut draw = |ui: &mut Ui| {
         for name in ["One", "Two"] {
-            if ui.selectable_label(selected == Some(name), name).opens("names", selected == Some(name)).clicked() {
+            if ui.selectable_label(selected == Some(name), name).opens("names", name, selected == Some(name)).clicked() {
                 // As a row that toggles.
                 selected = if selected == Some(name) { None } else { Some(name) };
             }
@@ -147,7 +147,7 @@ fn a_switch_is_turned_over_and_rows_in_one_line_have_their_own_menus() {
                 let name = ui.label(format!("Row {i}")).rect;
                 let r = ui.checkbox(on, "").offered_switch(&format!("Shown {i}"), on);
                 changes += usize::from(r.changed());
-                row.end_at(ui, name.union(r.rect));
+                row.end_at(ui, &[name, r.rect]);
             }
         });
     };
@@ -303,4 +303,83 @@ fn an_entry_beside_what_it_stands_on_is_chosen_in_the_menu_only() {
     assert!(has(&shown, "Show"), "{shown:?}");
     click(&ctx, at(&shown, "Show"), PointerButton::Primary, &mut draw);
     assert_eq!(chosen, 1, "by the menu, not by the left click");
+}
+
+/// Rows beside each other in a line that is broken at `width`, each a name and "Delete"; where each was drawn, and what was
+/// deleted.
+fn in_broken_lines(names: &[&'static str], width: f32, places: &mut Vec<Vec<Rect>>, gone: &mut Vec<&'static str>, ui: &mut Ui) {
+    places.clear();
+    ui.set_max_width(width);
+    ui.horizontal_wrapped(|ui| {
+        for name in names {
+            let row = begin(ui, name).named(name);
+            let mut parts = label(ui, *name);
+            let delete = icons::button(ui, Icon::Delete, "Delete");
+            parts.push(delete.rect);
+            if delete.clicked() {
+                gone.push(*name);
+            }
+            row.end_at(ui, &parts);
+            places.push(parts);
+        }
+    });
+}
+
+/// A right click on any line of a name opens the menu of that row, whatever the lines are broken at: between a name and its
+/// button, or in the name.
+#[test]
+fn rows_in_a_broken_line_have_their_own_menus() {
+    let names = ["English", "German", "a name of several words that is broken itself", "Dutch"];
+    let (mut before_the_button, mut in_the_name) = (false, false);
+    for width in (60..400).step_by(10) {
+        let ctx = Context::default();
+        let (mut places, mut gone) = (Vec::new(), Vec::new());
+        for _ in 0..2 {
+            frame(&ctx, Vec::new(), &mut |ui| in_broken_lines(&names, width as f32, &mut places, &mut gone, ui));
+        }
+        for (name, parts) in names.iter().zip(places.clone()) {
+            let (button, lines) = parts.split_last().unwrap();
+            before_the_button |= lines.last().unwrap().bottom() < button.top();
+            in_the_name |= lines.len() > 1;
+            for line in lines {
+                let shown = click(&ctx, line.center(), PointerButton::Secondary, &mut |ui| in_broken_lines(&names, width as f32, &mut places, &mut gone, ui));
+                assert_eq!(shown.iter().filter(|(t, _)| t == name).count(), 2, "the row and the first line of its menu, {name} at {width}: {shown:?}");
+                click(&ctx, at(&shown, "Delete"), PointerButton::Primary, &mut |ui| in_broken_lines(&names, width as f32, &mut places, &mut gone, ui));
+                assert_eq!(std::mem::take(&mut gone), [*name], "at {width}");
+            }
+        }
+    }
+    assert!(before_the_button && in_the_name, "no line was broken as meant");
+}
+
+/// A list whose selection is a place, and its actions; what was deleted.
+fn by_place(names: &[&'static str], selected: &mut Option<usize>, gone: &mut Vec<&'static str>, ui: &mut Ui) {
+    for (i, name) in names.iter().enumerate() {
+        if ui.selectable_label(*selected == Some(i), *name).opens("places", name, *selected == Some(i)).clicked() {
+            *selected = Some(i);
+        }
+    }
+    let part = actions(ui, "places");
+    if let Some(name) = selected.and_then(|i| names.get(i)) {
+        if ui.button("…").offered("Delete").clicked() {
+            gone.push(*name);
+        }
+    }
+    part.end_actions(ui.ctx());
+}
+
+/// Another user takes a row above the one selected: the place selected is that of the next row now, and the menu closes.
+#[test]
+fn the_menu_of_a_selected_place_is_not_for_the_row_that_moved_there() {
+    let (before, after) = (["One", "Two", "Three"], ["Two", "Three"]);
+    let ctx = Context::default();
+    let (mut selected, mut gone) = (None, Vec::new());
+    let texts = frame(&ctx, Vec::new(), &mut |ui| by_place(&before, &mut selected, &mut gone, ui));
+    let two = at(&texts, "Two");
+    let shown = click(&ctx, two, PointerButton::Secondary, &mut |ui| by_place(&before, &mut selected, &mut gone, ui));
+    let pos = at(&shown, "Delete");
+    let shown = frame(&ctx, Vec::new(), &mut |ui| by_place(&after, &mut selected, &mut gone, ui));
+    assert!(!has(&shown, "Delete"), "{shown:?}");
+    click(&ctx, pos, PointerButton::Primary, &mut |ui| by_place(&after, &mut selected, &mut gone, ui));
+    assert!(gone.is_empty(), "{gone:?}");
 }

@@ -298,7 +298,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Station"));
             for n in &names {
-                if ui.selectable_label(*n == state.station, n).opens("plc_station", *n == state.station).clicked() {
+                if ui.selectable_label(*n == state.station, n).opens("plc_station", n, *n == state.station).clicked() {
                     state.station = n.clone();
                     state.rename = n.clone();
                 }
@@ -543,7 +543,7 @@ fn plc_rack_table(session: &Session, state: &mut PlcUi, sections: &[Arc<ReadOnly
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(tr("Rack table")).strong());
             for r in &st.racks {
-                if ui.selectable_label(r.number == state.rack, &r.number).opens("plc_rack", r.number == state.rack).clicked() {
+                if ui.selectable_label(r.number == state.rack, &r.number).opens("plc_rack", &r.number, r.number == state.rack).clicked() {
                     state.rack = r.number.clone();
                 }
             }

@@ -430,7 +430,7 @@ pub fn circuit_card(ui: &mut egui::Ui, st: &mut InspectionUi, c: &insp::Circuit,
                 None => ui.colored_label(crate::style::warning(), tr("missing")),
             };
             badge(ui, c.verdict);
-            menu.end_at(ui, ui.min_rect());
+            menu.end_at(ui, &[ui.min_rect()]);
         })
         .body(|ui| {
             egui::Grid::new(("insp_circuit_facts", &c.circuit)).num_columns(2).show(ui, |ui| {

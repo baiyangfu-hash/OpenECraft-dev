@@ -103,7 +103,7 @@ pub fn requests_pane(session: &mut Session, st: &mut RequestsUi, user: &str, ui:
                                 job.append("! ", 0.0, egui::TextFormat { color: crate::style::error(), ..normal.clone() });
                             }
                             job.append(&r.title, 0.0, normal);
-                            if ui.selectable_label(st.selected == Some(r.id), job).opens("request", st.selected == Some(r.id)).clicked() {
+                            if ui.selectable_label(st.selected == Some(r.id), job).opens("request", r.id, st.selected == Some(r.id)).clicked() {
                                 st.selected = Some(r.id);
                             }
                         }

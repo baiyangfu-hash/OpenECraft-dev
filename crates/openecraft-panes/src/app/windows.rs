@@ -878,7 +878,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
             egui::ScrollArea::vertical().id_salt("report_list").auto_shrink([false, false]).show(ui, |ui| {
                 for (k, title) in &reports {
                     let here = *shown == *k;
-                    if ui.selectable_label(here, title).opens("report", here).clicked() {
+                    if ui.selectable_label(here, title).opens("report", k, here).clicked() {
                         *shown = *k;
                     }
                 }

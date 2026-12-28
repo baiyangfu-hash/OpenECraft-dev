@@ -600,7 +600,7 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
                         let text = RichText::new(format!("{}  {}", p.number, p.description));
                         let text = if in_db { text.strong() } else { text };
                         let selected = b.selected.as_deref() == Some(p.number.as_str());
-                        let resp = crate::part_editor::drag_row(ui, b.drag_parts, &p.number, |ui| ui.add(egui::Button::selectable(selected, text).truncate())).opens("portal_part", selected);
+                        let resp = crate::part_editor::drag_row(ui, b.drag_parts, &p.number, |ui| ui.add(egui::Button::selectable(selected, text).truncate())).opens("portal_part", &p.number, selected);
                         let resp = if in_db { resp.on_hover_text(tr("Already in the parts database")) } else { resp };
                         if resp.clicked() {
                             b.selected = Some(p.number.clone());

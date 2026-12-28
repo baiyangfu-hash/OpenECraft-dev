@@ -2192,7 +2192,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                             let text = if r.count > 0 { format!("{}  ({}×)", r.name, r.count) } else { r.name.clone() };
                             let text = if r.retired { tr_fmt!("{} (retired)", text) } else { text };
                             let text = if r.builtin { RichText::new(text).italics() } else { RichText::new(text) };
-                            let row = ui.selectable_label(se.sel.as_ref() == Some(&r.key), text).opens("symbol", se.sel.as_ref() == Some(&r.key));
+                            let row = ui.selectable_label(se.sel.as_ref() == Some(&r.key), text).opens("symbol", &r.key, se.sel.as_ref() == Some(&r.key));
                             let row = if r.builtin {
                                 row.on_hover_text(tr("Built-in symbol: read only. Copy it into the project to change it."))
                             } else if let Some(d) = builtin_def(&r.based_on) {

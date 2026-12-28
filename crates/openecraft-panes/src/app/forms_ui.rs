@@ -662,7 +662,12 @@ pub fn item_list(ui: &mut egui::Ui, id: &str, items: &[FormItem], selected: Opti
                     format!("{}: {:.1},{:.1} – {:.1},{:.1}", it.kind_name(), a.x, a.y, b.x, b.y)
                 }
             };
-            if ui.selectable_label(selected == Some(i), summary).opens("form_item", selected == Some(i)).clicked() {
+            // What the element holds, without the bytes of a picture.
+            let object = match it {
+                FormItem::Image { picture, .. } => row_menu::content(&(&summary, picture.as_ref().map(|p| (&p.name, p.data.len())))),
+                _ => row_menu::content(it),
+            };
+            if ui.selectable_label(selected == Some(i), summary).opens("form_item", object, selected == Some(i)).clicked() {
                 clicked = Some(i);
             }
         }
@@ -803,7 +808,7 @@ pub fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut Vec<Form
     });
     changed |= show_editor(ui, items[i].show_mut());
     edit.changed(changed);
-    let menu = row_menu::actions(ui, "form_item");
+    let menu = row_menu::actions(ui, "form_item").named(items[i].kind_name());
     ui.horizontal(|ui| {
         duplicate = ui.button(tr("Duplicate")).offered(tr("Duplicate")).clicked();
         delete = icons::text_button(ui, Icon::Delete, tr("Delete")).clicked();

@@ -348,7 +348,7 @@ fn review_content(session: &mut Session, editor: &mut Editor, st: &mut ReviewUi,
             job.append(&format!("#{} ", c.number), 0.0, normal.clone());
             job.append(&format!("• {} ", c.status.title()), 0.0, egui::TextFormat { color: status_color(c.status), ..normal.clone() });
             job.append(&format!("{} · {}: {}", c.page_name, c.author, c.first_line()), 0.0, normal);
-            if ui.selectable_label(this, job).opens("review_comment", this).clicked() {
+            if ui.selectable_label(this, job).opens("review_comment", (c.id, c.row), this).clicked() {
                 goto = Some((c.page, c.id, c.row));
             }
         }

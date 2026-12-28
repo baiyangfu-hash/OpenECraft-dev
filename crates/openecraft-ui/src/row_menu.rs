@@ -6,6 +6,7 @@
 //! selected row, that part is marked with [`actions`], and the rows open its menu with [`Offered::opens`]: a right
 //! click selects the row first.
 
+use egui::text_selection::LabelSelectionState;
 use egui::{Context, Id, Popup, Rect, Response, SetOpenCommand, Ui, ViewportId};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -30,6 +31,15 @@ struct Open {
     entries: Vec<Entry>,
     /// A row inside this one took the right click: this one opens no menu for it.
     taken: bool,
+    /// The first line of the menu: what the entries work on.
+    name: String,
+}
+
+/// The menu of a row or a part with actions.
+#[derive(Clone, Debug, Default)]
+struct Entries {
+    name: String,
+    list: Vec<Entry>,
 }
 
 thread_local! {
@@ -117,7 +127,7 @@ impl Drop for Row {
 
 fn open(ui: &Ui, id: Id) -> Row {
     let depth = OPEN.with_borrow_mut(|open| {
-        open.push(Open { id, layer: ui.layer_id(), entries: Vec::new(), taken: false });
+        open.push(Open { id, layer: ui.layer_id(), entries: Vec::new(), taken: false, name: String::new() });
         open.len() - 1
     });
     Row { id, depth, top: ui.cursor().top(), asked: false }
@@ -135,10 +145,27 @@ pub fn begin(ui: &Ui, id: impl std::hash::Hash + std::fmt::Debug) -> Row {
     let mut row = open(ui, id);
     // Below the buttons of the row, where it was drawn last; no stop of the Tab key.
     let place = row.id.with("place");
-    if let Some(rect) = ui.data(|d| d.get_temp::<Rect>(place)) {
-        row.asked = ui.interact(rect, place, egui::Sense::CLICK).secondary_clicked();
+    for (i, rect) in ui.data(|d| d.get_temp::<Vec<Rect>>(place)).unwrap_or_default().into_iter().enumerate() {
+        row.asked |= ui.interact(rect, place.with(i), egui::Sense::CLICK).secondary_clicked();
     }
     row
+}
+
+/// `ui.label(text)`, with the rectangle of each of its lines for [`Row::end_at`]: in `ui.horizontal_wrapped` a label begins
+/// after what stands before it and goes on in the next line, so that its [`Response::rect`] covers its neighbours too.
+pub fn label(ui: &mut Ui, text: impl Into<egui::WidgetText>) -> Vec<Rect> {
+    let (pos, galley, response) = egui::Label::new(text).layout_in_ui(ui);
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, ui.is_enabled(), galley.text()));
+    let lines = galley.rows.iter().map(|row| row.rect_without_leading_space().translate(pos.to_vec2())).filter(|line| line.width() > 0.0).collect();
+    if ui.is_rect_visible(response.rect) {
+        let color = ui.visuals().text_color();
+        if ui.style().interaction.selectable_labels {
+            LabelSelectionState::label_text_selection(ui, &response, pos, galley, color, egui::Stroke::NONE);
+        } else {
+            ui.painter().galley(pos, galley, color);
+        }
+    }
+    lines
 }
 
 /// The part of a pane begins whose buttons work on the selected row; `group` names it for [`Offered::opens`].
@@ -151,13 +178,23 @@ fn group_id(group: &str) -> Id {
 }
 
 impl Row {
-    fn entries(&self) -> Vec<Entry> {
-        OPEN.with_borrow_mut(|open| open.get_mut(self.depth).map(|o| std::mem::take(&mut o.entries)).unwrap_or_default())
+    /// The menu begins with `name`, what its entries work on: where one of them deletes.
+    pub fn named(self, name: &str) -> Row {
+        OPEN.with_borrow_mut(|open| {
+            if let Some(o) = open.get_mut(self.depth) {
+                o.name = name.to_string();
+            }
+        });
+        self
     }
 
-    /// Whether the right click is for this row, drawn at `rect`: the innermost row with a menu takes it, not those around it.
-    fn takes(&self, ui: &Ui, rect: Rect) -> bool {
-        let asked = self.asked || (ui.input(|i| i.pointer.secondary_clicked()) && ui.rect_contains_pointer(rect));
+    fn entries(&self) -> Entries {
+        OPEN.with_borrow_mut(|open| open.get_mut(self.depth).map(|o| Entries { name: std::mem::take(&mut o.name), list: std::mem::take(&mut o.entries) }).unwrap_or_default())
+    }
+
+    /// Whether the right click is for this row, drawn at `parts`: the innermost row with a menu takes it, not those around it.
+    fn takes(&self, ui: &Ui, parts: &[Rect]) -> bool {
+        let asked = self.asked || (ui.input(|i| i.pointer.secondary_clicked()) && parts.iter().any(|part| ui.rect_contains_pointer(*part)));
         asked && OPEN.with_borrow_mut(|open| {
             let free = open.get(self.depth).is_some_and(|o| !o.taken);
             open.iter_mut().take(self.depth).for_each(|o| o.taken = true);
@@ -168,28 +205,24 @@ impl Row {
     /// The row is drawn, in a grid after `ui.end_row()`: a right click anywhere on it, over the width of `ui`, opens
     /// its menu. Without a button it has none.
     pub fn end(self, ui: &Ui) {
-        let entries = self.entries();
-        if entries.is_empty() {
-            return;
-        }
         let across = ui.max_rect().union(ui.min_rect()).intersect(ui.clip_rect()).x_range();
-        let rect = Rect::from_x_y_ranges(across, self.top..=(ui.cursor().top() - ui.spacing().item_spacing.y).max(self.top)).intersect(ui.clip_rect());
-        let asked = self.takes(ui, rect);
-        ui.data_mut(|d| d.insert_temp(self.id.with("place"), rect));
-        let response = ui.interact(rect, self.id, egui::Sense::hover());
-        menu(&response, asked, self.id, &entries);
+        let rect = Rect::from_x_y_ranges(across, self.top..=(ui.cursor().top() - ui.spacing().item_spacing.y).max(self.top));
+        self.end_at(ui, &[rect]);
     }
 
-    /// [`Row::end`] for what stands beside others in one line of `ui`: `rect` is where it is drawn.
-    pub fn end_at(self, ui: &Ui, rect: Rect) {
+    /// [`Row::end`] for what stands beside others in one line of `ui`: `parts` is where each piece of it is drawn, of a
+    /// label each line ([`label`]). Not the rectangle around them: where the line is broken it covers the neighbours.
+    pub fn end_at(self, ui: &Ui, parts: &[Rect]) {
         let entries = self.entries();
-        if entries.is_empty() {
+        if entries.list.is_empty() {
             return;
         }
-        let rect = rect.intersect(ui.clip_rect());
-        let asked = self.takes(ui, rect);
-        ui.data_mut(|d| d.insert_temp(self.id.with("place"), rect));
-        menu(&ui.interact(rect, self.id, egui::Sense::hover()), asked, self.id, &entries);
+        let parts: Vec<Rect> = parts.iter().map(|part| part.intersect(ui.clip_rect())).filter(|part| part.is_positive()).collect();
+        let asked = self.takes(ui, &parts);
+        let around = parts.iter().copied().reduce(Rect::union).unwrap_or(Rect::ZERO);
+        ui.data_mut(|d| d.insert_temp(self.id.with("place"), parts));
+        let response = ui.interact(around, self.id, egui::Sense::hover());
+        menu(&response, Popup::default_response_id(&response), asked, self.id, &entries);
     }
 
     /// The part with the actions is drawn: its buttons are the menu of the rows that open it.
@@ -199,12 +232,12 @@ impl Row {
     }
 }
 
-/// The menu with `entries` at `response`, opened where it was `asked` for; an entry chosen waits for its button in `of`.
-fn menu(response: &Response, asked: bool, of: Id, entries: &[Entry]) {
+/// The menu `id` with `entries` at `response`, opened where it was `asked` for; an entry chosen waits for its button in
+/// `of`.
+fn menu(response: &Response, id: Id, asked: bool, of: Id, entries: &Entries) {
     let ctx = &response.ctx;
-    let id = Popup::default_response_id(response);
     let again = id.with("again");
-    let mut popup = Popup::context_menu(response).open_memory(asked.then_some(SetOpenCommand::Bool(true)));
+    let mut popup = Popup::context_menu(response).id(id).open_memory(asked.then_some(SetOpenCommand::Bool(true)));
     // A right click while the menu is open closes it; the next frame opens it at the new spot.
     if ctx.data_mut(|d| d.remove_temp::<bool>(again)).is_some() {
         popup = popup.open_memory(SetOpenCommand::Bool(true));
@@ -213,11 +246,14 @@ fn menu(response: &Response, asked: bool, of: Id, entries: &[Entry]) {
         ctx.request_repaint();
     }
     popup.show(|ui| {
-        for (i, e) in entries.iter().enumerate() {
+        if !entries.name.is_empty() {
+            ui.add(egui::Label::new(egui::RichText::new(&entries.name).weak()).selectable(false));
+        }
+        for (i, e) in entries.list.iter().enumerate() {
             let r = ui.add_enabled(e.enabled, egui::Button::selectable(e.on == Some(true), &e.label));
             let r = if e.reason.is_empty() { r } else { r.on_disabled_hover_text(&e.reason) };
             if r.clicked() {
-                let nth = entries[..i].iter().filter(|o| o.label == e.label).count();
+                let nth = entries.list[..i].iter().filter(|o| o.label == e.label).count();
                 let pass = Pass::now(ui.ctx());
                 ui.data_mut(|d| {
                     d.insert_temp(of.with("pressed"), Pressed { label: e.label.clone(), nth, pass });
@@ -246,9 +282,10 @@ pub trait Offered {
     #[must_use]
     fn refused(self, why: &str) -> Self;
     /// A right click on this row chooses it, unless it is `selected` already, and opens the menu of the part `group`
-    /// ([`actions`]).
+    /// ([`actions`], drawn after the rows where the selection is a place). `object` names what the row shows, as in
+    /// [`begin`]: where another object takes the place of the row, the menu closes, although the row is `selected`.
     #[must_use]
-    fn opens(self, group: &str, selected: bool) -> Self;
+    fn opens(self, group: &str, object: impl std::hash::Hash + std::fmt::Debug, selected: bool) -> Self;
 }
 
 impl Offered for Response {
@@ -306,21 +343,22 @@ impl Offered for Response {
         self.on_disabled_hover_text(why)
     }
 
-    fn opens(mut self, group: &str, selected: bool) -> Response {
+    fn opens(mut self, group: &str, object: impl std::hash::Hash + std::fmt::Debug, selected: bool) -> Response {
         let group = group_id(group);
-        let due = self.id.with("row_menu_due");
+        let object = Id::unique(("row_menu_object", object));
+        let due = self.id.with("row_menu_due").with(object);
         // The actions are those of the row chosen before until it is drawn chosen.
         let now = Pass::now(&self.ctx);
         let asked = self.ctx.data(|d| d.get_temp::<Pass>(due)).is_some_and(|at| at.just_before(now));
-        let entries: Vec<Entry> = self.ctx.data(|d| d.get_temp(group)).unwrap_or_default();
-        if entries.is_empty() {
+        let entries: Entries = self.ctx.data(|d| d.get_temp(group)).unwrap_or_default();
+        if entries.list.is_empty() {
             // None yet, or a part that has none for this row.
             if asked {
                 self.ctx.request_repaint();
             }
         } else {
             self.ctx.data_mut(|d| d.remove_temp::<Pass>(due));
-            menu(&self, asked, group, &entries);
+            menu(&self, self.id.with("row_menu").with(object), asked, group, &entries);
         }
         if self.secondary_clicked() {
             OPEN.with_borrow_mut(|open| open.iter_mut().for_each(|o| o.taken = true));

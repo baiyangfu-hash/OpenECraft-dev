@@ -518,7 +518,7 @@ pub fn gallery_tab(ui: &mut egui::Ui, prj: &Project, entries: &[&openecraft_core
             egui::ScrollArea::vertical().id_salt("gallery_list").auto_shrink([false, false]).show(ui, |ui| {
                 for e in entries.iter().filter(|e| e.matches(&st.gallery_filter)) {
                     let selected = st.gallery.as_ref().is_some_and(|(k, _)| *k == e.key);
-                    if ui.selectable_label(selected, e.title()).on_hover_text(e.description()).opens("gallery", selected).clicked() {
+                    if ui.selectable_label(selected, e.title()).on_hover_text(e.description()).opens("gallery", &e.key, selected).clicked() {
                         // Looked for once, when it is selected: it may read the whole project.
                         st.gallery = Some((e.key.to_string(), preview(prj, e).map(|(o, text)| (o.title(prj), text))));
                     }
@@ -590,7 +590,7 @@ pub fn functions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, ou
                             let n = usage.get(&d.key).copied().unwrap_or(0);
                             let label = if n > 0 { format!("{} ({n})", d.title()) } else { d.title() };
                             let text = if d.builtin { RichText::new(label) } else { RichText::new(label).strong() };
-                            if ui.selectable_label(st.function == d.key, text).opens("function", st.function == d.key).clicked() {
+                            if ui.selectable_label(st.function == d.key, text).opens("function", &d.key, st.function == d.key).clicked() {
                                 st.function = d.key.clone();
                             }
                         }
@@ -805,7 +805,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                     if !s.builtin {
                         text = text.strong();
                     }
-                    if ui.selectable_label(st.scheme == s.name, text).opens("scheme", st.scheme == s.name).clicked() {
+                    if ui.selectable_label(st.scheme == s.name, text).opens("scheme", &s.name, st.scheme == s.name).clicked() {
                         st.scheme = s.name.clone();
                     }
                 }

@@ -390,7 +390,7 @@ pub fn page_tree_settings(ui: &mut egui::Ui, structures: &Structures, action: &m
                     remove = Some(i);
                 }
             });
-            menu.end_at(ui, level.response.rect);
+            menu.end_at(ui, &[level.response.rect]);
         }
         if let Some(i) = swap {
             levels.swap(i, i + 1);

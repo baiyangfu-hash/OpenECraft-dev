@@ -301,7 +301,7 @@ pub fn part_tree_checked(
                         if on { checked.insert(p.number.clone()); } else { checked.remove(&p.number); }
                     }
                 }
-                let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, if p.is_accessory_list() { &p.description } else { &p.number })).on_hover_text(&p.description).opens(&format!("parts_{id}"), is_sel);
+                let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, if p.is_accessory_list() { &p.description } else { &p.number })).on_hover_text(&p.description).opens(&format!("parts_{id}"), &p.number, is_sel);
                 if let Some((severity, messages)) = marks.get(&p.number) {
                     let (icon, color) = match severity {
                         Severity::Error => (Icon::Error, crate::style::error()),

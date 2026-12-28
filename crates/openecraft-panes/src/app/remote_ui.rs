@@ -177,7 +177,7 @@ pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&st
                         })
                         .inner;
                     // Where the projects lie in folders the row has a menu of its own.
-                    let r = if organize { r } else { r.opens("server_project", selected == Some(p.name.as_str())) };
+                    let r = if organize { r } else { r.opens("server_project", &p.name, selected == Some(p.name.as_str())) };
                     if r.clicked() {
                         actions.push(TreeAction::Select(p.name.clone(), false));
                     }

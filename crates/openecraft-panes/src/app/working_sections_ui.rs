@@ -290,7 +290,7 @@ fn table(ui: &mut egui::Ui, sections: Option<&Result<Value, String>>, current: b
             for s in sections {
                 let menu = row_menu::begin(ui, ("section", &s["name"].to_string()));
                 let name = text(s, "name");
-                if ui.selectable_label(name == selected, text(s, "title")).on_hover_text(&name).opens("working_section", name == selected).clicked() {
+                if ui.selectable_label(name == selected, text(s, "title")).on_hover_text(&name).opens("working_section", &name, name == selected).clicked() {
                     picked = Some(name);
                 }
                 ui.label(OBJECTS.iter().find(|(_, key)| s["objects"] == *key).map_or("", |(root, _)| root.title()));

@@ -98,7 +98,7 @@ fn macro_row(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, name
     let Some(m) = lib.get(name) else { return };
     let icon = if m.kind == MacroKind::Page { "🗋" } else { "☐" };
     let sel = selected == Some(name);
-    if ui.selectable_label(sel, format!("{icon} {}", m.name)).on_hover_text(&m.description).opens("macros", sel).clicked() {
+    if ui.selectable_label(sel, format!("{icon} {}", m.name)).on_hover_text(&m.description).opens("macros", name, sel).clicked() {
         *pick = Some(m.name.clone());
     }
 }

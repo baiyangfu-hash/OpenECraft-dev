@@ -207,7 +207,7 @@ fn browser(v: &mut Vault, st: &mut VaultUi, ui: &mut egui::Ui, actions: &mut Vec
                     }
                     Entry::File(f) => {
                         let name = if f.is_checked_out { format!("{} 🔒", f.name) } else { f.name.clone() };
-                        let r = ui.selectable_label(v.selected == Some(i), name).opens("vault", v.selected == Some(i));
+                        let r = ui.selectable_label(v.selected == Some(i), name).opens("vault", id, v.selected == Some(i));
                         if r.clicked() {
                             v.selected = Some(i);
                             st.using = None;

@@ -316,7 +316,7 @@ pub fn preplanning_tree(session: &Session, st: &mut PreplanningUi, ui: &mut egui
             ui.horizontal(|ui| {
                 ui.add_space(16.0 * depth as f32);
                 let text = if power > 0.0 { format!("{name}   ({n} · {power:.1} kW)") } else { format!("{name}   ({n})") };
-                if ui.selectable_label(st.selected == Some(id), text).opens("preplanning", st.selected == Some(id)).clicked() {
+                if ui.selectable_label(st.selected == Some(id), text).opens("preplanning", id, st.selected == Some(id)).clicked() {
                     st.selected = Some(id);
                 }
             });

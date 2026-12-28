@@ -232,7 +232,7 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
                         } else if session.report_pending(blocks[i].kind) {
                             ui.spinner();
                         }
-                        let menu = row_menu::actions(ui, "report_block");
+                        let menu = row_menu::actions(ui, "report_block").named(&blocks[i].name);
                         ui.horizontal_wrapped(|ui| {
                             let frozen = blocks[i].frozen;
                             if ui.add_enabled_ui(!frozen, |ui| icons::text_button(ui, Icon::Rotate, tr("Generate"))).inner.on_hover_text(tr("Replaces the pages of this block")).clicked() {
@@ -367,7 +367,7 @@ fn level_rows(ui: &mut egui::Ui, prj: &Project, node: &BlockNode, stale: &[bool]
             tr_fmt!("{} – {} ({} pages, {} frozen)", b.name, b.kind.title(), pages.len(), frozen)
         };
         let clicked = ui.horizontal(|ui| {
-            let clicked = ui.selectable_label(ru.selected == Some(i), text).opens("report_block", ru.selected == Some(i)).clicked();
+            let clicked = ui.selectable_label(ru.selected == Some(i), text).opens("report_block", &b.name, ru.selected == Some(i)).clicked();
             if b.frozen {
                 ui.weak(tr("Frozen"));
             } else if stale.get(i) == Some(&true) {

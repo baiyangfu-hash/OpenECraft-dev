@@ -713,7 +713,7 @@ pub fn buildings_pane(session: &mut Session, plugins: &Plugins, st: &mut Buildin
                 ui_kit::toolbar(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         for (bi, b) in prj.layout.buildings.iter().enumerate() {
-                            if ui.selectable_label(st.sel == bi, b.name.as_str()).opens("building", st.sel == bi).clicked() {
+                            if ui.selectable_label(st.sel == bi, b.name.as_str()).opens("building", b.id, st.sel == bi).clicked() {
                                 st.sel = bi;
                                 st.level = 0;
                             }
@@ -1308,7 +1308,7 @@ pub fn plot_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, steps: 
 }
 
 pub fn building_section(ui: &mut egui::Ui, site: &mut Layout, b: At, steps: &mut Vec<Step>) {
-    let menu = row_menu::actions(ui, "building");
+    let menu = row_menu::actions(ui, "building").named(&site.buildings[b.row].name);
     ui.horizontal(|ui| {
         ui.label(RichText::new(tr("Building")).strong());
         if icons::button(ui, Icon::Delete, tr("Delete building; its rooms stay where they stand")).clicked() {
