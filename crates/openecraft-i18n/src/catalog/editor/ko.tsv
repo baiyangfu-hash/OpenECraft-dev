@@ -743,6 +743,7 @@ Default label	기본 레이블
 Default medium	기본 매체
 Default of the definition	정의의 기본값
 Default rules	기본 규칙
+Default settings	기본 설정
 Default values	기본값
 Define	정의
 Define all used	사용된 항목 모두 정의
@@ -1449,7 +1450,6 @@ K, Q, MM …	K, Q, MM …
 Keep	유지
 Keep connections	연결 유지
 Keep on this page	이 페이지에 유지
-Keep sub-pages (3.a, 3.1) with the page before	하위 페이지(3.a, 3.1)를 이전 페이지와 함께 유지
 Keep the degree of protection	보호 등급 유지
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	키를 시스템 자격 증명 저장소에 보관(그렇지 않으면 편집기를 닫을 때까지 유효)
 Keep the luminaires on the ceiling	천장의 조명기구를 유지
@@ -1538,6 +1538,7 @@ Lighting view	조명 보기
 Lightning protection	피뢰
 Lightning protection of building {}	건물 {}의 피뢰
 Like two fingers	두 손가락과 같게
+Limit diameter	한계 직경
 Limits in effect	적용되는 한계값
 Line to PE at the supply point; 0 = from the highest short-circuit current	전원 공급점의 선-PE 간. 0 = 최대 단락 전류에서
 Line up on the rail	레일에 정렬 배치
@@ -1722,6 +1723,7 @@ My page	내 페이지
 NC data	NC 데이터
 NC data (DWG)	NC 데이터(DWG)
 NC data (DXF)	NC 데이터(DXF)
+NC data as DXF and DWG	DXF 및 DWG 형식의 NC 데이터
 NC data of this face (DWG)	이 면의 NC 데이터(DWG)
 NC data of this face (DXF)	이 면의 NC 데이터(DXF)
 Nailboard (SVG)…	네일보드(SVG)…
@@ -1859,7 +1861,6 @@ No parts of the product group Marking in the parts database.	부품 데이터베
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	부품 없음: 핀의 속성에서 하우징을 지정하세요(기능이 플러그 핀인 부품이 핀 수를 결정함).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	부품의 기술 데이터에 핀 배치가 없습니다: 핀이 한 줄로 표시됩니다 (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No plugin adds a pane.	창을 추가하는 플러그인이 없습니다.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	플러그 없음: 먼저 회로도에 플러그 핀(심볼 그룹 플러그)을 배치하세요.
 No problems found	문제가 없습니다
 No program: the outputs are what is set by hand.	프로그램 없음: 출력은 수동으로 설정한 값이 됩니다.
 No projects. Add a folder with project files.	프로젝트가 없습니다. 프로젝트 파일이 있는 폴더를 추가하세요.
@@ -1881,6 +1882,7 @@ No terminal strips: place terminals in a schematic first.	단자대 없음: 먼�
 No user symbols yet. Create one or copy a built-in symbol.	아직 사용자 심볼이 없습니다. 새로 만들거나 기본 제공 심볼을 복사하세요.
 No voltage: no source reaches this wire	전압 없음: 이 전선에 도달하는 전원이 없습니다
 Node	노드
+Nominal diameter only	공칭 직경만
 None – draw it with the redline / greenline tools of the toolbar.	없음 – 도구 모음의 레드라인 / 그린라인 도구로 그리세요.
 None – editing a page or the project data locks it.	없음 – 페이지나 프로젝트 데이터를 편집하면 잠깁니다.
 None: it stays dark	없음: 어두운 상태로 남습니다
@@ -1903,7 +1905,6 @@ Not known until the project is checked again	프로젝트를 다시 검사할 �
 Not led through its control points: see the messages	경유점을 지나지 않음: 메시지를 확인하십시오
 Not on a wire	전선 위에 없음
 Not paired, the matching key is not unique ({})	연결되지 않음, 키가 고유하지 않음 ({})
-Not placed	배치 안 됨
 Not saved yet	아직 저장되지 않음
 Not saved, locked or changed by another user	다른 사용자가 잠그거나 변경하여 저장되지 않음
 Not set	설정 안 함
@@ -2992,6 +2993,8 @@ Takes the point out of the route	경로에서 점을 제거합니다
 Takes the rights of the role away, whatever other grants give	다른 권한 부여와 관계없이 역할의 권한을 박탈합니다
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	가중치가 가장 작은 경로를 택합니다: 그리드 단위 길이, 꺾임마다 1.2, 교차하는 전선마다 1.5. 사용 안 함: 전선이 늘어나며 모서리를 유지합니다.
 Takes the year of weather out of the project	프로젝트에서 연간 기상을 제거합니다
+Tap drill only	밑구멍만
+Tapped holes	나사 구멍
 Target folder	대상 폴더
 Target languages	대상 언어
 Target: {}	대상: {}

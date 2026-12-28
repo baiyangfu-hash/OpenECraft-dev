@@ -445,6 +445,19 @@ l'enveloppe dans un fichier ZIP, un clic sur un programme seulement celui-ci ; *
 comme ordre* les enregistre, et le contrôle nomme les programmes modifiés ensuite. Les
 commandes sont `machining_strategy`, `set_cnc_machine` et `manufacturing_handoff`.
 
+Pour une machine qui lit un dessin, *Données CN en DXF et DWG* dans la même fenêtre fixe le
+calque et la couleur du contour, des perçages, des filetages, des goujons soudés et des
+découpes. Un nom de calque peut contenir `{face}`, `{diameter}` et `{thread}` :
+`HOLE_D{diameter}` donne un calque par diamètre. *Diamètre limite* décide de ce qui est percé :
+les perçages et découpes ronds jusqu'à ce diamètre sont écrits comme perçages, les plus grands
+comme découpes, mais un trou taraudé est toujours un perçage. Un trou taraudé reçoit son
+avant-trou et son diamètre nominal, ou un seul des deux, alors sur le calque des filetages.
+*Nom du fichier* accepte `{project}`, `{enclosure}` et `{face}`. *Enregistrer toutes les tôles
+en DXF…* et *… en DWG…* écrivent chaque tôle avec un perçage ou une découpe dans un fichier
+ZIP. La commande est `nc_dxf_settings`, les exports sont `nc_dxf`, `nc_dwg` et `nc_csv`
+(`enclosure`, `face`) et `nc_zip` (`files=dxf`, `dwg` ou `csv`). Les développés des barres de
+cuivre gardent leurs propres calques.
+
 ## Câblage virtuel et taux de remplissage des goulottes
 
 Chaque liaison du schéma entre appareils placés est routée depuis son point de
@@ -1477,6 +1490,22 @@ Rien n'est refusé par manque de place. Ce qui ne tient pas à sa nouvelle place
 près des voisins, ou un accessoire dont l'article n'est pas prévu pour cette surface. Un
 clic sélectionne les éléments, et ce qui a été corrigé quitte la liste. Commande :
 `exchange_mounting_surfaces`.
+
+## Monter sur les côtés d'un élément
+
+*Monter sur ses côtés* dans les propriétés d'un élément d'une armoire fait de sa face avant, de son
+côté gauche ou droit, de son dessus ou de son dessous une surface de montage et l'affiche : une
+étiquette sur le côté d'une goulotte, une borne sur le côté d'un transformateur. Ce qui s'y trouve
+suit l'élément quand il est déplacé, tourné ou redimensionné. Le côté est une face comme les autres
+dans *Monté sur*, dans les vues, dans le routage des fils et dans l'échange des surfaces de montage ;
+en ligne de commande, elle se nomme `item12_left`. Un élément ne va pas sur un de ses propres côtés
+ni sur un côté de ce qu'il porte.
+
+Le côté d'un élément n'est pas une tôle de l'armoire : il ne figure dans aucune nomenclature, aucun
+plan de perçage ni aucun programme de machine, si bien que les trous de ce qui y est vissé ne sont pas
+listés non plus. Supprimer l'élément, ou la surface par *Retirer*, supprime ce qui y est monté. Les
+éléments sur la porte, les découpes et les appareils posés sur le fond n'ont pas de tels côtés, les
+pièces non plus. Commandes : `add_item_surface`, `remove_item_surface`.
 
 ## Échanger l'article d'une enveloppe
 

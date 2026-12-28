@@ -12,6 +12,11 @@ pub(crate) fn on_potential_symbol(prj: &Project, p: PinRef) -> bool {
     s.is_some_and(|s| prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Potential))
 }
 
+/// Whether `p` is the point of a potential definition point, which lies on its wire.
+pub(crate) fn on_definition_point(prj: &Project, p: PinRef) -> bool {
+    prj.pages.get(p.page).and_then(|page| page.symbols.get(p.sym)).is_some_and(|s| s.sym == crate::symbols::POTENTIAL_POINT)
+}
+
 /// The name that the potential symbol or interruption point of the pin `q` gives its net, and
 /// whether it is a potential symbol; none for other symbols and without a label. `symbols`: those
 /// of the project ([`Project::symbol_table`]), taken once for many pins.

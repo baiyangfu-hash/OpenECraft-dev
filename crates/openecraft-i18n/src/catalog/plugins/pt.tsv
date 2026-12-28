@@ -28,7 +28,6 @@ Accepts a message as checked, so that it is no longer counted until it changes	A
 Accessory part number, e.g. GEN.GLAND-M25	Número da peça do acessório, por exemplo, GEN.GLAND-M25
 Activates (shows) or deactivates (hides) the content of a project option	Ativa (mostra) ou desativa (oculta) o conteúdo de uma opção de projeto
 Additional power loss in W	Perda de potência adicional em W
-Address scheme: siemens, iec or rockwell	Esquema de endereçamento: siemens, iec ou rockwell
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	Adiciona um arranjo FV a um telhado: fileiras de módulos sobre trilhos e ganchos de telhado paralelas a uma água, ou num telhado plano inclinadas ou leste-oeste sobre bases de montagem lastreadas; sem x e z no meio da água frontal ou direita. Sem edifício e telhado, um arranjo no solo no terreno: fileiras de mesas inclinadas sobre estacas cravadas, sem x e z à frente do que existe na instalação. Os módulos e o material de montagem entram na lista de materiais
 Adds a bent and drilled copper bar (or replaces the one of the same name in the enclosure)	Adiciona uma barra de cobre dobrada e furada (ou substitui a de mesmo nome no gabinete)
 Adds a board designed in KiCad as a device: a device box on a new schematic page with a connection point for every pin of its connectors (J1.1), named with the nets of the board, and a part for it	Adiciona uma placa projetada no KiCad como dispositivo: uma caixa de dispositivo em uma nova página de esquema elétrico com um ponto de conexão para cada pino de seus conectores (J1.1), nomeado com as redes da placa, e uma peça para ela
@@ -190,12 +189,12 @@ Column and row strips	Faixas de colunas e linhas
 Column mapping {field code: column name}	Mapeamento de colunas {código do campo: nome da coluna}
 Column name, e.g. Description	Nome da coluna, por exemplo, Description
 Column to move (its header)	Coluna a mover (o seu cabeçalho)
-Column to move: Material, Category, Text, Count, Enclosure, Group, No	Coluna a mover: Material, Category, Text, Count, Enclosure, Group, No
+Column to move: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Coluna a mover: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Column to put it before; without it: at the end	Coluna antes da qual colocá-la; sem ela: no final
 Column {} is listed twice	A coluna {} aparece duas vezes
 Columns of the pattern	Colunas do padrão
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Colunas por página (page), continuadas pelo projeto (project) ou pelas páginas da mesma estrutura (a chave de um aspecto: function, location …)
-Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Colunas, separadas por vírgula: Material, Category, Text, Count, Enclosure, Group, No
+Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Colunas, separadas por vírgula: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Esquema de comparação para um projeto sem histórico comum: os objetos são emparelhados pelas suas chaves de correspondência, não por ID (standard: o esquema fornecido)
 Conductive frame that needs equipotential bonding	Estrutura condutora que precisa de equipotencialização
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configuração de um gabinete para o configurador do fabricante de gabinetes: sistema, tamanho, componentes, acessórios e usinagem
@@ -902,7 +901,6 @@ Nodes to pass in this order, comma separated	Nós a percorrer nesta ordem, separ
 Nominal size, e.g. 8 mm or DN25	Diâmetro nominal, por exemplo, 8 mm ou DN25
 None of the items is an interruption point	Nenhum dos itens é um ponto de interrupção
 Not a colour (#RRGGBB): {}	Não é uma cor (#RRGGBB): {}
-Not a cross-section: {} (e.g. 1.5 mm²)	Não é uma seção transversal: {} (por exemplo, 1.5 mm²)
 Not a name of a standard: {} (letters, digits, _ - . only)	Não é um nome de norma: {} (apenas letras, dígitos, _ - .)
 Not a valid safety function: {}	Não é uma função de segurança válida: {}
 Note, e.g. what the problem is	Nota, por exemplo, qual é o problema
@@ -1803,4 +1801,3 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {}: part {} is discontinued	{}: a peça {} foi descontinuada
 {}: part {} is discontinued, successor {}	{}: a peça {} foi descontinuada, sucessora {}
 {}: the program to run is missing	{}: o programa a executar está ausente
-{}: {} is too large	{}: {} é grande demais

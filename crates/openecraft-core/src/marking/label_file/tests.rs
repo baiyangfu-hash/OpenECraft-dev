@@ -51,6 +51,15 @@ fn texts_with_several_lines_stand_side_by_side() {
 }
 
 #[test]
+fn a_label_text_names_the_data_of_the_part() {
+    let (mut prj, an) = demo();
+    prj.cables[0].part = "C-1".into();
+    prj.parts.push(crate::parts::Part { number: "C-1".into(), manufacturer: "Maker".into(), ..Default::default() });
+    let s = Scheme { categories: vec![crate::marking::Category::Cable], file: Box::new(LabelFile { label: "{Text}: {PartNumber} {Manufacturer}".into(), ..Default::default() }), ..Default::default() };
+    assert_eq!(label_file(&prj, &an, &s, None).unwrap().lines().next(), Some(format!("{}: C-1 Maker", prj.cables[0].tag).as_str()));
+}
+
+#[test]
 fn a_character_the_set_does_not_have_is_named() {
     let of = |encoding| Scheme { bom: true, file: Box::new(LabelFile { encoding, ..Default::default() }), ..Default::default() };
     assert_eq!(encode("Ö", &of(Encoding::Utf8)).unwrap(), "\u{feff}Ö".as_bytes());
