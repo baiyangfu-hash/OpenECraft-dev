@@ -1427,8 +1427,6 @@ Text while a revision is in review or was rejected	개정이 검토 중이거나
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	텍스트. {page} 또는 {prop:Name} 같은 자리 표시자는 그릴 때 채워집니다
 The archive has no {}	아카이브에 {}이(가) 없습니다
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	모서리의 가지은 세로 방향 하나와 가로 방향 하나입니다, 예: down left. {}은(는) 아닙니다
-The cable definition line crosses no wire	케이블 정의 선이 어떤 전선과도 교차하지 않습니다
-The cable definition line has no length	케이블 정의 선의 길이가 없습니다
 The cable has an overall shield	케이블에 전체 차폐가 있음
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	회로 시뮬레이션: 푸시 버튼, 릴레이, 램프 및 모터와 그 전압·전류, 예상 결과가 있는 시나리오
 The classes may overlap (no collision)	클래스가 겹칠 수 있음(충돌 아님)

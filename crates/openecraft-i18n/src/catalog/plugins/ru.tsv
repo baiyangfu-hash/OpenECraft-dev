@@ -1447,8 +1447,6 @@ Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Тек
 The ID this computer has in the project, as its entry in the client table holds it	ID этого компьютера в проекте, как его хранит запись в таблице клиентов
 The archive has no {}	В архиве нет {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Плечи угла – одно вертикальное и одно горизонтальное направление, например down left, а не {}
-The cable definition line crosses no wire	Линия определения кабеля не пересекает ни одного провода
-The cable definition line has no length	Линия определения кабеля не имеет длины
 The cable has an overall shield	У кабеля общий экран
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Симуляция цепей: кнопки, реле, лампы и двигатели с их напряжениями и токами, сценарии с ожиданиями
 The classes may overlap (no collision)	Классы могут перекрываться (нет коллизии)

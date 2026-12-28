@@ -434,6 +434,17 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: assign_core,
     },
     CtxSpec {
+        name: "insert_cable_part",
+        help: tr_const!("Makes a new cable of a part and draws its definition line across wires: the connections it crosses get the cores that fit by the rules of reassign_cores, those of another cable or a harness keep what they have. Place the cores left with place_cable_core"),
+        params: &[
+            PAGE,
+            param("points", Kind::Points, tr_const!("Start and end point of the line")),
+            param("part", Kind::Str, tr_const!("Part number of the cable")),
+            optional("cable", Kind::Str, tr_const!("Tag of the new cable; the next free one without it")),
+        ],
+        run: insert_cable_part,
+    },
+    CtxSpec {
         name: "place_cable_core",
         help: tr_const!("Puts a free core of a cable on the connection of the wire at a point of a page: the first free core, or the one named. A protective core only goes on a protective conductor, a shield on a shield. Answers with the cores still free"),
         params: &[
@@ -2002,6 +2013,23 @@ fn assign_core(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn insert_cable_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let page = editable(ctx.project(), a.req("page"))?;
+    let (_, from, to) = super::drawing::cable_definition_input(ctx.project(), a)?;
+    let tag = a.str("cable").map(str::trim).unwrap_or_default().to_string();
+    if let Some(problem) = (!tag.is_empty()).then(|| openecraft_core::ops::new_cable_problem(ctx.project(), &tag)).flatten() {
+        return Err(problem);
+    }
+    ctx.edit(|prj| {
+        let part = cable_part(prj, a.req("part"))?;
+        let conns = drawn(prj);
+        let made = core_rules::insert(prj, &conns, page, [from, to], &part, &tag);
+        let free = core_rules::free_cores(prj, &drawn(prj), &made.cable);
+        let cores: Vec<Value> = made.places.iter().filter(|p| p.moves()).map(|p| json!({ "connection": p.key.to_string(), "core": p.core })).collect();
+        Ok(json!({ "id": made.id, "cable": made.cable, "part": part.number, "cores": cores, "not_fitting": not_fitting(&made.places), "free": free }))
+    })
+}
+
 fn place_cable_core(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let prj = ctx.project();
     let tag = a.req("cable").to_string();
@@ -2117,7 +2145,7 @@ fn collect_cable_connections(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         return Err(released.refuse());
     }
     ctx.edit(|prj| {
-        core_rules::apply(prj, &tag, &plan);
+        core_rules::apply_new(prj, &conns, &tag, &plan);
         Ok(answer)
     })
 }

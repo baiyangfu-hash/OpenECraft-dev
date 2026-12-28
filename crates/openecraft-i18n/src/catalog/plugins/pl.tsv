@@ -1449,8 +1449,6 @@ Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst;
 The ID this computer has in the project, as its entry in the client table holds it	Identyfikator tego komputera w projekcie, taki jak w jego wpisie w tabeli klientów
 The archive has no {}	Archiwum nie zawiera {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Ramiona narożnika to jeden kierunek pionowy i jeden poziomy, np. down left, nie {}
-The cable definition line crosses no wire	Linia definicji kabla nie przecina żadnego przewodu
-The cable definition line has no length	Linia definicji kabla nie ma długości
 The cable has an overall shield	Kabel ma ekran ogólny
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Symulowane obwody: przyciski, przekaźniki, lampki i silniki z ich napięciami i prądami, scenariusze z oczekiwaniami
 The classes may overlap (no collision)	Klasy mogą się nakładać (brak kolizji)

@@ -1082,6 +1082,8 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
 indica en `not_fitting` aquellas para las que no sirve ninguno.
+`insert_cable_part` (`page`, `points`, `part`, `cable`) crea un cable nuevo de un artículo con su línea de definición:
+`cores` lista las conexiones con su conductor, `not_fitting` las que no tienen, `free` los conductores restantes.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) pone un conductor libre, el primero o el indicado, en la
 conexión del hilo en un punto y responde con los conductores que siguen libres (`free`); `from` es el conductor que dejó
 la conexión.

@@ -3,11 +3,15 @@
 //! cross-section a connection asks for.
 
 use crate::cablegen::{is_protective_core, protective};
+use crate::geom::P;
 use crate::model::connection::ConnectionKey;
+use crate::model::released::Refusal;
 use crate::model::*;
 use crate::netlist::Connection;
 use crate::potentials::{normalize_color, Palette};
+use crate::parts::Part;
 use crate::production::cross_section_mm2;
+use crate::{cabledef, ops, structure};
 use openecraft_i18n::tr_fmt;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -270,7 +274,7 @@ pub struct One {
     pub core: String,
     /// The cable and core the connection leaves.
     pub from: Option<(String, String)>,
-    /// Its wires that name the cable it leaves and carry no other connection (page index, wire id).
+    /// Its wires that get the cable: those that carry no other connection (page index, wire id).
     wires: Vec<(usize, u64)>,
 }
 
@@ -303,9 +307,11 @@ pub fn one(prj: &Project, conns: &[Connection], tag: &str, core: &str, wire: (us
     if asks(prj, c).kind != core_kind(core) {
         return Err(tr_fmt!("Core {} and this connection are not of the same kind (conductor, protective conductor or shield)", core));
     }
-    let names = |w: &(usize, u64)| prj.pages[w.0].wires.iter().any(|x| x.id == w.1 && !x.cable.is_empty() && x.cable != tag);
-    let shared = |w: &(usize, u64)| conns.iter().any(|k| k.key != c.key && k.wires.contains(w));
-    let wires = c.wires.iter().filter(|w| names(w) && !shared(w)).copied().collect();
+    let wires = wires_of(prj, conns, tag, &[c.key]);
+    let released = Refusal::of(prj, wires.iter().map(|w| prj.pages[w.0].id));
+    if !released.is_empty() {
+        return Err(released.refuse());
+    }
     Ok(One { key: c.key, core: core.to_string(), from, wires })
 }
 
@@ -314,8 +320,64 @@ pub fn put(prj: &mut Project, tag: &str, one: &One) {
     for r in prj.cables.iter_mut().flat_map(|c| &mut c.core_rows) {
         r.connection = r.connection.filter(|k| *k != one.key);
     }
-    for (page, id) in &one.wires {
+    name(prj, tag, &one.wires);
+    apply(prj, tag, &[Place { key: one.key, was: None, core: Some(one.core.clone()), misfit: None }]);
+}
+
+/// The wires of the connections `keys` that carry no other connection and do not name the cable `tag` yet
+/// (page index, wire id).
+fn wires_of(prj: &Project, conns: &[Connection], tag: &str, keys: &[ConnectionKey]) -> Vec<(usize, u64)> {
+    let on = |c: &&Connection| keys.contains(&c.key);
+    let shared: HashSet<(usize, u64)> = conns.iter().filter(|c| !on(c)).flat_map(|c| c.wires.iter().copied()).collect();
+    let own: HashSet<(usize, u64)> = conns.iter().filter(on).flat_map(|c| c.wires.iter().copied()).filter(|w| !shared.contains(w)).collect();
+    let wires = prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.wires.iter().map(move |w| (i, w)));
+    wires.filter(|(i, w)| w.cable != tag && own.contains(&(*i, w.id))).map(|(i, w)| (i, w.id)).collect()
+}
+
+/// [`apply`] for connections new on the cable ([`plan_new`]): their wires name it, as those a definition line gives
+/// a core do. `conns`: the connections of the project before.
+pub fn apply_new(prj: &mut Project, conns: &[Connection], tag: &str, plan: &[Place]) {
+    let keys: Vec<ConnectionKey> = plan.iter().filter(|p| p.moves()).map(|p| p.key).collect();
+    let wires = wires_of(prj, conns, tag, &keys);
+    name(prj, tag, &wires);
+    apply(prj, tag, plan);
+}
+
+fn name(prj: &mut Project, tag: &str, wires: &[(usize, u64)]) {
+    for (page, id) in wires {
         prj.pages[*page].wires.iter_mut().filter(|w| w.id == *id).for_each(|w| w.set_cable(tag));
     }
-    apply(prj, tag, &[Place { key: one.key, was: None, core: Some(one.core.clone()), misfit: None }]);
+}
+
+/// What [`insert`] made.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Inserted {
+    /// The definition line.
+    pub id: u64,
+    pub cable: String,
+    /// The connections it crosses and the cores they got; one that fits none has none.
+    pub places: Vec<Place>,
+}
+
+/// A new cable of the part `part` with its definition line from `a` to `b` on the page `page`: the connections the
+/// line crosses get the cores that fit ([`plan`]), those of another cable or a harness keep what they have. `tag`:
+/// its tag, checked by the caller ([`ops::new_cable_problem`]); empty: the next free one. A part with a shield core
+/// gets the line with a shield. `conns`: the connections of the project.
+pub fn insert(prj: &mut Project, conns: &[Connection], page: usize, [a, b]: [P; 2], part: &Part, tag: &str) -> Inserted {
+    let own = ops::add_cable(prj, &structure::Dt::of_page(&prj.pages[page]).structure());
+    let cable = if tag.is_empty() { own.clone() } else { tag.to_string() };
+    let mut shield = false;
+    if let Some(c) = prj.cables.iter_mut().find(|c| c.tag == own) {
+        c.tag = cable.clone();
+        ops::apply_cable_part(c, part);
+        shield = c.is_shielded() || c.core_list().iter().any(|n| core_kind(n) == Kind::Shield);
+    }
+    let id = prj.new_id();
+    let crossed: HashSet<(usize, u64)> = cabledef::crossed_wires(&prj.pages[page], a, b).into_iter().map(|w| (page, w)).collect();
+    prj.pages[page].cable_defs.push(CableDef { id, a, b, cable: cable.clone(), shield, ..Default::default() });
+    let single = |c: &&Connection| c.joint.is_empty() && c.cable.is_empty() && c.harness.is_empty() && c.wires.iter().any(|w| crossed.contains(w)) && c.wires.iter().all(|w| !prj.pages[w.0].locked);
+    let keys: Vec<ConnectionKey> = conns.iter().filter(single).map(|c| c.key).filter(|k| prj.cables.iter().all(|c| c.core_of(*k).is_none())).collect();
+    let places = plan_new(prj, conns, &cable, &keys);
+    apply_new(prj, conns, &cable, &places);
+    Inserted { id, cable, places }
 }
