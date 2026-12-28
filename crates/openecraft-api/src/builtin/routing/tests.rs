@@ -1601,3 +1601,15 @@ fn free_cores_go_on_the_free_terminals_of_the_strips() {
     assert_eq!(done["without_terminal"], json!(["GNYE"]));
     assert_eq!(s.project().unwrap().unplaced_functions().count(), 2);
 }
+
+#[test]
+fn a_predefined_cable_is_laid_from_strip_to_strip() {
+    let mut s = crate::builtin::testing::with_project(two_strips());
+    run(&mut s, "add_cable", json!({ "tag": "-W2", "cores": "3G1.5" })).unwrap();
+    assert!(run(&mut s, "connect_spare_cores", json!({ "cable": "-W2", "from": "-X1" })).unwrap_err().contains("both terminal strips"));
+    let done = run(&mut s, "connect_spare_cores", json!({ "cable": "-W2", "from": "-X1", "to": "-X2" })).unwrap();
+    assert_eq!((done["connected"].as_array().unwrap().len(), &done["strips"]), (3, &json!(["-X1", "-X2"])));
+    let cables = run(&mut s, "list_cables", json!({})).unwrap();
+    let cable = cables.as_array().unwrap().iter().find(|c| c["cable"] == "-W2").unwrap();
+    assert_eq!((&cable["source"], &cable["target"]), (&json!(["-X1"]), &json!(["-X2"])));
+}
