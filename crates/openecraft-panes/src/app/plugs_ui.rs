@@ -278,6 +278,17 @@ fn kept_order(prj: &Project, rows: &[plugs::Row], sections: &[Arc<ReadOnly>]) ->
     (kept(sections, |l| l.sorts(prj, &places)).map(str::to_string), moves)
 }
 
+/// The headings of the table of the pins, with that of the contacts for a plug that is `defined`.
+fn pin_heads(ui: &mut egui::Ui, defined: bool) {
+    for h in ["", tr("Pin"), tr("Symbols"), tr("Socket side"), tr("Pin side"), tr("Potential"), tr("Cable core"), tr("Function text"), tr("Location")] {
+        ui.label(RichText::new(h).strong());
+    }
+    if defined {
+        ui.label(RichText::new(tr("Contacts")).strong());
+    }
+    ui.end_row();
+}
+
 /// `sections`: what working sections keep off the project, with the reason.
 pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> PlugsOut {
     let tags = plugs::plug_tags(&session.prj);
@@ -338,13 +349,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, se
             openecraft_ui::ui_kit::card(ui, |ui| {
                 egui::ScrollArea::horizontal().id_salt("plugpins_scroll").auto_shrink([false, true]).show(ui, |ui| {
                     egui::Grid::new("plugpins").striped(true).num_columns(if definition.is_some() { 11 } else { 9 }).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in ["", tr("Pin"), tr("Symbols"), tr("Socket side"), tr("Pin side"), tr("Potential"), tr("Cable core"), tr("Function text"), tr("Location")] {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        if definition.is_some() {
-                            ui.label(RichText::new(tr("Contacts")).strong());
-                        }
-                        ui.end_row();
+                        pin_heads(ui, definition.is_some());
                         // The place among the placed pins, which alone are moved.
                         let order = plugs::designations(&session.prj, &plug);
                         let placed = order.len();
