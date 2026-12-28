@@ -88,12 +88,14 @@ const REPORT_FRAME_INLINE: Budget = Budget { name: "report run frame, inline", t
 const REPORTS: [ReportKind; 4] = [ReportKind::DeviceList, ReportKind::BillOfMaterials, ReportKind::TerminalDiagram, ReportKind::ConnectionList];
 /// The goal of phase 2 of the roadmap: from an edit (one symbol moved, one device retagged) until the visible page is
 /// drawn from the analysis of the edited project, and until the tables of [`REPORTS`], open in panes, are of it too
-/// ([`goal_ms`]). Not measured yet, so the limits are wide margins.
+/// ([`goal_ms`]). The limits are the times of 2026-12-28 on a desktop with all changes of issue #2342, and half as much
+/// again; 5,000 pages are not timed and keep a wide margin.
 const GOAL: [[Budget; 2]; 2] = [
     [GOAL_PAGE, Budget { name: "  and the open reports", ..GOAL_PAGE }],
-    [Budget { name: "device retagged, page drawn", ..GOAL_PAGE }, Budget { name: "  and the open reports, retagged", ..GOAL_PAGE }],
+    [GOAL_RETAGGED, Budget { name: "  and the open reports, retagged", ..GOAL_RETAGGED }],
 ];
-const GOAL_PAGE: Budget = Budget { name: "symbol moved, page drawn", target_ms: Some(100.0), limit_ms: [2_000.0, 20_000.0, 100_000.0] };
+const GOAL_PAGE: Budget = Budget { name: "symbol moved, page drawn", target_ms: Some(100.0), limit_ms: [255.0, 1_900.0, 100_000.0] };
+const GOAL_RETAGGED: Budget = Budget { name: "device retagged, page drawn", limit_ms: [305.0, 2_215.0, 100_000.0], ..GOAL_PAGE };
 /// How often each edit of [`GOAL`] is timed; the median counts.
 const GOAL_ROUNDS: usize = 7;
 /// How often the steps of each edit are timed ([`goal_steps`]); the median counts.
