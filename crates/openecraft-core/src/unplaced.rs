@@ -1,7 +1,7 @@
 //! Functions that exist in the project data but are not placed in the schematic yet
 //! (in the spirit of EPLAN's navigators with unplaced functions): the channels of PLC
-//! cards with a device description that have no input / output symbol, and the
-//! functions of the parts assigned to a device that no symbol uses. Each comes with
+//! cards with a device description that have no input / output symbol, the
+//! functions of the parts assigned to a device that no symbol uses and the pins defined on a plug. Each comes with
 //! the symbol, device tag and designation to place it with. Whole devices too: those with a row in
 //! the device table and no symbol ([`devices`]), planned before they are drawn ([`create_devices`]).
 
@@ -264,6 +264,19 @@ fn of_template(tag: &str, f: &parts::FunctionTemplate) -> Option<Unplaced> {
     let symbol = symbol_with_pins(f.kind, pins.len())?;
     let title = [f.kind.title(), &pins.join("-"), f.description.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
     Some(Unplaced { tag: tag.to_string(), symbol, label: String::new(), pins, title, id: 0 })
+}
+
+/// The pins of the definitions of the plugs that no symbol shows, each with the symbol of its side.
+pub fn plug_pins(prj: &Project) -> Vec<Unplaced> {
+    let mut out = Vec::new();
+    for tag in prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).map(|(t, _)| t) {
+        for (label, kind) in crate::plugs::open_pins(prj, tag) {
+            let symbol = crate::plugs::pin_symbol(kind);
+            let title = format!("{} {label}", prj.symbol(symbol).map(|d| openecraft_i18n::tr(d.name)).unwrap_or_default());
+            out.push(Unplaced { tag: tag.clone(), symbol, label, pins: Vec::new(), title, id: 0 });
+        }
+    }
+    out
 }
 
 /// Potentials defined in the project that no potential connection point carries yet,

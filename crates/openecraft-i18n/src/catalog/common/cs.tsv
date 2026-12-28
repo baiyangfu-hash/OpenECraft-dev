@@ -146,6 +146,7 @@ Connector	Konektor
 Contact image	Zrcadlo kontaktů
 Contact voltage UB (V)	Dotykové napětí UB (V)
 Contactor	Stykač
+Contacts	Kontakty
 Contacts bounce when they close	Kontakty při sepnutí zakmitávají
 Content	Obsah
 Control	Řízení
@@ -184,6 +185,7 @@ Date	Datum
 Daylight factor	Činitel denní osvětlenosti
 Default	Výchozí
 Default value	Výchozí hodnota
+Definition	Definice
 Degree of protection	Stupeň krytí
 Delete	Odstranit
 Density	Hustota
@@ -564,6 +566,7 @@ Not applicable	Nehodí se
 Not imported	Neimportováno
 Not in the schematic	Není ve schématu
 Not passed	Nevyhovuje
+Not placed	Neumístěno
 Not rated	Nehodnoceno
 Not signed	Nepodepsáno
 Not tested	Nezkoušeno

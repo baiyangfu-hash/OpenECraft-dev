@@ -146,6 +146,7 @@ Connector	Роз’єм
 Contact image	Відображення контактів
 Contact voltage UB (V)	Напруга дотику UB (В)
 Contactor	Контактор
+Contacts	Контакти
 Contacts bounce when they close	Контакти брязкотять під час замикання
 Content	Вміст
 Control	Керування
@@ -184,6 +185,7 @@ Date	Дата
 Daylight factor	Коефіцієнт денного світла
 Default	За замовчуванням
 Default value	Значення за замовчуванням
+Definition	Визначення
 Degree of protection	Ступінь захисту
 Delete	Видалити
 Density	Густина
@@ -564,6 +566,7 @@ Not applicable	Не застосовується
 Not imported	Не імпортовано
 Not in the schematic	Немає на схемі
 Not passed	Не пройдено
+Not placed	Не розміщено
 Not rated	Не оцінено
 Not signed	Не підписано
 Not tested	Не перевірено

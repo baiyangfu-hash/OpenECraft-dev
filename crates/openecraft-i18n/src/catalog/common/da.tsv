@@ -146,6 +146,7 @@ Connector	Stikforbinder
 Contact image	Kontaktspejl
 Contact voltage UB (V)	Berøringsspænding UB (V)
 Contactor	Kontaktor
+Contacts	Kontakter
 Contacts bounce when they close	Kontakterne preller, når de slutter
 Content	Indhold
 Control	Styring
@@ -184,6 +185,7 @@ Date	Dato
 Daylight factor	Dagslysfaktor
 Default	Standard
 Default value	Standardværdi
+Definition	Definition
 Degree of protection	Kapslingsklasse
 Delete	Slet
 Density	Densitet
@@ -564,6 +566,7 @@ Not applicable	Ikke relevant
 Not imported	Ikke importeret
 Not in the schematic	Ikke i diagrammet
 Not passed	Ikke godkendt
+Not placed	Ikke placeret
 Not rated	Ikke vurderet
 Not signed	Ikke underskrevet
 Not tested	Ikke afprøvet

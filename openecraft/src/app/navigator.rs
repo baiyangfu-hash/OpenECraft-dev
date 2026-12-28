@@ -233,7 +233,7 @@ impl App {
 }
 
 impl App {
-    fn places_action(&mut self, ctx: &egui::Context, out: openecraft_panes::app::plc_pane::PlacesOut) {
+    pub(super) fn places_action(&mut self, ctx: &egui::Context, out: openecraft_panes::app::plc_pane::PlacesOut) {
         if let Some((page, id)) = out.jump {
             self.goto(page, id);
         }

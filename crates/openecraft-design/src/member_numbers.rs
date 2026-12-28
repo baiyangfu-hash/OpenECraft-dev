@@ -9,7 +9,7 @@ use crate::model::potentials::PotentialKind;
 use crate::model::*;
 use crate::netlist::{Connection, Netlist, PinRef};
 use crate::{plugs, strips};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// The sequence the numbers are given in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -462,7 +462,10 @@ pub fn plan_pins(prj: &Project, nl: &Netlist, conns: &[Connection], plug: &str, 
             chosen: only.is_empty() || all.iter().any(|p| only.contains(&p.id)),
         })
         .collect();
-    let taken: Vec<String> = plugs::mating(prj, plug).map(|other| plugs::designations(prj, &other)).unwrap_or_default().into_iter().filter(|l| !pins.iter().any(|(label, _)| label == l)).collect();
+    // Pins of a definition that no symbol shows have their designations too.
+    let open = |tag: &str| plugs::open_pins(prj, tag).into_iter().map(|(label, _)| label);
+    let theirs = plugs::mating(prj, plug).into_iter().flat_map(|other| plugs::designations(prj, &other).into_iter().chain(open(&other)).collect::<Vec<_>>());
+    let taken: Vec<String> = theirs.chain(open(plug)).filter(|l| !pins.iter().any(|(label, _)| label == l)).collect();
     let places: Vec<(usize, usize, u8)> = pins.iter().map(|(_, all)| (all[0].page, all[0].sym, 1)).collect();
     let new = assign(&items, &sequence(prj, conns, &places, rule.sequence), &taken, rule);
     Ok(pins.into_iter().zip(new).filter_map(|((old, all), new)| new.map(|new| Change { symbols: all.iter().map(|p| (p.page, p.sym, p.id)).collect(), old, new })).collect())
@@ -481,6 +484,11 @@ pub fn number_pins(prj: &mut Project, nl: &Netlist, conns: &[Connection], plug: 
     let before: Vec<(&str, Vec<plugs::Pin>)> = std::iter::once(plug).chain(mate.as_deref()).map(|t| (t, plugs::pins(prj, t))).collect();
     relabel(prj, &changes);
     relabel(prj, &mates);
+    // The pins of the definitions and the contacts on them are renamed with their symbols.
+    let renamed: BTreeMap<String, String> = changes.iter().filter(|c| !c.old.contains('?')).map(|c| (c.old.clone(), c.new.clone())).collect();
+    for tag in std::iter::once(plug).chain(mate.as_deref()) {
+        crate::model::plugs::rename_all_defined(prj, tag, &renamed);
+    }
     for (tag, before) in before {
         if rule.sort {
             plugs::sort(prj, tag);

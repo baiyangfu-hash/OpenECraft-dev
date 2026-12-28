@@ -146,6 +146,7 @@ Connector	Connettore
 Contact image	Immagine dei contatti
 Contact voltage UB (V)	Tensione di contatto UB (V)
 Contactor	Contattore
+Contacts	Contatti
 Contacts bounce when they close	I contatti rimbalzano alla chiusura
 Content	Contenuto
 Control	Comando
@@ -184,6 +185,7 @@ Date	Data
 Daylight factor	Fattore di luce diurna
 Default	Predefinito
 Default value	Valore predefinito
+Definition	Definizione
 Degree of protection	Grado di protezione
 Delete	Elimina
 Density	Densità
@@ -564,6 +566,7 @@ Not applicable	Non applicabile
 Not imported	Non importato
 Not in the schematic	Non nello schema
 Not passed	Non superato
+Not placed	Non posizionato
 Not rated	Non valutato
 Not signed	Non firmato
 Not tested	Non verificato

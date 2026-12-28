@@ -146,6 +146,7 @@ Connector	Разъём
 Contact image	Зеркало контактов
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
 Contactor	Контактор
+Contacts	Контакты
 Contacts bounce when they close	Контакты дребезжат при замыкании
 Content	Содержимое
 Control	Управление
@@ -184,6 +185,7 @@ Date	Дата
 Daylight factor	Коэффициент естественной освещённости
 Default	По умолчанию
 Default value	Значение по умолчанию
+Definition	Определение
 Degree of protection	Степень защиты
 Delete	Удалить
 Density	Плотность
@@ -564,6 +566,7 @@ Not applicable	Не применимо
 Not imported	Не импортировано
 Not in the schematic	Нет на схеме
 Not passed	Не пройдено
+Not placed	Не размещено
 Not rated	Не оценивается
 Not signed	Не подписано
 Not tested	Не проверено
