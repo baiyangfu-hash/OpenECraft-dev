@@ -16,4 +16,6 @@ pub struct Parked {
     pub review_ui: super::review_ui::ReviewUi,
     /// So does what the Compare pane compares it with.
     pub compare_ui: super::compare_ui::CompareUi,
+    /// The translations being worked out or shown belong to the project.
+    pub languages_ui: super::languages_ui::LanguagesUi,
 }
