@@ -161,6 +161,25 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_part_data,
     },
     CtxSpec {
+        name: "set_part_mounting",
+        help: tr_const!("Gives a part of the project the mounting points and placement areas of its maker, which its items are mounted by (mount_panel_item), and shows them with their keys"),
+        params: &[
+            param("part", Kind::Str, tr_const!("Part number")),
+            optional("points", Kind::Str, tr_const!("All of them, separated by semicolons: handle or receiver, a name and the place x/y/z in mm from the left top edge of the back of the part (y down, z to the front), a placement area with its size, e.g. handle foot 10/95/0; receiver front 0/0/60 45 x 90; empty: none")),
+        ],
+        run: set_part_mounting,
+    },
+    CtxSpec {
+        name: "set_part_macro",
+        help: tr_const!("Gives a part of the project the macros of its maker: place_part draws its schematic macro, and the items of its 3D macro come with it into an enclosure; without either it takes them away"),
+        params: &[
+            param("part", Kind::Str, tr_const!("Part number")),
+            optional("macro", Kind::Str, tr_const!("Window macro (native macro JSON, make_macro), with its panel layout as the 3D macro when it has one")),
+            optional("panel_macro", Kind::Str, tr_const!("3D macro of the project (list_panel_macros) with an item of the part")),
+        ],
+        run: set_part_macro,
+    },
+    CtxSpec {
         name: "add_accessories",
         help: tr_const!("Adds the required accessories the parts of a device lack, each as an accessory of the part that requires it"),
         params: &[param("tag", Kind::Str, tr_const!("Device tag"))],
@@ -349,7 +368,7 @@ fn next_device_tag(prj: &Project, a: &Args) -> Result<Value, String> {
 
 /// The parts accessories are looked up in: the generic catalog and the manufacturer
 /// catalogs shipped with OpenECraft.
-fn accessory_db() -> PartsDb {
+pub(super) fn accessory_db() -> PartsDb {
     PartsDb::new(parts::bundled::default_parts())
 }
 
@@ -363,9 +382,9 @@ fn add_device_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if count==0 && !total {return Err(tr("Zero quantity requires total counting mode").into());}
     if !prj.parts.iter().any(|p|p.number==number) {prj.parts.push(part);}
     let data=prj.devices.entry(tag.into()).or_default();
-    let index=if let Some(index)=data.parts.iter().position(|p|p.number==number && p.total==total) {
+    let index=if let Some(index)=data.parts.iter().position(|p|p.number==number && p.total==total && p.of_device()) {
         data.parts[index].count=data.parts[index].count.checked_add(count).ok_or_else(||tr("Part quantity exceeds the supported range").to_string())?;index
-    } else {data.parts.push(parts::PartRef {number:number.into(),count,total, ..Default::default()});data.parts.len()-1};
+    } else {data.add_part(parts::PartRef {number:number.into(),count,total, ..Default::default()})};
     // The new row gets its id and role now, so that the answer names them.
     prj.settle_part_refs();
     let mut answer=json!({"tag":tag,"index":index+1,"part":prj.devices[tag].parts[index]});
@@ -593,6 +612,65 @@ fn set_part_data(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn set_part_mounting(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::panel::{part_points, PanelItem};
+    let number = a.req("part").trim();
+    ctx.edit(|prj| {
+        let resolved = |prj: &Project| parts::project_part(prj, number).map(|p| p.into_owned()).ok_or_else(|| unknown_part(Some(prj), number, None));
+        if let Some(points) = a.str("points") {
+            // A variant takes its mounting data as a whole from its base: with other points it has its own.
+            let mut data = resolved(prj)?.mounting_data;
+            if !data.set("Mounting points", points) {
+                return Err(tr_fmt!("Mounting points that cannot be read or have the same name: {}", points));
+            }
+            prj.parts.iter_mut().find(|p| p.number == number).expect("found above").mounting_data = data;
+        }
+        let p = resolved(prj)?;
+        // The keys as an item of the part has them.
+        let item = PanelItem { part: number.into(), w: p.width, h: p.height, d: p.depth, ..Default::default() };
+        let keys = |role| part_points::of(&item, std::slice::from_ref(&p), role).into_iter().map(|m| json!({ "key": m.key, "at": m.at })).collect::<Vec<_>>();
+        Ok(json!({
+            "part": number, "points": p.mounting_data.get("Mounting points").unwrap_or_default(),
+            "handles": keys(part_points::PointRole::Handle), "receivers": keys(part_points::PointRole::Receiver),
+        }))
+    })
+}
+
+fn set_part_macro(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::macros::{Macro, MacroExt, MacroLibrary, MacroRepresentation, PANEL_2D};
+    let number = a.req("part").trim();
+    let given = |name: &str| a.str(name).map(str::trim).filter(|t| !t.is_empty());
+    ctx.edit(|prj| {
+        let mut m = match given("macro") {
+            Some(text) => {
+                let lib = MacroLibrary::from_json(text)?;
+                let name = lib.pick(None, "")?.name;
+                // With its variants, which `pick` leaves out.
+                lib.get(&name).cloned()
+            }
+            None => None,
+        };
+        if let Some(name) = given("panel_macro") {
+            let panel = prj.resolved_items("macro", |s| s.macros).into_iter().find(|m| m.name == name).cloned();
+            let panel = panel.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No macro named {}", name)))?;
+            m.get_or_insert_with(Macro::default).set_representation(MacroRepresentation { kind: PANEL_2D.into(), panel: Some(panel), ..Default::default() })?;
+        }
+        if let Some(m) = &mut m {
+            // The parts of the 3D macro come with it into other projects.
+            let items: BTreeSet<String> = m.panel(&Default::default()).into_iter().flat_map(|p| p.items).map(|i| i.part).collect();
+            let missing = prj.parts.iter().filter(|p| items.contains(&p.number) && !m.clip.parts.iter().any(|q| q.number == p.number)).cloned().collect::<Vec<_>>();
+            m.clip.parts.extend(missing);
+        }
+        let p = prj.parts.iter_mut().find(|p| p.number == number);
+        let Some(p) = p else { return Err(unknown_part(Some(prj), number, None)) };
+        openecraft_core::part_macros::set(p, m)?;
+        // Without one of its own a variant has that of its base.
+        let m = parts::project_part(prj, number).and_then(|p| openecraft_core::part_macros::of_part(&p));
+        let items = m.as_ref().and_then(|m| m.panel(&Default::default())).map_or(0, |p| p.items.len());
+        Ok(json!({ "part": number, "macro": m.as_ref().map(|m| &m.name), "symbols": m.as_ref().map_or(0, |m| m.clip.symbols.len()), "panel_items": items }))
+    })
+}
+
 fn select_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let (tag, number) = (a.req("tag").trim(), a.req("part").trim());
@@ -733,6 +811,7 @@ fn list_unplaced(prj: &Project, _: &Args) -> Result<Value, String> {
     let item = |kind: &str, u: openecraft_core::unplaced::Unplaced| json!({ "kind": kind, "tag": u.tag, "symbol": u.symbol, "label": u.label, "pins": u.pins, "title": u.title });
     let mut v: Vec<Value> = openecraft_core::unplaced::plc_channels(prj).into_iter().map(|u| item("plc_channel", u)).collect();
     v.extend(openecraft_core::unplaced::device_functions(prj, None).into_iter().map(|u| item("function", u)));
+    v.extend(openecraft_core::unplaced::plug_pins(prj).into_iter().map(|u| item("function", u)));
     v.extend(openecraft_core::unplaced::potentials(prj).into_iter().map(|u| item("potential", u)));
     Ok(Value::Array(v))
 }
@@ -867,6 +946,9 @@ fn list_devices(prj: &Project, _: &Args) -> Result<Value, String> {
                     .iter()
                     .map(|r| {
                         let mut v = json!({ "id": r.id, "number": r.number, "count": r.count, "total": r.total, "role": r.role.name() });
+                        if !r.of_device() {
+                            v["pins"] = json!(r.pins);
+                        }
                         if let Some(main) = d.parts.iter().find(|m| r.role == parts::PartRole::Accessory && m.id == r.accessory_of) {
                             v["accessory_of"] = main.number.clone().into();
                         }
