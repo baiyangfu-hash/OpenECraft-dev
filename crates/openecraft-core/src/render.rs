@@ -1628,11 +1628,11 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
         }
     }
 
-    for (q, anchor, r) in if xrefs { pin_references(prj, idx, page_i, def, s) } else { Vec::new() } {
-        d.text(q, &r.text, 2.0, anchor, VAnchor::Middle, Ink::CrossRef);
-        if let Some(page) = r.page {
+    for (q, style, r) in if xrefs { pin_references(prj, idx, page_i, def, s) } else { Vec::new() } {
+        d.styled_text(q, &r.text, &style, Ink::CrossRef);
+        if let (Some(page), 0.0) = (r.page, style.angle) {
             d.link_symbol(r.sym_id);
-            link_text(d, q, &r.text, 2.0, anchor, page);
+            link_text(d, q, &r.text, style.size, style.h, page);
         }
     }
 
@@ -1697,23 +1697,32 @@ fn before_in_strip<'a>(prj: &'a Project, page_i: usize, def: &SymbolDef, s: &'a 
 }
 
 /// The cross references of a plug pin whose symbol has no tag block, with the place of each: in lines under the tag the
-/// symbol writes, over it where a turned symbol has it above its conductor.
-fn pin_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<(P, Anchor, references::Reference)> {
+/// symbol writes, where and as turned as the placed symbol has it, over it where a turned symbol has it above its
+/// conductor.
+fn pin_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<(P, TextStyle, references::Reference)> {
     let refs = references::at_pin(prj, idx, page_i, def, s, || before_in_strip(prj, page_i, def, s).max_by(|a, b| a.pos.x.total_cmp(&b.pos.x)));
     if refs.is_empty() {
         return Vec::new();
     }
-    const LINE: f32 = 2.0 * 1.35;
+    const SIZE: f32 = 2.0;
     let tag = def.prims.iter().find_map(|prim| match prim.plain() {
-        Prim::Field { kind: FieldKind::Tag, pos, anchor, .. } => Some((s.pos + pos.transform(s.rot, s.mirror), rotated_anchor(*anchor, s, *pos, &|| def.bounds))),
+        Prim::Field { kind: FieldKind::Tag, pos, size, anchor, angle } => {
+            let (at, style) = symbol_fields::from_symbol(s, FieldKind::Tag, *pos, *size, *anchor, *angle, &|| def.bounds);
+            Some(match s.user_defined.texts.get(&symbol_fields::key(FieldKind::Tag, 0)) {
+                Some(set) => symbol_fields::user_defined(s, set, at, style),
+                None => (at, style),
+            })
+        }
         _ => None,
     });
-    let (from, anchor) = tag.unwrap_or_else(|| {
-        let (x, top, anchor) = tag_block_origin(def, s, &vec![2.0; refs.len()], TagSide::order(s)[0]);
-        (p(x, top - LINE / 2.0), anchor)
+    let above = tag.is_some_and(|(at, _)| !s.rot.is_multiple_of(2) && at.y < s.pos.y);
+    let (from, tag) = tag.unwrap_or_else(|| {
+        let (x, top, anchor) = tag_block_origin(def, s, &vec![SIZE; refs.len()], TagSide::order(s)[0]);
+        (p(x, top - SIZE * 0.675), TextStyle::plain(SIZE, anchor, VAnchor::Middle))
     });
-    let line = if !s.rot.is_multiple_of(2) && from.y < s.pos.y && tag.is_some() { -LINE } else { LINE };
-    refs.into_iter().enumerate().map(|(i, r)| (from + p(0.0, line * (i + 1) as f32), anchor, r)).collect()
+    let style = TextStyle { angle: tag.angle, ..TextStyle::plain(SIZE, tag.h, VAnchor::Middle) };
+    let line = |i: usize| (tag.size + SIZE) * 0.675 + i as f32 * SIZE * 1.35;
+    refs.into_iter().enumerate().map(|(i, r)| (from + text::rotate(p(0.0, if above { -line(i) } else { line(i) }), tag.angle), style, r)).collect()
 }
 
 /// Side of its symbol a tag block is placed on automatically.

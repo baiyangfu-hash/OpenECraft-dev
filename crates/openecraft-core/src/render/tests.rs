@@ -3213,6 +3213,41 @@ fn the_mating_pins_of_a_counterpart_are_drawn_under_the_tag() {
     assert!(!hidden.link_symbols.contains(&21) && hidden.texts.iter().any(|t| t.1 == format!("-X5 {}", place(72.0))), "the next pin of the row names the counterpart");
 }
 
+/// The reference to the mating pin goes where the tag of the placed symbol is, not where its symbol has the tag.
+#[test]
+fn the_mating_pin_follows_a_moved_tag() {
+    let mut prj = Project::default();
+    prj.pages.clear();
+    for (sym, tag) in [("plug_m", "-A1-X1"), ("plug_f", "-X5")] {
+        let id = prj.new_id();
+        let mut page = crate::model::Page::new(id, tag, "", crate::model::PageKind::Schematic);
+        page.symbols.push(SymbolInst { id: id + 10, sym: sym.into(), tag: tag.into(), label: "1".into(), pos: p(60.0, 100.0), ..Default::default() });
+        prj.pages.push(page);
+    }
+    prj.next_id = 100;
+    crate::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
+    let drawn = |set: crate::model::TextSettings| {
+        let mut prj = prj.clone();
+        prj.pages[0].symbols[0].user_defined.texts.insert("TAG".into(), set);
+        let mut d = Rec::default();
+        let an = Analysis::build(&prj);
+        draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+        let find = |start: &str| d.styled.iter().find(|t| t.1.starts_with(start)).map(|t| (t.0, t.2)).unwrap();
+        let (at, style) = find("-X5 ");
+        (find("-A1-X1").0, at, style, d.page_links)
+    };
+    // To the right, aligned left and larger: under it, with the link there.
+    let set = crate::model::TextSettings { offset: Some(p(8.0, -15.0)), anchor: Some(Anchor::Left), size: Some(4.0), ..Default::default() };
+    let (tag, at, style, links) = drawn(set.clone());
+    assert_eq!((tag, style.h), (p(68.0, 85.0), Anchor::Left));
+    assert!((at - p(68.0, 89.05)).len() < 0.01, "{at:?}");
+    assert!(links.iter().any(|(a, b, page)| *page == 1 && a.x <= at.x && b.x > at.x && a.y < at.y && b.y > at.y), "{links:?}");
+    // Turned upright: beside it, turned with it.
+    let (tag, at, style, _) = drawn(crate::model::TextSettings { angle: Some(90.0), ..set });
+    assert_eq!(style.angle, 90.0);
+    assert!((at - tag - p(4.05, 0.0)).len() < 0.01, "{tag:?} {at:?}");
+}
+
 #[test]
 fn a_device_box_with_corners_is_drawn_along_its_outline_with_its_tag_inside() {
     let mut prj = Project::default();
