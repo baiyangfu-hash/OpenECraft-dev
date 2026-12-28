@@ -146,6 +146,7 @@ Above the project name	A projekt neve fölött
 Accept as checked	Elfogadás ellenőrzöttként
 Accepted messages ({})	Elfogadott üzenetek ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	A már nem található elfogadott üzenetek eltűnnek; a többi üzenet változatlan marad
+Across flats	Laptávolság
 Actuators on the door	Kezelőelemek az ajtón
 Add I/O point texts	I/O pont szövegeinek hozzáadása
 Add a command	Parancs hozzáadása
@@ -301,7 +302,6 @@ Ask the AI assistant	MI-asszisztens kérdezése
 Ask the AI assistant about the selection	MI-asszisztens kérdezése a kijelölésről
 Asks before the two devices are joined	A két készülék összevonása előtt rákérdez
 Aspects of the pages	Az oldalak aspektusai
-Aspects, identifiers and work areas as a file for other projects	Aspektusok, azonosítók és munkaterületek fájlként más projektek számára
 Assembly {}	{} szerelvény
 Assembly: {}	Szerelvény: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Összeköttetések hozzárendelése: jelölje ki a kapcsolási rajzon a két készülék közötti vezetékeket › Hozzárendelés kábelköteghez.
@@ -2266,7 +2266,6 @@ Place text	Szöveg elhelyezése
 Place the georeferenced point everything is measured from	A georeferált pont elhelyezése, amelytől minden mérés indul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	A létesítmény georeferált pontjának elhelyezése a helyszínrajzon; koordinátái az Épületek panelre kerülnek, minden pontot tőle mérnek
 Place {} devices in a row	{} készülék elhelyezése egy sorban
-Placed	Elhelyezve
 Placed by hand	Kézzel elhelyezve
 Placed by hand; choosing a side places them anew.	Kézzel elhelyezve; egy oldal választása újra elhelyezi őket.
 Placed here: {}	Itt elhelyezve: {}
@@ -2570,6 +2569,7 @@ Reset	Alaphelyzet
 Reset all to the defaults	Az összes visszaállítása alapértelmezésre
 Reset base point	Bázispont visszaállítása
 Reset pane layout	A panelek elrendezésének visszaállítása
+Reset text position	Szövegpozíció visszaállítása
 Reset the ribbon	A menüszalag visszaállítása
 Reset to automatic placement	Automatikus elhelyezés visszaállítása
 Reset to level above	Visszaállítás a fölötte lévő szintre
@@ -2823,7 +2823,6 @@ Shafts	Aknák
 Share of the capacity kept free for later additions	A kapacitás későbbi bővítésre szabadon hagyott része
 Share of the working plane that has it	A munkasík azon hányada, amely eléri
 Shared project {} – revision {}, user {}	{} megosztott projekt – {}. revízió, felhasználó: {}
-Shield	Árnyékolás
 Shield pigtail	Árnyékolás-pigtail
 Shielded	Árnyékolt
 Shielded analogue cables	Árnyékolt analóg kábelek
@@ -2945,7 +2944,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Egyes vezetékeknek nincs hossza: helyezze el a készülékeiket a szekrényelrendezésben, vagy adja meg a mezőhosszt.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Valaki egy helyen, aki egy irányba néz: a lámpatestek káprázását ott értékelik, és nem többé feltételezett üléseknél
 Sort	Rendezés
-Sort by designation	Rendezés megnevezés szerint
 Sort order	Rendezés
 Sort pages by designation	Oldalak rendezése jelölés szerint
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Rendezi az oldalakat a szakaszaikon belül a jelölésük szerint: az oldalfa szintjei és a dokumentumfajták sorrendje (struktúrakezelés)
@@ -3741,7 +3739,6 @@ e.g. light blue	pl. világoskék
 e.g. round(POWER_KW * 2, 1)	pl. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	pl. túl rövid a vezeték, hiányzik a sorkapocs
 empty	üres
-female	hüvely
 from the definition point on page {}	a(z) {} oldal definíciós pontjáról
 from the parts	az alkatrészekből
 from the wire	a vezetékről
@@ -3758,7 +3755,6 @@ kW	kW
 known	ismert
 low side at the rear	alacsony oldal hátul
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	A macOS nem engedi, hogy az OpenECraft lecserélje ezt: {}. Engedélyezze az OpenECraftot a Rendszerbeállítások › Adatvédelem és biztonság › Alkalmazáskezelés alatt, vagy telepítse kézzel a letöltött verziót
-male	tű
 manual	kézi
 max. {} °C	max. {} °C
 may overlap	átfedhetik egymást

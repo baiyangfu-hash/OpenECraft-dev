@@ -146,7 +146,6 @@ Connector	Conector
 Contact image	Espelho de contatos
 Contact voltage UB (V)	Tensão de contato UB (V)
 Contactor	Contator
-Contacts	Contatos
 Contacts bounce when they close	Os contatos repicam ao fechar
 Content	Conteúdo
 Control	Comando
@@ -158,6 +157,7 @@ Copper bars	Barras de cobre
 Core	Veia
 Cores	Veias
 Corner	Canto
+Corner radius	Raio do canto
 Cost of running closer than the segregation distance	Custo de passar mais perto que a distância de segregação
 Count	Quantidade
 Counterpart	Contraparte
@@ -670,8 +670,8 @@ Picture	Imagem
 Pieces	Unidades
 Pin	Pino
 Pin layout: {}	Disposição dos pinos: {}
-Pin side	Lado do pino
 Place	Posição
+Placed	Posicionado
 Placement	Posicionamento
 Placement scheme	Esquema de posicionamento
 Plate on stand-offs	Placa sobre espaçadores
@@ -841,13 +841,13 @@ Segment {} already exists	O segmento {} já existe
 Select	Selecionar
 Select a part in the tree or create a new one.	Selecione uma peça na árvore ou crie uma nova.
 Selection list	Lista de seleção
-Sensor	Sensor
 Sensors, switches, pushbuttons	Sensores, chaves, botões
 Server	Servidor
 Service space	Espaço de serviço
 Settings	Configurações
 Shape	Forma
 Sheets	Folhas
+Shield	Blindagem
 Short-circuit current	Corrente de curto-circuito
 Short-circuit voltage	Tensão de curto-circuito
 Shortest path between the hits of a tool	Caminho mais curto entre os golpes de uma ferramenta
@@ -880,7 +880,6 @@ Site plan	Planta de situação
 Size	Tamanho
 Slot	Ranhura
 Smallest illuminance	Menor iluminância
-Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
 Sort by	Classificar por
 Source	Origem
@@ -939,6 +938,8 @@ Text height in mm	Altura do texto em mm
 Text to find	Texto a localizar
 Texts	Textos
 The PLC plugin is switched off	O plug-in CLP está desativado
+The cable definition line crosses no wire	A linha de definição de cabo não cruza nenhum fio
+The cable definition line has no length	A linha de definição de cabo não tem comprimento
 The change could not be made an undo step and was not made	A alteração não pôde virar uma etapa de desfazer e não foi feita
 The changes are listed as files only: {}	As alterações são listadas apenas como arquivos: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Os comandos na sua ordem: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
@@ -1083,10 +1084,12 @@ Zs max (Ω)	Zs máx (Ω)
 access denied	acesso negado
 approved	aprovado
 bonded	equipotencializado
+female	fêmea
 file or folder not found	arquivo ou pasta não encontrado
 git {} failed: {}	git {} falhou: {}
 landscape	paisagem
 left	para a esquerda
+male	macho
 missing	ausente
 mm	mm
 none	nenhum

@@ -145,6 +145,7 @@ Above the project name	Ovanför projektnamnet
 Accept as checked	Godkänn som kontrollerat
 Accepted messages ({})	Godkända meddelanden ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Godkända meddelanden som inte längre hittas försvinner; de andra meddelandena förblir som de är
+Across flats	Nyckelvidd
 Actuators on the door	Manöverdon i dörren
 Add I/O point texts	Lägg till texter för en I/O-punkt
 Add a command	Lägg till ett kommando
@@ -300,7 +301,6 @@ Ask the AI assistant	Fråga AI-assistenten
 Ask the AI assistant about the selection	Fråga AI-assistenten om markeringen
 Asks before the two devices are joined	Frågar innan de två apparaterna slås ihop
 Aspects of the pages	Sidornas aspekter
-Aspects, identifiers and work areas as a file for other projects	Aspekter, beteckningar och arbetsområden som en fil för andra projekt
 Assembly {}	Byggrupp {}
 Assembly: {}	Byggrupp: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Tilldela förbindelser: välj ledningarna mellan två apparater i schemat › Tilldela kabelstam.
@@ -2261,7 +2261,6 @@ Place text	Placera text
 Place the georeferenced point everything is measured from	Placera den georefererade punkten som allt mäts från
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Placera anläggningens georefererade punkt i situationsplanen; dess koordinater anges i panelen Byggnader, varje punkt mäts sedan från den
 Place {} devices in a row	Placera {} apparater i rad
-Placed	Placerad
 Placed by hand	Placerad manuellt
 Placed by hand; choosing a side places them anew.	Placerade manuellt; att välja en sida placerar dem på nytt.
 Placed here: {}	Placerat här: {}
@@ -2565,6 +2564,7 @@ Reset	Återställ
 Reset all to the defaults	Återställ alla till standardvärdena
 Reset base point	Återställ baspunkt
 Reset pane layout	Återställ panellayout
+Reset text position	Återställ textposition
 Reset the ribbon	Återställ menyfliksområdet
 Reset to automatic placement	Återställ automatisk placering
 Reset to level above	Återställ till nivån ovanför
@@ -2818,7 +2818,6 @@ Shafts	Schakt
 Share of the capacity kept free for later additions	Andel av kapaciteten som hålls ledig för senare tillägg
 Share of the working plane that has it	Den andel av arbetsplanet som har det
 Shared project {} – revision {}, user {}	Delat projekt {} – revision {}, användare {}
-Shield	Skärm
 Shield pigtail	Skärm-pigtail
 Shielded	Skärmad
 Shielded analogue cables	Skärmade analogkablar
@@ -2940,7 +2939,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Vissa ledningar saknar längd: placera deras apparater i skåplayouten eller ange fältlängden.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Någon på en plats som tittar åt ett håll: armaturernas bländning värderas där, och inte längre vid antagna sittplatser
 Sort	Sortering
-Sort by designation	Sortera efter beteckning
 Sort order	Sorteringsordning
 Sort pages by designation	Sortera sidor efter beteckning
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sorterar sidorna inom deras avsnitt efter beteckning: sidträdets nivåer och dokumentslagens ordning (strukturhantering)
@@ -3736,7 +3734,6 @@ e.g. light blue	t.ex. ljusblå
 e.g. round(POWER_KW * 2, 1)	t.ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	t.ex. ledningen för kort, plint saknas
 empty	tom
-female	hona
 from the definition point on page {}	från definitionspunkten på sidan {}
 from the parts	från artiklarna
 from the wire	från ledningen
@@ -3753,7 +3750,6 @@ kW	kW
 known	känd
 low side at the rear	låg sida bak
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS låter inte OpenECraft ersätta {}: tillåt OpenECraft i Systeminställningar › Integritet och säkerhet › Apphantering eller installera den hämtade versionen för hand
-male	hane
 manual	manuell
 max. {} °C	max. {} °C
 may overlap	får överlappa

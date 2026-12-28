@@ -4,7 +4,7 @@
 
 use crate::builtin::common::*;
 use crate::params::{optional, optional_values, param, Args, Kind, Param};
-use crate::{Info, Plugin, Registry};
+use crate::{Ctx, Info, Plugin, Registry};
 use super::properties::not_editable;
 use super::{add_ctx_commands, info, CtxSpec};
 
@@ -21,7 +21,7 @@ use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::store::library_sync::macro_diff;
-use openecraft_core::{cabledef, conndef, device_kinds, flow, graphics, macro_boxes, placement_ops, placing, references, render, representation, routing, symbol_inputs, translation};
+use openecraft_core::{cabledef, conndef, device_kinds, flow, function_gen, graphics, macro_boxes, placement_ops, placing, references, render, representation, routing, symbol_inputs, translation};
 use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -322,6 +322,17 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("function_text", Kind::Str, tr_const!("Function text")),
         ],
         run: |c, a| c.edit(|p| create_unplaced_function(p, a)),
+    },
+    CtxSpec {
+        name: "generate_functions",
+        help: tr_const!("Generates functions of a device from a numbering pattern without placing them; the device is made when it is missing. Each is placed later with place_unplaced_function and stays the same function"),
+        params: &[
+            param("tag", Kind::Str, tr_const!("Device tag")),
+            param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")),
+            param("designations", Kind::Str, tr_const!("Connection point designations separated by commas, divided into functions by the connection points of the symbol; a range at the end goes on: 13,14,23-44 gives four contacts, 1-6 three")),
+            optional("dry_run", Kind::Bool, tr_const!("Only lists the designations, nothing is changed")),
+        ],
+        run: generate_functions,
     },
     CtxSpec {
         name: "delete_unplaced_function",
@@ -1042,8 +1053,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "reset_text",
-        help: tr_const!("Takes a text of a symbol or wire back to its automatic place and settings"),
-        params: &[PAGE, TEXT_OWNER, TEXT_FIELD],
+        help: tr_const!("Takes a text of a symbol or wire back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol"),
+        params: &[PAGE, TEXT_OWNER, optional("field", Kind::Str, tr_const!("Text field as list_text_fields names it; without it the places of the tag, label and cross reference of the symbol"))],
         run: |c, a| on_its_page!(c, a, reset_text),
     },
     CtxSpec {
@@ -1877,6 +1888,18 @@ fn create_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String
     let tag = a.req("tag").trim();
     let id = placement_ops::create_unplaced(prj, tag, a.req("symbol").trim(), &pins, a.str("function_text").unwrap_or_default().trim())?;
     Ok(json!({ "id": id, "tag": tag }))
+}
+
+fn generate_functions(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let (tag, symbol, pattern) = (a.req("tag").trim(), a.req("symbol").trim(), a.req("designations"));
+    if a.flag("dry_run") {
+        return Ok(json!({ "tag": tag, "generated": function_gen::plan(ctx.project(), tag, symbol, pattern)? }));
+    }
+    ctx.edit(|prj| {
+        let made = function_gen::generate(prj, tag, symbol, pattern)?;
+        let (ids, pins): (Vec<u64>, Vec<Vec<String>>) = made.into_iter().unzip();
+        Ok(json!({ "tag": tag, "generated": pins, "ids": ids }))
+    })
 }
 
 fn delete_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -3787,7 +3810,7 @@ fn align_core_labels(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({"applied":applied, "preview":core_label_json(&preview)}))
 }
 
-fn cable_definition_input(prj: &Project, a: &Args) -> Result<(usize, P, P), String> {
+pub(super) fn cable_definition_input(prj: &Project, a: &Args) -> Result<(usize, P, P), String> {
     let i = page_index(prj, a.req("page"))?;
     let pts = raw_points(a, "points");
     let [[x0, y0], [x1, y1]] = pts.as_slice() else {

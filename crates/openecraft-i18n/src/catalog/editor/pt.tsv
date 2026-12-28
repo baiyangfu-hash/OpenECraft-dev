@@ -145,6 +145,7 @@ Above the project name	Acima do nome do projeto
 Accept as checked	Aceitar como verificada
 Accepted messages ({})	Mensagens aceitas ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	As mensagens aceitas que não são mais encontradas desaparecem; as outras mensagens ficam como estão
+Across flats	Entre faces
 Actuators on the door	Atuadores na porta
 Add I/O point texts	Adicionar textos de um ponto de E/S
 Add a command	Adicionar um comando
@@ -300,7 +301,6 @@ Ask the AI assistant	Perguntar ao assistente de IA
 Ask the AI assistant about the selection	Perguntar ao assistente de IA sobre a seleção
 Asks before the two devices are joined	Pergunta antes de unir os dois dispositivos
 Aspects of the pages	Aspectos das páginas
-Aspects, identifiers and work areas as a file for other projects	Aspectos, identificadores e áreas de trabalho como arquivo para outros projetos
 Assembly {}	Conjunto {}
 Assembly: {}	Conjunto: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Atribuir conexões: selecione no esquema elétrico os fios entre dois dispositivos › Atribuir ao chicote.
@@ -2261,7 +2261,6 @@ Place text	Posicionar texto
 Place the georeferenced point everything is measured from	Colocar o ponto georreferenciado a partir do qual tudo é medido
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Colocar o ponto georreferenciado da instalação na planta de situação; suas coordenadas vão para o painel Edifícios e cada ponto é medido a partir dele
 Place {} devices in a row	Posicionar {} aparelhos em fila
-Placed	Posicionado
 Placed by hand	Posicionado manualmente
 Placed by hand; choosing a side places them anew.	Posicionados manualmente; escolher um lado os posiciona de novo.
 Placed here: {}	Posicionado aqui: {}
@@ -2565,6 +2564,7 @@ Reset	Redefinir
 Reset all to the defaults	Redefinir tudo para os padrões
 Reset base point	Redefinir ponto base
 Reset pane layout	Redefinir disposição dos painéis
+Reset text position	Redefinir posição do texto
 Reset the ribbon	Redefinir a faixa de opções
 Reset to automatic placement	Voltar ao posicionamento automático
 Reset to level above	Voltar ao nível acima
@@ -2818,7 +2818,6 @@ Shafts	Shafts
 Share of the capacity kept free for later additions	Parcela da capacidade mantida livre para futuras ampliações
 Share of the working plane that has it	Parcela do plano de trabalho que o atinge
 Shared project {} – revision {}, user {}	Projeto compartilhado {} – revisão {}, usuário {}
-Shield	Blindagem
 Shield pigtail	Rabicho da blindagem
 Shielded	Blindado
 Shielded analogue cables	Cabos analógicos blindados
@@ -2940,7 +2939,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Alguns fios não têm comprimento: posicione seus dispositivos no layout do painel ou defina o comprimento do campo.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Alguém em um local que olha em uma direção: o ofuscamento das luminárias é avaliado ali, e não mais em assentos presumidos
 Sort	Ordenação
-Sort by designation	Classificar por designação
 Sort order	Ordem de classificação
 Sort pages by designation	Ordenar páginas por designação
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Ordena as páginas dentro de suas seções por sua designação: os níveis da árvore de páginas e a ordem dos tipos de documento (gerenciamento de estruturas)
@@ -3736,7 +3734,6 @@ e.g. light blue	ex.: azul-claro
 e.g. round(POWER_KW * 2, 1)	p. ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ex.: fio curto demais, borne ausente
 empty	vazia
-female	fêmea
 from the definition point on page {}	do ponto de definição na página {}
 from the parts	das peças
 from the wire	do fio
@@ -3753,7 +3750,6 @@ kW	kW
 known	conhecida
 low side at the rear	lado baixo atrás
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	O macOS não permite que o OpenECraft substitua {}: permita o OpenECraft em Ajustes do Sistema › Privacidade e Segurança › Gerenciamento de Apps ou instale a versão baixada manualmente
-male	macho
 manual	manual
 max. {} °C	máx. {} °C
 may overlap	podem se sobrepor

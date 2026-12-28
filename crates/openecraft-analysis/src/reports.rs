@@ -1120,6 +1120,7 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
         (tr_const!("External wired"), 2.0),
         (tr_const!("Internal wired"), 2.0),
         (tr_const!("PLC address"), 0.8),
+        (tr_const!("Terminal type"), 0.8),
     ]);
     let columns = t.headers.len();
     let addresses = addresses_by_net(prj, nl);
@@ -1149,7 +1150,8 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
                         let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
                         let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, conns, &strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
                         let address = target.map(|(_, id)| address_at(&addresses, nl, id)).unwrap_or_default();
-                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired, address], target);
+                        let terminal_type = r.terminal.as_ref().map(|t| tr(openecraft_core::strips::terminal_type(prj, &prj.pages[t.page].symbols[t.sym])).to_string()).unwrap_or_default();
+                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired, address, terminal_type], target);
                     }
                 }
                 ElementKind::EndBracket => t.push(accessory(tr("End bracket")), None),
