@@ -475,6 +475,12 @@ hilos hacia los puntos de conexión enfrentados, `add_break_point`, `update_conn
 `list_connection_symbols` (tipo, encaminamiento, vínculos y los hilos de cada uno).
 `autoconnect` admite también los identificadores de símbolos de conexión.
 
+**Conductor a través de un transformador de corriente**: con *El conductor pasa a través* en las propiedades de un transformador de corriente
+(`function.conductor_passes`), el conductor de su primario lo atraviesa de una pieza, como en un transformador toroidal o de barra. La conexión va entonces
+del aparato anterior al posterior, con un número, una longitud y dos extremos de hilo; P1 y P2 solo muestran por dónde pasa. Los potenciales, la corriente
+y la protección pasan como antes. `list_connections` y los formatos de informe nombran los transformadores que atraviesa una conexión (`feedthroughs`), para
+quien cablea según la lista; donde varias conexiones comparten los hilos de una red, no se nombra ninguno. Sin el ajuste, los hilos terminan en P1 y P2.
+
 ## Cortar una sección
 
 *Inicio › Cortar sección* corta la selección conservando sus conexiones: cada hilo que sale de la sección termina en un

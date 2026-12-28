@@ -1259,3 +1259,20 @@ fn a_release_keeps_the_wiring_order_of_its_nets() {
     openecraft_core::revision::create(&mut prj, "C", "2026-12-28", "Kim", "", true);
     assert_eq!(pairs(&prj), pairs(&moved));
 }
+
+/// F06.10: a conductor that starts or stops passing through a current transformer gives the connections of a full computation.
+#[test]
+fn a_conductor_through_a_transformer_reaches_the_connections() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (q, ct, coil) = (k.sym("cb1", 100.0, 60.0, "-Q1", ""), k.sym("ct", 100.0, 100.0, "-T1", ""), k.sym("coil", 100.0, 140.0, "-K1", ""));
+    k.wire_at((q, 1), (ct, 0));
+    k.wire_at((ct, 1), (coil, 0));
+    let mut prj = k.prj;
+    let mut queries = NetQueries::default();
+    assert_same(&prj, &mut queries, "wired to the transformer");
+    for (value, count) in [("true", 1), ("", 2)] {
+        prj.pages[0].symbols.iter_mut().find(|s| s.id == ct).unwrap().values.insert(openecraft_core::functions::CONDUCTOR_PASSES.into(), value.into());
+        assert_same(&prj, &mut queries, value);
+        assert_eq!(legacy(&prj).2.len(), count);
+    }
+}

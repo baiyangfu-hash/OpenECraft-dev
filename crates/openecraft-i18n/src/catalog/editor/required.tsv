@@ -3783,6 +3783,7 @@ Previous page tab	Vorherige Seitenregisterkarte	Onglet de page précédent	Pesta
 Previous pane	Vorheriges Fenster	Panneau précédent	Panel anterior
 Previous tab	Vorherige Registerkarte	Onglet précédent	Pestaña anterior
 Previous wire	Vorheriger Draht	Fil précédent	Cable anterior
+Primary	Primärseite	Primaire	Primario
 Print	Drucken	Imprimer	Imprimir
 Print all pages…	Alle Seiten drucken…	Imprimer toutes les pages…	Imprimir todas las páginas…
 Print current page…	Aktuelle Seite drucken…	Imprimer la page actuelle…	Imprimir la página actual…
@@ -5084,6 +5085,7 @@ The commit was not looked up	Der Commit wurde nicht gesucht	Le commit n'a pas é
 The comparison failed: {}	Der Vergleich ist fehlgeschlagen: {}	La comparaison a échoué : {}	La comparación falló: {}
 The comparison scheme {} is not there any more	Das Vergleichsschema {} gibt es nicht mehr	Le schéma de comparaison {} n'existe plus	El esquema de comparación {} ya no existe
 The comparison was stopped.	Der Vergleich wurde abgebrochen.	La comparaison a été interrompue.	La comparación se detuvo.
+The conductor runs through the current transformer in one piece: the connection goes from the device before it to the device behind it, and no wire ends at P1 and P2	Der Leiter läuft in einem Stück durch den Stromwandler: Die Verbindung geht vom Betriebsmittel davor zum Betriebsmittel dahinter, und an P1 und P2 endet keine Leitung	Le conducteur traverse le transformateur de courant d'un seul tenant : la liaison va de l'appareil placé avant à celui placé après, et aucun fil ne se termine en P1 et P2	El conductor atraviesa el transformador de corriente de una pieza: la conexión va del aparato anterior al posterior, y ningún hilo termina en P1 y P2
 The connection runs from {} to {} now	Die Verbindung läuft jetzt von {} nach {}	La liaison va maintenant de {} à {}	La conexión va ahora de {} a {}
 The connection was removed at the break point	Die Verbindung am Trennpunkt wurde entfernt	La liaison a été retirée au point de coupure	La conexión se eliminó en el punto de corte
 The connections are drawn with the line type and line weight of the layer, and with its colour where they show no wire colour; hiding the layer does not hide them	Die Verbindungen werden mit Linienart und Linienstärke der Ebene gezeichnet und mit ihrer Farbe, wo sie keine Leitungsfarbe zeigen; das Ausblenden der Ebene blendet sie nicht aus	Les liaisons sont dessinées avec le type et l'épaisseur de ligne du calque, et avec sa couleur là où elles ne montrent pas de couleur de fil ; masquer le calque ne les masque pas	Las conexiones se dibujan con el tipo y el grosor de línea de la capa, y con su color donde no muestran un color de hilo; ocultar la capa no las oculta
