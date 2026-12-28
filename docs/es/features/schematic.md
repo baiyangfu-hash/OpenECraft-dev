@@ -363,7 +363,9 @@ cruzadas a la izquierda, disponen los contactos en vertical uno junto a otro, su
 referencias de los contactos que abren, reducen los textos, ocultan la primera o la segunda
 designación y omiten los contactos no colocados. *Referencia cruzada propia* escribe el lugar
 del propio símbolo encima de la imagen; los números y los tipos de los dos primeros artículos del
-dispositivo pueden estar encima o debajo, y la imagen les hace sitio. *Imagen de contactos con ajustes propios* en
+dispositivo pueden estar encima o debajo, y la imagen les hace sitio. La imagen puede girarse 90, 180 o 270 grados; sus textos siguen siendo
+legibles desde abajo o desde la derecha. Una cruz o una tabla puede tener una anchura y una altura
+mínimas; 0 las ajusta a sus entradas. *Imagen de contactos con ajustes propios* en
 *Colocación de propiedades* da a un dispositivo su propia forma y opciones, que prevalecen
 sobre las del proyecto; *Sin imagen de contactos* como posición lista sus contactos como
 referencias cruzadas junto a su identificador, y cualquier otra posición dibuja una aunque el

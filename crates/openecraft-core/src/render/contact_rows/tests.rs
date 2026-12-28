@@ -256,3 +256,72 @@ fn at_the_bottom_of_the_page_the_lines_stay_on_it_and_by_hand_the_contacts_stay_
     prj.pages[0].symbols[0].contact_image_offset = Some(p(20.0, 10.0));
     assert_eq!(image(&prj).origin, p(220.0, 110.0));
 }
+
+/// Roadmap F07.6: every form turns as a whole, begins where it would unturned and keeps its texts readable.
+#[test]
+fn a_turned_image_stays_in_its_place_with_readable_texts() {
+    for form in ContactImageForm::ALL {
+        let with = |rotation: u16| {
+            let mut prj = contactor_with_parts(|o| (o.own_reference, o.rotation) = (true, rotation));
+            prj.xref.contact_image_form = form;
+            prj
+        };
+        let (plain, area) = (drawn(&with(0)), image(&with(0)).bounds());
+        for rotation in [90, 180, 270] {
+            let prj = with(rotation);
+            let (d, turned) = (drawn(&prj), image(&prj).bounds());
+            let what = format!("{form:?} {rotation}: {turned:?} {area:?}");
+            // Right of the wire at 200, a little nearer where a text is wider than estimated.
+            assert!(turned.min.x > 200.5 && turned.min.x < area.min.x + 0.01 && (turned.min.y - area.min.y).abs() < 0.01, "{what}");
+            let (w, h) = if rotation == 180 { (area.width(), area.height()) } else { (area.height(), area.width()) };
+            assert!(turned.width() >= w - 0.01 && turned.height() >= h - 0.01, "{what}");
+            assert_eq!((d.words().len(), d.lines.len(), &d.links), (plain.words().len(), plain.lines.len(), &plain.links), "{what}");
+            assert!(d.texts.iter().all(|t| turned.expand(0.01).contains(t.0) && t.2.angle == if rotation == 180 { 0.0 } else { 90.0 }), "{what}");
+        }
+        // By hand the origin stays where it was put.
+        let mut prj = with(90);
+        prj.pages[0].symbols[0].contact_image_offset = Some(p(20.0, 10.0));
+        assert_eq!(image(&prj).origin, p(220.0, 110.0));
+    }
+}
+
+#[test]
+fn the_texts_of_a_turned_image_end_within_its_area() {
+    let mut prj = contactor(|o| o.rotation = 90);
+    prj.pages[0].symbols[2].pins = vec!["WWWWWW".into(), "MMMMMM".into()];
+    let (d, area) = (drawn(&prj), image(&prj).bounds());
+    for (at, text, style) in &d.texts {
+        // Read from below: a text anchored at its left end runs up from there.
+        let w = crate::text::drawn_width(text, style.size, false);
+        let (up, down) = match style.h {
+            Anchor::Left => (w, 0.0),
+            Anchor::Center => (w / 2.0, w / 2.0),
+            Anchor::Right => (0.0, w),
+        };
+        assert!(at.y - up >= area.min.y - 0.01 && at.y + down <= area.max.y + 0.01, "{text}: {at:?} {w} {area:?}");
+    }
+}
+
+#[test]
+fn a_turned_image_at_the_bottom_stays_on_the_page() {
+    let mut prj = contactor(|o| o.rotation = 90);
+    prj.xref.contact_image_place = ContactImagePlace::PageBottom;
+    assert!(image(&prj).bounds().max.y <= crate::frame::of_page(&prj, 0).area().max.y);
+}
+
+#[test]
+fn a_cross_and_a_table_are_at_least_as_large_as_set() {
+    for form in [ContactImageForm::Cross, ContactImageForm::Table] {
+        let size = |width: f32, height: f32| {
+            let mut prj = contactor(|o| (o.table_width, o.table_height) = (width, height));
+            prj.xref.contact_image_form = form;
+            image(&prj).bounds()
+        };
+        let fitted = size(0.0, 0.0);
+        let large = size(60.0, 40.0);
+        assert!((large.width() - 60.0).abs() < 0.01 && (large.height() - 40.0).abs() < 0.01, "{form:?}: {large:?}");
+        // Smaller than its entries it is as large as they need.
+        let small = size(1.0, 1.0);
+        assert!((small.width() - fitted.width()).abs() < 0.01 && (small.height() - fitted.height()).abs() < 0.01, "{form:?}: {small:?}");
+    }
+}

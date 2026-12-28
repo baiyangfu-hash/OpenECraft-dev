@@ -323,7 +323,9 @@ references on the left, arrange the contacts vertically side by side, underline 
 references of the contacts that open, make the texts smaller, hide the first or second
 designation and leave out the contacts that are not placed. *Own cross reference* writes the
 place of the symbol itself above the image; the numbers and types of the first two parts of the
-device can stand above or below it, and the image makes room for them. *Contact image with settings of
+device can stand above or below it, and the image makes room for them. The image can be turned by 90, 180 or 270 degrees; its texts
+stay readable from below or from the right. A cross or table can have a least width and height;
+0 fits it to its entries. *Contact image with settings of
 its own* in *Property placement* gives one device its own form and options, which win over
 those of the project; *No contact image* as its place lists its contacts as cross references
 beside its tag instead, and any other place draws one although the project draws none. A

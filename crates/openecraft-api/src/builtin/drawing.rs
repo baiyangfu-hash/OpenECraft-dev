@@ -529,6 +529,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional_values("second_part", tr_const!("Where the number of the second part of the device stands at the image"), &ContactImageLine::KEYS),
             optional_values("first_type", tr_const!("Where the type of the first part of the device stands at the image"), &ContactImageLine::KEYS),
             optional_values("second_type", tr_const!("Where the type of the second part of the device stands at the image"), &ContactImageLine::KEYS),
+            optional("rotation", Kind::Int, tr_const!("Turns the image counter-clockwise by 0, 90, 180 or 270 degrees; its texts stay readable from below or from the right")),
+            optional("table_width", Kind::Num, tr_const!("Width a cross or table has at least, in mm (0: as its entries need)")),
+            optional("table_height", Kind::Num, tr_const!("Height a cross or table has at least, in mm (0: as its entries need)")),
             optional("main_heading", Kind::Str, tr_const!("Heading of the main contacts in a table (empty: the contact itself)")),
             optional("no_heading", Kind::Str, tr_const!("Heading of the normally open contacts in a table (empty: the contact itself)")),
             optional("nc_heading", Kind::Str, tr_const!("Heading of the normally closed contacts in a table (empty: the contact itself)")),
@@ -2790,6 +2793,16 @@ fn set_contact_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
             *field(&mut style.options) = ContactImageLine::from_code(v).ok_or_else(|| unknown(v))?;
         }
     }
+    if let Some(degrees) = a.int("rotation") {
+        style.options.rotation = ContactImageOptions::ROTATIONS.into_iter().find(|r| i64::from(*r) == degrees).ok_or_else(|| crate::coded(crate::ErrorKind::OutOfRange, tr("The contact image turns by 0, 90, 180 or 270 degrees").to_string()))?;
+    }
+    let max = ContactImageOptions::MAX_TABLE;
+    if let Some(width) = num_in(a, "table_width", 0.0, max)? {
+        style.options.table_width = width;
+    }
+    if let Some(height) = num_in(a, "table_height", 0.0, max)? {
+        style.options.table_height = height;
+    }
     for (name, field) in ContactImageOptions::HEADINGS {
         if let Some(text) = a.str(name) {
             *field(&mut style.options) = text.trim().to_string();
@@ -2821,6 +2834,9 @@ fn set_contact_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
     for (name, field) in ContactImageOptions::LINES {
         shown[name] = field(&mut style.options).code().into();
     }
+    shown["rotation"] = style.options.rotation.into();
+    shown["table_width"] = style.options.table_width.into();
+    shown["table_height"] = style.options.table_height.into();
     for (name, field) in ContactImageOptions::HEADINGS {
         shown[name] = field(&mut style.options).as_str().into();
     }

@@ -4217,6 +4217,11 @@ fn the_lines_of_a_contact_image_are_set_for_the_project_or_a_device() {
     let project = run(&mut s, "set_contact_image", json!({})).unwrap();
     assert_eq!(project["first_part"], "above");
     assert!(run(&mut s, "set_contact_image", json!({ "second_type": "beside" })).is_err());
+    let turned = run(&mut s, "set_contact_image", json!({ "form": "table", "rotation": 90, "table_width": 40, "table_height": 25.5 })).unwrap();
+    assert_eq!((turned["rotation"].as_i64(), turned["table_width"].as_f64(), turned["table_height"].as_f64()), (Some(90), Some(40.0), Some(25.5)));
+    for bad in [json!({ "rotation": 45 }), json!({ "table_width": -1 }), json!({ "table_height": 501 })] {
+        assert!(run(&mut s, "set_contact_image", bad).is_err());
+    }
 }
 
 /// F06.13: a net is wired in the order given, one after the other or all from the first, but for a T-junction, which wins;

@@ -86,6 +86,7 @@ pub use item_labels::{item_labels, ItemLabelKind, PlacedItemLabel};
 
 mod contact_cross;
 mod contact_lines;
+mod contact_turn;
 mod contact_rows;
 mod contact_table;
 pub use contact_rows::contact_image_origin;
@@ -2278,8 +2279,13 @@ impl ContactImage {
         self.origin + self.shift + contact_rows::step(self) * i as f32
     }
 
-    /// Area of the contact image with its lines (to pick and drag it).
+    /// Area of the contact image with its lines, as it is turned (to pick and drag it).
     pub fn bounds(&self) -> R {
+        contact_turn::turned(self.unturned(), self.origin + self.shift, self.style.options.quarters())
+    }
+
+    /// Area of the contact image with its lines before it is turned.
+    fn unturned(&self) -> R {
         self.lines.around(self.area(), self.size)
     }
 
@@ -2288,7 +2294,7 @@ impl ContactImage {
         let origin = self.origin + self.shift;
         match self.style.form {
             ContactImageForm::Mirror => contact_rows::bounds(self),
-            ContactImageForm::Cross => contact_cross::Cross::of(&self.rows, self.size).bounds(origin),
+            ContactImageForm::Cross => contact_cross::Cross::of(&self.rows, &self.style.options, self.size).bounds(origin),
             ContactImageForm::Table => contact_table::Table::of(&self.rows, &self.style.options, self.size).bounds(origin),
         }
     }
@@ -2318,7 +2324,7 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
     let origin = match (s.contact_image_offset, style.form) {
         (Some(o), _) => s.pos + o,
         (None, ContactImageForm::Mirror) => contact_image_origin(prj, page_i, def, s, &rows, &style.options),
-        (None, ContactImageForm::Cross) => contact_cross::origin(prj, page_i, def, s, &rows),
+        (None, ContactImageForm::Cross) => contact_cross::origin(prj, page_i, def, s, &rows, &style.options),
         (None, ContactImageForm::Table) => contact_table::origin(prj, page_i, def, s, &rows, &style.options),
     };
     let at = s.contact_text.as_ref();
@@ -2333,8 +2339,11 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
         image.origin.y += if at_bottom { -below } else { above };
         // Right of the wires of an upright symbol, also with a line wider than the contacts.
         if !at_bottom && s.rot.is_multiple_of(2) {
-            image.origin.x += image.area().min.x - image.bounds().min.x;
+            image.origin.x += image.area().min.x - image.unturned().min.x;
         }
+        // Turned it begins, or at the bottom of the page ends, where it would unturned.
+        let (plain, turned) = (image.unturned(), image.bounds());
+        image.origin = image.origin + p(plain.min.x - turned.min.x, if at_bottom { plain.max.y - turned.max.y } else { plain.min.y - turned.min.y });
     }
     Some(image)
 }
