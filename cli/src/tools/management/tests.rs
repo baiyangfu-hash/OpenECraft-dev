@@ -1197,7 +1197,7 @@ fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
     json["pages"][1]["symbols"][0]["pos"]["x"] = Value::Null;
     std::fs::write(dir.join("Plant.oec"), json.to_string()).unwrap();
     let mut s = new_session();
-    let e = run(&mut s, "open_project", json!({ "path": file("Plant.oec") })).unwrap_err();
+    let e = run(&mut s, "open_project", json!({ "path": file("Plant.oec"), "discard": true })).unwrap_err();
     assert!(e.contains("pages[1].symbols[0].pos.x") || e.contains("electrical.supply.voltage"), "{e}");
     let listed = run(&mut s, "rescue_project", json!({ "path": file("Plant.oec") })).unwrap();
     let needs: Vec<&str> = listed["numbers"].as_array().unwrap().iter().filter(|n| n["needs_value"] == true).map(|n| n["field"].as_str().unwrap()).collect();
@@ -1209,7 +1209,7 @@ fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
     s.origin = openecraft_core::engine::Origin::Mcp;
     let done = run(&mut s, "rescue_project", json!({ "path": file("Plant.oec"), "output": file("Copy.oec"), "values": { "electrical.supply.voltage": 400 } })).unwrap();
     assert!(done["replaced"].as_array().unwrap().iter().any(|line| line.as_str().unwrap().contains("400, entered by MCP")), "{done}");
-    run(&mut s, "open_project", json!({ "path": file("Copy.oec") })).unwrap();
+    run(&mut s, "open_project", json!({ "path": file("Copy.oec"), "discard": true })).unwrap();
     assert!(s.project().unwrap().info.properties["Replaced values"].contains("entered by MCP"));
     assert!(run(&mut s, "rescue_project", json!({})).is_err(), "nothing to rescue");
     // One that opens with a number too large for its field, whose save is refused.
@@ -1217,7 +1217,7 @@ fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
     let line = openecraft_core::parts::Prim2d::Line { a: [0.0; 2], b: [1.0, 77.125] };
     odd.parts[0].model_2d = Some(openecraft_core::parts::Shared::new(openecraft_core::parts::Model2d { prims: vec![line], ..Default::default() }));
     std::fs::write(dir.join("Odd.oec"), odd.to_json().replace("77.125", "1e39")).unwrap();
-    let opened = run(&mut s, "open_project", json!({ "path": file("Odd.oec") })).unwrap();
+    let opened = run(&mut s, "open_project", json!({ "path": file("Odd.oec"), "discard": true })).unwrap();
     assert!(opened.to_string().contains("model_2d.prims[0].b[1]"), "{opened}");
     let e = run(&mut s, "save_project", json!({ "path": file("Other.oec") })).unwrap_err();
     assert!(e.contains("model_2d.prims[0].b[1]") && e.contains("rescue_project") && !dir.join("Other.oec").exists(), "{e}");
