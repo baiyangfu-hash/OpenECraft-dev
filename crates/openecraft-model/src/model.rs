@@ -197,6 +197,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// before would drop on a save, as they would the definition of a plug ([`plugs::PlugData::definition`]) and the pins a
 /// part is on ([`crate::parts::PartRef::pins`], roadmap F08.15). A page can have break points ([`JunctionKind::Break`], roadmap F06.1), a kind the
 /// builds before cannot read.
+/// A symbol can be retired ([`symlib::UserSymbol::retired`], F05.4), left out when it is not.
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 /// The parts can have position numbers of the bill of materials ([`Project::bill_numbers`], roadmap F13.13), which the
 /// builds before would drop on a save.

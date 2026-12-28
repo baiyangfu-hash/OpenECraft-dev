@@ -851,6 +851,12 @@ Las variantes dibujadas son la entrada de texto `variant` con las letras `A` a `
 tienen la condición `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una;
 `user:lamp?variant=B` la coloca.
+
+Un símbolo de usuario con `retired` (omitido cuando es false) ya no se ofrece: `retire_symbol_definition` (`symbol`,
+`retired`, por defecto true) lo establece, `list_symbols` lo omite salvo que `query` sea exactamente su clave o nombre y
+entonces lo marca `retired`, y `list_symbol_replacements` lo omite igual que los símbolos con más puntos de conexión que los
+colocados. Todos los comandos siguen aceptando su clave. `same_category` en `list_symbol_replacements` indica los símbolos
+de la misma categoría de función.
 La propiedad de página `page.explicit_wire_junctions` hace que los cruces de un extremo con
 el interior de un hilo no conduzcan salvo que un nodo de conexión los una, y los puertos de
 dispositivo conectan solo con extremos de hilo dibujados. Las fijaciones internas de

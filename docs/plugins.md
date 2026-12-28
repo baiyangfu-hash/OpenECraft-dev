@@ -826,6 +826,11 @@ reports missing and wrong values and conditions that do not work.
 Drawn variants are the text input `variant` with the letters `A` to `H`; their elements have the
 condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`, `mirror`)
 copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one; `user:lamp?variant=B` places it.
+
+A user symbol with `retired` (left out when false) is no longer offered: `retire_symbol_definition` (`symbol`, `retired`,
+default true) sets it, `list_symbols` leaves it out unless `query` is its exact key or name and then marks it `retired`, and
+`list_symbol_replacements` leaves it out like the symbols with more connection points than the placed ones. Every command
+still takes its key. `same_category` in `list_symbol_replacements` tells the symbols of the same function category.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side

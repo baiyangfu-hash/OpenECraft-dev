@@ -853,6 +853,12 @@ Gezeichnete Varianten sind die Texteingabe `variant` mit den Buchstaben `A` bis 
 haben die Bedingung `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine;
 `user:lamp?variant=B` platziert sie.
+
+Ein Benutzersymbol mit `retired` (weggelassen, wenn false) wird nicht mehr angeboten: `retire_symbol_definition` (`symbol`,
+`retired`, Standard true) setzt es, `list_symbols` lässt es weg, außer `query` ist genau sein Schlüssel oder Name, und
+kennzeichnet es dann mit `retired`, und `list_symbol_replacements` lässt es weg wie die Symbole mit mehr Anschlüssen als die
+platzierten. Jeder Befehl nimmt seinen Schlüssel weiterhin an. `same_category` in `list_symbol_replacements` nennt die
+Symbole der gleichen Funktionskategorie.
 Die Seiteneigenschaft `page.explicit_wire_junctions` macht Kreuzungen von Endpunkt zu
 Leiterinnerem nichtleitend, sofern kein Verbindungsknoten sie verbindet, und Anschlüsse
 von Betriebsmitteln verbinden nur mit gezeichneten Leiterendpunkten. Interne

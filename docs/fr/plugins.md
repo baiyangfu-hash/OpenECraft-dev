@@ -858,6 +858,12 @@ Les variantes dessinées sont l'entrée de texte `variant` avec les lettres `A` 
 ont la condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) en copie une, `remove_symbol_variant` (`symbol`, `variant`) en supprime une ;
 `user:lamp?variant=B` la place.
+
+Un symbole utilisateur avec `retired` (omis lorsqu'il est false) n'est plus proposé : `retire_symbol_definition` (`symbol`,
+`retired`, par défaut true) le définit, `list_symbols` l'omet sauf si `query` est exactement sa clé ou son nom et le marque
+alors `retired`, et `list_symbol_replacements` l'omet comme les symboles ayant plus de points de connexion que les symboles
+placés. Chaque commande accepte toujours sa clé. `same_category` dans `list_symbol_replacements` indique les symboles de la
+même catégorie de fonction.
 La propriété de page `page.explicit_wire_junctions` rend non conducteurs les croisements
 d'une extrémité avec l'intérieur d'un fil, sauf si une jonction les relie, et les ports
 d'appareil ne se connectent qu'aux extrémités de fil dessinées. Les rattachements internes
