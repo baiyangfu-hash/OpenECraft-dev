@@ -595,6 +595,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("function_texts", &["frame", "functions", "model", "properties", "representation"]),
     ("tag_form", &["model", "ops", "placement_ops", "properties", "strips", "structure", "symbols", "tag_parts"]),
     ("tag_syntax", &["issue", "model", "properties", "tag_parts"]),
+    // what the planning tree and the compressing of a project share (roadmap 3.23)
+    ("planning", &["model", "structure"]),
     ("potentials", &["functions", "model", "netlist", "units", "wirenum"]),
     ("tracking", &["functions", "model", "netlist", "parts", "potentials", "symbols"]),
     ("functions", &["model", "parts", "properties", "props", "symbols", "symlib"]),
@@ -729,7 +731,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "placements", "plc", "representation", "symbols"]),
     ("checks", &["issue", "model", "options"]),
     ("collected_files", &["document", "fsys", "model", "properties"]),
-    ("maintenance", &["checks", "issue", "model", "parts", "properties", "props", "structure", "translation"]),
+    ("maintenance", &["checks", "issue", "model", "parts", "planning", "properties", "props", "structure", "translation"]),
     // property_gallery: a plugin adds premade properties (#1813)
     ("ext", &["analysis", "charset", "engine", "interchange", "issue", "model", "options", "params", "property_gallery", "report_queries", "simulation", "table"]),
     // the issues of an analysis are an area a report can declare (`Area::Issues`, roadmap 2.4 E3);
@@ -748,7 +750,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("settings_scheme", &["graphics", "model", "settings"]),
     ("macro_boxes", &["engine", "geom", "graphics", "issue", "line", "macro_class", "macros", "model", "netlist", "ops", "placements", "properties", "routing", "symbol_inputs", "symbols", "symlib"]),
     ("device_boxes", &["geom", "model", "ops", "structure", "symbols"]),
-    ("preplanning", &["index", "issue", "macro_class", "macros", "model", "structure"]),
+    ("preplanning", &["index", "issue", "macro_class", "macros", "model", "planning", "structure"]),
     ("dxf", &["analysis", "dxf_geometry", "dxf_header", "frame", "geom", "graphics", "model", "ref_drawing", "render", "symbols", "text", "text_height"]),
     ("dxf_import", &["dxf", "dxf_geometry", "frame", "geom", "interchange", "model", "ops", "settings", "structure", "symbols", "symlib", "text"]),
     ("ref_drawing", &["document", "dxf_geometry", "frame", "geom", "model", "symbols", "zip"]),
