@@ -70,7 +70,7 @@ pub fn keep_order(prj: &mut Project, list: &[Pin]) {
 
 /// The plug coupled with `plug` both ways, whose pins mate with those of the same designation.
 pub fn mating(prj: &Project, plug: &str) -> Option<String> {
-    mate(&coupled(prj), plug).map(str::to_string)
+    mating_plug(prj, plug)
 }
 
 /// Pin designations in plug order (each once).

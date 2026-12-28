@@ -201,7 +201,7 @@ pub fn insert_around(prj: &mut Project, enc: usize, id: u64, m: &PanelMacro) -> 
     }
     rest.face = main.face;
     let group = prj.new_id();
-    prj.layout.enclosures[enc].groups.push(ItemGroup { id: group, name: m.name.clone(), source: String::new() });
+    prj.layout.enclosures[enc].groups.push(ItemGroup { id: group, name: m.name.clone(), source: String::new(), handle: None });
     let ids = fill(prj, enc, &rest, placed.face, P { x: placed.x - main.x, y: placed.y - main.y }, group, &[]);
     for it in &mut prj.layout.enclosures[enc].items {
         if it.id == id {

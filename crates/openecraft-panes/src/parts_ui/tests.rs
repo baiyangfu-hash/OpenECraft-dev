@@ -223,6 +223,7 @@ fn the_comparison_takes_only_what_is_listed_and_ticked() {
     assert_eq!((a.description.as_str(), a.current.as_str(), a.note.as_str()), ("Mine", "16 A", ""));
 }
 
+#[test]
 fn the_tree_marks_the_parts_of_the_project_with_findings() {
     use openecraft_core::issue::Severity;
     let part = |number: &str| Part { number: number.into(), group: "Relays, contactors".into(), ..Default::default() };

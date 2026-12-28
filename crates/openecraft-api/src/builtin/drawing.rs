@@ -1542,6 +1542,7 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
 
 fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = openecraft_core::parts::search::Query::parse(a.str("query").unwrap_or_default());
+    let exact = a.str("query").unwrap_or_default().to_lowercase();
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
     let own = prj.own_symbols();
     let function_texts: std::collections::HashMap<&str, &str> = own.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
@@ -1557,7 +1558,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
         .chain(user)
         .filter(|d| query.matches(|t| [d.key, d.name].iter().any(|s| s.to_lowercase().contains(&t.text.to_lowercase()))))
         .filter(|d| category.as_ref().is_none_or(|c| snake(d.category) == *c))
-        .filter(|d| !retired.contains(d.key) || query == d.key.to_lowercase() || query == d.name.to_lowercase())
+        .filter(|d| !retired.contains(d.key) || [d.key, d.name].iter().any(|t| t.to_lowercase() == exact))
         .map(|d| {
             let pins: Vec<Value> = d.pins.iter().map(|pd| json!({ "pin": pd.label, "x": pd.pos.x, "y": pd.pos.y })).collect();
             let mut v = json!({

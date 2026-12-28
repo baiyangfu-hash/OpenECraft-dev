@@ -4713,7 +4713,7 @@ fn functions_placed_in_sequence_follow_each_other_and_a_drop_between_leaves_them
     for n in 0..3 {
         let Tool::Place(key) = ed.tool.clone() else { panic!("{n} are placed, the tool ended") };
         let mut out = CanvasOutput::default();
-        ed.place_at(&mut prj, page, key, p(40.0 + 20.0 * n as f32, 200.0), &mut out);
+        ed.place_at(&mut prj, page, key, &[p(40.0 + 20.0 * n as f32, 200.0)], &mut out);
         placed.push(out.placed.unwrap());
         if n == 0 {
             // A symbol dropped in between is no part of the sequence.
