@@ -1,4 +1,4 @@
-//! The keys of the symbols made of the blocks of a DXF or DWG drawing. Up to version 0.1.7 the import
+//! The keys of the symbols made of the blocks of a DXF or DWG drawing. Up to version 0.1.8 the import
 //! left out the prefix of user symbols (`dxf_demo`, #2156), without which nothing finds a symbol again:
 //! [`Project::repair_dxf_keys`] gives those of older files, and all that names them, their key of today.
 
