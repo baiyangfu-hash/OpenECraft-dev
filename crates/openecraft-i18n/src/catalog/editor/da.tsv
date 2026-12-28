@@ -3089,9 +3089,9 @@ Takes the point out of the route	Fjerner punktet fra vejen
 Takes the rights of the role away, whatever other grants give	Fratager rollens rettigheder, uanset hvad andre tildelinger giver
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Vælger vejen med den laveste vægt: dens længde i gittertrin, 1,2 pr. knæk og 1,5 pr. krydset ledning. Fra: ledningerne strækkes og beholder deres hjørner.
 Takes the year of weather out of the project	Fjerner vejråret fra projektet
-Target folder	Målmappe
 Tap drill only	Kun kernehul
 Tapped holes	Gevindhuller
+Target folder	Målmappe
 Target languages	Målsprog
 Target: {}	Mål: {}
 Task area on it	Synsopgaveområde på det

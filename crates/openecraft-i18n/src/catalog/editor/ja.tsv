@@ -2996,9 +2996,9 @@ Takes the point out of the route	経路から点を取り除きます
 Takes the rights of the role away, whatever other grants give	他の付与内容にかかわらず、ロールの権限を取り消します
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	重みが最小の経路を選びます: グリッド単位の長さ、曲がりごとに 1.2、交差する配線ごとに 1.5。オフ: 配線は伸びて角を保ちます。
 Takes the year of weather out of the project	プロジェクトから年間気象を取り除きます
-Target folder	送信先フォルダ
 Tap drill only	下穴のみ
 Tapped holes	ねじ穴
+Target folder	送信先フォルダ
 Target languages	ターゲット言語
 Target: {}	送信先: {}
 Task area on it	その上の作業領域

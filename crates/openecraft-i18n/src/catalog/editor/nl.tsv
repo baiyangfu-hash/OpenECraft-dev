@@ -3089,9 +3089,9 @@ Takes the point out of the route	Haalt het punt uit de route
 Takes the rights of the role away, whatever other grants give	Ontneemt de rechten van de rol, ongeacht wat andere toekenningen geven
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Neemt de weg met het laagste gewicht: de lengte in rasterstappen, 1,2 per bocht en 1,5 per gekruiste draad. Uit: de draden rekken op en houden hun hoeken.
 Takes the year of weather out of the project	Haalt het weerjaar uit het project
-Target folder	Doelmap
 Tap drill only	Alleen kerngat
 Tapped holes	Tapgaten
+Target folder	Doelmap
 Target languages	Doeltalen
 Target: {}	Doel: {}
 Task area on it	Taakgebied erop

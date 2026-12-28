@@ -2990,9 +2990,9 @@ Takes the point out of the route	将点从路线中移除
 Takes the rights of the role away, whatever other grants give	收回该角色的权限，不论其他授权如何
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	采用权重最小的路径：以栅格步数计的长度，每个弯折 1.2，每跨过一根导线 1.5。关闭：导线拉伸并保留其拐角。
 Takes the year of weather out of the project	将气象年从项目中移除
-Target folder	目标文件夹
 Tap drill only	仅底孔
 Tapped holes	螺纹孔
+Target folder	目标文件夹
 Target languages	目标语言
 Target: {}	目标：{}
 Task area on it	其上的任务区

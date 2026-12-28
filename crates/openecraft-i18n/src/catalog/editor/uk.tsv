@@ -3088,9 +3088,9 @@ Takes the point out of the route	Вилучає точку зі шляху
 Takes the rights of the role away, whatever other grants give	Позбавляє прав ролі незалежно від того, що надають інші призначення
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Обирає шлях із найменшою вагою: його довжина в кроках сітки, 1,2 за згин і 1,5 за перетнутий провід. Вимк.: проводи розтягуються та зберігають свої кути.
 Takes the year of weather out of the project	Вилучає рік погоди з проєкту
-Target folder	Цільова папка
 Tap drill only	Лише отвір під різьбу
 Tapped holes	Різьбові отвори
+Target folder	Цільова папка
 Target languages	Цільові мови
 Target: {}	Ціль: {}
 Task area on it	Зона зорової задачі на ньому

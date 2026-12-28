@@ -3103,9 +3103,9 @@ Takes the point out of the route	Noktayı yoldan çıkarır
 Takes the rights of the role away, whatever other grants give	Diğer atamalar ne verirse versin rolün haklarını geri alır
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	En düşük ağırlıklı yolu seçer: ızgara adımı cinsinden uzunluğu, büküm başına 1,2 ve kesişilen tel başına 1,5. Kapalı: teller uzar ve köşelerini korur.
 Takes the year of weather out of the project	Hava durumu yılını projeden çıkarır
-Target folder	Hedef klasör
 Tap drill only	Yalnızca diş deliği
 Tapped holes	Dişli delikler
+Target folder	Hedef klasör
 Target languages	Hedef diller
 Target: {}	Hedef: {}
 Task area on it	Üzerinde görev alanı

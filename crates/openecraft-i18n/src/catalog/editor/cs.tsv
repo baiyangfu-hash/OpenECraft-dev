@@ -3089,9 +3089,9 @@ Takes the point out of the route	Odebere bod z cesty
 Takes the rights of the role away, whatever other grants give	Odebere práva role bez ohledu na to, co dávají jiná přidělení
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Zvolí cestu s nejmenší váhou: její délka v krocích mřížky, 1,2 za ohyb a 1,5 za křížený vodič. Vypnuto: vodiče se natáhnou a ponechají si rohy.
 Takes the year of weather out of the project	Odebere meteorologický rok z projektu
-Target folder	Cílová složka
 Tap drill only	Jen otvor pro závit
 Tapped holes	Závitové otvory
+Target folder	Cílová složka
 Target languages	Cílové jazyky
 Target: {}	Cíl: {}
 Task area on it	Oblast zrakového úkolu na něm

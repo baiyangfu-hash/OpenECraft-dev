@@ -3094,9 +3094,9 @@ Takes the point out of the route	Kiveszi a pontot az útvonalból
 Takes the rights of the role away, whatever other grants give	Visszavonja a szerepkör jogosultságait, függetlenül attól, hogy más hozzárendelések mit adnak
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	A legkisebb súlyú utat választja: hossza rácslépésekben, töréspontonként 1,2 és keresztezett vezetékenként 1,5. Ki: a vezetékek megnyúlnak, és megtartják a sarkaikat.
 Takes the year of weather out of the project	Kiveszi az időjárási évet a projektből
-Target folder	Célmappa
 Tap drill only	Csak magfurat
 Tapped holes	Menetes furatok
+Target folder	Célmappa
 Target languages	Célnyelvek
 Target: {}	Cél: {}
 Task area on it	Látási feladat területe rajta

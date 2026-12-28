@@ -3089,9 +3089,9 @@ Takes the point out of the route	Remove o ponto da rota
 Takes the rights of the role away, whatever other grants give	Retira os direitos da função, independentemente do que outras concessões deem
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Usa o caminho de menor peso: seu comprimento em passos de grade, 1,2 por curva e 1,5 por fio cruzado. Desligado: os fios se esticam e mantêm seus cantos.
 Takes the year of weather out of the project	Remove o ano de clima do projeto
-Target folder	Pasta de destino
 Tap drill only	Somente furo para rosca
 Tapped holes	Furos roscados
+Target folder	Pasta de destino
 Target languages	Idiomas de destino
 Target: {}	Destino: {}
 Task area on it	Área de tarefa sobre ela

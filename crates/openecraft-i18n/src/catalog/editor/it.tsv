@@ -3089,9 +3089,9 @@ Takes the point out of the route	Rimuove il punto dal percorso
 Takes the rights of the role away, whatever other grants give	Revoca i diritti del ruolo, indipendentemente da quanto concesso da altre assegnazioni
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Prende il percorso di peso minimo: la sua lunghezza in passi di griglia, 1,2 per curva e 1,5 per filo incrociato. Disattivato: i fili si allungano e mantengono i loro angoli.
 Takes the year of weather out of the project	Rimuove l'anno meteorologico dal progetto
-Target folder	Cartella di destinazione
 Tap drill only	Solo preforo
 Tapped holes	Fori filettati
+Target folder	Cartella di destinazione
 Target languages	Lingue di destinazione
 Target: {}	Destinazione: {}
 Task area on it	Area del compito visivo su di esso

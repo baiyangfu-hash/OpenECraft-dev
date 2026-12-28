@@ -3090,9 +3090,9 @@ Takes the point out of the route	Usuwa punkt z drogi
 Takes the rights of the role away, whatever other grants give	Odbiera uprawnienia roli niezależnie od tego, co dają inne przydziały
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Wybiera drogę o najmniejszej wadze: jej długość w krokach siatki, 1,2 za załamanie i 1,5 za skrzyżowany przewód. Wyłączone: przewody się rozciągają i zachowują narożniki.
 Takes the year of weather out of the project	Usuwa rok pogodowy z projektu
-Target folder	Folder docelowy
 Tap drill only	Tylko otwór pod gwint
 Tapped holes	Otwory gwintowane
+Target folder	Folder docelowy
 Target languages	Języki docelowe
 Target: {}	Miejsce docelowe: {}
 Task area on it	Obszar zadania wzrokowego na nim

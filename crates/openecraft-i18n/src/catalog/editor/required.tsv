@@ -3977,8 +3977,8 @@ Remove the language (its translations stay in the dictionary)	Sprache entfernen 
 Remove the macro box (its items stay)	Makrokasten entfernen (seine Elemente bleiben)	Supprimer la boîte de macro (ses éléments restent)	Eliminar la caja de macro (sus elementos se quedan)
 Remove the mounting plane with everything mounted on it	Die Montageebene mit allem entfernen, was darauf montiert ist	Retirer le plan de montage avec tout ce qui y est monté	Quitar el plano de montaje con todo lo montado sobre él
 Remove the numbers	Nummern entfernen	Supprimer les numéros	Quitar los números
-Remove the tool	Werkzeug entfernen	Retirer l'outil	Quitar la herramienta
 Remove the pin from the definition	Pin aus der Definition entfernen	Retirer la broche de la définition	Quitar el pin de la definición
+Remove the tool	Werkzeug entfernen	Retirer l'outil	Quitar la herramienta
 Remove the value	Wert entfernen	Supprimer la valeur	Eliminar el valor
 Remove the {} messages no longer reported	Die {} nicht mehr gemeldeten Meldungen entfernen	Retirer les {} messages qui ne sont plus signalés	Quitar los {} mensajes que ya no se notifican
 Remove this step	Diesen Schritt entfernen	Supprimer cette étape	Eliminar este paso
@@ -4881,10 +4881,10 @@ Takes the tag of the nearest function in the search direction, now and whenever 
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Nimmt den Weg mit dem geringsten Gewicht: seine Länge in Rasterschritten, 1,2 je Knick und 1,5 je gekreuzter Leitung. Aus: Die Leitungen werden gedehnt und behalten ihre Ecken.	Prend le chemin du plus faible poids : sa longueur en pas de grille, 1,2 par coude et 1,5 par fil croisé. Désactivé : les fils s'étirent et gardent leurs angles.	Toma el camino de menor peso: su longitud en pasos de cuadrícula, 1,2 por codo y 1,5 por cable cruzado. Desactivado: los cables se estiran y conservan sus esquinas.
 Takes the year of weather out of the project	Nimmt das Wetterjahr aus dem Projekt	Retire l'année météorologique du projet	Quita el año meteorológico del proyecto
 Taking the merge back	Der Merge wird zurückgenommen	Annulation de la fusion	Deshaciendo la fusión
-Target folder	Zielordner	Dossier cible	Carpeta de destino
 Tap drill and nominal diameter	Kernloch und Nenndurchmesser	Avant-trou et diamètre nominal	Taladro previo y diámetro nominal
 Tap drill only	Nur Kernloch	Avant-trou seulement	Solo taladro previo
 Tapped holes	Gewindebohrungen	Trous taraudés	Agujeros roscados
+Target folder	Zielordner	Dossier cible	Carpeta de destino
 Target languages	Zielsprachen	Langues cibles	Idiomas de destino
 Target: {}	Ziel: {}	Cible : {}	Destino: {}
 Task area on it	Sehaufgabe darauf	Zone de travail dessus	Área de tarea encima

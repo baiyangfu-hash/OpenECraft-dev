@@ -3938,9 +3938,9 @@ Takes the point out of the route	Poistaa pisteen reitiltä
 Takes the rights of the role away, whatever other grants give	Poistaa roolin oikeudet riippumatta siitä, mitä muut myönnöt antavat
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Valitsee reitin, jonka paino on pienin: sen pituus ruudukon askelina, 1,2 mutkaa kohden ja 1,5 risteävää johdinta kohden. Pois: johtimet venyvät ja säilyttävät kulmansa.
 Takes the year of weather out of the project	Poistaa säävuoden projektista
-Target folder	Kohdekansio
 Tap drill only	Vain kierteen esireikä
 Tapped holes	Kierrereiät
+Target folder	Kohdekansio
 Target languages	Kohdekielet
 Target: {}	Kohdekansio: {}
 Task area on it	Tehtäväalue sen päällä

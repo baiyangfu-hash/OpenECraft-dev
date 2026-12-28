@@ -3089,9 +3089,9 @@ Takes the point out of the route	Elimină punctul de pe cale
 Takes the rights of the role away, whatever other grants give	Retrage drepturile rolului, indiferent de ce acordă alte atribuiri
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Alege drumul cu cea mai mică pondere: lungimea în pași de grilă, 1,2 pe cot și 1,5 pe fir încrucișat. Dezactivat: firele se întind și își păstrează colțurile.
 Takes the year of weather out of the project	Elimină anul meteorologic din proiect
-Target folder	Folder de destinație
 Tap drill only	Numai gaura pentru filet
 Tapped holes	Găuri filetate
+Target folder	Folder de destinație
 Target languages	Limbi țintă
 Target: {}	Destinație: {}
 Task area on it	Zonă de lucru pe el

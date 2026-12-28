@@ -2993,9 +2993,9 @@ Takes the point out of the route	경로에서 점을 제거합니다
 Takes the rights of the role away, whatever other grants give	다른 권한 부여와 관계없이 역할의 권한을 박탈합니다
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	가중치가 가장 작은 경로를 택합니다: 그리드 단위 길이, 꺾임마다 1.2, 교차하는 전선마다 1.5. 사용 안 함: 전선이 늘어나며 모서리를 유지합니다.
 Takes the year of weather out of the project	프로젝트에서 연간 기상을 제거합니다
-Target folder	대상 폴더
 Tap drill only	밑구멍만
 Tapped holes	나사 구멍
+Target folder	대상 폴더
 Target languages	대상 언어
 Target: {}	대상: {}
 Task area on it	그 위의 작업 영역
