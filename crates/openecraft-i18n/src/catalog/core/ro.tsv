@@ -1644,6 +1644,7 @@ Pins	Pini
 Pipe	Conductă
 Piston diameter	Diametrul pistonului
 Piston rod diameter	Diametrul tijei pistonului
+Placed macros	Macro-uri plasate
 Placeholders and columns of the forms	Substituenții și coloanele formularelor
 Planned	Planificat
 Plant	Instalație
@@ -2743,7 +2744,7 @@ coding key	cheie de codificare
 contains	conține
 cooling unit {} W	unitate de răcire {} W
 cut from {} to {} poles	scurtat de la {} la {} poli
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (implicit), connections, terminals, cables, plugs, plc, pages, parts, inspection sau inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (implicit), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data sau objects
 direct (no ducts)	direct (fără canale)
 disturbing	deranjantă
 does not contain	nu conține
@@ -2912,6 +2913,7 @@ yellow	galben
 {} is no input of the symbol	{} nu este o intrare a simbolului
 {} is no luminaire for the ceiling	{} nu este un corp de iluminat de tavan
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} nu este un nume de intrare: litere mici, cifre și _, nu un cuvânt al limbajului de format
+{} is no structure: enter it as =A1+CAB1	{} nu este o structură: introduceți-o ca =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} nu este un element de bibliotecă valid de tipul {}: nu a fost aplicat
 {} is no valid name: letters, digits and _, not starting with a digit	{} nu este un nume valid: litere, cifre și _, fără a începe cu o cifră
 {} is not a busbar machine	{} nu este o mașină de prelucrare a barelor
@@ -3083,6 +3085,7 @@ yellow	galben
 {}: not placed in the panel layout	{}: nu este plasat în amplasarea în tablou
 {}: only a single-line or overview symbol can be a further placement	{}: doar un simbol monofilar sau de prezentare generală poate fi o plasare suplimentară
 {}: only terminals on schematic pages have levels ({})	{}: doar bornele de pe paginile de schemă au niveluri ({})
+{}: open the project and save it before the folder is reorganised	{}: deschideți proiectul și salvați-l înainte de reorganizarea dosarului
 {}: operations per year needed for the B10d of {}	{}: sunt necesare manevrele pe an pentru B10d al lui {}
 {}: part {} is not in the project parts	{}: articolul {} nu se află în articolele proiectului
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: articolul {} nu se află în articolele proiectului (Gestionare articole › sincronizare)

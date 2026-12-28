@@ -91,7 +91,6 @@ A format that gives true for the objects listed; empty: all of them	Formátum, a
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Az ajtó mögötti keret, amely a zsanérjain kifordul: kattintson a 3D nézetben a szekrényre (vagy a megjelenített felületre) a behelyezéséhez, majd a fogantyúk húzásával mozgassa
 A further view of the model beside the others, at the same scale	A modell egy további nézete a többi mellett, azonos léptékben
 A grid size the page keeps as its own; (your grid size): the page uses yours	Az oldal által sajátként megtartott rácsméret; (az Ön rácsmérete): az oldal az Önét használja
-A heading cannot contain {}: {}	A fejléc nem tartalmazhat ilyet: {}: {}
 A large text across every page, e.g. DRAFT while a revision is being prepared; texts take placeholders, empty: no stamp.	Nagy szöveg minden oldalon keresztben, pl. TERVEZET, amíg egy revízió készül; a szövegek helyőrzőket fogadnak, üres: nincs bélyegző.
 A level on top of the highest one	Egy szint a legfelső fölé
 A local file opens locally, a server project is opened on the project server again	A helyi fájl helyben nyílik meg, a kiszolgálóprojekt újra a projektkiszolgálón nyílik meg
@@ -632,6 +631,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Összehasonlítási séma: {}
 Compartments: {}	Rekeszek: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Teljes azonosító: {}\nAz itt hiányzó aspektusok az oldalról (=funkció +szerelési hely) vagy abból a struktúrakeretből származnak, amelyben a szimbólum van.
+Completed planning data ({})	Befejezett tervezési adatok ({})
 Concrete base	Betontalp
 Condition (OPTION=value & …)	Feltétel (OPTION=érték & …)
 Conductive frame	Vezetőképes váz
@@ -2044,6 +2044,7 @@ Only rows that pass all filters are shown	Csak az összes szűrőnek megfelelő 
 Only the largest body	Csak a legnagyobb test
 Only when filled	Csak ha ki van töltve
 Only while the messages are of an earlier state and the project as it is now is analysed	Csak amíg az üzenetek egy korábbi állapotból valók, és a projekt jelenlegi állapota elemezve van
+Only within the structure	Csak a struktúrán belül
 Open a specific project	Adott projekt megnyitása
 Open and save shared projects, lock pages	Megosztott projektek megnyitása és mentése, oldalak zárolása
 Open archive…	Archívum megnyitása…
@@ -2294,6 +2295,7 @@ Placing symbols	Szimbólumok elhelyezése
 Placing {}	{} elhelyezése
 Placing {} devices in a row	{} készülék elhelyezése sorban
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Készülékek tervezése az egyvonalas rajzon, a kapcsolási rajz generálása és a kettő szinkronban tartása
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Tervezett készülékek, amelyekből az értékeiket tartalmazó készülék lett, valamint a tárolók és szegmensek, amelyekben nincs más. A készülékek megmaradnak; a tervezett teljesítmény és feszültség is törlődik.
 Plant layout	Létesítmény-elrendezés
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Létesítmény-elrendezés, nyomvonalhálózat, terepi kábeltervezés, potenciálkiegyenlítés és kábeltartozékok
 Plant segments with planned devices before the schematic	Létesítményszegmensek tervezett készülékekkel a kapcsolási rajz előtt
@@ -3031,6 +3033,7 @@ Subproject {} inserted: {} pages replaced by {}	A(z) {} alprojekt beillesztve: {
 Subprojects	Alprojektek
 Subsystem {}	{} alrendszer
 Subtotals	Részösszegek
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Például =A1+CAB1 vagy =A*, az alsóbb szintekkel együtt. Az alkatrészeknek, fordításoknak, tulajdonság-elrendezéseknek és oldalkódoknak nincs helyük a struktúrában, ezért megmaradnak.
 Suggested texts	Javasolt szövegek
 Sum of the prices	Árak összege
 Sums the column in a row below the last row of the report	Összegzi az oszlopot a jelentés utolsó sora alatti sorban
@@ -3349,7 +3352,6 @@ The room or luminaire picked in the lighting view: use, required illuminance, wo
 The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Egy szint helyiségei a lámpatesteikkel és a számított megvilágítás térképként; a mennyezeti lámpatestek itt mozgathatók
 The rooms of the level side by side; click the level again for all of the plant	A szint helyiségei egymás mellett; kattintson ismét a szintre a teljes létesítményhez
 The rooms with the illuminance and uniformity asked for and reached; a click shows the room	A helyiségek az előírt és elért megvilágítással és egyenletességgel; egy kattintás megmutatja a helyiséget
-The scheme needs a column	A sémához kell egy oszlop
 The second fault is checked at the line-to-earth voltage	A második hibát a fázis–föld feszültséggel ellenőrzi
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	A kijelölt készülék minden oldalon ki van emelve: a tekercs az összes érintkezőjével, a készülék többi funkciója
 The selected devices side by side on the selected rail, from its left end	A kijelölt készülékek egymás mellett a kijelölt sínen, annak bal végétől
@@ -3535,9 +3537,7 @@ User / group	Felhasználó / csoport
 User defined property	Felhasználó által definiált tulajdonság
 User names, separated by commas	Felhasználónevek vesszővel elválasztva
 User setting: the page of the target in projects created with New project	Felhasználói beállítás: a cél oldala az Új projekt paranccsal létrehozott projektekben
-Value set	Értékkészlet
 Value sets	Értékkészletek
-Values	Értékek
 Values (KEY=value; …)	Értékek (KEY=érték; …)
 Values separated by commas	Vesszővel elválasztott értékek
 Values without a property definition (free project properties, removed definitions)	Tulajdonságdefiníció nélküli értékek (szabad projekttulajdonságok, eltávolított definíciók)

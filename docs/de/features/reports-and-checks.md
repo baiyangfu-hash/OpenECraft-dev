@@ -58,7 +58,9 @@ ihren Artikelnummern; Artikel ohne Firma stehen zuletzt mit leerem Namen.
 Die *Baugruppenübersicht* (`assembly_overview`) listet die verwendeten Baugruppen mit ihren Bestandteilen in jeder Tiefe:
 wie viele eine Baugruppe hat und wie viele das Projekt braucht. Die *SPS-Kartenübersicht* (`plc_card_overview`) listet die
 Karten nach Station, Baugruppenträger und Steckplatz mit Artikel, gezeichneten Ein- und Ausgängen und den Bytes, die sie im
-Prozessabbild belegen.
+Prozessabbild belegen. *Platzierte Makros* (`placed_macros`) listet die Fenstermakros auf den Seiten mit ihrer Variante und
+den Werten ihrer Platzhalter. Beschreibung und Wertesatz stehen nur bei Makros mit Parametern, die das Projekt aufbewahrt;
+bei den anderen bleiben beide leer.
 
 **Klemmenplan nach Anschlüssen**: *Klemmenplan nach Anschlüssen* (`terminal_points`) hat eine Zeile für jedes Paar aus
 einem externen und einem internen Anschluss einer Klemme, eine Klemme mit vier Anschlüssen also zwei. Jede Zeile nennt beide

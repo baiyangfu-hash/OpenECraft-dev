@@ -135,7 +135,7 @@ mod srgb;
 
 /// What the file is to be besides a drawing.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct Options {
+pub struct Options<'a> {
     /// PDF/A-3b: embedded fonts, XMP metadata, sRGB output intent.
     pub pdfa: bool,
     /// Optional content groups (layers) a viewer can switch.
@@ -147,8 +147,8 @@ pub struct Options {
     /// What a viewer shows of a page a link to a place on it opens.
     pub zoom: LinkZoom,
     pub bookmarks: Bookmarks,
-    /// A page per device after the pages of the project ([`device_pages`]).
-    pub devices: bool,
+    /// A page per device after the pages of the project ([`device_pages`]) for those whose tag matches (empty: all); none: no such pages.
+    pub devices: Option<&'a str>,
 }
 
 /// The zoom of links that lead to a place on a page.
@@ -1098,7 +1098,7 @@ pub fn part(prj: &Project, an: &Analysis, sel: &[usize], options: Options, title
 fn part_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, title: String, opts: &dyn Fn(usize) -> Opts, over: &dyn Fn(&mut dyn Draw, usize)) -> Part {
     let Options { pdfa, layers, output, bookmarks, .. } = options;
     let idx = &an.index;
-    let devices = if options.devices { device_pages::pages(prj, an, sel) } else { Vec::new() };
+    let devices = options.devices.map(|filter| device_pages::pages(prj, an, sel, filter)).unwrap_or_default();
     let areas = device_pages::links(prj, an, &devices);
     let mut pages: Vec<PdfDraw> = sel
         .iter()
