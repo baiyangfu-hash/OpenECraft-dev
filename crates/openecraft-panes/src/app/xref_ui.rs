@@ -237,7 +237,7 @@ pub fn contact_image_style_ui(ui: &mut egui::Ui, id: &str, form: &mut ContactIma
         if *form != ContactImageForm::Mirror {
             for (title, size) in [(tr("Width"), &mut options.table_width), (tr("Height"), &mut options.table_height)] {
                 ui.label(title);
-                ui.add(egui::DragValue::new(size).range(0.0..=ContactImageOptions::MAX_TABLE).speed(0.5).suffix(" mm")).on_hover_text(tr("The least size of the cross or table; 0: as its entries need"));
+                ui.add(egui::DragValue::new(size).range(0.0..=ContactImageOptions::MAX_TABLE).clamp_existing_to_range(false).speed(0.5).suffix(" mm")).on_hover_text(tr("The least size of the cross or table; 0: as its entries need"));
                 ui.end_row();
             }
         }

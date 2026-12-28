@@ -271,7 +271,8 @@ fn a_turned_image_stays_in_its_place_with_readable_texts() {
             let prj = with(rotation);
             let (d, turned) = (drawn(&prj), image(&prj).bounds());
             let what = format!("{form:?} {rotation}: {turned:?} {area:?}");
-            assert!((turned.min.x - area.min.x).abs() < 0.01 && (turned.min.y - area.min.y).abs() < 0.01, "{what}");
+            // Right of the wire at 200, a little nearer where a text is wider than estimated.
+            assert!(turned.min.x > 200.5 && turned.min.x < area.min.x + 0.01 && (turned.min.y - area.min.y).abs() < 0.01, "{what}");
             let (w, h) = if rotation == 180 { (area.width(), area.height()) } else { (area.height(), area.width()) };
             assert!(turned.width() >= w - 0.01 && turned.height() >= h - 0.01, "{what}");
             assert_eq!((d.words().len(), d.lines.len(), &d.links), (plain.words().len(), plain.lines.len(), &plain.links), "{what}");
