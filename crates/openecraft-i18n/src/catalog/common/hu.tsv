@@ -410,6 +410,7 @@ Machine	Gép
 Macro	Makró
 Macro name	Makrónév
 Macro of the library (default: its only macro)	A könyvtár makrója (alapértelmezés: egyetlen makrója)
+Macros	Makrók
 Main	Fő
 Main earthing busbar (device) it is connected to; empty: none	Fő földelősín (eszköz), amelyhez csatlakozik; üres: nincs
 Main earthing terminal	Fő földelősín
@@ -906,6 +907,7 @@ The part number must not be empty	A cikkszám nem lehet üres
 The plugin Project management is switched off	A Projektkezelés bővítmény ki van kapcsolva
 The plugin Sheets is switched off	A Rajzlapok bővítmény ki van kapcsolva
 The plugin of the lighting calculation is switched off	A világításszámítás bővítménye ki van kapcsolva
+The price refers to this many units	Az ár ennyi egységre vonatkozik
 The project changed: the simulation starts at rest again	A projekt megváltozott: a szimuláció újra nyugalmi állapotból indul
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
 The project has no collected file {}	A projektben nincs ilyen összegyűjtött fájl: {}
@@ -1074,4 +1076,5 @@ yes	igen
 {}, together with the wire to {}	{}, a(z) {} felé menő vezetékkel együtt
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nem a padlón áll, válasszon padlón álló alkatrészt
+{}: {} is too large	{}: a(z) {} túl nagy
 ➕ Add accessory	➕ Tartozék hozzáadása

@@ -1616,7 +1616,6 @@ Macro boxes	Casete macro
 Macro boxes ({})	Casete macro ({})
 Macro saved to the library	Macro salvat în bibliotecă
 Macro {} saved	Macro-ul {} a fost salvat
-Macros	Macro-uri
 Macros ({})	Macro-uri ({})
 Macro…	Macro…
 Main earthing busbar	Bara principală de împământare
@@ -2162,6 +2161,7 @@ Part of the device by position	Articolul echipamentului după poziție
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Doar parte din denumirea paginii (=A1+CAB1&EFS/3): dispozitivele nu îl moștenesc. Dezactivarea lui îi elimină codurile
 Part of the profile: generic types or parts from the parts store	Articolul profilului: tipuri generice sau articole din catalogul de articole
 Part of this function	Articolul acestei funcții
+Part prices	Prețurile articolelor
 Part selection from the parts database	Selecție articol din baza de date de articole
 Part selection – {}	Selecție articol – {}
 Part selection…	Selecție articol…
