@@ -2220,7 +2220,9 @@ fn a_save_as_during_a_takeover_holds_up_nobody_who_waits_for_the_folds() {
                 second.flush_store();
                 std::thread::sleep(std::time::Duration::from_millis(5));
             }
-            assert_eq!((second.take_saved(), second.take_saved_as()), (Some(true), Some(Ok(copy.display().to_string()))), "{name}");
+            // What came of the Save was of the folder it left: only the Save as is told.
+            assert_eq!((second.take_saved(), second.take_saved_as()), (None, Some(Ok(copy.display().to_string()))), "{name}");
+            assert!(!second.is_saving(), "{name}");
             second.fold_now();
             for file in [&copy, &manifest] {
                 assert_eq!(stored_names(file), ["Kept", "Of the host"], "{name}");
