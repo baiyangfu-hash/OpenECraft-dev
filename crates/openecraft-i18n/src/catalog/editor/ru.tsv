@@ -445,6 +445,7 @@ Changes	Изменения
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Изменения ещё не сохранены на сервере проектов: завершённые изменения сохраняются автоматически в течение {} с
 Changes not saved on the project server: save them when the server answers again.	Изменения не сохранены на сервере проектов: сохраните их, когда сервер снова ответит.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Изменения не сохранены на сервере проектов: они будут сохранены, как только сервер снова ответит.
+Changes not written	Изменения не записаны
 Changes of agents run without asking	Выполнять изменения агентов без запроса
 Changes since revision {}	Изменения с ревизии {}
 Changes the page order; the name stays	Меняет порядок листов; имя сохраняется
@@ -1901,6 +1902,7 @@ No stations: add one or use the automatic configuration.	Станций нет: 
 No string yet: the modules are not connected.	Строк ещё нет: модули не соединены.
 No subprojects were taken out of this project.	Из этого проекта не выносилось подпроектов.
 No symbol found	Символ не найден
+No symbol found. Change the search or switch a filter off.	Символ не найден. Измените поиск или отключите фильтр.
 No symbol that can be replaced is placed in the project.	В проекте не размещено ни одного заменяемого символа.
 No terminal strips: place terminals in a schematic first.	Нет клеммных колодок: сначала разместите клеммы на схеме.
 No user symbols yet. Create one or copy a built-in symbol.	Пользовательских символов пока нет. Создайте символ или скопируйте встроенный.
@@ -1938,6 +1940,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Это не общий проект: изменения сохраняются локально, пока он снова не будет открыт на сервере проектов
 Not this time	Не сейчас
 Not working	Не работает
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	В папку проекта ничего нельзя записать: изменения есть только в памяти этой программы. Не закрывайте её и освободите место на диске, разрешите запись в папку или восстановите соединение с ней: программа сама повторяет попытки. Или сохраните проект в другом месте командой «Сохранить как»; если для этого не удаётся прочитать чертёж, не закрывайте программу, пока папка снова не станет доступна.
 Nothing exchanged yet.	Обмена ещё не было.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Пока ничего не изменилось. Приведите устройство в действие или щёлкните с Alt по проводу или символу на листе, чтобы отслеживать его напряжение или ток.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ничто в проекте не ссылается на эти элементы, но они используются вручную или заменяют встроенный элемент.
@@ -1986,6 +1989,7 @@ Only devices on the current page	Только устройства на теку
 Only frames no page uses can be deleted	Удалять можно только рамки, которые не используются ни одним листом
 Only in the project	Только в проекте
 Only messages of the current page	Только сообщения текущего листа
+Only of the same function category	Только той же категории функций
 Only on pages of these types (none ticked: on all)	Только на листах этих типов (ничего не отмечено: на всех)
 Only parts whose function template provides the device's main function	Только изделия, шаблон функций которых предоставляет главную функцию устройства
 Only rows that pass all filters are shown	Показываются только строки, удовлетворяющие всем фильтрам
@@ -2222,7 +2226,6 @@ Place in the site plan	Разместить на генплане
 Place text	Разместить текст
 Place the georeferenced point everything is measured from	Разместить геопривязанную точку, от которой всё измеряется
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Разместить геопривязанную точку установки на генплане; её координаты вводятся на панели Здания, каждая точка измеряется от неё
-Placed	Размещено
 Placed by hand	Размещено вручную
 Placed by hand; choosing a side places them anew.	Размещены вручную; выбор стороны размещает их заново.
 Placed here: {}	Размещено здесь: {}
@@ -2520,6 +2523,7 @@ Reset	Сбросить
 Reset all to the defaults	Сбросить все к значениям по умолчанию
 Reset base point	Сбросить базовую точку
 Reset pane layout	Сбросить расположение панелей
+Reset text position	Сбросить положение текста
 Reset the ribbon	Сбросить ленту
 Reset to automatic placement	Вернуть автоматическое размещение
 Reset to level above	Сбросить к уровню выше
@@ -2534,6 +2538,7 @@ Restored; whether later changes are missing is not known	Восстановле�
 Resulting: {} · {} · {} · {} m	Итог: {} · {} · {} · {} м
 Results of an earlier state: the project changed since it was last checked	Результаты более раннего состояния: проект изменился после последней проверки
 Results of the project check	Результаты проверки проекта
+Retired: not offered for new placements	Выведен из употребления: не предлагается для новых размещений
 Retry connection	Повторить подключение
 Return path	Обратный проводник
 Reverse	Обратное вращение
@@ -3077,6 +3082,7 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Помощник использует подключённую вами ИИ-службу с вашим собственным ключом. Ключи хранятся в хранилище учётных данных системы (Windows) или только в течение этого сеанса; никогда в настройках или в проекте.
 The assistant wants to change the project: {}	Помощник хочет изменить проект: {}
 The band of 500 mm around the task area, as far as it lies in the room	Полоса 500 mm вокруг рабочей зоны, насколько она лежит в помещении
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Браузер больше не может сохранить проект, и попытки не повторяются: изменения есть только в памяти этой страницы. Не закрывайте её и используйте команду «Сохранить», которая скачивает проект как файл.
 The browser keeps no settings file: the environment keeps the program default.	Браузер не хранит файл настроек: среда сохраняет значения программы по умолчанию.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Браузер не хранит файл настроек: имя и последние проекты сохраняют значение программы по умолчанию; число шагов отмены берётся из проекта или из значения программы по умолчанию.
 The browser's file system cannot be used	Файловую систему браузера нельзя использовать
@@ -3191,6 +3197,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Открытый проект – локальная копия восстановления. Его изменения не сохранены на сервере проектов; перед открытием общего проекта вы решаете, сохранить их локально или отбросить.
 The open project keeps its own number of undo steps: {}	Открытый проект хранит собственное число шагов отмены: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Открытый символ содержит объекты: импортировать чертёж как новый символ или добавить его к открытому символу?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Журнал операций проекта нельзя записать, а файлы проекта ждут: вашего ответа о новейшем формате файла или окончания задания либо слияния в папке. До тех пор изменения есть только в памяти этой программы. Не закрывайте её; команда «Сохранить» сообщает, чего ждут файлы.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Упорядоченные стандарты, в которых ищутся элементы библиотеки проекта, списки отдельных видов и каждый элемент с его стандартом и закреплением
 The page belongs to a switched-off option – read only	Лист относится к отключённой опции – только чтение
 The page has changed	Страница изменилась
@@ -3676,7 +3683,6 @@ e.g. light blue	например голубой
 e.g. round(POWER_KW * 2, 1)	например round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	например, провод слишком короткий, нет клеммы
 empty	пусто
-female	гнездо
 from the definition point on page {}	из точки определения на странице {}
 from the parts	из изделий
 from the wire	из провода
@@ -3693,7 +3699,6 @@ kW	kW
 known	известна
 low side at the rear	низкая сторона сзади
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS не позволяет OpenECraft заменить {}: разрешите OpenECraft в Системных настройках › Конфиденциальность и безопасность › Управление приложениями или установите загруженную версию вручную
-male	штырь
 manual	вручную
 max. {} °C	макс. {} °C
 may overlap	могут перекрываться
@@ -3772,6 +3777,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (закреплён)
 {} (profile of the standard {})	{} (профиль стандарта {})
 {} (project server, revision {})	{} (сервер проектов, ревизия {})
+{} (retired)	{} (выведен из употребления)
 {} (revision {})	{} (ревизия {})
 {} (standard {})	{} (стандарт {})
 {} (subproject of {})	{} (подпроект {})
