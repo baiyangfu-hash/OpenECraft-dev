@@ -12,6 +12,7 @@
 //!   folder is no project and no other program opens it. Of one that could not be written whole, or named within a
 //!   minute, the files of the job are removed, no others, and the session stays where it was.
 //! - A folder that holds a project is saved over as one step (`store::fold`): a crash leaves the one or the other project.
+//!   The journal lines of the replaced project that no fold wrote end with that step (`ProjectFolder::save_over`).
 //!   What another program changes there before the project moved is read first ([`Seen`]).
 //! - The front end writes a file (it keeps the backup); its edits since stay unsaved. The job looks whether another program
 //!   changed the file since ([`Known`]) and then writes nothing: the front end asks ([`Session::take_file_changed`]).
@@ -58,8 +59,7 @@ pub struct Known {
 /// after it. How many files of a split project another program changed and were kept, and what the user has to know.
 pub type WriteFile = Box<dyn FnOnce(&Path, &Project, &mut Known) -> Result<(usize, Option<String>), String> + Send>;
 
-/// Looks at the project in the place of a Save as in the job, right before it is written over; an error: it stays as it is.
-pub type LastLook = Box<dyn FnOnce() -> Result<(), String> + Send>;
+pub use openecraft_core::store::layout::LastLook;
 
 /// What the job of a Save as does.
 type Work = Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send>;
@@ -190,8 +190,7 @@ impl Session {
     /// [`Session::save_as_beside`] with a last `look` at a project that is there already.
     pub fn save_as_beside_if(&mut self, path: &str, look: Option<LastLook>) -> bool {
         let manifest = PathBuf::from(path);
-        let own = [self.stored_at.clone(), self.branches_manifest()].iter().flatten().any(|at| *at == manifest);
-        if own || !layout::is_manifest(&manifest) || !self.may_save_as() {
+        if self.is_own_folder(&manifest) || !layout::is_manifest(&manifest) || !self.may_save_as() {
             return false;
         }
         let fs = self.place_files();
@@ -291,14 +290,11 @@ impl Session {
                 Box::new(move |_| (write_new(&folder, &manifest, &project).map(|_| ()), Written::default()))
             }
             Kind::Over(look) => {
-                let look = look.take();
+                let look = look.take().unwrap_or_else(|| Box::new(|| Ok(())));
                 Box::new(move |writer| {
-                    if let Err(why) = look.map_or(Ok(()), |look| look()) {
-                        return (Err(why), Written::default());
-                    }
                     writer.set_origin(Origin::Editor);
                     writer.command = "save".into();
-                    match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_with(&project, Some(writer))) {
+                    match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_over_if(&project, Some(writer), look)) {
                         Ok(saved) => (Ok(()), Written { foreign: saved.foreign, seen: Some(Seen::of(&*fs, &manifest)), ..Written::default() }),
                         Err(why) => (Err(why), Written::default()),
                     }
