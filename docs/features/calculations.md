@@ -65,8 +65,11 @@ state what it draws, never fails a cable: the result is *Not verified*, and so i
 the drawing does not tell from which side a cable is fed. What a PLC card or another device
 feeds at its other connection points is added to its own consumption; where the card has a
 second supply over another way, the cable is *Not verified*. A power supply, a transformer and a
-converter count with their rating alone. The current of a coil power is taken at the voltage of
-the coil, else at that of its circuit, never at the one of the contacts.
+converter count with their rating alone. The voltage of a load is
+what lies between its own connection points, over protective devices and contacts: phase and neutral as the neutral
+states it, two phases, plus and minus, or the secondary of a transformer. With the voltage its data state, the lower
+one counts; a load at more than its rated voltage is *Not verified*, and so is a power without any voltage.
+Soft starters count with the current of the motor behind them.
 
 **An overload relay in the windings of a star-delta motor**, between the main contactor and
 the motor, carries the rated current divided by 1.73 and is compared with it; one ahead of

@@ -179,15 +179,6 @@ pub fn split(prj: &Project, net: &Net) -> Vec<Net> {
     groups.into_iter().map(|g| g.1).collect()
 }
 
-/// The terminal, plug pin or device connection point (tag, designation, side) a connection point is: drawn on several
-/// pages it is one point.
-pub(crate) fn shared_point(prj: &Project, p: PinRef) -> Option<(&str, &str, usize)> {
-    let s = &prj.pages[p.page].symbols[p.sym];
-    let own = s.pins.get(p.pin).map_or("", |x| x.trim());
-    let point = !s.tag.is_empty() && prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), crate::symbols::Func::Terminal | crate::symbols::Func::Plug(_) | crate::symbols::Func::Connection));
-    point.then_some((s.tag.as_str(), if own.is_empty() { s.label.trim() } else { own }, p.pin))
-}
-
 /// The connection points on the two sides of each stretch of wire `wire` of `net` between the
 /// points where something meets it; `None` when some point of the connection is on neither side
 /// (joined by its name only) or nothing meets the wire at two points.
@@ -198,16 +189,7 @@ pub fn cut(prj: &Project, net: &Net, wire: (usize, u64)) -> Option<Vec<(Vec<PinR
     let pins: Vec<(PinRef, _)> = net.pins.iter().filter_map(|p| Some((*p, p.world(prj)?))).collect();
     let touches = |w: &Wire, q| w.a.same(q) || w.b.same(q) || w.contact_inside(q);
     // Groups of the other wires that meet; the last one is that of the potentials and interruption points, which join by name.
-    // After it one for each terminal, plug pin or device connection point drawn several times: it joins them too.
-    let mut shared: HashMap<(&str, &str, usize), Vec<PinRef>> = HashMap::new();
-    for (p, _) in &pins {
-        if let Some(key) = shared_point(prj, *p) {
-            shared.entry(key).or_default().push(*p);
-        }
-    }
-    let count = wires.len();
-    let shared: HashMap<PinRef, usize> = shared.into_values().filter(|on| on.len() > 1).enumerate().flat_map(|(k, on)| on.into_iter().map(move |p| (p, k + 1 + count))).collect();
-    let mut group: Vec<usize> = (0..=wires.len() + shared.len()).collect();
+    let mut group: Vec<usize> = (0..=wires.len()).collect();
     let join = |group: &mut Vec<usize>, a: usize, b: usize| {
         let (a, b) = (group[a], group[b]);
         group.iter_mut().filter(|g| **g == a).for_each(|g| *g = b);
@@ -229,17 +211,15 @@ pub fn cut(prj: &Project, net: &Net, wire: (usize, u64)) -> Option<Vec<(Vec<PinR
         let s = &prj.pages[p.page].symbols[p.sym];
         prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_interruption() || !s.func(&d).has_tag())
     };
-    // The group a point belongs to without a wire.
-    let named = |p: &PinRef| if by_name(p) { Some(wires.len()) } else { shared.get(p).copied() };
-    for (p, q) in &pins {
-        for i in named(p).map(|n| at((p.page, *q)).into_iter().map(move |i| (i, n))).into_iter().flatten() {
-            join(&mut group, i.0, i.1);
+    for (p, q) in pins.iter().filter(|(p, _)| by_name(p)) {
+        for i in at((p.page, *q)) {
+            join(&mut group, i, wires.len());
         }
     }
     // What meets the wire, in its order: the groups and the connection points on it.
     let mut met: Vec<(f32, Vec<usize>, Vec<PinRef>)> = Vec::new();
     for &(pi, q) in points.iter().filter(|(pi, q)| *pi == page && touches(cut, *q)) {
-        let groups: Vec<usize> = at((pi, q)).into_iter().map(|i| group[i]).chain(pins.iter().filter(|(p, x)| p.page == pi && x.same(q)).filter_map(|(p, _)| named(p)).map(|n| group[n])).collect();
+        let groups: Vec<usize> = at((pi, q)).into_iter().map(|i| group[i]).chain(pins.iter().filter(|(p, x)| p.page == pi && x.same(q) && by_name(p)).map(|_| group[wires.len()])).collect();
         met.push((cut.a.dist(q), groups, pins.iter().filter(|(p, x)| p.page == pi && x.same(q)).map(|(p, _)| *p).collect()));
     }
     met.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -247,8 +227,8 @@ pub fn cut(prj: &Project, net: &Net, wire: (usize, u64)) -> Option<Vec<(Vec<PinR
         let groups: BTreeSet<usize> = met.iter().flat_map(|m| m.1.iter().copied()).collect();
         let mut side: Vec<PinRef> = met.iter().flat_map(|m| m.2.iter().copied()).collect();
         for (p, q) in &pins {
-            let joined = named(p).is_some_and(|n| groups.contains(&group[n]));
-            if (joined || at((p.page, *q)).iter().any(|&i| groups.contains(&group[i]))) && !side.contains(p) {
+            let named = by_name(p) && groups.contains(&group[wires.len()]);
+            if (named || at((p.page, *q)).iter().any(|&i| groups.contains(&group[i]))) && !side.contains(p) {
                 side.push(*p);
             }
         }

@@ -72,8 +72,11 @@ durchfallen: Das Ergebnis ist *Nicht nachgewiesen*, ebenso wo die Zeichnung nich
 welcher Seite ein Kabel gespeist wird. Was eine SPS-Karte oder ein anderes Gerät an seinen
 übrigen Anschlüssen speist, wird zu seiner eigenen Stromaufnahme addiert; hat die Karte eine zweite
 Versorgung auf anderem Weg, ist das Kabel *Nicht nachgewiesen*. Netzgerät, Transformator und
-Umrichter zählen allein mit ihren Bemessungsdaten. Der Strom einer Spulenleistung wird bei der
-Spulenspannung angesetzt, sonst bei der des Stromkreises, nie bei der der Kontakte.
+Umrichter zählen allein mit ihren Bemessungsdaten. Die Spannung einer Last ist die
+zwischen ihren eigenen Anschlüssen, über Schutzorgane und Kontakte: Außenleiter und Neutralleiter, wie der
+Neutralleiter sie angibt, zwei Außenleiter, Plus und Minus oder die Sekundärseite eines Transformators. Zusammen mit
+der Spannung ihrer Daten zählt die niedrigere; eine Last an mehr als ihrer Bemessungsspannung ist *Nicht
+nachgewiesen*, ebenso eine Leistung ohne jede Spannung. Sanftanlaufgeräte zählen mit dem Strom des Motors dahinter.
 
 **Ein Überlastrelais in den Wicklungen eines Stern-Dreieck-Motors**, zwischen Netzschütz und
 Motor, führt den Bemessungsstrom geteilt durch 1,73 und wird damit verglichen; eines vor den

@@ -271,6 +271,8 @@ pub(super) struct Search<'a> {
     mains: OnceCell<BTreeMap<usize, String>>,
     /// The nets with a potential by page.
     by_page: OnceCell<ByPage<'a>>,
+    /// The points drawn several times, each with its other drawings.
+    again: OnceCell<HashMap<PinRef, Vec<PinRef>>>,
     sources: OnceCell<Sources<'a>>,
     /// The symbols of each device.
     places: OnceCell<HashMap<&'a str, Vec<(usize, usize)>>>,
@@ -282,12 +284,9 @@ pub(super) struct Search<'a> {
 struct ByPage<'a> {
     /// By net and page.
     nets: HashMap<(usize, usize), Net>,
-    /// The pages a point or an interruption point is drawn on, where there are several.
-    links: HashMap<Link<'a>, BTreeSet<usize>>,
+    /// The pages an interruption point is on, where there are several.
+    links: HashMap<&'a str, BTreeSet<usize>>,
 }
-
-/// A terminal, plug pin or device connection point (tag, designation, side), an interruption point (`""`, name, 0).
-type Link<'a> = (&'a str, &'a str, usize);
 
 /// Where the current of a load goes on to.
 enum Onward {
@@ -362,7 +361,7 @@ impl<'a> Search<'a> {
         prj.cables.iter().for_each(|c| _ = defined.entry(&c.tag).or_insert(c));
         let of_supplies = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).flat_map(|s| (0..s.pins.len()).filter(|&i| supply_minus(prj, s, i)).map(|i| (s.id, i)));
         let minus = of_supplies.filter_map(|at| nl.pin_net.get(&at).copied()).collect();
-        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
+        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), again: OnceCell::new(), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
         out.supplied = open.nets.iter().enumerate().filter(|(_, n)| n.pins.iter().any(|p| out.feeds(*p))).map(|x| x.0).collect();
         out
     }
@@ -373,6 +372,7 @@ impl<'a> Search<'a> {
         // What only the protective conductor reaches (a residual current device on the PE rail) draws no current.
         // A PEN conductor carries the current of the neutral too: it is a return.
         let pen = |c: &Connection| c.net.contains("PEN");
+        let pen = |c: &Connection| pen(c) && ![c.a, c.b].into_iter().any(|p| self.only_earth(p, on));
         let live: Vec<&'a Connection> = on.iter().copied().filter(|c| pen(c) || !crate::potentials::is_protective(prj, &c.net)).collect();
         // The return conductors join the loads of every circuit; the others lead to the same ones.
         let returns = |c: &Connection| {
@@ -443,6 +443,26 @@ impl<'a> Search<'a> {
         out.protective = protective;
         out.returning = returning && out.is_empty() && out.against.is_empty();
         out
+    }
+
+    /// Behind this end of a cable there is an earth electrode and nothing but terminals: a bonding conductor, on the net
+    /// of a PEN conductor too.
+    fn only_earth(&self, from: PinRef, on: &[&'a Connection]) -> bool {
+        let cut: Cut = on.iter().flat_map(|k| [(k.a, k.b), (k.b, k.a)]).collect();
+        let (mut seen, mut todo, mut earth) = (HashSet::new(), vec![from], false);
+        while let Some(p) = todo.pop() {
+            if !seen.insert(p) {
+                continue;
+            }
+            let s = self.symbol(p);
+            if matches!(crate::symbols::iec_equivalent(&s.sym).unwrap_or(&s.sym), "earth_electrode" | "ground") {
+                earth = true;
+            } else if !self.prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_feedthrough()) {
+                return false;
+            }
+            self.joints(p, &cut, &mut todo);
+        }
+        earth
     }
 
     /// What is behind a cable fed from one side; where only a designation tells that side, with the loads of the other.
@@ -536,8 +556,8 @@ impl<'a> Search<'a> {
     fn drawn_side(&self, c: &Connection) -> Option<PinRef> {
         let net = *self.open.wire_net.get(&c.wires.first()?.1).filter(|n| self.supplied.contains(n))?;
         let wire = c.wires.iter().find(|w| self.prj.pages[w.0].wires.iter().any(|x| x.id == w.1 && x.cable == c.cable)).or(c.wires.first())?;
-        // The other pages are joined with this one by the names of potentials, which are on it too; at a point drawn on
-        // several pages or an interruption point of another name the net goes on there, and only there.
+        // The other pages are joined with this one by the names of potentials, which are on it too; only at an
+        // interruption point of another name the net goes on there.
         let by_page = self.by_page.get_or_init(|| self.nets_by_page());
         let (mut pages, mut todo, mut net_here) = (BTreeSet::new(), vec![wire.0], Net::default());
         while let Some(page) = todo.pop() {
@@ -545,6 +565,10 @@ impl<'a> Search<'a> {
             net_here.pins.extend(&part.pins);
             net_here.wires.extend(&part.wires);
             todo.extend(part.pins.iter().filter_map(|p| by_page.links.get(&self.link(*p)?)).flatten());
+        }
+        // A terminal drawn a second time may be fed there: the netlist does not join the two.
+        if net_here.pins.iter().any(|p| !self.again(*p).is_empty()) {
+            return None;
         }
         let net = &net_here;
         #[cfg(test)]
@@ -567,7 +591,7 @@ impl<'a> Search<'a> {
             self.open.nets[n].pins.iter().for_each(|p| nets.entry((n, p.page)).or_default().pins.push(*p));
             self.open.nets[n].wires.iter().for_each(|w| nets.entry((n, w.0)).or_default().wires.push(*w));
         }
-        let mut links: HashMap<Link<'a>, BTreeSet<usize>> = HashMap::new();
+        let mut links: HashMap<&'a str, BTreeSet<usize>> = HashMap::new();
         for p in self.supplied.iter().flat_map(|&n| &self.open.nets[n].pins) {
             if let Some(link) = self.link(*p) {
                 links.entry(link).or_default().insert(p.page);
@@ -577,18 +601,35 @@ impl<'a> Search<'a> {
         ByPage { nets, links }
     }
 
-    /// What joins a connection point with others on other pages, but for a potential.
-    fn link(&self, p: PinRef) -> Option<Link<'a>> {
+    /// The name of an interruption point but a cross-reference to a potential.
+    fn link(&self, p: PinRef) -> Option<&'a str> {
         let s = self.symbol(p);
-        let interruption = || !self.feeds(p) && self.prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_interruption());
-        crate::wirenum::shared_point(self.prj, p).or_else(|| interruption().then(|| ("", s.label.trim(), 0)))
+        let interruption = !self.feeds(p) && self.prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_interruption());
+        interruption.then(|| s.label.trim())
     }
 
-    /// The points joined with `p` by connections not in `cut` and in a terminal.
+    /// The other drawings of a terminal, a plug pin or a device connection point: one point, which the netlist does not
+    /// join.
+    fn again(&self, p: PinRef) -> &[PinRef] {
+        let again = self.again.get_or_init(|| {
+            let mut all: HashMap<(&'a str, &'a str, usize), Vec<PinRef>> = HashMap::new();
+            for (page, pg) in self.prj.pages.iter().enumerate().filter(|(_, pg)| self.prj.analysed(pg)) {
+                for (sym, s) in pg.symbols.iter().enumerate().filter(|(_, s)| !s.tag.is_empty()) {
+                    let point = self.prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Terminal | Func::Connection));
+                    (0..s.pins.len()).filter(|&pin| point && !point_name(s, pin).is_empty()).for_each(|pin| all.entry((s.tag.as_str(), point_name(s, pin), pin)).or_default().push(PinRef { page, sym, pin }));
+                }
+            }
+            all.into_values().filter(|on| on.len() > 1).flat_map(|on| on.clone().into_iter().map(move |p| (p, on.iter().copied().filter(|q| *q != p).collect()))).collect()
+        });
+        again.get(&p).map_or(&[], |on: &Vec<PinRef>| on)
+    }
+
+    /// The points joined with `p` by connections not in `cut`, in a terminal and as another drawing of it.
     fn joints(&self, p: PinRef, cut: &Cut, todo: &mut Vec<PinRef>) {
         if self.on_minus(p) {
             return;
         }
+        todo.extend(self.again(p));
         todo.extend(self.joined.next(p).iter().copied().filter(|q| !cut.contains(&(p, *q))));
         let s = self.symbol(p);
         if self.prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_feedthrough()) {
@@ -1002,7 +1043,9 @@ impl<'a> Search<'a> {
         let coil = contacts || matches!(kind, FnKind::Valve | FnKind::Brake);
         // The rated current and the second voltage of a power supply are those of its output.
         let supply = matches!(kind, FnKind::PowerSupply | FnKind::Transformer);
-        let of_part = |p: &Part| Stated::parse(if supply { p.voltage.split(" / ").next().unwrap_or("") } else { &p.voltage });
+        // Of one voltage alone it is not told that it is the input: `24 V DC` with `Input: 100 - 240 V AC` beside it.
+        let input_of = |p: &Part| p.tech_value("Input").and_then(Stated::parse).or_else(|| p.voltage.split_once(" / ").and_then(|(input, _)| Stated::parse(input)));
+        let of_part = |p: &Part| if supply { input_of(p) } else { Stated::parse(&p.voltage) };
         let stated = crate::ratings::coil_voltage(prj, &s.tag).filter(|_| coil).and_then(|v| Stated::parse(&v)).or_else(|| chosen.iter().filter(|p| !contacts || of_coil_alone(p)).find_map(|p| of_part(p)));
         let volts = self.sources().of_load(s, kind, stated, three);
         // By the power set for the device; of a load that is a resistor or not known more closely also by that of its part.

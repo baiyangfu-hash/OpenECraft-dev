@@ -4,7 +4,7 @@
 use openecraft_core::issue::Verdict;
 use openecraft_core::model::potentials::{PotentialDef, PotentialKind};
 use openecraft_core::model::Project;
-use openecraft_core::netlist::Netlist;
+use openecraft_core::netlist::{Connection, Netlist};
 use openecraft_core::symbols::Func;
 use openecraft_core::parts::{FnKind, Part};
 use openecraft_core::sizing::{cable_drops, CableDrop, Idle};
@@ -349,6 +349,14 @@ fn voltages() -> Vec<Circuit> {
         vec!["-T1:2.1 -F1:1", "-F1:2 -Y1:A1 -W1.1", "-Y1:A2 -T1:2.2"],
         vec![("-W1", Amps(0.2))],
     );
+    // Its field states the output only: at the input no more than its rated current, and no contradiction of 24 and 230 V.
+    add(
+        "power supply that states its output",
+        vec![],
+        [one(("-T1", "psu", Some((PowerSupply, "10 A", "24 V DC", "Input: 100 - 240 V AC")))), vec![("+24V", "pot_24", None), ("0V", "pot_0v", None)]].concat(),
+        vec!["L1 -F1:1", "-F1:2 -T1:L -W1.1", "-T1:N N", "-T1:L+ +24V", "-T1:M 0V"],
+        vec![("-W1", Amps(10.0))],
+    );
     // 1150 / 230 = 5 at the end of the neutral conductor too.
     add("phase and neutral in two cables", vec![], one(heater("1150 W", "")), vec!["L1 -F1:1", "-F1:2 -E1:1 -W1.1", "-E1:2 N -W2.1"], vec![("-W1", Amps(5.0))]);
     add(
@@ -428,8 +436,7 @@ const ELSEWHERE: [(&[FnKind], &str); 8] = [
 ];
 
 /// The devices with a figure of their own on the nets of the connected cores, found without the walk.
-fn figures_at(prj: &Project, nl: &Netlist, cable: &str) -> Vec<String> {
-    let conns = openecraft_core::analysis::Analysis::build(prj).connections;
+fn figures_at(prj: &Project, nl: &Netlist, conns: &[Connection], cable: &str) -> Vec<String> {
     let mut out = Vec::new();
     for c in conns.iter().filter(|c| c.cable == cable && (c.net.contains("PEN") || !openecraft_core::potentials::is_protective(prj, &c.net))) {
         for end in [c.a, c.b] {
@@ -456,8 +463,9 @@ fn no_reason_for_none_hides_a_device_with_a_figure() {
     let mut hidden = Vec::new();
     for (name, prj) in projects() {
         let nl = Netlist::build(&prj, true);
-        for d in drops(&prj).iter().filter(|d| d.idle.is_some()) {
-            let at = figures_at(&prj, &nl, &d.cable);
+        let conns = openecraft_core::analysis::Analysis::build(&prj).connections;
+        for d in cable_drops(&prj, &conns).iter().filter(|d| d.idle.is_some()) {
+            let at = figures_at(&prj, &nl, &conns, &d.cable);
             if !at.is_empty() {
                 hidden.push(format!("{name} {}: {:?} beside {at:?}", d.cable, d.idle));
             }
@@ -492,6 +500,5 @@ fn a_terminal_drawn_on_two_pages_does_not_turn_the_feed_side() {
     page.wires[0].id = prj.new_id();
     prj.pages.push(page);
     let d = drops(&prj).remove(0);
-    eprintln!("{:#?}", openecraft_core::analysis::Analysis::build(&prj).connections);
     assert!(d.idle.is_none() && (d.current == Some(15.0) || !d.missing().is_empty()), "{d:?}");
 }

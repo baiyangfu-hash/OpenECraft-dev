@@ -272,7 +272,8 @@ impl<'a> Sources<'a> {
         let drawn_as_points = |s: &SymbolInst| prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Terminal | Func::Plug(_) | Func::Connection));
         // Of a contactor the points of the coil, not those of its contacts.
         let alike = |o: &&SymbolInst| if drawn_as_points(s) { drawn_as_points(o) } else { kind_of(prj, o) == kind_of(prj, s) };
-        let points: Vec<(u64, usize)> = crate::ratings::placed_symbols(prj, &s.tag).into_iter().filter(alike).flat_map(|o| (0..o.pins.len()).map(|i| (o.id, i))).collect();
+        // What a power supply gives at its output is not what it is fed with.
+        let points: Vec<(u64, usize)> = crate::ratings::placed_symbols(prj, &s.tag).into_iter().filter(alike).flat_map(|o| (0..o.pins.len()).filter(|&i| self.at_output(o, i).is_none()).map(|i| (o.id, i))).collect();
         let traced = self.traced(&s.tag, &points);
         // Three elements in star state the voltage of one of them: 230 V on 400 V, its nominal voltage.
         let stated = match (traced, stated) {

@@ -76,8 +76,11 @@ fallar ningún cable: el resultado es *No verificado*, igual que donde el dibujo
 desde qué lado se alimenta un cable. Lo que una tarjeta de PLC u otro dispositivo alimenta en sus
 demás puntos de conexión se suma a su propio consumo; si la tarjeta tiene una segunda alimentación
 por otro camino, el cable queda *No verificado*. Una fuente de alimentación, un transformador y un
-convertidor cuentan solo con sus valores nominales. La corriente de una potencia de bobina se toma a
-la tensión de la bobina, si no a la de su circuito, nunca a la de los contactos.
+convertidor cuentan solo con sus valores nominales. La tensión de una carga es la que hay entre sus propios puntos de
+conexión, a través de dispositivos de protección y contactos: fase y neutro como la indica el neutro, dos fases,
+positivo y negativo, o el secundario de un transformador. Junto con la tensión de sus datos cuenta la más baja; una
+carga a más de su tensión nominal queda *No verificado*, igual que una potencia sin ninguna tensión. Los arrancadores
+suaves cuentan con la corriente del motor que alimentan.
 
 **Un relé de sobrecarga en los devanados de un motor estrella-triángulo**, entre el contactor
 de línea y el motor, conduce la corriente nominal dividida por 1,73 y se compara con ella;

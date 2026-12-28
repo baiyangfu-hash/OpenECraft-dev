@@ -350,7 +350,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   or checkpoint (`--revision B1`, else the last released revision) or an earlier copy of the
   project (`--other @file`) has and the project no longer has: each with its ID, name and page,
   and with the time (UTC), author, client, session, front end and command of its deletion from
-  `history/`. These are `null` when the history does not tell: the line was cleaned up,
+  `history/`. `incomplete` is `true` when a part of the history is damaged or cannot be read: a later
+  deletion can be missing then, so those named are uncertain. The time, author and the rest are `null` when the history does not tell: the line was cleaned up,
   the object went without a deletion of its own, as when a model option is switched off, or
   a later step replaced the project or all objects of the kind. They are also `null` for a
   terminal strip, plug or PLC card that was removed while its device stays. A deleted page
@@ -362,7 +363,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   parts nothing names, structure identifiers and page codes nothing uses, dictionary
   entries of texts that are gone, property arrangements nothing takes and property values
   no definition explains (also those of a newer version and of removed properties); `--dry_run false` removes them in one undo step, and `--parts`,
-  `--structure`, `--translations`, `--schemes` and `--unknown false` leave a kind out. What
+  `--structure`, `--translations`, `--schemes` and `--unknown false` leave a kind out. `--planning true` also takes the
+  completed planning data: planned devices refined into a device that has their values, and the containers and segments with
+  nothing else in them; the devices stay, the planned power and voltage go too. `--within =A1+CAB1` (or `=A*`) limits it to
+  what lies within that structure: identifiers, planning data and property values of pages, symbols, devices and cables.
+  Parts, translations, property arrangements and page codes have no place in the structure and stay then. What
   the pages of a revision show stays and is listed (`kept_for_revisions`).
   `remove_resolved_state` drops the accepted check messages that no finding of the
   built-in checks matches any more (those of checks switched off or of plugins stay).
@@ -382,7 +387,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `reorganize_project` keeps a copy of a project folder beside it
   (`<folder>.reorganized-<date>.bak`), writes every file again in the current layout and
   format, removes the files of pages and records the project no longer has and runs the
-  data check of `check_project_data`. In the editor: Project data › Project maintenance.
+  data check of `check_project_data`. It refuses a folder whose operation journal still holds changes: open the project
+  and save it first. In the editor: Project data › Project maintenance.
 - A **split project** keeps the project as many small files for version control (git):
   the index `<name>.oecp` with a folder `pages` (one file per page, and a second one,
   `<id>.graphics.json`, for the lines, shapes, dimensions and pictures and the document
@@ -391,7 +397,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `data/cables/0.16-31.json`, which hold few cables while every kind takes its IDs from one counter, and one larger than 64 KB in a file of its own; a part in the folder of its manufacturer prefix, named by its part number, `data/parts/SIE/3RT2015-1BB41.json`: the file holds the exact number, the name is ASCII: every character other than letters, digits and a few signs is written as `%` and two hex digits per byte, and a number with lower-case letters gets a short hash in its name, so that two numbers that differ only in case get two files) and `files` (embedded
   documents and images as plain files) next to it. It holds the same project as the
   `.oec` file: `convert_project --path plant.oec --format oecp` writes
-  `plant/plant.oecp`, `--format oec` or `--format oecz` convert back, and `--project
+  `plant/plant.oecp` (a project or file that is there already is written over only when `--output` names it), `--format oec` or `--format oecz` convert back, and `--project
   plant/plant.oecp` works on it like on a project file – a change rewrites only the
   files it concerns. Every file is JSON with one property per line (a point stays on
   one line) and depends only on the content of the project, so saving an unchanged project changes nothing. The first save or commit after
@@ -684,6 +690,21 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   editor keeps the undo steps (undo does not take back what the other program
   changed) and remembers the files between runs, so a pull made while it was closed
   is treated the same way.
+  In a project folder, commands started at the same time write one after the other: one that
+  finds the folder changed since it was read reads it again and runs again, as if it had been
+  started last. `batch`, `run_script`, the tools that need the session or files, commands of
+  plugins that start another program and an MCP session do not run again: they make their
+  changes again on the pages as they are now. Where both changed the same value nothing is
+  written: the command ends with `changed_elsewhere` and names the values. So it does when the
+  folder was renamed or moved meanwhile; a program that does not finish writing within 10
+  seconds ends it with `locked`.
+- **A project file (`.oec`) another program changed** after it was opened is not written
+  over. The editor asks: save under another name, overwrite or cancel. A command ends with
+  `changed_elsewhere` (exit status 18) and says what is not saved; run it again, or with
+  `--overwrite_changed`. In an MCP session the project stays open with the changes;
+  `save_project --overwrite_changed` writes the file over. Overwriting keeps what the other
+  program had written beside the file as `<file>.replaced-<n>`; the next open names the copy.
+  An AI agent overwrites no other sign-offs or check settings than its project has.
 - Parameters are `--name value` (also `--name=value`, or all at once with `--json '{…}'`);
   lists as `--ids 3,4` and points as `--points "0,0 40,0"`; lists of codes, tags or
   languages are separated by commas or blanks. Values outside their range are refused
@@ -955,7 +976,7 @@ plugin names it in its answer (`"code"`, see [plugins](plugins.md#protocol)).
 | Code | Exit status | Meaning |
 | --- | --- | --- |
 | `failed` | 1 | any other error |
-| `locked` | 10 | released, protected or generated pages and objects, a page locked by another user |
+| `locked` | 10 | released, protected or generated pages and objects, a page locked by another user, a project folder another program keeps writing |
 | `name_conflict` | 11 | the name is taken |
 | `not_found` | 12 | no object, item, command or tool of that name or id, or an unknown parameter or value of one |
 | `refused` | 13 | not allowed: the rights of the user (a server answered 401 or 403), a file outside the folder of the MCP server, a change in the editor's *Ask* mode, a call the user of the editor did not allow |
@@ -963,6 +984,7 @@ plugin names it in its answer (`"code"`, see [plugins](plugins.md#protocol)).
 | `needs_upgrade` | 15 | the file or plugin was written for a newer version |
 | `cancelled` | 16 | stopped before it was done: a plugin that did not answer in time, a request the user of the editor stopped |
 | `conflict` | 17 | the change makes a message of a kind the check scheme sets to prevent errors (`set_message_type`) |
+| `changed_elsewhere` | 18 | another program changed the file, or the same values of a project folder, after they were read: nothing was written |
 
 `OPENECRAFT_LOG` names a log file of the command line and the MCP server: it gets the
 name and code of every failed command and the panics (failed debug asserts too), one line

@@ -53,8 +53,10 @@
   outputs now counts 16 A; before, only the 50 mA. Where the card has a second supply over another cable it is *Not
   verified*. Behind a soft starter the current of the motor
   counts, its own rating is only a limit.
-- **Coils:** the current of a coil power is taken at the coil voltage (*Coil voltage* of the device or part), else at
-  that of the circuit, never at the voltage of the contacts.
+- **The voltage of a load** is what lies between its own connection points: phase and neutral, two phases, plus and
+  minus, the secondary of a transformer. With the voltage its data state the lower one counts. A load with only a
+  power that is connected to more than its rated voltage is *Not verified* and the message names both; so is one whose
+  voltage nothing tells. The voltage field of a contactor may be that of its contacts and is not taken for its coil.
 - **No cable without a word:** where no current flows, the cable report says why (*Protective conductor only*,
   *Signals only*, *Nothing connected*). A cable with return conductors only is *Not verified*.
 - **The poles of two-pole switches** are followed apart: their loads are no longer added on one conductor. The output

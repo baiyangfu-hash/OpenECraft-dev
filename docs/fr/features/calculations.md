@@ -75,8 +75,11 @@ de même lorsque le dessin n'indique pas de quel côté un câble est alimenté.
 d'automate ou un autre appareil alimente à ses autres points de connexion est ajouté à sa propre
 consommation ; si la carte a une seconde alimentation par un autre chemin, le câble est
 *Non vérifié*. Une alimentation, un transformateur et un convertisseur comptent avec leurs seules
-valeurs assignées. Le courant d'une puissance de bobine est pris à la tension de la bobine, sinon à
-celle de son circuit, jamais à celle des contacts.
+valeurs assignées. La tension d'une charge est celle entre ses propres points de connexion, à travers
+les appareils de protection et les contacts : phase et neutre comme le neutre l'indique, deux phases, plus et moins, ou
+le secondaire d'un transformateur. Avec la tension indiquée par ses données, la plus basse compte ; une charge soumise
+à plus que sa tension assignée est *Non vérifié*, de même qu'une puissance sans aucune tension. Un démarreur
+progressif compte avec le courant du moteur en aval.
 
 **Un relais de surcharge dans les enroulements d'un moteur étoile-triangle**, entre le
 contacteur de ligne et le moteur, conduit le courant assigné divisé par 1,73 et lui est

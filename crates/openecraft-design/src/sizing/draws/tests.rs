@@ -44,7 +44,7 @@ fn circuits(n: usize, direct: bool) -> Project {
         for (a, b, cable) in [((0, ""), (1, "1"), direct), ((1, "2"), (2, "L+"), !direct), ((2, "0"), (3, "A1"), false)] {
             let mut w = Wire { id: prj.new_id(), a: at(&prj, a.0, a.1), b: at(&prj, b.0, b.1), ..Default::default() };
             if cable {
-                w.set_cable(&format!("-W{c}"));
+                w.set_cable(format!("-W{c}"));
                 w.core = "1".into();
             }
             prj.pages[c].wires.push(w);

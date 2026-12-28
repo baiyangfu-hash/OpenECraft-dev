@@ -366,6 +366,7 @@ Contactor coil KM (GOST)	電磁接触器コイル KM (GOST)
 Contactor main contacts KM (GB)	電磁接触器主接点 KM (GB)
 Contactor main contacts KM (GOST)	電磁接触器主接点 KM (GOST)
 Contactor main contacts MC (JIS)	電磁接触器主接点 MC (JIS)
+Contacts	接点
 Contacts of relays, contactors and timers	リレー、電磁接触器、タイマーの接点
 Contents	内容
 Continued on the next page	次のページに続く
@@ -583,7 +584,6 @@ EMC cable gland	EMC ケーブルグランド
 EMC environment	EMC 環境
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP 品目マスターと部品表 (CSV)
-ERP number	ERP 番号
 ETIM class	ETIM クラス
 Earth electrode	接地極
 Earth rod	接地棒
@@ -700,6 +700,7 @@ File name written into the file header	ファイルヘッダーに書き込む�
 Fill level (%)	充填率 (%)
 Filled area	塗りつぶし領域
 Filter fan with outlet filter	排気フィルター付きフィルターファン
+Filter pins…	ピンをフィルター…
 Filter rating	ろ過精度
 Firmware version	ファームウェアバージョン
 First column of the page (continues over the project or the structure)	ページの最初の列 (プロジェクトまたは構造にわたって続く)
@@ -888,6 +889,7 @@ Hour meter	稼働時間計
 House connection box	引込盤
 Housing colour	筐体の色
 Housing material	筐体の材質
+Housing part	筐体の部品
 Hydraulic motor	油圧モーター
 Hydraulic oil	作動油
 Hydraulic power unit	油圧ユニット
@@ -1553,8 +1555,10 @@ Pilot lamp PL (JIS)	表示灯 PL (JIS)
 Pilot light (NFPA)	パイロットランプ (NFPA)
 Pilot line	パイロットライン
 Pin connection diagram	ピン接続図
+Pin side	ピン側
 Pin side (male)	ピン側 (オス)
 Pin terminal	棒形端子
+Pin {} of plug {} has only the other side	プラグ {1} のピン {0} には反対側しかありません
 Pipe	配管
 Piston diameter	ピストン径
 Piston rod diameter	ピストンロッド径
@@ -1575,6 +1579,7 @@ Plug male pin	プラグ オスピン
 Plug pin and socket	プラグピンとソケット
 Plug pin {}	プラグピン {}
 Plug pins	プラグピン
+Plug sides	プラグの側
 Plug tag, e.g. -X10 (default: all plugs)	プラグのタグ、例: -X10 (既定: すべてのプラグ)
 Plug, socket outlet	プラグ、コンセント
 Plug-in jumper	プラグインジャンパー
@@ -1849,10 +1854,14 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	DIALux と Relux 用の部屋と照明器具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	DIALux と Relux 用の部屋と照明器具 (STF)
 Rooms without a level	レベルのない部屋
+Rotation	回転
 Round punch	丸パンチ
 Route {}	配線ルート {}
 Route {} has no control point {}	ルート {} に経由点 {} はありません
 Routing list (3D)	配線リスト (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	配線ルール {}: 適用対象のいずれも次の位置のヒンジを通りません: {}。ステップ {} は省略されます
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	配線ルール {}: ステップ {} の配線ダクト、配線経路または扉の渡り部がなくなったため、このステップは省略されます
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	配線ルール {}: 電線 {} は次の位置のヒンジを通りません: {}。ステップ {} は省略されます
 Row {} not found	行 {} が見つかりません
 Row {}: no job	行 {}: ジョブなし
 Row {}: unknown status {}	行 {}: 不明なステータス {}
@@ -1861,9 +1870,9 @@ Rule checks	ルールチェック
 Rule set verification	ルールセットの検証
 Rule sets	ルールセット
 Rule {}: no macro {}	ルール {}: マクロ {} はありません
+Rule {}: the macro {} does not hold a whole page	ルール {}: マクロ {} はページ全体を含みません
 Rule {}: {}	ルール {}: {}
 Rule {}: {} has no variant {}	ルール {}: {} にバリアント {} はありません
-Rule {}: {} is no page macro	ルール {}: {} はページマクロではありません
 Run-up time	始動時間
 SELV, PELV, Electrical separation or none	SELV、PELV、電気的分離、なし
 SVG image (one page)	SVG 画像 (1 ページ)
@@ -2012,6 +2021,7 @@ Smoke detector	煙感知器
 Socket outlet	コンセント
 Socket outlet three-phase	三相コンセント
 Socket outlets and power	コンセントと動力
+Socket side	ソケット側
 Socket side (female)	ソケット側 (メス)
 Soft starter	ソフトスターター
 Solar charge controller	ソーラー充電コントローラ
@@ -2597,6 +2607,7 @@ direct (no ducts)	直接 (ダクトなし)
 disturbing	気になる
 does not contain	を含まない
 does not equal	と等しくない
+door crossing {} ({})	扉の渡り部 {} ({})
 draft	ドラフト
 enclosures not bayed	エンクロージャーが連結されていません
 equals	と等しい
@@ -2751,6 +2762,7 @@ yellow	黄
 {} is no ID: an ID is a whole number of a client and a counter	{} は ID ではありません: ID はクライアントとカウンターから成る整数です
 {} is no cabinet: only cabinets have mounting planes	{} はエンクロージャーではありません: 取付面があるのはエンクロージャーだけです
 {} is no luminaire for the ceiling	{} は天井用の照明器具ではありません
+{} is no structure: enter it as =A1+CAB1	{} は構造ではありません。=A1+CAB1 のように入力してください
 {} is no valid name: letters, digits and _, not starting with a digit	{} は有効な名前ではありません: 英字、数字、_ のみ使用でき、数字で始めることはできません
 {} is not a busbar machine	{} はブスバー加工機ではありません
 {} is not a column of the report	{} はレポートの列ではありません
@@ -2813,6 +2825,7 @@ yellow	黄
 {} unused device data records removed	未使用のデバイスデータレコード {} 件を削除しました
 {} was changed by another program since it was read: open it again and repeat the changes	{} は読み取り後に別のプログラムによって変更されました。もう一度開いて変更をやり直してください
 {} was not sent: the master library has another state of it now	{} は送信されませんでした: マスターライブラリには現在、別の状態があります
+{} wires	{} 本の電線
 {} wiring marks belong to wires that no longer exist	{} 個の配線マークが存在しなくなった電線に属しています
 {} without device tag on page {}	ページ {1} にデバイスタグのない {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} を経由点 {} を通して配線できません: すべてから厚さの半分の間隔を保ち、半径 {} mm で曲がる経路がありません。経由点なしで配線されます。経由点を移動してください。
@@ -2913,6 +2926,7 @@ yellow	黄
 {}: not placed in the panel layout	{}: 盤レイアウトに配置されていません
 {}: only a single-line or overview symbol can be a further placement	{}: 追加の配置にできるのは単線シンボルまたは概要シンボルだけです
 {}: only terminals on schematic pages have levels ({})	{}: 段があるのは回路図ページの端子だけです（{}）
+{}: open the project and save it before the folder is reorganised	{}: フォルダーを再編成する前にプロジェクトを開いて保存してください
 {}: operations per year needed for the B10d of {}	{}: {} の B10d に必要な年間動作回数
 {}: part {} is not in the project parts	{}: 部品 {} はプロジェクトの部品にありません
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: 部品 {} がプロジェクト部品にありません (部品管理 › 同期)
