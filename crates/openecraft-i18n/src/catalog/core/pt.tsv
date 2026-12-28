@@ -403,7 +403,6 @@ Contactor coil KM (GOST)	Bobina de contator KM (GOST)
 Contactor main contacts KM (GB)	Contatos principais do contator KM (GB)
 Contactor main contacts KM (GOST)	Contatos principais do contator KM (GOST)
 Contactor main contacts MC (JIS)	Contatos principais do contator MC (JIS)
-Contacts	Contatos
 Contacts of relays, contactors and timers	Contatos de relés, contatores e temporizadores
 Contents	Conteúdo
 Continued on the next page	Continua na próxima página
@@ -512,7 +511,6 @@ Default folder of libraries	Pasta padrão de bibliotecas
 Default folder of projects	Pasta padrão de projetos
 Default folder of templates	Pasta padrão de modelos
 Default {} ({})	Padrão {} ({})
-Definition	Definição
 Definition points on no line	Pontos de definição fora de uma linha
 Definition points that contradict each other	Pontos de definição contraditórios
 Degree	Grau
@@ -814,7 +812,6 @@ Function of the page	Função da página
 Function text shown	Texto de função exibido
 Function, installation site and location	Função, local de instalação e localização
 Functional assignment	Atribuição funcional
-Functional assignment (==)	Atribuição funcional (==)
 Functional bonding	Equipotencialização funcional
 Furniture is at least 10 mm wide, deep and high	A mobília tem pelo menos 10 mm de largura, profundidade e altura
 Furniture stands between the floor and the ceiling at {} mm	A mobília fica entre o piso e o teto, a {} mm
@@ -1008,7 +1005,6 @@ Installation devices	Dispositivos de instalação
 Installation method	Método de instalação
 Installation of {}	Instalação de {}
 Installation plan (IEC 60617-11)	Planta de instalação (IEC 60617-11)
-Installation site (++)	Local de instalação (++)
 Installation site and location	Local de instalação e localização
 Installation site of the page	Local de instalação da página
 Installation switch	Interruptor de instalação
@@ -1485,7 +1481,6 @@ Optocoupler	Optoacoplador
 Order numbers	Números de pedido
 Order status	Status do pedido
 Ordered	Pedido
-Other aspect (#)	Outro aspecto (#)
 Other bus device	Outro dispositivo de barramento
 Other module	Outro módulo
 Other properties	Outras propriedades
@@ -2306,8 +2301,9 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	O fabricante do conju
 The board has no outline on the layer Edge.Cuts	A placa não tem contorno na camada Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Os painéis em linha em sua sala: planta em L, parede interna, porta e janela, a linha de painéis em seu lugar, um trilho com uma tomada em uma parede, uma luminária de emergência montada na parede e uma eletrocalha sob o teto.
 The cable of {} needs at least {} cores	O cabo de {} precisa de pelo menos {} veias
-The change gives object {} on page {} a value that is not a number	A alteração dá ao objeto {} da página {} um valor que não é um número
-The change gives page {} a value that is not a number	A alteração dá à página {} um valor que não é um número
+The change gives object {} on page {} a value that is not a finite number	A alteração dá ao objeto {} da página {} um valor que não é um número finito
+The change gives page {} a value that is not a finite number	A alteração dá à página {} um valor que não é um número finito
+The change gives {} a value that is not a finite number	A alteração dá a {} um valor que não é um número finito
 The change would change what {} stands for in another element	A alteração mudaria o que {} representa em outro elemento
 The character set {} does not have: {}	O conjunto de caracteres {} não tem: {}
 The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	O esquema de verificação escolhido já não está em nenhuma norma do projeto e não se aplica: escolha outro ou restaure o seu ficheiro
@@ -2491,6 +2487,7 @@ This computer keeps no record of its working copies	Este computador não guarda 
 This format needs a page	Este formato requer uma página
 This is subproject {} of {}	Este é o subprojeto {} de {}
 This project is not a subproject	Este projeto não é um subprojeto
+Threads	Roscas
 Through hole	Furo passante
 Through hole with nut	Furo passante com porca
 Through-beam receiver, 3-wire	Receptor de barreira, 3 fios
@@ -2531,7 +2528,6 @@ Total price	Preço total
 Total {}	Total {}
 Touch sensor, 2-wire	Sensor de toque, 2 fios
 Touch sensor, 3-wire	Sensor de toque, 3 fios
-Trade	Disciplina
 Transformation ratio	Relação de transformação
 Transformer (single-line)	Transformador (unifilar)
 Transformer 1	Transformador 1
@@ -2678,6 +2674,7 @@ Wattmeter, recording	Wattímetro registrador
 Wavemeter	Ondâmetro
 Wearing part	Peça de desgaste
 Weld stud	Pino soldado
+Weld studs	Pinos soldados
 Wetted material	Material em contato com o meio
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	O que mostra uma ligação a um ponto de uma página: keep (o zoom do visualizador, predefinição), page (a página inteira) ou uma percentagem do tamanho do desenho, p. ex. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	O que a sujeira deixa da luz do dia no vidro é maior que 0 e no máximo 1

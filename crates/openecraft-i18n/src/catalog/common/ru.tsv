@@ -146,6 +146,7 @@ Connector	Разъём
 Contact image	Зеркало контактов
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
 Contactor	Контактор
+Contacts	Контакты
 Contacts bounce when they close	Контакты дребезжат при замыкании
 Content	Содержимое
 Control	Управление
@@ -184,6 +185,7 @@ Date	Дата
 Daylight factor	Коэффициент естественной освещённости
 Default	По умолчанию
 Default value	Значение по умолчанию
+Definition	Определение
 Degree of protection	Степень защиты
 Delete	Удалить
 Density	Плотность
@@ -297,6 +299,7 @@ Function definitions	Определения функций
 Function template	Шаблон функции
 Function test	Проверка функционирования
 Function text	Текст функции
+Functional assignment (==)	Функциональная принадлежность (==)
 Functional safety	Функциональная безопасность
 Functions	Функции
 Fuse	Предохранитель
@@ -343,6 +346,7 @@ Inspector	Проверяющий
 Install	Установить
 Installation	Установка
 Installation site	Объект установки
+Installation site (++)	Установка (++)
 Installer	Монтажная организация
 Insulating floors and walls (kΩ)	Изолирующие полы и стены (кОм)
 Insulation	Изоляция
@@ -565,6 +569,7 @@ Not applicable	Не применимо
 Not imported	Не импортировано
 Not in the schematic	Нет на схеме
 Not passed	Не пройдено
+Not placed	Не размещено
 Not rated	Не оценивается
 Not signed	Не подписано
 Not tested	Не проверено
@@ -599,6 +604,7 @@ Order number	Номер для заказа
 Orientation	Ориентация
 Other	Прочее
 Other aspect	Прочий аспект
+Other aspect (#)	Прочий аспект (#)
 Outer diameter	Наружный диаметр
 Outline	Контур
 Output	Выход
@@ -977,6 +983,7 @@ Tools	Инструменты
 Top	Сверху
 Total	Итого
 Total weight	Общая масса
+Trade	Раздел
 Transformer	Трансформатор
 Tutorial	Учебник
 Type	Тип
@@ -1124,4 +1131,5 @@ yes	да
 {}, together with the wire to {}	{}, вместе с проводом к {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} не устанавливается на пол, выберите напольное изделие
+{}: {} is too large	{}: {} слишком велико
 ➕ Add accessory	➕ Добавить принадлежность
