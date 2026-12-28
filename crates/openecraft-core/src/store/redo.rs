@@ -143,6 +143,12 @@ pub fn notes(conflicts: &[Conflict], refused: &[String]) -> Vec<String> {
 /// How many steps are looked back for the project `before` ([`steps`]).
 const STEPS: usize = 500;
 
+/// The entries of `log` that [`redo`] may look at, for a job.
+pub fn last_steps(log: &log::Log) -> Vec<log::Entry> {
+    let all = log.entries();
+    all[all.len().saturating_sub(STEPS + 1)..].to_vec()
+}
+
 /// The steps of `log` that made `now` of `before`, without those taken back again. None where the log does not tell: it
 /// does not reach back, or holds a change that is no step.
 fn steps(log: &[log::Entry], before: &Project, now: &Project, seq: u64) -> Option<Vec<Line>> {
