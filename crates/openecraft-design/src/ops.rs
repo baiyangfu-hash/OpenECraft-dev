@@ -706,12 +706,19 @@ pub fn replacements_for(prj: &Project, placed: &[(usize, u64)]) -> Vec<Replaceme
     let same = placed.iter().all(|(_, s, _)| crate::symlib::library_key(&s.sym) == base);
     let points = placed.iter().map(|(_, _, d)| d.pins.len()).min().unwrap_or_default();
     let retired = crate::symlib::retired_keys(prj);
+    // Each kind of function once: there can be thousands of placements for hundreds of symbols.
+    let functions: HashMap<(&str, &str), &SymbolInst> = placed.iter().map(|(_, s, _)| prj.function_of(s)).map(|f| ((f.function_def.as_str(), f.sym.as_str()), f)).collect();
+    let categories: BTreeSet<_> = functions.into_values().map(|f| crate::functions::category_of_function(prj, f)).collect();
+    let same_category = |key: &str| {
+        let new = crate::functions::category_of_symbol(prj, key);
+        categories.iter().all(|c| crate::functions::same_category(*c, new))
+    };
     let keys = crate::symbols::library().iter().map(|d| d.key.to_string()).chain(prj.symbols.iter().map(|u| u.key.clone()));
     keys.filter(|key| !(same && key == base) && !retired.contains(key.as_str()))
         .filter_map(|key| symbols.get(&key).map(|new| (key, new)))
         .filter(|(_, new)| new.pins.len() <= points)
         .filter(|(key, new)| placed.iter().all(|(page, s, old)| refuse_replace(prj, *page, s, old, key, new).is_ok()))
-        .map(|(key, new)| Replacement { pins: new.pins.len(), same_category: placed.iter().all(|(_, s, _)| crate::functions::same_category(prj, s, &key)), key })
+        .map(|(key, new)| Replacement { pins: new.pins.len(), same_category: same_category(&key), key })
         .collect()
 }
 
@@ -1413,7 +1420,7 @@ fn paste_symbol_definitions<'a>(prj:&mut Project,clip:&'a Clip)->HashMap<&'a str
 
 /// Installs definitions without replacing local revisions; returns a key per input. The manual
 /// order is the project's: it makes no definition differ, and a new one comes without a place. So is whether a symbol it
-/// has is retired.
+/// has is retired; a new one comes as it is defined.
 pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::UserSymbol])->Vec<String> {
     let mut library_keys = Vec::with_capacity(definitions.len());
     for definition in definitions {
@@ -1433,6 +1440,8 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
                 }
                 None => {
                     incoming.sort_key.clear();
+                    // Not the state of the different symbol whose key it had.
+                    incoming.retired = definition.retired;
                     prj.symbols.push(incoming.clone());
                     break;
                 }

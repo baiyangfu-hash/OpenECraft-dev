@@ -161,3 +161,36 @@ fn a_pasted_definition_leaves_a_retired_symbol_retired_and_makes_no_second_one()
     let copy = copy_symbol_to_project(&mut prj, 0, &[1]).unwrap();
     assert!(!prj.symbols.iter().find(|u| u.key == copy).unwrap().retired);
 }
+
+#[test]
+fn a_pasted_definition_that_differs_keeps_its_own_retired_state() {
+    use crate::symlib::UserSymbol;
+    for retired in [true, false] {
+        let mut prj = Project::default();
+        prj.symbols.push(UserSymbol { key: "user:a".into(), name: "A".into(), retired, ..Default::default() });
+        let changed = UserSymbol { key: "user:a".into(), name: "A, second revision".into(), retired: !retired, ..Default::default() };
+        assert_eq!(merge_symbol_definitions(&mut prj, std::slice::from_ref(&changed)), ["user:a_import_1"]);
+        assert_eq!((prj.symbols[0].retired, prj.symbols[1].retired), (retired, !retired));
+        // Pasted again it is the one already there, retired or not since.
+        prj.symbols[1].retired = retired;
+        assert_eq!(merge_symbol_definitions(&mut prj, &[changed]), ["user:a_import_1"]);
+        assert_eq!((prj.symbols.len(), prj.symbols[1].retired), (2, retired));
+    }
+}
+
+#[test]
+fn the_replacements_of_many_placements_are_found_at_once() {
+    use crate::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    for i in 0..300 {
+        let pins = (0..2).map(|p| UserPin { pos: pt(0.0, 8.0 * p as f32), label: format!("{}", p + 1), ..Default::default() }).collect();
+        prj.symbols.push(UserSymbol { key: format!("user:{i}"), func: Func::Aux(ContactKind::No), pins, ..Default::default() });
+    }
+    prj.pages[0].symbols = (1..=2000).map(|id| SymbolInst { id, sym: "user:299".into(), tag: format!("-K{id}"), ..Default::default() }).collect();
+    let placed: Vec<(usize, u64)> = (1..=2000).map(|id| (0, id)).collect();
+    let started = std::time::Instant::now();
+    let offered = replacements_for(&prj, &placed);
+    let took = started.elapsed();
+    assert_eq!(offered.iter().filter(|r| r.same_category && r.key.starts_with("user:")).count(), 299);
+    assert!(took < openecraft_base::timing::limit(std::time::Duration::from_millis(500)), "{took:?}");
+}

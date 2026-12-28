@@ -593,12 +593,18 @@ pub fn category_of_symbol(prj: &Project, sym: &str) -> Option<FnCategory> {
     matches!(u.func, Func::Aux(_)).then_some(FnCategory::Contacts)
 }
 
-/// Whether the function of the placed symbol `s` is of the category of the symbol `sym`. A symbol that says nothing about
-/// its category ([`category_of_symbol`]) stands for any device function, not for a contact, terminal, plug pin, PLC
-/// connection point or potential (they follow from the kind of the symbol).
-pub fn same_category(prj: &Project, s: &SymbolInst, sym: &str) -> bool {
+/// The category of the function of the placed symbol `s`: that of the definition assigned to it, else that of its symbol
+/// ([`category_of_symbol`]).
+pub fn category_of_function(prj: &Project, s: &SymbolInst) -> Option<FnCategory> {
     let assigned = of_symbol(prj, s).filter(|d| d.key != "fn.generic").map(|d| d.category);
-    match (assigned.or_else(|| category_of_symbol(prj, &prj.function_of(s).sym)), category_of_symbol(prj, sym)) {
+    assigned.or_else(|| category_of_symbol(prj, &prj.function_of(s).sym))
+}
+
+/// Whether a function ([`category_of_function`]) is of the category of a symbol ([`category_of_symbol`]). One that says
+/// nothing about its category stands for any device function, not for a contact, terminal, plug pin, PLC connection
+/// point or potential (they follow from the kind of the symbol).
+pub fn same_category(function: Option<FnCategory>, symbol: Option<FnCategory>) -> bool {
+    match (function, symbol) {
         (Some(a), Some(b)) => a == b,
         (Some(c), None) | (None, Some(c)) => !matches!(c, FnCategory::Contacts | FnCategory::Terminals | FnCategory::Plugs | FnCategory::Plc | FnCategory::Potentials),
         (None, None) => true,

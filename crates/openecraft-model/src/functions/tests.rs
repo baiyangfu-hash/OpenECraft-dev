@@ -406,11 +406,12 @@ fn the_category_of_a_symbol_follows_its_definition_its_kind_or_the_symbol_it_cop
     let of = |key: &str| category_of_symbol(&prj, key);
     assert_eq!((of("no"), of("co"), of("coil")), (Some(FnCategory::Contacts), Some(FnCategory::Contacts), Some(FnCategory::Relays)));
     assert_eq!((of("user:contact"), of("user:lamp"), of("user:kind"), of("user:plain")), (Some(FnCategory::Contacts), of("lamp"), Some(FnCategory::Relays), None));
+    let fits = |s: &SymbolInst, sym: &str| same_category(category_of_function(&prj, s), category_of_symbol(&prj, sym));
     let placed = |sym: &str| SymbolInst { id: 1, sym: sym.into(), tag: "-K1".into(), ..Default::default() };
-    assert!(same_category(&prj, &placed("no"), "nc") && same_category(&prj, &placed("no"), "user:contact"));
-    assert!(!same_category(&prj, &placed("no"), "coil") && !same_category(&prj, &placed("no"), "user:plain"));
-    assert!(same_category(&prj, &placed("coil"), "user:plain") && same_category(&prj, &placed("user:plain"), "coil"));
+    assert!(fits(&placed("no"), "nc") && fits(&placed("no"), "user:contact"));
+    assert!(!fits(&placed("no"), "coil") && !fits(&placed("no"), "user:plain"));
+    assert!(fits(&placed("coil"), "user:plain") && fits(&placed("user:plain"), "coil"));
     // The definition assigned to the function decides, not the symbol it is drawn with.
     let assigned = SymbolInst { function_def: "fn.coil".into(), ..placed("user:plain") };
-    assert!(same_category(&prj, &assigned, "coil") && !same_category(&prj, &assigned, "lamp"));
+    assert!(fits(&assigned, "coil") && !fits(&assigned, "lamp"));
 }
