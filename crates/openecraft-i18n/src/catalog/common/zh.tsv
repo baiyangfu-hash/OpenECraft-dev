@@ -135,6 +135,7 @@ Connector	连接器
 Contact image	触点映像
 Contact voltage UB (V)	接触电压 UB (V)
 Contactor	接触器
+Contacts	触点
 Contacts bounce when they close	触点闭合时弹跳
 Content	内容
 Control	控制
@@ -171,6 +172,7 @@ Date	日期
 Daylight factor	采光系数
 Default	默认
 Default value	默认值
+Definition	定义
 Degree of protection	防护等级
 Delete	删除
 Density	密度
@@ -215,6 +217,7 @@ Drive	驱动器
 Drives	驱动
 EMC clearance	EMC 间距
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN、TIA Portal 和其他名称是其所有者的商标。OpenECraft 是一个独立项目。
+ERP number	ERP 编号
 Earth electrode resistance RA (Ω)	接地电极电阻 RA (Ω)
 Edit	编辑
 Editor	编辑者
@@ -530,6 +533,7 @@ Not a valid rule set file: {}	不是有效的规则集文件：{}
 Not applicable	不适用
 Not in the schematic	不在原理图中
 Not passed	未通过
+Not placed	未放置
 Not rated	未评定
 Not signed	未签名
 Not tested	未测试
@@ -567,6 +571,7 @@ Overview	概览
 Own item of the visual inspection	目视检查的自定义项目
 PCT loop	PCT 回路
 PCT loop overview	PCT 回路概览
+PDM number	PDM 编号
 PELV	PELV
 PL	PL
 PLC	PLC
