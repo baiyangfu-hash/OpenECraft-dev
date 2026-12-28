@@ -87,6 +87,8 @@ pub struct CablesCan<'a> {
     /// The commands on core and shield rows (plugin `routing`).
     pub cores: bool,
     pub target: &'a str,
+    /// The device selected on the page, which a cable can be laid to.
+    pub device: Option<&'a str>,
     /// What working sections keep off the project.
     pub sections: &'a [Arc<ReadOnly>],
 }
@@ -241,7 +243,7 @@ impl CablesPane {
                                 ui.close();
                             }
                             if !c.media.is_fluid() {
-                                core_steps(ui, c, &drawn.strips, can.cores, &mut out.command);
+                                core_steps(ui, c, &drawn.strips, can.device, can.cores, &mut out.command);
                             }
                             let mut by_hand = c.manual_part;
                             if ui.add_enabled(can.cores, egui::Checkbox::new(&mut by_hand, tr("Choose the part by hand only"))).on_hover_text(tr("Select cable parts leaves this cable alone")).clicked() {
@@ -275,7 +277,7 @@ impl CablesPane {
 }
 
 /// The steps of the context menu that put connections on the cores of the cable `c`; `strips`: those of the project.
-fn core_steps(ui: &mut egui::Ui, c: &Cable, strips: &[String], enabled: bool, command: &mut Option<(&'static str, Value)>) {
+fn core_steps(ui: &mut egui::Ui, c: &Cable, strips: &[String], device: Option<&str>, enabled: bool, command: &mut Option<(&'static str, Value)>) {
     for (all, text, hint) in [
         (false, tr("Reassign cores"), tr("Protective conductors on protective cores, shields on shields, colour and cross-section as the wires ask; cores that fit stay")),
         (true, tr("Reassign all cores"), tr("The same rules, all cores anew in the order of the drawing")),
@@ -299,35 +301,42 @@ fn core_steps(ui: &mut egui::Ui, c: &Cable, strips: &[String], enabled: bool, co
             ui.close();
         }
     }
-    ui.add_enabled_ui(enabled && strips.len() > 1, |ui| lay_menu(ui, &c.tag, strips, command));
+    let device = device.filter(|d| !strips.iter().any(|s| s == d));
+    ui.add_enabled_ui(enabled && strips.len() + usize::from(device.is_some()) > 1 && !strips.is_empty(), |ui| lay_menu(ui, &c.tag, strips, device, command));
 }
 
-/// The two strips to lay the cable `tag` between, one after the other, and which of their terminals it takes.
-fn lay_menu(ui: &mut egui::Ui, tag: &str, strips: &[String], command: &mut Option<(&'static str, Value)>) {
-    let list = |ui: &mut egui::Ui, each: &mut dyn FnMut(&mut egui::Ui, &String)| {
+/// The two strips to lay the cable `tag` between, one after the other, and which of their terminals it takes; it
+/// can go to the selected `device` too.
+fn lay_menu(ui: &mut egui::Ui, tag: &str, strips: &[String], device: Option<&str>, command: &mut Option<(&'static str, Value)>) {
+    let list = |ui: &mut egui::Ui, each: &mut dyn FnMut(&mut egui::Ui, &str)| {
         egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| strips.iter().for_each(|s| each(ui, s)));
+    };
+    let mut target = |ui: &mut egui::Ui, from: &str, to: &str| {
+        if to == from {
+            return;
+        }
+        ui.menu_button(tr_fmt!("to {}", to), |ui| {
+            for (free, text) in [(false, tr("On new spare terminals")), (true, tr("On free terminals"))] {
+                if ui.button(text).clicked() {
+                    *command = Some(lay(tag, [from, to], free));
+                    ui.close();
+                }
+            }
+        });
     };
     ui.menu_button(tr("Lay from terminal strip"), |ui| {
         list(ui, &mut |ui, from| {
-            ui.menu_button(from.as_str(), |ui| {
-                list(ui, &mut |ui, to| {
-                    if to == from {
-                        return;
-                    }
-                    ui.menu_button(tr_fmt!("to {}", to), |ui| {
-                        for (free, text) in [(false, tr("On new spare terminals")), (true, tr("On free terminals"))] {
-                            if ui.button(text).clicked() {
-                                *command = Some(lay(tag, [from, to], free));
-                                ui.close();
-                            }
-                        }
-                    });
-                });
+            ui.menu_button(from, |ui| {
+                if let Some(to) = device {
+                    target(ui, from, to);
+                    ui.separator();
+                }
+                list(ui, &mut |ui, to| target(ui, from, to));
             });
         });
     })
     .response
-    .on_hover_text(tr("For a cable without a drawn connection: its free cores go on terminals of two strips, which are placed later"));
+    .on_hover_text(tr("For a cable without a drawn connection: its free cores go on terminals of two strips, which are placed later, or from a strip to the free connection points of the selected device"));
 }
 
 /// The command that lays the cable `tag` from one strip to the other; `free`: on terminals they have.
@@ -445,7 +454,7 @@ pub fn spares_connected(answer: &Value, free: bool) -> String {
     };
     if !without.is_empty() {
         text.push('\n');
-        text.push_str(&tr_fmt!("No free terminal of their kind on both strips for the cores {}", names(&without)));
+        text.push_str(&tr_fmt!("No free terminal or connection point of their kind at both ends for the cores {}", names(&without)));
     }
     if !shields.is_empty() {
         text.push('\n');

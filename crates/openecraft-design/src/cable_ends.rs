@@ -16,8 +16,8 @@ fn symbol(prj: &Project, at: PinRef) -> &SymbolInst {
 }
 
 /// The end of `[a, b]` the rule finds, 0 or 1.
-fn found(prj: &Project, rule: &EndRule, [a, b]: [PinRef; 2]) -> Option<usize> {
-    let one = |f: &dyn Fn(PinRef) -> bool| match (f(a), f(b)) {
+fn found(prj: &Project, rule: &EndRule, [a, b]: [&SymbolInst; 2]) -> Option<usize> {
+    let one = |f: &dyn Fn(&SymbolInst) -> bool| match (f(a), f(b)) {
         (true, false) => Some(0),
         (false, true) => Some(1),
         _ => None,
@@ -27,33 +27,31 @@ fn found(prj: &Project, rule: &EndRule, [a, b]: [PinRef; 2]) -> Option<usize> {
         Ordering::Equal => None,
         Ordering::Greater => Some(1),
     };
-    let tag = |at: PinRef| symbol(prj, at).tag.as_str();
     match rule.by {
-        EndBy::Terminal => one(&|at| {
-            let s = symbol(prj, at);
-            prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Terminal | Func::Plug(_)))
-        }),
-        EndBy::Letters => one(&|at| letters_of(&Dt::parse(tag(at)).name).is_some_and(|l| rule.letters.split_whitespace().any(|r| r.eq_ignore_ascii_case(&l)))),
+        EndBy::Terminal => one(&|s| prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Terminal | Func::Plug(_)))),
+        EndBy::Letters => one(&|s| letters_of(&Dt::parse(&s.tag).name).is_some_and(|l| rule.letters.split_whitespace().any(|r| r.eq_ignore_ascii_case(&l)))),
         // A device without a tag has no place among the others.
-        EndBy::Structure | EndBy::Tag if tag(a).is_empty() || tag(b).is_empty() => None,
+        EndBy::Structure | EndBy::Tag if a.tag.is_empty() || b.tag.is_empty() => None,
         EndBy::Structure => {
-            let (x, y) = (Dt::parse(tag(a)), Dt::parse(tag(b)));
+            let (x, y) = (Dt::parse(&a.tag), Dt::parse(&b.tag));
             let order = prj.structures.identifier_order();
             // An identifier only one of them has says nothing about their order.
             let both = Aspect::ALL.into_iter().filter(|k| !x.get(*k).is_empty() && !y.get(*k).is_empty());
             first(both.map(|k| order.cmp(k, x.get(k), y.get(k))).find(|o| o.is_ne()).unwrap_or(Ordering::Equal))
         }
-        EndBy::Tag => first(natural_cmp(tag(a), tag(b))),
+        EndBy::Tag => first(natural_cmp(&a.tag, &b.tag)),
     }
 }
 
 /// `pair` with the end first that the rules make the source; as it is where no rule decides.
 pub fn by_rules(prj: &Project, pair: [PinRef; 2]) -> [PinRef; 2] {
+    if turned(prj, pair.map(|at| symbol(prj, at))) { [pair[1], pair[0]] } else { pair }
+}
+
+/// Whether the rules make the second of `pair` the source; the symbols need not be on a page.
+pub fn turned(prj: &Project, pair: [&SymbolInst; 2]) -> bool {
     let decided = prj.wire_settings.cable_ends.0.iter().find_map(|r| Some((found(prj, r, pair)?, r.end)));
-    match decided {
-        Some((0, ConnectionEnd::Target) | (1, ConnectionEnd::Source)) => [pair[1], pair[0]],
-        _ => pair,
-    }
+    matches!(decided, Some((0, ConnectionEnd::Target) | (1, ConnectionEnd::Source)))
 }
 
 /// The ends of the connection `c` of `cable`, the source first: by the rules, exchanged where the cable says so.
