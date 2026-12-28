@@ -114,3 +114,28 @@ fn a_text_is_looked_through_only_for_numbers_too_large() {
         assert!(!may_be_too_large(text), "{text}");
     }
 }
+
+/// The copy the program keeps for itself holds the work of the user with such a number too.
+#[test]
+fn a_text_for_the_program_itself_keeps_a_number_no_file_can_hold() {
+    let mut prj = project();
+    (prj.cables[0].length, prj.pages[0].symbols[0].pos.y, prj.parts[0].width) = (f32::INFINITY, f32::NAN, 23.0);
+    let text = prj.json_with_odd().unwrap();
+    assert!(Project::read_json(&text).is_err(), "no other reader takes it for a project file");
+    let back = Project::from_json_with_odd(&text).unwrap();
+    assert!(back.cables[0].length.is_infinite() && back.pages[0].symbols[0].pos.y.is_infinite());
+    assert_eq!((back.parts[0].width, back.pages[0].symbols[0].tag.as_str()), (23.0, "-K1"));
+    // A wider field would not give it back.
+    prj.layout.plot.reference = Some(crate::model::panel::GeoReference { easting: f64::NAN, ..Default::default() });
+    assert!(prj.json_with_odd().is_none());
+}
+
+#[test]
+fn numbers_calculations_take_are_found_beside_the_pages() {
+    let mut prj = project();
+    prj.pages[0].symbols[0].pos.x = f32::NAN;
+    assert!(calculated_with(&prj).is_empty());
+    prj.cables[0].length = f32::INFINITY;
+    prj.electrical.supply.voltage = f32::NAN;
+    assert_eq!(calculated_with(&prj), ["electrical.supply.voltage", "cables[0].length (-W1)"]);
+}

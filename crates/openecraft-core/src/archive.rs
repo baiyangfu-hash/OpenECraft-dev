@@ -530,16 +530,22 @@ pub fn manifest(bytes: &[u8]) -> Result<Manifest, String> {
 
 /// Prefix of a packed project (see [`pack`]).
 const PACKED: &str = "oec-deflate-base64:";
+/// Prefix of a packed project that holds numbers no file can ([`Project::json_with_odd`]).
+const PACKED_ODD: &str = "oec-odd-deflate-base64:";
 /// Prefix of the reason why a project could not be packed ([`pack`]).
 const NOT_PACKED: &str = "oec-error:";
 
 /// The project file compressed (deflate) and as base64 text: about a tenth of the
 /// JSON, for stores with a size limit such as the browser's local storage. A project with a
-/// drawing that cannot be read is not packed without it: [`unpack`] gives the reason then.
+/// drawing that cannot be read is not packed without it: [`unpack`] gives the reason then. This copy is for the program
+/// itself, so a number no file can hold does not keep the work of the user out of it: it comes back as infinite.
 pub fn pack(prj: &Project) -> String {
     let json = match prj.checked_json() {
         Ok(json) => json,
-        Err(e) => return format!("{NOT_PACKED}{e}"),
+        Err(e) => match prj.json_with_odd() {
+            Some(json) => return format!("{PACKED_ODD}{}", crate::document::base64_encode(&miniz_oxide::deflate::compress_to_vec(json.as_bytes(), 6))),
+            None => return format!("{NOT_PACKED}{e}"),
+        },
     };
     format!("{PACKED}{}", crate::document::base64_encode(&miniz_oxide::deflate::compress_to_vec(json.as_bytes(), 6)))
 }
@@ -554,12 +560,14 @@ pub fn unpack(text: &str) -> Result<Project, String> {
     if let Some(reason) = text.strip_prefix(NOT_PACKED) {
         return Err(reason.to_string());
     }
-    let data = text.strip_prefix(PACKED).ok_or_else(|| tr("Not a packed project").to_string())?;
+    let odd = text.starts_with(PACKED_ODD);
+    let data = text.strip_prefix(PACKED_ODD).or_else(|| text.strip_prefix(PACKED)).ok_or_else(|| tr("Not a packed project").to_string())?;
     let bytes = crate::document::base64_decode(data).ok_or_else(|| tr("Not a packed project").to_string())?;
     let json = miniz_oxide::inflate::decompress_to_vec_with_limit(&bytes, crate::zip::MAX_UNPACKED).map_err(|_| tr("Not a packed project").to_string())?;
     // Before the project is read: a newer format it cannot read is refused, not a broken copy.
     refuse_newer_file(&json)?;
-    Project::from_json(&String::from_utf8_lossy(&json))
+    let json = String::from_utf8_lossy(&json);
+    if odd { Project::from_json_with_odd(&json) } else { Project::from_json(&json) }
 }
 
 #[cfg(test)]

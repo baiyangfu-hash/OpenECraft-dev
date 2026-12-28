@@ -2024,3 +2024,44 @@ fn a_terminal_part_no_terminal_uses_is_reported() {
     prj.devices.get_mut("-X1").unwrap().parts[1].total = true;
     assert!(found(&prj).is_empty());
 }
+
+/// A number too large for its field in a file never passes for a value: the file is refused, or the number is told by the
+/// check for such numbers, or only what is drawn depends on it. For every number field the demo project and a rule of the
+/// routing have.
+#[test]
+fn a_number_too_large_in_a_file_never_passes_a_check() {
+    use openecraft_core::model::routing3d::{ControlPoint, RouteRule, RouteStep, RuleTarget};
+    use serde_json::Value;
+    fn numbers(v: &Value, pointer: String, field: String, found: &mut std::collections::BTreeMap<String, String>) {
+        match v {
+            Value::Array(list) => list.iter().enumerate().for_each(|(i, v)| numbers(v, format!("{pointer}/{i}"), field.clone(), found)),
+            Value::Object(map) => map.iter().for_each(|(key, v)| numbers(v, format!("{pointer}/{}", key.replace('~', "~0").replace('/', "~1")), format!("{field}.{key}"), found)),
+            Value::Number(_) => _ = found.entry(field).or_insert(pointer),
+            _ => {}
+        }
+    }
+    let mut prj = demo_project();
+    prj.layout.route_rules.push(RouteRule { id: 1, applies_to: RuleTarget::Cables, steps: vec![RouteStep::Point { point: ControlPoint { enclosure: 1, at: [1.5, 2.5, 3.5].into(), ..Default::default() } }], ..Default::default() });
+    let json: Value = serde_json::from_str(&prj.to_json()).unwrap();
+    let mut found = Default::default();
+    numbers(&json, String::new(), String::new(), &mut found);
+    assert!(found.len() > 100, "{}", found.len());
+    let check = builtin().into_iter().find(|c| c.name == "numbers_not_finite").unwrap();
+    let (mut told, mut drawn) = (0, 0);
+    for (field, pointer) in &found {
+        let mut json = json.clone();
+        *json.pointer_mut(pointer).unwrap() = serde_json::json!(1e39);
+        let Ok((read, notes)) = Project::read_json_told(&json.to_string()) else { continue };
+        if openecraft_core::finite::first_not_finite(&read).is_none() {
+            continue;
+        }
+        assert_eq!(notes.len(), 1, "{field}: told on opening");
+        if !check.run(&read, &Analysis::build(&read)).is_empty() {
+            told += 1;
+        } else {
+            assert!([".parts.model_", ".symbols.", ".forms.", ".pages."].iter().any(|of| field.starts_with(of)), "{field} passes in silence");
+            drawn += 1;
+        }
+    }
+    assert!(told > 0 && drawn > 0, "{told} told, {drawn} drawn");
+}

@@ -664,3 +664,16 @@ fn the_backup_of_a_dated_format_is_named_by_its_date() {
     assert_eq!(backup_path(&file, FileFormat::dated(2026, 12, 18), b"x").file_name().unwrap(), "plant.oec.format2026.12.18.1.bak");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// The recovery copy of a project that cannot be saved holds what the user did, with the number that is the reason.
+#[test]
+fn a_project_with_a_number_no_file_can_hold_is_packed_for_the_program_itself() {
+    let mut prj = crate::sample::demo_project();
+    prj.cables[0].length = f32::INFINITY;
+    prj.pages[0].name = "Edited".into();
+    assert!(prj.checked_json().is_err());
+    let text = pack(&prj);
+    assert!(!not_packed(&text));
+    let back = unpack(&text).unwrap();
+    assert!(back.pages[0].name == "Edited" && back.cables[0].length.is_infinite());
+}

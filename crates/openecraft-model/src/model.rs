@@ -4464,6 +4464,21 @@ impl Project {
         }
     }
 
+    /// The text of a project with numbers no file can hold, which only [`Project::from_json_with_odd`] reads; none when its
+    /// text cannot be made.
+    pub fn json_with_odd(&self) -> Option<String> {
+        unreadable::text_with_odd(self, &self.json().ok()?)
+    }
+
+    /// The project of [`Project::json_with_odd`]: those numbers are infinite.
+    pub fn from_json_with_odd(text: &str) -> Result<Project, String> {
+        let value: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        device_ref::take_read_ids();
+        let mut prj: Project = structure_refs::reading(|| serde_json::from_value(value).map_err(|e| e.to_string()), |prj: &mut Project| prj.resolve_references())?;
+        prj.normalize();
+        Ok(prj)
+    }
+
     fn json(&self) -> Result<String, String> {
         let prj = self.complete();
         let text = structure_refs::store_form(&structure_refs::Rows::of_project(&prj), || serde_json::to_string_pretty(&*prj)).map_err(|e| e.to_string())?;

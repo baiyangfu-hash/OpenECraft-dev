@@ -50,6 +50,36 @@ pub fn not_written(prj: &Project, path: &str) -> String {
     tr_fmt!("Not saved: {} is not a finite number, and a file with it could not be opened again. Correct the value, or save a copy without it (Rescue copy, rescue_project). The file is as it was before.", place(&value, path))
 }
 
+/// The text `json` of `prj` with a number too large for its field where one is not finite: a reader of JSON values takes it
+/// as infinite.
+pub(super) fn text_with_odd(prj: &Project, json: &str) -> Option<String> {
+    let mut value: Value = serde_json::from_str(json).ok()?;
+    let odd = crate::finite::all_not_finite(prj);
+    for path in &odd {
+        let at = steps(path).iter().try_fold(&mut value, |v, step| match step {
+            Step::Index(i) => v.get_mut(*i),
+            Step::Field(name) => v.get_mut(name.as_str()),
+        })?;
+        *at = Value::from(1e300);
+    }
+    let text = value.to_string();
+    // One with a wider field would come back as a number like any other.
+    let back = Project::from_json_with_odd(&text).ok()?;
+    (crate::finite::all_not_finite(&back).len() == odd.len()).then_some(text)
+}
+
+/// The numbers beside the pages and the parts that are not finite, by their places: calculations take them.
+pub fn calculated_with(prj: &Project) -> Vec<String> {
+    use crate::finite::all_not_finite;
+    let fields = [("electrical", all_not_finite(&prj.electrical)), ("cables", all_not_finite(&prj.cables)), ("harnesses", all_not_finite(&prj.harnesses)), ("field", all_not_finite(&prj.field)), ("layout", all_not_finite(&prj.layout))];
+    let paths: Vec<String> = fields.into_iter().flat_map(|(field, paths)| paths.into_iter().map(move |path| if path.starts_with('[') { format!("{field}{path}") } else { format!("{field}.{path}") })).collect();
+    if paths.is_empty() {
+        return paths;
+    }
+    let value = serde_json::to_value(prj).unwrap_or_default();
+    paths.iter().map(|path| place(&value, path)).collect()
+}
+
 /// What the user is to know of the number at `path` of `prj` that a file holds too large for its field.
 pub(super) fn too_large(prj: &Project, path: &str) -> String {
     let value = serde_json::to_value(prj).unwrap_or_default();

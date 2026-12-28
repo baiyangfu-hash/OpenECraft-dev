@@ -139,6 +139,11 @@ impl App {
                 if !self.closed && self.source_segment(ui) {
                     self.show_pane(Pane::Tool(ToolPane::ProjectServer));
                 }
+                // For as long as it lasts: the message of a save that failed goes with the next one.
+                if let Some(why) = self.session.not_saved().filter(|_| !self.closed) {
+                    let color = crate::style::colors(self.dark).error;
+                    ui.label(RichText::new(tr("Changes not saved")).color(color)).on_hover_text(why);
+                }
                 ui.separator();
                 let lang = openecraft_i18n::lang();
                 let r = ui.add(egui::Button::new(lang.native_name()).frame(false)).on_hover_text(tr("Language"));
