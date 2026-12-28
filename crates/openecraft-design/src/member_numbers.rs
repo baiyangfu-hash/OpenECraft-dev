@@ -3,6 +3,7 @@
 //! terminals of N and PE. [`plan_terminals`] and [`plan_pins`] say what would change, which the
 //! dialogs show; [`number_terminals`] and [`number_pins`] change it.
 
+use crate::model::plc_hw::numbering::is_numbered;
 use openecraft_base::enum_keys;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::model::potentials::PotentialKind;
@@ -162,6 +163,8 @@ pub struct Numbering {
     pub pe: Conductor,
     /// Only designations with a `?`, the place of a number not given yet.
     pub open_only: bool,
+    /// Designations given with PLC data ([`crate::model::plc_hw::numbering`]) stay.
+    pub keep_plc: bool,
     /// Numbers below the highest one in use are taken when they are free; else the numbering
     /// goes on after the highest number of what is not numbered.
     pub fill_gaps: bool,
@@ -182,6 +185,7 @@ impl Default for Numbering {
             n: Conductor::Number,
             pe: Conductor::Number,
             open_only: false,
+            keep_plc: false,
             fill_gaps: true,
             sort: false,
         }
@@ -405,7 +409,7 @@ pub fn plan_terminals(prj: &Project, nl: &Netlist, conns: &[Connection], strip: 
             level: t.level,
             block,
             conductor: conductor(prj, nl, strips::symbol_at(prj, t.page, t.sym), rule),
-            chosen: only.is_empty() || only.contains(&t.id),
+            chosen: (only.is_empty() || only.contains(&t.id)) && !(rule.keep_plc && is_numbered(prj, strips::symbol_at(prj, t.page, t.sym))),
         })
         .collect();
     let places: Vec<(usize, usize, u8)> = list.iter().map(|t| (t.page, t.sym, t.level)).collect();
@@ -467,7 +471,7 @@ pub fn plan_pins(prj: &Project, nl: &Netlist, conns: &[Connection], plug: &str, 
             level: 1,
             block: i,
             conductor: conductor(prj, nl, &prj.pages[all[0].page].symbols[all[0].sym], rule),
-            chosen: only.is_empty() || all.iter().any(|p| only.contains(&p.id)),
+            chosen: (only.is_empty() || all.iter().any(|p| only.contains(&p.id))) && !(rule.keep_plc && all.iter().any(|p| is_numbered(prj, &prj.pages[p.page].symbols[p.sym]))),
         })
         .collect();
     // Pins of a definition that no symbol shows have their designations too.

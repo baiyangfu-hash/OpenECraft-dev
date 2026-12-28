@@ -16,8 +16,7 @@ use crate::{strips, tracking};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
-/// Set at a function whose designation came from a PLC point.
-pub const NUMBERED: &str = "function.plc_numbered";
+pub use crate::model::plc_hw::numbering::{is_numbered, NUMBERED};
 /// Set at a function the numbering goes on behind.
 pub const BEYOND: &str = "function.plc_numbering_beyond";
 /// Set at a PLC point that numbers nothing.
@@ -312,7 +311,7 @@ pub fn plan(prj: &Project, nl: &Netlist, connections: &[Connection], scheme: &Po
                 }
                 let wanted = match overwrite {
                     Overwrite::All => true,
-                    Overwrite::Numbered => on(prj, s, NUMBERED),
+                    Overwrite::Numbered => is_numbered(prj, s),
                     Overwrite::Open => old.contains('?'),
                 };
                 let text = format.fill(&|name| field(prj, point, (pin.page, pin.sym), name));

@@ -20,6 +20,7 @@ use serde_json::{json, Value};
 use std::sync::Arc;
 
 mod addressing;
+mod numbering;
 mod schemes;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -32,6 +33,7 @@ pub enum Tab {
     Drives,
     /// The points the cards keep without a placed symbol (F10.2).
     Points,
+    Numbering,
 }
 
 #[derive(Default)]
@@ -56,6 +58,7 @@ pub struct PlcUi {
     addressing: addressing::Form,
     /// The address scheme shown.
     schemes: schemes::Form,
+    numbering: numbering::Form,
     /// Start and step of the numbering of the slots of the rack table.
     pub number_start: u32,
     pub number_step: u32,
@@ -95,6 +98,10 @@ pub enum Action {
     AddressStation(Value),
     /// The arguments of `set_address_scheme`.
     AddressScheme(Value),
+    /// The arguments of `set_plc_numbering`.
+    NumberingScheme(Value),
+    /// The arguments of `number_with_plc_data`; with `dry_run` its answer is shown as the preview.
+    NumberPoints(Value),
 }
 
 /// A choice of the racks of the station `st` for a card: its rack's ID in `rack` (0: none).
@@ -246,6 +253,7 @@ pub fn plc_hw_pane(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, 
                 (Tab::Descriptions, tr("Device descriptions")),
                 (Tab::Drives, tr("Drives")),
                 (Tab::Points, tr("Points without symbol")),
+                (Tab::Numbering, tr("Numbering")),
             ],
             &mut state.tab,
         );
@@ -286,6 +294,7 @@ pub fn plc_hw_pane(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, 
                 }
                 Tab::Drives => plc_drives(&session.prj, ui),
                 Tab::Points => plc_kept_points(&session.prj, ui),
+                Tab::Numbering => numbering::show(session, &mut state.numbering, ui, &mut actions),
             });
         });
     });
@@ -975,6 +984,8 @@ pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a
             plc_run(session, plugins, out, "number_rack", json!({ "station": station, "number": number, "start": start, "step": step }));
         }
         Action::AddressScheme(args) => schemes::run(session, plugins, &mut state.schemes, args, out),
+        Action::NumberingScheme(args) => numbering::save(session, plugins, &mut state.numbering, args, out),
+        Action::NumberPoints(args) => numbering::run(session, plugins, &mut state.numbering, args, out),
         Action::AddressStation(args) => addressing::run(session, plugins, &mut state.addressing, args, out),
         Action::AddStation => {
             let name = (1..).map(|i| format!("PLC{i}")).find(|n| session.prj.plc.station(n).is_none()).unwrap();

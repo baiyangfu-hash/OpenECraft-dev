@@ -159,6 +159,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional_values("group", tr_const!("What the format and the extent are for: terminals (default), pins or devices"), numbering::GROUPS),
             optional("format", Kind::Str, tr_const!("Format of the designations of the group; empty: the scheme does not number it")),
             optional_values("extent", tr_const!("How far from the PLC point: first_target (default), net, first_sensor (up to the first sensor of an input or actuator of an output) or each_sensor (up to every one)"), numbering::EXTENTS),
+            optional("groups", Kind::List, tr_const!("All groups at once instead of group, format and extent: objects with group, format and extent; what is not named is not numbered")),
             optional("beyond", Kind::Str, tr_const!("What a net goes on behind, separated by commas: terminals, pins, contacts; empty: nothing")),
             optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
         ],

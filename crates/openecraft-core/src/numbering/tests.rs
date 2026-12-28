@@ -273,3 +273,16 @@ fn a_numbering_names_the_pages_that_would_share_a_name() {
     prj.pages[2].function = "A2".into();
     assert!(page_clashes(&prj, &PageNumbering { start: 4, ..Default::default() }).is_empty());
 }
+
+#[test]
+fn devices_numbered_with_plc_data_can_keep_their_tags() {
+    let mut prj = project();
+    let opts = DeviceNumbering { start: 50, ..Default::default() };
+    let all = plan_devices(&prj, &opts);
+    let kept = all[0].0.clone();
+    let id = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == kept).unwrap().id;
+    prj.put_function_value(id, crate::model::plc_hw::numbering::NUMBERED, "true");
+    assert_eq!(plan_devices(&prj, &opts), all, "without the option it is numbered as ever");
+    let left = plan_devices(&prj, &DeviceNumbering { keep_plc: true, ..opts });
+    assert!(left.len() + 1 == all.len() && left.iter().all(|(old, new)| *old != kept && *new != kept));
+}

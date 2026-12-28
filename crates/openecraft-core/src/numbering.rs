@@ -52,11 +52,14 @@ pub struct DeviceNumbering {
     /// others keep their tags.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub only_open: bool,
+    /// The devices numbered with PLC data keep their tags.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub keep_plc: bool,
 }
 
 impl Default for DeviceNumbering {
     fn default() -> Self {
-        DeviceNumbering { format: DEVICE_FORMATS[0].0.into(), start: 1, step: 1, pages: Vec::new(), letters: Vec::new(), skip_terminals: true, only_open: false }
+        DeviceNumbering { format: DEVICE_FORMATS[0].0.into(), start: 1, step: 1, pages: Vec::new(), letters: Vec::new(), skip_terminals: true, only_open: false, keep_plc: false }
     }
 }
 
@@ -86,6 +89,7 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
     let Ok(format) = TagFormat::parse(&opts.format) else { return Vec::new() };
     let idx = Index::build(prj);
     let locked: HashSet<&str> = prj.pages.iter().filter(|pg| pg.locked).flat_map(|pg| pg.symbols.iter().map(|s| s.tag.as_str())).collect();
+    let from_plc: HashSet<&str> = if opts.keep_plc { prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| crate::model::plc_hw::numbering::is_numbered(prj, s)).map(|s| s.tag.as_str()).collect() } else { HashSet::new() };
     let terminal = |tag: &str| {
         prj.strips.contains_key(tag)
             || prj.plugs.contains_key(tag)
@@ -100,6 +104,7 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
             letters_of(&dt.name).is_some_and(|l| opts.letters.is_empty() || opts.letters.iter().any(|x| x.eq_ignore_ascii_case(&l)))
                 && (opts.pages.is_empty() || opts.pages.contains(&l.page))
                 && !locked.contains(tag.as_str())
+                && !from_plc.contains(tag.as_str())
                 && (!opts.only_open || crate::structure::is_open_tag(tag))
                 && !(opts.skip_terminals && !opts.only_open && terminal(tag))
         });

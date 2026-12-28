@@ -445,6 +445,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("letters", Kind::Str, tr_const!("Only these identifying letters (separated by commas, e.g. K,Q)")),
             optional("terminals", Kind::Bool, tr_const!("Also renumber terminal strips, plugs and PLC cards")),
             optional("only_open", Kind::Bool, tr_const!("Only the devices pasted to be numbered later (-K1?); all others keep their tags")),
+            optional("keep_plc", Kind::Bool, tr_const!("Leave the designations given with PLC data (number_with_plc_data) as they are")),
             optional("dry_run", Kind::Bool, tr_const!("Only list the new tags, change nothing")),
             optional("letter_codes", Kind::Bool, tr_const!("First give the devices whose letters do not fit the project's letter codes the code of their class (-K3 to -QA3, with all their functions)")),
         ],
@@ -1234,6 +1235,7 @@ fn renumber_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         letters: crate::builtin::common::words(a.str("letters").unwrap_or_default()).into_iter().map(String::from).collect(),
         skip_terminals: !a.flag("terminals"),
         only_open: a.flag("only_open"),
+        keep_plc: a.flag("keep_plc"),
     };
     let (dry, retag) = (a.flag("dry_run"), a.flag("letter_codes"));
     let mut copy = None;

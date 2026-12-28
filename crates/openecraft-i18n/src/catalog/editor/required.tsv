@@ -6804,3 +6804,21 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Rohr- / Schlauchmaterialliste	📊 Liste des tubes / tuyauteries	📊 Lista de tubos / tuberías
 🔎 Data portal	🔎 Data Portal	🔎 Portail de données	🔎 Portal de datos
 🗄 Parts database	🗄 Artikeldatenbank	🗄 Base d'articles	🗄 Base de datos de artículos
+Leave the designations given with PLC data (number_with_plc_data) as they are	Die mit SPS-Daten vergebenen Bezeichnungen (number_with_plc_data) lassen, wie sie sind	Laisser telles quelles les désignations données avec les données API (number_with_plc_data)	Dejar como están las designaciones dadas con datos del PLC (number_with_plc_data)
+Keep what is numbered with PLC data	Mit SPS-Daten Nummeriertes behalten	Conserver ce qui est numéroté avec les données API	Conservar lo numerado con datos del PLC
+All groups at once instead of group, format and extent: objects with group, format and extent; what is not named is not numbered	Alle Gruppen auf einmal statt group, format und extent: Objekte mit group, format und extent; was nicht genannt ist, wird nicht nummeriert	Tous les groupes à la fois au lieu de group, format et extent : des objets avec group, format et extent ; ce qui n'est pas nommé n'est pas numéroté	Todos los grupos a la vez en lugar de group, format y extent: objetos con group, format y extent; lo que no se indica no se numera
+Terminals, pins and devices connected to PLC inputs and outputs take the data of the point into their designation.	Klemmen, Pins und Betriebsmittel an SPS-Eingängen und -Ausgängen übernehmen die Daten des Punkts in ihre Bezeichnung.	Les bornes, broches et appareils reliés aux entrées et sorties API reprennent les données du point dans leur désignation.	Las bornes, los pines y los dispositivos conectados a entradas y salidas del PLC toman los datos del punto en su designación.
+A net goes on behind	Ein Netz geht weiter hinter	Un réseau continue derrière	Una red continúa detrás de
+{byte:3} fills up with zeros; a part in square brackets is left out while a placeholder in it is empty.	{byte:3} füllt mit Nullen auf; ein Teil in eckigen Klammern entfällt, solange ein Platzhalter darin leer ist.	{byte:3} complète avec des zéros ; une partie entre crochets est omise tant qu'un de ses caractères de substitution est vide.	{byte:3} rellena con ceros; una parte entre corchetes se omite mientras un marcador en ella esté vacío.
+What is numbered	Was nummeriert wird	Ce qui est numéroté	Qué se numera
+Extent	Ausdehnung	Étendue	Alcance
+Example	Beispiel	Exemple	Ejemplo
+PLC points on page	SPS-Punkte auf Seite	Points API de la page	Puntos PLC de la página
+All designations	Alle Bezeichnungen	Toutes les désignations	Todas las designaciones
+Only those numbered with PLC data	Nur mit SPS-Daten nummerierte	Seulement celles numérotées avec les données API	Solo las numeradas con datos del PLC
+Mark as numbered with PLC data	Als mit SPS-Daten nummeriert kennzeichnen	Marquer comme numéroté avec les données API	Marcar como numerado con datos del PLC
+No designation would change.	Keine Bezeichnung würde sich ändern.	Aucune désignation ne changerait.	No cambiaría ninguna designación.
+Old	Alt	Ancien	Antiguo
+{} designations taken from PLC points	{} Bezeichnungen aus SPS-Punkten übernommen	{} désignations reprises de points API	{} designaciones tomadas de puntos PLC
+{} designations could not be given: the preview says why	{} Bezeichnungen konnten nicht vergeben werden: Die Vorschau sagt, warum	{} désignations n'ont pas pu être données : l'aperçu dit pourquoi	{} designaciones no se pudieron dar: la vista previa dice por qué
+Number with this scheme	Mit diesem Schema nummerieren	Numéroter avec ce schéma	Numerar con este esquema
