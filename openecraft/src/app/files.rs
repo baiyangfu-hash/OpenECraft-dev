@@ -125,6 +125,10 @@ impl App {
                 if project == crate::projects::MAIN {
                     app.recovery = None;
                 }
+                // Files of others it read in: told with it, as the project may be left or a branch shown next.
+                for note in app.session.take_notes() {
+                    app.notify_warning(ctx, note);
+                }
                 app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
             });
         }
