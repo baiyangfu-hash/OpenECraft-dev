@@ -2098,7 +2098,6 @@ Structure identifiers	構造識別子
 Structure overview	構造概要
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	2009 年版のサブクラス: -KF1 リレー、-QA1 電磁接触器、-SF1 押しボタン
 Subgroup	サブグループ
-Subnet mask	サブネットマスク
 Subproject {} is already out	サブプロジェクト {} はすでに切り出されています
 Subproject {} is being edited outside (since {})	サブプロジェクト {} は外部で編集中です ({} 以降)
 Subproject {} was not taken out of this project	サブプロジェクト {} はこのプロジェクトから切り出されたものではありません

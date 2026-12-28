@@ -2180,7 +2180,6 @@ Structure identifiers	Identificatori di struttura
 Structure overview	Panoramica strutture
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Sottoclassi dell'edizione 2009: -KF1 relè, -QA1 contattore, -SF1 pulsante
 Subgroup	Sottogruppo
-Subnet mask	Subnet mask
 Subproject {} is already out	Il sottoprogetto {} è già estratto
 Subproject {} is being edited outside (since {})	Il sottoprogetto {} è in modifica all'esterno (dal {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Il sottoprogetto {} è estratto con ID del numero client in collisione: reinserirlo prima, poi risolvere la collisione

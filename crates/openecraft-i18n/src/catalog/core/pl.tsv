@@ -2194,7 +2194,6 @@ Structure identifiers	Identyfikatory struktury
 Structure overview	Przegląd struktury
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Podklasy wydania z 2009 roku: -KF1 przekaźnik, -QA1 stycznik, -SF1 przycisk
 Subgroup	Podgrupa
-Subnet mask	Maska podsieci
 Subproject {} is already out	Podprojekt {} jest już wydzielony
 Subproject {} is being edited outside (since {})	Podprojekt {} jest edytowany zewnętrznie (od {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Podprojekt {} jest wyjęty z identyfikatorami kolidującego numeru klienta: najpierw go wstaw, potem rozwiąż kolizję

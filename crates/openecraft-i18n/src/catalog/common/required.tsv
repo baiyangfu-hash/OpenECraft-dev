@@ -506,6 +506,7 @@ Location (+)	Einbauort (+)	Emplacement (+)	Ubicación (+)
 Location along the segment, 0 … 1	Position entlang des Segments, 0 … 1	Position le long du segment, 0 … 1	Posición a lo largo del segmento, 0 … 1
 Locked	Gesperrt	Verrouillé	Bloqueada
 Locked by {}	Gesperrt von {}	Verrouillé par {}	Bloqueado por {}
+Logical network in the bus system, e.g. the master system	Logisches Netz im Bussystem, z. B. das Mastersystem	Réseau logique dans le système de bus, p. ex. le système maître	Red lógica en el sistema de bus, p. ej. el sistema maestro
 Logo	Logo	Logo	Logotipo
 Loop	Stelle	Boucle	Lazo
 Loop impedance Zs (Ω)	Schleifenimpedanz Zs (Ω)	Impédance de boucle Zs (Ω)	Impedancia de bucle Zs (Ω)
@@ -567,6 +568,7 @@ NC contact	Öffner	Contact NF	Contacto NC
 NO contact	Schließer	Contact NO	Contacto NA
 Name	Name	Nom	Nombre
 Name (default: the name of the file)	Name (Standard: der Name der Datei)	Nom (par défaut : le nom du fichier)	Nombre (por defecto: el nombre del archivo)
+Name of the bus interface: the ports of one share an address	Name der Busschnittstelle: Die Ports einer Schnittstelle teilen sich eine Adresse	Nom de l'interface de bus : les ports d'une même interface partagent une adresse	Nombre de la interfaz de bus: los puertos de una misma comparten una dirección
 Name of the copy	Name der Kopie	Nom de la copie	Nombre de la copia
 Name of the plot, e.g. the cadastral parcel	Name des Grundstücks, z. B. das Flurstück	Nom du terrain, p. ex. la parcelle cadastrale	Nombre de la parcela, p. ej. la parcela catastral
 Name of the point, e.g. a survey point	Name des Punkts, z. B. ein Vermessungspunkt	Nom du point, p. ex. un point géodésique	Nombre del punto, p. ej. un punto topográfico
@@ -1052,6 +1054,7 @@ Strip	Klemmenleiste	Bornier	Regleta
 Stripping length of the wire ends in mm where nothing is chosen at them (0: that of the termination)	Abisolierlänge der Verbindungsenden in mm, an denen nichts gewählt ist (0: die der Endenbehandlung)	Longueur de dénudage en mm des extrémités où rien n'est choisi (0 : celle de la terminaison)	Longitud de pelado en mm de los extremos en los que no se ha elegido nada (0: la de la terminación)
 Structure	Struktur	Structure	Estructura
 Subcounter, the part after the point	Unterzähler, der Teil nach dem Punkt	Sous-compteur, la partie après le point	Subcontador, la parte después del punto
+Subnet mask	Subnetzmaske	Masque de sous-réseau	Máscara de subred
 Subproject name	Name des Teilprojekts	Nom du sous-projet	Nombre del subproyecto
 Subsystem	Teilsystem	Sous-système	Subsistema
 Successor	Nachfolger	Successeur	Sucesor
@@ -1254,6 +1257,7 @@ Warnings	Warnungen	Avertissements	Advertencias
 Weather file (EPW)	Wetterdatei (EPW)	Fichier météo (EPW)	Archivo meteorológico (EPW)
 Weight	Gewicht	Poids	Peso
 When the variant is the one to take: an expression of the format language read at the device (e.g. device.location = \"A1\"); empty: only when it is chosen itself	Wann die Variante zu nehmen ist: ein Ausdruck der Formatsprache, am Gerät gelesen (z. B. device.location = \"A1\"); leer: nur wenn sie selbst gewählt wird	Quand la variante est celle à prendre : une expression du langage de format lue sur l'appareil (p. ex. device.location = \"A1\") ; vide : seulement si elle est choisie elle-même	Cuándo se toma la variante: una expresión del lenguaje de formato leída en el dispositivo (p. ej. device.location = \"A1\"); vacía: solo cuando se elige ella misma
+Whether it is the master of its logical network	Ob er der Master seines logischen Netzes ist	S'il est le maître de son réseau logique	Si es el maestro de su red lógica
 Why the message is accepted	Warum die Meldung akzeptiert ist	Pourquoi le message est accepté	Por qué se acepta el mensaje
 Width	Breite	Largeur	Ancho
 Width (mm)	Breite (mm)	Largeur (mm)	Ancho (mm)

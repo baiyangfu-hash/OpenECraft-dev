@@ -2179,7 +2179,6 @@ Structure identifiers	Strukturbetegnelser
 Structure overview	Strukturoversigt
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Underklasser i udgaven fra 2009: -KF1 relæ, -QA1 kontaktor, -SF1 trykknap
 Subgroup	Undergruppe
-Subnet mask	Undernetmaske
 Subproject {} is already out	Delprojekt {} er allerede udtaget
 Subproject {} is being edited outside (since {})	Delprojekt {} redigeres eksternt (siden {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Delprojektet {} er taget ud med ID'er fra det kolliderende klientnummer: indsæt det først, og løs derefter konflikten
