@@ -538,6 +538,65 @@ fn the_terminal_diagram_is_the_one_before_on_many_pages() {
     assert!(same_as_before("scale", openecraft_core::sample::scale_project(40)) > 0);
 }
 
+/// What the examples lack: two clamps on one side of a terminal on the same net, a strip name in two structures, a block of
+/// two levels, a jumper and a strip that is only planned.
+fn special_strips() -> Project {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (a, b) = ("=A+L-X1", "=B+L-X1");
+    let k3 = k.sym("coil", 140.0, 76.0, "-K3", "");
+    let k4 = k.sym("coil", 200.0, 76.0, "-K4", "");
+    let lamp = k.sym("lamp", 140.0, 130.0, "-E1", "");
+    let two = k.sym("term_4", 140.0, 100.0, a, "2");
+    let one = k.sym("term", 100.0, 100.0, a, "1");
+    let other = k.sym("term", 200.0, 100.0, b, "1");
+    let lower = k.sym("term", 240.0, 100.0, a, "3");
+    let upper = k.sym("term", 260.0, 100.0, a, "3");
+    let block = k.prj.pages[0].symbols.iter_mut().find(|s| s.id == upper).unwrap();
+    (block.level, block.block) = (Some(2), lower);
+    let at = |prj: &Project, (id, i): (u64, usize)| {
+        let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
+        prj.symbol(&s.sym).unwrap().pin_world(i, s.pos, s.rot, s.mirror)
+    };
+    // The points 0 and 1 of the terminal with four are the clamps of its upper side, 2 and 3 those of the lower one.
+    let wires = [
+        ((two, 0), (k3, 1)),
+        ((two, 1), (k3, 1)),
+        ((one, 0), (k3, 1)),
+        ((two, 2), (lamp, 0)),
+        ((one, 1), (lamp, 0)),
+        ((other, 1), (lamp, 0)),
+        ((other, 0), (k4, 1)),
+        ((lower, 0), (k4, 1)),
+        ((upper, 1), (lamp, 0)),
+    ];
+    for (from, to) in wires {
+        let (a, b) = (at(&k.prj, from), at(&k.prj, to));
+        let id = k.prj.new_id();
+        k.prj.pages[0].wires.push(Wire { id, a, b, ..Default::default() });
+    }
+    for terminal in ["1", "2"] {
+        openecraft_core::strips::set_jumper(&mut k.prj, a, terminal, 1);
+    }
+    k.prj.strips.entry("-X9".into()).or_default().spares = 2;
+    k.prj
+}
+
+#[test]
+fn the_terminal_diagram_is_the_one_before_on_special_strips() {
+    let prj = special_strips();
+    let (nl, open, conns) = wired(&prj);
+    let t = crate::reports::terminal_diagram(&prj, &nl, &open, &conns);
+    let row = |strip: &str, terminal: &str| t.rows.iter().find(|r| r[0] == strip && r[1] == terminal).unwrap_or_else(|| panic!("{strip}:{terminal} {:?}", t.rows));
+    // The project has what it is made for.
+    let (one, two, other) = (row("=A+L-X1", "1"), row("=A+L-X1", "2"), row("=B+L-X1", "1"));
+    assert_eq!(two[4].matches("-K3").count(), 1, "both clamps lead there, named once: {two:?}");
+    assert!(one[4].contains("-K3") && other[4].contains("-K4") && !other[4].contains("-K3"), "{one:?} {other:?}");
+    assert_eq!((one[3].as_str(), two[3].as_str(), other[3].as_str()), ("1", "1", ""), "the jumper");
+    assert!(t.rows.iter().any(|r| r[0] == "=A+L-X1" && r[2] == "2"), "the upper level: {:?}", t.rows);
+    assert_eq!(rows(&t, "-X9").len(), 2, "the spare terminals of the planned strip");
+    assert!(same_as_before("special strips", prj) > 0);
+}
+
 /// Issue #2342: every strip went through all pages, so the time grew with the square of the project.
 #[test]
 fn the_terminal_diagram_goes_through_the_pages_as_often_for_many_strips_as_for_few() {
