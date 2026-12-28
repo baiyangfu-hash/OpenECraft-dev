@@ -742,6 +742,7 @@ Default label	默认标签
 Default medium	默认介质
 Default of the definition	定义的默认值
 Default rules	默认规则
+Default settings	默认设置
 Default values	默认值
 Define	定义
 Define all used	定义所有已使用的
@@ -1448,7 +1449,6 @@ K, Q, MM …	K、Q、MM …
 Keep	保留
 Keep connections	保持连接
 Keep on this page	保留在此页
-Keep sub-pages (3.a, 3.1) with the page before	子页 (3.a, 3.1) 保持在前一页之下
 Keep the degree of protection	保持防护等级
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	将密钥保存在系统的安全存储中；否则在编辑器关闭前有效
 Keep the luminaires on the ceiling	将灯具保留在天花板上
@@ -1537,6 +1537,7 @@ Lighting view	照明视图
 Lightning protection	防雷
 Lightning protection of building {}	建筑物 {} 的防雷
 Like two fingers	与双指相同
+Limit diameter	极限直径
 Limits in effect	生效的限值
 Line to PE at the supply point; 0 = from the highest short-circuit current	电源进线点的相对 PE 故障电流；0 = 根据最大短路电流计算
 Line up on the rail	在导轨上排列
@@ -1721,6 +1722,7 @@ My page	我的页
 NC data	NC 数据
 NC data (DWG)	NC 数据 (DWG)
 NC data (DXF)	NC 数据 (DXF)
+NC data as DXF and DWG	DXF 和 DWG 格式的 NC 数据
 NC data of this face (DWG)	此面的 NC 数据 (DWG)
 NC data of this face (DXF)	此面的 NC 数据 (DXF)
 Nailboard (SVG)…	钉板图 (SVG)…
@@ -1857,7 +1859,6 @@ No parts of the product group Marking in the parts database.	部件数据库中�
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	无部件：请在插针的属性中分配外壳（具有“插头插针”功能的部件决定针数）。
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	部件的技术数据中没有引脚布局：引脚显示为一排 (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No plugin adds a pane.	没有插件添加窗格。
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	无插头：请先在原理图中放置插头插针（符号组“插头”）。
 No problems found	未发现问题
 No program: the outputs are what is set by hand.	没有程序：输出为手动设置的值。
 No projects. Add a folder with project files.	没有项目。请添加包含项目文件的文件夹。
@@ -1879,6 +1880,7 @@ No terminal strips: place terminals in a schematic first.	无端子排：请先�
 No user symbols yet. Create one or copy a built-in symbol.	尚无用户符号。创建一个符号或复制内置符号。
 No voltage: no source reaches this wire	无电压：没有电源到达此导线
 Node	节点
+Nominal diameter only	仅公称直径
 None – draw it with the redline / greenline tools of the toolbar.	无 – 使用工具栏中的红线 / 绿线工具绘制。
 None – editing a page or the project data locks it.	无 – 编辑页或项目数据时会将其锁定。
 None: it stays dark	无：保持不亮
@@ -1901,7 +1903,6 @@ Not known until the project is checked again	在再次检查项目之前未知
 Not led through its control points: see the messages	未经过其控制点：请查看消息
 Not on a wire	不在导线上
 Not paired, the matching key is not unique ({})	未配对，键有重复（{}）
-Not placed	未放置
 Not saved yet	尚未保存
 Not saved, locked or changed by another user	未保存，已被其他用户锁定或更改
 Not set	未设置
@@ -2989,6 +2990,8 @@ Takes the point out of the route	将点从路线中移除
 Takes the rights of the role away, whatever other grants give	收回该角色的权限，不论其他授权如何
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	采用权重最小的路径：以栅格步数计的长度，每个弯折 1.2，每跨过一根导线 1.5。关闭：导线拉伸并保留其拐角。
 Takes the year of weather out of the project	将气象年从项目中移除
+Tap drill only	仅底孔
+Tapped holes	螺纹孔
 Target folder	目标文件夹
 Target languages	目标语言
 Target: {}	目标：{}

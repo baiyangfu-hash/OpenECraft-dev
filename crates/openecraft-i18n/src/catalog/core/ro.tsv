@@ -403,7 +403,6 @@ Contactor coil KM (GOST)	Bobină de contactor KM (GOST)
 Contactor main contacts KM (GB)	Contacte principale de contactor KM (GB)
 Contactor main contacts KM (GOST)	Contacte principale de contactor KM (GOST)
 Contactor main contacts MC (JIS)	Contacte principale de contactor MC (JIS)
-Contacts	Contacte
 Contacts of relays, contactors and timers	Contacte de relee, contactoare și relee de timp
 Contents	Conținut
 Continued on the next page	Continuare pe pagina următoare
@@ -512,7 +511,6 @@ Default folder of libraries	Folderul implicit al bibliotecilor
 Default folder of projects	Folderul implicit al proiectelor
 Default folder of templates	Folderul implicit al șabloanelor
 Default {} ({})	Implicit {} ({})
-Definition	Definiție
 Definition points on no line	Puncte de definire în afara unei linii
 Definition points that contradict each other	Puncte de definire care se contrazic
 Degree	Grad
@@ -2483,6 +2481,7 @@ This computer keeps no record of its working copies	Acest calculator nu ține ev
 This format needs a page	Acest format necesită o pagină
 This is subproject {} of {}	Acesta este subproiectul {} al {}
 This project is not a subproject	Acest proiect nu este un subproiect
+Threads	Filete
 Through hole	Gaură de trecere
 Through hole with nut	Gaură de trecere cu piuliță
 Through-beam receiver, 3-wire	Receptor barieră unidirecțională, 3 fire
@@ -2523,7 +2522,6 @@ Total price	Preț total
 Total {}	Total {}
 Touch sensor, 2-wire	Senzor tactil, 2 fire
 Touch sensor, 3-wire	Senzor tactil, 3 fire
-Trade	Domeniu
 Transformation ratio	Raport de transformare
 Transformer (single-line)	Transformator (monofilar)
 Transformer 1	Transformatorul 1
@@ -2670,6 +2668,7 @@ Wattmeter, recording	Wattmetru, înregistrator
 Wavemeter	Undametru
 Wearing part	Piesă de uzură
 Weld stud	Bolț sudat
+Weld studs	Știfturi sudate
 Wetted material	Material în contact cu mediul
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Ce arată un link către un loc de pe o pagină: keep (zoomul vizualizatorului, implicit), page (toată pagina) sau un procent din dimensiunea desenului, de ex. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Ce lasă murdăria din lumina naturală pe sticlă este peste 0 și cel mult 1

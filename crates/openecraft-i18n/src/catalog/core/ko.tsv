@@ -379,7 +379,6 @@ Contactor coil KM (GOST)	접촉기 코일 KM(GOST)
 Contactor main contacts KM (GB)	접촉기 주접점 KM(GB)
 Contactor main contacts KM (GOST)	접촉기 주접점 KM(GOST)
 Contactor main contacts MC (JIS)	접촉기 주접점 MC(JIS)
-Contacts	접점
 Contacts of relays, contactors and timers	릴레이, 접촉기 및 타이머의 접점
 Contents	내용
 Continued on the next page	다음 페이지에 계속
@@ -482,7 +481,6 @@ Daylight {} lx, {} lx at the darkest point	주광 {} lx, 가장 어두운 점 {}
 Daylight: no window to the sky	주광: 하늘로 난 창문 없음
 Daylight: the room has no window to the sky, asked for {}	주광: 방에 하늘로 난 창문이 없으며 {}이(가) 요구됩니다
 Default {} ({})	기본값 {} ({})
-Definition	정의
 Definition points on no line	선 위에 없는 정의점
 Definition points that contradict each other	서로 모순되는 정의점
 Degree	도
@@ -2355,6 +2353,7 @@ Thermometer / pyrometer	온도계 / 고온계
 This format needs a page	이 형식에는 페이지가 필요합니다
 This is subproject {} of {}	{1}의 하위 프로젝트 {0}입니다
 This project is not a subproject	이 프로젝트는 하위 프로젝트가 아닙니다
+Threads	나사산
 Through hole	관통 구멍
 Through hole with nut	너트 체결 관통 구멍
 Through-beam receiver, 3-wire	투과형 수광기, 3선식
@@ -2394,7 +2393,6 @@ Total price	총 가격
 Total {}	합계 {}
 Touch sensor, 2-wire	터치 센서, 2선식
 Touch sensor, 3-wire	터치 센서, 3선식
-Trade	분야
 Transformation ratio	변류비
 Transformer (single-line)	변압기(단선)
 Transformer 1	변압기 1
@@ -2540,6 +2538,7 @@ Wattmeter, recording	전력계, 기록식
 Wavemeter	파장계
 Wearing part	소모품
 Weld stud	용접 스터드
+Weld studs	용접 스터드
 Wetted material	접액부 재질
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	페이지의 위치로 가는 링크가 표시하는 것: keep(뷰어의 배율, 기본값), page(전체 페이지) 또는 도면 크기의 백분율, 예: 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	유리의 오염이 남기는 주광은 0 초과 1 이하입니다

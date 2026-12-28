@@ -402,7 +402,6 @@ Contactor coil KM (GOST)	Катушка контактора KM (ГОСТ)
 Contactor main contacts KM (GB)	Главные контакты контактора KM (GB)
 Contactor main contacts KM (GOST)	Главные контакты контактора KM (ГОСТ)
 Contactor main contacts MC (JIS)	Главные контакты контактора MC (JIS)
-Contacts	Контакты
 Contacts of relays, contactors and timers	Контакты реле, контакторов и реле времени
 Contents	Содержимое
 Continued on the next page	Продолжение на следующем листе
@@ -511,7 +510,6 @@ Default folder of libraries	Папка библиотек по умолчани�
 Default folder of projects	Папка проектов по умолчанию
 Default folder of templates	Папка шаблонов по умолчанию
 Default {} ({})	По умолчанию {} ({})
-Definition	Определение
 Definition points on no line	Точки определения вне линии
 Definition points that contradict each other	Противоречащие друг другу точки определения
 Degree	Градус
@@ -2482,6 +2480,7 @@ This computer keeps no record of its working copies	Этот компьютер 
 This format needs a page	Для этого формата нужен лист
 This is subproject {} of {}	Это подпроект {} проекта {}
 This project is not a subproject	Этот проект не является подпроектом
+Threads	Резьбы
 Through hole	Сквозное отверстие
 Through hole with nut	Сквозное отверстие с гайкой
 Through-beam receiver, 3-wire	Приёмник оптического датчика на просвет, 3-проводный
@@ -2522,7 +2521,6 @@ Total price	Общая стоимость
 Total {}	Итого {}
 Touch sensor, 2-wire	Датчик касания, 2-проводный
 Touch sensor, 3-wire	Датчик касания, 3-проводный
-Trade	Раздел
 Transformation ratio	Коэффициент трансформации
 Transformer (single-line)	Трансформатор (однолинейное изображение)
 Transformer 1	Трансформатор 1
@@ -2669,6 +2667,7 @@ Wattmeter, recording	Ваттметр регистрирующий
 Wavemeter	Волномер
 Wearing part	Быстроизнашивающаяся деталь
 Weld stud	Приварная шпилька
+Weld studs	Приварные шпильки
 Wetted material	Материал, контактирующий со средой
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Что показывает ссылка на место страницы: keep (масштаб программы просмотра, по умолчанию), page (вся страница) или процент от размера чертежа, напр. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Какую долю дневного света оставляет загрязнение на стекле, больше 0 и не более 1
