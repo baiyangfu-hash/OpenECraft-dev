@@ -684,7 +684,7 @@ impl GoalSymbols {
                 let sel = BTreeSet::from([self.wired]);
                 let ends = ops::attached_wire_ends(&prj.symbol_table(), &prj.pages[self.page], &sel);
                 assert!(!ends.is_empty(), "the wires follow the symbol");
-                let way = if round % 2 == 0 { self.step } else { P { x: -self.step.x, y: -self.step.y } };
+                let way = if round.is_multiple_of(2) { self.step } else { P { x: -self.step.x, y: -self.step.y } };
                 ops::emit::move_ops(prj, self.page, &sel, &ends, way).expect("a move")
             }
             _ => set(PropRef::SymbolTag, Value::Text(goal_tag(round))),
