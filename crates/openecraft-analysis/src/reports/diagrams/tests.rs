@@ -94,10 +94,10 @@ fn a_terminal_with_several_points_has_a_row_for_each_pair() {
         t.rows.iter().map(|r| [1, 4, 6, 7, 9].map(|i| r[i].clone())).collect()
     };
     let found = points(&k.prj);
-    assert_eq!(found, [["1", "", "a", "c", "-H1"], ["1", "", "b", "d", "-H2"], ["2", "", "1", "2", "-H3"]].map(|r| r.map(String::from)));
+    assert_eq!(found, [["1", "", "a", "c", "-H1:X1"], ["1", "", "b", "d", "-H2:X1"], ["2", "", "1", "2", "-H3:X1"]].map(|r| r.map(String::from)));
     // With its sides swapped the points change their columns.
     openecraft_core::strips::swap_sides(&mut k.prj, "-X1", &[x]).unwrap();
-    assert_eq!(points(&k.prj)[0], ["1", "-H1", "c", "a", ""].map(String::from));
+    assert_eq!(points(&k.prj)[0], ["1", "-H1:X1", "c", "a", ""].map(String::from));
     // The switch of the terminal diagram leaves the strip out here too.
     k.prj.strips.entry("-X1".into()).or_default().left_out.insert(StripReport::TerminalDiagram);
     assert!(points(&k.prj).is_empty());
