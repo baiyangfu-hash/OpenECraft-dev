@@ -31,7 +31,8 @@ pub struct SymbolField {
 impl SymbolField {
     /// Takes out of `set` what is as the symbol gives it anyway: that is not user defined.
     pub fn drop_given(&self, s: &SymbolInst, set: &mut TextSettings) {
-        if self.covers {
+        // Beside a placed tag block the tag stays where it is, also once the function text is gone.
+        if self.covers || (self.key == TAG && !self.by_hand && s.tag_offset.is_some()) {
             return;
         }
         let (pos, style) = &self.given;

@@ -689,6 +689,23 @@ fn a_placed_block_with_a_function_text_leaves_the_tag_in_its_field() {
     assert_eq!(prj.pages[0].symbols[0].tag_offset, Some(p(20.0, -12.0)));
 }
 
+/// The block with the function text was moved, then the text is taken away: the tag does not jump
+/// to where the block was.
+#[test]
+fn a_tag_stays_in_its_field_when_the_function_text_of_a_moved_block_is_cleared() {
+    let mut prj = placed("plc_in", 0, false);
+    prj.pages[0].symbols[0].function_text = "Start".into();
+    let (given, plain) = (tag_and_label_drawn(&prj), prj.pages[0].symbols.clone());
+    move_by(&mut prj, 0, 7, FieldKey::Tag, p(20.0, -12.0));
+    drop_given(&mut prj, &BTreeSet::from([7]));
+    prj.pages[0].symbols[0].function_text.clear();
+    let now = tag_and_label_drawn(&prj);
+    assert!(now[0].0.dist(given[0].0) < 1e-3, "{now:?} {given:?}");
+    prj.pages[0].symbols[0].function_text = "Start".into();
+    assert!(reset(&mut prj, 0, 7, FieldKey::Tag));
+    assert_eq!(prj.pages[0].symbols, plain, "without a trace");
+}
+
 /// A PLC point whose tag block holds only the cross reference to its card.
 #[test]
 fn the_cross_reference_of_a_plc_point_follows_below_its_placed_tag_and_is_dragged_alone() {
