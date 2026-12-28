@@ -524,7 +524,7 @@ as one undo step. Commands: `list_property_table`, `set_properties` with `object
 device above, digits, letters, counter and subcounter each in a column of its own. A cell renames
 the device or the cable; at a function it moves that function alone to the device of its new tag, as
 *Parts of the tag…* does. The arrow gives all rows the part, or none when one of them cannot have
-it: a device never joins another one this way. A double click on a heading names the column. Command: `set_tag_part`; `list_property_table` takes `tag.letters` and the like.
+it: a device never joins another one this way. A double click on a heading names the column, and the arrows beside it move it to the left or right. Command: `set_tag_part`; `list_property_table` takes `tag.letters` and the like.
 
 *Save scheme* keeps the columns of the table and their names in the project under the name typed; *Scheme*
 brings them back, *Delete scheme* removes them. The rows are not part of it. A scheme is an export profile

@@ -588,7 +588,7 @@ identifiants, l'appareil supérieur, les chiffres, les lettres, le compteur et l
 chacun leur colonne. Une cellule renomme l'appareil ou le câble ; pour une fonction, elle seule passe à
 l'appareil de son nouveau repère, comme avec *Parties du repère…*. La flèche donne la partie à toutes
 les lignes, ou à aucune si l'une ne peut pas l'avoir : un appareil ne se fond jamais ainsi dans un
-autre. Un double clic sur un en-tête nomme la colonne. Commande :
+autre. Un double clic sur un en-tête nomme la colonne, et les flèches à côté la déplacent à gauche ou à droite. Commande :
 `set_tag_part` ; `list_property_table` accepte `tag.letters` et les autres.
 
 *Enregistrer le schéma* garde dans le projet les colonnes du tableau et leurs noms sous le nom saisi ;
