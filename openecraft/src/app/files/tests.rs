@@ -1161,6 +1161,19 @@ fn the_preview_offers_every_import_of_the_extension_and_reads_the_file_again() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn a_filled_list_of_missing_words_opens_the_preview_with_its_own_import() {
+    let (dir, file) = device_list_file("words");
+    let (mut app, ctx) = app();
+    app.session.prj.test_edit().languages.targets = vec!["de".into()];
+    let word = openecraft_core::translation::missing(&app.session.prj, "de")[0].clone();
+    std::fs::write(&file, format!("en;de\n\"{}\";Wort\n", word.replace('"', "\"\""))).unwrap();
+    app.io.open_path(file.to_str().unwrap(), Purpose::MissingWords).unwrap();
+    app.poll_loaded(&ctx);
+    assert_eq!(app.import_preview.merger_name(), Some("missing_words"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A drawing with a block whose reference has the device tag -M77.
 const TAGGED_DXF: &str = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\nMOTOR\n10\n0\n20\n0\n0\nCIRCLE\n8\n0\n10\n0\n20\n0\n40\n5\n0\nENDBLK\n0\nENDSEC\n\
 0\nSECTION\n2\nENTITIES\n0\nINSERT\n8\n0\n66\n1\n2\nMOTOR\n10\n50\n20\n50\n0\nATTRIB\n8\n0\n10\n60\n20\n50\n40\n2.5\n1\n-M77\n2\nTAG\n0\nSEQEND\n8\n0\n0\nENDSEC\n0\nEOF\n";
@@ -1637,6 +1650,18 @@ fn save_as_onto_a_folder_another_program_has_open_is_refused() {
     assert!(before.iter().all(|(path, content)| after.get(path) == Some(content)), "nothing is written beside its host");
     drop(app);
     let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_variants_of_a_window_macro_are_one_macro_of_the_library() {
+    let (mut app, ctx) = app();
+    let xml = ema();
+    let at = xml.find("<MacroVariant").unwrap();
+    let end = xml.find("</EplanPxfRoot>").unwrap();
+    let two = format!("{}{}", &xml[..end], xml[at..].replace("VariantId=\"0\"", "VariantId=\"1\""));
+    app.file_loaded(&ctx, file(Purpose::Symbols, "drive.ema", two));
+    let drive: Vec<_> = app.macro_lib.macros.iter().filter(|m| m.name.starts_with("drive")).map(|m| (m.name.as_str(), m.variant_names())).collect();
+    assert_eq!(drive, [("drive (1)", vec!["A".to_string(), "B".to_string()])]);
 }
 
 /// An editor with the project file `file` open, as its dialog opens it.
