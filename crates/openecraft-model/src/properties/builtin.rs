@@ -679,4 +679,5 @@ pub(super) const ROWS: &[Row] = &[
     r("project.junctions_as_dots", tr_const!("New T-junctions, crossings and bridges are drawn as a dot"), Project, General, Bool, "").setting(),
     // New PLC points and cards take addresses freed between the others (F10.5, `plc_hw::space`).
     r("project.plc_reuse_addresses", tr_const!("New PLC points and cards take free addresses between the others"), Project, Plc, Bool, ""),
+    r("project.plc_manual_addresses", tr_const!("PLC points are placed without an address"), Project, Plc, Bool, ""),
 ];
