@@ -60,9 +60,12 @@ fn compress_project_takes_a_structure_and_completed_planning_data() {
     s.function = "Z9".into();
     s.devices = vec![planned("-M1"), planned("-M2")];
     assert!(pp::refine(&mut prj, segment, 0, &tag, ""));
+    // As a loaded project has them: the rows and ids of the structure levels (`=Z9` above `=Z9.OLD`), which every command run syncs.
+    prj.sync_device_ids();
     let (out, after, steps) = attempt(&p, &prj, "compress_project", json!({ "within": "=Z9", "planning": true }));
     let out = out.unwrap();
-    assert!(after == prj && steps == 0, "the dry run changes nothing");
+    assert!(after == prj, "the dry run changes nothing");
+    assert_eq!(steps, 0, "the dry run makes no step");
     assert_eq!((out["within"].clone(), out["removed"]["structure"].clone(), out["removed"]["parts"].clone()), (json!("=Z9"), json!(["=Z9.OLD"]), json!([])));
     assert_eq!(out["removed"]["planning"], json!(["Plant: =Z9-M1"]));
     let done = step(&p, &prj, "compress_project", json!({ "within": "=Z9", "planning": true, "dry_run": false }), true, &[]);
