@@ -340,6 +340,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Polegada
 Incomplete	Incompleto
 Input	Entrada
+Input bytes	Bytes de entrada
 Insert after this page (default: at the end)	Inserir após esta página (padrão: no final)
 Inspection and test report	Relatório de inspeção e ensaio
 Inspector	Inspetor
@@ -608,6 +609,7 @@ Other aspect (#)	Outro aspecto (#)
 Outer diameter	Diâmetro externo
 Outline	Contorno
 Output	Saída
+Output bytes	Bytes de saída
 Output file; without it the content is returned	Arquivo de saída; sem ele, o conteúdo é retornado
 Output voltage (V)	Tensão de saída (V)
 Overview	Visão geral

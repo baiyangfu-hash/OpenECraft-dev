@@ -106,6 +106,8 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::FrameOverview => overviews::frame_overview(prj),
         ReportKind::OptionsOverview => overviews::options_overview(prj),
         ReportKind::ConnectionTracking => connection_tracking(prj, netlist, conns),
+        ReportKind::AssemblyOverview => overviews::assembly_overview(prj, idx, &an.wiring, conns),
+        ReportKind::PlcCardOverview => overviews::plc_card_overview(prj, idx),
         ReportKind::PlcAssignment
         | ReportKind::TubingList
         | ReportKind::PctLoops
@@ -197,14 +199,19 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
             vec![Pages, Rest, Layout, Parts, Forms, Index, Connections, Wiring],
             Arc::new(move |rd: &Reader| Ok(bom(&rd.view(&[Pages, Rest, Layout, Parts, Forms]), rd.index(), rd.wiring(), rd.connections()))),
         )),
-        ReportKind::DevicePartsList | ReportKind::PartCompanies => {
-            let table = if k == ReportKind::DevicePartsList { overviews::parts_list } else { overviews::companies };
+        ReportKind::DevicePartsList | ReportKind::PartCompanies | ReportKind::AssemblyOverview => {
+            let table = match k {
+                ReportKind::DevicePartsList => overviews::parts_list,
+                ReportKind::PartCompanies => overviews::companies,
+                _ => overviews::assembly_overview,
+            };
             Some((
                 vec![Pages, Rest, Layout, Parts, Index, Connections, Wiring],
                 Arc::new(move |rd: &Reader| Ok(table(&rd.view(&[Pages, Rest, Layout, Parts]), rd.index(), rd.wiring(), rd.connections()))),
             ))
         }
         ReportKind::PlugOverview => Some((vec![Pages, Rest, Netlist, Open], Arc::new(move |rd: &Reader| Ok(overviews::plug_overview(&rd.view(&project), rd.netlist(), rd.open()))))),
+        ReportKind::PlcCardOverview => Some((vec![Pages, Rest, Parts, Index], Arc::new(|rd: &Reader| Ok(overviews::plc_card_overview(&rd.view(&[Pages, Rest, Parts]), rd.index()))))),
         ReportKind::SymbolOverview => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(overviews::symbol_overview(&rd.view(&project)))))),
         ReportKind::FormsOverview => Some((vec![Pages, Rest, Forms], Arc::new(|rd: &Reader| Ok(overviews::forms_overview(&rd.view(&[Pages, Rest, Forms])))))),
         ReportKind::FrameOverview => Some((vec![Pages, Rest, Forms], Arc::new(|rd: &Reader| Ok(overviews::frame_overview(&rd.view(&[Pages, Rest, Forms])))))),
@@ -297,6 +304,8 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::FormsOverview => &["Title blocks", "Formulardokumentation"],
         K::FrameOverview => &["Sheet format", "Normblattdokumentation"],
         K::OptionsOverview => &["Variants", "Projektoptionen"],
+        K::AssemblyOverview => &["Modules", "Components", "Baugruppenübersicht"],
+        K::PlcCardOverview => &["Modules", "Rack", "I/O cards", "SPS-Kartenübersicht"],
         K::ConnectionTracking => &["Signal path", "Trace", "Wire path", "Verbindungsverfolgung"],
         K::KnxDevices => &["KNX", "ETS", "Physical address", "Bus load", "Line coupler", "Physikalische Adresse", "Busspannungsversorgung"],
         K::DrillingPattern => &["Drilling plan", "Hole pattern", "Bohrbild", "NC"],

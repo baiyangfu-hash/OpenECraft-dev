@@ -56,6 +56,10 @@ vacío. La *Vista general de símbolos* (`symbol_overview`), la *Documentación 
 (`forms_overview`), la *Documentación de marcos* (`frame_overview`) y la *Vista general de
 opciones del proyecto* (`options_overview`) muestran con qué está dibujado el proyecto y en
 qué páginas.
+La *Vista general de conjuntos* (`assembly_overview`) lista los conjuntos usados con sus componentes a cualquier
+profundidad: cuántos tiene un conjunto y cuántos necesita el proyecto. La *Vista general de tarjetas PLC*
+(`plc_card_overview`) lista las tarjetas por estación, bastidor y ranura con su artículo, las entradas y salidas dibujadas y
+los bytes que ocupan en la imagen de proceso.
 
 **Seguimiento de conexiones**: *Seguimiento de conexiones* (`connection_tracking`) lista las conexiones en el orden en que
 se siguen de aparato en aparato, a través de bornes, conectores acoplados, polos y contactos (abiertos o cerrados): camino,

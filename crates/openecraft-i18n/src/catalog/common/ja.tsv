@@ -334,6 +334,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	インチ
 Incomplete	未完了
 Input	入力
+Input bytes	入力バイト
 Insert after this page (default: at the end)	このページの後に挿入 (既定: 末尾)
 Inspection and test report	点検・試験報告書
 Inspector	点検者
@@ -600,6 +601,7 @@ Other aspect (#)	その他のアスペクト (#)
 Outer diameter	外径
 Outline	輪郭
 Output	出力
+Output bytes	出力バイト
 Output file; without it the content is returned	出力ファイル。指定しない場合は内容が返されます
 Output voltage (V)	出力電圧 (V)
 Overview	概要

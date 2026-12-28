@@ -49,6 +49,9 @@ used with their part numbers; parts without a company come last with an empty na
 *Symbol overview* (`symbol_overview`), *Forms documentation* (`forms_overview`), *Plot
 frame documentation* (`frame_overview`) and *Project options overview*
 (`options_overview`) list what the project is drawn with and the pages that use it.
+The *Assembly overview* (`assembly_overview`) lists the assemblies used with their components at any depth: how many
+one assembly has, how many the project needs. The *PLC card overview* (`plc_card_overview`) lists the cards by station,
+rack and slot with their part, the inputs and outputs drawn and the bytes they take in the process image.
 
 **Connection tracking**: *Connection tracking* (`connection_tracking`) lists the connections in the order they are
 followed from device to device, through terminals, coupled plugs, poles and contacts (open or closed): path, step, both

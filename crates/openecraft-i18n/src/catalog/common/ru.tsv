@@ -340,6 +340,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Дюйм
 Incomplete	Не завершено
 Input	Вход
+Input bytes	Байты входов
 Insert after this page (default: at the end)	Вставить после этого листа (по умолчанию: в конец)
 Inspection and test report	Протокол осмотра и испытаний
 Inspector	Проверяющий
@@ -608,6 +609,7 @@ Other aspect (#)	Прочий аспект (#)
 Outer diameter	Наружный диаметр
 Outline	Контур
 Output	Выход
+Output bytes	Байты выходов
 Output file; without it the content is returned	Выходной файл; без него возвращается содержимое
 Output voltage (V)	Выходное напряжение (В)
 Overview	Обзор

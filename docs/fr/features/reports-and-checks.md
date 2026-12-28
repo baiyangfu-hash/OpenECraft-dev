@@ -55,6 +55,10 @@ viennent en dernier avec un nom vide. La *Vue d'ensemble des symboles*
 (`symbol_overview`), la *Documentation des formulaires* (`forms_overview`), la
 *Documentation des cadres* (`frame_overview`) et la *Vue d'ensemble des options du projet*
 (`options_overview`) listent ce avec quoi le projet est dessiné et les pages concernées.
+La *Vue d'ensemble des ensembles* (`assembly_overview`) liste les ensembles utilisés avec leurs composants à toute
+profondeur : combien en a un ensemble et combien il en faut au projet. La *Vue d'ensemble des cartes API*
+(`plc_card_overview`) liste les cartes par station, châssis et emplacement avec leur article, les entrées et sorties
+dessinées et les octets qu'elles occupent dans l'image du processus.
 
 **Suivi des connexions** : *Suivi des connexions* (`connection_tracking`) liste les connexions dans l'ordre où on les suit
 d'appareil en appareil, à travers les bornes, les connecteurs accouplés, les pôles et les contacts (ouverts ou fermés) :

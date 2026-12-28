@@ -333,6 +333,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	인치
 Incomplete	미완료
 Input	입력
+Input bytes	입력 바이트
 Insert after this page (default: at the end)	이 페이지 뒤에 삽입(기본값: 끝에)
 Inspection and test report	검사 및 시험 보고서
 Inspector	검사자
@@ -599,6 +600,7 @@ Other aspect (#)	기타 측면(#)
 Outer diameter	외경
 Outline	외곽선
 Output	출력
+Output bytes	출력 바이트
 Output file; without it the content is returned	출력 파일. 지정하지 않으면 내용이 반환됩니다
 Output voltage (V)	출력 전압 (V)
 Overview	개요

@@ -340,6 +340,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Inch
 Incomplete	Onvolledig
 Input	Ingang
+Input bytes	Ingangsbytes
 Insert after this page (default: at the end)	Invoegen na deze pagina (standaard: aan het einde)
 Inspection and test report	Inspectie- en testrapport
 Inspector	Inspecteur
@@ -608,6 +609,7 @@ Other aspect (#)	Ander aspect (#)
 Outer diameter	Buitendiameter
 Outline	Contour
 Output	Uitgang
+Output bytes	Uitgangsbytes
 Output file; without it the content is returned	Uitvoerbestand; zonder dit bestand wordt de inhoud geretourneerd
 Output voltage (V)	Uitgangsspanning (V)
 Overview	Overzicht

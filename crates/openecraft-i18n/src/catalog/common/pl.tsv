@@ -344,6 +344,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Cal
 Incomplete	Niekompletne
 Input	Wejście
+Input bytes	Bajty wejściowe
 Insert after this page (default: at the end)	Wstaw po tej stronie (domyślnie: na końcu)
 Inspection and test report	Protokół z badań odbiorczych
 Inspector	Sprawdzający
@@ -612,6 +613,7 @@ Other aspect (#)	Inny aspekt (#)
 Outer diameter	Średnica zewnętrzna
 Outline	Obrys
 Output	Wyjście
+Output bytes	Bajty wyjściowe
 Output file; without it the content is returned	Plik wyjściowy; bez niego zwracana jest zawartość
 Output voltage (V)	Napięcie wyjściowe (V)
 Overview	Przegląd

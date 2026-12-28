@@ -340,6 +340,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Palec
 Incomplete	Neúplné
 Input	Vstup
+Input bytes	Vstupní bajty
 Insert after this page (default: at the end)	Vložit za tuto stránku (výchozí: na konec)
 Inspection and test report	Revizní zpráva
 Inspector	Revizní technik
@@ -608,6 +609,7 @@ Other aspect (#)	Jiný aspekt (#)
 Outer diameter	Vnější průměr
 Outline	Obrys
 Output	Výstup
+Output bytes	Výstupní bajty
 Output file; without it the content is returned	Výstupní soubor; bez něj se obsah vrátí
 Output voltage (V)	Výstupní napětí (V)
 Overview	Přehled
