@@ -79,7 +79,7 @@ fn what_stays_keeps_its_number_to_itself() {
     list.iter_mut().enumerate().for_each(|(i, it)| it.chosen = i > 2);
     assert_eq!(after(&list, &Numbering::default()), ["1", "2", "?", "3", "4"]);
     // The designations of others too, whatever is numbered.
-    let new = assign(&items(&["9"]), &[0], &["1".into(), "2".into()], &Numbering::default());
+    let new = assign(&items(&["9"]), &[0], &["1".into(), "2".into()], &Numbering::default()).unwrap();
     assert_eq!(new, [Some("3".to_string())]);
 }
 
@@ -106,7 +106,7 @@ fn the_conductors_are_counted_or_left_out() {
 #[test]
 fn the_sequence_decides_who_is_first() {
     let list = blocks(&["1", "2", "3", "4"], 2);
-    let new = assign(&list, &[0, 2, 1, 3], &[], &Numbering::default());
+    let new = assign(&list, &[0, 2, 1, 3], &[], &Numbering::default()).unwrap();
     assert_eq!(new, [None, Some("3".into()), Some("2".into()), None]);
 }
 
