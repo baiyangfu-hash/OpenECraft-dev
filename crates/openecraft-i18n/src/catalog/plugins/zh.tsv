@@ -28,7 +28,6 @@ Accepts a message as checked, so that it is no longer counted until it changes	�
 Accessory part number, e.g. GEN.GLAND-M25	附件部件编号，例如 GEN.GLAND-M25
 Activates (shows) or deactivates (hides) the content of a project option	激活（显示）或停用（隐藏）项目选项的内容
 Additional power loss in W	附加功率损耗 (W)
-Address scheme: siemens, iec or rockwell	地址方案：siemens、iec 或 rockwell
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	向屋顶添加光伏阵列：组件行安装在导轨和屋面挂钩上并与坡面平行，或在平屋顶上倾斜或东西向安装在配重式安装底座上；未给出 x 和 z 时位于前坡面或右坡面的中间。未给出建筑物和屋顶时为场地上的地面阵列：打入式立柱上的倾斜支架排，未给出 x 和 z 时位于设施中已有对象的前方。组件和安装材料计入物料清单
 Adds a bent and drilled copper bar (or replaces the one of the same name in the enclosure)	添加折弯并钻孔的铜排（或替换机柜中同名的铜排）
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	为每根离开机柜且找不到空闲密封接头的电缆添加一个与其尺寸相符的电缆密封接头：房间内的设备装在顶部，现场设备或挂墙机柜装在底部

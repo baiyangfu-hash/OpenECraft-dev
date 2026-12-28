@@ -1616,6 +1616,11 @@ fn open_tag(tag: &str, letter: &str, taken: &BTreeSet<String>, reserved: &mut BT
 }
 
 /// Next free address of `card` for a new point of symbol `def`.
+fn is_plc_address(prj: &Project, card: &str, text: &str) -> bool {
+    let text = crate::plc_hw::standard(prj, card, text);
+    crate::plc_hw::parse_address(&text).is_some() || crate::plc_hw::parse_word_address(&text).is_some()
+}
+
 fn next_plc_address(prj: &Project, def: &SymbolDef, card: &str) -> String {
     let analog = def.analog_input();
     let input = analog.or_else(|| def.digital_input()).unwrap_or(!def.default_label.starts_with('Q'));
@@ -1884,7 +1889,7 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, tags: Past
                 }
                 // Points on a card the target has already take its next free addresses.
                 Func::Plc if existing.contains(&s.tag) && def.plc_channel.is_none() && def.plc_channels.is_empty()
-                    && (crate::plc_hw::parse_address(&s.label).is_some() || plc_hw::parse_word_address(&s.label).is_some()) => {
+                    && is_plc_address(prj, &s.tag, &s.label) => {
                     s.label = next_plc_address(prj, &def, &s.tag);
                 }
                 _ => {}

@@ -97,6 +97,7 @@ pub fn rest(prj: &Project) -> Project {
     r.comparison_schemes.clear();
     r.component_classes.clear();
     r.panel_label_schemes.clear();
+    r.address_schemes.clear();
     r.collected_files.clear();
     r.bill_numbers = Default::default();
     r.forms = Default::default();

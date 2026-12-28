@@ -92,7 +92,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("kind", Kind::Str, tr_const!("controller, io_device, drive, hmi or other")),
             optional("tag", Kind::Str, tr_const!("Device tag of the CPU / bus coupler, e.g. -A0")),
             optional("device", Kind::Str, tr_const!("Device description id of the head (list_device_descriptions)")),
-            optional("scheme", Kind::Str, tr_const!("Address scheme: siemens, iec or rockwell")),
+            optional("scheme", Kind::Str, tr_const!("Address scheme: siemens, iec, rockwell or the name of one of list_address_schemes")),
             optional("network", Kind::Str, tr_const!("Bus system name")),
             optional("address", Kind::Str, tr_const!("IP address or bus address")),
             optional("device_number", Kind::Int, tr_const!("Device number on the bus")),
@@ -101,6 +101,25 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("configuration", Kind::Str, tr_const!("Configuration project name (empty: none)")),
         ],
         run: set_station,
+    },
+    CtxSpec {
+        name: "list_address_schemes",
+        help: tr_const!("Lists the PLC address schemes of the project and its standards: their formats, an example of each at byte 2 bit 1, the standard a scheme comes from (general: the project's own) and the stations that use it"),
+        params: &[],
+        run: |c, _| Ok(address_schemes(c.project())),
+    },
+    CtxSpec {
+        name: "set_address_scheme",
+        help: tr_const!("Adds or changes a PLC address scheme, a library item: how the addresses of the stations that use it read; their addresses follow. A format is text with counters in braces: {byte}, {bit} (0 to 7), {word}, {bit16} (0 to 15 in a word) or {point} (all bits); {point+1} counts from 1, {bit:02} fills up with zeros, {point:o} is octal, {byte:x} hexadecimal. A station takes it with set_station --scheme"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the scheme")),
+            optional("input", Kind::Str, tr_const!("Digital inputs, e.g. X{point:03o}")),
+            optional("output", Kind::Str, tr_const!("Digital outputs, e.g. Y{point:03o}")).no_file(),
+            optional("analog_input", Kind::Str, tr_const!("Analog inputs, e.g. D{word} (empty: IW{byte})")),
+            optional("analog_output", Kind::Str, tr_const!("Analog outputs, e.g. R{word} (empty: QW{byte})")),
+            optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
+        ],
+        run: set_address_scheme,
     },
     CtxSpec {
         name: "remove_station",
@@ -391,7 +410,7 @@ pub fn hardware_json(prj: &Project) -> Value {
                 "kind": st.kind.key(),
                 "tag": st.tag,
                 "device": plc_hw::station_description(prj, st).map(|d| d.id),
-                "scheme": st.scheme.key(),
+                "scheme": st.scheme_key(),
                 "network": if st.network_name.is_empty() { prj.plc.bus_name(st.bus) } else { &st.network_name },
                 "address": st.address,
                 "device_number": st.device_number,
@@ -534,7 +553,11 @@ fn set_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("Missing parameter: {}", "name"));
         }
         let kind = a.str("kind").map(|k| StationKind::parse(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown station kind: {}", k)))).transpose()?;
-        let scheme = a.str("scheme").map(|k| Scheme::parse(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown address scheme: {}", k)))).transpose()?;
+        // A built-in scheme, or one of the library, whose addresses count as those of the default do.
+        let scheme = a.str("scheme").map(|k| match Scheme::parse(k) {
+            Some(s) => Ok((s, String::new())),
+            None => prj.library_address_scheme(k.trim()).map(|s| (Scheme::default(), s.name.clone())).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown address scheme: {}", k))),
+        }).transpose()?;
         if let Some(d) = a.str("device").filter(|d| !d.is_empty()) {
             if plc_hw::find_description(prj, d).is_none() {
                 return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device description {}", d)));
@@ -565,10 +588,13 @@ fn set_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let i = prj.plc.stations.iter().position(|st| st.name == name).unwrap();
         let old_scheme = prj.plc.stations[i].scheme;
+        let held = scheme.as_ref().map(|_| plc_hw::schemes::Held::new(prj));
         {
             let st = &mut prj.plc.stations[i];
             st.kind = kind.unwrap_or(st.kind);
-            st.scheme = scheme.unwrap_or(st.scheme);
+            if let Some((built_in, own)) = scheme {
+                (st.scheme, st.address_scheme) = (built_in, own);
+            }
             if let Some(bus) = bus {
                 st.bus = bus;
                 st.network_name.clear();
@@ -597,7 +623,8 @@ fn set_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 st.device_number = n as u32;
             }
         }
-        let converted = if prj.plc.stations[i].scheme != old_scheme { plc_hw::convert_addresses(prj) } else { 0 };
+        let shown = held.map_or(0, |h| h.show(prj));
+        let converted = shown + if prj.plc.stations[i].scheme != old_scheme { plc_hw::convert_addresses(prj) } else { 0 };
         // Cards, remote I/O and connections refer to the ID: a rename changes only the name.
         if let Some(new) = new_name {
             prj.plc.stations[i].name = new.to_string();
@@ -608,6 +635,38 @@ fn set_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         prj.settle_racks();
         let mut v = hardware_json(prj);
         v["addresses_changed"] = converted.into();
+        Ok(v)
+    })
+}
+
+fn address_schemes(prj: &Project) -> Value {
+    let list = plc_hw::schemes::all(prj).into_iter().map(|s| {
+        let mut out = json!(s);
+        out["examples"] = json!([s.bit(true, 2, 1), s.bit(false, 2, 1), s.word(true, 2), s.word(false, 2)]);
+        out["standard"] = json!(prj.resolve(openecraft_core::model::address_schemes::KIND, &s.name).map(|r| r.standard));
+        out["stations"] = json!(plc_hw::schemes::stations_with(prj, &s.name));
+        out
+    });
+    json!({ "schemes": list.collect::<Vec<_>>() })
+}
+
+fn set_address_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::model::address_schemes::AddressScheme;
+    ctx.edit(|prj| {
+        let name = a.req("name").trim();
+        let changed = if a.flag("remove") {
+            plc_hw::schemes::remove(prj, name).map(|()| 0)?
+        } else {
+            let mut scheme = prj.library_address_scheme(name).cloned().unwrap_or_else(|| AddressScheme { name: name.into(), ..Default::default() });
+            for (key, field) in [("input", &mut scheme.input), ("output", &mut scheme.output), ("analog_input", &mut scheme.analog_input), ("analog_output", &mut scheme.analog_output)] {
+                if let Some(v) = a.str(key) {
+                    *field = v.trim().into();
+                }
+            }
+            plc_hw::schemes::set(prj, scheme)?
+        };
+        let mut v = address_schemes(prj);
+        v["addresses_changed"] = changed.into();
         Ok(v)
     })
 }
@@ -643,6 +702,8 @@ fn set_plc_card(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let areas = a.str("areas").map(plc_hw::AddressArea::parse_list).transpose()?;
         let station = prj.plc.station_id(a.str("station").unwrap_or(""));
+        let moved = a.str("station").is_some() && prj.plc_cards.get(&card).map_or(0, |c| c.station) != station;
+        let held = moved.then(|| plc_hw::schemes::Held::new(prj));
         let c = prj.plc_cards.entry(card.clone()).or_default();
         let old = c.clone();
         if a.str("station").is_some() {
@@ -686,9 +747,10 @@ fn set_plc_card(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(c) = prj.plc_cards.get_mut(&card).filter(|c| c.rack != old.rack) {
             c.sort_key.clear();
         }
+        let shown = held.map_or(0, |h| h.show(prj));
         let readdress=a.flag("readdress") || a.int("start_byte").is_some() || a.int("output_byte").is_some() || a.str("areas").is_some_and(|t| !t.trim().is_empty())
             || a.int("slot").is_some() && plc_hw::scheme_of(prj,&card)==Scheme::Rockwell;
-        let n = if readdress {openecraft_core::plc::readdress(prj, &card)} else {0};
+        let n = if readdress {openecraft_core::plc::readdress(prj, &card)} else {shown};
         let mut v = hardware_json(prj);
         v["addresses_changed"] = n.into();
         Ok(v)

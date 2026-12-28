@@ -722,3 +722,36 @@ fn a_station_is_addressed_in_one_step_after_a_preview() {
     assert!(run(&mut s, "address_station", json!({ "station": "PLC9" })).is_err());
     assert!(run(&mut s, "address_station", json!({ "station": "PLC1", "input_start": -1 })).is_err());
 }
+
+/// A scheme of the library is stored, taken by a station, changed with its addresses and refused while it cannot go.
+#[test]
+fn a_station_takes_an_address_scheme_of_the_library() {
+    use crate::builtin::step_testing::step;
+    let mut s = with_supply_and_drives();
+    run(&mut s, "set_station", json!({ "name": "PLC1" })).unwrap();
+    run(&mut s, "set_plc_card", json!({ "card": "-A1", "station": "PLC1", "slot": 2, "readdress": true })).unwrap();
+    let address = |s: &mut Session, id: u64| point(&run(s, "get_plc_points", json!({})).unwrap(), id)["address"].as_str().unwrap().to_string();
+    let before = address(&mut s, 21);
+    let made = run(&mut s, "set_address_scheme", json!({ "name": "Octal", "input": "X{point:03o}", "output": "Y{point:03o}" })).unwrap();
+    assert_eq!((&made["schemes"][0]["examples"], &made["addresses_changed"]), (&json!(["X021", "Y021", "IW2", "QW2"]), &json!(0)));
+    let taken = run(&mut s, "set_station", json!({ "name": "PLC1", "scheme": "Octal" })).unwrap();
+    assert!(taken["addresses_changed"].as_u64().unwrap() > 0 && taken["stations"][0]["scheme"] == "Octal", "{taken}");
+    assert!(address(&mut s, 21).starts_with('X'));
+    assert_eq!(run(&mut s, "list_address_schemes", json!({})).unwrap()["schemes"][0]["stations"], json!(["PLC1"]));
+    for (args, why) in [
+        (json!({ "name": "Octal", "remove": true }), "used by PLC1"),
+        (json!({ "name": "Octal", "input": "X{byte}" }), "names no bit"),
+        (json!({ "name": "Siemens", "input": "X{point}", "output": "Y{point}" }), "a built-in scheme"),
+        (json!({ "name": "Gone", "remove": true }), "no such scheme"),
+    ] {
+        assert!(run(&mut s, "set_address_scheme", args).is_err(), "{why}");
+    }
+    assert!(run(&mut s, "set_station", json!({ "name": "PLC1", "scheme": "Gone" })).is_err());
+    // Each is one typed step that undo takes back.
+    let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    let prj = step(&p, &prj, "set_address_scheme", json!({ "name": "Octal", "input": "E{word}.{bit16:02}" }), true, &[]);
+    let prj = step(&p, &prj, "set_station", json!({ "name": "PLC1", "scheme": "siemens" }), true, &[]);
+    step(&p, &prj, "set_address_scheme", json!({ "name": "Octal", "remove": true }), true, &[]);
+    let mut s = with_project(prj);
+    assert_eq!(address(&mut s, 21), before);
+}

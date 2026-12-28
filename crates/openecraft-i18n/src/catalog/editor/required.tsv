@@ -429,7 +429,9 @@ An item or a point of it is gone	Ein Element oder ein Punkt davon fehlt	Un élé
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Eine alte Zeichnung als Grafik auf einer neuen Schaltplanseite (Linien, Bögen, Texte, Blöcke)	Un ancien dessin comme graphique sur une nouvelle page de schéma (lignes, arcs, textes, blocs)	Un dibujo antiguo como gráfico en una nueva página de esquema (líneas, arcos, textos, bloques)
 An older version of OpenECraft that saved the project resets this to the default	Eine ältere Version von OpenECraft, die das Projekt gespeichert hat, setzt dies auf den Standard zurück	Une version plus ancienne d'OpenECraft qui a enregistré le projet remet ce réglage à sa valeur par défaut	Una versión anterior de OpenECraft que guardó el proyecto restablece esto al valor predeterminado
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Ein offener Elektro-CAE-Editor im Sinne von EPLAN Electric P8.	Un éditeur CAO électrique ouvert dans l'esprit d'EPLAN Electric P8.	Un editor CAE eléctrico abierto al estilo de EPLAN Electric P8.
+Analog inputs	Analoge Eingänge	Entrées analogiques	Entradas analógicas
 Analog inputs from byte	Analogeingänge ab Byte	Entrées analogiques à partir de l'octet	Entradas analógicas desde el byte
+Analog outputs	Analoge Ausgänge	Sorties analogiques	Salidas analógicas
 Analog outputs from byte	Analogausgänge ab Byte	Sorties analogiques à partir de l'octet	Salidas analógicas desde el byte
 Analysing the project	Das Projekt wird analysiert	Analyse du projet	Analizando el proyecto
 Anew at every corner	An jeder Ecke neu	À nouveau à chaque coin	De nuevo en cada esquina
@@ -653,6 +655,7 @@ By placement: the end placed first	Nach Platzierung: das zuerst platzierte Ende	
 By tag order: the end whose device tag comes first	Nach BMK-Reihenfolge: das Ende, dessen BMK zuerst kommt	Par ordre des repères : l'extrémité dont le repère vient en premier	Por orden de identificación: el extremo cuya identificación va primero
 By the size (NFPA 70, 110.14(C))	Nach der Leitergröße (NFPA 70, 110.14(C))	Selon la section (NFPA 70, 110.14(C))	Según el tamaño (NFPA 70, 110.14(C))
 By the standard of the project	Nach der Norm des Projekts	Selon la norme du projet	Según la norma del proyecto
+Byte 2, bit 1: {}	Byte 2, Bit 1: {}	Octet 2, bit 1 : {}	Byte 2, bit 1: {}
 Byte order mark	Byte-Order-Mark	Marque d'ordre des octets	Marca de orden de bytes
 CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD-Programme zeigen einen Kasten anstelle eines Bildes, OpenECraft liest das Bild wieder ein	Les logiciels de CAO affichent un cadre à la place d'une image, OpenECraft relit l'image	Los programas CAD muestran un recuadro en lugar de una imagen, OpenECraft vuelve a leer la imagen
 CAD programs show the pictures and can move them	CAD-Programme zeigen die Bilder und können sie verschieben	Les logiciels de CAO affichent les images et peuvent les déplacer	Los programas CAD muestran las imágenes y pueden moverlas
@@ -1172,6 +1175,7 @@ Counted once per terminal of the strip	Einmal je Klemme der Leiste gezählt	Comp
 Counter	Zähler	Compteur	Contador
 Counter potentials	Gegenpotenziale	Contre-potentiels	Contrapotenciales
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
+Counters: {byte}, {bit}, {word}, {bit16} (bit of a word), {point} (all bits). {point+1} counts from 1, {bit:02} fills up with zeros, {point:o} is octal, {byte:x} hexadecimal.	Zähler: {byte}, {bit}, {word}, {bit16} (Bit eines Worts), {point} (alle Bits). {point+1} zählt ab 1, {bit:02} füllt mit Nullen auf, {point:o} ist oktal, {byte:x} hexadezimal.	Compteurs : {byte}, {bit}, {word}, {bit16} (bit d'un mot), {point} (tous les bits). {point+1} compte à partir de 1, {bit:02} complète par des zéros, {point:o} est octal, {byte:x} hexadécimal.	Contadores: {byte}, {bit}, {word}, {bit16} (bit de una palabra), {point} (todos los bits). {point+1} cuenta desde 1, {bit:02} rellena con ceros, {point:o} es octal, {byte:x} hexadecimal.
 Counting the findings of the safety checks	Meldungen der Sicherheitsprüfungen werden gezählt	Comptage des messages des vérifications de sécurité	Recuento de los mensajes de las comprobaciones de seguridad
 Country	Land	Pays	País
 Cover sheet, overview, graphics, report, mounting layout or a page template	Deckblatt, Übersicht, Grafik, Bericht, Montageaufbau oder eine Seitenvorlage	Page de garde, vue d'ensemble, graphique, rapport, implantation ou modèle de page	Portada, vista general, gráficos, informe, montaje o una plantilla de página
@@ -1426,6 +1430,8 @@ Dictionary for translators: one column per language	Wörterbuch für Übersetzer
 Differences	Unterschiede	Différences	Diferencias
 Different conditions	Verschiedene Bedingungen	Conditions différentes	Condiciones diferentes
 Digest	Digest	Condensat	Resumen
+Digital inputs	Digitale Eingänge	Entrées numériques	Entradas digitales
+Digital outputs	Digitale Ausgänge	Sorties numériques	Salidas digitales
 Digits	Stellen	Chiffres	Dígitos
 Dimension	Bemaßung	Cotation	Cota
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Gerichtetes T-Stück: wo drei Verbindungslinien zusammentreffen, benennt es das Gerät, von dem die beiden Drähte der Verbindung ausgehen, und die Reihenfolge ihrer Ziele	Pièce en T dirigée : là où trois fils se rejoignent, elle nomme l'appareil d'où partent les deux fils de la liaison et l'ordre de leurs cibles	Pieza en T dirigida: donde se unen tres cables, indica el dispositivo del que parten los dos hilos de la conexión y el orden de sus destinos
