@@ -6702,3 +6702,5 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Rohr- / Schlauchmaterialliste	📊 Liste des tubes / tuyauteries	📊 Lista de tubos / tuberías
 🔎 Data portal	🔎 Data Portal	🔎 Portail de données	🔎 Portal de datos
 🗄 Parts database	🗄 Artikeldatenbank	🗄 Base d'articles	🗄 Base de datos de artículos
+Show connected devices instead of plug pins	Angeschlossene Betriebsmittel statt der Steckerstifte zeigen	Montrer les appareils raccordés au lieu des broches	Mostrar los aparatos conectados en lugar de los pines
+The reports of the cable name the devices behind the plugs at its ends	Die Auswertungen des Kabels nennen die Betriebsmittel hinter den Steckern an seinen Enden	Les rapports du câble nomment les appareils derrière les connecteurs à ses extrémités	Los informes del cable nombran los aparatos detrás de los conectores de sus extremos
