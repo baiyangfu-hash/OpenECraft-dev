@@ -508,6 +508,10 @@ der Mauszeiger darüber zeigt, wie viele es sind. Hinweise und akzeptierte Meldu
 gehen die gezeigten Meldungen nacheinander durch und zeigen das Objekt jeder. Betrifft eine Meldung mehrere
 Objekte, etwa zwei Seiten eines Namens, führt *Zu den anderen Objekten gehen* in ihrem Kontextmenü zu ihnen.
 Die gewählten Stufen, die Seite und das Gewerk bleiben nach einem Neustart erhalten.
+*Spalten* wählt, was die Tabelle zeigt und in welcher Reihenfolge: auch den Code der Meldung, ihre Kategorie und ihr
+Gewerk, die Lage des Objekts auf seiner Seite, die beiden Anschlüsse, die ein Draht verbindet, und wer die Meldung erzeugt
+hat (OpenECraft oder ein Plugin). Ein Klick auf eine Überschrift sortiert danach, ein weiterer dreht die Reihenfolge um.
+Auch die Spalten und die Sortierung bleiben erhalten.
 
 **Im Web-Editor** läuft die Prüfung in einem Worker neben der Seite, so dass die Seite
 währenddessen bedienbar bleibt; *Abbrechen* neben *Projekt wird geprüft* in der Statusleiste
@@ -553,6 +557,9 @@ den Kennbuchstaben stehen und welche weiteren Zeichen erlaubt sind (`project.tag
 `project.tag_prefix_digits`, `project.tag_special_characters`).
 Ein Kennzeichen, das dagegen verstößt, wird bei der Eingabe Teil für Teil unter seinem Feld gemeldet und trotzdem
 übernommen; die Prüfung listet die vorhandenen. Ohne Einstellung wird nichts geprüft.
+*Teile des Kennzeichens…* neben dem Feld öffnet einen Dialog mit einem Feld für jeden Teil: die Strukturkennzeichen und
+für das Betriebsmittel und die übergeordneten die Ziffern, die Kennbuchstaben, den Zähler und den Unterzähler. Was gegen
+die Regeln verstößt, steht in der Zeile seines Teils. Skripte ändern einzelne Teile mit `change_tag_parts`.
 
 **Boxen, übereinander liegende Symbole und Formulare.** *Unterbrechungspunkte* (`interruption_points`) warnt
 vor einem Punkt ohne Namen und nennt Punkte eines Namens, die alle auf einer Seite liegen. *Geräteboxen*

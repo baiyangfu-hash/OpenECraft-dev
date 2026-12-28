@@ -163,6 +163,7 @@ Connector	Liitin
 Contact image	Kosketinkuvio
 Contact voltage UB (V)	Kosketusjännite UB (V)
 Contactor	Kontaktori
+Contacts	Koskettimet
 Contacts bounce when they close	Koskettimet värähtelevät sulkeutuessaan
 Content	Sisältö
 Control	Ohjaus
@@ -202,6 +203,7 @@ Date	Päivämäärä
 Daylight factor	Päivänvalokerroin
 Default	Oletus
 Default value	Oletusarvo
+Definition	Määritelmä
 Degree of protection	Kotelointiluokka
 Delete	Poista
 Density	Tiheys
@@ -327,6 +329,7 @@ Function definitions	Toimintomäärittelyt
 Function template	Toimintomalli
 Function test	Toimintakoe
 Function text	Toimintoteksti
+Functional assignment (==)	Toiminnallinen kohdistus (==)
 Functional safety	Toiminnallinen turvallisuus
 Functions	Toiminnot
 Fuse	Sulake
@@ -380,6 +383,7 @@ Inspector	Tarkastaja
 Install	Asenna
 Installation	Sijoitus
 Installation site	Asennuspaikka
+Installation site (++)	Asennuspaikka (++)
 Installer	Asentaja
 Insulating floors and walls (kΩ)	Eristävät lattiat ja seinät (kΩ)
 Insulation	Eristys
@@ -633,6 +637,7 @@ Not imported	Ei tuotu
 Not in the file	Ei tiedostossa
 Not in the schematic	Ei piirikaaviossa
 Not passed	Hylätty
+Not placed	Ei sijoitettu
 Not rated	Ei arvioitu
 Not signed	Ei allekirjoitettu
 Not tested	Ei testattu
@@ -670,6 +675,7 @@ Order number	Tilausnumero
 Orientation	Suunta
 Other	Muu
 Other aspect	Muu aspekti
+Other aspect (#)	Muu aspekti (#)
 Outer diameter	Ulkohalkaisija
 Outline	Ääriviiva
 Output	Lähtö
@@ -1070,6 +1076,7 @@ Tools	Työkalut
 Top	Ylhäällä
 Total	Yhteensä
 Total weight	Kokonaispaino
+Trade	Ala
 Transformer	Muuntaja
 Tutorial	Opetusohjelma
 Type	Tyyppi
@@ -1237,4 +1244,5 @@ yes	kyllä
 {}, together with the wire to {}	{}, yhdessä johtimen {} kanssa
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} ei seiso lattialla, valitse lattialle sijoitettava osa
+{}: {} is too large	{}: {} on liian suuri
 ➕ Add accessory	➕ Lisää tarvike

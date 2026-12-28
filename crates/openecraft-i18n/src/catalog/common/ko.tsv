@@ -140,6 +140,7 @@ Connector	커넥터
 Contact image	접점 이미지
 Contact voltage UB (V)	접촉 전압 UB (V)
 Contactor	접촉기
+Contacts	접점
 Contacts bounce when they close	접점을 닫을 때 바운스함
 Content	내용
 Control	제어
@@ -178,6 +179,7 @@ Date	날짜
 Daylight factor	주광률
 Default	기본
 Default value	기본값
+Definition	정의
 Degree of protection	보호 등급
 Delete	삭제
 Density	밀도
@@ -290,6 +292,7 @@ Function definitions	기능 정의
 Function template	기능 템플릿
 Function test	기능 시험
 Function text	기능 텍스트
+Functional assignment (==)	기능 할당(==)
 Functional safety	기능 안전
 Functions	기능
 Fuse	퓨즈
@@ -336,6 +339,7 @@ Inspector	검사자
 Install	설치
 Installation	설치 방식
 Installation site	설치 장소
+Installation site (++)	설치 장소 (++)
 Installer	시공자
 Insulating floors and walls (kΩ)	절연성 바닥과 벽 (kΩ)
 Insulation	절연
@@ -556,6 +560,7 @@ Not applicable	해당 없음
 Not imported	가져오지 않음
 Not in the schematic	회로도에 없음
 Not passed	불합격
+Not placed	배치 안 됨
 Not rated	평가 안 함
 Not signed	서명 안 됨
 Not tested	시험 안 함
@@ -590,6 +595,7 @@ Order number	주문 번호
 Orientation	방향
 Other	기타
 Other aspect	기타 측면
+Other aspect (#)	기타 측면(#)
 Outer diameter	외경
 Outline	외곽선
 Output	출력
@@ -962,6 +968,7 @@ Tools	공구
 Top	위쪽
 Total	총계
 Total weight	총 중량
+Trade	분야
 Transformer	변압기
 Tutorial	튜토리얼
 Type	유형
@@ -1105,4 +1112,5 @@ yes	예
 {}, together with the wire to {}	{}, {}(으)로 가는 전선과 함께
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {}은(는) 바닥 설치형이 아닙니다. 바닥 설치형 부품을 선택하십시오
+{}: {} is too large	{}: {}이(가) 너무 큽니다
 ➕ Add accessory	➕ 부속품 추가
