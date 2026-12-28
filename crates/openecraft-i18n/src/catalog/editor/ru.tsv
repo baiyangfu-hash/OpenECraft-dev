@@ -1615,7 +1615,6 @@ Macro boxes	Рамки макросов
 Macro boxes ({})	Рамки макросов ({})
 Macro saved to the library	Макрос сохранён в библиотеке
 Macro {} saved	Макрос {} сохранён
-Macros	Макросы
 Macros ({})	Макросы ({})
 Macro…	Макрос…
 Main earthing busbar	Главная заземляющая шина
@@ -1942,6 +1941,7 @@ Nothing exchanged yet.	Обмена ещё не было.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Пока ничего не изменилось. Приведите устройство в действие или щёлкните с Alt по проводу или символу на листе, чтобы отслеживать его напряжение или ток.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ничто в проекте не ссылается на эти элементы, но они используются вручную или заменяют встроенный элемент.
 Nothing is measured here	Здесь ничего не измеряется
+Nothing is ticked or followed until the history of the project can be read whole again: {}	Ничего не отмечается и не берётся автоматически, пока историю проекта нельзя снова прочитать полностью: {}
 Nothing left in this list.	В этом списке больше ничего нет.
 Nothing to send: the target has every library item of the project as it is.	Нечего отправлять: в целевой папке есть каждый элемент библиотеки проекта в его текущем виде.
 Nothing to show	Нет данных для отображения
@@ -2160,6 +2160,7 @@ Part of the device by position	Изделие устройства по пози
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Только часть обозначения листа (=A1+CAB1&EFS/3): устройства его не наследуют. Отключение удаляет его коды
 Part of the profile: generic types or parts from the parts store	Изделие профиля: универсальные типы или изделия из базы изделий
 Part of this function	Изделие этой функции
+Part prices	Цены изделий
 Part selection from the parts database	Выбор изделия из базы данных изделий
 Part selection – {}	Выбор изделия – {}
 Part selection…	Выбор изделия…
@@ -2308,6 +2309,7 @@ Production	Производство
 Production wire list and bill of materials	Производственный список проводов и спецификация
 Profile name	Имя профиля
 Profiles	Профили
+Project (stays unless chosen)	Проект (остаётся, если не выбрано)
 Project access	Доступ к проекту
 Project and user settings in one dialog	Настройки проекта и пользователя в одном диалоге
 Project database	База данных проектов

@@ -587,6 +587,9 @@ partir de là. Sans `file`, il se fie au nom du paramètre (`path`, `output`, `f
 autre nom et `"file": false` pour un texte qui en porte seulement le nom. Un hôte
 antérieur ignore `file`.
 
+Un nombre hors de la plage d'un flottant de 32 bits (environ ±3.4e38) est refusé, à toute profondeur
+d'un paramètre : la plupart des champs d'un projet ne pourraient pas le contenir.
+
 Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
 représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),
 le `drive` (`none`, `hand`, `sensor`, `overload`, `protection` ou `coil` : ses charges
@@ -1142,6 +1145,14 @@ les liste dans `accessories` ; `add_accessories` ajoute ceux qui manquent encore
 appareil ; la vérification `required_accessories` signale un article sans l'un d'eux.
 `replace_part` et `replace_device_part` ajoutent de même ceux du nouvel article.
 
+`select_part` et `assign_part` d'un article de base prennent sa variante dont la `variant_rule` s'applique à
+l'appareil (feuille de route 4.4) ; `part` de la réponse de `select_part` est l'article pris. `select_variants` suit à
+nouveau les règles pour un `tag` ou tous les appareils et liste `changed` (`tag`, `old`, `part`) et `problems`.
+`set_part_data` définit `description` et `note` d'un article du projet par `language`, son `price` et son
+`price_unit` par `currency` et sa `variant_rule`. Les données de l'article les ont comme `descriptions`, `notes`
+(par code de langue) et `prices` (par devise, chacun `price` et `price_unit`) à côté de `description`, `note` et
+`price` ; le réglage `project.part_currency` choisit la devise que montrent les rapports et les exports.
+
 `place_part` et `assign_part` ajoutent les accessoires obligatoires d'un article que l'appareil
 n'avait pas, et listent ceux ajoutés dans `accessories` et ceux encore à choisir dans
 `offered_accessories` (`select_part` aussi). Une liste d'accessoires partagée est un enregistrement
@@ -1683,7 +1694,7 @@ La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`,
 du projet (articles, symboles, cartouches, cadres, macros, schémas de rapports et les autres
 types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `standard`
 (`general`, ou la norme du projet qui le contient), `kind`, `key`,
-`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme` ; un autre
+`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class` ; un autre
 nom est une erreur qui les énumère.
 
 `pin_library_revision` (`kind`, `key` ; `unpin` le retire) épingle un élément de bibliothèque à
@@ -1693,6 +1704,15 @@ récente, et un `take` de cet élément est refusé. Les épinglages sont gardé
 `standards.revision_pins` (par type, les ID des éléments, de sorte qu'un épinglage suit un
 renommage) ; `list_library_items` les donne comme `revision_pins`. `unpin` accepte aussi un tel ID
 comme `key` : l'épinglage d'un élément qui n'existe plus n'est trouvé par aucune clé.
+
+Une synchronisation ne reprend sans demander un élément plus récent dans la source que si les historiques montrent que l'état de la
+source est issu de celui du projet. Si le projet est revenu à son état depuis un état à partir duquel la source a continué (une
+synchronisation annulée, une modification en arrière), l'élément est `both_changed` et le côté du projet est proposé, même avec une date
+plus ancienne. Si l'état du projet n'est pas celui de sa dernière révision, ou si la source l'a dépassé puis y est revenue, il reste
+`source_newer` mais n'est pas repris. Les deux lignes ont `uncertain` (date et auteur de l'état du projet), une note le dit, et `take`
+avec le nom reprend l'élément. Une modification propre que le projet a annulée ne compte pas, ni un élément sans révisions.
+Tant que l'historique du projet n'est pas entièrement lisible, chaque élément n'est repris que par son nom ; les notes disent
+ce qui manque. Aucune commande ne répare les lignes endommagées : restaurez les fichiers de `history/` depuis git ou une sauvegarde.
 
 `publish_library` (ligne de commande, MCP et l'assistant de l'éditeur) envoie des éléments dans l'autre sens, à la
 bibliothèque maître ou au dossier `target`. Il liste ce qui serait envoyé sauf si `dry_run` est `false`, car l'annulation

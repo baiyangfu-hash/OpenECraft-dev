@@ -586,6 +586,9 @@ er sich nach dem Namen des Parameters (`path`, `output`, `folder`, `target`, `ba
 `template`, …); geben Sie also `"file": true` für eine Datei unter einem anderen Namen an
 und `"file": false` für einen Text, der nur so heißt. Ein Host davor ignoriert `file`.
 
+Eine Zahl außerhalb des Bereichs einer 32-Bit-Gleitkommazahl (etwa ±3.4e38) wird in jeder Tiefe
+eines Parameters abgelehnt: Die meisten Felder eines Projekts könnten sie nicht aufnehmen.
+
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),
 dem `drive` (`none`, `hand`, `sensor`, `overload`, `protection` oder `coil`: seine
@@ -1138,6 +1141,15 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
 
+`select_part` und `assign_part` eines Basisartikels nehmen seine Variante, deren `variant_rule` am
+Gerät zutrifft (Roadmap 4.4); `part` der Antwort von `select_part` ist der genommene Artikel. `select_variants`
+folgt den Regeln erneut für ein `tag` oder jedes Gerät und listet `changed` (`tag`, `old`, `part`) und
+`problems`. `set_part_data` setzt `description` und `note` eines Projektartikels je `language`, seinen
+`price` und `price_unit` je `currency` und seine `variant_rule`. Die Artikeldaten haben sie als
+`descriptions`, `notes` (nach Sprachcode) und `prices` (nach Währung, je `price` und `price_unit`) neben
+`description`, `note` und `price`; die Einstellung `project.part_currency` wählt die Währung, die Auswertungen und
+Exporte zeigen.
+
 `place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
 noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
 `offered_accessories` aus (ebenso `select_part`). Eine gemeinsame Zubehörliste ist ein
@@ -1680,7 +1692,7 @@ Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
 übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit
 `standard` (`general` oder die Norm des Projekts, die es enthält), `kind`,
-`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; ein
+`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
 `pin_library_revision` (`kind`, `key`; `unpin` nimmt es zurück) heftet ein Bibliothekselement
@@ -1690,6 +1702,15 @@ und ein `take` davon wird abgelehnt. Die Anheftungen stehen in `standards.revisi
 die IDs der Elemente, sodass eine Anheftung einer Umbenennung folgt); `list_library_items` gibt
 sie als `revision_pins` aus. `unpin` nimmt eine solche ID auch als `key`: die Anheftung eines
 Elements, das es nicht mehr gibt, findet kein Schlüssel.
+
+Eine Synchronisierung übernimmt ein in der Quelle neueres Element nur dann ungefragt, wenn die Historien zeigen, dass der Stand der
+Quelle aus dem des Projekts entstanden ist. Kehrte das Projekt von einem Stand, von dem die Quelle weiterging, zu seinem zurück (eine
+rückgängig gemachte Synchronisierung, eine Änderung zurück), ist das Element `both_changed`, und das Projekt wird vorgeschlagen, auch mit
+älterem Datum. Ist der Stand des Projekts nicht der seiner letzten Revision oder ging die Quelle über ihn hinaus und zurück, bleibt es
+`source_newer`, wird aber nicht übernommen. Beide Zeilen haben `uncertain` (Datum und Autor des Stands im Projekt), ein Hinweis
+sagt es, und `take` mit dem Namen übernimmt das Element. Eine eigene Änderung, die das Projekt zurücknahm, zählt nicht, ebenso wenig ein
+Element ohne Revisionen. Solange die Historie des Projekts nicht vollständig lesbar ist, wird jedes Element nur mit seinem Namen übernommen; die Hinweise sagen, was fehlt.
+Beschädigte Zeilen repariert kein Befehl: Stellen Sie die Dateien in `history/` aus git oder einer Sicherung wieder her.
 
 `publish_library` (Kommandozeile, MCP und der Assistent des Editors) sendet Elemente in die andere Richtung, an die
 Stammbibliothek oder den Ordner `target`. Es listet auf, was gesendet würde, außer `dry_run` ist `false`, denn Rückgängig

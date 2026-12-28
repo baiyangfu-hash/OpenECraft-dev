@@ -170,3 +170,11 @@ fn a_terminal_of_a_harness_is_in_the_report_and_in_the_processing_list() {
     assert!(!at_s1.is_empty() && at_s1.iter().all(|r| r[7].starts_with("strip 6 mm, RING-M4 / ")), "{at_s1:?}");
     assert_eq!(list.matches("RING-M4").count(), rows.iter().flatten().map(|c| c.matches("RING-M4").count()).sum::<usize>(), "the same ends");
 }
+
+#[test]
+fn a_point_of_a_harness_is_finite() {
+    assert_eq!(parse_points("1,2; 3,4,5").unwrap(), [[1.0, 2.0, 0.0], [3.0, 4.0, 5.0]]);
+    for text in ["nan,2", "1,2,inf", "1,1e39"] {
+        assert!(parse_points(text).unwrap_err().contains("Not a point"), "{text}");
+    }
+}

@@ -452,6 +452,7 @@ Cross-section {} carries {} A, less than the {} A of {}	La sezione {} porta {} A
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	L'incrocio a pagina {} non corrisponde ai suoi conduttori: serve un conduttore nelle quattro direzioni e nessun punto di collegamento lì
 Cubic metre per hour	Metro cubo all'ora
 Cubic metre per second	Metro cubo al secondo
+Currency of the part prices	Valuta dei prezzi degli articoli
 Current capacity (A)	Portata (A)
 Current consumption	Assorbimento di corrente
 Current of the mains and delta contactor	Corrente del contattore di rete e di triangolo
@@ -2275,8 +2276,9 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	Il costruttore del qu
 The board has no outline on the layer Edge.Cuts	La scheda non ha un contorno sul livello Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Gli armadi affiancati nel loro locale: pianta a L, parete interna, porta e finestra, gli armadi al loro posto, una guida con una presa su una parete, una lampada di emergenza a parete e una passerella portacavi sotto il soffitto.
 The cable of {} needs at least {} cores	Il cavo di {} richiede almeno {} anime
-The change gives object {} on page {} a value that is not a number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero
-The change gives page {} a value that is not a number	La modifica dà alla pagina {} un valore che non è un numero
+The change gives object {} on page {} a value that is not a finite number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero finito
+The change gives page {} a value that is not a finite number	La modifica dà alla pagina {} un valore che non è un numero finito
+The change gives {} a value that is not a finite number	La modifica dà a {} un valore che non è un numero finito
 The change would change what {} stands for in another element	La modifica cambierebbe ciò che {} rappresenta in un altro elemento
 The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di controllo scelto non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The codes set class by class for this project; a project template passes them on	I codici impostati classe per classe per questo progetto; un modello di progetto li trasmette
@@ -3101,11 +3103,13 @@ yellow	giallo
 {}: the further designation {} is the tag of another device	{}: la designazione aggiuntiva {} è la sigla di un altro dispositivo
 {}: the generator junction box {} of PV array {} does not exist	{}: il quadro di campo {} del campo FV {} non esiste
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: la cronologia non mostra che lo stato del progetto derivi da quello della libreria master ({}). L'invio sovrascrive quello stato per tutti
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: la cronologia del progetto non è leggibile per intero e il progetto potrebbe aver rimosso l'elemento. Viene preso solo se lo si sceglie
 {}: the labels of the two symbols differ	{}: le etichette dei due simboli sono diverse
 {}: the lightning protection has no earth electrode	{}: la protezione contro i fulmini non ha dispersore
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: la protezione contro i fulmini non ha muri da seguire: l'edificio non ha locali né tetti
 {}: the module {} of PV array {} has no electrical data	{}: il modulo {} del campo fotovoltaico {} non ha dati elettrici
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: le coppie attraversate dalla corrente non corrispondono ai punti di connessione della sua definizione di funzione, i calcoli si fermano lì
+{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: il progetto è tornato al suo stato ({}), oppure la cronologia non mostra che quello della sorgente ne derivi. Viene sostituito solo se si sceglie l'elemento
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: la corrente nominale \"{}\" impostata per il dispositivo non è un numero maggiore di 0, i calcoli usano quella del suo articolo
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: la potenza nominale \"{}\" impostata per il dispositivo non è un numero maggiore di 0, i calcoli usano quella del suo articolo
 {}: the representation type {} is not active in this project	{}: il tipo di rappresentazione {} non è attivo in questo progetto

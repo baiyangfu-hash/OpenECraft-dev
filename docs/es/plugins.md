@@ -581,6 +581,9 @@ nombre del parámetro (`path`, `output`, `folder`, `target`, `base`, `template`,
 declare por tanto `"file": true` para un archivo con otro nombre y `"file": false` para
 un texto que solo se llama así. Un anfitrión anterior ignora `file`.
 
+Un número fuera del rango de un número de coma flotante de 32 bits (unos ±3.4e38) se rechaza, a cualquier
+profundidad de un parámetro: la mayoría de los campos de un proyecto no podrían contenerlo.
+
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
 representa, el `kind` de la función como en las piezas (`Coil`, `Signal`, `No`, …), el
 `drive` (`none`, `hand`, `sensor`, `overload`, `protection` o `coil`: sus cargas son la
@@ -1136,6 +1139,14 @@ los lista en `accessories`; `add_accessories` añade los que aún le faltan a un
 la comprobación `required_accessories` informa de un artículo sin alguno de ellos.
 `replace_part` y `replace_device_part` añaden del mismo modo los del nuevo artículo.
 
+`select_part` y `assign_part` de un artículo base toman su variante cuya `variant_rule` se cumple en el
+dispositivo (hoja de ruta 4.4); `part` de la respuesta de `select_part` es el artículo tomado. `select_variants` vuelve
+a seguir las reglas para un `tag` o todos los dispositivos y lista `changed` (`tag`, `old`, `part`) y `problems`.
+`set_part_data` define `description` y `note` de un artículo del proyecto por `language`, su `price` y
+`price_unit` por `currency` y su `variant_rule`. Los datos del artículo los tienen como `descriptions`, `notes` (por
+código de idioma) y `prices` (por moneda, cada uno `price` y `price_unit`) junto a `description`, `note` y `price`;
+el ajuste `project.part_currency` elige la moneda que muestran los informes y las exportaciones.
+
 `place_part` y `assign_part` añaden los accesorios obligatorios de un artículo que el dispositivo no
 tenía, y listan los añadidos en `accessories` y los que aún se pueden elegir en `offered_accessories`
 (también `select_part`). Una lista de accesorios compartida es un registro de artículo con
@@ -1686,7 +1697,7 @@ El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`
 proyecto (artículos, símbolos, cajetines, marcos, macros, esquemas de informes y los demás
 tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con
 `standard` (`general`, o la norma del proyecto que lo contiene), `kind`,
-`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; otro
+`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`; otro
 nombre es un error que los enumera.
 
 `pin_library_revision` (`kind`, `key`; `unpin` lo quita) fija un elemento de biblioteca en la
@@ -1696,6 +1707,15 @@ se rechaza. Las fijaciones se guardan en `standards.revision_pins` (por tipo, lo
 elementos, de modo que una fijación sigue a un cambio de nombre); `list_library_items` las da como
 `revision_pins`. `unpin` también acepta un ID así como `key`: la fijación de un elemento que ya no
 existe no la encuentra ninguna clave.
+
+Una sincronización toma sin preguntar un elemento más reciente en el origen solo si los historiales muestran que el estado del origen
+procede del estado del proyecto. Si el proyecto volvió a su estado desde uno a partir del cual el origen siguió (una sincronización deshecha, un
+cambio hacia atrás), el elemento es `both_changed` y se propone el lado del proyecto, también con una fecha más antigua. Si el estado del
+proyecto no es el de su última revisión, o el origen pasó de él y volvió, sigue siendo `source_newer` pero no se toma. Ambas filas tienen
+`uncertain` (fecha y autor del estado del proyecto), una nota lo dice, y `take` con el nombre toma el elemento. Un cambio propio que el
+proyecto deshizo no cuenta, ni un elemento sin revisiones. Mientras el historial del proyecto no se pueda leer por completo, cada
+elemento se toma solo por su nombre; las notas dicen qué falla. Ningún comando repara las líneas dañadas: restaure los archivos de
+`history/` desde git o una copia de seguridad.
 
 `publish_library` (línea de comandos, MCP y el asistente del editor) envía elementos en el otro sentido, a la biblioteca
 maestra o a la carpeta `target`. Lista lo que se enviaría salvo que `dry_run` sea `false`, pues deshacer no llega a esa carpeta.

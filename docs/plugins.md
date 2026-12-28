@@ -580,6 +580,9 @@ parameter (`path`, `output`, `folder`, `target`, `base`, `template`, …), so de
 `"file": true` for a file under another name and `"file": false` for a text that is
 only called like one. A host before it ignores `file`.
 
+A number beyond the range of a 32-bit float (about ±3.4e38) is refused, at any depth of a
+parameter: most fields of a project could not hold it.
+
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
 `hand`, `sensor`, `overload`, `protection` or `coil`: its loads are the coil that moves
@@ -1087,6 +1090,14 @@ lists them as `accessories`; `add_accessories` adds those a device still lacks; 
 `required_accessories` reports a part without one. `replace_part` and `replace_device_part`
 add those of the new part in the same way.
 
+`select_part` and `assign_part` of a base part take its variant whose `variant_rule` holds at the
+device (roadmap 4.4); `part` of the answer of `select_part` is the part taken. `select_variants` follows the rules
+again for one `tag` or every device and lists `changed` (`tag`, `old`, `part`) and `problems`.
+`set_part_data` sets the `description` and `note` of a part of the project per `language`, its `price` and
+`price_unit` per `currency` and its `variant_rule`. The part data has them as `descriptions`, `notes`
+(by language code) and `prices` (by currency, each `price` and `price_unit`) beside `description`, `note` and
+`price`; the setting `project.part_currency` chooses the currency reports and exports show.
+
 `place_part` and `assign_part` add the required accessories of a part the device did not have, and
 list the ones added in `accessories` and those still to choose in `offered_accessories` (so does
 `select_part`). A shared accessory list is a part record with `accessory_list` (`choice`: one of its
@@ -1577,7 +1588,7 @@ The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`,
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
 project folder writes as files of `library/`), each with `standard` (`general`, or the
 standard of the project that holds it), `kind`, `key`, `id` and `hash`.
-`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; another name is an error that
+`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`; another name is an error that
 lists these.
 
 `pin_library_revision` (`kind`, `key`; `unpin` takes it back) pins a library item at the
@@ -1586,6 +1597,15 @@ project's revision: `sync_library` and the *Synchronize library* dialog list it 
 refused. The pins are kept in `standards.revision_pins` (by kind, the IDs of the items, so that a
 pin follows a rename); `list_library_items` gives them as `revision_pins`. `unpin` also takes such an ID as `key`: the
 pin of an item that is gone is found by no key.
+
+A sync takes an item newer in the source unasked only when the histories show that the source's state was made from the
+project's. When the project went back to its state from one the source went on to (an undone sync, an edit back), the item is
+`both_changed` and the project's side is proposed, also with an older date. When the project's state is not that of its last
+revision, or the source went past it and back, it stays `source_newer` but is not taken. Both rows have `uncertain` (the date
+and author of the project's state), a note says so, and `take` with the name takes the item. An edit of its own that the
+project took back does not count, nor does an item without revisions. While the history of the project cannot be read whole,
+every item is taken only by its name; the notes say what is wrong. No command repairs damaged lines: restore the files in
+`history/` from git or a backup.
 
 `publish_library` (command line, MCP and the editor's assistant) sends items the other way, to the master library or
 the folder `target`. It lists what would be sent unless `dry_run` is `false`, since undo does not reach that folder.

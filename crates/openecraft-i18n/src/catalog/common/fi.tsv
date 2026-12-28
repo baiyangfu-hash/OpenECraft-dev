@@ -453,6 +453,7 @@ Machine	Kone
 Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
+Macros	Makrot
 Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
 Main earthing terminal	Päämaadoituskisko
@@ -989,6 +990,7 @@ The part number must not be empty	Osanumero ei saa olla tyhjä
 The plugin Project management is switched off	Liitännäinen Projektinhallinta on poistettu käytöstä
 The plugin Sheets is switched off	Liitännäinen Arkit on poistettu käytöstä
 The plugin of the lighting calculation is switched off	Valaistuslaskennan laajennus on poistettu käytöstä
+The price refers to this many units	Hinta koskee tätä yksikkömäärää
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
 The project has no collected file {}	Projektissa ei ole koottua tiedostoa {}
@@ -1178,4 +1180,5 @@ yes	kyllä
 {}, together with the wire to {}	{}, yhdessä johtimen {} kanssa
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} ei seiso lattialla, valitse lattialle sijoitettava osa
+{}: {} is too large	{}: {} on liian suuri
 ➕ Add accessory	➕ Lisää tarvike
