@@ -1218,7 +1218,7 @@ fn a_release_keeps_the_wiring_order_of_its_nets() {
     let mut prj = k.prj;
     let item = |i: usize| openecraft_core::panel::PanelItem { id: 900 + i as u64, kind: openecraft_core::panel::ItemKind::Device, tag: coils[i].0.into(), x: 100.0 * (i + 1) as f32, y: 200.0, w: 40.0, h: 40.0, d: 40.0, ..Default::default() };
     let enclosure = |name: &str, items| openecraft_core::panel::Enclosure { name: name.into(), items, ..Default::default() };
-    prj.layout.enclosures = vec![enclosure("+C1", vec![item(0), item(1), item(2)]), enclosure("+C2", Vec::new())];
+    prj.layout.enclosures = vec![enclosure("+C1", vec![item(0), item(1), item(2)]), enclosure("+C2", Vec::new())].into();
     let pairs = |prj: &Project| {
         let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
         let tag = |p: openecraft_core::netlist::PinRef| prj.pages[p.page].symbols[p.sym].tag.clone();
