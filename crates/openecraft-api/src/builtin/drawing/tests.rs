@@ -3863,6 +3863,90 @@ fn definition_points_take_wire_type_part_and_length() {
 }
 
 #[test]
+fn place_symbol_places_a_row() {
+    let mut s = new_session();
+    let place = |s: &mut Session, args: Value| {
+        let mut all = json!({ "page": "1", "symbol": "term", "x": 100, "y": 100 });
+        all.as_object_mut().unwrap().extend(args.as_object().unwrap().clone());
+        run(s, "place_symbol", all)
+    };
+    let of = |v: &Value, key: &str| v["symbols"].as_array().unwrap().iter().map(|s| s[key].clone()).collect::<Vec<_>>();
+    // Terminals of one strip side by side, joined by the command for it.
+    let row = place(&mut s, json!({ "count": 3 })).unwrap();
+    assert_eq!((of(&row, "label"), of(&row, "tag")), (vec![json!("1"), json!("2"), json!("3")], vec![json!("-X1"); 3]));
+    let at: Vec<P> = s.project().unwrap().pages[0].symbols.iter().map(|s| s.pos).collect();
+    assert_eq!(at, [p(100.0, 100.0), p(108.0, 100.0), p(116.0, 100.0)]);
+    // Devices number on, down the page at the pitch given.
+    let coils = place(&mut s, json!({ "symbol": "coil", "count": 2, "pitch": 20, "down": true, "x": 200 })).unwrap();
+    assert_eq!(of(&coils, "tag"), [json!("-K1"), json!("-K2")]);
+    assert_eq!(s.project().unwrap().pages[0].symbols.last().unwrap().pos, p(200.0, 120.0));
+    // Contacts of one device.
+    let contacts = place(&mut s, json!({ "symbol": "no", "count": 2, "x": 240, "tag": "-K1" })).unwrap();
+    assert_eq!(of(&contacts, "tag"), vec![json!("-K1"); 2]);
+
+    // All or none: a taken point, the edge of the page, and what a row does not take.
+    let before = s.project().unwrap().to_json();
+    assert!(place(&mut s, json!({ "x": 84, "count": 3 })).unwrap_err().contains("-X1"));
+    assert!(place(&mut s, json!({ "x": 400, "y": 200, "count": 9 })).unwrap_err().contains("outside the page"));
+    for bad in [json!({ "count": 0 }), json!({ "count": 2, "label": "7" }), json!({ "count": 2, "pins": "1,2" }), json!({ "count": 2, "pitch": 6 }), json!({ "count": 2, "pitch": 0 }), json!({ "pitch": 8 })] {
+        let mut args = bad.clone();
+        args["y"] = json!(200);
+        assert!(place(&mut s, args).is_err(), "{bad}");
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+}
+
+/// A card in one symbol is a device of its own, and a full card is followed by the next.
+#[test]
+fn place_symbol_gives_a_row_of_plc_symbols_new_cards() {
+    use openecraft_core::symbols::{PlcChannel, PlcChannelDef};
+    use openecraft_core::symlib::UserSymbol;
+    let symbol = |key: &str| UserSymbol { key: format!("user:{key}"), letter: "K".into(), func: Func::Plc, ..Default::default() };
+    let channel = |index: u16| UserSymbol {
+        plc_channel: Some(PlcChannel { family: "two".into(), input: true, index, designation: String::new(), address: String::new(), function_text: String::new(), analog: None, digital_terminal: None }),
+        ..symbol(&format!("c{index}"))
+    };
+    let card = UserSymbol { plc_channels: vec![PlcChannelDef { key: "c0".into(), input: Some(true), ..Default::default() }], ..symbol("card") };
+    let mut prj = Project::new_default();
+    *prj.symbols = vec![card, channel(0), channel(1)];
+    let mut s = crate::builtin::testing::with_project(prj);
+    let mut tags = |symbol: &str, y: i32, tag: Option<&str>| {
+        let row = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "count": 3, "tag": tag })).unwrap();
+        row["symbols"].as_array().unwrap().iter().map(|s| s["tag"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    let cards = tags("user:card", 60, None);
+    assert_eq!(cards.iter().collect::<BTreeSet<_>>().len(), 3, "{cards:?}");
+    let row = tags("user:c0", 120, None);
+    assert!(row[0] == row[1] && row[1] != row[2], "{row:?}");
+    let given = tags("user:c0", 180, Some("-K20"));
+    assert!(given[..2] == ["-K20", "-K20"] && given[2] != "-K20", "{given:?}");
+    let row: Vec<_> = s.project().unwrap().pages[0].symbols[3..].iter().map(|s| s.sym.clone()).collect();
+    assert_eq!(row[..3], ["user:c0", "user:c1", "user:c0"]);
+}
+
+#[test]
+fn place_symbol_refuses_a_taken_point_and_follows_a_pipe() {
+    let mut s = new_session();
+    let place = |s: &mut Session, symbol: &str, x: i32, y: i32, rotation: Option<i32>| run(s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": x, "y": y, "rotation": rotation }));
+    place(&mut s, "coil", 100, 60, None).unwrap();
+    assert!(place(&mut s, "no", 100, 60, None).unwrap_err().contains("-K1"));
+    // In line it touches the point that faces it: a direct connection.
+    place(&mut s, "no", 100, 68, None).unwrap();
+
+    // A pipe drawn from the supply to the right, then from right to left.
+    for (y, from, to) in [(120, 100, 240), (160, 240, 100)] {
+        place(&mut s, "fl_source", from, y - 4, None).unwrap();
+        run(&mut s, "add_wire", json!({ "page": "1", "points": [[from, y], [to, y]] })).unwrap();
+        place(&mut s, "pid_pump", 160, y, None).unwrap();
+        let rot = s.project().unwrap().pages[0].symbols.last().unwrap().rot;
+        assert_eq!(rot, if from < to { 0 } else { 2 });
+    }
+    // A rotation given stays.
+    place(&mut s, "pid_valve", 200, 120, Some(180)).unwrap();
+    assert_eq!(s.project().unwrap().pages[0].symbols.last().unwrap().rot, 2);
+}
+
+#[test]
 fn new_wires_take_a_colour() {
     let mut s = new_session();
     run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 40], [80, 40]], "color": "BU" })).unwrap();
@@ -3883,6 +3967,63 @@ fn own_symbols_are_renamed_and_deleted_while_not_placed() {
     run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).unwrap();
     assert!(s.project().unwrap().symbols.is_empty());
     assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol stays");
+}
+
+#[test]
+fn a_retired_symbol_is_listed_by_its_exact_name_only_and_still_placed_and_copied() {
+    let mut s = new_session();
+    run(&mut s, "merge_symbol_definitions", json!({ "definitions": { "items": [{ "key": "user:old", "name": "Old lamp", "pins": [{ "label": "1" }] }] } })).unwrap();
+    let placed = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:old", "x": 100, "y": 100 })).unwrap();
+    let done = run(&mut s, "retire_symbol_definition", json!({ "symbol": "user:old" })).unwrap();
+    assert_eq!(done, json!({ "symbol": "user:old", "retired": true, "placements": 1 }));
+    let listed = |s: &mut Session, query: &str| run(s, "list_symbols", json!({ "query": query })).unwrap();
+    assert_eq!(listed(&mut s, "old"), json!([]), "not offered by a part of its name");
+    assert!(listed(&mut s, "").as_array().unwrap().iter().all(|d| d["key"] != "user:old"));
+    assert_eq!(listed(&mut s, "old LAMP")[0]["retired"], true);
+    assert_eq!(listed(&mut s, "user:old")[0]["pins"].as_array().unwrap().len(), 1);
+    // What is placed stays and is copied; a command that names the symbol takes it.
+    run(&mut s, "copy_items", json!({ "page": "1", "ids": [placed["id"]], "dx": 40, "dy": 0 })).unwrap();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:old", "x": 180, "y": 100 })).unwrap();
+    assert_eq!(s.project().unwrap().pages[0].symbols.iter().filter(|x| x.sym == "user:old").count(), 3);
+    assert_eq!(s.project().unwrap().symbols.len(), 1);
+    run(&mut s, "retire_symbol_definition", json!({ "symbol": "user:old", "retired": false })).unwrap();
+    assert!(listed(&mut s, "old")[0].get("retired").is_none());
+    assert!(run(&mut s, "retire_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol is not of the project");
+}
+
+#[test]
+fn a_contact_exchanged_for_another_keeps_its_function_and_its_connections() {
+    let mut s = new_session();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 60, "y": 100, "tag": "-K1" })).unwrap();
+    let id = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "no", "x": 120, "y": 100, "tag": "-K1", "function_text": "Pump on" })).unwrap()["id"].clone();
+    let ends = |s: &Session| -> Vec<_> {
+        let prj = s.project().unwrap();
+        let x = prj.pages[0].symbols.iter().find(|x| x.id == id.as_u64().unwrap()).unwrap();
+        let def = prj.symbol(&x.sym).unwrap();
+        (0..def.pins.len()).map(|i| def.pin_world(i, x.pos, x.rot, x.mirror)).collect()
+    };
+    for (end, y) in ends(&s).into_iter().zip([60.0, 140.0]) {
+        run(&mut s, "add_wire", json!({ "page": "1", "points": [[end.x, end.y], [end.x, y]] })).unwrap();
+    }
+    let kept = |s: &Session| {
+        let prj = s.project().unwrap();
+        let x = prj.pages[0].symbols.iter().find(|x| x.id == id.as_u64().unwrap()).unwrap();
+        (x.tag.clone(), x.pins.clone(), x.function_text.clone(), openecraft_core::functions::of_symbol(prj, x).unwrap().category)
+    };
+    let before = kept(&s);
+    assert_eq!((before.0.as_str(), before.2.as_str()), ("-K1", "Pump on"));
+    let offered = run(&mut s, "list_symbol_replacements", json!({ "page": "1", "ids": [id] })).unwrap();
+    let row = |key: &str| offered.as_array().unwrap().iter().find(|r| r["key"] == key);
+    assert_eq!(row("nc").unwrap()["same_category"], true);
+    assert_eq!(row("coil").unwrap()["same_category"], false);
+    assert!(row("co").is_none(), "it has more connection points");
+    for symbol in ["nc", "no_on", "no"] {
+        run(&mut s, "update_symbol", json!({ "page": "1", "id": id, "symbol": symbol })).unwrap();
+        assert_eq!(kept(&s), before, "{symbol}");
+        let ends = ends(&s);
+        let wires = &s.project().unwrap().pages[0].wires;
+        assert!(ends.iter().all(|end| wires.iter().any(|w| w.a.same(*end) || w.b.same(*end))), "{symbol}: a wire at each connection point");
+    }
 }
 
 #[test]
@@ -3951,6 +4092,31 @@ fn interruption_points_take_a_name_or_the_data_of_another() {
     }
 }
 
+#[test]
+fn the_variants_and_value_sets_of_an_eplan_macro_are_inserted_by_value() {
+    let mut s = new_session();
+    let drawing = |id: u32| {
+        format!(
+            r#"<MacroVariant MacroFuncType="1" VariantId="{id}" ReferencePoint="0/0/0"><ESymLib ID="0" Name="SPECIAL"/>
+<O17 A1="17/1" A185="1" A1261="0" A1262="13" A1263="0"><P11 P20006="-K1" P20100_1="F.1"/><S61x183 A1061="1"/><S40x1201 A762="{id}/-8"/></O17>
+<O106 A1="106/1" A1892="Load" A1896="Number"><P11 P19301="Fan"/><S114x1894 A2011="Pump" A2012="P.1"/><S114x1894 A2011="Fan" A2012="F.1"/>
+<S109x1895 R1906="17/1"><S115x1904 A1911="20100" A1912="1" A1913="&lt;Number&gt;"/></S109x1895></O106></MacroVariant>"#
+        )
+    };
+    let xml = format!(r#"<EplanPxfRoot Name="Motor" Type="WindowMacro">{}</EplanPxfRoot>"#, (0..4).map(drawing).collect::<String>());
+    let imported = run(&mut s, "import_ema", json!({"xml": xml})).unwrap();
+    let macros = imported["macros"].as_array().unwrap();
+    assert_eq!((macros.len(), macros[0]["combinations"].as_array().unwrap().len()), (1, 2));
+    let text = macros[0].to_string();
+    let listed = run(&mut s, "define_macro", json!({"macro": text})).unwrap();
+    assert_eq!(listed["parameters"][0]["values"], json!(["A", "B", "C", "D"]));
+    let inserted = run(&mut s, "insert_macro", json!({"page": "1", "macro": text, "values": {"variant": "C", "load": "Pump"}, "x": 80, "y": 80})).unwrap();
+    assert_eq!(inserted["variant"], "C");
+    let prj = s.project().unwrap();
+    let placed = &prj.pages[0].symbols[0];
+    assert_eq!((placed.sym.as_str(), prj.devices[&placed.tag].parts[0].number.as_str()), ("user:ema:Motor:1:2", "P.1"));
+}
+
 /// F06.8: a connection placed on a wire gives the connection there what is set on it: a drawn one all but its number, an
 /// unplaced one that too, and it is drawn then.
 #[test]
@@ -4015,6 +4181,20 @@ fn the_data_of_an_existing_connection_goes_onto_the_point_there() {
     let prj = s.project().unwrap();
     assert_eq!(prj.pages[0].conn_defs.iter().filter(|c| c.line == one).map(|c| (c.id, c.color.as_str(), c.part.as_str())).collect::<Vec<_>>(), [(point, "VT", "P-9")]);
     assert_eq!(offered(&s).len(), 2);
+}
+
+/// Roadmap F07.6: the lines of the contact image are options of the project and of one device.
+#[test]
+fn the_lines_of_a_contact_image_are_set_for_the_project_or_a_device() {
+    let mut s = new_session();
+    let coil = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 100, "tag": "-K1" })).unwrap();
+    let set = run(&mut s, "set_contact_image", json!({ "own_reference": true, "first_part": "above" })).unwrap();
+    assert_eq!((set["own_reference"].as_bool(), set["first_part"].as_str(), set["first_type"].as_str()), (Some(true), Some("above"), Some("hidden")));
+    let own = run(&mut s, "set_contact_image", json!({ "id": coil["id"], "first_part": "below" })).unwrap();
+    assert_eq!((own["first_part"].as_str(), own["own_reference"].as_bool()), (Some("below"), Some(true)));
+    let project = run(&mut s, "set_contact_image", json!({})).unwrap();
+    assert_eq!(project["first_part"], "above");
+    assert!(run(&mut s, "set_contact_image", json!({ "second_type": "beside" })).is_err());
 }
 
 /// F06.13: a net is wired in the order given, one after the other or all from the first, but for a T-junction, which wins;

@@ -226,19 +226,20 @@ fn a_predefined_cable_is_laid_between_two_strips() {
     let done = lay(&mut prj, ["-X2", "-X1"], Use::New).unwrap();
     assert_eq!(done.cores.iter().map(|c| c.terminals.clone()).collect::<Vec<_>>(), [["2", "2"], ["3", "3"], ["4", "4"]].map(|t| t.map(String::from)));
     let overview = |prj: &Project| report(prj, ReportKind::CableOverview)[0].clone();
-    assert_eq!(overview(&prj)[5..7], ["-X2", "-X1"]);
+    // Source and target by the rules of the project, whatever the way it was laid.
+    assert_eq!(overview(&prj)[5..7], ["-X1", "-X2"]);
     assert_eq!(overview(&prj)[2], "0/3");
     let row = &report(&prj, ReportKind::CableDiagram)[0];
-    assert!(row[2].starts_with("-X2:2") && row[3].starts_with("-X1:2"), "{row:?}");
+    assert!(row[2].starts_with("-X1:2") && row[3].starts_with("-X2:2"), "{row:?}");
     let new: Vec<String> = findings(&prj).into_iter().filter(|m| !had.contains(m)).collect();
     // The sizing of a cable without a drawn connection is not verified, and says so.
     assert!(matches!(&new[..], [one] if one.contains("not verified")), "{new:#?}");
     // Exchanged on demand, and the strips are known from now on.
     prj.cables[0].exchange_ends = true;
-    assert_eq!(overview(&prj)[5..7], ["-X1", "-X2"]);
+    assert_eq!(overview(&prj)[5..7], ["-X2", "-X1"]);
     prj.cables[0].cores = "1 2 GNYE 4".into();
     let more = run(&mut prj);
-    assert_eq!((more.cores.len(), more.strips), (1, ["-X1".to_string(), "-X2".to_string()]));
+    assert_eq!((more.cores.len(), more.strips), (1, ["-X2".to_string(), "-X1".to_string()]));
 }
 
 /// It leaves at the bottom and arrives at the top; on free terminals every core runs the same way round.
@@ -271,4 +272,65 @@ fn naming_the_strips_settles_a_cable_on_several_and_refuses_what_is_none() {
     let done = lay(&mut prj, ["-X1", "-X3"], Use::New).unwrap();
     assert_eq!(done.cores.iter().map(|c| c.core.as_str()).collect::<Vec<_>>(), ["3"]);
     assert_eq!(labels(&prj, "-X3"), ["2", "3"]);
+}
+
+/// A motor -M1 beside the cable, which no connection draws, and the strip -X1.
+fn motor_beside(cores: &str) -> Project {
+    let mut k = Kit::new();
+    k.prj = two_strips(cores, 0);
+    k.sym("motor3", 60.0, 150.0, "-M1", "");
+    k.sym("term", 60.0, 60.0, "-X1", "1");
+    k.prj
+}
+
+/// A motor cable: every core on a connection point, the protective one on PE, the rest of the cores named.
+#[test]
+fn a_predefined_cable_is_laid_from_a_strip_to_a_device() {
+    let mut prj = motor_beside("1 2 3 4 GNYE");
+    let done = lay(&mut prj, ["-X1", "-M1"], Use::New).unwrap();
+    let got: Vec<_> = done.cores.iter().map(|c| (c.core.as_str(), c.terminals[0].as_str(), c.terminals[1].as_str())).collect();
+    assert_eq!(got, [("1", "2", "U1"), ("2", "3", "V1"), ("3", "4", "W1"), ("GNYE", "5", "PE")]);
+    assert_eq!(done.without, ["4"]);
+    assert_eq!(labels(&prj, "-X1"), ["1", "2", "3", "4", "5"], "no terminal for the core left");
+    assert_eq!(report(&prj, ReportKind::CableOverview)[0][5..7], ["-X1", "-M1"]);
+    let row = &report(&prj, ReportKind::CableDiagram)[0];
+    assert!(row[2].starts_with("-X1:2") && row[3] == "-M1:U1", "{row:?}");
+    assert_eq!(checked_analysis(&prj).issues.iter().filter(|i| i.message().contains("not drawn")).count(), 0);
+    // The points are taken now, and the terminal once placed and wired carries the core.
+    assert!(lay(&mut prj, ["-X1", "-M1"], Use::New).unwrap().cores.is_empty());
+    let ends = |prj: &Project| report(prj, ReportKind::CableOverview)[0][5..7].to_vec();
+    let laid = ends(&prj);
+    let id = prj.unplaced_functions().next().unwrap().id;
+    placement_ops::place_unplaced(&mut prj, id, 0, p(200.0, 60.0), 0, false).unwrap();
+    let at = |tag: &str, id: Option<u64>, pin: usize| {
+        let s = prj.pages[0].symbols.iter().find(|s| s.tag == tag && id.is_none_or(|id| s.id == id)).unwrap();
+        prj.symbol(&s.sym).unwrap().pin_world(pin, s.pos, s.rot, s.mirror)
+    };
+    let u1 = prj.pages[0].symbols.iter().find(|s| s.tag == "-M1").unwrap().pins.iter().position(|l| l == "U1").unwrap();
+    let pts = [at("-X1", Some(id), 1), at("-M1", None, u1)];
+    let wire = prj.new_id();
+    prj.pages[0].wires.push(Wire { id: wire, a: pts[0], b: pts[1], ..Default::default() });
+    let found = connections(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+    assert_eq!(found.iter().find(|c| c.wires.iter().any(|w| w.1 == wire)).unwrap().core, "1");
+    assert_eq!(ends(&prj), laid, "drawn, it keeps its source and target");
+}
+
+#[test]
+fn a_wired_connection_point_is_left_out_and_one_end_is_a_strip() {
+    let mut prj = motor_beside("1 2");
+    let motor = prj.pages[0].symbols.iter().find(|s| s.tag == "-M1").unwrap();
+    let u1 = motor.pins.iter().position(|l| l == "U1").unwrap();
+    let a = prj.symbol("motor3").unwrap().pin_world(u1, motor.pos, motor.rot, motor.mirror);
+    let id = prj.new_id();
+    prj.pages[0].wires.push(Wire { id, a, b: p(a.x, a.y - 5.0), ..Default::default() });
+    assert!(lay(&mut prj, ["-M1", "-Q9"], Use::New).unwrap_err().contains("-Q9"));
+    let mut k = Kit::new();
+    k.prj = prj;
+    k.sym("motor3", 160.0, 150.0, "-M2", "");
+    let mut prj = k.prj;
+    assert!(lay(&mut prj, ["-M1", "-M2"], Use::New).unwrap_err().contains("has to be a terminal strip"));
+    spare(&mut prj, "-X1", "7");
+    let done = lay(&mut prj, ["-M1", "-X1"], Use::Free).unwrap();
+    assert_eq!(done.cores.iter().map(|c| c.terminals.clone()).collect::<Vec<_>>(), [["V1".to_string(), "7".to_string()]]);
+    assert_eq!(done.without, ["2"], "the strip has one free terminal");
 }

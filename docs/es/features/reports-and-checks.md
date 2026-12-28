@@ -57,6 +57,12 @@ vacío. La *Vista general de símbolos* (`symbol_overview`), la *Documentación 
 opciones del proyecto* (`options_overview`) muestran con qué está dibujado el proyecto y en
 qué páginas.
 
+**Diagrama de bornes por punto de conexión**: *Diagrama de bornes por punto de conexión* (`terminal_points`) tiene una fila
+por cada par de un punto externo y uno interno de un borne, es decir, dos para un borne de cuatro puntos. Cada fila nombra
+los dos puntos, lo que está conectado allí y el cable con el conductor. Un punto sin designación lleva su número, uno sin
+conexión no tiene destino. Un puente no es un destino: su número está en la primera fila del borne. Una regleta excluida del
+diagrama de bornes tampoco aparece aquí.
+
 **Seguimiento de conexiones**: *Seguimiento de conexiones* (`connection_tracking`) lista las conexiones en el orden en que
 se siguen de aparato en aparato, a través de bornes, conectores acoplados, polos y contactos (abiertos o cerrados): camino,
 paso, los dos puntos de conexión, potencial, número de hilo, cable, conductor y página. Cada conexión está en un solo
@@ -480,6 +486,8 @@ puntero encima muestra cuántos son. Las notas y los mensajes aceptados no dan m
 recorren los mensajes mostrados uno tras otro y muestran el objeto de cada uno. Si un mensaje trata de varios
 objetos, como dos páginas con el mismo nombre, *Ir a los otros objetos* en su menú contextual lleva a ellos.
 Los niveles, la página y el oficio elegidos se conservan tras reiniciar.
+*Ver › Textos de los mensajes* escribe los errores y las advertencias junto a sus objetos en la página; un texto desaparece
+con su mensaje y nunca se imprime.
 *Columnas* elige qué muestra la tabla y en qué orden: también el código del mensaje, su categoría y su disciplina, la
 posición del objeto en su página, los dos puntos de conexión que une un hilo y quién generó el mensaje (OpenECraft o un
 complemento). Un clic en un encabezado ordena por él, otro clic invierte el orden. Las columnas y el orden también se
