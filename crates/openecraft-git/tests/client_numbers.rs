@@ -81,7 +81,11 @@ fn two_work_trees_take_different_client_numbers() {
     assert_eq!(c.new_id(), ids[0] + 1);
     // On another computer a clone takes a number the project does not know yet.
     ProjectFolder::open(&dir.join(&entry)).unwrap().save(&main).unwrap();
-    git(&repo, &["commit", "-q", "-a", "-m", "the number of this computer"], None).unwrap();
+    // The file of the number is new: `commit -a` alone would leave it out.
+    git(&repo, &["add", "plant"], None).unwrap();
+    git(&repo, &["commit", "-q", "-m", "the number of this computer"], None).unwrap();
+    let listed = git(&repo, &["ls-tree", "-r", "--name-only", "HEAD"], None).unwrap();
+    assert!(String::from_utf8_lossy(&listed).contains(&format!("clients/{}.json", main.client)));
     working_copy::install_file(Some(top.0.join("other computer").join(FILE))).unwrap();
     let there = open(&copy("there"), &entry).1.client;
     assert!(there != 0 && there != main.client, "{there}");
