@@ -429,6 +429,9 @@ impl App {
                     self.report_kind = ReportKind::PotentialList.into();
                     self.show_reports = true;
                 }
+                if let Some(label) = asked.place {
+                    self.editor.place_in_sequence(vec![openecraft_canvas::editor::PlacePayload { symbol: "pot", label, ..Default::default() }]);
+                }
                 if let Some((page, id)) = asked.jump {
                     self.goto(page, id);
                 }
@@ -464,6 +467,19 @@ impl App {
                 if let Some(asked) = classes::connection_classes_pane(&mut self.session, ui) {
                     let step = asked.step;
                     self.ask_next_revision("edit_connection_classes", asked.refusal, move |prj| classes::apply_step(prj, &step));
+                }
+            }
+            T::InterruptionPoints => {
+                let can_sort = self.plugins.command("sort_interruption_points").is_some();
+                let asked = self.interruptions.ui(&self.session, can_sort, ui);
+                if let Some((page, id)) = asked.jump {
+                    self.goto(page, id);
+                }
+                if let Some(label) = asked.place {
+                    self.editor.place_in_sequence(vec![crate::editor::PlacePayload { symbol: "intr", label, ..Default::default() }]);
+                }
+                if !asked.steps.is_empty() {
+                    self.drawing_steps(&ui.ctx().clone(), asked.steps);
                 }
             }
             T::TerminalStrips => {
@@ -541,6 +557,12 @@ impl App {
                 if let Some(csv) = out.csv {
                     self.export(&ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
                 }
+                if out.csv_later {
+                    self.when_analysed(&ctx, "plc_symbols", Vec::new(), |app, ctx| {
+                        let csv = super::engineering::symbol_table(&mut app.session, &app.plugins);
+                        app.export(ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
+                    });
+                }
                 if out.import {
                     self.io.open(&ctx, Purpose::PlcTable);
                 }
@@ -613,6 +635,7 @@ impl App {
             }
             T::Revisions => {
                 let user = self.user_name();
+                self.count_weak_checks(ui.ctx());
                 let out = super::revisions_ui::revisions_pane(&mut self.session, &mut self.revisions_ui, &user, &mut self.editor.show_revision_marks, ui);
                 let ctx = ui.ctx().clone();
                 match out.notice {
@@ -924,17 +947,19 @@ impl App {
                 let stale = self.session.outdated_blocks(&self.plugins);
                 let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, &stale, ui);
                 let ctx = ui.ctx().clone();
-                let notice = out.notice.or_else(|| out.generate.map(|i| self.generate_report_block(i))).or_else(|| out.generate_level.as_ref().map(|l| self.generate_report_level(l)));
-                match notice {
-                    Some(Ok(msg)) => self.notify(&ctx, msg),
-                    Some(Err(e)) => self.notify_error(&ctx, e),
-                    None => {}
+                match out.notice {
+                    Some(notice) => self.notify_result(&ctx, notice),
+                    None => match (out.generate, out.generate_level) {
+                        (Some(i), _) => self.request_report_block(&ctx, i),
+                        (None, Some(level)) => self.request_report_level(&ctx, level),
+                        (None, None) => {}
+                    },
                 }
-                if let Some(Err(e)) = out.freeze.map(|(i, frozen)| self.freeze_report_block(i, frozen)) {
-                    self.notify_error(&ctx, e);
+                if let Some((i, frozen)) = out.freeze {
+                    self.request_on_block(&ctx, i, "freeze_block", move |app, i| app.freeze_report_block(i, frozen).map(|()| None));
                 }
-                if let Some(Err(e)) = out.follow.map(|(i, auto)| self.follow_report_block(i, auto)) {
-                    self.notify_error(&ctx, e);
+                if let Some((i, auto)) = out.follow {
+                    self.request_on_block(&ctx, i, "follow_block", move |app, i| app.follow_report_block(i, auto).map(|()| None));
                 }
                 if out.generate_all {
                     self.generate_report_blocks(&ctx);

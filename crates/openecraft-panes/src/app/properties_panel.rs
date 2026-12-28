@@ -9,6 +9,7 @@ use openecraft_core::device_boxes;
 use openecraft_core::model::{ConnectionEnd, PinLabel};
 use openecraft_core::netlist::{pin_designation, PinRef};
 use openecraft_core::parts::PartsDb;
+use openecraft_core::structure::schemes::DeviceKind;
 use openecraft_core::symbols::{Anchor, Func};
 use openecraft_core::{ops, placements, potentials, properties, wirenum};
 use openecraft_ui::ui_kit;
@@ -328,6 +329,26 @@ impl PropertiesState<'_> {
                 let shown = if class_differs { tr("(several)").to_string() } else { class_was };
                 let mut class = shown.clone();
                 potentials_ui::class_field(ui, &mut class, &prj.connection_classes);
+                let ((type_was, type_differs), (part_was, part_differs)) = (common(|c| &c.wire_type), common(|c| &c.part));
+                let (mut wire_type, mut part) = (type_was.clone(), part_was.clone());
+                ui.label(tr("Wire type"));
+                ui.add(egui::TextEdit::singleline(&mut wire_type).hint_text(several(type_differs)));
+                ui.end_row();
+                ui.label(tr("Part"));
+                ui.add(egui::TextEdit::singleline(&mut part).hint_text(several(part_differs))).on_hover_text(tr("Part number of the wire"));
+                ui.end_row();
+                // One field of its own while the lengths differ: a drag would start from none of them.
+                let length_differs = points.iter().any(|c| c.length != points[0].length);
+                let mut length = if length_differs { 0.0 } else { points[0].length };
+                ui.label(tr("Length"));
+                let field = egui::DragValue::new(&mut length).speed(0.1).range(0.0..=openecraft_core::conndef::MAX_LENGTH).clamp_existing_to_range(false).max_decimals(3).suffix(" m");
+                let field = if length_differs { field.custom_formatter(|l, _| if l > 0.0 { format!("{l}") } else { tr("(several)").to_string() }) } else { field };
+                let length_changed = ui.add(field).on_hover_text(tr("Length of the connection in metres (0: not set)")).changed();
+                ui.end_row();
+                let (layer_was, layer_differs) = common(|c| &c.layer);
+                let layer_shown = if layer_differs { tr("(several)").to_string() } else { layer_was };
+                let mut layer = layer_shown.clone();
+                potentials_ui::line_layer_row(ui, &mut layer, prj);
                 let (description_was, differs) = common(|c| &c.description);
                 let mut description = description_was.clone();
                 ui.label(tr("Description"));
@@ -338,8 +359,11 @@ impl PropertiesState<'_> {
                     color: changed(color, &color_was),
                     cross_section: changed(cs, &cs_was),
                     class: changed(class, &shown),
+                    wire_type: changed(wire_type, &type_was),
+                    part: changed(part, &part_was),
+                    length: length_changed.then_some(length),
+                    layer: changed(layer, &layer_shown),
                     description: changed(description, &description_was),
-                    ..Default::default()
                 };
             });
             if !change.is_empty() {
@@ -771,7 +795,10 @@ impl PropertiesState<'_> {
             return;
         };
         let page = &self.session.prj.pages[pi];
-        let here = openecraft_core::structure::scope(page, s.pos);
+        // What names a device here: the aspects its scheme leaves in the tag.
+        let prj = &self.session.prj;
+        let kind = if prj.structures.device_schemes.is_empty() { DeviceKind::General } else { prj.device_kind(&s.tag) };
+        let here = prj.naming_scope(kind, page, s.pos);
         let sym_icon = if device_boxes::is_box(&s) {
             Icon::DeviceBox
         } else {
@@ -852,6 +879,7 @@ impl PropertiesState<'_> {
                 (a.format(&v), from)
             })
             .collect();
+        let mut tag_typed: Option<String> = None;
         let mut tag_note: Option<(String, bool)> = None;
         // A device box takes its connection points to another device.
         let box_points = if device_boxes::is_box(&s) { device_boxes::points_of(&self.session.prj, &self.session.prj.pages[pi], s.id) } else { Vec::new() };
@@ -891,11 +919,15 @@ impl PropertiesState<'_> {
                                     let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
                                     let (tag, designation) = entered(&typed);
                                     if let TagEdit::Move(tag) = typed_tag_edit(&notation, &tag, &edited.tag, &here, esc) {
-                                        edited.set_tag(tag);
+                                        let prj = &self.session.prj;
+                                        edited.set_tag(prj.entered_tag(&openecraft_core::structure::scope(&prj.pages[pi], s.pos), kind, &tag));
                                     }
                                     if !esc && !designation.is_empty() && edited.pins.len() == 1 {
                                         edited.pins[0] = designation;
                                     }
+                                }
+                                if let (true, TagEdit::Move(tag)) = (r.has_focus(), typed_tag_edit(&notation, &entered(&typed).0, &edited.tag, &here, false)) {
+                                    tag_typed = Some(tag);
                                 }
                                 tag_note = if r.has_focus() { tag_note_of(&notation, &entered(&typed).0, &edited.tag, &here, idx) } else { None };
                                 if r.has_focus() {
@@ -931,9 +963,18 @@ impl PropertiesState<'_> {
                             }
                             ui.end_row();
                         }
-                        if ops::search_direction(&self.session.prj, pi).is_some() && !linked && openecraft_core::adoption::can_adopt(&self.session.prj, pi, &s) {
+                        // The syntax rules of the project, part by part: the typed tag is taken all the same.
+                        let faults = openecraft_core::tag_syntax::Rules::of(&self.session.prj).faults(tag_typed.as_deref().unwrap_or(&edited.tag));
+                        for fault in faults {
                             ui.label("");
-                            if s.adopted {
+                            ui.colored_label(crate::style::warning(), fault.reason);
+                            ui.end_row();
+                        }
+                        if (ops::search_direction(&self.session.prj, pi).is_some() || ops::SearchMode::of(&self.session.prj, &s) == ops::SearchMode::BoxesOnly) && !linked && openecraft_core::adoption::can_adopt(&self.session.prj, pi, &s) {
+                            ui.label("");
+                            if openecraft_core::adoption::finds_none(&self.session.prj, pi, &s) {
+                                ui.colored_label(crate::style::warning(), tr("No neighbour to adopt the tag from; it keeps the one it had"));
+                            } else if s.adopted {
                                 ui.weak(tr("Adopted from the neighbour")).on_hover_text(tr("The tag of the nearest function in the search direction; moved, it adopts again. A typed tag is its own and stays."));
                             } else if ui.small_button(tr("Adopt tag")).on_hover_text(tr("Takes the tag of the nearest function in the search direction, now and whenever it is moved")).clicked() {
                                 out.steps.push(Step::AdoptTag { symbol: s.id });
@@ -1207,15 +1248,15 @@ impl PropertiesState<'_> {
                     ui_kit::card_header(ui, &tr_fmt!("Parts of {}", edited.tag));
                     egui::Grid::new("devparts").num_columns(2).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
                         for (i, r) in data.parts.iter_mut().enumerate() {
-                            let known = self.session.prj.parts.iter().find(|p| p.number == r.number);
+                            let known = self.session.prj.parts.iter().find(|p| p.number == r.number).map(|p| parts::shown(&self.session.prj, std::borrow::Cow::Borrowed(p)));
                             // Accessories show the part they are attached to.
-                            let on = known.filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
+                            let on = known.as_deref().filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
                             let link = match &on {
                                 Some(Some(main)) => ui.link(RichText::new(format!("{}  ({})", r.number, main)).monospace()),
                                 Some(None) => ui.link(RichText::new(&r.number).monospace().color(crate::style::warning())),
                                 None => ui.link(RichText::new(&r.number).monospace()),
                             };
-                            let link = match (known, &on) {
+                            let link = match (known.as_deref(), &on) {
                                 (Some(p), Some(None)) => link.on_hover_text(format!("{}\n{}", p.description, tr("The accessory fits none of the device's parts"))),
                                 (Some(p), Some(Some(main))) => link.on_hover_text(format!("{}\n{}", p.description, tr_fmt!("Fits {}", main))),
                                 (Some(p), None) => link.on_hover_text(format!("{}\n{}", p.description, p.template_summary())),

@@ -85,6 +85,7 @@ pub enum Section {
     ComparisonSchemes,
     PanelLabelSchemes,
     CollectedFiles,
+    Macros,
     Records,
     Layers,
     Workflow,
@@ -92,7 +93,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 25] = [
+    const ALL: [Section; 26] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -114,6 +115,7 @@ impl Section {
         Section::ComparisonSchemes,
         Section::PanelLabelSchemes,
         Section::CollectedFiles,
+        Section::Macros,
         Section::Records,
         Section::Layers,
         Section::Workflow,
@@ -143,6 +145,7 @@ impl Section {
             Section::ComparisonSchemes => tr("Comparison schemes"),
             Section::PanelLabelSchemes => tr("Label schemes of the mounting layouts"),
             Section::CollectedFiles => tr("Collected files"),
+            Section::Macros => tr("Macros"),
             Section::Records => tr("Records of plugins"),
             Section::Layers => tr("Layers"),
             Section::Workflow => tr("Approvers"),
@@ -174,6 +177,7 @@ impl Section {
             Section::ComparisonSchemes => a.comparison_schemes == b.comparison_schemes,
             Section::PanelLabelSchemes => a.panel_label_schemes == b.panel_label_schemes,
             Section::CollectedFiles => a.collected_files == b.collected_files,
+            Section::Macros => a.component_classes == b.component_classes,
             Section::Records => a.record_kinds == b.record_kinds && a.records == b.records,
             Section::Layers => a.layers == b.layers && a.line_types == b.line_types && a.default_layers == b.default_layers,
             Section::Workflow => a.workflow == b.workflow,
@@ -297,6 +301,7 @@ impl Section {
             Section::ComparisonSchemes => to.comparison_schemes = from.comparison_schemes.clone(),
             Section::PanelLabelSchemes => to.panel_label_schemes = from.panel_label_schemes.clone(),
             Section::CollectedFiles => to.collected_files = from.collected_files.clone(),
+            Section::Macros => to.component_classes = from.component_classes.clone(),
             Section::Records => {
                 to.record_kinds = from.record_kinds.clone();
                 // `from` may be another project, whose ids name other objects here.
@@ -568,7 +573,9 @@ impl Links {
         }
         for tag in &self.strips {
             if let Some(data) = to.strips.get_mut(tag.as_str()) {
-                data.links = crate::model::jumper_links::remapped(&data.links, |id| Some(self.symbols.get(&id).copied().unwrap_or(id)));
+                let mapped = |id| Some(self.symbols.get(&id).copied().unwrap_or(id));
+                data.links = crate::model::jumper_links::remapped(&data.links, mapped);
+                data.accessories = crate::model::strip_accessories::remapped(&data.accessories, mapped);
             }
         }
         for c in to.cables.iter_mut().filter(|c| self.cables.contains(&c.id)) {

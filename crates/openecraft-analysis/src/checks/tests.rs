@@ -580,12 +580,15 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
             v.extend(openecraft_core::structure_boxes::problems(prj));
             v
         }
+        "tag_adoption" => openecraft_core::adoption::problems(prj),
+        "tag_syntax" => openecraft_core::tag_syntax::problems(prj),
         "wires" => check_wires(prj, &an.netlist, &an.open, &an.connections),
         "terminal_strips_and_plc" => check_strips_and_plc(prj, &an.netlist),
         "letter_codes" => openecraft_core::letter_codes::problems(prj),
         "plc_hardware" => openecraft_core::plc_hw::problems(prj),
         "knx" => openecraft_core::knx::problems(prj),
         "page_numbers" => check_page_numbers(prj),
+        "device_schemes" => openecraft_core::device_schemes::problems(prj),
         "open_tags" => check_open_tags(prj),
         "bill_numbers" => check_bill_numbers(prj, &an.index, &an.wiring, &an.connections),
         "interruption_directions" => check_interruption_directions(prj, &an.index),
@@ -646,6 +649,9 @@ fn odd_demo() -> Project {
     let mut unknown_class = openecraft_core::model::DeviceData::default();
     unknown_class.values.insert(openecraft_core::letter_codes::DEVICE_CLASS.into(), "no_such_class".into());
     odd.devices.insert("=UNDEFINED-K99".into(), unknown_class);
+    // Its function does not identify a general device.
+    let scheme = openecraft_core::structure::schemes::DeviceScheme { describing: vec![openecraft_core::model::structure::Aspect::Function], ..Default::default() };
+    odd.structures.device_schemes.insert(openecraft_core::structure::schemes::DeviceKind::General, scheme);
     // A KNX actuator without a KNX power supply.
     odd.parts.extend(openecraft_parts::default_catalog().into_iter().filter(|p| p.number == "GEN.KNX-SA-4-16A"));
     let knx = openecraft_core::model::PartRef { number: "GEN.KNX-SA-4-16A".into(), count: 1, ..Default::default() };
@@ -689,11 +695,17 @@ fn odd_demo() -> Project {
         let id = odd.new_id();
         odd.pages[page].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::P { x: 150.0 + dx, y: 240.0 }, text: "Overlapping note".into(), ..Default::default() });
     }
+    // A terminal that adopts its tag, with nothing in the search direction.
+    openecraft_core::settings::set(&mut odd, openecraft_core::settings::SEARCH_DIRECTION, "Left").expect("a setting");
+    let id = odd.new_id();
+    odd.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: "term".into(), tag: "-X98".into(), label: "1".into(), adopted: true, pos: openecraft_core::geom::P { x: 4.0, y: 4.0 }, ..Default::default() });
     // A placed symbol without the value one of its inputs needs.
     let input = openecraft_core::symlib::SymbolInput { name: "usb".into(), ..Default::default() };
     odd.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:odd".into(), name: "Odd".into(), inputs: vec![input], ..Default::default() });
     let id = odd.new_id();
     odd.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: "user:odd".into(), pos: openecraft_core::geom::P { x: 180.0, y: 200.0 }, ..Default::default() });
+    // No tag has digits for letters.
+    openecraft_core::settings::set(&mut odd, openecraft_core::tag_syntax::LETTERS, "Digits only").expect("a setting");
     // Two phases exchanged at a motor.
     odd.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.tag == "-M1").expect("the motor -M1").pins.swap(0, 1);
     with_a_missing_required_accessory(&mut odd);

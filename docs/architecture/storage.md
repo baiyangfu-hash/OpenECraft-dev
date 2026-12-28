@@ -311,10 +311,16 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
   the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
   save or commit of an older folder only raises its layout.
-- Thirteenth slice (folder layout 31): the label schemes of the mounting layout pages (`Project::panel_label_schemes`,
+- Thirteenth slice (folder layout 31, roadmap 2.49): the macros with parameters the project uses
+  (`Project::component_classes`) are the kind `component_class`, keyed by their name, taken out of the index
+  (`component_classes`). They are written as the macro library has them, tags as text, so their hash is that of the same
+  macro in any other project. The first save or commit of a folder of layout 30 only raises its layout; a project
+  without such a macro gets no other file or key. Older builds refuse a folder of layout 31 by its layout and an archive
+  of it by the archive version 22.
+- Fourteenth slice (folder layout 32): the label schemes of the mounting layout pages (`Project::panel_label_schemes`,
   roadmap F16.9) are the kind `panel_label_scheme`, keyed by their names, taken out of the index (`panel_label_schemes`).
   No earlier version knew them: the first save or commit of an older folder only raises its layout. Older builds refuse a
-  folder of layout 31 by its layout and an archive of it by the archive version 22.
+  folder of layout 32 by its layout and an archive of it by the archive version 23.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
@@ -948,6 +954,10 @@ The other ways to write a project:
 - **The revision of a project on the server** is in a state file beside it, written after the project. It names a
   fingerprint of the files (`Tracked::fingerprint`): files that are not those of the revision, because the state file was
   not written or another program changed them, get a revision of their own at the next start.
+- **A save on the project server** has three steps (`store::writing`): rights, revision and page locks are judged under the
+  lock of the project (`project_locks`) and that of the server, the files are written under that of the project alone, and
+  the server takes over what came of it. The save is made once its journal is on the disk. One that is broken off by a
+  fault of the program is read again from its files, so that the server never works from a state they do not have.
 - **A project file** (`.oec`) and an archive (`.oecz`) are written beside their place, flushed and renamed
   (`fsys::save_file`). A file whose owner or group cannot be given to a new file, or that cannot be renamed over, is
   written in place, one program at a time and read back, while a copy of the new content lies beside it
@@ -1621,7 +1631,13 @@ open does not compute them again:
   known to be all a check read; any change runs the checks again. Stored are the list of `openecraft_analysis::checks`,
   the panel layout check and the lighting checks. Those of the simulation read the device models too, which plugins may
   add: their findings are stored while all models are those of the build, and neither taken nor kept while a plugin
-  gives one (`Check::stored_while`). Those of an external plugin never are: its code may read anything.
+  gives one (`Check::stored_while`). Those of a plugin that is a program never are: its code may read anything.
+- **Findings of the checks of WASM plugins** (`Declared::content`, `results::content_key`), by the hash of the module, the
+  check and the content of what it declared to read, as it is sent. A module in the sandbox can read nothing else, so a
+  change of something else asks it nothing, and another module takes nothing of the one before. A drawing counts by the
+  hash its graphics file has or will have, so that one edited in memory is found again from its file; one read from a file changed since the open makes
+  nothing to keep. An embedded file counts by its name, its hash: in a damaged folder, one altered in place is not
+  noticed. A check that failed or was ended is asked again. Over the limit below, these findings are left out first.
 - A cache of more than 256 MB is neither read nor written (`results::LIMIT`): the file may come with the folder, and its
   hash can only be checked once it is in memory.
 - Two programs with the folder open write one file per user; the last write stays. Each takes from it only what is

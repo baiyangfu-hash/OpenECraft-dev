@@ -70,8 +70,15 @@ pub enum Step {
     SameNumber { strip: String, on: bool },
     /// The external side of the terminals is the lower one, or the upper one.
     ExternalBelow { strip: String, on: bool },
+    /// The reports that do not show the strip.
+    LeftOut { strip: String, reports: std::collections::BTreeSet<StripReport> },
     JumperKind { strip: String, jumper: u32, kind: JumperKind },
     RenumberJumpers(String),
+    /// An accessory part entered at the end of the strip.
+    AddAccessory { strip: String, part: String },
+    /// The entered accessory (its place in the list) beside the terminal with this key (none: of no terminal).
+    MoveAccessory { strip: String, index: usize, terminal: Option<String>, before: bool },
+    RemoveAccessory { strip: String, index: usize },
     /// A terminal (by its designation) moved before another one (none: to the end).
     Move { strip: String, terminal: String, before: Option<String> },
     /// Several terminals (by their ids) moved in one step.
@@ -115,7 +122,7 @@ pub enum Open {
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
 pub fn terminals_on(plugins: &Plugins) -> bool {
-    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "number_terminals", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
+    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "number_terminals", "add_strip_accessory", "move_strip_accessory", "remove_strip_accessory", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks of the strip pane that run its commands are unavailable.
@@ -295,6 +302,11 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             terminals(plugins)?;
             run_named(session, plugins, "set_strip", json!({ "strip": strip, "same_number": on })).map(|_| None)
         }
+        Step::LeftOut { strip, reports } => {
+            terminals(plugins)?;
+            let names: Vec<&str> = reports.iter().map(|r| r.report().name()).collect();
+            run_named(session, plugins, "set_strip", json!({ "strip": strip, "left_out_of": names.join(",") })).map(|_| None)
+        }
         Step::ExternalBelow { strip, on } => {
             terminals(plugins)?;
             run_named(session, plugins, "set_strip", json!({ "strip": strip, "external_side": if on { "bottom" } else { "top" } })).map(|_| None)
@@ -302,6 +314,22 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         Step::JumperKind { strip, jumper, kind } => {
             terminals(plugins)?;
             run_named(session, plugins, "set_jumper_kind", json!({ "strip": strip, "jumper": jumper, "kind": kind.code() })).map(|_| None)
+        }
+        Step::AddAccessory { strip, part } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "add_strip_accessory", json!({ "strip": strip, "part": part })).map(|_| None)
+        }
+        Step::MoveAccessory { strip, index, terminal, before } => {
+            terminals(plugins)?;
+            let mut args = json!({ "strip": strip, "accessory": index + 1, "before": before });
+            if let Some(key) = terminal {
+                args["terminal"] = json!(key);
+            }
+            run_named(session, plugins, "move_strip_accessory", args).map(|_| None)
+        }
+        Step::RemoveAccessory { strip, index } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "remove_strip_accessory", json!({ "strip": strip, "accessory": index + 1 })).map(|_| None)
         }
         Step::RenumberJumpers(strip) => {
             terminals(plugins)?;

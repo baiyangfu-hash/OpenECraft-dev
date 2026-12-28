@@ -31,7 +31,7 @@ fn reading(name: &'static str, title: &'static str, areas: &'static [Area], run:
 /// languages, settings), else the trade of what it checks.
 pub fn trade_of(check: &str) -> &'static str {
     match check {
-        "assembly_cycle" | "variant_cycle" | "part_number_case" | "accessories" | "required_accessories" | "main_functions" | "integration" | "foreign_keys" | "record_references" | "structure" | "irregular_tags"
+        "assembly_cycle" | "variant_cycle" | "part_number_case" | "accessories" | "required_accessories" | "main_functions" | "integration" | "foreign_keys" | "record_references" | "structure" | "irregular_tags" | "tag_adoption" | "tag_syntax"
         | "representation_types" | "page_numbers" | "letter_codes" | "translations" | "readability" | "moved_lines" | "expensive_formats" | "standards"
         | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "open_tags" | "bill_numbers" | "symbol_inputs" | "stacked_symbols" | "beside_the_frame" | "missing_forms" | "form_contents" => "",
         "mounting_pages" | "duct_fill" | "climate" | "temperature_rise" | "enclosure_models" | "separation" | "mounting_marks" | "routing_3d" | "route_rules" | "door_crossings" | "drilling_patterns" | "drilling_data" => "mechanical",
@@ -55,7 +55,7 @@ pub fn builtin() -> Vec<Check> {
         reading("mounting_pages", tr_const!("Mounting layout pages"), &[Area::Pages, Area::Rest], |prj, _| check_layout(prj)).explained(tr_const!("A mounting layout page shows an enclosure that was deleted or renamed, a frozen model view shows an older state of the layout, or a device of the schematic is not placed in the panel layout yet. Fix: give the page an existing enclosure or delete it; refresh or release the view if it is to show the present layout; place the device in the panel layout if it belongs there.")),
         reading("busbars", tr_const!("Busbar systems"), &[Area::Pages, Area::Rest, Area::Netlist], |prj, rd| openecraft_core::panel::busbars::problems(prj, rd.netlist())).explained(tr_const!("A device sits on a busbar system it is not made for (another centre distance of the bars, or it does not reach all bars), or the bars join more conductors than they are and make a short circuit. Fix: choose a part or an adapter for the system, move the device, or correct the connections to the bars.")),
         reading("wires", tr_const!("Cables and wire numbers"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Open, Area::Connections], |prj, rd| check_wires(prj, rd.netlist(), rd.open(), rd.connections())).explained(tr_const!("The data of cables and wires contradicts itself: a cable without a tag or length, defined twice or unknown, a core that the cable does not have or that several connections use, or wire numbers that differ within a connection or repeat over several potentials. Fix: correct the cable or core at the wire named, enter the length of the cable, or number the connections again.")),
-        reading("potentials", tr_const!("Potential definitions"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Open], |prj, rd| check_potentials(prj, rd.netlist(), rd.open())).explained(tr_const!("A potential is not defined or defined twice, a wire differs in colour or cross-section from the definition of its potential, or green-yellow is not used for the protective conductor alone. Fix: define the potential once in the Potentials pane, and set the colour or cross-section of the wire back to that of the potential, or change the definition.")),
+        reading("potentials", tr_const!("Potential definitions"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Open], |prj, rd| check_potentials(prj, rd.netlist(), rd.open())).explained(tr_const!("A potential is not defined or defined twice, a wire differs in colour or cross-section from the definition of its potential, green-yellow is not used for the protective conductor alone, or a consumer is connected to two potentials that do not go together by their counter potentials. Fix: define the potential once in the Potentials pane, set the colour or cross-section of the wire back to that of the potential, or change the definition, and connect the consumer to a counter potential or name it in the definition.")),
         reading("plugs", tr_const!("Plugs"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::plugs::problems(prj).into_iter().map(|(message, target)| Issue::plain(Severity::Warning, message, target)).collect()).explained(tr_const!("A pin of a plug is placed more than once, the plug has more pins than its parts, or its counterpart is no plug, does not exist or is not coupled back to it. Fix: give the pin another designation, choose a part with enough pins, or couple the two plugs with each other.")),
         reading("connectors", tr_const!("Connector pin-outs and flat cables"), &[Area::Pages, Area::Rest, Area::Connections], |prj, rd| openecraft_core::pinout::problems(prj, rd.connections())).explained(tr_const!("A connector uses a pin its part does not have, or a flat cable does not fit its connector: another number of cores, or a core on another pin than its own. Fix: correct the pin designation, choose a fitting part, or connect the cores in the order of the pins.")),
         reading("terminal_strips_and_plc", tr_const!("Terminal strips and PLC addresses"), &[Area::Pages, Area::Rest, Area::Layout, Area::Netlist], |prj, rd| check_strips_and_plc(prj, rd.netlist())).explained(tr_const!("A jumper of a terminal strip joins no terminals, ends at one that is not on the strip or does not fit the terminal, or a PLC address or symbolic address is used more than once. Fix: set the jumper again in the strip window, and give each PLC point an address of its own.")),
@@ -117,6 +117,7 @@ pub fn builtin() -> Vec<Check> {
             v.extend(openecraft_core::structure_boxes::problems(prj));
             v
         }).explained(tr_const!("A structure identifier is not defined or contains a sign with a meaning of its own, a structure box or region is not valid, or a device inside one has another structure than it. Fix: define the identifier in the structure management or correct it, correct the box or region, or move the device or give it the structure of the box.")),
+        reading("device_schemes", tr_const!("Aspects of device tags"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::device_schemes::problems(prj)).explained(tr_const!("The structure management says which structure aspects identify the devices of a kind, and a tag has another one, for example after an import. Such a device is not found by the tag its kind should have. Fix: rename the device without the aspect, or let the aspect identify the kind.")),
         reading("open_tags", tr_const!("Tags still to be numbered"), &[Area::Pages, Area::Rest], |prj, _| check_open_tags(prj)).explained(tr_const!("A device or a cable has a tag with a question mark: it was pasted to be numbered later. Fix: run the device numbering or the cable numbering for the tags with a question mark, or give it a tag by hand.")),
         Check::declared(
             "irregular_tags",
@@ -129,6 +130,8 @@ pub fn builtin() -> Vec<Check> {
             },
         )
         .explained(tr_const!("The tag of a device, cable or harness is not made of a structure and a name as the project writes them, so it is kept as it was typed and does not follow a change of the structure. Fix: write the tag with its structure identifiers and name in the order of the project; if it is meant to be so, nothing has to be done.")),
+        reading("tag_syntax", tr_const!("Syntax of the device tags"), &[Area::Pages, Area::Rest, Area::Info], |prj, _| openecraft_core::tag_syntax::problems(prj)).explained(tr_const!("The project says which characters the parts of a device tag may have, and a tag has others, such as a small letter or a sign. Fix: rename the device, allow the characters in the settings of the tag syntax, or accept the message where the tag has to stay.")).comparing(openecraft_core::tag_syntax::Rules::of),
+        reading("tag_adoption", tr_const!("Adopted tags"), &[Area::Pages, Area::Rest, Area::Info], |prj, _| openecraft_core::adoption::problems(prj)).explained(tr_const!("A function takes its tag from its neighbour in the search direction, but none lies there, or the neighbour has another tag now. The function keeps the tag it had. Fix: move it beside its device, use Adopt tag in its properties, or type its tag so that it is its own.")).comparing(|prj| openecraft_core::settings::resolve(prj, openecraft_core::settings::SEARCH_DIRECTION).0),
         Check::declared("representation_types", tr_const!("Representation types"), of_inactive_types, |found| check_representation_types(found)).explained(tr_const!("A device is drawn with a symbol of a representation type that is not active in this project. Fix: activate the representation type in the project settings, or replace the symbol by one of an active type.")),
         reading("bill_numbers", tr_const!("Position numbers of the bill of materials"), &[Area::Pages, Area::Rest, Area::Layout, Area::Parts, Area::Index, Area::Connections, Area::Wiring], |prj, rd| check_bill_numbers(prj, rd.index(), rd.wiring(), rd.connections())).explained(tr_const!("The project keeps position numbers for the bill of materials, but a part has none or two parts have the same. A part list that names parts by their position number is then ambiguous. Fix: number the parts without a number in the pane Bill of materials, or change one of the numbers there.")),
         reading("page_numbers", tr_const!("Page numbers used more than once"), &[Area::Pages, Area::Rest], |prj, _| check_page_numbers(prj)).explained(tr_const!("Two pages have the same name, so a cross reference or an interruption point that names a page cannot tell them apart. Fix: rename or renumber one of the pages.")),
@@ -1220,6 +1223,8 @@ fn check_cable_cores(prj: &Project, open: &Netlist, connections: &[openecraft_co
     let drawn: BTreeSet<connection::ConnectionKey> = connections.iter().map(|c| c.key).collect();
     // The hoses only where a line is one: they cost a walk of every fluid net.
     let hoses: BTreeSet<connection::ConnectionKey> = if prj.cables.iter().any(|c| c.media.is_fluid()) { openecraft_core::fluid::hose_keys(prj, open).into_iter().collect() } else { BTreeSet::new() };
+    // To a terminal on no page yet: nothing to draw until it is placed.
+    let unplaced: BTreeSet<connection::ConnectionKey> = openecraft_core::line::unplaced(prj).into_iter().map(|u| u.key).collect();
     let mut carried: BTreeMap<connection::ConnectionKey, Vec<u64>> = BTreeMap::new();
     let mut v = Vec::new();
     for c in &prj.cables {
@@ -1232,7 +1237,7 @@ fn check_cable_cores(prj: &Project, open: &Netlist, connections: &[openecraft_co
             let (own, other) = if c.media.is_fluid() { (&hoses, &drawn) } else { (&drawn, &hoses) };
             if other.contains(&key) {
                 v.push(openecraft_core::issue!(Severity::Warning, None, "{}: core {} carries connection {} of another medium than the line", c.tag, r.name, key).about([c.id, r.id]).discriminated(r.id.to_string()));
-            } else if !own.contains(&key) {
+            } else if !own.contains(&key) && !unplaced.contains(&key) {
                 v.push(openecraft_core::issue!(Severity::Warning, None, "{}: core {} carries connection {}, which is not drawn", c.tag, r.name, key).about([c.id, r.id]).discriminated(r.id.to_string()));
             }
             carried.entry(key).or_default().push(r.id);
@@ -1275,6 +1280,14 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
     }
     for d in prj.potentials.iter().filter(|d| !d.signal_of.is_empty() && prj.potential_of(d).is_none()) {
         v.push(openecraft_core::issue!(Severity::Warning, None, "{} is a signal of {}, which is no defined potential", d.name, d.signal_of));
+    }
+    for d in &prj.potentials {
+        for c in d.counters.iter().filter(|c| prj.potential(c).is_none()) {
+            v.push(openecraft_core::issue!(Severity::Warning, None, "{} names the counter potential {}, which is no defined potential", d.name, c));
+        }
+    }
+    for w in openecraft_core::potentials::wrong_pairs(prj, nl) {
+        v.push(openecraft_core::issue!(Severity::Warning, Some(w.at), "{} is connected to {} and {}, which is no counter potential of {}", w.tag, w.potential, w.other, w.potential));
     }
     if !prj.potentials.is_empty() {
         let mut undefined: BTreeMap<String, (usize, u64)> = BTreeMap::new();

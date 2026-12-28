@@ -15,12 +15,15 @@ use openecraft_core::ops::{self, PlaceCtx};
 use openecraft_core::panel::{self, PanelItem};
 use openecraft_core::parts;
 use openecraft_core::settings;
+use openecraft_core::structure::schemes::DeviceKind;
 use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
 use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
-use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, references, render, representation, routing, symbol_inputs};
-use openecraft_core::macros::{self, MacroKind, MacroLibrary};
+use openecraft_core::store::library_sync::macro_diff;
+use openecraft_core::{cabledef, conndef, device_kinds, graphics, macro_boxes, placement_ops, references, render, representation, routing, symbol_inputs};
+use openecraft_core::macro_class::MacroClassExt;
+use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -152,8 +155,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
+            optional("dry_run", Kind::Bool, tr_const!("Only list what the update would change")),
         ],
-        run: |c, a| c.edit(|p| update_macro(p, a)),
+        run: |c, a| if a.flag("dry_run") { update_macro(&mut c.project().clone(), a) } else { c.edit(|p| update_macro(p, a)) },
     },
     CtxSpec {
         name: "make_macro",
@@ -834,6 +838,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("dx", Kind::Num, tr_const!("Distance in X (mm)")),
             param("dy", Kind::Num, tr_const!("Distance in Y (mm)")),
             optional("keep_connections", Kind::Bool, tr_const!("Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them")),
+            optional("keep_tags", Kind::Bool, tr_const!("Functions with an adopted tag keep it instead of adopting that of their new neighbour")),
         ],
         run: |c, a| on_its_page!(c, a, move_items),
     },
@@ -1558,10 +1563,10 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
 /// The tag given to a function at `pos`, completed with the structure in effect there
 /// like a tag typed in the editor (`-F2` on a page at `+MP` is `+MP-F2`); `None` when
 /// it is missing or empty.
-fn entered_tag(prj: &Project, page: usize, pos: P, a: &Args) -> Result<Option<String>, String> {
+fn entered_tag(prj: &Project, page: usize, pos: P, kind: DeviceKind, a: &Args) -> Result<Option<String>, String> {
     let Some(tag) = a.str("tag").filter(|t| !t.trim().is_empty()) else { return Ok(None) };
     ops::check_tag_in(&prj.structures.notation, tag)?;
-    Ok(Some(openecraft_core::structure::complete_at(&prj.pages[page], pos, tag.trim())))
+    Ok(Some(prj.entered_tag(&openecraft_core::structure::scope(&prj.pages[page], pos), kind, tag.trim())))
 }
 
 pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1570,7 +1575,7 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
     let def = symbol_def(prj, a.req("symbol"))?;
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     // An empty tag means the next free one, as without the parameter.
-    let tag = entered_tag(prj, i, pos, a)?;
+    let tag = entered_tag(prj, i, pos, device_kinds::of_new(&def), a)?;
     let untagged = a.flag("untagged");
     if untagged && tag.is_some() {
         return Err(tr("Give a tag or untagged, not both").to_string());
@@ -2152,11 +2157,13 @@ fn set_macro_representation(prj: &Project, a: &Args) -> Result<Value, String> {
 
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
-    let name = lib.pick(a.str("name"), "")?.name;
+    let m = lib.pick(a.str("name"), "")?;
+    let differences = macros::kept(prj, &m.name).map(|kept| macro_diff(kept, &m)).unwrap_or_default();
+    let name = m.name;
     let limits = openecraft_core::collab::held::read_only(prj);
     let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, Some(&name), &[&limits]);
     let done = macro_boxes::update_except(prj, &lib, Some(&name), &kept);
-    let mut told = json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
+    let mut told = json!({ "macro": name, "differences": differences, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
     if let Some((_, why)) = left {
         told["kept_because"] = why.into();
     }
@@ -2271,7 +2278,7 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     let key = a.str("variant");
     let rot = rotation(a)?.unwrap_or(0);
-    let tag = entered_tag(prj, i, pos, a)?;
+    let tag = entered_tag(prj, i, pos, DeviceKind::General, a)?;
     let tag = tag.as_deref();
     let selected = part.eplan_variants.iter().find(|v| match key {
         Some(key) => v["symbol"]["key"].as_str() == Some(key),
@@ -2347,7 +2354,8 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let tag = match a.str("tag") {
         Some(t) => {
             ops::check_tag_in(&prj.structures.notation, t)?;
-            Some(openecraft_core::structure::complete_at(&prj.pages[i], to, t.trim()))
+            let kind = prj.pages[i].symbols.iter().find(|x| x.id == id).and_then(|x| prj.symbol(&x.sym)).map_or(DeviceKind::General, |d| device_kinds::of_new(&d));
+            Some(prj.entered_tag(&openecraft_core::structure::scope(&prj.pages[i], to), kind, t.trim()))
         }
         None => None,
     };
@@ -3281,7 +3289,13 @@ fn move_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
         prj.pages[i] = before;
         return Err(tr("The items would leave the page").to_string());
     }
-    let adopted = openecraft_core::adoption::after_move(prj, i, &sel);
+    let adopted = match a.flag("keep_tags") {
+        true => {
+            openecraft_core::adoption::keep_tags(prj, i, &sel);
+            Vec::new()
+        }
+        false => openecraft_core::adoption::after_move(prj, i, &sel),
+    };
     let mut out = json!({ "moved": sel.len(), "dx": d.x, "dy": d.y });
     if !adopted.is_empty() {
         out["adopted"] = prj.pages[i].symbols.iter().filter(|s| adopted.contains(&s.id)).map(|s| json!({ "id": s.id, "tag": s.tag })).collect();

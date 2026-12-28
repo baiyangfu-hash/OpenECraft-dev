@@ -40,6 +40,8 @@ mod drawn;
 pub use drawn::{hold_drawings, Adopted, FolderGraphics};
 
 pub const EXT: &str = "oecproj";
+/// The names at the top of a project folder and of a split project that hold the project; everything else there is the user's.
+pub const OWN: [&str; 17] = [INDEX_FILE, "pages", "data", DOCUMENTS, "files", MODELS, LIBRARY, snapshots::DIR, "history", "journal", "index", ".cache", ".save", ".session", BACKUP, ".gitattributes", ".gitignore"];
 pub(crate) const DOCUMENTS: &str = "documents";
 const MODELS: &str = "models";
 /// What the name of the manifest ends with while a Save as writes its folder.
@@ -2519,10 +2521,11 @@ pub fn files_of(manifest: &Path) -> Result<Files, String> {
 /// ids of their devices (split layout 10, plan 3.25 PR 5); 28 the library files of the numbering schemes of the
 /// library items (roadmap 3.7); 29 those of the items of the standards other than General, whose folders the manifest
 /// names (roadmap 3.6 PR 3); 30 the library files of the comparison schemes (roadmap 2.25) and the symbols of those
-/// standards (roadmap 3.6 PR 8); 31 the library files of the labelling schemes of the panel pages (roadmap F16.9). A save or
+/// standards (roadmap 3.6 PR 8); 31 the library files of the macros with parameters (roadmap 2.49 PR 2);
+/// 32 those of the labelling schemes of the panel pages (roadmap F16.9). A save or
 /// commit of an older folder raises it and writes every file: the versions before do not take
 /// the files of this one.
-pub const FOLDER_LAYOUT: u32 = 31;
+pub const FOLDER_LAYOUT: u32 = 32;
 
 /// Makes the project folder of `manifest`, written by this version for `prj`, one of folder layout 25
 /// (split layout 8, [`storage::to_layout_8`]): the maps keyed by device or route by their texts.

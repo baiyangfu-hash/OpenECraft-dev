@@ -9,7 +9,9 @@ use super::replace_symbol::Outside;
 use openecraft_api::Plugins;
 use openecraft_core::collab::{kept_boxes, ReadOnly};
 use crate::insert_center::{CatalogNode, Entry};
+use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
+use openecraft_core::store::library_sync;
 use openecraft_core::properties::PropDef;
 use openecraft_core::model::*;
 use openecraft_core::ops::{Clip, PasteTags};
@@ -142,7 +144,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 });
                 let boxes: Vec<(usize, u64, String, macro_boxes::State)> = macro_boxes::all(&session.prj)
                     .into_iter()
-                    .map(|(pi, b)| (pi, b.id, b.name.clone(), macro_boxes::state(lib, b)))
+                    .map(|(pi, b)| (pi, b.id, b.name.clone(), macro_boxes::state(&session.prj, lib, b)))
                     .collect();
                 let at = |pi: usize, id: u64| steps::BoxAt { page: pi, page_id: session.prj.pages[pi].id, id };
                 // Counted only while the text is shown.
@@ -181,7 +183,15 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                     out.action = Some(MacroAction::GotoBox(*pi, *id));
                                 }
                                 ui.label(tr_fmt!("Page {}: {}", page, name));
-                                ui.colored_label(color, state);
+                                let label = ui.colored_label(color, state);
+                                let kept = macros::kept(&session.prj, name).zip(lib.get(name)).filter(|(kept, m)| *st == macro_boxes::State::Outdated && kept != m);
+                                if let Some((kept, m)) = kept {
+                                    label.on_hover_ui(|ui| {
+                                        // A tooltip does not scroll.
+                                        let fields = library_sync::macro_diff(kept, m);
+                                        super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)], [tr("Project"), tr("Source")]);
+                                    });
+                                }
                                 let update = (*st == macro_boxes::State::Outdated).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
                                 if update.is_some_and(|b| told(b, lib, Some(name)).clicked()) {
                                     out.action = Some(MacroAction::UpdateBoxes(Some(name.clone())));
@@ -735,6 +745,30 @@ pub struct StripsOut {
     pub jump: Option<(usize, u64)>,
 }
 
+/// The menu of the reports that show `strip`. `can`: whether the commands are there, else why not.
+fn strip_reports(ui: &mut egui::Ui, strip: &str, data: &StripData, can: (bool, &str), steps: &mut Vec<Step>) {
+    let menu = ui.add_enabled_ui(can.0, |ui| {
+        let shown = StripReport::ALL.len() - data.left_out.len();
+        ui.menu_button(tr_fmt!("Reports: {} of {}", shown, StripReport::ALL.len()), |ui| {
+            for report in StripReport::ALL {
+                let mut on = !data.left_out.contains(&report);
+                if ui.checkbox(&mut on, report.report().title()).changed() {
+                    let mut reports = data.left_out.clone();
+                    if on {
+                        reports.remove(&report);
+                    } else {
+                        reports.insert(report);
+                    }
+                    steps.push(Step::LeftOut { strip: strip.to_string(), reports });
+                }
+            }
+        })
+        .response
+        .on_hover_text(tr("The reports that show this strip"));
+    });
+    menu.response.on_disabled_hover_text(can.1);
+}
+
 /// Why the strip shown may not be changed, by what each control writes; nothing without working sections.
 #[derive(Default)]
 struct StripKept {
@@ -785,6 +819,59 @@ impl StripKept {
     fn marked(&self, ids: &[u64]) -> Option<&str> {
         self.list.iter().zip(&self.moves).filter(|(t, _)| ids.contains(&t.id)).find_map(|(_, why)| why.as_deref())
     }
+}
+
+/// The accessories entered on `strip`, each with its terminal, and the menu that adds one. `can`: whether the
+/// commands are there, else why not.
+fn entered_accessories(ui: &mut egui::Ui, session: &Session, strip: &str, can: (bool, &str), steps: &mut Vec<Step>) {
+    let prj = &session.prj;
+    let entered = prj.strips.get(strip).map(|d| d.accessories.as_slice()).unwrap_or_default();
+    let terminals = strips::terminals(prj, strip);
+    for (index, a) in entered.iter().enumerate() {
+        let response = ui.add_enabled_ui(can.0, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Accessory"));
+                ui.label(RichText::new(&a.part).monospace());
+                let to = |terminal: Option<&strips::Terminal>, before| Step::MoveAccessory { strip: strip.to_string(), index, terminal: terminal.map(|t| t.key.clone()), before };
+                let at = terminals.iter().find(|t| t.id == a.terminal);
+                egui::ComboBox::from_id_salt(("strip_accessory", index)).selected_text(openecraft_core::strip_accessories::place_title(prj, strip, a)).show_ui(ui, |ui| {
+                    if ui.selectable_label(a.terminal == 0 && !a.before, tr("at the end of the strip")).clicked() {
+                        steps.push(to(None, false));
+                    }
+                    if ui.selectable_label(a.terminal == 0 && a.before, tr("at the start of the strip")).clicked() {
+                        steps.push(to(None, true));
+                    }
+                    for t in &terminals {
+                        if ui.selectable_label(a.terminal == t.id, tr_fmt!("after terminal {}", t.key)).clicked() {
+                            steps.push(to(Some(t), false));
+                        }
+                    }
+                });
+                let mut before = a.before;
+                if at.is_some() && ui.checkbox(&mut before, tr("Before the terminal")).changed() {
+                    steps.push(to(at, before));
+                }
+                if icons::button(ui, Icon::Delete, tr("Remove the accessory")).clicked() {
+                    steps.push(Step::RemoveAccessory { strip: strip.to_string(), index });
+                }
+            });
+        });
+        response.response.on_disabled_hover_text(can.1);
+    }
+    ui.add_enabled_ui(can.0, |ui| {
+        ui.menu_button(tr("Add accessory…"), |ui| {
+            egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                for p in openecraft_core::parts::group_choices(&prj.parts, None, "Terminals").into_iter().filter(|p| !strips::is_terminal_part(p)) {
+                    if ui.button(format!("{}  {}", p.number, p.description)).clicked() {
+                        steps.push(Step::AddAccessory { strip: strip.to_string(), part: p.number.clone() });
+                        ui.close();
+                    }
+                }
+            });
+        })
+        .response
+        .on_hover_text(tr("A part on the rail beside a terminal, such as a partition or an end plate: a part of the project or of the built-in catalog, group Terminals"));
+    });
 }
 
 /// The Terminal strips pane: what was typed or dragged becomes an open edit, the clicks are given back.
@@ -917,6 +1004,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 {
                     out.steps.push(Step::ExternalBelow { strip: strip.clone(), on: below });
                 }
+                strip_reports(ui, &strip, &data, (settings, &why(&shut.data)), &mut out.steps);
             });
         });
         if st.numbering.open {
@@ -936,7 +1024,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 ui.horizontal_wrapped(|ui| {
                     for e in &layout {
                         let text = RichText::new(e.kind.title()).monospace();
-                        let accessory = matches!(e.kind, strips::ElementKind::EndBracket | strips::ElementKind::EndPlate);
+                        let accessory = e.kind.is_accessory();
                         let label = if accessory { ui.label(text.weak()) } else { ui.label(text) };
                         if !e.part.is_empty() {
                             label.on_hover_text(format!("{} – {:.1} mm", e.part, e.width));
@@ -945,10 +1033,11 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     ui.separator();
                     ui.label(tr_fmt!("{} mm", format!("{:.1}", layout.iter().map(|e| e.width).sum::<f32>())));
                 });
-                let accessories = layout.iter().any(|e| matches!(e.kind, strips::ElementKind::EndBracket | strips::ElementKind::EndPlate));
+                let accessories = layout.iter().any(|e| e.kind.is_accessory());
                 if !data.manual_accessories && !accessories && !layout.is_empty() {
                     ui.weak(tr("The terminal parts name no end brackets or end plates (tech data End bracket, End plate)."));
                 }
+                entered_accessories(ui, session, &strip, (commands && shut.spares.is_none(), &why(&shut.spares)), &mut out.steps);
                 for j in &jumpers {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(tr_fmt!("Jumper {}", j.number));
@@ -1143,6 +1232,8 @@ pub struct PlcOverviewOut {
     pub step: Option<Step>,
     /// The symbol table to save (CSV).
     pub csv: Option<String>,
+    /// The symbol table waits for the analysis of the project as it is now ([`symbol_table`]).
+    pub csv_later: bool,
     /// A symbol table is to be opened.
     pub import: bool,
     /// The page and the object to show.
@@ -1297,8 +1388,14 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
         out.step = Some(Step::Readdress(card));
     }
     if export {
-        session.analysis_now(plugins);
-        out.csv = Some(plc::symbol_table(&session.prj, &session.analysis.netlist));
+        out.csv_later = !session.reports_ready(&[]);
+        out.csv = (!out.csv_later).then(|| symbol_table(session, plugins));
     }
     out
+}
+
+/// The symbol table (CSV) of the project as it is now.
+pub fn symbol_table(session: &mut Session, plugins: &Plugins) -> String {
+    session.analysis_now(plugins);
+    plc::symbol_table(&session.prj, &session.analysis.netlist)
 }

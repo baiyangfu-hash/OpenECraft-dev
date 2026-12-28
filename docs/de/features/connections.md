@@ -51,6 +51,7 @@ und *Potenzial verfolgen*, das es von dort aus verfolgt. Der Befehl `list_potent
 Die Karte ist ein Baum: Die Signale eines Potenzials stehen unter ihm, und *Netze* öffnet die Netze, die jeder Name erreicht, auch durch
 Sicherungen und Hauptkontakte, mit Leitungsnummern und Anschlüssen; ein Klick zeigt ein Netz, der Knopf davor verfolgt es. Der Befehl
 `list_potential_nets` (wahlweise `name`) liefert den Baum. Netze ohne Potenzial stehen nicht darin.
+*Symbol platzieren* setzt mit dem nächsten Klick ein Potenzialsymbol mit dem Namen auf die Seite.
 
 Ein Name kann ein **Signal** eines Potenzials sein: `1L1` hinter dem Schutzschalter von `L1`, gewählt in *Signal von* im Bereich
 Potenziale oder mit `signal_of` von `set_potential`. Das Signal übernimmt Typ, Spannung, Farbe, Querschnitt, Leitertyp und Artikel von
@@ -62,6 +63,18 @@ Ein Potenzial und ein Verbindungsdefinitionspunkt können eine **Ebene** nennen 
 des Punkts, `line_layer` von `set_potential` und der Befehle der Definitionspunkte): Die Verbindungen werden mit Linienart und Linienstärke
 der Ebene gezeichnet und mit ihrer Farbe, wo sie keine Leitungsfarbe zeigen, am Bildschirm, im Druck und in Exporten. Der Punkt geht dem Potenzial
 vor, ein Signal übernimmt die Ebene seines Potenzials. Eine ausgeblendete oder nicht gedruckte Ebene blendet die Verbindungen nicht aus.
+Eine Ebene für einen ganzen **Potenzialtyp** (*Ebene je Potenzialtyp* unter den Definitionen, `set_potential_type_layer`) gilt, wo weder das
+Potenzial noch ein Punkt eine nennt: alle Außenleiter dick, der Schutzleiter gestrichelt.
+
+Ein Potenzial nennt seine **Frequenz** und seine **Gegenpotenziale**: die, an die ein Verbraucher an ihm auch angeschlossen sein darf (`N`, `L2`
+und `L3` für `L1`). Die Prüfung der Potenzialdefinitionen meldet einen Motor, eine Heizung, eine Spule, ein Ventil, eine Bremse, eine Leuchte oder
+eine Steckdose zwischen zwei Potenzialen, von denen eines seine Gegenpotenziale nennt und keines das andere; ein Schutzleiter passt zu jedem
+Potenzial. Sie kennt nur die Potenziale, die den Verbraucher mit Namen, durch Sicherungen oder Hauptkontakte erreichen: Eine Spule hinter einem
+Steuerkontakt wird nicht geprüft, ein Potenzial ohne Gegenpotenziale auch nicht. `set_potential` nimmt `frequency` und `counter_potentials`.
+
+Leitertyp, Artikel, Länge und Ebene lassen sich für mehrere Verbindungsdefinitionspunkte auf einmal in ihren Eigenschaften setzen, und für die
+gewählten Verbindungen im Bereich Verbindungen; *(mehrere)* steht, wo sie sich unterscheiden. Der Bereich zeigt den Leitertyp und den Artikel, mit
+denen eine Verbindung ausgeführt ist, auch die aus ihrer Klasse, ihrem Potenzial oder dem Projekt.
 
 ## Verbindungsklassen
 
@@ -157,6 +170,15 @@ die einen verlangt. Passende Verbindungen bleiben; *Alle Adern neu zuordnen* nim
 Reihenfolge der Zeichnung. Wozu keine Ader passt, bleibt, wo es ist, und wird genannt. Reserveadern
 bleiben frei.
 
+**Freie Adern an Reserveklemmen anschließen** im selben Menü ist für ein Kabel zwischen zwei
+Klemmenleisten, von dem nicht jede Ader gezeichnet ist. Jede freie Ader erhält am Ende beider Leisten eine
+neue Reserveklemme, ab der höchsten Nummer weitergezählt, und wird dazwischen angeschlossen; eine
+Schutzleiterader erhält Schutzleiterklemmen. Eine Verbindung des Kabels muss von Leiste zu Leiste gezeichnet
+sein: Sie sagt, welche Leisten und welche Seite der Klemmen. Die neuen Klemmen sind noch auf keiner Seite. Die
+Klemmenleisten und der Kabelplan zeigen sie, und eine später platzierte Klemme behält ihre Ader. Eine freie
+Schirmader bleibt frei und wird genannt, da es keine Schirmklemme gibt. Wird eine der Klemmen gelöscht, ist
+ihre Ader wieder frei.
+
 ## Verbindungs- und Kabeldefinitionen
 
 Adertexte von Kabeln halten automatisch Abstand zur Definitionslinie und zu ihrer Leitung.
@@ -196,6 +218,11 @@ Kabel-/Aderzuordnungen und andere Seiten bleiben unverändert. Wird keine freie
 Platzierung gefunden, die Optionen ändern oder die Texte einzeln platzieren.
 Gespeicherte Positionen überstehen Speichern/erneutes Öffnen und verwenden denselben
 Darstellungsweg für den SVG-/PDF-Export.
+
+Ein Kabel, das auf mehreren Seiten gezeichnet ist, nennt unter der Beschriftung jeder seiner
+Definitionslinien, wo seine Linien auf den anderen Seiten stehen, etwa `/2.4`. Die Verweise haben
+das Format der Querverweise des Projekts (mit *Nur den ersten Querverweis je Darstellungsart anzeigen*: der erste davon) und führen mit
+Strg + Klick und als Links der PDF-Datei zur anderen Linie. Ein Kabel auf nur einer Seite zeigt keine.
 
 Um ein Kabel umzubenennen, auf seine Definitionslinie oder Beschriftung rechtsklicken und
 **Kabel umbenennen…** wählen. Dieselbe Aktion steht im Kabelnavigator und in den
