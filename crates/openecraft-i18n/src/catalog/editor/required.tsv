@@ -1077,6 +1077,7 @@ Conflicts of the operation journal	Konflikte des Operationsjournals	Conflits du 
 Conflicts without a side: {}	Konflikte ohne gewählte Seite: {}	Conflits sans côté choisi : {}	Conflictos sin lado elegido: {}
 Connect an AI service in the settings first.	Verbinden Sie zuerst in den Einstellungen einen KI-Dienst.	Connectez d'abord un service IA dans les paramètres.	Conecte primero un servicio de IA en los ajustes.
 Connect an AI service…	KI-Dienst verbinden…	Connecter un service IA…	Conectar un servicio de IA…
+Connect as drawn	Wie gezeichnet verbinden	Relier comme dessiné	Conectar como está dibujado
 Connect free cores to free terminals	Freie Adern an freie Klemmen anschließen	Raccorder les conducteurs libres à des bornes libres	Conectar los conductores libres a bornes libres
 Connect free cores to spare terminals	Freie Adern an Reserveklemmen anschließen	Raccorder les conducteurs libres à des bornes de réserve	Conectar los conductores libres a bornes de reserva
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Verbinden Sie den KI-Dienst Ihrer Wahl: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, ein Modell auf diesem Computer (Ollama, LM Studio) oder einen beliebigen Dienst mit der OpenAI-Schnittstelle.	Connectez le service IA de votre choix : Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un modèle sur cet ordinateur (Ollama, LM Studio) ou tout service doté de l'interface OpenAI.	Conecte el servicio de IA que prefiera: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un modelo en este equipo (Ollama, LM Studio) o cualquier servicio con la interfaz de OpenAI.
@@ -1726,6 +1727,7 @@ Enter a user name and a valid HTTP or HTTPS server address to remember this sign
 Enter a user name: other users see it on your locks.	Geben Sie einen Benutzernamen ein: andere Benutzer sehen ihn an Ihren Sperren.	Saisissez un nom d'utilisateur : les autres utilisateurs le voient sur vos verrous.	Introduzca un nombre de usuario: los demás usuarios lo ven en sus bloqueos.
 Enter coordinates	Koordinaten eingeben	Saisir des coordonnées	Introducir coordenadas
 Enter coordinates…	Koordinaten eingeben…	Saisir des coordonnées…	Introducir coordenadas…
+Enters the lines drawn between two bus ports in the schematic as bus connections	Übernimmt die im Schaltplan zwischen zwei Busports gezeichneten Linien als Busverbindungen	Reprend comme liaisons de bus les lignes dessinées entre deux ports de bus dans le schéma	Introduce como conexiones de bus las líneas dibujadas entre dos puertos de bus en el esquema
 Entries of a list	Einträge einer Liste	Entrées d'une liste	Entradas de una lista
 Entry	Eintrag	Entrée	Entrada
 Equal centre distances horizontally	Gleiche Mittenabstände waagerecht	Entraxes égaux horizontalement	Distancias iguales entre centros en horizontal
@@ -6364,6 +6366,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} does not exist	{} existiert nicht	{} n'existe pas	{} no existe
 {} doors	{} Türen	{} portes	{} puertas
 {} down conductors with test joints, {} m of conductors	{} Ableitungen mit Trennstellen, {} m Leitungen	{} conducteurs de descente avec bornes de contrôle, {} m de conducteurs	{} bajantes con puntos de seccionamiento, {} m de conductores
+{} drawn bus connections entered	{} gezeichnete Busverbindungen übernommen	{} liaisons bus dessinées reprises	{} conexiones de bus dibujadas introducidas
 {} elements selected	{} Elemente ausgewählt	{} éléments sélectionnés	{} elementos seleccionados
 {} entries in {}	{} Einträge in {}	{} entrées dans {}	{} entradas en {}
 {} errors	{} Fehler	{} erreurs	{} errores
