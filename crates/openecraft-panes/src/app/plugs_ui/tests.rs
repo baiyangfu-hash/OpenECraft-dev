@@ -146,7 +146,7 @@ fn a_pin_is_taken_out_of_the_definition_in_the_menu_of_its_line() {
     let (ctx, mut st, mut views) = (egui::Context::default(), PlugsUi::default(), PaneViews::default());
     let mut pane = |ui: &mut egui::Ui| {
         plugs_pane(&mut session, &plugins, &mut views, &mut st, &[], ui);
-        session.prj.plugs.get("-X100").map(|d| d.pins.keys().cloned().collect::<Vec<String>>()).unwrap_or_default()
+        plugs::definition(&session.prj, "-X100").map(|d| d.pins.keys().cloned().collect::<Vec<String>>()).unwrap_or_default()
     };
     // The faces of the plug show the pin too, before the table.
     let last = (0..3).map(|_| shown_now(&ctx, &mut pane)).last().unwrap().iter().filter(|t| *t == "A7").count() - 1;
