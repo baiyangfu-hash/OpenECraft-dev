@@ -876,7 +876,7 @@ fn values_change_by_the_macro_the_box_was_placed_from_not_by_that_of_a_new_stand
     prj.component_classes.clear();
     let before = prj.clone();
     let refused = macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "1")])).unwrap_err();
-    assert!(refused.contains("Update the box first"), "{refused}");
+    assert!(refused.contains("draws the one of the standard acme"), "{refused}");
     assert_eq!(prj, before);
 
     // Where the update refuses the values of the box, only other values help.
@@ -893,4 +893,50 @@ fn values_change_by_the_macro_the_box_was_placed_from_not_by_that_of_a_new_stand
     assert_eq!(part(&prj, &tag), "SO-A");
     macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "1")])).unwrap();
     assert_eq!((part(&prj, &tag).as_str(), state(&prj)), ("SO-1", State::Current));
+}
+
+#[test]
+fn a_variant_the_macro_has_no_more_is_not_replaced_by_the_first_drawing() {
+    let (mut prj, id) = placed(&outlet().with_variant("B").unwrap(), &[]);
+    assert_eq!((prj.pages[0].macro_boxes[0].variant.as_str(), prj.pages[0].symbols.len()), ("B", 2));
+    let single = Macro { variants: vec![], ..outlet() };
+    let first = single.main_variant().to_string();
+    prj.component_classes = vec![single.into()];
+    let before = prj.clone();
+    let refused = macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "3")])).unwrap_err();
+    assert!(refused.contains("has no variant B"), "{refused}");
+    assert!(macro_boxes::set_values(&mut prj, 0, id, &set(&[("variant", "C")])).is_err());
+    assert_eq!(prj, before);
+    // Nor for one chosen by its value, where the update would refuse the other values.
+    let (mut chosen, at) = placed(&outlet(), &[("variant", "B"), ("outlets", "3")]);
+    let mut less = Macro { variants: vec![], ..outlet() };
+    less.parameters[0].values = vec!["1".into()];
+    less.combinations.truncate(1);
+    chosen.component_classes = vec![less.into()];
+    let refused = macro_boxes::set_values(&mut chosen, 0, at, &set(&[("outlets", "1")])).unwrap_err();
+    assert!(refused.contains("has no variant B"), "{refused}");
+    // A variant given with the values says what to draw.
+    macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "3"), ("variant", &first)])).unwrap();
+    assert_eq!(prj.pages[0].symbols.len(), 1);
+    assert_eq!(part(&prj, &prj.pages[0].symbols[0].tag), "SO-3U");
+}
+
+#[test]
+fn a_current_box_whose_macro_the_project_replaced_is_offered_the_update() {
+    let lib = MacroLibrary { macros: vec![outlet()] };
+    let (mut prj, id) = placed(&outlet(), &[]);
+    let offered = |prj: &Project| macro_boxes::to_update(prj, &lib, &prj.pages[0].macro_boxes[0]);
+    assert!(!offered(&prj));
+    // Placed on another computer, whose library has another macro of the name.
+    let mut other = outlet();
+    other.combinations[1].part = "SO-B".into();
+    prj.component_classes = vec![other.into()];
+    assert_eq!(macro_boxes::state(&prj, &lib, &prj.pages[0].macro_boxes[0]), State::Current);
+    assert!(offered(&prj));
+    let refused = macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "3")])).unwrap_err();
+    assert!(refused.contains("Update the box first"), "{refused}");
+    macro_boxes::update(&mut prj, &lib);
+    assert!(!offered(&prj));
+    macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "3")])).unwrap();
+    assert_eq!(part(&prj, &prj.pages[0].symbols[0].tag), "SO-3U");
 }

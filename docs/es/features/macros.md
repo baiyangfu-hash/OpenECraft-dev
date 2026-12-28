@@ -170,7 +170,9 @@ parámetros también tiene una caja de macro. Solo se escribe lo que los valores
 sobre un cambio hecho a mano, que la respuesta nombra. El cambio se rechaza cuando un hilo ajeno
 a la macro perdería su punto de conexión, y el mensaje nombra el hilo. Los valores cambian según la
 macro con la que se colocó la caja, aunque una norma tenga ya otra con ese nombre; si el proyecto ya
-no tiene esa macro, el cambio se rechaza hasta que se actualice la caja. La actualización funciona
+no tiene esa macro, el cambio se rechaza hasta que se actualice la caja. También la actualización puede
+rechazarse, por un hilo o un elemento desactivado, y nombra el motivo: resuélvalo primero, luego
+actualice y cambie los valores. La actualización funciona
 igual cuando la macro cambia; una caja cuyos valores la macro ya no acepta, o cuyos hilos lo
 impiden, queda como está y se nombra. Una entrada que la macro da a un símbolo se cambia en la
 macro, no en el símbolo. La comprobación *Valores de macros colocadas* (`macro_values`) lista las

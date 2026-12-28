@@ -412,14 +412,30 @@ pub fn changeable<'a>(prj: &'a Project, b: &MacroBox) -> Option<&'a Macro> {
 }
 
 /// Why the box `b` has to be updated before it is given other values: the project does not have the macro it was placed
-/// from any more, and another one would change its drawing unasked. None when the update would refuse the values of the
-/// box, which only other values can end.
+/// from any more, and another one would change its drawing unasked. Says so when a standard decides on the macro: the
+/// update then draws that one, also over the macro of a part. None when the update would refuse the values of the box,
+/// which only other values can end, or finds no such variant ([`set_values`] refuses that).
 pub fn update_first(prj: &Project, b: &MacroBox) -> Option<String> {
     if origin(prj, b).is_some() {
         return None;
     }
     let m = of_box(crate::macros::of_project(prj, &b.name)?, &b.variant, b)?;
-    m.placed(prj, &b.values).is_ok().then(|| tr_fmt!("Macro {}: the project no longer has the macro this box was placed from. Update the box first", b.name))
+    m.placed(prj, &b.values).ok()?;
+    let standard = crate::macros::of_standards(prj, &b.name).and_then(|_| prj.resolve(crate::macros::LIBRARY_KIND, &b.name)).map(|r| r.standard);
+    Some(match standard {
+        Some(standard) => tr_fmt!("Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead", b.name, standard),
+        None => tr_fmt!("Macro {}: the project no longer has the macro this box was placed from. Update the box first", b.name),
+    })
+}
+
+/// Whether to offer the update for the box `b`: its macro changed, or the project has another one than it was placed
+/// from, whose place the update gives back to that of the library.
+pub fn to_update(prj: &Project, lib: &MacroLibrary, b: &MacroBox) -> bool {
+    match state(prj, lib, b) {
+        State::Outdated => true,
+        State::Current => update_first(prj, b).is_some(),
+        State::Missing => false,
+    }
 }
 
 /// What to tell when the macro `m` a part brings is placed and a standard of the project decides on another one of its
@@ -442,7 +458,13 @@ pub fn set_values(prj: &mut Project, page_i: usize, id: u64, set: &BTreeMap<Stri
     if let Some(why) = update_first(prj, &b) {
         return Err(why);
     }
-    let known = |name: &String| m.parameter_list().iter().any(|p| p.name == *name) || m.variant_names().iter().any(|v| m.drawn(v).is_some_and(|m| m.placeholders().contains(name)));
+    // The macro has no drawing the box shows: only a variant given now says which one to draw.
+    let listed = m.parameter_list().iter().any(|p| p.name == crate::macro_class::VARIANT);
+    // One chosen by its value is there; a macro that asks for it refuses the value itself.
+    let chosen = b.values.get(crate::macro_class::VARIANT).filter(|v| m.is_class() && !listed && !v.trim().is_empty());
+    let shows = chosen.map_or(b.variant.as_str(), |v| v.trim());
+    let lost = m.with_variant(shows).is_none();
+    let known = |name: &String| (lost && name == crate::macro_class::VARIANT) || m.parameter_list().iter().any(|p| p.name == *name) || m.variant_names().iter().any(|v| m.drawn(v).is_some_and(|m| m.placeholders().contains(name)));
     if let Some(name) = set.keys().find(|name| !known(name) && !b.values.contains_key(*name)) {
         return Err(tr_fmt!("{} is no parameter of the macro", name));
     }
@@ -456,12 +478,12 @@ pub fn set_values(prj: &mut Project, page_i: usize, id: u64, set: &BTreeMap<Stri
     // Without a value of its own the drawing stays the one that was asked for when it was placed.
     let asked = set.get(crate::macro_class::VARIANT);
     let had = placed_from(prj, &prj.component_classes, &b);
-    let wanted = if m.is_class() {
+    let wanted = if m.is_class() && (listed || !lost) {
         if asked.is_some() { "" } else { &b.variant }
-    } else if m.parameter_list().iter().any(|p| p.name == crate::macro_class::VARIANT) {
+    } else if listed || lost {
         // The choice of the drawing, the only parameter of a macro that has none of its own.
         values.remove(crate::macro_class::VARIANT);
-        let name = asked.map_or(b.variant.as_str(), |v| v.as_deref().unwrap_or_default().trim());
+        let name = asked.map_or(shows, |v| v.as_deref().unwrap_or_default().trim());
         if asked.is_some() && m.with_variant(name).is_none() {
             return Err(tr_fmt!("Macro {} has no variant {}", m.name, name));
         }
@@ -469,7 +491,7 @@ pub fn set_values(prj: &mut Project, page_i: usize, id: u64, set: &BTreeMap<Stri
     } else {
         &b.variant
     };
-    let m = m.with_variant(wanted).unwrap_or_else(|| m.clone());
+    let m = m.with_variant(wanted).ok_or_else(|| tr_fmt!("Macro {} has no variant {}", m.name, wanted))?;
     let m = of_box(&m, "", &b).ok_or_else(|| tr_fmt!("Unknown representation type: {}", b.representation))?;
     change::apply(prj, (page_i, &BTreeSet::new()), &b, had.as_ref(), &m, &values)
 }

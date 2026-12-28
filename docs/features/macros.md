@@ -156,7 +156,8 @@ parameters has a macro box too. Only what the values change is written, over a c
 by hand as well, which the answer lists. The change is refused when a wire that is not the
 macro's would lose its connection point, and the message names the wire. The values change by the
 macro the box was placed from, also when a standard has another one of its name by now; when the
-project no longer has that macro, the change is refused until the box is updated. *Update changed macros*
+project no longer has that macro, the change is refused until the box is updated. The update can be refused as well, for a wire or an item
+switched off, and names the reason: end that first, then update and change the values. *Update changed macros*
 works the same way when the macro changes; a box whose values the macro no longer takes, or
 whose wires stand in the way, is left as it is and named. An input that the macro gives a
 symbol is changed at the macro, not at the symbol. The check *Values of placed macros*

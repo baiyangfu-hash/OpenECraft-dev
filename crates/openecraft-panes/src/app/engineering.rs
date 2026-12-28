@@ -154,9 +154,11 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         None => button,
                     }
                 };
-                let outdated = boxes.iter().filter(|b| b.3 == macro_boxes::State::Outdated).count();
                 ui.menu_button(tr_fmt!("Macro boxes ({})", boxes.len()), |ui| {
-                    let update = ui.add_enabled(outdated > 0, egui::Button::new(tr_fmt!("Update {} changed macros", outdated))).on_hover_text(tr("Replaces the content of the macro boxes whose macro changed in the library"));
+                    // Also those that are current while the project has another macro of the name; looked up only while the list is open.
+                    let offered: std::collections::BTreeSet<u64> =
+                        macro_boxes::all(&session.prj).into_iter().filter(|(_, b)| macro_boxes::to_update(&session.prj, lib, b)).map(|(_, b)| b.id).collect();
+                    let update = ui.add_enabled(!offered.is_empty(), egui::Button::new(tr_fmt!("Update {} changed macros", offered.len()))).on_hover_text(tr("Replaces the content of the macro boxes whose macro changed in the library"));
                     if told(update, lib, None).clicked() {
                         out.action = Some(MacroAction::UpdateBoxes(None));
                         ui.close();
@@ -189,7 +191,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                         super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)], [tr("Project"), tr("Source")]);
                                     });
                                 }
-                                let update = (*st == macro_boxes::State::Outdated).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
+                                let update = offered.contains(id).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
                                 if update.is_some_and(|b| told(b, lib, Some(name)).clicked()) {
                                     out.action = Some(MacroAction::UpdateBoxes(Some(name.clone())));
                                 }

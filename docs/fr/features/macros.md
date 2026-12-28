@@ -173,7 +173,8 @@ une modification manuelle, que la réponse nomme. La modification est refusée q
 n'est pas de la macro perdrait son point de connexion, et le message nomme le fil. Les valeurs
 changent selon la macro à partir de laquelle la boîte a été placée, même si une norme en a
 entre-temps une autre de ce nom ; si le projet n'a plus cette macro, la modification est refusée
-jusqu'à la mise à jour de la boîte. La mise à jour
+jusqu'à la mise à jour de la boîte. Celle-ci peut aussi être refusée, à cause d'un fil ou d'un élément
+désactivé, et nomme la raison : réglez-la d'abord, puis mettez à jour et modifiez les valeurs. La mise à jour
 procède de même quand la macro change ; une boîte dont la macro n'accepte plus les valeurs, ou
 que ses fils empêchent de changer, reste telle quelle et est nommée. Une entrée que la macro donne
 à un symbole se modifie dans la macro, pas dans le symbole. La vérification *Valeurs des macros

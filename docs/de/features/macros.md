@@ -174,7 +174,9 @@ wird nur, was die Werte ändern, auch über eine Änderung von Hand, die die Ant
 Die Änderung wird abgelehnt, wenn ein Draht, der nicht zum Makro gehört, seinen Anschluss
 verlöre; die Meldung nennt den Draht. Die Werte ändern sich nach dem Makro, aus dem der Kasten
 platziert wurde, auch wenn eine Norm inzwischen ein anderes dieses Namens hat; hat das Projekt
-dieses Makro nicht mehr, wird die Änderung abgelehnt, bis der Kasten aktualisiert ist.
+dieses Makro nicht mehr, wird die Änderung abgelehnt, bis der Kasten aktualisiert ist. Auch die
+Aktualisierung kann abgelehnt werden, wegen eines Drahts oder eines abgeschalteten Elements, und nennt
+den Grund: Beheben Sie erst diesen, aktualisieren Sie dann und ändern Sie danach die Werte.
 *Geänderte Makros aktualisieren* geht ebenso vor, wenn
 sich das Makro ändert; ein Kasten, dessen Werte das Makro nicht mehr annimmt oder dessen
 Drähte im Weg sind, bleibt unverändert und wird genannt. Eine Eingabe, die das Makro einem
