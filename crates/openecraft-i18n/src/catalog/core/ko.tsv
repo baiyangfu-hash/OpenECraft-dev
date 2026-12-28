@@ -1558,6 +1558,7 @@ Pins	핀
 Pipe	배관
 Piston diameter	피스톤 직경
 Piston rod diameter	피스톤 로드 직경
+Placed macros	배치된 매크로
 Planned	계획됨
 Plant	플랜트
 Plant number	플랜트 번호
@@ -3067,4 +3068,3 @@ yellow	노랑
 {}{} is {} mm off its position (tolerance {} mm)	{}{}이(가) 위치에서 {} mm 벗어났습니다(허용 오차 {} mm)
 ~ length assumed: no wire of the connector has a length	~ 길이 가정됨: 커넥터의 어떤 전선에도 길이가 없습니다
 … {} more rows	… {}개 행 더 있음
-Placed macros	배치된 매크로

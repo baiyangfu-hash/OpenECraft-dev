@@ -1649,6 +1649,7 @@ Pins	Pin
 Pipe	Tubazione
 Piston diameter	Diametro del pistone
 Piston rod diameter	Diametro dello stelo
+Placed macros	Macro posizionate
 Placeholders and columns of the forms	Segnaposto e colonne dei moduli
 Planned	Pianificato
 Plant	Impianto
@@ -3232,4 +3233,3 @@ yellow	giallo
 {}{} is {} mm off its position (tolerance {} mm)	{}{} si discosta di {} mm dalla sua posizione (tolleranza {} mm)
 ~ length assumed: no wire of the connector has a length	~ lunghezza ipotizzata: nessun conduttore del connettore ha una lunghezza
 … {} more rows	… altre {} righe
-Placed macros	Macro posizionate

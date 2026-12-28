@@ -1648,6 +1648,7 @@ Pins	Stift
 Pipe	Rörledning
 Piston diameter	Kolvdiameter
 Piston rod diameter	Kolvstångsdiameter
+Placed macros	Placerade makron
 Placeholders and columns of the forms	Platshållare och kolumner i formulären
 Planned	Planerad
 Plant	Anläggning
@@ -3228,4 +3229,3 @@ yellow	gul
 {}{} is {} mm off its position (tolerance {} mm)	{}{} avviker {} mm från sin position (tolerans {} mm)
 ~ length assumed: no wire of the connector has a length	~ längd antagen: ingen ledning i kontaktdonet har en längd
 … {} more rows	… {} rader till
-Placed macros	Placerade makron

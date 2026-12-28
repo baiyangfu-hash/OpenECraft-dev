@@ -1660,6 +1660,7 @@ Pins	Piny
 Pipe	Rurociąg
 Piston diameter	Średnica tłoka
 Piston rod diameter	Średnica tłoczyska
+Placed macros	Umieszczone makra
 Placeholders and columns of the forms	Symbole zastępcze i kolumny formularzy
 Planned	Zaplanowana
 Plant	Instalacja
@@ -3253,4 +3254,3 @@ yellow	żółty
 {}{} is {} mm off its position (tolerance {} mm)	{}{} odbiega o {} mm od swojej pozycji (tolerancja {} mm)
 ~ length assumed: no wire of the connector has a length	~ długość przyjęta: żaden przewód złącza nie ma długości
 … {} more rows	… jeszcze {} wierszy
-Placed macros	Umieszczone makra

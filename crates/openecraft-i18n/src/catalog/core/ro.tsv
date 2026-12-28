@@ -1645,6 +1645,7 @@ Pins	Pini
 Pipe	Conductă
 Piston diameter	Diametrul pistonului
 Piston rod diameter	Diametrul tijei pistonului
+Placed macros	Macro-uri plasate
 Placeholders and columns of the forms	Substituenții și coloanele formularelor
 Planned	Planificat
 Plant	Instalație
@@ -3222,4 +3223,3 @@ yellow	galben
 {}{} is {} mm off its position (tolerance {} mm)	{}{} se abate cu {} mm de la poziția sa (toleranță {} mm)
 ~ length assumed: no wire of the connector has a length	~ lungime presupusă: niciun conductor al conectorului nu are lungime
 … {} more rows	… încă {} rânduri
-Placed macros	Macro-uri plasate

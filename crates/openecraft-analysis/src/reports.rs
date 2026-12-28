@@ -166,7 +166,7 @@ pub fn builtin() -> Vec<Report> {
 /// [`openecraft_core::report_queries::Reader`]. A function gets a [`Reader::view`] of its areas, so a
 /// field it did not declare is empty and a test on the examples shows it.
 fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
-    use Area::{Connections, DuctFill, Ends, Field, Forms, Index, Info, Layout, Netlist, Open, OpenWires, Pages, Parts, Printing, Rest, Routing, Wiring};
+    use Area::{Connections, DuctFill, Ends, Field, Forms, Index, Info, Layout, Macros, Netlist, Open, OpenWires, Pages, Parts, Printing, Rest, Routing, Wiring};
     let layout_and_parts = |f: fn(&Project) -> Table| -> Option<(Vec<Area>, Arc<ReadsFn>)> { Some((vec![Layout, Parts], Arc::new(move |rd: &Reader| Ok(f(&rd.view(&[Layout, Parts])))))) };
     let project: [Area; 2] = [Pages, Rest];
     match k {
@@ -215,6 +215,7 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
         }
         ReportKind::PlugOverview => Some((vec![Pages, Rest, Netlist, Open], Arc::new(move |rd: &Reader| Ok(overviews::plug_overview(&rd.view(&project), rd.netlist(), rd.open()))))),
         ReportKind::PlcCardOverview => Some((vec![Pages, Rest, Parts, Index], Arc::new(|rd: &Reader| Ok(overviews::plc_card_overview(&rd.view(&[Pages, Rest, Parts]), rd.index()))))),
+        ReportKind::PlacedMacros => Some((vec![Pages, Macros], Arc::new(|rd: &Reader| Ok(overviews::placed_macros(&rd.view(&[Pages, Macros])))))),
         ReportKind::SymbolOverview => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(overviews::symbol_overview(&rd.view(&project)))))),
         ReportKind::FormsOverview => Some((vec![Pages, Rest, Forms], Arc::new(|rd: &Reader| Ok(overviews::forms_overview(&rd.view(&[Pages, Rest, Forms])))))),
         ReportKind::FrameOverview => Some((vec![Pages, Rest, Forms], Arc::new(|rd: &Reader| Ok(overviews::frame_overview(&rd.view(&[Pages, Rest, Forms])))))),

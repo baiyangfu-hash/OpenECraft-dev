@@ -1795,8 +1795,10 @@ fn bars_and_bus() -> Project {
     let components = vec![openecraft_core::parts::Component { number: "GEN.KNX-PS-320".into(), quantity: 2.0 }];
     prj.parts.push(openecraft_core::parts::Part { number: "SET".into(), description: "Two in a set".into(), components, ..Default::default() });
     prj.devices.get_mut("-M1").unwrap().parts.push(PartRef { number: "SET".into(), count: 1, ..Default::default() });
-    let items = vec![prj.pages[0].symbols[0].id];
-    prj.pages[0].macro_boxes.push(openecraft_core::model::macro_box::MacroBox { id: 900_001, name: "Pump".into(), values: [("KW".to_string(), "1.5".to_string())].into(), items, ..Default::default() });
+    let page = prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+    let items = vec![prj.pages[page].symbols[0].id];
+    prj.component_classes.push(openecraft_core::macros::Macro { name: "Pump".into(), description: "Pump drive".into(), ..Default::default() }.into());
+    prj.pages[page].macro_boxes.push(openecraft_core::model::macro_box::MacroBox { id: 900_001, name: "Pump".into(), values: [("KW".to_string(), "1.5".to_string())].into(), items, ..Default::default() });
     prj
 }
 

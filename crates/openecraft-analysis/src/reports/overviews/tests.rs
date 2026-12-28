@@ -189,15 +189,16 @@ fn the_plc_card_overview_has_every_card_with_its_use_and_addresses() {
 fn the_placed_macros_come_with_their_values_and_their_value_set() {
     let values = |of: &[(&str, &str)]| -> BTreeMap<String, String> { of.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect() };
     let mut prj = demo_project();
-    let symbol = prj.pages[0].symbols[0].id;
-    let first = |name: &str, variant: &str, v: &[(&str, &str)]| MacroBox { id: 900_000 + name.len() as u64, name: name.into(), variant: variant.into(), values: values(v), items: vec![symbol], ..Default::default() };
-    prj.pages[0].macro_boxes = vec![first("Pump", "B", &[("KW", "1.5")]), first("Fan", "", &[("KW", "2"), ("U", "400")]), first("Pump", "", &[("KW", "7")])];
+    let i = prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+    let symbol = prj.pages[i].symbols[0].id;
+    let placed = |id: u64, name: &str, variant: &str, v: &[(&str, &str)]| openecraft_core::model::macro_box::MacroBox { id, name: name.into(), variant: variant.into(), values: values(v), items: vec![symbol], ..Default::default() };
+    prj.pages[i].macro_boxes = vec![placed(900_001, "Pump", "B", &[("KW", "1.5")]), placed(900_002, "Fan", "", &[("KW", "2"), ("U", "400")]), placed(900_003, "Pump", "", &[("KW", "7")])];
     // The project keeps the macros with parameters, no others.
     let sets = vec![openecraft_core::macros::ValueSet { name: "Small".into(), values: values(&[("KW", "1.5")]) }];
-    prj.component_classes.push(Macro { name: "Pump".into(), description: "Pump drive".into(), value_sets: sets, ..Default::default() }.into());
+    prj.component_classes.push(openecraft_core::macros::Macro { name: "Pump".into(), description: "Pump drive".into(), value_sets: sets, ..Default::default() }.into());
     let t = report(&prj, ReportKind::PlacedMacros);
-    let page = prj.pages[0].name.as_str();
+    let page = prj.pages[i].name.as_str();
     assert_eq!(t.header_texts(), ["Macro", "Description", "Variant", "Value set", "Values", "Page"]);
     assert_eq!(t.rows, [["Fan", "", "", "", "KW=2; U=400", page], ["Pump", "Pump drive", "B", "Small", "KW=1.5", page], ["Pump", "Pump drive", "", "", "KW=7", page]]);
-    assert!(t.targets.iter().all(|t| *t == Some((0, symbol))));
+    assert!(t.targets.iter().all(|t| *t == Some((i, symbol))));
 }
