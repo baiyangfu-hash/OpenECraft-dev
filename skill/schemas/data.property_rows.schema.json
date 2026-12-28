@@ -8485,7 +8485,7 @@
           "description": "EMC environment",
           "title": "project.emc"
         },
-        "0.541": {
+        "0.543": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8506,7 +8506,7 @@
           "description": "The motors behind it run together",
           "title": "device.motors_together"
         },
-        "0.542": {
+        "0.544": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8527,7 +8527,7 @@
           "description": "The motors behind a protective device run together",
           "title": "project.motors_together"
         },
-        "0.543": {
+        "0.545": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8548,7 +8548,7 @@
           "description": "Source of the star",
           "title": "function.interruption_star"
         },
-        "0.544": {
+        "0.546": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8569,7 +8569,7 @@
           "description": "Report scheme",
           "title": "device.report_scheme"
         },
-        "0.545": {
+        "0.547": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8590,7 +8590,7 @@
           "description": "Report scheme",
           "title": "cable.report_scheme"
         },
-        "0.548": {
+        "0.550": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8614,7 +8614,7 @@
           "description": "Search direction of tag adoption",
           "title": "function.tag_search_direction"
         },
-        "0.554": {
+        "0.556": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8635,7 +8635,7 @@
           "description": "Sheet number supplement",
           "title": "page.sheet_supplement"
         },
-        "0.555": {
+        "0.557": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8656,7 +8656,7 @@
           "description": "Property that counts pages with the same value",
           "title": "project.pages_alike_by"
         },
-        "0.559": {
+        "0.561": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8676,27 +8676,6 @@
           ],
           "description": "Leave out of addressing",
           "title": "plc.not_addressed"
-        },
-        "0.560": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "bool": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "bool"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "New PLC points and cards take free addresses between the others",
-          "title": "project.plc_reuse_addresses"
         },
         "0.76": {
           "anyOf": [

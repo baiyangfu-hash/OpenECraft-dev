@@ -450,7 +450,6 @@ Counter contact NO	Контакт лічильника, замикальний
 Counter contact NO, cam operated	Контакт лічильника, замикальний, з кулачковим приводом
 Counter switch NC	Лічильний вимикач, розмикальний
 Counter switch NO	Лічильний вимикач, замикальний
-Counterpart	Відповідна частина
 Country of origin	Країна походження
 Cover	Титульний аркуш
 Cover and front matter	Титульний аркуш і вступна частина
@@ -625,7 +624,6 @@ EMC cable gland	Кабельний ввід ЕМС
 EMC environment	Середовище ЕМС
 ERP	ERP
 ERP item master and bill of materials (CSV)	Довідник номенклатури ERP і специфікація (CSV)
-ERP number	Номер ERP
 ETIM class	Клас ETIM
 Earth electrode	Заземлювач
 Earth rod	Вертикальний заземлювач
@@ -1939,6 +1937,9 @@ Rooms without a level	Приміщення без рівня
 Route {}	Траса {}
 Route {} has no control point {}	Траса {} не має опорної точки {}
 Routing list (3D)	Перелік прокладання (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Правило прокладання {}: ніщо з того, до чого воно застосовується, не проходить через петлю, де розташовано: {}. Крок {} пропускається
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Правило прокладання {}: кабельного каналу, траси прокладання або дверного переходу кроку {} більше немає, крок пропускається
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Правило прокладання {}: провід {} не проходить через петлю, де розташовано: {}. Крок {} пропускається
 Row by row	Ряд за рядом
 Row {} not found	Рядок {} не знайдено
 Row {}: no job	Рядок {}: немає завдання
@@ -2736,6 +2737,7 @@ direct (no ducts)	напряму (без каналів)
 disturbing	заважаюче
 does not contain	не містить
 does not equal	не дорівнює
+door crossing {} ({})	дверний перехід {} ({})
 draft	чернетка
 enclosures not bayed	корпуси не з’єднано в ряд
 equals	дорівнює

@@ -1,6 +1,6 @@
 //! Panel manufacturing (in the spirit of EPLAN Pro Panel Production): CNC machines
 //! with their tools and controller dialects ([`machines`]), drilling, milling and
-//! punching strategies for the faces of an enclosure ([`strategy`]), the programs of
+//! punching strategies for the faces of an enclosure ([`strategy`], tool paths: [`contour`]), the programs of
 //! the machines ([`post`]), bending and drilling of copper bars with cut optimisation
 //! ([`bars`], flat as DXF: [`bar_dxf`]), the exchange with enclosure-system configurators ([`configurator`]),
 //! the hand-off of manufacturing jobs to the machines ([`handoff`]) and the feedback
@@ -10,6 +10,7 @@
 pub mod bar_dxf;
 pub mod bars;
 pub mod configurator;
+pub mod contour;
 pub mod feedback;
 pub mod handoff;
 pub mod machines;

@@ -1360,7 +1360,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Pano yerleş
 How fast the time of the simulation runs: slower to watch relays and timers	Simülasyon zamanının ne kadar hızlı aktığı: röleleri ve zaman rölelerini izlemek için daha yavaş
 How often every label is written	Her etiketin kaç kez yazılacağı
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Kanadın açılışı: sol veya sağ kenarında menteşeli (odanın içinden bakıldığında), odaya doğru veya dışarı, ya da duvar boyunca sürgülü
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Telin bu uçta nasıl sonlandırıldığı; varsayılan olarak bağlantı noktası veya cihazı için seçildiği gibi, aksi halde yerleşimin yüksük ayarına göre
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Odanın dış duvarlarının kalınlığı: pencerelerinin açıklıkları o kadar derindir ve gökyüzünün bir kısmını gizler
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Tellerin kesiştikleri tellerin üzerinden nasıl atladığı, T bağlantılarının nasıl işaretlendiği, bir bağlantının hangi ucunun kaynağı olduğu ve taşınan öğelerin bağlantılarının yeniden yönlendirilip yönlendirilmediği
 I/O points	G/Ç noktaları
@@ -1944,6 +1943,7 @@ No stations: add one or use the automatic configuration.	İstasyon yok: bir ista
 No string yet: the modules are not connected.	Henüz dizi yok: modüller bağlı değil.
 No subprojects were taken out of this project.	Bu projeden hiçbir alt proje dışarı alınmadı.
 No symbol found	Sembol bulunamadı
+No symbol found. Change the search or switch a filter off.	Sembol bulunamadı. Aramayı değiştirin veya bir filtreyi kapatın.
 No symbol is placed in the project	Projede yerleştirilmiş sembol yok
 No symbol that can be replaced is placed in the project.	Projede değiştirilebilecek bir sembol yerleştirilmemiş.
 No terminal strips: place terminals in a schematic first.	Klemens şeridi yok: önce bir şemaya klemens yerleştirin.
@@ -2033,6 +2033,7 @@ Only frames no page uses can be deleted	Yalnızca hiçbir sayfanın kullanmadı�
 Only in the project	Yalnızca projede
 Only informs	Yalnızca bilgi
 Only messages of the current page	Yalnızca geçerli sayfanın mesajları
+Only of the same function category	Yalnızca aynı işlev kategorisinden
 Only of this page	Yalnızca bu sayfadan
 Only on pages of these types (none ticked: on all)	Yalnızca bu türdeki sayfalarda (hiçbiri işaretli değil: tümünde)
 Only parts whose function template provides the device's main function	Yalnızca fonksiyon şablonu cihazın ana fonksiyonunu sağlayan parçalar
@@ -2593,6 +2594,7 @@ Restored; whether later changes are missing is not known	Geri yüklendi; sonraki
 Resulting: {} · {} · {} · {} m	Sonuç: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Önceki bir durumun sonuçları: proje son kontrolden bu yana değişti
 Results of the project check	Proje kontrolünün sonuçları
+Retired: not offered for new placements	Kullanımdan kaldırıldı: yeni yerleşimler için sunulmaz
 Retry connection	Bağlantıyı yeniden dene
 Return path	Dönüş iletkeni
 Reverse	Geri
@@ -3849,6 +3851,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (sabitlendi)
 {} (profile of the standard {})	{} ({} standardının profili)
 {} (project server, revision {})	{} (proje sunucusu, revizyon {})
+{} (retired)	{} (kullanımdan kaldırıldı)
 {} (revision {})	{} (revizyon {})
 {} (standard {})	{} (standart {})
 {} (subproject of {})	{0} ({1} alt projesi)

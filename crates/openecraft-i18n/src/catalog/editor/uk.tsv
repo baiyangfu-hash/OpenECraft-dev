@@ -1349,7 +1349,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Наскіл
 How fast the time of the simulation runs: slower to watch relays and timers	Швидкість плину часу симуляції: повільніше, щоб спостерігати за реле та реле часу
 How often every label is written	Скільки разів записується кожна етикетка
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Як відчиняється стулка: петлі біля лівого чи правого краю (вигляд зсередини приміщення), всередину чи назовні приміщення, або зсувається вздовж стіни
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Як провід оконцьовано на цьому кінці; за замовчуванням як вибрано для точки підключення або її пристрою, інакше за налаштуванням наконечників компонування
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Яка товщина зовнішніх стін приміщення: отвори його вікон мають таку глибину та закривають частину неба
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Як проводи перескакують через проводи, які вони перетинають, як позначаються T-з'єднання, який кінець з'єднання є його джерелом та чи прокладаються з'єднання переміщених елементів заново
 I/O points	Точки вводу-виводу
@@ -1932,6 +1931,7 @@ No stations: add one or use the automatic configuration.	Немає станці
 No string yet: the modules are not connected.	Стрингів ще немає: модулі не з'єднані.
 No subprojects were taken out of this project.	З цього проєкту не винесено жодного підпроєкту.
 No symbol found	Символ не знайдено
+No symbol found. Change the search or switch a filter off.	Символ не знайдено. Змініть пошук або вимкніть фільтр.
 No symbol that can be replaced is placed in the project.	У проєкті не розміщено жодного символу, який можна замінити.
 No terminal strips: place terminals in a schematic first.	Немає клемних колодок: спочатку розмістіть клеми на схемі.
 No user symbols yet. Create one or copy a built-in symbol.	Символів користувача ще немає. Створіть символ або скопіюйте вбудований.
@@ -2021,6 +2021,7 @@ Only frames no page uses can be deleted	Видаляти можна лише р�
 Only in the project	Лише в проєкті
 Only informs	Лише для відомості
 Only messages of the current page	Лише повідомлення поточної сторінки
+Only of the same function category	Лише тієї самої категорії функцій
 Only of this page	Лише з цієї сторінки
 Only on pages of these types (none ticked: on all)	Лише на сторінках цих типів (нічого не позначено: на всіх)
 Only parts whose function template provides the device's main function	Лише вироби, шаблон функцій яких надає головну функцію пристрою
@@ -2579,6 +2580,7 @@ Restored; whether later changes are missing is not known	Відновлено; �
 Resulting: {} · {} · {} · {} m	Результат: {} · {} · {} · {} м
 Results of an earlier state: the project changed since it was last checked	Результати попереднього стану: проєкт змінився після останньої перевірки
 Results of the project check	Результати перевірки проєкту
+Retired: not offered for new placements	Виведений з ужитку: не пропонується для нових розміщень
 Retry connection	Повторити з'єднання
 Return path	Зворотний провідник
 Reverse	Зворотне обертання
@@ -3831,6 +3833,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (закріплено)
 {} (profile of the standard {})	{} (профіль стандарту {})
 {} (project server, revision {})	{} (сервер проєктів, ревізія {})
+{} (retired)	{} (виведений з ужитку)
 {} (revision {})	{} (ревізія {})
 {} (standard {})	{} (стандарт {})
 {} (subproject of {})	{} (підпроєкт {})

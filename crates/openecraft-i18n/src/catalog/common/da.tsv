@@ -160,6 +160,7 @@ Cores	Ledere
 Corner	Hjørne
 Cost of running closer than the segregation distance	Omkostning ved at løbe tættere end adskillelsesafstanden
 Count	Antal
+Counterpart	Modstykke
 Cover sheet	Forside
 Created by	Oprettet af
 Cross reference text	Krydsreferencetekst
@@ -234,6 +235,7 @@ Drive	Drev
 Drives	Drev
 EMC clearance	EMC-afstand
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal og andre navne er varemærker tilhørende deres ejere. OpenECraft er et uafhængigt projekt.
+ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Jordelektrodemodstand RA (Ω)
 Edit	Rediger
 Editor	Redaktør
@@ -615,6 +617,7 @@ Overview	Oversigt
 Own item of the visual inspection	Eget punkt i den visuelle kontrol
 PCT loop	PCT-sløjfe
 PCT loop overview	Oversigt over PCT-sløjfer
+PDM number	PDM-nummer
 PELV	PELV
 PL	PL
 PLC	PLC

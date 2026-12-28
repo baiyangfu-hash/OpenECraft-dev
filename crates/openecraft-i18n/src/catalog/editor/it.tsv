@@ -1350,7 +1350,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Quanto si ap
 How fast the time of the simulation runs: slower to watch relays and timers	Velocità con cui scorre il tempo della simulazione: più lenta per osservare relè e temporizzatori
 How often every label is written	Quante volte viene scritta ogni etichetta
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Come si apre l'anta: cerniere sul bordo sinistro o destro (visto dall'interno del locale), verso l'interno o l'esterno del locale, o scorrevole lungo la parete
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Come il filo è terminato a questa estremità; per impostazione predefinita come scelto per il punto di connessione o il suo dispositivo, altrimenti secondo l'impostazione dei puntalini del layout
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Lo spessore delle pareti esterne del locale: le aperture delle sue finestre hanno questa profondità e nascondono una parte del cielo
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Come i fili saltano sopra i fili che incrociano, come sono contrassegnate le giunzioni a T, quale estremità di una connessione è la sua fonte e se gli elementi spostati ritracciano i loro collegamenti
 I/O points	Punti I/O
@@ -1933,6 +1932,7 @@ No stations: add one or use the automatic configuration.	Nessuna stazione: aggiu
 No string yet: the modules are not connected.	Ancora nessuna stringa: i moduli non sono collegati.
 No subprojects were taken out of this project.	Da questo progetto non è stato estratto alcun sottoprogetto.
 No symbol found	Nessun simbolo trovato
+No symbol found. Change the search or switch a filter off.	Nessun simbolo trovato. Modificare la ricerca o disattivare un filtro.
 No symbol that can be replaced is placed in the project.	Nel progetto non è posizionato alcun simbolo sostituibile.
 No terminal strips: place terminals in a schematic first.	Nessuna morsettiera: posiziona prima i morsetti in uno schema.
 No user symbols yet. Create one or copy a built-in symbol.	Ancora nessun simbolo utente. Creane uno o copia un simbolo integrato.
@@ -2022,6 +2022,7 @@ Only frames no page uses can be deleted	Possono essere eliminate solo le cornici
 Only in the project	Solo nel progetto
 Only informs	Solo informativa
 Only messages of the current page	Solo i messaggi della pagina corrente
+Only of the same function category	Solo della stessa categoria di funzione
 Only of this page	Solo di questa pagina
 Only on pages of these types (none ticked: on all)	Solo su pagine di questi tipi (nessuno selezionato: su tutte)
 Only parts whose function template provides the device's main function	Solo articoli il cui modello di funzione fornisce la funzione principale del dispositivo
@@ -2580,6 +2581,7 @@ Restored; whether later changes are missing is not known	Ripristinato; non è no
 Resulting: {} · {} · {} · {} m	Risultato: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Risultati di uno stato precedente: il progetto è cambiato dall'ultima verifica
 Results of the project check	Risultati della verifica del progetto
+Retired: not offered for new placements	Ritirato: non proposto per nuovi posizionamenti
 Retry connection	Riprova la connessione
 Return path	Conduttore di ritorno
 Reverse	Marcia indietro
@@ -3832,6 +3834,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fissato)
 {} (profile of the standard {})	{} (profilo della norma {})
 {} (project server, revision {})	{} (server di progetto, revisione {})
+{} (retired)	{} (ritirato)
 {} (revision {})	{} (revisione {})
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (sottoprogetto di {})

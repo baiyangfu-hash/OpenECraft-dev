@@ -135,6 +135,7 @@ Analog input module	Analogt indgangsmodul
 Analog output module	Analogt udgangsmodul
 Analysis	Analyse
 Another program changed library items of the master library during the send: the contents before that are in {}	Et andet program ændrede elementer i masterbiblioteket under afsendelsen: indholdet før det er i {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Et andet program skriver projektmappen {} og bliver ikke færdigt: intet blev skrevet. Prøv igen
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Et andet program, der har projektet åbent, har ændringer i operationsjournalen, som endnu ikke er i filerne: de overlades til det
 Another section here has this number	Et andet afsnit her har allerede dette nummer
 Antenna outlet	Antennestik
@@ -451,7 +452,6 @@ Counter contact NO	Tællerkontakt, slutte
 Counter contact NO, cam operated	Tællerkontakt, slutte, kamaktiveret
 Counter switch NC	Tællerafbryder, bryde
 Counter switch NO	Tællerafbryder, slutte
-Counterpart	Modstykke
 Country of origin	Oprindelsesland
 Cover	Forside
 Cover and front matter	Forside og indledende sider
@@ -626,7 +626,6 @@ EMC cable gland	EMC-kabelforskruning
 EMC environment	EMC-miljø
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-varestamdata og stykliste (CSV)
-ERP number	ERP-nummer
 ETIM class	ETIM-klasse
 Earth electrode	Jordelektrode
 Earth rod	Jordspyd
@@ -1943,6 +1942,9 @@ Rooms without a level	Rum uden niveau
 Route {}	Føring {}
 Route {} has no control point {}	Føringen {} har intet støttepunkt {}
 Routing list (3D)	Føringsliste (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Føringsregel {}: intet af det, den gælder for, går over hængslet ved: {}. Trin {} springes over
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Føringsregel {}: kabelkanalen, føringsvejen eller dørovergangen i trin {} findes ikke mere, trinnet springes over
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Føringsregel {}: ledningen {} går ikke over hængslet ved: {}. Trin {} springes over
 Row by row	Række for række
 Row {} not found	Rækken {} blev ikke fundet
 Row {}: no job	Række {}: ingen ordre
@@ -2739,6 +2741,7 @@ direct (no ducts)	direkte (ingen kanaler)
 disturbing	generende
 does not contain	indeholder ikke
 does not equal	er ikke lig med
+door crossing {} ({})	dørovergang {} ({})
 draft	kladde
 enclosures not bayed	kapslinger ikke sammenbygget
 equals	er lig med
@@ -2902,6 +2905,7 @@ yellow	gul
 {} is no ID: an ID is a whole number of a client and a counter	{} er intet ID: et ID er et heltal af en klient og en tæller
 {} is no cabinet: only cabinets have mounting planes	{} er ikke et skab: kun skabe har monteringsplaner
 {} is no input of the symbol	{} er ikke en indgang i symbolet
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} er der ikke længere, et andet program har omdøbt, flyttet eller fjernet det: intet blev skrevet
 {} is no luminaire for the ceiling	{} er ikke en loftarmatur
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} er ikke et navn på en indgang: små bogstaver, cifre og _, ikke et ord i formatsproget
 {} is no valid library item of the kind {}: it was not applied	{} er ikke et gyldigt bibliotekselement af typen {}: det blev ikke anvendt

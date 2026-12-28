@@ -595,7 +595,6 @@ Counter contact NO	Laskurin kosketin, sulkeutuva
 Counter contact NO, cam operated	Laskurin kosketin, sulkeutuva, nokkaohjattu
 Counter switch NC	Laskurikytkin, avautuva
 Counter switch NO	Laskurikytkin, sulkeutuva
-Counterpart	Vastakappale
 Country of origin	Alkuperämaa
 Cover	Kansilehti
 Cover and front matter	Kansilehti ja alkusivut
@@ -795,7 +794,6 @@ EMC environment	EMC-ympäristö
 EPLAN project export (.epj)	EPLAN-projektivienti (.epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-nimikerekisteri ja osaluettelo (CSV)
-ERP number	ERP-numero
 ETIM class	ETIM-luokka
 Earth electrode	Maadoituselektrodi
 Earth rod	Maadoitussauva
@@ -1992,6 +1990,20 @@ Part variants that are their own base	Osamuunnelmat, jotka ovat oma kantansa
 Part {} contains itself: {}	Osa {} sisältää itsensä: {}
 Part {} is a variant of itself: {}	Osa {} on oman itsensä muunnelma: {}
 Part {} is {} in the PLM system (used by {})	Osa {} on PLM-järjestelmässä tilassa {} (käyttäjä: {})
+Part {}: the current '{}' is far above power over voltage (about {} A): an inrush current?	Osa {}: virta '{}' on selvästi suurempi kuin teho jaettuna jännitteellä (noin {} A): kytkentävirtasysäys?
+Part {}: the current '{}' needs its unit, e.g. {}	Osa {}: virta '{}' tarvitsee yksikkönsä, esim. {}
+Part {}: the datasheet '{}' is neither a web address nor a file of the part	Osa {}: tietolehti '{}' ei ole verkko-osoite eikä osan tiedosto
+Part {}: the depth {} is not plausible	Osa {}: syvyys {} ei ole uskottava
+Part {}: the description is missing	Osa {}: kuvaus puuttuu
+Part {}: the height {} is not plausible	Osa {}: korkeus {} ei ole uskottava
+Part {}: the manufacturer '{}' is spelled '{}' in the other parts	Osa {}: valmistaja '{}' on kirjoitettu muissa osissa muodossa '{}'
+Part {}: the manufacturer is missing	Osa {}: valmistaja puuttuu
+Part {}: the part number is missing	Osa {}: osanumero puuttuu
+Part {}: the power '{}' needs its unit, e.g. {}	Osa {}: teho '{}' tarvitsee yksikkönsä, esim. {}
+Part {}: the price {} is not plausible	Osa {}: hinta {} ei ole uskottava
+Part {}: the voltage '{}' needs its unit, e.g. {}	Osa {}: jännite '{}' tarvitsee yksikkönsä, esim. {}
+Part {}: the weight {} is not plausible	Osa {}: paino {} ei ole uskottava
+Part {}: the width {} is not plausible	Osa {}: leveys {} ei ole uskottava
 Partial	Osittainen
 Partition {}	Väliseinä {}
 Partly cloudy sky	Puolipilvinen taivas
@@ -2378,6 +2390,9 @@ Route {}	Reitti {}
 Route {} has no control point {}	Reitillä {} ei ole ohjauspistettä {}
 Routing cables and pipes in 3D	Reititetään kaapeleita ja putkia 3D-tilassa
 Routing list (3D)	Reititysluettelo (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Reitityssääntö {}: mikään, jota se koskee, ei kulje saranan yli kohdassa: {}. Vaihe {} ohitetaan
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Reitityssääntö {}: vaiheen {} johtokourua, reitityspolkua tai oven ylitystä ei enää ole, vaihe ohitetaan
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Reitityssääntö {}: johdin {} ei kulje saranan yli kohdassa: {}. Vaihe {} ohitetaan
 Row by row	Rivi riviltä
 Row {} not found	Riviä {} ei löytynyt
 Row {}: no job	Rivi {}: ei työtä
@@ -3399,6 +3414,7 @@ direct (no ducts)	suora (ei kouruja)
 disturbing	häiritsevä
 does not contain	ei sisällä
 does not equal	ei ole yhtä kuin
+door crossing {} ({})	oven ylitys {} ({})
 draft	luonnos
 eHZ on BKE-I	eHZ BKE-I-alustalla
 enclosures not bayed	koteloita ei ole rivitetty

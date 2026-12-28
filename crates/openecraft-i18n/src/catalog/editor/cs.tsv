@@ -1350,7 +1350,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Jak daleko s
 How fast the time of the simulation runs: slower to watch relays and timers	Jak rychle běží čas simulace: pomaleji pro sledování relé a časových relé
 How often every label is written	Kolikrát se každý štítek zapíše
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Jak se otevírá křídlo: závěsy na levé nebo pravé hraně (při pohledu z místnosti), dovnitř nebo ven z místnosti, nebo posuvně podél stěny
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Jak je vodič na tomto konci zakončen; výchozí je volba pro připojovací bod nebo jeho zařízení, jinak podle nastavení dutinek v rozvržení
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Jak tlusté jsou vnější stěny místnosti: otvory jejích oken jsou stejně hluboké a zakrývají část oblohy
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Jak vodiče přeskakují křížené vodiče, jak se značí spojení T, který konec spojení je jeho zdrojem a zda přesunuté prvky vedou svá spojení znovu
 I/O points	Body V/V
@@ -1933,6 +1932,7 @@ No stations: add one or use the automatic configuration.	Žádné stanice: přid
 No string yet: the modules are not connected.	Zatím žádný string: moduly nejsou zapojeny.
 No subprojects were taken out of this project.	Z tohoto projektu nebyly vyčleněny žádné podprojekty.
 No symbol found	Nenalezen žádný symbol
+No symbol found. Change the search or switch a filter off.	Nebyl nalezen žádný symbol. Změňte hledání nebo vypněte filtr.
 No symbol that can be replaced is placed in the project.	V projektu není umístěn žádný symbol, který lze nahradit.
 No terminal strips: place terminals in a schematic first.	Žádné svorkovnice: nejprve umístěte svorky do schématu.
 No user symbols yet. Create one or copy a built-in symbol.	Zatím žádné uživatelské symboly. Vytvořte nový nebo zkopírujte vestavěný symbol.
@@ -2022,6 +2022,7 @@ Only frames no page uses can be deleted	Odstranit lze jen rámečky, které nepo
 Only in the project	Jen v projektu
 Only informs	Pouze informace
 Only messages of the current page	Pouze hlášení aktuální stránky
+Only of the same function category	Pouze ze stejné kategorie funkcí
 Only of this page	Jen z této stránky
 Only on pages of these types (none ticked: on all)	Jen na stránkách těchto typů (nic nezaškrtnuto: na všech)
 Only parts whose function template provides the device's main function	Jen artikly, jejichž šablona funkce poskytuje hlavní funkci přístroje
@@ -2580,6 +2581,7 @@ Restored; whether later changes are missing is not known	Obnoveno; není známo,
 Resulting: {} · {} · {} · {} m	Výsledek: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Výsledky dřívějšího stavu: projekt se od poslední kontroly změnil
 Results of the project check	Výsledky kontroly projektu
+Retired: not offered for new placements	Vyřazený: nenabízí se pro nová umístění
 Retry connection	Zkusit připojení znovu
 Return path	Zpětný vodič
 Reverse	Chod vlevo
@@ -3832,6 +3834,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (připnuto)
 {} (profile of the standard {})	{} (profil normy {})
 {} (project server, revision {})	{} (projektový server, revize {})
+{} (retired)	{} (vyřazený)
 {} (revision {})	{} (revize {})
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (podprojekt projektu {})

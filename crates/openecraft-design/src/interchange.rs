@@ -76,6 +76,8 @@ pub enum Kind {
     PlcNetwork,
     /// A PLC card, by device tag.
     PlcModule,
+    /// A line of the project texts with its translations, by the line; the fields are the language codes.
+    Text,
     /// An input or output of a PLC, by card and address.
     PlcPoint,
 }
