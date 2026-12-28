@@ -268,7 +268,8 @@ fn a_collected_datasheet_opens_for_a_part_of_the_project_and_not_for_one_of_the_
     assert!(in_manager(Source::Project, &mut db, &mut prj));
 }
 
-/// Without the network: the details of the part selected are asked for already.
+/// Without the network: the details of the part selected are asked for already, and the search for the successor goes to
+/// an address without encryption, which is refused before anything is sent (`openecraft_client::encryption`).
 #[test]
 fn the_menu_of_a_part_of_the_data_portal_selects_it_and_goes_to_its_successor() {
     use crate::test_steps::{choose, row_menu};
@@ -278,13 +279,19 @@ fn the_menu_of_a_part_of_the_data_portal_selects_it_and_goes_to_its_successor() 
     b.result = Some(SearchResult { total: 2, parts: vec![part("A.1", "B.1"), part("A.2", "B.2")], ..Default::default() });
     b.detail = Some(("A.2".into(), None));
     let (mut client, ctx) = (ServerClient::default(), egui::Context::default());
-    let mut pane = |ui: &mut egui::Ui| _ = portal::browser(ui, &mut b, &mut client, &[]);
+    client.url = "http://parts.invalid".into();
+    assert!(openecraft_client::encryption::refused(&client.url).is_some());
+    let mut pane = |ui: &mut egui::Ui| {
+        _ = portal::browser(ui, &mut b, &mut client, &[]);
+        client.busy()
+    };
     let menu = row_menu(&ctx, "A.2  Relay", 0, &mut pane);
     // Once beside the details and once in the menu.
     for entry in [tr("Add to the parts database").to_string(), tr_fmt!("Successor {}", "B.2")] {
         assert_eq!(menu.iter().filter(|t| **t == entry).count(), 2, "{menu:?}");
     }
-    choose(&ctx, &tr_fmt!("Successor {}", "B.2"), &mut pane);
+    let busy = choose(&ctx, &tr_fmt!("Successor {}", "B.2"), &mut pane);
+    assert_eq!(busy.last(), Some(&true));
     assert_eq!((b.text.as_str(), b.selected.as_deref()), ("B.2", Some("B.2")));
-    assert!(!client.busy(), "nothing was sent");
+    assert_eq!(client.status, tr("Searching…"));
 }
