@@ -1497,7 +1497,7 @@ fn a_drag_writes_each_step_into_the_index_kept() {
     let (first, before) = (place(&s), s.index.clone());
     let (pi, si) = s.prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.tag.starts_with("-K")).map(|si| (pi, si))).unwrap();
     let from = s.prj.pages[pi].symbols[si].pos;
-    let mut to = |s: &mut Session, x: f32| {
+    let to = |s: &mut Session, x: f32| {
         s.prj.test_edit().pages[pi].symbols[si].pos.x = x;
         assert!(!s.commit(false));
         s.refresh(&plugins, true);
