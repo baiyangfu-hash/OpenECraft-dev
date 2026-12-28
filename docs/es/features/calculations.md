@@ -73,7 +73,11 @@ que solo es un límite superior – lo que soportan los contactos, lo que da una
 alimentación – también se suma. Un dispositivo que solo
 indica lo que soportan sus contactos, o una carga sin indicación de su consumo, no hace
 fallar ningún cable: el resultado es *No verificado*, igual que donde el dibujo no indica
-desde qué lado se alimenta un cable.
+desde qué lado se alimenta un cable. Lo que una tarjeta de PLC u otro dispositivo alimenta en sus
+demás puntos de conexión se suma a su propio consumo; si la tarjeta tiene una segunda alimentación
+por otro camino, el cable queda *No verificado*. Una fuente de alimentación, un transformador y un
+convertidor cuentan solo con sus valores nominales. La corriente de una potencia de bobina se toma a
+la tensión de la bobina, si no a la de su circuito, nunca a la de los contactos.
 
 **Un relé de sobrecarga en los devanados de un motor estrella-triángulo**, entre el contactor
 de línea y el motor, conduce la corriente nominal dividida por 1,73 y se compara con ella;

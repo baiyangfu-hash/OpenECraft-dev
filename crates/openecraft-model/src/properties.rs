@@ -1604,12 +1604,17 @@ fn kept_symbols<T>(prj: &Project, read: impl FnOnce(&DeviceSymbols) -> T) -> Opt
     })
 }
 
+/// The symbols of the devices of `prj` are kept ([`keep_device_symbols`]).
+pub fn device_symbols_kept(prj: &Project) -> bool {
+    kept_symbols(prj, |_| ()).is_some()
+}
+
 /// For a list that reads properties of every device or function of `prj`: until the result is dropped, they find
 /// the symbols of a device, a symbol by its id and a part by its number (on this thread) without going through all
 /// pages or parts for each.
 /// Already kept for `prj`, it keeps them as they are.
 pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
-    if kept_symbols(prj, |_| ()).is_some() {
+    if device_symbols_kept(prj) {
         return KeptDeviceSymbols { before: None, again: true, _lists: crate::block_format::lists::keep(prj) };
     }
     let table = prj.symbol_table();

@@ -323,6 +323,7 @@ impl<'a> Search<'a> {
                 (Some(a), Some(b)) if (b.known, b.protected) > (a.known, a.protected) => (None, Some(b)),
                 both => both,
             };
+            let told = [&from_a, &from_b].into_iter().flatten().any(|f| f.known);
             let (found, of_loads) = match (from_a, from_b) {
                 (Some(feed), None) => self.behind_feed(feed, core, side(c.b, true), || side(c.a, false)),
                 (None, Some(feed)) => self.behind_feed(feed, core, side(c.a, true), || side(c.b, false)),
@@ -334,7 +335,8 @@ impl<'a> Search<'a> {
                     let (more, mut less) = if weight(&a) > weight(&b) { (a, b) } else { (b, a) };
                     let mut both = more;
                     both.against = std::mem::take(&mut less.draws);
-                    both.assumed = true;
+                    // Fed from both sides it is not assumed.
+                    both.assumed = !told;
                     both.undirected = known;
                     both.take(less);
                     (both, na || nb)
@@ -402,6 +404,8 @@ impl<'a> Search<'a> {
                 continue;
             }
             let s = self.symbol(p);
+            #[cfg(test)]
+            tests::step(1);
             let protective = is_protective(self.prj, s) && !isolates_only(self.prj, &s.tag);
             let partner = through_partner(self.prj, s, p.pin);
             let through = passes_current(self.prj, s) || protective || conductor_partner(self.prj, s, p.pin).is_some();
@@ -485,6 +489,8 @@ impl<'a> Search<'a> {
             if !seen.insert(p) {
                 continue;
             }
+            #[cfg(test)]
+            tests::step(1);
             self.onward_points(self.symbol(p), p, cut, &mut todo);
         }
         seen
@@ -517,6 +523,8 @@ impl<'a> Search<'a> {
             if !seen.insert(p) {
                 continue;
             }
+            #[cfg(test)]
+            tests::step(1);
             let s = self.symbol(p);
             if is_box(s) {
                 if !boxes.contains(&s.tag.as_str()) && !self.junction_box(&s.tag, by, &mut cables, &mut todo) {
@@ -642,6 +650,8 @@ impl<'a> Search<'a> {
                 continue;
             }
             let s = self.symbol(at);
+            #[cfg(test)]
+            tests::step(1);
             // Back at the end of the cable: over the same core, whose net may name the potential at its other end.
             if at == from.at {
                 return Joint::Same;
@@ -752,7 +762,7 @@ impl<'a> Search<'a> {
             };
         }
         // Reached at its output: another source, no load.
-        if kind == FnKind::PowerSupply && (supply_output(prj, s, p.pin) || supply_minus(prj, s, p.pin)) {
+        if matches!(kind, FnKind::PowerSupply | FnKind::FrequencyConverter) && (supply_output(prj, s, p.pin) || supply_minus(prj, s, p.pin)) {
             return End::Nothing;
         }
         let key = crate::symbols::iec_equivalent(&s.sym).unwrap_or(&s.sym);
@@ -814,6 +824,7 @@ impl<'a> Search<'a> {
     fn phases(&self, tag: &str) -> usize {
         let mains = self.mains.get_or_init(|| crate::electrical::mains(self.prj, self.nl));
         let mut live = BTreeSet::new();
+        debug_assert!(crate::ratings::device_symbols_kept(self.prj), "every load goes through all symbols");
         for s in crate::ratings::placed_symbols(self.prj, tag) {
             for (i, pin) in s.pins.iter().enumerate() {
                 let Some(&n) = self.nl.pin_net.get(&(s.id, i)) else { continue };
@@ -895,7 +906,10 @@ impl<'a> Search<'a> {
 
     /// The connections of the cable `tag`.
     pub fn conns(&self, tag: &str) -> &[&'a Connection] {
-        self.cables.get(tag).map_or(&[], |of| &of.conns)
+        let on: &[&'a Connection] = self.cables.get(tag).map_or(&[], |of| &of.conns);
+        #[cfg(test)]
+        tests::step(on.len());
+        on
     }
 
     /// How many cores of the cable `tag` are connected, the protective conductor left out.
@@ -928,3 +942,6 @@ fn beyond(prj: &Project, s: &SymbolInst, p: PinRef) -> Vec<PinRef> {
 fn others(s: &SymbolInst, p: PinRef) -> impl Iterator<Item = PinRef> {
     (0..s.pins.len()).filter(move |i| *i != p.pin).map(move |pin| PinRef { pin, ..p })
 }
+
+#[cfg(test)]
+mod tests;

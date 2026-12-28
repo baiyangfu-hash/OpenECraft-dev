@@ -1,0 +1,69 @@
+use super::*;
+use crate::geom::p;
+use crate::parts::{FunctionTemplate, PartRef};
+use std::cell::Cell;
+
+thread_local! {
+    /// The connection points and connections the walks looked at on this thread.
+    static STEPS: Cell<usize> = const { Cell::new(0) };
+}
+
+pub(super) fn step(n: usize) {
+    STEPS.with(|s| s.set(s.get() + n));
+}
+
+/// `n` circuits, each on a page of its own: +24V → breaker → cable → PLC card → valve.
+fn circuits(n: usize) -> Project {
+    let mut prj = Project::new_default();
+    for (number, kind, data) in [("CARD", FnKind::Generic, "Current consumption: 50 mA"), ("VALVE", FnKind::Valve, "Current consumption: 500 mA")] {
+        prj.parts.push(Part { number: number.into(), functions: vec![FunctionTemplate::new(kind, "")], tech_data: data.into(), ..Default::default() });
+    }
+    prj.parts.push(Part { number: "FUSE".into(), functions: vec![FunctionTemplate::new(FnKind::Breaker1, "1 2")], current: "6 A".into(), ..Default::default() });
+    let empty = prj.pages[0].clone();
+    for c in 0..n {
+        if c > 0 {
+            let mut page = empty.clone();
+            page.id = prj.new_id();
+            page.name = format!("{}", c + 1);
+            prj.pages.push(page);
+        }
+        let symbols = [("pot_24", 20.0, String::new(), "+24V", ""), ("cb1", 60.0, format!("-F{c}"), "", "FUSE"), ("plcbox_do8", 140.0, format!("-A{c}"), "", "CARD"), ("valve", 220.0, format!("-Y{c}"), "", "VALVE")];
+        for (key, y, tag, label, part) in symbols {
+            let id = prj.new_id();
+            let pins = prj.symbol(key).unwrap().pins.iter().map(|x| x.label.to_string()).collect();
+            if !part.is_empty() {
+                prj.devices.entry(tag.clone()).or_default().parts.push(PartRef { number: part.into(), count: 1, ..Default::default() });
+            }
+            prj.pages[c].symbols.push(SymbolInst { id, sym: key.into(), pos: p(60.0, y), tag, label: label.into(), pins, ..Default::default() });
+        }
+        let at = |prj: &Project, s: usize, pin: &str| {
+            let s = &prj.pages[c].symbols[s];
+            prj.symbol(&s.sym).unwrap().pin_world(s.pins.iter().position(|x| x == pin).unwrap(), s.pos, s.rot, s.mirror)
+        };
+        for (a, b, cable) in [((0, ""), (1, "1"), false), ((1, "2"), (2, "L+"), true), ((2, "0"), (3, "A1"), false)] {
+            let mut w = Wire { id: prj.new_id(), a: at(&prj, a.0, a.1), b: at(&prj, b.0, b.1), ..Default::default() };
+            if cable {
+                w.set_cable(&format!("-W{c}"));
+                w.core = "1".into();
+            }
+            prj.pages[c].wires.push(w);
+        }
+        let id = prj.new_id();
+        prj.cables.push(Cable { id, tag: format!("-W{c}"), cores: "1 2".into(), cross_section: "1.5 mm²".into(), length: 5.0, ..Default::default() });
+    }
+    prj
+}
+
+#[test]
+fn the_work_grows_with_the_project_not_with_its_square() {
+    let steps = |n: usize| {
+        let prj = circuits(n);
+        let conns = crate::netlist::connections(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+        STEPS.with(|s| s.set(0));
+        let drops = cable_drops(&prj, &conns);
+        assert!(drops.len() == n && drops.iter().all(|d| d.current.is_some_and(|i| (i - 0.55).abs() < 0.001)), "{:?}", drops[0]);
+        STEPS.with(Cell::get)
+    };
+    let (few, many) = (steps(10), steps(80));
+    assert!(few > 0 && many <= 8 * few, "{few} steps for 10 circuits, {many} for 80");
+}

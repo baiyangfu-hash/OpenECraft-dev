@@ -69,7 +69,11 @@ eine Obergrenze ist – was Kontakte führen, was ein Netzgerät liefert –, wi
 addiert. Ein Gerät, das nur angibt, was seine
 Kontakte führen, oder eine Last ohne Angabe ihrer Stromaufnahme lässt kein Kabel
 durchfallen: Das Ergebnis ist *Nicht nachgewiesen*, ebenso wo die Zeichnung nicht zeigt, von
-welcher Seite ein Kabel gespeist wird.
+welcher Seite ein Kabel gespeist wird. Was eine SPS-Karte oder ein anderes Gerät an seinen
+übrigen Anschlüssen speist, wird zu seiner eigenen Stromaufnahme addiert; hat die Karte eine zweite
+Versorgung auf anderem Weg, ist das Kabel *Nicht nachgewiesen*. Netzgerät, Transformator und
+Umrichter zählen allein mit ihren Bemessungsdaten. Der Strom einer Spulenleistung wird bei der
+Spulenspannung angesetzt, sonst bei der des Stromkreises, nie bei der der Kontakte.
 
 **Ein Überlastrelais in den Wicklungen eines Stern-Dreieck-Motors**, zwischen Netzschütz und
 Motor, führt den Bemessungsstrom geteilt durch 1,73 und wird damit verglichen; eines vor den

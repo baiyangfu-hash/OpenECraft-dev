@@ -374,13 +374,15 @@ impl FeedSides {
 }
 
 /// The connection point is the live output of a power supply: the plus where the symbol has one only, the second one
-/// of a DC converter (`L+'`), the phase of an inverter. A supply that works both ways (`psu_bidir`) does not tell.
+/// of a DC converter (`L+'`), the phase of an inverter; or that of a frequency converter to its motor. A supply that works both ways (`psu_bidir`) does not tell.
 pub(crate) fn supply_output(prj: &Project, s: &SymbolInst, pin: usize) -> bool {
     let name = |i: usize| s.pins[i].trim();
     let plus = |i: usize| matches!(name(i), "L+" | "+" | "V+" | "24V" | "+24V");
-    let named = pin < s.pins.len() && (plus(pin) || matches!(name(pin), "L+'" | "L"));
-    if !named || kind_of(prj, s) != Some(FnKind::PowerSupply) {
-        return false;
+    let named = pin < s.pins.len() && (plus(pin) || matches!(name(pin), "L+'" | "L" | "U" | "V" | "W"));
+    match kind_of(prj, s).filter(|_| named) {
+        Some(FnKind::FrequencyConverter) => return matches!(name(pin), "U" | "V" | "W"),
+        Some(FnKind::PowerSupply) => {}
+        _ => return false,
     }
     let second = (0..s.pins.len()).any(|i| name(i) == "L+'");
     match crate::symbols::iec_equivalent(&s.sym).unwrap_or(&s.sym) {

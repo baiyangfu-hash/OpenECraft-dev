@@ -62,7 +62,11 @@ it is counted, passes the current on, is known to draw nothing (a surge arrester
 voltmeter) or is named as *Not verified*. A current that is only an upper limit – what contacts
 carry, what a power supply gives – is added too. A device that states only what its contacts carry, or a load that does not
 state what it draws, never fails a cable: the result is *Not verified*, and so it is where
-the drawing does not tell from which side a cable is fed.
+the drawing does not tell from which side a cable is fed. What a PLC card or another device
+feeds at its other connection points is added to its own consumption; where the card has a
+second supply over another way, the cable is *Not verified*. A power supply, a transformer and a
+converter count with their rating alone. The current of a coil power is taken at the voltage of
+the coil, else at that of its circuit, never at the one of the contacts.
 
 **An overload relay in the windings of a star-delta motor**, between the main contactor and
 the motor, carries the rated current divided by 1.73 and is compared with it; one ahead of
