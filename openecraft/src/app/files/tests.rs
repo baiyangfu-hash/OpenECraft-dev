@@ -1530,7 +1530,8 @@ fn changes_that_cannot_be_written_anywhere_are_told_as_such() {
     assert!(!shown(&mut app, "Changes not written"));
 }
 
-/// A job holds the files while the journal cannot be written: the message does not say that the files take the changes.
+/// A job holds the files while the journal cannot be written: the message does not say that the files take the changes, and
+/// nothing is told anew before a change waits.
 #[test]
 fn a_failed_journal_while_a_job_holds_the_files_is_told_as_such() {
     use openecraft_core::store::{journal, layout, ProjectFolder};
@@ -1546,24 +1547,47 @@ fn a_failed_journal_while_a_job_holds_the_files_is_told_as_such() {
     let (mut app, ctx) = app();
     app.file_loaded(&ctx, load(&manifest, Purpose::Project));
     app.finish_reading(&ctx);
-    let hold = app.session.hold_files().unwrap();
-    app.session.prj.test_edit().info.name = "Edited".into();
-    app.session.commit(true);
-    for _ in 0..1000 {
-        if app.session.journal_error().is_some() {
-            break;
+    let edit = |app: &mut App, name: &str| {
+        app.session.prj.test_edit().info.name = name.into();
+        app.session.commit(true);
+        for _ in 0..1000 {
+            if app.session.journal_error().is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
         }
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    }
-    assert!(app.session.journal_error().is_some() && app.session.dirty());
+        assert!(app.session.journal_error().is_some());
+    };
+    // How often the failure was told as `Waiting` and as `Journal` now.
+    let told = |app: &mut App, ctx: &egui::Context| {
+        app.messages.clear();
+        app.tell_session_notes(ctx);
+        [status_bar::Outage::Waiting, status_bar::Outage::Journal].map(|o| app.messages.iter().filter(|m| m.text == o.text()).count())
+    };
+    let hold = app.session.hold_files().unwrap();
+    edit(&mut app, "Edited");
+    assert!(app.session.dirty());
     assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
-    app.messages.clear();
-    app.tell_session_notes(&ctx);
-    let texts: Vec<&str> = app.messages.iter().map(|m| m.text.as_str()).collect();
-    assert_eq!(texts.iter().filter(|t| **t == status_bar::Outage::Waiting.text()).count(), 1, "{texts:?}");
-    assert!(!texts.contains(&status_bar::Outage::Journal.text()), "{texts:?}");
+    assert_eq!(told(&mut app, &ctx), [1, 0]);
     drop(hold);
     assert_ne!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    drop(app);
+    // The files took the changes, and that was told: a job without an edit is nothing to tell.
+    let (mut app, ctx) = self::app();
+    app.file_loaded(&ctx, load(&manifest, Purpose::Project));
+    app.finish_reading(&ctx);
+    edit(&mut app, "Edited again");
+    app.session.fold_now();
+    assert!(!app.session.dirty());
+    assert_eq!(told(&mut app, &ctx), [0, 1]);
+    let hold = app.session.hold_files().unwrap();
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Journal);
+    assert_eq!(told(&mut app, &ctx), [0, 0], "nothing waits");
+    edit(&mut app, "Edited during the job");
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    assert_eq!(told(&mut app, &ctx), [1, 0]);
+    assert_eq!(told(&mut app, &ctx), [0, 0], "once");
+    drop(hold);
     drop(app);
     let _ = std::fs::remove_dir_all(dir);
 }

@@ -268,7 +268,7 @@ impl App {
 pub(super) enum Outage {
     /// The files take them (`Session::journal_error`).
     Journal,
-    /// Nothing, while the files wait for an answer or a job (`Session::folds_wait`).
+    /// Nothing, while changes and the files wait for an answer or a job (`Session::folds_wait`).
     Waiting,
     /// Nothing; it is tried again (`Session::folder_failed`).
     Folder,
@@ -278,11 +278,15 @@ pub(super) enum Outage {
 
 impl Outage {
     pub(super) fn of(session: &crate::session::Session) -> Outage {
-        match (session.folder_lost(), session.folder_failed()) {
-            (true, _) => Outage::Browser,
-            (false, true) => Outage::Folder,
-            (false, false) if session.folds_wait() => Outage::Waiting,
-            (false, false) => Outage::Journal,
+        if session.folder_lost() {
+            Outage::Browser
+        } else if session.folds_wait() {
+            // Also after a write that failed: it is not tried again before the files may be written.
+            Outage::Waiting
+        } else if session.folder_failed() {
+            Outage::Folder
+        } else {
+            Outage::Journal
         }
     }
 

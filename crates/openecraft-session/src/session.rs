@@ -1759,7 +1759,12 @@ impl Session {
     /// journal does not have (a project restored with unsaved changes, a client number registered).
     /// Never while the session follows a host, which folds.
     fn unfolded(&self) -> bool {
-        self.stored.is_some() && !self.files_held() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && (self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some())
+        self.stored.is_some() && !self.files_held() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && self.files_lack()
+    }
+
+    /// The files of the folder lack something of the project, or the journal does.
+    fn files_lack(&self) -> bool {
+        self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some()
     }
 
     /// The history state the folder holds (or the file of the last Save), confirmed by its file system or not yet.
@@ -2043,16 +2048,21 @@ impl Session {
         }
     }
 
-    /// Nothing is written to the files of the folder for now, and no fold is due: the newest file format waits for the user's
+    /// Changes wait to be written to the files of the folder, and no fold is due: the newest file format waits for the user's
     /// answer, or a job or a merge of git holds the files.
     pub fn folds_wait(&self) -> bool {
+        self.files_wait() && self.files_lack()
+    }
+
+    /// [`Session::folds_wait`], also without a change that waits.
+    fn files_wait(&self) -> bool {
         self.stored.is_some() && self.guest.is_none() && !self.lost && (self.raise.held || self.files_held())
     }
 
     /// The journal cannot be written, and whether the files take the changes is not known yet: a fold is due or being
-    /// written. What it means for the user depends on that.
+    /// written, or the files wait and lack nothing so far. What it means for the user depends on that.
     pub fn journal_in_doubt(&self) -> bool {
-        !self.journal_told && self.journal_error().is_some() && !self.folder_failed() && (self.folding.is_some() || self.unfolded())
+        !self.journal_told && self.journal_error().is_some() && !self.folder_failed() && (self.folding.is_some() || self.unfolded() || (self.files_wait() && !self.files_lack()))
     }
 
     /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage, and not while it is

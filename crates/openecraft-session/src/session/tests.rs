@@ -7027,7 +7027,14 @@ fn a_failed_journal_is_told_while_the_files_wait() {
             blocked.set(Some(Block::Journal));
             rename_page(&mut s, 0, "Before");
             (0..2).for_each(|_| frame(&mut s, &clock, 60_000));
-            assert!(!s.dirty() && s.take_journal_error().is_some() && !s.folds_wait(), "the files took it");
+            assert!(!s.dirty() && s.journal_error().is_some());
+            // Nothing is unsaved: what the failure means is told with the first edit, or once the files wait no longer.
+            s.raise.held = true;
+            assert!(!s.folds_wait() && s.journal_in_doubt() && s.take_journal_error().is_none(), "not told, nothing waits");
+            s.raise.held = false;
+            assert!(!s.journal_in_doubt() && s.take_journal_error().is_some(), "the files took it");
+            s.raise.held = true;
+            assert!(!s.folds_wait() && s.take_journal_error().is_none(), "told, nothing waits");
         }
         blocked.set(Some(Block::ReadOnly));
         rename_page(&mut s, 1, "Waiting");
