@@ -260,6 +260,39 @@ fn field(prj: &Project, point: &Point, target: (usize, usize), name: &str) -> St
     }
 }
 
+/// The counter in a format of wire numbers, while the rest of it is read as a [`Format`].
+const COUNTER: char = '\u{1}';
+
+/// Reads the format of the wire numbers at PLC points: the placeholders of the point, at least one, and `{n}`.
+pub fn wire_format(text: &str) -> Result<Format, String> {
+    Format::parse(&text.replace("{n}", &COUNTER.to_string()), Numbered::Terminals)
+}
+
+/// The numbers the connections `units` at PLC inputs and outputs get by [`WireNumbering::plc_format`], by their index,
+/// with `{n}` still in place of the counter. `bridged` has the terminals joined. None without a format that can be read.
+pub fn wire_texts(prj: &Project, units: &[std::borrow::Cow<crate::netlist::Net>], bridged: &Netlist) -> HashMap<usize, String> {
+    let settings = &prj.wire_numbering;
+    let Some(format) = Some(&settings.plc_format).filter(|f| !f.trim().is_empty()).and_then(|f| wire_format(f).ok()) else { return HashMap::new() };
+    let points = crate::plc::points(prj, bridged);
+    let id_of = |pin: PinRef| (symbol(prj, pin).id, pin.pin);
+    // The first point by its address counts where several are on one connection.
+    let mut at: HashMap<(u64, usize), &Point> = HashMap::new();
+    let mut on: HashMap<usize, &Point> = HashMap::new();
+    for p in starting(prj, &points, &[], &[]) {
+        let pin = id_of(signal_pin(prj, p));
+        at.entry(pin).or_insert(p);
+        if let Some(net) = bridged.pin_net.get(&pin) {
+            on.entry(*net).or_insert(p);
+        }
+    }
+    let point_of = |net: &crate::netlist::Net| match settings.plc_net {
+        true => net.pins.first().and_then(|p| bridged.pin_net.get(&id_of(*p))).and_then(|n| on.get(n)),
+        false => net.pins.iter().find_map(|p| at.get(&id_of(*p))),
+    };
+    let text = |p: &Point| format.fill(&|name| field(prj, p, (p.page, p.sym), name)).replace(COUNTER, "{n}");
+    units.iter().enumerate().filter(|(_, u)| !u.fluid).filter_map(|(i, u)| Some((i, text(point_of(u)?)))).filter(|(_, t)| !t.is_empty()).collect()
+}
+
 /// Whether the numbering may rename the device of `s`: its main function is `s` (without one, `s` is the sensor or
 /// actuator itself, not a contact passed on the way), and it is no card, strip or plug and is not within another device.
 fn renamed_with(prj: &Project, s: &SymbolInst, input: bool) -> bool {

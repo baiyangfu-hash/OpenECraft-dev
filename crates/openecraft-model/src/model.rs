@@ -228,7 +228,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
 /// The bus systems have further kinds ([`devdesc::BusKind`], roadmap F10.3), which the builds before cannot read, and a
 /// station and a bus port network data ([`plc_hw::PortNet`]), which they would drop on a save. The
-/// project has schemes of the numbering with PLC data ([`plc_hw::numbering`], F10.11), which they would drop too.
+/// project has schemes of the numbering with PLC data ([`plc_hw::numbering`], F10.11) and a format of its own for the wire numbers at PLC points
+/// ([`WireNumbering::plc_format`]), which they would drop too.
 /// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
@@ -3593,6 +3594,13 @@ pub struct WireNumbering {
     /// Connections of potentials of these kinds get no number (e.g. PE).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skip_kinds: Vec<potentials::PotentialKind>,
+    /// Format of the connections at PLC inputs and outputs, whatever the scheme (roadmap F10.11): the placeholders
+    /// of the PLC point ([`plc_hw::numbering::FIELDS`]) and `{n}`; empty: they are numbered like all others.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub plc_format: String,
+    /// The format is also for the connections behind terminals, not only for the one at the PLC point.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub plc_net: bool,
 }
 
 fn one() -> u32 {
@@ -3605,7 +3613,7 @@ fn is_one(v: &u32) -> bool {
 
 impl Default for WireNumbering {
     fn default() -> Self {
-        WireNumbering { scheme: NumberScheme::Sequential, per: NumberPer::Connection, prefix: String::new(), start: 1, format: String::new(), digits: 0, step: 1, skip_kinds: Vec::new() }
+        WireNumbering { scheme: NumberScheme::Sequential, per: NumberPer::Connection, prefix: String::new(), start: 1, format: String::new(), digits: 0, step: 1, skip_kinds: Vec::new(), plc_format: String::new(), plc_net: false }
     }
 }
 
