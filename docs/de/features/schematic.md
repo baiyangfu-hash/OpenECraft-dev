@@ -584,6 +584,15 @@ Eigenschaften; ein Strich steht, wo ein Objekt die Eigenschaft nicht hat. Der Pf
 schreibt ihren ersten Wert in alle Zeilen, die die Eigenschaft haben, als ein Rückgängig-Schritt.
 Befehle: `list_property_table`, `set_properties` mit `objects`.
 
+*Kennzeichenspalte hinzufügen* teilt das Betriebsmittelkennzeichen auf: Funktion, Ort und die
+übrigen Strukturkennzeichen, das übergeordnete Betriebsmittel, Ziffern, Kennbuchstaben, Zähler und Unterzähler
+stehen je in einer eigenen Spalte. Eine Zelle benennt das Betriebsmittel oder das Kabel um; bei einer
+Funktion wechselt nur diese zum Betriebsmittel ihres neuen Kennzeichens, wie bei *Teile des
+Kennzeichens…*. Der Pfeil gibt allen Zeilen den Teil oder keiner, wenn eine ihn nicht haben kann: Ein
+Betriebsmittel geht so nie in einem anderen auf. Ein Doppelklick auf eine Überschrift benennt die
+Spalte; Namen und Spalten werden nicht gespeichert. Befehl: `set_tag_part`; `list_property_table` nimmt
+`tag.letters` und dergleichen.
+
 *Einfügen* macht aus den kopierten Betriebsmitteln neue mit den nächsten freien Kennzeichen.
 *Einfügen und Kennzeichen behalten* (`Umschalt+V`) lässt die Kennzeichen, wie sie sind: Die
 Funktionen gehören zum Betriebsmittel mit demselben Kennzeichen, eine weitere Hauptfunktion

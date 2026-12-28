@@ -296,6 +296,7 @@ Add row	Zeile hinzufügen	Ajouter une ligne	Añadir fila
 Add rule	Regel hinzufügen	Ajouter une règle	Añadir regla
 Add shield	Schirm hinzufügen	Ajouter un blindage	Añadir pantalla
 Add sort key	Sortierung hinzufügen	Ajouter un critère de tri	Añadir criterio de orden
+Add tag column	Kennzeichenspalte hinzufügen	Ajouter une colonne du repère	Añadir columna del identificador
 Add task area	Bereich der Sehaufgabe hinzufügen	Ajouter une zone de travail	Añadir área de tarea
 Add the facing cutout in {}	Gegenüberliegenden Ausschnitt in {} hinzufügen	Ajouter la découpe en face dans {}	Añadir el recorte enfrentado en {}
 Add the missing ones	Fehlende hinzufügen	Ajouter ceux qui manquent	Añadir los que faltan
@@ -1214,7 +1215,6 @@ Counted as 0 kg, no part: {}	Mit 0 kg gezählt, ohne Artikel: {}	Comptés pour 0
 Counted as 0 kg, no weight: {}	Mit 0 kg gezählt, ohne Gewicht: {}	Comptées pour 0 kg, sans poids : {}	Contadas como 0 kg, sin peso: {}
 Counted from the terminal strip	Aus der Klemmenleiste gezählt	Compté d'après le bornier	Contado a partir de la regleta
 Counted once per terminal of the strip	Einmal je Klemme der Leiste gezählt	Compté une fois par borne du bornier	Contado una vez por borne de la regleta
-Counter	Zähler	Compteur	Contador
 Counter potentials	Gegenpotenziale	Contre-potentiels	Contrapotenciales
 Counter-clockwise, about the middle of the cutout	Gegen den Uhrzeigersinn, um die Mitte des Ausschnitts	Dans le sens inverse des aiguilles d'une montre, autour du milieu de la découpe	En sentido antihorario, alrededor del centro del recorte
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
@@ -1424,7 +1424,6 @@ Designations with letters	Bezeichnungen mit Buchstaben	Désignations avec lettre
 Destination: each end shows the connection point at the other end	Ziel: jedes Ende zeigt den Anschluss am anderen Ende	Destination : chaque extrémité indique le point de connexion à l'autre extrémité	Destino: cada extremo muestra el punto de conexión del otro extremo
 Detach pages	Seiten lösen	Détacher les pages	Separar las páginas
 Device ID	Betriebsmittel-ID	ID de l'appareil	ID del dispositivo
-Device above	Übergeordnetes Betriebsmittel	Appareil supérieur	Dispositivo superior
 Device box with corners	Gerätebox mit Ecken	Boîte d'appareil à coins	Caja de dispositivo con esquinas
 Device box with corners: draw a device box with an outline of any shape, corner by corner	Gerätebox mit Ecken: eine Gerätebox mit einem Umriss beliebiger Form Ecke für Ecke zeichnen	Boîte d'appareil à coins : dessiner une boîte d'appareil au contour de forme quelconque, coin par coin	Caja de dispositivo con esquinas: dibujar una caja de dispositivo con un contorno de cualquier forma, esquina a esquina
 Device box: draw a box of any size as a device (power supply, measuring instrument, control module)	Gerätebox: einen Kasten beliebiger Größe als Betriebsmittel zeichnen (Netzteil, Messgerät, Steuerbaugruppe)	Boîte d'appareil : dessiner une boîte de taille quelconque comme appareil (alimentation, appareil de mesure, module de commande)	Caja de dispositivo: dibuja una caja de cualquier tamaño como dispositivo (fuente de alimentación, instrumento de medida, módulo de control)
@@ -1559,6 +1558,7 @@ Double door	Zweiflügelig	Porte double	Puerta doble
 Double-check the code {}.	Prüfen Sie den Code {} genau.	Vérifiez bien le code {}.	Compruebe bien el código {}.
 Double-click	Doppelklick	Double-clic	Doble clic
 Double-click on a device, a cable or a wire	Doppelklick auf ein Betriebsmittel, ein Kabel oder eine Leitung	Double-clic sur un appareil, un câble ou un fil	Doble clic en un dispositivo, un cable o un hilo
+Double-click to name the column	Doppelklick benennt die Spalte	Double-cliquez pour nommer la colonne	Haga doble clic para dar nombre a la columna
 Down	Unten	Bas	Abajo
 Down conductors	Ableitungen	Conducteurs de descente	Bajantes
 Download gh	gh herunterladen	Télécharger gh	Descargar gh
@@ -2588,7 +2588,6 @@ Let go	Freigeben	Libérer	Liberar
 Let it run	Laufen lassen	Le laisser s'exécuter	Dejar que se ejecute
 Lets 10 ms of the simulation pass while it is paused	Lässt 10 ms der Simulation vergehen, während sie pausiert	Laisse passer 10 ms de la simulation pendant qu'elle est en pause	Deja pasar 10 ms de la simulación mientras está en pausa
 Letter codes	Kennbuchstaben	Codes lettres	Códigos de letras
-Letters	Kennbuchstaben	Lettres	Letras
 Letters of the symbols	Buchstaben der Symbole	Lettres des symboles	Letras de los símbolos
 Letters of the symbols (not checked)	Buchstaben der Symbole (nicht geprüft)	Lettres des symboles (non vérifiées)	Letras de los símbolos (sin comprobar)
 Letters, digits, - and _	Buchstaben, Ziffern, - und _	Lettres, chiffres, - et _	Letras, dígitos, - y _
@@ -4875,7 +4874,6 @@ Structures, names, descriptions and tags as in the source again	Strukturen, Name
 Style	Stil	Style	Estilo
 Sub-pages	Unterseiten	Sous-pages	Subpáginas
 Sub-segment	Untersegment	Sous-segment	Subsegmento
-Subcounter	Unterzähler	Sous-compteur	Subcontador
 Subdevice	Untergerät	Sous-appareil	Subdispositivo
 Subdevice {}	Untergerät {}	Sous-appareil {}	Subdispositivo {}
 Subdevices	Untergeräte	Sous-appareils	Subdispositivos
@@ -4952,6 +4950,7 @@ Tag field	Kennzeichenfeld	Champ de repère	Campo de designación
 Tag new devices by format	Neue Betriebsmittel nach Format kennzeichnen	Repérer les nouveaux appareils selon un format	Designar los nuevos dispositivos según un formato
 Tag of the device that comes first, e.g. -X1 or -XPE*; empty: the one with the shortest wires	Kennzeichen des Betriebsmittels, das zuerst kommt, z. B. -X1 oder -XPE*; leer: das mit den kürzesten Leitungen	Repère de l'appareil qui vient en premier, p. ex. -X1 ou -XPE* ; vide : celui aux fils les plus courts	Identificador del aparato que va primero, p. ej. -X1 o -XPE*; vacío: el de los hilos más cortos
 Tag placed by hand	Kennzeichen von Hand platziert	Repère placé manuellement	Identificación colocada a mano
+Tag: {}	Kennzeichen: {}	Repère : {}	Identificador: {}
 Tags shown as	BMK anzeigen als	Repères affichés	Identificadores mostrados como
 Take	Übernehmen	Reprendre	Tomar
 Take a side for each conflict and finish the merge, or take it back. Until then your edits are kept and not written to the files	Wählen Sie für jeden Konflikt eine Seite, und schließen Sie den Merge ab, oder nehmen Sie ihn zurück. Bis dahin werden Ihre Änderungen aufbewahrt und nicht in die Dateien geschrieben	Choisissez un côté pour chaque conflit et terminez la fusion, ou annulez-la. D'ici là, vos modifications sont gardées et ne sont pas écrites dans les fichiers	Elija un lado para cada conflicto y termine la fusión, o deshágala. Hasta entonces sus cambios se conservan y no se escriben en los archivos

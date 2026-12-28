@@ -578,6 +578,14 @@ que un objeto no tiene la propiedad. La flecha de una columna escribe su primer 
 las filas que tienen la propiedad, como un paso de deshacer. Comandos: `list_property_table`,
 `set_properties` con `objects`.
 
+*Añadir columna del identificador* divide el identificador del dispositivo: la función, la ubicación y
+los demás identificadores, el dispositivo superior, las cifras, las letras, el contador y el
+subcontador, cada uno en su columna. Una celda cambia el nombre del dispositivo o del cable; en una
+función, solo esta pasa al dispositivo de su nuevo identificador, como con *Partes del
+identificador…*. La flecha da la parte a todas las filas, o a ninguna si una no puede tenerla: un
+dispositivo nunca se une así a otro. Un doble clic en un encabezado da nombre a la columna; los nombres
+y las columnas no se guardan. Comando: `set_tag_part`; `list_property_table` admite `tag.letters` y las demás.
+
 *Pegar* convierte los dispositivos copiados en nuevos con los siguientes identificadores
 libres. *Pegar conservando los identificadores* (`Shift+V`) los deja como están: las funciones
 se unen al dispositivo del mismo identificador, una función principal más como función
