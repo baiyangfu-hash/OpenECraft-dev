@@ -5,7 +5,6 @@
 use super::wire_connections;
 use crate::netlist::{chained_pins, connection_key, order, Connection, Net, Netlist, PinRef};
 use crate::model::wiring_rules::{Shape, WiringRule};
-use crate::model::potentials::PotentialKind;
 use crate::model::Project;
 use crate::issue::{Issue, Severity};
 use openecraft_i18n::tr_const;
@@ -60,7 +59,7 @@ pub fn shorter(prj: &Project, open: &Netlist, conns: &[Connection], wires: Optio
             continue;
         }
         let own: Vec<&Connection> = conns.iter().filter(|c| points.contains(&c.a) && points.contains(&c.b)).collect();
-        let rule = rule_of(prj, net, own.first().map_or("", |c| c.potential.as_str()));
+        let rule = order::rule_of(prj, net, own.first().map_or("", |c| c.potential.as_str()));
         let left = if order::drawn(prj, open, net) {
             Some(tr_const!("its targets are drawn"))
         } else if rule.is_some_and(|(_, r)| r.shape == Shape::Drawn) {
@@ -102,7 +101,7 @@ pub fn unordered(prj: &Project, open: &Netlist, conns: &[Connection]) -> Vec<Iss
         let at = *net.wires.first()?;
         let points = chained_pins(prj, net);
         let (potential, free) = *on.get(&at)?;
-        let (i, rule) = rule_of(prj, net, potential).filter(|_| free)?;
+        let (i, rule) = order::rule_of(prj, net, potential).filter(|_| free)?;
         if points.len() < 3 || rule.shape == Shape::Drawn || order::point_of(prj, &index, net).is_some() || order::drawn(prj, open, net) {
             return None;
         }
@@ -114,21 +113,6 @@ pub fn unordered(prj: &Project, open: &Netlist, conns: &[Connection]) -> Vec<Iss
         let lost = symbols().find(|s| items.locate(prj, s).is_none()).filter(|_| rule.shape == Shape::Chain || !named)?;
         Some(crate::issue!(Severity::Warning, Some(at), "Net {} is not wired by rule {}: {} is not placed in the panel layout", net.name, i + 1, lost.tag))
     }).collect()
-}
-
-/// The first rule of the project for `net` with its place in the list; `potential`: that of its connections.
-pub fn rule_of<'a>(prj: &'a Project, net: &Net, potential: &str) -> Option<(usize, &'a WiringRule)> {
-    let rules = &prj.wire_settings.wiring_rules.0;
-    if rules.is_empty() {
-        return None;
-    }
-    let name = if potential.is_empty() { net.name.as_str() } else { potential };
-    let kind = match prj.potential(name) {
-        Some(d) => d.kind,
-        None if crate::potentials::is_protective(prj, name) => PotentialKind::Pe,
-        None => PotentialKind::Other,
-    };
-    rules.iter().enumerate().find(|(_, r)| r.is_for(name, kind))
 }
 
 /// The lengths of the wires between each two of `points`, wired like `like`; none where not every device is placed.
