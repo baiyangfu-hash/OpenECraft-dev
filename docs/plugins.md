@@ -1073,6 +1073,8 @@ PLC points and drives (F10.1): `set_plc_point` sets the function definition grou
 
 PLC channels (F10.2): `set_plc_point` also sets the channel designation of a point (`channel`, the property `plc.channel_designation`), its signal type (`signal_type`: `DI`, `DO`, `AI`, `AO`, `F-DI`, `F-DO`, or two of them such as `DI/DO` for a multi-function point, `plc.signal_type`), its signal range (`signal_range`, `plc.signal_range`) and its data type (`data_type`, `plc.data_type`). A point without its own value shows that of the point its card keeps with its designation, then that of the function template of the card's part it fills: a template has the optional fields `channel`, `signal_type`, `signal_range` and `data_type`. `get_plc_points` gives `signal_type`, `signal_range` and `placed`; a point of two functions has the kind of both (`DI/DO`), and its direction and address stay those of its symbol. `set_plc_card_point` keeps a point on a card without a placed symbol (`card`, `designation` unique on the card, channel data, `address`, `symbolic`, `comment`; `remove`): `get_plc_points` lists it with `placed: false` and the unplaced functions offer it until a point of the card with its designation is placed. The open PLC functions of the part of a card without a device description are offered there too, with their channel and signal range.
 
+PLC addresses (F10.4): `address_station` addresses the cards of a `station` one after the other in the order of their racks, inputs and outputs apart; with `remote` the remote stations of the controller follow by device number. `input_start`, `output_start`, `analog_input_start` and `analog_output_start` give the first bytes: without them the run begins at the first byte the cards have now, and analog cards run on with the others on an even byte. A point with `set_plc_point not_addressed` (the property `plc.not_addressed`) keeps its address, which no other point of its card gets. The answer has the start bytes of the `cards` and the changed `points` with their old and new address, the number of points `kept` and the `conflicts`: areas shared with another card of the address space and addresses used twice. `dry_run` changes nothing; a run with conflicts is refused.
+
 Address areas (`areas` of a module in `get_plc_hardware`, as `I0:16`: inputs or outputs, start byte, size in bits) are derived from the start bytes and the description of a card. `set_plc_card` takes `areas` to store them, which sets the start bytes too; a new start byte moves stored areas with it, and an empty text goes back to the derived ones. `plc_hardware` reports two cards of one address space whose areas share a bit. `terminal_strips_and_plc` reports a symbolic address used by more than one point of an address space, without regard to case.
 
 A drive, valve terminal or converter on a bus that is no station has bus ports of its own (`bus_ports` in `get_plc_hardware`: device, port, kind, network, address). `set_bus_port` creates or changes one, `remove_bus_port` removes it with its connections. `connect_ports` and `disconnect_port` take a port as `station:port` or `device:port`; a port without bus system joins the one of its connection. `plc_hardware` checks these devices like stations: an address used twice, a device that is not connected, a port of another kind of bus. AutomationML files contain stations only.
@@ -1126,6 +1128,14 @@ accessory rows of it, unless the setting `project.skip_required_accessories` is 
 lists them as `accessories`; `add_accessories` adds those a device still lacks; the check
 `required_accessories` reports a part without one. `replace_part` and `replace_device_part`
 add those of the new part in the same way.
+
+`select_part` and `assign_part` of a base part take its variant whose `variant_rule` holds at the
+device (roadmap 4.4); `part` of the answer of `select_part` is the part taken. `select_variants` follows the rules
+again for one `tag` or every device and lists `changed` (`tag`, `old`, `part`) and `problems`.
+`set_part_data` sets the `description` and `note` of a part of the project per `language`, its `price` and
+`price_unit` per `currency` and its `variant_rule`. The part data has them as `descriptions`, `notes`
+(by language code) and `prices` (by currency, each `price` and `price_unit`) beside `description`, `note` and
+`price`; the setting `project.part_currency` chooses the currency reports and exports show.
 
 `place_part` and `assign_part` add the required accessories of a part the device did not have, and
 list the ones added in `accessories` and those still to choose in `offered_accessories` (so does
@@ -1632,7 +1642,7 @@ The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`,
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
 project folder writes as files of `library/`), each with `standard` (`general`, or the
 standard of the project that holds it), `kind`, `key`, `id` and `hash`.
-`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `panel_label_scheme`; another name is an error that
+`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`; another name is an error that
 lists these.
 
 `pin_library_revision` (`kind`, `key`; `unpin` takes it back) pins a library item at the

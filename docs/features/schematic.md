@@ -336,6 +336,10 @@ order by hand it is the schematic order (*Schematic order* returns to it); a poi
 ones. *Names* beside the name offers the names in use, those without a counterpart first. Commands:
 `list_interruption_points`, `sort_interruption_points`.
 
+The pane *Interruption points* (*Connections › Navigators*) lists all names with their points in order: what each refers to, the points without
+a counterpart (also those names alone), and the same moves up and down. The button beside a name places one more point of it with the next
+click on the page.
+
 *Source of the star* in the same place (property `function.interruption_star`, command `set_properties`) makes one name a
 star in every mode: its source refers to all other points of the name and they refer to it, and the other names go on as
 the project sets. With several sources each of the other points refers to all of them.
