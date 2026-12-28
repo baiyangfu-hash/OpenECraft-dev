@@ -9,6 +9,7 @@ use crate::symlib::Symbols;
 use crate::symbols::Func;
 use crate::model::*;
 use openecraft_i18n::{tr, tr_fmt};
+use std::borrow::Cow;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap, HashSet};
 
@@ -366,13 +367,10 @@ pub fn autoconnect_junction(symbols: &Symbols, page: &Page, j: &Junction) -> Vec
 pub fn orient_junction(symbols: &Symbols, page: &Page, j: Junction, connect: bool) -> Junction {
     let Some(have) = crate::netlist::junctions::arms(page, j.pos) else { return j };
     // The symbol it replaces does not connect any more.
-    let without;
-    let page = if page.junctions.iter().any(|o| o.id != j.id && o.pos.same(j.pos)) {
-        without = Page { junctions: page.junctions.iter().filter(|o| !o.pos.same(j.pos)).cloned().collect(), ..page.clone() };
-        &without
-    } else {
-        page
-    };
+    let mut page = Cow::Borrowed(page);
+    if page.junctions.iter().any(|o| o.id != j.id && o.pos.same(j.pos)) {
+        page.to_mut().junctions.retain(|o| !o.pos.same(j.pos));
+    }
     let mut turns = vec![j.clone()];
     for _ in 0..3 {
         let mut c = turns.last().cloned().unwrap_or_default();
@@ -384,7 +382,7 @@ pub fn orient_junction(symbols: &Symbols, page: &Page, j: Junction, connect: boo
         }
         turns.push(c);
     }
-    let mut trial = page.clone();
+    let mut trial = page.into_owned();
     trial.junctions.push(Junction { id: u64::MAX, ..j.clone() });
     let mut best: Option<(usize, Junction)> = None;
     for c in turns.into_iter().filter(|c| have.iter().all(|d| c.arms().contains(d))) {
