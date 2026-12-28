@@ -94,7 +94,7 @@ fn a_full_port_gives_up_what_is_not_drawn_and_keeps_what_is() {
     assert!([&prj.plc.connections[0].a, &prj.plc.connections[0].b].contains(&&b));
     // The two cables of a line on a port of a line bus.
     for p in &mut prj.plc.ports {
-        p.kind = BusKind::Profibus;
+        p.kind = BusKind::ProfibusDp;
     }
     let both = [drawn[0].clone(), DrawnLink { a: b, b: c, cable: String::new(), at: drawn[0].at }];
     assert_eq!(connect_drawn(&mut prj, &both).unwrap().1.len(), 0);

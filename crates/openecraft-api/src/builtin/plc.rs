@@ -1257,10 +1257,10 @@ fn create_bus_cables(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
 /// The bus connections the lines between ports draw (F10.3).
 fn connect_drawn_ports(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
     let prj = ctx.project();
-    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let links = plc::bus::drawn_links(prj, &openecraft_core::netlist::connections(prj, &nl, &open));
+    let (nl, open) = (openecraft_core::netlist::Netlist::build(prj, true), openecraft_core::netlist::Netlist::build(prj, false));
+    let links = openecraft_core::plc::bus::drawn_links(prj, &openecraft_core::netlist::connections(prj, &nl, &open));
     ctx.edit(|prj| {
-        let (made, refused) = plc::bus::connect_drawn(prj, &links)?;
+        let (made, refused) = openecraft_core::plc::bus::connect_drawn(prj, &links)?;
         let mut v = hardware_json(prj);
         v["connected"] = made.iter().map(|l| json!({ "a": prj.plc.port_text(&l.a), "b": prj.plc.port_text(&l.b), "cable": l.cable })).collect();
         v["not_connected"] = refused.iter().map(|i| i.message()).collect();
