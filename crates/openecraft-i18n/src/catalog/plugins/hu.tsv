@@ -1803,3 +1803,6 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {}: part {} is discontinued, successor {}	{}: a(z) {} alkatrész megszűnt, utódja: {}
 {}: the program to run is missing	{}: hiányzik a futtatandó program
 {}: {} is too large	{}: a(z) {} túl nagy
+Give a macro or the name of one the project has	Adjon meg egy makrót vagy a projekt egyik makrójának nevét
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	Natív makró JSON-ként, vagy makrókönyvtár (JSON) a névvel megadott makróval; nélküle a projekt ilyen nevű makrója
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	A könyvtár makrója (alapértelmezés: egyetlen makrója) vagy a projekté; a projekt szabványaiban ilyen néven szereplő makró az első

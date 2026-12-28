@@ -40,7 +40,7 @@ impl App {
                 self.editor.place_mirror = false;
             }
             Entry::Macro(n) => {
-                let Some(m) = self.macro_lib.get(n).cloned() else { return };
+                let Some(m) = openecraft_core::macros::find(&self.session.prj, &self.macro_lib, n).cloned() else { return };
                 let values = Default::default();
                 let page = self.session.page;
                 match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values))) {

@@ -173,7 +173,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 }
                                 ui.label(tr_fmt!("Page {}: {}", page, name));
                                 let label = ui.colored_label(color, state);
-                                let kept = macros::kept(&session.prj, name).zip(lib.get(name)).filter(|(kept, m)| *st == macro_boxes::State::Outdated && kept != m);
+                                let kept = macros::kept(&session.prj, name).zip(macros::find(&session.prj, lib, name)).filter(|(kept, m)| *st == macro_boxes::State::Outdated && kept != m);
                                 if let Some((kept, m)) = kept {
                                     label.on_hover_ui(|ui| {
                                         // A tooltip does not scroll.
@@ -203,7 +203,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 egui::ScrollArea::vertical().id_salt("macrolist").auto_shrink([false, false]).show(ui, |ui| {
                     // The tree of the Insert center: category levels split at " / ", the same search.
                     let search = crate::insert_center::InsertCenter { query: st.macro_filter.clone(), ..Default::default() };
-                    let tree = st.macro_tree.macros(lib, &search);
+                    let tree = st.macro_tree.macros(&lib.macros.iter().collect::<Vec<_>>(), &search);
                     let searching = !search.query.trim().is_empty();
                     let mut pick = None;
                     for node in &tree.children {
@@ -279,6 +279,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                             ui.weak(tr("Save a selection under this name with another variant to add one."));
                         }
                     });
+                    if let Some(standard) = session.prj.shadowed(macros::LIBRARY_KIND, &m.name) {
+                        ui.label(tr_fmt!("The standard {} has a macro of this name: that one is inserted.", standard));
+                    }
                     ui.weak(shown.summary());
                     out.take = representations::card(ui, m, source).map(|key| (i, key));
                 });

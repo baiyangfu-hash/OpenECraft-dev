@@ -3015,3 +3015,5 @@ yellow	黄色
 {}{} has to be reworked: {}	{}{} 需要返工：{}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} 偏离其位置 {} mm（公差 {} mm）
 ~ length assumed: no wire of the connector has a length	~ 假定长度：该连接器的导线均无长度
+Macro {} comes from standard {}, further down the list than {}	宏 {} 来自标准 {}，在列表中位于 {} 之后
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	宏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表

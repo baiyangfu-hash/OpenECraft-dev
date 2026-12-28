@@ -245,4 +245,15 @@ fn a_macro_with_parameters_is_armed_with_the_values_of_the_list_or_refused() {
     app.eng.macro_values.insert("outlets".into(), "3".into());
     app.insert_listed_macro(&ctx, 0);
     assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "inst_socket_outlet?outlets=3&usb=true");
+    // The standards of the project have one of this name: the preview and the box are of that one.
+    let mut acme = app.macro_lib.macros[0].clone();
+    acme.combinations[1].part = "SO-A".into();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.standards.order = vec!["acme".into()];
+    prj.standards.libraries.entry("acme".into()).or_default().component_class.push(acme.clone().into());
+    app.replace_project(prj, None);
+    app.eng.macro_values.insert("outlets".into(), "3".into());
+    app.insert_listed_macro(&ctx, 0);
+    assert_eq!(app.editor.insert_macro.as_ref().unwrap().0.combinations, acme.combinations);
+    assert_eq!(app.editor.insert.as_ref().unwrap().devices["-X90"].parts[0].number, "SO-A");
 }

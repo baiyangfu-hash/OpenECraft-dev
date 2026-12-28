@@ -377,7 +377,8 @@ pub fn kept_boxes(prj: &Project, lib: &MacroLibrary, name: Option<&str>, limits:
         ids.insert(b.id);
         told.get_or_insert_with(|| (0, why.to_string())).0 += 1;
     }
-    let newer = |k: &crate::macros::Macro| name.is_none_or(|n| k.name == n) && lib.get(&k.name).is_some_and(|m| m != k);
+    // One the standards of the project decide on is not taken from the library.
+    let newer = |k: &crate::macros::Macro| name.is_none_or(|n| k.name == n) && crate::macros::of_standards(prj, &k.name).is_none() && lib.get(&k.name).is_some_and(|m| m != k);
     if limits.iter().any(|l| l.macros().is_some()) && prj.component_classes.iter().any(|k| newer(k)) {
         ids.insert(PROJECT);
     }

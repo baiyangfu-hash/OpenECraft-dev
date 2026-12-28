@@ -1804,3 +1804,6 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {}: part {} is discontinued, successor {}	{}: artikel {} is niet meer leverbaar, opvolger {}
 {}: the program to run is missing	{}: het uit te voeren programma ontbreekt
 {}: {} is too large	{}: {} is te groot
+Give a macro or the name of one the project has	Geef een macro of de naam van een macro van het project op
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	Native macro als JSON, of een macrobibliotheek (JSON) met de macro opgegeven op naam; zonder opgave de macro die het project onder die naam heeft
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	Macro van de bibliotheek (standaard: de enige macro) of van het project; een macro die de normen van het project onder deze naam hebben, gaat voor

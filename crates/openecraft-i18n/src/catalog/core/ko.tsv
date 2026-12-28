@@ -3025,3 +3025,5 @@ yellow	노랑
 {}{} has to be reworked: {}	{}{}을(를) 재작업해야 합니다: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{}이(가) 위치에서 {} mm 벗어났습니다(허용 오차 {} mm)
 ~ length assumed: no wire of the connector has a length	~ 길이 가정됨: 커넥터의 어떤 전선에도 길이가 없습니다
+Macro {} comes from standard {}, further down the list than {}	매크로 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	매크로 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오

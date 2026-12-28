@@ -2888,3 +2888,6 @@ z of the foot of the rod in the floor plan of the building, mm	Tangon jalan z ra
 {}: part {} is discontinued, successor {}	{}: osa {} on poistunut valikoimasta, seuraaja {}
 {}: the program to run is missing	{}: suoritettava ohjelma puuttuu
 {}: {} is too large	{}: {} on liian suuri
+Give a macro or the name of one the project has	Anna makro tai projektin makron nimi
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	Natiivi makro JSON-muodossa tai makrokirjasto (JSON), jossa makro annetaan nimellä; ilman sitä projektin samanniminen makro
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	Kirjaston makro (oletus: sen ainoa makro) tai projektin makro; projektin standardien samanniminen makro on etusijalla

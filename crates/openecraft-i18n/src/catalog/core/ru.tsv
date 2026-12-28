@@ -3169,3 +3169,5 @@ yellow	жёлтый
 {}{} has to be reworked: {}	{}{} требует доработки: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} смещён на {} мм от своего положения (допуск {} мм)
 ~ length assumed: no wire of the connector has a length	~ длина принята условно: ни у одного провода разъёма нет длины
+Macro {} comes from standard {}, further down the list than {}	Макрос {} взят из стандарта {}, ниже по списку, чем {}
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Макрос {} взят из стандарта {}: чтобы изменить макрос проекта, удалите его из стандарта или уберите стандарт из списка

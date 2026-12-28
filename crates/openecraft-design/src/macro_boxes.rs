@@ -35,9 +35,13 @@ fn source(m: &Macro) -> u64 {
     hash(&serde_json::to_string(&whole).unwrap_or_default())
 }
 
-/// The macro of a box from the library, else the one the project keeps (its variant and representation type if it has them).
+/// The macro of a box as every insertion by name finds it ([`crate::macros::find`]), as the box has it ([`as_placed`]).
 fn library_macro(prj: &Project, lib: &MacroLibrary, b: &MacroBox) -> Option<Macro> {
-    let m = lib.get(&b.name).or_else(|| crate::macros::kept(prj, &b.name))?;
+    as_placed(crate::macros::find(prj, lib, &b.name)?, b)
+}
+
+/// `m` in the variant and representation type of the box `b`, if it has them.
+fn as_placed(m: &Macro, b: &MacroBox) -> Option<Macro> {
     let m = if b.variant.is_empty() { m.clone() } else { m.with_variant(&b.variant)? };
     if b.representation.is_empty() { Some(m) } else { m.as_representation(&b.representation) }
 }
@@ -118,13 +122,13 @@ pub fn all(prj: &Project) -> Vec<(usize, &MacroBox)> {
     prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.macro_boxes.iter().map(move |b| (i, b))).collect()
 }
 
-/// State of a box against the library, and against the macro the project keeps where the library has none.
+/// State of a box against the macro its name stands for now ([`crate::macros::find`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
     Current,
-    /// The macro changed in the library.
+    /// The macro changed in the library, or its name stands for that of another standard now.
     Outdated,
-    /// The macro is neither in the library nor kept in the project.
+    /// The macro is neither in a standard of the project, nor in the library, nor kept in the project.
     Missing,
 }
 
@@ -209,7 +213,9 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
     if held.contains(&PROJECT) {
         return res;
     }
-    for m in lib.macros.iter().filter(|m| name.is_none_or(|n| m.name == n) && crate::macros::kept(prj, &m.name).is_some()).collect::<Vec<_>>() {
+    // Not in place of one its standards decide on.
+    let taken = |m: &&Macro| name.is_none_or(|n| m.name == n) && crate::macros::kept(prj, &m.name).is_some() && crate::macros::of_standards(prj, &m.name).is_none();
+    for m in lib.macros.iter().filter(taken).collect::<Vec<_>>() {
         if all(prj).iter().all(|(_, b)| b.name != m.name || state(prj, lib, b) == State::Current) {
             crate::macros::keep(prj, m);
         }
@@ -304,7 +310,7 @@ fn update_box(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro, held: &BTre
     }
     if m.is_class() {
         crate::macros::keep(prj, m);
-    } else {
+    } else if crate::macros::of_standards(prj, &m.name).is_none() {
         prj.component_classes.retain(|k| k.name != m.name);
     }
     Ok(())
@@ -313,9 +319,11 @@ fn update_box(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro, held: &BTre
 /// Saves the items of a box back into the library as the box's macro (its variant, for a macro
 /// with parameters the one its values choose, or its further representation type, if it has one);
 /// the other variants and types and the parameters stay. Placeholder values of the box are not
-/// turned back into placeholders.
+/// turned back into placeholders. Refused for a macro of another standard than General, which the library would not
+/// reach.
 pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut MacroLibrary) -> Result<(), String> {
     let b = prj.pages[page_i].macro_boxes.iter().find(|b| b.id == id).cloned().ok_or_else(|| openecraft_i18n::tr("Unknown macro box").to_string())?;
+    prj.refuse_shadowed(crate::macros::LIBRARY_KIND, &b.name)?;
     let items = live_items(&prj.pages[page_i], &b);
     if items.is_empty() {
         return Err(openecraft_i18n::tr("The macro box has no items left").into());
@@ -360,7 +368,7 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     } else {
         lib.upsert_variant(m, &variant);
     }
-    let saved = library_macro(prj, lib, &b);
+    let saved = lib.get(&b.name).and_then(|m| as_placed(m, &b));
     let source = saved.as_ref().map_or(0, source);
     if let Some(m) = saved {
         crate::macros::keep(prj, &m);

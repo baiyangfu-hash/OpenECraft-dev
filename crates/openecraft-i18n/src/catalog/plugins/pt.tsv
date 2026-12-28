@@ -1804,3 +1804,6 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {}: part {} is discontinued, successor {}	{}: a peça {} foi descontinuada, sucessora {}
 {}: the program to run is missing	{}: o programa a executar está ausente
 {}: {} is too large	{}: {} é grande demais
+Give a macro or the name of one the project has	Indique uma macro ou o nome de uma macro do projeto
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	Macro nativa em JSON, ou uma biblioteca de macros (JSON) com a macro indicada pelo nome; sem ela, a macro que o projeto tem com esse nome
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	Macro da biblioteca (padrão: sua única macro) ou do projeto; a que as normas do projeto têm com este nome vem primeiro

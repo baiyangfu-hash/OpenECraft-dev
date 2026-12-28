@@ -1807,3 +1807,6 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {}: part {} is discontinued, successor {}	{}: artykuł {} jest wycofany, następca {}
 {}: the program to run is missing	{}: brak programu do uruchomienia
 {}: {} is too large	{}: {} jest za duże
+Give a macro or the name of one the project has	Podaj makro lub nazwę makra projektu
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	Natywne makro w formacie JSON lub biblioteka makr (JSON) z makrem wskazanym nazwą; bez niego makro, które projekt ma pod tą nazwą
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	Makro z biblioteki (domyślnie: jej jedyne makro) lub projektu; makro o tej nazwie z norm projektu ma pierwszeństwo

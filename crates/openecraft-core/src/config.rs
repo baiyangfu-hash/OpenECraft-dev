@@ -4,7 +4,7 @@
 //! so the project follows the options; option values fill `{OPTION}` placeholders.
 
 use openecraft_i18n::{tr, tr_fmt};
-use crate::macros::{MacroKind, MacroLibrary};
+use crate::macros::{find, MacroKind, MacroLibrary};
 use crate::model::*;
 use std::collections::BTreeMap;
 pub use crate::model::config::{ConfigOption, Configuration, Rule};
@@ -36,11 +36,12 @@ pub struct Generated {
 
 /// Problems of the rules (unknown macro, variant or option, window macros): one
 /// message per rule, numbered from 1.
-pub fn problems(cfg: &Configuration, lib: &MacroLibrary) -> Vec<String> {
+pub fn problems(prj: &Project, lib: &MacroLibrary) -> Vec<String> {
+    let cfg = &prj.configuration;
     let mut v = Vec::new();
     for (i, r) in cfg.rules.iter().enumerate() {
         let n = i + 1;
-        match lib.get(&r.macro_name) {
+        match find(prj, lib, &r.macro_name) {
             None => v.push(tr_fmt!("Rule {}: no macro {}", n, r.macro_name)),
             Some(m) if m.kind != MacroKind::Page => v.push(tr_fmt!("Rule {}: {} is no page macro", n, r.macro_name)),
             Some(m) if m.with_variant(&r.variant).is_none() => v.push(tr_fmt!("Rule {}: {} has no variant {}", n, r.macro_name, r.variant)),
@@ -61,7 +62,7 @@ pub fn problems(cfg: &Configuration, lib: &MacroLibrary) -> Vec<String> {
 /// problem or a generated page is released.
 pub fn generate(prj: &mut Project, lib: &MacroLibrary) -> Result<Generated, String> {
     let cfg = prj.configuration.clone();
-    if let Some(p) = problems(&cfg, lib).into_iter().next() {
+    if let Some(p) = problems(prj, lib).into_iter().next() {
         return Err(p);
     }
     if let Some(pg) = prj.pages.iter().find(|p| p.generated && p.locked) {
@@ -82,7 +83,7 @@ pub fn generate(prj: &mut Project, lib: &MacroLibrary) -> Result<Generated, Stri
         if !cfg.holds(&r.condition)? {
             continue;
         }
-        let m = lib.get(&r.macro_name).and_then(|m| m.with_variant(&r.variant)).ok_or_else(|| tr("Unknown macro").to_string())?;
+        let m = find(prj, lib, &r.macro_name).and_then(|m| m.with_variant(&r.variant)).ok_or_else(|| tr("Unknown macro").to_string())?;
         let mut values = options.clone();
         for (k, v) in parse_values(&r.values) {
             values.insert(k, fill(&v, &options));

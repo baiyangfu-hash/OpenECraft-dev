@@ -52,10 +52,12 @@ impl App {
         }
     }
 
-    /// Inserts the macro `i` of the library with the values typed in the list; the question about its property
-    /// definitions keeps them.
+    /// Inserts the macro `i` of the library, or the one the standards of the project have under its name, with the
+    /// values typed in the list; the question about its property definitions keeps them.
     fn insert_listed_macro(&mut self, ctx: &egui::Context, i: usize) {
-        let m = self.macro_lib.macros[i].with_variant(&self.eng.macro_variant).unwrap_or_else(|| self.macro_lib.macros[i].clone());
+        let listed = &self.macro_lib.macros[i];
+        let m = macros::find(&self.session.prj, &self.macro_lib, &listed.name).unwrap_or(listed);
+        let m = m.with_variant(&self.eng.macro_variant).unwrap_or_else(|| m.clone());
         let page = self.session.page;
         match insert_center_step(&mut self.session, InsertStep::Macro(page, m.clone(), self.eng.macro_values.clone())) {
             Ok(Done::Missing(missing)) => self.eng.accepting = Some((m, missing)),

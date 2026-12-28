@@ -1781,3 +1781,6 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {}: part {} is discontinued, successor {}	{}：部件 {} 已停产，后续产品 {}
 {}: the program to run is missing	{}：缺少要运行的程序
 {}: {} is too large	{}：{} 过大
+Give a macro or the name of one the project has	请给出宏，或项目中某个宏的名称
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	原生宏 JSON，或按名称指定宏的宏库（JSON）；不给出时使用项目中该名称的宏
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	库中的宏（默认：库中仅有的宏）或项目的宏；项目标准中有该名称的宏时优先使用

@@ -7,6 +7,7 @@
 use openecraft_core::{
     item_number::ItemNumber,
     item_schemes::Node,
+    macros::Macro,
     model::{natural_cmp, Project},
     parts::PartsDb,
     symbols::SymbolRef,
@@ -64,16 +65,16 @@ struct MacroKey {
 }
 
 impl MacroKey {
-    fn of(lib: &openecraft_core::macros::MacroLibrary, center: &InsertCenter) -> MacroKey {
-        MacroKey { macros: lib.macros.iter().map(|m| (m.name.clone(), m.category.clone(), m.description.clone())).collect(), query: center.query.clone(), lang: openecraft_i18n::lang() }
+    fn of(macros: &[&Macro], center: &InsertCenter) -> MacroKey {
+        MacroKey { macros: macros.iter().map(|m| (m.name.clone(), m.category.clone(), m.description.clone())).collect(), query: center.query.clone(), lang: openecraft_i18n::lang() }
     }
 
     /// Compared without copies, so a frame that changes nothing allocates nothing.
-    fn is_of(&self, lib: &openecraft_core::macros::MacroLibrary, center: &InsertCenter) -> bool {
+    fn is_of(&self, macros: &[&Macro], center: &InsertCenter) -> bool {
         self.query == center.query
             && self.lang == openecraft_i18n::lang()
-            && self.macros.len() == lib.macros.len()
-            && self.macros.iter().zip(&lib.macros).all(|((name, category, description), m)| *name == m.name && *category == m.category && *description == m.description)
+            && self.macros.len() == macros.len()
+            && self.macros.iter().zip(macros).all(|((name, category, description), m)| *name == m.name && *category == m.category && *description == m.description)
     }
 }
 
@@ -98,16 +99,16 @@ impl CatalogCache {
         self.groups.clone()
     }
 
-    /// The macro tree of `lib`, built again when a macro's name, category or description,
+    /// The tree of `macros`, built again when a macro's name, category or description,
     /// the search or the language changes.
-    pub fn macros(&mut self, lib: &openecraft_core::macros::MacroLibrary, center: &InsertCenter) -> Arc<CatalogNode> {
+    pub fn macros(&mut self, macros: &[&Macro], center: &InsertCenter) -> Arc<CatalogNode> {
         if let (Some(key), Some(tree)) = (&self.macro_key, &self.macros) {
-            if key.is_of(lib, center) {
+            if key.is_of(macros, center) {
                 return tree.clone();
             }
         }
-        let tree = Arc::new(macro_tree(lib, center));
-        self.macro_key = Some(MacroKey::of(lib, center));
+        let tree = Arc::new(macro_tree(macros, center));
+        self.macro_key = Some(MacroKey::of(macros, center));
         self.macros = Some(tree.clone());
         tree
     }
@@ -215,15 +216,15 @@ pub fn builtin_symbol_tree(center: &InsertCenter, copies: &[openecraft_core::sym
     out
 }
 
-/// The macros of a library the search finds, as the tree of their category paths
+/// The macros the search finds, as the tree of their category paths
 /// (`openecraft_core::item_numbers::macro_number`); a macro without a name has no number and
 /// stays at the top.
-pub fn macro_tree(lib: &openecraft_core::macros::MacroLibrary, center: &InsertCenter) -> CatalogNode {
+pub fn macro_tree(macros: &[&Macro], center: &InsertCenter) -> CatalogNode {
     use openecraft_core::item_numbers::macro_number;
     let searching = !center.query.trim().is_empty();
     let mut numbered = Vec::new();
     let mut loose = Vec::new();
-    for m in &lib.macros {
+    for m in macros {
         let number = macro_number(&m.category, &m.name);
         if searching && !center.matches_entry(&[&m.name, &m.category, &m.description], number.as_ref()) {
             continue;

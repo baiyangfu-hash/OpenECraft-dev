@@ -1804,3 +1804,6 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {}: part {} is discontinued, successor {}	{}: výroba artiklu {} je ukončena, nástupce {}
 {}: the program to run is missing	{}: chybí program ke spuštění
 {}: {} is too large	{}: {} je příliš velké
+Give a macro or the name of one the project has	Zadejte makro nebo název makra projektu
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	Nativní makro ve formátu JSON nebo knihovna maker (JSON) s makrem zadaným názvem; bez zadání makro, které má projekt pod tímto názvem
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	Makro knihovny (výchozí: její jediné makro) nebo projektu; makro, které mají pod tímto názvem normy projektu, má přednost

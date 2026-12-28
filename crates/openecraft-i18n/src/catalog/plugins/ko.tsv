@@ -1781,3 +1781,6 @@ z of the foot of the rod in the floor plan of the building, mm	건물 평면도�
 {}: part {} is discontinued, successor {}	{}: 부품 {}이(가) 단종되었습니다. 후속 제품 {}
 {}: the program to run is missing	{}: 실행할 프로그램이 없습니다
 {}: {} is too large	{}: {}이(가) 너무 큽니다
+Give a macro or the name of one the project has	매크로 또는 프로젝트에 있는 매크로의 이름을 지정하십시오
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	고유 형식 매크로 JSON 또는 이름으로 지정한 매크로가 있는 매크로 라이브러리(JSON). 없으면 프로젝트에 있는 그 이름의 매크로
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	라이브러리의 매크로(기본값: 유일한 매크로) 또는 프로젝트의 매크로. 프로젝트의 표준에 이 이름의 매크로가 있으면 그것이 우선합니다

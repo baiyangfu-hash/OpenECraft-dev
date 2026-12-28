@@ -368,6 +368,81 @@ fn the_project_keeps_a_macro_with_parameters_and_works_without_the_library() {
     assert_eq!(crate::macros::kept(&prj, "Page"), Some(&page));
 }
 
+/// The socket with another part for the triple one, and `text` as its description.
+fn socket_with(part: &str, text: &str) -> Macro {
+    let mut m = Macro { description: text.into(), ..socket() };
+    m.combinations[1].part = part.into();
+    m
+}
+
+#[test]
+fn a_macro_is_found_by_its_name_in_the_standards_then_the_library_then_the_copy_kept() {
+    use crate::macros::{available, find};
+    let mut prj = Project::default();
+    let (none, lib) = (MacroLibrary::default(), MacroLibrary { macros: vec![socket_with("SO-L", "library")] });
+    let told = |prj: &Project, lib: &MacroLibrary| {
+        let found = find(prj, lib, "Socket").map(|m| m.description.clone());
+        // The list of those that can be inserted says the same.
+        let listed: Vec<String> = available(prj, lib).iter().filter(|m| m.name == "Socket").map(|m| m.description.clone()).collect();
+        assert_eq!(listed, Vec::from_iter(found.clone()));
+        found.unwrap_or_default()
+    };
+    assert_eq!((told(&prj, &none), told(&prj, &lib)), ("".into(), "library".into()));
+    prj.component_classes.push(socket_with("SO-G", "general").into());
+    assert_eq!((told(&prj, &none), told(&prj, &lib)), ("general".into(), "library".into()));
+    for name in ["acme", "iec"] {
+        prj.standards.libraries.entry(name.into()).or_default().component_class.push(socket_with("SO-A", name).into());
+    }
+    assert_eq!(told(&prj, &lib), "library", "no list names them");
+    prj.standards.order = vec!["acme".into(), "iec".into()];
+    assert_eq!((told(&prj, &none), told(&prj, &lib)), ("acme".into(), "acme".into()));
+    let mut pin = |prj: &mut Project, standard: &str| prj.standards.pins.entry("component_class".into()).or_default().insert("Socket".into(), standard.into());
+    pin(&mut prj, "iec");
+    assert_eq!(told(&prj, &lib), "iec");
+    pin(&mut prj, "general");
+    assert_eq!((told(&prj, &none), told(&prj, &lib)), ("general".into(), "general".into()));
+    // One only a standard has comes after those of the library.
+    prj.standards.libraries.get_mut("iec").unwrap().component_class.push(Macro { name: "Lamp".into(), ..Default::default() }.into());
+    assert_eq!(available(&prj, &lib).iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["Socket", "Lamp"]);
+}
+
+#[test]
+fn a_box_follows_the_standards_and_generals_copy_stays() {
+    let none = MacroLibrary::default();
+    let mut lib = MacroLibrary { macros: vec![socket()] };
+    let mut prj = Project::default();
+    macro_boxes::place(&mut prj, 0, &lib.macros[0], &values(&[("outlets", "3")]), p(50.0, 50.0)).unwrap();
+    let kept = prj.component_classes.clone();
+    let state = |prj: &Project, lib: &MacroLibrary| macro_boxes::state(prj, lib, &prj.pages[0].macro_boxes[0]);
+    let part = |prj: &Project| prj.devices[&prj.pages[0].symbols[0].tag].parts[0].number.clone();
+    prj.standards.libraries.entry("acme".into()).or_default().component_class.push(socket_with("SO-A", "acme").into());
+    assert_eq!((state(&prj, &none), state(&prj, &lib)), (State::Current, State::Current));
+    prj.standards.order = vec!["acme".into()];
+    assert_eq!((state(&prj, &none), state(&prj, &lib)), (State::Outdated, State::Outdated));
+    assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 1);
+    assert_eq!((part(&prj).as_str(), state(&prj, &lib)), ("SO-A", State::Current));
+    assert_eq!(prj.component_classes, kept, "General's copy is the project's own");
+    // A new placement of it leaves General alone too, and so does a newer one of the library.
+    macro_boxes::place(&mut prj, 0, &socket_with("SO-A", "acme"), &Values::new(), p(90.0, 50.0)).unwrap();
+    lib.macros[0].description = "Newer".into();
+    assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 0);
+    assert_eq!(prj.component_classes, kept);
+    // Saved into the library it would change nothing the project shows.
+    let (before, id) = (lib.clone(), prj.pages[0].macro_boxes[0].id);
+    assert!(macro_boxes::save_to_library(&mut prj, 0, id, &mut lib).unwrap_err().contains("acme"));
+    assert_eq!(lib, before);
+    // A macro without parameters in the standard: General's copy stays as well.
+    let plain = Macro { parameters: vec![], combinations: vec![], ..socket() };
+    prj.standards.libraries.get_mut("acme").unwrap().component_class = vec![plain.into()];
+    prj.pages[0].macro_boxes.truncate(1);
+    prj.pages[0].macro_boxes[0].values.clear();
+    assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 1);
+    assert_eq!(prj.component_classes, kept);
+    // Off the list, the project finds its own again.
+    prj.standards.order.clear();
+    assert_eq!(state(&prj, &none), State::Outdated);
+}
+
 #[test]
 fn saving_a_box_keeps_the_parameters_and_the_other_variants() {
     for mut m in [with_variant(), Macro { parameters: vec![], combinations: vec![], ..with_variant() }] {

@@ -197,7 +197,7 @@ impl Entries<'_> {
                 let title = if d.plc_channel.is_some() { d.name.rsplit_once(" (").map_or(d.name,|(name,_)|name) } else { d.name };
                 (tr(title).to_string(), format!("{} {} {}", d.name, d.letter, d.category.title()), Icon::Symbol)
             }),
-            Entry::Macro(n) => self.macro_lib.get(n).map(|m| (m.name.clone(), format!("{} {}", m.category, m.description), Icon::Macro)),
+            Entry::Macro(n) => macros::find(self.prj, self.macro_lib, n).map(|m| (m.name.clone(), format!("{} {}", m.category, m.description), Icon::Macro)),
             Entry::Part(n) => parts::lookup(self.prj, Some(self.parts_db), n).map(|p| (p.number.clone(), format!("{} {} {}", p.description, p.manufacturer, p.group), Icon::Parts)),
         }
     }
@@ -255,7 +255,7 @@ impl Entries<'_> {
                 let (letter, about) = match e {
                     Entry::Symbol(k) => (self.prj.symbol(k).map(|d| d.letter.to_string()).unwrap_or_default(), String::new()),
                     Entry::Part(n) => (String::new(), parts::lookup(self.prj, Some(self.parts_db), n).map(|p| p.description.clone()).unwrap_or_default()),
-                    Entry::Macro(n) => (String::new(), self.macro_lib.get(n).map(|m| m.description.clone()).unwrap_or_default()),
+                    Entry::Macro(n) => (String::new(), macros::find(self.prj, self.macro_lib, n).map(|m| m.description.clone()).unwrap_or_default()),
                 };
                 let mut full = if about.is_empty() { title.clone() } else { format!("{title} – {about}") };
                 // The abbreviations and synonyms the search finds the entry by.
@@ -451,8 +451,8 @@ pub fn insert_center_pane(session: &Session, macro_lib: &MacroLibrary, parts_db:
                 entries.catalog_node(ui, node, &[], searching, &mut pick);
             }
         });
-        // Macros of the macro library by their category paths.
-        let macros = st.catalog.macros(macro_lib, entries.center);
+        // Macros of the project and of the macro library by their category paths.
+        let macros = st.catalog.macros(&macros::available(&session.prj, macro_lib), entries.center);
         let count = macros.count;
         egui::CollapsingHeader::new(RichText::new(tr_fmt!("Macros ({})", count)).strong()).id_salt("ic_macros").open(searching.then_some(count > 0)).show(ui, |ui| {
             for node in &macros.children {
