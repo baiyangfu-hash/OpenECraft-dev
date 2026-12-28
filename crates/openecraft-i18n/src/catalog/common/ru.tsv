@@ -140,6 +140,7 @@ Connector	Разъём
 Contact image	Зеркало контактов
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
 Contactor	Контактор
+Contacts	Контакты
 Contacts bounce when they close	Контакты дребезжат при замыкании
 Content	Содержимое
 Control	Управление
@@ -176,6 +177,7 @@ Date	Дата
 Daylight factor	Коэффициент естественной освещённости
 Default	По умолчанию
 Default value	Значение по умолчанию
+Definition	Определение
 Degree of protection	Степень защиты
 Delete	Удалить
 Density	Плотность
@@ -221,6 +223,7 @@ Drive	Привод
 Drives	Приводы
 EMC clearance	Зазор ЭМС
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal и другие названия являются товарными знаками их владельцев. OpenECraft — независимый проект.
+ERP number	Номер ERP
 Earth electrode resistance RA (Ω)	Сопротивление заземлителя RA (Ом)
 Edit	Правка
 Editor	Редактор
@@ -538,6 +541,7 @@ Not a valid rule set file: {}	Недопустимый файл набора п�
 Not applicable	Не применимо
 Not in the schematic	Нет на схеме
 Not passed	Не пройдено
+Not placed	Не размещено
 Not rated	Не оценивается
 Not signed	Не подписано
 Not tested	Не проверено
@@ -575,6 +579,7 @@ Overview	Обзор
 Own item of the visual inspection	Собственный пункт осмотра
 PCT loop	Контур КИПиА
 PCT loop overview	Обзор контуров КИПиА
+PDM number	Номер PDM
 PELV	ЗСНН
 PL	PL
 PLC	ПЛК
