@@ -222,7 +222,7 @@ impl Tracking {
     /// Follows the connection again when the project was analysed anew.
     fn update(&mut self, prj: &Project, an: &Analysis) {
         if self.analysis != Some(an.id) {
-            self.wires = potentials::track(prj, &an.netlist, &an.open, self.wire, self.extent).unwrap_or_default().wires;
+            self.wires = potentials::track(prj, an.drawn(prj), &an.open, self.wire, self.extent).unwrap_or_default().wires;
             self.analysis = Some(an.id);
         }
     }

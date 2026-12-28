@@ -120,7 +120,7 @@ pub(super) fn plug_overview(prj: &Project, nl: &Netlist, open: &Netlist) -> Tabl
         (tr_const!("Parts"), 1.6),
         (tr_const!("Pages"), 1.0),
     ]);
-    for (plug, rows) in plugs::all_rows(prj, nl, open) {
+    for (plug, rows) in plugs::all_rows(prj, &openecraft_core::netlist::as_drawn(prj, nl), open) {
         let connected = rows.iter().filter(|r| !r.socket.is_empty() || !r.pin.is_empty()).count();
         let unused = rows.iter().filter(|r| r.pins.is_empty()).count();
         let pages: BTreeSet<usize> = rows.iter().flat_map(|r| &r.pins).map(|p| p.page).collect();
