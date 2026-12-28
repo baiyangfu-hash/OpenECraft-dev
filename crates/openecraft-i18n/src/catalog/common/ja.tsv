@@ -402,6 +402,7 @@ Machine	機械
 Macro	マクロ
 Macro name	マクロ名
 Macro of the library (default: its only macro)	ライブラリのマクロ (既定: ライブラリ内の 1 つだけのマクロ)
+Macros	マクロ
 Main	メイン
 Main earthing busbar (device) it is connected to; empty: none	接続先の主接地ブスバー (デバイス)。空欄: なし
 Main earthing terminal	主接地端子
@@ -893,6 +894,7 @@ The part number must not be empty	部品番号は空にできません
 The plugin Project management is switched off	プラグイン プロジェクト管理はオフです
 The plugin Sheets is switched off	プラグイン シートはオフです
 The plugin of the lighting calculation is switched off	照明計算のプラグインがオフになっています
+The price refers to this many units	価格はこの数量に対するものです
 The project changed: the simulation starts at rest again	プロジェクトが変更されました: シミュレーションは初期状態から再開します
 The project has no circuits fed from the mains	プロジェクトに電源から給電される回路がありません
 The project has no collected file {}	取り込んだファイル {} はプロジェクトにありません
@@ -1053,4 +1055,5 @@ yes	はい
 {}, together with the wire to {}	{}、{} への電線と共用
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} は床置きではありません。床置き部品を選択してください
+{}: {} is too large	{}: {} は大きすぎます
 ➕ Add accessory	➕ 付属品を追加
