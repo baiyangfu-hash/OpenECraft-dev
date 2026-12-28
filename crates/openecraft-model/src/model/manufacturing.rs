@@ -458,7 +458,7 @@ pub struct Machine {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Exception {
-    pub size: f32,
+    pub diameter: f32,
     /// Number of the drill or round punch.
     pub tool: u32,
 }

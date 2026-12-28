@@ -632,7 +632,7 @@ fn exceptions_table(ui: &mut egui::Ui, m: &mut Machine) {
     let shown = |n: u32| tool_name(&tools, n);
     egui::Grid::new("machining_exceptions").striped(true).num_columns(3).spacing([12.0, 4.0]).show(ui, |ui| {
         for (i, x) in m.exceptions.iter_mut().enumerate() {
-            mm(ui, &mut x.size);
+            mm(ui, &mut x.diameter);
             egui::ComboBox::from_id_salt(("machining_exception", i)).selected_text(shown(x.tool)).show_ui(ui, |ui| {
                 for t in &tools {
                     ui.selectable_value(&mut x.tool, t.number, shown(t.number));
@@ -649,8 +649,8 @@ fn exceptions_table(ui: &mut egui::Ui, m: &mut Machine) {
     }
     if let Some(t) = tools.first().filter(|_| icons::text_button(ui, Icon::Plus, tr("New exception")).clicked()) {
         // A size that has none yet.
-        let size = (1..).map(|k| k as f32 / 10.0 + t.diameter).find(|s| m.exceptions.iter().all(|x| (x.size - s).abs() > 0.05)).unwrap_or(t.diameter);
-        m.exceptions.push(Exception { size, tool: t.number });
+        let size = (1..).map(|k| k as f32 / 10.0 + t.diameter).find(|s| m.exceptions.iter().all(|x| (x.diameter - s).abs() > 0.05)).unwrap_or(t.diameter);
+        m.exceptions.push(Exception { diameter: size, tool: t.number });
     }
 }
 

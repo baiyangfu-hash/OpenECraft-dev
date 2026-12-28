@@ -129,7 +129,7 @@ impl Builder<'_> {
     /// by the strategy where the hole has none of its size.
     fn other_tool(&self, d: f32, what: Round) -> Option<Tool> {
         let kind = if self.m.kind == MachineKind::Punching { ToolKind::PunchRound } else { ToolKind::Drill };
-        if let Some(x) = self.m.exceptions.iter().find(|x| (x.size - d).abs() < 0.05) {
+        if let Some(x) = self.m.exceptions.iter().find(|x| (x.diameter - d).abs() < 0.05) {
             return self.m.tool_by_number(x.tool).filter(|t| t.kind == kind).cloned();
         }
         let too_large = kind == ToolKind::Drill && d > self.s.drill_max + 1e-4;
