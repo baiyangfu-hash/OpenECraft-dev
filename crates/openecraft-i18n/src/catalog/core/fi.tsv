@@ -2375,6 +2375,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Tilat ja valaisimet DIALuxia ja Reluxia varten (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Tilat ja valaisimet DIALuxia ja Reluxia varten (STF)
 Rooms without a level	Tilat ilman kerrosta
+Rotation	Kierto
 Round punch	Pyöreä lävistin
 Route {}	Reitti {}
 Route {} has no control point {}	Reitillä {} ei ole ohjauspistettä {}
@@ -2393,9 +2394,9 @@ Rule checks	Sääntötarkastukset
 Rule set verification	Sääntökokoelmien validointi
 Rule sets	Sääntöjoukot
 Rule {}: no macro {}	Sääntö {}: ei makroa {}
+Rule {}: the macro {} does not hold a whole page	Sääntö {}: makro {} ei sisällä koko sivua
 Rule {}: {}	Sääntö {}: {}
 Rule {}: {} has no variant {}	Sääntö {}: kohteella {} ei ole muunnelmaa {}
-Rule {}: {} is no page macro	Sääntö {}: {} ei ole sivumakro
 Run-up time	Kiihdytysaika
 SELV, PELV, Electrical separation or none	SELV, PELV, Sähköinen erotus tai ei mitään
 SVG image (one page)	SVG-kuva (yksi sivu)
@@ -3641,6 +3642,7 @@ yellow	keltainen
 {} is no protective device of a final circuit in the schematic	{} ei ole piirikaavion ryhmäpiirin suojalaite
 {} is no socket outlet, switch, light or heating element	{} ei ole pistorasia, kytkin, valaisin eikä lämmityselementti
 {} is no socket outlet, switch, light or heating element of circuit {}	{} ei ole pistorasia, kytkin, valaisin eikä lämmityselementti piirissä {}
+{} is no structure: enter it as =A1+CAB1	{} ei ole rakenne: anna se muodossa =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} ei ole kelvollinen tyypin {} kirjastokohde: sitä ei otettu käyttöön
 {} is no valid name: letters, digits and _, not starting with a digit	{} ei ole kelvollinen nimi: kirjaimet, numerot ja _, ei saa alkaa numerolla
 {} is not a PNG, JPEG or SVG image	{} ei ole PNG-, JPEG- tai SVG-kuva
@@ -3759,6 +3761,7 @@ yellow	keltainen
 {} was changed by another program since it was read: open it again and repeat the changes	Toinen ohjelma on muuttanut kohdetta {} lukemisen jälkeen: avaa se uudelleen ja toista muutokset
 {} was not applied: {}	Kohdetta {} ei otettu käyttöön: {}
 {} was not sent: the master library has another state of it now	{} jäi lähettämättä: pääkirjastossa on nyt sen toinen tila
+{} wires	{} johtoa
 {} wires crossed, {} assigned, {} free cores, {} unassigned	{} johdinta risteää, {} määritetty, {} vapaata johdinta, {} määrittämättä
 {} wires were drawn between the connection points that meet; the wires and wire numbers of the export were not read	{} johdinta piirrettiin toisensa kohtaavien liitäntäpisteiden välille; viennin johtimia ja johdinnumeroita ei luettu
 {} wiring marks belong to wires that no longer exist	{} johdotusmerkintää kuuluu johtoihin, joita ei enää ole
@@ -3895,6 +3898,7 @@ yellow	keltainen
 {}: not placed in the panel layout	{}: ei sijoitettu kaappiasennukseen
 {}: only a single-line or overview symbol can be a further placement	{}: vain yksinapainen symboli tai yleiskatsaussymboli voi olla lisäsijoitus
 {}: only terminals on schematic pages have levels ({})	{}: vain kaaviosivujen riviliittimillä on kerroksia ({})
+{}: open the project and save it before the folder is reorganised	{}: avaa projekti ja tallenna se ennen kansion uudelleenjärjestämistä
 {}: operations per year needed for the B10d of {}	{}: tarvitaan kytkentäkerrat vuodessa kohteen {} B10d-arvoa varten
 {}: part {} is not in the project parts	{}: osa {} ei ole projektin osissa
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: osa {} ei ole projektin osissa (Osien hallinta › synkronoi)

@@ -1341,9 +1341,9 @@ disponible mediante el registro compartido en todas las interfaces.
 
 `macro` también puede ser una biblioteca de macros (la exportación JSON del editor):
 `name` elige la macro, que puede omitirse cuando la biblioteca solo contiene una, y
-`variant` una de sus variantes (por defecto la primera). Una macro de ventana se pega en
+`variant` una de sus variantes (por defecto la primera). Se pega en
 `x` / `y` y se registra como caja de macro (`macro_box` de la respuesta), como al
-colocarla en el editor; una macro de página se inserta como página nueva tras `page`
+colocarla en el editor; una macro de una página entera se inserta como página nueva tras `page`
 (`page` de la respuesta). `make_macro` devuelve la macro de elementos de una página
 (`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
 artículos que usa, sin cambiar el proyecto.
@@ -1379,6 +1379,23 @@ la macro sobrescribió, con `id` o `device`, `property` y el `value` anterior) y
 gráficos cambiados a mano que quedan como están; bornes, pines de conector y puntos de PLC que
 conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
 una macro.
+
+`define_macro` toma también `components`, las macros que contiene una macro, en una matriz
+`items` con `key`, `macro`, `count`, `enable`, `values` y `structure`; `macro` tiene que ser
+entonces la biblioteca con sus macros, salvo que el proyecto las conserve.
+`show_component_tree` los resuelve para los `values` indicados y devuelve `components`, una
+lista desde arriba con `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` o
+`error`), `error` y `pin`. No cambia nada.
+
+`create_config_instance` (`name`, `macro`: el nombre de una macro, `library`: la biblioteca de
+macros que la tiene con las que contiene, opcional cuando el proyecto las conserva, `values`,
+`structure`, `section`) crea una configuración. `set_config_values` (`instance`: nombre o
+identificador, `values`, `structure`, `section`) la cambia; null retira un valor, los no nombrados
+se conservan. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` o `none`) decide
+para un componente. Estos comandos y `list_config_instances` responden con `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (cuántos están activos) y `errors` (`path` y
+`error`); `show_component_tree` con `instance` en lugar de la macro da el árbol entero.
+`delete_config_instance` elimina la configuración. Cada uno es un paso.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los

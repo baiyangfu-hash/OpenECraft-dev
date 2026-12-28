@@ -1829,6 +1829,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	用于 DIALux 和 Relux 的房间和灯具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	用于 DIALux 和 Relux 的房间和灯具 (STF)
 Rooms without a level	没有楼层的房间
+Rotation	旋转
 Round punch	圆形冲头
 Route {}	布线 {}
 Route {} has no control point {}	布线 {} 没有控制点 {}
@@ -1844,9 +1845,9 @@ Rule checks	规则检查
 Rule set verification	规则集验证
 Rule sets	规则集
 Rule {}: no macro {}	规则 {}：没有宏 {}
+Rule {}: the macro {} does not hold a whole page	规则 {}：宏 {} 不包含整页
 Rule {}: {}	规则 {}：{}
 Rule {}: {} has no variant {}	规则 {}：{} 没有变体 {}
-Rule {}: {} is no page macro	规则 {}：{} 不是页宏
 Run-up time	启动时间
 SELV, PELV, Electrical separation or none	SELV、PELV、电气隔离或无
 SVG image (one page)	SVG 图像（一页）
@@ -2732,6 +2733,7 @@ yellow	黄色
 {} is no ID: an ID is a whole number of a client and a counter	{} 不是 ID：ID 是由客户端和计数器组成的整数
 {} is no cabinet: only cabinets have mounting planes	{} 不是机柜：只有机柜有安装平面
 {} is no luminaire for the ceiling	{} 不是天花板灯具
+{} is no structure: enter it as =A1+CAB1	{} 不是结构：请按 =A1+CAB1 的形式输入
 {} is no valid name: letters, digits and _, not starting with a digit	{} 不是有效名称：只能使用字母、数字和 _，且不能以数字开头
 {} is not a busbar machine	{} 不是母线加工机
 {} is not a column of the report	{} 不是报表的列
@@ -2795,6 +2797,7 @@ yellow	黄色
 {} unused device data records removed	已删除 {} 条未使用的设备数据记录
 {} was changed by another program since it was read: open it again and repeat the changes	{} 在读取后已被其他程序更改：请重新打开并重复更改
 {} was not sent: the master library has another state of it now	未发送 {}：主库中现在是它的另一个状态
+{} wires	{} 条导线
 {} wiring marks belong to wires that no longer exist	{} 个接线标记属于已不存在的导线
 {} without device tag on page {}	页 {1} 上没有设备标识符的 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} 无法经过其控制点 {} 布线：没有与一切保持半个厚度间距并以 {} mm 半径弯曲的路径。将不经过其控制点布线；请移动控制点。
@@ -2895,6 +2898,7 @@ yellow	黄色
 {}: not placed in the panel layout	{}：未在安装板布局中放置
 {}: only a single-line or overview symbol can be a further placement	{}: 只有单线符号或概览符号可以作为附加放置
 {}: only terminals on schematic pages have levels ({})	{}：只有原理图页上的端子才有层（{}）
+{}: open the project and save it before the folder is reorganised	{}：重新组织文件夹之前，请打开项目并保存
 {}: operations per year needed for the B10d of {}	{}：计算 {} 的 B10d 需要每年操作次数
 {}: part {} is not in the project parts	{}：部件 {} 不在项目部件中
 {}: part {} is not in the project parts (Parts management › synchronize)	{}：部件 {} 不在项目部件中（部件管理 › 同步）
