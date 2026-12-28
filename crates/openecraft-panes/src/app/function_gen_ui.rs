@@ -18,14 +18,15 @@ fn offered(k: FnKind) -> bool {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct GenerateFunctions {
-    pub tag: String,
+    /// The tag typed.
+    pub device: String,
     pub kind: FnKind,
     pub designations: String,
 }
 
 impl GenerateFunctions {
     pub fn new(tag: &str) -> GenerateFunctions {
-        GenerateFunctions { tag: tag.to_string(), kind: FnKind::No, designations: String::new() }
+        GenerateFunctions { device: tag.to_string(), kind: FnKind::No, designations: String::new() }
     }
 
     fn symbol(&self) -> &'static str {
@@ -34,7 +35,7 @@ impl GenerateFunctions {
 
     /// The arguments of `generate_functions` for these settings.
     fn args(&self) -> Value {
-        json!({ "tag": self.tag.trim(), "symbol": self.symbol(), "designations": self.designations })
+        json!({ "tag": self.device.trim(), "symbol": self.symbol(), "designations": self.designations })
     }
 
     /// The contents of the dialog; gives the arguments of the command when it is to run.
@@ -43,7 +44,7 @@ impl GenerateFunctions {
         ui.add_space(4.0);
         egui::Grid::new("generate_functions").num_columns(2).show(ui, |ui| {
             ui.label(tr("Device tag"));
-            ui.text_edit_singleline(&mut self.tag).on_hover_text(tr("A tag no device has yet makes a new one"));
+            ui.text_edit_singleline(&mut self.device).on_hover_text(tr("A tag no device has yet makes a new one"));
             ui.end_row();
             ui.label(tr("Function"));
             egui::ComboBox::from_id_salt("generate_function_kind").selected_text(tr(self.kind.title())).show_ui(ui, |ui| {
@@ -59,7 +60,7 @@ impl GenerateFunctions {
         });
         ui.separator();
         let empty = self.designations.trim().is_empty();
-        let plan = function_gen::plan(prj, self.tag.trim(), self.symbol(), &self.designations);
+        let plan = function_gen::plan(prj, self.device.trim(), self.symbol(), &self.designations);
         match &plan {
             // Nothing is wrong before something is typed.
             Err(problem) if empty => {
