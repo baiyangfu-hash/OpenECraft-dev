@@ -679,6 +679,13 @@ fn pane_frame(app: &mut App, ctx: &egui::Context, pane: Pane, events: Vec<egui::
 /// Whether a right click somewhere in `pane` opens a menu.
 fn has_menu(app: &mut App, ctx: &egui::Context, pane: Pane) -> bool {
     (0..4).for_each(|_| _ = pane_frame(app, ctx, pane, vec![]));
+    // A thread makes these rows: a click before they are there finds no menu.
+    let start = std::time::Instant::now();
+    while pane == Pane::Tool(ToolPane::LibraryItems) && app.library_items.listing().is_none() {
+        assert!(start.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(30)), "the library items are not listed");
+        pane_frame(app, ctx, pane, vec![]);
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
     let click = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Secondary, pressed, modifiers: egui::Modifiers::NONE };
     for y in (6..1600).step_by(14) {
         for x in [40., 95., 150., 220., 290., 420., 700.] {
