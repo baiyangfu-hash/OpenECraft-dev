@@ -72,6 +72,10 @@ enchufe entre dos potenciales de los que uno indica sus contrapotenciales y ning
 potencial. Solo conoce los potenciales que llegan al consumidor por su nombre, a través de fusibles o de contactos principales: una bobina tras un
 contacto de mando no se comprueba, y un potencial sin contrapotenciales tampoco. `set_potential` toma `frequency` y `counter_potentials`.
 
+El tipo de conductor, el artículo, la longitud y la capa se definen para varios puntos de definición de conexión a la vez en sus propiedades, y para
+las conexiones elegidas en el panel Conexiones; *(varios)* figura donde difieren. El panel muestra el tipo de conductor y el artículo con los que se
+realiza una conexión, también los de su clase, su potencial o el proyecto.
+
 ## Clases de conexión
 
 Las **clases de conexión** (*Conexiones › Clases de conexión*) dan a los cables que
@@ -163,6 +167,15 @@ un color, solo en un conductor que también lo indica. Un conductor sin sección
 conexión que pide una. Las conexiones que sirven se quedan; *Reasignar todos los conductores* las
 toma de nuevo en el orden del dibujo. Lo que no encaja en ninguno queda donde está y se indica. Los
 conductores de reserva quedan libres.
+
+**Conectar los conductores libres a bornes de reserva** en el mismo menú sirve para un cable entre dos regletas
+de bornes del que no todos los conductores están dibujados. Cada conductor libre recibe un nuevo borne de reserva
+al final de ambas regletas, numerado a partir del número más alto, y queda conectado entre ellos; un conductor de
+protección recibe bornes de tierra. Una conexión del cable tiene que estar dibujada de regleta a regleta: indica
+qué regletas y qué lado de los bornes. Los nuevos bornes no están todavía en ninguna página. Las regletas de bornes
+y el diagrama de cables los muestran, y un borne colocado más tarde conserva su conductor. Un conductor de pantalla
+libre queda libre y se indica, porque no hay borne de pantalla. Al borrar uno de los bornes, su conductor queda
+libre.
 
 ## Definiciones de conexión y de cable
 

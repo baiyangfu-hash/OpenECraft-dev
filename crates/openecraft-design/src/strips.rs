@@ -839,10 +839,17 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
         location: String::new(),
         function_text: "spare".into(),
     };
+    let cores = crate::line::unplaced(prj);
     for t in all_terminals(prj, strip) {
         max = max.max(t.label.parse().unwrap_or(0));
         if t.page == OFF_PAGE {
-            out.push(spare(t.key, t.level));
+            // What the cable cores on it lead to, on the side of their connection point.
+            let bottom = prj.symbol(&symbol_of(prj, &t).sym).map(|d| d.side_pins(true)).unwrap_or_default();
+            let side = |below: bool| {
+                let ends = cores.iter().flat_map(|c| [(c.ends[0], &c.names[1]), (c.ends[1], &c.names[0])]);
+                ends.filter(|((id, pin), _)| *id == t.id && bottom.contains(pin) == below).map(|(_, to)| to.as_str()).collect::<Vec<_>>().join(", ")
+            };
+            out.push(Row { external: side(external_below), internal: side(!external_below), ..spare(t.key.clone(), t.level) });
             continue;
         }
         let s = &prj.pages[t.page].symbols[t.sym];

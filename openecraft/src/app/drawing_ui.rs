@@ -25,7 +25,7 @@ pub(super) struct DrawingInsert {
 
 impl App {
     /// Runs the steps a frame of a drawing property collected and shows their messages (`drawing_steps`).
-    fn drawing_steps(&mut self, ctx: &egui::Context, steps: Vec<Step>) -> Vec<Done> {
+    pub(super) fn drawing_steps(&mut self, ctx: &egui::Context, steps: Vec<Step>) -> Vec<Done> {
         let mut told = Vec::new();
         let made = drawing_steps(&mut self.session, &self.plugins, steps, &mut told);
         for message in told {
@@ -173,8 +173,12 @@ impl App {
         }
         if let Some((name, args)) = out.command {
             let answer = self.named_step(ctx, name, args);
-            if let Some(answer) = answer.filter(|_| name == "reassign_cores") {
-                let text = openecraft_panes::app::cables_pane::reassigned(&self.session.prj, &self.session.analysis.connections, &answer);
+            let text = answer.and_then(|answer| match name {
+                "reassign_cores" => Some(openecraft_panes::app::cables_pane::reassigned(&self.session.prj, &self.session.analysis.connections, &answer)),
+                "connect_spare_cores" => Some(openecraft_panes::app::cables_pane::spares_connected(&answer)),
+                _ => None,
+            });
+            if let Some(text) = text {
                 self.notify(ctx, text);
             }
         }

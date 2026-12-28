@@ -580,6 +580,8 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
             v.extend(openecraft_core::structure_boxes::problems(prj));
             v
         }
+        "tag_adoption" => openecraft_core::adoption::problems(prj),
+        "tag_syntax" => openecraft_core::tag_syntax::problems(prj),
         "wires" => check_wires(prj, &an.netlist, &an.open, &an.connections),
         "terminal_strips_and_plc" => check_strips_and_plc(prj, &an.netlist),
         "letter_codes" => openecraft_core::letter_codes::problems(prj),
@@ -693,11 +695,17 @@ fn odd_demo() -> Project {
         let id = odd.new_id();
         odd.pages[page].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::P { x: 150.0 + dx, y: 240.0 }, text: "Overlapping note".into(), ..Default::default() });
     }
+    // A terminal that adopts its tag, with nothing in the search direction.
+    openecraft_core::settings::set(&mut odd, openecraft_core::settings::SEARCH_DIRECTION, "Left").expect("a setting");
+    let id = odd.new_id();
+    odd.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: "term".into(), tag: "-X98".into(), label: "1".into(), adopted: true, pos: openecraft_core::geom::P { x: 4.0, y: 4.0 }, ..Default::default() });
     // A placed symbol without the value one of its inputs needs.
     let input = openecraft_core::symlib::SymbolInput { name: "usb".into(), ..Default::default() };
     odd.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:odd".into(), name: "Odd".into(), inputs: vec![input], ..Default::default() });
     let id = odd.new_id();
     odd.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: "user:odd".into(), pos: openecraft_core::geom::P { x: 180.0, y: 200.0 }, ..Default::default() });
+    // No tag has digits for letters.
+    openecraft_core::settings::set(&mut odd, openecraft_core::tag_syntax::LETTERS, "Digits only").expect("a setting");
     // Two phases exchanged at a motor.
     odd.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.tag == "-M1").expect("the motor -M1").pins.swap(0, 1);
     with_a_missing_required_accessory(&mut odd);
@@ -2037,6 +2045,19 @@ fn the_colour_of_a_common_net_is_checked_where_its_potentials_tell_it() {
     for (a, b, color) in [("0V", "PE", "BU"), ("0V", "PE", "GNYE"), ("N", "PE", "BU"), ("N", "PE", "GNYE")] {
         assert!(errors(a, b, color).is_empty(), "{a} {b} {color}");
     }
+}
+
+#[test]
+fn a_frozen_view_of_an_older_layout_is_told() {
+    let mut prj = demo_project();
+    let id = prj.layout.enclosures[0].id;
+    let mut page = Page::new(987_001, "MV", "", PageKind::Model(id));
+    page.model.frozen = Some(openecraft_core::modelview::freeze(&prj, &page, 0).unwrap());
+    prj.pages.push(page);
+    let told = |prj: &Project| check_layout(prj).iter().filter(|i| i.message().contains("frozen view 1")).count();
+    assert_eq!(told(&prj), 0);
+    prj.layout.enclosures[0].items.pop();
+    assert_eq!(told(&prj), 1);
 }
 
 #[test]

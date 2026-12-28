@@ -404,9 +404,10 @@ pub fn split_point(entered: &str, exists: impl Fn(&str) -> bool) -> (&str, &str)
 pub fn entered_point(prj: &Project, page_i: usize, at: P, entered: &str) -> Option<(String, String)> {
     let here = crate::structure::scope(&prj.pages[page_i], at);
     let tags = prj.all_tags();
-    let (tag, designation) = split_point(entered, |t| tags.contains(&here.complete(t)));
+    let full = |t: &str| prj.entered_tag(&here, DeviceKind::DeviceBox, t);
+    let (tag, designation) = split_point(entered, |t| tags.contains(&full(t)));
     let names_device = tag.starts_with(['-', '=', '+', '#']) && !crate::structure::Dt::parse(tag).name.is_empty();
-    (names_device && !designation.is_empty()).then(|| (here.complete(tag), designation.to_string()))
+    (names_device && !designation.is_empty()).then(|| (full(tag), designation.to_string()))
 }
 
 /// The smallest box of another device the box lies in; not one of a device nested in its own.
