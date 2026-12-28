@@ -83,6 +83,7 @@ mod harness_ui;
 mod integration_ui;
 mod languages_ui;
 mod config_ui;
+mod function_texts_ui;
 mod tag_parts_ui;
 mod templates_ui;
 mod transfer_ui;
@@ -202,6 +203,8 @@ pub struct App {
     /// The dialog for new devices without a symbol.
     new_device: Option<openecraft_panes::app::drawing_ui::NewDevice>,
     rename_cable: Option<cable_rename::Draft>,
+    /// The dialog with the function texts of a device.
+    function_texts: Option<function_texts_ui::Draft>,
     /// The dialog with the parts of a tag.
     tag_parts: Option<tag_parts_ui::Draft>,
     /// The Generate cables dialog.
@@ -766,6 +769,7 @@ impl App {
             rename_device: None,
             new_device: None,
             rename_cable: None,
+            function_texts: None,
             tag_parts: None,
             cable_gen: Default::default(),
             cable_numbering: Default::default(),
@@ -1609,6 +1613,7 @@ impl App {
     fn leave_project_state(&mut self) {
         self.drop_waiting();
         self.rename_cable = None;
+        self.function_texts = None;
         self.tag_parts = None;
         self.replace_symbol = None;
         self.forms_ui.forget_typed(self.current);
@@ -1646,6 +1651,7 @@ impl App {
     fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, read_only: bool, prj: Project, file_name: Option<String>) {
         self.drop_waiting();
         self.rename_cable = None;
+        self.function_texts = None;
         self.tag_parts = None;
         self.replace_symbol = None;
         self.bulk_replace = Default::default();
