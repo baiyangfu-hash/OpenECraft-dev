@@ -508,7 +508,7 @@ impl Builder<'_> {
                     (false, false) => FnKind::PlcAnalogOutput,
                 };
                 let branch = self.branch(element, node, EARTH, (pin, None), path);
-                self.c.points.push(Point { name, address: p.address, card: p.card, input: p.input, ty, symbol: id, pin, node, branch, rated: volts });
+                self.c.points.push(Point { name, address: crate::plc::standard(self.prj, &p).into_owned(), card: p.card, input: p.input, ty, symbol: id, pin, node, branch, rated: volts });
             }
             self.notes.push(Note { drive: Drive::None, latching: false, trip: false, timer: None, contact: false, power: None, voltage: None });
             self.c.by_symbol.insert(id, element);

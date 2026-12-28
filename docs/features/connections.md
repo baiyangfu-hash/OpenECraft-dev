@@ -180,13 +180,28 @@ states it too. A core without a cross-section is no answer to a connection that 
 Connections that fit stay; *Reassign all cores* takes them anew in the order of the drawing. What no
 core fits stays where it is and is named. Spare cores are left free.
 
+**Collect connections** in the same menu finds the wires beside a cable: connections on no cable, in no
+harness and no jumper, that run between the same two devices as a drawn connection of the cable. Each gets
+a free core that fits by the rules above; the connections the cable has stay on their cores. A connection
+that no free core fits stays a single wire and is named. It is one undo step, and one connection is taken
+off again by choosing *No connection* at its core.
+
 **Connect free cores to spare terminals** in the same menu is for a cable between two terminal strips
 of which not every core is drawn. Each free core gets a new spare terminal at the end of both strips,
 numbered on from the highest number, and is connected between them; a protective core gets protective
 earth terminals. One connection of the cable has to be drawn from strip to strip: it says which strips
 and which side of the terminals. The new terminals are on no page yet. The terminal strips and the cable
 diagram show them, and a terminal placed later keeps its core. A free shield core stays free and is
-named, as there is no shield terminal. Deleting one of the terminals frees its core.
+named, as there is no shield terminal. Deleting one of the terminals frees its core. *Connect free cores to free terminals* takes terminals
+the strips have already instead of making new ones: those on no page yet with no core and no jumper, in the
+order of the strip, a protective core only on a protective earth terminal. Cores left without a terminal on
+both strips are named.
+
+A predefined cable, with a tag and cores but no drawn connection, is laid with **Lay from terminal strip**: choose
+the strip it comes from, the one it goes to, and whether its cores get new spare terminals or free ones. It leaves
+the first strip at the bottom of the terminals and arrives at the top on the other. The cable overview then
+names both strips; the cores count as reserve until they are drawn, and the sizing of the cable is reported as not verified. A cable whose cores already run between
+several pairs of strips takes its free cores to the pair chosen here.
 
 ## Connection and cable definitions
 
@@ -492,6 +507,8 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 `{potential}`, `{kind}`, `{color}`, `{cross_section}`, counter `{n}` counted per
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+The page numbering can take only the pages chosen in the navigator. *Keep the distances between the numbers* moves them as they are: pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9, and the step does not count. *Keep the text around the numbers* turns `E12b` into `E5b` and leaves a page without a number its name; otherwise the text goes. Sub-pages stay with the page before, are counted from 1 for every page, or become pages. `renumber_pages` takes `keep_interval`, `keep_text`, `count_subpages` and `subpages`; with `dry_run` it only lists the new names and the clashes.
 
 The page numbering lists the old and new names; a name another page of the same designation has then too, such as one of a released page or of a page not chosen, is red, and the numbering is refused until none is left.
 
