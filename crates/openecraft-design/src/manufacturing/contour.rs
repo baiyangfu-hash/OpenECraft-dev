@@ -105,8 +105,8 @@ fn offset(corners: &[P], tool: f32) -> Option<Vec<ContourMove>> {
         let ((a, b), (c, d)) = (moved(i), moved(j));
         crate::geom::segment_crossing(a, b, c, d)
     };
-    for i in 0..n {
-        let (at, before, here) = (corners[i], normal((i + n - 1) % n), normal(i));
+    for (i, &at) in corners.iter().enumerate() {
+        let (before, here) = (normal((i + n - 1) % n), normal(i));
         // Negative with y down: the way turns right there, round a corner that points inwards.
         if before.x * here.y - before.y * here.x > 1e-6 {
             let arc = ContourMove { to: at + here, centre: Some(at), clockwise: true };
