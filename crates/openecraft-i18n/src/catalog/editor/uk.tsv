@@ -3118,7 +3118,6 @@ Test connection	Перевірити підключення
 Test joints	Контрольні з'єднання
 Text contrast	Контраст тексту
 Text height	Висота тексту
-Text height of the rows	Висота тексту рядків
 Text of a line	Текст рядка
 Text of the heading or of the sums	Текст заголовка або сум
 Text offset	Зміщення тексту
@@ -3874,7 +3873,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	{} прибудовано до {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} належить до папки проєкту. Виберіть цю папку: браузер попросить дозволу прочитати її файли, збереже копію проєкту у своїй файловій системі та відкриє її там. Папка на вашому комп'ютері залишиться без змін.
 {} belongs to option {}, which is switched off.	{} належить до опції {}, яку вимкнено.
-{} bundles, {} branch points	Пучків: {}, точок відгалуження: {}
 {} bundles, {} branch points, {} cable ties	Пучків: {}, точок відгалуження: {}, кабельних стяжок: {}
 {} bus cables created	Створено шинних кабелів: {}
 {} bus connections	Шинних з’єднань: {}

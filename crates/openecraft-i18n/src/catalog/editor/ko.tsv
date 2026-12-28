@@ -3020,7 +3020,6 @@ Test connection	연결 테스트
 Test joints	시험 단자
 Text contrast	텍스트 대비
 Text height	문자 높이
-Text height of the rows	행의 글자 높이
 Text of a line	한 줄의 텍스트
 Text of the heading or of the sums	제목 또는 합계의 텍스트
 Text offset	텍스트 오프셋
@@ -3748,7 +3747,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} at {}, {}	{} {}, {}
 {} attached to {}	{}을(를) {}에 연결했습니다
 {} belongs to option {}, which is switched off.	{}은(는) 비활성 옵션 {}에 속합니다.
-{} bundles, {} branch points	번들 {}개, 분기점 {}개
 {} bundles, {} branch points, {} cable ties	번들 {}개, 분기점 {}개, 케이블 타이 {}개
 {} bus cables created	버스 케이블 {}개 만들어짐
 {} bus connections	버스 연결 {}개

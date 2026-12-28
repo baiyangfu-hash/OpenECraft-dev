@@ -3119,7 +3119,6 @@ Test connection	Verbinding testen
 Test joints	Meetverbindingen
 Text contrast	Tekstcontrast
 Text height	Teksthoogte
-Text height of the rows	Teksthoogte van de rijen
 Text of a line	Tekst van een regel
 Text of the heading or of the sums	Tekst van de kop of van de sommen
 Text offset	Tekstverschuiving
@@ -3875,7 +3874,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	{} aangebouwd aan {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} hoort bij een projectmap. Kies die map: de browser vraagt of hij de bestanden mag lezen, bewaart een kopie van het project in zijn eigen bestandssysteem en opent die daar. De map op uw computer blijft zoals ze is.
 {} belongs to option {}, which is switched off.	{} hoort bij optie {}, die is uitgeschakeld.
-{} bundles, {} branch points	{} bundels, {} aftakpunten
 {} bundles, {} branch points, {} cable ties	{} bundels, {} aftakpunten, {} kabelbinders
 {} bus cables created	{} buskabels gemaakt
 {} bus connections	{} busverbindingen

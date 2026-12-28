@@ -3119,7 +3119,6 @@ Test connection	Testar conexão
 Test joints	Conexões de medição
 Text contrast	Contraste do texto
 Text height	Altura do texto
-Text height of the rows	Altura do texto das linhas
 Text of a line	Texto de uma linha
 Text of the heading or of the sums	Texto do cabeçalho ou das somas
 Text offset	Deslocamento do texto
@@ -3875,7 +3874,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	{} acoplado a {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} pertence a uma pasta de projeto. Escolha essa pasta: o navegador pede para ler os arquivos, guarda uma cópia do projeto no seu próprio sistema de arquivos e a abre ali. A pasta no seu computador permanece como está.
 {} belongs to option {}, which is switched off.	{} pertence à opção {}, que está desativada.
-{} bundles, {} branch points	{} feixes, {} pontos de derivação
 {} bundles, {} branch points, {} cable ties	{} feixes, {} pontos de derivação, {} abraçadeiras
 {} bus cables created	{} cabos de barramento criados
 {} bus connections	{} conexões de barramento

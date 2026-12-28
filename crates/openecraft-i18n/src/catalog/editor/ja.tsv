@@ -3023,7 +3023,6 @@ Test connection	接続をテスト
 Test joints	試験用接続端子
 Text contrast	文字のコントラスト
 Text height	文字高さ
-Text height of the rows	行の文字高さ
 Text of a line	1行のテキスト
 Text of the heading or of the sums	見出しまたは合計のテキスト
 Text offset	テキストのオフセット
@@ -3752,7 +3751,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} at {}, {}	{}、{} 時 {}
 {} attached to {}	{} を {} に連結しました
 {} belongs to option {}, which is switched off.	{} は無効なオプション {} に属しています。
-{} bundles, {} branch points	束 {} 個、分岐点 {} 個
 {} bundles, {} branch points, {} cable ties	束 {} 個、分岐点 {} 個、結束バンド {} 本
 {} bus cables created	{} 本のバスケーブルを作成しました
 {} bus connections	{} 件のバス接続

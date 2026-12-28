@@ -3119,7 +3119,6 @@ Test connection	Otestovat připojení
 Test joints	Zkušební svorky
 Text contrast	Kontrast textu
 Text height	Výška textu
-Text height of the rows	Výška textu řádků
 Text of a line	Text řádku
 Text of the heading or of the sums	Text nadpisu nebo součtů
 Text offset	Posun textu
@@ -3875,7 +3874,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	{} připojena k {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} patří do složky projektu. Vyberte tuto složku: prohlížeč požádá o čtení jejích souborů, uchová kopii projektu ve svém souborovém systému a otevře ji tam. Složka ve vašem počítači zůstane beze změny.
 {} belongs to option {}, which is switched off.	{} patří k volbě {}, která je vypnutá.
-{} bundles, {} branch points	Svazky: {}, body odbočení: {}
 {} bundles, {} branch points, {} cable ties	Svazky: {}, body odbočení: {}, stahovací pásky: {}
 {} bus cables created	Vytvořeno sběrnicových kabelů: {}
 {} bus connections	Sběrnicová spojení: {}

@@ -3119,7 +3119,6 @@ Test connection	Testare conexiune
 Test joints	Piese de separație
 Text contrast	Contrastul textului
 Text height	Înălțimea textului
-Text height of the rows	Înălțimea textului rândurilor
 Text of a line	Textul unui rând
 Text of the heading or of the sums	Textul titlului sau al sumelor
 Text offset	Decalaj text
@@ -3874,7 +3873,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	{} alăturată la {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} aparține unui dosar de proiect. Alegeți acel dosar: browserul cere permisiunea de a-i citi fișierele, păstrează o copie a proiectului în propriul sistem de fișiere și o deschide acolo. Dosarul de pe computer rămâne așa cum este.
 {} belongs to option {}, which is switched off.	{} aparține opțiunii {}, care este dezactivată.
-{} bundles, {} branch points	{} mănunchiuri, {} puncte de ramificație
 {} bundles, {} branch points, {} cable ties	{} mănunchiuri, {} puncte de ramificație, {} coliere de cablu
 {} bus cables created	{} cabluri de magistrală create
 {} bus connections	{} conexiuni de magistrală

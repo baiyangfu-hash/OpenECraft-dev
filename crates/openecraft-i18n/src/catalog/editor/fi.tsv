@@ -3968,7 +3968,6 @@ Test program	Testaa ohjelma
 Text box	Tekstikehys
 Text contrast	Tekstin kontrasti
 Text height	Tekstin korkeus
-Text height of the rows	Rivien tekstin korkeus
 Text mode	Tekstitila
 Text mode works in the front view of an enclosure and in the floor plan of a room	Tekstitila toimii kotelon etunäkymässä ja tilan pohjapiirroksessa
 Text mode: click a symbol or a wire to frame its texts, click a text to drag, turn or format it · Ctrl+click adds · Tab steps through the texts · Esc or {} ends text mode	Tekstitila: napsauta symbolia tai johdinta kehystääksesi sen tekstit, napsauta tekstiä vetääksesi, kääntääksesi tai muotoillaksesi sitä · Ctrl+napsautus lisää · Tab käy tekstit läpi · Esc tai {} lopettaa tekstitilan
@@ -4930,7 +4929,6 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} belongs to a split project, a folder of files. Choose that folder to open the project; the browser asks to read its files.	{} kuuluu jaettuun projektiin, joka on tiedostojen kansio. Valitse se kansio avataksesi projektin; selain kysyy luvan lukea sen tiedostot.
 {} belongs to option {}, which is switched off.	{} kuuluu vaihtoehtoon {}, joka on kytketty pois.
 {} breaks the sequence of the numbering scheme, which continues with {}. Create it again to use it; the numbering continues from it.	{} katkaisee numerointikaavan sarjan, joka jatkuu arvolla {}. Käytä sitä luomalla se uudelleen; numerointi jatkuu siitä.
-{} bundles, {} branch points	{} nippua, {} haarautumispistettä
 {} bundles, {} branch points, {} cable ties	{} nippua, {} haarautumispistettä, {} nippusidettä
 {} bus cables created	{} väyläkaapelia luotu
 {} bus connections	{} väyläyhteyttä

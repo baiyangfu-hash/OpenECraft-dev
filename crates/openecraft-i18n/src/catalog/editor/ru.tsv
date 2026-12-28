@@ -3118,7 +3118,6 @@ Test connection	Проверить подключение
 Test joints	Контрольные соединения
 Text contrast	Контраст текста
 Text height	Высота текста
-Text height of the rows	Высота текста строк
 Text of a line	Текст строки
 Text of the heading or of the sums	Текст заголовка или сумм
 Text offset	Смещение текста
@@ -3874,7 +3873,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	{} пристроен к {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} относится к папке проекта. Выберите эту папку: браузер попросит разрешения прочитать её файлы, сохранит копию проекта в своей файловой системе и откроет её там. Папка на вашем компьютере останется без изменений.
 {} belongs to option {}, which is switched off.	{} относится к опции {}, которая отключена.
-{} bundles, {} branch points	Пучков: {}, точек ответвления: {}
 {} bundles, {} branch points, {} cable ties	Пучков: {}, точек ответвления: {}, кабельных стяжек: {}
 {} bus cables created	Создано шинных кабелей: {}
 {} bus connections	Шинных соединений: {}

@@ -3119,7 +3119,6 @@ Test connection	Test forbindelse
 Test joints	Målesamlinger
 Text contrast	Tekstkontrast
 Text height	Teksthøjde
-Text height of the rows	Rækkernes teksthøjde
 Text of a line	Tekst for en linje
 Text of the heading or of the sums	Tekst for overskriften eller summerne
 Text offset	Tekstforskydning
@@ -3875,7 +3874,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	{} sammenbygget med {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} hører til en projektmappe. Vælg den mappe: browseren beder om at læse dens filer, gemmer en kopi af projektet i sit eget filsystem og åbner den der. Mappen på din computer forbliver, som den er.
 {} belongs to option {}, which is switched off.	{} hører til option {}, som er slukket.
-{} bundles, {} branch points	{} bundter, {} forgreningspunkter
 {} bundles, {} branch points, {} cable ties	{} bundter, {} forgreningspunkter, {} kabelbindere
 {} bus cables created	{} buskabler oprettet
 {} bus connections	{} busforbindelser

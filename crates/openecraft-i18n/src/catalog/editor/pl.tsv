@@ -3120,7 +3120,6 @@ Test connection	Testuj połączenie
 Test joints	Złącza kontrolne
 Text contrast	Kontrast tekstu
 Text height	Wysokość tekstu
-Text height of the rows	Wysokość tekstu wierszy
 Text of a line	Tekst wiersza
 Text of the heading or of the sums	Tekst nagłówka lub sum
 Text offset	Przesunięcie tekstu
@@ -3880,7 +3879,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	Dołączono {} do {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} należy do folderu projektu. Wybierz ten folder: przeglądarka poprosi o odczyt jego plików, zachowa kopię projektu we własnym systemie plików i tam ją otworzy. Folder na komputerze pozostanie bez zmian.
 {} belongs to option {}, which is switched off.	{} należy do opcji {}, która jest wyłączona.
-{} bundles, {} branch points	Wiązki: {}, punkty rozgałęzień: {}
 {} bundles, {} branch points, {} cable ties	Wiązki: {}, punkty rozgałęzień: {}, opaski kablowe: {}
 {} bus cables created	Utworzone kable magistrali: {}
 {} bus connections	Połączenia magistrali: {}

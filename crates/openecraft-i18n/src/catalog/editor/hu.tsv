@@ -3124,7 +3124,6 @@ Test connection	Kapcsolat tesztelése
 Test joints	Mérési csatlakozók
 Text contrast	Szövegkontraszt
 Text height	Szövegmagasság
-Text height of the rows	A sorok szövegmagassága
 Text of a line	Egy sor szövege
 Text of the heading or of the sums	A fejléc vagy az összegek szövege
 Text offset	Szöveg eltolása
@@ -3881,7 +3880,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} attached to {}	{} sorolva ehhez: {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} egy projektmappához tartozik. Válassza ki ezt a mappát: a böngésző engedélyt kér a fájljai olvasására, a projekt másolatát a saját fájlrendszerében tárolja, és ott nyitja meg. A számítógépén lévő mappa változatlan marad.
 {} belongs to option {}, which is switched off.	{} a(z) {} opcióhoz tartozik, amely ki van kapcsolva.
-{} bundles, {} branch points	{} köteg, {} elágazási pont
 {} bundles, {} branch points, {} cable ties	{} köteg, {} elágazási pont, {} kábelkötegelő
 {} bus cables created	{} buszkábel létrehozva
 {} bus connections	{} buszkapcsolat
