@@ -42,7 +42,7 @@ pub(in crate::session) struct Gate {
     /// A file read by a job does not come back; or it fails, as the share is out of reach, and is counted.
     pub(in crate::session) stuck: bool,
     pub(in crate::session) lost: Option<usize>,
-    /// Another program changes a file of the project before each of the next listings of its folder: a file read is another
+    /// Another program changes a file of the project before each of the next listings of its pages: a file read is another
     /// one when the fold looks again.
     pub(in crate::session) meddled: usize,
     /// This folder cannot be listed.
@@ -182,15 +182,15 @@ impl FileSystem for Gated {
         if self.gate.lock().unwrap().unlisted.as_deref() == Some(dir) {
             return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
         }
-        let project = manifest();
-        let meddles = dir == project.parent().unwrap() && {
+        let pages = manifest().with_file_name("pages");
+        let meddles = dir == pages && {
             let mut g = self.gate.lock().unwrap();
             let meddles = g.meddled > 0;
             g.meddled = g.meddled.saturating_sub(1);
             meddles
         };
         if meddles {
-            let page = self.fs.list(&dir.join("pages"))?.into_iter().map(|e| e.path).filter(|p| p.extension().is_some_and(|x| x == "json")).max().unwrap();
+            let page = self.fs.list(&pages)?.into_iter().map(|e| e.path).filter(|p| p.extension().is_some_and(|x| x == "json")).max().unwrap();
             let mut bytes = self.fs.read(&page)?;
             bytes.insert(bytes.len() - 1, b' ');
             self.fs.write(&page, &bytes)?;

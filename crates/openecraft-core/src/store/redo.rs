@@ -190,10 +190,25 @@ fn counted_out(ops: Vec<TypedOp>) -> Vec<TypedOp> {
     ops.into_iter().filter(|op| !matches!(op, TypedOp::SetField { after, .. } if matches!(after.name(), "next_id" | "client"))).collect()
 }
 
+/// `files` with the pages another program removed that were edited here since `before`, as they were before: the edit
+/// brings its page back.
+fn with_edited_pages(files: &Project, before: &Project, now: &Project) -> Project {
+    let mut out = files.clone();
+    for (i, page) in before.pages.as_arcs().iter().enumerate() {
+        let edited = || now.pages.iter().find(|pg| pg.id == page.id).is_some_and(|pg| *pg != **page);
+        if !files.pages.iter().any(|pg| pg.id == page.id) && edited() {
+            let at = i.min(out.pages.len());
+            out.pages.as_arcs_mut().insert(at, page.clone());
+        }
+    }
+    out
+}
+
 /// [`super::replay::redo`] of what may still go in: `log` is the log of the session, whose last steps made `now` of
 /// `before`. Gives the project, what the replay did with the steps of persons left out among its conflicts, and the
 /// steps of programs refused with what guests are told.
 pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[log::Entry], gate: &Gate) -> (Project, Report, Left) {
+    let files = &with_edited_pages(files, before, now);
     let whole = super::replay::redo(files, before, now, seq);
     let program = log.iter().rev().take(STEPS).map(|e| line_of(e, seq)).find(|l| l.front_end != Origin::Editor);
     // Judged at once first: nearly always all of it may go in.

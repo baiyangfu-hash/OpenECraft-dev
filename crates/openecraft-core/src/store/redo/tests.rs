@@ -209,3 +209,16 @@ fn what_a_person_accepted_meanwhile_does_not_cover_a_requirement_a_program_lower
     assert!(next.check_settings.accepted.is_empty(), "the acceptance was of the higher requirement");
     assert!(next.check_settings.agent_changes.iter().any(|c| c.setting == "accepted"), "and it is told");
 }
+
+#[test]
+fn an_edit_brings_back_the_page_another_program_removed_and_no_other() {
+    let mut made = Made::new();
+    made.rename(Origin::Editor, 1, "Ours");
+    let gone = made.before.pages[2].id;
+    let (_, next, report, _) = made.on(|p| {
+        p.pages.remove(2);
+        p.pages.remove(1);
+    });
+    assert!(next.pages.iter().any(|pg| pg.name == "Ours") && report.conflicts.is_empty());
+    assert!(!next.pages.iter().any(|pg| pg.id == gone));
+}
