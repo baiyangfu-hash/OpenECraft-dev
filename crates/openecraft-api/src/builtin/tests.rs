@@ -709,6 +709,40 @@ fn model_view_pages_take_further_views_with_doors_dimensions_and_places() {
     assert!(model(&s).views.is_empty());
 }
 
+#[test]
+fn a_model_view_shows_chosen_items_and_is_frozen_and_released() {
+    use crate::builtin::testing::*;
+    use openecraft_core::model::PageKind;
+    use serde_json::json;
+    let mut s = with_project(demo_project());
+    let e = &s.project().unwrap().layout.enclosures[0];
+    let (id, rail) = (e.id, e.items.iter().find(|i| i.kind == openecraft_core::panel::ItemKind::Rail).unwrap().id);
+    let pid = s.project_mut().unwrap().new_id();
+    s.project_mut().unwrap().pages.push(openecraft_core::model::Page::new(pid, "MV1", "", PageKind::Model(id)));
+    let v = run(&mut s, "set_model_view", json!({ "page": "MV1", "view": 1, "only_face": "plate", "only_kinds": "rail, device", "only_items": [rail], "with_enclosure": true })).unwrap();
+    assert_eq!(v["views"][0]["content"], json!({ "face": "plate", "kinds": ["device", "rail"], "items": [rail], "enclosure": true }));
+    let v = run(&mut s, "set_model_view", json!({ "page": "MV1", "view": 1, "freeze": true })).unwrap();
+    assert_eq!(v["views"][0]["frozen"], true);
+    let before = s.project().unwrap().to_json();
+    for (args, why) in [
+        (json!({ "page": "MV1", "view": 1, "only_kinds": "duct" }), "frozen"),
+        (json!({ "page": "MV1", "view": 1, "dir": "top" }), "frozen"),
+        (json!({ "page": "MV1", "dir": "top", "only_items": [987_654_321] }), "no such item"),
+        (json!({ "page": "MV1", "dir": "top", "only_kinds": "screw" }), "no such kind"),
+        (json!({ "page": "MV1", "dir": "top", "only_face": "inside" }), "no such surface"),
+        (json!({ "page": "MV1", "dir": "top", "only_face": "roof", "freeze": true }), "nothing there"),
+    ] {
+        assert!(run(&mut s, "set_model_view", args.clone()).is_err(), "{why}: {args}");
+    }
+    assert!(run(&mut s, "set_page", json!({ "page": "MV1", "explode": 1 })).is_err());
+    assert_eq!(s.project().unwrap().to_json(), before);
+    // Released with other settings in one go, and frozen again so.
+    let v = run(&mut s, "set_model_view", json!({ "page": "MV1", "view": 1, "freeze": false, "only_kinds": "all", "only_items": [], "only_face": "all", "with_enclosure": false })).unwrap();
+    assert_eq!((v["views"][0].get("frozen"), v["views"][0].get("content")), (None, None));
+    let v = run(&mut s, "set_model_view", json!({ "page": "MV1", "view": 1, "freeze": true, "dir": "top" })).unwrap();
+    assert_eq!((&v["views"][0]["frozen"], &v["views"][0]["dir"]), (&json!(true), &json!("top")));
+}
+
 /// Runs `command` on the demo project as a transaction and checks the history: a failure
 /// changes nothing, a change is one step named after the command that undo and redo take back.
 /// Returns whether the command changed the project.

@@ -66,7 +66,7 @@ pub fn find_description(prj: &Project, id: &str) -> Option<DeviceDescription> {
         .iter()
         .find(|d| d.id == id)
         .cloned()
-        .or_else(|| crate::parts::project_part(prj, id).and_then(|p| crate::devdesc::from_part(&p)))
+        .or_else(|| crate::parts::project_part(prj, id).and_then(|p| crate::devdesc::from_part(&crate::parts::shown(prj, p))))
         .or_else(|| crate::devdesc::builtin().into_iter().find(|d| d.id == id))
         .or_else(|| catalog(id).and_then(|p| crate::devdesc::from_part(&crate::parts::variant::resolve(p, &catalog))))
 }
@@ -82,7 +82,7 @@ pub fn description_of(prj: &Project, tag: &str) -> Option<DeviceDescription> {
     let dev = prj.devices.get(tag)?;
     dev.parts.iter().find_map(|r| {
         let part = crate::parts::find_part(prj, None, &r.number)?;
-        crate::devdesc::from_part(&part)
+        crate::devdesc::from_part(&crate::parts::shown(prj, part))
     })
 }
 
@@ -134,7 +134,7 @@ pub fn used(prj: &Project, card: &str) -> (u32, u32) {
 /// (Placed points, digitally addressed points, bytes of single analog points) for each
 /// direction. Analog channel names of modules do not allocate bits in the estimated
 /// process image.
-fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
+pub(crate) fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
     let mut counts = [(0, 0, 0); 2];
     let mut seen=std::collections::HashSet::new();
     for s in prj.pages.iter().filter(|p|prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == card && !s.is_placement()) {

@@ -4,7 +4,7 @@ use openecraft_api::Plugins;
 use openecraft_core::plc_hw::Rack;
 
 /// A station with rack 0 and the cards -A1 (CPU) to -A4 by slot, -A3 with two subdevices.
-fn rack() -> (Session, u64) {
+pub(super) fn rack() -> (Session, u64) {
     let mut prj = Project::default();
     prj.plc.stations.push(Station { id: 1, name: "PLC1".into(), racks: vec![Rack { id: 2, number: "0".into(), ..Default::default() }], ..Default::default() });
     for (i, tag) in ["-A1", "-A2", "-A3", "-A4"].into_iter().enumerate() {

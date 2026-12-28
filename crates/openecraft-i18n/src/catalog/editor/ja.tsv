@@ -1024,6 +1024,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	修復で変更されるファイルは、先にすべてプロジェクトフォルダーの隣にコピーされます。その他のファイルはそのまま残ります。
 Every item of the scope that meets the conditions must meet the requirement.	条件を満たす対象範囲内のすべての項目は、要件を満たす必要があります。
 Every library item that can be judged is used.	判定できるライブラリ項目はすべて使用されています。
+Every mounting surface	すべての取付面
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	列の新しい値ごとに行の上に見出しが付きます。最初の列が最も外側で、行はそれに従って並べ替えられます
 Every project without a value of its own takes this one	独自の値を持たないすべてのプロジェクトがこの値を使います
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	起動のたびにプロジェクトなしで開始します：最近のプロジェクト、デモとサンプルのプロジェクト、チュートリアル
@@ -1595,7 +1596,6 @@ Macro boxes	マクロボックス
 Macro boxes ({})	マクロボックス ({})
 Macro saved to the library	マクロをライブラリに保存しました
 Macro {} saved	マクロ {} を保存しました
-Macros	マクロ
 Macros ({})	マクロ ({})
 Macro…	マクロ…
 Main earthing busbar	主接地ブスバー
@@ -2786,6 +2786,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	プロジェクトの2番目のページを独立したウィンドウで表示し、別のモニターに移せます
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	プロジェクトの2番目のページをページの右に独自のズームで表示します。リボンは最後にクリックしたページで動作します
 Shows all rooms of the level in the lighting view	照明ビューにレベルのすべての部屋を表示します
+Shows everything	すべて表示
 Shows it in the other view: the panel layout or the schematic	もう一方のビューで表示：盤レイアウトまたは回路図
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	盤レイアウトの 3D ビューを独立したウィンドウで表示し、別のモニターに移して最大化できます
 Shows the differences of your version to the open project; selected ones can be taken over	あなたの版と開いているプロジェクトの差分を表示します。選択したものを取り込めます
@@ -2825,6 +2826,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	シミュレーション制御
 Simulation speed	シミュレーション速度
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	シミュレーション: 押しボタンまたはスイッチをクリックして操作します。Shift を押しながらクリックすると、押しボタンは押されたままになります
+Single items	個別の項目
 Single step	ステップ実行
 Single-line	単線
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	単線シンボルがまだない回路図の動力デバイスの単線シンボル (新しい概要ページに作成)
@@ -3532,6 +3534,7 @@ With daylight	昼光あり
 With everything below it	下位のすべてを含む
 With its middle where the roof was clicked in the 3D view	中心を 3D ビューで屋根をクリックした位置に置く
 With the current pages; the approvals so far become void	現在のページで再提出します。これまでの承認は無効になります
+With the enclosure	筐体を含む
 With values only	値があるもののみ
 Withdraw	取り下げ
 Without a reference point the plant is measured from its origin, north towards the rear.	基準点がない場合、設備は原点から測定され、北は後方です。
@@ -3821,6 +3824,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} は壁取付用ではありません: 取付レールに配置してください
 {} is set off by hand; the next click lets it go	{} は手動でオフに設定されています。次のクリックで解放されます
 {} is set on by hand; the next click lets it go	{} は手動でオンに設定されています。次のクリックで解放されます
+{} items	{} 項目
 {} items copied	{} 個のアイテムをコピーしました
 {} items deleted	{} 個の項目を削除しました
 {} items selected	{} 個の要素を選択

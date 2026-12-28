@@ -1122,6 +1122,8 @@ SPS-Anschlüsse und Antriebe (F10.1): `set_plc_point` setzt die Funktionsdefinit
 
 SPS-Kanäle (F10.2): `set_plc_point` setzt auch die Kanalbezeichnung eines Anschlusses (`channel`, die Eigenschaft `plc.channel_designation`), seinen Signaltyp (`signal_type`: `DI`, `DO`, `AI`, `AO`, `F-DI`, `F-DO` oder zwei davon wie `DI/DO` für einen Multifunktionsanschluss, `plc.signal_type`), seinen Signalbereich (`signal_range`, `plc.signal_range`) und seinen Datentyp (`data_type`, `plc.data_type`). Ein Anschluss ohne eigenen Wert zeigt den des Anschlusses, den seine Karte mit seiner Bezeichnung behält, dann den der Funktionsschablone des Artikels der Karte, die er füllt: Eine Schablone hat die optionalen Felder `channel`, `signal_type`, `signal_range` und `data_type`. `get_plc_points` gibt `signal_type`, `signal_range` und `placed` aus; ein Anschluss mit zwei Funktionen hat die Art beider (`DI/DO`), Richtung und Adresse bleiben die seines Symbols. `set_plc_card_point` behält einen Anschluss auf einer Karte ohne platziertes Symbol (`card`, `designation` eindeutig auf der Karte, Kanaldaten, `address`, `symbolic`, `comment`; `remove`): `get_plc_points` führt ihn mit `placed: false` auf, und die unplatzierten Funktionen bieten ihn an, bis ein Anschluss der Karte mit seiner Bezeichnung platziert ist. Die offenen SPS-Funktionen des Artikels einer Karte ohne Gerätebeschreibung werden dort ebenfalls angeboten, mit Kanal und Signalbereich.
 
+SPS-Adressen (F10.4): `address_station` adressiert die Karten einer Station (`station`) nacheinander in der Reihenfolge ihrer Baugruppenträger, Eingänge und Ausgänge getrennt; mit `remote` folgen die dezentralen Stationen der Steuerung nach Gerätenummer. `input_start`, `output_start`, `analog_input_start` und `analog_output_start` geben die ersten Bytes an: Ohne sie beginnt der Lauf beim ersten Byte, das die Karten jetzt haben, und Analogkarten laufen mit den übrigen auf einem geraden Byte weiter. Ein Anschluss mit `set_plc_point not_addressed` (die Eigenschaft `plc.not_addressed`) behält seine Adresse, die kein anderer Anschluss seiner Karte bekommt. Die Antwort enthält die Startbytes der Karten (`cards`) und die geänderten Anschlüsse (`points`) mit alter und neuer Adresse, die Zahl der Anschlüsse, die ihre behalten (`kept`), und die Konflikte (`conflicts`): Bereiche, die sich eine Karte mit einer anderen des Adressraums teilt, und doppelt verwendete Adressen. `dry_run` ändert nichts; ein Lauf mit Konflikten wird abgelehnt.
+
 Adressbereiche (`areas` eines Moduls in `get_plc_hardware`, als `I0:16`: Eingänge oder Ausgänge, Anfangsbyte, Größe in Bit) werden aus den Anfangsbytes und der Beschreibung einer Karte abgeleitet. `set_plc_card` nimmt `areas`, um sie zu speichern, was auch die Anfangsbytes setzt; ein neues Anfangsbyte verschiebt gespeicherte Bereiche mit, und ein leerer Text kehrt zu den abgeleiteten zurück. `plc_hardware` meldet zwei Karten eines Adressraums, deren Bereiche ein Bit teilen. `terminal_strips_and_plc` meldet eine symbolische Adresse, die von mehr als einem Punkt eines Adressraums verwendet wird, ohne Rücksicht auf Groß- und Kleinschreibung.
 
 Ein Antrieb, eine Ventilinsel oder ein Umrichter an einem Bus, der keine Station ist, hat eigene Busports (`bus_ports` in `get_plc_hardware`: Betriebsmittel, Port, Art, Bussystem, Adresse). `set_bus_port` legt einen an oder ändert ihn, `remove_bus_port` entfernt ihn mit seinen Verbindungen. `connect_ports` und `disconnect_port` nehmen einen Port als `station:port` oder `device:port`; ein Port ohne Bussystem kommt zu dem seiner Verbindung. `plc_hardware` prüft diese Betriebsmittel wie Stationen: eine doppelt verwendete Adresse, ein nicht verbundenes Betriebsmittel, ein Port einer anderen Busart. AutomationML-Dateien enthalten nur Stationen.
@@ -1178,6 +1180,15 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `add_accessories` fügt die hinzu, die einem Gerät noch fehlen; die Prüfung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
+
+`select_part` und `assign_part` eines Basisartikels nehmen seine Variante, deren `variant_rule` am
+Gerät zutrifft (Roadmap 4.4); `part` der Antwort von `select_part` ist der genommene Artikel. `select_variants`
+folgt den Regeln erneut für ein `tag` oder jedes Gerät und listet `changed` (`tag`, `old`, `part`) und
+`problems`. `set_part_data` setzt `description` und `note` eines Projektartikels je `language`, seinen
+`price` und `price_unit` je `currency` und seine `variant_rule`. Die Artikeldaten haben sie als
+`descriptions`, `notes` (nach Sprachcode) und `prices` (nach Währung, je `price` und `price_unit`) neben
+`description`, `note` und `price`; die Einstellung `project.part_currency` wählt die Währung, die Auswertungen und
+Exporte zeigen.
 
 `place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
 noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
@@ -1737,7 +1748,7 @@ Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
 übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit
 `standard` (`general` oder die Norm des Projekts, die es enthält), `kind`,
-`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `panel_label_scheme`; ein
+`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
 `pin_library_revision` (`kind`, `key`; `unpin` nimmt es zurück) heftet ein Bibliothekselement
