@@ -109,8 +109,7 @@ impl App {
         let chosen: Vec<usize> = self.page_marks.chosen(self.session.page, self.session.prj.pages.len(), self.page_stamp()).into_iter().collect();
         let st = &mut self.numbering_ui;
         st.pages.pages = if st.chosen_pages { chosen.clone() } else { Vec::new() };
-        let plan = numbering::plan_pages(&self.session.prj, &st.pages);
-        let clashes = numbering::page_clashes(&self.session.prj, &st.pages);
+        let plan = PagePlan::new(&self.session.prj, &st.pages);
         let prj = &self.session.prj;
         let sectioned = !prj.sections.is_empty();
         window.open(&mut open).resizable(false).show(ctx, |ui| {
@@ -135,10 +134,10 @@ impl App {
             }
             ui.label(RichText::new(tr("Released pages keep their name.")).weak());
             ui.separator();
-            ui.label(if plan.len() == 1 { tr("1 page gets a new name").to_string() } else { tr_fmt!("{} pages get a new name", plan.len()) });
-            page_plan(ui, prj, &plan, &clashes);
+            ui.label(if plan.renamed == 1 { tr("1 page gets a new name").to_string() } else { tr_fmt!("{} pages get a new name", plan.renamed) });
+            page_plan(ui, prj, &plan, &mut st.pages);
             ui.horizontal(|ui| {
-                let button = ui.add_enabled(can && !plan.is_empty() && clashes.is_empty(), egui::Button::new(tr("Renumber pages")));
+                let button = ui.add_enabled(can && plan.is_ready(), egui::Button::new(tr("Renumber pages")));
                 apply = if can { button } else { button.on_disabled_hover_text(tr_fmt!("The plugin {} is switched off", tr("Pages"))) }.clicked();
                 cancel = ui.button(tr("Cancel")).clicked();
             });
@@ -146,11 +145,17 @@ impl App {
         if apply {
             let opts = self.numbering_ui.pages.clone();
             match number_pages(&mut self.session, &self.plugins, &opts) {
-                Ok(n) => self.notify(ctx, if n == 1 { tr("1 page renamed").to_string() } else { tr_fmt!("{} pages renamed", n) }),
+                Ok(n) => {
+                    self.numbering_ui.pages.names.clear();
+                    self.notify(ctx, if n == 1 { tr("1 page renamed").to_string() } else { tr_fmt!("{} pages renamed", n) });
+                }
                 Err(e) => self.notify_error(ctx, e),
             }
         }
         self.numbering_ui.show_pages = open && !cancel;
+        if !self.numbering_ui.show_pages {
+            self.numbering_ui.pages.names.clear();
+        }
     }
 
     /// The settings of the tags new devices get: by a format with their place, or by letters and a counter.

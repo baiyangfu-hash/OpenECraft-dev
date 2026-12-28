@@ -18,6 +18,7 @@ use crate::index::{Index, Loc};
 use crate::model::Project;
 use crate::ops;
 use crate::sections;
+use crate::structure::page_name::{self, PageNameError};
 use crate::structure::Dt;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -270,11 +271,29 @@ pub struct PageNumbering {
     /// Only these pages (indices); empty = all.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pages: Vec<usize>,
+    /// Names given by hand in the preview, by the id of the page, in place of the one the numbering gives. The pages
+    /// after it are counted as without it.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub names: BTreeMap<u64, String>,
+}
+
+impl PageNumbering {
+    /// The name the page at row `i` is given by hand: none for a released page or one that is not numbered.
+    pub fn corrected(&self, prj: &Project, i: usize) -> Option<&str> {
+        let page = prj.pages.get(i).filter(|p| !p.locked && (self.pages.is_empty() || self.pages.contains(&i)))?;
+        self.names.get(&page.id).map(|n| n.trim())
+    }
+}
+
+/// The names given by hand that are none: the page and why.
+pub fn name_errors(prj: &Project, opts: &PageNumbering) -> Vec<(usize, PageNameError)> {
+    let own = (0..prj.pages.len()).filter(|_| !opts.names.is_empty()).filter_map(|i| Some((i, opts.corrected(prj, i)?)));
+    own.filter_map(|(i, name)| page_name::form(prj, name).err().map(|e| (i, e))).collect()
 }
 
 impl Default for PageNumbering {
     fn default() -> Self {
-        PageNumbering { start: 1, step: 1, per_structure: false, subpages: true, count_subpages: false, keep_interval: false, keep_text: false, sections: false, pages: Vec::new() }
+        PageNumbering { start: 1, step: 1, per_structure: false, subpages: true, count_subpages: false, keep_interval: false, keep_text: false, sections: false, pages: Vec::new(), names: BTreeMap::new() }
     }
 }
 
@@ -360,6 +379,7 @@ pub fn plan_pages(prj: &Project, opts: &PageNumbering) -> Vec<(usize, String)> {
                 None => format!("{prefix}{base}"),
             };
             let pg = &prj.pages[i];
+            let name = opts.corrected(prj, i).map_or(name, String::from);
             if name != pg.name && !pg.locked {
                 out.push((i, name));
             }
@@ -382,6 +402,12 @@ pub fn page_clashes(prj: &Project, opts: &PageNumbering) -> Vec<(usize, usize)> 
     };
     for (i, name) in plan_pages(prj, opts) {
         names[i] = name;
+    }
+    // One given by hand that is the name of today is in no plan, but the sections would have changed it.
+    for (i, name) in names.iter_mut().enumerate().filter(|_| !opts.names.is_empty()) {
+        if let Some(own) = opts.corrected(prj, i) {
+            *name = own.to_string();
+        }
     }
     let mut at: HashMap<(String, &str), Vec<usize>> = HashMap::new();
     for (i, (pg, name)) in prj.pages.iter().zip(&names).enumerate() {

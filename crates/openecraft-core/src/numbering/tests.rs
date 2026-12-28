@@ -311,3 +311,32 @@ fn devices_placed_without_a_tag_get_theirs_from_the_run() {
     prj.pages[0].locked = true;
     assert!(plan_devices(&prj, &how).is_empty());
 }
+
+/// F02.3: a name given by hand takes the place of the one the numbering gives, and may end or make a clash.
+#[test]
+fn names_given_by_hand_replace_those_of_the_numbering() {
+    let mut prj = Project::default();
+    prj.pages.clear();
+    for (i, name) in ["1", "2", "3", "4"].into_iter().enumerate() {
+        prj.pages.push(Page::new(i as u64 + 1, name, "", PageKind::Schematic));
+    }
+    let named = |names: &[(u64, &str)], opts: PageNumbering| PageNumbering { names: names.iter().map(|(id, n)| (*id, n.to_string())).collect(), ..opts };
+    // Page 2 alone from 3 meets page 3; another name for it ends that.
+    let one = PageNumbering { start: 3, pages: vec![1], ..Default::default() };
+    assert_eq!(page_clashes(&prj, &one), [(1, 2)]);
+    let right = named(&[(2, " 7 ")], one.clone());
+    assert_eq!((plan_pages(&prj, &right), page_clashes(&prj, &right), name_errors(&prj, &right)), (vec![(1, "7".to_string())], vec![], vec![]));
+    // The pages after it are counted as without it; a name of today is no change.
+    let all = named(&[(2, "2"), (3, "2")], PageNumbering { start: 10, ..Default::default() });
+    assert_eq!(plan_pages(&prj, &all), [(0, "10".to_string()), (2, "2".to_string()), (3, "13".to_string())]);
+    assert_eq!(page_clashes(&prj, &all), [(2, 1)]);
+    // Not for a page that is not numbered or released.
+    assert!(plan_pages(&prj, &named(&[(4, "9")], one.clone())).iter().all(|(i, _)| *i == 1));
+    let wrong = named(&[(1, ""), (2, "3/4"), (3, "3.")], PageNumbering::default());
+    assert_eq!(name_errors(&prj, &wrong).iter().map(|(i, _)| *i).collect::<Vec<_>>(), [0, 1, 2]);
+    prj.pages[1].locked = true;
+    assert!(plan_pages(&prj, &right).is_empty() && right.corrected(&prj, 1).is_none());
+    prj.pages[1].locked = false;
+    assert_eq!(renumber_pages(&mut prj, &right), 1);
+    assert_eq!(prj.pages[1].name, "7");
+}

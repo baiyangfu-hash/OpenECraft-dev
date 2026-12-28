@@ -240,3 +240,27 @@ fn the_numbering_opens_with_the_devices_without_a_tag() {
     app.open_device_numbering();
     assert!(app.numbering_ui.devices.untagged);
 }
+
+/// F02.3: a clash is ended by another name for the page in the preview, which the command then gives it.
+#[test]
+fn a_name_corrected_in_the_preview_ends_the_clash() {
+    let (_, mut app) = opened_demo();
+    let mut prj = openecraft_core::sample::demo_project();
+    for pg in prj.pages.iter_mut().take(2) {
+        openecraft_core::structure::Dt::default().apply_to(pg);
+        pg.designation.clear();
+    }
+    let start: u32 = prj.pages[0].name.parse().expect("the demo numbers its pages");
+    app.replace_project(prj, None);
+    let id = app.session.prj.pages[1].id;
+    let mut opts = PageNumbering { start, pages: vec![1], ..Default::default() };
+    assert!(!PagePlan::new(&app.session.prj, &opts).is_ready());
+    // A name that is none keeps its row, to be typed on.
+    opts.names.insert(id, String::new());
+    let plan = PagePlan::new(&app.session.prj, &opts);
+    assert_eq!((plan.rows.as_slice(), plan.errors.len(), plan.is_ready()), ([(1, String::new())].as_slice(), 1, false));
+    refused(&mut app.session, |s| number_pages(s, &app.plugins, &opts));
+    opts.names.insert(id, "777".into());
+    assert!(PagePlan::new(&app.session.prj, &opts).is_ready());
+    assert_eq!(one_step(&mut app.session, "renumber_pages", |s| number_pages(s, &app.plugins, &opts)), Ok(1));
+}
