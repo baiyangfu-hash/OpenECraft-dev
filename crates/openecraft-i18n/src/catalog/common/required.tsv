@@ -473,6 +473,9 @@ Length	Länge	Longueur	Longitud
 Length (m)	Länge (m)	Longueur (m)	Longitud (m)
 Length counted for what runs along it, in mm (0: as drawn)	Länge in mm, die für alles zählt, was darin verläuft (0: wie gezeichnet)	Longueur en mm comptée pour tout ce qui l'emprunte (0 : comme dessinée)	Longitud en mm que cuenta para todo lo que discurre por ella (0: como está dibujada)
 Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Länge in mm, die für Drähte und Schläuche zwischen Kabelkanälen zählt (0: wie gezeichnet)	Longueur en mm comptée pour les fils et les tuyaux entre goulottes (0 : comme dessinée)	Longitud en mm que cuenta para cables y mangueras entre canaletas (0: como está dibujada)
+Length from which an edge of a cutout gets one holding tab, mm	Länge, ab der eine Kante eines Ausschnitts einen Haltesteg erhält, mm	Longueur à partir de laquelle un bord d'une découpe reçoit une attache, mm	Longitud a partir de la cual un borde de un recorte recibe un puente, mm
+Length from which an edge of a cutout gets three holding tabs, mm	Länge, ab der eine Kante eines Ausschnitts drei Haltestege erhält, mm	Longueur à partir de laquelle un bord d'une découpe reçoit trois attaches, mm	Longitud a partir de la cual un borde de un recorte recibe tres puentes, mm
+Length from which an edge of a cutout gets two holding tabs, mm	Länge, ab der eine Kante eines Ausschnitts zwei Haltestege erhält, mm	Longueur à partir de laquelle un bord d'une découpe reçoit deux attaches, mm	Longitud a partir de la cual un borde de un recorte recibe dos puentes, mm
 Length of the connection in metres (0: not set)	Länge der Verbindung in Metern (0: nicht angegeben)	Longueur de la liaison en mètres (0 : non indiquée)	Longitud de la conexión en metros (0: sin indicar)
 Letter-code class	Kennbuchstabenklasse	Classe des codes lettres	Clase del código de letras
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Buchstaben A bis Z, weitere zulässige Kennbuchstaben nach | (QA|FC); leer: die Buchstaben der Symbole	Lettres A à Z, autres codes admis après | (QA|FC) ; vide : les lettres des symboles	Letras de la A a la Z, otros códigos admitidos tras | (QA|FC); vacío: las letras de los símbolos
@@ -1261,6 +1264,7 @@ Why the message is accepted	Warum die Meldung akzeptiert ist	Pourquoi le message
 Width	Breite	Largeur	Ancho
 Width (mm)	Breite (mm)	Largeur (mm)	Ancho (mm)
 Width and height must be greater than 0	Breite und Höhe müssen größer als 0 sein	La largeur et la hauteur doivent être supérieures à 0	El ancho y la altura deben ser mayores que 0
+Width of the holding tabs that keep the piece of a milled cutout in the sheet, mm; 0: none	Breite der Haltestege, die das Teil eines gefrästen Ausschnitts im Blech halten, mm; 0: keine	Largeur des attaches qui retiennent la chute d'une découpe fraisée dans la tôle, mm ; 0 : aucune	Anchura de los puentes que sujetan la pieza de un recorte fresado en la chapa, mm; 0: ninguno
 Window	Fenster	Fenêtre	Ventana
 Wire	Leitung	Fil	Hilo
 Wire colour code {} is used {} times (wires, potentials, wire default)	Aderfarbcode {} wird {}-mal verwendet (Verbindungen, Potenziale, Vorgabe)	Le code de couleur de fil {} est utilisé {} fois (fils, potentiels, valeur par défaut)	El código de color de hilo {} se usa {} veces (hilos, potenciales, valor por defecto)

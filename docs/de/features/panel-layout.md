@@ -480,6 +480,13 @@ dicksten Werkzeug, das in die Ecken passt; eine Stanzmaschine nibbelt sie mit ei
 Stempel oder nimmt den rechteckigen Stempel der Größe. Ist jedes Werkzeug für den Eckenradius
 zu dick, sagen der Plan und die Prüfung, welchen Radius die Ecken erhalten.
 
+Das Teil eines gefrästen Ausschnitts löst sich am Ende des Schnitts und kann das Werkzeug
+verklemmen. *Haltestege* in der Strategie halten es im Blech: Geben Sie ihre Breite an und die
+Längen, ab denen eine Kante einen, zwei oder drei erhält (`machining_strategy tab_width=2 one_tab_from=100`).
+Das Werkzeug wird über jedem Steg abgehoben, er ist also so dick wie das Blech. Ein Viertel eines
+Kreises zählt als Kante. Hielten nur ein oder zwei Stege ein Teil, erhält jede ihrer Kanten einen mehr, damit es nicht kippt. Der Plan und das Fenster zählen die Stege (`tabs`), die von Hand entfernt
+werden, und nennen einen Ausschnitt, der keinen Platz für einen hat. Genibbelte Ausschnitte erhalten keine.
+
 Für eine Maschine, die eine Zeichnung liest, legt *NC-Daten als DXF und DWG* im selben Fenster
 den Layer und die Farbe der Kontur, der Bohrungen, der Gewinde, der Schweißbolzen und der
 Ausschnitte fest. Ein Layername kann `{face}`, `{diameter}` und `{thread}` enthalten:

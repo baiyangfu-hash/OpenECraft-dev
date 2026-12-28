@@ -49,6 +49,11 @@ impl Plan {
     pub fn count(&self, key: &str) -> usize {
         self.ops.iter().filter(|o| o.kind.key() == key).count()
     }
+
+    /// Number of holding tabs that are left to be removed.
+    pub fn tabs(&self) -> usize {
+        self.ops.iter().map(|o| o.tabs.len()).sum()
+    }
 }
 
 /// Sheet thickness of a face: the mounting plate, a mounting plane or the enclosure's
@@ -113,12 +118,27 @@ enum Round {
 
 impl Builder<'_> {
     fn push(&mut self, item: u64, tool: Option<&Tool>, pos: P, kind: OpKind) {
-        self.ops.push(Operation { seq: 0, item, tool: tool.map(|t| t.number), pos, kind });
+        self.ops.push(Operation { seq: 0, item, tool: tool.map(|t| t.number), pos, kind, tabs: Vec::new() });
     }
 
     fn manual(&mut self, item: u64, pos: P, what: String, name: &str) {
         self.problems.push(tr_fmt!("{}: {} cannot be made on {}", name, what, self.m.name));
         self.push(item, None, pos, OpKind::Manual { what });
+    }
+
+    /// Leaves the holding tabs of the strategy in the milled cutouts.
+    fn hold(&mut self, name: impl Fn(u64) -> String) {
+        if self.s.tab_width <= 0.0 {
+            return;
+        }
+        for o in &mut self.ops {
+            let Some(t) = o.tool.and_then(|n| self.m.tool_by_number(n)) else { continue };
+            let Some(path) = contour::tool_path(o, t.diameter) else { continue };
+            match contour::tabs(&path, t.diameter, self.s.tab_width, self.s.tabs_from) {
+                Some(tabs) => o.tabs = tabs,
+                None => self.problems.push(tr_fmt!("{}: the cutout has no room for a holding tab of {} mm, its piece comes loose", name(o.item), super::num(self.s.tab_width))),
+            }
+        }
     }
 
     fn pitch(&self, a: f32) -> f32 {
@@ -322,6 +342,7 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
             b.rect(o.item, o.center, o.w, o.h, &n);
         }
     }
+    b.hold(name);
     let Builder { ops, problems, mut other_size, .. } = b;
     // Equal holes of an item are named once.
     other_size.dedup();
@@ -438,6 +459,10 @@ pub fn estimate(plan: &mut Plan, m: &Machine) {
             OpKind::MillContour { path, .. } => milled += contour::length(path),
             _ => {}
         }
+        // Over a tab the tool goes at rapid speed.
+        let lifted: f32 = o.tabs.iter().map(|[from, to]| to - from).sum();
+        milled -= lifted;
+        travel += lifted;
     }
     travel += at.dist(p(0.0, 0.0));
     plan.travel = travel;
