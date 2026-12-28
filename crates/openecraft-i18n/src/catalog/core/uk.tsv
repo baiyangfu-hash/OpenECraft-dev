@@ -790,7 +790,6 @@ Format (placeholders)	Формат (заповнювачі)
 Forms documentation	Документація форм
 Foundation earth electrode	Фундаментний заземлювач
 Frame size	Типорозмір
-Free	Вільно
 Free air (mm)	Вільне прокладання (мм)
 Free run	Вільне прокладання
 FreeCAD panel layout (macro, .FCStd)	Компонування шафи для FreeCAD (макрос, .FCStd)
@@ -1643,6 +1642,7 @@ Pins	Контакти
 Pipe	Трубопровід
 Piston diameter	Діаметр поршня
 Piston rod diameter	Діаметр штока
+Placed macros	Розміщені макроси
 Placeholders and columns of the forms	Заповнювачі та стовпці форм
 Planned	Заплановано
 Plant	Установка
@@ -1958,9 +1958,9 @@ Rule checks	Перевірки правил
 Rule set verification	Перевірка за наборами правил
 Rule sets	Набори правил
 Rule {}: no macro {}	Правило {}: немає макросу {}
+Rule {}: the macro {} does not hold a whole page	Правило {}: макрос {} не містить усієї сторінки
 Rule {}: {}	Правило {}: {}
 Rule {}: {} has no variant {}	Правило {}: {} не має варіанта {}
-Rule {}: {} is no page macro	Правило {}: {} не є макросом сторінки
 Run-up time	Час розгону
 SELV, PELV, Electrical separation or none	БННН, ЗННН, Електричне розділення або немає
 SVG image (one page)	Зображення SVG (одна сторінка)
@@ -2185,7 +2185,6 @@ Structure identifiers	Структурні позначення
 Structure overview	Огляд структури
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Підкласи редакції 2009 року: -KF1 реле, -QA1 контактор, -SF1 кнопка
 Subgroup	Підгрупа
-Subnet mask	Маска підмережі
 Subproject {} is already out	Підпроєкт {} уже винесено
 Subproject {} is being edited outside (since {})	Підпроєкт {} редагується зовні (з {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Підпроєкт {} вилучено з ID конфліктного номера клієнта: спершу вставте його, потім розв'яжіть конфлікт
@@ -2743,7 +2742,7 @@ coding key	кодувальний ключ
 contains	містить
 cooling unit {} W	холодильний агрегат {} W
 cut from {} to {} poles	вкорочено з {} до {} полюсів
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (типово), connections, terminals, cables, plugs, plc, pages, parts, inspection або inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (типово), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data або objects
 direct (no ducts)	напряму (без каналів)
 disturbing	заважаюче
 does not contain	не містить
@@ -2912,6 +2911,7 @@ yellow	жовтий
 {} is no input of the symbol	{} не є входом символу
 {} is no luminaire for the ceiling	{} не є стельовим світильником
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} не є назвою входу: малі латинські літери, цифри та _, не слово мови форматів
+{} is no structure: enter it as =A1+CAB1	{} не є структурою: введіть її у вигляді =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} не є дійсним елементом бібліотеки виду {}: його не застосовано
 {} is no valid name: letters, digits and _, not starting with a digit	{} – недопустима назва: літери, цифри та _, не може починатися з цифри
 {} is not a busbar machine	{} не є верстатом для обробки шин
@@ -2977,6 +2977,7 @@ yellow	жовтий
 {} was changed by another program since it was read: open it again and repeat the changes	{} змінено іншою програмою після читання: відкрийте його знову й повторіть зміни
 {} was not applied: {}	{} не застосовано: {}
 {} was not sent: the master library has another state of it now	{} не надіслано: основна бібліотека має тепер інший його стан
+{} wires	Проводів: {}
 {} wiring marks belong to wires that no longer exist	Позначок монтажу проводів, що належать проводам, яких більше не існує: {}
 {} without device tag on page {}	{} без позначення пристрою на сторінці {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} неможливо прокласти через його опорну точку {}: немає шляху, який тримає половину товщини від усього і згинається з радіусом {} мм. Прокладається без опорних точок; перемістіть опорну точку.
@@ -3082,6 +3083,7 @@ yellow	жовтий
 {}: not placed in the panel layout	{}: не розміщено в компонуванні шафи
 {}: only a single-line or overview symbol can be a further placement	{}: додатковим розміщенням може бути лише однолінійний або оглядовий символ
 {}: only terminals on schematic pages have levels ({})	{}: яруси мають лише клеми на сторінках схеми ({})
+{}: open the project and save it before the folder is reorganised	{}: відкрийте проєкт і збережіть його перед реорганізацією папки
 {}: operations per year needed for the B10d of {}	{}: для B10d {} потрібна кількість циклів комутації на рік
 {}: part {} is not in the project parts	{}: виробу {} немає серед виробів проєкту
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: виробу {} немає у виробах проєкту (Керування виробами › синхронізувати)

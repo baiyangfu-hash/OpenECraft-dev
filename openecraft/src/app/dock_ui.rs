@@ -446,6 +446,11 @@ impl App {
                     self.notify_error(&ui.ctx().clone(), e);
                 }
             }
+            T::MonitoredParts => {
+                if let Some(e) = openecraft_panes::app::monitored_ui::monitored_pane(&mut self.session, &self.plugins, &mut self.monitored_ui, ui) {
+                    self.notify_error(&ui.ctx().clone(), e);
+                }
+            }
             T::BillOfMaterials => {
                 let out = openecraft_panes::app::bill_ui::bill_pane(&mut self.session, &self.plugins, &mut self.bill_ui, ui);
                 if let Some(e) = out.error {

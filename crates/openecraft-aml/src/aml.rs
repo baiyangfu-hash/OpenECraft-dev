@@ -64,7 +64,8 @@ fn subnet_type(kind: BusKind) -> &'static str {
         BusKind::ProfibusDp => "PROFIBUS",
         BusKind::EtherCat => "EtherCAT",
         BusKind::CanOpen => "CANopen",
-        _ => "Ethernet",
+        k if k.ethernet() => "Ethernet",
+        k => k.title(),
     }
 }
 

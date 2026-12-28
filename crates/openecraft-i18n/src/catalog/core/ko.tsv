@@ -754,7 +754,6 @@ Format (placeholders)	형식(자리 표시자)
 Forms documentation	양식 문서
 Foundation earth electrode	기초 접지극
 Frame size	프레임 크기
-Free	자유
 Free air (mm)	자유 공간(mm)
 Free run	자유 포설
 Freestanding on posts	말뚝 위 지상형
@@ -1558,6 +1557,7 @@ Pins	핀
 Pipe	배관
 Piston diameter	피스톤 직경
 Piston rod diameter	피스톤 로드 직경
+Placed macros	배치된 매크로
 Planned	계획됨
 Plant	플랜트
 Plant number	플랜트 번호
@@ -1868,9 +1868,9 @@ Rule checks	규칙 검사
 Rule set verification	규칙 세트 검증
 Rule sets	규칙 집합
 Rule {}: no macro {}	규칙 {}: 매크로 {} 없음
+Rule {}: the macro {} does not hold a whole page	규칙 {}: 매크로 {}에는 페이지 전체가 없습니다
 Rule {}: {}	규칙 {}: {}
 Rule {}: {} has no variant {}	규칙 {0}: {1}에 변형 {2}이(가) 없습니다
-Rule {}: {} is no page macro	규칙 {}: {}은(는) 페이지 매크로가 아닙니다
 Run-up time	기동 시간
 SELV, PELV, Electrical separation or none	SELV, PELV, 전기적 분리 또는 없음
 SVG image (one page)	SVG 이미지(한 페이지)
@@ -2088,7 +2088,6 @@ Structure identifiers	구조 식별자
 Structure overview	구조 개요
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	2009년판 하위 클래스: -KF1 릴레이, -QA1 접촉기, -SF1 푸시 버튼
 Subgroup	하위 그룹
-Subnet mask	서브넷 마스크
 Subproject {} is already out	하위 프로젝트 {}은(는) 이미 반출되었습니다
 Subproject {} is being edited outside (since {})	하위 프로젝트 {}이(가) 외부에서 편집 중입니다({}부터)
 Subproject {} was not taken out of this project	하위 프로젝트 {}은(는) 이 프로젝트에서 반출되지 않았습니다
@@ -2613,7 +2612,7 @@ coding key	코딩 키
 contains	포함
 cooling unit {} W	냉각 장치 {} W
 cut from {} to {} poles	{}극에서 {}극으로 절단
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (기본값), connections, terminals, cables, plugs, plc, pages, parts, inspection 또는 inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (기본값), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data 또는 objects
 direct (no ducts)	직접(덕트 없음)
 disturbing	방해됨
 does not contain	포함하지 않음
@@ -2773,6 +2772,7 @@ yellow	노랑
 {} is no ID: an ID is a whole number of a client and a counter	{}은(는) ID가 아닙니다: ID는 클라이언트와 카운터로 이루어진 정수입니다
 {} is no cabinet: only cabinets have mounting planes	{}은(는) 외함이 아님: 외함에만 장착면이 있음
 {} is no luminaire for the ceiling	{}은(는) 천장용 조명기구가 아닙니다
+{} is no structure: enter it as =A1+CAB1	{}은(는) 구조가 아닙니다. =A1+CAB1 형식으로 입력하십시오
 {} is no valid name: letters, digits and _, not starting with a digit	{}은(는) 올바른 이름이 아닙니다: 문자, 숫자 및 _만 사용할 수 있으며 숫자로 시작할 수 없습니다
 {} is not a busbar machine	{}은(는) 부스바 가공기가 아닙니다
 {} is not a column of the report	{}은(는) 보고서의 열이 아닙니다
@@ -2835,6 +2835,7 @@ yellow	노랑
 {} unused device data records removed	사용하지 않는 장치 데이터 레코드 {}개를 제거했습니다
 {} was changed by another program since it was read: open it again and repeat the changes	{}은(는) 읽은 후 다른 프로그램에서 변경되었습니다. 다시 열고 변경을 반복하십시오
 {} was not sent: the master library has another state of it now	{}을(를) 보내지 않았습니다: 마스터 라이브러리에 이제 다른 상태가 있습니다
+{} wires	전선 {}개
 {} wiring marks belong to wires that no longer exist	배선 작업 표시 {}개가 더 이상 없는 전선에 속합니다
 {} without device tag on page {}	페이지 {1}에 장치 태그 없는 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {}을(를) 경유점 {}을(를) 지나 배선할 수 없음: 모든 것에서 두께의 절반 간격을 유지하며 반경 {} mm로 굽는 경로 없음. 경유점 없이 배선됩니다. 경유점을 이동하십시오.
@@ -2938,6 +2939,7 @@ yellow	노랑
 {}: not placed in the panel layout	{}: 패널 레이아웃에 배치되지 않음
 {}: only a single-line or overview symbol can be a further placement	{}: 단선 심볼 또는 개요 심볼만 추가 배치가 될 수 있습니다
 {}: only terminals on schematic pages have levels ({})	{}: 회로도 페이지의 단자만 단이 있습니다({})
+{}: open the project and save it before the folder is reorganised	{}: 폴더를 재구성하기 전에 프로젝트를 열고 저장하십시오
 {}: operations per year needed for the B10d of {}	{0}: {1}의 B10d에 연간 동작 횟수가 필요합니다
 {}: part {} is not in the project parts	{}: 부품 {}이(가) 프로젝트 부품에 없습니다
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: 부품 {}이(가) 프로젝트 부품에 없습니다(부품 관리 › 동기화)

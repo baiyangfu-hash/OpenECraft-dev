@@ -792,7 +792,6 @@ Format (placeholders)	Format (pladsholdere)
 Forms documentation	Formulardokumentation
 Foundation earth electrode	Fundamentjord
 Frame size	Byggestørrelse
-Free	Fri
 Free air (mm)	Fri luft (mm)
 Free run	Fri føring
 FreeCAD panel layout (macro, .FCStd)	FreeCAD-tavlelayout (makro, .FCStd)
@@ -1648,6 +1647,7 @@ Pins	Ben
 Pipe	Rørledning
 Piston diameter	Stempeldiameter
 Piston rod diameter	Stempelstangsdiameter
+Placed macros	Placerede makroer
 Placeholders and columns of the forms	Pladsholdere og kolonner i formularerne
 Planned	Planlagt
 Plant	Anlæg
@@ -1963,9 +1963,9 @@ Rule checks	Regelkontroller
 Rule set verification	Verifikation af regelsæt
 Rule sets	Regelsæt
 Rule {}: no macro {}	Regel {}: ingen makro {}
+Rule {}: the macro {} does not hold a whole page	Regel {}: makroen {} indeholder ikke en hel side
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} har ingen variant {}
-Rule {}: {} is no page macro	Regel {}: {} er ikke en sidemakro
 Run-up time	Opstartstid
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrisk adskillelse eller ingen
 SVG image (one page)	SVG-billede (én side)
@@ -2190,7 +2190,6 @@ Structure identifiers	Strukturbetegnelser
 Structure overview	Strukturoversigt
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Underklasser i udgaven fra 2009: -KF1 relæ, -QA1 kontaktor, -SF1 trykknap
 Subgroup	Undergruppe
-Subnet mask	Undernetmaske
 Subproject {} is already out	Delprojekt {} er allerede udtaget
 Subproject {} is being edited outside (since {})	Delprojekt {} redigeres eksternt (siden {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Delprojektet {} er taget ud med ID'er fra det kolliderende klientnummer: indsæt det først, og løs derefter konflikten
@@ -2747,7 +2746,7 @@ coding key	kodenøgle
 contains	indeholder
 cooling unit {} W	køleaggregat {} W
 cut from {} to {} poles	afkortet fra {} til {} poler
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (standard), connections, terminals, cables, plugs, plc, pages, parts, inspection eller inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (standard), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data eller objects
 direct (no ducts)	direkte (ingen kanaler)
 disturbing	generende
 does not contain	indeholder ikke
@@ -2919,6 +2918,7 @@ yellow	gul
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} er der ikke længere, et andet program har omdøbt, flyttet eller fjernet det: intet blev skrevet
 {} is no luminaire for the ceiling	{} er ikke en loftarmatur
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} er ikke et navn på en indgang: små bogstaver, cifre og _, ikke et ord i formatsproget
+{} is no structure: enter it as =A1+CAB1	{} er ikke en struktur: angiv den som =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} er ikke et gyldigt bibliotekselement af typen {}: det blev ikke anvendt
 {} is no valid name: letters, digits and _, not starting with a digit	{} er ikke et gyldigt navn: bogstaver, cifre og _, må ikke begynde med et ciffer
 {} is not a busbar machine	{} er ikke en skinnebearbejdningsmaskine
@@ -2984,6 +2984,7 @@ yellow	gul
 {} was changed by another program since it was read: open it again and repeat the changes	{} er ændret af et andet program, siden det blev læst: åbn det igen, og gentag ændringerne
 {} was not applied: {}	{} blev ikke anvendt: {}
 {} was not sent: the master library has another state of it now	{} blev ikke sendt: hovedbiblioteket har nu en anden tilstand af det
+{} wires	{} ledninger
 {} wiring marks belong to wires that no longer exist	{} ledningsføringsmarkeringer hører til ledninger, der ikke længere findes
 {} without device tag on page {}	{} uden enhedsmærkning på side {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} kan ikke føres gennem sit støttepunkt {}: ingen vej, der holder halvdelen af tykkelsen fri af alt og bøjer med radius {} mm. Den føres uden sine støttepunkter; flyt støttepunktet.
@@ -3089,6 +3090,7 @@ yellow	gul
 {}: not placed in the panel layout	{}: ikke placeret i tavlelayoutet
 {}: only a single-line or overview symbol can be a further placement	{}: kun et enstreget symbol eller et oversigtssymbol kan være en yderligere placering
 {}: only terminals on schematic pages have levels ({})	{}: kun klemmer på diagramsider har etager ({})
+{}: open the project and save it before the folder is reorganised	{}: åbn projektet, og gem det, før mappen reorganiseres
 {}: operations per year needed for the B10d of {}	{}: Antal koblinger pr. år kræves til B10d for {}
 {}: part {} is not in the project parts	{}: artikel {} er ikke blandt projektets artikler
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: Artiklen {} er ikke i projektets artikler (Artikelstyring › synkroniser)

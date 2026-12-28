@@ -4,12 +4,14 @@
 (no structure)	(nessuna struttura)
 (none)	(nessuno)
 (optional)	(facoltativo)
+(several)	(diversi)
 --json needs a JSON object	--json richiede un oggetto JSON
 3D	3D
 3D model	Modello 3D
 3D routing	Instradamento 3D
 3D view	Vista 3D
 A connection class needs a name	Una classe di collegamento deve avere un nome
+A heading cannot contain {}: {}	Un'intestazione non può contenere {}: {}
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Un apparecchio di illuminazione è calcolato solo in base al suo flusso luminoso: assegnare una distribuzione luminosa al suo articolo
 A motion named {} already exists	Esiste già un movimento denominato {}
 A routing path needs {} points at least	Un percorso di instradamento richiede almeno {} punti
@@ -194,7 +196,7 @@ Deny	Nega
 Depth	Profondità
 Descending	Decrescente
 Description	Descrizione
-Description (page macros: default the page description)	Descrizione (macro di pagina: predefinita la descrizione della pagina)
+Description (for a whole page: default the page description)	Descrizione (per una pagina intera: predefinita la descrizione della pagina)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Descrizione delle pagine generate; {report}, {group}, {from}, {to}, {page}, {pages} e i nomi di colonna tra parentesi graffe vengono sostituiti; vuoto: il titolo del report con il gruppo
 Designation	Designazione
 Device	Dispositivo
@@ -290,6 +292,7 @@ Fluid power	Fluidica
 Format	Formato
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formato del progetto che dice se il blocco vale, ad es. project.name = \"Line 1\"; un blocco che non vale non ha pagine; vuoto: vale
 Frame	Cornice
+Free	Libero
 Frequency	Frequenza
 Frequency converter	Convertitore di frequenza
 From	Da
@@ -342,6 +345,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Pollice
 Incomplete	Incompleto
 Input	Ingresso
+Input bytes	Byte di ingresso
 Insert after this page (default: at the end)	Inserisci dopo questa pagina (predefinito: alla fine)
 Inspection and test report	Rapporto di verifica
 Inspector	Verificatore
@@ -366,7 +370,7 @@ Invalid item number: {}	Numero di elemento non valido: {}
 Invalid segment name: {}	Nome del segmento non valido: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Non è affiliato, approvato o sponsorizzato dai proprietari di questi nomi.
 Italic	Corsivo
-Item ids (default: the whole page as a page macro)	ID elementi (predefinito: l'intera pagina come macro di pagina)
+Item ids (default: the whole page)	ID elementi (predefinito: l'intera pagina)
 Items	Elementi
 Its MPP tracker (input), from 1	Il suo inseguitore MPP (ingresso), da 1
 Job	Commessa
@@ -610,6 +614,7 @@ Other aspect (#)	Altro aspetto (#)
 Outer diameter	Diametro esterno
 Outline	Contorno
 Output	Uscita
+Output bytes	Byte di uscita
 Output file; without it the content is returned	File di output; se omesso, viene restituito il contenuto
 Output voltage (V)	Tensione di uscita (V)
 Overview	Panoramica
@@ -639,6 +644,7 @@ Page templates	Modelli di pagina
 Page to put it under	Pagina sotto cui posizionarlo
 Page type	Tipo di pagina
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	La pagina {} è generata e non può essere modificata
 Page {} of {}	Pagina {} di {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagine
@@ -897,6 +903,7 @@ Stored scripts	Script memorizzati
 String	Stringa
 Strip	Morsettiera
 Structure	Struttura
+Subnet mask	Subnet mask
 Subproject name	Nome del sottoprogetto
 Subsystem	Sottosistema
 Successor	Successore
@@ -969,6 +976,7 @@ The reference drawing {} has no linked file	Il disegno di riferimento {} non ha 
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Il punto di riferimento del lotto non ha latitudine e longitudine: il sole non può essere collocato
 The required values are not reached	I valori richiesti non sono raggiunti
 The required values are reached	I valori richiesti sono raggiunti
+The scheme needs a column	Lo schema richiede una colonna
 The sign-in was cancelled	L'accesso è stato annullato
 The symbol is placed in the project	Il simbolo è utilizzato nel progetto
 The template has no parameter {}	Il modello non ha il parametro {}
@@ -1042,6 +1050,8 @@ User name	Nome utente
 Users	Utenti
 VAT ID	Partita IVA
 Value	Valore
+Value set	Set di valori
+Values	Valori
 Variant	Variante
 Variant of the macro (default: its first)	Variante della macro (predefinito: la prima)
 Version	Versione
@@ -1074,8 +1084,8 @@ Wires	Conduttori
 Wiring	Cablatura
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Vi si svolge un lavoro pericoloso al buio: l'area mantiene un decimo del suo illuminamento, almeno 15 lx, in funzionamento di emergenza
 Working plane	Piano di lavoro
-X position in mm (window macros)	Posizione X in mm (macro finestra)
-Y position in mm, downwards (window macros)	Posizione Y in mm, verso il basso (macro finestra)
+X position in mm (not for a whole page)	Posizione X in mm (non per una pagina intera)
+Y position in mm, downwards (not for a whole page)	Posizione Y in mm, verso il basso (non per una pagina intera)
 Yes	Sì
 Yes / no	Sì / no
 Zs max (Ω)	Zs max (Ω)
@@ -1130,9 +1140,7 @@ yes	sì
 {} on page {}	{} nella pagina {}
 {} parts	{} articoli
 {} projects	{} progetti
-{} symbols	{} simboli
 {} users	{} utenti
-{} wires	{} conduttori
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, insieme al conduttore verso {}
 {}: {}	{}: {}

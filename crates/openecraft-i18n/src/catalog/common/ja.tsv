@@ -4,12 +4,14 @@
 (no structure)	(構造なし)
 (none)	(なし)
 (optional)	(省略可能)
+(several)	(複数)
 --json needs a JSON object	--json には JSON オブジェクトが必要です
 3D	3D
 3D model	3D モデル
 3D routing	3D 配線ルート
 3D view	3D ビュー
 A connection class needs a name	接続クラスには名前が必要です
+A heading cannot contain {}: {}	見出しに {} は使えません: {}
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	照明器具は光束だけから計算されます。その部品に配光を指定してください
 A motion named {} already exists	{} という名前のモーションは既に存在します
 A routing path needs {} points at least	配線経路には少なくとも {} 個の点が必要です
@@ -189,7 +191,7 @@ Deny	拒否
 Depth	奥行き
 Descending	降順
 Description	説明
-Description (page macros: default the page description)	説明 (ページマクロ: 既定はページの説明)
+Description (for a whole page: default the page description)	説明 (ページ全体の場合: 既定はページの説明)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	生成されるページの説明。{report}, {group}, {from}, {to}, {page}, {pages} と波括弧内の列名は置き換えられます。空の場合: レポートのタイトルとグループ
 Designation	名称
 Device	デバイス
@@ -284,6 +286,7 @@ Fluid power	流体技術
 Format	書式
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	ブロックが適用されるかを示すプロジェクトの書式 (例: project.name = \"Line 1\")。適用されないブロックにはページがありません。空: 適用
 Frame	枠
+Free	自由
 Frequency	周波数
 Frequency converter	インバーター
 From	接続元
@@ -336,6 +339,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	インチ
 Incomplete	未完了
 Input	入力
+Input bytes	入力バイト
 Insert after this page (default: at the end)	このページの後に挿入 (既定: 末尾)
 Inspection and test report	点検・試験報告書
 Inspector	点検者
@@ -359,7 +363,7 @@ Invalid item number: {}	無効な項目番号: {}
 Invalid segment name: {}	無効なセグメント名: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	これらの名称の所有者と提携しておらず、承認や後援も受けていません。
 Italic	斜体
-Item ids (default: the whole page as a page macro)	アイテム ID (既定: ページ全体をページマクロとして)
+Item ids (default: the whole page)	アイテム ID (既定: ページ全体)
 Items	アイテム
 Its MPP tracker (input), from 1	そのMPPトラッカー（入力）、1から
 Job	ジョブ
@@ -602,6 +606,7 @@ Other aspect (#)	その他のアスペクト (#)
 Outer diameter	外径
 Outline	輪郭
 Output	出力
+Output bytes	出力バイト
 Output file; without it the content is returned	出力ファイル。指定しない場合は内容が返されます
 Output voltage (V)	出力電圧 (V)
 Overview	概要
@@ -631,6 +636,7 @@ Page templates	ページテンプレート
 Page to put it under	下に置くページ
 Page type	ページタイプ
 Page {}	ページ {}
+Page {} is generated and cannot be edited	ページ {} は生成されたページのため編集できません
 Page {} of {}	{} / {} ページ
 Page {}: {}	ページ {}: {}
 Pages	ページ
@@ -887,6 +893,7 @@ Stored scripts	保存済みスクリプト
 String	ストリング
 Strip	被覆剥き
 Structure	構造
+Subnet mask	サブネットマスク
 Subproject name	サブプロジェクト名
 Subsystem	サブシステム
 Successor	後継品
@@ -955,6 +962,7 @@ The reference drawing {} has no linked file	参照図面 {} にリンクされ�
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	敷地の基準点に緯度と経度がありません: 太陽の位置を決められません
 The required values are not reached	求められた値に達していません
 The required values are reached	求められた値に達しています
+The scheme needs a column	スキームには列が必要です
 The sign-in was cancelled	サインインはキャンセルされました
 The symbol is placed in the project	シンボルはプロジェクト内で使用されています
 The template has no parameter {}	テンプレートにパラメーター {} はありません
@@ -1028,6 +1036,8 @@ User name	ユーザー名
 Users	ユーザー
 VAT ID	付加価値税番号
 Value	値
+Value set	値セット
+Values	値
 Variant	バリアント
 Variant of the macro (default: its first)	マクロのバリアント (既定: 最初のバリアント)
 Version	バージョン
@@ -1059,8 +1069,8 @@ Wires	電線
 Wiring	配線作業
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	暗い場所で危険な作業が行われます: 非常時、この領域はその照度の10分の1、少なくとも 15 lx を保ちます
 Working plane	作業面
-X position in mm (window macros)	X 位置 (mm、ウィンドウマクロ)
-Y position in mm, downwards (window macros)	Y 位置 (mm、下向き、ウィンドウマクロ)
+X position in mm (not for a whole page)	X 位置 (mm、ページ全体には使用しません)
+Y position in mm, downwards (not for a whole page)	Y 位置 (mm、下向き、ページ全体には使用しません)
 Yes	はい
 Yes / no	はい / いいえ
 Zs max (Ω)	Zs 最大 (Ω)
@@ -1111,9 +1121,7 @@ yes	はい
 {} on page {}	ページ {1} 上の {0}
 {} parts	{} 個の部品
 {} projects	{} 件のプロジェクト
-{} symbols	{} 個のシンボル
 {} users	ユーザー {} 人
-{} wires	{} 本の電線
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}、{} への電線と共用
 {}: {}	{}: {}

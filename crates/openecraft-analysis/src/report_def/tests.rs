@@ -1782,7 +1782,7 @@ fn every_report_of_a_code_step_gives_the_table_of_its_function_and_reads_only_wh
     assert_eq!(without_rows, [ReportKind::InstallationCircuits, ReportKind::OptionsOverview], "the others have rows on some project");
 }
 
-/// The demo with a copper bar and two KNX devices, which no example has.
+/// The demo with a copper bar, two KNX devices, an assembly and a placed macro, which no example has.
 fn bars_and_bus() -> Project {
     use openecraft_core::model::{DeviceData, PartRef};
     let mut prj = demo_project();
@@ -1792,6 +1792,13 @@ fn bars_and_bus() -> Project {
         prj.devices.insert(tag.into(), DeviceData { parts: vec![PartRef { number: number.into(), count: 1, ..Default::default() }], ..Default::default() });
         openecraft_core::properties::set(&mut prj, &Object::Device(tag.to_string()), openecraft_core::knx::ADDRESS, address).unwrap();
     }
+    let components = vec![openecraft_core::parts::Component { number: "GEN.KNX-PS-320".into(), quantity: 2.0 }];
+    prj.parts.push(openecraft_core::parts::Part { number: "SET".into(), description: "Two in a set".into(), components, ..Default::default() });
+    prj.devices.get_mut("-M1").unwrap().parts.push(PartRef { number: "SET".into(), count: 1, ..Default::default() });
+    let page = prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+    let items = vec![prj.pages[page].symbols[0].id];
+    prj.component_classes.push(openecraft_core::macros::Macro { name: "Pump".into(), description: "Pump drive".into(), ..Default::default() }.into());
+    prj.pages[page].macro_boxes.push(openecraft_core::model::macro_box::MacroBox { id: 900_001, name: "Pump".into(), values: [("KW".to_string(), "1.5".to_string())].into(), items, ..Default::default() });
     prj
 }
 
@@ -2512,14 +2519,17 @@ fn a_connection_gives_its_wire_ends_and_its_place_in_the_net() {
     let (i, c) = an.connections.iter().enumerate().find(|(_, c)| c.joint.is_empty() && c.cable.is_empty() && openecraft_core::production::cross_section_mm2(&c.cross_section) == Some(2.5)).unwrap();
     let [from, to] = [c.a, c.b].map(|p| pin_designation(&prj, p));
     prj.layout.terminations.push(openecraft_core::production::WireTermination { at: from.as_str().into(), to: to.as_str().into(), kind: openecraft_core::production::Termination::Ring, sleeve: 0.0, cut: 0.0, strip: 9.0 });
+    let change = openecraft_core::conndef::Change { description: Some("Twist with W2".into()), ..Default::default() };
+    assert!(openecraft_core::conndef::set_values(&mut prj, &an.open, c.wires[0].1, &change));
     let an = Analysis::build(&prj);
-    let columns = ["from_termination", "from_termination_code", "to_termination_code", "from_strip", "net", "net_index", "from_end_part"];
+    let columns = ["from_termination", "from_termination_code", "to_termination_code", "from_strip", "net", "net_index", "from_end_part", "description"];
     let def = ReportDef { columns: columns.map(|f| col("X", f, 1.0)).to_vec(), ..connection_list() };
     let rows = run(&prj, &an, &def).unwrap().rows;
     assert_eq!(rows[i][..5], ["Ring terminal", "ring", "ferrule", "9 mm", an.connections[i].net.as_str()]);
     let before = an.connections[..=i].iter().filter(|c| c.net == an.connections[i].net).count();
     assert_eq!(rows[i][5], before.to_string());
     assert!(!rows[i][6].is_empty());
+    assert_eq!(rows[i][7], "Twist with W2");
 }
 
 /// F06.12: a net gives the frequency and the counter potentials of its potential.

@@ -352,7 +352,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   or checkpoint (`--revision B1`, else the last released revision) or an earlier copy of the
   project (`--other @file`) has and the project no longer has: each with its ID, name and page,
   and with the time (UTC), author, client, session, front end and command of its deletion from
-  `history/`. These are `null` when the history does not tell: the line was cleaned up,
+  `history/`. `incomplete` is `true` when a part of the history is damaged or cannot be read: a later
+  deletion can be missing then, so those named are uncertain. The time, author and the rest are `null` when the history does not tell: the line was cleaned up,
   the object went without a deletion of its own, as when a model option is switched off, or
   a later step replaced the project or all objects of the kind. They are also `null` for a
   terminal strip, plug or PLC card that was removed while its device stays. A deleted page
@@ -364,7 +365,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   parts nothing names, structure identifiers and page codes nothing uses, dictionary
   entries of texts that are gone, property arrangements nothing takes and property values
   no definition explains (also those of a newer version and of removed properties); `--dry_run false` removes them in one undo step, and `--parts`,
-  `--structure`, `--translations`, `--schemes` and `--unknown false` leave a kind out. What
+  `--structure`, `--translations`, `--schemes` and `--unknown false` leave a kind out. `--planning true` also takes the
+  completed planning data: planned devices refined into a device that has their values, and the containers and segments with
+  nothing else in them; the devices stay, the planned power and voltage go too. `--within =A1+CAB1` (or `=A*`) limits it to
+  what lies within that structure: identifiers, planning data and property values of pages, symbols, devices and cables.
+  Parts, translations, property arrangements and page codes have no place in the structure and stay then. What
   the pages of a revision show stays and is listed (`kept_for_revisions`).
   `remove_resolved_state` drops the accepted check messages that no finding of the
   built-in checks matches any more (those of checks switched off or of plugins stay).
@@ -384,7 +389,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `reorganize_project` keeps a copy of a project folder beside it
   (`<folder>.reorganized-<date>.bak`), writes every file again in the current layout and
   format, removes the files of pages and records the project no longer has and runs the
-  data check of `check_project_data`. In the editor: Project data › Project maintenance.
+  data check of `check_project_data`. It refuses a folder whose operation journal still holds changes: open the project
+  and save it first. In the editor: Project data › Project maintenance.
 - A **split project** keeps the project as many small files for version control (git):
   the index `<name>.oecp` with a folder `pages` (one file per page, and a second one,
   `<id>.graphics.json`, for the lines, shapes, dimensions and pictures and the document
@@ -393,7 +399,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `data/cables/0.16-31.json`, which hold few cables while every kind takes its IDs from one counter, and one larger than 64 KB in a file of its own; a part in the folder of its manufacturer prefix, named by its part number, `data/parts/SIE/3RT2015-1BB41.json`: the file holds the exact number, the name is ASCII: every character other than letters, digits and a few signs is written as `%` and two hex digits per byte, and a number with lower-case letters gets a short hash in its name, so that two numbers that differ only in case get two files) and `files` (embedded
   documents and images as plain files) next to it. It holds the same project as the
   `.oec` file: `convert_project --path plant.oec --format oecp` writes
-  `plant/plant.oecp`, `--format oec` or `--format oecz` convert back, and `--project
+  `plant/plant.oecp` (a project or file that is there already is written over only when `--output` names it), `--format oec` or `--format oecz` convert back, and `--project
   plant/plant.oecp` works on it like on a project file – a change rewrites only the
   files it concerns. Every file is JSON with one property per line (a point stays on
   one line) and depends only on the content of the project, so saving an unchanged project changes nothing. The first save or commit after

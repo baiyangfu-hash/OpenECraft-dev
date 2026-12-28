@@ -1104,6 +1104,19 @@ pub fn remove_unknown_rows(prj: &mut Project) -> usize {
     prj.property_rows.remove_unknown(|id| known.contains(&id))
 }
 
+/// [`unknown_rows`] of the objects `pick` takes alone.
+pub fn unknown_rows_of(prj: &Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows.unknown_of(|id| schema.by_id(id).is_some(), pick)
+}
+
+/// Removes the rows [`unknown_rows_of`] counts. Returns how many.
+pub fn remove_unknown_rows_of(prj: &mut Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    let known: std::collections::BTreeSet<_> = prj.property_rows.props().into_iter().filter(|id| schema.by_id(*id).is_some()).collect();
+    prj.property_rows.remove_unknown_of(|id| known.contains(&id), pick)
+}
+
 /// Values of user defined properties kept at a level their definition no longer allows (roadmap 2.14):
 /// key, level and number of values. The walk does not read them ([`provide`]); they apply again when the
 /// level is allowed again. Region values count as the object level, which they stand in for.
@@ -1345,7 +1358,7 @@ impl DerivedKind {
             DerivedKind::Connection => &[
                 "number", "potential", "from", "to", "page", "color", "cross_section", "cable", "core", "wire_type", "key", "from_device", "to_device", "to_page",
                 "harness", "route_traced", "kind", "administration", "part", "length", "signal", "signal_potential", "color_name",
-                "net", "net_index", "from_termination", "to_termination", "from_termination_code", "to_termination_code", "from_strip", "to_strip", "from_end_part", "to_end_part",
+                "net", "net_index", "from_termination", "to_termination", "from_termination_code", "to_termination_code", "from_strip", "to_strip", "from_end_part", "to_end_part", "description",
             ],
             DerivedKind::Terminal => &["strip", "terminal", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address", "listed", "type"],
             DerivedKind::PlugPin => &["plug", "pin", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address"],

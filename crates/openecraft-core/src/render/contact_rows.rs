@@ -78,7 +78,8 @@ fn area(rows: &[ContactRow], o: &ContactImageOptions, size: f32) -> R {
             if text.is_empty() {
                 continue;
             }
-            let w = width(text, size);
+            // Turned, a text runs towards the symbol: measured as it is drawn, not by the count of its letters.
+            let w = if o.quarters() == 0 { width(text, size) } else { width(text, size).max(crate::text::drawn_width(text, size, false)) };
             let x = match anchor {
                 Anchor::Left => 0.0,
                 Anchor::Center => -w / 2.0,
@@ -144,6 +145,8 @@ pub(super) fn draw_contact_image(d: &mut dyn Draw, prj: &Project, export: bool, 
     // their upright place: the angle of the entry is no setting of the image.
     let upright = at.map(|a| ArrangedText { angle: 0.0, size: if a.size > 0.0 { a.size * image.style.options.text_factor() } else { 0.0 }, ..a.clone() });
     let at = upright.as_ref();
+    let mut turned = contact_turn::Turned { d, pivot: image.origin + image.shift, quarters: image.style.options.quarters() };
+    let d: &mut dyn Draw = if turned.quarters == 0 { &mut *turned.d } else { &mut turned };
     image.lines.draw(d, prj, export, at, image, ink);
     match image.style.form {
         ContactImageForm::Mirror => draw_rows(d, prj, export, at, image, ink),

@@ -4,12 +4,14 @@
 (no structure)	(구조 없음)
 (none)	(없음)
 (optional)	(선택 사항)
+(several)	(여러 개)
 --json needs a JSON object	--json에는 JSON 개체가 필요합니다
 3D	3D
 3D model	3D 모델
 3D routing	3D 배선 경로
 3D view	3D 보기
 A connection class needs a name	연결 클래스에는 이름이 필요합니다
+A heading cannot contain {}: {}	제목에 {}을(를) 포함할 수 없습니다: {}
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	조명기구는 광속만으로 계산됩니다. 해당 부품에 배광을 지정하세요
 A motion named {} already exists	이름이 {}인 모션이 이미 있습니다
 A routing path needs {} points at least	배선 경로에는 점이 {}개 이상 필요합니다
@@ -188,7 +190,7 @@ Deny	거부
 Depth	깊이
 Descending	내림차순
 Description	설명
-Description (page macros: default the page description)	설명(페이지 매크로: 기본값은 페이지 설명)
+Description (for a whole page: default the page description)	설명(페이지 전체: 기본값은 페이지 설명)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	생성된 페이지의 설명. {report}, {group}, {from}, {to}, {page}, {pages} 및 중괄호 안의 열 이름은 값으로 바뀝니다. 비어 있으면 보고서 제목과 그룹
 Designation	명칭
 Device	장치
@@ -283,6 +285,7 @@ Fluid power	유체 동력
 Format	형식
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	블록 적용 여부를 나타내는 프로젝트 형식, 예: project.name = \"Line 1\". 적용되지 않는 블록에는 페이지가 없습니다. 비어 있음: 적용
 Frame	프레임
+Free	자유
 Frequency	주파수
 Frequency converter	주파수 변환기
 From	시작
@@ -335,6 +338,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	인치
 Incomplete	미완료
 Input	입력
+Input bytes	입력 바이트
 Insert after this page (default: at the end)	이 페이지 뒤에 삽입(기본값: 끝에)
 Inspection and test report	검사 및 시험 보고서
 Inspector	검사자
@@ -358,7 +362,7 @@ Invalid item number: {}	잘못된 항목 번호: {}
 Invalid segment name: {}	잘못된 세그먼트 이름: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	이 이름들의 소유자와 제휴하지 않았으며 그들의 승인이나 후원을 받지 않았습니다.
 Italic	기울임꼴
-Item ids (default: the whole page as a page macro)	항목 ID(기본값: 페이지 전체를 페이지 매크로로)
+Item ids (default: the whole page)	항목 ID(기본값: 페이지 전체)
 Items	항목
 Its MPP tracker (input), from 1	해당 MPP 트래커 (입력), 1부터
 Job	작업
@@ -601,6 +605,7 @@ Other aspect (#)	기타 측면(#)
 Outer diameter	외경
 Outline	외곽선
 Output	출력
+Output bytes	출력 바이트
 Output file; without it the content is returned	출력 파일. 지정하지 않으면 내용이 반환됩니다
 Output voltage (V)	출력 전압 (V)
 Overview	개요
@@ -630,6 +635,7 @@ Page templates	페이지 템플릿
 Page to put it under	아래에 놓을 페이지
 Page type	페이지 유형
 Page {}	페이지 {}
+Page {} is generated and cannot be edited	페이지 {}은(는) 생성된 페이지이므로 편집할 수 없습니다
 Page {} of {}	{}/{} 페이지
 Page {}: {}	{} 페이지: {}
 Pages	페이지
@@ -886,6 +892,7 @@ Stored scripts	저장된 스크립트
 String	스트링
 Strip	피복 제거
 Structure	구조
+Subnet mask	서브넷 마스크
 Subproject name	하위 프로젝트 이름
 Subsystem	하위 시스템
 Successor	후속 제품
@@ -954,6 +961,7 @@ The reference drawing {} has no linked file	참조 도면 {}에 연결된 파일
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	부지의 기준점에 위도와 경도가 없어 태양의 위치를 정할 수 없습니다
 The required values are not reached	필요한 값에 도달하지 못했습니다
 The required values are reached	필요한 값에 도달했습니다
+The scheme needs a column	구성표에는 열이 필요합니다
 The sign-in was cancelled	로그인이 취소되었습니다
 The symbol is placed in the project	심볼이 프로젝트에 배치되어 있습니다
 The template has no parameter {}	템플릿에 매개 변수 {}이(가) 없습니다
@@ -1027,6 +1035,8 @@ User name	사용자 이름
 Users	사용자
 VAT ID	부가가치세 번호
 Value	값
+Value set	값 세트
+Values	값
 Variant	변형
 Variant of the macro (default: its first)	매크로의 변형(기본값: 첫 번째)
 Version	버전
@@ -1059,8 +1069,8 @@ Wires	전선
 Wiring	배선 작업
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	어둠 속에서 위험한 작업을 하는 곳: 이 영역은 비상 운전 시 조도의 10분의 1, 최소 15 lx를 유지합니다
 Working plane	작업면
-X position in mm (window macros)	X 위치(mm, 창 매크로)
-Y position in mm, downwards (window macros)	Y 위치(mm, 아래쪽 방향, 창 매크로)
+X position in mm (not for a whole page)	X 위치(mm, 페이지 전체에는 사용 안 함)
+Y position in mm, downwards (not for a whole page)	Y 위치(mm, 아래쪽 방향, 페이지 전체에는 사용 안 함)
 Yes	예
 Yes / no	예 / 아니요
 Zs max (Ω)	Zs 최대 (Ω)
@@ -1111,9 +1121,7 @@ yes	예
 {} on page {}	페이지 {1}의 {0}
 {} parts	부품 {}개
 {} projects	프로젝트 {}개
-{} symbols	심볼 {}개
 {} users	사용자 {}개
-{} wires	전선 {}개
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, {}(으)로 가는 전선과 함께
 {}: {}	{}: {}

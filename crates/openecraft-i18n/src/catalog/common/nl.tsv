@@ -4,12 +4,14 @@
 (no structure)	(geen structuur)
 (none)	(geen)
 (optional)	(optioneel)
+(several)	(meerdere)
 --json needs a JSON object	--json verwacht een JSON-object
 3D	3D
 3D model	3D-model
 3D routing	3D-routering
 3D view	3D-weergave
 A connection class needs a name	Een verbindingsklasse heeft een naam nodig
+A heading cannot contain {}: {}	Een kop mag geen {} bevatten: {}
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Een armatuur wordt alleen uit zijn lichtstroom berekend: geef zijn artikel een lichtverdeling
 A motion named {} already exists	Er bestaat al een beweging met de naam {}
 A routing path needs {} points at least	Een routeringspad heeft minstens {} punten nodig
@@ -194,7 +196,7 @@ Deny	Weigeren
 Depth	Diepte
 Descending	Aflopend
 Description	Beschrijving
-Description (page macros: default the page description)	Beschrijving (paginamacro's: standaard de paginabeschrijving)
+Description (for a whole page: default the page description)	Beschrijving (voor een hele pagina: standaard de paginabeschrijving)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Omschrijving van de gegenereerde pagina's; {report}, {group}, {from}, {to}, {page}, {pages} en kolomnamen tussen accolades worden vervangen; leeg: de titel van het rapport met de groep
 Designation	Benaming
 Device	Apparaat
@@ -290,6 +292,7 @@ Fluid power	Fluïdtechniek
 Format	Indeling
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formaat van het project dat zegt of het blok geldt, bijv. project.name = \"Line 1\"; een blok dat niet geldt heeft geen pagina's; leeg: het geldt
 Frame	Kader
+Free	Vrij
 Frequency	Frequentie
 Frequency converter	Frequentieomvormer
 From	Van
@@ -342,6 +345,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Inch
 Incomplete	Onvolledig
 Input	Ingang
+Input bytes	Ingangsbytes
 Insert after this page (default: at the end)	Invoegen na deze pagina (standaard: aan het einde)
 Inspection and test report	Inspectie- en testrapport
 Inspector	Inspecteur
@@ -366,7 +370,7 @@ Invalid item number: {}	Ongeldig itemnummer: {}
 Invalid segment name: {}	Ongeldige segmentnaam: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Het is niet verbonden met, goedgekeurd door of gesponsord door de eigenaren van deze namen.
 Italic	Cursief
-Item ids (default: the whole page as a page macro)	Element-id's (standaard: de hele pagina als paginamacro)
+Item ids (default: the whole page)	Element-id's (standaard: de hele pagina)
 Items	Elementen
 Its MPP tracker (input), from 1	Zijn MPP-tracker (ingang), vanaf 1
 Job	Opdracht
@@ -610,6 +614,7 @@ Other aspect (#)	Ander aspect (#)
 Outer diameter	Buitendiameter
 Outline	Contour
 Output	Uitgang
+Output bytes	Uitgangsbytes
 Output file; without it the content is returned	Uitvoerbestand; zonder dit bestand wordt de inhoud geretourneerd
 Output voltage (V)	Uitgangsspanning (V)
 Overview	Overzicht
@@ -639,6 +644,7 @@ Page templates	Paginasjablonen
 Page to put it under	Pagina waaronder hij wordt geplaatst
 Page type	Paginatype
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	Pagina {} wordt gegenereerd en kan niet worden bewerkt
 Page {} of {}	Pagina {} van {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagina's
@@ -897,6 +903,7 @@ Stored scripts	Opgeslagen scripts
 String	String
 Strip	Klemmenstrook
 Structure	Structuur
+Subnet mask	Subnetmasker
 Subproject name	Naam van het deelproject
 Subsystem	Subsysteem
 Successor	Opvolger
@@ -969,6 +976,7 @@ The reference drawing {} has no linked file	De referentietekening {} heeft geen 
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Het referentiepunt van het perceel heeft geen breedtegraad en lengtegraad: de zon kan niet worden geplaatst
 The required values are not reached	De vereiste waarden worden niet gehaald
 The required values are reached	De vereiste waarden worden gehaald
+The scheme needs a column	Het schema heeft een kolom nodig
 The sign-in was cancelled	De aanmelding is geannuleerd
 The symbol is placed in the project	Het symbool wordt in het project gebruikt
 The template has no parameter {}	De sjabloon heeft geen parameter {}
@@ -1041,6 +1049,8 @@ User name	Gebruikersnaam
 Users	Gebruikers
 VAT ID	Btw-nummer
 Value	Waarde
+Value set	Waardenset
+Values	Waarden
 Variant	Variant
 Variant of the macro (default: its first)	Variant van de macro (standaard: de eerste)
 Version	Versie
@@ -1073,8 +1083,8 @@ Wires	Draden
 Wiring	Bedrading
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Hier wordt werk gedaan dat in het donker gevaarlijk is: het gebied behoudt in noodbedrijf een tiende van zijn verlichtingssterkte, minstens 15 lx
 Working plane	Werkvlak
-X position in mm (window macros)	X-positie in mm (venstermacro's)
-Y position in mm, downwards (window macros)	Y-positie in mm, naar beneden (venstermacro's)
+X position in mm (not for a whole page)	X-positie in mm (niet voor een hele pagina)
+Y position in mm, downwards (not for a whole page)	Y-positie in mm, naar beneden (niet voor een hele pagina)
 Yes	Ja
 Yes / no	Ja / nee
 Zs max (Ω)	Zs max (Ω)
@@ -1129,9 +1139,7 @@ yes	ja
 {} on page {}	{} op pagina {}
 {} parts	{} artikelen
 {} projects	{} projecten
-{} symbols	{} symbolen
 {} users	{} gebruikers
-{} wires	{} draden
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, samen met de draad naar {}
 {}: {}	{}: {}

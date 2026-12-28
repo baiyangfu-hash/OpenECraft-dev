@@ -74,3 +74,66 @@ fn drawing_writes_nothing_and_a_renamed_or_deleted_device_is_followed() {
     click(&ctx, "Empty the table", egui::Modifiers::NONE, &mut |ui| object_table_pane(&mut session, &plugins, &mut st, &none, ui));
     assert!(st.rows.is_empty() && !st.columns.is_empty());
 }
+
+#[test]
+fn a_part_of_the_tag_is_a_column_that_renames_and_is_filled_in_one_step() {
+    let (mut session, plugins, mut st) = collected(&["-K1", "-Q1"]);
+    let rows = st.rows.clone();
+    st.columns = vec!["tag.letters".into(), "tag.subcounter".into()];
+    st.refresh(&session);
+    let (_, objects, _, cells) = st.made.clone().unwrap();
+    let k1 = objects.iter().position(|o| o.1 == Object::Device("-K1".into())).unwrap();
+    assert_eq!(cells[k1].iter().map(|c| c.as_ref().unwrap().value.as_str()).collect::<Vec<_>>(), ["K", ""]);
+    let (before, rev) = (Project::clone(&session.prj), session.history.rev);
+    set_cells(&mut session, &plugins, &[objects[k1].1.clone()], "tag.subcounter", "7").unwrap();
+    st.refresh(&session);
+    let (_, objects, _, cells) = st.made.clone().unwrap();
+    // The other device and its functions follow with the fill, its functions by the rename alone.
+    let (value, to) = filling(&objects, &cells, 1).unwrap();
+    set_cells(&mut session, &plugins, &to, "tag.subcounter", &value).unwrap();
+    assert_eq!(session.history.rev, rev + 2);
+    assert!(["-K1.7", "-Q1.7"].iter().all(|t| session.prj.devices.contains_key(*t)) && !session.prj.devices.contains_key("-Q1"));
+    st.refresh(&session);
+    assert_eq!(st.rows, rows, "the rows stay");
+    session.undo();
+    session.undo();
+    assert_eq!(Project::clone(&session.prj), before);
+}
+
+#[test]
+fn a_column_is_named_and_gets_its_title_back() {
+    let (mut session, plugins, mut st) = collected(&["-K1"]);
+    st.columns = vec!["tag.letters".into()];
+    let (ctx, none) = (egui::Context::default(), BTreeSet::new());
+    let mut shown = |st: &mut ObjectTableUi| frame(&ctx, Vec::new(), &mut |ui| object_table_pane(&mut session, &plugins, st, &none, ui)).1.into_iter().map(|t| t.0).collect::<Vec<_>>();
+    assert!(shown(&mut st).contains(&"Tag: Letters".to_string()));
+    st.names.insert("tag.letters".into(), "Kind".into());
+    let texts = shown(&mut st);
+    assert!(texts.contains(&"Kind".to_string()) && !texts.contains(&"Tag: Letters".to_string()));
+    st.naming = Some(("tag.letters".into(), "Code".into()));
+    assert!(shown(&mut st).contains(&"Code".to_string()));
+}
+
+#[test]
+fn the_columns_are_saved_as_a_scheme_and_come_back_in_another_project() {
+    let (mut session, plugins, mut st) = collected(&["-K1"]);
+    st.columns = vec!["tag.letters".into(), "device.description".into()];
+    st.names.insert("tag.letters".into(), "Kind".into());
+    st.scheme = "My columns".into();
+    scheme_step(&mut session, &plugins, &st, false).unwrap();
+    let kept = openecraft_core::interchange::profile(&session.prj, "My columns").unwrap().clone();
+    // Another project with the profile.
+    let mut other = openecraft_core::sample::demo_project();
+    openecraft_core::interchange::put_profile(&mut other, kept).unwrap();
+    let mut there = ObjectTableUi::default();
+    there.take_scheme(&other, "My columns").unwrap();
+    assert_eq!((&there.columns, &there.names), (&st.columns, &st.names));
+    scheme_step(&mut session, &plugins, &st, true).unwrap();
+    assert!(scheme::object_schemes(&session.prj).is_empty());
+    session.undo();
+    assert_eq!(scheme::object_schemes(&session.prj).len(), 1);
+    // The bar lists it, and drawing writes nothing.
+    let (ctx, none, rev) = (egui::Context::default(), BTreeSet::new(), session.history.rev);
+    let (_, texts) = frame(&ctx, Vec::new(), &mut |ui| object_table_pane(&mut session, &plugins, &mut st, &none, ui));
+    assert!(texts.iter().any(|t| t.0 == "My columns") && session.history.rev == rev);
+}
