@@ -1,8 +1,8 @@
 //! The wiring order of a net (roadmap F06.13): which of its connection points are joined one to another, stored at a
-//! definition point on the net ([`ConnDef::order`]). It counts before directed connection symbols, drawn wire targets and the
-//! order of the drawing.
+//! definition point on the net ([`ConnDef::order`]). It counts before the order of the drawing; targets that are drawn
+//! ([`drawn`]) win over it (decision D-H8).
 
-use super::{chained_pins, pin_designation, Connection, Net, PinRef};
+use super::{chained_pins, junctions, pin_designation, sourced_pairs, Connection, Net, Netlist, PinRef};
 use crate::model::connection::{Index, PinKey};
 use crate::model::{ConnDef, Project};
 
@@ -13,6 +13,21 @@ fn key(prj: &Project, p: PinRef) -> PinKey {
 /// The definition point that says how `net` is wired: of several the first ([`crate::wirenum::points_in`]).
 pub fn point_of<'a>(prj: &Project, index: &Index<'a>, net: &Net) -> Option<&'a ConnDef> {
     crate::wirenum::points_in(prj, index, net).into_iter().find(|c| !c.order.is_empty())
+}
+
+/// The drawing says which connection points of `net` of `open` are joined: by directed connection symbols, on a page or a wire
+/// whose drawn targets are used, or by cables that name their source and target. A wiring order does not count there.
+pub fn drawn(prj: &Project, open: &Netlist, net: &Net) -> bool {
+    let traced = net.wires.iter().any(|&(pi, id)| {
+        let pg = &prj.pages[pi];
+        pg.values.use_drawn_wire_targets() || pg.wires.iter().any(|w| w.id == id && w.explicit_junctions == Some(true))
+    });
+    let pages: std::collections::BTreeSet<usize> = net.wires.iter().map(|w| w.0).collect();
+    let on = net.wires.first().and_then(|w| open.wire_net.get(&w.1));
+    let directed = || pages.iter().flat_map(|&pi| &prj.pages[pi].symbols).any(|s| {
+        prj.symbol(&s.sym).is_some_and(|d| d.directed_junction && (0..d.pins.len()).any(|i| on.is_some() && open.connection_point_net.get(&(s.id, i)) == on))
+    });
+    traced || directed() || !junctions::Tees::of_pages(prj, &pages).on_net(prj, net).is_empty() || sourced_pairs(prj, net).is_some()
 }
 
 /// The connection points `usual` of a net in the order of `point`; those it leaves out follow as they are.
