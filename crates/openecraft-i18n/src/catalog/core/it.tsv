@@ -392,7 +392,6 @@ Contactor coil KM (GOST)	Bobina contattore KM (GOST)
 Contactor main contacts KM (GB)	Contatti principali contattore KM (GB)
 Contactor main contacts KM (GOST)	Contatti principali contattore KM (GOST)
 Contactor main contacts MC (JIS)	Contatti principali contattore MC (JIS)
-Contacts	Contatti
 Contacts of relays, contactors and timers	Contatti di relè, contattori e temporizzatori
 Contents	Contenuto
 Continued on the next page	Continua alla pagina successiva
@@ -501,7 +500,6 @@ Default folder of libraries	Cartella predefinita delle librerie
 Default folder of projects	Cartella predefinita dei progetti
 Default folder of templates	Cartella predefinita dei modelli
 Default {} ({})	Predefinito {} ({})
-Definition	Definizione
 Definition points on no line	Punti di definizione su nessuna linea
 Definition points that contradict each other	Punti di definizione in contraddizione
 Degree	Grado
@@ -615,7 +613,6 @@ EMC cable gland	Pressacavo EMC
 EMC environment	Ambiente EMC
 ERP	ERP
 ERP item master and bill of materials (CSV)	Anagrafica articoli ERP e distinta base (CSV)
-ERP number	Numero ERP
 ETIM class	Classe ETIM
 Earth electrode	Dispersore di terra
 Earth rod	Dispersore a picchetto
