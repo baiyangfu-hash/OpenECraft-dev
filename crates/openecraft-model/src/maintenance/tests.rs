@@ -142,7 +142,9 @@ fn compress_within_a_structure_leaves_the_rest_as_it_is() {
     let unknown = crate::model::properties::PropId(0xFFFF_0001);
     let value = || Some(crate::model::prop_value::PropValue::Text("x".into()));
     for (id, function) in [(11, "A1"), (12, "B1")] {
-        let mut page = Page { id, function: function.into(), ..Default::default() };
+        let mut page = Page::default();
+        page.id = id;
+        page.function = function.into();
         page.symbols.push(crate::model::SymbolInst { id: id + 10, ..Default::default() });
         prj.pages.push(page);
         prj.property_rows.set(id, unknown, 0, value());
