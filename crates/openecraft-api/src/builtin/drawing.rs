@@ -3796,7 +3796,7 @@ fn refuse_locked(prj: &Project, pages: impl Iterator<Item = usize>) -> Result<()
     if locked.is_empty() { Ok(()) } else { Err(openecraft_core::model::released::Refusal::of(prj, locked).refuse()) }
 }
 
-fn merge_definition_points(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+fn merge_definition_points(ctx: &mut crate::Ctx, a: &Args) -> Result<Value, String> {
     let prj = ctx.project();
     let open = openecraft_core::netlist::Netlist::build(prj, false);
     let wires = a.value("wires").map(|_| a.ids("wires"));
