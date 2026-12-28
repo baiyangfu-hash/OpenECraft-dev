@@ -1876,6 +1876,31 @@ fn the_door_shows_its_hinges_on_the_hinge_side() {
 }
 
 #[test]
+fn the_door_shows_its_crossings_with_their_names() {
+    let prj = Project::default();
+    let mut e = Enclosure { width: 600.0, height: 800.0, ..Default::default() };
+    e.door_crossings.push(crate::model::routing3d::DoorCrossing { id: 5, name: "Signals".into(), y: 300.0, width: 60.0, ..Default::default() });
+    let drawn = |e: &Enclosure, face: Face, inside: bool, selected: &[u64]| {
+        let mut d = Rec::default();
+        draw_enclosure(&mut d, e, face, inside, p(0.0, 0.0), 1.0, &selected.iter().copied().collect(), &BTreeSet::new(), &prj);
+        d
+    };
+    for hinge in [panel::DoorHinge::Left, panel::DoorHinge::Right] {
+        e.door_hinge = hinge;
+        for inside in [false, true] {
+            let d = drawn(&e, Face::Door, inside, &[]);
+            let at = d.texts.iter().find(|t| t.1 == "Signals").map(|t| t.0).expect("its name");
+            assert!((at.y - 300.0).abs() < 1.0 && (at.x < 60.0) == (hinge == panel::DoorHinge::Left), "{at:?}");
+            // Its edges along the hinge.
+            let edge = if hinge == panel::DoorHinge::Left { 0.0 } else { 600.0 };
+            assert!(d.line_positions.iter().any(|(a, b)| a.x == edge && b.x == edge && (a.y - b.y).abs() == 60.0), "{hinge:?}");
+        }
+    }
+    assert!(drawn(&e, Face::Door, false, &[5]).lines.contains(&Ink::Selected));
+    assert!(drawn(&e, Face::Plate, false, &[]).texts.iter().all(|t| t.1 != "Signals"));
+}
+
+#[test]
 fn curve_dash_phase_continues_over_short_segments() {
     let path: Vec<_> = (0..=16).map(|i| p(i as f32 * 0.25, 0.)).collect();
     let mut record = Rec::default();
@@ -3178,6 +3203,90 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
 }
 
+/// The pins of a plug show their mating pins under the tag, the tag of the counterpart once in a row; uncoupled they
+/// are drawn as before.
+#[test]
+fn the_mating_pins_of_a_counterpart_are_drawn_under_the_tag() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(crate::model::Page::new(id, "2", "", crate::model::PageKind::Schematic));
+    // Pins 1 and 2 in a row, 3 on its own, 4 turned with its tag above the conductor.
+    for (i, x, rot) in [(1u64, 60.0, 0), (2, 72.0, 0), (3, 140.0, 0), (4, 220.0, 1)] {
+        prj.pages[0].symbols.push(SymbolInst { id: 10 + i, sym: "plug_m".into(), tag: "-A1-X1".into(), label: i.to_string(), pos: p(x, 100.0), rot, ..Default::default() });
+        prj.pages[1].symbols.push(SymbolInst { id: 20 + i, sym: "plug_f".into(), tag: "-X5".into(), label: i.to_string(), pos: p(x, 100.0), ..Default::default() });
+    }
+    prj.next_id = 100;
+    let drawn = |prj: &Project| {
+        let mut d = Rec::default();
+        let an = Analysis::build(prj);
+        draw_page(&mut d, prj, &an.index, &an, 0, &Opts::default());
+        d
+    };
+    let before = drawn(&prj);
+    crate::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
+    let after = drawn(&prj);
+    let coupled = prj.clone();
+    let place = |x: f32| crate::properties::position_from(&coupled, 1, p(x, 100.0), 0);
+    let added: Vec<_> = after.texts.iter().filter(|t| !before.texts.contains(t)).cloned().collect();
+    assert_eq!(added.iter().map(|t| t.1.clone()).collect::<Vec<_>>(), [format!("-X5 {}", place(60.0)), place(72.0), format!("-X5 {}", place(140.0)), format!("-X5 {}", place(220.0))]);
+    assert_eq!((after.texts.len() - before.texts.len(), &after.link_symbols[..], after.page_links.iter().all(|l| l.2 == 1)), (4, &[21, 22, 23, 24][..], true));
+    let tags: Vec<P> = after.texts.iter().filter(|t| t.1 == "-A1-X1").map(|t| t.0).collect();
+    assert!((added[0].0 - tags[0] - p(0.0, 2.7)).len() < 0.01, "under the tag: {tags:?} {added:?}");
+    assert!((added[3].0.y < tags[2].y) == (tags[2].y < 100.0), "away from the conductor: {tags:?} {added:?}");
+    // The reference as a field of its own replaces it, and the switch hides it.
+    let s = &mut prj.pages[0].symbols[2];
+    s.props.push(PlacedProp { key: references::PROPERTY.into(), offset: p(10.0, 10.0), ..Default::default() });
+    let moved = drawn(&prj);
+    assert_eq!(moved.texts.iter().filter(|t| t.1 == format!("-X5 {}", place(140.0))).map(|t| t.0).collect::<Vec<_>>(), [p(150.0, 110.0)]);
+    prj.pages[0].symbols[0].values.insert(references::DISPLAY_PROPERTY.into(), "Never".into());
+    let hidden = drawn(&prj);
+    assert!(!hidden.link_symbols.contains(&21) && hidden.texts.iter().any(|t| t.1 == format!("-X5 {}", place(72.0))), "the next pin of the row names the counterpart");
+}
+
+/// The reference to the mating pin goes where the tag of the placed symbol is, not where its symbol has the tag.
+#[test]
+fn the_mating_pin_follows_a_moved_tag() {
+    let mut prj = Project::default();
+    prj.pages.clear();
+    for (sym, tag) in [("plug_m", "-A1-X1"), ("plug_f", "-X5")] {
+        let id = prj.new_id();
+        let mut page = crate::model::Page::new(id, tag, "", crate::model::PageKind::Schematic);
+        page.symbols.push(SymbolInst { id: id + 10, sym: sym.into(), tag: tag.into(), label: "1".into(), pos: p(60.0, 100.0), ..Default::default() });
+        prj.pages.push(page);
+    }
+    prj.next_id = 100;
+    crate::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
+    let drawn = |place: &dyn Fn(&mut SymbolInst)| {
+        let mut prj = prj.clone();
+        place(&mut prj.pages[0].symbols[0]);
+        let mut d = Rec::default();
+        let an = Analysis::build(&prj);
+        draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+        let find = |start: &str| d.styled.iter().find(|t| t.1.starts_with(start)).map(|t| (t.0, t.2)).unwrap();
+        let (at, style) = find("-X5 ");
+        (find("-A1-X1").0, at, style, d.page_links)
+    };
+    // To the right, aligned left and larger: under it, with the link there.
+    let set = crate::model::TextSettings { offset: Some(p(8.0, -15.0)), anchor: Some(Anchor::Left), size: Some(4.0), ..Default::default() };
+    let texts = |set: crate::model::TextSettings| {
+        drawn(&|s| {
+            s.user_defined.texts.insert("TAG".into(), set.clone());
+        })
+    };
+    let (tag, at, style, links) = texts(set.clone());
+    assert_eq!((tag, style.h), (p(68.0, 85.0), Anchor::Left));
+    assert!((at - p(68.0, 89.05)).len() < 0.01, "{at:?}");
+    assert!(links.iter().any(|(a, b, page)| *page == 1 && a.x <= at.x && b.x > at.x && a.y < at.y && b.y > at.y), "{links:?}");
+    // Turned upright: beside it, turned with it.
+    let (tag, at, style, _) = texts(crate::model::TextSettings { angle: Some(90.0), ..set });
+    assert_eq!(style.angle, 90.0);
+    assert!((at - tag - p(4.05, 0.0)).len() < 0.01, "{tag:?} {at:?}");
+    // Placed by the offset of the tag: under it too.
+    let (tag, at, style, _) = drawn(&|s| s.tag_offset = Some(p(8.0, -15.0)));
+    assert_eq!((tag.x, style.h), (68.0, Anchor::Left));
+    assert!(tag.y > 85.0 && tag.y < 88.0 && at.x == 68.0 && at.y > tag.y && at.y - tag.y < 4.1, "{tag:?} {at:?}");
+}
+
 #[test]
 fn a_device_box_with_corners_is_drawn_along_its_outline_with_its_tag_inside() {
     let mut prj = Project::default();
@@ -3440,4 +3549,40 @@ fn a_report_page_keeps_its_group_and_its_table_with_display_languages() {
         prj.pages[0].report.as_mut().unwrap().frozen = table;
         assert_eq!(drawn(&prj), live);
     });
+}
+
+#[test]
+fn dashed_circles_ellipses_and_arcs_keep_their_gaps() {
+    let shape = |kind| Shape { kind, a: p(0.0, 0.0), b: p(10.0, 6.0), sweep: 270.0, ..Default::default() };
+    for kind in [ShapeKind::Circle, ShapeKind::Ellipse, ShapeKind::Arc] {
+        for (name, longest) in [("dashed", 1.5), ("dash_dot", 6.0)] {
+            let mut s = shape(kind);
+            graphics::set_shape_line_type(&mut s, name, &[]);
+            let mut draw = Rec::default();
+            draw_shape(&mut draw, &s, Ink::Line);
+            // Strokes across the short steps of the curve, not a pattern that starts anew at each step and closes its gaps.
+            assert!(draw.lines.is_empty(), "{kind:?} {name}");
+            let (strokes, (pts, closed)) = (stroke_lengths(&draw), graphics::outline(&s));
+            let around = pts.windows(2).map(|w| w[0].dist(w[1])).sum::<f32>() + if closed { pts[0].dist(pts[pts.len() - 1]) } else { 0.0 };
+            assert!(strokes.len() > 3 && strokes.iter().all(|l| *l < longest + 0.01), "{kind:?} {name} {strokes:?}");
+            assert!(strokes.iter().sum::<f32>() < around * 0.8, "{kind:?} {name}");
+        }
+    }
+}
+
+#[test]
+fn a_shape_of_a_page_is_filled_in_its_own_colour_with_or_without_its_outline() {
+    let (red, blue) = ([255, 0, 0], [0, 0, 255]);
+    let drawn = |s: &Shape, ink| {
+        let mut d = Painted::default();
+        draw_shape(&mut d, s, ink);
+        d.0
+    };
+    let own = Shape { kind: ShapeKind::Polygon, pts: vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)], fill: true, fill_color: Some(blue), width: 0.5, ..Default::default() };
+    let outline = ("outline", 0.5, Ink::Color(red));
+    assert_eq!(drawn(&own, Ink::Color(red)), [("fill", 0.0, Ink::Color(blue)), outline]);
+    assert_eq!(drawn(&Shape { fill_color: None, ..own.clone() }, Ink::Color(red)), [("fill", 0.0, Ink::Color(red)), outline]);
+    assert!(drawn(&own, Ink::Selected).iter().all(|x| x.2 == Ink::Selected), "a highlight takes both");
+    assert_eq!(drawn(&Shape { no_stroke: true, ..own.clone() }, Ink::Color(red)), [("fill", 0.0, Ink::Color(blue))]);
+    assert_eq!(drawn(&Shape { no_stroke: true, fill: false, ..own }, Ink::Color(red)), [outline], "without a fill the outline stays");
 }
