@@ -52,6 +52,11 @@ lengths and ferrules those of the wire ends; of a twin ferrule the list names th
 the first of its two wires. Connections the panel layout could not route have no length and
 are not listed: check the open wires first.
 
+**Texts on the wires:** a machine that prints on the wires gets a text for the start, the end and the middle of each
+wire (`text_from`, `text_to`, `text_middle` of the lists for Komax, Schleuniger and Rittal). `{wire}`, `{from}`, `{to}`,
+`{harness}`, `{color}` and `{section}` stand for the values of the wire: `{wire} {to}` prints its number and where it goes.
+The list then has the columns `TextFrom`, `TextTo` and `TextMiddle`; an export profile keeps the texts for a machine.
+
 **Only what is new:** the project can keep which wires the machine got. *Save new wires…* in
 *Layout space › Machining* saves the wires that are new or changed since the last list and
 records them (parameter `scope=new` of the four lists, then `mark_wires_exported`). A wire

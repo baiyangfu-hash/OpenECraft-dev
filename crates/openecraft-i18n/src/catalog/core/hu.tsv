@@ -402,7 +402,6 @@ Contactor coil KM (GOST)	Mágneskapcsoló tekercse KM (GOST)
 Contactor main contacts KM (GB)	Mágneskapcsoló főérintkezői KM (GB)
 Contactor main contacts KM (GOST)	Mágneskapcsoló főérintkezői KM (GOST)
 Contactor main contacts MC (JIS)	Mágneskapcsoló főérintkezői MC (JIS)
-Contacts	Érintkezők
 Contacts of relays, contactors and timers	Relék, mágneskapcsolók és időrelék érintkezői
 Contents	Tartalom
 Continued on the next page	Folytatás a következő oldalon
@@ -511,7 +510,6 @@ Default folder of libraries	A könyvtárak alapértelmezett mappája
 Default folder of projects	A projektek alapértelmezett mappája
 Default folder of templates	A sablonok alapértelmezett mappája
 Default {} ({})	Alapértelmezés {} ({})
-Definition	Definíció
 Definition points on no line	Vezetéken kívüli definíciós pontok
 Definition points that contradict each other	Egymásnak ellentmondó definíciós pontok
 Degree	Fok
@@ -813,7 +811,6 @@ Function of the page	Az oldal funkciója
 Function text shown	Megjelenített funkciószöveg
 Function, installation site and location	Funkció, telepítési hely és szerelési hely
 Functional assignment	Funkcionális hozzárendelés
-Functional assignment (==)	Funkcionális hozzárendelés (==)
 Functional bonding	Funkcionális potenciálkiegyenlítés
 Furniture is at least 10 mm wide, deep and high	A bútor legalább 10 mm széles, mély és magas
 Furniture stands between the floor and the ceiling at {} mm	A bútor a padló és a mennyezet között áll, {} mm magasságban
@@ -1007,7 +1004,6 @@ Installation devices	Installációs készülékek
 Installation method	Fektetési mód
 Installation of {}	{} szerelése
 Installation plan (IEC 60617-11)	Installációs terv (IEC 60617-11)
-Installation site (++)	Telepítési hely (++)
 Installation site and location	Telepítési hely és szerelési hely
 Installation site of the page	Az oldal telepítési helye
 Installation switch	Installációs kapcsoló
@@ -1481,7 +1477,6 @@ Optocoupler	Optocsatoló
 Order numbers	Rendelési számok
 Order status	Rendelés állapota
 Ordered	Megrendelve
-Other aspect (#)	Egyéb aspektus (#)
 Other bus device	Egyéb buszrésztvevő
 Other module	Egyéb modul
 Other properties	Egyéb tulajdonságok
@@ -2484,6 +2479,7 @@ This computer keeps no record of its working copies	Ez a számítógép nem tart
 This format needs a page	Ehhez a formátumhoz oldal szükséges
 This is subproject {} of {}	Ez a(z) {} alprojekt, szülőprojekt: {}
 This project is not a subproject	Ez a projekt nem alprojekt
+Threads	Menetek
 Through hole	Átmenő furat
 Through hole with nut	Átmenő furat anyával
 Through-beam receiver, 3-wire	Egyutas fénysorompó vevője, 3 vezetékes
@@ -2524,7 +2520,6 @@ Total price	Összár
 Total {}	Összesen {}
 Touch sensor, 2-wire	Érintésérzékelő, 2 vezetékes
 Touch sensor, 3-wire	Érintésérzékelő, 3 vezetékes
-Trade	Szakág
 Transformation ratio	Áttételi arány
 Transformer (single-line)	Transzformátor (egyvonalas)
 Transformer 1	1. transzformátor
@@ -2671,6 +2666,7 @@ Wattmeter, recording	Teljesítményíró
 Wavemeter	Hullámhosszmérő
 Wearing part	Kopóalkatrész
 Weld stud	Hegesztőcsap
+Weld studs	Hegesztett csapok
 Wetted material	Közeggel érintkező anyag
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Mit mutat egy oldal egy helyére vezető hivatkozás: keep (a megjelenítő nagyítása, alapértelmezés), page (a teljes oldal) vagy a rajz méretének százaléka, pl. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Amit a szennyeződés a nappali fényből az üvegen meghagy, 0 fölött van és legfeljebb 1

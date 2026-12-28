@@ -765,6 +765,7 @@ Default label	Etichetă implicită
 Default medium	Mediu implicit
 Default of the definition	Implicit al definiției
 Default rules	Reguli implicite
+Default settings	Setări implicite
 Default values	Valori implicite
 Define	Definire
 Define all used	Definire toți cei utilizați
@@ -1490,7 +1491,6 @@ K, Q, MM …	K, Q, MM …
 Keep	Păstrează
 Keep connections	Păstrează conexiunile
 Keep on this page	Păstrează pe această pagină
-Keep sub-pages (3.a, 3.1) with the page before	Păstrarea subpaginilor (3.a, 3.1) cu pagina anterioară
 Keep the degree of protection	Menținerea gradului de protecție
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Păstrează cheia în depozitul de acreditări al sistemului; altfel rămâne valabilă până la închiderea editorului
 Keep the luminaires on the ceiling	Păstrare corpuri de iluminat pe tavan
@@ -1585,6 +1585,7 @@ Lighting view	Vizualizare iluminat
 Lightning protection	Protecție contra trăsnetului
 Lightning protection of building {}	Protecția contra trăsnetului a clădirii {}
 Like two fingers	Ca două degete
+Limit diameter	Diametru limită
 Limits in effect	Limite în vigoare
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fază–PE în punctul de alimentare; 0 = din cel mai mare curent de scurtcircuit
 Line up on the rail	Aliniere pe șină
@@ -1770,6 +1771,7 @@ My page	Pagina mea
 NC data	Date CN
 NC data (DWG)	Date NC (DWG)
 NC data (DXF)	Date NC (DXF)
+NC data as DXF and DWG	Date NC ca DXF și DWG
 NC data of this face (DWG)	Date NC ale acestei fețe (DWG)
 NC data of this face (DXF)	Date NC ale acestei fețe (DXF)
 Nailboard (SVG)…	Planșetă (SVG)…
@@ -1914,7 +1916,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Nicio dispunere a pinilor în datele tehnice ale piesei: pinii sunt afișați pe un rând (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Nu este bifată nicio amplasare de înlocuit
 No plugin adds a pane.	Niciun plugin nu adaugă un panou.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Fără conectori: plasați mai întâi pini de conector (grupa de simboluri Conectori) într-o schemă.
 No problems found	Nu s-au găsit probleme
 No program: the outputs are what is set by hand.	Niciun program: ieșirile sunt cele setate manual.
 No projects. Add a folder with project files.	Niciun proiect. Adăugați un folder cu fișiere de proiect.
@@ -1937,6 +1938,7 @@ No terminal strips: place terminals in a schematic first.	Fără șiruri de born
 No user symbols yet. Create one or copy a built-in symbol.	Încă nu există simboluri ale utilizatorului. Creați unul sau copiați un simbol integrat.
 No voltage: no source reaches this wire	Fără tensiune: nicio sursă nu ajunge la acest conductor
 Node	Nod
+Nominal diameter only	Numai diametrul nominal
 None – draw it with the redline / greenline tools of the toolbar.	Niciuna – desenați-le cu instrumentele redline / greenline din bara de instrumente.
 None – editing a page or the project data locks it.	Niciuna – editarea unei pagini sau a datelor proiectului le blochează.
 None: it stays dark	Niciuna: rămâne stins
@@ -1962,7 +1964,6 @@ Not known until the project is checked again	Necunoscut până când proiectul e
 Not led through its control points: see the messages	Nu trece prin punctele sale de trecere: vedeți mesajele
 Not on a wire	Nu se află pe un conductor
 Not paired, the matching key is not unique ({})	Neasociate, cheia nu este unică ({})
-Not placed	Neplasat
 Not saved yet	Încă nesalvat
 Not saved, locked or changed by another user	Nesalvat, blocat sau modificat de alt utilizator
 Not set	Nesetat
@@ -3088,6 +3089,8 @@ Takes the point out of the route	Elimină punctul de pe cale
 Takes the rights of the role away, whatever other grants give	Retrage drepturile rolului, indiferent de ce acordă alte atribuiri
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Alege drumul cu cea mai mică pondere: lungimea în pași de grilă, 1,2 pe cot și 1,5 pe fir încrucișat. Dezactivat: firele se întind și își păstrează colțurile.
 Takes the year of weather out of the project	Elimină anul meteorologic din proiect
+Tap drill only	Numai gaura pentru filet
+Tapped holes	Găuri filetate
 Target folder	Folder de destinație
 Target languages	Limbi țintă
 Target: {}	Destinație: {}

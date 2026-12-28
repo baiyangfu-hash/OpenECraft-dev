@@ -339,6 +339,8 @@ ones. *Names* beside the name offers the names in use, those without a counterpa
 The pane *Interruption points* (*Connections › Navigators*) lists all names with their points in order: what each refers to, the points without
 a counterpart (also those names alone), and the same moves up and down. The button beside a name places one more point of it with the next
 click on the page.
+With interruption points selected on the page, the arrow button beside a name gives them this name, and the copy button beside a point gives them its
+name, function text and properties, but not how it is drawn or sorted. Command: `name_interruption_points`.
 
 *Source of the star* in the same place (property `function.interruption_star`, command `set_properties`) makes one name a
 star in every mode: its source refers to all other points of the name and they refer to it, and the other names go on as
@@ -781,7 +783,7 @@ their order with their wires, *Move up* / *Move down*, cable definitions, draw a
 The *Unplaced* tab lists what the project data has but the schematic does not: the
 channels of PLC cards with a device description that have no input / output symbol
 (with their address), and the functions of the assigned parts that no symbol uses
-(coils, contacts with their designations), and the potentials defined in the project
+(coils, contacts with their designations), the defined pins of plugs that have no symbol, and the potentials defined in the project
 that no potential connection point carries yet; drag one into the page (or click it, then
 into the page) to place it with tag, address and designations. Command:
 `list_unplaced`.

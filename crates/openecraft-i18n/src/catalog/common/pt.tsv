@@ -146,6 +146,7 @@ Connector	Conector
 Contact image	Espelho de contatos
 Contact voltage UB (V)	Tensão de contato UB (V)
 Contactor	Contator
+Contacts	Contatos
 Contacts bounce when they close	Os contatos repicam ao fechar
 Content	Conteúdo
 Control	Comando
@@ -184,6 +185,7 @@ Date	Data
 Daylight factor	Fator de luz do dia
 Default	Padrão
 Default value	Valor padrão
+Definition	Definição
 Degree of protection	Grau de proteção
 Delete	Excluir
 Density	Densidade
@@ -297,6 +299,7 @@ Function definitions	Definições de função
 Function template	Modelo de função
 Function test	Teste de funcionamento
 Function text	Texto de função
+Functional assignment (==)	Atribuição funcional (==)
 Functional safety	Segurança funcional
 Functions	Funções
 Fuse	Fusível
@@ -343,6 +346,7 @@ Inspector	Inspetor
 Install	Instalar
 Installation	Instalação
 Installation site	Local de instalação
+Installation site (++)	Local de instalação (++)
 Installer	Instalador
 Insulating floors and walls (kΩ)	Pisos e paredes isolantes (kΩ)
 Insulation	Isolação
@@ -553,6 +557,7 @@ Nominal size	Diâmetro nominal
 None	Nenhum
 Not OK	Não OK
 Not a check scheme: {}	Não é um esquema de verificação: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Não é uma seção transversal: {} (por exemplo, 1.5 mm²)
 Not a language code: {}	Não é um código de idioma: {}
 Not a macro file: {}	Não é um arquivo de macro: {}
 Not a settings file: {}	Não é um arquivo de configurações: {}
@@ -564,6 +569,7 @@ Not applicable	Não aplicável
 Not imported	Não importado
 Not in the schematic	Não está no esquema elétrico
 Not passed	Reprovado
+Not placed	Não posicionado
 Not rated	Não avaliado
 Not signed	Não assinado
 Not tested	Não verificado
@@ -598,6 +604,7 @@ Order number	Número de pedido
 Orientation	Orientação
 Other	Outro
 Other aspect	Outro aspecto
+Other aspect (#)	Outro aspecto (#)
 Outer diameter	Diâmetro externo
 Outline	Contorno
 Output	Saída
@@ -976,6 +983,7 @@ Tools	Ferramentas
 Top	Superior
 Total	Total
 Total weight	Peso total
+Trade	Disciplina
 Transformer	Transformador
 Tutorial	Tutorial
 Type	Tipo
@@ -1123,4 +1131,5 @@ yes	sim
 {}, together with the wire to {}	{}, junto com o fio para {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} não fica no piso, escolha uma peça apoiada no piso
+{}: {} is too large	{}: {} é grande demais
 ➕ Add accessory	➕ Adicionar acessório
