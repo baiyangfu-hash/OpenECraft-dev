@@ -153,7 +153,9 @@ fn the_menu_of_a_language_deletes_that_one_at_any_width_of_the_pane() {
             };
             let name = language_name(code);
             let delete = tr("Remove the language and all its translations");
-            assert_eq!(row_menu(&ctx, &name, 0, &mut pane), [name.as_str(), tr("Remove the language (its translations stay in the dictionary)"), delete], "at {width}");
+            // The description of the first page is not translated. The name alone heads a column of the dictionary.
+            let row = tr_fmt!("{} ({} open)", name, 1);
+            assert_eq!(row_menu(&ctx, &row, 0, &mut pane), [name.as_str(), tr("Remove the language (its translations stay in the dictionary)"), delete], "at {width}");
             let left: Vec<String> = codes.into_iter().filter(|c| *c != code).map(String::from).collect();
             assert_eq!(choose(&ctx, delete, &mut pane).last(), Some(&left), "{name} at {width}");
         }
