@@ -534,9 +534,7 @@ impl App {
                     self.report_kind = ReportKind::PlugDiagram.into();
                     self.show_reports = true;
                 }
-                if let Some((page, id)) = out.jump {
-                    self.goto(page, id);
-                }
+                self.places_action(ui.ctx(), openecraft_panes::app::plc_pane::PlacesOut { jump: out.jump, place: out.place, ..Default::default() });
                 if let Some(e) = out.error {
                     self.notify_error(ui.ctx(), e);
                 }

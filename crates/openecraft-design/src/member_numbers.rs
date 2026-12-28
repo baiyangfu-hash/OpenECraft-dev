@@ -9,7 +9,7 @@ use crate::model::potentials::PotentialKind;
 use crate::model::*;
 use crate::netlist::{Connection, Netlist, PinRef};
 use crate::{plugs, strips};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// The sequence the numbers are given in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -17,7 +17,7 @@ pub enum Sequence {
     /// That of the strip or plug.
     #[default]
     Order,
-    /// Page by page, from left to right and top to bottom.
+    /// Page by page, from left to right and top to bottom; what is on no page yet comes last.
     Page,
     /// The lowest level of all blocks first, then the next one.
     Level,
@@ -334,6 +334,9 @@ impl Cables {
 
     /// The cable of a symbol: at its external side, else at the other.
     fn of(&self, prj: &Project, page: usize, sym: usize) -> Option<(usize, usize)> {
+        if page == strips::OFF_PAGE {
+            return None;
+        }
         let s = &prj.pages[page].symbols[sym];
         let def = prj.symbol(&s.sym);
         let below = prj.strips.get(&s.tag).is_some_and(|d| d.external_below);
@@ -351,7 +354,7 @@ pub(crate) fn sequence(prj: &Project, conns: &[Connection], places: &[(usize, us
         Sequence::Order => {}
         Sequence::Level => order.sort_by_key(|&i| places[i].2),
         Sequence::Page => order.sort_by(|&a, &b| {
-            let at = |i: usize| (places[i].0, prj.pages[places[i].0].symbols[places[i].1].pos);
+            let at = |i: usize| (places[i].0, strips::symbol_at(prj, places[i].0, places[i].1).pos);
             let ((pa, a), (pb, b)) = (at(a), at(b));
             pa.cmp(&pb).then(a.x.total_cmp(&b.x)).then(a.y.total_cmp(&b.y))
         }),
@@ -382,14 +385,14 @@ fn conductor(prj: &Project, nl: &Netlist, s: &SymbolInst, rule: &Numbering) -> C
     }
 }
 
-/// The terminals of `strip` that get another designation by `rule`, in strip order. `only`: the
+/// The terminals of `strip`, those on no page yet too, that get another designation by `rule`, in strip order. `only`: the
 /// ids of the terminals to be numbered, all when it is empty. `nl`: potentials; `conns`: the
 /// connections with their cables.
 pub fn plan_terminals(prj: &Project, nl: &Netlist, conns: &[Connection], strip: &str, only: &[u64], rule: &Numbering) -> Result<Vec<Change>, String> {
     if let Some(problem) = rule.problem() {
         return Err(problem);
     }
-    let list = strips::terminals(prj, strip);
+    let list = strips::all_terminals(prj, strip);
     if let Some(id) = only.iter().find(|id| !list.iter().any(|t| t.id == **id)) {
         return Err(tr_fmt!("No terminal {} on strip {}", id, strip));
     }
@@ -401,7 +404,7 @@ pub fn plan_terminals(prj: &Project, nl: &Netlist, conns: &[Connection], strip: 
             label: t.label.clone(),
             level: t.level,
             block,
-            conductor: conductor(prj, nl, &prj.pages[t.page].symbols[t.sym], rule),
+            conductor: conductor(prj, nl, strips::symbol_at(prj, t.page, t.sym), rule),
             chosen: only.is_empty() || only.contains(&t.id),
         })
         .collect();
@@ -413,7 +416,7 @@ pub fn plan_terminals(prj: &Project, nl: &Netlist, conns: &[Connection], strip: 
 fn relabel(prj: &mut Project, changes: &[Change]) {
     for c in changes {
         for &(page, sym, _) in &c.symbols {
-            prj.pages[page].symbols[sym].label = c.new.clone();
+            strips::symbol_at_mut(prj, page, sym).label = c.new.clone();
         }
     }
 }
@@ -422,11 +425,11 @@ fn relabel(prj: &mut Project, changes: &[Change]) {
 /// jumpers stay on their terminals, and so does the order unless the rule sorts it.
 pub fn number_terminals(prj: &mut Project, nl: &Netlist, conns: &[Connection], strip: &str, only: &[u64], rule: &Numbering) -> Result<Vec<Change>, String> {
     let changes = plan_terminals(prj, nl, conns, strip, only, rule)?;
-    let before = strips::terminals(prj, strip);
+    let before = strips::all_terminals(prj, strip);
     relabel(prj, &changes);
     if rule.sort {
         strips::set_order(prj, strip, &[]);
-    } else if strips::terminals(prj, strip).iter().map(|t| t.id).ne(before.iter().map(|t| t.id)) {
+    } else if strips::all_terminals(prj, strip).iter().map(|t| t.id).ne(before.iter().map(|t| t.id)) {
         strips::keep_order(prj, &before);
     }
     Ok(changes)
@@ -462,7 +465,10 @@ pub fn plan_pins(prj: &Project, nl: &Netlist, conns: &[Connection], plug: &str, 
             chosen: only.is_empty() || all.iter().any(|p| only.contains(&p.id)),
         })
         .collect();
-    let taken: Vec<String> = plugs::mating(prj, plug).map(|other| plugs::designations(prj, &other)).unwrap_or_default().into_iter().filter(|l| !pins.iter().any(|(label, _)| label == l)).collect();
+    // Pins of a definition that no symbol shows have their designations too.
+    let open = |tag: &str| plugs::open_pins(prj, tag).into_iter().map(|(label, _)| label);
+    let theirs = plugs::mating(prj, plug).into_iter().flat_map(|other| plugs::designations(prj, &other).into_iter().chain(open(&other)).collect::<Vec<_>>());
+    let taken: Vec<String> = theirs.chain(open(plug)).filter(|l| !pins.iter().any(|(label, _)| label == l)).collect();
     let places: Vec<(usize, usize, u8)> = pins.iter().map(|(_, all)| (all[0].page, all[0].sym, 1)).collect();
     let new = assign(&items, &sequence(prj, conns, &places, rule.sequence), &taken, rule);
     Ok(pins.into_iter().zip(new).filter_map(|((old, all), new)| new.map(|new| Change { symbols: all.iter().map(|p| (p.page, p.sym, p.id)).collect(), old, new })).collect())
@@ -481,6 +487,11 @@ pub fn number_pins(prj: &mut Project, nl: &Netlist, conns: &[Connection], plug: 
     let before: Vec<(&str, Vec<plugs::Pin>)> = std::iter::once(plug).chain(mate.as_deref()).map(|t| (t, plugs::pins(prj, t))).collect();
     relabel(prj, &changes);
     relabel(prj, &mates);
+    // The pins of the definitions and the contacts on them are renamed with their symbols.
+    let renamed: BTreeMap<String, String> = changes.iter().filter(|c| !c.old.contains('?')).map(|c| (c.old.clone(), c.new.clone())).collect();
+    for tag in std::iter::once(plug).chain(mate.as_deref()) {
+        crate::model::plugs::rename_all_defined(prj, tag, &renamed);
+    }
     for (tag, before) in before {
         if rule.sort {
             plugs::sort(prj, tag);

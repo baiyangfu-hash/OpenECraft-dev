@@ -191,6 +191,12 @@ conexión que pide una. Las conexiones que sirven se quedan; *Reasignar todos lo
 toma de nuevo en el orden del dibujo. Lo que no encaja en ninguno queda donde está y se indica. Los
 conductores de reserva quedan libres.
 
+**Recopilar conexiones** en el mismo menú encuentra los hilos junto a un cable: conexiones que no están en ningún
+cable ni mazo, que no son puentes y que unen los mismos dos aparatos que una conexión dibujada del cable. Cada
+una recibe un conductor libre que sirva según las reglas anteriores; las conexiones del cable siguen en sus
+conductores. Una conexión para la que no sirve ningún conductor libre sigue siendo un hilo suelto y se indica. Es
+un solo paso de deshacer, y *Sin conexión* en el conductor quita una de ellas.
+
 **Conectar los conductores libres a bornes de reserva** en el mismo menú sirve para un cable entre dos regletas
 de bornes del que no todos los conductores están dibujados. Cada conductor libre recibe un nuevo borne de reserva
 al final de ambas regletas, numerado a partir del número más alto, y queda conectado entre ellos; un conductor de
@@ -198,7 +204,15 @@ protección recibe bornes de tierra. Una conexión del cable tiene que estar dib
 qué regletas y qué lado de los bornes. Los nuevos bornes no están todavía en ninguna página. Las regletas de bornes
 y el diagrama de cables los muestran, y un borne colocado más tarde conserva su conductor. Un conductor de pantalla
 libre queda libre y se indica, porque no hay borne de pantalla. Al borrar uno de los bornes, su conductor queda
-libre.
+libre. *Conectar los conductores libres a bornes libres* toma bornes que las regletas ya tienen en lugar de crear
+nuevos: los que aún no están en ninguna página, sin conductor ni puente, en el orden de la regleta, un conductor de
+protección solo en un borne de tierra. Los conductores sin borne libre en ambas regletas se indican.
+
+Un cable predefinido, con identificador y conductores pero sin conexión dibujada, se tiende con **Tender desde la
+regleta de bornes**: elija la regleta de la que viene, aquella a la que va y si sus conductores reciben nuevos bornes de
+reserva o bornes libres. Sale de la primera regleta por la parte inferior de los bornes y llega a la otra por la
+superior. El resumen de cables indica entonces ambas regletas; los conductores cuentan como reserva hasta que se
+dibujan, y el dimensionado del cable se indica como no verificado. Un cable cuyos conductores ya unen varios pares de regletas lleva sus conductores libres al par elegido aquí.
 
 ## Definiciones de conexión y de cable
 
@@ -545,6 +559,8 @@ hilos recibe un esquema de *Formato* con marcadores de posición (`{page}`, `{co
 contado por cada valor del resto), dígitos y paso del contador, y tipos de potencial que
 no reciben número (p. ej. PE). Comandos: `renumber_devices`, `renumber_pages`,
 `set_wire_numbering`.
+
+La numeración de páginas puede tomar solo las páginas elegidas en el navegador. *Conservar las distancias entre los números* las desplaza tal como están: las páginas 1, 2, 3 y 8 desde 2 pasan a ser 2, 3, 4 y 9, y el paso no cuenta. *Conservar el texto alrededor de los números* convierte `E12b` en `E5b` y deja su nombre a una página sin número; si no, el texto desaparece. Las subpáginas se quedan con la página anterior, se cuentan desde 1 en cada página o se convierten en páginas. `renumber_pages` admite `keep_interval`, `keep_text`, `count_subpages` y `subpages`; con `dry_run` solo lista los nombres nuevos y los conflictos.
 
 La numeración de páginas lista los nombres antiguos y nuevos; un nombre que entonces también tiene otra página de la misma designación, como una liberada o una no elegida, aparece en rojo, y la numeración se rechaza mientras quede alguno.
 

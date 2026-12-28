@@ -63,6 +63,7 @@ pub fn remove_items(e:&mut Enclosure,ids:&[u64])->usize {
     for item in &mut e.items {
         if ids.contains(&item.mounted_on) {item.mounted_on=0;item.mounting_explicit=true;item.seated_on_rail=false;item.pair=Default::default();}
     }
+    super::item_surfaces::drop_orphans(e);
     old-e.items.len()
 }
 
