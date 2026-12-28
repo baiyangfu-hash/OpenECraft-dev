@@ -102,6 +102,7 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
     "crates/openecraft-core/src/storage/merge.rs",
     "crates/openecraft-core/src/unused_items.rs",
     "crates/openecraft-design/src/interchange.rs",
+    "crates/openecraft-design/src/plc_hw/schemes.rs",
     "crates/openecraft-model/src/identity.rs",
     "crates/openecraft-model/src/model/standards.rs",
     // The rename of a property follows General and every standard.
