@@ -146,6 +146,7 @@ Connector	Konektor
 Contact image	Zrcadlo kontaktů
 Contact voltage UB (V)	Dotykové napětí UB (V)
 Contactor	Stykač
+Contacts	Kontakty
 Contacts bounce when they close	Kontakty při sepnutí zakmitávají
 Content	Obsah
 Control	Řízení
@@ -185,6 +186,7 @@ Date	Datum
 Daylight factor	Činitel denní osvětlenosti
 Default	Výchozí
 Default value	Výchozí hodnota
+Definition	Definice
 Degree of protection	Stupeň krytí
 Delete	Odstranit
 Density	Hustota
@@ -298,6 +300,7 @@ Function definitions	Definice funkcí
 Function template	Šablona funkce
 Function test	Zkouška funkce
 Function text	Text funkce
+Functional assignment (==)	Funkční přiřazení (==)
 Functional safety	Funkční bezpečnost
 Functions	Funkce
 Fuse	Pojistka
@@ -344,6 +347,7 @@ Inspector	Revizní technik
 Install	Nainstalovat
 Installation	Instalace
 Installation site	Místo instalace
+Installation site (++)	Místo instalace (++)
 Installer	Montážní firma
 Insulating floors and walls (kΩ)	Izolující podlahy a stěny (kΩ)
 Insulation	Izolace
@@ -554,6 +558,7 @@ Nominal size	Jmenovitá světlost
 None	Žádné
 Not OK	Nevyhovuje
 Not a check scheme: {}	Není schéma kontroly: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Nejde o průřez: {} (např. 1.5 mm²)
 Not a language code: {}	Nejde o kód jazyka: {}
 Not a macro file: {}	Nejde o soubor maker: {}
 Not a settings file: {}	Není soubor nastavení: {}
@@ -565,6 +570,7 @@ Not applicable	Nehodí se
 Not imported	Neimportováno
 Not in the schematic	Není ve schématu
 Not passed	Nevyhovuje
+Not placed	Neumístěno
 Not rated	Nehodnoceno
 Not signed	Nepodepsáno
 Not tested	Nezkoušeno
@@ -599,6 +605,7 @@ Order number	Objednací číslo
 Orientation	Orientace
 Other	Ostatní
 Other aspect	Jiný aspekt
+Other aspect (#)	Jiný aspekt (#)
 Outer diameter	Vnější průměr
 Outline	Obrys
 Output	Výstup
@@ -977,6 +984,7 @@ Tools	Nástroje
 Top	Nahoře
 Total	Celkem
 Total weight	Celková hmotnost
+Trade	Obor
 Transformer	Transformátor
 Tutorial	Výukový kurz
 Type	Typ
@@ -1124,4 +1132,5 @@ yes	ano
 {}, together with the wire to {}	{}, společně s vodičem do {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nestojí na podlaze, zvolte artikl stojící na podlaze
+{}: {} is too large	{}: {} je příliš velké
 ➕ Add accessory	➕ Přidat příslušenství

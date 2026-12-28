@@ -26,6 +26,7 @@ pub mod busbars;
 pub mod doors;
 pub mod enclosure_part;
 pub mod group_handle;
+pub mod item_surfaces;
 pub mod clipboard;
 pub mod checks;
 pub mod drives;
@@ -988,6 +989,7 @@ pub fn device_size(prj: &Project, tag: &str) -> Option<DeviceSize> {
     let parts: Vec<_> = data
         .parts
         .iter()
+        .filter(|r| r.of_device())
         .filter_map(|r| project_part(prj, &r.number).map(|pd| (pd, r.quantity())))
         .collect();
     let parts: Vec<(&crate::parts::Part, u32)> = parts.iter().map(|(pd, n)| (&**pd, *n)).collect();
@@ -1252,6 +1254,11 @@ pub fn allowed_faces(part: &crate::parts::Part) -> Vec<Face> {
         Some(list) => list.split([',', ';']).filter_map(Face::from_key).collect(),
         None => Face::ALL.to_vec(),
     }
+}
+
+/// Whether a cutout can be made in a face: not in the side of an item, which is no sheet of the enclosure.
+pub fn takes_cutouts(e: &Enclosure, face: Face) -> bool {
+    !matches!(face, Face::Plane(..)) || plane_of(e, face).is_some()
 }
 
 /// A cutout item over `area` of a face, through its sheet.
@@ -2752,7 +2759,7 @@ impl EnclosureExt for Enclosure {
         else if self.is_room() {
             room_faces(self)
         } else {
-            Face::ALL.into_iter().chain(plane_faces(self)).collect()
+            Face::ALL.into_iter().chain(plane_faces(self)).chain(item_surfaces::faces(self)).collect()
         }
     }
 

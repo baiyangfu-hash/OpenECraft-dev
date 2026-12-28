@@ -28,7 +28,6 @@ Accepts a message as checked, so that it is no longer counted until it changes	�
 Accessory part number, e.g. GEN.GLAND-M25	Номер изделия принадлежности, например GEN.GLAND-M25
 Activates (shows) or deactivates (hides) the content of a project option	Активирует (показывает) или деактивирует (скрывает) содержимое опции проекта
 Additional power loss in W	Дополнительные потери мощности в W
-Address scheme: siemens, iec or rockwell	Схема адресации: siemens, iec или rockwell
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	Добавляет фотоэлектрическое поле на крышу: ряды модулей на рейках и кровельных крюках параллельно скату или на плоской крыше с наклоном или по схеме восток-запад на балластных монтажных основаниях; без x и z посередине переднего или правого ската. Без здания и крыши — наземное поле на участке: ряды наклонных столов на забивных стойках, без x и z перед тем, что стоит в установке. Модули и монтажный материал попадают в спецификацию
 Adds a bent and drilled copper bar (or replaces the one of the same name in the enclosure)	Добавляет гнутую и просверленную медную шину (или заменяет одноимённую в корпусе)
 Adds a board designed in KiCad as a device: a device box on a new schematic page with a connection point for every pin of its connectors (J1.1), named with the nets of the board, and a part for it	Добавляет плату, разработанную в KiCad, как устройство: блок устройства на новом листе схемы с точкой подключения для каждого контакта её разъёмов (J1.1), названной по цепям платы, и изделие для неё
@@ -190,12 +189,12 @@ Column and row strips	Полосы столбцов и строк
 Column mapping {field code: column name}	Сопоставление столбцов {код поля: имя столбца}
 Column name, e.g. Description	Имя столбца, например Description
 Column to move (its header)	Перемещаемый столбец (его заголовок)
-Column to move: Material, Category, Text, Count, Enclosure, Group, No	Перемещаемый столбец: Material, Category, Text, Count, Enclosure, Group, No
+Column to move: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Перемещаемый столбец: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Column to put it before; without it: at the end	Столбец, перед которым его поставить; без него: в конец
 Column {} is listed twice	Столбец {} указан дважды
 Columns of the pattern	Столбцы массива
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Столбцы по страницам (page), продолжаемые по проекту (project) или по страницам одной структуры (ключ аспекта: function, location …)
-Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Столбцы через запятую: Material, Category, Text, Count, Enclosure, Group, No
+Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Столбцы через запятую: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Схема сравнения для проекта без общей истории: объекты сопоставляются по её ключам сопоставления, а не по ID (standard: поставляемая схема)
 Conductive frame that needs equipotential bonding	Проводящая конструкция, требующая уравнивания потенциалов
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Конфигурация корпуса для конфигуратора производителя корпусов: система, размер, компоненты, принадлежности и обработка
@@ -901,7 +900,6 @@ Nodes to pass in this order, comma separated	Узлы для прохожден�
 Nominal size, e.g. 8 mm or DN25	Условный проход, например 8 мм или DN25
 None of the items is an interruption point	Ни один из элементов не является точкой разрыва
 Not a colour (#RRGGBB): {}	Не цвет (#RRGGBB): {}
-Not a cross-section: {} (e.g. 1.5 mm²)	Не является сечением: {} (например 1.5 mm²)
 Not a name of a standard: {} (letters, digits, _ - . only)	Не имя стандарта: {} (только буквы, цифры, _ - .)
 Not a valid safety function: {}	Недопустимая функция безопасности: {}
 Note, e.g. what the problem is	Примечание, например в чём проблема
@@ -1802,4 +1800,3 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {}: part {} is discontinued	{}: изделие {} снято с производства
 {}: part {} is discontinued, successor {}	{}: изделие {} снято с производства, преемник {}
 {}: the program to run is missing	{}: отсутствует запускаемая программа
-{}: {} is too large	{}: {} слишком велико

@@ -402,7 +402,6 @@ Contactor coil KM (GOST)	Катушка контактора KM (ГОСТ)
 Contactor main contacts KM (GB)	Главные контакты контактора KM (GB)
 Contactor main contacts KM (GOST)	Главные контакты контактора KM (ГОСТ)
 Contactor main contacts MC (JIS)	Главные контакты контактора MC (JIS)
-Contacts	Контакты
 Contacts of relays, contactors and timers	Контакты реле, контакторов и реле времени
 Contents	Содержимое
 Continued on the next page	Продолжение на следующем листе
@@ -511,7 +510,6 @@ Default folder of libraries	Папка библиотек по умолчани�
 Default folder of projects	Папка проектов по умолчанию
 Default folder of templates	Папка шаблонов по умолчанию
 Default {} ({})	По умолчанию {} ({})
-Definition	Определение
 Definition points on no line	Точки определения вне линии
 Definition points that contradict each other	Противоречащие друг другу точки определения
 Degree	Градус
@@ -813,7 +811,6 @@ Function of the page	Функциональное назначение лист�
 Function text shown	Отображаемый текст функции
 Function, installation site and location	Функциональное назначение, объект установки и место установки
 Functional assignment	Функциональная принадлежность
-Functional assignment (==)	Функциональная принадлежность (==)
 Functional bonding	Функциональное уравнивание потенциалов
 Furniture is at least 10 mm wide, deep and high	Мебель имеет ширину, глубину и высоту не менее 10 mm
 Furniture stands between the floor and the ceiling at {} mm	Мебель стоит между полом и потолком на {} mm
@@ -1008,7 +1005,6 @@ Installation devices	Электроустановочные изделия
 Installation method	Способ прокладки
 Installation of {}	Электроустановка {}
 Installation plan (IEC 60617-11)	План электроустановки (IEC 60617-11)
-Installation site (++)	Установка (++)
 Installation site and location	Объект установки и место установки
 Installation site of the page	Объект установки листа
 Installation switch	Электроустановочный выключатель
@@ -1484,7 +1480,6 @@ Optocoupler	Оптрон
 Order numbers	Номера для заказа
 Order status	Статус заказа
 Ordered	Заказано
-Other aspect (#)	Прочий аспект (#)
 Other bus device	Прочий абонент шины
 Other module	Прочий модуль
 Other properties	Прочие свойства
@@ -2528,7 +2523,6 @@ Total price	Общая стоимость
 Total {}	Итого {}
 Touch sensor, 2-wire	Датчик касания, 2-проводный
 Touch sensor, 3-wire	Датчик касания, 3-проводный
-Trade	Раздел
 Transformation ratio	Коэффициент трансформации
 Transformer (single-line)	Трансформатор (однолинейное изображение)
 Transformer 1	Трансформатор 1

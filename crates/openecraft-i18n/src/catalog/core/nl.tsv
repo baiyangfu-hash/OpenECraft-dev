@@ -403,7 +403,6 @@ Contactor coil KM (GOST)	Magneetschakelaarspoel KM (GOST)
 Contactor main contacts KM (GB)	Hoofdcontacten magneetschakelaar KM (GB)
 Contactor main contacts KM (GOST)	Hoofdcontacten magneetschakelaar KM (GOST)
 Contactor main contacts MC (JIS)	Hoofdcontacten magneetschakelaar MC (JIS)
-Contacts	Contacten
 Contacts of relays, contactors and timers	Contacten van relais, magneetschakelaars en tijdrelais
 Contents	Inhoud
 Continued on the next page	Vervolg op de volgende pagina
@@ -512,7 +511,6 @@ Default folder of libraries	Standaardmap van bibliotheken
 Default folder of projects	Standaardmap van projecten
 Default folder of templates	Standaardmap van sjablonen
 Default {} ({})	Standaard {} ({})
-Definition	Definitie
 Definition points on no line	Definitiepunten op geen lijn
 Definition points that contradict each other	Tegenstrijdige definitiepunten
 Degree	Graad
@@ -814,7 +812,6 @@ Function of the page	Functie van de pagina
 Function text shown	Getoonde functietekst
 Function, installation site and location	Functie, installatieplaats en locatie
 Functional assignment	Functionele toewijzing
-Functional assignment (==)	Functionele toewijzing (==)
 Functional bonding	Functionele potentiaalvereffening
 Furniture is at least 10 mm wide, deep and high	Meubilair is minstens 10 mm breed, diep en hoog
 Furniture stands between the floor and the ceiling at {} mm	Meubilair staat op {} mm tussen de vloer en het plafond
@@ -1009,7 +1006,6 @@ Installation devices	Installatieapparaten
 Installation method	Installatiemethode
 Installation of {}	Installatie van {}
 Installation plan (IEC 60617-11)	Installatieschema (IEC 60617-11)
-Installation site (++)	Installatie (++)
 Installation site and location	Installatieplaats en locatie
 Installation site of the page	Installatieplaats van de pagina
 Installation switch	Installatieschakelaar
@@ -1488,7 +1484,6 @@ Optocoupler	Optocoupler
 Order numbers	Bestelnummers
 Order status	Bestelstatus
 Ordered	Besteld
-Other aspect (#)	Ander aspect (#)
 Other bus device	Overig busapparaat
 Other module	Overige module
 Other properties	Overige eigenschappen
@@ -2309,8 +2304,9 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	De fabrikant van de v
 The board has no outline on the layer Edge.Cuts	De printplaat heeft geen contour op de laag Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	De kastenrij in haar ruimte: L-vormige plattegrond, binnenwand, deur en raam, de kastenrij op haar plaats, een montagerail met een wandcontactdoos, een op de wand gemonteerde noodverlichting en een kabelgoot onder het plafond.
 The cable of {} needs at least {} cores	De kabel van {} heeft minstens {} aders nodig
-The change gives object {} on page {} a value that is not a number	De wijziging geeft object {} op pagina {} een waarde die geen getal is
-The change gives page {} a value that is not a number	De wijziging geeft pagina {} een waarde die geen getal is
+The change gives object {} on page {} a value that is not a finite number	De wijziging geeft object {} op pagina {} een waarde die geen eindig getal is
+The change gives page {} a value that is not a finite number	De wijziging geeft pagina {} een waarde die geen eindig getal is
+The change gives {} a value that is not a finite number	De wijziging geeft {} een waarde die geen eindig getal is
 The change would change what {} stands for in another element	De wijziging zou veranderen waar {} in een ander element voor staat
 The character set {} does not have: {}	De tekenset {} bevat niet: {}
 The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Het gekozen controleschema staat in geen enkele norm van het project meer en geldt niet: kies een ander of herstel het bestand
@@ -2535,7 +2531,6 @@ Total price	Totale prijs
 Total {}	Totaal {}
 Touch sensor, 2-wire	Aanraaksensor, 2-draads
 Touch sensor, 3-wire	Aanraaksensor, 3-draads
-Trade	Vakgebied
 Transformation ratio	Overzetverhouding
 Transformer (single-line)	Transformator (eenlijnig)
 Transformer 1	Transformator 1

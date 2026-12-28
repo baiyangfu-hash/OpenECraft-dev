@@ -6,6 +6,7 @@
 
 use crate::session::Session;
 use openecraft_api::Plugins;
+use openecraft_core::potentials::PotentialDef;
 use openecraft_core::geom::{P, R};
 use openecraft_core::model::wiring::WireLabel;
 use openecraft_core::model::*;
@@ -80,8 +81,9 @@ impl SymbolFields {
     fn put(self, before: &SymbolFields, prj: &mut Project, pi: usize, si: usize) -> Result<(), String> {
         if self.label != before.label || self.function_text != before.function_text {
             let f = function_mut(prj, pi, si)?;
-            f.label = self.label;
+            let (id, label) = (f.id, std::mem::replace(&mut f.label, self.label));
             f.function_text = self.function_text;
+            openecraft_core::model::plugs::relabelled(prj, id, &label);
         }
         let s = &mut prj.pages[pi].symbols[si];
         s.pins = self.pins;
@@ -229,6 +231,8 @@ pub enum Open {
     Property { object: properties::Object, key: String, value: String },
     /// The value of a property frozen as a value of its own (it followed a format).
     Freeze { object: properties::Object, key: String },
+    /// The definition of a potential, from `before` to `after` (of the same name).
+    Potential { before: Box<PotentialDef>, after: Box<PotentialDef> },
     /// The value of a property for the whole project (empty: none).
     ProjectValue { key: String, value: String },
 }
@@ -444,6 +448,10 @@ impl Open {
             }
             Open::Property { object, key, value } => tables::set_property(prj, &object, &key, &value)?,
             Open::Freeze { object, key } => properties::freeze(prj, &object, &key).map(|_| ())?,
+            Open::Potential { before, after } => {
+                let d = prj.potentials.iter_mut().find(|d| **d == *before).ok_or_else(|| changed().to_string())?;
+                *d = PotentialDef { name: before.name, ..*after };
+            }
             Open::ProjectValue { key, value } => properties::set_project_default(prj, &key, &value)?,
         }
         Ok(())

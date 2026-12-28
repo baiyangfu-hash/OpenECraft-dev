@@ -403,7 +403,6 @@ Contactor coil KM (GOST)	Kontaktorspole KM (GOST)
 Contactor main contacts KM (GB)	Kontaktorhovedkontakter KM (GB)
 Contactor main contacts KM (GOST)	Kontaktorhovedkontakter KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorhovedkontakter MC (JIS)
-Contacts	Kontakter
 Contacts of relays, contactors and timers	Kontakter på relæer, kontaktorer og tidsrelæer
 Contents	Indhold
 Continued on the next page	Fortsættes på næste side
@@ -512,7 +511,6 @@ Default folder of libraries	Standardmappe til biblioteker
 Default folder of projects	Standardmappe til projekter
 Default folder of templates	Standardmappe til skabeloner
 Default {} ({})	Standard {} ({})
-Definition	Definition
 Definition points on no line	Definitionspunkter uden ledning
 Definition points that contradict each other	Definitionspunkter, der modsiger hinanden
 Degree	Grad
@@ -814,7 +812,6 @@ Function of the page	Sidens funktion
 Function text shown	Vist funktionstekst
 Function, installation site and location	Funktion, opstillingssted og placering
 Functional assignment	Funktionel tilordning
-Functional assignment (==)	Funktionel tilordning (==)
 Functional bonding	Funktionel udligning
 Furniture is at least 10 mm wide, deep and high	Møbler er mindst 10 mm brede, dybe og høje
 Furniture stands between the floor and the ceiling at {} mm	Møbler står mellem gulvet og loftet i {} mm højde
@@ -1009,7 +1006,6 @@ Installation devices	Installationsenheder
 Installation method	Installationsmetode
 Installation of {}	Installation af {}
 Installation plan (IEC 60617-11)	Installationsplan (IEC 60617-11)
-Installation site (++)	Anlæg (++)
 Installation site and location	Opstillingssted og placering
 Installation site of the page	Sidens opstillingssted
 Installation switch	Installationsafbryder
@@ -1486,7 +1482,6 @@ Optocoupler	Optokobler
 Order numbers	Bestillingsnumre
 Order status	Ordrestatus
 Ordered	Bestilt
-Other aspect (#)	Andet aspekt (#)
 Other bus device	Anden busenhed
 Other module	Andet modul
 Other properties	Andre egenskaber
@@ -2531,7 +2526,6 @@ Total price	Samlet pris
 Total {}	Sum {}
 Touch sensor, 2-wire	Berøringssensor, 2-leder
 Touch sensor, 3-wire	Berøringssensor, 3-leder
-Trade	Fagområde
 Transformation ratio	Omsætningsforhold
 Transformer (single-line)	Transformer (enstreget)
 Transformer 1-phase with screen	Transformer 1-faset med skærm

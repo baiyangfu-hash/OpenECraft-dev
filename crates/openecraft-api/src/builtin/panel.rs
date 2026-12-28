@@ -390,6 +390,26 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: surfaces::exchange,
     },
     CtxSpec {
+        name: "add_item_surface",
+        help: tr_const!("Makes a side of an item in a cabinet a surface other items can be mounted on; what is on it goes along with the item. The answer gives its face"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("item", Kind::Int, tr_const!("Item id")),
+            param("side", Kind::Str, tr_const!("Side of the item, as it is turned: front, left, right, top or bottom")),
+        ],
+        run: surfaces::add_item_surface,
+    },
+    CtxSpec {
+        name: "remove_item_surface",
+        help: tr_const!("Takes the surface on a side of an item away with everything mounted on it"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("item", Kind::Int, tr_const!("Item id")),
+            param("side", Kind::Str, tr_const!("Side of the item, as it is turned: front, left, right, top or bottom")),
+        ],
+        run: surfaces::remove_item_surface,
+    },
+    CtxSpec {
         name: "exchange_enclosure_part",
         help: tr_const!("Gives an enclosure another part with its size, system, door and mounting plate; everything in it stays at its place on its surface, and what does not fit any more is listed"),
         params: &[
@@ -1263,6 +1283,10 @@ fn cutout_args(it: &mut PanelItem, a: &Args) -> Result<(), String> {
     Ok(())
 }
 
+fn cuttable(e: &Enclosure, face: Face) -> Result<(), String> {
+    if panel::takes_cutouts(e, face) { Ok(()) } else { Err(tr("The side of an item takes no cutout: it is no sheet of the enclosure").into()) }
+}
+
 fn place_cutout(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei = enclosure_index(prj, a.req("enclosure"))?;
@@ -1270,6 +1294,7 @@ fn place_cutout(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr("The walls of a room have doors and windows, no cutouts").into());
         }
         let face = face_arg(&prj.layout.enclosures[ei], a, "face")?.unwrap_or_default();
+        cuttable(&prj.layout.enclosures[ei], face)?;
         let single = num_in(a, "diameter", 0.1, NO_MAX)?;
         let side = |name| num_in(a, name, 0.1, NO_MAX).map(|v| v.or(single));
         let (Some(w), Some(h)) = (side("width")?, side("height")?) else { return Err(tr("A cutout needs a width and a height").into()) };
@@ -1576,6 +1601,12 @@ fn changed_item(prj: &mut Project, a: &Args, ei: usize) -> Result<Value, String>
     }
     cutout_args(&mut it, a)?;
     if let Some(f) = face {
+        if it.kind == ItemKind::Cutout {
+            cuttable(e, f)?;
+        }
+        if !panel::item_surfaces::can_go_on(e, id, f) {
+            return Err(tr_fmt!("{} cannot go on a side of itself", panel::item_name(e, id)));
+        }
         it.face = f;
     }
     if let Some(f) = fastening {

@@ -55,9 +55,10 @@ impl ContactKind {
 }
 
 /// Side of a plug pin symbol.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PinKind {
     /// Mated pin and socket: socket side (connection point 1) and pin side (2).
+    #[default]
     Pair,
     Male,
     Female,
@@ -67,6 +68,8 @@ pub enum PinKind {
 pub const DEVICE_BOX: &str = "devbox";
 /// Symbol of a device connection point.
 pub const DEVICE_POINT: &str = "devconn";
+/// Symbol of a potential definition point: it sits on a wire and names the potential of its net.
+pub const POTENTIAL_POINT: &str = "pot_def";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Func {

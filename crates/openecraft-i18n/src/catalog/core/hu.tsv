@@ -402,7 +402,6 @@ Contactor coil KM (GOST)	Mágneskapcsoló tekercse KM (GOST)
 Contactor main contacts KM (GB)	Mágneskapcsoló főérintkezői KM (GB)
 Contactor main contacts KM (GOST)	Mágneskapcsoló főérintkezői KM (GOST)
 Contactor main contacts MC (JIS)	Mágneskapcsoló főérintkezői MC (JIS)
-Contacts	Érintkezők
 Contacts of relays, contactors and timers	Relék, mágneskapcsolók és időrelék érintkezői
 Contents	Tartalom
 Continued on the next page	Folytatás a következő oldalon
@@ -511,7 +510,6 @@ Default folder of libraries	A könyvtárak alapértelmezett mappája
 Default folder of projects	A projektek alapértelmezett mappája
 Default folder of templates	A sablonok alapértelmezett mappája
 Default {} ({})	Alapértelmezés {} ({})
-Definition	Definíció
 Definition points on no line	Vezetéken kívüli definíciós pontok
 Definition points that contradict each other	Egymásnak ellentmondó definíciós pontok
 Degree	Fok
@@ -813,7 +811,6 @@ Function of the page	Az oldal funkciója
 Function text shown	Megjelenített funkciószöveg
 Function, installation site and location	Funkció, telepítési hely és szerelési hely
 Functional assignment	Funkcionális hozzárendelés
-Functional assignment (==)	Funkcionális hozzárendelés (==)
 Functional bonding	Funkcionális potenciálkiegyenlítés
 Furniture is at least 10 mm wide, deep and high	A bútor legalább 10 mm széles, mély és magas
 Furniture stands between the floor and the ceiling at {} mm	A bútor a padló és a mennyezet között áll, {} mm magasságban
@@ -1008,7 +1005,6 @@ Installation devices	Installációs készülékek
 Installation method	Fektetési mód
 Installation of {}	{} szerelése
 Installation plan (IEC 60617-11)	Installációs terv (IEC 60617-11)
-Installation site (++)	Telepítési hely (++)
 Installation site and location	Telepítési hely és szerelési hely
 Installation site of the page	Az oldal telepítési helye
 Installation switch	Installációs kapcsoló
@@ -1483,7 +1479,6 @@ Optocoupler	Optocsatoló
 Order numbers	Rendelési számok
 Order status	Rendelés állapota
 Ordered	Megrendelve
-Other aspect (#)	Egyéb aspektus (#)
 Other bus device	Egyéb buszrésztvevő
 Other module	Egyéb modul
 Other properties	Egyéb tulajdonságok
@@ -2527,7 +2522,6 @@ Total price	Összár
 Total {}	Összesen {}
 Touch sensor, 2-wire	Érintésérzékelő, 2 vezetékes
 Touch sensor, 3-wire	Érintésérzékelő, 3 vezetékes
-Trade	Szakág
 Transformation ratio	Áttételi arány
 Transformer (single-line)	Transzformátor (egyvonalas)
 Transformer 1	1. transzformátor

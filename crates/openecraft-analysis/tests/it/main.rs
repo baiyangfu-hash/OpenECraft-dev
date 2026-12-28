@@ -49,6 +49,7 @@ mod report_queries;
 mod routing3d;
 mod routing3d_controls;
 mod routing3d_door;
+mod routing3d_item_side;
 mod routing3d_manual;
 mod routing3d_room;
 mod routing;
