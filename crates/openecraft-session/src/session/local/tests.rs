@@ -1800,9 +1800,12 @@ fn the_save_of_a_guest_is_a_fold_of_its_host_and_an_edit_meanwhile_stays() {
     assert_eq!((second.take_saved(), second.take_saved(), second.is_saving()), (Some(true), None, false));
     assert_eq!(stored_page_name(&manifest), "Saved");
     assert!(second.follows_host() && first.is_host() && second.store_writes() == writes);
+    // The frame commits an undo: it goes to the host.
     second.undo();
+    second.commit(true);
     serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Saved" && !s[1].dirty());
     second.undo();
+    second.commit(true);
     serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == before && !s[1].dirty());
 }
 
