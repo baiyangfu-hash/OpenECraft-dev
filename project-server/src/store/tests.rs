@@ -162,9 +162,11 @@ fn a_recorded_save_is_told_until_the_server_finished_it() {
     let id = store.get("p").unwrap().project.pages[0].id;
     let page = dir.join("p").join("pages").join(format!("{id}.json"));
     let hold = || std::fs::OpenOptions::new().read(true).share_mode(1).open(&page).unwrap();
+    // Two pages: a save of one file has no record, it is made or not.
     let save = |store: &mut Store, text: &str| {
         let mut prj = store.get("p").unwrap().project.clone();
         prj.pages[0].description = text.into();
+        prj.pages[1].description = text.into();
         store.save("p", prj, "ben", 200).unwrap()
     };
     let on_disk = || std::fs::read_to_string(&page).unwrap();
@@ -196,6 +198,30 @@ fn a_recorded_save_is_told_until_the_server_finished_it() {
     assert!(store.unfinished.is_empty());
     let again = Store::open(&dir).unwrap();
     assert_eq!((again.get("p").unwrap().project.pages[0].description.as_str(), again.get("p").unwrap().revision), ("Second", 3));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A save of one file has no record: while another program holds that file it is not made, and says so.
+#[cfg(windows)]
+#[test]
+fn a_save_whose_only_file_is_held_is_not_made() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let dir = temp_dir("held-only");
+    let mut store = Store::open(&dir).unwrap();
+    store.create("p", openecraft_core::sample::demo_project(), "anna", 100, None).unwrap();
+    let mut prj = store.get("p").unwrap().project.clone();
+    let page = dir.join("p").join("pages").join(format!("{}.json", prj.pages[0].id));
+    prj.pages[0].description = "Server".into();
+    let before = all_files(&dir);
+    let held = std::fs::OpenOptions::new().read(true).share_mode(1).open(&page).unwrap();
+    let e = store.save("p", prj.clone(), "ben", 200).unwrap_err().to_string();
+    assert!(e.contains("was not saved") && e.contains("save it again"), "{e}");
+    assert!(all_files(&dir) == before, "nothing is left beside the files");
+    assert!(store.get("p").unwrap().revision == 1 && store.unfinished.is_empty());
+    assert!(store.notes()["p"].len() == 1 && store.notes()["p"][0].contains("A save failed"), "{:?}", store.notes());
+    drop(held);
+    assert_eq!(store.save("p", prj, "ben", 300).unwrap(), 2);
+    assert!(std::fs::read_to_string(&page).unwrap().contains("Server"));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -586,7 +612,7 @@ fn a_note_told_again_and_again_pushes_no_other_out() {
     let dir = temp_dir("notes");
     let mut store = Store::open(&dir).unwrap();
     store.create("Plant", Project::default(), "anna", 100, None).unwrap();
-    store.notes.insert("Plant".into(), vec!["a save was lost".into()]);
+    store.notes.insert("Plant".into(), vec![dated("a save was lost")]);
     for name in [".gitattributes", ".gitignore"] {
         std::fs::remove_file(dir.join("Plant").join(name)).unwrap();
         std::fs::create_dir_all(dir.join("Plant").join(format!("{name}.tmp/x"))).unwrap();
