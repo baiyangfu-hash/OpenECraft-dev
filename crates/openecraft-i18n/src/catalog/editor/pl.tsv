@@ -1352,7 +1352,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Jak szeroko 
 How fast the time of the simulation runs: slower to watch relays and timers	Jak szybko płynie czas symulacji: wolniej, aby obserwować przekaźniki i przekaźniki czasowe
 How often every label is written	Ile razy zapisywana jest każda etykieta
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Jak otwiera się skrzydło: zawiasy przy lewej lub prawej krawędzi (patrząc z wnętrza pomieszczenia), do wewnątrz lub na zewnątrz pomieszczenia, albo przesuwnie wzdłuż ściany
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Jak przewód jest zakończony na tym końcu; domyślnie jak wybrano dla punktu przyłączenia lub jego urządzenia, w przeciwnym razie według ustawienia tulejek w układzie
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Jak grube są ściany zewnętrzne pomieszczenia: tak głębokie są otwory jego okien i zasłaniają część nieba
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Jak przewody przeskakują nad krzyżowanymi przewodami, jak oznaczane są połączenia T, który koniec połączenia jest jego źródłem i czy przesunięte elementy prowadzą swoje połączenia na nowo
 I/O points	Punkty we/wy
@@ -1935,6 +1934,7 @@ No stations: add one or use the automatic configuration.	Brak stacji: dodaj stac
 No string yet: the modules are not connected.	Brak stringu: moduły nie są połączone.
 No subprojects were taken out of this project.	Z tego projektu nie wydzielono żadnych podprojektów.
 No symbol found	Nie znaleziono symbolu
+No symbol found. Change the search or switch a filter off.	Nie znaleziono symbolu. Zmień wyszukiwanie lub wyłącz filtr.
 No symbol that can be replaced is placed in the project.	W projekcie nie umieszczono żadnego symbolu, który można zastąpić.
 No terminal strips: place terminals in a schematic first.	Brak listew zaciskowych: najpierw umieść zaciski na schemacie.
 No user symbols yet. Create one or copy a built-in symbol.	Brak symboli użytkownika. Utwórz nowy lub skopiuj symbol wbudowany.
@@ -2024,6 +2024,7 @@ Only frames no page uses can be deleted	Można usuwać tylko ramki, których nie
 Only in the project	Tylko w projekcie
 Only informs	Tylko informacyjna
 Only messages of the current page	Tylko komunikaty bieżącej strony
+Only of the same function category	Tylko z tej samej kategorii funkcji
 Only of this page	Tylko z tej strony
 Only on pages of these types (none ticked: on all)	Tylko na stronach tych typów (żaden nie zaznaczony: na wszystkich)
 Only parts whose function template provides the device's main function	Tylko artykuły, których szablon funkcji zapewnia funkcję główną urządzenia
@@ -2582,6 +2583,7 @@ Restored; whether later changes are missing is not known	Przywrócono; nie wiado
 Resulting: {} · {} · {} · {} m	Wynik: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Wyniki wcześniejszego stanu: projekt zmienił się od ostatniego sprawdzenia
 Results of the project check	Wyniki kontroli projektu
+Retired: not offered for new placements	Wycofany: nieoferowany do nowych umieszczeń
 Retry connection	Ponów połączenie
 Return path	Przewód powrotny
 Reverse	Obroty w lewo
@@ -3050,7 +3052,6 @@ Switches to this workspace with its panes at their default places	Przełącza na
 Switches, push buttons and room thermostats	Łączniki, przyciski i termostaty pokojowe
 Symbol editor	Edytor symboli
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Biblioteka symboli (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Import tablicy symboli nie powiódł się: {}
 Symbol to replace	Symbol do zastąpienia
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbole i przewody na tej stronie są rysowane, ale nie są analizowane (brak urządzeń, połączeń i raportów).
 Symbols placed next get this device tag (contacts are numbered on)	Następnie umieszczane symbole otrzymują to oznaczenie urządzenia (styki są numerowane dalej)
@@ -3085,7 +3086,6 @@ Take the panel layout from the open mounting layout	Pobierz układ szafy z otwar
 Take the room out of the building; it stays where it stands	Wyjmij pomieszczenie z budynku; zostaje tam, gdzie stoi
 Taken into the drawing: drawn faded	Przejęte do rysunku: rysowane jaśniej
 Takes over the layers of a settings scheme, e.g. exported from another project	Przejmuje warstwy ze schematu ustawień, np. wyeksportowanego z innego projektu
-Takes the comments as function texts (matched by address)	Przejmuje komentarze jako teksty funkcji (przyporządkowane według adresu)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Przejmuje oznaczenia punktów połączeń wszystkich funkcji tego urządzenia z szablonów funkcji jego artykułów
 Takes the point out of the route	Usuwa punkt z drogi
 Takes the rights of the role away, whatever other grants give	Odbiera uprawnienia roli niezależnie od tego, co dają inne przydziały
@@ -3839,6 +3839,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (przypięty)
 {} (profile of the standard {})	{} (profil normy {})
 {} (project server, revision {})	{} (serwer projektów, rewizja {})
+{} (retired)	{} (wycofany)
 {} (revision {})	{} (rewizja {})
 {} (several pages)	{} (kilka stron)
 {} (standard {})	{} (norma {})
@@ -3846,7 +3847,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (template of the user)	{} (szablon użytkownika)
 {} ({} open)	{} (otwarte: {})
 {} / {} mm  (column {})	{} / {} mm  (kolumna {})
-{} PLC function texts updated	Zaktualizowano teksty funkcji PLC: {}
 {} Vault items found for the project parts	Znalezione elementy Vault dla artykułów projektu: {}
 {} Vault items found: review the changes in the integration window	Znalezione elementy Vault: {}; przejrzyj zmiany w oknie integracji
 {} added	Dodano: {}

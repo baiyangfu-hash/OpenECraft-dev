@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	En sidtypsnyckel består
 A page type that connects automatically must be analysed	En sidtyp som ansluter automatiskt måste analyseras
 A pipe run keeps its corners: remove it and add it anew	En rörgata behåller sina hörn: ta bort den och lägg till den på nytt
 A report definition named {} exists already	Det finns redan en rapportdefinition med namnet {}
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	En dragningsregel behöver en kabelkanal, dragningsväg eller dörrövergång att gå genom eller undvika
 A segment cannot be moved below itself	Ett segment kan inte flyttas under sig självt
 A segment needs two different nodes	Ett avsnitt behöver två olika noder
 A standard cannot hold {} yet: only {}	En standard kan inte innehålla {} ännu: bara {}
@@ -461,6 +462,7 @@ Give the latitude and the longitude together	Ange latitud och longitud tillsamma
 Give the latitude and the longitude: the reference point of the plot has none	Ange latitud och longitud: tomtens referenspunkt har ingen
 Give the month and the day together	Ange månad och dag tillsammans
 Give the name and the text of the file, or remove	Ange filens namn och text, eller remove
+Give the segments or the scheme of a plugin, not both	Ange segmenten eller schemat från ett plugin, inte båda
 Give the text of a weather file (epw), synthetic or remove	Ange texten i en väderfil (epw), synthetic eller remove
 Give the window (id) or the room	Ange fönstret (id) eller rummet
 Give x and y or a symbol	Ange x och y eller en symbol
@@ -530,6 +532,8 @@ Identifier, e.g. A1 or CAB1	Beteckning, t.ex. A1 eller CAB1
 Ids of interruption points	ID:n för avbrottspunkter
 Ids of page items	ID:n för sidobjekt
 Ids of symbols and connection symbols (default: all symbols of the page)	Id för symboler och förbindelsesymboler (standard: alla symboler på sidan)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID för kabelkanaler och dragningsvägar att gå genom i ordning och för dörrövergångar att använda, kommaavgränsade
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID för kabelkanaler, dragningsvägar och dörrövergångar att undvika, kommaavgränsade
 Ids of the kept content (default: all of it)	Id:n för det bevarade innehållet (standard: allt)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Belysningsstyrka på arbetsplanet som fältet ska nå, i lx; utan: vad rummet kräver
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Belysningsstyrka utomhus som hälften av årets dagsljustimmar når, i lx; 0: okänd
@@ -697,7 +701,7 @@ Lists the simulation scenarios of the project with their steps	Listar projektets
 Lists the source and target languages of the project texts with the number of untranslated lines	Listar käll- och målspråken för projekttexterna med antalet oöversatta rader
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Listar strukturhanteringen: sidornas aspekter, definierade och använda beteckningar, arbetsområden
 Lists the subprojects taken out of the project, or the project it was taken from	Listar de delprojekt som lyfts ut ur projektet, eller det projekt som det lyftes ut från
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Listar de symboler som kan placeras, med deras anslutningspunkter relativt insättningspunkten
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Listar de symboler som erbjuds för placering, med deras anslutningspunkter relativt insättningspunkten; en utgången endast när sökningen är dess nyckel eller namn
 Lists the terminal strips with their number of terminals and length on the rail	Listar plintraderna med deras antal plintar och längd på skenan
 Lists the terminations chosen for wire ends and the kinds there are	Listar valda avslutningar för ledarändar och vilka typer som finns
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Listar namnrutorna (inbyggda och projektets egna) med deras element, projektets standard och platshållarna
@@ -795,6 +799,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Ange
 Name in the list of templates	Namn i listan över mallar
 Name of a revision or checkpoint of the project to compare with instead	Namn på en revision eller kontrollpunkt i projektet att jämföra med i stället
 Name of a scenario of the project to play	Namn på ett scenario i projektet som ska spelas upp
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Namn på ett schema som ett plugin erbjuder för typen (offered i list_numbering_schemes), kopieras till projektet i stället för segments
 Name of the assembly	Byggruppens namn
 Name of the bar, e.g. L1 -Q1	Skenans namn, t.ex. L1 -Q1
 Name of the block	Blockets namn
@@ -848,6 +853,7 @@ No air-termination rod {} on building {}	Ingen spetsledare {} på byggnad {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Ingen inbyggd kontroll heter {}: inställningen gäller en kontroll i ett plugin med det namnet (list_checks)
 No built-in page type {}	Ingen inbyggd sidtyp {}
 No bus system {}	Inget bussystem {}
+No cable duct, routing path or door crossing {}	Ingen kabelkanal, dragningsväg eller dörrövergång {}
 No checkpoint {}	Ingen kontrollpunkt {}
 No comparison scheme {}	Inget jämförelseschema {}
 No connection class {}	Ingen förbindelseklass {}
@@ -871,6 +877,7 @@ No page template named {}	Ingen sidmall med namnet {}
 No page type {}	Ingen sidtyp {}
 No panel item with id {}	Inget layoutobjekt med ID {}
 No plot frame named {}	Ingen ritningsram med namnet {}
+No plugin offers a numbering scheme {} for the kind {}	Inget plugin erbjuder numreringsschemat {} för typen {}
 No potential definition {}	Ingen potentialdefinition {}
 No project function definition {}	Ingen funktionsdefinition {} i projektet
 No reference drawing {}	Ingen referensritning {}

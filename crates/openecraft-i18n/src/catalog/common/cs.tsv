@@ -161,6 +161,7 @@ Corner	Roh
 Corner radius	Poloměr rohu
 Cost of running closer than the segregation distance	Cena za vedení blíže, než je vzdálenost oddělení
 Count	Počet
+Counterpart	Protikus
 Cover sheet	Titulní list
 Created by	Vytvořil
 Cross reference text	Text křížového odkazu
@@ -235,6 +236,7 @@ Drive	Pohon
 Drives	Pohony
 EMC clearance	Odstup EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal a další názvy jsou ochranné známky svých vlastníků. OpenECraft je nezávislý projekt.
+ERP number	Číslo ERP
 Earth electrode resistance RA (Ω)	Odpor uzemnění RA (Ω)
 Edit	Úpravy
 Editor	Editor
@@ -615,6 +617,7 @@ Overview	Přehled
 Own item of the visual inspection	Vlastní bod prohlídky
 PCT loop	Smyčka MaR
 PCT loop overview	Přehled smyček MaR
+PDM number	Číslo PDM
 PELV	PELV
 PL	PL
 PLC	PLC

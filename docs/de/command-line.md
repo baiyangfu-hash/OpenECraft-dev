@@ -192,7 +192,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `project.new_object_color` (geschrieben `#rrggbb`) färben das Ausgewählte, das
   Hervorgehobene und die Vorschau dessen, was platziert wird, im Seiteneditor, im
   Schaltschrankaufbau und in der 3D-Ansicht anstelle der Farben des Designs;
-  `project.hide_axis_triad` blendet das Achsenkreuz der 3D-Ansicht aus. Es sind
+  `project.hide_axis_triad` blendet das Achsenkreuz der 3D-Ansicht aus, und mit
+  `project.junctions_as_dots` beginnen die Werkzeuge der Verbindungssymbole mit dem Punkt. Es sind
   Einstellungen dieses Computers wie `project.recent_projects`: `set_setting_level
   --level user --key handle_size --value 12` hält einen Wert, und *Einstellungen › 2D-
   und 3D-Umgebung* des Editors schreibt dieselbe Datei.
@@ -777,6 +778,24 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   nimmt nicht zurück, was das andere Programm geändert hat) und merkt sich die Dateien
   zwischen den Läufen, sodass ein Pull, der gemacht wurde, während er geschlossen war,
   ebenso behandelt wird.
+  In einem Projektordner schreiben gleichzeitig gestartete Befehle nacheinander: Einer, der den
+  Ordner seit dem Lesen geändert vorfindet, liest ihn erneut und läuft noch einmal, als wäre er
+  zuletzt gestartet worden. `batch`, `run_script`, die Werkzeuge, die die Sitzung oder Dateien
+  brauchen, Befehle von Plugins, die ein anderes Programm starten, und eine MCP-Sitzung laufen
+  nicht noch einmal: Sie machen ihre Änderungen auf den jetzigen Seiten erneut. Wo beide
+  denselben Wert geändert haben, wird nichts geschrieben: Der Befehl endet mit
+  `changed_elsewhere` und nennt die Werte. Ebenso, wenn der Ordner inzwischen umbenannt oder
+  verschoben wurde; ein Programm, das nicht innerhalb von 10 Sekunden fertig schreibt, beendet
+  ihn mit `locked`.
+- **Eine Projektdatei (`.oec`), die ein anderes Programm geändert hat**, nachdem sie geöffnet
+  wurde, wird nicht überschrieben. Der Editor fragt: unter anderem Namen speichern,
+  überschreiben oder abbrechen. Ein Befehl endet mit `changed_elsewhere` (Exit-Status 18) und
+  sagt, was nicht gespeichert ist; führen Sie ihn erneut aus, oder mit `--overwrite_changed`.
+  In einer MCP-Sitzung bleibt das Projekt mit den Änderungen offen;
+  `save_project --overwrite_changed` überschreibt die Datei. Beim Überschreiben bleibt, was
+  das andere Programm geschrieben hatte, neben der Datei als `<file>.replaced-<n>` erhalten;
+  das nächste Öffnen nennt die Kopie. Andere Abnahmen oder Prüfeinstellungen, als sein Projekt
+  hat, überschreibt ein KI-Agent nicht.
 - Parameter sind `--name value` (auch `--name=value`, oder alle auf einmal mit
   `--json '{…}'`); Listen als `--ids 3,4` und Punkte als `--points "0,0 40,0"`; Listen von Codes,
   Kennzeichen oder Sprachen werden durch Kommas oder Leerzeichen getrennt. Werte
@@ -1076,7 +1095,7 @@ Text), und ein Plugin nennt ihn in seiner Antwort (`"code"`, siehe
 | Code | Exit-Status | Bedeutung |
 | --- | --- | --- |
 | `failed` | 1 | jeder andere Fehler |
-| `locked` | 10 | freigegebene, geschützte oder erzeugte Seiten und Objekte, eine von einem anderen Benutzer gesperrte Seite |
+| `locked` | 10 | freigegebene, geschützte oder erzeugte Seiten und Objekte, eine von einem anderen Benutzer gesperrte Seite, ein Projektordner, den ein anderes Programm gerade schreibt |
 | `name_conflict` | 11 | der Name ist vergeben |
 | `not_found` | 12 | kein Objekt, Element, Befehl oder Werkzeug mit diesem Namen oder dieser ID, oder ein unbekannter Parameter oder Wert eines Parameters |
 | `refused` | 13 | nicht erlaubt: die Rechte des Benutzers (ein Server antwortete mit 401 oder 403), eine Datei außerhalb des Ordners des MCP-Servers, eine Änderung im Modus *Fragen* des Editors, ein Aufruf, den der Benutzer des Editors nicht erlaubte |
@@ -1084,6 +1103,7 @@ Text), und ein Plugin nennt ihn in seiner Antwort (`"code"`, siehe
 | `needs_upgrade` | 15 | die Datei oder das Plugin wurde für eine neuere Version geschrieben |
 | `cancelled` | 16 | angehalten, bevor es fertig war: ein Plugin, das nicht rechtzeitig antwortete, eine Anfrage, die der Benutzer des Editors anhielt |
 | `conflict` | 17 | die Änderung erzeugt eine Meldung einer Art, die das Prüfschema auf Fehler verhindern setzt (`set_message_type`) |
+| `changed_elsewhere` | 18 | ein anderes Programm hat die Datei oder dieselben Werte eines Projektordners geändert, nachdem sie gelesen wurden: Es wurde nichts geschrieben |
 
 `OPENECRAFT_LOG` nennt eine Protokolldatei der Kommandozeile und des MCP-Servers: Sie erhält
 Namen und Code jedes fehlgeschlagenen Befehls und die Panics (auch fehlgeschlagene

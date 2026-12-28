@@ -68,7 +68,7 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   placed with the next click. Command: `place_devices_in_row`.
 - **Handle and mounting point.** An item dragged alone or placed is held by one of its
   points, the *handle* (red): the edges and the middle of the rail clip of a device, the
-  corners, edge middles and middle of its back, or the drill holes of its part. `A` takes the next
+  corners, edge middles and middle of its back, or the drill holes and handles of its part. `A` takes the next
   one (*Settings › Keys and gestures*). The mounting points in reach (blue) are marked: the ends and
   the middle of a rail, the points of a face, a mounting plate or the front of an item, drill holes.
   Dropped on one, the item is mounted there; what is mounted on it moves along. This works in the
@@ -1341,6 +1341,24 @@ outside and an accessory made for the part before but not for this one. What did
 before the exchange either is not repeated there. A part without a width, height and depth
 is refused. Command: `exchange_enclosure_part`.
 
+## Take over from a similar enclosure
+
+*Similar enclosures* in the properties of a cabinet compares it with the other cabinets of the
+project and lists the ten most similar, best first, with a percentage. A quarter of it is the size
+of the cabinet, the rest its items: an item counts with its size, its place on its surface and its
+part, or the words of the part's description where that is another one. An item without a
+counterpart counts nothing.
+
+*Take over* gives the cabinet what the other one has and it lacks: mounting planes, the area of the
+mounting plate, sides of items that carry items, and the fastening, drilling pattern, collision class
+and duct settings of the items with a counterpart. Planes keep their distances to the edges when
+the cabinets differ in size; a sheet that changes its size loses its part. What the cabinet states
+itself stays, no item is added or moved, and the door stays as it is. An item the machine leaves out
+in the other cabinet is not left out in this one.
+
+The items without a counterpart are listed under *To be set by hand*, a click selects them. It is
+one undo step. Commands: `similar_enclosures`, `take_over_enclosure`.
+
 ## Internal separation (IEC 61439-2)
 
 The partitions and barriers of a cabinet divide its inside into **compartments**: the
@@ -1498,6 +1516,16 @@ length set for the loop counts in the length of the wire (0: as without a crossi
 crossing admits it, it crosses as on a door without crossings. A route led by hand on the door
 crosses at the height of its last point there. The crossings of hoses count in their
 calculated length; the way of a hose in 3D does not follow them yet (roadmap 2.27).
+
+A routing rule can name a crossing like a cable duct: *through* it or *not through* it, for one
+wire, a potential, a class, all cables or all wires. It chooses among the crossings of the leaf
+that admit the wire or cable: of several in one rule the one meant for it or the nearest is
+taken, and a higher rule wins. Where a rule avoids every crossing, the wire crosses as on a door
+without crossings. The cores of a cable follow the rules of their cable, and a route led by hand
+on the door crosses where it is laid. The check *Routing rules* names a step that could not be
+followed. The front view of the door shows each crossing as a hatched area at the hinge with its
+name, dashed because it lies on the inside; the 3D view, printed pages and 3D model views with doors
+show it too. Exported 3D models (STEP, IFC and others) leave the crossings out.
 
 The wires of a cabinet with cable ducts on its mounting plate run through the ducts
 (layout setting *Route wires in 3D* routes them like cables instead). In a cabinet
@@ -1685,9 +1713,14 @@ automatic routing; what is laid by hand goes before it, and the other routes mak
 This holds for wires, cables, pneumatic hoses and hydraulic pipes, in cabinets and in
 rooms. *Layout space › Routing › Route by hand* sets the control points one after the
 other, in the front view and in the 3D view: select the wire, cable or tube (or click it
-first), then click the surfaces it passes. The automatic way before the first and after the
-last of these points stays, held by points at its corners; those the new points lead the
-route past go. *Route automatically* removes them all.
+first), then click the surfaces it passes. The route is laid from the device
+whose way to the first point is the shorter one, through the points in their order and on to
+the other device; the line at the bottom of the view names both (*Start*, *target*), and the points are
+numbered from that device. Between the points and on from the last one the automatic routing
+lays the route anew, through the cable ducts where it takes them and straight on out of each
+point, not back along the way it had. Chosen again, the tool leaves the points set before where
+they are: the next one goes into the stretch it is nearest to, and start and target are the
+points or devices at both ends of that stretch. *Route automatically* removes them all.
 
 - **On a surface:** a control point lies on a face of the enclosure, on a mounting plane,
   on the floor of a cable duct or in a slot of its wall, and goes along when the plane or
@@ -1695,7 +1728,8 @@ route past go. *Route automatically* removes them all.
   when the device is moved along the duct. Over the wall of a duct it snaps into the slot nearest. The 3D view
   draws the route where its control points lie; the routes laid by the program make way
   for it. Out through the side of a duct it rises over the closed rim of the wall.
-- **Between two control points** the route runs in right angles with two bends at most,
+- **Between two control points** set one after the other the automatic routing lays the route.
+  Where points are given by a command or added on the route (*Add control point*), it runs in right angles with two bends at most,
   keeps its bend radius and stays clear of the devices. With *Layout space › Routing ›
   Slanted* (or *Slanted stretch* in the context menu) a stretch runs straight at any
   angle instead. Where a stretch finds no way like that, the automatic routing lays this
@@ -1734,7 +1768,8 @@ point is lifted off it) or `duct` and `side`, `add_control_point` also `before` 
 changes a stretch, `follow_route` lays a route beside its `leader`, all its way or `from` and
 `to` a point (its own control points before and after stay), and without any of them stops it. `show_route` tells how one route runs, corner by corner, with the faces and cable
 ducts its points can lie on; `lay_route` lays it through a list of `points` in one step,
-with `followers` beside it, on the control point grid unless `exact`. Each of these
+with `followers` beside it, on the control point grid unless `exact`; `auto` at a point and `auto_end` let the automatic
+routing lay the stretch to it and the one to the end, as *Route by hand* does. Each of these
 commands answers with the `route` that came out: its length and way, `missed_points`,
 `automatic_stretches`, `in_front` (points on a face where a device stands: the route
 passes in front of it) and the `problem`. `list_routing` with `by_hand` lists only the

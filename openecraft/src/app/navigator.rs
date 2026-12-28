@@ -62,8 +62,8 @@ impl App {
                 self.connections_asked(ui.ctx(), out);
             }
             LeftTab::Cables => {
-                let target = self.editor.cable_target.clone();
-                let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), cores: self.plugins.command("assign_core").is_some(), target: &target, sections: &sections };
+                let (target, device) = (self.editor.cable_target.clone(), self.selected_tag());
+                let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), cores: self.plugins.command("assign_core").is_some(), target: &target, device: device.as_deref(), sections: &sections };
                 let out = self.cables_pane.ui(ui, &self.session, &can);
                 self.cables_asked(ui.ctx(), out);
             }
