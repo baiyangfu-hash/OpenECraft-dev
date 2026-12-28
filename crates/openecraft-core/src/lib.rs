@@ -55,6 +55,7 @@ pub mod render;
 pub mod report_blocks;
 pub mod report_queries;
 pub mod review;
+pub mod rescue;
 pub mod revision;
 pub mod safety;
 pub mod search;

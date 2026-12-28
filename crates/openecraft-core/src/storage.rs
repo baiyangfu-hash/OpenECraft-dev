@@ -1215,6 +1215,34 @@ impl<'a> Serializer for Capture<'a> {
     }
 }
 
+thread_local! {
+    /// The joined project that could not be read, for [`broken`]; none while nobody asks for it.
+    static BROKEN: RefCell<Option<Option<Joined>>> = const { RefCell::new(None) };
+}
+
+/// The JSON text of a project joined from its files, and the embedded files it names.
+#[derive(Clone)]
+pub(crate) struct Joined {
+    pub text: String,
+    embedded: Embedded,
+}
+
+impl Joined {
+    /// Runs `work`, which reads projects of the text, with the embedded files at hand.
+    pub fn reading<R>(&self, work: impl FnOnce() -> R) -> R {
+        let embedded = self.embedded.clone();
+        with_reader(Box::new(move |stored: &str| embedded.borrow().get(stored.strip_prefix(FILE_REF)?).cloned()), work)
+    }
+}
+
+/// Runs `open`, which reads a project of files, and gives the joined project when that is what could not be read.
+pub(crate) fn broken<T>(open: impl FnOnce() -> Result<T, String>) -> Result<T, (String, Option<Joined>)> {
+    BROKEN.with(|b| b.replace(Some(None)));
+    let opened = open();
+    let joined = BROKEN.with(|b| b.replace(None)).flatten();
+    opened.map_err(|e| (e, joined))
+}
+
 /// Why the files of a project are not read, and the place of the number they lack, if that is why.
 pub(crate) struct NotJoined {
     pub error: String,
@@ -1245,7 +1273,14 @@ pub(crate) fn join_placed(files: &Files) -> Result<(Project, Conversion), NotJoi
         }
         data
     };
-    let (prj, conv) = crate::phases::time("convert", || with_reader(Box::new(reader), || archive::convert(&text))).map_err(|error| NotJoined { place: unreadable::Place::not_read(&text), error })?;
+    let (prj, conv) = crate::phases::time("convert", || with_reader(Box::new(reader), || archive::convert(&text))).map_err(|error| {
+        BROKEN.with(|b| {
+            if let Some(joined) = &mut *b.borrow_mut() {
+                *joined = Some(Joined { text: text.clone(), embedded: embedded.clone() });
+            }
+        });
+        NotJoined { place: unreadable::Place::not_read(&text), error }
+    })?;
     let missing = missing.borrow_mut().take();
     match missing {
         Some(path) => Err(missing_file(&path).into()),

@@ -603,6 +603,12 @@ fn copy_dir(fs: &dyn FileSystem, from: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Gives the revisions of `prj`, read from the files of the project folder `manifest` as they are, their pages and projects.
+pub(crate) fn fill_revisions(manifest: &Path, prj: &mut Project) {
+    let dir = folder_of(manifest);
+    snapshots::fill(prj, &|name| std::fs::read(dir.join(name)).ok(), &|files| read_files(storage::INDEX, files));
+}
+
 /// The project of a project folder or split project whose files are given by their paths in
 /// its folder (`pages/0.3.json`), as a commit of git holds them: `entry` is the name of its
 /// manifest (`.oecproj`) or index (`.oecp`), read as the folder on disk is read. For the
