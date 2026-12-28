@@ -269,13 +269,13 @@ impl PageScan {
             ends.entry(j.pos.key()).or_insert((j.pos, 0)).1 += 1;
         }
         // An internal attachment point joins a conductor passing through it (e.g. a
-        // terminal jumper rail); other pins need a wire end.
+        // terminal jumper rail), as a potential definition point does; other pins need a wire end.
         for s in &page.symbols {
             let Some(def) = prj.symbol(&s.sym) else { continue };
             if matches!(s.func(&def), Func::Overview | Func::Graphic) {
                 continue;
             }
-            for i in (0..def.pins.len()).filter(|&i| def.pins[i].internal) {
+            for i in (0..def.pins.len()).filter(|&i| def.pins[i].internal || s.sym == crate::symbols::POTENTIAL_POINT) {
                 let q = def.pin_world(i, s.pos, s.rot, s.mirror);
                 ends.entry(q.key()).or_insert((q, 0));
             }
