@@ -253,6 +253,7 @@ Accepted as checked on {}	Als geprüft akzeptiert am {}	Accepté comme vérifié
 Accepted messages ({})	Akzeptierte Meldungen ({})	Messages acceptés ({})	Mensajes aceptados ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Akzeptierte Meldungen, die nicht mehr gefunden werden, verschwinden; die anderen Meldungen bleiben, wie sie sind	Les messages acceptés qui ne sont plus trouvés disparaissent ; les autres messages restent tels quels	Los mensajes aceptados que ya no se encuentran desaparecen; los demás mensajes quedan como están
 Acquiring locks for the cable rename…	Sperren zum Umbenennen des Kabels werden angefordert…	Acquisition des verrous pour renommer le câble…	Solicitando bloqueos para renombrar el cable…
+Across flats	Schlüsselweite	Sur plats	Entre caras
 Actuators on the door	Bedienteile in der Tür	Organes de commande sur la porte	Actuadores en la puerta
 Add I/O point texts	Texte eines E/A-Punkts hinzufügen	Ajouter les textes d'un point d'E/S	Añadir los textos de un punto de E/S
 Add New	Neu hinzufügen	Ajouter	Añadir nuevo
@@ -1198,6 +1199,7 @@ Counted from the terminal strip	Aus der Klemmenleiste gezählt	Compté d'après 
 Counted once per terminal of the strip	Einmal je Klemme der Leiste gezählt	Compté une fois par borne du bornier	Contado una vez por borne de la regleta
 Counter	Zähler	Compteur	Contador
 Counter potentials	Gegenpotenziale	Contre-potentiels	Contrapotenciales
+Counter-clockwise, about the middle of the cutout	Gegen den Uhrzeigersinn, um die Mitte des Ausschnitts	Dans le sens inverse des aiguilles d'une montre, autour du milieu de la découpe	En sentido antihorario, alrededor del centro del recorte
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
 Counters: {byte}, {bit}, {word}, {bit16} (bit of a word), {point} (all bits). {point+1} counts from 1, {bit:02} fills up with zeros, {point:o} is octal, {byte:x} hexadecimal.	Zähler: {byte}, {bit}, {word}, {bit16} (Bit eines Worts), {point} (alle Bits). {point+1} zählt ab 1, {bit:02} füllt mit Nullen auf, {point:o} ist oktal, {byte:x} hexadezimal.	Compteurs : {byte}, {bit}, {word}, {bit16} (bit d'un mot), {point} (tous les bits). {point+1} compte à partir de 1, {bit:02} complète par des zéros, {point:o} est octal, {byte:x} hexadécimal.	Contadores: {byte}, {bit}, {word}, {bit16} (bit de una palabra), {point} (todos los bits). {point+1} cuenta desde 1, {bit:02} rellena con ceros, {point:o} es octal, {byte:x} hexadecimal.
 Counting the findings of the safety checks	Meldungen der Sicherheitsprüfungen werden gezählt	Comptage des messages des vérifications de sécurité	Recuento de los mensajes de las comprobaciones de seguridad

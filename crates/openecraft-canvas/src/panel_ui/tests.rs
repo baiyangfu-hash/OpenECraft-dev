@@ -4168,3 +4168,57 @@ fn the_context_menu_of_a_cable_duct_hides_the_covers_of_all_ducts() {
     let items = &prj.layout.enclosures[0].items;
     assert!(items.iter().all(|i| PanelUi::covered_duct(&prj, (0, i.id)) == (i.kind == openecraft_core::panel::ItemKind::Duct)));
 }
+
+/// The shapes of a cutout in its properties: a click changes the shape about the same middle.
+#[test]
+fn the_shape_of_a_cutout_is_chosen_in_its_properties() {
+    fn text_at(shapes: &[egui::epaint::ClippedShape], text: &str) -> Option<egui::Pos2> {
+        fn find(s: &egui::Shape, text: &str) -> Option<egui::Pos2> {
+            match s {
+                egui::Shape::Text(t) if t.galley.text() == text => Some(t.pos + t.galley.rect.center().to_vec2()),
+                egui::Shape::Vec(v) => v.iter().find_map(|s| find(s, text)),
+                _ => None,
+            }
+        }
+        shapes.iter().find_map(|c| find(&c.shape, text))
+    }
+    let mut prj = Project::default();
+    prj.layout.enclosures.push(Enclosure { id: 1, name: "+CAB1".into(), width: 800.0, height: 1000.0, depth: 300.0, ..Default::default() });
+    let mut it = panel::new_cutout(&mut prj, 0, Face::Plate, R::from_points(p(100.0, 200.0), p(160.0, 230.0)));
+    it.cutout.radius = 4.0;
+    let id = it.id;
+    prj.layout.enclosures[0].items.push(it);
+    let an = Analysis::build(&prj);
+    let mut ui = PanelUi::default();
+    ui.select_item(id);
+    let ctx = egui::Context::default();
+    let mut time = 0.0;
+    let mut frame = |prj: &mut Project, events: Vec<egui::Event>| {
+        time += 0.1;
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 3000.0))), time: Some(time), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui_| ui.properties(ui_, prj, &an, &PartsDb::default()));
+        out.textures_delta.clear();
+        out.shapes
+    };
+    let before = prj.clone();
+    frame(&mut prj, Vec::new());
+    let shapes = frame(&mut prj, Vec::new());
+    assert!(text_at(&shapes, tr("Corner radius")).is_some() && text_at(&shapes, tr("Turn")).is_some());
+    assert_eq!(prj, before, "drawing changes nothing");
+    let mut choose = |prj: &mut Project, title: &str| {
+        let at = text_at(&frame(prj, Vec::new()), title).expect("the shape is offered");
+        let click = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        frame(prj, vec![egui::Event::PointerMoved(at), click(true)]);
+        frame(prj, vec![click(false)]);
+        frame(prj, Vec::new())
+    };
+    let shapes = choose(&mut prj, CutoutShape::Hexagon.title());
+    assert!(text_at(&shapes, tr("Across flats")).is_some() && text_at(&shapes, tr("Corner radius")).is_none());
+    let it = prj.layout.enclosures[0].item(id).unwrap().clone();
+    assert_eq!((it.cutout.shape, it.cutout.radius, it.h), (CutoutShape::Hexagon, 0.0, 30.0));
+    assert!(it.center().dist(p(130.0, 215.0)) < 1e-3 && (it.w - 34.641).abs() < 1e-2);
+    let shapes = choose(&mut prj, tr("Round"));
+    assert!(text_at(&shapes, tr("Diameter")).is_some() && text_at(&shapes, tr("Turn")).is_none());
+    let it = prj.layout.enclosures[0].item(id).unwrap();
+    assert!(it.round && it.cutout.is_upright() && it.w == 30.0 && it.center().dist(p(130.0, 215.0)) < 1e-3);
+}
