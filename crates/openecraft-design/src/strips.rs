@@ -77,6 +77,42 @@ pub fn swap_sides(prj: &mut Project, strip: &str, ids: &[u64]) -> Result<(), Str
     Ok(())
 }
 
+/// The terminals of `strip` whose external side the locations of the connected devices decide.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SidesByLocation {
+    /// The ids of those that have it the other way round now ([`swap_sides`]).
+    pub swap: Vec<u64>,
+    /// The keys of those where the locations say nothing: no location, or devices of another one at neither side or both.
+    pub open: Vec<String>,
+}
+
+/// Which terminals of `strip` have a device of another location at one side only: that side is the external one. Only
+/// what is connected directly counts, jumpers do not. `conns`: the connections of the project.
+pub fn sides_by_location(prj: &Project, conns: &[crate::netlist::Connection], strip: &str) -> SidesByLocation {
+    let mut out = SidesByLocation::default();
+    for t in all_terminals(prj, strip) {
+        let away = |bottom: bool| {
+            let s = &prj.pages[t.page].symbols[t.sym];
+            let pins = prj.symbol(&s.sym).map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom));
+            let at = |p: PinRef| (p.page, p.sym) == (t.page, t.sym) && pins.contains(&p.pin);
+            let home = crate::rules::location(prj, PinRef { page: t.page, sym: t.sym, pin: 0 });
+            let ends = conns.iter().filter(|c| c.joint.is_empty()).flat_map(|c| [(c.a, c.b), (c.b, c.a)]);
+            let mut far = ends.filter(|(own, _)| at(*own)).map(|(_, other)| crate::rules::location(prj, other));
+            !home.is_empty() && far.any(|l| !l.is_empty() && l != home)
+        };
+        if t.page == OFF_PAGE {
+            out.open.push(t.key);
+            continue;
+        }
+        match (away(false), away(true)) {
+            (above, below) if above == below => out.open.push(t.key),
+            (_, below) if below != external_below(prj, symbol_of(prj, &t)) => out.swap.push(t.id),
+            _ => {}
+        }
+    }
+    out
+}
+
 /// The terminals of `strip` that are on no page yet ([`Terminal::page`] is [`OFF_PAGE`]), in strip order.
 pub fn unplaced_terminals(prj: &Project, strip: &str) -> Vec<Terminal> {
     let one = |(sym, s): (usize, &SymbolInst)| Terminal { page: OFF_PAGE, sym, id: s.id, label: s.label.clone(), level: s.own_level().unwrap_or(1), key: prj.terminal_key(s) };
