@@ -269,6 +269,7 @@ fn wire_conns(db: &Db, k: u64) -> Result<Wires, Error> {
             core: String::new(),
             harness: String::new(),
             joint: c.joint,
+            ends: Default::default(),
             wires: Arc::new([]),
             route_traced: false,
             planned: c.planned,

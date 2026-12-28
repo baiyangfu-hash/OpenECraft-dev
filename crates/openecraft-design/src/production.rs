@@ -7,7 +7,7 @@ use crate::panel::EnclosureExt;
 use crate::panel::fastening::FasteningExt;
 use crate::geom::{p, P, R};
 use crate::model::{natural_cmp, Project};
-use crate::netlist::Connection;
+use crate::netlist::{Connection, WireEnds};
 use crate::panel::{doors, DoorLeaf, Enclosure, Face, Fastening, ItemKind, PanelItem, PanelRotation, Sheet};
 use crate::parts::vec3::{add, cross, dot, norm, scale, sub, Tri, V3};
 use crate::parts::{Cutout, Part, PlacedCutout};
@@ -1412,10 +1412,7 @@ pub fn set_sleeve(prj: &mut Project, ends: &Ends, at: &str, to: &str, cross_sect
 /// the termination again), in whole millimetres as the wire lists have it. The termination the end has now becomes its own
 /// choice.
 pub fn set_strip(prj: &mut Project, ends: &Ends, at: &str, to: &str, strip: f32) -> Result<(), String> {
-    let strip = strip.round();
-    if !strip.is_finite() || (strip != 0.0 && !(SHORTEST_STRIP..=LONGEST_STRIP).contains(&strip)) {
-        return Err(tr_fmt!("A wire end is stripped {} to {} mm", SHORTEST_STRIP, LONGEST_STRIP));
-    }
+    let strip = strip_length(strip)?;
     if !ends.wires_at(at).iter().any(|(o, _)| o == to) {
         return Err(tr_fmt!("No wire from {} to {}", at, to));
     }
@@ -1431,6 +1428,15 @@ pub fn set_strip(prj: &mut Project, ends: &Ends, at: &str, to: &str, strip: f32)
         }
     }
     Ok(())
+}
+
+/// The stripping length `strip` in whole millimetres; 0: none set.
+pub fn strip_length(strip: f32) -> Result<f32, String> {
+    let strip = strip.round();
+    if !strip.is_finite() || (strip != 0.0 && !(SHORTEST_STRIP..=LONGEST_STRIP).contains(&strip)) {
+        return Err(tr_fmt!("A wire end is stripped {} to {} mm", SHORTEST_STRIP, LONGEST_STRIP));
+    }
+    Ok(strip)
 }
 
 /// The bounds of a stripping length set by hand, mm.
@@ -1462,6 +1468,14 @@ pub struct Ends {
     /// Depth of the openings of the connection points where known, mm
     /// ([`crate::panel::opening_depths`]).
     depths: HashMap<String, f32>,
+    /// Connection point → (far end, what the class, the potential or the project says) of the wires with such a default.
+    given: HashMap<String, Vec<(String, WireEnds)>>,
+}
+
+/// The termination of a wire end nothing is chosen at: that of the defaults `given`, else a ferrule or the bare conductor as
+/// the layout sets.
+pub fn usual_kind(prj: &Project, given: &WireEnds) -> Termination {
+    given.given.kind.unwrap_or(if prj.layout.ferrules { Termination::Ferrule } else { Termination::Bare })
 }
 
 impl Ends {
@@ -1478,13 +1492,24 @@ impl Ends {
         for v in at.values_mut() {
             v.sort_by(|a, b| natural_cmp(&a.0, &b.0));
         }
-        Ends { at, depths: HashMap::new() }
+        Ends { at, ..Ends::default() }
     }
 
     /// The ends of the connections of a project, cable cores included.
     pub fn new(prj: &Project, conns: &[crate::netlist::Connection]) -> Ends {
         let ends = Ends::of(conns.iter().filter(|c| c.joint.is_empty()).map(|c| (crate::netlist::pin_designation(prj, c.a), crate::netlist::pin_designation(prj, c.b), c.cross_section.clone())));
-        Ends { depths: crate::panel::opening_depths(prj, conns), ..ends }
+        let mut given: HashMap<String, Vec<(String, WireEnds)>> = HashMap::new();
+        for c in conns.iter().filter(|c| c.joint.is_empty() && !c.ends.given.is_unset()) {
+            let [a, b] = [c.a, c.b].map(|p| crate::netlist::pin_designation(prj, p));
+            given.entry(a.clone()).or_default().push((b.clone(), c.ends.clone()));
+            given.entry(b).or_default().push((a, c.ends.clone()));
+        }
+        Ends { depths: crate::panel::opening_depths(prj, conns), given, ..ends }
+    }
+
+    /// What the class, the potential or the project says about the end `at` of the wire to `to`.
+    pub fn given(&self, at: &str, to: &str) -> WireEnds {
+        self.given.get(at).and_then(|v| v.iter().find(|(o, _)| o == to)).map(|(_, e)| e.clone()).unwrap_or_default()
     }
 
     /// Depth of the opening of the connection point `at`, mm (0: not known).
@@ -1503,20 +1528,20 @@ impl Ends {
     }
 
     /// Termination of the end `at` of the wire to `to` if it had none chosen for this
-    /// wire: as chosen for the connection point or its device, otherwise a twin ferrule
-    /// where the layout sets them and exactly two wires end at `at` (the other one
-    /// without a choice), otherwise ferrules or the bare conductor as the layout sets.
+    /// wire: as chosen for the connection point or its device, otherwise as its class, its potential
+    /// or the project says, otherwise ferrules or the bare conductor as the layout sets. A ferrule
+    /// is a twin ferrule where the layout sets them and exactly two wires end at `at` (the other
+    /// one with a ferrule and without a choice too).
     pub fn default_kind(&self, prj: &Project, at: &str, to: &str) -> Termination {
         if let Some(kind) = termination_of(prj, at, "") {
             return kind;
         }
         let wires = self.wires_at(at);
-        if !prj.layout.ferrules {
-            Termination::Bare
-        } else if prj.layout.twin_ferrules && wires.len() == 2 && wires.iter().filter(|(o, _)| o != to).all(|(o, _)| termination_of(prj, at, o).is_none()) {
-            Termination::TwinFerrule
-        } else {
-            Termination::Ferrule
+        let usual = |to: &str| usual_kind(prj, &self.given(at, to));
+        let single = |o: &str| termination_of(prj, at, o).is_none() && usual(o) == Termination::Ferrule;
+        match usual(to) {
+            Termination::Ferrule if prj.layout.ferrules && prj.layout.twin_ferrules && wires.len() == 2 && wires.iter().filter(|(o, _)| o != to).all(|(o, _)| single(o)) => Termination::TwinFerrule,
+            kind => kind,
         }
     }
 
@@ -1541,7 +1566,13 @@ impl Ends {
         let kind = self.kind(prj, at, to);
         let twin = if kind == Termination::TwinFerrule { self.twin(prj, at, to) } else { None };
         let code = prj.layout.ferrule_code;
-        let fitted = |e: EndTreatment| e.for_opening(self.depth(at), chosen_for(prj, at, to));
+        let chosen = chosen_for(prj, at, to);
+        // A termination chosen at the end brings its own stripping length.
+        let strip = if chosen.is_none() { self.given(at, to).given.strip } else { 0.0 };
+        let fitted = |e: EndTreatment| {
+            let e = e.for_opening(self.depth(at), chosen);
+            if strip > 0.0 { EndTreatment { strip, ..e } } else { e }
+        };
         let Some(t) = twin else { return treatment(cross_section, kind, code).map(fitted) };
         let mm2 = |cs: &str| cross_section_mm2(cs).unwrap_or(0.0);
         let larger = if mm2(&t.cross_section) > mm2(cross_section) { t.cross_section.as_str() } else { cross_section };
