@@ -866,7 +866,7 @@ fn positions_are_named_as_given_and_items_stay_on_the_page() {
     let err = run(&mut s, "add_wire", json!({ "page": "1", "points": [[10, 10], [900, 10]] })).unwrap_err();
     assert!(err.contains("900 / 10 mm"), "{err}");
     let err = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 1e308, "y": 100 })).unwrap_err();
-    assert!(err.contains("1e308") && !err.contains("inf"), "{err}");
+    assert!(err.contains("x: 1e+308 is too large"), "{err}");
     let coil = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 100 })).unwrap();
     let ids = json!([coil["id"]]);
     let before = s.project().unwrap().clone();
@@ -2262,7 +2262,7 @@ fn shape_commands_refuse_invalid_input_without_a_change() {
         ("add_shape", add(json!({ "points": [] })), "Two points needed"),
         ("add_shape", add(json!({ "points": [[20, 40]] })), "Two points needed"),
         ("add_shape", add(json!({ "points": [[20, 40], [21, 41]] })), "no size"),
-        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "outside the page"),
+        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "too large"),
         ("add_shape", add(json!({ "points": [[20, 40], [500, 80]] })), "outside the page"),
         ("add_shape", add(json!({ "kind": "polyline", "points": [[20, 40], [20, 40]] })), "at least two points"),
         ("add_shape", add(json!({ "kind": "polygon", "points": [[20, 40], [40, 40]] })), "at least three points"),
@@ -3477,6 +3477,16 @@ fn a_macro_with_parameters_is_defined_and_inserted() {
     }
     assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Quad"})).unwrap_err().contains("Quad"));
     assert_eq!(*s.project().unwrap(), before);
+    // The project keeps the macro once; a dry run tells what a newer one changes and leaves the project alone.
+    assert_eq!(before.component_classes.iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["Socket"]);
+    let newer = m.replace("SO-3U", "SO-3V");
+    let dry = run(&mut s, "update_macro", json!({"macro": newer, "dry_run": true})).unwrap();
+    assert_eq!((dry["updated"].clone(), dry["differences"][0]["path"].clone()), (json!(2), json!("combinations[1].part")), "{dry}");
+    assert_eq!(*s.project().unwrap(), before);
+    let done = run(&mut s, "update_macro", json!({"macro": newer})).unwrap();
+    assert_eq!(done["differences"], dry["differences"]);
+    assert_eq!(s.project().unwrap().component_classes[0].combinations[1].part, "SO-3V");
+    assert_eq!(run(&mut s, "update_macro", json!({"macro": newer, "dry_run": true})).unwrap()["differences"], json!([]));
 }
 
 #[test]
@@ -3578,4 +3588,45 @@ fn a_contact_exchanged_for_another_keeps_its_function_and_its_connections() {
         let wires = &s.project().unwrap().pages[0].wires;
         assert!(ends.iter().all(|end| wires.iter().any(|w| w.a.same(*end) || w.b.same(*end))), "{symbol}: a wire at each connection point");
     }
+}
+
+#[test]
+fn the_values_of_a_placed_macro_are_changed_by_command() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let m = json!({
+        "name": "Socket",
+        "clip": {
+            "symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}],
+            "parts": [{"number": "SO-1"}, {"number": "SO-3U"}]
+        },
+        "parameters": [{"name": "outlets", "kind": "number", "default": "1", "values": ["1", "3"]}, {"name": "usb", "kind": "bool", "default": "false"}],
+        "combinations": [{"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"}, {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}]
+    });
+    let placed = run(&mut s, "insert_macro", json!({"page": page, "macro": m.to_string(), "x": 40, "y": 40})).unwrap();
+    let (id, symbol) = (placed["macro_box"].clone(), placed["ids"][0].clone());
+    let find = |s: &Session| s.project().unwrap().pages[1].symbols.iter().find(|x| json!(x.id) == symbol).unwrap().clone();
+    let (first, before) = (find(&s), s.project().unwrap().clone());
+    let done = run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}})).unwrap();
+    let now = find(&s);
+    assert_eq!((&now.tag, now.sym.as_str()), (&first.tag, "inst_socket_outlet?outlets=3&usb=true"));
+    assert_eq!(s.project().unwrap().devices[&now.tag].parts[0].number, "SO-3U");
+    assert_eq!((&done["values"], &done["overwritten"]), (&json!({"outlets": "3"}), &json!([])));
+    let listed = run(&mut s, "list_macro_boxes", json!({})).unwrap();
+    assert!(listed.as_array().unwrap().iter().any(|b| b["id"] == id && b["values"] == done["values"]), "{listed}");
+    // The macro gives its inputs: they are not set at the symbol.
+    let e = run(&mut s, "set_symbol_inputs", json!({"id": symbol, "values": {"usb": false}})).unwrap_err();
+    assert!(e.contains("Socket"), "{e}");
+    run(&mut s, "set_symbol_inputs", json!({"id": symbol, "values": {"ip44": true}})).unwrap();
+    // One step, which undo takes back whole.
+    let (p, _) = crate::builtin::step_testing::setup();
+    crate::builtin::step_testing::step(&p, &before, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}}), true, &[before.pages[1].id]);
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": 999_999, "values": {}})).is_err());
+    // The page is that of the box, whatever others are called.
+    let prj = s.project_mut().unwrap();
+    prj.pages[0].name = prj.pages[1].name.clone();
+    prj.pages[0].locked = true;
+    run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 1}})).unwrap();
+    s.project_mut().unwrap().pages[1].locked = true;
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}})).is_err());
 }
