@@ -5,7 +5,7 @@
 
 use crate::production::SheetExt;
 use crate::panel::EnclosureExt;
-use super::machines::{Machine, MachineKind, Tool, ToolKind};
+use super::machines::{Machine, MachineKind, Tool, ToolExt, ToolKind};
 use crate::geom::{p, P};
 use crate::model::Project;
 use crate::panel::{Face, Fastening, ItemKind, Sheet, PLATE_THICKNESS};
@@ -89,6 +89,9 @@ fn circle_hits(c: P, d: f32, a: f32, pitch: f32) -> Vec<P> {
     }).collect()
 }
 
+/// What a round tool leaves in a square corner, as a part of its diameter (0.207), and a little more.
+const SQUARE_CORNER: f32 = 0.22;
+
 struct Builder<'a> {
     m: &'a Machine,
     s: &'a Strategy,
@@ -159,10 +162,23 @@ impl Builder<'_> {
         let radius = o.radius.clamp(0.0, short / 2.0);
         let (kind, most) = if punching { (ToolKind::PunchRound, short * 0.5) } else { (ToolKind::Mill, short - 0.5) };
         let found = if o.shape == CutoutShape::Free {
-            // The thickest that gets along all of the outline.
+            // The thickest that leaves no more than in a square corner, else the thinnest that gets round.
             let mut tools: Vec<&Tool> = self.m.tools.iter().filter(|t| t.kind == kind && t.diameter <= most + 1e-4).collect();
             tools.sort_by(|a, b| b.diameter.total_cmp(&a.diameter));
-            tools.into_iter().find_map(|t| Some((t.clone(), contour::path(o, t.diameter)?)))
+            let mut best: Option<(Tool, Vec<_>, f32)> = None;
+            for t in tools {
+                let Some(path) = contour::path(o, t.diameter) else { continue };
+                let left = contour::left_over(o, &path, t.diameter);
+                let done = left <= t.diameter * SQUARE_CORNER;
+                best = Some((t.clone(), path, left));
+                if done {
+                    break;
+                }
+            }
+            if let Some((t, _, left)) = best.as_ref().filter(|(t, _, left)| *left > t.diameter * SQUARE_CORNER) {
+                self.problems.push(tr_fmt!("{}: {} leaves up to {} mm of the outline in a corner or a narrow place, to be finished by hand", name, t.name(), super::num((*left * 10.0).round() / 10.0)));
+            }
+            best.map(|(t, path, _)| (t, path))
         } else {
             self.round_tool(kind, most, radius).and_then(|t| contour::path(o, t.diameter).map(|path| (t, path)))
         };

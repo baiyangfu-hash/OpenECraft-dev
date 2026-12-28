@@ -106,3 +106,82 @@ fn a_tool_too_thick_for_a_narrow_place_gets_no_path() {
     let o = Opening { shape: crate::production::CutoutShape::Free, points, ..opening(80.0, 40.0, 0.0, 0.0) };
     assert!(path(&o, 6.0).is_some() && path(&o, 10.0).is_none());
 }
+
+/// A rounded box with a half round notch in a side: where the straight side meets the notch, the first pieces of its
+/// arc are shorter than the tool needs.
+fn notched() -> Opening {
+    let mut points = vec![[-60.0, -30.0], [60.0, -30.0], [60.0, 30.0], [15.0, 30.0]];
+    points.extend((1..36).map(|k| (-5.0 * f64::from(k)).to_radians()).map(|a| [15.0 * a.cos(), 30.0 + 15.0 * a.sin()]));
+    points.extend([[-15.0, 30.0], [-60.0, 30.0]]);
+    Opening { shape: crate::production::CutoutShape::Free, points, ..opening(120.0, 60.0, 20.0, 0.0) }
+}
+
+#[test]
+fn a_curve_of_short_sides_is_followed() {
+    let o = notched();
+    let corners = o.outline();
+    for d in [3.0, 6.0, 10.0] {
+        let path = path(&o, d).unwrap();
+        assert!(path[0].to.dist(path[path.len() - 1].to) < 0.06);
+        let on = hits(&path, 0.5);
+        assert!(on.iter().all(|q| clear(&corners, *q, d / 2.0)), "{d}: too near");
+        // Nowhere farther off than its radius, so nothing is left but in the corners.
+        let off = |q: P| sides(&corners).map(|(a, b)| crate::geom::dist_to_segment(q, a, b)).fold(f32::MAX, f32::min);
+        assert!(on.iter().all(|q| off(*q) < d / 2.0 + 0.02), "{d}: off the outline");
+        assert!(left_over(&o, &path, d) < d * 0.22, "{d}: {}", left_over(&o, &path, d));
+    }
+}
+
+#[test]
+fn what_no_tool_reaches_is_told() {
+    // A slit 2 mm wide and 20 mm deep in the side of a box.
+    let points = vec![[-30.0, -20.0], [30.0, -20.0], [30.0, 0.0], [1.0, 0.0], [1.0, 20.0], [-1.0, 20.0], [-1.0, 0.0], [-30.0, 0.0]];
+    let o = Opening { shape: crate::production::CutoutShape::Free, points, ..opening(60.0, 40.0, 0.0, 0.0) };
+    let path = path(&o, 6.0).unwrap();
+    assert!(hits(&path, 0.5).into_iter().all(|q| clear(&o.outline(), q, 3.0)));
+    assert!((18.0..21.0).contains(&left_over(&o, &path, 6.0)), "{}", left_over(&o, &path, 6.0));
+}
+
+/// A cutout template as drawn by a device maker: rounded corners, a tab and a half round notch, its arcs in short sides.
+#[test]
+fn a_template_with_curves_in_and_out_is_followed() {
+    let mut points: Vec<[f64; 2]> = Vec::new();
+    let mut arc = |c: [f64; 2], r: f64, from: i32, to: i32| {
+        let n = (to - from).abs() / 5;
+        points.extend((0..=n).map(|k| f64::from(from + (to - from).signum() * 5 * k).to_radians()).map(|a| [c[0] + r * a.cos() - 60.0, c[1] + r * a.sin() - 22.5]));
+    };
+    arc([10.0, 10.0], 10.0, 180, 270);
+    for corner in [[40.0, 0.0], [40.0, -15.0], [70.0, -15.0], [70.0, 0.0]] {
+        arc(corner, 0.0, 0, 0);
+    }
+    arc([110.0, 10.0], 10.0, 270, 360);
+    arc([110.0, 50.0], 10.0, 0, 90);
+    arc([60.0, 60.0], 15.0, 0, -180);
+    arc([10.0, 50.0], 10.0, 90, 180);
+    let o = Opening { shape: crate::production::CutoutShape::Free, points, ..opening(120.0, 75.0, 35.0, 0.0) };
+    let path = path(&o, 10.0).expect("a path");
+    assert!(hits(&path, 0.5).into_iter().all(|q| clear(&o.outline(), q, 5.0)) && left_over(&o, &path, 10.0) < 2.2);
+}
+
+/// Waves of many widths and depths: a thin tool always gets round, and never nearer than its radius.
+#[test]
+fn wavy_outlines_of_every_kind_are_followed() {
+    for waves in 2..9 {
+        for depth in [2.0, 5.0, 9.0] {
+            for count in [40, 97, 240] {
+                let point = |k: i32| {
+                    let a = std::f64::consts::TAU * f64::from(k) / f64::from(count);
+                    let r = 50.0 + depth * (a * f64::from(waves)).sin();
+                    [r * a.cos(), r * a.sin()]
+                };
+                let o = Opening { shape: crate::production::CutoutShape::Free, points: (0..count).map(point).collect(), ..opening(120.0, 120.0, 13.0, 0.0) };
+                for d in [3.0, 6.0] {
+                    let path = path(&o, d).unwrap_or_else(|| panic!("no path: {waves} waves, {depth} mm, {count} corners, tool {d}"));
+                    let corners = o.outline();
+                    assert!(hits(&path, 0.7).into_iter().all(|q| clear(&corners, q, d / 2.0)), "{waves} {depth} {count} {d}");
+                    assert!(left_over(&o, &path, d) < 0.22 * d, "{waves} {depth} {count} {d}: {}", left_over(&o, &path, d));
+                }
+            }
+        }
+    }
+}
