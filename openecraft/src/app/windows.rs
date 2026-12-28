@@ -174,7 +174,13 @@ impl App {
         self.discard_window(ctx);
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
+        // One question after the other: Escape answers both otherwise.
+        let other = !self.raised.is_empty() || !self.changed_files.is_empty();
         self.raised_window(ctx);
+        self.changed_file_window(ctx);
+        if !other {
+            self.replaces_window(ctx);
+        }
         // One question at a time: Escape answers one of them.
         if !asked {
             self.repair_window(ctx);
@@ -333,7 +339,7 @@ impl App {
     pub(super) fn discard_cancelled(&mut self, ctx: &egui::Context) {
         self.discard.cancel();
         // What was read for the cancelled open belongs to no project.
-        self.opened = None;
+        (self.opened, self.opened_file) = (None, None);
         // The start's project is not opened: its page waits no more.
         self.pending_page = None;
         // A close that stopped reading the folder of the last session again: it is read again.
@@ -401,6 +407,69 @@ impl App {
                 self.notify_warning(ctx, tr("The project was not saved."));
             }
             None => {}
+        }
+    }
+
+    /// Asks before Save as writes over a project the file dialog did not ask about; Cancel leaves both as they are.
+    fn replaces_window(&mut self, ctx: &egui::Context) {
+        // Its window was closed meanwhile.
+        while self.replaces.first().is_some_and(|r| self.session_of(r.project).is_none()) {
+            self.replaces.remove(0);
+        }
+        let Some((path, again)) = self.replaces.first().map(|r| (r.path.clone(), r.again)) else { return };
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("confirm_replaces")).show(ctx, |ui| {
+            ui.set_width(380.0);
+            ui.label(tr_fmt!("The project would be saved as {}. There is a project already, which would be replaced.", path));
+            if again {
+                ui.label(tr("That project was changed while this question was open."));
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Replace")).clicked() {
+                    answer = Some(true);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    answer = Some(false);
+                }
+            });
+        });
+        let Some(yes) = answer else { return };
+        let r = self.replaces.remove(0);
+        if yes {
+            self.agree_replaces(ctx, r);
+        } else {
+            self.notify_warning(ctx, tr("The project was not saved."));
+        }
+    }
+
+    /// Asks what a save is to do with a project file another program changed; Cancel leaves the project unsaved.
+    fn changed_file_window(&mut self, ctx: &egui::Context) {
+        while self.changed_files.first().is_some_and(|c| self.session_of(c.project).is_none()) {
+            self.changed_files.remove(0);
+        }
+        let Some(changed) = self.changed_files.first() else { return };
+        let (question, copy) = (changed.question.clone(), format!("{}.replaced-1", io::short_name(&changed.path)));
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("confirm_changed_file")).show(ctx, |ui| {
+            ui.set_width(420.0);
+            ui.label(question);
+            ui.label(tr_fmt!("Overwrite keeps the version of the other program beside the file, as {} or with the next free number.", copy));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Save under another name…")).clicked() {
+                    answer = Some(files::ChangedAnswer::SaveAs);
+                }
+                if ui.button(tr("Overwrite")).clicked() {
+                    answer = Some(files::ChangedAnswer::Overwrite);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    answer = Some(files::ChangedAnswer::Cancel);
+                }
+            });
+        });
+        if let Some(answer) = answer {
+            self.answer_changed(ctx, answer);
         }
     }
 

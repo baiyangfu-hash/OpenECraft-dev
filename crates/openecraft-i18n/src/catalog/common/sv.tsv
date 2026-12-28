@@ -4,6 +4,7 @@
 (no structure)	(ingen struktur)
 (none)	(ingen)
 (optional)	(valfritt)
+(several)	(flera)
 --json needs a JSON object	--json kräver ett JSON-objekt
 3D	3D
 3D model	3D-modell
@@ -153,6 +154,7 @@ Cores	Ledare
 Corner	Hörn
 Cost of running closer than the segregation distance	Kostnad för att gå närmare än separationsavståndet
 Count	Antal
+Counterpart	Motstycke
 Cover sheet	Försättsblad
 Created by	Skapad av
 Cross reference text	Korsreferenstext
@@ -176,6 +178,7 @@ Date	Datum
 Daylight factor	Dagsljusfaktor
 Default	Standard
 Default value	Standardvärde
+Definition	Definition
 Degree of protection	Kapslingsklass
 Delete	Ta bort
 Density	Densitet
@@ -183,7 +186,7 @@ Deny	Neka
 Depth	Djup
 Descending	Fallande
 Description	Beskrivning
-Description (page macros: default the page description)	Beskrivning (sidmakron: standard är sidbeskrivningen)
+Description (for a whole page: default the page description)	Beskrivning (för en hel sida: standard är sidbeskrivningen)
 Designation	Beteckning
 Device	Apparat
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhet (solcellsgenerator) som modulerna tillhör; dess artiklar räknar dem då i materiallistan
@@ -221,6 +224,7 @@ Drive	Drivenhet
 Drives	Drivsystem
 EMC clearance	EMC-avstånd
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal och andra namn är varumärken som tillhör sina ägare. OpenECraft är ett fristående projekt.
+ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Jordtagsresistans RA (Ω)
 Edit	Redigera
 Editor	Redigerare
@@ -344,7 +348,7 @@ Invalid item number: {}	Ogiltigt objektnummer: {}
 Invalid segment name: {}	Ogiltigt segmentnamn: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Det är inte anslutet till, godkänt av eller sponsrat av ägarna till dessa namn.
 Italic	Kursiv
-Item ids (default: the whole page as a page macro)	Objekt-ID:n (standard: hela sidan som sidmakro)
+Item ids (default: the whole page)	Objekt-ID:n (standard: hela sidan)
 Items	Objekt
 Its MPP tracker (input), from 1	Dess MPP-spårare (ingång), från 1
 Job	Order
@@ -408,6 +412,7 @@ Machine	Maskin
 Macro	Makro
 Macro name	Makronamn
 Macro of the library (default: its only macro)	Bibliotekets makro (standard: dess enda makro)
+Macros	Makron
 Main	Huvud
 Main earthing busbar (device) it is connected to; empty: none	Huvudjordningsskena (apparat) som det är anslutet till; tom: ingen
 Main earthing terminal	Huvudjordningsskena
@@ -537,6 +542,7 @@ Not a valid rule set file: {}	Inte en giltig regelverksfil: {}
 Not applicable	Ej tillämplig
 Not in the schematic	Inte i schemat
 Not passed	Underkänd
+Not placed	Inte placerad
 Not rated	Ej värderad
 Not signed	Inte signerad
 Not tested	Inte provad
@@ -574,6 +580,7 @@ Overview	Översikt
 Own item of the visual inspection	Egen punkt i den okulära besiktningen
 PCT loop	Instrumentslinga
 PCT loop overview	Översikt över instrumentslingor
+PDM number	PDM-nummer
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -595,6 +602,7 @@ Page templates	Sidmallar
 Page to put it under	Sida som den läggs under
 Page type	Sidtyp
 Page {}	Sida {}
+Page {} is generated and cannot be edited	Sida {} genereras och kan inte redigeras
 Page {} of {}	Sida {} av {}
 Page {}: {}	Sida {}: {}
 Pages	Sidor
@@ -623,8 +631,8 @@ Picture	Bild
 Pieces	Antal
 Pin	Stift
 Pin layout: {}	Stiftlayout: {}
-Pin side	Stiftsida
 Place	Plats
+Placed	Placerad
 Placement	Placering
 Placement scheme	Placeringsschema
 Plate on stand-offs	Plåt på distanser
@@ -760,7 +768,6 @@ Roof	Tak
 Room	Rum
 Room (location, e.g. +ROOM1); without: every room	Rum (plats, t.ex. +ROOM1); utan: alla rum
 Rooms	Rum
-Rotation	Vridning
 Round	Rund
 Route	Dra runt
 Routing	Dragning
@@ -828,7 +835,6 @@ Site plan	Situationsplan
 Size	Storlek
 Slot	Kortplats
 Smallest illuminance	Minsta belysningsstyrka
-Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
 Sort by	Sortera efter
 Source	Källa
@@ -1013,18 +1019,20 @@ Wires	Ledningar
 Wiring	Inkoppling
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Arbete som är farligt i mörker utförs där: området behåller en tiondel av sin belysningsstyrka, minst 15 lx, vid nöddrift
 Working plane	Arbetsplan
-X position in mm (window macros)	X-position i mm (fönstermakron)
-Y position in mm, downwards (window macros)	Y-position i mm, nedåt (fönstermakron)
+X position in mm (not for a whole page)	X-position i mm (inte för en hel sida)
+Y position in mm, downwards (not for a whole page)	Y-position i mm, nedåt (inte för en hel sida)
 Yes	Ja
 Yes / no	Ja / nej
 Zs max (Ω)	Zs max (Ω)
 access denied	åtkomst nekad
 approved	godkänd
 bonded	ansluten
+female	hona
 file or folder not found	filen eller mappen hittades inte
 git {} failed: {}	git {} misslyckades: {}
 landscape	liggande
 left	vänster
+male	hane
 missing	saknas
 mm	mm
 none	inget
@@ -1065,11 +1073,10 @@ yes	ja
 {} on page {}	{} på sida {}
 {} parts	{} artiklar
 {} projects	{} projekt
-{} symbols	{} symboler
 {} users	{} användare
-{} wires	{} ledningar
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, tillsammans med ledaren till {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står inte på golvet, välj en golvstående artikel
+{}: {} is too large	{}: {} är för stort
 ➕ Add accessory	➕ Lägg till tillbehör

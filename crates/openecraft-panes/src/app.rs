@@ -22,6 +22,7 @@ use crate::dock::{LeftTab, Pane, ToolPane};
 pub mod arrange_ui;
 pub mod arrangement_ui;
 pub mod assistant_ui;
+pub mod attrs;
 pub mod backstage;
 pub mod cables_pane;
 pub mod cables_ui;
@@ -93,6 +94,7 @@ pub mod inspection_ui;
 pub mod plc_ui;
 pub mod plugins_ui;
 pub mod records_ui;
+pub mod plug_sides_ui;
 pub mod plugs_ui;
 pub mod tables_ui;
 pub mod pages_ui;
@@ -123,6 +125,8 @@ pub mod report_designer_ui;
 pub mod report_page_ui;
 pub mod symbol_editor;
 pub mod symbol_inputs_ui;
+pub mod macro_class_ui;
+pub mod macro_values_ui;
 pub mod update_ui;
 pub mod vault_ui;
 pub mod whats_new;
@@ -131,6 +135,8 @@ pub mod whats_new;
 pub const RECENT_KEY: &str = "recent_projects";
 /// The files of the open split project as they were read (`Session::tracked`).
 pub const TRACKED_KEY: &str = "split_project_files";
+/// The open project file as it was read or last saved (`Session::seen_file`).
+pub const SEEN_FILE_KEY: &str = "project_file_seen";
 pub const UI_KEY: &str = "shell";
 /// The server project of the last session (open or as a local copy).
 pub const SERVER_PROJECT_KEY: &str = "project_server_project";

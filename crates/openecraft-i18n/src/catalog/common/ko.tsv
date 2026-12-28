@@ -4,6 +4,7 @@
 (no structure)	(구조 없음)
 (none)	(없음)
 (optional)	(선택 사항)
+(several)	(여러 개)
 --json needs a JSON object	--json에는 JSON 개체가 필요합니다
 3D	3D
 3D model	3D 모델
@@ -171,6 +172,7 @@ Date	날짜
 Daylight factor	주광률
 Default	기본
 Default value	기본값
+Definition	정의
 Degree of protection	보호 등급
 Delete	삭제
 Density	밀도
@@ -178,7 +180,7 @@ Deny	거부
 Depth	깊이
 Descending	내림차순
 Description	설명
-Description (page macros: default the page description)	설명(페이지 매크로: 기본값은 페이지 설명)
+Description (for a whole page: default the page description)	설명(페이지 전체: 기본값은 페이지 설명)
 Designation	명칭
 Device	장치
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	모듈이 속한 장치(태양광 발전기); 그 부품이 자재 명세서에서 모듈을 셉니다
@@ -215,6 +217,7 @@ Drive	드라이브
 Drives	드라이브
 EMC clearance	EMC 이격 거리
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal 및 기타 이름은 해당 소유자의 상표입니다. OpenECraft는 독립적인 프로젝트입니다.
+ERP number	ERP 번호
 Earth electrode resistance RA (Ω)	접지 전극 저항 RA (Ω)
 Edit	편집
 Editor	편집자
@@ -337,7 +340,7 @@ Invalid item number: {}	잘못된 항목 번호: {}
 Invalid segment name: {}	잘못된 세그먼트 이름: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	이 이름들의 소유자와 제휴하지 않았으며 그들의 승인이나 후원을 받지 않았습니다.
 Italic	기울임꼴
-Item ids (default: the whole page as a page macro)	항목 ID(기본값: 페이지 전체를 페이지 매크로로)
+Item ids (default: the whole page)	항목 ID(기본값: 페이지 전체)
 Items	항목
 Its MPP tracker (input), from 1	해당 MPP 트래커 (입력), 1부터
 Job	작업
@@ -401,6 +404,7 @@ Machine	기계
 Macro	매크로
 Macro name	매크로 이름
 Macro of the library (default: its only macro)	라이브러리의 매크로(기본값: 유일한 매크로)
+Macros	매크로
 Main	주
 Main earthing busbar (device) it is connected to; empty: none	연결된 주 접지 부스바 (장치); 비어 있음: 없음
 Main earthing terminal	주 접지 단자
@@ -529,6 +533,7 @@ Not a valid rule set file: {}	유효한 규칙 세트 파일이 아님: {}
 Not applicable	해당 없음
 Not in the schematic	회로도에 없음
 Not passed	불합격
+Not placed	배치 안 됨
 Not rated	평가 안 함
 Not signed	서명 안 됨
 Not tested	시험 안 함
@@ -566,6 +571,7 @@ Overview	개요
 Own item of the visual inspection	외관 검사의 자체 항목
 PCT loop	PCT 루프
 PCT loop overview	PCT 루프 개요
+PDM number	PDM 번호
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -587,6 +593,7 @@ Page templates	페이지 템플릿
 Page to put it under	아래에 놓을 페이지
 Page type	페이지 유형
 Page {}	페이지 {}
+Page {} is generated and cannot be edited	페이지 {}은(는) 생성된 페이지이므로 편집할 수 없습니다
 Page {} of {}	{}/{} 페이지
 Page {}: {}	{} 페이지: {}
 Pages	페이지
@@ -615,8 +622,8 @@ Picture	이미지
 Pieces	개수
 Pin	핀
 Pin layout: {}	핀 배치: {}
-Pin side	핀 측
 Place	자리
+Placed	배치됨
 Placement	배치
 Placement scheme	배치 스키마
 Plate on stand-offs	스페이서 위의 판
@@ -750,7 +757,6 @@ Roof	지붕
 Room	방
 Room (location, e.g. +ROOM1); without: every room	방 (위치, 예: +ROOM1); 없으면: 모든 방
 Rooms	방
-Rotation	회전
 Round	원형
 Route	경로 설정
 Routing	배선 경로
@@ -818,7 +824,6 @@ Site plan	부지 계획
 Size	크기
 Slot	슬롯
 Smallest illuminance	최소 조도
-Socket side	소켓 측
 Solenoid not linked	솔레노이드 연결되지 않음
 Sort by	정렬 기준
 Source	원본
@@ -999,17 +1004,19 @@ Wires	전선
 Wiring	배선 작업
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	어둠 속에서 위험한 작업을 하는 곳: 이 영역은 비상 운전 시 조도의 10분의 1, 최소 15 lx를 유지합니다
 Working plane	작업면
-X position in mm (window macros)	X 위치(mm, 창 매크로)
-Y position in mm, downwards (window macros)	Y 위치(mm, 아래쪽 방향, 창 매크로)
+X position in mm (not for a whole page)	X 위치(mm, 페이지 전체에는 사용 안 함)
+Y position in mm, downwards (not for a whole page)	Y 위치(mm, 아래쪽 방향, 페이지 전체에는 사용 안 함)
 Yes	예
 Yes / no	예 / 아니요
 Zs max (Ω)	Zs 최대 (Ω)
 access denied	액세스가 거부되었습니다
 approved	승인됨
 bonded	본딩됨
+female	암
 file or folder not found	파일 또는 폴더를 찾을 수 없습니다
 landscape	가로
 left	왼쪽
+male	수
 missing	누락됨
 mm	mm
 not bonded	본딩 안 됨
@@ -1047,11 +1054,10 @@ yes	예
 {} on page {}	페이지 {1}의 {0}
 {} parts	부품 {}개
 {} projects	프로젝트 {}개
-{} symbols	심볼 {}개
 {} users	사용자 {}개
-{} wires	전선 {}개
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, {}(으)로 가는 전선과 함께
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {}은(는) 바닥 설치형이 아닙니다. 바닥 설치형 부품을 선택하십시오
+{}: {} is too large	{}: {}이(가) 너무 큽니다
 ➕ Add accessory	➕ 부속품 추가

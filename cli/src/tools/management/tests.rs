@@ -85,6 +85,30 @@ fn projects_are_archived_converted_and_verified() {
 }
 
 #[test]
+fn a_conversion_replaces_no_project_nobody_named() {
+    let dir = temp_dir("mgmt-convert-taken");
+    let mut s = session();
+    let file = dir.join("plant.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let mut old = openecraft_core::sample::demo_project();
+    old.info.name = "Old".into();
+    let index = dir.join("plant").join("plant.oecp");
+    openecraft_core::store::FolderStore::create(&index, &old).unwrap();
+    let archive = dir.join("plant.oecz");
+    std::fs::write(&archive, "theirs").unwrap();
+    let path = file.display().to_string();
+    for (format, there) in [("oecp", &index), ("oecz", &archive)] {
+        let before = std::fs::read(there).unwrap();
+        let refused = run(&mut s, "convert_project", json!({ "path": path, "format": format })).unwrap_err();
+        assert!(refused.contains(&there.display().to_string()), "{refused}");
+        assert_eq!(std::fs::read(there).unwrap(), before);
+    }
+    // One the user names is written over as before.
+    run(&mut s, "convert_project", json!({ "path": path, "output": index.display().to_string() })).unwrap();
+    assert_eq!(openecraft_core::store::FolderStore::open(&index).unwrap().load().unwrap().project.info.name, "Demo conveyor");
+}
+
+#[test]
 fn projects_are_converted_between_file_folder_split_and_archive() {
     let dir = temp_dir("mgmt-split");
     let mut s = session();
@@ -1056,9 +1080,42 @@ fn an_agent_saves_no_file_a_person_changed_since_it_was_opened() {
     run(&mut s, "set_project_info", json!({ "description": "x" })).unwrap();
     run(&mut s, "save_project", json!({})).unwrap();
     run(&mut s, "save_project", json!({})).unwrap();
+    let unsigned = std::fs::read(&now).unwrap();
     std::fs::copy(&old, &now).unwrap();
     let e = run(&mut s, "save_project", json!({})).unwrap_err();
-    assert!(e.contains("open it again"), "{e}");
+    assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::ChangedElsewhere, "{e}");
+    // Neither is a signature or a policy taken away by writing over it on purpose, nor brought back.
+    let overwrite = json!({ "overwrite_changed": true });
+    let signed = std::fs::read(&old).unwrap();
+    let refused = |s: &mut Session, there: &[u8]| {
+        let e = run(s, "save_project", overwrite.clone()).unwrap_err();
+        assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{e}");
+        assert!(std::fs::read(&now).unwrap() == there && std::fs::read_dir(&dir).unwrap().count() == 2, "nothing is written, no copy is left");
+    };
+    refused(&mut s, &signed);
+    run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
+    std::fs::write(&now, &unsigned).unwrap();
+    refused(&mut s, &unsigned);
+    // Nor is what a person accepted meanwhile, or was to decide.
+    use openecraft_core::model::checks::{Accepted, Suggestion};
+    let mut decided = |change: &dyn Fn(&mut Project)| {
+        run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
+        let (mut theirs, _, _) = crate::session::read_project(&now).unwrap();
+        change(&mut theirs);
+        std::fs::write(&now, theirs.to_json()).unwrap();
+        refused(&mut s, theirs.to_json().as_bytes());
+    };
+    decided(&|p| p.check_settings.accepted.push(Accepted { id: "wires.1a:2:3".into(), user: "Kim".into(), ..Default::default() }));
+    decided(&|p| p.check_settings.accepted[0].note = "Seen on site".into());
+    decided(&|p| p.check_settings.suggestions.push(Suggestion { id: 7, command: "set_check".into(), by: "MCP".into(), ..Default::default() }));
+    // A change of the content alone is written over, and kept.
+    run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
+    let (mut theirs, _, _) = crate::session::read_project(&now).unwrap();
+    theirs.info.description = "Theirs".into();
+    std::fs::write(&now, theirs.to_json()).unwrap();
+    run(&mut s, "save_project", overwrite.clone()).unwrap();
+    assert_eq!(std::fs::read(dir.join("wp.oec.replaced-1")).unwrap(), theirs.to_json().as_bytes());
+    as_the_person_left_it(&now);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1087,4 +1144,44 @@ fn no_output_is_written_over_a_project() {
         }
     }
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn reorganize_project_refuses_a_folder_whose_journal_waits() {
+    use openecraft_core::engine::{ClientId, Op, Origin, PropRef, Txn, TypedOp, Value, PROJECT};
+    use openecraft_core::store::{journal::Journal, ProjectFolder};
+    let dir = temp_dir("mgmt-reorganize-waiting");
+    let manifest = dir.join("plant").join("plant.oecproj");
+    let path = manifest.display().to_string();
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true, "path": path })).unwrap();
+    drop(s);
+    let page = ProjectFolder::open(&manifest).unwrap().load().unwrap().project.pages[0].clone();
+    let mut journal = Journal::open(openecraft_core::fsys::native(), &dir.join("plant"), 0).unwrap();
+    let op = TypedOp::SetProp { object: page.id, page: PROJECT, prop: PropRef::PageName, before: Value::Text(page.name.clone()), after: Value::Text("Waiting".into()) };
+    journal.record(&Txn::new(ClientId(0), Origin::Editor, "rename_page", 0, vec![Op::Typed(op)])).unwrap();
+    journal.flush().unwrap();
+    // The program ended before its fold.
+    drop(journal);
+    assert!(run(&mut session(), "reorganize_project", json!({ "path": path })).is_err());
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "no copy is left behind");
+    // A run that opens the project and saves it brings the changes into the files.
+    let mut s = session();
+    s.open(&path).unwrap();
+    run(&mut s, "define_structure", json!({ "aspect": "function", "id": "Z9" })).unwrap();
+    s.write_back().unwrap();
+    drop(s);
+    run(&mut session(), "reorganize_project", json!({ "path": path })).unwrap();
+    assert_eq!(ProjectFolder::open(&manifest).unwrap().load().unwrap().project.pages[0].name, "Waiting");
+}
+
+#[test]
+fn compress_project_is_limited_to_a_structure() {
+    let mut s = demo_session();
+    for id in ["Z9.OLD", "Z8"] {
+        run(&mut s, "define_structure", json!({ "aspect": "function", "id": id })).unwrap();
+    }
+    let listed = run(&mut s, "compress_project", json!({ "within": "=Z9", "planning": true })).unwrap();
+    assert_eq!((listed["removed"]["structure"].clone(), listed["dry_run"].clone()), (json!(["=Z9.OLD"]), json!(true)));
+    assert!(run(&mut s, "compress_project", json!({ "within": "Z9" })).is_err());
 }
