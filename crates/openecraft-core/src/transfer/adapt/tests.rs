@@ -1,6 +1,7 @@
 use super::*;
 use crate::geom::p;
 use crate::model::PartRef;
+use crate::numbering::{page_names, PageNumbering};
 
 fn dt(s: &str) -> Dt {
     Dt::parse_structure(s)
@@ -138,14 +139,14 @@ fn a_numbering_names_the_copies_with_their_new_structure() {
     let mut adapt = Adapt::default();
     assert_eq!(adapt.next_number(&from, &all, &to, 1), 8);
     let opts = PageNumbering { start: 8, step: 2, ..Default::default() };
-    assert_eq!(adapt.numbered(&from, &all, &to, 1, &opts), ["8", "10", "12"]);
+    assert_eq!(page_names(&adapt.copies_alone(&from, &all, &to, 1), &opts), ["8", "10", "12"]);
     let per = PageNumbering { per_structure: true, ..opts.clone() };
-    assert_eq!(adapt.numbered(&from, &all, &to, 1, &per), ["8", "10", "8"], "page 3 is of another structure");
+    assert_eq!(page_names(&adapt.copies_alone(&from, &all, &to, 1), &per), ["8", "10", "8"], "page 3 is of another structure");
     adapt.pages = vec![structure("=A5"); 3];
-    assert_eq!(adapt.numbered(&from, &all, &to, 1, &per), ["8", "10", "12"], "all copies are of one now");
+    assert_eq!(page_names(&adapt.copies_alone(&from, &all, &to, 1), &per), ["8", "10", "12"], "all copies are of one now");
     let distances = PageNumbering { start: 20, keep_interval: true, ..Default::default() };
-    assert_eq!(adapt.numbered(&from, &[0, 2], &to, 1, &distances), ["20", "22"]);
-    let names = adapt.numbered(&from, &all, &to, 1, &opts);
+    assert_eq!(page_names(&adapt.copies_alone(&from, &[0, 2], &to, 1), &distances), ["20", "22"]);
+    let names = page_names(&adapt.copies_alone(&from, &all, &to, 1), &opts);
     for (page, name) in adapt.pages.iter_mut().zip(names) {
         page.name = Some(name);
     }
@@ -162,7 +163,7 @@ fn a_numbering_counts_in_the_section_the_copies_come_into() {
     to.pages[0].name = format!("{}4", sections::prefix(&to, section));
     let adapt = Adapt::default();
     assert_eq!(adapt.next_number(&from, &[0, 1], &to, 1), 5);
-    let names = adapt.numbered(&from, &[0, 1], &to, 1, &PageNumbering { start: 5, ..Default::default() });
+    let names = page_names(&adapt.copies_alone(&from, &[0, 1], &to, 1), &PageNumbering { start: 5, ..Default::default() });
     assert_eq!(names, ["1.5", "1.6"]);
 }
 

@@ -2,7 +2,6 @@
 //! descriptions and device tags, and pages of the target they replace.
 
 use super::*;
-use crate::numbering::{self, PageNumbering};
 use crate::sections;
 use crate::structure::{Aspect, Dt, PageAspectKind};
 
@@ -65,28 +64,17 @@ impl Adapt {
         Adapt { pages: chosen.iter().filter_map(|&i| from.pages.get(i)).map(fit).collect(), ..Default::default() }
     }
 
-    /// The names `opts` gives the copies inserted at `at`, counted in the order of `chosen` with the structures of
-    /// these changes: start, step, sub-pages, distances and text; its pages, sections and single names are not used.
-    pub fn numbered(&self, from: &Project, chosen: &[usize], to: &Project, at: usize, opts: &PageNumbering) -> Vec<String> {
-        let trial = self.trial(from, chosen, to, at);
-        let opts = PageNumbering { pages: Vec::new(), names: BTreeMap::new(), sections: false, ..opts.clone() };
-        let mut names: Vec<String> = trial.pages.iter().map(|p| p.name.clone()).collect();
-        for (n, name) in numbering::plan_pages(&trial, &opts) {
-            names[n] = name;
-        }
-        names
-    }
-
     /// The number the first copy gets by itself when the copies go on after the pages of the target.
     pub fn next_number(&self, from: &Project, chosen: &[usize], to: &Project, at: usize) -> u32 {
         let section = sections::section_at(to, at);
-        let first = self.trial(from, &chosen[..chosen.len().min(1)], to, at).pages.first().cloned().unwrap_or_default();
+        let first = self.copies_alone(from, &chosen[..chosen.len().min(1)], to, at).pages.first().cloned().unwrap_or_default();
         let name = sections::next_page_name_like(to, section, &first);
         name.strip_prefix(sections::prefix(to, section).as_str()).unwrap_or(&name).parse().unwrap_or(1)
     }
 
-    /// The target with only the copies, empty pages with their structure and the names of the source.
-    fn trial(&self, from: &Project, chosen: &[usize], to: &Project, at: usize) -> Project {
+    /// The target with only the copies, in the order of `chosen`: empty pages with the structure they get and the names
+    /// of the source, for a numbering of them (`numbering::page_names`).
+    pub fn copies_alone(&self, from: &Project, chosen: &[usize], to: &Project, at: usize) -> Project {
         let section = sections::section_at(to, at);
         let prefix = sections::prefix(to, section);
         let mut trial = Project { structures: to.structures.clone(), sections: to.sections.clone(), ..Default::default() };

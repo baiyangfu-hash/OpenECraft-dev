@@ -31,7 +31,7 @@ pub fn number(adapt: &mut Adapt, from: &Project, chosen: &[usize], to: &Project,
         return Err(tr_fmt!("Unknown setting: {}", key));
     }
     let opts = numbering_of(&Args(fields), adapt.next_number(from, chosen, to, at))?;
-    let names = adapt.numbered(from, chosen, to, at, &opts);
+    let names = numbering::page_names(&adapt.copies_alone(from, chosen, to, at), &opts);
     for (page, name) in adapt.pages.iter_mut().zip(names).filter(|(p, _)| p.name.as_deref().is_none_or(|n| n.trim().is_empty())) {
         page.name = Some(name);
     }

@@ -3,7 +3,7 @@
 
 use egui::{Color32, RichText};
 use openecraft_core::model::Project;
-use openecraft_core::numbering::PageNumbering;
+use openecraft_core::numbering::{self, PageNumbering};
 use openecraft_core::structure::{self, Aspect, Dt, PAGE_ASPECTS};
 use openecraft_core::transfer::{self, Adapt, Folders, PageAdapt, Preview};
 use openecraft_i18n::{tr, tr_fmt};
@@ -81,7 +81,7 @@ impl AdaptPages {
     /// Writes the names the numbering gives into the rows, where they can be changed.
     pub fn number(&mut self, target: &Project, at: usize) {
         let Some(opts) = &self.numbering else { return };
-        let names = self.adapt().numbered(&self.source, &self.chosen, target, at, opts);
+        let names = numbering::page_names(&self.adapt().copies_alone(&self.source, &self.chosen, target, at), opts);
         self.rows.iter_mut().zip(names).for_each(|(row, name)| row.name = name);
     }
 
