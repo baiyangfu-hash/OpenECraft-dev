@@ -553,5 +553,5 @@ fn the_menu_of_a_variable_of_the_plc_lets_go_that_variable_only() {
     let mut pane = |ui: &mut egui::Ui| simulation_plc_pane(&session, &plugins, &mut st, ui);
     assert!(row_menu(&ctx, "Fault", 0, &mut pane).iter().any(|t| t == "Let go"));
     assert!(choose(&ctx, "Let go", &mut pane).iter().all(|apply| !apply));
-    assert_eq!(forced(&st), [other.name.clone()]);
+    assert_eq!(forced(&st), std::slice::from_ref(&other.name));
 }
