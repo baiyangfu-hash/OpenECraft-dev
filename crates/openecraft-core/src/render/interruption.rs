@@ -208,7 +208,7 @@ pub(super) fn draw_xref(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     };
     // Where each part begins, measured in one pass over the text: a potential has hundreds of parts.
     let mut next = 0;
-    let starts: Vec<usize> = targets.iter().map(|(part, ..)| std::mem::replace(&mut next, next + part.len() + 1)).collect();
+    let starts: Vec<usize> = targets.iter().map(|(part, ..)| { let start = next; next += part.len() + 1; start }).collect();
     let before = d.measure_to(&txt, &starts, SMALL_SIZE);
     for ((part, page, id), before) in targets.iter().zip(before) {
         let x0 = left + before;
