@@ -604,9 +604,9 @@ fn copy_dir(fs: &dyn FileSystem, from: &Path, to: &Path) -> Result<(), String> {
 }
 
 /// Gives the revisions of `prj`, read from the files of the project folder `manifest` as they are, their pages and projects.
-pub(crate) fn fill_revisions(manifest: &Path, prj: &mut Project) {
+pub(crate) fn fill_revisions(fs: &dyn FileSystem, manifest: &Path, prj: &mut Project) {
     let dir = folder_of(manifest);
-    snapshots::fill(prj, &|name| std::fs::read(dir.join(name)).ok(), &|files| read_files(storage::INDEX, files));
+    snapshots::fill(prj, &|name| fs.read(&dir.join(name)).ok(), &|files| read_files(storage::INDEX, files));
 }
 
 /// The project of a project folder or split project whose files are given by their paths in

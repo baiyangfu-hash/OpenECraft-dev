@@ -79,7 +79,7 @@ impl Rescue {
             None => copy()?,
         };
         if let Some(manifest) = &self.folder {
-            crate::store::layout::fill_revisions(manifest, &mut prj);
+            crate::store::layout::fill_revisions(&crate::fsys::Native, manifest, &mut prj);
             // A copy elsewhere has no other place to read them from.
             if let Some(r) = prj.revisions.iter().find(|r| (!r.snapshot.is_empty() && r.pages.0.is_empty()) || (!r.project_snapshot.is_empty() && r.project.is_default())) {
                 return Err(tr_fmt!("The revision {} cannot be read: a copy would lack it. Put back its files first.", r.name));
