@@ -536,7 +536,7 @@ fn terminal_diagram_treats_swiss_terminals_like_iec_ones() {
 /// terminal and the whole net for every connection point: what the report has to go on giving.
 mod before {
     use super::*;
-    use openecraft_core::netlist::Netlist;
+    use openecraft_core::netlist::{pin_designation, Netlist};
     use openecraft_core::strips::{self, ElementKind, Row};
     use std::collections::BTreeMap;
 

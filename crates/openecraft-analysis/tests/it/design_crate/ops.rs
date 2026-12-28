@@ -1575,6 +1575,32 @@ fn the_project_says_which_tag_a_placed_symbol_gets() {
     assert_eq!(place(&mut prj, &PlaceCtx::of_tag(&def, "-K7"), "no"), "-K7");
 }
 
+/// The points of a busbar are drawn one after another: the first gets its tag as the project says, the others follow it.
+#[test]
+fn the_project_says_which_tag_a_busbar_point_gets() {
+    use openecraft_core::allocation::Insertion;
+    for (insertion, tags) in [(Insertion::Number, ["-W1", "-W1"]), (Insertion::Later, ["-W1?", "-W1?"]), (Insertion::Empty, ["", ""])] {
+        let mut prj = Project::default();
+        prj.device_tags.insertion = insertion;
+        let numbering = prj.numbering.clone();
+        let (at, def) = (cell(&prj, 0, 2, 2), prj.symbol("busbar_point").unwrap());
+        let mut ctx = PlaceCtx::default();
+        let mut place = |ctx: &PlaceCtx| {
+            let s = new_symbol(&mut prj, 0, ctx, &def, at, 0, false);
+            prj.pages[0].symbols.push(s.clone());
+            s
+        };
+        let first = place(&ctx);
+        ctx.last_bar = Some(first.tag.clone());
+        assert_eq!([first.tag, place(&ctx).tag], tags, "{insertion:?}");
+        // The bar placed last is not taken where symbols stay without a tag; one that is given is.
+        ctx.last_bar = Some("-W7".into());
+        assert_eq!(place(&ctx).tag, if insertion == Insertion::Empty { "" } else { "-W7" });
+        assert_eq!(place(&PlaceCtx::of_tag(&def, "-W9")).tag, "-W9");
+        assert_eq!(prj.numbering == numbering, insertion != Insertion::Number, "{insertion:?}: a number is used up only where one is given");
+    }
+}
+
 #[test]
 fn renaming_a_location_keeps_its_counter_and_no_deleted_tag_is_given_again() {
     // The example of #1062: `=A1-K7` deleted, `=A1` renamed `=PUMP`, a new contactor gets `-K8`.
