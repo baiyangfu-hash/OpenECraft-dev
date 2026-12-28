@@ -405,7 +405,7 @@ pub(super) fn placed_macros(prj: &Project) -> Table {
     boxes.sort_by(|a, b| a.1.name.cmp(&b.1.name));
     for (page, b) in boxes {
         let kept = macros::kept(prj, &b.name);
-        let set = kept.and_then(|m| m.value_sets.iter().find(|s| !s.values.is_empty() && s.values == b.values)).map(|s| s.name.clone());
+        let set = kept.and_then(|m| m.value_sets.iter().find(|preset| !preset.values.is_empty() && preset.values == b.values)).map(|preset| preset.name.clone());
         let values = b.values.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; ");
         let item = macro_boxes::live_items(&prj.pages[page], b).first().copied().unwrap_or(0);
         t.push(vec![b.name.clone(), kept.map(|m| m.description.clone()).unwrap_or_default(), b.variant.clone(), set.unwrap_or_default(), values, prj.pages[page].name.clone()], Some((page, item)));
