@@ -390,6 +390,7 @@ Contactor coil KM (GOST)	Котушка контактора KM (ГОСТ)
 Contactor main contacts KM (GB)	Головні контакти контактора KM (GB)
 Contactor main contacts KM (GOST)	Головні контакти контактора KM (ГОСТ)
 Contactor main contacts MC (JIS)	Головні контакти контактора MC (JIS)
+Contacts	Контакти
 Contacts of relays, contactors and timers	Контакти реле, контакторів і реле часу
 Contents	Вміст
 Continued on the next page	Продовження на наступній сторінці
@@ -438,6 +439,7 @@ Counter contact NO	Контакт лічильника, замикальний
 Counter contact NO, cam operated	Контакт лічильника, замикальний, з кулачковим приводом
 Counter switch NC	Лічильний вимикач, розмикальний
 Counter switch NO	Лічильний вимикач, замикальний
+Counterpart	Відповідна частина
 Country of origin	Країна походження
 Cover	Титульний аркуш
 Cover and front matter	Титульний аркуш і вступна частина
@@ -729,6 +731,7 @@ File name written into the file header	Назва файлу, що запису�
 Fill level (%)	Ступінь заповнення (%)
 Filled area	Залита область
 Filter fan with outlet filter	Вентилятор із фільтром і вихідним фільтром
+Filter pins…	Фільтр штирів…
 Filter rating	Тонкість фільтрації
 Fire barriers and protection against thermal effects	Протипожежні перегородки та захист від теплових впливів
 Firmware version	Версія мікропрограми
@@ -925,6 +928,7 @@ Hour meter	Лічильник мотогодин
 House connection box	Вступний щит
 Housing colour	Колір корпусу
 Housing material	Матеріал корпусу
+Housing part	Виріб корпусу
 Hydraulic motor	Гідромотор
 Hydraulic oil	Гідравлічна олива
 Hydraulic power unit	Гідравлічна станція
@@ -1618,8 +1622,10 @@ Pilot lamp PL (JIS)	Сигнальна лампа PL (JIS)
 Pilot light (NFPA)	Сигнальна лампа (NFPA)
 Pilot line	Лінія керування
 Pin connection diagram	Схема підключення штекерів
+Pin side	Сторона штирів
 Pin side (male)	Бік штирів (вилка)
 Pin terminal	Штировий наконечник
+Pin {} of plug {} has only the other side	Штир {} штекера {} має лише інший бік
 Pipe	Трубопровід
 Piston diameter	Діаметр поршня
 Piston rod diameter	Діаметр штока
@@ -1640,6 +1646,7 @@ Plug male pin	Штир штекера
 Plug pin and socket	Штир і гніздо штекера
 Plug pin {}	Штир штекера {}
 Plug pins	Штирі штекерів
+Plug sides	Сторони штекерів
 Plug tag, e.g. -X10 (default: all plugs)	Позначення роз'єму, напр. -X10 (типово: усі роз'єми)
 Plug, socket outlet	Вилка, штепсельна розетка
 Plug-in jumper	Вставна перемичка
@@ -2080,6 +2087,7 @@ Socket outlet	Штепсельна розетка
 Socket outlet three-phase	Штепсельна розетка трифазна
 Socket outlet, 1 to 4 outlets	Розетка, від 1 до 4 місць
 Socket outlets and power	Розетки та силова мережа
+Socket side	Сторона гнізд
 Socket side (female)	Бік гнізд (розетка)
 Soft starter	Пристрій плавного пуску
 Solar charge controller	Сонячний контролер заряду

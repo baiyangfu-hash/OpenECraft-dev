@@ -140,7 +140,6 @@ Connector	Разъём
 Contact image	Зеркало контактов
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
 Contactor	Контактор
-Contacts	Контакты
 Contacts bounce when they close	Контакты дребезжат при замыкании
 Content	Содержимое
 Control	Управление
@@ -626,8 +625,8 @@ Picture	Изображение
 Pieces	Штук
 Pin	Контакт разъёма
 Pin layout: {}	Расположение контактов: {}
-Pin side	Сторона штырей
 Place	Место
+Placed	Размещено
 Placement	Размещение
 Placement scheme	Схема размещения
 Plate on stand-offs	Панель на стойках
@@ -831,7 +830,6 @@ Site plan	Генплан
 Size	Размер
 Slot	Паз
 Smallest illuminance	Наименьшая освещённость
-Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
 Sort by	Сортировать по
 Source	Источник
@@ -1023,10 +1021,12 @@ Zs max (Ω)	Zs макс. (Ом)
 access denied	доступ запрещён
 approved	утверждено
 bonded	подключён
+female	гнездо
 file or folder not found	файл или папка не найдены
 git {} failed: {}	git {} завершился с ошибкой: {}
 landscape	альбомная
 left	влево
+male	штырь
 missing	отсутствует
 mm	мм
 none	нет
