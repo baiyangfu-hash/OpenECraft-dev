@@ -80,7 +80,7 @@ von ihnen steht daher in der Verbindungsliste als diese Brücke und wird nicht v
 abgelängt oder beschriftet, und eine Kette von Betriebsmitteln bekommt keinen zweiten
 Draht zu ihnen; eine Kabelader bleibt eine Ader. Ein Draht zwischen zwei Klemmen einer Leiste (eine Drahtbrücke oder eine Linie ohne Brücke) wird verdrahtet: Er steht mit seiner Länge in der Verdrahtungs-Checkliste, als Verbindung innerhalb der Leiste, die nicht durch die Kanäle gelegt wird. Befehle:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Klemmenplan: Verdrahtung, Sammelschienen, Farben.** Neben allen Betriebsmitteln seines
 Potentials nennt der Klemmenplan die direkt an jede Seite verdrahteten Betriebsmittel mit
@@ -131,6 +131,13 @@ der Spalte *Typ*, der Klemmenplan in *Klemmentyp*, wenn das Berichtsformular sie
 `get_strip` als `type`. Ist keiner eingegeben, kommt er vom Symbol (PE-, N-, Trenn- und Sicherungsklemmen), sonst aus den technischen Daten
 `Terminal type` des Artikels, sonst ist es eine Durchgangsklemme. Die Prüfung der Leiste nennt auch eine Klemme, deren Anschlüsse innen verbunden
 sind, aber verschiedene Potentialarten haben (Attribut `potential_type` der Anschlüsse).
+
+**Offene und geschlossene Klemmen** (Leistenfenster, *Klemmen öffnen* / *Klemmen schließen* für die markierten Zeilen; `set_terminals_open`): Eine Trenn-,
+Schalt- oder Sicherungsklemme kann offen sein. Ihre beiden Seiten sind dann getrennte Netze: beim Hervorheben eines Drahts, in den Potentialen des
+Leistenfensters, in den Potential-, Verbindungs- und Steckerberichten und in Auswertungsdefinitionen über Netze, Verbindungen, Klemmen und SPS-Punkte, und
+Drahtnummern gehen nicht hindurch. Die Zeichnung kennzeichnet sie mit einem Kreuz, der Klemmenplan mit *(offen)* nach dem Funktionstext.
+**Die Berechnungen rechnen mit geschlossener Klemme**, wie im Betrieb: Schutz, Kabeldimensionierung, Lasten, Kurzschluss, Selektivität und die Stromkreise
+der Installation. Ihre Berichte nennen die geöffneten Klemmen in einer eigenen Zeile, und die Projektprüfung führt jede auf.
 
 **SPS-Adresse hinter einer Klemme oder einem Pin**: Der Klemmenplan und der Steckerplan haben die Spalte *SPS-Adresse* mit den Adressen der SPS-Punkte, zu denen eine Klemme oder ein Pin führt, auch über weitere Klemmen, Brücken und Stecker. Die Tabellenform zeigt sie, wenn das Berichtsformular sie nennt; Auswertungsdefinitionen über Klemmen und Steckerstifte haben sie als `plc_address`. Versorgungspotentiale nennen keine Adresse.
 

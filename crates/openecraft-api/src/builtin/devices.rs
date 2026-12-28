@@ -146,6 +146,30 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         },
     },
     CtxSpec {
+        name: "list_monitored_parts",
+        help: tr_const!("Lists the monitored parts of the project with the number allowed, used and left, and the parts used that are not on the list"),
+        params: &[],
+        run: |c, _| list_monitored_parts(c.project()),
+    },
+    CtxSpec {
+        name: "set_monitored_part",
+        help: tr_const!("Adds a part to the list of monitored parts, or changes the entry index; a part can have several entries, whose numbers are added up. What is left out stays as it is"),
+        params: &[
+            optional("index", Kind::Int, tr_const!("Entry of the list, from 1; left out a new one is added")),
+            optional("part", Kind::Str, tr_const!("Part number")),
+            optional("allowed", Kind::Int, tr_const!("How many the project may use (a new entry: 1)")),
+            optional("section", Kind::Str, tr_const!("Part of the plant it is meant for")),
+            optional("description", Kind::Str, tr_const!("What it does there")),
+        ],
+        run: set_monitored_part,
+    },
+    CtxSpec {
+        name: "remove_monitored_part",
+        help: tr_const!("Removes an entry from the list of monitored parts; the devices with the part stay"),
+        params: &[param("index", Kind::Int, tr_const!("Entry of the list, from 1"))],
+        run: remove_monitored_part,
+    },
+    CtxSpec {
         name:"set_device_part_quantity",
         help:tr_const!("Changes the quantity and counting mode of an assigned part"),
         params:&[param("tag",Kind::Str,tr_const!("Device tag")),param("index",Kind::Int,tr_const!("Assigned part index (1-based)")),
@@ -229,6 +253,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("subcounter", Kind::Str, tr_const!("Subcounter, the part after the point")),
         ],
         run: change_tag_parts,
+    },
+    CtxSpec {
+        name: "set_tag_part",
+        help: tr_const!("Gives the tags of several objects the same part, all or none: devices and cables are renamed, a function moves to the device of its new tag; a device does not join another one"),
+        params: &[
+            param("objects", Kind::Str, tr_const!("The objects, comma-separated: device:<tag>, function:<symbol id>, cable:<tag>")),
+            param("part", Kind::Str, tr_const!("assignment, function, installation, location, other, above, digits, letters, counter or subcounter")),
+            optional("value", Kind::Str, tr_const!("The part without its sign; empty takes it off")),
+        ],
+        run: set_tag_part,
     },
     CtxSpec {
         name: "list_function_texts",
@@ -621,6 +655,54 @@ fn number_bill_of_materials(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         prj.bill_numbers = next;
         Ok(json!({ "changed": changed, "numbers": prj.bill_numbers.numbers }))
+    })
+}
+
+fn list_monitored_parts(prj: &Project) -> Result<Value, String> {
+    let an = openecraft_core::analysis::Analysis::build(prj);
+    let found = openecraft_analysis::monitored::compare(prj, &an.index, &an.wiring, &an.connections);
+    let entry = |(i, e): (usize, &openecraft_core::model::monitored::MonitoredPart)| {
+        let sum = found.of(&e.part);
+        json!({ "index": i + 1, "part": e.part, "allowed": e.allowed, "section": e.section, "description": e.description, "total_allowed": sum.map(|b| b.allowed), "used": sum.map(|b| b.used), "spare": sum.map(|b| b.spare()) })
+    };
+    let unlisted: Vec<Value> = found.unlisted.iter().map(|(part, used)| json!({ "part": part, "used": used })).collect();
+    Ok(json!({ "entries": prj.monitored_parts.iter().enumerate().map(entry).collect::<Vec<_>>(), "unlisted": unlisted }))
+}
+
+/// The place in the list the parameter `index` names, from 1.
+fn monitored_index(prj: &Project, a: &Args) -> Result<Option<usize>, String> {
+    let Some(i) = a.int("index") else { return Ok(None) };
+    usize::try_from(i).ok().and_then(|i| i.checked_sub(1)).filter(|i| *i < prj.monitored_parts.len()).map(Some).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The list of monitored parts has no entry {}", i)))
+}
+
+fn set_monitored_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let at = monitored_index(ctx.project(), a)?;
+    let allowed = int_in(a, "allowed", 0, 1_000_000)?.map(|n| n as u32);
+    let part = a.str("part").map(str::trim);
+    if part.map_or(at.is_none(), str::is_empty) {
+        return Err(tr("A monitored part needs a part number").to_string());
+    }
+    ctx.edit(|prj| {
+        let i = at.unwrap_or_else(|| {
+            prj.monitored_parts.push(openecraft_core::model::monitored::MonitoredPart { allowed: 1, ..Default::default() });
+            prj.monitored_parts.len() - 1
+        });
+        let e = &mut prj.monitored_parts[i];
+        for (field, value) in [(&mut e.part, part), (&mut e.section, a.str("section").map(str::trim)), (&mut e.description, a.str("description").map(str::trim))] {
+            if let Some(v) = value {
+                *field = v.to_string();
+            }
+        }
+        e.allowed = allowed.unwrap_or(e.allowed);
+        Ok(json!({ "index": i + 1, "part": e.part, "allowed": e.allowed, "section": e.section, "description": e.description }))
+    })
+}
+
+fn remove_monitored_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let i = monitored_index(ctx.project(), a)?.unwrap_or_default();
+    ctx.edit(|prj| {
+        let e = prj.monitored_parts.remove(i);
+        Ok(json!({ "removed": i + 1, "part": e.part }))
     })
 }
 
@@ -1413,30 +1495,35 @@ fn adopt_device_tag(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn change_tag_parts(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    use openecraft_core::structure::Aspect;
-    use openecraft_core::tag_parts::{Level, TagForm};
+    use openecraft_core::tag_form::Part;
+    use openecraft_core::tag_parts::TagForm;
     ctx.edit(|prj| {
         let id = a.int("id").unwrap_or_default() as u64;
         let missing = || crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id));
         let mut form = TagForm::of(&openecraft_core::properties::find_symbol(prj, id).ok_or_else(missing)?.1.tag);
-        for (name, aspect) in [("assignment", Aspect::Assignment), ("function", Aspect::Function), ("installation", Aspect::Installation), ("location", Aspect::Location), ("other", Aspect::Other)] {
-            if let Some(v) = a.str(name) {
-                *form.structure.get_mut(aspect) = v.trim().to_string();
-            }
-        }
-        if let Some(above) = a.str("above") {
-            let device = form.device_mut().clone();
-            form.levels = above.split('-').map(str::trim).filter(|d| !d.is_empty()).map(Level::parse).chain([device]).collect();
-        }
-        let device = form.device_mut();
-        for (name, part) in [("digits", &mut device.digits), ("letters", &mut device.letters), ("counter", &mut device.counter), ("subcounter", &mut device.subcounter)] {
-            if let Some(v) = a.str(name) {
-                *part = v.trim().to_string();
+        for part in Part::ALL {
+            if let Some(v) = a.str(part.key()) {
+                part.set(&mut form, v);
             }
         }
         let changed = openecraft_core::tag_form::set(prj, id, &form)?;
         let tag = openecraft_core::properties::find_symbol(prj, id).ok_or_else(missing)?.1.tag.clone();
         Ok(json!({ "id": id, "tag": tag, "changed": changed }))
+    })
+}
+
+fn set_tag_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::properties::Object;
+    use openecraft_core::tag_form::{self, Part};
+    ctx.edit(|prj| {
+        let part = Part::from_key(a.req("part").trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part of a tag: {}", a.req("part"))))?;
+        let objects = a.req("objects").split(',').map(str::trim).filter(|o| !o.is_empty()).map(|o| Object::parse(prj, o)).collect::<Result<Vec<_>, _>>()?;
+        let changed = tag_form::set_part(prj, &objects, part, a.str("value").unwrap_or_default())?;
+        if changed > 0 {
+            // By tag order a renamed end may come first now: its route turns round with it.
+            openecraft_core::netlist::ends::align_routes(prj);
+        }
+        Ok(json!({ "changed": changed }))
     })
 }
 

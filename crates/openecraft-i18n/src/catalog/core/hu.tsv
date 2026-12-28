@@ -1957,9 +1957,9 @@ Rule checks	Szabályellenőrzések
 Rule set verification	Ellenőrzés szabálykészletek alapján
 Rule sets	Szabálykészletek
 Rule {}: no macro {}	{}. szabály: nincs {} makró
+Rule {}: the macro {} does not hold a whole page	{}. szabály: a(z) {} makró nem tartalmaz teljes oldalt
 Rule {}: {}	{}. szabály: {}
 Rule {}: {} has no variant {}	{}. szabály: a(z) {} makrónak nincs {} változata
-Rule {}: {} is no page macro	{}. szabály: a(z) {} nem oldalmakró
 Run-up time	Felfutási idő
 SELV, PELV, Electrical separation or none	SELV, PELV, Villamos elválasztás vagy nincs
 SVG image (one page)	SVG-kép (egy oldal)
@@ -2975,6 +2975,7 @@ yellow	sárga
 {} was changed by another program since it was read: open it again and repeat the changes	{} a beolvasás óta egy másik program által módosult: nyissa meg újra, és ismételje meg a módosításokat
 {} was not applied: {}	{} nem lett alkalmazva: {}
 {} was not sent: the master library has another state of it now	{} nem lett elküldve: a törzskönyvtárban most más állapota van
+{} wires	{} vezeték
 {} wiring marks belong to wires that no longer exist	{} huzalozási jelölés már nem létező vezetékekhez tartozik
 {} without device tag on page {}	{0} készülékazonosító nélkül a(z) {1}. oldalon
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nem fektethető át a(z) {}. támpontján: nincs út, amely fél vastagságnyira marad mindentől és {} mm sugárral hajlik. A támpontjai nélkül lesz fektetve; helyezze át a támpontot.

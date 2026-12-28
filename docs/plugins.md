@@ -1329,9 +1329,9 @@ available through the shared registry in every frontend.
 
 `macro` may also be a macro library (the editor's JSON export): `name` picks the
 macro, which may be left out when the library holds only one, and `variant` one of its
-variants (default the first). A window macro is pasted at `x` / `y` and recorded as a
-macro box (the answer's `macro_box`), as when placing it in the editor; a page macro is
-inserted as a new page after `page` (the answer's `page`). `make_macro` returns the
+variants (default the first). It is pasted at `x` / `y` and recorded as a
+macro box (the answer's `macro_box`), as when placing it in the editor; a macro of a
+whole page is inserted as a new page after `page` (the answer's `page`). `make_macro` returns the
 macro of items of a page (`ids`) or of the whole page with the symbol definitions,
 devices, cables and parts it uses, without changing the project.
 
@@ -1362,6 +1362,23 @@ one step; null takes a value back, those not named stay. It returns the ids `add
 `id` or `device`, `property` and the former `value`) and `left` (wires and graphics changed by
 hand that stay as they are; terminals, plug pins and PLC points that keep their number or
 address where the macro has another one now). `set_symbol_inputs` refuses an input that a macro gives.
+
+`define_macro` also takes `components`, the macros a macro contains, in an `items` array
+with `key`, `macro`, `count`, `enable`, `values` and `structure`; `macro` then has to be the
+library with their macros, unless the project keeps them. `show_component_tree` resolves
+them for the given `values` and returns `components`, a list from the top with `path`,
+`macro`, `values`, `structure`, `page`, `state` (`on`, `off` or `error`), `error` and `pin`. It
+changes nothing.
+
+`create_config_instance` (`name`, `macro`: the name of a macro, `library`: the macro library that
+has it and those it contains, optional when the project keeps them, `values`, `structure`,
+`section`) makes a configuration. `set_config_values` (`instance`: name or id, `values`,
+`structure`, `section`) changes it; null takes a value back, those not named stay.
+`pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` or `none`) decides for one
+component. These commands and `list_config_instances` answer with `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (how many are on) and `errors` (`path` and
+`error`); `show_component_tree` with `instance` in place of the macro gives the whole tree.
+`delete_config_instance` deletes the configuration. Each is one step.
 
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
@@ -1882,7 +1899,7 @@ derive them from the pages:
       "key": "12:0-34:1",
       "from": { "page": 0, "symbol": 12, "pin": 0, "device": "-K1", "designation": "-K1:A1" },
       "to": { "page": 0, "symbol": 34, "pin": 1, "device": "-X1", "designation": "-X1:3" },
-      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0,
+      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0, "description": "",
       "cable": "", "core": "", "harness": "", "joint": "", "route_traced": true,
       "wires": [{ "page": 0, "id": 56 }] }],
     "nets": [{
