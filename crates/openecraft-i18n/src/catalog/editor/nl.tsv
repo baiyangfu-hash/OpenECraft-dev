@@ -1350,7 +1350,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Hoe ver de k
 How fast the time of the simulation runs: slower to watch relays and timers	Hoe snel de tijd van de simulatie loopt: langzamer om relais en tijdrelais te volgen
 How often every label is written	Hoe vaak elk label wordt geschreven
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Hoe het blad opent: scharnieren aan de linker- of rechterrand (gezien vanuit de ruimte), de ruimte in of uit, of schuivend langs de wand
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hoe de draad aan dit uiteinde wordt afgewerkt; standaard zoals gekozen voor het aansluitpunt of zijn apparaat, anders zoals de layout adereindhulzen instelt
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hoe dik de buitenwanden van de ruimte zijn: de openingen van de ramen zijn even diep en verbergen een deel van de hemel
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hoe draden over de gekruiste draden springen, hoe T-verbindingen gemarkeerd worden, welk einde van een verbinding de bron is en of verplaatste elementen hun verbindingen opnieuw leggen
 I/O points	I/O-punten
@@ -1933,6 +1932,7 @@ No stations: add one or use the automatic configuration.	Geen stations: voeg er 
 No string yet: the modules are not connected.	Nog geen string: de modules zijn niet aangesloten.
 No subprojects were taken out of this project.	Uit dit project zijn geen deelprojecten afgesplitst.
 No symbol found	Geen symbool gevonden
+No symbol found. Change the search or switch a filter off.	Geen symbool gevonden. Wijzig de zoekopdracht of schakel een filter uit.
 No symbol that can be replaced is placed in the project.	Er is geen vervangbaar symbool in het project geplaatst.
 No terminal strips: place terminals in a schematic first.	Geen klemmenstroken: plaats eerst klemmen in een schema.
 No user symbols yet. Create one or copy a built-in symbol.	Nog geen gebruikerssymbolen. Maak er een of kopieer een ingebouwd symbool.
@@ -2022,6 +2022,7 @@ Only frames no page uses can be deleted	Alleen kaders die door geen enkele pagin
 Only in the project	Alleen in het project
 Only informs	Alleen ter informatie
 Only messages of the current page	Alleen meldingen van de huidige pagina
+Only of the same function category	Alleen van dezelfde functiecategorie
 Only of this page	Alleen van deze pagina
 Only on pages of these types (none ticked: on all)	Alleen op pagina's van deze typen (geen aangevinkt: op alle)
 Only parts whose function template provides the device's main function	Alleen artikelen waarvan de functiesjabloon de hoofdfunctie van het apparaat biedt
@@ -2580,6 +2581,7 @@ Restored; whether later changes are missing is not known	Hersteld; het is niet b
 Resulting: {} · {} · {} · {} m	Resultaat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultaten van een eerdere toestand: het project is gewijzigd sinds de laatste controle
 Results of the project check	Resultaten van de projectcontrole
+Retired: not offered for new placements	Ingetrokken: niet aangeboden voor nieuwe plaatsingen
 Retry connection	Verbinding opnieuw proberen
 Return path	Retourgeleider
 Reverse	Linksom
@@ -3048,7 +3050,6 @@ Switches to this workspace with its panes at their default places	Schakelt naar 
 Switches, push buttons and room thermostats	Schakelaars, drukknoppen en ruimtethermostaten
 Symbol editor	Symbooleditor
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symboolbibliotheek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Symbooltabel importeren mislukt: {}
 Symbol to replace	Te vervangen symbool
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbolen en draden op deze pagina worden getekend maar niet geëvalueerd (geen apparaten, verbindingen of rapporten).
 Symbols placed next get this device tag (contacts are numbered on)	Symbolen die hierna worden geplaatst, krijgen deze apparaataanduiding (contacten worden doorgenummerd)
@@ -3083,7 +3084,6 @@ Take the panel layout from the open mounting layout	De kastindeling overnemen va
 Take the room out of the building; it stays where it stands	De ruimte uit het gebouw halen; ze blijft staan waar ze staat
 Taken into the drawing: drawn faded	Overgenomen in de tekening: vervaagd weergegeven
 Takes over the layers of a settings scheme, e.g. exported from another project	Neemt de lagen van een instellingenschema over, bijv. geëxporteerd uit een ander project
-Takes the comments as function texts (matched by address)	Neemt de commentaren over als functieteksten (gekoppeld via het adres)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Neemt de aansluitbenamingen van alle functies van dit apparaat over uit de functiesjablonen van de artikelen ervan
 Takes the point out of the route	Haalt het punt uit de route
 Takes the rights of the role away, whatever other grants give	Ontneemt de rechten van de rol, ongeacht wat andere toekenningen geven
@@ -3834,13 +3834,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (vastgezet)
 {} (profile of the standard {})	{} (profiel van norm {})
 {} (project server, revision {})	{} (projectserver, revisie {})
+{} (retired)	{} (ingetrokken)
 {} (revision {})	{} (revisie {})
 {} (standard {})	{} (norm {})
 {} (subproject of {})	{} (deelproject van {})
 {} (template of the user)	{} (sjabloon van de gebruiker)
 {} ({} open)	{} ({} open)
 {} / {} mm  (column {})	{} / {} mm  (kolom {})
-{} PLC function texts updated	{} PLC-functieteksten bijgewerkt
 {} Vault items found for the project parts	{} Vault-items gevonden voor de projectartikelen
 {} Vault items found: review the changes in the integration window	{} Vault-items gevonden: beoordeel de wijzigingen in het integratievenster
 {} added	{} toegevoegd

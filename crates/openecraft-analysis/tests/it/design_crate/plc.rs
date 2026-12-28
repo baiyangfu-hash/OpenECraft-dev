@@ -43,6 +43,15 @@ fn readdressing_uses_the_card_start_byte() {
     assert_eq!(readdress(&mut prj, "-A2"), 0, "nothing left to change");
 }
 
+/// Takes over every change a list has for the project; how many points it changed.
+pub(crate) fn take_over(prj: &mut Project, list: &str) -> usize {
+    use openecraft_core::plc::lists::{apply, plan, read, Outcome};
+    let nl = Netlist::build(prj, true);
+    let chosen: Vec<_> = plan(prj, &nl, &read(list).unwrap(), Default::default(), None).entries.into_iter()
+        .filter_map(|e| match e.outcome { Outcome::Change { after, .. } => Some((e.key, after.map(Some))), _ => None }).collect();
+    apply(prj, &nl, None, &chosen).unwrap()
+}
+
 #[test]
 fn symbol_table_round_trip() {
     let mut prj = demo_project();
@@ -56,12 +65,14 @@ fn symbol_table_round_trip() {
     assert_eq!(names.len(), 5);
 
     let import = "\"Name\",\"Data Type\",\"Logical Address\",\"Comment\"\nX,Bool,%I0.1,Reset button\nY,Bool,%Q0.1,\n";
-    assert_eq!(import_symbol_table(&mut prj, import).unwrap(), 2);
+    assert_eq!(take_over(&mut prj, import), 2);
     let pts = points(&prj, &nl(&prj));
     let text = |a: &str| pts.iter().find(|p| p.address == a).unwrap().function_text.clone();
     assert_eq!(text("I0.1"), "Reset button");
-    assert_eq!(text("Q0.1"), "Y", "name when there is no comment");
-    assert!(import_symbol_table(&mut prj, "Name;Comment\nx;y\n").is_err());
+    let named = |a: &str| pts.iter().find(|p| p.address == a).unwrap().symbolic.clone();
+    assert_eq!([named("I0.1"), named("Q0.1")], ["X", "Y"]);
+    assert_eq!(text("Q0.1"), "Fault", "a blank comment takes no text away");
+    assert!(lists::read("Name;Comment\nx;y\n").is_err());
 }
 
 #[test]
@@ -76,7 +87,7 @@ fn iec_global_variables_per_address_space() {
     assert!(gvl.starts_with("(* PLC1 *)\nVAR_GLOBAL\n") && gvl.ends_with("END_VAR\n\n"), "{gvl}");
     // Exported comments carry the card; importing them gives the plain text again.
     let table = symbol_table(&prj, &nl(&prj));
-    assert_eq!(import_symbol_table(&mut prj, &table).unwrap(), 0);
+    assert_eq!(take_over(&mut prj, &table), 0);
 }
 
 #[test]

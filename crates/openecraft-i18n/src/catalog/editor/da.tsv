@@ -1350,7 +1350,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Hvor langt k
 How fast the time of the simulation runs: slower to watch relays and timers	Hvor hurtigt simuleringens tid går: langsommere for at iagttage relæer og tidsrelæer
 How often every label is written	Hvor ofte hver etiket skrives
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Hvordan fløjen åbner: hængsler i venstre eller højre kant (set inde fra rummet), ind i eller ud af rummet, eller skydes langs væggen
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hvordan lederen afsluttes i denne ende; som standard som valgt for tilslutningspunktet eller dets enhed, ellers efter layoutets indstilling for terminalrør
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hvor tykke rummets ydervægge er: åbningerne til dets vinduer er lige så dybe og skjuler en del af himlen
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hvordan ledninger springer over de ledninger, de krydser, hvordan T-forbindelser markeres, hvilken ende af en forbindelse der er dens kilde, og om flyttede elementer får deres forbindelser trukket på ny
 I/O points	I/O-punkter
@@ -1933,6 +1932,7 @@ No stations: add one or use the automatic configuration.	Ingen stationer: Tilfø
 No string yet: the modules are not connected.	Ingen streng endnu: modulerne er ikke forbundet.
 No subprojects were taken out of this project.	Der er ikke udtaget delprojekter fra dette projekt.
 No symbol found	Intet symbol fundet
+No symbol found. Change the search or switch a filter off.	Intet symbol fundet. Skift søgningen, eller slå et filter fra.
 No symbol that can be replaced is placed in the project.	Der er ikke placeret noget symbol i projektet, som kan erstattes.
 No terminal strips: place terminals in a schematic first.	Ingen klemrækker: Placer først klemmer i et diagram.
 No user symbols yet. Create one or copy a built-in symbol.	Endnu ingen brugersymboler. Opret et, eller kopiér et indbygget symbol.
@@ -2022,6 +2022,7 @@ Only frames no page uses can be deleted	Kun rammer, som ingen side bruger, kan s
 Only in the project	Kun i projektet
 Only informs	Kun til information
 Only messages of the current page	Kun meddelelser for den aktuelle side
+Only of the same function category	Kun af samme funktionskategori
 Only of this page	Kun fra denne side
 Only on pages of these types (none ticked: on all)	Kun på sider af disse typer (ingen markeret: på alle)
 Only parts whose function template provides the device's main function	Kun artikler, hvis funktionsskabelon leverer enhedens hovedfunktion
@@ -2580,6 +2581,7 @@ Restored; whether later changes are missing is not known	Gendannet; det vides ik
 Resulting: {} · {} · {} · {} m	Resultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultater fra en tidligere tilstand: projektet er ændret siden sidste kontrol
 Results of the project check	Resultater af projektkontrollen
+Retired: not offered for new placements	Udgået: tilbydes ikke til nye placeringer
 Retry connection	Prøv forbindelsen igen
 Return path	Returleder
 Reverse	Baglæns
@@ -3048,7 +3050,6 @@ Switches to this workspace with its panes at their default places	Skifter til de
 Switches, push buttons and room thermostats	Afbrydere, trykknapper og rumtermostater
 Symbol editor	Symboleditor
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symbolbibliotek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Importen af symboltabellen mislykkedes: {}
 Symbol to replace	Symbol, der erstattes
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboler og ledninger på denne side tegnes, men evalueres ikke (ingen enheder, forbindelser eller rapporter).
 Symbols placed next get this device tag (contacts are numbered on)	Symboler, der placeres som de næste, får denne enhedsmærkning (kontakter nummereres videre)
@@ -3083,7 +3084,6 @@ Take the panel layout from the open mounting layout	Tag tavlelayoutet fra den å
 Take the room out of the building; it stays where it stands	Tag rummet ud af bygningen; det bliver stående, hvor det står
 Taken into the drawing: drawn faded	Overtaget i tegningen: tegnes nedtonet
 Takes over the layers of a settings scheme, e.g. exported from another project	Overtager lagene fra et indstillingsskema, f.eks. eksporteret fra et andet projekt
-Takes the comments as function texts (matched by address)	Overtager kommentarerne som funktionstekster (tilknyttet via adressen)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Overtager tilslutningsbetegnelserne for alle funktioner i denne enhed fra funktionsskabelonerne for dens artikler
 Takes the point out of the route	Fjerner punktet fra vejen
 Takes the rights of the role away, whatever other grants give	Fratager rollens rettigheder, uanset hvad andre tildelinger giver
@@ -3834,13 +3834,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fastgjort)
 {} (profile of the standard {})	{} (profil i standarden {})
 {} (project server, revision {})	{} (projektserver, revision {})
+{} (retired)	{} (udgået)
 {} (revision {})	{} (revision {})
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (delprojekt af {})
 {} (template of the user)	{} (brugerens skabelon)
 {} ({} open)	{} ({} åbne)
 {} / {} mm  (column {})	{} / {} mm  (kolonne {})
-{} PLC function texts updated	{} PLC-funktionstekster opdateret
 {} Vault items found for the project parts	{} Vault-elementer fundet for projektartiklerne
 {} Vault items found: review the changes in the integration window	{} Vault-elementer fundet: gennemgå ændringerne i integrationsvinduet
 {} added	{} tilføjet

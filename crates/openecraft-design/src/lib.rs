@@ -2,7 +2,7 @@
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
 use openecraft_base::{charset, geom, issue, parallel, raster, table, units, wallscan, zip};
-use openecraft_model::{changes, devdesc, device_kinds, document, engine, frame, functions, graphics, model, parts, placements, properties, representation, schema, sections, settings, structure, subpages, symbols, symlib, tag_parts, text};
+use openecraft_model::{changes, devdesc, device_kinds, document, draw, engine, frame, functions, graphics, model, parts, placements, properties, representation, schema, sections, settings, structure, subpages, symbols, symlib, tag_parts, text};
 
 pub mod adoption;
 pub mod beyond;
@@ -17,12 +17,15 @@ pub mod conductors;
 pub mod conndef;
 pub mod core_rules;
 pub mod device_boxes;
+pub mod device_merge;
 pub mod device_schemes;
 pub mod drawn_jumpers;
 pub mod dxf_header;
 pub mod electrical;
 pub mod electrofluid;
+pub mod flow;
 pub mod fluid;
+pub mod function_texts;
 pub mod harness;
 pub mod index;
 pub mod installation;
@@ -35,6 +38,7 @@ pub mod loads;
 pub mod macro_boxes;
 pub mod macro_class;
 pub mod macros;
+pub mod part_macros;
 pub mod manufacturing;
 pub mod member_numbers;
 pub mod member_order;
@@ -42,6 +46,7 @@ pub mod netlist;
 pub mod ops;
 pub mod panel;
 pub mod placement_ops;
+pub mod placing;
 pub mod plc;
 pub mod plc_hw;
 pub mod plugs;

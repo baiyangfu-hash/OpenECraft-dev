@@ -176,6 +176,16 @@ como reserva). La comprobación notifica los pines colocados dos veces y más pi
 que tienen los artículos del conector; la exportación KBL nombra el artículo de carcasa
 de los conectores con todas las cavidades del artículo.
 
+**Conector complementario de otra identificación.** Se elige en *Conector complementario* en la ventana de conectores
+(*ninguno* lo desacopla) o con `couple_plugs`. El conector de un dispositivo lleva la identificación del dispositivo
+delante de la suya (`-A1-X1`) y se acopla igual con un conector como `-X5`. Cada pin muestra la identificación del
+complementario y el lugar del pin con el que se acopla (`-X5 /2.4`), un enlace en el editor y en el PDF. Un pin que la
+definición del complementario tiene y ninguna página muestra se nombra solo con la identificación; un pin sin pareja no
+muestra nada. En una fila de pines el primero nombra el complementario, como la identificación, y los demás
+muestran solo el lugar (`/2.4`). La
+visualización y el aspecto de la referencia siguen los ajustes de las demás referencias cruzadas. Los pines macho y
+hembra de una misma identificación no muestran ninguna.
+
 **Definición de un conector.** Un conector se puede definir antes de colocar un pin: escriba su identificador en
 *Nuevo conector* en la ventana de conectores (`define_plug`), o pulse *Definir* en un conector con pines colocados, que la
 definición recoge. La definición dice si es un conector, un acoplador o una base, y si sus pines son macho, hembra o
@@ -286,6 +296,15 @@ simbólico que cambió. La lista para TwinCAT 3 se probó con TwinCAT 3.1.4024: 
 Elemento existente* la toma sin cambios, y como es `qualified_only`, el programa nombra sus
 variables con el nombre de la lista, `GVL_IO.Start`. La simulación puede funcionar con el
 propio TwinCAT ([Un PLC externo](simulation.md#un-plc-externo)).
+
+*Importar tabla de símbolos…* toma una lista cambiada en la herramienta de PLC: un archivo
+CSV con encabezado o la tabla de símbolos de STEP 7 (SDF). Una vista previa muestra cada
+punto con sus valores antiguos y nuevos, para marcarlos uno a uno. Las filas encuentran sus
+puntos por la dirección y traen nombres y comentarios, o por el nombre y traen direcciones y
+comentarios, para todas las estaciones o una. Una celda vacía no cambia nada. Un punto que
+falta en la lista aparece como *No está en el archivo* y se queda; una fila sin punto, con una
+dirección que su punto no puede tener o que vale para varios puntos aparece con el motivo.
+Las filas marcadas son un solo paso para deshacer.
 
 ## Marcado
 

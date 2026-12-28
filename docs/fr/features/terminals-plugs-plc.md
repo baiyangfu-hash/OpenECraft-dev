@@ -180,6 +180,15 @@ signale les broches placées deux fois et plus de broches que les articles du co
 n'en ont ; l'export KBL nomme l'article de boîtier des connecteurs avec toutes les
 alvéoles de l'article.
 
+**Contre-connecteur d'un autre repère.** Choisissez-le sous *Contre-connecteur* dans la fenêtre des connecteurs (*aucun*
+le découple) ou avec `couple_plugs`. Le connecteur d'un appareil porte le repère de l'appareil devant le sien
+(`-A1-X1`) et s'accouple de la même façon à un connecteur tel que `-X5`. Chaque broche montre le repère du
+contre-connecteur et l'emplacement de la broche avec laquelle elle est accouplée (`-X5 /2.4`), un lien dans l'éditeur et
+dans le PDF. Une broche que la définition du contre-connecteur possède et qu'aucune page ne montre est nommée par le
+seul repère ; une broche sans partenaire ne montre rien. Dans une rangée de broches, la
+première nomme le contre-connecteur, comme le repère, et les autres montrent le seul emplacement (`/2.4`). L'affichage et l'aspect du renvoi suivent les réglages des autres références croisées. Les
+broches mâles et femelles d'un même repère n'en montrent pas.
+
 **Définition d'un connecteur.** Un connecteur peut être défini avant qu'une broche soit placée : saisissez son repère sous
 *Nouveau connecteur* dans la fenêtre des connecteurs (`define_plug`), ou appuyez sur *Définir* pour un connecteur qui a des
 broches placées, que la définition reprend. La définition dit s'il s'agit d'un connecteur, d'un prolongateur ou d'une
@@ -295,6 +304,16 @@ TwinCAT 3 a été essayée avec TwinCAT 3.1.4024 : *Ajouter › Élément exista
 quelle, et comme elle est `qualified_only`, le programme nomme ses variables avec le nom de la
 liste, `GVL_IO.Start`. La simulation peut tourner avec TwinCAT lui-même ([Un automate
 externe](simulation.md#un-automate-externe)).
+
+*Importer la table de symboles…* reprend une liste modifiée dans l'outil d'automate : un
+fichier CSV avec un en-tête ou la table de symboles de STEP 7 (SDF). Un aperçu montre chaque
+point avec ses anciennes et nouvelles valeurs, à cocher une par une. Les lignes trouvent
+leurs points par l'adresse et apportent les noms et les commentaires, ou par le nom et
+apportent les adresses et les commentaires, pour toutes les stations ou une seule. Une
+cellule vide ne change rien. Un point absent de la liste est indiqué *Absent du fichier* et
+reste ; une ligne sans point, avec une adresse que son point ne peut pas avoir ou qui
+convient à plusieurs points est indiquée avec la raison. Les lignes cochées forment une
+seule étape à annuler.
 
 ## Marquage
 
