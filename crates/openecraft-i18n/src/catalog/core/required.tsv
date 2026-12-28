@@ -2,6 +2,7 @@
 (any)	(beliebig)	(quelconque)	(cualquiera)
 (missing main function)	(Hauptfunktion fehlt)	(fonction principale manquante)	(falta la función principal)
 (no part)	(kein Artikel)	(pas d'article)	(sin pieza)
+(open)	(offen)	(ouvert)	(abierto)
 (part not in project – synchronize parts)	(Artikel nicht im Projekt – Artikel abgleichen)	(article absent du projet – synchroniser les articles)	(artículo no incluido en el proyecto: sincronizar artículos)
 // branch not to scale	// Abzweig nicht maßstäblich	// branche pas à l'échelle	// rama no a escala
 1 · First circuit: push buttons and lamps	1 · Erster Stromkreis: Taster und Leuchten	1 · Premier circuit : boutons-poussoirs et voyants	1 · Primer circuito: pulsadores y pilotos
@@ -511,6 +512,7 @@ Cables by part	Kabel nach Artikel	Câbles par article	Cables por artículo
 Cables by structure	Kabel nach Struktur	Câbles par structure	Cables por estructura
 Cables by type	Kabel nach Typ	Câbles par type	Cables por tipo
 Cables, harnesses and enclosures	Kabel, Kabelbäume und Gehäuse	Câbles, faisceaux et enveloppes	Cables, mazos y envolventes
+Calculated with these opened terminals closed: {}	Gerechnet mit diesen geöffneten Klemmen als geschlossen: {}	Calculé avec ces bornes ouvertes considérées fermées : {}	Calculado con estos bornes abiertos como cerrados: {}
 Calculation, IEC/TR 60890 (10.10.4.3)	Berechnung, IEC/TR 60890 (10.10.4.3)	Calcul, IEC/TR 60890 (10.10.4.3)	Cálculo, IEC/TR 60890 (10.10.4.3)
 Cam profile switch NC	Kurvenschalter Öffner	Interrupteur à profil de came NF	Interruptor de perfil de leva NC
 Cam profile switch NO	Kurvenschalter Schließer	Interrupteur à profil de came NO	Interruptor de perfil de leva NA
@@ -3238,6 +3240,7 @@ Terminal strips, plugs and PLC cards	Klemmenleisten, Stecker und SPS-Karten	Born
 Terminal with four connection points	Klemme mit vier Anschlusspunkten	Borne à quatre points de raccordement	Borna con cuatro puntos de conexión
 Terminal with four connection points, square (CH)	Klemme mit vier Anschlusspunkten, quadratisch (CH)	Borne à quatre points de raccordement, carrée (CH)	Borna con cuatro puntos de conexión, cuadrada (CH)
 Terminal {}	Klemme {}	Borne {}	Borne {}
+Terminal {} is open: its sides are separate nets; protection, cable sizing, loads and short circuit are calculated with it closed	Klemme {} ist offen: Ihre Seiten sind getrennte Netze; Schutz, Kabeldimensionierung, Lasten und Kurzschluss werden mit geschlossener Klemme gerechnet	La borne {} est ouverte : ses côtés sont des réseaux séparés ; protection, dimensionnement des câbles, charges et court-circuit sont calculés avec la borne fermée	El borne {} está abierto: sus lados son redes separadas; protección, dimensionado de cables, cargas y cortocircuito se calculan con el borne cerrado
 Terminal, square (CH)	Klemme, quadratisch (CH)	Borne, carrée (CH)	Borne, cuadrado (CH)
 Termination (from)	Abschluss (von)	Terminaison (de)	Terminación (desde)
 Termination (to)	Abschluss (nach)	Terminaison (à)	Terminación (hasta)
@@ -4969,6 +4972,7 @@ yellow	gelb	jaune	amarillo
 {}: symbol {} draws no main function; exchange the symbol first	{}: Symbol {} zeichnet keine Hauptfunktion; zuerst das Symbol tauschen	{} : le symbole {} ne dessine pas de fonction principale ; remplacez d'abord le symbole	{}: el símbolo {} no dibuja ninguna función principal; sustituya primero el símbolo
 {}: symbol {} has {} connection points, the symbol drawn has {}	{}: Symbol {} hat {} Anschlusspunkte, das gezeichnete Symbol hat {}	{} : le symbole {} a {} points de connexion, le symbole dessiné en a {}	{}: el símbolo {} tiene {} puntos de conexión, el símbolo dibujado tiene {}
 {}: symbol {} is no function of this device	{}: Symbol {} ist keine Funktion dieses Betriebsmittels	{} : le symbole {} n'est pas une fonction de cet appareil	{}: el símbolo {} no es una función de este dispositivo
+{}: terminal {} cannot be opened, its type is {}; disconnect, switching and fuse terminals can	{}: Klemme {} kann nicht geöffnet werden, ihr Typ ist {}; möglich ist es bei Trenn-, Schalt- und Sicherungsklemmen	{} : la borne {} ne peut pas être ouverte, son type est {} ; les bornes de sectionnement, de commutation et à fusible le peuvent	{}: el borne {} no se puede abrir, su tipo es {}; los de seccionamiento, conmutación y con fusible sí
 {}: terminal {} connects points of different potential types: {}	{}: Klemme {} verbindet Anschlüsse verschiedener Potentialarten: {}	{} : la borne {} relie des points de types de potentiel différents : {}	{}: el borne {} une puntos de tipos de potencial distintos: {}
 {}: terminal {} does not stand next to its block {}	{}: Klemme {} steht nicht neben ihrem Block {}	{} : la borne {} n'est pas à côté de son bloc {}	{}: el borne {} no está junto a su bloque {}
 {}: terminal {} does not take jumpers of kind {}	{}: Klemme {} nimmt keine Brücken der Art {} auf	{} : la borne {} n'accepte pas les ponts de type {}	{}: el borne {} no admite puentes del tipo {}

@@ -206,6 +206,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// drop on a save.
 /// A terminal strip can have entered accessories ([`StripData::accessories`], roadmap F08.4), which the builds before
 /// would drop on a save.
+/// A terminal can be drawn open ([`SymbolInst::opened`], roadmap F08.8), which the builds before would drop on a save.
 /// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
 /// which the builds before would drop on a save, as they would the wire type and the part of a potential, a connection
 /// class and the project default ([`potentials::WireDefaults`], roadmap F06.4), that the default passes on
@@ -1963,6 +1964,10 @@ pub struct SymbolInst {
     /// leaves the blocks as they are ([`terminal_blocks`], roadmap 2.21).
     #[serde(skip_serializing_if = "stored_default")]
     pub block: u64,
+    /// Terminals: drawn open, so that its sides are not connected. What
+    /// shows nets sees it open; the calculations reckon with it closed (roadmap F08.8, `netlist::as_drawn`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub opened: bool,
     /// The function template of its device's parts it was paired with: its place in the
     /// templates of the parts, from 1; 0 is none ([`crate::parts::pair_templates`], roadmap 2.22).
     #[serde(skip_serializing_if = "is_zero")]
@@ -2248,6 +2253,7 @@ impl Default for SymbolInst {
             level: None,
             sort_key: String::new(),
             block: 0,
+            opened: false,
             template: 0,
             props: Vec::new(),
             scheme: String::new(),

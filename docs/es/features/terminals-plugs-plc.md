@@ -77,7 +77,7 @@ carril de montaje ya están unidos; una línea entre dos de ellos figura por eso
 de conexiones como ese puente y no se cablea, corta ni marca, y una cadena de dispositivos
 no recibe un segundo cable hacia ellos; un conductor de cable sigue siendo un conductor. Un cable entre dos bornas de una misma regleta (un puente de cable, o una línea sin puente) se cablea: figura con su longitud en la lista de control del cableado, como unión dentro de la regleta que no se tiende por los canales. Comandos:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plano de bornes: cableado, barras, colores.** Junto a todos los dispositivos de su
 potencial, el plano de bornes nombra los dispositivos cableados directamente a cada
@@ -129,6 +129,13 @@ columna *Tipo*, el plano de bornes en *Tipo de borne* cuando el formulario de in
 `get_strip` como `type`. Si no se ha introducido ninguno, viene del símbolo (bornes PE, N, de seccionamiento y con fusible), si no de los datos técnicos
 `Terminal type` del artículo, y si no es un borne de paso. La comprobación de la regleta nombra también un borne cuyos puntos están unidos por dentro
 pero tienen tipos de potencial distintos (atributo `potential_type` de los puntos).
+
+**Bornes abiertos y cerrados** (ventana de regletas, *Abrir los bornes* / *Cerrar los bornes* para las filas marcadas; `set_terminals_open`): un borne de
+seccionamiento, de conmutación o con fusible puede estar abierto. Sus dos lados son entonces redes separadas: al resaltar un hilo, en los potenciales de la
+ventana de regletas, en los informes de potenciales, conexiones y conectores y en las definiciones de informe sobre redes, conexiones, bornes y puntos de PLC, y los
+números de hilo no lo atraviesan. El dibujo lo marca con una cruz, el plano de bornes con *(abierto)* tras el texto de función.
+**Los cálculos lo toman como cerrado**, como en servicio: protección, dimensionado de cables, cargas, cortocircuito, selectividad y los circuitos de
+la instalación. Sus informes nombran los bornes abiertos en una fila propia, y la comprobación del proyecto lista cada uno.
 
 **Dirección de PLC detrás de un borne o pin**: el plano de bornes y el plano de conectores tienen la columna *Dirección de PLC* con las direcciones de los puntos de PLC a los que lleva un borne o pin, también a través de otros bornes, puentes y conectores. La forma de tabla la muestra cuando el formulario de informe la nombra; las definiciones de informe sobre bornes y pines la tienen como `plc_address`. Los potenciales de alimentación no nombran ninguna dirección.
 
