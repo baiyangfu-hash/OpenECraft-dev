@@ -164,10 +164,10 @@ impl App {
         editor.share_graphics_card(&self.editor);
         let n = self.projects.add();
         self.parked.push(Parked { project: n, session, editor, review_ui: Default::default() });
-        self.with_project(n, |app| app.take_project(None, false, prj, file_name));
         if let Some(id) = self.shell.windows.open(&mut self.dock, Pane::Project(n)) {
             self.raise_window = Some(id);
         }
+        self.with_project(n, |app| app.take_project(None, false, prj, file_name));
     }
 
     /// The project, but `except`, whose session writes the project folder of the file
