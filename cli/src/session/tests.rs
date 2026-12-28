@@ -33,6 +33,40 @@ fn new_project_is_unsaved_until_written() {
     assert!(!other.unsaved());
 }
 
+/// The file of the project is replaced, never written over: a save stopped half way leaves it whole.
+#[test]
+fn a_project_file_is_replaced_whole_by_a_save() {
+    let dir = temp_dir("session-save-whole");
+    let mut s = session();
+    s.replace(Project::default(), None);
+    let (file, witness) = (dir.join("a.oec"), dir.join("witness"));
+    s.save(Some(file.to_str().unwrap())).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    // A second name of the old file shows what is written to it.
+    std::fs::hard_link(&file, &witness).unwrap();
+    s.edit("", |p| p.info.name = "Changed".into()).unwrap();
+    s.save(None).unwrap();
+    assert_eq!(std::fs::read(&witness).unwrap(), before);
+    assert!(std::fs::read_to_string(&file).unwrap().contains("Changed"));
+}
+
+#[test]
+fn an_open_tells_the_copies_of_content_a_stopped_save_left() {
+    let dir = temp_dir("session-copies");
+    let file = dir.join("a.oec");
+    let mut s = session();
+    s.replace(Project::default(), None);
+    s.save(Some(file.to_str().unwrap())).unwrap();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert!(s.take_warnings().is_empty());
+    std::fs::write(dir.join("a.oec.unsaved-copy-1"), "{}").unwrap();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert!(s.take_warnings().iter().any(|w| w.contains("a.oec.unsaved-copy-1")));
+    // A damaged file names it in its error.
+    std::fs::write(&file, "{").unwrap();
+    assert!(s.open(file.to_str().unwrap()).unwrap_err().contains("a.oec.unsaved-copy-1"));
+}
+
 #[test]
 fn split_projects_are_saved_in_place() {
     let dir = temp_dir("session-split");
@@ -874,11 +908,11 @@ fn a_failed_tool_keeps_the_undo_steps_of_a_project_with_a_value_that_is_no_numbe
     use crate::testing::run;
     use serde_json::json;
     let mut s = session();
-    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    // No command takes a value that is no number, an old project may hold one.
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.cables[0].length = f32::NAN;
+    s.replace(prj, None);
     run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
-    run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "x": 10.0, "y": 20.0, "z": 30.0 })).unwrap();
-    // A point that is no number: the project never equals itself again.
-    run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": "NX", "end": "NX", "points": "nan,0,0; 10,0,0" })).unwrap();
     assert!(s.project().unwrap() != s.project().unwrap() && s.can_undo());
     let steps = s.steps();
     let missing = temp_dir("session-nan-failed-tool").join("missing.oec");

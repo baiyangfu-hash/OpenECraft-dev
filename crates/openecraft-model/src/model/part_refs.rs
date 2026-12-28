@@ -34,7 +34,7 @@ pub fn settle<'a>(devices: &mut ByDevice<DeviceData>, parts: &dyn Fn(&str) -> Op
         .filter(|(_, d)| {
             let own_ids = d.parts.iter().fold(true, |ok, r| (r.id != 0 && seen.insert(r.id)) & ok);
             let main = d.parts.iter().filter(|r| r.role == PartRole::Main).count();
-            let lacks_main = main == 0 && d.parts.iter().any(|r| r.role == PartRole::Further && !r.total);
+            let lacks_main = main == 0 && d.parts.iter().any(may_be_main);
             !own_ids || main > 1 || lacks_main || d.parts.iter().any(|r| r.role == PartRole::Accessory && !held(&d.parts, r))
         })
         .map(|(tag, _)| tag.clone())
@@ -46,7 +46,7 @@ pub fn settle<'a>(devices: &mut ByDevice<DeviceData>, parts: &dyn Fn(&str) -> Op
             if r.id == 0 || !seen.insert(r.id) {
                 let id = new_id();
                 if r.id == 0 {
-                    r.role = role(parts(&r.number), r.total);
+                    r.role = role(parts(&r.number), r.total || !r.of_device());
                 } else {
                     renamed.insert(r.id, id);
                 }
@@ -67,12 +67,18 @@ pub fn settle<'a>(devices: &mut ByDevice<DeviceData>, parts: &dyn Fn(&str) -> Op
             }
         }
         if !main {
-            if let Some(r) = d.parts.iter_mut().find(|r| r.role == PartRole::Further && !r.total) {
+            if let Some(r) = d.parts.iter_mut().find(|r| may_be_main(r)) {
                 r.role = PartRole::Main;
             }
         }
         attach(&mut d.parts, parts);
     }
+}
+
+/// Whether a further part can be the main part: not one counted for the whole device, nor one on
+/// the pins of a plug.
+fn may_be_main(r: &PartRef) -> bool {
+    r.role == PartRole::Further && !r.total && r.of_device()
 }
 
 /// The role of a new row from its part data.
@@ -109,7 +115,8 @@ fn attach<'a>(rows: &mut [PartRef], parts: &dyn Fn(&str) -> Option<&'a Part>) {
     for i in loose {
         let r = &mut rows[i];
         let fits = |number: &str| {
-            parts(&r.number).is_some_and(|a| a.fits.iter().any(|f| f == number)) || parts(number).is_some_and(|p| p.accessories.contains(&r.number))
+            let listed = |p: &Part| p.accessories.iter().any(|n| *n == r.number || parts(n).is_some_and(|l| l.is_accessory_list() && l.components.iter().any(|c| c.number == r.number)));
+            parts(&r.number).is_some_and(|a| a.fits.iter().any(|f| f == number)) || parts(number).is_some_and(listed)
         };
         match holders.iter().find(|(_, n)| fits(n)).or(holders.first()) {
             Some((id, _)) => r.accessory_of = *id,

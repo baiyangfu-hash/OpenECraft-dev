@@ -9,6 +9,9 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::OnceLock;
 
+mod lists;
+pub use lists::*;
+
 /// The built-in catalog, built once (reports look up wiring material in it).
 pub fn catalog() -> &'static [Part] {
     static CATALOG: OnceLock<Vec<Part>> = OnceLock::new();
@@ -35,6 +38,8 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
         }
     };
     text(&mut old.description, &new.description);
+    old.descriptions.extend(new.descriptions.clone());
+    old.notes.extend(new.notes.clone());
     text(&mut old.tech_data, &new.tech_data);
     text(&mut old.picture, &new.picture);
     text(&mut old.eplan_macro, &new.eplan_macro);
@@ -56,6 +61,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     }
     if new.source_data.is_some() {
         old.source_data.clone_from(&new.source_data);
+    }
+    if new.is_accessory_list() {
+        old.accessory_list = new.accessory_list;
     }
     if !new.connection_points.is_empty() {
         old.connection_points.clone_from(&new.connection_points);
@@ -103,6 +111,11 @@ fn ensure_with(prj: &mut Project, db: &PartsDb, number: &str, seen: &mut Vec<Str
             p
         }
     };
+    // So do its accessory lists with their accessories (roadmap F13.4), also one the part got later.
+    let lists: Vec<String> = part.accessories.iter().filter(|n| lookup(prj, Some(db), n).is_some_and(Part::is_accessory_list)).cloned().collect();
+    for n in lists {
+        ensure_with(prj, db, &n, seen);
+    }
     // So do the parts of an assembly, nested ones too, also of a part already there (a part
     // met before ends a cycle).
     for c in &part.components {
@@ -112,6 +125,21 @@ fn ensure_with(prj: &mut Project, db: &PartsDb, number: &str, seen: &mut Vec<Str
     if part.inherits() {
         ensure_with(prj, db, &part.variant_of, seen);
     }
+    // The base and the variants chosen by rule come together, so that the rules can be followed
+    // where the database is not at hand (roadmap 4.4).
+    if has_rule(&part) {
+        ensure_with(prj, db, &part.variant_of, seen);
+    }
+    for v in db.summaries().iter().filter(|v| v.variant_of == number) {
+        if has_rule(db.whole(v)) {
+            ensure_with(prj, db, &v.number, seen);
+        }
+    }
+}
+
+/// Whether `part` is a variant chosen by rule (roadmap 4.4).
+fn has_rule(part: &Part) -> bool {
+    !part.variant_of.is_empty() && !part.variant_rule.trim().is_empty()
 }
 
 /// Adds `count` units of a part to a device; the part is copied from the database
@@ -119,9 +147,11 @@ fn ensure_with(prj: &mut Project, db: &PartsDb, number: &str, seen: &mut Vec<Str
 pub fn add_to_device(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, count: u32) {
     ensure_in_project(prj, db, number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
-    match dev.parts.iter_mut().find(|r| r.number == number && !r.total) {
+    match dev.parts.iter_mut().find(|r| r.number == number && !r.total && r.of_device()) {
         Some(r) => r.count += count,
-        None => dev.parts.push(PartRef { number: number.into(), count, total:false, ..Default::default() }),
+        None => {
+            dev.add_part(PartRef { number: number.into(), count, total:false, ..Default::default() });
+        }
     }
     // The new row gets its id and role now (roadmap 2.22).
     prj.settle_part_refs();
@@ -154,6 +184,7 @@ pub fn replace_part(prj: &mut Project, db: &PartsDb, tag: &str, old: &str, new: 
     if part.accessory && !find_part(prj, Some(db), old).is_some_and(|p| p.accessory) {
         return Err(openecraft_i18n::tr_fmt!("{} is an accessory: add it to a part of the device", new));
     }
+    refuse_list(&part)?;
     replace_rows(prj, db, tag, old, &part, |r| r.number == old, required);
     Ok(())
 }
@@ -170,6 +201,7 @@ pub fn replace_row(prj: &mut Project, db: &PartsDb, tag: &str, id: u64, new: &st
     if part.accessory && !find_part(prj, Some(db), &old).is_some_and(|p| p.accessory) {
         return Err(openecraft_i18n::tr_fmt!("{} is an accessory: add it to a part of the device", new));
     }
+    refuse_list(&part)?;
     replace_rows(prj, db, tag, &old, &part, |r| r.id == id, required);
     Ok(())
 }
@@ -192,7 +224,7 @@ fn replace_rows(prj: &mut Project, db: &PartsDb, tag: &str, old: &str, part: &Pa
                 (r.role, r.accessory_of) = (PartRole::Further, 0);
             }
         }
-        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total) {
+        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total && x.of_device() && r.of_device()) {
             Some(x) => {
                 x.count += r.count;
                 if r.id != 0 {
@@ -254,11 +286,21 @@ pub fn assign_placed_part(prj: &mut Project, db: &PartsDb, sym: &str, tag: &str,
     add_to_device(prj, db, tag, number, 1);
 }
 
-/// Assigns a picked part and retains the placed function's explicit selection.
+/// The row of device `tag` that is a part `number` of its own, no accessory of another.
+pub fn main_row(prj: &Project, tag: &str, number: &str) -> Option<u64> {
+    prj.devices.get(tag)?.parts.iter().find(|r| r.number == number && !r.total && r.role != PartRole::Accessory).map(|r| r.id)
+}
+
+/// Assigns a picked part and retains the placed function's explicit selection. A part the device did not
+/// have brings its required accessories, unless the project turned that off (roadmap F13.4).
 pub fn assign_placed_function_part(prj: &mut Project, db: &PartsDb, page: usize, id: u64, number: &str) -> bool {
     let Some(s) = prj.pages.get(page).filter(|p| p.is_editable()).and_then(|p| p.symbols.iter().find(|s| s.id == id && !s.tag.is_empty())) else { return false };
     let (key, tag) = (s.sym.clone(), s.tag.clone());
+    let had = main_row(prj, &tag, number).is_some();
     assign_placed_part(prj, db, &key, &tag, number);
+    if !had {
+        bring_required(prj, db, &tag, number);
+    }
     let s = prj.pages[page].symbols.iter_mut().find(|s| s.id == id).unwrap();
     s.values.insert("function.part_number".into(), number.into());
     true
@@ -269,6 +311,10 @@ pub fn assign_placed_function_part(prj: &mut Project, db: &PartsDb, page: usize,
 pub fn link_unassigned_plc_parts(prj: &mut Project, db: &PartsDb, only_tag: Option<&str>) {
     for (tag, number) in unassigned_plc_links(prj, db, only_tag) {
         add_to_device(prj, db, &tag, &number, 1);
+        // Only a card placed now gets its accessories, not those of a project that is opened.
+        if only_tag.is_some() {
+            bring_required(prj, db, &tag, &number);
+        }
     }
 }
 
@@ -367,12 +413,6 @@ pub fn group_choices<'a>(project_parts: &'a [Part], db: Option<&'a PartsDb>, gro
 /// Updates all project parts from the database. Returns the number of updated parts.
 pub fn sync_project_from_db(prj: &mut Project, db: &PartsDb) -> usize {
     let mut n = 0;
-    // Make sure every referenced part is present.
-    let refs: Vec<String> =
-        prj.devices.values().flat_map(|d| d.parts.iter().map(|r| r.number.clone())).collect();
-    for r in refs {
-        ensure_in_project(prj, db, &r);
-    }
     for p in prj.parts.iter_mut() {
         if let Some(src) = db.get(&p.number) {
             if p != src {
@@ -380,6 +420,12 @@ pub fn sync_project_from_db(prj: &mut Project, db: &PartsDb) -> usize {
                 n += 1;
             }
         }
+    }
+    // Make sure every referenced part is present, with what the updated parts refer to.
+    let refs: Vec<String> =
+        prj.devices.values().flat_map(|d| d.parts.iter().map(|r| r.number.clone())).collect();
+    for r in refs {
+        ensure_in_project(prj, db, &r);
     }
     n
 }
@@ -448,12 +494,12 @@ pub fn unused_and_shown(prj: &Project) -> (Vec<String>, Vec<String>) {
 }
 
 /// `used` with what its parts name (accessories, components of an assembly, the successor, the base
-/// of a variant), at any depth.
+/// of a variant, the variants of a base that are chosen by rule), at any depth.
 fn with_named(prj: &Project, mut used: std::collections::BTreeSet<String>) -> std::collections::BTreeSet<String> {
     let mut todo: Vec<&str> = prj.parts.iter().filter(|p| used.contains(&p.number)).map(|p| p.number.as_str()).collect();
     while let Some(n) = todo.pop() {
         for p in prj.parts.iter().filter(|p| p.number == n) {
-            let named = p.accessories.iter().map(String::as_str).chain(p.components.iter().map(|c| c.number.as_str())).chain((!p.successor.is_empty()).then_some(p.successor.as_str())).chain(p.inherits().then_some(p.variant_of.as_str()));
+            let named = p.accessories.iter().map(String::as_str).chain(p.components.iter().map(|c| c.number.as_str())).chain((!p.successor.is_empty()).then_some(p.successor.as_str())).chain((p.inherits() || has_rule(p)).then_some(p.variant_of.as_str())).chain(prj.parts.iter().filter(|v| v.variant_of == n && has_rule(v)).map(|v| v.number.as_str()));
             for m in named {
                 if used.insert(m.to_string()) {
                     todo.push(m);
@@ -492,6 +538,40 @@ pub fn part_in<'a>(parts: &'a [Part], number: &str) -> Option<Cow<'a, Part>> {
     parts.iter().find(|p| p.number == number).map(|p| variant::resolve(p, &find))
 }
 
+/// The currency the prices are put out in, in capitals; empty: each part in its own.
+pub fn currency(prj: &Project) -> String {
+    crate::settings::resolve(prj, crate::settings::PART_CURRENCY).0.trim().to_uppercase()
+}
+
+/// `part` as the project puts it out: its texts in the project's language and its price in the
+/// chosen currency (roadmap 4.4). For output only, never to be stored.
+pub fn shown<'a>(prj: &Project, part: Cow<'a, Part>) -> Cow<'a, Part> {
+    match part.shown(&prj.languages.source, &currency(prj)) {
+        Some(p) => Cow::Owned(p),
+        None => part,
+    }
+}
+
+/// [`find_part`] without a database, as the project puts it out ([`shown`]).
+pub fn shown_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>> {
+    find_part(prj, None, number).map(|p| shown(prj, p))
+}
+
+/// Whether a part from [`shown`] has no price in the currency chosen for the project.
+pub fn price_missing(prj: &Project, shown: &Part) -> bool {
+    shown.price <= 0.0 && !currency(prj).is_empty()
+}
+
+/// Part `number` of the project to write its texts or prices to: one that takes fields from a base gets
+/// them first, so that a value is not taken for its default (its currency would be the one of the base).
+pub fn part_to_edit<'a>(prj: &'a mut Project, number: &str) -> Option<&'a mut Part> {
+    let at = prj.parts.iter().position(|p| p.number == number)?;
+    if prj.parts[at].inherits() {
+        prj.parts[at] = project_part(prj, number)?.into_owned();
+    }
+    Some(&mut prj.parts[at])
+}
+
 /// Copies part `number` into the project as it is stored, a variant with its bases along the chain
 /// (roadmap 2.22), each from `find` where the project lacks it. A chain that comes back to a part
 /// met before ends there.
@@ -508,37 +588,19 @@ pub fn device_parts<'a>(prj: &'a Project, db: Option<&'a PartsDb>, tag: &str) ->
 /// other parts it fits.
 pub fn attached_to<'a>(prj: &'a Project, db: Option<&'a PartsDb>, tag: &str, number: &str) -> Option<Cow<'a, Part>> {
     let acc = find_part(prj, db, number)?;
-    device_parts(prj, db, tag).into_iter().find(|main| accessory::fits(&acc, main))
-}
-
-/// Accessories of a device's parts that can still be added: from the database, the
-/// project parts and the built-in catalog, each with the part it fits, in the order of
-/// the device's parts.
-pub fn accessory_choices(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<(Part, String)> {
-    let mains = device_parts(prj, db, tag);
-    // Of the database only the parts that fit a main part are read.
-    let fitting = db.into_iter().flat_map(|d| d.summaries().iter().filter(|s| mains.iter().any(|m| accessory::fits(s, m))).map(|s| d.whole(s)));
-    let pool = prj.parts.iter().chain(fitting).chain(catalog());
-    let pool: Vec<&Part> = pool.collect();
-    let mut out: Vec<(Part, String)> = Vec::new();
-    for main in &mains {
-        for acc in accessory::accessories_of(pool.iter().copied(), main) {
-            if !out.iter().any(|(p, _)| p.number == acc.number) && !mains.iter().any(|m| m.number == acc.number) {
-                out.push((acc.clone(), main.number.clone()));
-            }
-        }
-    }
-    out
+    device_parts(prj, db, tag).into_iter().find(|main| accessory_fits(prj, db, &acc, main))
 }
 
 /// Adds `count` units of accessory `number` to a device; it must fit one of the
-/// device's parts. Returns the part it is attached to.
+/// device's parts. Of an accessory list its accessories are added. Returns the part it is attached to.
 pub fn add_accessory(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, count: u32) -> Result<String, String> {
     if !prj.devices.contains_key(tag) {
         return Err(openecraft_i18n::tr_fmt!("Unknown device: {}", tag));
     }
-    if find_part(prj, Some(db), number).is_none() {
-        return Err(openecraft_i18n::tr_fmt!("Unknown part: {}", number));
+    let Some(part) = find_part(prj, Some(db), number) else { return Err(openecraft_i18n::tr_fmt!("Unknown part: {}", number)) };
+    if part.is_accessory_list() {
+        let list = part.into_owned();
+        return add_list(prj, db, tag, &list, count);
     }
     let main = match attached_to(prj, Some(db), tag, number) {
         Some(m) => m.number.clone(),
@@ -569,38 +631,6 @@ pub fn loose_accessories(prj: &Project) -> Vec<(String, String)> {
     out
 }
 
-/// The required accessories the parts of a device lack (roadmap 2.22): the row id of the part
-/// and the accessory's number, in the order of the rows. One is present when an accessory row
-/// of it accompanies that part.
-pub fn missing_required_accessories(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<(u64, String)> {
-    use openecraft_parts::PartRole;
-    let Some(device) = prj.devices.get(tag) else { return Vec::new() };
-    let mut out = Vec::new();
-    for r in device.parts.iter().filter(|r| r.role != PartRole::Accessory && !r.total) {
-        let Some(part) = find_part(prj, db, &r.number) else { continue };
-        for number in &part.required_accessories {
-            if !device.parts.iter().any(|a| a.role == PartRole::Accessory && a.number == *number && a.accessory_of == r.id) {
-                out.push((r.id, number.clone()));
-            }
-        }
-    }
-    out
-}
-
-/// Adds the required accessories the device lacks as accessory rows of their part, only those
-/// of the row `holder` when given; gives the numbers added.
-pub fn add_required_accessories(prj: &mut Project, db: &PartsDb, tag: &str, holder: Option<u64>) -> Vec<String> {
-    prj.settle_part_refs();
-    let missing: Vec<(u64, String)> = missing_required_accessories(prj, Some(db), tag).into_iter().filter(|(of, _)| holder.is_none_or(|h| h == *of)).collect();
-    for (of, number) in &missing {
-        ensure_in_project(prj, db, number);
-        let id = prj.new_id();
-        let row = PartRef { number: number.clone(), id, role: openecraft_parts::PartRole::Accessory, accessory_of: *of, ..Default::default() };
-        prj.devices.entry(tag.to_string()).or_default().parts.push(row);
-    }
-    missing.into_iter().map(|(_, number)| number).collect()
-}
-
 // ---------------------------------------------------------------------- devices
 
 /// Functions placed for a device: (kind, connection designations, symbol id).
@@ -614,7 +644,7 @@ type PlacedRow<'a> = (&'a str, FnKind, Vec<String>, u64, Option<usize>);
 fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usize]>)->Vec<PlacedRow<'a>> {
     let mut v=Vec::new();
     for pi in prj.device_pages(tag,on) {
-        for s in prj.pages[pi].symbols.iter().filter(|s|!s.is_placement() && tag.is_none_or(|tag|s.tag==tag)) {
+        for (_,s) in crate::model::lookup::tagged(prj,pi,tag).into_iter().filter(|(_,s)|!s.is_placement()) {
             if prj.symbol(&s.sym).is_some_and(|d|!d.plc_channels.is_empty()) {continue;}
             if let Some(k) = placed_kind(prj, &s.sym) {
                 v.push((s.tag.as_str(),k, s.pins.clone(), s.id, None));
@@ -634,11 +664,12 @@ fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usiz
     v
 }
 
-/// Functions available from the parts of a device (templates × count).
+/// Functions available from the parts of a device (templates × count); contacts on pins of a plug
+/// bring none.
 pub fn available_functions(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<FunctionTemplate> {
     let Some(dev) = prj.devices.get(tag) else { return Vec::new() };
     let mut v = Vec::new();
-    for r in &dev.parts {
+    for r in dev.parts.iter().filter(|r| r.of_device()) {
         // A variant fills the functions of its base (roadmap 2.22); the parts read stay those of
         // the project and the database, so the numbers of kept templates do not shift.
         if let Some(p) = lookup(prj, db, &r.number).map(|p| variant::resolve(p, &|n| stored_part(prj, db, n))) {
@@ -721,7 +752,7 @@ fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>, on: Option<&'a [us
     WALKS.with(|n| n.set(n.get() + 1));
     let mut at: HashMap<(&str, u64), SymbolPlace> = HashMap::new();
     for pi in prj.device_pages(only, on) {
-        for s in prj.pages[pi].symbols.iter().filter(|s| only.is_none_or(|t| s.tag == t) && !s.is_placement()) {
+        for (_, s) in crate::model::lookup::tagged(prj, pi, only).into_iter().filter(|(_, s)| !s.is_placement()) {
             // A PLC channel of a card counts its own connection points, not the card's.
             let points = kind_of_symbol(&s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
             at.entry((s.tag.as_str(), s.id)).or_insert((pi, s.pos.x, s.pos.y, points, s.template));
@@ -916,10 +947,16 @@ pub struct Selection {
     pub replaced: Vec<(u64, Vec<String>)>,
 }
 
-/// The main part of device `tag`: its first part that is not an accessory or counted in total.
+/// Whether the row can be the main part of its device: not an accessory, counted in total or on
+/// pins of a plug.
+fn is_main_row(prj: &Project, db: Option<&PartsDb>, r: &PartRef) -> bool {
+    !r.total && r.of_device() && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)
+}
+
+/// The main part of device `tag`: its first part that is not an accessory, counted in total or on pins.
 pub fn main_part<'a>(prj: &'a Project, db: Option<&PartsDb>, tag: &str) -> Option<&'a str> {
     let refs = prj.devices.get(tag)?.parts.as_slice();
-    refs.iter().find(|r| !r.total && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)).map(|r| r.number.as_str())
+    refs.iter().find(|r| is_main_row(prj, db, r)).map(|r| r.number.as_str())
 }
 
 /// Device selection: makes `number` the main part of device `tag` (in place of its first
@@ -931,11 +968,12 @@ pub fn select_part(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, req
     if part.accessory {
         return Err(openecraft_i18n::tr_fmt!("{} is an accessory: add it to a part of the device", number));
     }
+    refuse_list(&part)?;
     ensure_in_project(prj, db, number);
     // Accessories of the device, wherever their part data is (project, database, catalog).
     let refs = prj.devices.get(tag).map(|d| d.parts.as_slice()).unwrap_or_default();
-    let main = refs.iter().position(|r| !r.total && !find_part(prj, Some(db), &r.number).is_some_and(|p| p.accessory));
-    let again = refs.iter().position(|r| !r.total && r.number == number);
+    let main = refs.iter().position(|r| is_main_row(prj, Some(db), r));
+    let again = refs.iter().position(|r| !r.total && r.of_device() && r.number == number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
     // The replaced part keeps its place and quantity; a part assigned already is not
     // assigned twice.
