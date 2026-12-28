@@ -84,7 +84,7 @@ pub struct Guest {
 /// What the sender asks of the host, and while the host is of this program what keeps it awaited.
 enum Job {
     /// A transaction to send, by id.
-    Txn(u64, Txn, Option<Awaited>),
+    Txn(u64, Box<Txn>, Option<Awaited>),
     Fold(Option<Awaited>),
 }
 
@@ -193,7 +193,7 @@ impl Guest {
         let in_process = (super::PROGRAM.get() == Some(&client.host.pid)).then(|| client.awaited_name());
         let stop = Arc::new(AtomicBool::new(false));
         for (id, txn) in resend {
-            _ = jobs.send(Job::Txn(id, txn, in_process.as_deref().map(Awaited::new)));
+            _ = jobs.send(Job::Txn(id, Box::new(txn), in_process.as_deref().map(Awaited::new)));
         }
         let link = Link { client: client.clone(), manifest: manifest.to_path_buf(), tell, wake, told: Arc::default() };
         let (sending, stopped) = (link.clone(), Arc::clone(&stop));
@@ -221,7 +221,7 @@ impl Guest {
     /// Sends the transaction `id` to the host after those sent before.
     pub fn send(&self, id: u64, txn: Txn) {
         if let Some(jobs) = &self.jobs {
-            _ = jobs.send(Job::Txn(id, txn, self.in_process.as_deref().map(Awaited::new)));
+            _ = jobs.send(Job::Txn(id, Box::new(txn), self.in_process.as_deref().map(Awaited::new)));
         }
     }
 
