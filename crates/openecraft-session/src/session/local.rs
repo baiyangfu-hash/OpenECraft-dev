@@ -701,7 +701,7 @@ impl Session {
     }
 
     /// The guest `joined` stays one without a host: it asks again later.
-    pub(super) fn wait_for_host(&mut self, mut joined: Joined) {
+    pub(super) fn stay_without_host(&mut self, mut joined: Joined) {
         self.journal = None;
         joined.waiting.push(Event::Gone(String::new()));
         self.guest = Some(joined);
@@ -713,7 +713,7 @@ impl Session {
         let Some(dir) = manifest.parent().map(Path::to_path_buf) else { return };
         let fs = openecraft_core::fsys::Native;
         if local::Client::join_to_read(&fs, &dir).is_err() && tries == 1 {
-            return self.wait_for_host(joined);
+            return self.stay_without_host(joined);
         }
         let after = joined.after.max(joined.own);
         self.confirm_folded(&dir, &mut joined.unconfirmed, after);
@@ -724,7 +724,7 @@ impl Session {
                 self.guest = Some(*next);
                 return;
             }
-            Found::Silent => return self.wait_for_host(joined),
+            Found::Silent => return self.stay_without_host(joined),
             Found::Unhosted => return self.unhosted_after(joined.seen),
             Found::Host | Found::Alone => {}
         }

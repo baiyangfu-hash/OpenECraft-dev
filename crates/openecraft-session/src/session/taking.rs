@@ -210,7 +210,7 @@ impl Session {
     pub(super) fn take_over_beside(&mut self, mut joined: Joined) -> bool {
         joined.settle();
         let Some(taken) = self.take_step(!joined.unconfirmed.is_empty()) else {
-            self.wait_for_host(joined);
+            self.stay_without_host(joined);
             return false;
         };
         self.guest_taken(joined, taken);
@@ -222,7 +222,7 @@ impl Session {
         let left = Left::of(&joined);
         if !taken.is_some_and(|taken| self.put_taken(left, taken)) {
             self.retake_at = Some((self.clock)().saturating_add(RETAKE));
-            return self.wait_for_host(joined);
+            return self.stay_without_host(joined);
         }
         if self.guest.is_none() && self.unhosted.is_none() {
             self.replay_notes.push(openecraft_i18n::tr("The program that had the project open closed: this window writes the project folder now").to_string());
@@ -340,7 +340,7 @@ impl Session {
         joined.settle();
         match self.taken_of(taking) {
             Some(taken) => self.guest_taken(joined, taken),
-            None => self.wait_for_host(joined),
+            None => self.stay_without_host(joined),
         }
     }
 
