@@ -68,11 +68,27 @@ pub(super) fn text_with_odd(prj: &Project, json: &str) -> Option<String> {
     (crate::finite::all_not_finite(&back).len() == odd.len()).then_some(text)
 }
 
-/// The numbers beside the pages and the parts that are not finite, by their places: calculations take them.
+/// The numbers that are not finite and that calculations take, by their places: everywhere but in what is only drawn, the
+/// pictures of parts and the copies the revisions hold. Of the pages the scale, the symbols and the wires.
 pub fn calculated_with(prj: &Project) -> Vec<String> {
-    use crate::finite::all_not_finite;
-    let fields = [("electrical", all_not_finite(&prj.electrical)), ("cables", all_not_finite(&prj.cables)), ("harnesses", all_not_finite(&prj.harnesses)), ("field", all_not_finite(&prj.field)), ("layout", all_not_finite(&prj.layout))];
-    let paths: Vec<String> = fields.into_iter().flat_map(|(field, paths)| paths.into_iter().map(move |path| if path.starts_with('[') { format!("{field}{path}") } else { format!("{field}.{path}") })).collect();
+    use crate::finite::all_not_finite_beside;
+    let sound = |p: &crate::geom::P| p.x.is_finite() && p.y.is_finite();
+    let mut paths = all_not_finite_beside(prj, &["pages", "revisions", "model_2d", "model_3d"]);
+    for (i, pg) in prj.pages.iter().enumerate() {
+        let mut odd = |found: bool, path: String| {
+            if found {
+                paths.push(format!("pages[{i}].{path}"));
+            }
+        };
+        odd(!pg.scale.is_finite(), "scale".into());
+        for (k, s) in pg.symbols.iter().enumerate() {
+            odd(!sound(&s.pos), format!("symbols[{k}].pos"));
+        }
+        for (k, w) in pg.wires.iter().enumerate() {
+            odd(!sound(&w.a) || !sound(&w.b) || w.bend.iter().flatten().any(|p| !sound(p)), format!("wires[{k}]"));
+            odd(!w.length.is_finite(), format!("wires[{k}].length"));
+        }
+    }
     if paths.is_empty() {
         return paths;
     }

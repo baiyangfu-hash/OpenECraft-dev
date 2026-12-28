@@ -131,11 +131,23 @@ fn a_text_for_the_program_itself_keeps_a_number_no_file_can_hold() {
 }
 
 #[test]
-fn numbers_calculations_take_are_found_beside_the_pages() {
+fn numbers_calculations_take_are_found_wherever_they_stand() {
     let mut prj = project();
-    prj.pages[0].symbols[0].pos.x = f32::NAN;
-    assert!(calculated_with(&prj).is_empty());
+    // Only drawn, or a copy.
+    let line = openecraft_parts::Prim2d::Line { a: [0.0; 2], b: [f32::NAN; 2] };
+    prj.parts[0].model_2d = Some(openecraft_parts::Shared::new(openecraft_parts::Model2d { prims: vec![line], ..Default::default() }));
+    prj.pages[0].texts.push(crate::model::TextItem { angle: f32::NAN, ..Default::default() });
+    assert_eq!(calculated_with(&prj), Vec::<String>::new());
     prj.cables[0].length = f32::INFINITY;
     prj.electrical.supply.voltage = f32::NAN;
-    assert_eq!(calculated_with(&prj), ["electrical.supply.voltage", "cables[0].length (-W1)"]);
+    prj.parts[0].width = f32::INFINITY;
+    prj.parts[0].mounting_data.power_loss = f32::NAN;
+    prj.pages[0].scale = f32::INFINITY;
+    prj.pages[0].symbols[0].pos.x = f32::NAN;
+    prj.pages[0].wires.push(crate::model::Wire { id: 11, length: f32::NAN, bend: Some([crate::geom::p(f32::NAN, 0.0); 2]), ..Default::default() });
+    let found = calculated_with(&prj);
+    for place in ["cables[0].length (-W1)", "electrical.supply.voltage", "parts[0].width (P-1)", "parts[0].mounting_data.power_loss (P-1)", "pages[0].scale (2)", "pages[0].symbols[0].pos (2, -K1)", "pages[0].wires[0] (2, 11)", "pages[0].wires[0].length (2, 11)"] {
+        assert!(found.iter().any(|f| f == place), "{place}: {found:?}");
+    }
+    assert_eq!(found.len(), 8, "{found:?}");
 }

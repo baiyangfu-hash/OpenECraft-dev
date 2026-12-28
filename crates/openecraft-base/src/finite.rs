@@ -6,14 +6,21 @@ use std::fmt::{self, Display, Write};
 
 /// The path of the first number in `value` that is not finite (`pages[1].symbols[0].pos.x`), as the fields are written.
 pub fn first_not_finite<T: Serialize + ?Sized>(value: &T) -> Option<String> {
-    let mut look = Look { path: Vec::new(), found: Vec::new(), all: false };
+    let mut look = Look { path: Vec::new(), found: Vec::new(), all: false, skip: &[] };
     _ = value.serialize(&mut look);
     look.found.pop()
 }
 
 /// The paths of all numbers in `value` that are not finite.
 pub fn all_not_finite<T: Serialize + ?Sized>(value: &T) -> Vec<String> {
-    let mut look = Look { path: Vec::new(), found: Vec::new(), all: true };
+    let mut look = Look { path: Vec::new(), found: Vec::new(), all: true, skip: &[] };
+    _ = value.serialize(&mut look);
+    look.found
+}
+
+/// [`all_not_finite`] without looking into the fields named `skip`, at whatever depth they stand.
+pub fn all_not_finite_beside<T: Serialize + ?Sized>(value: &T, skip: &'static [&'static str]) -> Vec<String> {
+    let mut look = Look { path: Vec::new(), found: Vec::new(), all: true, skip };
     _ = value.serialize(&mut look);
     look.found
 }
@@ -50,6 +57,8 @@ struct Look {
     path: Vec<Step>,
     found: Vec<String>,
     all: bool,
+    /// Names of fields it does not look into.
+    skip: &'static [&'static str],
 }
 
 impl Look {
@@ -75,6 +84,14 @@ impl Look {
     }
 
     fn at<T: Serialize + ?Sized>(&mut self, step: Step, value: &T) -> Result<(), Stop> {
+        let name = match &step {
+            Step::Field(name) => name,
+            Step::Key(name) => name.as_str(),
+            Step::Index(_) => "",
+        };
+        if self.skip.contains(&name) {
+            return Ok(());
+        }
         self.path.push(step);
         value.serialize(&mut *self)?;
         self.path.pop();

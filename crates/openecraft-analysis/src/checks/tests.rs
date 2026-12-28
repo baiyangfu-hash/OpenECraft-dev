@@ -2060,7 +2060,7 @@ fn a_number_too_large_in_a_file_never_passes_a_check() {
         if !(check.run)(&read, &openecraft_core::analysis::Analysis::build(&read)).unwrap().is_empty() {
             told += 1;
         } else {
-            assert!([".parts.model_", ".symbols.", ".forms.", ".pages."].iter().any(|of| field.starts_with(of)), "{field} passes in silence");
+            assert!(field.starts_with(".parts.model_"), "{field} passes in silence");
             drawn += 1;
         }
     }
