@@ -1601,6 +1601,7 @@ fn paste_strip(prj: &mut Project, tag: &str, data: &StripData, ids: impl Fn(u64)
         strip.spares = data.spares;
         strip.manual_accessories = data.manual_accessories;
         strip.external_below = data.external_below;
+        strip.left_out.clone_from(&data.left_out);
     }
     // Those beside a pasted terminal come with it, those of no terminal only with a new strip.
     let accessories = crate::model::strip_accessories::remapped(&data.accessories, &ids);

@@ -1095,3 +1095,20 @@ fn a_row_of_a_deleted_object_and_a_new_terminal_are_no_new_objects() {
     assert_eq!(done, Imported::default());
     assert_eq!(prj.to_json(), before);
 }
+
+/// Roadmap 4.4: the table shows and writes the language and the currency of the project.
+#[test]
+fn the_parts_table_has_the_language_and_the_currency_of_the_project() {
+    use crate::parts::Part;
+    let mut prj = Project::default();
+    prj.parts.push(Part { number: "A".into(), description: "Contactor".into(), descriptions: [("de".to_string(), "Schütz".to_string())].into(), price: 5.0, ..Default::default() });
+    prj.languages.source = "de".into();
+    prj.info.properties.insert(crate::settings::PART_CURRENCY.into(), "CHF".into());
+    let cells = |prj: &Project| table(prj, TableKind::Parts).into_iter().find(|r| r.key == "A").unwrap().cells;
+    assert_eq!((cells(&prj)[1].as_str(), cells(&prj)[5].as_str()), ("Schütz", ""), "no price in the currency");
+    let (_, open) = nets(&prj);
+    assert!(set_cell(&mut prj, &open, TableKind::Parts, "A", 1, "Leistungsschütz", &ViewUnits::new()).unwrap());
+    assert!(set_cell(&mut prj, &open, TableKind::Parts, "A", 5, "6.5", &ViewUnits::new()).unwrap());
+    assert_eq!((cells(&prj)[1].as_str(), cells(&prj)[5].as_str()), ("Leistungsschütz", "6.5"));
+    assert_eq!((prj.parts[0].description.as_str(), prj.parts[0].price), ("Contactor", 5.0));
+}

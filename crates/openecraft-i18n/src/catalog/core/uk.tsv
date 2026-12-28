@@ -464,6 +464,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Переріз {} вит
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Перехрестя на сторінці {} не відповідає своїм проводам: потрібен провід у всіх чотирьох напрямках і жодної точки підключення там
 Cubic metre per hour	Кубічний метр за годину
 Cubic metre per second	Кубічний метр за секунду
+Currency of the part prices	Валюта цін виробів
 Current capacity (A)	Допустимий струм (A)
 Current consumption	Споживаний струм
 Current of the mains and delta contactor	Струм мережевого контактора та контактора трикутника
@@ -1098,7 +1099,6 @@ Left door leaf	Ліва стулка дверей
 Left door leaf (front view)	Ліва стулка дверей (фронтальний вигляд)
 Left side panel	Ліва бічна стінка
 Legend plate text	Текст таблички
-Length (m)	Довжина (м)
 Length (mm)	Довжина (мм)
 Length known (not calculated)	Довжина відома (не розрахована)
 Letter codes of the device tags	Літерні коди позначень пристроїв

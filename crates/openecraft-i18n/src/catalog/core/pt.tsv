@@ -465,6 +465,7 @@ Cross-section {} carries {} A, less than the {} A of {}	A seção transversal {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	O cruzamento na página {} não corresponde aos seus fios: precisa de um fio nas quatro direções e nenhum ponto de conexão ali
 Cubic metre per hour	Metro cúbico por hora
 Cubic metre per second	Metro cúbico por segundo
+Currency of the part prices	Moeda dos preços dos artigos
 Current capacity (A)	Capacidade de corrente (A)
 Current consumption	Consumo de corrente
 Current of the mains and delta contactor	Corrente do contator de rede e de triângulo
@@ -1101,7 +1102,6 @@ Left door leaf (front view)	Folha esquerda da porta (vista frontal)
 Left out, as they are links to a folder, to nothing or to a file that is not the project's: {}	Deixados de fora, por serem links para uma pasta, para nada ou para um arquivo que não é do projeto: {}
 Left side panel	Painel lateral esquerdo
 Legend plate text	Texto da placa de identificação
-Length (m)	Comprimento (m)
 Length (mm)	Comprimento (mm)
 Length known (not calculated)	Comprimento conhecido (não calculado)
 Letter codes of the device tags	Códigos de letras dos identificadores de dispositivo
