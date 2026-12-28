@@ -4368,6 +4368,20 @@ fn a_conductor_runs_through_a_current_transformer_in_one_piece() {
 /// F06.10: wires end at a splice and are connections of their own of one potential; a pair of its points a conductor runs
 /// through uncut is one connection, and the branch still ends at it.
 #[test]
+fn the_points_of_a_busbar_placed_one_after_another_need_no_designations() {
+    let mut s = new_session();
+    let mut place = |x: i32, y: i32, symbol: &str| run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": x, "y": y, "tag": "-W9" })).unwrap()["id"].as_u64().unwrap();
+    let points = [place(60, 60, "busbar_point"), place(100, 60, "busbar_point"), place(140, 60, "busbar_point_2")];
+    let prj = s.project().unwrap();
+    let nl = openecraft_core::netlist::Netlist::build(prj, true);
+    let nets = [(points[0], 0), (points[1], 0), (points[2], 0), (points[2], 1)].map(|p| nl.pin_net[&p]);
+    assert!(nets.iter().all(|n| *n == nets[0]), "one conductor");
+    let an = openecraft_analysis::builtin_analysis(prj);
+    let found: Vec<String> = openecraft_analysis::checks::builtin().iter().find(|c| c.name == "devices").map(|c| (c.run)(prj, &an).unwrap()).unwrap().iter().map(|i| i.message()).filter(|m| m.contains("-W9") && !m.starts_with("Open connection point")).collect();
+    assert!(found.is_empty(), "{found:?}");
+}
+
+#[test]
 fn a_splice_ends_wires_or_lets_a_conductor_through() {
     let mut s = new_session();
     let mut place = |symbol: &str, x: i32, y: i32, tag: &str| run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": x, "y": y, "tag": tag })).unwrap()["id"].as_u64().unwrap();
