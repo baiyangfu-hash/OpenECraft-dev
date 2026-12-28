@@ -403,6 +403,7 @@ Contactor coil KM (GOST)	Bobină de contactor KM (GOST)
 Contactor main contacts KM (GB)	Contacte principale de contactor KM (GB)
 Contactor main contacts KM (GOST)	Contacte principale de contactor KM (GOST)
 Contactor main contacts MC (JIS)	Contacte principale de contactor MC (JIS)
+Contacts	Contacte
 Contacts of relays, contactors and timers	Contacte de relee, contactoare și relee de timp
 Contents	Conținut
 Continued on the next page	Continuare pe pagina următoare
@@ -743,6 +744,7 @@ File name written into the file header	Numele fișierului scris în antetul fiș
 Fill level (%)	Grad de umplere (%)
 Filled area	Zonă umplută
 Filter fan with outlet filter	Ventilator cu filtru și filtru de evacuare
+Filter pins…	Filtrează pinii…
 Filter rating	Finețe de filtrare
 Fire barriers and protection against thermal effects	Bariere antifoc și protecție împotriva efectelor termice
 Firmware version	Versiune firmware
@@ -789,7 +791,6 @@ Format (placeholders)	Format (substituenți)
 Forms documentation	Documentația formularelor
 Foundation earth electrode	Priză de pământ de fundație
 Frame size	Mărime constructivă
-Free	Liber
 Free air (mm)	Pozare liberă (mm)
 Free run	Pozare liberă
 FreeCAD panel layout (macro, .FCStd)	Amplasare în tablou pentru FreeCAD (macro, .FCStd)
@@ -901,6 +902,7 @@ Heating element three-phase	Element de încălzire trifazat
 Heating, ventilation and air conditioning	Încălzire, ventilație și climatizare
 Height of the room	Înălțimea încăperii
 Hertz	Hertz
+Hexagon	Hexagon
 Hide the axis triad of the 3D view	Ascunde triedrul axelor din vizualizarea 3D
 High-risk task area	Zonă de lucru cu risc ridicat
 Higher-level product (-)	Produs de nivel superior (-)
@@ -940,6 +942,7 @@ Hour meter	Contor de ore de funcționare
 House connection box	Cutie de branșament
 Housing colour	Culoarea carcasei
 Housing material	Materialul carcasei
+Housing part	Articolul carcasei
 Hydraulic motor	Motor hidraulic
 Hydraulic oil	Ulei hidraulic
 Hydraulic power unit	Agregat hidraulic
@@ -1439,6 +1442,7 @@ Numbers (1, 2, 3)	Numere (1, 2, 3)
 OK, Not OK or Not applicable	OK, Neconform sau Nu se aplică
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Obiectele se copiază doar pe o pagină de schemă, de prezentare generală sau grafică; pagina {} nu este niciuna dintre acestea
 Observer {}	Observator {}
+Octagon	Octogon
 Office	Birou
 Ohm	Ohm
 Ohmmeter	Ohmmetru
@@ -1632,8 +1636,10 @@ Pilot lamp PL (JIS)	Lampă de semnalizare PL (JIS)
 Pilot light (NFPA)	Lampă de semnalizare (NFPA)
 Pilot line	Conductă de pilotare
 Pin connection diagram	Schemă de conectare a pinilor
+Pin side	Partea pinului
 Pin side (male)	Partea pinilor (tată)
 Pin terminal	Papuc pin
+Pin {} of plug {} has only the other side	Pinul {} al conectorului {} are doar cealaltă parte
 Pins	Pini
 Pipe	Conductă
 Piston diameter	Diametrul pistonului
@@ -1659,6 +1665,7 @@ Plug overview	Prezentare conectoare
 Plug pin and socket	Pin de conector și mufă
 Plug pin {}	Pin de conector {}
 Plug pins	Pini de conector
+Plug sides	Părțile conectorilor
 Plug tag, e.g. -X10 (default: all plugs)	Identificatorul conectorului, de ex. -X10 (implicit: toți conectorii)
 Plug, socket outlet	Conector, priză
 Plug-in jumper	Punte de inserție
@@ -1952,9 +1959,9 @@ Rule checks	Verificări ale regulilor
 Rule set verification	Verificare conform seturilor de reguli
 Rule sets	Seturi de reguli
 Rule {}: no macro {}	Regula {}: niciun macro {}
+Rule {}: the macro {} does not hold a whole page	Regula {}: macro-ul {} nu conține o pagină întreagă
 Rule {}: {}	Regula {}: {}
 Rule {}: {} has no variant {}	Regula {}: {} nu are varianta {}
-Rule {}: {} is no page macro	Regula {}: {} nu este un macro de pagină
 Run-up time	Timp de pornire
 SELV, PELV, Electrical separation or none	SELV, PELV, Separare electrică sau niciuna
 SVG image (one page)	Imagine SVG (o pagină)
@@ -2027,6 +2034,7 @@ Semiconductor contactor 3-pole	Contactor semiconductor tripolar
 Sending stopped and the master library was changed: {} cannot be written ({})	Trimiterea s-a oprit și biblioteca principală a fost modificată: {} nu poate fi scris ({})
 Sensing distance	Distanță de detecție
 Sensing principle	Principiu de detecție
+Sensor	Senzor
 Sensor and measurement	Senzori și măsurare
 Sensor, measuring transducer	Senzor, traductor de măsură
 Sensors	Senzori
@@ -2106,6 +2114,7 @@ Socket outlet	Priză
 Socket outlet three-phase	Priză trifazată
 Socket outlet, 1 to 4 outlets	Priză, 1 până la 4 posturi
 Socket outlets and power	Prize și forță
+Socket side	Partea mufei
 Socket side (female)	Partea mufelor (mamă)
 Soft starter	Demaror progresiv
 Solar charge controller	Regulator de încărcare solară
@@ -2969,6 +2978,7 @@ yellow	galben
 {} was changed by another program since it was read: open it again and repeat the changes	{} a fost modificat de alt program de la citire: deschideți-l din nou și repetați modificările
 {} was not applied: {}	{} nu a fost aplicat: {}
 {} was not sent: the master library has another state of it now	{} nu a fost trimis: biblioteca principală are acum altă stare a sa
+{} wires	{} conductoare
 {} wiring marks belong to wires that no longer exist	{} marcaje de cablare aparțin unor conductoare care nu mai există
 {} without device tag on page {}	{} fără identificator de dispozitiv pe pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nu poate fi pozat prin punctul său de trecere {}: nicio cale care păstrează jumătate din grosime liberă de tot și se curbează cu raza de {} mm. Este pozat fără punctele de trecere; mutați punctul de trecere.

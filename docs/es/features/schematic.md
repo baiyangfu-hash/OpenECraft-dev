@@ -186,6 +186,15 @@ códigos de letras se escriben en el formato de archivo 3. Las plantillas empiez
 una línea de fabricación, un sistema de suministro eléctrico o un edificio con
 identificadores de ejemplo.
 
+**Estructura para otro proyecto.** *Gestión de identificadores de estructura › Guardar como plantilla…* escribe
+la estructura en un archivo: aspectos, prefijos y separadores, los esquemas de los
+identificadores de los equipos, letras de identificación, identificadores, códigos de los tipos de
+documento y áreas de trabajo. *Cargar plantilla…* la toma en otro proyecto en un solo paso
+que deshacer revierte: las páginas y los equipos que dependen de ella cambian de nombre, los
+identificadores que ya existen conservan su descripción y lo que el archivo no fija se
+queda. El archivo se rechaza, nombrándolos, si dos páginas o dos equipos recibieran el
+mismo nombre. Línea de comandos: `export_structure_template`, `apply_structure_template`.
+
 **Códigos de letras.** *Gestión de identificadores de estructura › Códigos de letras*
 elige cómo se escriben las letras de los identificadores de dispositivo: IEC
 81346-2:2009 con una letra (`-K1` relé, `-Q1` contactor) o dos letras (`-KF1`, `-QA1`),
@@ -354,7 +363,9 @@ cruzadas a la izquierda, disponen los contactos en vertical uno junto a otro, su
 referencias de los contactos que abren, reducen los textos, ocultan la primera o la segunda
 designación y omiten los contactos no colocados. *Referencia cruzada propia* escribe el lugar
 del propio símbolo encima de la imagen; los números y los tipos de los dos primeros artículos del
-dispositivo pueden estar encima o debajo, y la imagen les hace sitio. *Imagen de contactos con ajustes propios* en
+dispositivo pueden estar encima o debajo, y la imagen les hace sitio. La imagen puede girarse 90, 180 o 270 grados; sus textos siguen siendo
+legibles desde abajo o desde la derecha. Una cruz o una tabla puede tener una anchura y una altura
+mínimas; 0 las ajusta a sus entradas. *Imagen de contactos con ajustes propios* en
 *Colocación de propiedades* da a un dispositivo su propia forma y opciones, que prevalecen
 sobre las del proyecto; *Sin imagen de contactos* como posición lista sus contactos como
 referencias cruzadas junto a su identificador, y cualquier otra posición dibuja una aunque el
@@ -568,6 +579,14 @@ hilos seleccionados, página tras página. *Añadir columna* elige las propiedad
 que un objeto no tiene la propiedad. La flecha de una columna escribe su primer valor en todas
 las filas que tienen la propiedad, como un paso de deshacer. Comandos: `list_property_table`,
 `set_properties` con `objects`.
+
+*Añadir columna del identificador* divide el identificador del dispositivo: la función, la ubicación y
+los demás identificadores, el dispositivo superior, las cifras, las letras, el contador y el
+subcontador, cada uno en su columna. Una celda cambia el nombre del dispositivo o del cable; en una
+función, solo esta pasa al dispositivo de su nuevo identificador, como con *Partes del
+identificador…*. La flecha da la parte a todas las filas, o a ninguna si una no puede tenerla: un
+dispositivo nunca se une así a otro. Un doble clic en un encabezado da nombre a la columna; los nombres
+y las columnas no se guardan. Comando: `set_tag_part`; `list_property_table` admite `tag.letters` y las demás.
 
 *Pegar* convierte los dispositivos copiados en nuevos con los siguientes identificadores
 libres. *Pegar conservando los identificadores* (`Shift+V`) los deja como están: las funciones
@@ -792,6 +811,16 @@ campos propios; su bloque de identificador contiene su texto de función y se co
 arrastra y se ajusta en *Colocación de propiedades* (*Presentación* en las propiedades)
 como el de los demás símbolos.
 
+El identificador de regleta y el número de un borne, y el identificador de tarjeta y la
+dirección de un punto de PLC, se arrastran como el identificador de una bobina: seleccione el
+símbolo y arrastre el texto. *Edición › Restablecer la posición del texto* (también en el menú
+contextual) devuelve el identificador, la designación o el nombre y la referencia cruzada de los
+símbolos seleccionados a su posición automática, y un texto del símbolo a su campo; comandos:
+`move_text`, `reset_text`. En el archivo de página, `tag_offset` y `label_place` colocan también
+estos textos. Si el bloque de identificador de un punto de PLC muestra un texto de función,
+`tag_offset` coloca ese bloque y el identificador de tarjeta queda en su campo; entonces se mueve
+arrastrándolo o con `move_text`.
+
 ## Modo de texto
 
 *Edición › Modo de texto* (Mayús + T) muestra cada texto de los símbolos y conexiones
@@ -909,6 +938,13 @@ conexión, propiedades e id quedan, y un clic o un arrastre vuelve a colocar la 
 bornes, los pines de conector y los puntos de PLC quedan con su regletero, conector o tarjeta. Las propiedades de una función conservada se editan una vez colocada. Eliminar
 un símbolo sigue eliminando su función. Comandos: `unplace_function`, `place_unplaced_function`,
 `create_unplaced_function`, `delete_unplaced_function`.
+
+*Generar funciones…* (menú contextual de un dispositivo en la pestaña *Dispositivos*) crea funciones de un
+dispositivo según un patrón de numeración y las enumera antes. El patrón da los puntos de conexión de la
+primera función, `13, 14`, y un rango al final los continúa: `13, 14, 23-44` da cuatro contactos, `1-6`
+tres. Un punto de conexión que el dispositivo ya tiene, en una página o sin colocar, se rechaza, igual
+que unas designaciones que no se reparten exactamente. Las funciones están en la pestaña *No colocados*
+hasta que se colocan. Comando: `generate_functions`.
 
 *Colocar todas las funciones abiertas en secuencia* (menú contextual de un dispositivo) y *Colocar todos en
 secuencia* (en un dispositivo de la pestaña *No colocados*, también para los canales libres de una tarjeta

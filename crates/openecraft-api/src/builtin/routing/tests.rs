@@ -254,9 +254,14 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("cable_end_rules", json!({ "rules": [{ "by": "letters", "letters": "M", "end": "source" }] }));
     c.step("select_cable_parts", json!({ "manual": true }));
     c.prj = a_wire_beside_the_cable();
+    c.step("insert_cable_part", json!({ "page": "1", "points": [[90, 100], [110, 100]], "part": "GEN.CBL-5G2.5" }));
+    c.prj = a_wire_beside_the_cable();
+    c.step("place_cable_core", json!({ "page": "1", "x": 100, "y": 100, "cable": "-W1" }));
+    c.prj = a_wire_beside_the_cable();
     c.step("collect_cable_connections", json!({ "cable": "-W1" }));
     c.step("connect_spare_cores", json!({ "cable": "-W1" }));
     c.prj = coils_out_of_order().0;
+    c.step("wiring_rules", json!({ "rules": [{ "shape": "star", "first": "-K2" }] }));
     c.step("order_wiring", json!({}));
     c.covers(CTX_COMMANDS);
 }
@@ -1678,6 +1683,7 @@ fn a_released_page_keeps_its_wires_out_of_the_cable() {
     let mut s = crate::builtin::testing::with_project(prj);
     run(&mut s, "collect_cable_connections", json!({ "cable": "-W1", "dry_run": true })).unwrap();
     assert!(run(&mut s, "collect_cable_connections", json!({ "cable": "-W1" })).is_err());
+    assert!(run(&mut s, "place_cable_core", json!({ "page": "1", "x": 100, "y": 100, "cable": "-W1" })).is_err());
 }
 
 #[test]
@@ -1705,4 +1711,103 @@ fn a_predefined_cable_is_laid_from_strip_to_strip() {
     let cables = run(&mut s, "list_cables", json!({})).unwrap();
     let cable = cables.as_array().unwrap().iter().find(|c| c["cable"] == "-W2").unwrap();
     assert_eq!((&cable["source"], &cable["target"]), (&json!(["-X1"]), &json!(["-X2"])));
+}
+
+#[test]
+fn a_core_is_put_on_the_wire_at_a_point() {
+    let mut s = crate::builtin::testing::with_project(a_wire_beside_the_cable());
+    let at = |x: f32, more: Value| {
+        let mut args = json!({ "page": "1", "x": x, "y": 100, "cable": "-W1" });
+        args.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        args
+    };
+    assert!(run(&mut s, "place_cable_core", at(5.0, json!({}))).unwrap_err().contains("No wire at"));
+    assert!(run(&mut s, "place_cable_core", at(60.0, json!({}))).unwrap_err().contains("core 1 of cable -W1"));
+    let done = run(&mut s, "place_cable_core", at(100.0, json!({}))).unwrap();
+    assert_eq!((&done["core"], &done["free"], &done["from"]), (&json!("3"), &json!(["GNYE"]), &Value::Null));
+    let cores = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
+    assert_eq!(cores["cores"][2]["connection"], done["connection"]);
+}
+
+#[test]
+fn a_cable_part_is_inserted_across_the_wires() {
+    let mut s = crate::builtin::testing::with_project(a_wire_beside_the_cable());
+    let args = |more: Value| {
+        let mut args = json!({ "page": "1", "points": [[50, 100], [110, 100]], "part": "GEN.CBL-5G2.5" });
+        args.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        args
+    };
+    run(&mut s, "insert_cable_part", args(json!({ "part": "GEN.NONE" }))).unwrap_err();
+    assert!(run(&mut s, "insert_cable_part", args(json!({ "cable": "-W1" }))).unwrap_err().contains("already exists"));
+    assert!(run(&mut s, "insert_cable_part", args(json!({ "points": [[200, 10], [210, 10]] }))).unwrap_err().contains("crosses no wire"));
+    // Two of the three wires are on -W1 and stay there.
+    let done = run(&mut s, "insert_cable_part", args(json!({ "cable": "-W9" }))).unwrap();
+    assert_eq!((done["cable"].as_str(), done["cores"].as_array().unwrap().len(), done["free"].as_array().unwrap().len()), (Some("-W9"), 1, 4));
+    let prj = s.project().unwrap();
+    assert!(prj.parts.iter().any(|p| p.number == "GEN.CBL-5G2.5"));
+    assert_eq!((prj.cable("-W9").unwrap().part.as_str(), prj.pages[0].cable_defs.len()), ("GEN.CBL-5G2.5", 1));
+}
+
+/// F06.13: the rules of the project say how a net is wired: from which device, as a star, one enclosure after the other or
+/// as drawn; an order worked out follows a changed rule, one set by hand does not, and one that cannot be is reported.
+#[test]
+fn nets_are_wired_by_the_rules_of_the_project() {
+    let (prj, rail) = coils_out_of_order();
+    let mut s = crate::builtin::testing::with_project(prj.clone());
+    let set = |s: &mut crate::builtin::testing::Session, rules: Value| run(s, "wiring_rules", json!({ "rules": rules })).unwrap();
+    let joined = |s: &crate::builtin::testing::Session| {
+        let prj = s.project().unwrap();
+        let name = |p| openecraft_core::netlist::pin_designation(prj, p).replace(":A1", "");
+        Analysis::build(prj).connections.iter().map(|c| [name(c.a), name(c.b)]).collect::<Vec<_>>()
+    };
+    let reported = |s: &crate::builtin::testing::Session| {
+        let (prj, an) = (s.project().unwrap(), Analysis::build(s.project().unwrap()));
+        panel::shorten::unordered(prj, &an.open, &an.connections).iter().map(|i| i.message()).collect::<Vec<_>>()
+    };
+    // The first rule for the net counts: that for PE is for none.
+    set(&mut s, json!([{ "kind": "pe", "shape": "drawn" }, { "shape": "star", "first": "-X*, -K3" }]));
+    let r = run(&mut s, "order_wiring", json!({})).unwrap();
+    assert_eq!((&r["nets"][0]["star"], &r["nets"][0]["rule"], &r["nets"][0]["points"][0]), (&json!(true), &json!(2), &json!("-K3:A1")), "{r}");
+    assert!(joined(&s).len() == 3 && joined(&s).iter().all(|c| c.contains(&"-K3".to_string())), "{:?}", joined(&s));
+    assert!(run(&mut s, "order_wiring", json!({})).unwrap()["nets"].as_array().unwrap().is_empty(), "as the rule says now");
+    // Worked out again for another rule: a chain that starts at a device in the middle.
+    set(&mut s, json!([{ "first": "-K2" }]));
+    let r = run(&mut s, "order_wiring", json!({})).unwrap();
+    assert_eq!((&r["nets"][0]["star"], &r["nets"][0]["points"][0], r["nets"][0]["points"].as_array().unwrap().len()), (&json!(false), &json!("-K2:A1"), 4), "{r}");
+    set(&mut s, json!([{ "shape": "drawn" }]));
+    assert_eq!(run(&mut s, "order_wiring", json!({})).unwrap()["left"][0]["reason"], "a rule keeps the order of the drawing");
+    // An order set by hand stays.
+    run(&mut s, "set_wiring_order", json!({ "wire": rail, "points": ["-K4:A1"] })).unwrap();
+    set(&mut s, json!([{ "shape": "star" }]));
+    assert_eq!(run(&mut s, "order_wiring", json!({})).unwrap()["left"][0]["reason"], "it has a wiring order");
+    assert!(reported(&s).is_empty());
+
+    // Two in another enclosure stay together.
+    let mut two = prj.clone();
+    let mut e = panel::Enclosure { name: "+C2".into(), ..panel::Enclosure::default() };
+    let (go, stay) = std::mem::take(&mut two.layout.enclosures[0].items).into_iter().partition(|i| ["-K2", "-K4"].contains(&i.tag.as_str()));
+    (two.layout.enclosures[0].items, e.items) = (stay, go);
+    two.layout.enclosures.push(e);
+    let mut s = crate::builtin::testing::with_project(two);
+    set(&mut s, json!([{ "by_enclosure": true, "first": "-K1" }]));
+    run(&mut s, "order_wiring", json!({})).unwrap();
+    let leave = |c: &&[String; 2]| ["-K1", "-K3"].contains(&c[0].as_str()) != ["-K1", "-K3"].contains(&c[1].as_str());
+    assert_eq!((joined(&s).len(), joined(&s).iter().filter(leave).count()), (3, 1), "{:?}", joined(&s));
+
+    // Without the layout only a star from a named device can be worked out; a chain is reported.
+    let mut bare = prj;
+    bare.layout.enclosures.clear();
+    let mut s = crate::builtin::testing::with_project(bare);
+    assert!(reported(&s).is_empty(), "no rule");
+    set(&mut s, json!([{ "by_enclosure": true }]));
+    assert!(reported(&s)[0].contains("not placed"), "{:?}", reported(&s));
+    set(&mut s, json!([{ "first": "-X1" }]));
+    assert!(reported(&s)[0].contains("puts first"), "{:?}", reported(&s));
+    set(&mut s, json!([{ "shape": "star", "first": "-K2" }]));
+    assert!(reported(&s).is_empty());
+    let r = run(&mut s, "order_wiring", json!({})).unwrap();
+    assert_eq!((&r["nets"][0]["before_mm"], joined(&s).iter().filter(|c| c.contains(&"-K2".to_string())).count()), (&Value::Null, 3), "{r}");
+    for bad in [json!([{ "shape": "ring" }]), json!([{ "kind": "blue" }])] {
+        run(&mut s, "wiring_rules", json!({ "rules": bad })).unwrap_err();
+    }
 }

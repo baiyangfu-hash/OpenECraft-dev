@@ -16,6 +16,7 @@ use openecraft_core::strip_accessories::{self, Place};
 use openecraft_core::strips::{self, ElementKind};
 use openecraft_core::terminal_gen::{self, Pattern};
 use openecraft_core::terminal_join;
+use openecraft_core::terminal_sides;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -222,10 +223,22 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| change_accessories(c, a, |prj, strip, _| strip_accessories::remove(prj, strip, accessory_index(a)).map(|_| ())),
     },
     CtxSpec {
+        name: "set_terminals_open",
+        help: tr_const!("Opens or closes disconnect, switching and fuse terminals of a strip: the sides of an open one are separate nets in the drawing, the lists and the terminal reports; protection, cable sizing, loads and short circuit are calculated with it closed"),
+        params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of the terminals (see get_strip)")), param("open", Kind::Bool, tr_const!("Open; false: closed again"))],
+        run: set_terminals_open,
+    },
+    CtxSpec {
         name: "swap_terminal_sides",
         help: tr_const!("Swaps the external and internal side of terminals against the setting of their strip (external_side of set_strip); a second time takes it back. The terminal diagram, the terminal connection diagram and the order by external cables follow"),
         params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of the terminals (see get_strip)"))],
         run: swap_terminal_sides,
+    },
+    CtxSpec {
+        name: "terminal_sides_by_location",
+        help: tr_const!("Makes the side of each terminal of a strip the external one whose directly connected devices are at another location than the strip; terminals where the locations do not decide stay as they are and are listed"),
+        params: &[STRIP, optional("dry_run", Kind::Bool, tr_const!("Only lists the terminals, nothing is changed"))],
+        run: terminal_sides_by_location,
     },
     CtxSpec {
         name: "renumber_strip",
@@ -333,15 +346,23 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
     let unplaced = strips::unplaced_terminals(prj, strip);
     let unplaced_id = |r: &strips::Row| unplaced.iter().find(|t| r.terminal.is_none() && t.key == r.label).map(|t| t.id);
     let all = strips::all_terminals(prj, strip);
+    let kind = |r: &strips::Row| {
+        let id = r.terminal.as_ref().map(|t| t.id).or_else(|| unplaced_id(r));
+        all.iter().find(|t| Some(t.id) == id).map(|t| strips::terminal_type(prj, strips::symbol_of(prj, t)))
+    };
+    let opened = |r: &strips::Row| {
+        let id = r.terminal.as_ref().map(|t| t.id).or_else(|| unplaced_id(r));
+        all.iter().find(|t| Some(t.id) == id).is_some_and(|t| strips::symbol_of(prj, t).opened)
+    };
     let swapped = |r: &strips::Row| {
         let id = r.terminal.as_ref().map(|t| t.id).or_else(|| unplaced_id(r));
         all.iter().find(|t| Some(t.id) == id).is_some_and(|t| strips::symbol_of(prj, t).sides_swapped)
     };
-    let terminals: Vec<Value> = strips::rows(prj, strip, &an.netlist, &an.open)
+    let terminals: Vec<Value> = strips::rows(prj, strip, an.drawn(prj), &an.open)
         .into_iter()
         .map(|r| {
             json!({
-                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "sides_swapped": swapped(&r), "external": r.external,
+                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "type": kind(&r), "open": opened(&r), "sides_swapped": swapped(&r), "external": r.external,
                 "internal": r.internal, "potential": r.potential, "location": r.location, "function_text": r.function_text
             })
         })
@@ -571,12 +592,41 @@ fn change_accessories(ctx: &mut Ctx, a: &Args, change: impl FnOnce(&mut Project,
     })
 }
 
+fn set_terminals_open(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        strips::set_opened(prj, &strip, &a.ids("ids"), a.flag("open"))?;
+        get_strip(prj, a)
+    })
+}
+
 fn swap_terminal_sides(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let strip = strip_tag(prj, a);
         existing(prj, &strip)?;
         strips::swap_sides(prj, &strip, &a.ids("ids"))?;
         get_strip(prj, a)
+    })
+}
+
+fn terminal_sides_by_location(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let strip = strip_tag(prj, a);
+    existing(prj, &strip)?;
+    let found = terminal_sides::by_location(prj, &Analysis::build(prj).connections, &strip);
+    let result = |prj: &Project| -> Result<Value, String> {
+        let mut out = get_strip(prj, a)?;
+        out["swapped"] = json!(found.swap);
+        out["undecided"] = json!(found.open);
+        Ok(out)
+    };
+    if a.flag("dry_run") || found.swap.is_empty() {
+        return result(ctx.project());
+    }
+    ctx.edit(|prj| {
+        strips::swap_sides(prj, &strip, &found.swap)?;
+        result(prj)
     })
 }
 

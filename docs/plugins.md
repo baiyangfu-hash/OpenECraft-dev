@@ -282,7 +282,8 @@ for; names `channel.card`, `channel.address`, `channel.name`, `channel.terminal`
 `channel.connected`, `channel.location`, `channel.placed`), `terminal_strips` (root `strip_terminal`: terminals and
 spare terminals; `strip.tag`, `strip.terminal`, `strip.spare`) and `plugs` (root `plug_contact`: pins and unused
 pins of the plug parts; `plug.tag`, `plug.pin`, `plug.connected`, `plug.placed`) are those of the PLC and the
-Strips / plugs pane, and `unplaced` (root `unplaced`: free channels, functions of the parts and defined potentials
+Strips / plugs pane, `plug_sides` (root `plug_side`: a row for each side of a pin; `plug.tag`, `plug.pin`, `plug.side`, `plug.housing`, `plug.contacts`, `plug.connected`,
+`plug.potential`, `plug.core`, `plug.function_text`, `plug.location`, `plug.counterpart`, `plug.placed`) is the list of that pane and gives the plug window its columns (a formula such as a `filter` can read these names too: `plug.side = "female" and plug.placed`), and `unplaced` (root `unplaced`: free channels, functions of the parts and defined potentials
 without a symbol; `unplaced.kind`, `unplaced.device`, `unplaced.title`, `unplaced.label`, `unplaced.symbol`) that of
 the Unplaced pane and the insert center; each of their rows is the object `place:<kind>:<tag>:<designation>`, the same before and after
 it is placed. A project keeps views of its own (`forms.view_defs`), which `define_view`
@@ -1039,6 +1040,10 @@ parts of the generated cables from it (`cables`, `manual`: those made by hand to
 `exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
 `dry_run`) and names in `not_fitting` those no core fits.
+`insert_cable_part` (`page`, `points`, `part`, `cable`) makes a new cable of a part with its definition line: `cores`
+lists the connections with the core each got, `not_fitting` those without one, `free` the cores left.
+`place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) puts a free core, the first or the one named, on the
+connection of the wire at a point and answers with the cores still `free`; `from` is the core the connection left.
 `collect_cable_connections` (`cable`, `connections`, `dry_run`) puts the connections on no cable that run between the
 same devices as the drawn ones of the cable on its free cores by the same rules: `collected` with the core of each,
 `not_fitting` as above.
@@ -1116,6 +1121,12 @@ PLC addresses (F10.4): `address_station` addresses the cards of a `station` one 
 A scheme of the library (F10.4) writes the addresses of the stations that use it: `set_address_scheme` stores one under its `name` with the formats `input`, `output`, `analog_input` and `analog_output`, or takes it away (`remove`, not while a station uses it), `list_address_schemes` lists them with an example of each, and `set_station` takes the name as its `scheme`. A format is text with counters in braces: `{byte}`, `{bit}`, `{word}`, `{bit16}` (the bit of a word) and `{point}` (all bits). `{point+1}` counts from 1, `{bit:02}` fills up with zeros, `{point:o}` is octal and `{byte:x}` hexadecimal: `X{point:03o}` writes `X021` for byte 2, bit 1. A format that cannot name every point, or two that write the same address, are refused. When the formats or the scheme of a station change, the addresses follow (`addresses_changed`); the exports for a PLC tool with an address format of its own keep that.
 
 The import `plc_list` of the plugin `plc` (F10.7, `import_into` with `merger` `plc_list`) compares an assignment list of a PLC tool (CSV or SDF: name, address, comment) with the points of the project. `match` says what finds a point: `address` (default) takes over names and comments, `name` addresses and comments; `station` limits it to one. Each row is a record of the kind `plc_point` with the changes of `plc.address`, `plc.symbolic` and `function.function_text`; a point the list lacks is `missing` and stays, a row that fits no point or several is `ambiguous` with the reason, and `notes` names the addresses that would be used twice.
+
+The exports of the PLC points (`plc_table`, `plc_variables`, `plc_tia`, `plc_rockwell`, `plc_step7`, `plc_twincat`, `plc_mitsubishi`, `plc_schneider`, `plc_plcnext`) take a `station` too: the list then has the points of this station and of the remote stations it controls. A point has the same name in every list. `plc_list` counts the points of a `station` the same way.
+
+The report `plc_address_space` (F10.5) lists the address space of every controller with its remote stations, inputs and outputs apart: the area of each card with the bits its points take, and the free areas before and between the cards. Stations with Rockwell addresses have none. With the project property `project.plc_reuse_addresses` a new point takes the first free address of its card, and a new card whose part or description gives its size the first gap it fits; without it both go behind the last one.
+
+With the project property `project.plc_manual_addresses` points are placed, and pasted onto a card that is there, without an address. They get theirs when the card is readdressed or with `address_station`.
 
 Address areas (`areas` of a module in `get_plc_hardware`, as `I0:16`: inputs or outputs, start byte, size in bits) are derived from the start bytes and the description of a card. `set_plc_card` takes `areas` to store them, which sets the start bytes too; a new start byte moves stored areas with it, and an empty text goes back to the derived ones. `plc_hardware` reports two cards of one address space whose areas share a bit. `terminal_strips_and_plc` reports a symbolic address used by more than one point of an address space, without regard to case.
 
@@ -1317,9 +1328,9 @@ available through the shared registry in every frontend.
 
 `macro` may also be a macro library (the editor's JSON export): `name` picks the
 macro, which may be left out when the library holds only one, and `variant` one of its
-variants (default the first). A window macro is pasted at `x` / `y` and recorded as a
-macro box (the answer's `macro_box`), as when placing it in the editor; a page macro is
-inserted as a new page after `page` (the answer's `page`). `make_macro` returns the
+variants (default the first). It is pasted at `x` / `y` and recorded as a
+macro box (the answer's `macro_box`), as when placing it in the editor; a macro of a
+whole page is inserted as a new page after `page` (the answer's `page`). `make_macro` returns the
 macro of items of a page (`ids`) or of the whole page with the symbol definitions,
 devices, cables and parts it uses, without changing the project.
 
@@ -1350,6 +1361,23 @@ one step; null takes a value back, those not named stay. It returns the ids `add
 `id` or `device`, `property` and the former `value`) and `left` (wires and graphics changed by
 hand that stay as they are; terminals, plug pins and PLC points that keep their number or
 address where the macro has another one now). `set_symbol_inputs` refuses an input that a macro gives.
+
+`define_macro` also takes `components`, the macros a macro contains, in an `items` array
+with `key`, `macro`, `count`, `enable`, `values` and `structure`; `macro` then has to be the
+library with their macros, unless the project keeps them. `show_component_tree` resolves
+them for the given `values` and returns `components`, a list from the top with `path`,
+`macro`, `values`, `structure`, `page`, `state` (`on`, `off` or `error`), `error` and `pin`. It
+changes nothing.
+
+`create_config_instance` (`name`, `macro`: the name of a macro, `library`: the macro library that
+has it and those it contains, optional when the project keeps them, `values`, `structure`,
+`section`) makes a configuration. `set_config_values` (`instance`: name or id, `values`,
+`structure`, `section`) changes it; null takes a value back, those not named stay.
+`pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` or `none`) decides for one
+component. These commands and `list_config_instances` answer with `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (how many are on) and `errors` (`path` and
+`error`); `show_component_tree` with `instance` in place of the macro gives the whole tree.
+`delete_config_instance` deletes the configuration. Each is one step.
 
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
@@ -1683,7 +1711,7 @@ Placements in the panel layout (roadmap 2.19): a panel item of a whole device is
 
 Plug counterparts (roadmap 2.21): a row of `project.plugs` may have `mate`, the hidden id of the device of its counterpart plug (its tag is the key of that id in `device_ids`); the pins of a plug and its counterpart of the same designation mate when both rows name each other. The built-in plugin `plugs` has the commands `couple_plugs` (`plug`, `counterpart`; a plug coupled before is uncoupled from its former counterpart, a tag that is no plug is refused) and `uncouple_plugs` (`plug`), each one undo step for both plugs, and `get_plug` shows `counterpart` (`id` and `plug`, `null` without one). The plug rows changed, so `API_VERSION` is 2; a plugin written for 1 still runs, and a project it answers with keeps `mate` as it got it.
 
-Plug definitions (roadmap F08.15): a row of `project.plugs` may have `definition` with `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` and `pins`, a map of the designations with the side of each; the plug then exists without a placed pin. A row of the parts of a device may have `pins`, the designations of the plug pins it is on: it is counted once for each. The plugin `plugs` has the commands `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; without `pins` those of the housings), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) and `set_plug_contacts` (`plug`, `pins`, optional `parts`). For a defined plug `get_plug` also shows `definition` and for its pins `defined`, `not_placed` and `contacts`; `list_plugs` shows `definition` and `pins_defined`, `list_devices` the `pins` of a part. The additions are backwards compatible; `API_VERSION` is unchanged.
+Plug definitions (roadmap F08.15): a row of `project.plugs` may have `definition` with `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` and `pins`, a map of the designations with the side of each; the plug then exists without a placed pin. A row of the parts of a device may have `pins`, the designations of the plug pins it is on: it is counted once for each. The plugin `plugs` has the commands `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; without `pins` those of the housings), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) and `set_plug_contacts` (`plug`, `pins`, optional `parts`, optional `side`: `male` or `female`, whose contacts are replaced while those of the other side stay; `list_devices` shows it as the `side` of the part). For a defined plug `get_plug` also shows `definition` and for its pins `defined`, `not_placed` and `contacts`; `list_plugs` shows `definition` and `pins_defined`, `list_devices` the `pins` of a part. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 ### Ordered standards
 
@@ -1870,7 +1898,7 @@ derive them from the pages:
       "key": "12:0-34:1",
       "from": { "page": 0, "symbol": 12, "pin": 0, "device": "-K1", "designation": "-K1:A1" },
       "to": { "page": 0, "symbol": 34, "pin": 1, "device": "-X1", "designation": "-X1:3" },
-      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0,
+      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0, "description": "",
       "cable": "", "core": "", "harness": "", "joint": "", "route_traced": true,
       "wires": [{ "page": 0, "id": 56 }] }],
     "nets": [{

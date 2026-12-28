@@ -471,7 +471,7 @@ pub(super) const ROWS: &[Row] = &[
     r("terminal.strip", tr_const!("Terminal strip"), Terminal, General, Text, "").ro(),
     r("terminal.number", tr_const!("Terminal number"), Terminal, General, Text, "").field(),
     r("terminal.description", tr_const!("Terminal description"), Terminal, General, Text, ""),
-    r("terminal.type", tr_const!("Terminal type"), Terminal, General, Choice, "").of(&["Feed-through", "PE", "N", "Disconnect", "Fuse", "Sensor", "Actuator", "Multi-level", "Shield"]),
+    r("terminal.type", tr_const!("Terminal type"), Terminal, General, Choice, "").of(&["Feed-through", "PE", "N", "Disconnect", "Fuse", "Sensor", "Actuator", "Multi-level", "Shield", "Switching", "Diode"]),
     r("terminal.level", tr_const!("Level"), Terminal, General, Integer, ""),
     r("terminal.sort", tr_const!("Sort code"), Terminal, General, Integer, ""),
     r("terminal.spare", tr_const!("Spare terminal"), Terminal, General, Bool, ""),
@@ -677,4 +677,7 @@ pub(super) const ROWS: &[Row] = &[
     // A point that keeps the address typed for it when its card or station is addressed (F10.4).
     r("plc.not_addressed", tr_const!("Leave out of addressing"), PlcPoint, Plc, Bool, ""),
     r("project.junctions_as_dots", tr_const!("New T-junctions, crossings and bridges are drawn as a dot"), Project, General, Bool, "").setting(),
+    // New PLC points and cards take addresses freed between the others (F10.5, `plc_hw::space`).
+    r("project.plc_reuse_addresses", tr_const!("New PLC points and cards take free addresses between the others"), Project, Plc, Bool, ""),
+    r("project.plc_manual_addresses", tr_const!("PLC points are placed without an address"), Project, Plc, Bool, ""),
 ];

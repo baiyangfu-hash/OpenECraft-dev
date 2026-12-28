@@ -402,6 +402,7 @@ Contactor coil KM (GOST)	Mágneskapcsoló tekercse KM (GOST)
 Contactor main contacts KM (GB)	Mágneskapcsoló főérintkezői KM (GB)
 Contactor main contacts KM (GOST)	Mágneskapcsoló főérintkezői KM (GOST)
 Contactor main contacts MC (JIS)	Mágneskapcsoló főérintkezői MC (JIS)
+Contacts	Érintkezők
 Contacts of relays, contactors and timers	Relék, mágneskapcsolók és időrelék érintkezői
 Contents	Tartalom
 Continued on the next page	Folytatás a következő oldalon
@@ -742,6 +743,7 @@ File name written into the file header	A fájlfejlécbe írt fájlnév
 Fill level (%)	Töltöttség (%)
 Filled area	Kitöltött terület
 Filter fan with outlet filter	Szűrős ventilátor kilépő szűrővel
+Filter pins…	Érintkezőtűk szűrése…
 Filter rating	Szűrési finomság
 Fire barriers and protection against thermal effects	Tűzgátak és védelem a hőhatások ellen
 Firmware version	Firmware-verzió
@@ -788,7 +790,6 @@ Format (placeholders)	Formátum (helyőrzők)
 Forms documentation	Űrlapdokumentáció
 Foundation earth electrode	Alapföldelő
 Frame size	Építési méret
-Free	Szabad
 Free air (mm)	Szabad vezetés (mm)
 Free run	Szabad fektetés
 FreeCAD panel layout (macro, .FCStd)	FreeCAD szekrényelrendezés (makró, .FCStd)
@@ -900,6 +901,7 @@ Heating element three-phase	Háromfázisú fűtőelem
 Heating, ventilation and air conditioning	Fűtés, szellőzés és légkondicionálás
 Height of the room	A helyiség magassága
 Hertz	Hertz
+Hexagon	Hatszög
 Hide the axis triad of the 3D view	A 3D nézet tengelykeresztjének elrejtése
 High-risk task area	Fokozott veszélyű látási feladat területe
 Higher-level product (-)	Felettes termék (-)
@@ -939,6 +941,7 @@ Hour meter	Üzemóra-számláló
 House connection box	Csatlakozószekrény
 Housing colour	Ház színe
 Housing material	Ház anyaga
+Housing part	Ház alkatrésze
 Hydraulic motor	Hidromotor
 Hydraulic oil	Hidraulikaolaj
 Hydraulic power unit	Hidraulikus tápegység
@@ -1438,6 +1441,7 @@ Numbers (1, 2, 3)	Számok (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nem OK vagy Nem alkalmazható
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objektumok csak kapcsolási rajz, áttekintő vagy grafikus oldalra másolhatók; a(z) {} oldal egyik sem ezek közül
 Observer {}	Megfigyelő {}
+Octagon	Nyolcszög
 Office	Iroda
 Ohm	Ohm
 Ohmmeter	Ellenállásmérő
@@ -1630,8 +1634,10 @@ Pilot lamp PL (JIS)	Jelzőlámpa PL (JIS)
 Pilot light (NFPA)	Jelzőlámpa (NFPA)
 Pilot line	Vezérlővezeték
 Pin connection diagram	Csatlakozódugó-bekötési terv
+Pin side	Tűoldal
 Pin side (male)	Tüske oldal (apa)
 Pin terminal	Csapos saru
+Pin {} of plug {} has only the other side	A(z) {} érintkezőtűnek a(z) {} csatlakozódugón csak a másik oldala van meg
 Pins	Érintkezők
 Pipe	Csővezeték
 Piston diameter	Dugattyúátmérő
@@ -1657,6 +1663,7 @@ Plug overview	Csatlakozódugó-áttekintés
 Plug pin and socket	Csatlakozódugó tűvel és hüvellyel
 Plug pin {}	{}. csatlakozódugó-érintkező
 Plug pins	Csatlakozódugó-érintkezők
+Plug sides	Csatlakozódugók oldalai
 Plug tag, e.g. -X10 (default: all plugs)	Csatlakozó jelölése, pl. -X10 (alapértelmezés: minden csatlakozó)
 Plug, socket outlet	Csatlakozódugó, dugaszolóaljzat
 Plug-in jumper	Dugaszolható áthidaló
@@ -1950,9 +1957,9 @@ Rule checks	Szabályellenőrzések
 Rule set verification	Ellenőrzés szabálykészletek alapján
 Rule sets	Szabálykészletek
 Rule {}: no macro {}	{}. szabály: nincs {} makró
+Rule {}: the macro {} does not hold a whole page	{}. szabály: a(z) {} makró nem tartalmaz teljes oldalt
 Rule {}: {}	{}. szabály: {}
 Rule {}: {} has no variant {}	{}. szabály: a(z) {} makrónak nincs {} változata
-Rule {}: {} is no page macro	{}. szabály: a(z) {} nem oldalmakró
 Run-up time	Felfutási idő
 SELV, PELV, Electrical separation or none	SELV, PELV, Villamos elválasztás vagy nincs
 SVG image (one page)	SVG-kép (egy oldal)
@@ -2025,6 +2032,7 @@ Semiconductor contactor 3-pole	Félvezetős mágneskapcsoló, 3 pólusú
 Sending stopped and the master library was changed: {} cannot be written ({})	A küldés leállt, és a törzskönyvtár megváltozott: {} nem írható ({})
 Sensing distance	Kapcsolási távolság
 Sensing principle	Érzékelési elv
+Sensor	Érzékelő
 Sensor and measurement	Érzékelés és mérés
 Sensor, measuring transducer	Érzékelő, mérőátalakító
 Sensors	Érzékelők
@@ -2104,6 +2112,7 @@ Socket outlet	Csatlakozóaljzat
 Socket outlet three-phase	Háromfázisú csatlakozóaljzat
 Socket outlet, 1 to 4 outlets	Dugaszolóaljzat, 1–4 aljzat
 Socket outlets and power	Dugaszolóaljzatok és erősáram
+Socket side	Hüvelyoldal
 Socket side (female)	Hüvely oldal (anya)
 Soft starter	Lágyindító
 Solar charge controller	Napelemes töltésszabályozó
@@ -2967,6 +2976,7 @@ yellow	sárga
 {} was changed by another program since it was read: open it again and repeat the changes	{} a beolvasás óta egy másik program által módosult: nyissa meg újra, és ismételje meg a módosításokat
 {} was not applied: {}	{} nem lett alkalmazva: {}
 {} was not sent: the master library has another state of it now	{} nem lett elküldve: a törzskönyvtárban most más állapota van
+{} wires	{} vezeték
 {} wiring marks belong to wires that no longer exist	{} huzalozási jelölés már nem létező vezetékekhez tartozik
 {} without device tag on page {}	{0} készülékazonosító nélkül a(z) {1}. oldalon
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nem fektethető át a(z) {}. támpontján: nincs út, amely fél vastagságnyira marad mindentől és {} mm sugárral hajlik. A támpontjai nélkül lesz fektetve; helyezze át a támpontot.

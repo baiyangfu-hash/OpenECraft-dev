@@ -6554,7 +6554,9 @@
                     "Sensor",
                     "Actuator",
                     "Multi-level",
-                    "Shield"
+                    "Shield",
+                    "Switching",
+                    "Diode"
                   ]
                 }
               },
@@ -8676,6 +8678,48 @@
           ],
           "description": "Leave out of addressing",
           "title": "plc.not_addressed"
+        },
+        "0.563": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "New PLC points and cards take free addresses between the others",
+          "title": "project.plc_reuse_addresses"
+        },
+        "0.564": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "PLC points are placed without an address",
+          "title": "project.plc_manual_addresses"
         },
         "0.76": {
           "anyOf": [

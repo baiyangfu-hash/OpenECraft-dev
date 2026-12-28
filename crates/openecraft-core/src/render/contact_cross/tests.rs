@@ -115,14 +115,14 @@ fn a_cross_stays_clear_of_the_conductors_of_its_symbol() {
 fn reserve_contacts_have_no_place_in_the_cross_and_two_columns_suffice_without_main_contacts() {
     let row = |kind, reference: Option<&str>| ContactRow { kind, symbol: None, left: "13".into(), right: "14".into(), reference: reference.map(|r| (r.to_string(), 0, 0)) };
     let rows = [row(ContactKind::No, Some("/1.2")), row(ContactKind::NcOnDelay, Some("/1.3")), row(ContactKind::No, None), row(ContactKind::MainNo, None)];
-    let cross = Cross::of(&rows, SMALL_SIZE);
+    let cross = Cross::of(&rows, &ContactImageOptions::default(), SMALL_SIZE);
     assert_eq!(cross.columns.iter().map(|c| (c.kind, c.rows.len())).collect::<Vec<_>>(), [(ContactKind::No, 1), (ContactKind::Nc, 1)]);
     let b = cross.bounds(p(0.0, 0.0));
     assert_eq!((b.min.x, b.max.x, b.max.y), (-MIN_COLUMN, MIN_COLUMN, CONTACT_ROW));
 
     // Long references widen the columns, a larger text spaces the rows.
     let long = [row(ContactKind::Nc, Some("=PLANT+CABINET/12.3"))];
-    let wide = Cross::of(&long, SMALL_SIZE * 2.0);
+    let wide = Cross::of(&long, &ContactImageOptions::default(), SMALL_SIZE * 2.0);
     assert!(wide.width > text_width("=PLANT+CABINET/12.3", SMALL_SIZE * 2.0));
     assert_eq!(wide.pitch, CONTACT_ROW * 2.0);
 }

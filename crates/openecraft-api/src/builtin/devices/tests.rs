@@ -1355,6 +1355,25 @@ fn a_part_of_a_tag_is_changed_alone() {
     }
 }
 
+/// F11.3: one part for the tags of several objects, as a column of the table of objects writes it.
+#[test]
+fn a_part_of_a_tag_is_set_for_several_objects_in_one_step() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, prj) = setup();
+    let id = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == "-K1").unwrap().id;
+    let cable = prj.cables[0].tag.clone();
+    let objects = format!("function:{id}, device:-K1, cable:{cable}");
+    let pages: Vec<u64> = prj.pages.iter().filter(|p| p.symbols.iter().any(|s| s.tag == "-K1")).map(|p| p.id).collect();
+    let done = step(&p, &prj, "set_tag_part", json!({ "objects": objects, "part": "subcounter", "value": "3" }), true, &pages);
+    assert!(done.devices.contains_key("-K1.3") && !done.devices.contains_key("-K1") && done.cable(&format!("{cable}.3")).is_some());
+    let read = p.command("list_property_table").unwrap().clone();
+    let rows = p.run(&read, &mut done.clone(), json!({ "objects": "device:-K1.3", "keys": "tag.letters,tag.counter,tag.subcounter" }).as_object().unwrap()).unwrap();
+    assert_eq!(rows[0]["values"], json!({ "tag.letters": "K", "tag.counter": "1", "tag.subcounter": "3" }));
+    for args in [json!({ "objects": "device:-K1", "part": "nope", "value": "3" }), json!({ "objects": "device:-NOPE1", "part": "counter", "value": "3" }), json!({ "objects": "device:-K1", "part": "letters", "value": "Q" })] {
+        refused(&p, &prj, "set_tag_part", args);
+    }
+}
+
 #[test]
 fn a_part_brings_its_schematic_and_3d_macros_and_snaps_by_its_mounting_points() {
     use crate::builtin::step_testing::{setup, step};

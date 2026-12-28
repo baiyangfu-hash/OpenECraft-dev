@@ -103,7 +103,9 @@ pub fn rest(prj: &Project) -> Project {
     r.monitored_parts.clear();
     r.forms = Default::default();
     r.report_blocks.clear();
-    r.revisions.clear();
+    // Of the releases only the wiring order the nets on released pages keep.
+    let wiring = prj.revisions.iter().rev().find(|r| r.state == crate::model::revision::State::Released && !r.wiring.is_empty()).map(|r| r.wiring.clone());
+    r.revisions = wiring.map(|wiring| crate::model::revision::Revision { wiring, ..Default::default() }).into_iter().collect();
     r.review = Default::default();
     r.workflow = Default::default();
     r.template = Default::default();
@@ -150,7 +152,7 @@ fn page_scan(db: &Db, (key, bridge): (u64, u64)) -> Result<PageScan, Error> {
     let host = db.get(&HOST, ())?;
     // Only a page with terminals on the block of another reads their bottom terminals.
     let bases: Arc<BlockBases> = if page.symbols.iter().any(on_block) { db.input("block_bases", &key)? } else { Arc::default() };
-    Ok(PageScan::new(&host.0, &page, bridge == 1, &bases))
+    Ok(PageScan::new(&host.0, &page, if bridge == 1 { Sides::Joined } else { Sides::Apart }, &bases))
 }
 
 fn netlist(db: &Db, bridge: u64) -> Result<Netlist, Error> {
@@ -404,7 +406,7 @@ fn connections_on(prj: &Project, nl: &Netlist, open: &Netlist, nets: &[usize], a
     let (tees, points) = (junctions::Tees::of_pages(prj, &runs), crate::model::connection::Index::new(prj, runs.iter().copied()));
     let place = |p: PinRef| places[&(p.page, p.sym)];
     let orders = runs.iter().any(|&pi| prj.pages[pi].conn_defs.iter().any(|c| !c.order.is_empty()));
-    let cx = Ctx { prj, nl, open, assigned, tees: &tees, paths, points: &points, joints, orders, place: &place, rows: &paths.rows };
+    let cx = Ctx { prj, nl, open, assigned, tees: &tees, paths, points: &points, joints, orders, released: &order::Released::new(prj), place: &place, rows: &paths.rows };
     let mut out = Vec::new();
     for (at, &ni) in nets.iter().enumerate() {
         let mut conns = Vec::new();

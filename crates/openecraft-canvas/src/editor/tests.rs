@@ -4982,6 +4982,43 @@ fn shift_at_the_drop_keeps_the_tag_of_a_dragged_terminal() {
     assert_eq!((s.pos.y, s.tag.as_str(), s.adopted), (120.0, "-X1", false));
 }
 
+/// Outside text mode the tag and the number of a selected terminal are dragged like the tag of a coil.
+#[test]
+fn the_tag_and_the_number_of_a_selected_terminal_are_dragged_into_place() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 7, sym: "term".into(), pos: p(100.0, 100.0), tag: "-X1".into(), label: "12".into(), pins: vec!["1".into(), "2".into()], ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor { selection: BTreeSet::from([7]), ..Default::default() };
+    ready(&mut ed, &ctx, &mut prj);
+    let areas = |prj: &Project| text_fields::tag_and_label(prj, 0, &prj.symbol("term").unwrap(), &prj.pages[0].symbols[0]);
+    for i in 0..2 {
+        // The first drag from the field, the second from the place by hand.
+        for hand in [false, true] {
+            if hand {
+                let s = &mut prj.pages[0].symbols[0];
+                s.user_defined = Default::default();
+                s.tag_offset = Some(p(-24.0, -8.0));
+                s.label_place = Some(openecraft_core::model::TextPlace { offset: p(12.0, 8.0), anchor: Anchor::Left, angle: 0.0 });
+            }
+            let from = areas(&prj)[i].1.center();
+            drag(&mut ed, &ctx, &mut prj, 0, from, from + p(-12.0, 10.0));
+            let to = areas(&prj)[i].1.center();
+            assert!((to - from).dist(p(-12.0, 10.0)) < 0.6, "{i} {hand}: {from:?} -> {to:?}");
+            let s = &prj.pages[0].symbols[0];
+            assert_eq!(s.pos, p(100.0, 100.0), "the symbol stays");
+            assert_eq!(s.user_defined.is_empty(), hand, "kept where it was placed: {s:?}");
+        }
+        let s = &mut prj.pages[0].symbols[0];
+        (s.tag_offset, s.label_place, s.user_defined) = (None, None, Default::default());
+    }
+    assert!(ed.texts_left().contains(&7), "a text dropped where it was is cleaned up");
+    // Not without the symbol selected.
+    ed.selection.clear();
+    let at = areas(&prj)[1].1.center();
+    assert!(ed.prop_hit(&prj, &Index::build(&prj), 0, at).is_none());
+}
+
 /// Six coils at y = 60, 8 mm apart, each with its connection points up and down.
 fn six_coils() -> Project {
     let mut prj = Project::default();
@@ -5240,4 +5277,78 @@ fn a_pump_dropped_on_a_pipe_turns_to_its_flow() {
     ed.set_tool(Tool::Place("pid_check_valve"));
     click(&mut ed, &ctx, &mut prj, 0, p(108.0, 100.0));
     assert_eq!(prj.pages[0].symbols.last().unwrap().rot, 2);
+}
+
+/// Each click on a wire asks for the core at the cursor; the key for the next variant goes on to the next core.
+#[test]
+fn the_cores_tool_asks_for_the_core_at_the_cursor() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 100, a: p(40.0, 40.0), b: p(40.0, 100.0), ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::CableCores);
+    (ed.cable_target, ed.cores) = ("-W1".into(), vec!["1".into(), "2".into()]);
+    assert!(ed.hint().contains("core 1 of cable -W1"), "{}", ed.hint());
+    let mut clicked = |ed: &mut Editor, q: P, m: Modifiers| {
+        let at = ed.w2s(SCREEN, q);
+        frame_with(ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at)], m);
+        frame_with(ed, &ctx, &mut prj, 0, vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers: m }], m);
+        let out = frame_with(ed, &ctx, &mut prj, 0, vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers: m }], m);
+        frame_with(ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at + vec2(300.0, 0.0))], m);
+        out
+    };
+    let req = clicked(&mut ed, p(40.0, 60.0), Modifiers::default()).place_core.unwrap();
+    assert_eq!((req.cable.as_str(), req.core.as_str(), req.at, req.replace), ("-W1", "1", p(40.0, 60.0), false));
+    assert!(clicked(&mut ed, p(40.0, 80.0), Modifiers::SHIFT).place_core.unwrap().replace);
+    let out = clicked(&mut ed, p(80.0, 60.0), Modifiers::default());
+    assert!(out.place_core.is_none() && out.message.is_some(), "no wire there");
+}
+
+/// The line drawn for a cable part is handed on: the application makes the cable.
+#[test]
+fn the_definition_line_of_a_cable_part_is_asked_for() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 100, a: p(40.0, 40.0), b: p(40.0, 100.0), ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::CableDef);
+    ed.cable_part = Some("GEN.CBL-5G2.5".into());
+    assert!(ed.hint().contains("GEN.CBL-5G2.5"), "{}", ed.hint());
+    let mut asked = None;
+    for q in [p(36.0, 60.0), p(52.0, 60.0)] {
+        let at = ed.w2s(SCREEN, q);
+        for ev in [Event::PointerMoved(at), button(at, true), button(at, false), Event::PointerMoved(at + vec2(300.0, 0.0))] {
+            asked = asked.or(frame_with(&mut ed, &ctx, &mut prj, 0, vec![ev], Modifiers::default()).insert_cable);
+        }
+    }
+    assert_eq!(asked, Some(InsertCable { part: "GEN.CBL-5G2.5".into(), points: [p(36.0, 60.0), p(52.0, 60.0)] }));
+    assert!(prj.cables.is_empty() && prj.pages[0].cable_defs.is_empty());
+    ed.set_tool(Tool::CableDef);
+    assert!(ed.cable_part.is_none(), "the tool chosen again draws an ordinary line");
+}
+
+#[test]
+fn ctrl_click_adds_to_the_selection_and_takes_out_of_it() {
+    let mut prj = Project::default();
+    for (id, y) in [(5, 60.0), (6, 100.0), (7, 160.0)] {
+        prj.pages[0].wires.push(Wire { id, a: p(40.0, y), b: p(60.0, y), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    click(&mut ed, &ctx, &mut prj, 0, p(50.0, 60.0));
+    click_with(&mut ed, &ctx, &mut prj, p(50.0, 100.0), Modifiers::COMMAND);
+    assert_eq!(ed.selection, BTreeSet::from([5, 6]));
+    // A click beside everything keeps what is selected.
+    click_with(&mut ed, &ctx, &mut prj, p(150.0, 130.0), Modifiers::COMMAND);
+    assert_eq!(ed.selection, BTreeSet::from([5, 6]));
+    click_with(&mut ed, &ctx, &mut prj, p(50.0, 60.0), Modifiers::COMMAND);
+    assert_eq!(ed.selection, BTreeSet::from([6]));
+    drag_with(&mut ed, &ctx, &mut prj, 0, p(30.0, 140.0), p(70.0, 180.0), Modifiers::COMMAND);
+    assert_eq!(ed.selection, BTreeSet::from([6, 7]));
 }

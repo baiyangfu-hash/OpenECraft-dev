@@ -255,6 +255,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: change_tag_parts,
     },
     CtxSpec {
+        name: "set_tag_part",
+        help: tr_const!("Gives the tags of several objects the same part, all or none: devices and cables are renamed, a function moves to the device of its new tag; a device does not join another one"),
+        params: &[
+            param("objects", Kind::Str, tr_const!("The objects, comma-separated: device:<tag>, function:<symbol id>, cable:<tag>")),
+            param("part", Kind::Str, tr_const!("assignment, function, installation, location, other, above, digits, letters, counter or subcounter")),
+            optional("value", Kind::Str, tr_const!("The part without its sign; empty takes it off")),
+        ],
+        run: set_tag_part,
+    },
+    CtxSpec {
         name: "list_function_texts",
         help: tr_const!("Lists the functions of a device, placed or not, with their function texts: definition, representation type, designation, connection points and position; inherited is the path function text shown without one, released tells that a released page keeps the text"),
         params: &[param("tag", Kind::Str, tr_const!("Device tag"))],
@@ -1318,6 +1328,9 @@ fn list_devices(prj: &Project, _: &Args) -> Result<Value, String> {
                         let mut v = json!({ "id": r.id, "number": r.number, "count": r.count, "total": r.total, "role": r.role.name() });
                         if !r.of_device() {
                             v["pins"] = json!(r.pins);
+                            if let Some(side) = r.side {
+                                v["side"] = json!(side.name());
+                            }
                         }
                         if let Some(main) = d.parts.iter().find(|m| r.role == parts::PartRole::Accessory && m.id == r.accessory_of) {
                             v["accessory_of"] = main.number.clone().into();
@@ -1482,30 +1495,35 @@ fn adopt_device_tag(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn change_tag_parts(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    use openecraft_core::structure::Aspect;
-    use openecraft_core::tag_parts::{Level, TagForm};
+    use openecraft_core::tag_form::Part;
+    use openecraft_core::tag_parts::TagForm;
     ctx.edit(|prj| {
         let id = a.int("id").unwrap_or_default() as u64;
         let missing = || crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id));
         let mut form = TagForm::of(&openecraft_core::properties::find_symbol(prj, id).ok_or_else(missing)?.1.tag);
-        for (name, aspect) in [("assignment", Aspect::Assignment), ("function", Aspect::Function), ("installation", Aspect::Installation), ("location", Aspect::Location), ("other", Aspect::Other)] {
-            if let Some(v) = a.str(name) {
-                *form.structure.get_mut(aspect) = v.trim().to_string();
-            }
-        }
-        if let Some(above) = a.str("above") {
-            let device = form.device_mut().clone();
-            form.levels = above.split('-').map(str::trim).filter(|d| !d.is_empty()).map(Level::parse).chain([device]).collect();
-        }
-        let device = form.device_mut();
-        for (name, part) in [("digits", &mut device.digits), ("letters", &mut device.letters), ("counter", &mut device.counter), ("subcounter", &mut device.subcounter)] {
-            if let Some(v) = a.str(name) {
-                *part = v.trim().to_string();
+        for part in Part::ALL {
+            if let Some(v) = a.str(part.key()) {
+                part.set(&mut form, v);
             }
         }
         let changed = openecraft_core::tag_form::set(prj, id, &form)?;
         let tag = openecraft_core::properties::find_symbol(prj, id).ok_or_else(missing)?.1.tag.clone();
         Ok(json!({ "id": id, "tag": tag, "changed": changed }))
+    })
+}
+
+fn set_tag_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::properties::Object;
+    use openecraft_core::tag_form::{self, Part};
+    ctx.edit(|prj| {
+        let part = Part::from_key(a.req("part").trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part of a tag: {}", a.req("part"))))?;
+        let objects = a.req("objects").split(',').map(str::trim).filter(|o| !o.is_empty()).map(|o| Object::parse(prj, o)).collect::<Result<Vec<_>, _>>()?;
+        let changed = tag_form::set_part(prj, &objects, part, a.str("value").unwrap_or_default())?;
+        if changed > 0 {
+            // By tag order a renamed end may come first now: its route turns round with it.
+            openecraft_core::netlist::ends::align_routes(prj);
+        }
+        Ok(json!({ "changed": changed }))
     })
 }
 
