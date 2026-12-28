@@ -146,7 +146,6 @@ Connector	Connector
 Contact image	Contactspiegel
 Contact voltage UB (V)	Aanraakspanning UB (V)
 Contactor	Magneetschakelaar
-Contacts	Contacten
 Contacts bounce when they close	Contacten denderen bij het sluiten
 Content	Inhoud
 Control	Besturing
@@ -158,6 +157,7 @@ Copper bars	Koperrails
 Core	Ader
 Cores	Aders
 Corner	Hoek
+Corner radius	Hoekradius
 Cost of running closer than the segregation distance	Kosten van een verloop dichter dan de scheidingsafstand
 Count	Aantal
 Counterpart	Tegenstuk
@@ -668,8 +668,8 @@ Picture	Afbeelding
 Pieces	Stuks
 Pin	Pen
 Pin layout: {}	Pinindeling: {}
-Pin side	Penzijde
 Place	Plaats
+Placed	Geplaatst
 Placement	Plaatsing
 Placement scheme	Plaatsingsschema
 Plate on stand-offs	Plaat op afstandsbouten
@@ -839,13 +839,13 @@ Segment {} already exists	Segment {} bestaat al
 Select	Selecteren
 Select a part in the tree or create a new one.	Selecteer een artikel in de structuur of maak een nieuw artikel.
 Selection list	Keuzelijst
-Sensor	Sensor
 Sensors, switches, pushbuttons	Sensoren, schakelaars, drukknoppen
 Server	Server
 Service space	Serviceruimte
 Settings	Instellingen
 Shape	Vorm
 Sheets	Bladen
+Shield	Afscherming
 Short-circuit current	Kortsluitstroom
 Short-circuit voltage	Kortsluitspanning
 Shortest path between the hits of a tool	Kortste weg tussen de slagen van een gereedschap
@@ -878,7 +878,6 @@ Site plan	Situatietekening
 Size	Grootte
 Slot	Sleuf
 Smallest illuminance	Kleinste verlichtingssterkte
-Socket side	Buszijde
 Solenoid not linked	Magneetspoel niet gekoppeld
 Sort by	Sorteren op
 Source	Bron
@@ -937,6 +936,8 @@ Text height in mm	Teksthoogte in mm
 Text to find	Te zoeken tekst
 Texts	Teksten
 The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
+The cable definition line crosses no wire	De kabeldefinitielijn kruist geen draad
+The cable definition line has no length	De kabeldefinitielijn heeft geen lengte
 The change could not be made an undo step and was not made	De wijziging kon geen stap voor ongedaan maken worden en is niet uitgevoerd
 The changes are listed as files only: {}	De wijzigingen worden alleen als bestanden vermeld: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	De opdrachten in hun volgorde: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
@@ -1080,10 +1081,12 @@ Zs max (Ω)	Zs max (Ω)
 access denied	toegang geweigerd
 approved	goedgekeurd
 bonded	aangesloten
+female	bus
 file or folder not found	bestand of map niet gevonden
 git {} failed: {}	git {} mislukt: {}
 landscape	liggend
 left	naar links
+male	pen
 missing	ontbreekt
 mm	mm
 none	geen

@@ -164,6 +164,14 @@ nothing is renumbered, and an identifier added later to a reordered level goes t
 use these aspects or letter codes are written in the file format 3. Templates start the structure of a machine, a process plant,
 a manufacturing line, a power supply system or a building with example identifiers.
 
+**Structure for another project.** *Structure management › Save as template…* writes the
+structure as a file: aspects, prefixes and separators, the schemes of the device tags,
+letter codes, identifiers, codes of the document kinds and work areas. *Load template…*
+takes it into another project in one undo step: the pages and devices that follow from it
+are renamed, identifiers the project has already keep their descriptions, and what the file
+does not set stays. The file is refused, naming them, when two pages or two devices would
+get one name. Command line: `export_structure_template`, `apply_structure_template`.
+
 **Letter codes.** *Structure management › Letter codes* chooses how the letters of
 the device tags are written: IEC 81346-2:2009 with one letter (`-K1` relay, `-Q1`
 contactor) or two letters (`-KF1`, `-QA1`), IEC 81346-2:2019 (`-SJ1` push button) or
@@ -715,6 +723,14 @@ PLC inputs and outputs write their card tag and their address in fields of their
 their tag block holds their function text and is placed, dragged and set in *Property
 placement* (*Display* in the properties) like that of the other symbols.
 
+The strip tag and number of a terminal and the card tag and address of a PLC point are dragged
+like the tag of a coil: select the symbol, then drag the text. *Edit › Reset text position*
+(also in the context menu) takes the tag, the label or name and the cross reference of the
+selected symbols back to their automatic place, a text of the symbol to its field; commands:
+`move_text`, `reset_text`. In the page file `tag_offset` and `label_place` place these texts too.
+Where the tag block of a PLC point shows a function text, `tag_offset` places that block and the
+card tag stays in its field; it is then moved by dragging it or with `move_text`.
+
 ## Text mode
 
 *Edit › Text mode* (Shift + T) shows every text of the selected symbols and wires in a
@@ -823,6 +839,13 @@ under *Kept with their data*: tag, function text, connection points, properties 
 click or a drag places the same function again. Terminals, plug pins and PLC points stay with their
 strip, plug or card. The properties of a kept function are edited once it is placed. Deleting a symbol still deletes its function. Commands: `unplace_function`,
 `place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
+
+*Generate functions…* (context menu of a device in the *Devices* tab) makes functions of a device from
+a numbering pattern and lists them before. The pattern gives the connection points of the first function,
+`13, 14`, and a range at the end goes on with them: `13, 14, 23-44` gives four contacts, `1-6` three.
+A connection point the device has already, on a page or kept unplaced, is refused, as are designations
+that do not divide evenly. The functions are in the *Unplaced* tab until they are placed. Command:
+`generate_functions`.
 
 *Place all open functions in sequence* (context menu of a device) and *Place all in sequence*
 (at a device of the *Unplaced* tab, also for the free channels of a PLC card) place one

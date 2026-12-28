@@ -189,6 +189,15 @@ commencent la structure d'une machine, d'une installation de procédé, d'une li
 fabrication, d'un réseau d'alimentation électrique ou d'un bâtiment avec des
 identifiants d'exemple.
 
+**Structure pour un autre projet.** *Gestion des identificateurs de structure › Enregistrer comme modèle…* écrit
+la structure dans un fichier : aspects, préfixes et séparateurs, schémas des repères
+des appareils, lettres de repérage, identificateurs, codes des types de document et zones de
+travail. *Charger un modèle…* la reprend dans un autre projet en une seule étape d'annulation :
+les pages et les appareils qui en dépendent sont renommés, les identificateurs déjà
+présents gardent leur description, et ce que le fichier ne fixe pas reste. Le fichier est
+refusé, en les nommant, si deux pages ou deux appareils recevaient le même nom. Ligne de
+commande : `export_structure_template`, `apply_structure_template`.
+
 **Codes lettres.** *Gestion des identificateurs de structure › Codes lettres* choisit
 comment s'écrivent les lettres des repères d'appareil : IEC 81346-2:2009 avec une
 lettre (`-K1` relais, `-Q1` contacteur) ou deux lettres (`-KF1`, `-QA1`), IEC
@@ -800,6 +809,15 @@ Les entrées et sorties API écrivent leur repère de carte et leur adresse dans
 se règle dans *Placement des propriétés* (*Affichage* dans les propriétés) comme celui
 des autres symboles.
 
+Le repère de bornier et le numéro d'une borne, le repère de carte et l'adresse d'un point API
+se font glisser comme le repère d'une bobine : sélectionnez le symbole, puis faites glisser le
+texte. *Édition › Réinitialiser la position du texte* (aussi dans le menu contextuel) remet le
+repère, la désignation ou le nom et la référence croisée des symboles sélectionnés à leur place
+automatique, un texte du symbole dans son champ ; commandes : `move_text`, `reset_text`. Dans
+le fichier de page, `tag_offset` et `label_place` placent aussi ces textes. Quand le bloc de
+repère d'un point API montre un texte de fonction, `tag_offset` place ce bloc et le repère de
+carte reste dans son champ ; on le déplace alors en le faisant glisser ou avec `move_text`.
+
 ## Mode texte
 
 *Édition › Mode texte* (Maj + T) affiche chaque texte des symboles et fils sélectionnés
@@ -916,6 +934,13 @@ points API restent avec leur bornier, connecteur ou carte. Les propriétés d'un
 qu'elle est placée. Supprimer un symbole supprime toujours sa
 fonction. Commandes : `unplace_function`, `place_unplaced_function`, `create_unplaced_function`,
 `delete_unplaced_function`.
+
+*Générer des fonctions…* (menu contextuel d'un appareil dans l'onglet *Appareils*) crée des fonctions d'un
+appareil selon un modèle de numérotation et les énumère avant. Le modèle donne les points de connexion de
+la première fonction, `13, 14`, et une plage à la fin les continue : `13, 14, 23-44` donne quatre
+contacts, `1-6` trois. Un point de connexion que l'appareil a déjà, sur une page ou non placé, est
+refusé, de même que des désignations qui ne se répartissent pas exactement. Les fonctions restent dans
+l'onglet *Non placés* jusqu'à leur placement. Commande : `generate_functions`.
 
 *Placer toutes les fonctions ouvertes à la suite* (menu contextuel d'un appareil) et *Tout placer à la
 suite* (sur un appareil de l'onglet *Non placés*, aussi pour les canaux libres d'une carte API)
