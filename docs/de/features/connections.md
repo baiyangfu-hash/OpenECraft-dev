@@ -106,7 +106,7 @@ T-Stück oder auf einer Seite, die ihre gezeichneten Leitungsziele verwendet, wi
 werden; die Prüfung widersprüchlicher Definitionspunkte meldet eine, die einen Anschluss nennt, der nicht mehr auf dem Netz liegt. Befehl:
 `set_wiring_order`.
 *Kürzeste im Schaltschrankaufbau* bringt die Anschlüsse in die eine Kette mit den kürzesten Leitungen zwischen den Betriebsmitteln, wie sie platziert sind,
-geführt durch die Kabelkanäle. `shorten_wiring` tut es für jedes Netz (`dry_run`: listet nur, was es spart); ein Netz mit einer Verdrahtungsreihenfolge
+geführt durch die Kabelkanäle. `order_wiring` tut es für jedes Netz (`dry_run`: listet nur, was es spart); ein Netz mit einer Verdrahtungsreihenfolge
 bleibt, wenn nicht eine seiner Leitungen genannt ist, und eines mit gezeichneten Zielen, Brücken, Kabeln oder nicht platzierten Betriebsmitteln immer.
 
 ## Verbindungsklassen
