@@ -1053,6 +1053,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Elk bestand dat de reparatie wijzigt, wordt eerst naast de projectmap gekopieerd. Alle andere bestanden blijven zoals ze zijn.
 Every item of the scope that meets the conditions must meet the requirement.	Elk element van het bereik dat aan de voorwaarden voldoet, moet aan de vereiste voldoen.
 Every library item that can be judged is used.	Elk bibliotheekitem dat beoordeeld kan worden, wordt gebruikt.
+Every mounting surface	Alle montagevlakken
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Elke nieuwe waarde van de kolom staat in een kop boven de rijen, de eerste kolom als buitenste; de rijen worden daarop gesorteerd
 Every project without a value of its own takes this one	Elk project zonder eigen waarde neemt deze over
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Elke start begint zonder project: recente projecten, de demo- en voorbeeldprojecten en de tutorial
@@ -1641,7 +1642,6 @@ Macro boxes	Macrokaders
 Macro boxes ({})	Macrokaders ({})
 Macro saved to the library	Macro opgeslagen in de bibliotheek
 Macro {} saved	Macro {} opgeslagen
-Macros	Macro's
 Macros ({})	Macro's ({})
 Macro…	Macro…
 Main earthing busbar	Hoofdaardrail
@@ -2199,6 +2199,7 @@ Part of the device by position	Artikel van het apparaat op positie
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Alleen deel van de pagina-aanduiding (=A1+CAB1&EFS/3): apparaten erven het niet. Uitschakelen verwijdert de codes ervan
 Part of the profile: generic types or parts from the parts store	Artikel van het profiel: generieke typen of artikelen uit het artikelbestand
 Part of this function	Artikel van deze functie
+Part prices	Artikelprijzen
 Part selection from the parts database	Artikelselectie uit de artikeldatabase
 Part selection – {}	Artikelselectie – {}
 Part selection…	Artikelkeuze…
@@ -2870,6 +2871,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Toont een tweede pagina van het project in een eigen venster, om naar een andere monitor te verplaatsen
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Toont een tweede pagina van het project rechts van de pagina, met een eigen zoom; het lint werkt op de laatst aangeklikte pagina
 Shows all rooms of the level in the lighting view	Toont alle ruimtes van het niveau in de verlichtingsweergave
+Shows everything	Toont alles
 Shows it in the other view: the panel layout or the schematic	Toont het in de andere weergave: de kastlay-out of het schema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Toont de 3D-weergave van de kastopbouw in een eigen venster, om naar een andere monitor te verplaatsen en te maximaliseren
 Shows the differences of your version to the open project; selected ones can be taken over	Toont de verschillen van je versie met het geopende project; geselecteerde kunnen worden overgenomen
@@ -2912,6 +2914,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Simulatiebesturing
 Simulation speed	Simulatiesnelheid
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulatie: klik op een drukknop of een schakelaar om deze te bedienen; met Shift blijft een drukknop ingedrukt
+Single items	Losse items
 Single step	Enkele stap
 Single-line	Eenlijnig
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Eenlijnige symbolen voor de vermogensapparaten van het schema die er nog geen hebben, op een nieuwe overzichtspagina
@@ -3638,6 +3641,7 @@ With daylight	Met daglicht
 With everything below it	Met alles eronder
 With its middle where the roof was clicked in the 3D view	Met het midden waar in de 3D-weergave op het dak is geklikt
 With the current pages; the approvals so far become void	Met de huidige pagina's; de goedkeuringen tot nu toe vervallen
+With the enclosure	Met de kast
 With values only	Alleen met waarden
 Withdraw	Intrekken
 Without a reference point the plant is measured from its origin, north towards the rear.	Zonder referentiepunt wordt de installatie vanuit haar oorsprong gemeten, noorden naar achteren.
@@ -3941,6 +3945,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} is niet bedoeld voor wandmontage: plaats het op een rail
 {} is set off by hand; the next click lets it go	{} is handmatig uitgezet; de volgende klik geeft het weer vrij
 {} is set on by hand; the next click lets it go	{} is handmatig aangezet; de volgende klik geeft het weer vrij
+{} items	{} items
 {} items copied	{} elementen gekopieerd
 {} items deleted	{} elementen verwijderd
 {} items selected	{} elementen geselecteerd

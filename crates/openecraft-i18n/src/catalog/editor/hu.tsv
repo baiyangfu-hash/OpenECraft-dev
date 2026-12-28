@@ -1056,6 +1056,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	A javítás minden fájlt, amelyet módosít, először a projektmappa mellé másol. Az összes többi fájl változatlan marad.
 Every item of the scope that meets the conditions must meet the requirement.	A hatókör minden olyan elemének, amely megfelel a feltételeknek, teljesítenie kell a követelményt.
 Every library item that can be judged is used.	Minden megítélhető könyvtári elem használatban van.
+Every mounting surface	Minden szerelőfelület
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Az oszlop minden új értéke fejlécben áll a sorai fölött, az első oszlop a legkülső; a sorok ezek szerint vannak rendezve
 Every project without a value of its own takes this one	Minden saját érték nélküli projekt ezt veszi át
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Minden indítás projekt nélkül kezdődik: legutóbbi projektek, a bemutató- és mintaprojektek és az oktatóanyag
@@ -1644,7 +1645,6 @@ Macro boxes	Makródobozok
 Macro boxes ({})	Makródobozok ({})
 Macro saved to the library	Makró mentve a könyvtárba
 Macro {} saved	A(z) {} makró mentve
-Macros	Makrók
 Macros ({})	Makrók ({})
 Macro…	Makró…
 Main earthing busbar	Fő földelősín
@@ -2204,6 +2204,7 @@ Part of the device by position	Az eszköz alkatrésze pozíció szerint
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Csak az oldaljelölés része (=A1+CAB1&EFS/3): a készülékek nem öröklik. Kikapcsolása eltávolítja a kódjait
 Part of the profile: generic types or parts from the parts store	A profil alkatrésze: általános típusok vagy alkatrészek az alkatrész-törzsadatbázisból
 Part of this function	Ennek a funkciónak az alkatrésze
+Part prices	Cikkárak
 Part selection from the parts database	Alkatrész kiválasztása az alkatrész-adatbázisból
 Part selection – {}	Alkatrész kiválasztása – {}
 Part selection…	Alkatrész kiválasztása…
@@ -2875,6 +2876,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	A projekt egy második oldalát mutatja saját ablakban, amely másik monitorra helyezhető
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	A projekt egy második oldalát mutatja az oldaltól jobbra, saját nagyítással; a menüszalag a legutóbb kattintott oldalon dolgozik
 Shows all rooms of the level in the lighting view	Megjeleníti a szint összes helyiségét a világítási nézetben
+Shows everything	Mindent mutat
 Shows it in the other view: the panel layout or the schematic	Megmutatja a másik nézetben: a szekrényelrendezésben vagy a kapcsolási rajzon
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	A szekrényelrendezés 3D nézetét saját ablakban mutatja, amely másik monitorra helyezhető és teljes méretűre nagyítható
 Shows the differences of your version to the open project; selected ones can be taken over	Megmutatja a változata eltéréseit a megnyitott projekttől; a kijelöltek átvehetők
@@ -2917,6 +2919,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Szimulációvezérlés
 Simulation speed	Szimulációs sebesség
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Szimuláció: kattintson egy nyomógombra vagy kapcsolóra a működtetéséhez; a Shift billentyűvel a nyomógomb lenyomva marad
+Single items	Egyes elemek
 Single step	Egy lépés
 Single-line	Egyvonalas
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Egyvonalas szimbólumok a kapcsolási rajz azon erősáramú készülékeihez, amelyeknek még nincs, új áttekintő oldalon
@@ -3643,6 +3646,7 @@ With daylight	Nappali fénnyel
 With everything below it	Mindazzal együtt, ami alatta van
 With its middle where the roof was clicked in the 3D view	A közepével ott, ahol a 3D nézetben a tetőre kattintottak
 With the current pages; the approvals so far become void	Az aktuális oldalakkal; az eddigi jóváhagyások érvényüket vesztik
+With the enclosure	A szekrénnyel
 With values only	Csak értékkel rendelkezők
 Withdraw	Visszavonás
 Without a reference point the plant is measured from its origin, north towards the rear.	Referenciapont nélkül a létesítményt az origójától mérik, észak hátrafelé.
@@ -3947,6 +3951,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} nem falra szerelésre készült: helyezze szerelősínre
 {} is set off by hand; the next click lets it go	A(z) {} kézzel ki van kapcsolva; a következő kattintás felszabadítja
 {} is set on by hand; the next click lets it go	A(z) {} kézzel be van kapcsolva; a következő kattintás felszabadítja
+{} items	{} elem
 {} items copied	{} elem másolva
 {} items deleted	{} elem törölve
 {} items selected	{} elem kijelölve

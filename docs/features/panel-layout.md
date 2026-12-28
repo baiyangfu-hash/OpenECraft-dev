@@ -252,8 +252,14 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   isometric, each with the doors closed or left out (*Doors closed*), the overall width
   and height dimensioned (*Overall dimensions*) and, if wanted, placed at a point of the
   page (*Placed*). The first view can be cut open, exploded and carry hand dimensions.
+  A view can show only what is on one mounting surface, some kinds of item or single items
+  with what is mounted on them, with or without the enclosure around them. A view that is
+  *Frozen* keeps its picture and no longer follows the layout, also when a part changes;
+  it says *frozen* below the drawing, what it shows is locked until it is released, and
+  the check tells when the layout has changed since. *Refresh* takes the present picture.
   Commands: `add_page --kind model_view`, `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove --only_face
+  --only_kinds --only_items --with_enclosure --freeze`.
 - Jump between a device in the schematic and its place in the panel layout.
 
 ## Collision and boundary checks

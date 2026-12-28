@@ -228,6 +228,39 @@ fn a_replaced_document_is_removed_and_not_read() {
 }
 
 #[test]
+fn the_pictures_of_frozen_views_are_files_that_come_back_and_go_with_them() {
+    let base = temp_dir("frozen");
+    let dir = base.join("plant");
+    let mut prj = demo_project();
+    let mut page = Page::new(prj.new_id(), "MV", "", PageKind::Model(prj.layout.enclosures[0].id));
+    page.model.views.push(crate::model::ViewPlace { dir: crate::model::ViewDir::Top, ..Default::default() });
+    for i in 0..2 {
+        let mut v = page.model.places().swap_remove(i);
+        v.frozen = Some(crate::modelview::freeze(&prj, &page, i).unwrap());
+        page.model.set_place(i, v);
+    }
+    prj.pages.push(page);
+    let at = prj.pages.len() - 1;
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let pictures = || std::fs::read_dir(dir.join("documents")).unwrap().flatten().filter(|f| f.path().extension().is_some_and(|e| e == "zip")).count();
+    assert_eq!(pictures(), 2);
+    let text = std::fs::read_to_string(dir.join(format!("pages/{}.json", prj.pages[at].id))).unwrap_or_default();
+    assert!(text.len() < 5000, "the page names the pictures, it does not hold them");
+    let mut mine = folder.load().unwrap().project;
+    assert!(mine == prj);
+    // Another edit of the page keeps them; a released view takes its picture along.
+    mine.pages[at].description = "Handover".into();
+    folder.save(&mine).unwrap();
+    assert!(folder.load().unwrap().project == mine && pictures() == 2);
+    mine.pages[at].model.views[0].frozen = None;
+    folder.save(&mine).unwrap();
+    assert!(folder.load().unwrap().project == mine && pictures() == 1);
+    let bytes = folder.archive_with(&mine, &ArchiveOptions::default(), Vec::new()).unwrap();
+    assert!(archive::restore(&bytes).unwrap().0 == mine);
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
 fn a_converted_folder_is_backed_up_as_a_whole() {
     let dir = temp_dir("backup").join("plant");
     let folder = ProjectFolder::create(&dir, &with_document()).unwrap();
@@ -4323,7 +4356,7 @@ fn a_folder_of_layout_30_opens_with_its_comparison_schemes_and_symbols_of_standa
         fs.write(&path, text.as_bytes()).unwrap();
     }
     let folder = ProjectFolder::open_in(&fs, &dir.join("Plant.oecproj")).unwrap();
-    assert_eq!((folder.manifest.layout, FOLDER_LAYOUT, archive::ARCHIVE_VERSION), (30, 32, 23));
+    assert_eq!((folder.manifest.layout, FOLDER_LAYOUT, archive::ARCHIVE_VERSION), (30, 33, 24));
     let read = folder.load().unwrap().project;
     let check = |prj: &Project| {
         let schemes = |list: &[crate::model::comparison::ComparisonScheme]| list.iter().map(|s| (s.name.clone(), s.kinds.len(), s.kinds[0].added_removed)).collect::<Vec<_>>();

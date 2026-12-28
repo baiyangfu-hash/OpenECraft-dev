@@ -1053,6 +1053,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Cada arquivo que a reparação altera é primeiro copiado para junto da pasta do projeto. Todos os outros arquivos ficam como estão.
 Every item of the scope that meets the conditions must meet the requirement.	Todo item do escopo que atende às condições deve atender ao requisito.
 Every library item that can be judged is used.	Todos os itens de biblioteca que podem ser avaliados são usados.
+Every mounting surface	Todas as superfícies de montagem
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Cada novo valor da coluna fica num cabeçalho acima das suas linhas, a primeira coluna como a exterior; as linhas são ordenadas por elas
 Every project without a value of its own takes this one	Todo projeto sem valor próprio usa este
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Cada início começa sem projeto: projetos recentes, os projetos de demonstração e de exemplo e o tutorial
@@ -1641,7 +1642,6 @@ Macro boxes	Caixas de macro
 Macro boxes ({})	Caixas de macro ({})
 Macro saved to the library	Macro salva na biblioteca
 Macro {} saved	Macro {} salva
-Macros	Macros
 Macros ({})	Macros ({})
 Macro…	Macro…
 Main earthing busbar	Barramento de equipotencialização principal
@@ -2199,6 +2199,7 @@ Part of the device by position	Peça do equipamento pela posição
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Somente parte da designação da página (=A1+CAB1&EFS/3): os dispositivos não o herdam. Desativá-lo remove seus códigos
 Part of the profile: generic types or parts from the parts store	Peça do perfil: tipos genéricos ou peças do cadastro de peças
 Part of this function	Peça desta função
+Part prices	Preços dos artigos
 Part selection from the parts database	Seleção de peças do banco de dados de peças
 Part selection – {}	Seleção de peças – {}
 Part selection…	Seleção de peça…
@@ -2870,6 +2871,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Mostra uma segunda página do projeto em uma janela própria, para mover para outro monitor
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Mostra uma segunda página do projeto à direita da página, com zoom próprio; a faixa de opções atua na última página clicada
 Shows all rooms of the level in the lighting view	Mostra todas as salas do nível na vista de iluminação
+Shows everything	Mostra tudo
 Shows it in the other view: the panel layout or the schematic	Mostra-o na outra vista: o layout do painel ou o esquema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Mostra a vista 3D do layout do painel numa janela própria, para mover para outro monitor e maximizar
 Shows the differences of your version to the open project; selected ones can be taken over	Mostra as diferenças da sua versão em relação ao projeto aberto; as selecionadas podem ser adotadas
@@ -2912,6 +2914,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Controle da simulação
 Simulation speed	Velocidade da simulação
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulação: clique em um botão ou em uma chave para acioná-lo; com Shift, um botão permanece pressionado
+Single items	Itens individuais
 Single step	Passo único
 Single-line	Unifilar
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Símbolos unifilares para os dispositivos de potência do esquema elétrico que ainda não têm nenhum, em uma nova página de visão geral
@@ -3638,6 +3641,7 @@ With daylight	Com luz do dia
 With everything below it	Com tudo abaixo dele
 With its middle where the roof was clicked in the 3D view	Com o centro onde o telhado foi clicado na vista 3D
 With the current pages; the approvals so far become void	Com as páginas atuais; as aprovações até agora perdem a validade
+With the enclosure	Com o painel
 With values only	Somente com valores
 Withdraw	Retirar
 Without a reference point the plant is measured from its origin, north towards the rear.	Sem ponto de referência, a instalação é medida a partir da origem, com o norte para trás.
@@ -3941,6 +3945,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} não é feito para montagem na parede: coloque-o em um trilho
 {} is set off by hand; the next click lets it go	{} está desativado manualmente; o próximo clique o libera
 {} is set on by hand; the next click lets it go	{} está ativado manualmente; o próximo clique o libera
+{} items	{} itens
 {} items copied	{} itens copiados
 {} items deleted	{} itens excluídos
 {} items selected	{} itens selecionados

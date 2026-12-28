@@ -72,6 +72,10 @@ eine Steckdose zwischen zwei Potenzialen, von denen eines seine Gegenpotenziale 
 Potenzial. Sie kennt nur die Potenziale, die den Verbraucher mit Namen, durch Sicherungen oder Hauptkontakte erreichen: Eine Spule hinter einem
 Steuerkontakt wird nicht geprüft, ein Potenzial ohne Gegenpotenziale auch nicht. `set_potential` nimmt `frequency` und `counter_potentials`.
 
+Leitertyp, Artikel, Länge und Ebene lassen sich für mehrere Verbindungsdefinitionspunkte auf einmal in ihren Eigenschaften setzen, und für die
+gewählten Verbindungen im Bereich Verbindungen; *(mehrere)* steht, wo sie sich unterscheiden. Der Bereich zeigt den Leitertyp und den Artikel, mit
+denen eine Verbindung ausgeführt ist, auch die aus ihrer Klasse, ihrem Potenzial oder dem Projekt.
+
 ## Verbindungsklassen
 
 **Verbindungsklassen** (*Verbindungen › Verbindungsklassen*) geben Verbindungen, die
@@ -165,6 +169,15 @@ auf eine Ader, die das auch angibt. Eine Ader ohne Querschnitt ist keine Antwort
 die einen verlangt. Passende Verbindungen bleiben; *Alle Adern neu zuordnen* nimmt sie neu in der
 Reihenfolge der Zeichnung. Wozu keine Ader passt, bleibt, wo es ist, und wird genannt. Reserveadern
 bleiben frei.
+
+**Freie Adern an Reserveklemmen anschließen** im selben Menü ist für ein Kabel zwischen zwei
+Klemmenleisten, von dem nicht jede Ader gezeichnet ist. Jede freie Ader erhält am Ende beider Leisten eine
+neue Reserveklemme, ab der höchsten Nummer weitergezählt, und wird dazwischen angeschlossen; eine
+Schutzleiterader erhält Schutzleiterklemmen. Eine Verbindung des Kabels muss von Leiste zu Leiste gezeichnet
+sein: Sie sagt, welche Leisten und welche Seite der Klemmen. Die neuen Klemmen sind noch auf keiner Seite. Die
+Klemmenleisten und der Kabelplan zeigen sie, und eine später platzierte Klemme behält ihre Ader. Eine freie
+Schirmader bleibt frei und wird genannt, da es keine Schirmklemme gibt. Wird eine der Klemmen gelöscht, ist
+ihre Ader wieder frei.
 
 ## Verbindungs- und Kabeldefinitionen
 
