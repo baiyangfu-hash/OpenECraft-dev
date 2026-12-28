@@ -1167,7 +1167,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "set_wiring_order",
-        help: tr_const!("Sets how a net of three or more connection points is wired: one after the other in the order given, or all from the first; it is kept at a connection definition point on the net and counts before the drawing and its connection symbols"),
+        help: tr_const!("Sets how a net of three or more connection points is wired: one after the other in the order given, or all from the first; it is kept at a connection definition point on the net; targets drawn with connection symbols win, a net with them is refused"),
         params: &[
             param("wire", Kind::Int, tr_const!("Id of a wire of the net")),
             optional("points", Kind::List, tr_const!("Connection points in their order, e.g. [\"-X1:1\", \"-K1:A1\"] (or <symbol id>:<pin index> where several share a designation); those left out follow as drawn (empty: wired as drawn again)")),

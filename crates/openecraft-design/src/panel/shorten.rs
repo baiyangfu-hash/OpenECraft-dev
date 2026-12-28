@@ -2,7 +2,7 @@
 //! one chain whose wires, led as [`super::wire_connections`] leads them, are together as short as can be.
 
 use super::wire_connections;
-use crate::netlist::{chained_pins, connection_key, junctions, order, Connection, Net, Netlist, PinRef};
+use crate::netlist::{chained_pins, connection_key, order, Connection, Net, Netlist, PinRef};
 use crate::model::Project;
 use openecraft_i18n::tr_const;
 
@@ -33,11 +33,10 @@ pub struct Found {
     pub left: Vec<(String, &'static str)>,
 }
 
-/// Shorter orders for the nets of `open` the wires `wires` are on, else for every net the drawing or a wiring order does not
-/// say more about: a directed connection symbol or an order set by hand is changed only where its net is asked for.
+/// Shorter orders for the nets of `open` the wires `wires` are on, else for every net without a wiring order: one set by hand
+/// is changed only where its net is asked for. A net whose targets are drawn ([`order::drawn`]) keeps them.
 pub fn shorter(prj: &Project, open: &Netlist, conns: &[Connection], wires: Option<&[u64]>) -> Found {
     let mut out = Found::default();
-    let tees = junctions::Tees::new(prj);
     let index = crate::model::connection::Index::all(prj);
     for net in open.nets.iter().filter(|n| !n.fluid && !n.wires.is_empty()) {
         if wires.is_some_and(|w| !net.wires.iter().any(|x| w.contains(&x.1))) {
@@ -48,9 +47,10 @@ pub fn shorter(prj: &Project, open: &Netlist, conns: &[Connection], wires: Optio
             continue;
         }
         let own: Vec<&Connection> = conns.iter().filter(|c| points.contains(&c.a) && points.contains(&c.b)).collect();
-        let stated = wires.is_none() && (!tees.on_net(prj, net).is_empty() || order::point_of(prj, &index, net).is_some());
-        let left = if stated {
-            Some(tr_const!("wired by its connection symbols or its wiring order"))
+        let left = if order::drawn(prj, open, net) {
+            Some(tr_const!("its targets are drawn"))
+        } else if wires.is_none() && order::point_of(prj, &index, net).is_some() {
+            Some(tr_const!("it has a wiring order"))
         } else if own.iter().any(|c| !c.joint.is_empty()) {
             Some(tr_const!("jumpers join its terminals"))
         } else if own.iter().any(|c| !c.cable.is_empty() || !c.harness.is_empty()) {

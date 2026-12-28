@@ -1135,10 +1135,11 @@ struct Ctx<'a> {
 /// The connections of `net` of `open` ([`connections`]), added to `out`; `passed` keeps the passed potentials looked up.
 fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<String>>, out: &mut Vec<Connection>) {
     let (prj, nl, open, points) = (cx.prj, cx.nl, cx.open, cx.points);
-    let by_hand = if cx.orders { order::point_of(prj, points, net) } else { None };
-    let on = if by_hand.is_none() { cx.tees.on_net(prj, net) } else { Vec::new() };
-    let traced = if by_hand.is_none() { cx.paths.trace(prj, open, net, &on) } else { None };
-    let sourced = if by_hand.is_none() && traced.is_none() && on.is_empty() { sourced_pairs(prj, net) } else { None };
+    let on = cx.tees.on_net(prj, net);
+    let traced = cx.paths.trace(prj, open, net, &on);
+    let sourced = if traced.is_none() && on.is_empty() { sourced_pairs(prj, net) } else { None };
+    // Drawn targets win ([`order::drawn`]).
+    let by_hand = if cx.orders && traced.is_none() && on.is_empty() && sourced.is_none() { order::point_of(prj, points, net) } else { None };
     let pairs: Vec<[PinRef; 2]> = if let Some(point) = by_hand {
         order::pairs(&order::ordered(prj, point, chained_pins(prj, net)), point.star)
     } else if let Some(traced) = &traced {

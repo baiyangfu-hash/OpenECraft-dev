@@ -358,7 +358,7 @@ pub fn conflicts(prj: &Project, open: &Netlist) -> Vec<Issue> {
 }
 
 /// Definition points whose wiring order ([`crate::netlist::order`]) names a connection point that is not on their net any more,
-/// or that another point of the net overrules.
+/// or that the drawing or another point of the net overrules.
 pub fn lost_orders(prj: &Project, open: &Netlist) -> Vec<Issue> {
     let points = prj.pages.iter().enumerate().flat_map(|(pi, p)| p.conn_defs.iter().filter(|c| !c.order.is_empty()).map(move |c| (pi, c)));
     points.filter_map(|(pi, c)| {
@@ -371,6 +371,9 @@ pub fn lost_orders(prj: &Project, open: &Netlist) -> Vec<Issue> {
         let lost = c.order.iter().filter(|k| !there(k)).count();
         if lost > 0 {
             return Some(crate::issue!(Severity::Warning, at, "The wiring order of net {} names {} connection points that are no longer on it", net.name, lost));
+        }
+        if crate::netlist::order::drawn(prj, open, net) {
+            return Some(crate::issue!(Severity::Warning, at, "The wiring order of net {} does not count: its targets are drawn", net.name));
         }
         let index = Index::new(prj, net.wires.iter().map(|w| w.0));
         let rules = crate::netlist::order::point_of(prj, &index, net).is_some_and(|o| o.id == c.id);
@@ -385,6 +388,9 @@ pub fn set_order(prj: &mut Project, open: &Netlist, page: usize, line: u64, orde
     let net = open.net_of_wire(line).cloned().ok_or_else(|| tr_fmt!("No wire with id {}", line))?;
     if !order.is_empty() && crate::netlist::chained_pins(prj, &net).len() < 3 {
         return Err(tr("Only a net of three or more connection points has a wiring order").to_string());
+    }
+    if !order.is_empty() && crate::netlist::order::drawn(prj, open, &net) {
+        return Err(tr("The targets of the net are drawn: its connection symbols say how it is wired").to_string());
     }
     let holder = {
         let index = Index::new(prj, net.wires.iter().map(|w| w.0));

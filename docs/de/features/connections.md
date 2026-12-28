@@ -100,14 +100,14 @@ des Felds zeigt die Größe im anderen Maß: `14 AWG` sind etwa 2.08 mm², 2.5 m
 
 **Verdrahtungsreihenfolge**: In den Eigenschaften einer Leitung oder eines Verbindungsdefinitionspunkts auf einem Netz mit drei oder mehr Anschlüssen listet
 *Verdrahtungsreihenfolge* diese in der Reihenfolge, in der sie verdrahtet werden. Die Pfeile verschieben einen, *Einer nach dem anderen* verdrahtet jeden mit
-dem nächsten, *Alle vom ersten* jeden anderen mit dem ersten. Die Reihenfolge steht an einem Verbindungsdefinitionspunkt auf dem Netz und geht der
-Zeichnung, ihren T-Stücken und gezeichneten Leitungszielen vor, in der Verbindungsliste, den Verdrahtungslisten und im Schaltschrankaufbau; *Wie gezeichnet*
-nimmt sie weg. Anschlüsse, die später dazukommen, folgen am Ende. Sie bleibt bei ihren Betriebsmitteln, wenn diese umbenannt, verschoben oder kopiert
+dem nächsten, *Alle vom ersten* jeden anderen mit dem ersten. Die Reihenfolge steht an einem Verbindungsdefinitionspunkt auf dem Netz und zählt in der
+Verbindungsliste, den Verdrahtungslisten und im Schaltschrankaufbau; *Wie gezeichnet* nimmt sie weg. Gezeichnete Ziele gehen vor: Ein Netz mit einem
+T-Stück oder auf einer Seite, die ihre gezeichneten Leitungsziele verwendet, wird verdrahtet, wie es gezeichnet ist. Anschlüsse, die später dazukommen, folgen am Ende. Sie bleibt bei ihren Betriebsmitteln, wenn diese umbenannt, verschoben oder kopiert
 werden; die Prüfung widersprüchlicher Definitionspunkte meldet eine, die einen Anschluss nennt, der nicht mehr auf dem Netz liegt. Befehl:
 `set_wiring_order`.
 *Kürzeste im Schaltschrankaufbau* bringt die Anschlüsse in die eine Kette mit den kürzesten Leitungen zwischen den Betriebsmitteln, wie sie platziert sind,
-geführt durch die Kabelkanäle. `shorten_wiring` tut es für jedes Netz (`dry_run`: listet nur, was es spart); ein Netz mit einem T-Stück oder einer
-Verdrahtungsreihenfolge bleibt, wenn nicht eine seiner Leitungen genannt ist, und eines mit Brücken, Kabeln oder nicht platzierten Betriebsmitteln immer.
+geführt durch die Kabelkanäle. `shorten_wiring` tut es für jedes Netz (`dry_run`: listet nur, was es spart); ein Netz mit einer Verdrahtungsreihenfolge
+bleibt, wenn nicht eine seiner Leitungen genannt ist, und eines mit gezeichneten Zielen, Brücken, Kabeln oder nicht platzierten Betriebsmitteln immer.
 
 ## Verbindungsklassen
 

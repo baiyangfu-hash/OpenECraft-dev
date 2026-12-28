@@ -4017,7 +4017,7 @@ fn the_data_of_an_existing_connection_goes_onto_the_point_there() {
     assert_eq!(offered(&s).len(), 2);
 }
 
-/// F06.13: a net is wired in the order given, one after the other or all from the first, before the drawing and a T-junction;
+/// F06.13: a net is wired in the order given, one after the other or all from the first, but for a T-junction, which wins;
 /// it stays when a device is renamed or goes, and one that left the net is reported.
 #[test]
 fn a_net_is_wired_in_the_order_given() {
@@ -4046,8 +4046,12 @@ fn a_net_is_wired_in_the_order_given() {
     let point = chain["id"].as_u64().unwrap();
     let star = set(&mut s, json!({ "points": [format!("{}:0", ids[1])], "star": true })).unwrap();
     assert_eq!((pairs(&star), star["id"].as_u64()), (vec!["-K2>-K1".to_string(), "-K2>-K3".into(), "-K2>-K4".into()], Some(point)), "at the same point");
-    // It counts before a T-junction.
-    run(&mut s, "add_t_junction", json!({ "page": "1", "x": 80, "y": 60, "variant": 1 })).unwrap();
+    // Drawn targets win, and the order counts again without them.
+    let tee = run(&mut s, "add_t_junction", json!({ "page": "1", "x": 80, "y": 60, "variant": 1 })).unwrap()["id"].as_u64().unwrap();
+    assert_ne!(listed(&mut s), pairs(&star));
+    assert!(issues(&mut s).iter().any(|m| m.contains("its targets are drawn")), "{:?}", issues(&mut s));
+    assert!(set(&mut s, json!({ "points": ["-K1:A1"] })).unwrap_err().contains("are drawn"));
+    run(&mut s, "delete_items", json!({ "page": "1", "ids": [tee] })).unwrap();
     assert_eq!(listed(&mut s), pairs(&star));
     for bad in [json!({ "points": ["-K9:A1"] }), json!({ "points": ["-K1:A1", "-K1:A1"] })] {
         assert!(set(&mut s, bad.clone()).is_err(), "{bad}");

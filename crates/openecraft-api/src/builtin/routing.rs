@@ -40,7 +40,7 @@ impl Plugin for Routing {
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "shorten_wiring",
-        help: tr_const!("Sets the wiring order of nets to the chain with the shortest wires in the panel layout; nets with directed connection symbols or a wiring order only where wires names them, those with jumpers, cables or devices not placed never"),
+        help: tr_const!("Sets the wiring order of nets to the chain with the shortest wires in the panel layout; nets with a wiring order only where wires names them, those with drawn targets, jumpers, cables or devices not placed never"),
         params: &[
             optional("wires", Kind::Ids, tr_const!("Ids of wires, one of each net (default: every net)")),
             optional("dry_run", Kind::Bool, tr_const!("Only list the shorter orders, change nothing")),
