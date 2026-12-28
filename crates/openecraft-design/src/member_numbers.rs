@@ -231,14 +231,19 @@ fn relabel(prj: &mut Project, changes: &[Change]) {
 /// jumpers stay on their terminals, and so does the order unless the rule sorts it.
 pub fn number_terminals(prj: &mut Project, nl: &Netlist, conns: &[Connection], strip: &str, only: &[u64], rule: &Numbering) -> Result<Vec<Change>, String> {
     let changes = plan_terminals(prj, nl, conns, strip, only, rule)?;
+    put_terminals(prj, strip, &changes, rule.sort);
+    Ok(changes)
+}
+
+/// Gives the terminals of `strip` their new designations, in the order of these with `sort`, else in the order they had.
+pub(crate) fn put_terminals(prj: &mut Project, strip: &str, changes: &[Change], sort: bool) {
     let before = strips::all_terminals(prj, strip);
-    relabel(prj, &changes);
-    if rule.sort {
+    relabel(prj, changes);
+    if sort {
         strips::set_order(prj, strip, &[]);
     } else if strips::all_terminals(prj, strip).iter().map(|t| t.id).ne(before.iter().map(|t| t.id)) {
         strips::keep_order(prj, &before);
     }
-    Ok(changes)
 }
 
 /// The pins of `plug` that get another designation by `rule`, in plug order, as
@@ -291,6 +296,12 @@ pub fn schemes(prj: &Project) -> Vec<&crate::model::member_numbering::MemberNumb
 /// counterpart that mate with them take the same designations, so that they still mate.
 pub fn number_pins(prj: &mut Project, nl: &Netlist, conns: &[Connection], plug: &str, only: &[u64], rule: &Numbering) -> Result<Vec<Change>, String> {
     let changes = plan_pins(prj, nl, conns, plug, only, rule)?;
+    put_pins(prj, plug, &changes, rule.sort);
+    Ok(changes)
+}
+
+/// Gives the pins of `plug` and those that mate with them their new designations ([`number_pins`]).
+pub(crate) fn put_pins(prj: &mut Project, plug: &str, changes: &[Change], sort: bool) {
     let mate = plugs::mating(prj, plug);
     let mates: Vec<Change> = mate
         .iter()
@@ -298,7 +309,7 @@ pub fn number_pins(prj: &mut Project, nl: &Netlist, conns: &[Connection], plug: 
         .filter_map(|p| changes.iter().find(|c| c.old == p.label && !c.old.contains('?')).map(|c| Change { symbols: vec![(p.page, p.sym, p.id)], ..c.clone() }))
         .collect();
     let before: Vec<(&str, Vec<plugs::Pin>)> = std::iter::once(plug).chain(mate.as_deref()).map(|t| (t, plugs::pins(prj, t))).collect();
-    relabel(prj, &changes);
+    relabel(prj, changes);
     relabel(prj, &mates);
     // The pins of the definitions and the contacts on them are renamed with their symbols.
     let renamed: BTreeMap<String, String> = changes.iter().filter(|c| !c.old.contains('?')).map(|c| (c.old.clone(), c.new.clone())).collect();
@@ -306,13 +317,12 @@ pub fn number_pins(prj: &mut Project, nl: &Netlist, conns: &[Connection], plug: 
         crate::model::plugs::rename_all_defined(prj, tag, &renamed);
     }
     for (tag, before) in before {
-        if rule.sort {
+        if sort {
             plugs::sort(prj, tag);
         } else if plugs::pins(prj, tag).iter().map(|p| p.id).ne(before.iter().map(|p| p.id)) {
             plugs::keep_order(prj, &before);
         }
     }
-    Ok(changes)
 }
 
 #[cfg(test)]

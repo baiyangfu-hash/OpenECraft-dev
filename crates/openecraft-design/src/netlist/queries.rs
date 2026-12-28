@@ -99,6 +99,7 @@ pub fn rest(prj: &Project) -> Project {
     r.panel_label_schemes.clear();
     r.address_schemes.clear();
     r.member_numberings.clear();
+    r.plc_numbering_schemes.clear();
     r.collected_files.clear();
     r.bill_numbers = Default::default();
     r.monitored_parts.clear();

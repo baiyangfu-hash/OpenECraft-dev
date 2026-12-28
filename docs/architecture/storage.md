@@ -332,6 +332,10 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   version knew them: the first save or commit of an older folder only raises its layout. Older builds refuse a folder of
   layout 34 by its layout and an archive of it by the archive version 25. Nothing in the project names a scheme: a
   numbering takes its rule when it is made.
+- Seventeenth slice (folder layout 35): the schemes of the numbering with PLC data (`Project::plc_numbering_schemes`, roadmap F10.11) are the kind
+  `plc_numbering_scheme`, keyed by their names, taken out of the index (`plc_numbering_schemes`). No earlier version knew them: the
+  first save or commit of an older folder only raises its layout. Older builds refuse a folder of layout 35 by its
+  layout and an archive of it by the archive version 26.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own

@@ -113,6 +113,7 @@ fn with_every_kind() -> Project {
     prj.panel_label_schemes.push(label_scheme());
     prj.address_schemes.push(address_scheme());
     prj.member_numberings.push(member_numbering());
+    prj.plc_numbering_schemes.push(plc_numbering_scheme());
     prj.normalize();
     prj.sync_library_ids(&Project::default());
     prj
@@ -216,6 +217,11 @@ fn numbering_scheme() -> crate::model::numbering_schemes::ItemScheme {
 }
 
 /// The kind of folder layout 33 (roadmap F10.4).
+fn plc_numbering_scheme() -> crate::model::plc_hw::numbering::PointNumbering {
+    use crate::model::plc_hw::numbering::{Beyond, Extent, Group, Numbered, PointNumbering};
+    PointNumbering { name: "GOST".into(), groups: vec![Group { of: Numbered::Terminals, extent: Extent::Net, format: "{address}".into() }], beyond: vec![Beyond::Pins] }
+}
+
 fn address_scheme() -> crate::model::address_schemes::AddressScheme {
     crate::model::address_schemes::AddressScheme { name: "Octal".into(), input: "X{point:03o}".into(), output: "Y{point:03o}".into(), ..Default::default() }
 }
@@ -1081,6 +1087,7 @@ fn the_files_of_layout_19_hold_the_import_schemes_and_export_profiles_in_the_int
     without.library_ids.remove("panel_label_scheme");
     without.library_ids.remove("address_scheme");
     without.library_ids.remove("member_numbering");
+    without.library_ids.remove("plc_numbering_scheme");
     assert!(read == without);
     // The next save moves them into files of their own, with the IDs derived from their names.
     let mut new = storage::split(&read).unwrap();
@@ -1208,6 +1215,7 @@ fn the_files_of_layout_10_hold_the_labeling_schemes_in_the_marking_settings() {
     without.library_ids.remove("panel_label_scheme");
     without.library_ids.remove("address_scheme");
     without.library_ids.remove("member_numbering");
+    without.library_ids.remove("plc_numbering_scheme");
     assert!(read == without);
     let mut new = storage::split(&read).unwrap();
     extract(&mut new).unwrap();
@@ -1891,12 +1899,25 @@ fn a_numbering_scheme_of_terminals_is_a_file_of_its_own_that_leaves_the_index() 
     assert_eq!((&read.member_numberings, &read.library_ids["member_numbering"]), (&prj.member_numberings, &prj.library_ids["member_numbering"]));
 }
 
+#[test]
+fn a_scheme_of_the_numbering_with_plc_data_is_a_file_of_its_own() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    let envelope: Envelope = serde_json::from_slice(&files[&item_path("plc_numbering_scheme", "GOST")]).unwrap();
+    assert_eq!((envelope.kind.as_str(), envelope.key.as_str()), ("plc_numbering_scheme", "GOST"));
+    assert!(!String::from_utf8_lossy(&files[INDEX]).contains("GOST"));
+    let mut back: Files = files.iter().filter(|(p, _)| !is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    restore(&mut back, &library_of(&files)).unwrap();
+    assert_eq!(storage::join(&back).unwrap().0.plc_numbering_schemes, prj.plc_numbering_schemes);
+}
+
 /// A project without a scheme names its kind nowhere in its files.
 #[test]
 fn a_project_without_a_numbering_or_comparison_scheme_writes_none() {
     let mut files = storage::split(&crate::sample::demo_project()).unwrap();
     extract(&mut files).unwrap();
-    for kind in ["numbering_scheme", "comparison_scheme", "panel_label_scheme", "address_scheme", "member_numbering"] {
+    for kind in ["numbering_scheme", "comparison_scheme", "panel_label_scheme", "address_scheme", "member_numbering", "plc_numbering_scheme"] {
         assert!(files.iter().all(|(path, content)| !path.contains(kind) && !String::from_utf8_lossy(content).contains(&format!("{kind}s"))), "{kind}");
     }
 }
