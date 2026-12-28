@@ -35,6 +35,7 @@ pub mod loads;
 pub mod macro_boxes;
 pub mod macro_class;
 pub mod macros;
+pub mod part_macros;
 pub mod manufacturing;
 pub mod member_numbers;
 pub mod member_order;
