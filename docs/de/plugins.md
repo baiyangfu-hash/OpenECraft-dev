@@ -852,7 +852,8 @@ wegzunehmen. Die Prüfung `symbol_inputs` meldet fehlende und falsche Werte und 
 funktionieren.
 Gezeichnete Varianten sind die Texteingabe `variant` mit den Buchstaben `A` bis `H`; ihre Elemente
 haben die Bedingung `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
-`mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine;
+`mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine, `set_default_symbol_variant`
+(`symbol`, `variant`) macht eine zum Standard, und die platzierten Symbole behalten ihre;
 `user:lamp?variant=B` platziert sie.
 
 Ein Benutzersymbol mit `retired` (weggelassen, wenn false) wird nicht mehr angeboten: `retire_symbol_definition` (`symbol`,
@@ -1082,6 +1083,7 @@ fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`
 `cable_end_rules` zeigt und setzt die Regeln, die sagen, welches Ende eines Kabels seine Quelle ist (`rules`:
 Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
 `set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
+Mit `connected_devices` (`set_cable`) sind das dort und in den Kabelauswertungen die Betriebsmittel hinter den Steckern an seinen Enden.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
 `dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt.
 `run_on_cables` (`step`, `cables`, `dry_run`) führt einen davon an mehreren Kabeln in einem Schritt für Rückgängig aus:

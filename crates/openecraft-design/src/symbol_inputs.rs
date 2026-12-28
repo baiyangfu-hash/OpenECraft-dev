@@ -155,6 +155,35 @@ pub fn remove_symbol_variant(prj: &mut Project, key: &str, letter: &str) -> Resu
     change_variants(prj, key, |u| variants::remove(u, letter).map(|origin| ((), origin)))
 }
 
+/// Makes the variant `letter` the default of the user symbol `key`: the one new placements start with. The symbols
+/// placed keep the drawing they have, so those of the default before name it from now on; refused where one of them is
+/// on a released page.
+pub fn set_default_symbol_variant(prj: &mut Project, key: &str, letter: &str) -> Result<(), String> {
+    prj.refuse_shadowed("symbol", key)?;
+    let mut new = prj.symbols.iter().find(|u| u.key == key).ok_or_else(|| tr_fmt!("Unknown user symbol: {}", key))?.clone();
+    let before = variants::set_default(&mut new, letter)?;
+    // A letter the symbol does not have draws the default, so that one is named for it too.
+    let kept = |s: &crate::model::SymbolInst| {
+        let values = inputs::values_of(&s.sym);
+        let named = values.get(variants::INPUT).map(|l| l.trim()).filter(|l| variants::letters(&new).iter().any(|has| has == l));
+        variants::key_of(&new, &s.sym, named.unwrap_or(&before))
+    };
+    let released = prj.pages.iter().filter(|p| p.locked && p.symbols.iter().any(|s| s.library_key() == key && kept(s) != s.sym)).map(|p| p.id);
+    let refusal = crate::model::released::Refusal::of(prj, released.collect::<Vec<_>>());
+    if !refusal.is_empty() {
+        return Err(refusal.refuse());
+    }
+    prj.each_symbol_mut(&mut |s| {
+        if s.library_key() == key {
+            s.sym = kept(s);
+        }
+    });
+    if let Some(u) = prj.symbols.iter_mut().find(|u| u.key == key) {
+        *u = new;
+    }
+    Ok(())
+}
+
 fn change_variants<T>(prj: &mut Project, key: &str, change: impl FnOnce(&mut UserSymbol) -> Result<(T, Vec<usize>), String>) -> Result<T, String> {
     prj.refuse_shadowed("symbol", key)?;
     let old = prj.symbols.iter().find(|u| u.key == key).ok_or_else(|| tr_fmt!("Unknown user symbol: {}", key))?.clone();

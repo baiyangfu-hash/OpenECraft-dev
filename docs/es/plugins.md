@@ -850,7 +850,8 @@ hilo. La comprobación `symbol_inputs` notifica valores ausentes o erróneos y c
 funcionan.
 Las variantes dibujadas son la entrada de texto `variant` con las letras `A` a `H`; sus elementos
 tienen la condición `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
-`mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una;
+`mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una, `set_default_symbol_variant`
+(`symbol`, `variant`) hace de una la predeterminada, y los símbolos colocados conservan la suya;
 `user:lamp?variant=B` la coloca.
 
 Un símbolo de usuario con `retired` (omitido cuando es false) ya no se ofrece: `retire_symbol_definition` (`symbol`,
@@ -1080,6 +1081,7 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `cable_end_rules` muestra y establece las reglas que dicen qué extremo de un cable es su origen (`rules`: objetos con
 `by`, uno de `terminal`, `structure`, `letters` y `tag`, `letters` y `end`; `default`); `set_cable` con
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
+Con `connected_devices` (`set_cable`) son, ahí y en los informes de cables, los aparatos detrás de los conectores de sus extremos.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
 indica en `not_fitting` aquellas para las que no sirve ninguno.
 `run_on_cables` (`step`, `cables`, `dry_run`) realiza uno de ellos en varios cables en un paso de deshacer: `reassign`,

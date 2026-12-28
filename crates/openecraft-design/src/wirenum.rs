@@ -54,7 +54,7 @@ pub fn through(prj: &Project, units: &[Cow<Net>]) -> Vec<Through> {
     for (u, unit) in units.iter().enumerate() {
         for p in &unit.pins {
             let Some(s) = prj.pages.get(p.page).and_then(|pg| pg.symbols.get(p.sym)) else { continue };
-            if s.opened || !prj.strips.get(&s.tag).is_some_and(|d| d.same_number) || !prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_feedthrough()) {
+            if !prj.strips.get(&s.tag).is_some_and(|d| d.same_number) || !prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_feedthrough()) {
                 continue;
             }
             let pin = at.entry((p.page, p.sym)).or_default().entry(p.pin).or_default();
@@ -154,6 +154,13 @@ pub fn split(prj: &Project, net: &Net) -> Vec<Net> {
     }
     let elsewhere: Vec<usize> = (0..wires.len()).filter(|&i| pins.iter().any(|(p, dev, q)| !dev && p.page == wires[i].0 && touches(wires[i].2, *q))).collect();
     join(&mut parent, &elsewhere);
+    // A conductor that runs through a device is one wire on both sides of it.
+    for pi in wires.iter().map(|w| w.0).collect::<HashSet<_>>() {
+        for (a, b) in crate::netlist::junctions::passages(prj, &prj.pages[pi]) {
+            let at: Vec<usize> = (0..wires.len()).filter(|&i| wires[i].0 == pi && (touches(wires[i].2, a) || touches(wires[i].2, b))).collect();
+            join(&mut parent, &at);
+        }
+    }
     let mut groups: Vec<(usize, Net)> = Vec::new();
     for (i, &(pi, id, _)) in wires.iter().enumerate() {
         let r = root(&mut parent, i);

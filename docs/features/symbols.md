@@ -14,7 +14,7 @@ disconnectors, disconnectors and switch-disconnectors, circuit breakers, RCDs, m
 protection switches, overload relays, AC / DC / EC motors and fans, signal lamps,
 luminaires (L, N, PE), beacons, sirens, indicating, recording and integrating meters, current transformers,
 1- and 3-phase transformers (vector groups) and autotransformers, rectifiers and
-converters, terminals, PLC inputs/outputs, potentials, interruption points, and
+converters, terminals, splices and line connectors, PLC inputs/outputs, potentials, interruption points, and
 electronics: resistors, capacitors (also polarized), diodes, Zener and photodiodes, LEDs,
 NPN / PNP transistors, N-channel MOSFET, thyristor, triac, NTC thermistor,
 photoresistor, optocoupler and bridge rectifier.
@@ -70,6 +70,10 @@ then changed on its own, and new graphics belong to the variant shown. While a s
 Tab key (changed in *Keyboard shortcuts…*) runs through its variants, and the variant of a placed symbol is a
 field of its properties: tag, designations and wires stay. Commands: `make_symbol_variant` and
 `remove_symbol_variant`.
+
+With Ctrl held the symbol to place stays where it is, and the pointer around it chooses the variant: the first above it, the
+others clockwise. *Make default* in the symbol editor says which variant a new placement starts with; the symbols placed keep
+the one they are drawn with. Command: `set_default_symbol_variant`.
 
 The project's list of standards decides how the shipped symbols are drawn (command
 `set_standards`, also for symbols alone with `--kind symbol`): with `ch` in front every

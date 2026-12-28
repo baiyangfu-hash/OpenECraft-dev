@@ -80,7 +80,7 @@ von ihnen steht daher in der Verbindungsliste als diese Brücke und wird nicht v
 abgelängt oder beschriftet, und eine Kette von Betriebsmitteln bekommt keinen zweiten
 Draht zu ihnen; eine Kabelader bleibt eine Ader. Ein Draht zwischen zwei Klemmen einer Leiste (eine Drahtbrücke oder eine Linie ohne Brücke) wird verdrahtet: Er steht mit seiner Länge in der Verdrahtungs-Checkliste, als Verbindung innerhalb der Leiste, die nicht durch die Kanäle gelegt wird. Befehle:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_main_terminals`, `set_area_part`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Klemmenplan: Verdrahtung, Sammelschienen, Farben.** Neben allen Betriebsmitteln seines
 Potentials nennt der Klemmenplan die direkt an jede Seite verdrahteten Betriebsmittel mit
@@ -132,10 +132,13 @@ der Spalte *Typ*, der Klemmenplan in *Klemmentyp*, wenn das Berichtsformular sie
 `Terminal type` des Artikels, sonst ist es eine Durchgangsklemme. Die Prüfung der Leiste nennt auch eine Klemme, deren Anschlüsse innen verbunden
 sind, aber verschiedene Potentialarten haben (Attribut `potential_type` der Anschlüsse).
 
+**Hauptklemmen und Bereiche** (Leistenfenster, *Zu Hauptklemmen machen* für die markierten Zeilen; `set_main_terminals`): Eine Hauptklemme beginnt einen Bereich der Leiste, der bis zur nächsten Hauptklemme reicht, ein Gerät auf der Schiene, das einen eigenen Artikel haben kann (*Leiste auf der Tragschiene*, die Liste der Bereiche; `set_area_part`). Der Artikel zählt einmal in der Stückliste, und die Klemmen des Bereichs füllen seine Funktionsschablonen in der Reihenfolge der Leiste: eine je Klemmenfunktion oder eine je Etage eines Artikels mit einer einzigen. Eine Klemme nach der letzten Schablone hat keinen Artikel, wird von der Prüfung genannt und nimmt nie eine des nächsten Bereichs; `get_strip` listet die Bereiche mit dem, was offen ist. Was vor der ersten Hauptklemme steht, und ein Bereich ohne Artikel, hat die Artikel der Leiste. Ein Block steht in einem Bereich, daher kann nur seine erste Klemme eine Hauptklemme sein. Ohne *Hauptklemmen verwenden* (`set_strip` mit `main_terminals`) ist die Leiste ein Gerät mit ihren eigenen Artikeln.
+
 **Offene und geschlossene Klemmen** (Leistenfenster, *Klemmen öffnen* / *Klemmen schließen* für die markierten Zeilen; `set_terminals_open`): Eine Trenn-,
-Schalt- oder Sicherungsklemme kann offen sein. Ihre beiden Seiten sind dann getrennte Netze: beim Hervorheben eines Drahts, in den Potentialen des
-Leistenfensters, in den Potential-, Verbindungs- und Steckerberichten und in Auswertungsdefinitionen über Netze, Verbindungen, Klemmen und SPS-Punkte, und
-Drahtnummern gehen nicht hindurch. Die Zeichnung kennzeichnet sie mit einem Kreuz, der Klemmenplan mit *(offen)* nach dem Funktionstext.
+Schalt- oder Sicherungsklemme kann offen sein. Ihre beiden Seiten sind dann getrennte Netze: beim Hervorheben eines Drahts, beim Verfolgen
+einer Verbindung über die Seiten, in den Fenstern der Leisten, Stecker, SPS und Verbindungen, den Tabellen, den Steckerbelegungen und den Berichten und
+Auswertungsdefinitionen über dieselben Dinge. **Was etwas benennt, bleibt**: Drahtnummern, Farben und Querschnitte, das Potential, das auf dem Blatt an einem
+Draht steht, und die Variablen eines SPS-Exports ändern sich nicht. Das Fenster der Potentiale, die Simulation, die Prüfung und die Austauschdateien sehen die Klemme geschlossen. Die Zeichnung kennzeichnet sie mit einem Kreuz, der Klemmenplan mit *(offen)* nach dem Funktionstext.
 **Die Berechnungen rechnen mit geschlossener Klemme**, wie im Betrieb: Schutz, Kabeldimensionierung, Lasten, Kurzschluss, Selektivität und die Stromkreise
 der Installation. Ihre Berichte nennen die geöffneten Klemmen in einer eigenen Zeile, und die Projektprüfung führt jede auf.
 
