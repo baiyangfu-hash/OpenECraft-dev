@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::index::Loc;
-use crate::properties::{self, Object};
+use crate::properties::{self, Object, Origin};
 
 /// Width and height of a page, mm.
 pub const SHEET: (f32, f32) = (210.0, 297.0);
@@ -91,7 +91,7 @@ fn lines_of(prj: &Project, tag: &str, e: &crate::index::DeviceEntry, sel: &[usiz
     let mut out = vec![Line::Heading(tr("Properties").into())];
     let device = Object::Device(tag.to_string());
     // What follows from the parts and the places stands in their lists; the price is no matter of the document.
-    let own = |key: &str, d: &crate::model::properties::PropDef| key.starts_with("device.") && (d.settable() || key == "device.definition");
+    let own = |key: &str, d: &crate::model::properties::PropDef| key.starts_with("device.") && (d.settable() || key == "device.definition") && !matches!(properties::origin(prj, &device, key), Origin::Part | Origin::Default);
     property_rows(prj, &device, properties::keys_of(prj, &device, true, true).into_iter().filter(|(k, d)| own(k, d)).map(|(k, _)| k), &mut out);
     if out.len() == 1 {
         out.clear();
@@ -110,8 +110,9 @@ fn lines_of(prj: &Project, tag: &str, e: &crate::index::DeviceEntry, sel: &[usiz
     for (role, locs) in places(e) {
         for (i, l) in locs.iter().enumerate() {
             let page = &prj.pages[l.page];
-            let pins = properties::get(prj, &Object::Function(l.sym_id), "function.pins");
-            let value = [l.reference(prj), pins, page.description.clone()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("   ");
+            // What tells it from the others there: the number of a terminal, the address of a channel, the connection points.
+            let own = |key| properties::get(prj, &Object::Function(l.sym_id), key);
+            let value = [l.reference(prj), own("function.label"), own("function.pins"), page.description.clone()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("   ");
             row(&mut out, if i == 0 { role } else { "" }, &value, Some((l.page, l.pos)).filter(|_| sel.contains(&l.page)));
         }
     }

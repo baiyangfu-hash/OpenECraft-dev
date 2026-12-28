@@ -42,6 +42,8 @@ fn a_page_lists_the_data_the_parts_and_every_placement_of_a_device() {
     let part = &prj.devices.get("-K1").unwrap().parts[0].number;
     assert!(has("-K1") && has("Main contactor") && has(part) && has("Placements"));
     assert!(!has("Total price") && !has("Supplier") && !has("Number of parts"));
+    // What the device has from its part stands with the part alone.
+    assert_eq!(k1.texts.iter().filter(|(_, t)| t == "Width").count(), prj.devices.get("-K1").unwrap().parts.len());
     // The terminals of a strip are told apart.
     let x1 = drawn(&prj, pages.iter().find(|p| p.tag == "-X1").unwrap());
     for terminal in ["1", "2", "3", "PE"] {
