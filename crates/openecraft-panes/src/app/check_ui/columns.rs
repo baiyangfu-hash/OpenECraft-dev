@@ -102,7 +102,10 @@ impl Facts {
         if ends {
             // A wire several connections share says of none of them where it leads.
             let mut shared = std::collections::HashSet::new();
-            let name = |pin: PinRef| prj.pages.get(pin.page).is_some_and(|p| pin.sym < p.symbols.len()).then(|| pin_designation(prj, pin)).unwrap_or_default();
+            let name = |pin: PinRef| match prj.pages.get(pin.page) {
+                Some(p) if pin.sym < p.symbols.len() => pin_designation(prj, pin),
+                _ => String::new(),
+            };
             for c in analysis.connections.iter() {
                 for wire in c.wires.iter().filter(|w| targets.contains(w)) {
                     if facts.ends.insert(*wire, (name(c.a), name(c.b))).is_some() {
