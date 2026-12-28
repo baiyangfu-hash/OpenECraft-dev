@@ -1224,14 +1224,14 @@ thread_local! {
 #[derive(Clone)]
 pub(crate) struct Joined {
     pub text: String,
-    embedded: Embedded,
+    embedded: BTreeMap<String, Shared<String>>,
 }
 
 impl Joined {
     /// Runs `work`, which reads projects of the text, with the embedded files at hand.
     pub fn reading<R>(&self, work: impl FnOnce() -> R) -> R {
         let embedded = self.embedded.clone();
-        with_reader(Box::new(move |stored: &str| embedded.borrow().get(stored.strip_prefix(FILE_REF)?).cloned()), work)
+        with_reader(Box::new(move |stored: &str| embedded.get(stored.strip_prefix(FILE_REF)?).cloned()), work)
     }
 }
 
@@ -1276,7 +1276,7 @@ pub(crate) fn join_placed(files: &Files) -> Result<(Project, Conversion), NotJoi
     let (prj, conv) = crate::phases::time("convert", || with_reader(Box::new(reader), || archive::convert(&text))).map_err(|error| {
         BROKEN.with(|b| {
             if let Some(joined) = &mut *b.borrow_mut() {
-                *joined = Some(Joined { text: text.clone(), embedded: embedded.clone() });
+                *joined = Some(Joined { text: text.clone(), embedded: embedded.borrow().clone() });
             }
         });
         NotJoined { place: unreadable::Place::not_read(&text), error }

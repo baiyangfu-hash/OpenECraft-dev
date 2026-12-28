@@ -118,6 +118,7 @@ mod testkit;
 pub mod branches_ui;
 pub mod git_ui;
 pub mod requests_ui;
+pub mod rescue_ui;
 pub mod review_ui;
 pub mod revisions_ui;
 pub mod report_blocks_ui;

@@ -26,15 +26,24 @@ impl Rescue {
 
     /// Of the project at `path`; none when it opens and can be saved, an error when it is damaged in another way.
     pub fn of_path(path: &Path) -> Result<Option<Rescue>, String> {
-        let (error, joined) = match crate::storage::broken(|| projects::peek_path(path)) {
+        if crate::store::is_split_index(path) || crate::store::layout::is_manifest(path) {
+            return Rescue::read(path, &[]);
+        }
+        Rescue::read(path, &std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?)
+    }
+
+    /// [`Rescue::of_path`] of a project file or archive with the content `bytes`; a folder is read from the disk.
+    pub fn read(path: &Path, bytes: &[u8]) -> Result<Option<Rescue>, String> {
+        let folder = crate::store::is_split_index(path) || crate::store::layout::is_manifest(path);
+        let (error, joined) = match crate::storage::broken(|| if folder { projects::peek_path(path) } else { projects::read_file(path, bytes) }) {
             Ok((prj, ..)) => return Rescue::of_project(&prj),
             Err(failed) => failed,
         };
         let damaged = match &joined {
             Some(joined) => joined.reading(|| Damaged::of_file(&joined.text)),
             // A project file; files that cannot be put together are damaged in another way.
-            None if crate::store::is_split_index(path) || crate::store::layout::is_manifest(path) => return Err(error),
-            None => Damaged::of_file(&String::from_utf8_lossy(&std::fs::read(path).map_err(|_| error.clone())?)),
+            None if folder => return Err(error),
+            None => Damaged::of_file(&String::from_utf8_lossy(bytes)),
         };
         let folder = crate::store::layout::is_manifest(path).then(|| path.to_path_buf());
         Ok(damaged.map_err(|_| error)?.map(|damaged| Rescue { damaged, joined, folder }))

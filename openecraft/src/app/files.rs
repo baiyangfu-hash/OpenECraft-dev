@@ -1521,6 +1521,7 @@ impl App {
                 self.open_loaded_project(ctx, &mut loaded, new_window);
                 self.release_handles();
             }
+            Purpose::Rescue => self.read_rescue(ctx, loaded.name.clone(), loaded.bytes, true),
             // Asked for like a template of the library: name, creator, date and parameters.
             Purpose::ProjectTemplate => match io::read_project(&loaded.name, &loaded.bytes) {
                 Ok((t, _, _)) => self.ask_start(t),
@@ -2063,6 +2064,7 @@ impl App {
             }
             Err(e) => {
                 self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded_name)), e.clone());
+                self.offer_rescue(ctx, loaded_name.clone(), bytes.clone());
                 self.offer_repair(ctx, loaded_name, e, &AfterReading::Loaded { handle, bytes, new_window, target });
             }
         }

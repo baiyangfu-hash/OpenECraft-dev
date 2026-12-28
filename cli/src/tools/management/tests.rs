@@ -1196,7 +1196,7 @@ fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
     json["electrical"]["supply"]["voltage"] = Value::Null;
     json["pages"][1]["symbols"][0]["pos"]["x"] = Value::Null;
     std::fs::write(dir.join("Plant.oec"), json.to_string()).unwrap();
-    let mut s = Session::default();
+    let mut s = new_session();
     let e = run(&mut s, "open_project", json!({ "path": file("Plant.oec") })).unwrap_err();
     assert!(e.contains("pages[1].symbols[0].pos.x") || e.contains("electrical.supply.voltage"), "{e}");
     let listed = run(&mut s, "rescue_project", json!({ "path": file("Plant.oec") })).unwrap();
