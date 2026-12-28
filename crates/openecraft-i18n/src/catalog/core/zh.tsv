@@ -3049,3 +3049,4 @@ yellow	黄色
 {}{} is {} mm off its position (tolerance {} mm)	{}{} 偏离其位置 {} mm（公差 {} mm）
 ~ length assumed: no wire of the connector has a length	~ 假定长度：该连接器的导线均无长度
 … {} more rows	… 另有 {} 行
+Placed macros	已放置的宏

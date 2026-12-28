@@ -139,7 +139,7 @@ fn the_options_overview_keeps_the_options_switched_off() {
 #[test]
 fn an_empty_project_gives_headers_only() {
     let prj = Project::default();
-    for kind in [ReportKind::DevicePartsList, ReportKind::PartCompanies, ReportKind::PlugOverview, ReportKind::SymbolOverview, ReportKind::OptionsOverview, ReportKind::AssemblyOverview, ReportKind::PlcCardOverview] {
+    for kind in [ReportKind::DevicePartsList, ReportKind::PartCompanies, ReportKind::PlugOverview, ReportKind::SymbolOverview, ReportKind::OptionsOverview, ReportKind::AssemblyOverview, ReportKind::PlcCardOverview, ReportKind::PlacedMacros] {
         let t = report(&prj, kind);
         assert!(!t.headers.is_empty() && t.rows.is_empty(), "{kind:?}: {:?}", t.rows);
     }
@@ -183,4 +183,21 @@ fn the_plc_card_overview_has_every_card_with_its_use_and_addresses() {
     assert_eq!(["Station", "Slot", "Role", "Description", "Input bytes", "Output bytes"].map(|h| of(&t, h)), ["PLC1", "2", "CPU", "Inputs of the hall", "4-5, 8", "3"]);
     prj.plc.stations[0].scheme = Scheme::Rockwell;
     assert_eq!(of(&report(&prj, ReportKind::PlcCardOverview), "Input bytes"), "");
+}
+
+#[test]
+fn the_placed_macros_come_with_their_values_and_their_value_set() {
+    let values = |of: &[(&str, &str)]| -> BTreeMap<String, String> { of.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect() };
+    let mut prj = demo_project();
+    let symbol = prj.pages[0].symbols[0].id;
+    let first = |name: &str, variant: &str, v: &[(&str, &str)]| MacroBox { id: 900_000 + name.len() as u64, name: name.into(), variant: variant.into(), values: values(v), items: vec![symbol], ..Default::default() };
+    prj.pages[0].macro_boxes = vec![first("Pump", "B", &[("KW", "1.5")]), first("Fan", "", &[("KW", "2"), ("U", "400")]), first("Pump", "", &[("KW", "7")])];
+    // The project keeps the macros with parameters, no others.
+    let sets = vec![openecraft_core::macros::ValueSet { name: "Small".into(), values: values(&[("KW", "1.5")]) }];
+    prj.component_classes.push(Macro { name: "Pump".into(), description: "Pump drive".into(), value_sets: sets, ..Default::default() }.into());
+    let t = report(&prj, ReportKind::PlacedMacros);
+    let page = prj.pages[0].name.as_str();
+    assert_eq!(t.header_texts(), ["Macro", "Description", "Variant", "Value set", "Values", "Page"]);
+    assert_eq!(t.rows, [["Fan", "", "", "", "KW=2; U=400", page], ["Pump", "Pump drive", "B", "Small", "KW=1.5", page], ["Pump", "Pump drive", "", "", "KW=7", page]]);
+    assert!(t.targets.iter().all(|t| *t == Some((0, symbol))));
 }

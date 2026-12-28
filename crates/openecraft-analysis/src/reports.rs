@@ -108,6 +108,7 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::ConnectionTracking => connection_tracking(prj, netlist, conns),
         ReportKind::AssemblyOverview => overviews::assembly_overview(prj, idx, &an.wiring, conns),
         ReportKind::PlcCardOverview => overviews::plc_card_overview(prj, idx),
+        ReportKind::PlacedMacros => overviews::placed_macros(prj),
         ReportKind::TerminalPoints => diagrams::terminal_points(prj, netlist, open, conns),
         ReportKind::PlcAssignment
         | ReportKind::TubingList
@@ -308,6 +309,7 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::OptionsOverview => &["Variants", "Projektoptionen"],
         K::AssemblyOverview => &["Modules", "Components", "Baugruppenübersicht"],
         K::PlcCardOverview => &["Modules", "Rack", "I/O cards", "SPS-Kartenübersicht"],
+        K::PlacedMacros => &["Placeholder objects", "Value sets", "Macro boxes", "Platzhalterobjekte"],
         K::TerminalPoints => &["Connection points", "Connection point-specific", "Anschlussbezogen", "Clamps"],
         K::ConnectionTracking => &["Signal path", "Trace", "Wire path", "Verbindungsverfolgung"],
         K::KnxDevices => &["KNX", "ETS", "Physical address", "Bus load", "Line coupler", "Physikalische Adresse", "Busspannungsversorgung"],

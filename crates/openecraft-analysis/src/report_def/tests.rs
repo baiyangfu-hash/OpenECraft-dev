@@ -1782,7 +1782,7 @@ fn every_report_of_a_code_step_gives_the_table_of_its_function_and_reads_only_wh
     assert_eq!(without_rows, [ReportKind::InstallationCircuits, ReportKind::OptionsOverview], "the others have rows on some project");
 }
 
-/// The demo with a copper bar, two KNX devices and an assembly, which no example has.
+/// The demo with a copper bar, two KNX devices, an assembly and a placed macro, which no example has.
 fn bars_and_bus() -> Project {
     use openecraft_core::model::{DeviceData, PartRef};
     let mut prj = demo_project();
@@ -1795,6 +1795,8 @@ fn bars_and_bus() -> Project {
     let components = vec![openecraft_core::parts::Component { number: "GEN.KNX-PS-320".into(), quantity: 2.0 }];
     prj.parts.push(openecraft_core::parts::Part { number: "SET".into(), description: "Two in a set".into(), components, ..Default::default() });
     prj.devices.get_mut("-M1").unwrap().parts.push(PartRef { number: "SET".into(), count: 1, ..Default::default() });
+    let items = vec![prj.pages[0].symbols[0].id];
+    prj.pages[0].macro_boxes.push(openecraft_core::model::macro_box::MacroBox { id: 900_001, name: "Pump".into(), values: [("KW".to_string(), "1.5".to_string())].into(), items, ..Default::default() });
     prj
 }
 
