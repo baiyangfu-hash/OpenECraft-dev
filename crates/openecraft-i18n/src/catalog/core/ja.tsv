@@ -378,7 +378,6 @@ Contactor coil KM (GOST)	電磁接触器コイル KM (GOST)
 Contactor main contacts KM (GB)	電磁接触器主接点 KM (GB)
 Contactor main contacts KM (GOST)	電磁接触器主接点 KM (GOST)
 Contactor main contacts MC (JIS)	電磁接触器主接点 MC (JIS)
-Contacts	接点
 Contacts of relays, contactors and timers	リレー、電磁接触器、タイマーの接点
 Contents	内容
 Continued on the next page	次のページに続く
@@ -483,7 +482,6 @@ Daylight {} lx, {} lx at the darkest point	昼光 {} lx、最も暗い点 {} lx
 Daylight: no window to the sky	昼光: 空に面する窓なし
 Daylight: the room has no window to the sky, asked for {}	昼光: 部屋に空に面する窓がありません。求められた値 {}
 Default {} ({})	既定値 {} ({})
-Definition	定義
 Definition points on no line	線上にない定義ポイント
 Definition points that contradict each other	互いに矛盾する定義ポイント
 Degree	度
@@ -776,7 +774,6 @@ Function of the page	ページの機能
 Function text shown	表示される機能テキスト
 Function, installation site and location	機能、設置場所、取付場所
 Functional assignment	機能割り当て
-Functional assignment (==)	機能割り当て (==)
 Functional bonding	機能等電位ボンディング
 Furniture is at least 10 mm wide, deep and high	家具は幅、奥行き、高さが10 mm以上です
 Furniture stands between the floor and the ceiling at {} mm	家具は床と天井の間、{} mm の高さに置かれます
@@ -966,7 +963,6 @@ Installation device	設置機器
 Installation devices	設置機器
 Installation method	敷設方法
 Installation plan (IEC 60617-11)	屋内配線図 (IEC 60617-11)
-Installation site (++)	設置場所 (++)
 Installation site and location	設置場所と取付場所
 Installation site of the page	ページの設置場所
 Installation switch	屋内配線用スイッチ
@@ -1416,7 +1412,6 @@ Optocoupler	フォトカプラー
 Order numbers	注文番号
 Order status	発注状況
 Ordered	発注済み
-Other aspect (#)	その他のアスペクト (#)
 Other bus device	その他のバス機器
 Other module	その他のモジュール
 Other properties	その他のプロパティ
@@ -2377,6 +2372,7 @@ Thermometer / pyrometer	温度計 / 高温計
 This format needs a page	この形式にはページが必要です
 This is subproject {} of {}	これは {1} のサブプロジェクト {0} です
 This project is not a subproject	このプロジェクトはサブプロジェクトではありません
+Threads	ねじ
 Through hole	貫通穴
 Through hole with nut	ナット付き貫通穴
 Through-beam receiver, 3-wire	透過形受光器 (3 線式)
@@ -2416,7 +2412,6 @@ Total price	合計価格
 Total {}	合計 {}
 Touch sensor, 2-wire	タッチセンサー (2 線式)
 Touch sensor, 3-wire	タッチセンサー (3 線式)
-Trade	分野
 Transformation ratio	変成比
 Transformer (single-line)	変圧器 (単線)
 Transformer 1	変圧器 1
@@ -2562,6 +2557,7 @@ Wattmeter, recording	記録電力計
 Wavemeter	波長計
 Wearing part	消耗部品
 Weld stud	溶接スタッド
+Weld studs	溶接スタッド
 Wetted material	接液部材質
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	ページ上の場所へのリンクの表示: keep（ビューアーのズーム、既定）、page（ページ全体）、または図面サイズに対する割合、例: 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	ガラスの汚れが残す昼光は0より大きく1以下です

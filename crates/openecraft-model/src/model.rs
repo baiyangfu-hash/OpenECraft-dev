@@ -23,6 +23,7 @@ pub const ISO_TEXT_HEIGHTS: &str = "project.iso_text_heights";
 
 /// Version of the project file format written by this program (see
 /// [`crate::archive::convert`]).
+pub mod address_schemes;
 pub mod allocation;
 mod station_cards;
 pub mod translation;
@@ -193,7 +194,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// A safety subsystem can be without a category and state an identical second channel ([`safety::Subsystem`]), both
 /// left out where they say nothing: the builds before would read a missing category as category 3.
 /// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
-/// before would drop on a save. A page can have break points ([`JunctionKind::Break`], roadmap F06.1), a kind the
+/// before would drop on a save, as they would the definition of a plug ([`plugs::PlugData::definition`]) and the pins a
+/// part is on ([`crate::parts::PartRef::pins`], roadmap F08.15). A page can have break points ([`JunctionKind::Break`], roadmap F06.1), a kind the
 /// builds before cannot read.
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 /// The parts can have position numbers of the bill of materials ([`Project::bill_numbers`], roadmap F13.13), which the
@@ -356,6 +358,9 @@ pub struct Project {
     /// The labelling schemes of the mounting layout pages (roadmap F16.9), named by [`Page::label_scheme`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub panel_label_schemes: Vec<panel_labels::PanelLabelScheme>,
+    /// The PLC address schemes of the project (roadmap F10.4), named by [`plc_hw::Station::address_scheme`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub address_schemes: Vec<address_schemes::AddressScheme>,
     /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -489,7 +494,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, collected_files, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, address_schemes, collected_files, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -534,6 +539,7 @@ impl Project {
             numbering_schemes: numbering_schemes.clone(),
             comparison_schemes: comparison_schemes.clone(),
             panel_label_schemes: panel_label_schemes.clone(),
+            address_schemes: address_schemes.clone(),
             collected_files: collected_files.clone(),
             component_classes: component_classes.clone(),
             bill_numbers: bill_numbers.clone(),
@@ -622,6 +628,7 @@ impl Default for Project {
             numbering_schemes: Vec::new(),
             comparison_schemes: Vec::new(),
             panel_label_schemes: Vec::new(),
+            address_schemes: Vec::new(),
             collected_files: Vec::new(),
             component_classes: Vec::new(),
             bill_numbers: Default::default(),
@@ -4481,6 +4488,35 @@ pub struct DeviceData {
     pub extra: extra::Extra,
 }
 
+impl DeviceData {
+    /// The place of the first part of the device as a whole: contacts on pins of a plug are none.
+    pub fn first_part_at(&self) -> Option<usize> {
+        self.parts.iter().position(PartRef::of_device)
+    }
+
+    /// The first part of the device as a whole, of a plug its housing ([`Self::first_part_at`]).
+    pub fn first_part(&self) -> Option<&PartRef> {
+        self.parts.iter().find(|r| r.of_device())
+    }
+
+    /// Gives the first part of the device the number `number`; a device without one gets it.
+    pub fn set_first_part(&mut self, number: &str) {
+        match self.first_part_at() {
+            Some(i) => self.parts[i].number = number.to_string(),
+            None => {
+                self.add_part(PartRef { number: number.to_string(), ..Default::default() });
+            }
+        }
+    }
+
+    /// Adds a part of the device as a whole behind the others, before the contacts on pins; gives its place.
+    pub fn add_part(&mut self, row: PartRef) -> usize {
+        let at = self.parts.iter().position(|r| !r.of_device()).unwrap_or(self.parts.len());
+        self.parts.insert(at, row);
+        at
+    }
+}
+
 impl PropKind {
     pub const ALL: [PropKind; 7] =
         [PropKind::Description, PropKind::PartNumber, PropKind::TypeNumber, PropKind::Manufacturer, PropKind::Label, PropKind::Pins, PropKind::Structure];
@@ -5012,7 +5048,7 @@ impl Project {
         self.devices
             .keys()
             .chain(self.strips.keys())
-            .chain(self.plugs.iter().filter(|(_, d)| !d.order.is_empty()).map(|(t, _)| t))
+            .chain(self.plugs.iter().filter(|(_, d)| !d.order.is_empty() || d.definition.is_some()).map(|(t, _)| t))
             .chain(self.plc_cards.keys())
             .map(String::as_str)
             .chain(self.layout.enclosures.iter().flat_map(|e| e.items.iter()).map(|i| i.tag.as_str()))
