@@ -401,6 +401,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
                 ui.end_row();
             });
         });
+        ui.horizontal_wrapped(|ui| net_fields(ui, session.prj.plc.bus(st.bus).map(|b| b.kind).unwrap_or_default(), &mut st.net));
         if let Some(d) = plc_hw::station_description(&session.prj, &st) {
             ui.weak(tr_fmt!("{}: {} slots, ports {}", d.title(), d.slots, d.ports.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", ")));
         }
@@ -762,6 +763,16 @@ fn plc_kept_points(prj: &Project, ui: &mut egui::Ui) {
     });
 }
 
+/// The data a station or port has in its bus system; a subnet mask only where the devices have IP addresses.
+fn net_fields(ui: &mut egui::Ui, kind: BusKind, net: &mut plc_hw::PortNet) {
+    if kind.ethernet() || !net.subnet_mask.is_empty() {
+        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut net.subnet_mask, 110.0).hint_text("255.255.255.0")).on_hover_text(tr("Subnet mask"));
+    }
+    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut net.interface, 90.0).hint_text(tr("Interface"))).on_hover_text(tr("Name of the bus interface: the ports of one share an address"));
+    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut net.logical_network, 110.0).hint_text(tr("Logical network"))).on_hover_text(tr("Logical network in the bus system, e.g. the master system"));
+    ui.checkbox(&mut net.master, tr("Master")).on_hover_text(tr("Whether it is the master of its logical network"));
+}
+
 /// The bus ports of devices that are no stations, with a line for a new one.
 fn plc_device_ports(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
     openecraft_ui::ui_kit::card(ui, |ui| {
@@ -771,8 +782,8 @@ fn plc_device_ports(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui,
         let mut hw = session.prj.plc.clone();
         let nets: Vec<(u64, String, BusKind)> = hw.networks.iter().map(|n| (n.id, n.name.clone(), n.kind)).collect();
         egui::ScrollArea::horizontal().id_salt("plcports_scroll").auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("plcports").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Device"), tr("Port"), tr("Type"), tr("Bus system"), tr("Address"), ""] {
+            egui::Grid::new("plcports").striped(true).num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
+                for h in [tr("Device"), tr("Port"), tr("Type"), tr("Bus system"), tr("Address"), tr("Network data"), ""] {
                     ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
@@ -797,6 +808,7 @@ fn plc_device_ports(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui,
                         p.kind = nets.iter().find(|n| n.0 == p.bus).map_or(p.kind, |n| n.2);
                     }
                     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut p.address, 120.0));
+                    ui.horizontal(|ui| net_fields(ui, p.kind, &mut p.net));
                     if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                         actions.push(Action::RemovePort(p.id));
                     }

@@ -1749,7 +1749,6 @@ plate (on stand-offs), partition, barrier or swing_frame	plate (na distančních
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof nebo bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom nebo strana montážní roviny (plane1a, plane1b)
 plug_in, saddle, wire or busbar	plug_in, saddle, busbar nebo wire
-profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp or canopen	profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp nebo canopen
 project, page, device, function, terminal, plc or cable	project, page, device, function, terminal, plc nebo cable
 project, page, device, function, terminal, plc, cable or part	project, page, device, function, terminal, plc, cable nebo part
 project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<number>	project, page:<název>, device:<označení>, function:<ID symbolu>, cable:<označení> nebo part:<číslo>

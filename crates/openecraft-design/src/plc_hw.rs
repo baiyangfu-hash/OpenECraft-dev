@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 pub mod schemes;
 pub mod space;
 
-pub use crate::model::plc_hw::{Address, AddressArea, AreaSpace, BusConnection, CardPoint, BusPort, BusSystem, Configuration, Hardware, PointGroup, PortRef, Rack, Scheme, Station, StationKind, Subdevice, signal_functions, MAX_DRIVES, MAX_SUBDEVICES};
+pub use crate::model::plc_hw::{Address, AddressArea, AreaSpace, BusConnection, CardPoint, BusPort, BusSystem, PortNet, Configuration, Hardware, PointGroup, PortRef, Rack, Scheme, Station, StationKind, Subdevice, signal_functions, MAX_DRIVES, MAX_SUBDEVICES};
 
 /// Parses `I1.7`, `E1.7`, `%IX1.7`, `Q0.0`, `A0.0`, `%QX0.0`, `Local:3:I.Data.5`.
 pub fn parse_address(addr: &str) -> Option<Address> {
@@ -697,6 +697,28 @@ fn network_problems(hw: &Hardware, v: &mut Vec<Issue>) {
     }
 }
 
+/// The network data of stations and ports that cannot be right: a subnet mask that is none, two masters of one logical
+/// network of a bus system.
+fn port_net_problems(hw: &Hardware) -> Vec<Issue> {
+    let stations = hw.stations.iter().map(|s| (s.name.clone(), s.bus, &s.net));
+    let ports = hw.ports.iter().map(|p| (format!("{}:{}", p.device, p.name), p.bus, &p.net));
+    let mut v = Vec::new();
+    let mut masters = BTreeMap::<(u64, &str), String>::new();
+    for (name, bus, net) in stations.chain(ports) {
+        if !net.subnet_mask.is_empty() && !PortNet::is_mask(&net.subnet_mask) {
+            v.push(crate::issue!(Severity::Error, None, "{}: {} is no subnet mask", name, net.subnet_mask));
+        }
+        if !net.master || bus == 0 || net.logical_network.is_empty() {
+            continue;
+        }
+        match masters.get(&(bus, net.logical_network.as_str())) {
+            Some(other) => v.push(crate::issue!(Severity::Warning, None, "{} and {} are both master of the logical network {}", other, name, net.logical_network)),
+            None => _ = masters.insert((bus, net.logical_network.as_str()), name),
+        }
+    }
+    v
+}
+
 /// Consistency of the hardware configuration.
 pub fn problems(prj: &Project) -> Vec<Issue> {
     let hw = &prj.plc;
@@ -725,6 +747,7 @@ pub fn problems(prj: &Project) -> Vec<Issue> {
             v.push(crate::issue!(Severity::Warning, None, "Remote I/O {} has no controller", st.name));
         }
     }
+    v.extend(port_net_problems(hw));
     for card in crate::plc::cards(prj) {
         if !hw.stations.is_empty() && prj.plc_cards.get(&card).is_none_or(|d| d.station == 0 && d.station_name.is_empty()) {
             v.push(crate::issue!(Severity::Warning, None, "PLC card {} is not assigned to a station", card));

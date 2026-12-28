@@ -2796,7 +2796,6 @@ plate (on stand-offs), partition, barrier or swing_frame	plate (välitapeilla), 
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof tai bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom tai asennustason puoli (plane1a, plane1b)
 plug_in, saddle, wire or busbar	plug_in, saddle, busbar tai wire
-profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp or canopen	profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp tai canopen
 project (default) or global	project (oletus) tai global
 project (default) or global: a global table is exported and imported with the property library	project (oletus) tai global: yleinen taulukko viedään ja tuodaan ominaisuuskirjaston mukana
 project, page, device, function, terminal, plc or cable	project, page, device, function, terminal, plc tai cable
