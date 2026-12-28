@@ -362,7 +362,7 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
         })
         .collect();
     // The links of the jumpers by the keys of the terminals they join; a lone one names its terminal twice.
-    let list = strips::terminals(prj, strip);
+    let list = strips::all_terminals(prj, strip);
     let key = |id: u64| list.iter().find(|t| t.id == id).map(|t| t.key.as_str());
     let links: Vec<Value> = prj.strips.get(strip).map(|d| d.links.iter().map(|l| json!({ "a": key(l.a.symbol), "b": key(l.b.symbol), "kind": kind_code(l.kind) })).collect()).unwrap_or_default();
     let left_out: Vec<&str> = prj.strips.get(strip).into_iter().flat_map(|d| &d.left_out).map(|r| r.report().name()).collect();
@@ -456,7 +456,7 @@ fn set_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let strip = strip_tag(prj, a);
         existing(prj, &strip)?;
-        let labels: Vec<String> = strips::terminals(prj, &strip).into_iter().map(|t| t.label).collect();
+        let labels: Vec<String> = strips::all_terminals(prj, &strip).into_iter().map(|t| t.label).collect();
         let spares = int_in(a, "spares", 0, i64::from(strips::MAX_SPARES))?;
         let left_out = a.str("left_out_of").map(strip_reports).transpose()?;
         let order: Option<Vec<String>> = a.str("order").map(|o| o.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect());

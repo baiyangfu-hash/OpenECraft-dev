@@ -146,9 +146,11 @@ fn move_words(prj: &mut Project, card: &str, old: &PlcCard, new: &PlcCard, size:
         }
         for (pi, si) in super::single_points(prj, &symbols, card, input, true) {
             let s = &prj.pages[pi].symbols[si];
-            let Some((prefix, byte)) = crate::plc_hw::parse_word_address(&s.label).filter(|(_, b)| (from..from.saturating_add(size[d])).contains(b)) else { continue };
+            let Some((prefix, byte)) = crate::plc_hw::parse_word_address(&crate::plc_hw::standard(prj, card, &s.label)).filter(|(_, b)| (from..from.saturating_add(size[d])).contains(b)) else { continue };
             if !super::not_addressed(prj, s) {
-                prj.pages[pi].symbols[si].label = format!("{prefix}{}", byte - from + to);
+                let at = byte - from + to;
+                let own = crate::plc_hw::own_prefix(&prefix) || crate::plc_hw::address_schemes::of_card(prj, card).is_none();
+                prj.pages[pi].symbols[si].label = if own { format!("{prefix}{at}") } else { crate::plc_hw::word_at(prj, card, input, at) };
             }
         }
     }
