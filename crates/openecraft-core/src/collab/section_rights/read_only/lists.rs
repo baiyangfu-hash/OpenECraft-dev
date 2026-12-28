@@ -29,6 +29,11 @@ impl ReadOnly {
         self.texts_at(prj, (t.page, t.sym))
     }
 
+    /// Why the terminal `t` may not be opened or closed.
+    pub fn opening(&self, prj: &Project, t: &Terminal) -> Option<&str> {
+        self.shut(prj, (t.page, t.sym))
+    }
+
     /// Why the sides of the terminal `t` may not be swapped.
     pub fn sides(&self, prj: &Project, t: &Terminal) -> Option<&str> {
         self.shut(prj, (t.page, t.sym))

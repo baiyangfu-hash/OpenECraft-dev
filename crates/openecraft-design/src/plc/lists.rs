@@ -131,7 +131,7 @@ fn key(text: &str) -> Option<String> {
     Some(format!("{letter}{}{byte}", &prefix[1..]))
 }
 
-/// The points a list can name: those of the cards of `station`, or of all, that have a direction, with the names
+/// The points a list can name: those of the cards of `station` and its remote stations, or of all, that have a direction, with the names
 /// exports give them.
 struct Points {
     list: Vec<Point>,
@@ -148,8 +148,7 @@ impl Points {
                 names.entry((p.id, p.channel_index)).or_default().insert(name.to_lowercase());
             }
         }
-        let on = |p: &Point| station.is_none_or(|s| prj.plc_cards.get(&p.card).is_some_and(|c| c.station == s));
-        let list: Vec<Point> = super::points(prj, nl).into_iter().filter(|p| p.direction.is_some() && on(p)).collect();
+        let list: Vec<Point> = super::points(prj, nl).into_iter().filter(|p| p.direction.is_some() && plc_hw::on_station(prj, &p.card, station)).collect();
         let names = list.iter().map(|p| {
             let mut own = names.remove(&(p.id, p.channel_index)).unwrap_or_default();
             own.extend(Some(p.symbolic.trim().to_lowercase()).filter(|n| !n.is_empty()));

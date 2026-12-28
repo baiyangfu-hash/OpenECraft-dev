@@ -270,7 +270,8 @@ también los que no tienen símbolo; nombres `channel.card`, `channel.address`, 
 `channel.kind`, `channel.text`, `channel.connected`, `channel.location`, `channel.placed`), `terminal_strips` (raíz
 `strip_terminal`: bornes y bornes de reserva; `strip.tag`, `strip.terminal`, `strip.spare`) y `plugs` (raíz
 `plug_contact`: pines y pines sin usar de los artículos de conector; `plug.tag`, `plug.pin`, `plug.connected`,
-`plug.placed`) son las de los paneles PLC y Regletas / conectores, y `unplaced` (raíz `unplaced`:
+`plug.placed`) son las de los paneles PLC y Regletas / conectores, `plug_sides` (raíz `plug_side`: una fila por cada lado de un pin; `plug.tag`, `plug.pin`, `plug.side`, `plug.housing`, `plug.contacts`, `plug.connected`,
+`plug.potential`, `plug.core`, `plug.function_text`, `plug.location`, `plug.counterpart`, `plug.placed`) es la lista de ese panel y da sus columnas a la ventana de conectores, y fórmulas como un `filter` pueden leer estos nombres de un objeto (`plug.side = "female" and plug.placed`), y `unplaced` (raíz `unplaced`:
 canales libres, funciones de los artículos y potenciales definidos sin símbolo; `unplaced.kind`, `unplaced.device`,
 `unplaced.title`, `unplaced.label`, `unplaced.symbol`) la del panel No colocados y del centro de inserción; cada una de sus filas es el objeto
 `place:<kind>:<tag>:<designation>`, el mismo antes y después de colocarlo. Un proyecto guarda vistas
@@ -1081,6 +1082,11 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
 indica en `not_fitting` aquellas para las que no sirve ninguno.
+`insert_cable_part` (`page`, `points`, `part`, `cable`) crea un cable nuevo de un artículo con su línea de definición:
+`cores` lista las conexiones con su conductor, `not_fitting` las que no tienen, `free` los conductores restantes.
+`place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) pone un conductor libre, el primero o el indicado, en la
+conexión del hilo en un punto y responde con los conductores que siguen libres (`free`); `from` es el conductor que dejó
+la conexión.
 `collect_cable_connections` (`cable`, `connections`, `dry_run`) pone las conexiones sin cable entre los mismos aparatos que
 las dibujadas del cable en sus conductores libres según las mismas reglas: `collected` con el conductor de cada una,
 `not_fitting` como arriba.
@@ -1163,6 +1169,12 @@ Direcciones PLC (F10.4): `address_station` direcciona las tarjetas de una estaci
 Un esquema de la biblioteca (F10.4) escribe las direcciones de las estaciones que lo usan: `set_address_scheme` guarda uno con su nombre (`name`) y los formatos `input`, `output`, `analog_input` y `analog_output`, o lo quita (`remove`, no mientras una estación lo use), `list_address_schemes` los lista con un ejemplo de cada uno, y `set_station` toma el nombre como `scheme`. Un formato es texto con contadores entre llaves: `{byte}`, `{bit}`, `{word}`, `{bit16}` (el bit de una palabra) y `{point}` (todos los bits). `{point+1}` cuenta desde 1, `{bit:02}` rellena con ceros, `{point:o}` es octal y `{byte:x}` hexadecimal: `X{point:03o}` escribe `X021` para el byte 2, bit 1. Se rechazan un formato que no puede nombrar todos los puntos y dos que escriben la misma dirección. Cuando cambian los formatos o el esquema de una estación, las direcciones los siguen (`addresses_changed`); las exportaciones para una herramienta de PLC con formato de dirección propio conservan el suyo.
 
 La importación `plc_list` del complemento `plc` (F10.7, `import_into` con `merger` `plc_list`) compara una lista de asignación de una herramienta de PLC (CSV o SDF: nombre, dirección, comentario) con los puntos del proyecto. `match` dice qué encuentra un punto: `address` (predeterminado) toma nombres y comentarios, `name` direcciones y comentarios; `station` la limita a una. Cada fila es un registro del tipo `plc_point` con los cambios de `plc.address`, `plc.symbolic` y `function.function_text`; un punto que falta en la lista es `missing` y se queda, una fila que no vale para ningún punto o para varios es `ambiguous` con el motivo, y `notes` nombra las direcciones que se usarían dos veces.
+
+Las exportaciones de los puntos de PLC (`plc_table`, `plc_variables`, `plc_tia`, `plc_rockwell`, `plc_step7`, `plc_twincat`, `plc_mitsubishi`, `plc_schneider`, `plc_plcnext`) también toman una `station`: la lista tiene entonces los puntos de esa estación y de las estaciones remotas que controla. Un punto tiene el mismo nombre en cada lista. `plc_list` cuenta los puntos de una `station` del mismo modo.
+
+El informe `plc_address_space` (F10.5) lista el espacio de direcciones de cada controlador con sus estaciones remotas, entradas y salidas por separado: el área de cada tarjeta con los bits que ocupan sus puntos y las áreas libres antes y entre las tarjetas. Las estaciones con direcciones Rockwell no tienen ninguno. Con la propiedad de proyecto `project.plc_reuse_addresses`, un punto nuevo toma la primera dirección libre de su tarjeta y una tarjeta nueva cuyo artículo o descripción da su tamaño toma el primer hueco en el que cabe; sin ella, ambos van detrás del último.
+
+Con la propiedad de proyecto `project.plc_manual_addresses`, los puntos se colocan, y se pegan en una tarjeta existente, sin dirección. Reciben la suya cuando la tarjeta se redirecciona o con `address_station`.
 
 Las áreas de direcciones (`areas` de un módulo en `get_plc_hardware`, como `I0:16`: entradas o salidas, byte inicial, tamaño en bits) se derivan de los bytes iniciales y de la descripción de una tarjeta. `set_plc_card` toma `areas` para guardarlas, lo que también fija los bytes iniciales; un nuevo byte inicial desplaza consigo las áreas guardadas, y un texto vacío vuelve a las derivadas. `plc_hardware` informa de dos tarjetas de un mismo espacio de direcciones cuyas áreas comparten un bit. `terminal_strips_and_plc` informa de una dirección simbólica usada por más de un punto de un espacio de direcciones, sin distinguir mayúsculas y minúsculas.
 
@@ -1390,9 +1402,9 @@ disponible mediante el registro compartido en todas las interfaces.
 
 `macro` también puede ser una biblioteca de macros (la exportación JSON del editor):
 `name` elige la macro, que puede omitirse cuando la biblioteca solo contiene una, y
-`variant` una de sus variantes (por defecto la primera). Una macro de ventana se pega en
+`variant` una de sus variantes (por defecto la primera). Se pega en
 `x` / `y` y se registra como caja de macro (`macro_box` de la respuesta), como al
-colocarla en el editor; una macro de página se inserta como página nueva tras `page`
+colocarla en el editor; una macro de una página entera se inserta como página nueva tras `page`
 (`page` de la respuesta). `make_macro` devuelve la macro de elementos de una página
 (`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
 artículos que usa, sin cambiar el proyecto.
@@ -1428,6 +1440,23 @@ la macro sobrescribió, con `id` o `device`, `property` y el `value` anterior) y
 gráficos cambiados a mano que quedan como están; bornes, pines de conector y puntos de PLC que
 conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
 una macro.
+
+`define_macro` toma también `components`, las macros que contiene una macro, en una matriz
+`items` con `key`, `macro`, `count`, `enable`, `values` y `structure`; `macro` tiene que ser
+entonces la biblioteca con sus macros, salvo que el proyecto las conserve.
+`show_component_tree` los resuelve para los `values` indicados y devuelve `components`, una
+lista desde arriba con `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` o
+`error`), `error` y `pin`. No cambia nada.
+
+`create_config_instance` (`name`, `macro`: el nombre de una macro, `library`: la biblioteca de
+macros que la tiene con las que contiene, opcional cuando el proyecto las conserva, `values`,
+`structure`, `section`) crea una configuración. `set_config_values` (`instance`: nombre o
+identificador, `values`, `structure`, `section`) la cambia; null retira un valor, los no nombrados
+se conservan. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` o `none`) decide
+para un componente. Estos comandos y `list_config_instances` responden con `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (cuántos están activos) y `errors` (`path` y
+`error`); `show_component_tree` con `instance` en lugar de la macro da el árbol entero.
+`delete_config_instance` elimina la configuración. Cada uno es un paso.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
@@ -1799,7 +1828,7 @@ Colocaciones en el diseño del armario (hoja de ruta 2.19): un elemento de un di
 
 Conectores complementarios (hoja de ruta 2.21): una fila de `project.plugs` puede tener `mate`, el id oculto del dispositivo de su conector complementario (su identificación es la clave de ese id en `device_ids`); los pines de un conector y de su complementario con la misma designación se acoplan cuando ambas filas se nombran mutuamente. El plugin integrado `plugs` tiene los comandos `couple_plugs` (`plug`, `counterpart`; un conector acoplado antes se desacopla de su complementario anterior, una identificación que no es un conector se rechaza) y `uncouple_plugs` (`plug`), cada uno un paso de deshacer para ambos conectores, y `get_plug` muestra `counterpart` (`id` y `plug`, `null` sin complementario). Las filas de los conectores cambiaron, así que `API_VERSION` es 2; un plugin escrito para 1 sigue funcionando, y un proyecto con el que responde conserva `mate` tal como lo recibió.
 
-Definiciones de conectores (hoja de ruta F08.15): una fila de `project.plugs` puede tener `definition` con `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` y `pins`, las designaciones con el lado de cada una; el conector existe entonces sin un pin colocado. Una fila de los artículos de un dispositivo puede tener `pins`, las designaciones de los pines que la llevan: cuenta una vez por cada uno. El plugin `plugs` tiene los comandos `define_plug` (`plug`, opcionales `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, opcionales `pins`, `side`; sin `pins`, los de las carcasas), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) y `set_plug_contacts` (`plug`, `pins`, opcional `parts`). De un conector definido `get_plug` muestra también `definition` y, en sus pines, `defined`, `not_placed` y `contacts`; `list_plugs` muestra `definition` y `pins_defined`, `list_devices` los `pins` de un artículo. Las adiciones son compatibles hacia atrás; `API_VERSION` no cambia.
+Definiciones de conectores (hoja de ruta F08.15): una fila de `project.plugs` puede tener `definition` con `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` y `pins`, las designaciones con el lado de cada una; el conector existe entonces sin un pin colocado. Una fila de los artículos de un dispositivo puede tener `pins`, las designaciones de los pines que la llevan: cuenta una vez por cada uno. El plugin `plugs` tiene los comandos `define_plug` (`plug`, opcionales `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, opcionales `pins`, `side`; sin `pins`, los de las carcasas), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) y `set_plug_contacts` (`plug`, `pins`, opcional `parts`, opcional `side`: `male` o `female`, cuyos contactos se sustituyen mientras los del otro lado se conservan; `list_devices` lo muestra como `side` del artículo). De un conector definido `get_plug` muestra también `definition` y, en sus pines, `defined`, `not_placed` y `contacts`; `list_plugs` muestra `definition` y `pins_defined`, `list_devices` los `pins` de un artículo. Las adiciones son compatibles hacia atrás; `API_VERSION` no cambia.
 
 ### Normas ordenadas
 

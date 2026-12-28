@@ -217,6 +217,17 @@ conducteur sans section ne répond pas à une liaison qui en demande une. Les li
 restent ; *Réaffecter tous les conducteurs* les reprend dans l'ordre du dessin. Ce à quoi rien ne
 convient reste où il est et est nommé. Les conducteurs de réserve restent libres.
 
+**Placer les conducteurs un par un** dans le même menu met les conducteurs libres d'un câble, l'un après
+l'autre, sur les fils que vous cliquez. Le conducteur au curseur est le suivant, la touche de la variante suivante
+passe à celui d'après. Un conducteur de protection ne va que sur une liaison de protection, un blindage sur un
+blindage. Un fil déjà sur un conducteur y reste ; avec Maj, le clic l'en retire. Chaque clic est une étape
+d'annulation, et l'outil se termine après le dernier conducteur.
+
+Un article de câble choisi dans le centre d'insertion commence par sa ligne de définition : tracez-la à travers les
+fils. Un nouveau câble de cet article est créé, les liaisons croisées reçoivent les conducteurs qui conviennent, et les
+conducteurs restants sont placés un par un comme ci-dessus. La ligne montre le blindage si le câble en a un. La ligne
+avec ses conducteurs est une seule étape d'annulation.
+
 **Collecter les liaisons** dans le même menu trouve les fils à côté d'un câble : les liaisons qui ne sont sur
 aucun câble, dans aucun faisceau et ne sont pas des ponts, et qui relient les deux mêmes appareils qu'une
 liaison dessinée du câble. Chacune reçoit un conducteur libre qui convient selon les règles ci-dessus ; les

@@ -40,6 +40,7 @@ pub mod records;
 pub mod numbering_schemes;
 pub mod scripts;
 pub mod bill_numbers;
+pub mod monitored;
 pub mod graphics;
 pub mod potentials;
 pub mod cable_ends;
@@ -206,12 +207,14 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 /// The parts can have position numbers of the bill of materials ([`Project::bill_numbers`], roadmap F13.13), which the
 /// builds before would drop on a save.
+/// It can have a list of monitored parts ([`Project::monitored_parts`], roadmap F04.13), which they would drop too.
 /// Functions can be kept unplaced ([`Project::unplaced_functions`], roadmap F04.12), which the builds before would drop on
 /// a save.
 /// A terminal strip can be left out of reports ([`StripData::left_out`], roadmap F08.1), which the builds before would
 /// drop on a save.
 /// A terminal strip can have entered accessories ([`StripData::accessories`], roadmap F08.4), which the builds before
 /// would drop on a save.
+/// A terminal can be drawn open ([`SymbolInst::opened`], roadmap F08.8), which the builds before would drop on a save.
 /// A terminal can have its sides swapped ([`SymbolInst::sides_swapped`], roadmap F08.3), which the builds before would
 /// drop on a save.
 /// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
@@ -390,12 +393,16 @@ pub struct Project {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub collected_files: Vec<document::Document>,
     /// The macros with parameters the project uses (roadmap 2.49, library kind `component_class`), as the library they
-    /// were inserted from had them: a placed one can be updated without that library.
+    /// were inserted from had them: a placed one can be updated without that library. Also every macro a configuration
+    /// can contain ([`config::ConfigInstance`]), with parameters or not.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub component_classes: Vec<openecraft_parts::Shared<macros::Macro>>,
     /// The position numbers of the bill of materials (roadmap F13.13).
     #[serde(skip_serializing_if = "bill_numbers::BillNumbers::is_empty")]
     pub bill_numbers: bill_numbers::BillNumbers,
+    /// The parts the project is meant to use, with their number (roadmap F04.13).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub monitored_parts: Vec<monitored::MonitoredPart>,
     /// The kinds of the records of plugins (roadmap 2.47), by their key `<plugin>.<name>`.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub record_kinds: BTreeMap<String, records::RecordKind>,
@@ -518,7 +525,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, address_schemes, collected_files, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, address_schemes, collected_files, monitored_parts, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -567,6 +574,7 @@ impl Project {
             collected_files: collected_files.clone(),
             component_classes: component_classes.clone(),
             bill_numbers: bill_numbers.clone(),
+            monitored_parts: monitored_parts.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
             layers: layers.clone(),
@@ -656,6 +664,7 @@ impl Default for Project {
             collected_files: Vec::new(),
             component_classes: Vec::new(),
             bill_numbers: Default::default(),
+            monitored_parts: Vec::new(),
             record_kinds: Default::default(),
             records: Default::default(),
             layers: Vec::new(),
@@ -897,10 +906,14 @@ pub enum ReportKind {
     FrameOverview,
     OptionsOverview,
     ConnectionTracking,
+    /// The assemblies the project uses with their components.
+    AssemblyOverview,
+    /// The PLC cards with their place, the points used and the addresses they take.
+    PlcCardOverview,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 66] = [
+    pub const ALL: [ReportKind; 68] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -967,6 +980,8 @@ impl ReportKind {
         ReportKind::FrameOverview,
         ReportKind::OptionsOverview,
         ReportKind::ConnectionTracking,
+        ReportKind::AssemblyOverview,
+        ReportKind::PlcCardOverview,
     ];
 
     /// English catalog key of the title.
@@ -1038,6 +1053,8 @@ impl ReportKind {
             ReportKind::FrameOverview => tr_const!("Plot frame documentation"),
             ReportKind::OptionsOverview => tr_const!("Project options overview"),
             ReportKind::ConnectionTracking => tr_const!("Connection tracking"),
+            ReportKind::AssemblyOverview => tr_const!("Assembly overview"),
+            ReportKind::PlcCardOverview => tr_const!("PLC card overview"),
         }
     }
 
@@ -1115,6 +1132,8 @@ impl ReportKind {
             ReportKind::FrameOverview => "frame_overview",
             ReportKind::OptionsOverview => "options_overview",
             ReportKind::ConnectionTracking => "connection_tracking",
+            ReportKind::AssemblyOverview => "assembly_overview",
+            ReportKind::PlcCardOverview => "plc_card_overview",
         }
     }
 
@@ -1241,9 +1260,12 @@ pub struct Page {
     /// Released page: no changes until it is unlocked.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub locked: bool,
-    /// Inserted by the configurator: replaced when it generates again.
+    /// Inserted by the configurator: replaced when it generates again and the rule gives something else.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub generated: bool,
+    /// The rule that generated the page; none on one generated by an older version.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub made_by: Option<macro_box::MadeBy>,
     /// On a page of a project template: `OPTION=value` (as in the configurator); a
     /// project started from the template leaves the page out when it does not hold.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -1837,6 +1859,7 @@ impl Page {
             designation: BTreeMap::new(),
             locked: false,
             generated: false,
+            made_by: None,
             condition: String::new(),
             title_block: String::new(),
             frame: String::new(),
@@ -1945,7 +1968,10 @@ pub struct SymbolInst {
     /// Logic attributes set on connection points, by point number (`points::ATTRIBUTES`).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub point_values: BTreeMap<u32, properties::Values>,
-    /// Tag block placed by hand: position of its top-left corner relative to `pos`.
+    /// Tag block placed by hand: position of its top-left corner relative to `pos`. A symbol that
+    /// writes its tag in a field (a terminal, a PLC point) writes it there instead, unless its tag
+    /// block shows a function text: then the block alone is placed. A place of the field in
+    /// `user_defined` goes before it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_offset: Option<P>,
     /// Place of the contact image of a coil or another main function; None: the one
@@ -1966,7 +1992,8 @@ pub struct SymbolInst {
     /// Interruption points: side of the name and the cross reference.
     #[serde(skip_serializing_if = "TextSide::is_auto")]
     pub text_side: TextSide,
-    /// Interruption points: name placed by hand.
+    /// Name of an interruption point placed by hand, or the text of the label field of another
+    /// symbol (terminal number, PLC address); a place of the field in `user_defined` goes before it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label_place: Option<TextPlace>,
     /// Interruption points: cross reference placed by hand.
@@ -1992,6 +2019,10 @@ pub struct SymbolInst {
     /// leaves the blocks as they are ([`terminal_blocks`], roadmap 2.21).
     #[serde(skip_serializing_if = "stored_default")]
     pub block: u64,
+    /// Terminals: drawn open, so that its sides are not connected. What
+    /// shows nets sees it open; the calculations reckon with it closed (roadmap F08.8, `netlist::as_drawn`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub opened: bool,
     /// Terminals: external and internal side are the other way round than its strip says
     /// ([`StripData::external_below`], roadmap F08.3).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -2281,6 +2312,7 @@ impl Default for SymbolInst {
             level: None,
             sort_key: String::new(),
             block: 0,
+            opened: false,
             sides_swapped: false,
             template: 0,
             props: Vec::new(),
@@ -3945,12 +3977,18 @@ pub struct Shape {
     /// Line width in mm; 0 = the normal symbol line.
     #[serde(skip_serializing_if = "is_zero")]
     pub width: f32,
-    /// Line (and fill) colour; none = the normal line colour.
+    /// Colour of the line, and of the fill without one of its own; none = the normal line colour.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<[u8; 3]>,
     /// Closed shapes are filled.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub fill: bool,
+    /// The colour of the fill; none: that of the line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fill_color: Option<[u8; 3]>,
+    /// Only the fill is drawn. A shape without a fill keeps its outline.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub no_stroke: bool,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub layer: String,
     /// Fields this version does not know, kept as they were read ([`extra::Extra`]).
@@ -4730,6 +4768,7 @@ impl Project {
         crate::phases::time("normalise", || {
             self.take_baselines();
             self.standards.normalize_names();
+            self.repair_dxf_keys();
             crate::phases::time("ids", || {
                 self.fix_next_id();
                 self.settle_options();

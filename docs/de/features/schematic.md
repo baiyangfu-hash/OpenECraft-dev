@@ -188,6 +188,15 @@ die diese Aspekte oder Kennbuchstaben verwenden, werden im Dateiformat 3 geschri
 verfahrenstechnischen Anlage, einer Fertigungslinie, eines Energieversorgungssystems
 oder eines Gebäudes mit Beispielkennzeichen.
 
+**Struktur für ein anderes Projekt.** *Strukturkennzeichenverwaltung › Als Vorlage speichern…* schreibt
+die Struktur als Datei: Aspekte, Vorzeichen und Trennzeichen, die Schemata der
+Betriebsmittelkennzeichen, Kennbuchstaben, Kennzeichen, Codes der Dokumentenarten und
+Arbeitsbereiche. *Vorlage laden…* übernimmt sie in einem Schritt, den Rückgängig zurücknimmt, in ein
+anderes Projekt: Die Seiten und Betriebsmittel, die sich danach richten, werden umbenannt,
+schon vorhandene Kennzeichen behalten ihre Beschreibung, und was die Datei nicht festlegt, bleibt.
+Bekämen zwei Seiten oder zwei Betriebsmittel denselben Namen, wird die Datei abgelehnt und nennt
+sie. Kommandozeile: `export_structure_template`, `apply_structure_template`.
+
 **Kennbuchstaben.** *Strukturkennzeichenverwaltung › Kennbuchstaben* legt fest, wie die
 Buchstaben der Betriebsmittelkennzeichen geschrieben werden: IEC 81346-2:2009 mit einem
 Buchstaben (`-K1` Relais, `-Q1` Schütz) oder zwei Buchstaben (`-KF1`, `-QA1`), IEC
@@ -354,7 +363,9 @@ Querverweise nach links, ordnen die Kontakte senkrecht nebeneinander an, unterst
 Querverweise der öffnenden Kontakte, verkleinern die Texte, blenden die erste oder zweite
 Bezeichnung aus und lassen nicht platzierte Kontakte weg. *Eigener Querverweis* schreibt den
 Platz des Symbols selbst über den Kontaktspiegel; die Nummern und Typen der ersten beiden Artikel
-des Geräts können darüber oder darunter stehen, und der Kontaktspiegel macht ihnen Platz. *Kontaktspiegel mit eigenen
+des Geräts können darüber oder darunter stehen, und der Kontaktspiegel macht ihnen Platz. Er lässt sich um 90, 180 oder 270 Grad drehen; seine
+Texte bleiben von unten oder von rechts lesbar. Ein Kreuz oder eine Tabelle kann eine
+Mindestbreite und Mindesthöhe haben; 0 passt sie ihren Einträgen an. *Kontaktspiegel mit eigenen
 Einstellungen* in der *Eigenschaftsplatzierung* gibt einem Gerät eine eigene Form und eigene
 Optionen, die vor denen des Projekts gelten; *Kein Kontaktspiegel* als Platz führt seine
 Kontakte stattdessen als Querverweise beim Kennzeichen auf, und jeder andere Platz zeichnet
@@ -574,6 +585,15 @@ Kabel der ausgewählten Leitungen auf, Seite für Seite. *Spalte hinzufügen* w�
 Eigenschaften; ein Strich steht, wo ein Objekt die Eigenschaft nicht hat. Der Pfeil einer Spalte
 schreibt ihren ersten Wert in alle Zeilen, die die Eigenschaft haben, als ein Rückgängig-Schritt.
 Befehle: `list_property_table`, `set_properties` mit `objects`.
+
+*Kennzeichenspalte hinzufügen* teilt das Betriebsmittelkennzeichen auf: Funktion, Ort und die
+übrigen Strukturkennzeichen, das übergeordnete Betriebsmittel, Ziffern, Kennbuchstaben, Zähler und Unterzähler
+stehen je in einer eigenen Spalte. Eine Zelle benennt das Betriebsmittel oder das Kabel um; bei einer
+Funktion wechselt nur diese zum Betriebsmittel ihres neuen Kennzeichens, wie bei *Teile des
+Kennzeichens…*. Der Pfeil gibt allen Zeilen den Teil oder keiner, wenn eine ihn nicht haben kann: Ein
+Betriebsmittel geht so nie in einem anderen auf. Ein Doppelklick auf eine Überschrift benennt die
+Spalte; Namen und Spalten werden nicht gespeichert. Befehl: `set_tag_part`; `list_property_table` nimmt
+`tag.letters` und dergleichen.
 
 *Einfügen* macht aus den kopierten Betriebsmitteln neue mit den nächsten freien Kennzeichen.
 *Einfügen und Kennzeichen behalten* (`Umschalt+V`) lässt die Kennzeichen, wie sie sind: Die
@@ -803,6 +823,16 @@ Felder; ihr Kennzeichenblock enthält ihren Funktionstext und wird wie der der a
 Symbole platziert, gezogen und in *Eigenschaftsplatzierung* (*Darstellung* in den
 Eigenschaften) eingestellt.
 
+Leistenkennzeichen und Nummer einer Klemme sowie Kartenkennzeichen und Adresse eines
+SPS-Punkts werden wie das Kennzeichen einer Spule gezogen: das Symbol wählen, dann den Text
+ziehen. *Bearbeiten › Textposition zurücksetzen* (auch im Kontextmenü) bringt das
+Kennzeichen, die Bezeichnung oder den Namen und den Querverweis der gewählten Symbole an
+ihren automatischen Platz zurück, einen Text des Symbols in sein Feld; Befehle: `move_text`,
+`reset_text`. In der Seitendatei platzieren `tag_offset` und `label_place` auch diese Texte.
+Zeigt der Kennzeichenblock eines SPS-Punkts einen Funktionstext, platziert `tag_offset`
+diesen Block, und das Kartenkennzeichen bleibt in seinem Feld; es wird dann durch Ziehen oder
+mit `move_text` verschoben.
+
 ## Textmodus
 
 *Bearbeiten › Textmodus* (Umschalt + T) zeigt jeden Text der gewählten Symbole und
@@ -923,6 +953,14 @@ Anschlusspunkte, Eigenschaften und Id bleiben, und ein Klick oder Ziehen platzie
 wieder. Klemmen, Steckerstifte und SPS-Punkte bleiben bei ihrer Leiste, ihrem Stecker oder ihrer
 Karte. Die Eigenschaften einer aufbewahrten Funktion werden bearbeitet, sobald sie platziert ist. Das Löschen eines Symbols löscht weiterhin seine Funktion. Befehle: `unplace_function`,
 `place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
+
+*Funktionen erzeugen…* (Kontextmenü eines Betriebsmittels in der Registerkarte *Betriebsmittel*) legt
+Funktionen eines Betriebsmittels nach einem Nummernmuster an und listet sie vorher auf. Das Muster gibt
+die Anschlusspunkte der ersten Funktion an, `13, 14`, und ein Bereich am Ende zählt sie weiter:
+`13, 14, 23-44` ergibt vier Kontakte, `1-6` drei. Ein Anschlusspunkt, den das Betriebsmittel schon hat,
+auf einer Seite oder nicht platziert, wird abgelehnt, ebenso Bezeichnungen, die nicht aufgehen. Die
+Funktionen stehen in der Registerkarte *Nicht platziert*, bis sie platziert sind. Befehl:
+`generate_functions`.
 
 *Alle offenen Funktionen nacheinander platzieren* (Kontextmenü eines Betriebsmittels) und *Alle
 nacheinander platzieren* (an einem Betriebsmittel der Registerkarte *Nicht platziert*, auch für die freien

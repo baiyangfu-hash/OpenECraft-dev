@@ -100,6 +100,7 @@ pub fn rest(prj: &Project) -> Project {
     r.address_schemes.clear();
     r.collected_files.clear();
     r.bill_numbers = Default::default();
+    r.monitored_parts.clear();
     r.forms = Default::default();
     r.report_blocks.clear();
     // Of the releases only the wiring order the nets on released pages keep.
@@ -151,7 +152,7 @@ fn page_scan(db: &Db, (key, bridge): (u64, u64)) -> Result<PageScan, Error> {
     let host = db.get(&HOST, ())?;
     // Only a page with terminals on the block of another reads their bottom terminals.
     let bases: Arc<BlockBases> = if page.symbols.iter().any(on_block) { db.input("block_bases", &key)? } else { Arc::default() };
-    Ok(PageScan::new(&host.0, &page, bridge == 1, &bases))
+    Ok(PageScan::new(&host.0, &page, if bridge == 1 { Sides::Joined } else { Sides::Apart }, &bases))
 }
 
 fn netlist(db: &Db, bridge: u64) -> Result<Netlist, Error> {

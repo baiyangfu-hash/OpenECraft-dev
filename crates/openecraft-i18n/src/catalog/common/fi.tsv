@@ -5,6 +5,7 @@
 (no structure)	(ei rakennetta)
 (none)	(ei mitään)
 (optional)	(valinnainen)
+(several)	(useita)
 --json needs a JSON object	--json vaatii JSON-objektin
 2D view	2D-näkymä
 3D	3D
@@ -25,7 +26,6 @@ Accessories	Tarvikkeet
 Accessory	Tarvike
 Active	Aktiivinen
 Actuated	Aktivoitu
-Actuator	Toimilaite
 Add	Lisää
 Add a PDF of all pages	Lisää kaikista sivuista PDF
 Add an item	Lisää kohta
@@ -163,7 +163,6 @@ Connector	Liitin
 Contact image	Kosketinkuvio
 Contact voltage UB (V)	Kosketusjännite UB (V)
 Contactor	Kontaktori
-Contacts	Koskettimet
 Contacts bounce when they close	Koskettimet värähtelevät sulkeutuessaan
 Content	Sisältö
 Control	Ohjaus
@@ -175,10 +174,11 @@ Copper bars	Kuparikiskot
 Core	Johdin
 Cores	Johtimet
 Corner	Kulma
+Corner radius	Kulman säde
 Cost of running closer than the segregation distance	Kustannus kulkemisesta erotteluetäisyyttä lähempänä
 Count	Lukumäärä
 Count once for the whole device or terminal strip	Laske kerran koko laitteelle tai riviliitinrimoille
-Counterpart	Vastakappale
+Counterpart	Vastaliitin
 Cover sheet	Kansilehti
 Created by	Luonut
 Cross reference text	Ristiviittauksen teksti
@@ -212,7 +212,7 @@ Deny	Estä
 Depth	Syvyys
 Descending	Laskeva
 Description	Kuvaus
-Description (page macros: default the page description)	Kuvaus (sivumakrot: oletuksena sivun kuvaus)
+Description (for a whole page: default the page description)	Kuvaus (koko sivulle: oletuksena sivun kuvaus)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Luotujen sivujen kuvaus; {report}, {group}, {from}, {to}, {page}, {pages} ja aaltosulkeissa olevat sarakkeiden nimet korvataan; tyhjä: raportin otsikko ja ryhmä
 Designation	Nimitys
 Device	Laite
@@ -319,6 +319,7 @@ Fluid power	Fluiditekniikka
 Format	Muoto
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Projektin muoto, joka kertoo koskeeko lohko projektia, esim. project.name = \"Line 1\"; lohkolla, joka ei koske, ei ole sivuja; tyhjä: koskee
 Frame	Kehys
+Free	Vapaa
 Frequency	Taajuus
 Frequency converter	Taajuusmuuttaja
 From	Mistä
@@ -379,6 +380,7 @@ Inch	Tuuma
 Incomplete	Keskeneräinen
 Infer panel rotation from part dimensions	Päättele keskuksen kiertokulma osan mitoista
 Input	Tulo
+Input bytes	Tulotavut
 Insert after this page (default: at the end)	Lisää tämän sivun jälkeen (oletus: loppuun)
 Inspection and test report	Tarkastus- ja testauspöytäkirja
 Inspector	Tarkastaja
@@ -406,7 +408,7 @@ Invalid segment name: {}	Virheellinen segmentin nimi: {}
 Inverter	Invertteri
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Se ei ole näiden nimien omistajien yhteistyökumppani, hyväksymä eikä sponsoroima.
 Italic	Kursivointi
-Item ids (default: the whole page as a page macro)	Kohteiden tunnisteet (oletus: koko sivu sivumakrona)
+Item ids (default: the whole page)	Kohteiden tunnisteet (oletus: koko sivu)
 Items	Kohteet
 Its MPP tracker (input), from 1	Sen MPP-seurain (tulo), alkaen 1
 Job	Työ
@@ -681,6 +683,7 @@ Other aspect (#)	Muu aspekti (#)
 Outer diameter	Ulkohalkaisija
 Outline	Ääriviiva
 Output	Lähtö
+Output bytes	Lähtötavut
 Output file; without it the content is returned	Tulostiedosto; ilman sitä sisältö palautetaan
 Output voltage (V)	Lähtöjännite (V)
 Overview	Yleiskatsaus
@@ -710,6 +713,7 @@ Page templates	Sivumallit
 Page to put it under	Sivu, jonka alle se sijoitetaan
 Page type	Sivutyyppi
 Page {}	Sivu {}
+Page {} is generated and cannot be edited	Sivu {} on luotu automaattisesti, eikä sitä voi muokata
 Page {} is no report page	Sivu {} ei ole raporttisivu
 Page {} of {}	Sivu {} / {}
 Page {}: {}	Sivu {}: {}
@@ -741,8 +745,8 @@ Picture	Kuva
 Pieces	Kappaleet
 Pin	Nasta
 Pin layout: {}	Nastajärjestys: {}
-Pin side	Nastapuoli
 Place	Paikka
+Placed	Sijoitettu
 Placed wire labels	Sijoitetut johdinmerkinnät
 Placement	Sijoittelu
 Placement scheme	Sijoitteluskeema
@@ -921,7 +925,6 @@ Select	Valitse
 Select a part in the tree or create a new one.	Valitse osa puusta tai luo uusi.
 Select a placed symbol	Valitse sijoitettu symboli
 Selection list	Valintaluettelo
-Sensor	Anturi
 Sensors, switches, pushbuttons	Anturit, kytkimet, painikkeet
 Series	Sarja
 Server	Palvelin
@@ -929,6 +932,7 @@ Service space	Huoltotila
 Settings	Asetukset
 Shape	Muoto
 Sheets	Arkit
+Shield	Suojavaippa
 Short-circuit current	Oikosulkuvirta
 Short-circuit voltage	Oikosulkujännite
 Shortest path between the hits of a tool	Lyhyin reitti työkalun iskujen välillä
@@ -962,7 +966,6 @@ Site plan	Asemapiirros
 Size	Koko
 Slot	Ura
 Smallest illuminance	Pienin valaistusvoimakkuus
-Socket side	Holkkipuoli
 Solenoid not linked	Magneettikelaa ei linkitetty
 Sort by	Lajitteluperuste
 Source	Lähde
@@ -1025,6 +1028,8 @@ Text to find	Etsittävä teksti
 Texts	Tekstit
 The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board	PE-riviliittimet kytkeytyvät asennuskiskoon: yhdistettyinä toisiinsa ja keskuksen muihin vastaaviin riviliitinrimoihin
 The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
+The cable definition line crosses no wire	Kaapelimäärittelyviiva ei leikkaa yhtään johdinta
+The cable definition line has no length	Kaapelimäärittelyviivalla ei ole pituutta
 The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The change gives objects ids that repeat	Muutos antaa objekteille päällekkäisiä tunnisteita
 The changes are listed as files only: {}	Muutokset luetellaan vain tiedostoina: {}
@@ -1079,6 +1084,7 @@ To check	Tarkistettava
 Tools	Työkalut
 Top	Ylhäällä
 Total	Yhteensä
+Total quantity	Kokonaismäärä
 Total weight	Kokonaispaino
 Trade	Ala
 Transformer	Muuntaja
@@ -1178,9 +1184,9 @@ Wiring	Johdotus
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Siellä tehdään työtä, joka on vaarallista pimeässä: alue pitää kymmenyksen valaistusvoimakkuudestaan, vähintään 15 lx, hätäkäytössä
 Working plane	Työtaso
 X (mm)	X (mm)
-X position in mm (window macros)	X-sijainti millimetreinä (ikkunamakrot)
+X position in mm (not for a whole page)	X-sijainti millimetreinä (ei koko sivulle)
 Y (mm)	Y (mm)
-Y position in mm, downwards (window macros)	Y-sijainti millimetreinä, alaspäin (ikkunamakrot)
+Y position in mm, downwards (not for a whole page)	Y-sijainti millimetreinä, alaspäin (ei koko sivulle)
 Yes	Kyllä
 Yes / no	Kyllä / ei
 Zoom in	Lähennä
@@ -1189,11 +1195,13 @@ Zs max (Ω)	Zs maks. (Ω)
 access denied	pääsy estetty
 approved	hyväksytty
 bonded	liitetty
+female	naaras
 file or folder not found	tiedostoa tai kansiota ei löytynyt
 git {} failed: {}	git {} epäonnistui: {}
 k / c / d / x	k / c / d / x
 landscape	vaaka
 left	vasemmalle
+male	uros
 missing	puuttuu
 mm	mm
 none	ei mitään
@@ -1242,9 +1250,7 @@ yes	kyllä
 {} on page {}	{} sivulla {}
 {} parts	{} osaa
 {} projects	{} projektia
-{} symbols	Symboleja: {}
 {} users	{} käyttäjää
-{} wires	{} johtoa
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, yhdessä johtimen {} kanssa
 {}: {}	{}: {}

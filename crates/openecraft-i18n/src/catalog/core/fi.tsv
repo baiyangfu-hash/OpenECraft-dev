@@ -159,6 +159,7 @@ Activate option {} in the target project first	Aktivoi ensin vaihtoehto {} kohde
 Active representation types	Käytössä olevat esitystyypit
 Actuated by	Ohjaa
 Actuation	Käyttötapa
+Actuator	Toimilaite
 Actuator type	Käyttöelimen tyyppi
 Additional page description	Sivun lisäkuvaus
 Additional protection by RCDs of at most 30 mA where required	Lisäsuojaus enintään 30 mA:n vikavirtasuojilla, missä vaaditaan
@@ -541,6 +542,7 @@ Contactor coil KM (GOST)	Kontaktorin kela KM (GOST)
 Contactor main contacts KM (GB)	Kontaktorin pääkoskettimet KM (GB)
 Contactor main contacts KM (GOST)	Kontaktorin pääkoskettimet KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorin pääkoskettimet MC (JIS)
+Contacts	Koskettimet
 Contacts of relays, contactors and timers	Releiden, kontaktorien ja aikareleiden koskettimet
 Contents	Sisältö
 Continued on the next page	Jatkuu seuraavalla sivulla
@@ -922,6 +924,7 @@ Filled area	Täytetty alue
 Filling the cable ducts	Täytetään kaapelikouruja
 Fills	Täytöt
 Filter fan with outlet filter	Suodatintuuletin poistosuodattimella
+Filter pins…	Suodata nastat…
 Filter rating	Suodatustarkkuus
 Fire barriers and protection against thermal effects	Palokatkot ja suojaus lämpövaikutuksilta
 Firmware version	Laiteohjelmistoversio
@@ -975,7 +978,6 @@ Format of {}: {}	Kohteen {} muotoilu: {}
 Forms documentation	Lomakkeiden dokumentaatio
 Foundation earth electrode	Perustusmaadoitus
 Frame size	Runkokoko
-Free	Vapaa
 Free air (mm)	Vapaa reititys (mm)
 Free run	Vapaa asennus
 FreeCAD panel layout (macro, .FCStd)	FreeCAD-kaappiasennus (makro, .FCStd)
@@ -1119,6 +1121,7 @@ Heating water	Lämmitysvesi
 Heating, ventilation and air conditioning	Lämmitys, ilmanvaihto ja ilmastointi
 Height of the room	Tilan korkeus
 Hertz	Hertsi
+Hexagon	Kuusikulmio
 Hide the axis triad of the 3D view	Piilota 3D-näkymän akselisto
 High-risk task area	Korkean riskin tehtäväalue
 Higher-level product (-)	Ylemmän tason tuote (-)
@@ -1164,6 +1167,7 @@ Hour meter	Käyttötuntimittari
 House connection box	Liittymiskaappi
 Housing colour	Kotelon väri
 Housing material	Kotelon materiaali
+Housing part	Kotelon osa
 Hybrid inverter (PV, battery, AC)	Hybridi-invertteri (PV, akku, AC)
 Hydraulic motor	Hydraulimoottori
 Hydraulic oil	Hydrauliöljy
@@ -1785,6 +1789,7 @@ OK, Not OK or Not applicable	OK, Ei OK tai Ei sovellu
 Object {} is protected: remove its protection to change or delete it	Kohde {} on suojattu: poista suojaus muokataksesi tai poistaaksesi sen
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objektit kopioidaan vain piirikaavio-, yleiskatsaus- tai grafiikkasivulle; sivu {} ei ole mikään niistä
 Observer {}	Tarkkailija {}
+Octagon	Kahdeksankulmio
 Office	Toimisto
 Ohm	Ohmi
 Ohmmeter	Resistanssimittari
@@ -2040,8 +2045,10 @@ Pilot lamp PL (JIS)	Merkkivalo PL (JIS)
 Pilot light (NFPA)	Merkkivalo (NFPA)
 Pilot line	Ohjauslinja
 Pin connection diagram	Pistoliittimen liitäntäkaavio
+Pin side	Nastapuoli
 Pin side (male)	Nastapuoli (uros)
 Pin terminal	Tappikaapelikenkä
+Pin {} of plug {} has only the other side	Pistoliittimen {1} nastalla {0} on vain toinen puoli
 Pins	Nastat
 Pipe	Putkisto
 Pipe connection (in / out)	Putkiliitäntä (tulo / lähtö)
@@ -2076,6 +2083,7 @@ Plug overview	Pistoliittimien yleiskatsaus
 Plug pin and socket	Pistoliittimen nasta ja holkki
 Plug pin {}	Pistoliittimen nasta {}
 Plug pins	Pistoliittimen nastat
+Plug sides	Pistoliittimien puolet
 Plug tag, e.g. -X10 (default: all plugs)	Liittimen tunnus, esim. -X10 (oletus: kaikki liittimet)
 Plug {} cannot be its own counterpart	Pistoke {} ei voi olla oma vastakappaleensa
 Plug, socket outlet	Pistoliitin, pistorasia
@@ -2405,9 +2413,9 @@ Rule checks	Sääntötarkastukset
 Rule set verification	Sääntökokoelmien validointi
 Rule sets	Sääntöjoukot
 Rule {}: no macro {}	Sääntö {}: ei makroa {}
+Rule {}: the macro {} does not hold a whole page	Sääntö {}: makro {} ei sisällä koko sivua
 Rule {}: {}	Sääntö {}: {}
 Rule {}: {} has no variant {}	Sääntö {}: kohteella {} ei ole muunnelmaa {}
-Rule {}: {} is no page macro	Sääntö {}: {} ei ole sivumakro
 Run-up time	Kiihdytysaika
 SELV, PELV, Electrical separation or none	SELV, PELV, Sähköinen erotus tai ei mitään
 SVG image (one page)	SVG-kuva (yksi sivu)
@@ -2487,6 +2495,7 @@ Semiconductor contactor 3-pole	Puolijohdekontaktori, 3-napainen
 Sending stopped and the master library was changed: {} cannot be written ({})	Lähetys keskeytyi ja pääkirjasto muuttui: kohdetta {} ei voi kirjoittaa ({})
 Sensing distance	Tunnistusetäisyys
 Sensing principle	Tunnistusperiaate
+Sensor	Anturi
 Sensor and measurement	Anturit ja mittaus
 Sensor, measuring transducer	Anturi, mittausmuunnin
 Sensors	Anturit
@@ -2584,6 +2593,7 @@ Socket outlets and power	Pistorasiat ja voima
 Socket outlets office	Toimiston pistorasiat
 Socket outlets workshop	Työpajan pistorasiat
 Socket outlets {}	Pistorasiat {}
+Socket side	Holkkipuoli
 Socket side (female)	Holkkipuoli (naaras)
 Sockets {}	Pistorasiat {}
 Soft starter	Pehmokäynnistin
@@ -3787,6 +3797,7 @@ yellow	keltainen
 {} was changed by another program since it was read: open it again and repeat the changes	Toinen ohjelma on muuttanut kohdetta {} lukemisen jälkeen: avaa se uudelleen ja toista muutokset
 {} was not applied: {}	Kohdetta {} ei otettu käyttöön: {}
 {} was not sent: the master library has another state of it now	{} jäi lähettämättä: pääkirjastossa on nyt sen toinen tila
+{} wires	{} johtoa
 {} wires crossed, {} assigned, {} free cores, {} unassigned	{} johdinta risteää, {} määritetty, {} vapaata johdinta, {} määrittämättä
 {} wires were drawn between the connection points that meet; the wires and wire numbers of the export were not read	{} johdinta piirrettiin toisensa kohtaavien liitäntäpisteiden välille; viennin johtimia ja johdinnumeroita ei luettu
 {} wiring marks belong to wires that no longer exist	{} johdotusmerkintää kuuluu johtoihin, joita ei enää ole

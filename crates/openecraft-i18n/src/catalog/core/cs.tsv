@@ -404,6 +404,7 @@ Contactor coil KM (GOST)	Cívka stykače KM (GOST)
 Contactor main contacts KM (GB)	Hlavní kontakty stykače KM (GB)
 Contactor main contacts KM (GOST)	Hlavní kontakty stykače KM (GOST)
 Contactor main contacts MC (JIS)	Hlavní kontakty stykače MC (JIS)
+Contacts	Kontakty
 Contacts of relays, contactors and timers	Kontakty relé, stykačů a časových relé
 Contents	Obsah
 Continued on the next page	Pokračování na další stránce
@@ -744,6 +745,7 @@ File name written into the file header	Název souboru zapsaný do záhlaví soub
 Fill level (%)	Zaplnění (%)
 Filled area	Vyplněná plocha
 Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
+Filter pins…	Filtrovat kolíky…
 Filter rating	Jemnost filtrace
 Fire barriers and protection against thermal effects	Protipožární přepážky a ochrana před tepelnými účinky
 Firmware version	Verze firmwaru
@@ -790,7 +792,6 @@ Format (placeholders)	Formát (zástupné symboly)
 Forms documentation	Dokumentace formulářů
 Foundation earth electrode	Základový zemnič
 Frame size	Konstrukční velikost
-Free	Volné
 Free air (mm)	Volné vedení (mm)
 Free run	Volné uložení
 FreeCAD panel layout (macro, .FCStd)	Rozvržení rozváděče pro FreeCAD (makro, .FCStd)
@@ -902,6 +903,7 @@ Heating element three-phase	Topné těleso třífázové
 Heating, ventilation and air conditioning	Vytápění, větrání a klimatizace
 Height of the room	Výška místnosti
 Hertz	Hertz
+Hexagon	Šestiúhelník
 Hide the axis triad of the 3D view	Skrýt osový kříž 3D zobrazení
 High-risk task area	Pracoviště se zvýšeným rizikem
 Higher-level product (-)	Nadřazený produkt (-)
@@ -941,6 +943,7 @@ Hour meter	Počítadlo provozních hodin
 House connection box	Přípojková skříň
 Housing colour	Barva pouzdra
 Housing material	Materiál pouzdra
+Housing part	Artikl skříně
 Hydraulic motor	Hydromotor
 Hydraulic oil	Hydraulický olej
 Hydraulic power unit	Hydraulický agregát
@@ -1441,6 +1444,7 @@ Numbers (1, 2, 3)	Čísla (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nevyhovuje nebo Nehodí se
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objekty se kopírují pouze na stránku schématu, přehledu nebo grafiky; stránka {} není žádnou z nich
 Observer {}	Pozorovatel {}
+Octagon	Osmiúhelník
 Office	Kancelář
 Ohm	Ohm
 Ohmmeter	Ohmmetr
@@ -1634,8 +1638,10 @@ Pilot lamp PL (JIS)	Signálka PL (JIS)
 Pilot light (NFPA)	Signálka (NFPA)
 Pilot line	Řídicí vedení
 Pin connection diagram	Schéma připojení kolíků
+Pin side	Strana kolíků
 Pin side (male)	Strana kolíků (samec)
 Pin terminal	Kolíkové oko
+Pin {} of plug {} has only the other side	Kolík {} konektoru {} má jen druhou stranu
 Pins	Piny
 Pipe	Potrubí
 Piston diameter	Průměr pístu
@@ -1661,6 +1667,7 @@ Plug overview	Přehled konektorů
 Plug pin and socket	Kolík a zdířka konektoru
 Plug pin {}	Kolík konektoru {}
 Plug pins	Kolíky konektorů
+Plug sides	Strany konektorů
 Plug tag, e.g. -X10 (default: all plugs)	Označení konektoru, např. -X10 (výchozí: všechny konektory)
 Plug, socket outlet	Zástrčka, zásuvka
 Plug-in jumper	Zásuvná propojka
@@ -1954,9 +1961,9 @@ Rule checks	Kontroly pravidel
 Rule set verification	Ověření podle sad pravidel
 Rule sets	Sady pravidel
 Rule {}: no macro {}	Pravidlo {}: žádné makro {}
+Rule {}: the macro {} does not hold a whole page	Pravidlo {}: makro {} neobsahuje celou stránku
 Rule {}: {}	Pravidlo {}: {}
 Rule {}: {} has no variant {}	Pravidlo {}: {} nemá variantu {}
-Rule {}: {} is no page macro	Pravidlo {}: {} není makro stránky
 Run-up time	Doba rozběhu
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrické oddělení nebo žádné
 SVG image (one page)	Obrázek SVG (jedna stránka)
@@ -2029,6 +2036,7 @@ Semiconductor contactor 3-pole	Polovodičový stykač 3pólový
 Sending stopped and the master library was changed: {} cannot be written ({})	Odesílání se zastavilo a hlavní knihovna byla změněna: {} nelze zapsat ({})
 Sensing distance	Spínací vzdálenost
 Sensing principle	Princip snímání
+Sensor	Snímač
 Sensor and measurement	Senzorika a měření
 Sensor, measuring transducer	Snímač, měřicí převodník
 Sensors	Senzory
@@ -2108,6 +2116,7 @@ Socket outlet	Zásuvka
 Socket outlet three-phase	Zásuvka třífázová
 Socket outlet, 1 to 4 outlets	Zásuvka, 1 až 4 zásuvky
 Socket outlets and power	Zásuvky a silnoproud
+Socket side	Strana zdířek
 Socket side (female)	Strana zdířek (samice)
 Soft starter	Softstartér
 Solar charge controller	Solární regulátor nabíjení
@@ -2973,6 +2982,7 @@ yellow	žlutá
 {} was changed by another program since it was read: open it again and repeat the changes	{} od načtení změnil jiný program: otevřete jej znovu a změny zopakujte
 {} was not applied: {}	{} nebyl použit: {}
 {} was not sent: the master library has another state of it now	{} nebylo odesláno: hlavní knihovna má nyní její jiný stav
+{} wires	Vodiče: {}
 {} wiring marks belong to wires that no longer exist	Značky zapojení ({}) patří k vodičům, které již neexistují
 {} without device tag on page {}	{} bez označení přístroje na stránce {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nelze vést přes jeho průchozí bod {}: žádná cesta, která drží polovinu tloušťky od všeho a ohýbá se s poloměrem {} mm. Vede se bez průchozích bodů; přesuňte průchozí bod.

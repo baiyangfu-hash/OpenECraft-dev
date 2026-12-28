@@ -37,7 +37,10 @@ impl<'a> Table<'a> {
         let width = |t: &str| row_text_width(t) * size / SMALL_SIZE;
         let widest = columns.iter().map(|c| width(c.1)).chain(rows.iter().map(|r| width(&cell_text(r)))).fold(0.0, f32::max);
         let cell = p((widest + 1.5).max(MIN_CELL.x), size * MIN_CELL.y / SMALL_SIZE.min(size));
-        Table { entries: columns.iter().map(|c| c.2.len()).max().unwrap_or(0).max(1), columns, cell, upright: o.upright }
+        let mut table = Table { entries: columns.iter().map(|c| c.2.len()).max().unwrap_or(0).max(1), columns, cell, upright: o.upright };
+        let (x, y) = table.grid();
+        table.cell = p(cell.x.max(o.table_width / x as f32), cell.y.max(o.table_height / y as f32));
+        table
     }
 
     /// Cells in X and Y, the headings included.

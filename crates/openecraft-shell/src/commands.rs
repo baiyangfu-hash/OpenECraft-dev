@@ -154,6 +154,7 @@ pub enum Cmd {
     DynamicInput,
     KeyboardCursor,
     TextMode,
+    ResetTextPosition,
     AutoConnectSelection,
     JoinCollinear,
     ApplyConnDefs,
@@ -269,6 +270,7 @@ pub enum Cmd {
     PropertiesPane,
     ReportsPane,
     BillOfMaterials,
+    MonitoredParts,
     TablesPane,
     ObjectTable,
     FindPane,
@@ -557,6 +559,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::WireTool
             | Cmd::TextTool
             | Cmd::TextMode
+            | Cmd::ResetTextPosition
             | Cmd::ConnDefTool
             | Cmd::CableDefTool
             | Cmd::StructureBoxTool
@@ -890,6 +893,8 @@ pub static ALL: &[Def] = &[
         .toggle()
         .keys("Shift+T")
         .tip(tr_const!("Switches text mode on or off: every text of the selected symbol or wire, and then of the one clicked, is shown with a frame, empty ones too; drag a text to move it, turn it by its handle, make its box narrower or wider by its side grips and format it in the bar below it. Text mode stays on until Esc or this command ends it")),
+    d(C::ResetTextPosition, "reset_text_position", tr_const!("Reset text position"), I::Undo)
+        .tip(tr_const!("Takes the tag, the terminal number, address or name and the cross reference of the selected symbols back from where they were dragged to their automatic place; their height and style stay")),
     d(C::AutoConnectSelection, "auto_connect_selection", tr_const!("Auto-connect selection"), I::AutoConnect)
         .tip(tr_const!("Connects free connection points of the selected symbols with facing ones")),
     d(C::JoinCollinear, "join_collinear", tr_const!("Join collinear wires"), I::Join).tip(tr_const!("Joins wire pieces in a line where nothing else connects (current page)")),
@@ -948,7 +953,7 @@ pub static ALL: &[Def] = &[
     d(C::GridSize, "grid_size", tr_const!("Grid size"), I::Grid).menu(),
     d(C::ConnectionPoints, "connection_points", tr_const!("Connection points"), I::Pins).toggle(),
     d(C::RevisionMarks, "revision_marks", tr_const!("Revision marks"), I::RevisionMarks).toggle(),
-    d(C::MacroBoxes, "macro_boxes", tr_const!("Macro boxes"), I::MacroBoxes).toggle().tip(tr_const!("Window macros placed on the pages (not printed)")),
+    d(C::MacroBoxes, "macro_boxes", tr_const!("Macro boxes"), I::MacroBoxes).toggle().tip(tr_const!("Macros placed on the pages (not printed)")),
     d(C::MessageTexts, "message_texts", tr_const!("Message texts"), I::Warning).toggle().tip(tr_const!("Errors and warnings of the check beside the objects on the page (not printed)")),
     d(C::SwitchedOffOptions, "switched_off_options", tr_const!("Switched-off options"), I::SwitchedOffOptions)
         .toggle()
@@ -1059,6 +1064,9 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Symbols, macros, devices and unplaced functions: search, favorites, recently used")),
     d(C::PropertiesPane, "properties_pane", tr_const!("Properties pane"), I::Properties).pane(Pane::Properties),
     d(C::ReportsPane, "reports", tr_const!("Reports"), I::Report).tool(ToolPane::Reports),
+    d(C::MonitoredParts, "monitored_parts", tr_const!("Monitored parts"), I::Parts)
+        .tool(ToolPane::MonitoredParts)
+        .tip(tr_const!("The parts the project is meant to use, with how many of each are allowed, used and left")),
     d(C::BillOfMaterials, "bill_of_materials", tr_const!("Bill of materials"), I::Parts)
         .tool(ToolPane::BillOfMaterials)
         .tip(tr_const!("Every part of the project with its quantity and devices, by manufacturer, product group or structure: change quantities, replace parts")),
@@ -1132,7 +1140,7 @@ pub static ALL: &[Def] = &[
     d(C::ProjectLanguages, "project_languages", tr_const!("Project languages"), I::Languages)
         .tool(ToolPane::Languages)
         .tip(tr_const!("Translate the project texts; documentation per language")),
-    d(C::Configurator, "configurator", tr_const!("Configurator"), I::Configurator).tool(ToolPane::Configurator).tip(tr_const!("Generate pages from page macros by options and rules")),
+    d(C::Configurator, "configurator", tr_const!("Configurator"), I::Configurator).tool(ToolPane::Configurator).tip(tr_const!("Generate pages from macros by options and rules")),
     d(C::ProjectManagement, "project_management", tr_const!("Project management"), I::Management)
         .tool(ToolPane::Projects)
         .tip(tr_const!("Project database, batch changes of project properties, subprojects, options, archives and verification")),

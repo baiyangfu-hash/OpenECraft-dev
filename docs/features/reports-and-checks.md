@@ -49,6 +49,9 @@ used with their part numbers; parts without a company come last with an empty na
 *Symbol overview* (`symbol_overview`), *Forms documentation* (`forms_overview`), *Plot
 frame documentation* (`frame_overview`) and *Project options overview*
 (`options_overview`) list what the project is drawn with and the pages that use it.
+The *Assembly overview* (`assembly_overview`) lists the assemblies used with their components at any depth: how many
+one assembly has, how many the project needs. The *PLC card overview* (`plc_card_overview`) lists the cards by station,
+rack and slot with their part, the inputs and outputs drawn and the bytes they take in the process image.
 
 **Terminal diagram by connection point**: *Terminal diagram by connection point* (`terminal_points`) has a row for each
 pair of an external and an internal connection point of a terminal, so a terminal with four connection points has two. Each
@@ -315,12 +318,12 @@ and Excel keep the plain rows.
 (other kinds of objects follow) that a filter keeps, grouped level by level: by `structure`, with a device also
 below its further designations, by `type`, or by the value of a format such as `{"format": "device.location"}`.
 Without levels the view is a list. `leaf` gives the title of an object, `sorts` the order and `columns` further
-texts, all as formats; each of the `inputs` is a text that keeps the objects containing it. Twenty views are
+texts, all as formats; each of the `inputs` is a text that keeps the objects containing it. Twenty-one views are
 built in, `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (the numbering units of the connections, root
 `wire_unit`, made from the analysis) and the same grouped, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `cables_by_structure`, `cables_by_type`, `cables_by_part`, `messages` (the messages of the check, root `issue`), `comments`
 (the comments of the review, root `comment`), `plc` (the channels of the PLC cards, placed and free, root
 `plc_point`), `terminal_strips` (terminals and spare terminals, root `strip_terminal`), `plugs` (pins and unused
-pins, root `plug_contact`) and `unplaced` (what no symbol stands for yet, root `unplaced`), and plugins can bring more. `define_view` stores a view in
+pins, root `plug_contact`), `plug_sides` (the sides of the pins, root `plug_side`) and `unplaced` (what no symbol stands for yet, root `unplaced`), and plugins can bring more. `define_view` stores a view in
 the project (one of the same name is replaced, the name of a built-in view is refused) and `delete_view` deletes
 one; the project folder keeps each in a file of its own. `list_views` lists all views, and `run_view` shows one
 group of a view, also of one given as JSON without storing it: the groups below it with their number of objects and
