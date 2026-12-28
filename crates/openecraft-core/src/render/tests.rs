@@ -3243,7 +3243,11 @@ fn the_mating_pin_follows_a_moved_tag() {
     };
     // To the right, aligned left and larger: under it, with the link there.
     let set = crate::model::TextSettings { offset: Some(p(8.0, -15.0)), anchor: Some(Anchor::Left), size: Some(4.0), ..Default::default() };
-    let texts = |set: crate::model::TextSettings| drawn(&|s| drop(s.user_defined.texts.insert("TAG".into(), set.clone())));
+    let texts = |set: crate::model::TextSettings| {
+        drawn(&|s| {
+            s.user_defined.texts.insert("TAG".into(), set.clone());
+        })
+    };
     let (tag, at, style, links) = texts(set.clone());
     assert_eq!((tag, style.h), (p(68.0, 85.0), Anchor::Left));
     assert!((at - p(68.0, 89.05)).len() < 0.01, "{at:?}");
