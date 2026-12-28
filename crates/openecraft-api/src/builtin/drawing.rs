@@ -149,7 +149,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (not for a whole page)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (not for a whole page)")),
-            optional_values("tags", tr_const!("Devices the project has already: new (default; the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic"), &ops::PasteTags::KEYS),
+            optional_values("tags", tr_const!("Devices the project has already, by default as device_tags has it in paste: new (the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic"), &ops::PasteTags::KEYS),
         ],
         run: |c, a| c.edit(|p| insert_macro(p, a)),
     },
@@ -979,7 +979,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("dx", Kind::Num, tr_const!("Distance in X (mm)")),
             param("dy", Kind::Num, tr_const!("Distance in Y (mm)")),
             optional("to_page", Kind::Str, tr_const!("Page the copies go to (default: the same page)")),
-            optional_values("tags", tr_const!("Devices the project has already: new (default; the copies are devices with tags of their own), keep (the copied functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open)"), &ops::PasteTags::KEYS),
+            optional_values("tags", tr_const!("Devices the project has already, by default as device_tags has it in paste: new (the copies are devices with tags of their own), keep (the copied functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open)"), &ops::PasteTags::KEYS),
         ],
         run: |c, a| c.edit(|p| copy_items(p, a)),
     },
@@ -2294,8 +2294,8 @@ fn insert_found_macro(prj: &mut Project, a: &Args, whole: macros::Macro) -> Resu
     }
     let m = MacroLibrary { macros: vec![whole] }.pick(None, &variant)?;
     let at = p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
-    let tags = a.str("tags").and_then(ops::PasteTags::from_key).unwrap_or_default();
-    let schematic_only = || if tags == ops::PasteTags::Keep { Err(tr("Device tags are kept on pages of the schematic only").to_string()) } else { Ok(()) };
+    let tags = a.str("tags").and_then(ops::PasteTags::from_key).unwrap_or(prj.device_tags.paste);
+    let schematic_only = || if a.str("tags") == Some(ops::PasteTags::Keep.key()) { Err(tr("Device tags are kept on pages of the schematic only").to_string()) } else { Ok(()) };
     let page = match (a.str("page").filter(|s| !s.trim().is_empty()), a.str("segment").filter(|s| !s.trim().is_empty())) {
         (Some(_), Some(_)) | (None, None) => return Err(tr("Give either a page or a segment").into()),
         (None, Some(segment)) => {
@@ -3852,7 +3852,7 @@ fn copy_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     let d = p(a.num("dx").unwrap_or_default(), a.num("dy").unwrap_or_default());
     let to = a.str("to_page").map(str::trim).filter(|t| !t.is_empty()).map(|t| editable(prj, t)).transpose()?.unwrap_or(i);
-    let tags = a.str("tags").and_then(ops::PasteTags::from_key).unwrap_or_default();
+    let tags = a.str("tags").and_then(ops::PasteTags::from_key).unwrap_or(prj.device_tags.paste);
     let before = prj.clone();
     let ids = arrange::copy_to(prj, i, &sel, to, count as usize, d, tags);
     if !inside_page(prj, to) {

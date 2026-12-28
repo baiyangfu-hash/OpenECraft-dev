@@ -920,7 +920,6 @@ Copies the symbols of the plugins into the project library, where the Insert cen
 Copies to {}	Kopioi kohteeseen {}
 Copper busbar system: click start and end point	Kuparinen kokoojakiskojärjestelmä: napsauta alku- ja loppupistettä
 Copy	Kopioi
-Copy / cut / paste (devices get new tags)	Kopioi / leikkaa / liitä (laitteet saavat uudet tunnukset)
 Copy as new	Kopioi uutena
 Copy built-in…	Kopioi sisäinen…
 Copy into project and edit all {} placements	Kopioi projektiin ja muokkaa kaikkia {} sijoitusta

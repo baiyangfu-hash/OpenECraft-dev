@@ -32,11 +32,17 @@ impl App {
         self.eng.saving_variant.clear();
     }
 
+    /// The tags chosen for the macro in the list, else what the project sets for pasting.
+    fn macro_tags(&self) -> openecraft_core::ops::PasteTags {
+        self.eng.macro_tags.unwrap_or(self.session.prj.device_tags.paste)
+    }
+
     /// Inserts the macro when the question about its property definitions is answered (`accept`: yes).
     pub(super) fn insert_macro_now(&mut self, ctx: &egui::Context, m: Macro, accept: bool) {
         if m.kind == MacroKind::Page {
             let page = self.session.page;
-            match insert_center_step(&mut self.session, InsertStep::InsertPage(page, m.clone(), self.eng.macro_values.clone(), self.eng.macro_tags, accept)) {
+            let tags = self.macro_tags();
+            match insert_center_step(&mut self.session, InsertStep::InsertPage(page, m.clone(), self.eng.macro_values.clone(), tags, accept)) {
                 Ok(Done::Page(at)) => self.macro_page_inserted(ctx, &m, at),
                 Ok(_) => {}
                 Err(e) => self.notify_warning(ctx, e),
@@ -66,7 +72,8 @@ impl App {
             }
         };
         let page = self.session.page;
-        match insert_center_step(&mut self.session, InsertStep::Macro(page, m.clone(), self.eng.macro_values.clone(), self.eng.macro_tags)) {
+        let tags = self.macro_tags();
+        match insert_center_step(&mut self.session, InsertStep::Macro(page, m.clone(), self.eng.macro_values.clone(), tags)) {
             Ok(Done::Missing(missing)) => self.eng.accepting = Some((m, missing)),
             Ok(Done::Page(at)) => self.macro_page_inserted(ctx, &m, at),
             Ok(_) => self.window_macro_ready(ctx, m),
@@ -86,7 +93,7 @@ impl App {
         // The macro of the library or of a standard has the other variants to change to while it is placed.
         let variant = if m.is_class() { m.wanted.clone() } else { m.main_variant().to_string() };
         let whole = macros::find(&self.session.prj, &self.macro_lib, &m.name).filter(|w| w.with_variant(&variant).as_ref() == Some(&m)).cloned().unwrap_or(m);
-        if let Err(e) = self.editor.start_macro(&self.session.prj, self.session.page, whole, &variant, self.eng.macro_values.clone(), self.eng.macro_tags) {
+        if let Err(e) = self.editor.start_macro(&self.session.prj, self.session.page, whole, &variant, self.eng.macro_values.clone(), self.macro_tags()) {
             self.notify_warning(ctx, e);
             return;
         }

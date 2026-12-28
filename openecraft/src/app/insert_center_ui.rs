@@ -88,7 +88,8 @@ impl App {
     /// Puts a macro into the project or gets its window ready to be placed; `false` when it cannot be.
     fn arm_macro(&mut self, ctx: &egui::Context, m: Macro, values: BTreeMap<String, String>) -> bool {
         let page = self.session.page;
-        match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), values.clone(), Default::default())) {
+        let tags = self.session.prj.device_tags.paste;
+        match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), values.clone(), tags)) {
             Err(e) => {
                 self.notify_warning(ctx, e);
                 return false;
@@ -98,7 +99,7 @@ impl App {
             Ok(Done::Page(at)) => self.goto_page(at, 0),
             Ok(_) if self.place_on_mounting(ctx, &m, &values) => {}
             Ok(_) => {
-                if let Err(e) = self.editor.start_macro(&self.session.prj, page, m, "", values, Default::default()) {
+                if let Err(e) = self.editor.start_macro(&self.session.prj, page, m, "", values, tags) {
                     self.notify_warning(ctx, e);
                     return false;
                 }

@@ -111,7 +111,7 @@ fn the_tags_chosen_in_the_macro_list_go_with_a_window_and_a_page_macro() {
     let window = macros::Macro { name: "Window".into(), kind: MacroKind::Window, ..page.clone() };
     app.macro_lib.macros = vec![window, page];
     for (tags, keeps) in [(PasteTags::New, false), (PasteTags::Keep, true)] {
-        app.eng.macro_tags = tags;
+        app.eng.macro_tags = Some(tags);
         app.insert_listed_macro(&ctx, 0);
         assert_eq!(app.editor.insert_macro.as_ref().unwrap().keeps_tags(), keeps);
         app.insert_listed_macro(&ctx, 1);
@@ -119,9 +119,14 @@ fn the_tags_chosen_in_the_macro_list_go_with_a_window_and_a_page_macro() {
         assert_eq!(coil, keeps);
         app.session.page = 1;
     }
-    // A macro of the Insert center has no list with the choice: new tags again.
+    // A macro of the Insert center has no list with the choice: what the project sets for pasting.
     app.ask_macro_properties(app.macro_lib.macros[0].clone(), Vec::new(), Default::default());
-    assert_eq!(app.eng.macro_tags, PasteTags::New);
+    assert_eq!(app.macro_tags(), PasteTags::New);
+    app.session.prj.test_edit().device_tags.paste = PasteTags::Keep;
+    assert_eq!(app.macro_tags(), PasteTags::Keep);
+    app.session.page = 1;
+    app.insert_listed_macro(&ctx, 0);
+    assert!(app.editor.insert_macro.as_ref().unwrap().keeps_tags());
 }
 
 /// One frame of `pane` in a window wide and high enough for the whole of it.
