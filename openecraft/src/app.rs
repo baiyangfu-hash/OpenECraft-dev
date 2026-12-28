@@ -1535,6 +1535,24 @@ impl App {
             || self.save_untold()
     }
 
+    /// Tells what the autosave in the browser moved or could not keep.
+    fn tell_autosave(&mut self, ctx: &egui::Context) {
+        if self.autosave.take_moved() {
+            self.notify_ok(ctx, tr("The project of the last session is now kept in the browser's file system."));
+        }
+        match self.autosave.take_trouble() {
+            Some(crate::autosave::Trouble::Unsaved(why)) => {
+                // Not at the next autosave: the page may be closed before.
+                self.with_main(|app| app.autosave.save(&app.session, &app.parts_db));
+                self.notify_failure(ctx, tr("The project can no longer be kept in the browser's file system; it is kept in the browser's database from now on."), why);
+            }
+            Some(crate::autosave::Trouble::Unread(why)) => {
+                self.notify_failure(ctx, tr("The project of the last session could not be read from the browser's file system. It stays there and is shown again at the next start that can read it; download what you draw until then."), why);
+            }
+            None => {}
+        }
+    }
+
     /// What came of a save beside the window is told in the next frame ([`App::tell_saves`]).
     fn save_untold(&self) -> bool {
         self.session.save_untold() || self.parked.iter().any(|p| p.session.save_untold())
@@ -2347,20 +2365,7 @@ impl eframe::App for App {
         self.autosave.poll(&mut self.session, &mut self.parts_db);
         self.tell_refused_copy(&ctx);
         openecraft_ui::encryption::trust_dialog(&ctx);
-        if self.autosave.take_moved() {
-            self.notify_ok(&ctx, tr("The project of the last session is now kept in the browser's file system."));
-        }
-        match self.autosave.take_trouble() {
-            Some(crate::autosave::Trouble::Unsaved(why)) => {
-                // Not at the next autosave: the page may be closed before.
-                self.with_main(|app| app.autosave.save(&app.session, &app.parts_db));
-                self.notify_failure(&ctx, tr("The project can no longer be kept in the browser's file system; it is kept in the browser's database from now on."), why);
-            }
-            Some(crate::autosave::Trouble::Unread(why)) => {
-                self.notify_failure(&ctx, tr("The project of the last session could not be read from the browser's file system. It stays there and is shown again at the next start that can read it; download what you draw until then."), why);
-            }
-            None => {}
-        }
+        self.tell_autosave(&ctx);
         self.parts_ui.in_folder = self.autosave.parts_folders().is_some_and(|f| f.in_folder());
         if let Some(why) = self.autosave.take_parts_trouble() {
             self.notify_failure(&ctx, tr("The parts database could not be kept in its parts folder."), why);
