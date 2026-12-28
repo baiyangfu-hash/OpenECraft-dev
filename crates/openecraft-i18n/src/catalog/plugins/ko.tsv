@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	페이지 유형 키는 
 A page type that connects automatically must be analysed	자동으로 연결하는 페이지 유형은 분석되어야 합니다
 A pipe run keeps its corners: remove it and add it anew	배관 경로의 모서리는 변경할 수 없습니다: 제거한 후 다시 추가하십시오
 A report definition named {} exists already	{}라는 이름의 보고서 정의가 이미 있습니다
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	배선 경로 규칙에는 통과하거나 피할 케이블 덕트, 배선 경로 또는 도어 통과부가 필요합니다
 A segment cannot be moved below itself	세그먼트를 자기 자신 아래로 이동할 수 없습니다
 A segment needs two different nodes	구간에는 서로 다른 두 노드가 필요합니다
 A standard cannot hold {} yet: only {}	표준에는 아직 {}을(를) 넣을 수 없습니다: {}만 가능
@@ -526,6 +527,8 @@ Identifier, e.g. A1 or CAB1	식별자(예: A1 또는 CAB1)
 Ids of interruption points	중단점 ID
 Ids of page items	페이지 항목의 ID
 Ids of symbols and connection symbols (default: all symbols of the page)	기호와 연결 기호의 id (기본: 페이지의 모든 기호)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	순서대로 통과할 케이블 덕트와 배선 경로, 그리고 사용할 도어 통과부의 ID(쉼표로 구분)
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	피할 케이블 덕트, 배선 경로 및 도어 통과부의 ID(쉼표로 구분)
 Ids of the kept content (default: all of it)	보관된 내용의 id(기본값: 전체)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	필드가 도달해야 하는 작업면의 조도(lx); 없으면: 방이 요구하는 값
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	한 해 주광 시간의 절반이 도달하는 바깥 조도(lx); 0: 알 수 없음
@@ -839,6 +842,7 @@ No air-termination rod {} on building {}	건물 {1}에 피뢰침 {0}이(가) 없
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	{}(이)라는 기본 제공 검사가 없습니다: 이 설정은 같은 이름의 플러그인 검사에 적용됩니다(list_checks)
 No built-in page type {}	기본 제공 페이지 유형 {}이(가) 없습니다
 No bus system {}	버스 시스템 {} 없음
+No cable duct, routing path or door crossing {}	케이블 덕트, 배선 경로 또는 도어 통과부 {} 없음
 No comparison scheme {}	비교 스키마 {}이(가) 없습니다
 No connection class {}	연결 클래스 {} 없음
 No connection point {} on this page	이 페이지에 연결 지점 {}이(가) 없습니다
@@ -1438,7 +1442,7 @@ The copies would leave the page	복사본이 페이지 밖으로 나갑니다
 The counting step must be at least 1	번호 증가 단계는 1 이상이어야 합니다
 The cross references (default: shown)	상호 참조(기본값: 표시)
 The cycle time has to be between 1 and 10000 ms	사이클 타임은 1에서 10000 ms 사이여야 합니다
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	이름 (snake_case)과 제목이 있는 JSON 정의: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout 또는 {\"format\": \"…\"}), leaf (객체 제목의 형식), sorts (format, descending), columns (header, format, width) 및 inputs (name, label, of: 검색할 형식)
+The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	이름 (snake_case)과 제목이 있는 JSON 정의: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout 또는 {\"format\": \"…\"}), leaf (객체 제목의 형식), sorts (format, descending), columns (header, format, width) 및 inputs (name, label, of: 검색할 형식)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	이름(snake_case)과 제목을 가진 JSON 형식의 정의: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load 또는 assembly), filter, each, sorts (format, descending) 및 columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (list_report_steps의 단계)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	JSON 형식의 정의: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load 또는 assembly), filter, each, sorts (format, descending) 및 columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	장치가 레일 {}에 맞지 않습니다
