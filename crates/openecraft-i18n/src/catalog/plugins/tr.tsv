@@ -194,12 +194,12 @@ Column and row strips	Sütun ve satır şeritleri
 Column mapping {field code: column name}	Sütun eşlemesi {alan kodu: sütun adı}
 Column name, e.g. Description	Sütun adı, ör. Description
 Column to move (its header)	Taşınacak sütun (başlığı)
-Column to move: Material, Category, Text, Count, Enclosure, Group, No	Taşınacak sütun: Material, Category, Text, Count, Enclosure, Group, No
+Column to move: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Taşınacak sütun: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Column to put it before; without it: at the end	Önüne konacağı sütun; olmadan: sona
 Column {} is listed twice	{} sütunu iki kez listelenmiş
 Columns of the pattern	Desenin sütunları
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Sayfa başına sütunlar (page), proje boyunca (project) veya aynı yapının sayfaları boyunca devam eden (bir yönün anahtarı: function, location …)
-Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Sütunlar, virgülle ayrılmış: Material, Category, Text, Count, Enclosure, Group, No
+Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Sütunlar, virgülle ayrılmış: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Ortak geçmişi olmayan bir proje için karşılaştırma şeması: nesneler kimliğe göre değil, şemanın eşleştirme anahtarlarına göre eşleşir (standard: birlikte gelen şema)
 Conductive frame that needs equipotential bonding	Eş potansiyel kuşaklama gerektiren iletken şasi
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Pano üreticisinin yapılandırıcısı için bir pano yapılandırması: sistem, boyut, bileşenler, aksesuarlar ve işleme

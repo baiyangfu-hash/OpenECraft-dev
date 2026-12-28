@@ -190,12 +190,12 @@ Column and row strips	Pruhy sloupců a řádků
 Column mapping {field code: column name}	Mapování sloupců {kód pole: název sloupce}
 Column name, e.g. Description	Název sloupce, např. Description
 Column to move (its header)	Sloupec k přesunutí (jeho záhlaví)
-Column to move: Material, Category, Text, Count, Enclosure, Group, No	Sloupec k přesunutí: Material, Category, Text, Count, Enclosure, Group, No
+Column to move: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Sloupec k přesunutí: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Column to put it before; without it: at the end	Sloupec, před který ho umístit; bez něj: na konec
 Column {} is listed twice	Sloupec {} je uveden dvakrát
 Columns of the pattern	Sloupce vzoru
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Sloupce na stránku (page), pokračující přes projekt (project) nebo přes stránky stejné struktury (klíč aspektu: function, location …)
-Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Sloupce oddělené čárkou: Material, Category, Text, Count, Enclosure, Group, No
+Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Sloupce oddělené čárkou: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Schéma porovnání pro projekt bez společné historie: objekty se párují podle jeho klíčů přiřazení, ne podle ID (standard: dodané schéma)
 Conductive frame that needs equipotential bonding	Vodivý rám, který vyžaduje ochranné pospojování
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfigurace skříně pro konfigurátor výrobce skříní: systém, velikost, komponenty, příslušenství a obrábění

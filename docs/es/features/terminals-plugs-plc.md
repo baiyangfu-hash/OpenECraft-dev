@@ -294,11 +294,12 @@ separador, el encabezado y una fila por etiqueta impresa, para la exportación C
 texto y Excel; tablas de importación integradas para Phoenix Contact CLIP PROJECT,
 Weidmüller M-Print PRO, Brady, Murrplastik y Partex (puntos de partida – cópielos y
 ajústelos a la versión del programa), los esquemas propios se guardan en el proyecto; el de una norma del proyecto tiene prioridad y se copia para cambiarlo (comandos `marking_schemes`, `set_marking_scheme`, `move_marking_column`,
-exportadores `marking` / `marking_xlsx` con `scheme`).
+exportadores `marking` / `marking_xlsx` con `scheme`). Un esquema también puede mostrar el artículo de lo rotulado – el artículo principal del
+dispositivo, el artículo del borne, del hilo o del cable: `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Archivos de rotulación**: un esquema también puede escribir un archivo con textos propios
 (*Archivo de rotulación* en el panel de rotulación, exportación `labeling`,
 `set_marking_scheme` con `file`): una cabecera, una etiqueta y un pie con marcadores para las
-columnas (`{Text}`, `{Enclosure}` …), el proyecto (`{project}`, `{date}`), el número de
+columnas (`{Text}`, `{Enclosure}`, `{PartNumber}` …), el proyecto (`{project}`, `{date}`), el número de
 etiquetas (`{labels}`) y la página del archivo (`{file.page}`, `{file.pages}`). Las etiquetas
 son los rótulos o las filas de cualquier informe, filtradas y ordenadas por un esquema de
 informe (`{Device tag}`, `{Function text}` …); van una debajo de otra o una junto a otra, en

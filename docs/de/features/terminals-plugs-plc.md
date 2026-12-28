@@ -318,10 +318,11 @@ Importtabellen für Phoenix Contact CLIP PROJECT, Weidmüller M-Print PRO, Brady
 Murrplastik und Partex (Ausgangspunkte – kopieren und an die Programmversion anpassen),
 eigene Schemata werden im Projekt gespeichert; eines aus einer Norm des Projekts hat Vorrang und wird zum Ändern kopiert (Befehle `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, Exporter `marking` / `marking_xlsx` mit
-`scheme`).
+`scheme`). Ein Schema kann auch den Artikel des Beschrifteten zeigen – den Hauptartikel des Betriebsmittels, den Artikel
+der Klemme, der Ader oder des Kabels: `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Beschriftungsdateien**: Ein Schema kann auch eine Datei nach eigenen Texten schreiben
 (*Beschriftungsdatei* im Fenster Beschriftung, Export `labeling`, `set_marking_scheme` mit
-`file`): Kopf, Etikett und Fuß mit Platzhaltern für die Spalten (`{Text}`, `{Enclosure}` …),
+`file`): Kopf, Etikett und Fuß mit Platzhaltern für die Spalten (`{Text}`, `{Enclosure}`, `{PartNumber}` …),
 das Projekt (`{project}`, `{date}`), die Zahl der Etiketten (`{labels}`) und die Seite der
 Datei (`{file.page}`, `{file.pages}`). Die Etiketten sind die Schilder oder die Zeilen
 einer beliebigen Auswertung, gefiltert und sortiert durch ein Auswertungsschema (`{Device
