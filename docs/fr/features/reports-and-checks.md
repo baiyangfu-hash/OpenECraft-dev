@@ -60,7 +60,9 @@ profondeur : combien en a un ensemble et combien il en faut au projet. La *Vue d
 (`plc_card_overview`) liste les cartes par station, châssis et emplacement avec leur article, les entrées et sorties
 dessinées et les octets qu'elles occupent dans l'image du processus. *Macros placées* (`placed_macros`) liste les macros de
 fenêtre des pages avec leur variante et les valeurs de leurs espaces réservés. La description et le jeu de valeurs ne sont
-indiqués que pour les macros à paramètres, que le projet conserve ; pour les autres, les deux restent vides.
+indiqués que pour les macros à paramètres, que le projet conserve ; pour les autres, les deux restent vides. *Page de titre* (`title_page`) liste les données du projet lui-même : ses
+propriétés qui ont une valeur (nom, client, installation, réseau, nombre de pages …) et les vôtres, sans les réglages. La
+page de garde dessinée reste un type de page à part.
 
 **Plan de bornes par point de raccordement** : *Plan de bornes par point de raccordement* (`terminal_points`) a une ligne
 pour chaque paire d'un point externe et d'un point interne d'une borne, donc deux pour une borne à quatre points. Chaque

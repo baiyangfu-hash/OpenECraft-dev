@@ -2521,6 +2521,7 @@ Timer relay coil, on-delay	Időrelé tekercse, meghúzáskésleltetett
 Title block {} comes from standard {}, further down the list than {}	A(z) {} szövegmező a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Title block {}: nothing fills in the placeholder {}	Szövegmező {}: semmi sem tölti ki a helyőrzőt: {}
 Title blocks and report forms	Szövegmezők és kimutatás-űrlapok
+Title page	Címlap
 To order	Rendelendő
 To the left	Balra
 To the right	Jobbra

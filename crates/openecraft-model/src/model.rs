@@ -912,10 +912,12 @@ pub enum ReportKind {
     PlcCardOverview,
     /// The macros placed on the pages with their variant and the values of their placeholders.
     PlacedMacros,
+    /// The data of the project itself, for a title page.
+    TitlePage,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 69] = [
+    pub const ALL: [ReportKind; 70] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -985,6 +987,7 @@ impl ReportKind {
         ReportKind::AssemblyOverview,
         ReportKind::PlcCardOverview,
         ReportKind::PlacedMacros,
+        ReportKind::TitlePage,
     ];
 
     /// English catalog key of the title.
@@ -1059,6 +1062,7 @@ impl ReportKind {
             ReportKind::AssemblyOverview => tr_const!("Assembly overview"),
             ReportKind::PlcCardOverview => tr_const!("PLC card overview"),
             ReportKind::PlacedMacros => tr_const!("Placed macros"),
+            ReportKind::TitlePage => tr_const!("Title page"),
         }
     }
 
@@ -1139,6 +1143,7 @@ impl ReportKind {
             ReportKind::AssemblyOverview => "assembly_overview",
             ReportKind::PlcCardOverview => "plc_card_overview",
             ReportKind::PlacedMacros => "placed_macros",
+            ReportKind::TitlePage => "title_page",
         }
     }
 
