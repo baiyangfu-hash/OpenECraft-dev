@@ -422,7 +422,7 @@ pub fn circuit_card(ui: &mut egui::Ui, st: &mut InspectionUi, c: &insp::Circuit,
         .show_header(ui, |ui| {
             let menu = row_menu::begin(ui, ("circuit", &c.circuit));
             // The entry of the button in the body, which is not drawn while the circuit is closed.
-            if ui.strong(&c.circuit).offered(tr("Show in the schematic")).clicked() {
+            if ui.strong(&c.circuit).chosen(tr("Show in the schematic")) {
                 *jump = Some(c.target);
             }
             match &c.description {

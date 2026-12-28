@@ -584,8 +584,8 @@ fn kept_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::Ui, h
     ui.weak(tr("Your versions of changes that were replaced by the version on the project server. They stay here until you discard them."));
     let mut action = None;
     for &i in list.iter().rev() {
-        let menu = row_menu::begin(ui, ("kept", i));
         let k = &remote.kept[i];
+        let menu = row_menu::begin(ui, ("kept", &k.time, k.revision, &k.targets));
         let what: Vec<String> = k.targets.iter().map(|t| Remote::describe(&k.project, *t)).collect();
         let reason = match k.reason {
             KeptReason::NotSaved => tr("Not saved, locked or changed by another user"),
@@ -818,7 +818,7 @@ fn access_section(remote: &mut Remote, ui: &mut egui::Ui) {
         }
         ui.end_row();
         for (i, g) in access.grants.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("grant", i));
+            let menu = row_menu::begin(ui, ("grant", row_menu::content(g)));
             let group = matches!(g.subject, Subject::Group(_));
             let mut kind = group;
             egui::ComboBox::from_id_salt(("grant_kind", i)).selected_text(if group { tr("Group") } else { tr("User") }).show_ui(ui, |ui| {

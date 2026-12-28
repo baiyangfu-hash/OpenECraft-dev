@@ -718,7 +718,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                         ui.label("");
                         ui.end_row();
                         for (i, w) in structures.work_areas.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("work area", i));
+                            let menu = row_menu::begin(ui, ("work area", row_menu::content(w)));
                             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut w.name, 120.0));
                             for a in Aspect::ALL {
                                 ui.add(egui::TextEdit::singleline(w.filter.get_mut(a)).desired_width(80.0));

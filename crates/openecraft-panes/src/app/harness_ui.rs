@@ -214,7 +214,7 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                                 (format!("{} – {}", ends[0], ends[1]), stale.iter().any(|(t, c)| *t == tag && *c == ends), Member::Older(ends))
                             });
                             for (text, gone, member) in wires.chain(lines).chain(older) {
-                                let menu = row_menu::begin(ui, ("member", &text));
+                                let menu = row_menu::begin(ui, ("member", row_menu::content(&member)));
                                 ui.horizontal(|ui| {
                                     ui.monospace(text);
                                     if gone {
@@ -579,7 +579,7 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
     let protection_ids: Vec<&str> = protection_ids.iter().map(String::as_str).collect();
     egui::Grid::new("hprot").striped(true).num_columns(6).show(ui, |ui| {
         for (i, p) in h.protections.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("protection", i));
+            let menu = row_menu::begin(ui, ("protection", row_menu::content(p)));
             ui.monospace(&p.id);
             egui::ComboBox::from_id_salt(("hpk", i)).selected_text(p.kind.title()).show_ui(ui, |ui| {
                 for k in ProtectionKind::ALL {
@@ -605,7 +605,7 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
     let fixing_ids: Vec<&str> = fixing_ids.iter().map(String::as_str).collect();
     egui::Grid::new("hfix").striped(true).num_columns(6).show(ui, |ui| {
         for (i, f) in h.fixings.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("fixing", i));
+            let menu = row_menu::begin(ui, ("fixing", row_menu::content(f)));
             ui.monospace(&f.id);
             egui::ComboBox::from_id_salt(("hfk", i)).selected_text(f.kind.title()).show_ui(ui, |ui| {
                 for k in FixingKind::ALL {

@@ -574,12 +574,6 @@ fn simulation_devices(st: &mut SimulationUi, ui: &mut egui::Ui, out: &mut Simula
                     if row.operable && ui.button(tr("Operate")).clicked() {
                         out.operate = Some(row.device);
                     }
-                if ui.add_enabled(row.place.is_some(), egui::Button::new(tr("Show"))).clicked() {
-                    out.jump = row.place;
-                }
-                if row.operable && ui.button(tr("Operate")).clicked() {
-                    out.operate = Some(row.device);
-                }
                     let blocked = row.motor.then_some(Fault::Blocked);
                     for kind in [Fault::Short, Fault::Open, Fault::Earth].into_iter().chain(blocked) {
                         if ui.selectable_label(row.fault == Some(kind), fault_title(kind)).clicked() {
@@ -628,7 +622,7 @@ fn simulation_motions(session: &mut Session, plugins: &Plugins, st: &mut Simulat
     let stored: Vec<String> = if running { Vec::new() } else { session.prj.simulation.motions.iter().map(|m| m.name.clone()).collect() };
     let (mut put, mut chosen, mut delete) = (None, None, None);
     for row in &rows {
-        let menu = row_menu::begin(ui, ("motion", row.motion));
+        let menu = row_menu::begin(ui, ("motion", &row.name));
         ui.horizontal_wrapped(|ui| {
             ui.label(&row.name);
             let mut percent = (row.position * 100.0).round();
@@ -753,7 +747,7 @@ fn simulation_scenarios(session: &mut Session, plugins: &Plugins, st: &mut Simul
     }
     let mut chosen = None;
     for (i, s) in session.prj.simulation.scenarios.iter().enumerate() {
-        let menu = row_menu::begin(ui, ("scenario", i));
+        let menu = row_menu::begin(ui, ("scenario", row_menu::content(s)));
         ui.horizontal(|ui| {
             if icons::button(ui, Icon::Play, tr("Play")).clicked() {
                 chosen = Some(Chosen::Play(s.name.clone()));

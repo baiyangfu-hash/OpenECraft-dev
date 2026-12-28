@@ -2968,7 +2968,7 @@ impl PanelUi {
     /// The cabinets `inside` a room, each to show.
     fn room_cabinets(&mut self, ui: &mut egui::Ui, prj: &Project, inside: &[usize]) {
         for &c in inside {
-            let menu = row_menu::begin(ui, ("cabinet", c));
+            let menu = row_menu::begin(ui, ("cabinet", prj.layout.enclosures[c].id));
             let place = panel::room_place(prj, c).unwrap_or_default();
             let (x, z, angle) = (format!("{:.0}", place.x), format!("{:.0}", place.z), format!("{:.0}", place.angle));
             let label = tr_fmt!("{}  x {} mm, z {} mm, turned {} °", prj.layout.enclosures[c].name, x, z, angle);
@@ -3337,7 +3337,7 @@ impl PanelUi {
         ui.label(RichText::new(tr("Connected devices")).strong());
         let mut select = None;
         for (ei, id) in [(w.enclosure, w.items.0), (w.last_enclosure(), w.items.1)] {
-            let menu = row_menu::begin(ui, ("connected", ei, id));
+            let menu = row_menu::begin(ui, ("connected", prj.layout.enclosures.get(ei).map(|e| e.id), id));
             if let Some(it) = prj.layout.enclosures.get(ei).and_then(|e| e.item(id)) {
                 ui.horizontal(|ui| {
                     if ui.link(RichText::new(&it.tag).monospace()).on_hover_text(tr("Select device")).offered(tr("Select device")).clicked() {

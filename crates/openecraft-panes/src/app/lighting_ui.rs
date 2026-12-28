@@ -860,7 +860,7 @@ pub fn lighting_year_pane(session: &mut Session, plugins: &Plugins, st: &mut Lig
                     }
                     ui.end_row();
                     for &ri in &rooms {
-                        let menu = row_menu::begin(ui, ("room", ri));
+                        let menu = row_menu::begin(ui, ("room", prj.layout.enclosures[ri].id));
                         let e = &prj.layout.enclosures[ri];
                         if ui.selectable_label(picked == Some(e.id), &e.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
                             chosen = Some(e.id);
@@ -1455,7 +1455,7 @@ fn contents(ui: &mut egui::Ui, things: &[(Picked, String)]) -> Option<Ask> {
     let mut ask = None;
     ui.strong(tr("Furniture, task areas and observers"));
     for (picked, name) in things {
-        let menu = row_menu::begin(ui, ("thing", name));
+        let menu = row_menu::begin(ui, ("thing", row_menu::content(picked)));
         if ui.selectable_label(false, name).on_hover_text(tr("Picks it in the lighting view")).offered(tr("Select")).clicked() {
             ask = Some(Ask::Pick(*picked));
         }
@@ -1997,7 +1997,7 @@ fn route_form(ui: &mut egui::Ui, r: &mut EscapeRoute) -> bool {
     let several = r.points.len() > 2;
     egui::Grid::new("lighting_route_points").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
         for (k, q) in r.points.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("point", k));
+            let menu = row_menu::begin(ui, ("point", row_menu::content(q)));
             ui.label((k + 1).to_string());
             ui.horizontal(|ui| {
                 ui.add(egui::DragValue::new(&mut q[0]).speed(10.0).max_decimals(0).update_while_editing(false).prefix("x ").suffix(" mm"));
@@ -2140,7 +2140,7 @@ fn daylight_rows(prj: &Project, st: &LightingPanes, ui: &mut egui::Ui) -> Option
     for ri in daylight::rooms(prj) {
         let e = &prj.layout.enclosures[ri];
         let Some(shown) = st.daylight.get(e.id) else { continue };
-        let menu = row_menu::begin(ui, ("daylight", ri));
+        let menu = row_menu::begin(ui, ("daylight", e.id));
         let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
         if ui.selectable_label(false, &r.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
             chosen = Some(ri);
@@ -2181,7 +2181,7 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
             openecraft_ui::ui_kit::table("lighting_results").num_columns(10).spacing([14.0, 4.0]).show(ui, |ui| {
                 openecraft_ui::ui_kit::table_header(ui, &[tr("Room"), tr("Use"), tr("Required"), tr("Average"), tr("Smallest"), tr("Uniformity"), tr("UGR"), tr("Luminaires"), tr("Power"), tr("Result")]);
                 for ri in rooms {
-                    let menu = row_menu::begin(ui, ("room", ri));
+                    let menu = row_menu::begin(ui, ("room", prj.layout.enclosures[ri].id));
                     let e = &prj.layout.enclosures[ri];
                     let shown = st.results.get(e.id);
                     if ui.selectable_label(st.view.picked == Some(Picked::Room(e.id)), &e.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
@@ -2285,7 +2285,7 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
                     let e = &prj.layout.enclosures[ri];
                     let Some(shown) = st.emergency.get(e.id) else { continue };
                     for r in report::room_rows(e, &shown.result) {
-                        let menu = row_menu::begin(ui, ("emergency", ri, &r.name));
+                        let menu = row_menu::begin(ui, ("emergency", e.id, &r.name));
                         if emergency_row(ui, &r, false, shown.current, tr("Shows the room in the lighting view")) {
                             chosen = Some(ri);
                         }

@@ -304,7 +304,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 ui.label("");
                                 ui.end_row();
                                 for (vi, vs) in m.value_sets.iter_mut().enumerate() {
-                                    let menu = row_menu::begin(ui, ("value set", vi));
+                                    let menu = row_menu::begin(ui, ("value set", row_menu::content(vs)));
                                     ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut vs.name));
                                     for (ph, _) in &labels {
                                         ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.to_string()).or_default()));
@@ -851,7 +851,6 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 ui.end_row();
                 let placed = rows.iter().filter(|r| r.terminal.is_some()).count();
                 for (i, r) in rows.iter().enumerate() {
-                    let menu = row_menu::begin(ui, ("terminal", i));
                     let Some(t) = &r.terminal else {
                         ui.label("");
                         ui.weak(&r.label);
@@ -861,6 +860,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                         ui.end_row();
                         continue;
                     };
+                    let menu = row_menu::begin(ui, ("terminal", t.id));
                     let mut moved = None;
                     ui.horizontal(|ui| {
                         if let Some(why) = shut.moves.get(i).and_then(Option::as_ref) {

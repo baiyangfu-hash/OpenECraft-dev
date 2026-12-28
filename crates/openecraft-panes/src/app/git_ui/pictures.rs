@@ -266,8 +266,8 @@ impl Pictures {
         let height = ui.spacing().interact_size.y;
         egui::ScrollArea::both().id_salt("git_pages").max_height(160.0).auto_shrink([false, true]).show_rows(ui, height, compared.rows.len(), |ui, rows| {
             for row in rows {
-                let menu = row_menu::begin(ui, ("page", row));
-                let Row { kind, name, .. } = &compared.rows[row];
+                let Row { kind, name, pair } = &compared.rows[row];
+                let menu = row_menu::begin(ui, ("page", name, pair.before, pair.after));
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(record_title(*kind)).color(kind_color(record_kind(*kind))));
                     if ui.selectable_label(self.shown == Some(row), name).offered(tr("Show")).clicked() {

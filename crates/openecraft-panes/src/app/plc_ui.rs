@@ -620,7 +620,7 @@ fn plc_bus(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions:
                 }
                 ui.end_row();
                 for (i, n) in nets.iter_mut().enumerate() {
-                    let menu = row_menu::begin(ui, ("bus", i));
+                    let menu = row_menu::begin(ui, ("bus", row_menu::content(n)));
                     ui.label(&n.name);
                     egui::ComboBox::from_id_salt(("plcnetkind", i)).selected_text(n.kind.title()).show_ui(ui, |ui| {
                         for k in BusKind::ALL {
@@ -671,7 +671,7 @@ fn plc_bus(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions:
                 }
                 ui.end_row();
                 for (i, c) in session.prj.plc.connections.iter().enumerate() {
-                    let menu = row_menu::begin(ui, ("bus connection", i));
+                    let menu = row_menu::begin(ui, ("bus connection", row_menu::content(c)));
                     ui.label(session.prj.plc.bus_name(c.bus));
                     ui.label(session.prj.plc.port_text(&c.a));
                     ui.label(session.prj.plc.port_text(&c.b));

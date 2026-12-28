@@ -202,7 +202,8 @@ pub fn rule_set_editor(ui: &mut egui::Ui, ri: usize, r: &mut RuleSet, actions: &
     ui.label(RichText::new(tr("Checks")).strong());
     ui.weak(tr("Every item of the scope that meets the conditions must meet the requirement."));
     for (ci, c) in r.checks.iter_mut().enumerate() {
-        let menu = row_menu::begin(ui, ("check", ri, ci));
+        let check = row_menu::content(c);
+        let menu = row_menu::begin(ui, ("check", &r.name, check));
         ui.group(|ui| {
             ui.horizontal_wrapped(|ui| {
                 combo(ui, ("ck_scope", ci), &mut c.scope, &Scope::ALL, |s| s.title().into());
@@ -214,7 +215,7 @@ pub fn rule_set_editor(ui: &mut egui::Ui, ri: usize, r: &mut RuleSet, actions: &
             });
             let scope = c.scope;
             for (wi, w) in c.when.iter_mut().enumerate() {
-                let menu = row_menu::begin(ui, ("condition", ri, ci, wi));
+                let menu = row_menu::begin(ui, ("condition", check, row_menu::content(w)));
                 ui.horizontal(|ui| {
                     ui.label(tr("if"));
                     condition_edit(ui, ("ck_when", ci, wi), w, scope);
@@ -540,7 +541,7 @@ fn short_circuit_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical, 
                 }
                 ui.end_row();
                 for (i, c) in table.iter_mut().enumerate() {
-                    let menu = row_menu::begin(ui, ("coordination", i));
+                    let menu = row_menu::begin(ui, ("coordination", row_menu::content(c)));
                     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.upstream, 150.0));
                     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.downstream, 150.0));
                     ui.add(egui::DragValue::new(&mut c.selectivity).speed(0.1).range(0.0..=200.0).clamp_existing_to_range(false)).on_hover_text(tr("0 = not given"));
@@ -587,7 +588,8 @@ fn safety_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical, out: &m
     });
     let evaluations: Vec<safety::Evaluation> = session.prj.electrical.safety.iter().map(|f| safety::evaluate(&session.prj, f)).collect();
     for (fi, (f, e)) in el.safety.iter_mut().zip(&evaluations).enumerate() {
-        let menu = row_menu::begin(ui, ("safety", fi));
+        let function = row_menu::content(f);
+        let menu = row_menu::begin(ui, ("safety", function));
         ui.add_space(6.0);
         openecraft_ui::ui_kit::card(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
@@ -607,7 +609,7 @@ fn safety_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical, out: &m
                     }
                     ui.end_row();
                     for (si, (s, r)) in f.subsystems.iter_mut().zip(&e.subsystems).enumerate() {
-                        let menu = row_menu::begin(ui, ("subsystem", fi, si));
+                        let menu = row_menu::begin(ui, ("subsystem", function, row_menu::content(s)));
                         ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(90.0));
                         for (k, list, hint, tip) in [(0, &mut s.devices, "-S1 -K1", tr("Devices of a channel")), (1, &mut s.channel2, "-K2", tr("Devices of the second channel; empty = like the first"))] {
                             let shown = list.iter().map(|t| t.as_str()).collect::<Vec<_>>().join(" ");
@@ -673,7 +675,7 @@ fn rules_tab(session: &Session, st: &mut ElectricalUi, ui: &mut egui::Ui, el: &m
             }
         });
         for (i, r) in el.rule_sets.iter().enumerate() {
-            let menu = row_menu::begin(ui, ("rule set", i));
+            let menu = row_menu::begin(ui, ("rule set", row_menu::content(r)));
             ui.horizontal_wrapped(|ui| {
                 let mut on = r.active;
                 if ui.checkbox(&mut on, "").on_hover_text(tr("Verify the project against it")).changed() {

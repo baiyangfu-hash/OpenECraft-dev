@@ -251,7 +251,7 @@ pub fn areas_ui(ui: &mut egui::Ui, f: &mut PlotFrame) -> Option<Areas> {
         }
         egui::Grid::new(id).num_columns(4).spacing([6.0, 2.0]).show(ui, |ui| {
             for (i, [at, size]) in areas.iter_mut().enumerate() {
-                let menu = row_menu::begin(ui, ("area", columns, i));
+                let menu = row_menu::begin(ui, ("area", columns, row_menu::content(&(&*at, &*size))));
                 ui.label(format!("{}", i + 1));
                 ui.add(egui::DragValue::new(at).range(0.0..=5000.0).clamp_existing_to_range(false).speed(0.5));
                 ui.add(egui::DragValue::new(size).range(0.1..=5000.0).clamp_existing_to_range(false).speed(0.5));

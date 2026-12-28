@@ -157,8 +157,9 @@ impl InstallationUi {
             for d in &sc.devices {
                 let menu = row_menu::begin(ui, ("device", d.tag.as_str()));
                 let on = self.device.as_deref() == Some(d.tag.as_str());
+                let mut placing = on;
                 let tip = tr("Click in a room of the site plan below to place it there (again: to move it); a click on a socket outlet, switch, light or heating element placed without a device tag makes it this device");
-                if ui.selectable_label(on, d.tag.as_str()).on_hover_text(tip).offered(tr("Place")).clicked() {
+                if ui.selectable_label(on, d.tag.as_str()).on_hover_text(tip).offered_switch(tr("Place"), &mut placing).clicked() {
                     self.device = if on { None } else { Some(d.tag.clone()) };
                     self.placing = false;
                 }

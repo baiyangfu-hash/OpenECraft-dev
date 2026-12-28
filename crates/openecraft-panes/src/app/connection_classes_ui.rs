@@ -66,7 +66,7 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
             }
             ui.end_row();
             for (i, c) in classes.iter_mut().enumerate() {
-                let menu = row_menu::begin(ui, i);
+                let menu = row_menu::begin(ui, row_menu::content(c));
                 if let Some(step) = name_field(ui, i, &c.name) {
                     steps.push(step);
                 }

@@ -387,7 +387,7 @@ fn definition_ui(ui: &mut egui::Ui, d: &mut ReportDef, plugins: &Plugins) {
     let mut remove = None;
     egui::Grid::new("report_designer_groups").num_columns(2).show(ui, |ui| {
         for (i, g) in d.groups.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("group", i));
+            let menu = row_menu::begin(ui, ("group", &*g));
             field(ui, g);
             if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                 remove = Some(i);
@@ -408,7 +408,7 @@ fn definition_ui(ui: &mut egui::Ui, d: &mut ReportDef, plugins: &Plugins) {
     egui::ScrollArea::horizontal().id_salt("report_designer_sorts_scroll").show(ui, |ui| {
         egui::Grid::new("report_designer_sorts").num_columns(3).show(ui, |ui| {
             for (i, s) in d.sorts.iter_mut().enumerate() {
-                let menu = row_menu::begin(ui, ("sort", i));
+                let menu = row_menu::begin(ui, ("sort", row_menu::content(s)));
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut s.format, 220.0));
                 ui.checkbox(&mut s.descending, tr("Descending"));
                 if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
@@ -445,7 +445,7 @@ fn columns_ui(ui: &mut egui::Ui, columns: &mut Vec<ReportColumn>) {
         ui.label("");
         ui.end_row();
         for (i, c) in columns.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("column", i));
+            let menu = row_menu::begin(ui, ("column", row_menu::content(c)));
             let mut header = c.header.to_string();
             if ui.add(openecraft_ui::ui_kit::text_field(ui, &mut header, 140.0)).changed() {
                 c.header = Cow::Owned(header);

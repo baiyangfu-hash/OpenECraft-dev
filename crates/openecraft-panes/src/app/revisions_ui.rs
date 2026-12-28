@@ -138,7 +138,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                             ui.label("");
                             ui.end_row();
                             for (i, r) in session.prj.revisions.iter().enumerate() {
-                                let menu = row_menu::begin(ui, ("revision", i));
+                                let menu = row_menu::begin(ui, ("revision", &r.name, &r.date, &r.author, &r.description));
                                 let s = revision::status(&session.prj, i);
                                 ui.label(&r.name);
                                 ui.label(RichText::new(s.title()).color(status_color(s)));

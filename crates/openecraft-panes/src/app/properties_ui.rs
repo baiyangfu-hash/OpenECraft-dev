@@ -855,7 +855,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                 egui::ScrollArea::horizontal().id_salt("scheme_entries_h").auto_shrink([false, true]).show(ui, |ui| {
                     egui::Grid::new("scheme_entries").num_columns(6).striped(true).show(ui, |ui| {
                         for (i, e) in s.entries.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("entry", i));
+                            let menu = row_menu::begin(ui, ("entry", row_menu::content(e)));
                             ui.label(&titles[i]).on_hover_text(&e.key);
                             ui.add(egui::DragValue::new(&mut e.offset.x).speed(0.5).prefix("x ").suffix(" mm"));
                             ui.add(egui::DragValue::new(&mut e.offset.y).speed(0.5).prefix("y ").suffix(" mm"));

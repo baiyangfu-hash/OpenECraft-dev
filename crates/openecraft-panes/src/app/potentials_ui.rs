@@ -196,7 +196,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                         }
                         ui.end_row();
                         for (i, d) in prj.potentials.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("potential", i));
+                            let menu = row_menu::begin(ui, ("potential", row_menu::content(d)));
                             ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(70.0));
                             egui::ComboBox::from_id_salt(("potkind", i)).selected_text(d.kind.title()).show_ui(ui, |ui| {
                                 for k in PotentialKind::ALL {
@@ -243,7 +243,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                         ui.end_row();
                         let height = ui.spacing().interact_size.y;
                         for (i, c) in prj.wire_defaults.colors.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("colour code", i));
+                            let menu = row_menu::begin(ui, ("colour code", row_menu::content(c)));
                             ui.add_sized([60.0, height], egui::TextEdit::singleline(&mut c.code).hint_text(tr("e.g. LBU")));
                             ui.add_sized([140.0, height], egui::TextEdit::singleline(&mut c.name).hint_text(tr("e.g. light blue")));
                             ui.color_edit_button_srgb(&mut c.rgb);

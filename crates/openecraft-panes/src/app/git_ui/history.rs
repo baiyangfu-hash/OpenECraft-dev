@@ -212,7 +212,11 @@ impl HistoryUi {
         let height = ui.spacing().interact_size.y;
         egui::ScrollArea::both().id_salt("git_history").auto_shrink([false, false]).show_rows(ui, height, self.rows.len(), |ui, rows| {
             for row in &self.rows[rows] {
-                let menu = row_menu::begin(ui, row);
+                let (heads, at) = match *row {
+                    Row::Origin(at) => (true, at),
+                    Row::Line(at) => (false, at),
+                };
+                let menu = row_menu::begin(ui, (heads, &about.entries[at].segment, about.entries[at].key));
                 ui.horizontal(|ui| match *row {
                     Row::Origin(at) => clicked = origin(self.origins[at].as_ref(), self.job.is_some(), ui).or(clicked.take()),
                     Row::Line(at) => line(&about.entries[at], ui),

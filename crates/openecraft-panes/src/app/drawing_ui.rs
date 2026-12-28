@@ -809,7 +809,7 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
         }
         ui.end_row();
         for (i, t) in rows.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("line type", i));
+            let menu = row_menu::begin(ui, ("line type", &t.name));
             ui.label(&t.name);
             // The pattern is edited as text and taken while it reads as numbers.
             let buffer = ui.make_persistent_id(("line_type_pattern", i));

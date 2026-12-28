@@ -6,8 +6,11 @@
 //! selected row, that part is marked with [`actions`], and the rows open its menu with [`Offered::opens`]: a right
 //! click selects the row first.
 
-use egui::{Context, Id, Popup, Rect, Response, SetOpenCommand, Ui};
+use egui::{Context, Id, Popup, Rect, Response, SetOpenCommand, Ui, ViewportId};
 use std::cell::RefCell;
+use std::collections::HashMap;
+use std::fmt::Write;
+use std::hash::{DefaultHasher, Hasher};
 
 /// A button of a row, as the menu shows it.
 #[derive(Clone, Debug, PartialEq)]
@@ -25,6 +28,8 @@ struct Open {
     id: Id,
     layer: egui::LayerId,
     entries: Vec<Entry>,
+    /// A row inside this one took the right click: this one opens no menu for it.
+    taken: bool,
 }
 
 thread_local! {
@@ -37,7 +42,58 @@ thread_local! {
 struct Pressed {
     label: String,
     nth: usize,
-    pass: u64,
+    pass: Pass,
+}
+
+/// A pass of a window: each window counts its own.
+#[derive(Clone, Copy, Default, PartialEq)]
+struct Pass {
+    window: ViewportId,
+    nr: u64,
+}
+
+impl Pass {
+    fn now(ctx: &Context) -> Pass {
+        Pass { window: ctx.viewport_id(), nr: ctx.cumulative_pass_nr() }
+    }
+
+    /// At most [`WAITS`] passes before `now`, in the same window.
+    fn just_before(self, now: Pass) -> bool {
+        self.window == now.window && now.nr.checked_sub(self.nr).is_some_and(|passes| passes <= WAITS)
+    }
+}
+
+/// How often each row name was drawn in the last pass of each window.
+#[derive(Clone, Default)]
+struct Drawn(HashMap<ViewportId, (u64, HashMap<Id, usize>)>);
+
+/// The rows of the same name drawn before in this pass.
+fn drawn_before(ctx: &Context, name: Id) -> usize {
+    let now = Pass::now(ctx);
+    ctx.data_mut(|d| {
+        let (nr, names) = d.get_temp_mut_or_default::<Drawn>(Id::unique("row_menu_drawn")).0.entry(now.window).or_default();
+        if *nr != now.nr {
+            *nr = now.nr;
+            names.clear();
+        }
+        let count = names.entry(name).or_default();
+        *count += 1;
+        *count - 1
+    })
+}
+
+/// What names a row whose object has no ID: all that `object` holds. When it is changed, the menu open for it closes.
+pub fn content(object: &impl std::fmt::Debug) -> u64 {
+    struct Hashed(DefaultHasher);
+    impl Write for Hashed {
+        fn write_str(&mut self, text: &str) -> std::fmt::Result {
+            self.0.write(text.as_bytes());
+            Ok(())
+        }
+    }
+    let mut hashed = Hashed(DefaultHasher::new());
+    let _ = write!(hashed, "{object:?}");
+    hashed.0.finish()
 }
 
 /// The passes a chosen entry waits for its button: one that is not drawn any more is not pressed later.
@@ -61,16 +117,22 @@ impl Drop for Row {
 
 fn open(ui: &Ui, id: Id) -> Row {
     let depth = OPEN.with_borrow_mut(|open| {
-        open.push(Open { id, layer: ui.layer_id(), entries: Vec::new() });
+        open.push(Open { id, layer: ui.layer_id(), entries: Vec::new(), taken: false });
         open.len() - 1
     });
     Row { id, depth, top: ui.cursor().top(), asked: false }
 }
 
 /// A row begins at the cursor of `ui`: before its first cell in a grid, before its `ui.horizontal` elsewhere. `id` names
-/// what the row shows (the ID of the object, not its place), once in the pane.
+/// what the row shows, not its place, which another row may take while the menu is open: the ID of the object, or its
+/// [`content`] where it has none. Rows of the same name are told apart by their order.
 pub fn begin(ui: &Ui, id: impl std::hash::Hash + std::fmt::Debug) -> Row {
-    let mut row = open(ui, Id::unique(("row_menu", ui.scope_id(), id)));
+    let name = Id::unique(("row_menu", ui.scope_id(), id));
+    let id = match drawn_before(ui.ctx(), name) {
+        0 => name,
+        n => name.with(n),
+    };
+    let mut row = open(ui, id);
     // Below the buttons of the row, where it was drawn last; no stop of the Tab key.
     let place = row.id.with("place");
     if let Some(rect) = ui.data(|d| d.get_temp::<Rect>(place)) {
@@ -93,6 +155,16 @@ impl Row {
         OPEN.with_borrow_mut(|open| open.get_mut(self.depth).map(|o| std::mem::take(&mut o.entries)).unwrap_or_default())
     }
 
+    /// Whether the right click is for this row, drawn at `rect`: the innermost row with a menu takes it, not those around it.
+    fn takes(&self, ui: &Ui, rect: Rect) -> bool {
+        let asked = self.asked || (ui.input(|i| i.pointer.secondary_clicked()) && ui.rect_contains_pointer(rect));
+        asked && OPEN.with_borrow_mut(|open| {
+            let free = open.get(self.depth).is_some_and(|o| !o.taken);
+            open.iter_mut().take(self.depth).for_each(|o| o.taken = true);
+            free
+        })
+    }
+
     /// The row is drawn, in a grid after `ui.end_row()`: a right click anywhere on it, over the width of `ui`, opens
     /// its menu. Without a button it has none.
     pub fn end(self, ui: &Ui) {
@@ -102,7 +174,7 @@ impl Row {
         }
         let across = ui.max_rect().union(ui.min_rect()).intersect(ui.clip_rect()).x_range();
         let rect = Rect::from_x_y_ranges(across, self.top..=(ui.cursor().top() - ui.spacing().item_spacing.y).max(self.top)).intersect(ui.clip_rect());
-        let asked = self.asked || (ui.input(|i| i.pointer.secondary_clicked()) && ui.rect_contains_pointer(rect));
+        let asked = self.takes(ui, rect);
         ui.data_mut(|d| d.insert_temp(self.id.with("place"), rect));
         let response = ui.interact(rect, self.id, egui::Sense::hover());
         menu(&response, asked, self.id, &entries);
@@ -115,7 +187,7 @@ impl Row {
             return;
         }
         let rect = rect.intersect(ui.clip_rect());
-        let asked = self.asked || (ui.input(|i| i.pointer.secondary_clicked()) && ui.rect_contains_pointer(rect));
+        let asked = self.takes(ui, rect);
         ui.data_mut(|d| d.insert_temp(self.id.with("place"), rect));
         menu(&ui.interact(rect, self.id, egui::Sense::hover()), asked, self.id, &entries);
     }
@@ -146,10 +218,10 @@ fn menu(response: &Response, asked: bool, of: Id, entries: &[Entry]) {
             let r = if e.reason.is_empty() { r } else { r.on_disabled_hover_text(&e.reason) };
             if r.clicked() {
                 let nth = entries[..i].iter().filter(|o| o.label == e.label).count();
-                let pass = ui.ctx().cumulative_pass_nr();
+                let pass = Pass::now(ui.ctx());
                 ui.data_mut(|d| {
                     d.insert_temp(of.with("pressed"), Pressed { label: e.label.clone(), nth, pass });
-                    d.insert_temp(chosen_id(), pass);
+                    d.insert_temp(chosen_id(pass.window), pass);
                 });
                 ui.ctx().request_repaint();
                 ui.close();
@@ -163,6 +235,10 @@ pub trait Offered {
     /// The menu of the row being drawn has this button as `label`; the icon buttons are in it already.
     #[must_use]
     fn offered(self, label: &str) -> Self;
+    /// The menu of the row being drawn has an entry `label` that is no click on this: whether it was chosen. For what does
+    /// something else when it is clicked, or nothing.
+    #[must_use]
+    fn chosen(&self, label: &str) -> bool;
     /// [`Offered::offered`] for a check box: the entry turns `on` over, and the answer is `changed()`.
     #[must_use]
     fn offered_switch(self, label: &str, on: &mut bool) -> Self;
@@ -177,6 +253,13 @@ pub trait Offered {
 
 impl Offered for Response {
     fn offered(mut self, label: &str) -> Response {
+        if self.chosen(label) {
+            press(&mut self);
+        }
+        self
+    }
+
+    fn chosen(&self, label: &str) -> bool {
         let entry = Entry { label: label.to_string(), enabled: self.enabled(), reason: String::new(), on: None };
         let place = OPEN.with_borrow_mut(|open| {
             // What stands in a menu or window of its own is no button of the row.
@@ -185,20 +268,18 @@ impl Offered for Response {
             row.entries.push(entry);
             Some((row.id.with("pressed"), nth))
         });
-        let Some((id, nth)) = place else { return self };
-        let now = self.ctx.cumulative_pass_nr();
+        let Some((id, nth)) = place else { return false };
+        let now = Pass::now(&self.ctx);
         let pressed = self.ctx.data_mut(|d| {
             let p = d.get_temp::<Pressed>(id)?;
             let mine = p.label == label && p.nth == nth;
-            if mine || now.saturating_sub(p.pass) > WAITS {
+            let waits = p.pass.just_before(now);
+            if mine || !waits {
                 d.remove_temp::<Pressed>(id);
             }
-            Some(mine && now.saturating_sub(p.pass) <= WAITS)
+            Some(mine && waits)
         });
-        if pressed == Some(true) && self.enabled() {
-            press(&mut self);
-        }
-        self
+        pressed == Some(true) && self.enabled()
     }
 
     fn offered_switch(self, label: &str, on: &mut bool) -> Response {
@@ -229,19 +310,20 @@ impl Offered for Response {
         let group = group_id(group);
         let due = self.id.with("row_menu_due");
         // The actions are those of the row chosen before until it is drawn chosen.
-        let now = self.ctx.cumulative_pass_nr();
-        let asked = self.ctx.data(|d| d.get_temp::<u64>(due));
+        let now = Pass::now(&self.ctx);
+        let asked = self.ctx.data(|d| d.get_temp::<Pass>(due)).is_some_and(|at| at.just_before(now));
         let entries: Vec<Entry> = self.ctx.data(|d| d.get_temp(group)).unwrap_or_default();
         if entries.is_empty() {
             // None yet, or a part that has none for this row.
-            if asked.is_some_and(|at| now.saturating_sub(at) <= WAITS) {
+            if asked {
                 self.ctx.request_repaint();
             }
         } else {
-            self.ctx.data_mut(|d| d.remove_temp::<u64>(due));
-            menu(&self, asked.is_some_and(|at| now.saturating_sub(at) <= WAITS), group, &entries);
+            self.ctx.data_mut(|d| d.remove_temp::<Pass>(due));
+            menu(&self, asked, group, &entries);
         }
         if self.secondary_clicked() {
+            OPEN.with_borrow_mut(|open| open.iter_mut().for_each(|o| o.taken = true));
             self.ctx.data_mut(|d| d.insert_temp(due, now));
             self.ctx.request_repaint();
             if !selected {
@@ -252,14 +334,14 @@ impl Offered for Response {
     }
 }
 
-fn chosen_id() -> Id {
-    Id::unique("row_menu_chosen")
+fn chosen_id(window: ViewportId) -> Id {
+    Id::unique(("row_menu_chosen", window))
 }
 
-/// Whether an entry was chosen in the passes just before: its button is pressed now, although no input came to the view.
+/// Whether an entry was chosen in the passes of this window just before: its button is pressed now, although no input came to the view.
 pub fn pressing(ctx: &Context) -> bool {
-    let now = ctx.cumulative_pass_nr();
-    ctx.data(|d| d.get_temp::<u64>(chosen_id())).is_some_and(|at| now.saturating_sub(at) <= WAITS)
+    let now = Pass::now(ctx);
+    ctx.data(|d| d.get_temp::<Pass>(chosen_id(now.window))).is_some_and(|at| at.just_before(now))
 }
 
 /// `response` counts as clicked, as by the Enter key.

@@ -394,7 +394,7 @@ pub fn filter_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str],
     let mut edit = Edit::None;
     let mut remove = None;
     for (i, f) in form.filters.iter_mut().enumerate() {
-        let menu = row_menu::begin(ui, ("filter", i));
+        let menu = row_menu::begin(ui, ("filter", row_menu::content(f)));
         ui.horizontal(|ui| {
             let mut changed = column_combo(ui, ("rffcol", i), &mut f.column, headers, titles);
             egui::ComboBox::from_id_salt(("rffop", i)).selected_text(f.op.title()).width(120.0).show_ui(ui, |ui| {
@@ -428,7 +428,7 @@ pub fn sort_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], t
     let mut edit = Edit::None;
     let mut remove = None;
     for (i, k) in form.sort.iter_mut().enumerate() {
-        let menu = row_menu::begin(ui, ("sort", i));
+        let menu = row_menu::begin(ui, ("sort", row_menu::content(k)));
         ui.horizontal(|ui| {
             edit.changed(column_combo(ui, ("rfscol", i), &mut k.column, headers, titles));
             edit.changed(ui.checkbox(&mut k.descending, tr("Descending")).changed());

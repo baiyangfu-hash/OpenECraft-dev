@@ -478,7 +478,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                         }
                         ui.end_row();
                         for (i, r) in &checkpoints {
-                            let menu = row_menu::begin(ui, ("checkpoint", *i));
+                            let menu = row_menu::begin(ui, ("checkpoint", &r.name, &r.date, &r.author, &r.description));
                             ui.label(&r.name);
                             ui.label(&r.date);
                             ui.label(&r.author);
@@ -582,7 +582,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
             });
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 for (i, (row, items)) in rows.iter().enumerate() {
-                    let menu = row_menu::begin(ui, ("difference", i));
+                    let menu = row_menu::begin(ui, ("difference", row_menu::content(row)));
                     let (kind, object, name, page, title) = match row {
                         Row::Object(records) => {
                             let c = records[0];

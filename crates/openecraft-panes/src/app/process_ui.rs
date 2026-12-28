@@ -303,7 +303,7 @@ pub fn groups_tab(session: &mut Session, ui: &mut egui::Ui, report: &mut Option<
             openecraft_ui::ui_kit::table_header(ui, &[tr("Group"), tr("Kind"), tr("Description"), tr("Places"), tr("Devices"), tr("Part"), ""]);
             let mut fluid = session.prj.fluid.clone();
             for (i, g) in fluid.groups.iter_mut().enumerate() {
-                let menu = row_menu::begin(ui, ("group", i));
+                let menu = row_menu::begin(ui, ("group", row_menu::content(g)));
                 let mut tag = g.tag.to_string();
                 if ui.add(egui::TextEdit::singleline(&mut tag).desired_width(60.0)).changed() {
                     g.tag.set(tag);

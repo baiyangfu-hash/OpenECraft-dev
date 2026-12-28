@@ -266,7 +266,7 @@ fn chat_messages(a: &Assistant, ui: &mut egui::Ui) -> Option<usize> {
     let mut restore = None;
     let busy = a.agent.busy();
     for (i, m) in a.agent.messages.iter().enumerate() {
-        let menu = row_menu::begin(ui, ("message", i));
+        let menu = row_menu::begin(ui, ("message", i, m.is_request().then(|| m.text())));
         match m.role {
             Role::User if m.is_request() => {
                 ui.add_space(6.0);

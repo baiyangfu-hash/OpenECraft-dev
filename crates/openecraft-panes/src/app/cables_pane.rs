@@ -188,7 +188,7 @@ impl CablesPane {
                             let list = c.core_list();
                             let rows = core_wires(&list, &used);
                             for (i, core) in list.iter().enumerate() {
-                                let menu = row_menu::begin(ui, ("core", &c.tag, i));
+                                let menu = row_menu::begin(ui, ("core", &c.tag, row_menu::content(core)));
                                 ui.horizontal_wrapped(|ui| {
                                     if ui.add_enabled_ui(row.is_none() && ops::core_step(&list, i, true).is_some(), |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
                                         out.moved = Some((c.tag.clone(), i, true));

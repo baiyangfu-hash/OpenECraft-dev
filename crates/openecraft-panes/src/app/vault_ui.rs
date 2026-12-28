@@ -190,7 +190,12 @@ fn browser(v: &mut Vault, st: &mut VaultUi, ui: &mut egui::Ui, actions: &mut Vec
             ui.strong(tr("State"));
             ui.end_row();
             for (i, e) in v.entries.iter().enumerate() {
-                let menu = row_menu::begin(ui, ("entry", i));
+                let id = match e {
+                    Entry::Folder(f) => &f.id,
+                    Entry::File(f) => &f.id,
+                    Entry::Item(item) => &item.id,
+                };
+                let menu = row_menu::begin(ui, ("entry", id));
                 match e {
                     Entry::Folder(f) => {
                         if ui.selectable_label(false, format!("🗀 {}", f.name)).offered(tr("Open")).clicked() {

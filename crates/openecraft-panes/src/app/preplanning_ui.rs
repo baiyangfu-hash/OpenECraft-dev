@@ -404,7 +404,7 @@ pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, macros: &M
                     }
                     ui.end_row();
                     for (i, d) in s.devices.iter_mut().enumerate() {
-                        let menu = row_menu::begin(ui, (id, i));
+                        let menu = row_menu::begin(ui, (id, row_menu::content(d)));
                         ui.label(pp::kind_title(d.object));
                         ui.label(d.level.to_string());
                         for (key, field, width) in [("tag", &mut d.tag, 60.0), ("kind", &mut d.kind, 70.0), ("description", &mut d.description, 120.0)] {

@@ -159,3 +159,148 @@ fn a_switch_is_turned_over_and_rows_in_one_line_have_their_own_menus() {
     assert_eq!((on, changes), ([false, true], 1));
     assert!(pressing(&ctx));
 }
+
+/// A card with a part inside and a detail inside that, each with "Delete"; the detail `bare` has no button. What was deleted.
+fn nested(gone: &mut Vec<&'static str>, bare: bool, ui: &mut Ui) {
+    let mut line = |ui: &mut Ui, name: &'static str, button: bool| {
+        ui.horizontal(|ui| {
+            ui.label(name);
+            if button && icons::button(ui, Icon::Delete, "Delete").clicked() {
+                gone.push(name);
+            }
+        });
+    };
+    let card = begin(ui, "card");
+    line(ui, "Card", true);
+    let part = begin(ui, "part");
+    line(ui, "Part", true);
+    let detail = begin(ui, "detail");
+    line(ui, "Detail", !bare);
+    detail.end(ui);
+    part.end(ui);
+    card.end(ui);
+}
+
+/// The first right click in a new window: the menu is measured then and does not cover the rows around it yet.
+#[test]
+fn a_right_click_opens_the_menu_of_the_innermost_row_with_a_button() {
+    for (at_row, bare, deleted) in [("Detail", false, "Detail"), ("Part", false, "Part"), ("Card", false, "Card"), ("Detail", true, "Part")] {
+        let ctx = Context::default();
+        let mut gone = Vec::new();
+        let mut draw = |ui: &mut Ui| nested(&mut gone, bare, ui);
+        let texts = frame(&ctx, Vec::new(), &mut draw);
+        let shown = click(&ctx, at(&texts, at_row), PointerButton::Secondary, &mut draw);
+        assert_eq!(shown.iter().filter(|(t, _)| t == "Delete").count(), 1, "one menu: {shown:?}");
+        click(&ctx, at(&shown, "Delete"), PointerButton::Primary, &mut draw);
+        assert_eq!(gone, [deleted], "a right click on {at_row}");
+    }
+}
+
+/// Rows without an ID, named by their content; what an entry pressed, with its place.
+fn by_content(rows: &[(&str, u32)], pressed: &mut Vec<usize>, ui: &mut Ui) {
+    for (i, row) in rows.iter().enumerate() {
+        let menu = begin(ui, content(row));
+        ui.horizontal(|ui| {
+            ui.label(format!("{} {i}", row.0));
+            // Away from the menu, which opens at the label.
+            ui.add_space(300.0);
+            if icons::button(ui, Icon::Delete, "Delete").clicked() {
+                pressed.push(i);
+            }
+        });
+        menu.end(ui);
+    }
+}
+
+#[test]
+fn equal_rows_have_their_own_menus() {
+    let ctx = Context::default();
+    let mut pressed = Vec::new();
+    let mut draw = |ui: &mut Ui| by_content(&[("Same", 1), ("Same", 1), ("Same", 1)], &mut pressed, ui);
+    let texts = frame(&ctx, Vec::new(), &mut draw);
+    for row in ["Same 1", "Same 2", "Same 0"] {
+        let shown = click(&ctx, at(&texts, row), PointerButton::Secondary, &mut draw);
+        click(&ctx, at(&shown, "Delete"), PointerButton::Primary, &mut draw);
+    }
+    assert_eq!(pressed, [1, 2, 0]);
+}
+
+/// The project changes while the menu is open: another user or an agent took a row above it, or the row itself, or wrote it.
+#[test]
+fn an_open_menu_stays_with_its_row_when_the_rows_change() {
+    let before = [("One", 1), ("Two", 2), ("Three", 3)];
+    for (after, expected) in [(&[("Two", 2), ("Three", 3)][..], Some(0)), (&[("One", 1), ("Three", 3)][..], None), (&[("One", 1), ("Two", 7), ("Three", 3)][..], None)] {
+        let ctx = Context::default();
+        let mut pressed = Vec::new();
+        let texts = frame(&ctx, Vec::new(), &mut |ui| by_content(&before, &mut pressed, ui));
+        let shown = click(&ctx, at(&texts, "Two 1"), PointerButton::Secondary, &mut |ui| by_content(&before, &mut pressed, ui));
+        let entry = at(&shown, "Delete");
+        frame(&ctx, Vec::new(), &mut |ui| by_content(after, &mut pressed, ui));
+        click(&ctx, entry, PointerButton::Primary, &mut |ui| by_content(after, &mut pressed, ui));
+        assert_eq!(pressed, expected.into_iter().collect::<Vec<_>>(), "with {after:?}");
+    }
+}
+
+/// A row taken after the entry was chosen, before its button is drawn again.
+#[test]
+fn a_chosen_entry_does_not_press_the_row_that_moved_up() {
+    let ctx = Context::default();
+    let mut pressed = Vec::new();
+    let rows = [("One", 1), ("Two", 2)];
+    let texts = frame(&ctx, Vec::new(), &mut |ui| by_content(&rows, &mut pressed, ui));
+    let shown = click(&ctx, at(&texts, "One 0"), PointerButton::Secondary, &mut |ui| by_content(&rows, &mut pressed, ui));
+    let pos = at(&shown, "Delete");
+    let event = |pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame(&ctx, vec![Event::PointerMoved(pos)], &mut |ui| by_content(&rows, &mut pressed, ui));
+    frame(&ctx, vec![event(true)], &mut |ui| by_content(&rows, &mut pressed, ui));
+    frame(&ctx, vec![event(false)], &mut |ui| by_content(&rows, &mut pressed, ui));
+    for _ in 0..5 {
+        frame(&ctx, Vec::new(), &mut |ui| by_content(&rows[1..], &mut pressed, ui));
+    }
+    assert!(pressed.is_empty(), "{pressed:?}");
+}
+
+/// Each window counts its passes: an entry chosen in one that drew many is no choice in one that drew few.
+#[test]
+fn an_entry_chosen_in_one_window_is_not_pressing_in_another() {
+    let ctx = Context::default();
+    let mut pressed = Vec::new();
+    let mut draw = |ui: &mut Ui| by_content(&[("One", 1)], &mut pressed, ui);
+    for _ in 0..20 {
+        frame(&ctx, Vec::new(), &mut draw);
+    }
+    let texts = frame(&ctx, Vec::new(), &mut draw);
+    let shown = click(&ctx, at(&texts, "One 0"), PointerButton::Secondary, &mut draw);
+    let pos = at(&shown, "Delete");
+    let event = |pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame(&ctx, vec![Event::PointerMoved(pos)], &mut draw);
+    frame(&ctx, vec![event(true)], &mut draw);
+    frame(&ctx, vec![event(false)], &mut draw);
+    assert!(pressing(&ctx));
+    let window = ViewportId::from_hash_of("pane window");
+    let mut input = RawInput { viewport_id: window, screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::splat(600.0))), ..Default::default() };
+    input.viewports.insert(window, Default::default());
+    let mut there = None;
+    let mut out = ctx.run_ui(input, |ui| there = Some((ui.ctx().viewport_id(), pressing(ui.ctx()))));
+    out.textures_delta.clear();
+    assert_eq!(there, Some((window, false)));
+}
+
+/// The entry of a label: a left click on the label, which may be selected as text, is no choice.
+#[test]
+fn an_entry_beside_what_it_stands_on_is_chosen_in_the_menu_only() {
+    let ctx = Context::default();
+    let mut chosen = 0;
+    let mut draw = |ui: &mut Ui| {
+        let row = begin(ui, "circuit");
+        chosen += usize::from(ui.strong("Circuit").chosen("Show"));
+        row.end(ui);
+    };
+    let texts = frame(&ctx, Vec::new(), &mut draw);
+    let pos = at(&texts, "Circuit");
+    click(&ctx, pos, PointerButton::Primary, &mut draw);
+    let shown = click(&ctx, pos, PointerButton::Secondary, &mut draw);
+    assert!(has(&shown, "Show"), "{shown:?}");
+    click(&ctx, at(&shown, "Show"), PointerButton::Primary, &mut draw);
+    assert_eq!(chosen, 1, "by the menu, not by the left click");
+}
