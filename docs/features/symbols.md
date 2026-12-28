@@ -71,6 +71,10 @@ Tab key (changed in *Keyboard shortcuts…*) runs through its variants, and the 
 field of its properties: tag, designations and wires stay. Commands: `make_symbol_variant` and
 `remove_symbol_variant`.
 
+With Ctrl held the symbol to place stays where it is, and the pointer around it chooses the variant: the first above it, the
+others clockwise. *Make default* in the symbol editor says which variant a new placement starts with; the symbols placed keep
+the one they are drawn with. Command: `set_default_symbol_variant`.
+
 The project's list of standards decides how the shipped symbols are drawn (command
 `set_standards`, also for symbols alone with `--kind symbol`): with `ch` in front every
 terminal is drawn square, with `nfpa` the coils, contacts, push buttons, switches,

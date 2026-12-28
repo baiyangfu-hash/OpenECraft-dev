@@ -4912,6 +4912,39 @@ fn the_key_of_the_next_routing_places_the_next_variant_of_a_symbol() {
     assert_eq!(ed.tool, Tool::Place("coil"));
 }
 
+#[test]
+fn ctrl_and_the_pointer_around_the_symbol_choose_its_variant() {
+    let mut prj = Project::new_default();
+    let line = openecraft_core::symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false.into(), color: None, width: 0.0 };
+    let pin = |y: f32| openecraft_core::symlib::UserPin { pos: p(0.0, y), label: y.to_string(), ..Default::default() };
+    prj.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:lamp".into(), name: "Lamp".into(), prims: vec![line], pins: vec![pin(-8.0), pin(8.0)], ..Default::default() });
+    for rot in 1..4 {
+        openecraft_core::symbol_inputs::make_symbol_variant(&mut prj, "user:lamp", None, Some("A"), rot, false).unwrap();
+    }
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ed.set_tool(Tool::Place(prj.symbol("user:lamp").unwrap().key));
+    let start = pos2(500.0, 400.0);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(start)]);
+    let ctrl = Modifiers { ctrl: true, command: true, ..Default::default() };
+    frame_with(&mut ed, &ctx, &mut prj, 0, vec![], ctrl);
+    let at = ed.variant_turn.expect("the symbol stays");
+    for (dx, dy, key) in [(200.0, 0.0, "user:lamp?variant=B"), (0.0, 200.0, "user:lamp?variant=C"), (-200.0, 0.0, "user:lamp?variant=D"), (0.0, -200.0, "user:lamp"), (200.0, 0.0, "user:lamp?variant=B")] {
+        frame_with(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(start + vec2(dx, dy))], ctrl);
+        assert_eq!(ed.tool, Tool::Place(key));
+    }
+    // A click places it where it stayed, not under the pointer.
+    let end = start + vec2(200.0, 0.0);
+    for pressed in [true, false] {
+        let press = Event::PointerButton { pos: end, button: PointerButton::Primary, pressed, modifiers: ctrl };
+        frame_with(&mut ed, &ctx, &mut prj, 0, vec![press], ctrl);
+    }
+    let placed = prj.pages[0].symbols.last().unwrap();
+    assert_eq!((placed.sym.as_str(), placed.pos), ("user:lamp?variant=B", at));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(end)]);
+    assert!(ed.variant_turn.is_none() && ed.tool == Tool::Place("user:lamp?variant=B"), "without Ctrl it follows the pointer again");
+}
+
 /// F04.4: only the place of the drop counts, not the rows passed on the way.
 #[test]
 fn a_dragged_terminal_adopts_the_strip_where_it_is_dropped() {
