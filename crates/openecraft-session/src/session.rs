@@ -419,6 +419,10 @@ pub struct Session {
     /// The folder lies on a share, and this session could neither host it under the lease nor
     /// join its host: it writes nothing to the folder and tries again ([`local::Unhosted`]).
     unhosted: Option<local::Unhosted>,
+    /// The folder is claimed and read beside the window ([`Session::take_over_beside`]).
+    taking: Option<taking::Taking>,
+    /// When a guest without a host asks for the folder again (milliseconds of the clock).
+    retake_at: Option<u64>,
     /// Wakes the front end for a request of another program ([`Session::set_wake`]).
     wake: Arc<Mutex<Option<openecraft_core::store::local::Wake>>>,
     /// The window had the focus in the last frame ([`Session::window_focused`]).
@@ -952,6 +956,8 @@ impl Session {
             stay: None,
             approvals_before: None,
             unhosted: None,
+            taking: None,
+            retake_at: None,
             wake: Arc::default(),
             focused: false,
             clock: Arc::new(openecraft_core::uuid::now_ms),
@@ -1407,7 +1413,7 @@ impl Session {
         let dir = manifest.as_deref().and_then(std::path::Path::parent);
         self.stay.take_if(|stay| dir.is_none_or(|dir| !stay.is_in(dir)));
         self.approvals_before.take_if(|(of, _)| dir != Some(of.as_path()));
-        self.unhosted = None;
+        (self.unhosted, self.retake_at) = (None, None);
         self.journal = None;
         self.journal_told = false;
         let open = if self.fs.is_some() { Journal::open_inline } else { Journal::open };
@@ -1846,7 +1852,9 @@ impl Session {
     /// ([`Session::serve_clients`]).
     pub fn fold_due_in(&self) -> Option<std::time::Duration> {
         let now = (self.clock)();
-        let retry = self.unhosted.as_ref().map(local::Unhosted::retry_at);
+        // The job of a retry wakes the front end. One that is due waits for the end of an edit or a Save: no frame after frame.
+        let retry = self.unhosted.as_ref().filter(|_| self.taking.is_none()).map(local::Unhosted::retry_at).or(self.retake_at());
+        let retry = retry.map(|at| if self.runner.is_some() { at.max(now + 100) } else { at });
         if self.folding.is_some() || !self.unfolded() {
             return retry.map(|at| std::time::Duration::from_millis(at.saturating_sub(now)));
         }
@@ -4426,6 +4434,7 @@ mod folding;
 mod reading;
 mod saving_as;
 mod settling;
+mod taking;
 mod telling;
 mod local;
 
