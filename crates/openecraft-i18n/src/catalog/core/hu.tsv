@@ -2184,7 +2184,6 @@ Structure identifiers	Struktúraazonosítók
 Structure overview	Struktúraáttekintés
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	A 2009-es kiadás alosztályai: -KF1 relé, -QA1 mágneskapcsoló, -SF1 nyomógomb
 Subgroup	Alcsoport
-Subnet mask	Alhálózati maszk
 Subproject {} is already out	A(z) {} alprojekt már ki van emelve
 Subproject {} is being edited outside (since {})	A(z) {} alprojektet külsőleg szerkesztik ({} óta)
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	A(z) {} alprojekt az ütköző kliensszám azonosítóival van kivéve: előbb illessze vissza, majd oldja fel az ütközést

@@ -2186,7 +2186,6 @@ Structure identifiers	Identificatori de structură
 Structure overview	Prezentare structură
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Subclasele ediției din 2009: -KF1 releu, -QA1 contactor, -SF1 buton
 Subgroup	Subgrupă
-Subnet mask	Mască de subrețea
 Subproject {} is already out	Subproiectul {} este deja extras
 Subproject {} is being edited outside (since {})	Subproiectul {} este editat în exterior (de la {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Subproiectul {} este extras cu ID-uri ale numărului de client în conflict: inserați-l mai întâi, apoi rezolvați conflictul

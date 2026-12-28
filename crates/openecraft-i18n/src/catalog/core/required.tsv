@@ -1125,6 +1125,7 @@ Exports the positions and sizes of the devices in the panel layout; imports posi
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Exportiert die Projekt- und Seitenmetadaten mit den Revisionen; importiert Dokumentnummern, Revisionen und Status	Exporte les métadonnées du projet et des pages avec les révisions ; importe les numéros de document, révisions et états	Exporta los metadatos del proyecto y de las páginas con las revisiones; importa números de documento, revisiones y estados
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exportiert die Drähte mit Schnittlänge, Abisolierung und Aderendhülsen für Drahtkonfektionierautomaten; importiert die Rückmeldung der Bearbeitung als Verdrahtungsmarkierungen	Exporte les fils avec longueur de coupe, dénudage et embouts pour les machines de traitement de fils ; importe le retour de traitement comme marques de câblage	Exporta los cables con longitud de corte, pelado y punteras para máquinas de procesado de cables; importa la respuesta del procesado como marcas de cableado
 Expression {}: {}	Ausdruck {}: {}	Expression {} : {}	Expresión {}: {}
+Extension of a local bus	Erweiterung eines lokalen Busses	Extension d'un bus local	Extensión de un bus local
 External cable	Externes Kabel	Câble externe	Cable externo
 External point	Externer Anschluss	Point externe	Punto externo
 External target	Externes Ziel	Cible externe	Destino externo
@@ -1706,6 +1707,7 @@ Load {}: power {} kW is not above 0 and up to {} kW	Verbraucher {}: Leistung {} 
 Loads and power supplies	Verbraucher und Stromversorgungen	Charges et alimentations	Cargas y fuentes de alimentación
 Loads behind it: {}	Nachgeschaltete Verbraucher: {}	Charges en aval : {}	Cargas aguas abajo: {}
 Loads behind it: {} (diversity factor {})	Nachgeschaltete Verbraucher: {} (Gleichzeitigkeitsfaktor {})	Charges en aval : {} (facteur de simultanéité {})	Cargas aguas abajo: {} (factor de simultaneidad {})
+Local bus of a rack	Lokaler Bus eines Baugruppenträgers	Bus local d'un châssis	Bus local de un bastidor
 Local page number	Lokale Seitennummer	Numéro de page local	Número de página local
 Location and device	Ort und Gerät	Emplacement et appareil	Ubicación y equipo
 Location designation	Ortskennzeichen	Désignation de localisation	Designación de ubicación
@@ -2225,6 +2227,7 @@ Order numbers	Bestellnummern	Références de commande	Números de pedido
 Order status	Bestellstatus	État de commande	Estado del pedido
 Ordered	Bestellt	Commandé	Pedido
 Other bus device	Sonstiger Busteilnehmer	Autre appareil de bus	Otro dispositivo de bus
+Other bus system	Anderes Bussystem	Autre système de bus	Otro sistema de bus
 Other module	Sonstige Baugruppe	Autre module	Otro módulo
 Other properties	Weitere Eigenschaften	Autres propriétés	Otras propiedades
 Our side is in file format {}, the other side in {}: the merged project has the newer one	Unsere Seite hat das Dateiformat {}, die andere Seite {}: Das gemergte Projekt hat das neuere	Notre côté est au format de fichier {}, l'autre côté au format {} : le projet fusionné a le plus récent	Nuestro lado tiene el formato de archivo {}, el otro lado {}: el proyecto fusionado tiene el más reciente
@@ -2552,6 +2555,7 @@ Plugs {} and {} are of the same side and cannot be coupled	Die Stecker {} und {}
 Points of the calculation	Berechnungspunkte	Points du calcul	Puntos del cálculo
 Pollution degree	Verschmutzungsgrad	Degré de pollution	Grado de contaminación
 Port size	Anschlussgröße	Taille de raccord	Tamaño de conexión
+Port to port	Port zu Port	Port à port	Puerto a puerto
 Port {} has more than {} cables	Port {} hat mehr als {} Kabel	Le port {} a plus de {} câbles	El puerto {} tiene más de {} cables
 Port {} is connected more than once	Port {} ist mehrfach verbunden	Le port {} est relié plusieurs fois	El puerto {} está conectado más de una vez
 Pos	Pos	Pos	Pos
@@ -3205,7 +3209,6 @@ Structure identifiers	Strukturkennzeichen	Identifiants de structure	Identificado
 Structure overview	Strukturkennzeichenübersicht	Vue d'ensemble des identifiants de structure	Resumen de identificadores de estructura
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Unterklassen der Ausgabe von 2009: -KF1 Relais, -QA1 Schütz, -SF1 Taster	Sous-classes de l'édition de 2009 : -KF1 relais, -QA1 contacteur, -SF1 bouton-poussoir	Subclases de la edición de 2009: -KF1 relé, -QA1 contactor, -SF1 pulsador
 Subgroup	Untergruppe	Sous-groupe	Subgrupo
-Subnet mask	Subnetzmaske	Masque de sous-réseau	Máscara de subred
 Subproject {} is already out	Teilprojekt {} ist bereits ausgelagert	Le sous-projet {} est déjà extrait	El subproyecto {} ya está extraído
 Subproject {} is being edited outside (since {})	Teilprojekt {} wird extern bearbeitet (seit {})	Le sous-projet {} est modifié à l'extérieur (depuis {})	El subproyecto {} se está editando fuera (desde {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Das Teilprojekt {} ist mit IDs der kollidierenden Clientnummer ausgelagert: zuerst einfügen, dann die Kollision lösen	Le sous-projet {} est sorti avec des identifiants du numéro de client en collision : réinsérez-le d'abord, puis résolvez la collision	El subproyecto {} está extraído con identificadores del número de cliente en colisión: insértelo primero y luego resuelva la colisión
@@ -4507,6 +4510,7 @@ yellow	gelb	jaune	amarillo
 {} already has values	{} hat bereits Werte	{} a déjà des valeurs	{} ya tiene valores
 {} and {}	{} und {}	{} et {}	{} y {}
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} und {} sind beide eine Klemmleiste, ein Stecker oder eine SPS-Karte und können nicht zusammengeführt werden	{} et {} sont tous deux un bornier, un connecteur ou une carte API et ne peuvent pas être fusionnés	{} y {} son ambos un regletero, un conector o una tarjeta PLC y no se pueden unir
+{} and {} are both master of the logical network {}	{} und {} sind beide Master des logischen Netzes {}	{} et {} sont tous deux maîtres du réseau logique {}	{} y {} son ambos maestros de la red lógica {}
 {} and {} are not selective	{} und {} sind nicht selektiv	{} et {} ne sont pas sélectifs	{} y {} no son selectivos
 {} and {} both have results in the inspection and test report; clear those of one of them first	{} und {} haben beide Ergebnisse im Prüfprotokoll; löschen Sie zuerst die eines der beiden	{} et {} ont tous deux des résultats dans le rapport de vérification ; effacez d'abord ceux de l'un des deux	{} y {} tienen ambos resultados en el informe de inspección y ensayo; borre primero los de uno de los dos
 {} and {} have no different values of {}	{} und {} haben keine verschiedenen Werte von {}	{} et {} n'ont pas de valeurs différentes de {}	{} y {} no tienen valores distintos de {}
@@ -5267,6 +5271,7 @@ yellow	gelb	jaune	amarillo
 {}: {} is made for busbar systems with {} mm centre distance, the bars it sits on are {} mm apart	{}: {} ist für Sammelschienensysteme mit {} mm Mittenabstand gebaut, die Schienen, auf denen es sitzt, liegen {} mm auseinander	{} : {} est conçu pour des jeux de barres à entraxe de {} mm, les barres sur lesquelles il est monté sont espacées de {} mm	{}: {} está hecho para sistemas de embarrado con {} mm de distancia entre centros, las barras sobre las que va están a {} mm
 {}: {} is no 19-inch part, mount it on a shelf or a mounting plate	{}: {} ist kein 19-Zoll-Teil, auf einem Fachboden oder einer Montageplatte montieren	{} : {} n'est pas une pièce 19 pouces, montez-la sur une tablette ou une plaque de montage	{}: {} no es una pieza de 19 pulgadas, móntela en una bandeja o una placa de montaje
 {}: {} is no accessory of {}	{}: {} ist kein Zubehör von {}	{} : {} n'est pas un accessoire de {}	{}: {} no es un accesorio de {}
+{}: {} is no subnet mask	{}: {} ist keine Subnetzmaske	{} : {} n'est pas un masque de sous-réseau	{}: {} no es una máscara de subred
 {}: {} is not a number	{}: {} ist keine Zahl	{} : {} n'est pas un nombre	{}: {} no es un número
 {}: {} is not made for this surface: {}	{}: {} ist nicht für diese Fläche gemacht: {}	{} : {} n'est pas prévu pour cette surface : {}	{}: {} no está hecho para esta superficie: {}
 {}: {} is not made for wall mounting, mount it on a rail	{}: {} ist nicht für Wandmontage vorgesehen, auf eine Tragschiene montieren	{} : {} n'est pas prévu pour le montage mural, montez-le sur un rail	{}: {} no está previsto para montaje mural, móntelo sobre un carril

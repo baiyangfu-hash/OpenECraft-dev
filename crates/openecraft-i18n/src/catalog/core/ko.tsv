@@ -2087,7 +2087,6 @@ Structure identifiers	구조 식별자
 Structure overview	구조 개요
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	2009년판 하위 클래스: -KF1 릴레이, -QA1 접촉기, -SF1 푸시 버튼
 Subgroup	하위 그룹
-Subnet mask	서브넷 마스크
 Subproject {} is already out	하위 프로젝트 {}은(는) 이미 반출되었습니다
 Subproject {} is being edited outside (since {})	하위 프로젝트 {}이(가) 외부에서 편집 중입니다({}부터)
 Subproject {} was not taken out of this project	하위 프로젝트 {}은(는) 이 프로젝트에서 반출되지 않았습니다

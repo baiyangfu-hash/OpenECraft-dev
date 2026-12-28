@@ -2409,6 +2409,7 @@ Installation zones	Installationszonen	Zones d'installation	Zonas de instalación
 Installed plugins	Installierte Plugins	Plugins installés	Plugins instalados
 Instead of user name and password	Statt Benutzername und Passwort	Au lieu du nom d'utilisateur et du mot de passe	En lugar de nombre de usuario y contraseña
 Instruments in the P&ID carry function letters and loop number in their label (TIC 101); their device tag links them with the schematic.	Instrumente im R&I-Fließschema tragen Kennbuchstaben und Stellennummer in ihrer Bezeichnung (TIC 101); ihr BMK verbindet sie mit dem Schaltplan.	Les instruments du P&ID portent les lettres de fonction et le numéro de boucle dans leur libellé (TIC 101) ; leur repère les relie au schéma.	Los instrumentos del P&ID llevan las letras de función y el número de lazo en su etiqueta (TIC 101); su identificador los vincula con el esquema.
+Interface	Schnittstelle	Interface	Interfaz
 Internal bridge attachment	Interner Brückenanschluss	Point de pont interne	Punto de puente interno
 Interruption	Unterbrechung	Coupure	Interrupción
 Interruption points refer to	Unterbrechungspunkte verweisen auf	Les points d'interruption renvoient à	Los puntos de interrupción remiten a
@@ -2689,6 +2690,7 @@ Locked by {} – read only	Gesperrt von {} – schreibgeschützt	Verrouillé par
 Locked: shows the wire, where it can be opened again	Gesperrt: zeigt den Draht, dort lässt er sich wieder öffnen	Verrouillé : affiche le fil, où il peut être rouvert	Bloqueado: muestra el hilo, donde se puede volver a abrir
 Locking…	Sperren…	Verrouillage…	Bloqueando…
 Logic	Logik	Logique	Lógica
+Logical network	Logisches Netz	Réseau logique	Red lógica
 Logo on the cover page	Logo auf dem Deckblatt	Logo sur la page de garde	Logotipo en la portada
 Longer values are drawn smaller (0 = no limit)	Längere Werte werden kleiner gezeichnet (0 = keine Begrenzung)	Les valeurs plus longues sont dessinées plus petites (0 = sans limite)	Los valores más largos se dibujan más pequeños (0 = sin límite)
 Looking for a free client number	Eine freie Clientnummer wird gesucht	Recherche d'un numéro de client libre	Buscando un número de cliente libre
@@ -2767,6 +2769,7 @@ Marks the window in use as the main working window, where the pages you open go;
 Markup	Markierung	Annotation	Marcado
 Markup on this page	Markierungen auf dieser Seite	Annotations sur cette page	Marcas en esta página
 Markup text	Markierungstext	Texte d'annotation	Texto de la marca
+Master	Master	Maître	Maestro
 Master data	Stammdaten	Données de base	Datos maestros
 Master library	Stammbibliothek	Bibliothèque maître	Biblioteca maestra
 Max. pressure	Max. Druck	Pression max.	Presión máx.
@@ -2933,6 +2936,7 @@ Navigators	Navigatoren	Navigateurs	Navegadores
 Nested in {}	Geschachtelt in {}	Imbriqué dans {}	Anidado en {}
 Nests the device in another one, as -K1 in -U1-K1	Verschachtelt das Betriebsmittel in einem anderen, wie -K1 in -U1-K1	Imbrique l'appareil dans un autre, comme -K1 dans -U1-K1	Anida el dispositivo en otro, como -K1 en -U1-K1
 Nets: {}	Netze: {}	Réseaux : {}	Redes: {}
+Network data	Netzdaten	Données du réseau	Datos de red
 Network system	Netzform	Schéma de liaison à la terre	Esquema de conexión a tierra
 Neutral conductor (N)	Neutralleiter (N)	Conducteur neutre (N)	Conductor neutro (N)
 Neutral exchange file…	Neutrale Austauschdatei…	Fichier d'échange neutre…	Archivo de intercambio neutro…

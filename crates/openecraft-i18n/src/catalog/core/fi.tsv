@@ -2674,7 +2674,6 @@ Structure identifiers	Rakennetunnukset
 Structure overview	Rakennetunnusten yleiskatsaus
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Vuoden 2009 painoksen alaluokat: -KF1 rele, -QA1 kontaktori, -SF1 painike
 Subgroup	Alaryhmä
-Subnet mask	Aliverkon peite
 Subproject {} is already out	Aliprojekti {} on jo irrotettu
 Subproject {} is being edited outside (since {})	Aliprojektia {} muokataan ulkoisesti ({} alkaen)
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Aliprojekti {} on otettu ulos ristiriitaisen asiakasnumeron tunnuksilla: lisää se ensin takaisin ja ratkaise sitten ristiriita

@@ -2191,7 +2191,6 @@ Structure identifiers	Yapı tanımlayıcıları
 Structure overview	Yapı genel bakışı
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	2009 baskısının alt sınıfları: -KF1 röle, -QA1 kontaktör, -SF1 buton
 Subgroup	Alt grup
-Subnet mask	Alt ağ maskesi
 Subproject {} is already out	{} alt projesi zaten dışarıda
 Subproject {} is being edited outside (since {})	{} alt projesi dışarıda düzenleniyor ({} tarihinden beri)
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Alt proje {}, çakışan istemci numarasının kimlikleriyle dışarı alınmış: önce geri ekleyin, sonra çakışmayı çözün
