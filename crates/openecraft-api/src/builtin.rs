@@ -392,7 +392,7 @@ pub const TYPED: &[&str] = &[
     "list_strips", "add_strip", "add_spare_terminal", "generate_terminals", "get_strip", "set_terminal", "set_jumper_kind", "jumpers_from_drawing", "set_strip", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "swap_terminal_sides", "terminal_sides_by_location", "number_terminals", "add_strip_accessory", "move_strip_accessory", "remove_strip_accessory", "renumber_strip", "renumber_jumpers",
     // config, device boxes, devices
     "list_macro_boxes", "get_configuration", "made_by", "show_component_tree", "list_device_boxes", "list_devices", "list_placements", "list_accessories", "list_unplaced", "list_unplaced_devices",
-    "set_option", "delete_option", "add_rule", "delete_rule", "add_device_box", "update_device_box", "show_device_pins", "add_device_connections", "update_device_connection",
+    "set_option", "delete_option", "add_rule", "delete_rule", "list_config_instances", "create_config_instance", "set_config_values", "pin_component", "delete_config_instance", "add_device_box", "update_device_box", "show_device_pins", "add_device_connections", "update_device_connection",
     "create_devices", "rename_device", "exchange_device_tags", "delete_device", "rename_symbol_device", "adopt_device_tag", "change_tag_parts", "list_merge_conflicts", "list_function_texts", "set_function_texts", "renumber_devices", "device_tags", "next_device_tag",
     "open_templates", "unpaired_functions", "place_open_template", "place_open_functions", "unplace_function", "place_unplaced_function", "create_unplaced_function", "generate_functions", "delete_unplaced_function",
     // electrical, field, grid, installation
