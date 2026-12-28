@@ -1145,8 +1145,8 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
         });
         ui.add_space(4.0);
         egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("strip").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
-                for h in ["", tr("Terminal"), tr("Level"), tr("Jumper"), tr("External (top)"), tr("Internal (bottom)"), tr("Potential"), tr("Function text"), tr("Location")] {
+            egui::Grid::new("strip").striped(true).num_columns(10).spacing([10.0, 4.0]).show(ui, |ui| {
+                for h in ["", tr("Terminal"), tr("Level"), tr("Jumper"), tr("External (top)"), tr("Internal (bottom)"), tr("Potential"), tr("Function text"), tr("Location"), tr("Type")] {
                     ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
@@ -1224,6 +1224,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     if ui.link(&r.location).clicked() {
                         out.jump = Some((t.page, t.id));
                     }
+                    ui.label(tr(strips::terminal_type(&session.prj, strips::symbol_of(&session.prj, t))));
                     ui.end_row();
                 }
             });

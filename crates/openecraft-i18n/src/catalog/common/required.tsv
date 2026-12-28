@@ -30,7 +30,6 @@ Accessories several parts share: the parts refer to the list, it is edited once	
 Accessory	Zubehör	Accessoire	Accesorio
 Active	Aktiv	Active	Activa
 Actuated	Betätigt	Actionné	Accionado
-Actuator	Stellantrieb	Actionneur	Actuador
 Add	Hinzufügen	Ajouter	Añadir
 Add a PDF of all pages	Ein PDF aller Seiten hinzufügen	Ajouter un PDF de toutes les pages	Añadir un PDF de todas las páginas
 Add an item	Punkt hinzufügen	Ajouter un point	Añadir un punto
@@ -982,7 +981,6 @@ Select	Auswählen	Sélectionner	Seleccionar
 Select a part in the tree or create a new one.	Wählen Sie einen Artikel im Baum oder legen Sie einen neuen an.	Sélectionnez un article dans l'arborescence ou créez-en un nouveau.	Selecciona un artículo en el árbol o crea uno nuevo.
 Select a placed symbol	Wählen Sie ein platziertes Symbol	Sélectionnez un symbole placé	Seleccione un símbolo colocado
 Selection list	Auswahlliste	Liste de sélection	Lista de selección
-Sensor	Sensor	Capteur	Sensor
 Sensors, switches, pushbuttons	Sensorik, Schalter und Taster	Capteurs, interrupteurs, boutons-poussoirs	Sensores, conmutadores y pulsadores
 Series	Baureihe	Série	Serie
 Server	Server	Serveur	Servidor
@@ -991,6 +989,7 @@ Settings	Einstellungen	Paramètres	Ajustes
 Shape	Form	Forme	Forma
 Sheet number supplement	Blattnummernzusatz	Complément du numéro de feuille	Complemento del número de hoja
 Sheets	Blätter	Feuilles	Hojas
+Shield	Schirm	Blindage	Pantalla
 Short-circuit current	Kurzschlussstrom	Courant de court-circuit	Corriente de cortocircuito
 Short-circuit voltage	Kurzschlussspannung	Tension de court-circuit	Tensión de cortocircuito
 Shortest path between the hits of a tool	Kürzester Weg zwischen den Hüben eines Werkzeugs	Chemin le plus court entre les coups d'un outil	Camino más corto entre los golpes de una herramienta

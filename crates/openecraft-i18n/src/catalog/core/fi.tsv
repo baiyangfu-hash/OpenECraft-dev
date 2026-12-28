@@ -159,6 +159,7 @@ Activate option {} in the target project first	Aktivoi ensin vaihtoehto {} kohde
 Active representation types	Käytössä olevat esitystyypit
 Actuated by	Ohjaa
 Actuation	Käyttötapa
+Actuator	Toimilaite
 Actuator type	Käyttöelimen tyyppi
 Additional page description	Sivun lisäkuvaus
 Additional protection by RCDs of at most 30 mA where required	Lisäsuojaus enintään 30 mA:n vikavirtasuojilla, missä vaaditaan
@@ -2493,6 +2494,7 @@ Semiconductor contactor 3-pole	Puolijohdekontaktori, 3-napainen
 Sending stopped and the master library was changed: {} cannot be written ({})	Lähetys keskeytyi ja pääkirjasto muuttui: kohdetta {} ei voi kirjoittaa ({})
 Sensing distance	Tunnistusetäisyys
 Sensing principle	Tunnistusperiaate
+Sensor	Anturi
 Sensor and measurement	Anturit ja mittaus
 Sensor, measuring transducer	Anturi, mittausmuunnin
 Sensors	Anturit
