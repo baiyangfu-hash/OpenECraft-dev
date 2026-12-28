@@ -667,7 +667,7 @@ cada designación asignada automáticamente queda marcada en el historial. Coman
 
 *Al colocar un símbolo* elige entre un número, un identificador para numerar después (`-K1?`, no se gasta
 ningún número) y ningún identificador. Sin identificador, un dispositivo y sus contactos quedan sin nombre;
-bornes, conectores, tarjetas PLC, cajas de dispositivo y artículos colocados reciben siempre uno, igual que
+bornes, conectores, conexiones de embarrado, tarjetas PLC, cajas de dispositivo y artículos colocados reciben siempre uno, igual que
 un símbolo cuyo identificador se ha escrito. *Numeración de dispositivos…* con *También los dispositivos
 sin identificador* numera las funciones principales sin identificador de las páginas de esquema; los
 contactos sin identificador siguen sin él, pues no se conoce su dispositivo. Hasta entonces, la

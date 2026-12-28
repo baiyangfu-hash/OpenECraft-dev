@@ -1575,29 +1575,37 @@ fn the_project_says_which_tag_a_placed_symbol_gets() {
     assert_eq!(place(&mut prj, &PlaceCtx::of_tag(&def, "-K7"), "no"), "-K7");
 }
 
-/// The points of a busbar are drawn one after another: the first gets its tag as the project says, the others follow it.
+/// A busbar point without a tag would belong to no bar and lose its potential: it gets one whatever the project says, that of
+/// its bar or, where there is none yet, a new one.
 #[test]
-fn the_project_says_which_tag_a_busbar_point_gets() {
+fn a_busbar_point_always_gets_a_tag() {
     use openecraft_core::allocation::Insertion;
-    for (insertion, tags) in [(Insertion::Number, ["-W1", "-W1"]), (Insertion::Later, ["-W1?", "-W1?"]), (Insertion::Empty, ["", ""])] {
+    for (insertion, tag) in [(Insertion::Number, "-W1"), (Insertion::Later, "-W1?"), (Insertion::Empty, "-W1")] {
         let mut prj = Project::default();
         prj.device_tags.insertion = insertion;
-        let numbering = prj.numbering.clone();
-        let (at, def) = (cell(&prj, 0, 2, 2), prj.symbol("busbar_point").unwrap());
+        let def = prj.symbol("busbar_point").unwrap();
         let mut ctx = PlaceCtx::default();
-        let mut place = |ctx: &PlaceCtx| {
-            let s = new_symbol(&mut prj, 0, ctx, &def, at, 0, false);
-            prj.pages[0].symbols.push(s.clone());
-            s
-        };
-        let first = place(&ctx);
-        ctx.last_bar = Some(first.tag.clone());
-        assert_eq!([first.tag, place(&ctx).tag], tags, "{insertion:?}");
-        // The bar placed last is not taken where symbols stay without a tag; one that is given is.
-        ctx.last_bar = Some("-W7".into());
-        assert_eq!(place(&ctx).tag, if insertion == Insertion::Empty { "" } else { "-W7" });
-        assert_eq!(place(&PlaceCtx::of_tag(&def, "-W9")).tag, "-W9");
-        assert_eq!(prj.numbering == numbering, insertion != Insertion::Number, "{insertion:?}: a number is used up only where one is given");
+        let mut points = Vec::new();
+        for x in [2, 4, 6] {
+            let at = cell(&prj, 0, x, 2);
+            // The third is of a bar given by hand.
+            let given = PlaceCtx::of_tag(&def, "-W9");
+            let s = new_symbol(&mut prj, 0, if x == 6 { &given } else { &ctx }, &def, at, 0, false);
+            ctx.last_bar = Some(s.tag.clone());
+            points.push(s.id);
+            prj.pages[0].symbols.push(s);
+        }
+        let tags: Vec<&str> = prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect();
+        assert_eq!(tags, [tag, tag, "-W9"], "{insertion:?}");
+        let nl = openecraft_core::netlist::Netlist::build(&prj, true);
+        let net = |i: usize| nl.pin_net[&(points[i], 0)];
+        assert_eq!(net(0), net(1), "{insertion:?}: one bar");
+        assert_ne!(net(0), net(2), "{insertion:?}: another bar");
+        // To be numbered later, the bar gets its number as one device.
+        let run = openecraft_core::numbering::DeviceNumbering { only_open: true, ..Default::default() };
+        openecraft_core::numbering::renumber_devices(&mut prj, &run);
+        let tags: Vec<&str> = prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect();
+        assert_eq!(tags, ["-W1", "-W1", "-W9"], "{insertion:?}");
     }
 }
 

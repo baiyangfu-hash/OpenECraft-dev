@@ -540,15 +540,15 @@ mod before {
     use openecraft_core::strips::{self, ElementKind, Row};
     use std::collections::BTreeMap;
 
-    fn targets(prj: &Project, nl: &Netlist, net: Option<usize>, exclude: (usize, usize)) -> String {
+    fn targets(prj: &Project, nl: &Netlist, net: Option<usize>, exclude: (usize, usize), shown: &Shown) -> String {
         let Some(ni) = net else { return String::new() };
-        let mut v: Vec<String> = nl.nets[ni].pins.iter().filter(|p| (p.page, p.sym) != exclude).map(|p| pin_designation(prj, *p)).collect();
+        let mut v: Vec<String> = nl.nets[ni].pins.iter().filter(|p| (p.page, p.sym) != exclude).flat_map(|p| shown.on_net(*p, &[exclude])).map(|p| pin_designation(prj, p)).collect();
         v.sort_by(|a, b| natural_cmp(a, b));
         v.dedup();
         v.join(", ")
     }
 
-    fn strip_rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
+    fn strip_rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist, shown: &Shown) -> Vec<Row> {
         let data = prj.strips.get(strip).cloned().unwrap_or_default();
         let numbers = strips::jumper_numbers(prj, strip);
         let mut out = Vec::new();
@@ -560,7 +560,7 @@ mod before {
             let side = |bottom: bool| {
                 let pins = prj.symbol(&s.sym).map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom));
                 let mut all: Vec<String> = Vec::new();
-                for v in pins.iter().map(|&i| targets(prj, open, open.pin_net.get(&(s.id, i)).copied(), (t.page, t.sym))) {
+                for v in pins.iter().map(|&i| targets(prj, open, open.pin_net.get(&(s.id, i)).copied(), (t.page, t.sym), shown)) {
                     all.extend(v.split(", ").filter(|x| !x.is_empty() && !all.iter().any(|a| a == x)).map(str::to_string).collect::<Vec<_>>());
                 }
                 all.join(", ")
@@ -602,7 +602,7 @@ mod before {
         out
     }
 
-    fn terminal_extras(prj: &Project, conns: &[Connection], strip: &str, r: &Row, jumpers: &[strips::Jumper], phase: Option<&str>) -> [String; 4] {
+    fn terminal_extras(prj: &Project, shown: &Shown, conns: &[Connection], strip: &str, r: &Row, jumpers: &[strips::Jumper], phase: Option<&str>) -> [String; 4] {
         let kind = match jumpers.iter().find(|j| r.jumper > 0 && j.number == r.jumper) {
             Some(j) => j.kind.code().to_string(),
             None if r.terminal.as_ref().is_some_and(|t| strips::on_rail(prj, strip, &t.key)) => JumperKind::RAIL.to_string(),
@@ -617,7 +617,7 @@ mod before {
                 .iter()
                 .filter_map(|c| if ats.contains(&c.a) { Some((c.b, c)) } else if ats.contains(&c.b) { Some((c.a, c)) } else { None })
                 .filter(|(other, _)| (other.page, other.sym) != (term.page, term.sym))
-                .map(|(other, c)| [pin_designation(prj, other), c.cable.clone(), c.core.clone()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" "))
+                .map(|(other, c)| [shown.designation(&c.cable, other), c.cable.clone(), c.core.clone()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" "))
                 .collect::<Vec<_>>()
                 .join(", ")
         };
@@ -633,9 +633,10 @@ mod before {
     /// The rows and where each leads.
     pub fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Vec<LedRow> {
         let mut out = Vec::new();
+        let shown = Shown::new(prj, conns);
         let (phases, addresses) = (phases_by_net(prj, nl), crate::reports::addresses_by_net(prj, nl));
         for strip in strips::strip_tags(prj).into_iter().filter(|s| prj.strip_listed(s, openecraft_core::model::StripReport::TerminalDiagram)) {
-            let mut rows = strip_rows(prj, &strip, nl, open);
+            let mut rows = strip_rows(prj, &strip, nl, open, &shown);
             let strip_jumpers = strips::strip_jumpers(prj, &strip);
             for e in strips::strip_layout(prj, &strip) {
                 let accessory = |title: &str| {
@@ -653,7 +654,7 @@ mod before {
                             let level = if e.levels.is_empty() { String::new() } else { r.level.to_string() };
                             let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
                             let net = r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0)));
-                            let [kind, conductor, ext_wired, int_wired] = terminal_extras(prj, conns, &strip, &r, &strip_jumpers, net.and_then(|n| phases.get(n)).map(String::as_str));
+                            let [kind, conductor, ext_wired, int_wired] = terminal_extras(prj, &shown, conns, &strip, &r, &strip_jumpers, net.and_then(|n| phases.get(n)).map(String::as_str));
                             let address = target.map(|(_, id)| crate::reports::address_at(&addresses, nl, id)).unwrap_or_default();
                             let symbol = r.terminal.as_ref().map(|t| &prj.pages[t.page].symbols[t.sym]);
                             assert!(!symbol.is_some_and(|s| s.opened), "none is open in these projects");
@@ -685,13 +686,14 @@ fn wired(prj: &Project) -> (openecraft_core::netlist::Netlist, openecraft_core::
     (nl, open, conns)
 }
 
-/// Compares the terminal diagram of `prj` with the one before, also with the external side of every other strip changed and
-/// with spare terminals. Gives the number of rows.
+/// Compares the terminal diagram of `prj` with the one before, also with the external side of every other strip changed,
+/// with spare terminals and with cables that show the devices behind their plugs. Gives the number of rows.
 fn same_as_before(name: &str, mut prj: Project) -> usize {
     let (nl, open, conns) = wired(&prj);
     let mut rows = 0;
-    for changed in [false, true] {
-        if changed {
+    for (changed, behind_plugs) in [(false, false), (true, false), (true, true)] {
+        prj.cables.iter_mut().for_each(|c| c.connected_devices = behind_plugs);
+        if changed && !behind_plugs {
             for strip in openecraft_core::strips::strip_tags(&prj).into_iter().step_by(2) {
                 let data = prj.strips.entry(strip).or_default();
                 data.external_below = !data.external_below;
@@ -702,7 +704,7 @@ fn same_as_before(name: &str, mut prj: Project) -> usize {
         let then = before::terminal_diagram(&prj, &nl, &open, &conns);
         assert_eq!((now.rows.len(), now.targets.len()), (then.len(), then.len()), "{name}: rows");
         for (i, (row, target)) in then.iter().enumerate() {
-            assert_eq!((&now.rows[i], &now.targets[i]), (row, target), "{name}: row {i}, changed: {changed}");
+            assert_eq!((&now.rows[i], &now.targets[i]), (row, target), "{name}: row {i}, changed: {changed}, devices behind plugs: {behind_plugs}");
         }
         rows += then.len();
     }
