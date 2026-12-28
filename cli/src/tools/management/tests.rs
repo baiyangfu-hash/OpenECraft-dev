@@ -1212,12 +1212,18 @@ fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
     run(&mut s, "open_project", json!({ "path": file("Copy.oec") })).unwrap();
     assert!(s.project().unwrap().info.properties["Replaced values"].contains("entered by MCP"));
     assert!(run(&mut s, "rescue_project", json!({})).is_err(), "nothing to rescue");
-    // The open project, whose save is refused.
-    s.project.as_mut().unwrap().cables[0].length = f32::INFINITY;
+    // One that opens with a number too large for its field, whose save is refused.
+    let mut odd = openecraft_core::sample::demo_project();
+    let line = openecraft_core::parts::Prim2d::Line { a: [0.0; 2], b: [1.0, 77.125] };
+    odd.parts[0].model_2d = Some(openecraft_core::parts::Shared::new(openecraft_core::parts::Model2d { prims: vec![line], ..Default::default() }));
+    std::fs::write(dir.join("Odd.oec"), odd.to_json().replace("77.125", "1e39")).unwrap();
+    let opened = run(&mut s, "open_project", json!({ "path": file("Odd.oec") })).unwrap();
+    assert!(opened.to_string().contains("model_2d.prims[0].b[1]"), "{opened}");
     let e = run(&mut s, "save_project", json!({ "path": file("Other.oec") })).unwrap_err();
-    assert!(e.contains("cables[0].length") && e.contains("rescue_project") && !dir.join("Other.oec").exists(), "{e}");
-    let args = json!({ "output": file("Second.oec"), "values": { "cables[0].length": 12.5 } });
+    assert!(e.contains("model_2d.prims[0].b[1]") && e.contains("rescue_project") && !dir.join("Other.oec").exists(), "{e}");
+    let args = json!({ "output": file("Second.oec") });
     run(&mut s, "rescue_project", args.clone()).unwrap();
     assert!(run(&mut s, "rescue_project", args).is_err(), "never over a file");
-    assert_eq!(openecraft_core::projects::peek_path(&dir.join("Second.oec")).unwrap().0.cables[0].length, 12.5);
+    let copy = openecraft_core::projects::peek_path(&dir.join("Second.oec")).unwrap().0;
+    assert!(copy.checked_json().is_ok() && copy.parts[0].model_2d.is_some());
 }

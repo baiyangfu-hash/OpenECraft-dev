@@ -120,6 +120,18 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Kopie ohnehin aus diesen Ordnern übernimmt: Eine Verknüpfung zu einem Ordner, aus dem
   Projektordner hinaus oder ins Leere wird weggelassen, und die Antwort nennt sie in
   `left_out`. Dasselbe gilt für ein Archiv.
+- **Ein Projekt retten**: `rescue_project` speichert eine Kopie eines Projekts, das sich
+  nicht speichern oder öffnen lässt, weil es Zahlen enthält, die keine Datei aufnehmen
+  kann (NaN, unendlich, zu groß für das Feld). `--path <Datei>` nennt eine Projektdatei,
+  ein Archiv oder einen Projektordner, der sich nicht öffnen lässt; ohne die Angabe wird
+  das offene Projekt kopiert. Ohne `--output` listet es die Zahlen mit Feld und Objekt auf
+  und sagt, welche einen Wert brauchen (`needs_value`). Mit `--output <neue Datei>`
+  schreibt es die Kopie: Gezeichnete Positionen erhalten den Vorgabewert ihres Feldes,
+  Werte, die „nicht gesetzt“ sein können, werden nicht gesetzt, und alle anderen kommen aus
+  `--values '{"electrical.supply.voltage": 400}'`; ohne sie lehnt es ab und nennt die
+  Felder, es erfindet nie einen Wert. Die Projekteigenschaft `Replaced values` der Kopie
+  listet auf, was von wem und wann ersetzt oder eingegeben wurde. Das Original wird nur
+  gelesen.
 - **Namen von Dateien aus einem Projektnamen**: Der Name eines Projekts (`new_project`,
   `set_project_info`) darf jedes Zeichen enthalten. Eine Datei oder ein Ordner, die nach
   einem Projekt benannt werden (Speichern unter, Exporte, der Vault, neue Projektordner
