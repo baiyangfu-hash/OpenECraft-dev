@@ -20,13 +20,15 @@ pub(super) struct Cross<'a> {
     columns: Vec<Column<'a>>,
     width: f32,
     pitch: f32,
+    /// Length the vertical lines below the horizontal one have at least.
+    depth: f32,
 }
 
 impl<'a> Cross<'a> {
     /// Main contacts (only if there are any), normally open and normally closed contacts;
     /// a changeover contact is listed in both of the last two. Reserve contacts have no
     /// cross reference and are left out.
-    pub(super) fn of(rows: &'a [ContactRow], size: f32) -> Cross<'a> {
+    pub(super) fn of(rows: &'a [ContactRow], o: &ContactImageOptions, size: f32) -> Cross<'a> {
         let placed = || rows.iter().filter(|r| r.reference.is_some());
         let column = |kind: ContactKind, of: &dyn Fn(ContactKind) -> bool| Column { kind, rows: placed().filter(|r| of(r.kind.base())).collect() };
         let main = column(ContactKind::MainNo, &|k| k == ContactKind::MainNo);
@@ -35,7 +37,8 @@ impl<'a> Cross<'a> {
         let columns = if main.rows.is_empty() { vec![no, nc] } else { vec![main, no, nc] };
         let scale = (size / SMALL_SIZE).max(1.0);
         let widest = placed().filter_map(|r| r.reference.as_ref()).map(|(t, ..)| text_width(t, size)).fold(0.0, f32::max);
-        Cross { columns, width: (widest + 1.5 * scale).max(MIN_COLUMN), pitch: CONTACT_ROW * scale }
+        let width = (widest + 1.5 * scale).max(MIN_COLUMN).max(o.table_width / columns.len() as f32);
+        Cross { columns, width, pitch: CONTACT_ROW * scale, depth: o.table_height - HEAD }
     }
 
     /// The columns left of the vertical line through the origin (between the normally
@@ -46,7 +49,7 @@ impl<'a> Cross<'a> {
 
     /// Length of the vertical lines below the horizontal one.
     fn depth(&self) -> f32 {
-        self.pitch * self.columns.iter().map(|c| c.rows.len()).max().unwrap_or(0).max(1) as f32
+        (self.pitch * self.columns.iter().map(|c| c.rows.len()).max().unwrap_or(0).max(1) as f32).max(self.depth)
     }
 
     /// Middle of the column `i` at the height of the horizontal line.
@@ -64,8 +67,8 @@ impl<'a> Cross<'a> {
 /// symbol, right of its connection points so that it stays clear of its conductors; below
 /// the middle of a turned one; at the bottom of the page in the column of the symbol,
 /// with the line between normally open and normally closed contacts below its middle.
-pub(super) fn origin(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst, rows: &[ContactRow]) -> P {
-    let cross = Cross::of(rows, SMALL_SIZE);
+pub(super) fn origin(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst, rows: &[ContactRow], o: &ContactImageOptions) -> P {
+    let cross = Cross::of(rows, o, SMALL_SIZE);
     let bounds = s.bounds(def);
     match s.contact_image_place.unwrap_or(prj.xref.contact_image_place) {
         ContactImagePlace::Symbol | ContactImagePlace::None => {
@@ -82,7 +85,7 @@ pub(super) fn origin(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolIn
 /// Draws the cross in the settings of its arrangement entry `at`.
 pub(super) fn draw(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&ArrangedText>, image: &ContactImage, ink: Ink) {
     let (o, size) = (image.origin + image.shift, image.size);
-    let cross = Cross::of(&image.rows, size);
+    let cross = Cross::of(&image.rows, &image.style.options, size);
     let layer = at.map(|a| a.text.layer.as_str()).filter(|l| !l.is_empty());
     let line_ink = if ink == Ink::Text { Ink::Line } else { ink };
     let w = 0.18;

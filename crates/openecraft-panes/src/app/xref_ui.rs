@@ -227,6 +227,20 @@ pub fn contact_image_style_ui(ui: &mut egui::Ui, id: &str, form: &mut ContactIma
             });
             ui.end_row();
         }
+        ui.label(tr("Rotation"));
+        egui::ComboBox::from_id_salt((id, "rotation")).selected_text(format!("{}°", options.rotation)).show_ui(ui, |ui| {
+            for r in ContactImageOptions::ROTATIONS {
+                ui.selectable_value(&mut options.rotation, r, format!("{r}°"));
+            }
+        });
+        ui.end_row();
+        if *form != ContactImageForm::Mirror {
+            for (title, size) in [(tr("Width"), &mut options.table_width), (tr("Height"), &mut options.table_height)] {
+                ui.label(title);
+                ui.add(egui::DragValue::new(size).range(0.0..=ContactImageOptions::MAX_TABLE).speed(0.5).suffix(" mm")).on_hover_text(tr("The least size of the cross or table; 0: as its entries need"));
+                ui.end_row();
+            }
+        }
     });
     if *form != ContactImageForm::Table {
         return;

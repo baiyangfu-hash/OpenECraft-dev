@@ -354,7 +354,9 @@ Querverweise nach links, ordnen die Kontakte senkrecht nebeneinander an, unterst
 Querverweise der öffnenden Kontakte, verkleinern die Texte, blenden die erste oder zweite
 Bezeichnung aus und lassen nicht platzierte Kontakte weg. *Eigener Querverweis* schreibt den
 Platz des Symbols selbst über den Kontaktspiegel; die Nummern und Typen der ersten beiden Artikel
-des Geräts können darüber oder darunter stehen, und der Kontaktspiegel macht ihnen Platz. *Kontaktspiegel mit eigenen
+des Geräts können darüber oder darunter stehen, und der Kontaktspiegel macht ihnen Platz. Er lässt sich um 90, 180 oder 270 Grad drehen; seine
+Texte bleiben von unten oder von rechts lesbar. Ein Kreuz oder eine Tabelle kann eine
+Mindestbreite und Mindesthöhe haben; 0 passt sie ihren Einträgen an. *Kontaktspiegel mit eigenen
 Einstellungen* in der *Eigenschaftsplatzierung* gibt einem Gerät eine eigene Form und eigene
 Optionen, die vor denen des Projekts gelten; *Kein Kontaktspiegel* als Platz führt seine
 Kontakte stattdessen als Querverweise beim Kennzeichen auf, und jeder andere Platz zeichnet
