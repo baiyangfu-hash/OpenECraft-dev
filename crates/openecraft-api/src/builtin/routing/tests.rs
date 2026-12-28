@@ -258,6 +258,8 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.prj = a_wire_beside_the_cable();
     c.step("collect_cable_connections", json!({ "cable": "-W1" }));
     c.step("connect_spare_cores", json!({ "cable": "-W1" }));
+    c.prj = coils_out_of_order().0;
+    c.step("order_wiring", json!({}));
     c.covers(CTX_COMMANDS);
 }
 
@@ -437,6 +439,16 @@ fn a_route_is_laid_in_one_step_and_tells_how_it_came_out() {
     // What it answers with can be given back.
     let again = run(&mut s, "lay_route", json!({ "key": l, "points": out["control_points"] })).unwrap();
     assert_eq!((&again["control_points"], &again["route"]["length_mm"]), (&out["control_points"], &route["length_mm"]));
+    // Between its points and on from the last one by the automatic routing, as in the editor; slanted goes before that.
+    let points = json!([{ "x": 300, "y": 460, "auto": true }, { "x": 300, "y": 560, "auto": true, "slant": true }]);
+    let auto = run(&mut s, "lay_route", json!({ "key": l, "points": points, "auto_end": true })).unwrap();
+    assert_eq!((&auto["control_points"][0]["auto"], &auto["control_points"][1]["auto"]), (&json!(true), &Value::Null));
+    let laid = |s: &Session| s.project().unwrap().layout.control(l).unwrap();
+    assert!(laid(&s).auto_end && laid(&s).points[0].auto && !laid(&s).points[1].auto);
+    let again = run(&mut s, "lay_route", json!({ "key": l, "points": auto["control_points"], "auto_end": true })).unwrap();
+    assert_eq!(again["control_points"], auto["control_points"]);
+    let rules = run(&mut s, "list_route_rules", json!({})).unwrap();
+    assert!(rules["rules"].as_array().unwrap().iter().any(|r| r["route"] == json!(l) && r["auto_end"] == json!(true)), "{rules}");
     let exact = run(&mut s, "lay_route", json!({ "key": l, "points": [{ "x": 300.5, "y": 460 }], "exact": true })).unwrap();
     assert_eq!(exact["control_points"][0]["at"], json!([300.5, 460.0, 0.0]));
     let by_hand = run(&mut s, "list_routing", json!({ "by_hand": true })).unwrap();
@@ -902,7 +914,7 @@ fn a_rule_leads_a_wire_and_a_deleted_duct_is_reported() {
     let gone = Analysis::build(&c.prj);
     assert!(!runs(&gone, &key).0.contains(&duct));
     assert_eq!(c.prj.layout.route_rules.len(), 1, "the rule stays");
-    assert_eq!(problems(&c.prj), ["Routing rule 1: the cable duct or routing path of step 1 is gone, the step is skipped"]);
+    assert_eq!(problems(&c.prj), ["Routing rule 1: the cable duct, routing path or door crossing of step 1 is gone, the step is skipped"]);
 }
 
 #[test]
@@ -916,7 +928,7 @@ fn a_rule_is_refused_when_it_names_no_wire_or_duct() {
         assert!(e.contains(text), "{e}");
     };
     refused(json!({ "wire": "-K99:1|-K99:2", "through": duct.to_string() }), "No wire");
-    refused(json!({ "wire": single, "through": "999999" }), "No cable duct or routing path 999999");
+    refused(json!({ "wire": single, "through": "999999" }), "No cable duct, routing path or door crossing 999999");
     refused(json!({ "wire": single }), "needs a cable duct");
     refused(json!({ "wire": single, "through": duct.to_string(), "avoid": duct.to_string() }), "twice");
     refused(json!({ "wire": single, "through": duct.to_string(), "position": 0 }), "No place 0");
@@ -1295,6 +1307,35 @@ fn door_crossings_are_stored_listed_and_lead_the_wires() {
 }
 
 #[test]
+fn a_routing_rule_names_a_door_crossing() {
+    let mut s = demo();
+    let ids: Vec<u64> = [200, 700].map(|y| run(&mut s, "add_door_crossing", json!({ "enclosure": "+CAB1", "y": y, "width": 40 })).unwrap()["id"].as_u64().unwrap()).into();
+    let an = Analysis::build(s.project().unwrap());
+    let height = |an: &Analysis, key: &str| {
+        let w = an.wiring.iter().find(|w| routing3d::wire_key(w) == key).unwrap();
+        w.door_routes.0.as_ref().or(w.door_routes.1.as_ref()).unwrap().points.last().unwrap().y
+    };
+    let to_door = |w: &&openecraft_core::panel::RoutedWire| w.cable.is_empty() && !w.on_door() && w.door.0.is_some() != w.door.1.is_some();
+    let key = an.wiring.iter().find(to_door).map(routing3d::wire_key).unwrap();
+    let inside = an.wiring.iter().find(|w| w.cable.is_empty() && w.door == (None, None)).map(routing3d::wire_key).unwrap();
+    for (id, y) in ids.iter().zip([200.0, 700.0]) {
+        let rule = run(&mut s, "add_route_rule", json!({ "wire": key, "through": id.to_string() })).unwrap();
+        assert_eq!((&rule["steps"][0]["object"], &rule["steps"][0]["enclosure"]), (&json!(id), &json!("+CAB1")));
+        assert!(rule["steps"][0]["name"].as_str().unwrap().contains("door crossing C"), "{rule}");
+        assert!((height(&Analysis::build(s.project().unwrap()), &key) - y).abs() <= 20.1);
+        assert_eq!(run(&mut s, "list_route_rules", json!({})).unwrap()["problems"], json!([]));
+        run(&mut s, "remove_route_rule", json!({ "id": rule["id"] })).unwrap();
+    }
+    // For a wire that does not run to the door, and of a crossing taken away.
+    run(&mut s, "add_route_rule", json!({ "wire": inside, "through": ids[0].to_string() })).unwrap();
+    let told = |s: &mut Session| run(s, "list_route_rules", json!({})).unwrap()["problems"].as_array().unwrap().iter().map(|p| p.as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let said = told(&mut s);
+    assert!(said.len() == 1 && said[0].contains("does not run over the door hinge of the door crossing C1 (+CAB1), step 1 is skipped"), "{said:?}");
+    run(&mut s, "remove_door_crossing", json!({ "enclosure": "+CAB1", "id": ids[0] })).unwrap();
+    assert_eq!(told(&mut s), ["Routing rule 1: the cable duct, routing path or door crossing of step 1 is gone, the step is skipped"]);
+}
+
+#[test]
 fn a_new_door_crossing_takes_a_free_name() {
     let mut s = demo();
     let first = run(&mut s, "add_door_crossing", json!({ "enclosure": "+CAB1", "y": 100 })).unwrap();
@@ -1553,6 +1594,58 @@ fn free_cores_are_connected_to_spare_terminals_in_one_step() {
     assert_eq!(openecraft_core::line::unplaced(&back), openecraft_core::line::unplaced(s.project().unwrap()));
     assert_eq!(run(&mut s, "connect_spare_cores", json!({ "cable": "-W1" })).unwrap()["connected"], json!([]));
     assert!(run(&mut s, "connect_spare_cores", json!({ "cable": "-W9" })).unwrap_err().contains("No cable"));
+}
+
+/// Four coils on one net, a wire of it, and on a mounting plate the coils in the order 1, 3, 2, 4.
+fn coils_out_of_order() -> (Project, u64) {
+    let mut s = new_session();
+    for (i, x) in [60, 80, 100, 120].iter().enumerate() {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": x, "y": 80, "tag": format!("-K{}", i + 1) })).unwrap();
+    }
+    let rail = run(&mut s, "add_wire", json!({ "page": "1", "points": [[60, 76], [60, 60], [120, 60], [120, 76]] })).unwrap()["ids"][0].as_u64().unwrap();
+    for x in [80, 100] {
+        run(&mut s, "add_wire", json!({ "page": "1", "points": [[x, 60], [x, 76]] })).unwrap();
+    }
+    let mut prj = s.project().unwrap().clone();
+    let mut e = panel::Enclosure { name: "+C1".into(), ..panel::Enclosure::default() };
+    for (i, at) in [100.0, 300.0, 200.0, 400.0].into_iter().enumerate() {
+        e.items.push(panel::PanelItem { id: 900 + i as u64, kind: panel::ItemKind::Device, tag: format!("-K{}", i + 1), x: at, y: 200.0, w: 40.0, h: 40.0, d: 40.0, ..Default::default() });
+    }
+    prj.layout.enclosures.push(e);
+    (prj, rail)
+}
+
+/// F06.13: a net gets the order with the shortest wires between the devices as they are placed; one with a wiring order is
+/// changed only when asked for, one with drawn targets or a device not placed never.
+#[test]
+fn a_net_is_wired_the_shortest_way_through_the_layout() {
+    let (prj, rail) = coils_out_of_order();
+    let mut unplaced = prj.clone();
+    unplaced.layout.enclosures.clear();
+    let unplaced = run(&mut crate::builtin::testing::with_project(unplaced), "order_wiring", json!({})).unwrap();
+    assert_eq!((unplaced["nets"].as_array().unwrap().len(), unplaced["left"].as_array().unwrap().len()), (0, 1), "{unplaced}");
+    let mut s = crate::builtin::testing::with_project(prj);
+    let dry = run(&mut s, "order_wiring", json!({ "dry_run": true })).unwrap();
+    let points: Vec<&str> = dry["nets"][0]["points"].as_array().unwrap().iter().map(|p| p.as_str().unwrap()).collect();
+    assert!([["-K1:A1", "-K3:A1", "-K2:A1", "-K4:A1"], ["-K4:A1", "-K2:A1", "-K3:A1", "-K1:A1"]].iter().any(|o| points == o), "{dry}");
+    assert!(dry["saved_mm"].as_f64().unwrap() > 100.0 && dry["nets"][0]["after_mm"].as_f64() < dry["nets"][0]["before_mm"].as_f64());
+    assert!(s.project().unwrap().pages[0].conn_defs.is_empty(), "nothing changed");
+    let left = |s: &mut crate::builtin::testing::Session, args: Value| {
+        let r = run(s, "order_wiring", args).unwrap();
+        (r["nets"].as_array().unwrap().len(), r["left"][0]["reason"].clone())
+    };
+    let tee = run(&mut s, "add_t_junction", json!({ "page": "1", "x": 80, "y": 60 })).unwrap()["id"].clone();
+    assert_eq!(left(&mut s, json!({ "wires": [rail] })), (0, json!("its targets are drawn")));
+    run(&mut s, "delete_items", json!({ "page": "1", "ids": [tee] })).unwrap();
+    run(&mut s, "set_wiring_order", json!({ "wire": rail, "points": ["-K1:A1", "-K2:A1", "-K3:A1", "-K4:A1"] })).unwrap();
+    assert_eq!(left(&mut s, json!({})), (0, json!("it has a wiring order")));
+    run(&mut s, "order_wiring", json!({ "wires": [rail] })).unwrap();
+    let an = Analysis::build(s.project().unwrap());
+    let prj = s.project().unwrap();
+    let joined: Vec<String> = an.connections.iter().flat_map(|c| [c.a, c.b]).map(|p| openecraft_core::netlist::pin_designation(prj, p)).collect();
+    assert_eq!((joined.len(), joined.iter().filter(|t| *t == "-K3:A1").count(), joined.iter().filter(|t| *t == "-K1:A1").count()), (6, 2, 1), "{joined:?}");
+    assert!(run(&mut s, "order_wiring", json!({ "wires": [rail] })).unwrap()["nets"].as_array().unwrap().is_empty(), "it is the shortest now");
+    assert!(run(&mut s, "order_wiring", json!({ "wires": [999_999] })).is_err());
 }
 
 /// [`two_strips`] with a third wire between the strips that is on no cable.
