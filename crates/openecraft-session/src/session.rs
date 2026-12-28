@@ -305,6 +305,8 @@ pub struct Session {
     /// The files of a split project as they were when it was opened or last saved:
     /// a save writes what differs from them and leaves what another program changed.
     pub tracked: Option<Tracked>,
+    /// The project file (`.oec`) as it was read or last saved: a save does not write over what another program changed.
+    pub seen_file: Option<openecraft_core::seen_file::SeenFile>,
     /// A working copy of a project folder or split project: what the computer's record
     /// keys it by, and whether its client number was registered when it was opened, so
     /// that the first write of the folder holds the client file
@@ -429,14 +431,20 @@ pub struct Session {
     save_due: bool,
     /// What came of the last one ([`Session::take_saved`]).
     saved_beside: Option<bool>,
-    /// Why the host did not do it ([`Session::take_save_refused`]).
+    /// Why it was not made ([`Session::take_save_refused`]).
     save_refused: Option<String>,
+    /// How often it was started again.
+    save_tries: u32,
     /// A Save as was asked for and has yet to start ([`Session::save_as_beside`]).
     save_as_due: Option<saving_as::Due>,
     /// What came of the last one ([`Session::take_saved_as`]).
     saved_as: Option<Result<String, String>>,
     /// [`Session::saved_as_kept`].
     saved_as_kept: usize,
+    /// [`Session::take_saved_note`].
+    saved_note: Option<String>,
+    /// [`Session::take_file_changed`].
+    file_changed: bool,
     naming: Option<saving_as::Naming>,
     /// How long a manifest another program holds is tried; none: as long as usual.
     save_as_patience: Option<std::time::Duration>,
@@ -828,6 +836,9 @@ fn replay_journal(fs: &Fs, file_name: Option<&str>, prj: &mut Project) -> Option
     prj.normalize();
     let base = prj.clone();
     let replayed = pending.replay(prj, foreign);
+    if !replayed.report.other.is_empty() {
+        log::warn!("the operation journal of {} creates objects under ids the files have for others or elsewhere: {:?}", dir.display(), replayed.report.other);
+    }
     Some((replayed.report.changed().then_some(base), replayed))
 }
 
@@ -881,6 +892,7 @@ impl Session {
             saved,
             file_name,
             tracked,
+            seen_file: None,
             working,
             copies,
             stored: None,
@@ -930,9 +942,12 @@ impl Session {
             save_due: false,
             saved_beside: None,
             save_refused: None,
+            save_tries: 0,
             save_as_due: None,
             saved_as: None,
             saved_as_kept: 0,
+            saved_note: None,
+            file_changed: false,
             naming: None,
             save_as_patience: None,
             serving: false,
@@ -1033,6 +1048,7 @@ impl Session {
         self.fs = fs;
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::is_split_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = read.or_else(|| track(file_name.as_deref()));
+        self.seen_file = None;
         self.working = work(&mut prj, file_name.as_deref(), self.fs.as_ref());
         // A write: the new project has a generation of its own, and the views that kept a copy drop it.
         self.prj = Prj::new(prj, self.prj.writes + 1);
@@ -4333,7 +4349,7 @@ pub mod branches;
 mod library_files;
 mod switching;
 pub use library_files::{LibraryFiles, LIBRARY_FILES};
-pub use saving_as::WriteFile;
+pub use saving_as::{Known, WriteFile};
 
 #[cfg(any(test, feature = "test-support"))]
 mod test_support;

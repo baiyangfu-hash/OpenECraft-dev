@@ -21,9 +21,13 @@
 
 use super::*;
 use openecraft_core::changes::ChangeSet;
+use openecraft_core::error_kind::{kind_of, ErrorKind};
 use openecraft_core::store::Saved;
 use openecraft_jobs::Handle;
 use std::path::PathBuf;
+
+/// How often a Save is started again for files another program changed just before they were written.
+const SAVE_TRIES: u32 = 3;
 
 /// What a fold writes and how, taken from the session as it starts.
 struct Fold {
@@ -71,6 +75,8 @@ pub(super) struct Folded {
     pub(super) writer: Writer,
     /// The save of the whole project after it wrote everything and kept no file of another program.
     pub(super) saved: bool,
+    /// Why an explicit Save was not made and of what kind that is, which the job's thread knows.
+    pub(super) failed: Option<(ErrorKind, String)>,
     /// What a Save as wrote.
     pub(super) placed: saving_as::Written,
 }
@@ -145,6 +151,7 @@ impl Fold {
             }
             (store, saved, mark)
         });
+        let mut failed = result.as_ref().err().map(|stopped| (kind_of(&stopped.error), stopped.error.clone()));
         let saved = match &mut result {
             Ok((store, folded, mark)) if self.save && folded.foreign == 0 => {
                 // The user's, whatever the last step was.
@@ -152,11 +159,12 @@ impl Fold {
                 self.writer.command = "save".into();
                 let saved = store.save_with(&self.committed, Some(&mut self.writer));
                 *mark = self.fs.barrier();
+                failed = saved.as_ref().err().map(|why| (kind_of(why), why.clone()));
                 saved.is_ok_and(|saved| saved.foreign == 0)
             }
             _ => false,
         };
-        Folded { result: result.map(Some), seq, writer: self.writer, saved, placed: Default::default() }
+        Folded { result: result.map(Some), seq, writer: self.writer, saved, failed: failed.filter(|_| self.save), placed: Default::default() }
     }
 
     fn commit(&mut self, seq: Option<u64>) -> Result<(ProjectFolderStore, Saved), fold::Stopped> {
@@ -240,6 +248,7 @@ impl Session {
             return false;
         }
         (self.raise.held, self.raise.told, self.discarded) = (false, false, false);
+        (self.save_tries, self.save_refused) = (0, None);
         self.save_due = true;
         self.start_save();
         true
@@ -303,10 +312,32 @@ impl Session {
         }
     }
 
-    /// After a false of [`Session::take_saved`]: why the host this session follows did not save. It has the steps and
-    /// tries again itself, so the caller tells it and saves nothing.
+    /// After a false of [`Session::take_saved`]: why the caller tells it and does not save again itself. The host this session
+    /// follows did not save: it has the steps and tries again. Or another program writes the folder (`fold::turn`), for which
+    /// the window would wait.
     pub fn take_save_refused(&mut self) -> Option<String> {
         self.save_refused.take()
+    }
+
+    /// What follows from a Save that was not made: another try, the reason to tell, or the caller makes it again. True when
+    /// the error is dealt with.
+    fn save_failed(&mut self, failed: Option<(ErrorKind, String)>) -> bool {
+        match failed {
+            // Changed at the last look before the write: the next try finds the files so and keeps them.
+            Some((ErrorKind::ChangedElsewhere, _)) if self.save_tries < SAVE_TRIES => {
+                self.save_tries += 1;
+                self.save_due = true;
+                true
+            }
+            Some((ErrorKind::ChangedElsewhere | ErrorKind::Locked, why)) => {
+                (self.saved_beside, self.save_refused) = (Some(false), Some(why));
+                true
+            }
+            _ => {
+                self.saved_beside = Some(false);
+                false
+            }
+        }
     }
 
     fn start_fold(&mut self, runner: &Runner, save: bool) {
@@ -424,21 +455,26 @@ impl Session {
         if let Some(drawings) = &self.drawings {
             drawings.set_folding(false);
         }
-        let Folded { result, seq, writer, saved: written, placed } = match outcome {
+        let Folded { result, seq, writer, saved: written, failed, placed } = match outcome {
             Outcome::Done(folded) => folded,
-            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false, placed: Default::default() },
+            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false, failed: None, placed: Default::default() },
             Outcome::Failed(why) => {
                 // How far it came is not known: the next one compares the whole project.
                 (self.folded_rev, self.stored_checked) = (None, false);
-                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false, placed: Default::default() }
+                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false, failed: None, placed: Default::default() }
             }
         };
         self.writer.take_back(writer);
         if let Some(place) = place {
             return self.placed(place, committed, rev, placed, result.map(|_| ()).map_err(|stopped| stopped.error));
         }
+        let mut told = false;
         if save {
-            self.saved_beside = Some(written);
+            if written {
+                self.saved_beside = Some(true);
+            } else {
+                told = self.save_failed(failed);
+            }
             if !due && !written {
                 // Nothing was to fold: the folder is no more compared with the project than before.
                 self.unfolded_since = since.or(self.unfolded_since);
@@ -457,6 +493,9 @@ impl Session {
                 }
                 self.unfolded_since = since.or(self.unfolded_since);
                 self.retry_fold(error);
+                if told {
+                    self.save_error = None;
+                }
                 return;
             }
         };

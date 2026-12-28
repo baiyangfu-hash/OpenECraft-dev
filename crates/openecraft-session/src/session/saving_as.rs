@@ -13,7 +13,8 @@
 //!   minute, the files of the job are removed, no others, and the session stays where it was.
 //! - A folder that holds a project is saved over as one step (`store::fold`): a crash leaves the one or the other project.
 //!   What another program changes there before the project moved is read first ([`Seen`]).
-//! - The front end writes a file (it keeps the backup); its edits since stay unsaved.
+//! - The front end writes a file (it keeps the backup); its edits since stay unsaved. The job looks whether another program
+//!   changed the file since ([`Known`]) and then writes nothing: the front end asks ([`Session::take_file_changed`]).
 //! - A branch shown is written on as ever, and left once the project moves.
 //! - A session that follows a host stays its guest until the move. A host that goes meanwhile is followed or replaced
 //!   after it ([`Session::leave_guest`]).
@@ -29,6 +30,8 @@ use super::*;
 use new_folder::NewFolder;
 use openecraft_core::engine::{Origin, Txn};
 use openecraft_core::fsys::{FileSystem, Stat};
+use openecraft_core::error_kind::{kind_of, ErrorKind};
+use openecraft_core::seen_file::SeenFile;
 use openecraft_core::store::integrity;
 use openecraft_jobs::Handle;
 use std::path::{Path, PathBuf};
@@ -42,9 +45,18 @@ const PATIENCE: Duration = Duration::from_secs(60);
 pub(super) const STAYING: Duration = Duration::from_millis(500);
 const LEAVING: Duration = Duration::from_secs(5);
 
-/// Writes a project to a file for [`Session::save_file_beside`], with what is known of the files of a split project there;
-/// how many of them another program changed and were kept.
-pub type WriteFile = Box<dyn FnOnce(&Path, &Project, &mut Option<Tracked>) -> Result<usize, String> + Send>;
+/// What this program knows of the file it writes, which another program may have changed since.
+#[derive(Default)]
+pub struct Known {
+    /// The files of a split project.
+    pub tracked: Option<Tracked>,
+    /// A single file ([`Session::seen_file`]).
+    pub seen: Option<SeenFile>,
+}
+
+/// Writes a project to a file for [`Session::save_file_beside`], with what is known of it, and leaves there what is known
+/// after it. How many files of a split project another program changed and were kept, and what the user has to know.
+pub type WriteFile = Box<dyn FnOnce(&Path, &Project, &mut Known) -> Result<(usize, Option<String>), String> + Send>;
 
 /// What the job of a Save as does.
 type Work = Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send>;
@@ -64,8 +76,12 @@ enum Kind {
 pub(super) struct Written {
     /// Files another program changed meanwhile, which were kept.
     foreign: usize,
-    /// The files of a split project as written.
-    tracked: Option<Tracked>,
+    /// The file as written.
+    known: Known,
+    /// What the user has to know of it.
+    note: Option<String>,
+    /// Of what kind the error is: the job's thread knows it ([`openecraft_core::error_kind`]).
+    kind: Option<ErrorKind>,
     /// The folder saved over as the job left it.
     seen: Option<Seen>,
 }
@@ -218,7 +234,7 @@ impl Session {
         let before = &self.prj.info.id;
         let keeps = self.file_name.is_none() && self.on_branch.is_none() && !before.is_empty();
         let id = id.unwrap_or_else(|| if keeps { before.clone() } else { openecraft_core::uuid::v7() });
-        (self.saved_as, self.saved_as_kept) = (None, 0);
+        (self.saved_as, self.saved_as_kept, self.saved_note, self.file_changed) = (None, 0, None, false);
         self.save_as_due = Some(Due { place: Place { manifest, kind, state: 0, id, step: 0, steps: Vec::new(), gap: false }, folded: false });
         self.start_save_as();
     }
@@ -270,13 +286,13 @@ impl Session {
                 writer.set_origin(Origin::Editor);
                 writer.command = "save".into();
                 match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_with(&project, Some(writer))) {
-                    Ok(saved) => (Ok(()), Written { foreign: saved.foreign, tracked: None, seen: Some(Seen::of(&*fs, &manifest)) }),
+                    Ok(saved) => (Ok(()), Written { foreign: saved.foreign, seen: Some(Seen::of(&*fs, &manifest)), ..Written::default() }),
                     Err(why) => (Err(why), Written::default()),
                 }
             }),
             Kind::File { write, own } => {
                 // The files of a split project are known to the session that read them.
-                let mut tracked = if *own { self.tracked.clone() } else { None };
+                let mut known = Known { tracked: if *own { self.tracked.clone() } else { None }, seen: self.seen_file.clone() };
                 // The record of the counter before the file that holds the new ids, as for a fold.
                 let counter = self.working.as_ref().filter(|_| *own).map(|(key, _)| {
                     let mut counted = Project::default();
@@ -286,17 +302,20 @@ impl Session {
                 let write = write.take();
                 Box::new(move |_| {
                     let kept = counter.map_or(Ok(()), |(counted, key)| working_copy::keep_here(&counted, &key));
-                    let foreign = kept.and_then(|_| write.map_or(Ok(0), |write| write(&manifest, &project, &mut tracked)));
+                    let wrote = kept.and_then(|_| write.map_or(Ok((0, None)), |write| write(&manifest, &project, &mut known)));
                     // After an error too: a save that is recorded and not finished has its stamps already, and the next
                     // access finishes it.
-                    (foreign.as_ref().map(|_| ()).map_err(String::clone), Written { foreign: foreign.unwrap_or(0), tracked, seen: None })
+                    let result = wrote.as_ref().map(|_| ()).map_err(String::clone);
+                    let (foreign, note) = wrote.unwrap_or_default();
+                    (result, Written { foreign, known, note, ..Written::default() })
                 })
             }
         };
         let lang = openecraft_i18n::lang();
         let job = runner.start("", move |_| {
-            let (result, placed) = openecraft_i18n::with_lang(lang, || work(&mut writer));
-            Folded { result: result.map(|_| None).map_err(Into::into), seq: None, writer, saved: false, placed }
+            let (result, mut placed) = openecraft_i18n::with_lang(lang, || work(&mut writer));
+            placed.kind = result.as_ref().err().map(|why| kind_of(why));
+            Folded { result: result.map(|_| None).map_err(Into::into), seq: None, writer, saved: false, failed: None, placed }
         });
         self.folding = Some(Folding::of_place(job, committed, self.history.rev, place));
         self.take_folded();
@@ -345,6 +364,17 @@ impl Session {
         self.saved_as.take()
     }
 
+    /// Whether the last one failed because another program changed the file of the project since it was read or saved
+    /// here ([`Session::seen_file`]), once: nothing was written, and the user is asked.
+    pub fn take_file_changed(&mut self) -> bool {
+        std::mem::take(&mut self.file_changed)
+    }
+
+    /// What the user has to know of the file the last one wrote, once.
+    pub fn take_saved_note(&mut self) -> Option<String> {
+        self.saved_note.take()
+    }
+
     /// How many files of a split project another program changed before the last one wrote them: they were kept, and
     /// [`Session::take_in_kept`] reads them.
     pub fn saved_as_kept(&self) -> usize {
@@ -360,9 +390,11 @@ impl Session {
             if let Some(folder) = folder {
                 runner.start::<_, ()>("", move |_| folder.clear());
             }
-            if let (Kind::File { own: true, .. }, Some(tracked)) = (&place.kind, wrote.tracked) {
+            if let (Kind::File { own: true, .. }, Some(tracked)) = (&place.kind, wrote.known.tracked) {
                 self.tracked = Some(tracked);
             }
+            let changed = wrote.kind == Some(ErrorKind::ChangedElsewhere) && matches!(place.kind, Kind::File { .. });
+            self.file_changed = changed && self.seen_file.as_ref().is_some_and(|seen| seen.is_for(&place.manifest));
             return self.not_saved_as(why);
         }
         let Some(folder) = folder else {
@@ -416,6 +448,7 @@ impl Session {
             Some(Outcome::Done(Ok(()))) => {
                 let (path, mark) = (naming.place.manifest.display().to_string(), self.place_files().barrier());
                 self.saved_as_kept = naming.wrote.foreign;
+                self.saved_note.clone_from(&naming.wrote.note);
                 if let Kind::File { own: true, .. } = naming.place.kind {
                     self.stay_in_file(naming.place.state, naming.written, naming.wrote);
                 } else {
@@ -471,6 +504,11 @@ impl Session {
         self.naming.is_none()
     }
 
+    /// What came of a save beside the window waits to be told ([`Session::take_saved`], [`Session::take_saved_as`]).
+    pub fn save_untold(&self) -> bool {
+        self.saved_as.is_some() || self.saved_beside.is_some()
+    }
+
     /// The last Save as beside the window failed, and nobody took that yet ([`Session::take_saved_as`]).
     pub fn save_as_failed(&self) -> bool {
         matches!(self.saved_as, Some(Err(_)))
@@ -515,7 +553,7 @@ impl Session {
 
     /// The file of the project holds it as it was at `state`.
     fn stay_in_file(&mut self, state: u64, written: Arc<Project>, mut wrote: Written) {
-        self.tracked = wrote.tracked.take();
+        (self.tracked, self.seen_file) = (wrote.known.tracked.take(), wrote.known.seen.take());
         let same = self.history.state() == state;
         self.work_on_copy();
         self.saved = Some(if same { self.history.state() } else { state });
@@ -560,10 +598,11 @@ impl Session {
             self.attach(from, None, Vec::new());
             self.agree_raise();
             self.keep_foreign(Arc::new(base), &wrote);
-            self.tracked = wrote.tracked;
+            (self.tracked, self.seen_file) = (wrote.known.tracked, wrote.known.seen);
             self.saved = Some(if same { self.history.state() } else { place.state });
             return;
         }
+        self.seen_file = None;
         self.attach(from, Some(base), resend);
         // A folder this session wrote first is no older project.
         self.agree_raise();

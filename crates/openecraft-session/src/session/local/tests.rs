@@ -1935,3 +1935,41 @@ fn a_host_that_goes_during_the_save_as_of_its_guest_ends_neither() {
     assert_eq!((stored_page_name(&copy).as_str(), stored_page_name(&manifest).as_str()), ("Meanwhile", "Meanwhile"));
     second.set_runner(None);
 }
+
+/// Another program writes the folder: the host's job waits for it, neither window does, and one that keeps the folder is told
+/// to the guest as the reason.
+#[test]
+fn the_save_of_a_guest_waits_for_the_turn_of_the_folder_in_the_job_of_its_host() {
+    let (_dir, manifest) = project_folder("guest-save-turn");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    first.set_runner(Some(crate::session::folding::threads()));
+    let turn = || openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, manifest.parent().unwrap()).unwrap();
+    let held = turn();
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Saved".into());
+    assert!(second.save_beside());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].is_folding());
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Of the host".into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Since".into());
+    first.serve_clients(true);
+    second.serve_clients(true);
+    assert!(first.is_folding() && second.is_saving() && second.take_saved().is_none(), "both windows go on");
+    drop(held);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Since" && !s[1].is_saving());
+    assert_eq!((second.take_saved(), stored_page_name(&manifest).as_str()), (Some(true), "Saved"));
+    // Kept longer than the host waits.
+    first.finish_fold();
+    let held = turn();
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Late".into());
+    assert!(second.save_beside());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].save_unmade());
+    assert_eq!(second.take_saved(), Some(false));
+    assert!(second.take_save_refused().is_some_and(|why| !why.is_empty()));
+    assert!(second.follows_host() && first.prj.pages[0].name == "Late", "the host has the step");
+    drop(held);
+    assert!(second.save_beside());
+    serve_until(&mut [&mut first, &mut second], |s| !s[1].is_saving());
+    assert_eq!((second.take_saved(), stored_names(&manifest)), (Some(true), ["Late".to_string(), "Of the host".into()]));
+    first.set_runner(None);
+}
