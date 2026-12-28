@@ -288,6 +288,7 @@ Fluid power	Tecnologia de fluidos
 Format	Formato
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formato do projeto que diz se o bloco se aplica, p. ex. project.name = \"Line 1\"; um bloco que não se aplica não tem páginas; vazio: aplica-se
 Frame	Moldura
+Free	Livre
 Frequency	Frequência
 Frequency converter	Inversor de frequência
 From	De

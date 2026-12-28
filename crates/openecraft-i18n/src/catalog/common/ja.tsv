@@ -282,6 +282,7 @@ Fluid power	流体技術
 Format	書式
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	ブロックが適用されるかを示すプロジェクトの書式 (例: project.name = \"Line 1\")。適用されないブロックにはページがありません。空: 適用
 Frame	枠
+Free	自由
 Frequency	周波数
 Frequency converter	インバーター
 From	接続元
