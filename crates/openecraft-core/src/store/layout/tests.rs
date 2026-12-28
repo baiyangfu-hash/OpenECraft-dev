@@ -4442,13 +4442,13 @@ fn a_host_under_a_lease_waits_for_a_program_without_one_but_not_for_long() {
 fn folder_with_a_large_number(name: &str) -> (PathBuf, PathBuf) {
     let dir = temp_dir(name).join("plant");
     let mut prj = demo_project();
-    let line = openecraft_parts::Prim2d::Line { a: [0.0; 2], b: [1.0, 77.0] };
+    let line = openecraft_parts::Prim2d::Line { a: [0.0; 2], b: [1.0, 77.125] };
     prj.parts[0].model_2d = Some(openecraft_parts::Shared::new(openecraft_parts::Model2d { prims: vec![line], ..Default::default() }));
     prj.parts[0].number = "ODD-1".into();
     ProjectFolder::create(&dir, &prj).unwrap();
     let files = disk(&dir);
-    let (file, content) = files.iter().find(|(name, content)| name.ends_with(".json") && String::from_utf8_lossy(content).contains("\"ODD-1\"") && String::from_utf8_lossy(content).contains("77")).unwrap();
-    std::fs::write(dir.join(file), String::from_utf8_lossy(content).replace("77", "1e39")).unwrap();
+    let (file, content) = files.iter().find(|(name, content)| name.ends_with(".json") && String::from_utf8_lossy(content).contains("\"ODD-1\"") && String::from_utf8_lossy(content).contains("77.125")).unwrap();
+    std::fs::write(dir.join(file), String::from_utf8_lossy(content).replace("77.125", "1e39")).unwrap();
     let _ = std::fs::remove_dir_all(dir.join(".cache"));
     (dir.clone(), dir.join(file))
 }
@@ -4486,9 +4486,9 @@ fn a_change_beside_a_number_too_large_never_makes_a_folder_unreadable() {
     // A folder that lacks the number names the file, which can be put back alone.
     let text = std::fs::read_to_string(&file).unwrap();
     let mut part: serde_json::Value = serde_json::from_str(&text).unwrap();
-    *part.pointer_mut("/width").unwrap() = serde_json::Value::Null;
+    *part.pointer_mut("/item/width").unwrap() = serde_json::Value::Null;
     std::fs::write(&file, part.to_string()).unwrap();
-    let e = ProjectFolder::open(&manifest).unwrap().load().unwrap_err();
+    let e = ProjectFolder::open(&manifest).unwrap().load().err().unwrap();
     let rel = file.strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/");
     assert!(e.contains(&rel) && e.contains("ODD-1") && e.contains("width"), "{e}");
 }

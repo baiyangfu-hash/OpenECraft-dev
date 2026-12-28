@@ -526,10 +526,16 @@ pub fn split_in(prj: &Project, present: Present) -> Result<Files, String> {
     split_since_in(prj, None, false, present).map(|(files, _)| files)
 }
 
+/// The files a store held of `prj`, to find those a change removes: nothing is written of them, so a number no file can hold
+/// is no error, else the change that corrects it would be refused.
+pub(crate) fn split_held(prj: &Project, present: Present) -> Result<Files, String> {
+    crate::model::split_form(|| split_files(prj, None, present, None, None, false)).map(|(files, _)| files)
+}
+
 /// The files of the fields `only` of the project and of the index, without the pages and the
 /// other records: what [`split`] writes for them (`storage::library::items`).
 pub fn split_only(prj: &Project, only: &[&str]) -> Result<Files, String> {
-    crate::model::split_form(|| split_files(prj, None, &nothing_present, Some(only), None)).map(|(files, _)| files)
+    crate::model::split_form(|| split_files(prj, None, &nothing_present, Some(only), None, false)).map(|(files, _)| files)
 }
 
 /// The project cannot be written as files (nothing is written then: an empty set
@@ -555,7 +561,7 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
 /// [`split_since_as`] for the store whose files `present` names.
 pub fn split_since_in(prj: &Project, last: Option<&Project>, upgrade: bool, present: Present) -> Result<(Files, Kept), String> {
     let last = last.filter(|_| !upgrade);
-    crate::model::split_form(|| split_files(prj, last, present, None, None)).map(|(files, kept)| (files, Kept { embedded: upgrade || kept.embedded, ..kept }))
+    crate::model::split_form(|| split_files(prj, last, present, None, None, true)).map(|(files, kept)| (files, Kept { embedded: upgrade || kept.embedded, ..kept }))
 }
 
 /// What a fold of the operation journal splits of a project ([`split_scope`], plan 3.26 PR 6); the rest is as
@@ -600,7 +606,7 @@ pub(crate) fn has_rows_beside(prj: &Project, ids: &BTreeSet<u64>) -> bool {
 /// files those changes remove, without the index, which every change writes and none removes. The rows of the
 /// structures must be those of `last` (otherwise every page may name others).
 pub fn split_scope(prj: &Project, last: Option<&Project>, scope: &Scope, present: Present) -> Result<(Files, Kept), String> {
-    crate::model::split_form(|| split_files(prj, last, present, Some(&scope.fields), Some(scope)))
+    crate::model::split_form(|| split_files(prj, last, present, Some(&scope.fields), Some(scope), last.is_some()))
 }
 
 /// The files of the project as layout 2 wrote them: one line each, the values at their
@@ -610,7 +616,7 @@ pub(crate) fn layout_2_files(prj: &Project) -> Files {
     fn line<T: Serialize + ?Sized>(value: &T) -> Vec<u8> {
         format!("{}\n", serde_json::to_string(value).unwrap()).into_bytes()
     }
-    let (mut spelled, _) = split_files(prj, None, &nothing_present, None, None).unwrap();
+    let (mut spelled, _) = split_files(prj, None, &nothing_present, None, None, true).unwrap();
     ungroup(&mut spelled);
     let rows = Rows::of_project(&prj.complete());
     let mut old = Files::new();
@@ -854,8 +860,9 @@ pub(crate) fn layout_3_files(prj: &Project) -> Files {
 }
 
 /// With `only` the pages and the records of the fields not in `only` are left out, but for the pages and the
-/// device rows `scope` names ([`split_scope`]); with `scope` and no `last` the index is left out.
-fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Option<&[&str]>, scope: Option<&Scope>) -> Result<(Files, Kept), String> {
+/// device rows `scope` names ([`split_scope`]); with `scope` and no `last` the index is left out. `checked`: the files are
+/// to be written, so a number no file can hold is an error with its place ([`unreadable`]).
+fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Option<&[&str]>, scope: Option<&Scope>, checked: bool) -> Result<(Files, Kept), String> {
     let completed = prj.complete();
     let written = unreadable::written(&completed);
     let prj = &*written;
@@ -901,8 +908,7 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
         with_writer(Box::new(move |doc| take_out(doc, &mut sink.borrow_mut())), || {
             if own_pages && (only.is_none() || scope.is_some()) {
                 for (at, pg) in prj.pages.iter().enumerate() {
-                    // No file is written with a number it cannot hold: the project could not be opened again.
-                    let sound = |odd: Option<String>| odd.map_or(Ok(()), |path| Err(unreadable::not_written(prj, &format!("{PAGES}[{at}].{path}"))));
+                    let sound = |odd: Option<String>| odd.filter(|_| checked).map_or(Ok(()), |path| Err(unreadable::not_written(prj, &format!("{PAGES}[{at}].{path}"))));
                     let (name, drawn) = (format!("{PAGES}/{}.json", pg.id), graphics::path(pg.id));
                     let was = before.get(&pg.id);
                     // A page the operations did not touch is as the store has it.
@@ -939,7 +945,7 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
             let skip = |field: &str| ((own_pages || only.is_some()) && field == PAGES) || kept.fields.contains(&field) || (device_rows.is_some() && field == "devices") || (!with_index && !RULES.iter().any(|(rule, _)| *rule == field));
             let odd = RefCell::new(None);
             let fields = prj.serialize(Capture { skip: &skip, odd: &odd }).map_err(unwritable);
-            match odd.take() {
+            match odd.take().filter(|_| checked) {
                 Some(path) => Err(unreadable::not_written(prj, &path)),
                 None => fields,
             }
