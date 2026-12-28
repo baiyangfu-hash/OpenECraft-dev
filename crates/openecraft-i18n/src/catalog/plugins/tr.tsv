@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Bir sayfa tipi anahtarı
 A page type that connects automatically must be analysed	Otomatik bağlayan bir sayfa tipi analiz edilmelidir
 A pipe run keeps its corners: remove it and add it anew	Bir boru güzergâhı köşelerini korur: kaldırıp yeniden ekleyin
 A report definition named {} exists already	{} adlı bir rapor tanımı zaten var
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Bir yönlendirme kuralı, içinden geçilecek veya kaçınılacak bir kablo kanalı, yönlendirme yolu veya kapı geçişi gerektirir
 A segment cannot be moved below itself	Bir segment kendi altına taşınamaz
 A segment needs two different nodes	Bir segment için iki farklı düğüm gerekli
 A standard cannot hold {} yet: only {}	Bir standart henüz {} içeremez: yalnızca {}
@@ -471,6 +472,7 @@ Give the latitude and the longitude together	Enlemi ve boylamı birlikte verin
 Give the latitude and the longitude: the reference point of the plot has none	Enlemi ve boylamı verin: arsanın referans noktasında yok
 Give the month and the day together	Ayı ve günü birlikte verin
 Give the name and the text of the file, or remove	Dosyanın adını ve metnini verin veya remove
+Give the segments or the scheme of a plugin, not both	Segmentleri veya bir eklentinin şemasını verin, ikisini birden değil
 Give the text of a weather file (epw), synthetic or remove	Bir hava durumu dosyasının (epw) metnini, synthetic veya remove verin
 Give the window (id) or the room	Pencereyi (id) veya odayı verin
 Give x and y or a symbol	x ve y ya da bir sembol verin
@@ -540,6 +542,8 @@ Identifier, e.g. A1 or CAB1	Tanımlayıcı, ör. A1 veya CAB1
 Ids of interruption points	Kesinti noktalarının kimlikleri
 Ids of page items	Sayfa öğelerinin kimlikleri
 Ids of symbols and connection symbols (default: all symbols of the page)	Sembol ve bağlantı sembolü kimlikleri (varsayılan: sayfanın tüm sembolleri)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	Sırayla geçilecek kablo kanallarının ve yönlendirme yollarının ve kullanılacak kapı geçişlerinin kimlikleri, virgülle ayrılmış
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	Kaçınılacak kablo kanallarının, yönlendirme yollarının ve kapı geçişlerinin kimlikleri, virgülle ayrılmış
 Ids of the kept content (default: all of it)	Saklanan içeriğin id değerleri (varsayılan: tümü)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Alanın çalışma düzleminde ulaşması gereken aydınlık şiddeti, lx cinsinden; verilmezse: odanın istediği
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Bir yılın gün ışığı saatlerinin yarısının ulaştığı dış aydınlık şiddeti, lx cinsinden; 0: bilinmiyor
@@ -709,7 +713,7 @@ Lists the simulation scenarios of the project with their steps	Projenin simülas
 Lists the source and target languages of the project texts with the number of untranslated lines	Proje metinlerinin kaynak ve hedef dillerini çevrilmemiş satır sayısıyla listeler
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Yapı yönetimini listeler: sayfaların yönleri, tanımlı ve kullanılan tanımlayıcılar, çalışma alanları
 Lists the subprojects taken out of the project, or the project it was taken from	Projeden dışarı alınan alt projeleri veya alındığı projeyi listeler
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Yerleştirilebilen sembolleri, ekleme noktasına göre bağlantı noktalarıyla birlikte listeler
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Yerleştirme için sunulan sembolleri, ekleme noktasına göre bağlantı noktalarıyla birlikte listeler; kullanımdan kaldırılmış olanı yalnızca sorgu onun anahtarı veya adı olduğunda
 Lists the terminal strips with their number of terminals and length on the rail	Klemens şeritlerini klemens sayıları ve ray üzerindeki uzunluklarıyla birlikte listeler
 Lists the terminations chosen for wire ends and the kinds there are	Tel uçları için seçilen sonlandırmaları ve mevcut türleri listeler
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Antetleri (yerleşik ve projeye ait) öğeleriyle, projenin varsayılanını ve yer tutucuları listeler
@@ -808,6 +812,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Hem 
 Name in the list of templates	Şablon listesindeki ad
 Name of a revision or checkpoint of the project to compare with instead	Bunun yerine karşılaştırılacak, projenin bir revizyonunun veya kontrol noktasının adı
 Name of a scenario of the project to play	Oynatılacak proje senaryosunun adı
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Bir eklentinin tür için sunduğu şemanın adı (list_numbering_schemes içindeki offered); segments yerine projeye kopyalanır
 Name of the assembly	Montaj grubunun adı
 Name of the bar, e.g. L1 -Q1	Baranın adı, ör. L1 -Q1
 Name of the block	Bloğun adı
@@ -863,6 +868,7 @@ No air-termination rod {} on building {}	{1} binasında {0} paratoner çubuğu y
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	{} adlı yerleşik bir kontrol yok: ayar, bu adı taşıyan bir eklenti kontrolü için geçerlidir (list_checks)
 No built-in page type {}	Yerleşik sayfa tipi {} yok
 No bus system {}	{} bus sistemi yok
+No cable duct, routing path or door crossing {}	{} kablo kanalı, yönlendirme yolu veya kapı geçişi yok
 No checkpoint {}	Kontrol noktası yok: {}
 No comparison scheme {}	{} adlı karşılaştırma şeması yok
 No connection class {}	{} bağlantı sınıfı yok
@@ -886,6 +892,7 @@ No page template named {}	{} adlı sayfa şablonu yok
 No page type {}	Sayfa tipi {} yok
 No panel item with id {}	{} kimlikli pano öğesi yok
 No plot frame named {}	{} adlı çizim çerçevesi yok
+No plugin offers a numbering scheme {} for the kind {}	Hiçbir eklenti {} numaralandırma şemasını {} türü için sunmuyor
 No potential definition {}	{} potansiyel tanımı yok
 No project function definition {}	{} proje fonksiyon tanımı yok
 No reference drawing {}	{} referans çizimi yok

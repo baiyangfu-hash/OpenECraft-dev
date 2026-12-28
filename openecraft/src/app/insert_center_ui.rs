@@ -1,5 +1,7 @@
 use super::*;
 use crate::insert_center::Entry;
+use openecraft_core::macros::Macro;
+use openecraft_core::part_macros;
 use std::collections::BTreeMap;
 pub(crate) use openecraft_panes::app::insert_center_ui::*;
 
@@ -35,24 +37,8 @@ impl App {
             }
             Entry::Macro(n) => {
                 let Some(m) = self.macro_lib.get(n).cloned() else { return };
-                let values = Default::default();
-                let page = self.session.page;
-                match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values), Default::default())) {
-                    Err(e) => {
-                        self.notify_warning(ctx, e);
-                        return;
-                    }
-                    // The dialog asks, then inserts the macro like the macro list does.
-                    Ok(Done::Missing(missing)) => self.ask_macro_properties(m, missing),
-                    Ok(Done::Page(at)) => self.goto_page(at, 0),
-                    Ok(_) if self.place_on_mounting(ctx, &m, &values) => {}
-                    Ok(_) => {
-                        if let Err(e) = self.editor.start_macro(&self.session.prj, page, m, "", values, Default::default()) {
-                            self.notify_warning(ctx, e);
-                            return;
-                        }
-                        self.set_tool(Tool::Insert);
-                    }
+                if !self.arm_macro(ctx, m) {
+                    return;
                 }
             }
             Entry::Part(n) => {
@@ -79,7 +65,36 @@ impl App {
         self.insert_center.used(&e);
     }
 
+    /// Puts a macro into the project or gets its window ready to be placed; `false` when it cannot be.
+    fn arm_macro(&mut self, ctx: &egui::Context, m: Macro) -> bool {
+        let values = Default::default();
+        let page = self.session.page;
+        match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values), Default::default())) {
+            Err(e) => {
+                self.notify_warning(ctx, e);
+                return false;
+            }
+            // The dialog asks, then inserts the macro like the macro list does.
+            Ok(Done::Missing(missing)) => self.ask_macro_properties(m, missing),
+            Ok(Done::Page(at)) => self.goto_page(at, 0),
+            Ok(_) if self.place_on_mounting(ctx, &m, &values) => {}
+            Ok(_) => {
+                if let Err(e) = self.editor.start_macro(&self.session.prj, page, m, "", values, Default::default()) {
+                    self.notify_warning(ctx, e);
+                    return false;
+                }
+                self.set_tool(Tool::Insert);
+            }
+        }
+        true
+    }
+
     pub(super) fn arm_part(&mut self, ctx: &egui::Context, number: &str, key: Option<&str>) {
+        let own = if key.is_none() { part_macros::schematic(&self.session.prj, &self.parts_db, number) } else { None };
+        if let Some(m) = own {
+            self.arm_macro(ctx, m);
+            return;
+        }
         let Some(p) = parts::lookup(&self.session.prj, Some(&self.parts_db), number).cloned() else { return };
         // A cable starts with its definition line.
         if key.is_none() && p.group == "Cables" && p.tech_value("Cores").is_some() {
