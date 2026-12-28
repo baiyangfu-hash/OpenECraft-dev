@@ -428,11 +428,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "make_symbol_variant",
-        help: tr_const!("Makes a drawn variant (A to H) of a user symbol as a turned or mirrored copy of another one, with the same connection points; the drawing of a symbol without variants becomes variant A. A symbol is placed with it by its key, e.g. user:lamp?variant=B, and changed to it with set_symbol_inputs"),
+        help: tr_const!("Makes a drawn variant (A to H) of a user symbol as a turned or mirrored copy of another one, with the same connection points; the drawing of a symbol without variants becomes variant A. A symbol is placed with it by its key, e.g. user:lamp?variant=B, and changed to it with set_symbol_inputs. The variant image is drawn for the symbol in contact images, lying as a contact there, and is not placed"),
         params: &[
             param("symbol", Kind::Str, tr_const!("Symbol key")),
-            optional("variant", Kind::Str, tr_const!("Letter of the new variant (default: the next free one)")),
-            optional("from", Kind::Str, tr_const!("Letter of the variant to copy (default: the default variant)")),
+            optional("variant", Kind::Str, tr_const!("Letter of the new variant (default: the next free one), or image: the one for contact images")),
+            optional("from", Kind::Str, tr_const!("Letter of the variant to copy, or image (default: the default variant)")),
             ROTATION,
             MIRROR,
         ],
@@ -447,7 +447,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "remove_symbol_variant",
         help: tr_const!("Removes a drawn variant of a user symbol; the symbols placed with it are drawn with the default variant, their wires follow. The default variant stays"),
-        params: &[param("symbol", Kind::Str, tr_const!("Symbol key")), param("variant", Kind::Str, tr_const!("Letter of the variant"))],
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key")), param("variant", Kind::Str, tr_const!("Letter of the variant, or image"))],
         run: |c, a| c.edit(|p| remove_symbol_variant(p, a)),
     },
     CtxSpec {
@@ -1399,6 +1399,9 @@ fn func_name(f: Func) -> &'static str {
 }
 
 fn symbol_def(prj: &Project, key: &str) -> Result<SymbolRef, String> {
+    if let Some(why) = variants::not_placeable(prj, key) {
+        return Err(why);
+    }
     prj.symbol(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown symbol: {}", key)))
 }
 
@@ -2136,14 +2139,16 @@ fn define_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
 /// The variants of the user symbol `key`, for the answer of a command.
 fn variants_json(prj: &Project, key: &str) -> Value {
     let u = prj.symbols.iter().find(|u| u.key == key);
-    json!({ "symbol": key, "variants": u.map(variants::letters), "default": u.and_then(variants::default_letter) })
+    json!({ "symbol": key, "variants": u.map(variants::letters), "default": u.and_then(variants::default_letter), "contact_image": u.is_some_and(variants::has_contact_image) })
 }
 
 fn make_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let key = a.req("symbol");
     let letter = symbol_inputs::make_symbol_variant(prj, key, a.str("variant"), a.str("from"), rotation(a)?.unwrap_or_default(), a.flag("mirror"))?;
     let mut out = variants_json(prj, key);
-    out["key"] = inputs::with_values(key, &[(variants::INPUT.to_string(), letter.clone())].into()).into();
+    if letter != variants::CONTACT_IMAGE {
+        out["key"] = inputs::with_values(key, &[(variants::INPUT.to_string(), letter.clone())].into()).into();
+    }
     out["variant"] = letter.into();
     Ok(out)
 }

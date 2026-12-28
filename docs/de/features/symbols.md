@@ -84,6 +84,12 @@ beginnt; die platzierten Symbole behalten die, mit der sie gezeichnet sind. Befe
 auf das Symbol im Einfügezentrum zeigt seine Varianten, und ein Klick auf eine platziert das Symbol darin. Der Symboleditor zeigt
 das nächste Symbol in derselben Variante oder meldet, dass es sie nicht hat.
 
+Ein Symbol kann außerdem eine Variante für **Kontaktspiegel** haben (*Neue Variante › Kontaktspiegel*). Der Kontaktspiegel einer
+Spule oder einer anderen Hauptfunktion zeichnet den Kontakt damit statt mit dem üblichen Zeichen: liegend, wie sie gezeichnet
+ist, die Mitte zwischen ihren Anschlusspunkten in der Zeile, verkleinert, wo sie zu groß ist. Auch eine Hilfsfunktion, die kein Kontakt ist,
+übernimmt sie. Sie zählt nicht zu den acht, wird nie platziert, und ihre Texte entfallen: Die Bezeichnungen kommen vom Kontakt. Ein nicht
+platzierter Kontakt eines Artikels behält das übliche Zeichen. Befehle: `make_symbol_variant` und `remove_symbol_variant` mit `image` als Variante.
+
 Die Liste der Normen des Projekts entscheidet, wie die mitgelieferten Symbole gezeichnet
 werden (Befehl `set_standards`, mit `--kind symbol` auch nur für Symbole): mit `ch` vorn
 wird jede Klemme quadratisch gezeichnet, mit `nfpa` erhalten Spulen, Kontakte, Taster,

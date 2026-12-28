@@ -1378,6 +1378,7 @@ Delete stair	Treppe löschen	Supprimer l'escalier	Eliminar escalera
 Delete string	String löschen	Supprimer la chaîne	Eliminar string
 Delete template	Vorlage löschen	Supprimer le modèle	Borrar plantilla
 Delete terminal	Klemme löschen	Supprimer la borne	Eliminar borne
+Delete the contact image variant	Variante für Kontaktspiegel löschen	Supprimer la variante pour images de contacts	Eliminar la variante para imágenes de contactos
 Delete the group	Gruppe löschen	Supprimer le groupe	Eliminar el grupo
 Delete the group {}?	Gruppe {} löschen?	Supprimer le groupe {} ?	¿Eliminar el grupo {}?
 Delete the layer; its items move to the default layer	Ebene löschen; ihre Objekte kommen auf die Standardebene	Supprimer le calque ; ses éléments passent sur le calque par défaut	Eliminar la capa; sus elementos pasan a la capa predeterminada
@@ -1628,6 +1629,7 @@ Drawing as new page	Zeichnung als neue Seite	Dessin comme nouvelle page	Dibujo c
 Drawing the page	Die Seite wird gezeichnet	Dessin de la page	Dibujando la página
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Zeichnungen und Bilder (DXF, DWG, SVG, PNG, JPEG)	Dessins et images (DXF, DWG, SVG, PNG, JPEG)	Dibujos e imágenes (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Als Verbindungspunkt gezeichnet; die Zielführung bleibt	Dessinée comme un point de connexion ; le routage est conservé	Dibujada como punto de conexión; el encaminamiento se mantiene
+Drawn for the symbol in the contact image of its device, lying as the contacts there, and made smaller to fit; it is never placed	Wird für das Symbol im Kontaktspiegel seines Geräts gezeichnet, liegend wie die Kontakte dort und passend verkleinert; sie wird nie platziert	Dessinée pour le symbole dans l'image de contacts de son appareil, couchée comme les contacts, et réduite pour y tenir ; elle n'est jamais placée	Se dibuja para el símbolo en la imagen de contactos de su dispositivo, tumbada como los contactos y reducida para caber; nunca se coloca
 Drawn form	Gezeichnetes Formular	Formulaire dessiné	Formulario dibujado
 Drawn with	Gezeichnet mit	Dessiné avec	Dibujado con
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Zeichnet ausgewählte Platzierungen eines Symbols im ganzen Projekt in einem Rückgängig-Schritt mit einem anderen Symbol, ohne sie auf den Seiten zu markieren	Dessine les placements choisis d'un symbole dans tout le projet avec un autre symbole en une seule étape d'annulation, sans les sélectionner sur les pages	Dibuja las colocaciones elegidas de un símbolo en todo el proyecto con otro símbolo en un solo paso de deshacer, sin seleccionarlas en las páginas
@@ -5604,6 +5606,7 @@ The sums so far below the last row of a page that continues and above the first 
 The sun does not rise or set on this day	Die Sonne geht an diesem Tag nicht auf oder unter	Le soleil ne se lève ni ne se couche ce jour-là	El sol no sale ni se pone este día
 The sun is below the horizon	Die Sonne steht unter dem Horizont	Le soleil est sous l'horizon	El sol está bajo el horizonte
 The sun is seen from a seat	Von einem Sitzplatz aus ist die Sonne zu sehen	Le soleil est vu depuis une place	El sol se ve desde un puesto
+The symbol has no contact image variant; {} is shown	Das Symbol hat keine Variante für Kontaktspiegel; gezeigt wird {}	Le symbole n'a pas de variante pour images de contacts ; {} est affichée	El símbolo no tiene variante para imágenes de contactos; se muestra {}
 The symbol has no variant {}; {} is shown	Das Symbol hat keine Variante {}; gezeigt wird {}	Le symbole n'a pas de variante {} ; {} est affichée	El símbolo no tiene la variante {}; se muestra {}
 The symbol is no longer in the library	Das Symbol ist nicht mehr in der Bibliothek	Le symbole n'est plus dans la bibliothèque	El símbolo ya no está en la biblioteca
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Das System gibt nicht an, wo die Fenster liegen: Kopieren Sie die Seite über ihr Kontextmenü › In Projekt kopieren.	Le système n'indique pas où se trouvent les fenêtres : copiez la page par son menu contextuel › Copier dans le projet.	El sistema no indica dónde están las ventanas: copie la página con su menú contextual › Copiar al proyecto.

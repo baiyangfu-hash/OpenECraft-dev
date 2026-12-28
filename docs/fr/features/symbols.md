@@ -90,6 +90,12 @@ les symboles placés gardent celle avec laquelle ils sont dessinés. Commande : 
 le symbole dans le Centre d'insertion montre ses variantes, et un clic sur l'une d'elles place le symbole ainsi. L'éditeur de symboles
 montre le symbole suivant dans la même variante, ou signale qu'il ne l'a pas.
 
+Un symbole peut aussi avoir une variante pour les **images de contacts** (*Nouvelle variante › Image de contacts*). L'image de contacts
+d'une bobine ou d'une autre fonction principale dessine le contact avec elle à la place du signe habituel : couchée, telle qu'elle est
+dessinée, le milieu entre ses points de connexion sur la ligne, réduite là où elle est trop grande. Une fonction auxiliaire qui n'est pas un contact
+la prend aussi. Elle ne compte pas parmi les huit, n'est jamais placée, et ses textes sont omis : les désignations viennent du contact. Un contact
+non placé d'un article garde le signe habituel. Commandes : `make_symbol_variant` et `remove_symbol_variant` avec `image` comme variante.
+
 La liste des normes du projet décide de la façon dont les symboles livrés sont dessinés
 (commande `set_standards`, aussi pour les seuls symboles avec `--kind symbol`) : avec `ch`
 en tête, chaque borne est dessinée carrée ; avec `nfpa`, les bobines, contacts,

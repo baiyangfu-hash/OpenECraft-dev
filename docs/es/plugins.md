@@ -852,7 +852,8 @@ Las variantes dibujadas son la entrada de texto `variant` con las letras `A` a `
 tienen la condición `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una, `set_default_symbol_variant`
 (`symbol`, `variant`) hace de una la predeterminada, y los símbolos colocados conservan la suya;
-`user:lamp?variant=B` la coloca.
+`user:lamp?variant=B` la coloca. La variante `image` se dibuja para el símbolo en las imágenes de contactos y nunca se
+coloca (`contact_image` en las respuestas dice si existe).
 
 Un símbolo de usuario con `retired` (omitido cuando es false) ya no se ofrece: `retire_symbol_definition` (`symbol`,
 `retired`, por defecto true) lo establece, `list_symbols` lo omite salvo que `query` sea exactamente su clave o nombre y

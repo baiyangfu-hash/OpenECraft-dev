@@ -631,7 +631,7 @@ fn variants_are_made_shown_drawn_in_and_deleted() {
     let (ctx, mut app) = app_with_inputs();
     let u = app.session.prj.symbols[0].clone();
     let key = u.key.clone();
-    one_step(&mut app, "make_symbol_variant", |app| app.symbol_step(&ctx, Step::MakeVariant { key: key.clone(), from: None, rot: 1, mirror: false }));
+    one_step(&mut app, "make_symbol_variant", |app| app.symbol_step(&ctx, Step::MakeVariant { key: key.clone(), letter: None, from: None, rot: 1, mirror: false }));
     assert_eq!(app.symed.preview.get(variants::INPUT).map(String::as_str), Some("B"), "the new one is shown");
     for width in [700.0, 1400.0] {
         let writes = app.session.prj.writes();
@@ -658,7 +658,7 @@ fn another_symbol_is_shown_in_the_same_variant_or_says_that_it_has_none() {
     use openecraft_panes::app::symbol_editor::missing_variant;
     let (ctx, mut app) = app_with_inputs();
     let one = app.session.prj.symbols[0].key.clone();
-    let make = |app: &mut App, key: &str| app.symbol_step(&ctx, Step::MakeVariant { key: key.into(), from: None, rot: 1, mirror: false });
+    let make = |app: &mut App, key: &str| app.symbol_step(&ctx, Step::MakeVariant { key: key.into(), letter: None, from: None, rot: 1, mirror: false });
     make(&mut app, &one);
     let mut two = app.session.prj.symbols[0].clone();
     two.key = "user:two".into();
@@ -693,8 +693,24 @@ fn tab_places_the_next_variant_and_is_left_to_the_widgets_without_one() {
     let placed = app.session.prj.symbol(&key).unwrap().key;
     app.editor.set_tool(crate::editor::Tool::Place(placed));
     assert_eq!(press(&mut app), 1, "a symbol with one drawing leaves the key alone");
-    app.symbol_step(&ctx, Step::MakeVariant { key: key.clone(), from: None, rot: 1, mirror: false });
+    app.symbol_step(&ctx, Step::MakeVariant { key: key.clone(), letter: None, from: None, rot: 1, mirror: false });
     assert_eq!(press(&mut app), 0);
     let crate::editor::Tool::Place(now) = app.editor.tool else { panic!("the tool stays") };
     assert_eq!(now, format!("{key}?variant=B"));
+}
+
+#[test]
+fn the_contact_image_variant_is_made_shown_and_deleted() {
+    use openecraft_core::symlib::variants;
+    let (ctx, mut app) = app_with_inputs();
+    let u = app.session.prj.symbols[0].clone();
+    let key = u.key.clone();
+    one_step(&mut app, "make_symbol_variant", |app| app.symbol_step(&ctx, Step::MakeVariant { key: key.clone(), letter: Some("image".into()), from: None, rot: 1, mirror: false }));
+    assert_eq!(app.symed.preview[variants::INPUT], variants::CONTACT_IMAGE, "the new one is shown");
+    for _ in 0..3 {
+        ctx.run_ui(screen(700.0, 900.0), |ui| pane(&mut app, ui)).drop_without_applying_deltas();
+    }
+    assert!(app.symed.props.max.x <= 700.5, "{:?}", app.symed.props);
+    one_step(&mut app, "remove_symbol_variant", |app| app.symbol_step(&ctx, Step::RemoveVariant { key: key.clone(), letter: "image".into() }));
+    assert_eq!((app.session.prj.symbols[0] == u, app.symed.preview.contains_key(variants::INPUT)), (true, false));
 }
