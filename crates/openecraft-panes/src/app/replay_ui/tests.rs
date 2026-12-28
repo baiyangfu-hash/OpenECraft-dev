@@ -180,9 +180,9 @@ fn a_row_that_cannot_take_the_journals_value_shows_why_and_the_whole_value() {
 }
 
 #[test]
-fn later_says_the_conflicts_wait_only_while_the_project_stays_open() {
-    // The first fold writes the replayed project and drops the journal's segments: the undecided conflicts live in memory.
-    assert!(LATER.contains("while the project stays open"), "{LATER}");
+fn later_says_the_conflicts_wait_until_they_are_decided() {
+    // They are in a file of the folder, which outlasts the segments the first fold drops.
+    assert!(LATER.contains("until they are decided"), "{LATER}");
 }
 
 #[test]

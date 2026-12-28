@@ -1814,6 +1814,7 @@ fn a_guest_hears_why_its_step_was_left_out_and_the_host_keeps_it_with_its_name()
     serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "From the second" && !s[1].dirty());
     released_in_the_files(&manifest);
     first.fold_now();
+    first.settle_foreign();
     serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].locked && s[1].prj.pages[0].locked);
     assert_eq!((first.prj.pages[0].name.as_str(), second.prj.pages[0].name.as_str()), (before.as_str(), before.as_str()));
     let waiting = first.replay_conflicts()[0].step.as_ref().unwrap();

@@ -1130,7 +1130,7 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   Which steps may still go in: changes made again on files another program changed (a fold that kept foreign files, a
   replay on open or at a takeover, a merge of git) are judged step by step by the project as it is then
   (`store::redo`): released pages (`model::released::changed`), protection, sections held by branches, rights, and for
-  the step of a program the sign-off rules. A step that may not go in is left out whole, and so is one that builds on
+  the step of a program the sign-off rules (`signoff::gate`, given to the store, which lies below). A step that may not go in is left out whole, and so is one that builds on
   it. That of a person becomes a conflict with its reason (`engine::replay::LeftOut`), that of a program is refused and
   named. A guest whose confirmed step is left out hears it with the answer that makes it read the files again
   (`Answer::Gap`, `left_out`; a program before it reads the answer without the field). The conflicts not decided are

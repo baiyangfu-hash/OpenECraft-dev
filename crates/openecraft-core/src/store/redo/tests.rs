@@ -3,7 +3,7 @@ use crate::engine::{ClientId, Txn};
 use crate::history::History;
 use crate::sample::demo_project;
 
-const ALL: &Rights = &|_, _, _| None;
+const ALL: &Gate = &|before, after, line| crate::signoff::gate(before, after, line, &|_, _, _| None);
 
 /// A session with steps on `before`.
 struct Made {
@@ -151,7 +151,7 @@ fn what_the_rights_do_not_allow_is_left_out() {
     made.rename(Origin::Editor, 0, "Ours");
     let mut files = made.before.clone();
     files.pages[1].description = "Theirs".into();
-    let no: &Rights = &|_, _, command| (command == "rename_page" || command.is_empty()).then(|| "No right".to_string());
+    let no: &Gate = &|before, after, line| crate::signoff::gate(before, after, line, &|_, _, command| (command == "rename_page" || command.is_empty()).then(|| "No right".to_string()));
     let (next, report, _) = redo(&files, &made.before, &made.now, 7, made.history.log().entries(), no);
     assert!(next.pages[0] == files.pages[0]);
     assert_eq!(reasons(&report), [("rename_page", "No right")]);

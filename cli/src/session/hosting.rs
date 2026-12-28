@@ -428,7 +428,7 @@ impl Session {
         let seq = self.hosting.as_ref().map_or(0, |h| h.journal.seq());
         let (mut found, mut left, mut told) = (0, Vec::new(), Vec::new());
         if let (Some(h), Some(prj), Some((before, now))) = (&mut self.history, &mut self.project, mine) {
-            let (next, report, out) = redo::redo(prj, &before, &now, seq, &steps, &|a, b, _| self.plugins.rights().refused(a, b));
+            let (next, report, out) = redo::redo(prj, &before, &now, seq, &steps, &|before, after, line| super::gate(self.plugins.rights(), before, after, line));
             let changed = report.changed();
             found = report.conflicts.iter().filter(|c| c.step.is_none()).count();
             left = redo::notes(&report.conflicts.iter().filter(|c| c.step.is_some()).cloned().collect::<Vec<_>>(), &out.refused);

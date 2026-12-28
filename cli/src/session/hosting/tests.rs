@@ -1150,8 +1150,8 @@ fn changes_that_cannot_be_a_step_are_told_when_they_are_left_out() {
     rename_in_run(&mut s, "Ours").unwrap();
     // A number no file can hold, there without a step.
     s.project.as_mut().unwrap().pages[1].symbols[0].pos.x = f32::INFINITY;
-    released_in_the_files(&file, 0);
-    s.fold_now().ok();
+    let before = s.saved.clone();
+    s.read_foreign(1, before.as_ref()).unwrap();
     let warnings = s.take_warnings();
     assert!(warnings.iter().any(|w| w.contains("could not be made again")), "{warnings:?}");
     assert!(s.project().unwrap().pages[1].symbols[0].pos.x.is_finite());

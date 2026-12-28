@@ -833,7 +833,7 @@ fn replay_journal(fs: &Fs, file_name: Option<&str>, prj: &mut Project) -> Option
     let foreign = changed_elsewhere(fs, manifest);
     prj.normalize();
     if foreign {
-        pending.judge(prj, &|_, _, _| None);
+        pending.judge(prj, &|before, after, line| gate(&Default::default(), before, after, line));
     }
     let base = prj.clone();
     let replayed = pending.replay(prj, foreign);
@@ -851,6 +851,11 @@ fn changed_elsewhere(fs: &Fs, manifest: &std::path::Path) -> bool {
 /// Why `rights` do not allow the step from `before` to `after`, made by `command`.
 fn rights_refuse(rights: &openecraft_core::collab::Rights, before: &Project, after: &Project, command: &str) -> Option<String> {
     openecraft_api::builtin::right(command).and_then(|r| rights.function(r).err()).or_else(|| rights.refused(before, after))
+}
+
+/// Why the step of `line`, made again on files another program changed, may not go in for a user with `rights`.
+fn gate(rights: &openecraft_core::collab::Rights, before: &Project, after: &mut Project, line: &openecraft_core::engine::journal::Line) -> Option<String> {
+    openecraft_core::signoff::gate(before, after, line, &|before, after, command| rights_refuse(rights, before, after, command))
 }
 
 impl Session {

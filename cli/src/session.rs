@@ -1493,7 +1493,7 @@ impl Session {
         let mut left = redo::Left::default();
         if let (Some(mut pending), Some(h), Some(prj)) = (pending, &mut self.history, &mut self.project) {
             if changed_elsewhere(&path) {
-                pending.judge(prj, &|before, after, _| self.plugins.rights().refused(before, after));
+                pending.judge(prj, &|before, after, line| gate(self.plugins.rights(), before, after, line));
             }
             left = pending.take_left();
             let report = pending.replay_over(&mut prj.clone());
@@ -2215,7 +2215,7 @@ fn replay_journal(manifest: &Path, prj: &mut Project) -> Option<(Option<Project>
     let foreign = changed_elsewhere(manifest);
     prj.normalize();
     if foreign {
-        pending.judge(prj, &|_, _, _| None);
+        pending.judge(prj, &|before, after, line| gate(&Rights::default(), before, after, line));
     }
     let base = prj.clone();
     let replayed = pending.replay(prj, foreign);
@@ -2223,6 +2223,11 @@ fn replay_journal(manifest: &Path, prj: &mut Project) -> Option<(Option<Project>
         log::warn!("the operation journal of {} creates objects under ids the files have for others or elsewhere: {:?}", dir.display(), replayed.report.other);
     }
     Some((replayed.report.changed().then_some(base), replayed))
+}
+
+/// Why the step of `line`, made again on files another program changed, may not go in for a user with `rights`.
+fn gate(rights: &Rights, before: &Project, after: &mut Project, line: &engine::journal::Line) -> Option<String> {
+    openecraft_core::signoff::gate(before, after, line, &|before, after, _| rights.refused(before, after))
 }
 
 /// Whether another program changed files of the folder of `manifest` since the last fold, or that is not known.

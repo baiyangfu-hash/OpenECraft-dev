@@ -794,7 +794,7 @@ impl Session {
         let mut lines: Vec<Line> = lines.into_values().filter(|l| l.command != replay::UNDECIDED).chain(own).collect();
         let mut out = redo::Left::default();
         if super::changed_elsewhere(&openecraft_core::fsys::native(), manifest) {
-            out = redo::judged(&project, &mut lines, &|a, b, command| super::rights_refuse(&self.rights, a, b, command));
+            out = redo::judged(&project, &mut lines, &|before, after, line| super::gate(&self.rights, before, after, line));
         }
         for line in &lines {
             engine_replay::replay(&mut project, line, &mut engine_replay::Report::default());
@@ -864,7 +864,7 @@ impl Session {
         };
         let changed = self.stored_at.as_deref().is_some_and(|manifest| super::changed_elsewhere(&openecraft_core::fsys::native(), manifest));
         if changed {
-            pending.judge(&self.prj.project, &|a, b, command| super::rights_refuse(&self.rights, a, b, command));
+            pending.judge(&self.prj.project, &|before, after, line| super::gate(&self.rights, before, after, line));
         }
         let left = pending.take_left();
         let report = self.replay_pending(&pending);
@@ -1260,7 +1260,7 @@ impl Session {
 
     /// The changes made here since `base` made again on `files`, those of the steps that may go in now ([`redo::redo`]).
     pub(super) fn redo_on(&self, files: &Project, base: &Project, seq: u64) -> (Project, engine_replay::Report, redo::Left) {
-        redo::redo(files, base, self.history.committed(), seq, self.history.log().entries(), &|a, b, command| super::rights_refuse(&self.rights, a, b, command))
+        redo::redo(files, base, self.history.committed(), seq, self.history.log().entries(), &|before, after, line| super::gate(&self.rights, before, after, line))
     }
 
     /// [`Session::read_foreign`] of a split project after a merge of git: a Save writes the changes made here.

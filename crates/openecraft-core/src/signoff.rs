@@ -437,6 +437,19 @@ pub fn settle_file(before: &Project, after: &mut Project, program: &str, date: &
     settle(before, after, &mut ops, &Maker { name: program, date, ..Maker::default() }, Way::Step)
 }
 
+/// The gate for a step made again on files another program changed ([`crate::store::redo`]), from `before` to `after`: the
+/// sections held by branches, the `rights` of the user (why they refuse the change of a command) and, for the step of a
+/// program, the sign-off rules, whose record is written to `after`.
+pub fn gate(before: &Project, after: &mut Project, line: &crate::engine::journal::Line, rights: &dyn Fn(&Project, &Project, &str) -> Option<String>) -> Option<String> {
+    let stop = crate::collab::held::refused(before, after, &line.command).or_else(|| rights(before, after, &line.command));
+    if stop.is_some() || line.front_end == Origin::Editor {
+        return stop;
+    }
+    let mut ops: Vec<Op> = crate::engine::diff(before, after).into_iter().map(Op::Typed).collect();
+    let date = line.time.get(..10).unwrap_or_default();
+    settle(before, after, &mut ops, &Maker { origin: line.front_end, date, ..Maker::default() }, Way::Step).err()
+}
+
 /// Whether the setting `key`, by its full name or its last part, is one a person sets alone: the name they sign with.
 pub fn persons_setting(key: &str) -> bool {
     crate::settings::def(key).is_some_and(|d| d.key == crate::settings::IDENTITY)

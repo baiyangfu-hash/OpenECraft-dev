@@ -10,11 +10,11 @@ use crate::engine::{self, log, meet, Op, Origin, PropRef, TypedOp, Value};
 use crate::model::protection::{self, SET_PROTECTION};
 use crate::model::{released, Project};
 use super::local::LeftOutStep;
-use crate::signoff::{self, Maker, Way};
 use openecraft_i18n::{tr, tr_fmt};
 
-/// Why the rights of the user do not allow a step, from the project before it, the one after it and its command.
-pub type Rights<'a> = dyn Fn(&Project, &Project, &str) -> Option<String> + 'a;
+/// Why a step may not go in beside what is released or protected, from the project before it, the one after it and its
+/// line: `signoff::gate`, which lies above the store. It may change the project after the step by what it records.
+pub type Gate<'a> = dyn Fn(&Project, &mut Project, &Line) -> Option<String> + 'a;
 
 /// What [`judged`] took out of the lines.
 #[derive(Debug, Default, PartialEq)]
@@ -48,9 +48,8 @@ fn unlocks(line: &Line, id: u64) -> bool {
     line.ops.iter().any(|op| matches!(op, LineOp::Typed(TypedOp::SetProp { object, prop: PropRef::PageLocked, before: Value::Flag(true), .. }) if *object == id))
 }
 
-/// Why the step of `line` from `before` to `after` may not go in. What the sign-off rules record of a program's step is
-/// written to `after`.
-fn refused(before: &Project, after: &mut Project, line: &Line, rights: &Rights) -> Option<String> {
+/// Why the step of `line` from `before` to `after` may not go in.
+fn refused(before: &Project, after: &mut Project, line: &Line, gate: &Gate) -> Option<String> {
     let taken_back = |now: &crate::model::Page| !now.locked && unlocks(line, now.id);
     let names = released::changed(before, after, |now| !now.is_some_and(taken_back));
     if !names.is_empty() {
@@ -58,18 +57,12 @@ fn refused(before: &Project, after: &mut Project, line: &Line, rights: &Rights) 
     }
     // As the undo of the history is judged: it may bring a protection back.
     let command = if matches!(line.command.as_str(), "undo" | "redo") { SET_PROTECTION } else { line.command.as_str() };
-    let stop = protection::refused(before, after, command).or_else(|| crate::collab::held::refused(before, after, &line.command)).or_else(|| rights(before, after, &line.command));
-    if stop.is_some() || by_person(line) {
-        return stop;
-    }
-    let mut ops: Vec<Op> = engine::diff(before, after).into_iter().map(Op::Typed).collect();
-    let date = line.time.get(..10).unwrap_or_default();
-    signoff::settle(before, after, &mut ops, &Maker { origin: line.front_end, date, ..Maker::default() }, Way::Step).err()
+    protection::refused(before, after, command).or_else(|| gate(before, after, line))
 }
 
 /// Leaves only those `lines` that may be made on `p`, one after the other. What a step that stays has to change beside
 /// its ops now (an acceptance that no longer holds) is added to it.
-pub fn judged(p: &Project, lines: &mut Vec<Line>, rights: &Rights) -> Left {
+pub fn judged(p: &Project, lines: &mut Vec<Line>, gate: &Gate) -> Left {
     let mut left = Left::default();
     let mut now = p.clone();
     let mut out: Vec<TypedOp> = Vec::new();
@@ -81,7 +74,7 @@ pub fn judged(p: &Project, lines: &mut Vec<Line>, rights: &Rights) -> Left {
             Some(tr("It builds on a change that was left out").to_string())
         } else if report.changed() {
             let made = next.clone();
-            let reason = refused(&now, &mut next, line, rights);
+            let reason = refused(&now, &mut next, line, gate);
             if reason.is_none() {
                 line.ops.extend(engine::diff(&made, &next).into_iter().map(LineOp::Typed));
             }
@@ -182,20 +175,20 @@ fn counted_out(ops: Vec<TypedOp>) -> Vec<TypedOp> {
 /// [`super::replay::redo`] of what may still go in: `log` is the log of the session, whose last steps made `now` of
 /// `before`. Gives the project, what the replay did with the steps of persons left out among its conflicts, and the
 /// steps of programs refused with what guests are told.
-pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[log::Entry], rights: &Rights) -> (Project, Report, Left) {
+pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[log::Entry], gate: &Gate) -> (Project, Report, Left) {
     let whole = super::replay::redo(files, before, now, seq);
     let program = log.iter().rev().take(STEPS).map(|e| line_of(e, seq)).find(|l| !by_person(l));
     // Judged at once first: nearly always all of it may go in.
     let all = Line { ops: engine::diff(files, &whole.0).into_iter().map(LineOp::Typed).collect(), ..program.clone().unwrap_or_else(|| Line::at(seq, 0, "", &engine::Txn::new(engine::ClientId(0), Origin::Editor, "", 0, Vec::new()), 0)) };
     let mut after = whole.0.clone();
     let named = Line { command: String::new(), ..all.clone() };
-    if !whole.1.changed() || (refused(files, &mut after, &named, rights).is_none() && same_acceptances(&after, &whole.0)) {
+    if !whole.1.changed() || (refused(files, &mut after, &named, gate).is_none() && same_acceptances(&after, &whole.0)) {
         return (whole.0, whole.1, Left::default());
     }
     // One step that cannot be told apart counts as a program's when one of the steps is.
     let mut lines = steps(log, before, now, seq).unwrap_or_else(|| vec![Line { ops: counted_out(engine::diff(before, now)).into_iter().map(LineOp::Typed).collect(), ..all }]);
     let mut next = super::replay::carried_on(files, now);
-    let mut left = judged(&next, &mut lines, rights);
+    let mut left = judged(&next, &mut lines, gate);
     let taken = super::replay::taken(files, &lines, seq);
     let mut report = Report::default();
     for line in &lines {

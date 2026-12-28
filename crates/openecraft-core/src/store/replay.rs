@@ -165,8 +165,8 @@ impl Pending {
 
     /// Leaves only the lines a replay over `prj`, the project of files another program changed, may make now
     /// ([`redo::judged`]).
-    pub fn judge(&mut self, prj: &Project, rights: &redo::Rights) {
-        let left = redo::judged(prj, &mut self.lines, rights);
+    pub fn judge(&mut self, prj: &Project, gate: &redo::Gate) {
+        let left = redo::judged(prj, &mut self.lines, gate);
         self.left.conflicts.extend(left.conflicts);
         self.left.refused.extend(left.refused);
     }

@@ -7637,14 +7637,15 @@ fn the_step_of_an_agent_on_a_page_released_meanwhile_is_refused_and_named() {
 
 #[test]
 fn a_redo_does_not_change_a_page_released_elsewhere_since() {
-    let (_dir, manifest) = project_folder("released-redo");
-    let mut s = open_folder_timed(&manifest);
-    let clock = test_clock(&mut s);
+    let mut s = Session::new(demo_project(), None);
     let before = s.prj.pages[0].name.clone();
     rename_page(&mut s, 0, "Ours");
     s.undo();
-    released_elsewhere(&manifest, 0);
-    frame(&mut s, &clock, 2_000);
+    s.sync(|p| {
+        let mut p = p.clone();
+        p.pages[0].locked = true;
+        p
+    });
     assert!(s.prj.pages[0].locked && s.history.can_redo());
     s.redo();
     assert_eq!(s.prj.pages[0].name, before);
@@ -7688,6 +7689,7 @@ fn a_split_project_leaves_a_page_released_by_a_merge_or_a_switch_as_it_is() {
         }
         drop(hold);
         s.serve_clients(true);
+        assert_eq!(s.take_switched(), switch);
         assert_eq!((s.prj.pages[0].name.as_str(), s.prj.pages[0].locked, s.prj.pages[1].name.as_str()), (before.as_str(), true, "Free"), "switch: {switch}");
         assert!(rows(&s).len() == 1 && rows(&s)[0].held.is_some());
         let _ = std::fs::remove_dir_all(&dir);
