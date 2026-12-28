@@ -2396,6 +2396,10 @@ impl Session {
             // Nothing to fold; its first folder may be being written.
             return;
         }
+        if self.taking.is_some() {
+            // Nothing is folded before the folder is taken over: the copy stored has the steps ([`Session::needs_copy`]).
+            return;
+        }
         if !self.in_journal() {
             if self.runner.is_none() || self.fold_retry.is_none() {
                 self.fold_committed();

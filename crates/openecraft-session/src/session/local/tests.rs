@@ -2142,7 +2142,8 @@ fn a_takeover_beside_the_window_that_fails_is_tried_again_later() {
 }
 
 /// A Save as asked for during the takeover: what waits for the folds on the window's thread ends the takeover too, whose job is
-/// over or not, and a Save that waited for the old host is made.
+/// over or not, and a Save that waited for the old host is made. Storing the state of the app waits for neither: its copy has
+/// the steps.
 #[test]
 fn a_save_as_during_a_takeover_holds_up_nobody_who_waits_for_the_folds() {
     type Wait = fn(&mut Session);
@@ -2166,7 +2167,9 @@ fn a_save_as_during_a_takeover_holds_up_nobody_who_waits_for_the_folds() {
                 }))
             };
             wait(&mut second);
-            assert!(second.taking.is_none() && second.save_as_due.is_none(), "{name}");
+            let waited = name != "keep";
+            assert_eq!((second.taking.is_none(), second.save_as_due.is_none()), (waited, waited), "{name}");
+            assert!(waited || second.needs_copy() && second.prj.pages[0].name == "Kept" && second.follows_host());
             taking.into_iter().for_each(|job| job.join().unwrap());
             serve_until(&mut [&mut second], |s| {
                 s[0].flush_store();
