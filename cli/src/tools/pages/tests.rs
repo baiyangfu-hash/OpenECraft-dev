@@ -1,5 +1,7 @@
 use super::*;
 use crate::testing::*;
+use openecraft_core::model::compare::Stored;
+use openecraft_core::model::revision::{Revision, Snapshot};
 
 #[test]
 fn pages_are_added_renamed_and_deleted() {
@@ -338,6 +340,9 @@ fn symbols_of_a_drawing_are_known_after_the_project_is_opened_again() {
         // The same project as version 0.1.7 left it: with keys without the prefix of user symbols (#2156).
         old.symbols.iter_mut().for_each(|u| u.key = "dxf_motor".into());
         old.pages.iter_mut().flat_map(|p| &mut p.symbols).for_each(|s| s.sym = "dxf_motor".into());
+        // With a release that keeps its project.
+        let then = std::sync::Arc::new(old.clone());
+        old.revisions.push(Revision { name: "A".into(), pages: Snapshot(std::sync::Arc::new(then.pages.clone())), project: Stored(then), ..Default::default() });
         let file = file.with_file_name("old").join(file.file_name().unwrap());
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         if openecraft_core::store::layout::is_manifest(&file) {
@@ -358,5 +363,10 @@ fn symbols_of_a_drawing_are_known_after_the_project_is_opened_again() {
         run(&mut s, "save_project", json!({})).unwrap();
         drop(s);
         assert_eq!(motors(&file), known, "{}", file.display());
+        let mut s = session();
+        run(&mut s, "open_project", json!({ "path": file.to_str().unwrap() })).unwrap();
+        let release = &s.project().unwrap().revisions[0];
+        assert!(*release.pages.0 == release.project.0.pages, "{}", file.display());
+        assert!(release.pages.0.iter().flat_map(|p| &p.symbols).all(|s| release.project.0.symbol(&s.sym).is_some()));
     }
 }

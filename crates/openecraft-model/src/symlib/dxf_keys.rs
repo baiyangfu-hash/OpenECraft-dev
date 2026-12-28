@@ -6,9 +6,10 @@ use super::inputs::placed_as;
 use super::{library_key, PREFIX};
 use crate::model::macros::Macro;
 use crate::model::ops::Clip;
+use crate::model::options::Item;
 use crate::model::standards::GENERAL;
 use crate::model::symlib::{SymbolList, UserSymbol};
-use crate::model::{Page, Project, SymbolInst};
+use crate::model::{Page, PageList, Project, SymbolInst};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -62,6 +63,13 @@ impl Keys {
     fn fix_page(&self, pg: &mut Page) {
         let off = pg.switched_off.iter_mut().flat_map(|x| x.item.symbols_mut());
         pg.symbols.iter_mut().chain(off).for_each(|s| self.fix(&mut s.sym));
+    }
+
+    /// The pages of a revision; a list without such a symbol stays shared.
+    fn fix_pages(&self, pages: &mut Arc<PageList>) {
+        if pages.iter().any(|pg| self.on_page(pg)) {
+            Arc::make_mut(pages).iter_mut().filter(|pg| self.on_page(pg)).for_each(|pg| self.fix_page(pg));
+        }
     }
 
     fn fix_clip(&self, clip: &mut Clip) {
@@ -121,16 +129,25 @@ impl Project {
     /// inactive options, revisions, page templates and macros, for parts, function definitions, property arrangements
     /// and pins. A pure function of the project; one without such symbols stays as it is.
     pub fn repair_dxf_keys(&mut self) {
-        let imported = |p: &Project| lists(p).flat_map(|l| l.iter()).any(|u| u.key.starts_with(OLD) || u.key.strip_prefix(PREFIX).is_some_and(|k| k.starts_with(NEW)));
-        // A revision keeps its project with the symbols of its own.
-        for r in self.revisions.iter_mut().filter(|r| imported(&r.project.0)) {
-            Arc::make_mut(&mut r.project.0).repair_dxf_keys();
+        self.renew_dxf_keys();
+    }
+
+    /// [`Project::repair_dxf_keys`]; the keys it gave, none for a project without such symbols.
+    fn renew_dxf_keys(&mut self) -> Option<Keys> {
+        let old = |p: &Project| lists(p).flat_map(|l| l.iter()).any(|u| u.key.starts_with(OLD));
+        // A revision keeps its project with the symbols of its own, which this one may not have any more: its pages follow
+        // that project. A repaired one stays shared, so that a save does not take its snapshot again.
+        for r in self.revisions.iter_mut().filter(|r| old(&r.project.0)) {
+            if let Some(keys) = Arc::make_mut(&mut r.project.0).renew_dxf_keys() {
+                keys.fix_pages(&mut r.pages.0);
+            }
         }
-        for b in self.baselines.iter_mut().filter(|b| imported(&b.project.0)) {
-            Arc::make_mut(&mut b.project.0).repair_dxf_keys();
+        for b in self.baselines.iter_mut().filter(|b| old(&b.project.0)) {
+            Arc::make_mut(&mut b.project.0).renew_dxf_keys();
         }
-        if !imported(self) {
-            return;
+        let held = |u: &UserSymbol| u.key.strip_prefix(PREFIX).is_some_and(|k| k.starts_with(NEW));
+        if !old(self) && !lists(self).flat_map(|l| l.iter()).any(held) {
+            return None;
         }
         let old: BTreeSet<String> = lists(self).flat_map(|l| l.iter()).map(|u| u.key.clone()).filter(|k| k.starts_with(OLD)).collect();
         let renamed: BTreeMap<String, String> = old.into_iter().filter_map(|old| renewed(&old).map(|base| (rename(self, &old, &base), old))).map(|(new, old)| (old, new)).collect();
@@ -138,12 +155,13 @@ impl Project {
         let keys = Keys { renamed, held };
 
         self.whole_pages_mut_if(|pg| keys.on_page(pg)).for_each(|pg| keys.fix_page(pg));
-        for parked in self.model_options.switched_off_pages.iter_mut().chain(&mut self.model_options.lost) {
-            parked.item.symbols_mut().iter_mut().for_each(|s| keys.fix(&mut s.sym));
+        for parked in &mut self.model_options.lost {
+            match &mut parked.item {
+                Item::Page(pg) => keys.fix_page(pg),
+                item => item.symbols_mut().iter_mut().for_each(|s| keys.fix(&mut s.sym)),
+            }
         }
-        for r in self.revisions.iter_mut().filter(|r| r.pages.0.iter().any(|pg| keys.on_page(pg))) {
-            Arc::make_mut(&mut r.pages.0).iter_mut().filter(|pg| keys.on_page(pg)).for_each(|pg| keys.fix_page(pg));
-        }
+        self.revisions.iter_mut().for_each(|r| keys.fix_pages(&mut r.pages.0));
         let libraries = &mut self.standards.libraries;
         for list in std::iter::once(&mut self.symbols).chain(libraries.values_mut().map(|l| &mut l.symbol)) {
             if list.iter().any(|u| keys.of(&u.based_on).is_some()) {
@@ -166,6 +184,7 @@ impl Project {
                 move_key(pins, old, new);
             }
         }
+        Some(keys)
     }
 }
 

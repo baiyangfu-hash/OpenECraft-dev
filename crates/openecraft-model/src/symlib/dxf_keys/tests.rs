@@ -126,3 +126,28 @@ fn a_project_without_such_symbols_stays_as_it_is() {
     prj.repair_dxf_keys();
     assert!(prj == before && prj.symbols.same_snapshot(&before.symbols));
 }
+
+/// A release keeps the project of its day: its pages name the symbol as that project does, also when the project
+/// has another one of that key now or none.
+#[test]
+fn the_pages_of_a_release_follow_the_project_it_keeps() {
+    let release = || {
+        let then = old();
+        Revision { name: "A".into(), pages: Snapshot(Arc::new(then.pages.clone())), project: Stored(Arc::new(then)), ..Default::default() }
+    };
+    let mut without = Project::default();
+    without.revisions.push(release());
+    let mut other = old();
+    other.symbols.push(symbol("user:dxf:demo", "Another"));
+    other.revisions.push(release());
+    for mut prj in [without, other] {
+        prj.repair_dxf_keys();
+        let r = &prj.revisions[0];
+        assert_eq!(r.pages.0[0].symbols[0].sym, "user:dxf:demo");
+        assert!(*r.pages.0 == r.project.0.pages);
+        // Repaired once: the next open leaves it shared.
+        let (pages, project) = (r.pages.0.clone(), r.project.0.clone());
+        prj.repair_dxf_keys();
+        assert!(Arc::ptr_eq(&pages, &prj.revisions[0].pages.0) && Arc::ptr_eq(&project, &prj.revisions[0].project.0));
+    }
+}
