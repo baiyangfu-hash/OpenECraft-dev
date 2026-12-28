@@ -1548,14 +1548,33 @@ it runs at once on the calling thread; the command line and the servers do not u
   open (a value being typed, a drag) ends it the same way before the job starts: the files get what the window shows, and
   what the user goes on with is the next step.
 - **Files another program changed** in a project folder are read by a job (`session/reading.rs`), which also makes the changes
-  made here on them again (`replay::redo_since`), first those up to each fold since, which wrote all files but the ones it kept,
-  then those since. Nothing is written into the folder until the result is in place, as the read makes
+  made here on them again (`replay::redo`, the table below). Nothing is written into the folder until the result is in place, as the read makes
   the files known to the program: a fold in between would write over them. The window puts the result in place with no edit
   open. After steps made meanwhile a further job makes the changes again on the files read, three times at most, then the
   window does. Where both changed one value the files keep theirs and the conflict is listed. A Save that met such files
   goes on by itself afterwards, also when only the comparison of the whole project found them, and a fold a guest asked for
   is answered after it. After a panic of the
   job nothing is folded until the files are read. A host that lost the lease of a share meanwhile leaves them to the new one.
+
+  Each file is compared with what this program last wrote into it (`Foreign::held`, `replay::as_written`): the project at the
+  last fold that wrote the file, not at one that kept it; the project as read where none did. For each value and object:
+
+  | In the files | Here, since it was last written | Result |
+  | --- | --- | --- |
+  | As last written | Not changed | Stays |
+  | As last written | Changed, deleted or taken back | As here |
+  | Changed or deleted by others, also to an older value of ours | Not changed | As in the files |
+  | Changed by others | Changed to the same | That |
+  | Changed or deleted by others | Changed otherwise | As in the files, a conflict |
+  | Changed by others | Deleted | Stays as in the files, a conflict |
+  | Another object under the ID | New | As in the files, a conflict |
+  | The page is gone | Object moved to it | Stays on the page the files have it on, a conflict |
+  | On the page it came from, a file the fold kept | Moved to a page the fold wrote | On the new page; on the old one, a conflict, where others changed it |
+
+  The data of a field in several files (`data/cables/…`, the parts) counts as one: where a fold kept one of them, all of
+  them count as before that fold. A value of ours others put back in another file of the field is then made again, and a
+  change of a value that such a fold wrote is a conflict.
+
 - **Save of a guest** (`Session::save_beside` of a session that follows a host) writes no file: it asks the host to fold,
   after the steps sent to it before (`Guest::fold`, the request `Fold` of the protocol, so an older host answers it too),
   and the status bar shows "Saving…" until the answer. An edit made meanwhile is sent after it and is no part of the
@@ -1610,8 +1629,9 @@ it runs at once on the calling thread; the command line and the servers do not u
   (`App::go_on_leaving`), and the status bar shows "Saving…" with Cancel, which takes the action back. What is waited for is
   the project as it was when this was asked for: what the user, a guest or an agent changes since goes with the last fold, on
   the window's thread, so that nobody can hold up the close. An edit under way ends once, in the projects that are left only.
-  A project window that was closed goes then too. In a minimised window `App::logic` goes on with it (`App::leave_hidden`):
-  the window is shown only for a question. A fold that failed a moment ago is not tried again on the window's thread (`Session::failed_just_now`): the question about unsaved changes
+  A project window that was closed goes then too; only its folder is waited for, the other projects are folded as ever, and
+  Cancel brings the window back. In a minimised window `App::logic` goes on with it (`App::leave_hidden`), which gets the
+  request to close once: the window is shown only for a question or an error. A fold that failed a moment ago is not tried again on the window's thread (`Session::failed_just_now`): the question about unsaved changes
   comes at once, and the last try is made as the session ends.
 - **The lease of a share** is read by a job before the steps of guests are taken (`Session::lease_read`); they wait for it. It is
   a second old at most, else it is read again: what fences a confirmation is the check after the flush, as before.
@@ -1636,9 +1656,11 @@ it runs at once on the calling thread; the command line and the servers do not u
   names of their own and the IDs, which name the start, last. The tests of `branches/tests.rs` end the program at every
   change of both writes: the next open has the branch before or after.
 - **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
-  (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes
-  if the lines are on the disk by then (else a copy as before, not while files of another program wait: the next start would
-  write it over them), so that the next start reads the folder and replays the journal, also while files of another program wait to be read. Changes
+  (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
+  so that the next start reads the folder and replays the journal, also while files of another program wait to be read. It
+  does not wait for the flush, and stores no copy for it: the next start would write the copy over the folder, with all that
+  was changed there until then. A power cut within that moment can cost these lines. An error of the journal asks for a copy.
+  Changes
   without a line (a restored project, a line the journal refused) and a session without a runner are folded first, as before.
   After a fold or read that failed nothing is tried here: the copy stored has the changes.
 - **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, the start of a Save as, the

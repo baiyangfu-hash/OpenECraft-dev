@@ -620,10 +620,9 @@ fn ms(time: std::time::Duration) -> u64 {
 
 /// Files another program changed that the folds since kept ([`Session::settle_foreign`]).
 struct Foreign {
-    /// The project of the last fold that kept none: what changed since is made again on the files.
-    base: Arc<Project>,
-    /// The projects of the folds since, without the last one (`Session::stored`): a file may hold any of them.
-    folded: Vec<Arc<Project>>,
+    /// What the folds of this session last wrote into each file (`store::replay::as_written`): what differs from it is made
+    /// again on the files.
+    held: Arc<Project>,
     files: usize,
     /// git changed the files ([`Session::take_merged`]), or they are being read ([`reading`]): nothing is folded into them
     /// before the project has them.
@@ -2058,7 +2057,7 @@ impl Session {
     /// Once a merge has ended, the files are to be read again, with the changes made here since on them.
     fn take_merged(&mut self) {
         if self.merging.is_some() && !self.files_held() {
-            self.foreign = self.merging.take().map(|merging| Foreign { base: merging.base, folded: Vec::new(), files: 0, unread: true });
+            self.foreign = self.merging.take().map(|merging| Foreign { held: merging.base, files: 0, unread: true });
         }
     }
 
@@ -2294,16 +2293,11 @@ impl Session {
     }
 
     /// Whether a copy of the project kept elsewhere has changes the next open of its file lacks: unsaved
-    /// changes, unless the journal of the project folder has all of them (that open replays it).
+    /// changes, unless the journal of the project folder has all of them (that open replays it). A line handed to the writer
+    /// counts unless the journal has an error: the next start writes a copy over the folder, with all that is changed there
+    /// until then.
     pub fn needs_copy(&self) -> bool {
-        self.dirty() && !(self.in_journal() && self.lines_on_disk()) && !self.is_writing_branch()
-    }
-
-    /// Whether the lines the files lack are on the disk, not only handed to the writer of the journal. While files another
-    /// program changed wait to be read the journal counts all the same: a copy would be written over them at the next start.
-    fn lines_on_disk(&self) -> bool {
-        let flushed = |status: journal::Status| status.error.is_none() && status.unwritten == 0 && status.synced >= status.written;
-        self.foreign.is_some() || self.journal.as_ref().is_some_and(|j| flushed(j.status()))
+        self.dirty() && !(self.in_journal() && self.journal_status().is_some_and(|status| status.error.is_none())) && !self.is_writing_branch()
     }
 
     /// Whether leaving the project loses changes unless they are saved or discarded first: not while a merge of git waits
@@ -2324,7 +2318,7 @@ impl Session {
     }
 
     /// Before the state of the app is stored: the folder has every committed change, in its journal
-    /// where that is enough ([`Session::needs_copy`] once its lines are on the disk; nothing waits for that), else in its files. Where the folds or the read
+    /// where that is enough (their flush is asked for, nothing waits for it), else in its files. Where the folds or the read
     /// of files another program changed fail, the copy stored has them, and the next try is made beside the window.
     pub fn keep_committed(&mut self) {
         self.flush_store();

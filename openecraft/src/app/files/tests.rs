@@ -1345,33 +1345,62 @@ fn an_action_that_waits_for_the_folder_can_be_taken_back() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// One call of `logic` in the minimised window, the first one with the request to close; what it sends to the window.
+fn hidden_logic(app: &mut App, ctx: &egui::Context, close: bool) -> Vec<egui::ViewportCommand> {
+    let mut hidden = egui::RawInput::default();
+    let root = hidden.viewports.entry(egui::ViewportId::ROOT).or_default();
+    root.minimized = Some(true);
+    root.events.extend(close.then_some(egui::ViewportEvent::Close));
+    let out = ctx.run_logic(&hidden, |ctx| {
+        app.go_on_leaving(ctx);
+        app.leave_hidden(ctx);
+    });
+    out.viewport_commands.get(&egui::ViewportId::ROOT).cloned().unwrap_or_default()
+}
+
+/// A Save as that failed keeps the window: it is shown with the error, and asked for once.
+#[test]
+fn a_minimised_window_that_cannot_close_is_shown() {
+    let (mut app, ctx, dir, _file) = app_with_folder("leave-hidden-copy");
+    let copy = dir.join("copy").join("copy.oecproj");
+    assert!(app.session.save_as_beside(&copy.display().to_string()));
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::write(copy.with_file_name("notes.txt"), b"theirs").unwrap();
+    let mut sent = hidden_logic(&mut app, &ctx, true);
+    assert!(sent.contains(&egui::ViewportCommand::CancelClose));
+    let start = std::time::Instant::now();
+    while !sent.contains(&egui::ViewportCommand::Minimized(false)) {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        sent = hidden_logic(&mut app, &ctx, false);
+    }
+    assert!(app.shutdown.is_none() && !app.is_leaving());
+    assert!(app.messages.iter().any(|m| m.level == crate::style::Level::Error));
+    assert!(hidden_logic(&mut app, &ctx, false).is_empty(), "once");
+    // The question about unsaved changes is open: the program does not end over it.
+    app.discard.request(true, crate::app::Replace::Close { restart: false });
+    assert!(hidden_logic(&mut app, &ctx, true).contains(&egui::ViewportCommand::CancelClose));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Only `logic` runs then: the window is not closed over the question, and the wait goes on.
 #[test]
 fn a_minimised_window_is_closed_without_being_shown_first() {
     let (mut app, ctx, dir, file) = app_with_folder("leave-hidden");
     let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
     rename_page(&mut app, "Closed");
-    let mut hidden = egui::RawInput::default();
-    let root = hidden.viewports.entry(egui::ViewportId::ROOT).or_default();
-    (root.minimized, root.events) = (Some(true), vec![egui::ViewportEvent::Close]);
-    let mut logic = |app: &mut App| {
-        let out = ctx.run_logic(&hidden, |ctx| {
-            app.go_on_leaving(ctx);
-            app.leave_hidden(ctx);
-        });
-        out.viewport_commands.get(&egui::ViewportId::ROOT).cloned().unwrap_or_default()
-    };
-    assert!(logic(&mut app).contains(&egui::ViewportCommand::CancelClose));
+    assert!(hidden_logic(&mut app, &ctx, true).contains(&egui::ViewportCommand::CancelClose));
     assert!(app.is_leaving() && app.shutdown.is_none());
     drop(held);
     let start = std::time::Instant::now();
     while app.shutdown.is_none() {
         assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
-        logic(&mut app);
+        hidden_logic(&mut app, &ctx, false);
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     assert_eq!(page_on_disk(&file), "Closed");
-    assert!(logic(&mut app).contains(&egui::ViewportCommand::RequestPaintWhileHidden), "the last steps are drawn");
+    assert!(hidden_logic(&mut app, &ctx, false).contains(&egui::ViewportCommand::RequestPaintWhileHidden), "the last steps are drawn");
     drop(app);
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1791,12 +1820,6 @@ fn storing_the_state_of_the_app_waits_for_no_fold() {
     rename_page(&mut app, "Beside");
     app.session.suspend();
     assert!(app.session.is_folding());
-    app.session.keep_committed();
-    let start = std::time::Instant::now();
-    while app.session.journal_status().is_none_or(|status| status.unwritten > 0 || status.synced < status.written) {
-        assert!(start.elapsed() < std::time::Duration::from_secs(5), "the lines are not flushed");
-        std::thread::sleep(std::time::Duration::from_millis(1));
-    }
     let mut kept = Kept(Default::default());
     eframe::App::save(&mut app, &mut kept);
     assert!(app.session.is_folding() && app.session.dirty(), "the fold goes on");

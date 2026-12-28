@@ -236,6 +236,18 @@ pub(crate) fn one_item_file(path: &str) -> bool {
     })
 }
 
+/// The record the item of the library file `rel` is taken out of: a file of `data/`, its folder (`data/parts/`) or the index.
+pub(crate) fn record_of(rel: &str) -> Option<String> {
+    let kind = kind_of(rel)?;
+    let own = KINDS.iter().find(|k| k.name == kind && standard_of(rel) == Some(STANDARD));
+    Some(match own.map(|k| &k.source) {
+        Some(Source::List { folder, .. }) => format!("data/{folder}/"),
+        Some(Source::Whole { file, .. } | Source::Map { file, .. } | Source::One { file, .. }) => file.to_string(),
+        // The index holds all items of the other standards.
+        None => INDEX.to_string(),
+    })
+}
+
 /// Whether `rel` is a library file of the parts: of a part, or their order.
 pub(crate) fn part_file(rel: &str) -> bool {
     rel.starts_with(&item_dir(&KINDS[0])) || rel == order_path(&KINDS[0])

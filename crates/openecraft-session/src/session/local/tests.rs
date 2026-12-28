@@ -1021,8 +1021,8 @@ fn a_host_on_a_share_that_lost_the_lease_takes_in_no_files_of_others() {
     let (_dir, manifest) = project_folder("share-follows-foreign");
     let before = stored_page_name(&manifest);
     let (mut first, mut third, _) = taken_over_in_the_sleep(&manifest);
-    let base = first.stored.clone().unwrap();
-    first.foreign = Some(super::super::Foreign { base, folded: Vec::new(), files: 1, unread: false });
+    let held = first.stored.clone().unwrap();
+    first.foreign = Some(super::super::Foreign { held, files: 1, unread: false });
     first.leave_lost_host(ANNOUNCE_TRIES);
     assert!(first.follows_host() && first.foreign.is_none() && first.reading.is_none());
     serve_until(&mut [&mut first, &mut third], |s| s[1].prj.pages[1].name == "After the wake");
