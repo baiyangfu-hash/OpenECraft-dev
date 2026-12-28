@@ -7476,3 +7476,85 @@ fn an_edit_that_is_stale_for_the_committed_project_is_taken_back_and_told() {
     s.apply_ops(vec![Op::Typed(op)]).unwrap();
     assert!(s.commit(true) && s.take_notes().is_empty() && s.history.undo_steps() == steps + 1);
 }
+
+/// A person releases page `index` in the files, by another program.
+fn released_elsewhere(manifest: &std::path::Path, index: usize) {
+    elsewhere(manifest, |p| p.pages[index].locked = true);
+    assert!(peeked(manifest).pages[index].locked);
+}
+
+#[test]
+fn a_change_is_not_made_again_on_a_page_released_meanwhile() {
+    let (_dir, manifest) = project_folder("released-open");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    let before = s.prj.pages[0].name.clone();
+    rename_page(&mut s, 0, "Ours");
+    released_elsewhere(&manifest, 0);
+    frame(&mut s, &clock, 2_000);
+    assert!(s.prj.pages[0].locked, "the release is read");
+    assert_eq!((s.prj.pages[0].name.as_str(), peeked(&manifest).pages[0].name.as_str()), (before.as_str(), before.as_str()));
+}
+
+#[test]
+fn the_journal_is_not_replayed_on_a_page_released_meanwhile() {
+    let (_dir, manifest) = project_folder("released-journal");
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    let before = s.prj.pages[0].name.clone();
+    rename_page(&mut s, 0, "Ours");
+    kill(s);
+    released_elsewhere(&manifest, 0);
+    let s = open_folder_timed(&manifest);
+    assert!(s.prj.pages[0].locked, "the release is read");
+    assert_eq!(s.prj.pages[0].name, before);
+}
+
+#[test]
+fn an_undecided_line_without_another_value_is_not_applied_by_the_next_open() {
+    let (_dir, manifest) = project_folder("released-undecided");
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    let before = s.prj.pages[0].name.clone();
+    // As `keep_undecided` writes a change left out for a release.
+    let op = TypedOp::set(&s.prj, s.prj.pages[0].id, openecraft_core::engine::PropRef::PageName, openecraft_core::engine::Value::Text("Ours".into())).unwrap();
+    let txn = openecraft_core::engine::Txn::new(s.history.client, openecraft_core::engine::Origin::Editor, openecraft_core::store::replay::UNDECIDED, 0, vec![Op::Typed(op)]);
+    s.journal.as_mut().unwrap().record(&txn).unwrap();
+    released_elsewhere(&manifest, 0);
+    kill(s);
+    let s = open_folder_timed(&manifest);
+    assert!(s.prj.pages[0].locked, "the release is read");
+    assert_eq!((s.prj.pages[0].name.as_str(), s.replay_conflicts().len()), (before.as_str(), 1));
+}
+
+#[test]
+fn an_undo_does_not_change_a_page_released_elsewhere_since() {
+    let (_dir, manifest) = project_folder("released-undo");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    rename_page(&mut s, 0, "Ours");
+    frame(&mut s, &clock, 2_000);
+    assert_eq!(peeked(&manifest).pages[0].name, "Ours");
+    released_elsewhere(&manifest, 0);
+    rename_page(&mut s, 1, "Other");
+    s.edit(openecraft_core::engine::Origin::Editor, "describe", |p| p.pages[0].description = "Touch".into());
+    frame(&mut s, &clock, 2_000);
+    assert!(s.prj.pages[0].locked, "the release is read");
+    for _ in 0..3 {
+        s.undo();
+    }
+    assert_eq!(s.prj.pages[0].name, "Ours", "{:?}", s.refused);
+}
+
+#[test]
+fn a_conflict_not_decided_survives_a_crash() {
+    let (_dir, manifest) = project_folder("undecided-crash");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    rename_page(&mut s, 0, "Ours");
+    elsewhere(&manifest, |p| p.pages[0].name = "Theirs".into());
+    frame(&mut s, &clock, 2_000);
+    assert_eq!(s.replay_conflicts().len(), 1);
+    kill(s);
+    assert_eq!(open_folder_timed(&manifest).replay_conflicts().len(), 1);
+}
