@@ -156,24 +156,15 @@ impl App {
     }
 
     /// Opens a project in a window of its own beside the others.
-    pub(super) fn open_project_window(&mut self, mut prj: Project, file_name: Option<String>) {
-        parts::link_unassigned_plc_parts(&mut prj, &self.parts_db, None);
-        if let Some(p) = &file_name {
-            self.remember_recent(p);
-        }
-        let mut session = Session::new(prj, file_name);
-        // The files of a split project as they were just read.
-        if let Some(t) = self.opened.take() {
-            session.tracked = Some(t);
-        }
-        session.seen_file = self.opened_file.take();
+    pub(super) fn open_project_window(&mut self, prj: Project, file_name: Option<String>) {
+        let session = Session::new(Project::new_default(), None);
         let mut editor = Editor::default();
         editor.shortcuts = self.editor.shortcuts.clone();
         editor.gestures = self.editor.gestures.clone();
         editor.share_graphics_card(&self.editor);
-        editor.fit_pending = true;
         let n = self.projects.add();
         self.parked.push(Parked { project: n, session, editor, review_ui: Default::default() });
+        self.with_project(n, |app| app.take_project(None, false, prj, file_name));
         if let Some(id) = self.shell.windows.open(&mut self.dock, Pane::Project(n)) {
             self.raise_window = Some(id);
         }

@@ -11,7 +11,7 @@ impl App {
     /// reads those another program changed back as one undo step (roadmap 3.5). Not for a
     /// folder on the app's own file system (the browser's): only the app writes there.
     pub(super) fn watch_library(&mut self, ctx: &egui::Context) {
-        if std::mem::take(&mut self.library_master_due) && openecraft_ui::io::has_file_system() {
+        if self.library_master_due.remove(&self.current) && openecraft_ui::io::has_file_system() {
             self.look_at_library_masters(ctx);
         }
         if self.session.on_own_file_system() || !self.session.saves_per_operation() {
