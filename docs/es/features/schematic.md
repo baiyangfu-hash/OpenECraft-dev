@@ -585,7 +585,7 @@ los demás identificadores, el dispositivo superior, las cifras, las letras, el 
 subcontador, cada uno en su columna. Una celda cambia el nombre del dispositivo o del cable; en una
 función, solo esta pasa al dispositivo de su nuevo identificador, como con *Partes del
 identificador…*. La flecha da la parte a todas las filas, o a ninguna si una no puede tenerla: un
-dispositivo nunca se une así a otro. Un doble clic en un encabezado da nombre a la columna. Comando: `set_tag_part`; `list_property_table` admite `tag.letters` y las demás.
+dispositivo nunca se une así a otro. Un doble clic en un encabezado da nombre a la columna, y las flechas de al lado la mueven a la izquierda o a la derecha. Comando: `set_tag_part`; `list_property_table` admite `tag.letters` y las demás.
 
 *Guardar esquema* conserva en el proyecto las columnas de la tabla y sus nombres con el nombre escrito;
 *Esquema* las recupera, *Eliminar esquema* las quita. Las filas no forman parte. Un esquema es un perfil de

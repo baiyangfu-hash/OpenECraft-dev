@@ -359,7 +359,7 @@ pub fn preview_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P) -> Optio
     if let Some(tag) = crate::device_boxes::tag_at(prj, page, pos).filter(|_| def.func == Func::Connection) {
         return Some(tag);
     }
-    if adopted.is_none() && prj.device_tags.insertion_of(def, false) == Insertion::Empty && !matches!(def.func, Func::Terminal | Func::Plug(_)) {
+    if adopted.is_none() && prj.device_tags.insertion_of(def, false) == Insertion::Empty && !matches!(def.func, Func::Terminal | Func::Plug(_) | Func::Splice) {
         return None;
     }
     Some(adopted.unwrap_or_else(|| {
@@ -421,7 +421,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
     }
     match def.func {
         Func::Main { .. } if empty => {}
-        Func::Main { .. } => s.set_tag(new_tag(prj)),
+        Func::Main { .. } | Func::Splice => s.set_tag(new_tag(prj)),
         Func::Overview | Func::Auxiliary => s.set_tag(own(prj, ctx.last_main.get(def.letter))),
         Func::Aux(kind) => {
             s.set_tag(own(prj, ctx.last_main.get(def.letter)));

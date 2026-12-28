@@ -788,3 +788,30 @@ fn a_port_has_the_network_data_of_its_bus_system() {
     let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
     step(&p, &prj, "set_bus_port", json!({ "device": "-A1", "port": "X9", "network": "PN", "subnet_mask": "255.255.0.0", "master": true }), true, &[]);
 }
+
+#[test]
+fn lines_drawn_between_bus_ports_are_entered_as_bus_connections() {
+    use crate::builtin::step_testing::step;
+    use openecraft_core::geom::p;
+    use openecraft_core::model::{SymbolInst, Wire};
+    use openecraft_core::netlist::PinRef;
+    let mut prj = Project::default();
+    for (id, tag, x) in [(30, "-T1", 0.0), (31, "-T2", 20.0)] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plug_f".into(), tag: tag.into(), label: "X1".into(), pos: p(x, 40.0), ..Default::default() });
+    }
+    let ends: Vec<_> = [0, 1].iter().map(|&sym| PinRef { page: 0, sym, pin: 0 }.world(&prj).unwrap()).collect();
+    prj.pages[0].wires.push(Wire { id: 40, a: ends[0], b: ends[1], ..Default::default() });
+    let mut s = with_project(prj);
+    for (tag, network) in [("-T1", "PN"), ("-T2", "")] {
+        run(&mut s, "set_bus_system", json!({ "name": "PN", "kind": "profinet" })).unwrap();
+        run(&mut s, "set_bus_port", json!({ "device": tag, "port": "X1", "network": network })).unwrap();
+    }
+    let (plugins, before) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    let after = step(&plugins, &before, "connect_drawn_ports", json!({}), true, &[]);
+    assert_eq!(after.plc.connections.len(), 1);
+    assert_eq!(after.plc.port_of("-T2", "X1").unwrap().bus, after.plc.network("PN").unwrap().id, "the port joins the bus system");
+    let v = run(&mut s, "connect_drawn_ports", json!({})).unwrap();
+    assert_eq!((v["connected"].as_array().unwrap().len(), &v["not_connected"]), (1, &json!([])), "{v}");
+    let v = run(&mut s, "connect_drawn_ports", json!({})).unwrap();
+    assert_eq!(v["connected"], json!([]), "entered already");
+}

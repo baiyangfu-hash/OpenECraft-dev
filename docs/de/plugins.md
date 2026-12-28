@@ -852,7 +852,8 @@ wegzunehmen. Die Prüfung `symbol_inputs` meldet fehlende und falsche Werte und 
 funktionieren.
 Gezeichnete Varianten sind die Texteingabe `variant` mit den Buchstaben `A` bis `H`; ihre Elemente
 haben die Bedingung `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
-`mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine;
+`mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine, `set_default_symbol_variant`
+(`symbol`, `variant`) macht eine zum Standard, und die platzierten Symbole behalten ihre;
 `user:lamp?variant=B` platziert sie.
 
 Ein Benutzersymbol mit `retired` (weggelassen, wenn false) wird nicht mehr angeboten: `retire_symbol_definition` (`symbol`,
@@ -1082,6 +1083,7 @@ fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`
 `cable_end_rules` zeigt und setzt die Regeln, die sagen, welches Ende eines Kabels seine Quelle ist (`rules`:
 Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
 `set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
+Mit `connected_devices` (`set_cable`) sind das dort und in den Kabelauswertungen die Betriebsmittel hinter den Steckern an seinen Enden.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
 `dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt.
 `run_on_cables` (`step`, `cables`, `dry_run`) führt einen davon an mehreren Kabeln in einem Schritt für Rückgängig aus:
@@ -1187,6 +1189,10 @@ Adressbereiche (`areas` eines Moduls in `get_plc_hardware`, als `I0:16`: Eingän
 Ein Antrieb, eine Ventilinsel oder ein Umrichter an einem Bus, der keine Station ist, hat eigene Busports (`bus_ports` in `get_plc_hardware`: Betriebsmittel, Port, Art, Bussystem, Adresse). `set_bus_port` legt einen an oder ändert ihn, `remove_bus_port` entfernt ihn mit seinen Verbindungen. `connect_ports` und `disconnect_port` nehmen einen Port als `station:port` oder `device:port`; ein Port ohne Bussystem kommt zu dem seiner Verbindung. `plc_hardware` prüft diese Betriebsmittel wie Stationen: eine doppelt verwendete Adresse, ein nicht verbundenes Betriebsmittel, ein Port einer anderen Busart. AutomationML-Dateien enthalten nur Stationen.
 
 `list_bus_kinds` listet die Arten von Bussystemen (F10.3) mit Schlüssel, Namen, ob ihre Geräte eine IP-Adresse haben (`ip`), ob ein Port die zwei Kabel einer Linie aufnimmt (`line`), und den üblichen Ports eines Geräts. `set_station` und `set_bus_port` nehmen auch die Netzdaten: `subnet_mask`, `interface` (die Ports einer Schnittstelle teilen sich eine Adresse), `logical_network` und `master`; `get_plc_hardware` gibt die gesetzten aus. `plc_hardware` meldet eine Subnetzmaske, die keine ist, und zwei Master eines logischen Netzes.
+
+Busverbindungen lassen sich zeichnen (F10.3): Ein Anschlusspunkt, dessen Bezeichnung ein Busport seines Geräts ist, ist dieser Port (`X1` oder einer seiner Pins, `X1:3`), und eine Linie zwischen zweien davon ist eine Busverbindung. `connect_drawn_ports` übernimmt die gezeichneten in die SPS-Hardware, mit dem Kabel, dessen Ader die Linie ist; `connected` nennt die übernommenen, `not_connected`, warum die übrigen nicht verbunden wurden (Ports verschiedener Bussysteme, mehr Linien, als ein Port aufnimmt). Die Prüfung `drawn_bus_ports` meldet Linien, die die Hardware nicht hat.
+
+Der AutomationML-Austausch (`import_automationml` und der Export) enthält das ganze Netz: neben den Stationen auch die Geräte mit Busports, ihr Bussystem und ihre Adresse, die Netzdaten der Stationen und Ports und die Verbindungen zwischen allen. Die Netzdaten und diese Geräte stehen in eigenen Attributen von OpenECraft. Was eine Datei eines anderen Programms nicht nennt, bleibt im Projekt, wie es ist: die Netzdaten und das Adressschema einer Station, die Busports und ihre Verbindungen.
 
 Die Umwandlung des Stationsschemas schließt digitale Kanäle vollständiger Module und ihre verknüpften Darstellungen ein. Sie behält jeden konfigurierten Adressversatz und Signalnamen. Eigener Adresstext, der keine unterstützte digitale Adresse ist, bleibt unverändert.
 

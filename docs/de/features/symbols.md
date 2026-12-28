@@ -16,7 +16,7 @@ Leistungsschalter, Fehlerstromschutzschalter, Motorschutzschalter, Überlastrela
 DC- / EC-Motoren und Lüfter, Meldeleuchten, Leuchten (L, N, PE), Signalleuchten, Sirenen,
 anzeigende, schreibende und zählende Messgeräte, Stromwandler,
 1- und 3-phasige Transformatoren (Schaltgruppen) und Spartransformatoren, Gleichrichter
-und Umrichter, Klemmen, SPS-Ein-/Ausgänge, Potenziale, Unterbrechungspunkte sowie
+und Umrichter, Klemmen, Verbindungsverteiler und Leitungsverbinder, SPS-Ein-/Ausgänge, Potenziale, Unterbrechungspunkte sowie
 Elektronik: Widerstände, Kondensatoren (auch gepolt), Dioden, Z- und Fotodioden, LEDs,
 NPN- / PNP-Transistoren, N-Kanal-MOSFET, Thyristor, Triac, NTC-Thermistor,
 Fotowiderstand, Optokoppler und Brückengleichrichter.
@@ -77,6 +77,10 @@ gespiegelt; danach wird sie für sich geändert, und neue Grafik gehört zur ang
 Platzieren läuft die Tabulatortaste (änderbar unter *Tastenkürzel…*) durch die Varianten, und die Variante
 eines platzierten Symbols ist ein Feld seiner Eigenschaften: Kennzeichen, Bezeichnungen und Leitungen
 bleiben. Befehle: `make_symbol_variant` und `remove_symbol_variant`.
+
+Bei gedrückter Strg-Taste bleibt das zu platzierende Symbol stehen, und der Zeiger um es herum wählt die Variante: die erste
+über ihm, die anderen im Uhrzeigersinn. *Als Standard* im Symboleditor bestimmt, mit welcher Variante eine neue Platzierung
+beginnt; die platzierten Symbole behalten die, mit der sie gezeichnet sind. Befehl: `set_default_symbol_variant`.
 
 Die Liste der Normen des Projekts entscheidet, wie die mitgelieferten Symbole gezeichnet
 werden (Befehl `set_standards`, mit `--kind symbol` auch nur für Symbole): mit `ch` vorn

@@ -592,7 +592,7 @@ stehen je in einer eigenen Spalte. Eine Zelle benennt das Betriebsmittel oder da
 Funktion wechselt nur diese zum Betriebsmittel ihres neuen Kennzeichens, wie bei *Teile des
 Kennzeichens…*. Der Pfeil gibt allen Zeilen den Teil oder keiner, wenn eine ihn nicht haben kann: Ein
 Betriebsmittel geht so nie in einem anderen auf. Ein Doppelklick auf eine Überschrift benennt die
-Spalte. Befehl: `set_tag_part`; `list_property_table` nimmt
+Spalte, und die Pfeile daneben verschieben sie nach links oder rechts. Befehl: `set_tag_part`; `list_property_table` nimmt
 `tag.letters` und dergleichen.
 
 *Schema speichern* hält die Spalten der Tabelle und ihre Namen unter dem eingegebenen Namen im Projekt fest;
