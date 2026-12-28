@@ -1406,9 +1406,8 @@ registre commun dans chaque interface.
 
 `macro` peut aussi être une bibliothèque de macros (l'export JSON de l'éditeur) : `name`
 choisit la macro, qui peut être omise quand la bibliothèque n'en contient qu'une, et
-`variant` l'une de ses variantes (par défaut la première). Une macro de fenêtre est
-collée en `x` / `y` et enregistrée comme boîte de macro (`macro_box` de la réponse),
-comme lors de son placement dans l'éditeur ; une macro de page est insérée comme nouvelle
+`variant` l'une de ses variantes (par défaut la première). Elle est collée en `x` / `y` et enregistrée comme boîte de macro (`macro_box` de la réponse),
+comme lors de son placement dans l'éditeur ; une macro d'une page entière est insérée comme nouvelle
 page après `page` (`page` de la réponse). `make_macro` renvoie la macro d'éléments d'une
 page (`ids`) ou de la page entière avec les définitions de symboles, appareils, câbles et
 articles qu'elle utilise, sans modifier le projet.
@@ -1445,6 +1444,23 @@ saisies à la main que la macro a remplacées, avec `id` ou `device`, `property`
 bornes, broches de connecteur et points d'API qui gardent leur numéro ou adresse là où la macro
 en a maintenant un autre).
 `set_symbol_inputs` refuse une entrée donnée par une macro.
+
+`define_macro` prend aussi `components`, les macros qu'une macro contient, dans un tableau
+`items` avec `key`, `macro`, `count`, `enable`, `values` et `structure` ; `macro` doit alors
+être la bibliothèque avec leurs macros, sauf si le projet les garde. `show_component_tree`
+les résout pour les `values` données et renvoie `components`, une liste depuis le haut avec
+`path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` ou `error`), `error` et
+`pin`. Elle ne change rien.
+
+`create_config_instance` (`name`, `macro` : le nom d'une macro, `library` : la bibliothèque de
+macros qui la contient avec celles qu'elle contient, facultative quand le projet les garde,
+`values`, `structure`, `section`) crée une configuration. `set_config_values` (`instance` : nom ou
+identifiant, `values`, `structure`, `section`) la modifie ; null retire une valeur, celles qui ne
+sont pas nommées restent. `pin_component` (`instance`, `path`, `pin` : `on`, `off`, `detached` ou
+`none`) décide pour un composant. Ces commandes et `list_config_instances` répondent avec `id`,
+`name`, `macro`, `values`, `structure`, `section`, `pins`, `components` (combien sont actifs) et
+`errors` (`path` et `error`) ; `show_component_tree` avec `instance` à la place de la macro donne
+l'arbre entier. `delete_config_instance` supprime la configuration. Chacune est une étape.
 
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été
@@ -2007,7 +2023,7 @@ n'ait pas à les déduire des pages :
       "key": "12:0-34:1",
       "from": { "page": 0, "symbol": 12, "pin": 0, "device": "-K1", "designation": "-K1:A1" },
       "to": { "page": 0, "symbol": 34, "pin": 1, "device": "-X1", "designation": "-X1:3" },
-      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0,
+      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0, "description": "",
       "cable": "", "core": "", "harness": "", "joint": "", "route_traced": true,
       "wires": [{ "page": 0, "id": 56 }] }],
     "nets": [{

@@ -52,6 +52,8 @@ pub struct Analysis {
     /// The cable and core of the wires of each page as the connections read them, read out of them at the first
     /// page drawn ([`Analysis::wire_cores`]); it goes with the analysis.
     cores: OnceLock<HashMap<usize, Vec<OwnCore>>>,
+    /// The nets with the terminals drawn open, where there are any ([`Analysis::drawn`]).
+    drawn: OnceLock<Option<Box<Netlist>>>,
     /// The wires at each connection point, for the termination of their ends (twin
     /// ferrules).
     pub ends: crate::production::Ends,
@@ -314,6 +316,7 @@ impl Analysis {
             changes,
             drafts,
             cores: OnceLock::new(),
+            drawn: OnceLock::new(),
             ends: panels.ends(prj, &conns),
             connections: conns,
             duct_fill: fill,
@@ -348,6 +351,7 @@ impl Analysis {
             drafts: self.drafts.clone(),
             connections: self.connections.clone(),
             cores: OnceLock::new(),
+            drawn: OnceLock::new(),
             ends: self.ends.clone(),
             duct_fill: self.duct_fill.clone(),
             weights: self.weights.clone(),
@@ -363,6 +367,16 @@ impl Analysis {
             layout: Mutex::default(),
             sent: Default::default(),
         }
+    }
+
+    /// The nets as they are drawn, for what shows them ([`crate::netlist::as_drawn`]); `prj` is the project of the analysis.
+    /// [`Analysis::netlist`] has every terminal closed, as the calculations take it.
+    pub fn drawn(&self, prj: &Project) -> &Netlist {
+        let drawn = self.drawn.get_or_init(|| match crate::netlist::as_drawn(prj, &self.netlist) {
+            std::borrow::Cow::Borrowed(_) => None,
+            std::borrow::Cow::Owned(nl) => Some(Box::new(nl)),
+        });
+        drawn.as_deref().unwrap_or(&self.netlist)
     }
 
     /// The cable and core of the wires of the page of index `page` ([`crate::netlist::wire_cores_on_page`]); the

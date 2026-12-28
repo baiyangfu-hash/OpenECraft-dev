@@ -1957,9 +1957,9 @@ Rule checks	Перевірки правил
 Rule set verification	Перевірка за наборами правил
 Rule sets	Набори правил
 Rule {}: no macro {}	Правило {}: немає макросу {}
+Rule {}: the macro {} does not hold a whole page	Правило {}: макрос {} не містить усієї сторінки
 Rule {}: {}	Правило {}: {}
 Rule {}: {} has no variant {}	Правило {}: {} не має варіанта {}
-Rule {}: {} is no page macro	Правило {}: {} не є макросом сторінки
 Run-up time	Час розгону
 SELV, PELV, Electrical separation or none	БННН, ЗННН, Електричне розділення або немає
 SVG image (one page)	Зображення SVG (одна сторінка)
@@ -2975,6 +2975,7 @@ yellow	жовтий
 {} was changed by another program since it was read: open it again and repeat the changes	{} змінено іншою програмою після читання: відкрийте його знову й повторіть зміни
 {} was not applied: {}	{} не застосовано: {}
 {} was not sent: the master library has another state of it now	{} не надіслано: основна бібліотека має тепер інший його стан
+{} wires	Проводів: {}
 {} wiring marks belong to wires that no longer exist	Позначок монтажу проводів, що належать проводам, яких більше не існує: {}
 {} without device tag on page {}	{} без позначення пристрою на сторінці {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} неможливо прокласти через його опорну точку {}: немає шляху, який тримає половину товщини від усього і згинається з радіусом {} мм. Прокладається без опорних точок; перемістіть опорну точку.

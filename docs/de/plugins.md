@@ -1408,9 +1408,9 @@ ist über die gemeinsame Registry in jedem Frontend verfügbar.
 
 `macro` kann auch eine Makrobibliothek sein (der JSON-Export des Editors): `name` wählt
 das Makro, das entfallen kann, wenn die Bibliothek nur eines enthält, und `variant` eine
-seiner Varianten (Standard die erste). Ein Fenstermakro wird bei `x` / `y` eingefügt und
+seiner Varianten (Standard die erste). Es wird bei `x` / `y` eingefügt und
 als Makrokasten festgehalten (`macro_box` der Antwort), wie beim Platzieren im Editor;
-ein Seitenmakro wird als neue Seite nach `page` eingefügt (`page` der Antwort).
+ein Makro einer ganzen Seite wird als neue Seite nach `page` eingefügt (`page` der Antwort).
 `make_macro` gibt das Makro aus Elementen einer Seite (`ids`) oder der ganzen Seite mit
 den Symboldefinitionen, Betriebsmitteln, Kabeln und Artikeln zurück, die es verwendet,
 ohne das Projekt zu ändern.
@@ -1446,6 +1446,23 @@ bleiben. Die Antwort enthält die Kennungen `added` und `removed`, `removed_devi
 `property` und dem früheren `value`) und `left` (von Hand geänderte Drähte und Grafiken, die
 bleiben, wie sie sind; Klemmen, Steckerstifte und SPS-Punkte, die ihre Nummer oder Adresse
 behalten, wo das Makro nun eine andere hat). `set_symbol_inputs` lehnt eine Eingabe ab, die ein Makro vorgibt.
+
+`define_macro` nimmt auch `components` an, die Makros, die ein Makro enthält, in einem
+`items`-Array mit `key`, `macro`, `count`, `enable`, `values` und `structure`; `macro` muss
+dann die Bibliothek mit deren Makros sein, wenn das Projekt sie nicht behält.
+`show_component_tree` löst sie für die angegebenen `values` auf und gibt `components` zurück,
+eine Liste von oben mit `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off`
+oder `error`), `error` und `pin`. Es ändert nichts.
+
+`create_config_instance` (`name`, `macro`: der Name eines Makros, `library`: die Makrobibliothek
+mit ihm und denen, die es enthält, nicht nötig, wenn das Projekt sie behält, `values`,
+`structure`, `section`) legt eine Konfiguration an. `set_config_values` (`instance`: Name oder
+Kennung, `values`, `structure`, `section`) ändert sie; null nimmt einen Wert zurück, nicht
+genannte bleiben. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` oder `none`)
+entscheidet für eine Komponente. Diese Befehle und `list_config_instances` antworten mit `id`,
+`name`, `macro`, `values`, `structure`, `section`, `pins`, `components` (wie viele eingeschaltet
+sind) und `errors` (`path` und `error`); `show_component_tree` mit `instance` anstelle des Makros
+gibt den ganzen Baum. `delete_config_instance` löscht die Konfiguration. Jeder ist ein Schritt.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
@@ -2006,7 +2023,7 @@ Plugin sie nicht aus den Seiten ableiten muss:
       "key": "12:0-34:1",
       "from": { "page": 0, "symbol": 12, "pin": 0, "device": "-K1", "designation": "-K1:A1" },
       "to": { "page": 0, "symbol": 34, "pin": 1, "device": "-X1", "designation": "-X1:3" },
-      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0,
+      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0, "description": "",
       "cable": "", "core": "", "harness": "", "joint": "", "route_traced": true,
       "wires": [{ "page": 0, "id": 56 }] }],
     "nets": [{
