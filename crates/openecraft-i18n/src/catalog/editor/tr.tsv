@@ -145,6 +145,7 @@ Above the project name	Proje adının üstünde
 Accept as checked	Kontrol edildi olarak kabul et
 Accepted messages ({})	Kabul edilen mesajlar ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Artık bulunmayan kabul edilmiş mesajlar kaybolur; diğer mesajlar olduğu gibi kalır
+Across flats	Anahtar ağzı
 Actuators on the door	Kapıdaki kumanda elemanları
 Add I/O point texts	G/Ç noktası metinlerini ekle
 Add a command	Komut ekle
@@ -302,7 +303,6 @@ Ask the AI assistant	Yapay zeka asistanına sor
 Ask the AI assistant about the selection	Yapay zeka asistanına seçim hakkında sor
 Asks before the two devices are joined	İki cihaz birleştirilmeden önce sorar
 Aspects of the pages	Sayfaların yönleri
-Aspects, identifiers and work areas as a file for other projects	Diğer projeler için dosya olarak yönler, tanımlayıcılar ve çalışma alanları
 Assembly {}	Montaj grubu {}
 Assembly: {}	Montaj grubu: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Bağlantıları ata: şemada iki cihaz arasındaki telleri seçin › Kablo demetine ata.
@@ -2275,7 +2275,6 @@ Place text	Metin yerleştir
 Place the georeferenced point everything is measured from	Her şeyin ölçüldüğü coğrafi referanslı noktayı yerleştirin
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Tesisin coğrafi referanslı noktasını vaziyet planına yerleştirin; koordinatları Binalar paneline girilir, her nokta ondan ölçülür
 Place {} devices in a row	{} cihazı sıra halinde yerleştir
-Placed	Yerleştirildi
 Placed by hand	Elle yerleştirildi
 Placed by hand; choosing a side places them anew.	Elle yerleştirildi; bir taraf seçmek onları yeniden yerleştirir.
 Placed here: {}	Buraya yerleştirildi: {}
@@ -2580,6 +2579,7 @@ Reset	Sıfırla
 Reset all to the defaults	Tümünü varsayılanlara sıfırla
 Reset base point	Temel noktayı sıfırla
 Reset pane layout	Panel düzenini sıfırla
+Reset text position	Metin konumunu sıfırla
 Reset the ribbon	Şeridi sıfırla
 Reset to automatic placement	Otomatik yerleşime dön
 Reset to level above	Üst düzeye sıfırla
@@ -2834,7 +2834,6 @@ Shafts	Şaftlar
 Share of the capacity kept free for later additions	Sonraki eklemeler için boş bırakılan kapasite oranı
 Share of the working plane that has it	Bunu sağlayan çalışma düzlemi payı
 Shared project {} – revision {}, user {}	Paylaşılan proje {} – revizyon {}, kullanıcı {}
-Shield	Ekran
 Shield pigtail	Ekran pigtail
 Shielded	Ekranlı
 Shielded analogue cables	Ekranlı analog kabloları
@@ -2956,7 +2955,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Bazı tellerin uzunluğu yok: cihazlarını pano yerleşimine yerleştirin veya alan uzunluğunu ayarlayın.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Bir yerde duran ve tek yöne bakan biri: armatürlerin kamaşması artık varsayılan oturma yerlerinde değil, orada değerlendirilir
 Sort	Sıralama
-Sort by designation	Tanıma göre sırala
 Sort order	Sıralama
 Sort pages by designation	Sayfaları tanıma göre sırala
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sayfaları bölümleri içinde tanımlarına göre sıralar: sayfa ağacının seviyeleri ve belge türlerinin sırası (yapı yönetimi)
@@ -3755,7 +3753,6 @@ e.g. light blue	ör. açık mavi
 e.g. round(POWER_KW * 2, 1)	ör. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ör. tel çok kısa, klemens eksik
 empty	boş
-female	dişi
 from the definition point on page {}	{} sayfasındaki tanım noktasından
 from the parts	parçalardan
 from the wire	telden
@@ -3772,7 +3769,6 @@ kW	kW
 known	biliniyor
 low side at the rear	alçak taraf arkada
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS, OpenECraft'ın {} öğesini değiştirmesine izin vermiyor: Sistem Ayarları › Gizlilik ve Güvenlik › Uygulama Yönetimi'nde OpenECraft'a izin verin veya indirilen sürümü elle yükleyin
-male	erkek
 manual	manuel
 max. {} °C	maks. {} °C
 may overlap	üst üste binebilir

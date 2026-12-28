@@ -364,14 +364,12 @@ pub struct Inserted {
 /// its tag, checked by the caller ([`ops::new_cable_problem`]); empty: the next free one. A part with a shield core
 /// gets the line with a shield. `conns`: the connections of the project.
 pub fn insert(prj: &mut Project, conns: &[Connection], page: usize, [a, b]: [P; 2], part: &Part, tag: &str) -> Inserted {
-    let mut cable = ops::add_cable(prj, &structure::Dt::of_page(&prj.pages[page]).structure());
-    if !tag.is_empty() {
-        // Made with the tag given instead of the free one.
-        if let Some(made) = prj.cables.pop() {
-            prj.cables.push(Cable { tag: tag.to_string(), ..made });
-        }
-        cable = tag.to_string();
-    }
+    let cable = if tag.is_empty() {
+        ops::add_cable(prj, &structure::Dt::of_page(&prj.pages[page]).structure())
+    } else {
+        ops::add_cable_as(prj, tag);
+        tag.to_string()
+    };
     let mut shield = false;
     if let Some(c) = prj.cables.iter_mut().find(|c| c.tag == cable) {
         ops::apply_cable_part(c, part);

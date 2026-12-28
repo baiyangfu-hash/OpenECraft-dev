@@ -219,6 +219,7 @@ A split project (.oecp) is a folder with one small file per page, device, part a
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	Ein geteiltes Projekt ist ein Ordner mit Dateien: der Browser kann es nicht öffnen. Wandeln Sie es zuerst in eine Projektdatei (.oec) oder ein Archiv (.oecz) um.	Un projet fractionné est un dossier de fichiers : le navigateur ne peut pas l'ouvrir. Convertissez-le d'abord en fichier de projet (.oec) ou en archive (.oecz).	Un proyecto dividido es una carpeta de archivos: el navegador no puede abrirlo. Conviértalo primero en un archivo de proyecto (.oec) o en un archivo comprimido (.oecz).
 A squash merge waits for its commit	Ein Squash-Merge wartet auf seinen Commit	Une fusion squash attend son commit	Una fusión squash espera su commit
 A step of a plugin that changes the table (list_report_steps); empty: none	Ein Schritt eines Plugins, der die Tabelle ändert (list_report_steps); leer: keiner	Une étape d'un plugin qui change la table (list_report_steps) ; vide : aucune	Un paso de un plugin que cambia la tabla (list_report_steps); vacío: ninguno
+A tag no device has yet makes a new one	Ein Kennzeichen, das noch kein Betriebsmittel hat, legt ein neues an	Un repère qu'aucun appareil ne porte encore en crée un nouveau	Un identificador que ningún dispositivo tiene aún crea uno nuevo
 A template file to pass on; New › From a template file… starts projects from it	Eine Vorlagendatei zum Weitergeben; Neu › Aus einer Vorlagendatei… beginnt Projekte damit	Un fichier de modèle à transmettre ; Nouveau › À partir d'un fichier modèle… démarre des projets à partir de lui	Un archivo de plantilla para pasar; Nuevo › Desde un archivo de plantilla… inicia proyectos a partir de él
 A template of the project to change	Eine Vorlage des Projekts zum Ändern	Un modèle du projet à modifier	Una plantilla del proyecto para modificar
 A template of the project to change; a cover sheet gets its layout as texts and a box to edit	Eine Vorlage des Projekts zum Ändern; ein Deckblatt erhält sein Layout als Texte und einen Rahmen zum Bearbeiten	Un modèle du projet à modifier ; une page de garde reçoit sa mise en page sous forme de textes et d'un cadre à modifier	Una plantilla del proyecto para modificar; una portada recibe su diseño como textos y un recuadro para editar
@@ -252,6 +253,7 @@ Accepted as checked on {}	Als geprüft akzeptiert am {}	Accepté comme vérifié
 Accepted messages ({})	Akzeptierte Meldungen ({})	Messages acceptés ({})	Mensajes aceptados ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Akzeptierte Meldungen, die nicht mehr gefunden werden, verschwinden; die anderen Meldungen bleiben, wie sie sind	Les messages acceptés qui ne sont plus trouvés disparaissent ; les autres messages restent tels quels	Los mensajes aceptados que ya no se encuentran desaparecen; los demás mensajes quedan como están
 Acquiring locks for the cable rename…	Sperren zum Umbenennen des Kabels werden angefordert…	Acquisition des verrous pour renommer le câble…	Solicitando bloqueos para renombrar el cable…
+Across flats	Schlüsselweite	Sur plats	Entre caras
 Actuators on the door	Bedienteile in der Tür	Organes de commande sur la porte	Actuadores en la puerta
 Add I/O point texts	Texte eines E/A-Punkts hinzufügen	Ajouter les textes d'un point d'E/S	Añadir los textos de un punto de E/S
 Add New	Neu hinzufügen	Ajouter	Añadir nuevo
@@ -398,6 +400,7 @@ All recent projects (File › Open project)	Alle zuletzt verwendeten Projekte (D
 All report pages	Alle Auswertungsseiten	Toutes les pages de rapport	Todas las páginas de informe
 All rows are numbered; mark rows to number only these.	Alle Zeilen werden nummeriert; markieren Sie Zeilen, um nur diese zu nummerieren.	Toutes les lignes sont numérotées ; marquez des lignes pour ne numéroter que celles-ci.	Se numeran todas las filas; marque filas para numerar solo estas.
 All segments	Alle Segmente	Tous les segments	Todos los segmentos
+All stations	Alle Stationen	Toutes les stations	Todas las estaciones
 All tabs	Alle Registerkarten	Tous les onglets	Todas las pestañas
 All the way down	Ganz unten	Entièrement descendu	Bajada del todo
 All trades	Alle Gewerke	Tous les corps de métier	Todos los oficios
@@ -514,7 +517,7 @@ Ask the AI assistant about the selection	KI-Assistenten zur Auswahl fragen	Deman
 Asking GitHub for the pull request	GitHub wird nach dem Pull Request gefragt	Interrogation de GitHub sur la pull request	Preguntando a GitHub por el pull request
 Asks before the two devices are joined	Fragt nach, bevor die beiden Betriebsmittel zusammengeführt werden	Demande confirmation avant de fusionner les deux appareils	Pregunta antes de unir los dos equipos
 Aspects of the pages	Aspekte der Seiten	Aspects des pages	Aspectos de las páginas
-Aspects, identifiers and work areas as a file for other projects	Aspekte, Kennzeichen und Arbeitsbereiche als Datei für andere Projekte	Aspects, identificateurs et zones de travail dans un fichier pour d'autres projets	Aspectos, identificadores y áreas de trabajo como archivo para otros proyectos
+Aspects, identifiers, separators, schemes of the device tags and work areas as a file for other projects. Loading it renames the pages and devices that follow from them	Aspekte, Kennzeichen, Trennzeichen, Schemata der Betriebsmittelkennzeichen und Arbeitsbereiche als Datei für andere Projekte. Beim Laden werden die Seiten und Betriebsmittel umbenannt, die sich danach richten	Aspects, identificateurs, séparateurs, schémas des repères d'appareils et zones de travail dans un fichier pour d'autres projets. Son chargement renomme les pages et les appareils qui en dépendent	Aspectos, identificadores, separadores, esquemas de los identificadores de los equipos y áreas de trabajo como archivo para otros proyectos. Al cargarlo cambian de nombre las páginas y los equipos que dependen de ellos
 Assembly {}	Baugruppe {}	Ensemble {}	Conjunto {}
 Assembly: {}	Baugruppe: {}	Ensemble : {}	Conjunto: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Verbindungen zuweisen: Wählen Sie im Schaltplan die Leitungen zwischen zwei Betriebsmitteln › Kabelbaum zuweisen.	Affecter des liaisons : sélectionnez dans le schéma les fils entre deux appareils › Affecter au faisceau.	Asignar conexiones: selecciona en el esquema los hilos entre dos dispositivos › Asignar al mazo.
@@ -1201,6 +1204,7 @@ Counted from the terminal strip	Aus der Klemmenleiste gezählt	Compté d'après 
 Counted once per terminal of the strip	Einmal je Klemme der Leiste gezählt	Compté une fois par borne du bornier	Contado una vez por borne de la regleta
 Counter	Zähler	Compteur	Contador
 Counter potentials	Gegenpotenziale	Contre-potentiels	Contrapotenciales
+Counter-clockwise, about the middle of the cutout	Gegen den Uhrzeigersinn, um die Mitte des Ausschnitts	Dans le sens inverse des aiguilles d'une montre, autour du milieu de la découpe	En sentido antihorario, alrededor del centro del recorte
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
 Counters: {byte}, {bit}, {word}, {bit16} (bit of a word), {point} (all bits). {point+1} counts from 1, {bit:02} fills up with zeros, {point:o} is octal, {byte:x} hexadecimal.	Zähler: {byte}, {bit}, {word}, {bit16} (Bit eines Worts), {point} (alle Bits). {point+1} zählt ab 1, {bit:02} füllt mit Nullen auf, {point:o} ist oktal, {byte:x} hexadezimal.	Compteurs : {byte}, {bit}, {word}, {bit16} (bit d'un mot), {point} (tous les bits). {point+1} compte à partir de 1, {bit:02} complète par des zéros, {point:o} est octal, {byte:x} hexadécimal.	Contadores: {byte}, {bit}, {word}, {bit16} (bit de una palabra), {point} (todos los bits). {point+1} cuenta desde 1, {bit:02} rellena con ceros, {point:o} es octal, {byte:x} hexadecimal.
 Counting the findings of the safety checks	Meldungen der Sicherheitsprüfungen werden gezählt	Comptage des messages des vérifications de sécurité	Recuento de los mensajes de las comprobaciones de seguridad
@@ -1815,6 +1819,7 @@ Expression	Ausdruck	Expression	Expresión
 Extend guides to canvas edges	Führungslinien bis zu den Zeichenflächenrändern verlängern	Prolonger les guides jusqu'aux bords de la zone de dessin	Extender las guías hasta los bordes del lienzo
 Extent of the floor plan; change it by its walls	Ausdehnung des Grundrisses; über seine Wände ändern	Étendue du plan ; à modifier par ses murs	Extensión del plano; se cambia mediante sus paredes
 External side at the bottom	Externe Seite unten	Côté externe en bas	Lado externo abajo
+External side by location	Externe Seite nach Einbauort	Côté externe selon l'emplacement	Lado externo según la ubicación
 Extras	Extras	Extras	Extras
 FOR APPROVAL	ZUR FREIGABE	POUR APPROBATION	PARA APROBACIÓN
 Facing	Ausrichtung	Orientation	Orientación
@@ -2016,6 +2021,7 @@ Function texts	Funktionstexte	Textes de fonction	Textos de función
 Function texts of the device…	Funktionstexte des Betriebsmittels…	Textes de fonction de l'appareil…	Textos de función del dispositivo…
 Function texts of {}	Funktionstexte von {}	Textes de fonction de {}	Textos de función de {}
 Functional	Funktional	Fonctionnel	Funcional
+Functions by a numbering pattern, to be placed later	Funktionen nach einem Nummernmuster, später zu platzieren	Fonctions selon un modèle de numérotation, à placer plus tard	Funciones según un patrón de numeración, para colocar después
 Functions of the parts	Funktionen der Artikel	Fonctions des articles	Funciones de los artículos
 Functions of the project data not placed yet	Funktionen der Projektdaten, die noch nicht platziert sind	Fonctions des données de projet pas encore placées	Funciones de los datos del proyecto aún no colocadas
 Functions, devices and cables of several selections in one table, with the properties you pick as columns	Funktionen, Betriebsmittel und Kabel mehrerer Auswahlen in einer Tabelle, mit den gewählten Eigenschaften als Spalten	Fonctions, appareils et câbles de plusieurs sélections dans un tableau, avec les propriétés choisies comme colonnes	Funciones, dispositivos y cables de varias selecciones en una tabla, con las propiedades elegidas como columnas
@@ -2037,6 +2043,8 @@ General supply meter	Zähler Allgemeinstrom	Compteur des services généraux	Con
 Generate all	Alle erzeugen	Tout générer	Generar todo
 Generate cables	Kabel erzeugen	Générer les câbles	Generar cables
 Generate cables…	Kabel erzeugen…	Générer des câbles…	Generar cables…
+Generate functions	Funktionen erzeugen	Générer des fonctions	Generar funciones
+Generate functions…	Funktionen erzeugen…	Générer des fonctions…	Generar funciones…
 Generate pages	Seiten erzeugen	Générer les pages	Generar páginas
 Generate pages from page macros by options and rules	Seiten aus Seitenmakros nach Optionen und Regeln erzeugen	Générer des pages à partir de macros de page selon des options et des règles	Generar páginas a partir de macros de página según opciones y reglas
 Generate report pages per strip, plug, cable or device	Auswertungsseiten je Leiste, Stecker, Kabel oder Gerät erzeugen	Générer des pages de rapport par bornier, connecteur, câble ou appareil	Generar páginas de informe por regleta, conector, cable o equipo
@@ -2911,6 +2919,7 @@ New folder	Neuer Ordner	Nouveau dossier	Nueva carpeta
 New folder in it…	Neuer Ordner darin…	Nouveau dossier dedans…	Nueva carpeta dentro…
 New folder in {}	Neuer Ordner in {}	Nouveau dossier dans {}	Nueva carpeta en {}
 New folder…	Neuer Ordner…	Nouveau dossier…	Nueva carpeta…
+New functions of a device, to be placed from the Unplaced pane later	Neue Funktionen eines Betriebsmittels, später aus dem Fenster Nicht platziert zu platzieren	Nouvelles fonctions d'un appareil, à placer plus tard depuis le volet Non placés	Nuevas funciones de un dispositivo, para colocar después desde el panel No colocados
 New graphics page	Neue Grafikseite	Nouvelle page graphique	Nueva página gráfica
 New harness	Neuer Kabelbaum	Nouveau faisceau	Nuevo mazo
 New in the source	Neu in der Quelle	Nouveau dans la source	Nuevo en el origen
@@ -3668,7 +3677,6 @@ Place the georeferenced point of the plant in the site plan; its coordinates go 
 Place the part	Artikel platzieren	Placer l'article	Colocar el artículo
 Place this device	Dieses Betriebsmittel platzieren	Placer cet appareil	Colocar este dispositivo
 Place {} devices in a row	{} Geräte in einer Reihe platzieren	Placer {} appareils en rangée	Colocar {} aparatos en fila
-Placed	Platziert	Placé	Colocado
 Placed by hand	Von Hand platziert	Placé à la main	Colocado a mano
 Placed by hand; choosing a side places them anew.	Von Hand platziert; die Wahl einer Lage platziert sie neu.	Placés manuellement ; choisir un côté les replace.	Colocados a mano; elegir un lado los vuelve a colocar.
 Placed here: {}	Hier platziert: {}	Placé ici : {}	Colocado aquí: {}
@@ -4172,6 +4180,7 @@ Reset base point	Basispunkt zurücksetzen	Réinitialiser le point de base	Restab
 Reset database	Datenbank zurücksetzen	Réinitialiser la base	Restablecer la base
 Reset pane layout	Anordnung der Fenster zurücksetzen	Réinitialiser la disposition des panneaux	Restablecer la disposición de los paneles
 Reset parts database…	Artikeldatenbank zurücksetzen…	Réinitialiser la base d'articles…	Restablecer la base de datos de artículos…
+Reset text position	Textposition zurücksetzen	Réinitialiser la position du texte	Restablecer la posición del texto
 Reset the parts database? Its {} parts are dropped and the example catalog is restored.	Artikeldatenbank zurücksetzen? Ihre {} Artikel werden verworfen und der Beispielkatalog wiederhergestellt.	Réinitialiser la base d'articles ? Ses {} articles sont supprimés et le catalogue d'exemple est restauré.	¿Restablecer la base de datos de artículos? Se descartan sus {} artículos y se restaura el catálogo de ejemplo.
 Reset the ribbon	Menüband zurücksetzen	Réinitialiser le ruban	Restablecer la cinta de opciones
 Reset to automatic placement	Auf automatische Platzierung zurücksetzen	Revenir au placement automatique	Volver a la colocación automática
@@ -4527,7 +4536,6 @@ Share of the working plane that has it	Anteil der Nutzebene, der ihn hat	Part du
 Shared project {} – revision {}, user {}	Gemeinsames Projekt {} – Revision {}, Benutzer {}	Projet partagé {} – révision {}, utilisateur {}	Proyecto compartido {} – revisión {}, usuario {}
 Sheath up to the device	Mantel bis zum Gerät	Gaine jusqu'à l'appareil	Cubierta hasta el aparato
 Sheet	Blatt	Feuille	Hoja
-Shield	Schirm	Blindage	Pantalla
 Shield cores left free: {}	Frei gebliebene Schirmadern: {}	Conducteurs de blindage laissés libres : {}	Conductores de pantalla que quedan libres: {}
 Shield pigtail	Schirm-Pigtail	Queue de cochon du blindage	Coleta de pantalla
 Shielded	Geschirmt	Blindé	Apantallado
@@ -4725,7 +4733,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Einige Leitungen haben keine Länge: Platzieren Sie ihre Betriebsmittel im Schaltschrank-Layout oder setzen Sie die Feldlänge.	Certains fils n'ont pas de longueur : placez leurs appareils dans l'implantation de l'armoire ou définissez la longueur sur site.	Algunos hilos no tienen longitud: coloca sus dispositivos en la distribución del armario o define la longitud en campo.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Jemand an einem Platz, der in eine Richtung blickt: Die Blendung der Leuchten wird dort bewertet und nicht mehr an angenommenen Sitzplätzen	Quelqu'un à un emplacement qui regarde dans une direction : l'éblouissement des luminaires y est évalué, et non plus à des places supposées	Alguien en una posición que mira en una dirección: el deslumbramiento de las luminarias se evalúa allí, y ya no en asientos supuestos
 Sort	Sortierung	Tri	Ordenación
-Sort by designation	Nach Bezeichnung sortieren	Trier par désignation	Ordenar por designación
 Sort by the new designations	Nach den neuen Bezeichnungen sortieren	Trier par nouvelles désignations	Ordenar por las nuevas designaciones
 Sort order	Sortierung	Ordre de tri	Orden
 Sort pages by designation	Seiten nach Kennzeichnung sortieren	Trier les pages par désignation	Ordenar páginas por designación
@@ -4962,6 +4969,7 @@ Takes the point out of the route	Entfernt den Punkt aus dem Weg	Retire le point 
 Takes the rights of the role away, whatever other grants give	Entzieht die Rechte der Rolle, unabhängig davon, was andere Freigaben geben	Retire les droits du rôle, quoi que donnent les autres attributions	Retira los derechos del rol, den lo que den otras asignaciones
 Takes the surface away with everything mounted on it	Entfernt die Fläche mit allem, was darauf montiert ist	Retire la surface avec tout ce qui y est monté	Quita la superficie con todo lo montado en ella
 Takes the tag of the nearest function in the search direction, now and whenever it is moved	Übernimmt das Kennzeichen der nächsten Funktion in der Suchrichtung, jetzt und bei jedem Verschieben	Prend le repère de la fonction la plus proche dans le sens de recherche, maintenant et à chaque déplacement	Toma el identificador de la función más cercana en la dirección de búsqueda, ahora y cada vez que se mueve
+Takes the tag, the terminal number, address or name and the cross reference of the selected symbols back from where they were dragged to their automatic place; their height and style stay	Bringt das Kennzeichen, die Klemmennummer, die Adresse oder den Namen und den Querverweis der gewählten Symbole von dort, wohin sie gezogen wurden, an ihren automatischen Platz zurück; Höhe und Stil bleiben	Remet le repère, le numéro de borne, l'adresse ou le nom et la référence croisée des symboles sélectionnés de l'endroit où ils ont été glissés à leur place automatique ; leur hauteur et leur style restent	Devuelve el identificador, el número de borne, la dirección o el nombre y la referencia cruzada de los símbolos seleccionados desde donde se arrastraron a su posición automática; su altura y su estilo se conservan
 Takes the translations into the dictionary as one step that can be undone	Übernimmt die Übersetzungen als einen Schritt ins Wörterbuch, der rückgängig gemacht werden kann	Reprend les traductions dans le dictionnaire en une étape annulable	Toma las traducciones en el diccionario como un paso que se puede deshacer
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Nimmt den Weg mit dem geringsten Gewicht: seine Länge in Rasterschritten, 1,2 je Knick und 1,5 je gekreuzter Leitung. Aus: Die Leitungen werden gedehnt und behalten ihre Ecken.	Prend le chemin du plus faible poids : sa longueur en pas de grille, 1,2 par coude et 1,5 par fil croisé. Désactivé : les fils s'étirent et gardent leurs angles.	Toma el camino de menor peso: su longitud en pasos de cuadrícula, 1,2 por codo y 1,5 por cable cruzado. Desactivado: los cables se estiran y conservan sus esquinas.
 Takes the year of weather out of the project	Nimmt das Wetterjahr aus dem Projekt	Retire l'année météorologique du projet	Quita el año meteorológico del proyecto
@@ -5486,6 +5494,7 @@ The share of the light the glass lets through (light transmittance)	Der Anteil d
 The share of the light the slats reflect	Der Anteil des Lichts, den die Lamellen reflektieren	La part de la lumière que les lames réfléchissent	La parte de la luz que reflejan las lamas
 The share of the opening its frame and bars take	Der Anteil der Öffnung, den sein Rahmen und seine Sprossen einnehmen	La part de l'ouverture que prennent son cadre et ses croisillons	La parte del hueco que ocupan su marco y sus travesaños
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Der Anteil der Nutzebene, auf dem das Tageslicht allein in mindestens der Hälfte der Nutzungsstunden reicht	La part du plan utile où la lumière du jour seule suffit pendant au moins la moitié des heures d'utilisation	La parte del plano de trabajo donde la luz diurna sola basta en al menos la mitad de las horas de uso
+The side of each terminal becomes the external one whose directly connected devices are at another location than the strip; where the locations do not decide it stays	Extern wird bei jeder Klemme die Seite, deren direkt angeschlossene Betriebsmittel an einem anderen Einbauort als die Leiste sind; wo die Einbauorte nichts entscheiden, bleibt sie	Pour chaque borne, le côté dont les appareils raccordés directement se trouvent à un autre emplacement que le bornier devient le côté externe ; là où les emplacements ne décident pas, il reste	En cada borne pasa a ser externo el lado cuyos aparatos conectados directamente están en otra ubicación que la regleta; donde las ubicaciones no deciden, se queda como está
 The side of {} is open	Die Seite von {} ist offen	Le côté de {} est ouvert	El lado de {} está abierto
 The simulation is to start this program to reach a PLC outside it:	Die Simulation soll dieses Programm starten, um eine SPS außerhalb von ihr zu erreichen:	La simulation doit lancer ce programme pour atteindre un automate hors d'elle :	La simulación va a iniciar este programa para llegar a un PLC fuera de ella:
 The simulation is {} ms behind the clock	Die Simulation liegt {} ms hinter der Uhr	La simulation a {} ms de retard sur l'horloge	La simulación va {} ms por detrás del reloj
@@ -5604,6 +5613,7 @@ This window can neither host the project on the share nor reach the program that
 This window shows panes of several projects: drop the file onto the main window or onto the window of a project	Dieses Fenster zeigt Bereiche mehrerer Projekte: Ziehen Sie die Datei auf das Hauptfenster oder auf das Fenster eines Projekts	Cette fenêtre affiche des volets de plusieurs projets : déposez le fichier sur la fenêtre principale ou sur la fenêtre d'un projet	Esta ventana muestra paneles de varios proyectos: suelte el archivo en la ventana principal o en la ventana de un proyecto
 This window shows panes of several projects: drop the project onto the main window or onto the window of a project	Dieses Fenster zeigt Bereiche mehrerer Projekte: Ziehen Sie das Projekt auf das Hauptfenster oder auf das Fenster eines Projekts	Cette fenêtre affiche des volets de plusieurs projets : déposez le projet sur la fenêtre principale ou sur la fenêtre d'un projet	Esta ventana muestra paneles de varios proyectos: suelte el proyecto en la ventana principal o en la ventana de un proyecto
 This working copy has a new client number: commit the change, then pull again	Diese Arbeitskopie hat eine neue Clientnummer: Committen Sie die Änderung, dann machen Sie den Pull noch einmal	Cette copie de travail a un nouveau numéro de client : faites le commit de la modification, puis refaites le pull	Esta copia de trabajo tiene un nuevo número de cliente: haga el commit del cambio y repita el pull
+Those of the first function, separated by commas: 13, 14. A range at the end goes on: 13, 14, 23-44 gives four contacts, 1-6 three.	Die der ersten Funktion, durch Kommas getrennt: 13, 14. Ein Bereich am Ende zählt weiter: 13, 14, 23-44 ergibt vier Kontakte, 1-6 drei.	Ceux de la première fonction, séparés par des virgules : 13, 14. Une plage à la fin continue : 13, 14, 23-44 donne quatre contacts, 1-6 trois.	Los de la primera función, separados por comas: 13, 14. Un rango al final continúa: 13, 14, 23-44 da cuatro contactos, 1-6 tres.
 Those of the first terminal, separated by commas, the bottom level first: 1, 1+, 1-, 1PE. Their first number counts up. A range at the end says how many: 1, 1+, 1-, 1PE, 2-5PE or 1-10.	Die der ersten Klemme, durch Kommas getrennt, die unterste Etage zuerst: 1, 1+, 1-, 1PE. Ihre erste Zahl zählt hoch. Ein Bereich am Ende sagt, wie viele: 1, 1+, 1-, 1PE, 2-5PE oder 1-10.	Celles de la première borne, séparées par des virgules, l’étage du bas en premier : 1, 1+, 1-, 1PE. Leur premier nombre est incrémenté. Une plage à la fin dit combien : 1, 1+, 1-, 1PE, 2-5PE ou 1-10.	Las del primer borne, separadas por comas, el nivel inferior primero: 1, 1+, 1-, 1PE. Su primer número se incrementa. Un rango al final indica cuántos: 1, 1+, 1-, 1PE, 2-5PE o 1-10.
 Three fingers	Drei Finger	Trois doigts	Tres dedos
 Three wires must meet here: one in its direction and two across. Until then the connection is chained in schematic order.	Hier müssen drei Verbindungslinien zusammentreffen: eine in seiner Richtung und zwei quer dazu. Bis dahin wird die Verbindung in der Reihenfolge des Schaltplans verkettet.	Trois fils doivent se rejoindre ici : un dans sa direction et deux en travers. Jusque-là, la liaison est chaînée dans l'ordre du schéma.	Aquí deben unirse tres cables: uno en su dirección y dos transversales. Hasta entonces la conexión se encadena en el orden del esquema.
@@ -6099,7 +6109,6 @@ e.g. wire too short, terminal missing	z. B. Draht zu kurz, Klemme fehlt	p. ex. f
 e.g. {}	z. B. {}	p. ex. {}	p. ej. {}
 empty	leer	vide	vacía
 failed	fehlgeschlagen	échoué	fallida
-female	Buchse	femelle	hembra
 follow	folgen	suivre	seguir
 for	für	pendant	durante
 found on the search path	im Suchpfad gefunden	trouvé dans le chemin de recherche	encontrado en la ruta de búsqueda
@@ -6130,7 +6139,6 @@ laid by hand beside {}	von Hand verlegt neben {}	posé à la main à côté de {
 laid by hand, control points: {}	von Hand verlegt, Stützpunkte: {}	posé à la main, points de passage : {}	tendido a mano, puntos de paso: {}
 low side at the rear	niedrige Seite hinten	côté bas à l'arrière	lado bajo detrás
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS lässt OpenECraft {} nicht ersetzen: OpenECraft unter Systemeinstellungen › Datenschutz & Sicherheit › App-Verwaltung erlauben oder die heruntergeladene Version von Hand installieren	macOS ne permet pas à OpenECraft de remplacer {} : autorisez OpenECraft dans Réglages Système › Confidentialité et sécurité › Gestion des apps, ou installez la version téléchargée à la main	macOS no permite a OpenECraft sustituir {}: permita OpenECraft en Ajustes del Sistema › Privacidad y seguridad › Gestión de apps, o instale la versión descargada a mano
-male	Stift	mâle	macho
 manual	manuell	manuel	manual
 max. {} °C	max. {} °C	max. {} °C	máx. {} °C
 may overlap	dürfen überlappen	chevauchement admis	pueden solaparse
@@ -6377,6 +6385,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} from {}	{} aus {}	{} depuis {}	{} desde {}
 {} from {} to {} o'clock: {} lx	{} von {} bis {} Uhr: {} lx	{} de {} h à {} h : {} lx	{} de {} a {} h: {} lx
 {} function texts copied	{} Funktionstexte kopiert	{} textes de fonction copiés	{} textos de función copiados
+{} functions:	{} Funktionen:	{} fonctions :	{} funciones:
 {} generated pages in the project (changes on them are replaced)	{} erzeugte Seiten im Projekt (Änderungen darauf werden ersetzt)	{} pages générées dans le projet (leurs modifications sont remplacées)	{} páginas generadas en el proyecto (sus cambios se reemplazan)
 {} gets the tag {}, and the other way round	{} erhält das Kennzeichen {} und umgekehrt	{} reçoit le repère {}, et inversement	{} recibe el identificador {}, y viceversa
 {} grants on the project	{} Zuweisungen für das Projekt	{} attributions sur le projet	{} asignaciones en el proyecto
@@ -6558,6 +6567,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} stay because their use cannot be judged	{} bleiben, weil sich ihre Verwendung nicht beurteilen lässt	{} restent, car leur utilisation ne peut pas être jugée	{} se quedan porque su uso no se puede juzgar
 {} stopped with an error: {}	{} mit einem Fehler abgebrochen: {}	{} interrompu par une erreur : {}	{} se detuvo con un error: {}
 {} structure identifiers added	{} Strukturkennzeichen hinzugefügt	{} identificateurs de structure ajoutés	{} identificadores de estructura añadidos
+{} structure identifiers added, {} pages and {} devices renamed	{} Strukturkennzeichen hinzugefügt, {} Seiten und {} Betriebsmittel umbenannt	{} identificateurs de structure ajoutés, {} pages et {} appareils renommés	{} identificadores de estructura añadidos, {} páginas y {} equipos renombrados
 {} suggestions wait in the check settings	{} Vorschläge warten in den Prüfeinstellungen	{} propositions attendent dans les réglages de vérification	{} propuestas esperan en los ajustes de comprobación
 {} symbol definitions taken from the EPLAN master data	{} Symboldefinitionen aus den EPLAN-Stammdaten übernommen	{} définitions de symboles reprises des données de base EPLAN	{} definiciones de símbolos tomadas de los datos maestros de EPLAN
 {} symbols added, {} replaced	{} Symbole hinzugefügt, {} ersetzt	{} symboles ajoutés, {} remplacés	{} símbolos añadidos, {} reemplazados
@@ -6641,6 +6651,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}: over all cores	{}: über alle Adern	{} : sur tous les conducteurs	{}: sobre todos los conductores
 {}: over the cores {}	{}: über die Adern {}	{} : sur les conducteurs {}	{}: sobre los conductores {}
 {}: pin {}	{}: Pin {}	{} : broche {}	{}: pin {}
+{}: sides swapped at {} terminals; the locations do not decide at {}	{}: Seiten an {} Klemmen getauscht; an {} entscheiden die Einbauorte nichts	{} : côtés inversés sur {} bornes ; les emplacements ne décident pas sur {}	{}: lados intercambiados en {} bornes; las ubicaciones no deciden en {}
 {}: strip {} mm, {}	{}: abisolieren {} mm, {}	{} : dénuder {} mm, {}	{}: pelar {} mm, {}
 {}: the cable has no core for its kind of conductor	{}: das Kabel hat keine Ader für diese Art Leiter	{} : le câble n'a pas de conducteur de ce type	{}: el cable no tiene un conductor para ese tipo
 {}: the cores that fit are in use	{}: die passenden Adern sind belegt	{} : les conducteurs qui conviennent sont utilisés	{}: los conductores que sirven están en uso

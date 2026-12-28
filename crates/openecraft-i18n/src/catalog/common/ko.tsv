@@ -140,7 +140,6 @@ Connector	커넥터
 Contact image	접점 이미지
 Contact voltage UB (V)	접촉 전압 UB (V)
 Contactor	접촉기
-Contacts	접점
 Contacts bounce when they close	접점을 닫을 때 바운스함
 Content	내용
 Control	제어
@@ -152,6 +151,7 @@ Copper bars	동바
 Core	심선
 Cores	심선
 Corner	모서리
+Corner radius	모서리 반경
 Cost of running closer than the segregation distance	분리 거리보다 가깝게 지나는 경우의 비용
 Count	개수
 Counterpart	상대 플러그
@@ -659,8 +659,8 @@ Picture	이미지
 Pieces	개수
 Pin	핀
 Pin layout: {}	핀 배치: {}
-Pin side	핀 측
 Place	자리
+Placed	배치됨
 Placement	배치
 Placement scheme	배치 스키마
 Plate on stand-offs	스페이서 위의 판
@@ -828,13 +828,13 @@ Segment {} already exists	세그먼트 {}이(가) 이미 있습니다
 Select	선택
 Select a part in the tree or create a new one.	트리에서 부품을 선택하거나 새 부품을 만드세요.
 Selection list	선택 목록
-Sensor	센서
 Sensors, switches, pushbuttons	센서, 스위치, 푸시버튼
 Server	서버
 Service space	서비스 공간
 Settings	설정
 Shape	모양
 Sheets	시트
+Shield	차폐
 Short-circuit current	단락 전류
 Short-circuit voltage	단락 전압
 Shortest path between the hits of a tool	공구 타격 간 최단 경로
@@ -867,7 +867,6 @@ Site plan	부지 계획
 Size	크기
 Slot	슬롯
 Smallest illuminance	최소 조도
-Socket side	소켓 측
 Solenoid not linked	솔레노이드 연결되지 않음
 Sort by	정렬 기준
 Source	원본
@@ -1068,9 +1067,11 @@ Zs max (Ω)	Zs 최대 (Ω)
 access denied	액세스가 거부되었습니다
 approved	승인됨
 bonded	본딩됨
+female	암
 file or folder not found	파일 또는 폴더를 찾을 수 없습니다
 landscape	가로
 left	왼쪽
+male	수
 missing	누락됨
 mm	mm
 not bonded	본딩 안 됨
