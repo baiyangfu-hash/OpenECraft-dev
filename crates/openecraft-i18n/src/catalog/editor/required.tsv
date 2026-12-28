@@ -372,6 +372,7 @@ All aspects	Alle Aspekte	Tous les aspects	Todos los aspectos
 All bodies	Alle Körper	Tous les corps	Todos los cuerpos
 All cables	Alle Kabel	Tous les câbles	Todos los cables
 All cables are numbered already.	Alle Kabel sind schon nummeriert.	Tous les câbles sont déjà numérotés.	Todos los cables ya están numerados.
+All cables shown	Alle gezeigten Kabel	Tous les câbles affichés	Todos los cables mostrados
 All changes are saved on the project server	Alle Änderungen sind auf dem Projektserver gespeichert	Toutes les modifications sont enregistrées sur le serveur de projets	Todos los cambios están guardados en el servidor de proyectos
 All connections of the selected devices	Alle Verbindungen der ausgewählten Geräte	Toutes les liaisons des appareils sélectionnés	Todas las conexiones de los dispositivos seleccionados
 All connections take the values of their connection definition points	Alle Verbindungen übernehmen die Werte ihrer Verbindungsdefinitionspunkte	Toutes les liaisons prennent les valeurs de leurs points de définition	Todas las conexiones toman los valores de sus puntos de definición
@@ -702,6 +703,7 @@ Cable {} made, connections on its cores: {}.	Kabel {} angelegt, Verbindungen auf
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Kabel und Rohre werden im Hintergrund neu verlegt; bis dahin zeigt die 3D-Ansicht ihre bisherigen Verläufe.	Les câbles et tuyaux sont routés à nouveau en arrière-plan ; d'ici là, la vue 3D montre leurs tracés précédents.	Los cables y tuberías se vuelven a trazar en segundo plano; hasta entonces la vista 3D muestra sus recorridos anteriores.
 Cables and tubes	Kabel und Schläuche	Câbles et tuyaux	Cables y tubos
 Cables between the same devices one after another	Kabel zwischen denselben Geräten nacheinander	Les câbles entre les mêmes appareils l'un après l'autre	Los cables entre los mismos dispositivos uno tras otro
+Cables changed: {}, nothing to do: {}, left out: {}.	Geänderte Kabel: {}, nichts zu tun: {}, ausgelassen: {}.	Câbles modifiés : {}, rien à faire : {}, laissés de côté : {}.	Cables modificados: {}, nada que hacer: {}, omitidos: {}.
 Cables made by hand before the generated ones	Von Hand angelegte Kabel vor den erzeugten	Les câbles créés à la main avant les câbles générés	Los cables creados a mano antes que los generados
 Cables, tubes and pipes are routed through it from one building to the other	Kabel, Schläuche und Rohre werden durch sie von einem Gebäude zum anderen verlegt	Les câbles, flexibles et tuyaux y sont acheminés d'un bâtiment à l'autre	Los cables, mangueras y tuberías se tienden por él de un edificio a otro
 Cables…	Kabel…	Câbles…	Cables…
@@ -1129,6 +1131,7 @@ Connections moved to another core: {}.	Auf eine andere Ader gelegte Verbindungen
 Connections of four or more wires always have a dot.	Verbindungen von vier oder mehr Leitungen haben immer einen Punkt.	Les jonctions de quatre fils ou plus ont toujours un point.	Las uniones de cuatro o más cables siempre tienen un punto.
 Connections of the circuits	Verbindungen der Stromkreise	Liaisons des circuits	Conexiones de los circuitos
 Connections on released pages keep their numbers.	Verbindungen auf freigegebenen Seiten behalten ihre Nummern.	Les liaisons sur des pages validées gardent leurs numéros.	Las conexiones en páginas liberadas conservan sus números.
+Connections or cores without a match: {}	Verbindungen oder Adern ohne Gegenstück: {}	Liaisons ou conducteurs sans correspondance : {}	Conexiones o conductores sin correspondencia: {}
 Connections that get other values: {}	Verbindungen, die andere Werte erhalten: {}	Liaisons qui reçoivent d'autres valeurs : {}	Conexiones que reciben otros valores: {}
 Connections whose two ends are both on selected wires	Verbindungen, deren beide Enden an gewählten Leitungen liegen	Liaisons dont les deux extrémités sont sur les fils sélectionnés	Conexiones cuyos dos extremos están en los hilos seleccionados
 Connections without a defined potential	Verbindungen ohne definiertes Potenzial	Liaisons sans potentiel défini	Conexiones sin potencial definido
@@ -2059,6 +2062,7 @@ Functions, devices and cables of several selections in one table, with the prope
 Furniture	Möbel	Mobilier	Mobiliario
 Furniture and task areas	Möbel und Bereiche der Sehaufgabe	Mobilier et zones de travail	Mobiliario y áreas de tarea
 Furniture, task areas and observers	Möbel, Bereiche der Sehaufgabe und Beobachter	Mobilier, zones de travail et observateurs	Mobiliario, áreas de tarea y observadores
+Further cables left out: {}	Weitere ausgelassene Kabel: {}	Autres câbles laissés de côté : {}	Otros cables omitidos: {}
 Further devices	Weitere Betriebsmittel	Autres appareils	Otros equipos
 Further pages of a group as subpages (60.1, 60.2)	Weitere Seiten einer Gruppe als Unterseiten (60.1, 60.2)	Autres pages d'un groupe comme sous-pages (60.1, 60.2)	Demás páginas de un grupo como subpáginas (60.1, 60.2)
 Further placement of the function on page {}	Weitere Platzierung der Funktion auf Seite {}	Placement supplémentaire de la fonction à la page {}	Colocación adicional de la función en la página {}
@@ -3346,6 +3350,7 @@ One level up	Eine Ebene höher	Un niveau plus haut	Un nivel más arriba
 One line is enough	Eine Zeile genügt	Une ligne suffit	Basta una línea
 One pattern in mm: above 0 a stroke, below 0 a gap, 0 a dot	Ein Muster in mm: über 0 ein Strich, unter 0 eine Lücke, 0 ein Punkt	Un motif en mm : au-dessus de 0 un trait, en dessous de 0 un espace, 0 un point	Un patrón en mm: por encima de 0 un trazo, por debajo de 0 un hueco, 0 un punto
 One row per label	Eine Zeile je Schild	Une ligne par repère	Una fila por etiqueta
+One step on every cable of the list below, as filtered; one undo step	Ein Schritt für jedes Kabel der Liste unten, wie gefiltert; ein Schritt für Rückgängig	Une étape sur chaque câble de la liste ci-dessous, selon le filtre ; une seule étape d'annulation	Un paso en cada cable de la lista de abajo, según el filtro; un solo paso de deshacer
 Only a join has separators	Nur ein join hat Trenntexte	Seul un join a des séparateurs	Solo un join tiene separadores
 Only a project folder (.oecproj) has a project ID	Nur ein Projektordner (.oecproj) hat eine Projekt-ID	Seul un dossier de projet (.oecproj) a un ID de projet	Solo una carpeta de proyecto (.oecproj) tiene un ID de proyecto
 Only a project folder keeps a history of its changes	Nur ein Projektordner führt einen Verlauf seiner Änderungen	Seul un dossier de projet garde un historique de ses modifications	Solo una carpeta de proyecto guarda un historial de sus cambios

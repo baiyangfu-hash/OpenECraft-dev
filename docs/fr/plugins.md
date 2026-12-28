@@ -1085,6 +1085,9 @@ extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `term
 `end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`. `reassign_cores` place les liaisons d'un câble sur
 des conducteurs de leur type, couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun
 ne convient.
+`run_on_cables` (`step`, `cables`, `dry_run`) effectue l'une d'elles sur plusieurs câbles en une étape d'annulation :
+`reassign`, `reassign_all`, `collect`, `spare_terminals` ou `free_terminals` ; `cables` répond pour chacun et `skipped`
+nomme ceux laissés de côté avec la raison (`reason`).
 `insert_cable_part` (`page`, `points`, `part`, `cable`) crée un nouveau câble d'un article avec sa ligne de définition :
 `cores` liste les liaisons avec leur conducteur, `not_fitting` celles sans, `free` les conducteurs restants.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) met un conducteur libre, le premier ou celui nommé, sur
