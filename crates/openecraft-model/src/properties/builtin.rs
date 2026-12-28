@@ -616,7 +616,6 @@ pub(super) const ROWS: &[Row] = &[
     r("project.search_direction", tr_const!("Search direction of strip and tag adoption"), Project, General, Choice, "").of(SEARCH_DIRECTIONS).setting(),
     r("page.search_direction", tr_const!("Search direction of strip and tag adoption"), Page, General, Choice, "").of(SEARCH_DIRECTIONS),
     r("project.skip_required_accessories", tr_const!("Do not add the required accessories of a part selected for a device"), Project, General, Bool, "").setting(),
-    r("project.new_main_terminals", tr_const!("New terminals are main terminals"), Project, General, Bool, "").setting(),
     r("project.max_planning_level", tr_const!("Highest level of detail of a planning object"), Project, General, Integer, "").setting(),
     r("project.units", tr_const!("Units of measurement"), Project, Documentation, Choice, "").of(&["mm", "in"]),
     r("page.cover_layout", tr_const!("Cover sheet layout"), Page, General, Choice, "").of(&["built_in", "own"]),
@@ -681,4 +680,5 @@ pub(super) const ROWS: &[Row] = &[
     // New PLC points and cards take addresses freed between the others (F10.5, `plc_hw::space`).
     r("project.plc_reuse_addresses", tr_const!("New PLC points and cards take free addresses between the others"), Project, Plc, Bool, ""),
     r("project.plc_manual_addresses", tr_const!("PLC points are placed without an address"), Project, Plc, Bool, ""),
+    r("project.new_main_terminals", tr_const!("New terminals are main terminals"), Project, General, Bool, "").setting(),
 ];
