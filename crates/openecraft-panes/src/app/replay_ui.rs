@@ -50,7 +50,7 @@ pub struct Row {
     pub journal_full: Option<String>,
     pub takes: bool,
     /// Why the journal's value cannot be taken.
-    pub reason: Option<&'static str>,
+    pub reason: Option<String>,
 }
 
 /// The rows of the replay conflicts of the session, translated.
@@ -66,7 +66,7 @@ pub fn rows(session: &Session) -> Vec<Row> {
             files_full: hover(r.files.as_deref()),
             journal_full: hover(r.journal.as_deref()),
             takes: r.takes,
-            reason: (!r.takes).then(|| tr("The journal's value cannot be put there: the object is gone or no longer fits")),
+            reason: (!r.takes).then(|| r.held.unwrap_or_else(|| tr("The journal's value cannot be put there: the object is gone or no longer fits").to_string())),
         })
         .collect()
 }
@@ -91,9 +91,9 @@ pub fn hover(v: Option<&str>) -> Option<String> {
 
 /// The hover of the journal's value of a row: why it cannot be taken, and the whole value where the row shortens it.
 pub fn journal_hover(r: &Row) -> Option<String> {
-    match (&r.journal_full, r.reason) {
+    match (&r.journal_full, &r.reason) {
         (Some(full), Some(why)) => Some(format!("{why}\n\n{full}")),
-        (None, Some(why)) => Some(why.to_string()),
+        (None, Some(why)) => Some(why.clone()),
         (Some(full), None) => Some(full.clone()),
         _ => None,
     }

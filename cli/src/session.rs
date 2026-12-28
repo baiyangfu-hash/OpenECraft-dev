@@ -18,7 +18,7 @@ use openecraft_core::model::{Project, FORMAT};
 use openecraft_core::seen_file::{self, SeenFile};
 use openecraft_core::working_copy;
 use openecraft_core::store::history::Writer;
-use openecraft_core::store::{journal_history as folder_history, journal, layout, local, replay, is_split_index, FolderStore, Loaded, ProjectFolderStore, ProjectStore, Saved, Tracked};
+use openecraft_core::store::{journal_history as folder_history, journal, layout, local, redo, replay, undecided, is_split_index, FolderStore, Loaded, ProjectFolderStore, ProjectStore, Saved, Tracked};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_core::store::parts_index::PartsIndex;
 use openecraft_parts::api::{PartQuery, SearchResult};
@@ -111,6 +111,8 @@ pub struct Session {
     /// The changes of the journal replayed on opening that conflict with changes of the files
     /// meanwhile: the project kept the files' values ([`Session::take_replayed`]).
     replay_conflicts: Vec<Conflict>,
+    /// They are others than the file of the folder has ([`Session::keep_undecided`]).
+    undecided: bool,
     /// The program that hosts the project folder on this computer, which this run joined
     /// (`store::local`): it folds before the run reads the files, and takes the run's steps
     /// instead of the files; an error: it does not answer, and the folder is not written.
@@ -263,6 +265,7 @@ impl Session {
             warnings: Vec::new(),
             replayed: None,
             replay_conflicts: Vec::new(),
+            undecided: false,
             host: None,
             stay: None,
             approvals_before: None,
@@ -492,6 +495,7 @@ impl Session {
     /// is not there, a conflict whose value cannot be taken or one that no longer fits.
     pub fn take_replayed(&mut self, picked: &[usize]) -> Result<(), String> {
         let ops = openecraft_session::conflicts::take_ops(self.project()?, &self.replay_conflicts, picked)?;
+        let left = openecraft_session::conflicts::left_after(self.project()?, &self.replay_conflicts, picked);
         if !ops.is_empty() {
             self.edit_typed("replay_conflicts", |prj| {
                 let mut next = prj.clone();
@@ -501,7 +505,9 @@ impl Session {
                 Ok((next, ()))
             })?;
         }
-        self.replay_conflicts.clear();
+        self.replay_conflicts = left;
+        self.undecided = true;
+        self.keep_undecided()?;
         if self.project.is_some() && self.project == self.saved {
             if let (Some((segments, seq)), Some(dir)) = (self.replayed.take(), self.path.as_deref().and_then(Path::parent)) {
                 drop_replayed(dir, &segments, seq);
@@ -556,6 +562,7 @@ impl Session {
         self.rows_checked = false;
         self.older = None;
         self.replayed = None;
+        self.undecided = false;
         self.replay_conflicts.clear();
         self.blocks_refused.clear();
         self.batch_done = None;
@@ -662,8 +669,10 @@ impl Session {
                 }
                 self.warnings.extend(replayed.notes());
                 self.replay_conflicts = replayed.report.conflicts;
+                self.undecided = !self.replay_conflicts.is_empty();
                 self.replayed = Some((replayed.segments, replayed.seq));
             }
+            self.read_undecided();
             (conv, false)
         } else {
             let bytes = std::fs::read(&file).map_err(|e| tr_fmt!("Cannot read {}: {}", file.display(), openecraft_i18n::io_error(&e)))?;
@@ -876,6 +885,7 @@ impl Session {
         self.raise = main.raise;
         self.replayed = main.replayed;
         self.replay_conflicts = main.replay_conflicts;
+        self.undecided = !self.replay_conflicts.is_empty();
         self.host = main.host;
         self.path = Some(manifest);
         self.simulation = None;
@@ -1046,6 +1056,8 @@ impl Session {
 
     /// Writes the project to `path` ([`Session::save`]): as `synced`, if its devices got their ids.
     fn write_to(&mut self, path: PathBuf, synced: Option<Project>) -> Result<PathBuf, String> {
+        // Before the lines they came from count as written.
+        self.keep_undecided()?;
         let prj = synced.as_ref().or(self.project.as_ref()).ok_or_else(no_project)?;
         // The record of the counter before the files that hold the new ids: without it they are not written.
         self.keep_counter_of(prj)?;
@@ -1258,6 +1270,7 @@ impl Session {
         let mut store = if self.runs_again { store.as_read() } else { store };
         let stale = !checked && store.pages_stale(&base)?;
         let changes = store.changes(Some(&base), prj, stale)?;
+        self.keep_undecided()?;
         let written = store.commit_folded(&changes, None, &openecraft_core::store::fold::Retry::default(), Some(&mut self.writer));
         self.recorded = written.as_ref().is_err_and(|stopped| stopped.journaled);
         let written = written.map_err(|stopped| stopped.error);
@@ -1475,7 +1488,12 @@ impl Session {
         let Ok(Loaded { project: mut disk, .. }) = ProjectFolderStore::open(&path).and_then(|store| store.load()) else { return };
         disk.normalize();
         let pending = path.parent().and_then(|dir| replay::pending(&openecraft_core::fsys::Native, dir).ok()).filter(|p| !p.is_empty() || !p.segments().is_empty());
-        if let (Some(pending), Some(h), Some(prj)) = (pending, &mut self.history, &mut self.project) {
+        let mut left = redo::Left::default();
+        if let (Some(mut pending), Some(h), Some(prj)) = (pending, &mut self.history, &mut self.project) {
+            if changed_elsewhere(&path) {
+                pending.judge(prj, &|before, after, _| self.plugins.rights().refused(before, after));
+            }
+            left = pending.take_left();
             let report = pending.replay_over(&mut prj.clone());
             if report.changed() {
                 h.rebase(prj, |p| {
@@ -1489,6 +1507,44 @@ impl Session {
         }
         self.saved = Some(disk);
         self.rows_checked = false;
+        self.read_undecided();
+        self.warnings.extend(redo::notes(&left.conflicts, &left.refused));
+        self.wait_for_user(left.conflicts);
+    }
+
+    /// Writes the conflicts that are not decided beside the journal of the folder ([`undecided`]) when they changed: before
+    /// the write that counts their lines as done. The program that hosts the folder keeps its own.
+    pub(super) fn keep_undecided(&mut self) -> Result<(), String> {
+        if !self.undecided || self.host.is_some() {
+            return Ok(());
+        }
+        let Some(dir) = self.path.as_deref().filter(|p| layout::is_manifest(p)).and_then(Path::parent) else { return Ok(()) };
+        undecided::write(&openecraft_core::fsys::Native, dir, &self.replay_conflicts)?;
+        self.undecided = false;
+        Ok(())
+    }
+
+    /// The conflicts that wait in the folder wait here, with those its journal gave on opening.
+    fn read_undecided(&mut self) {
+        let Some(dir) = self.path.as_deref().filter(|p| layout::is_manifest(p) && self.host.is_none()).and_then(Path::parent) else { return };
+        let kept = match undecided::read(&openecraft_core::fsys::Native, dir) {
+            Ok(kept) if kept.is_empty() => return,
+            Ok(kept) => kept,
+            Err(e) => return self.warnings.push(e),
+        };
+        let Some(prj) = &self.project else { return };
+        let before = kept.len();
+        self.replay_conflicts = openecraft_session::conflicts::with_kept(kept, std::mem::take(&mut self.replay_conflicts), prj);
+        self.undecided |= self.replay_conflicts.len() != before;
+    }
+
+    /// Adds the conflicts `found` over the project as it is now to those that wait.
+    fn wait_for_user(&mut self, found: Vec<Conflict>) {
+        let Some(prj) = self.project.as_ref().filter(|_| !found.is_empty()) else { return };
+        let mut report = engine::replay::Report { conflicts: found, ..Default::default() };
+        report.settle(prj);
+        self.replay_conflicts = openecraft_session::conflicts::join(std::mem::take(&mut self.replay_conflicts), report.conflicts, prj, prj);
+        self.undecided = true;
     }
 
     /// The number of the last step of the log of the undo history; 0 without one.
@@ -2153,15 +2209,23 @@ pub fn backup_original(path: &Path, conv: &Conversion) -> Result<(), String> {
 /// project puts the replayed changes into the files ([`drop_replayed`]).
 fn replay_journal(manifest: &Path, prj: &mut Project) -> Option<(Option<Project>, replay::Replayed)> {
     let dir = manifest.parent()?;
-    let pending = replay::pending(&openecraft_core::fsys::Native, dir).ok().filter(|p| !p.is_empty() || p.has_live())?;
-    let foreign = ProjectFolderStore::open(manifest).ok().and_then(|store| store.changed_since_fold()).is_none_or(|changed| !changed.is_empty());
+    let mut pending = replay::pending(&openecraft_core::fsys::Native, dir).ok().filter(|p| !p.is_empty() || p.has_live())?;
+    let foreign = changed_elsewhere(manifest);
     prj.normalize();
+    if foreign {
+        pending.judge(prj, &|_, _, _| None);
+    }
     let base = prj.clone();
     let replayed = pending.replay(prj, foreign);
     if !replayed.report.other.is_empty() {
         log::warn!("the operation journal of {} creates objects under ids the files have for others or elsewhere: {:?}", dir.display(), replayed.report.other);
     }
     Some((replayed.report.changed().then_some(base), replayed))
+}
+
+/// Whether another program changed files of the folder of `manifest` since the last fold, or that is not known.
+fn changed_elsewhere(manifest: &Path) -> bool {
+    ProjectFolderStore::open(manifest).ok().and_then(|store| store.changed_since_fold()).is_none_or(|changed| !changed.is_empty())
 }
 
 /// The transaction of a step of the log: an undo or redo with the command `undo` or `redo`.

@@ -461,7 +461,7 @@ pub struct Session {
     held: std::sync::Weak<()>,
     /// A merge of git changes the files, or has changed them since they were read ([`Session::hold_for_merge`]).
     merging: Option<Merging>,
-    /// Conflicts with such files wait for the user ([`Session::keep_undecided`]).
+    /// The conflicts that wait for the user are others than the file of the folder has ([`Session::keep_undecided`]).
     undecided: bool,
     /// When the open cache of the folder was last handed over (milliseconds of
     /// `uuid::now_ms`): after a commit at most once a minute.
@@ -824,20 +824,33 @@ fn work(prj: &mut Project, file_name: Option<&str>, fs: Option<&Fs>) -> Option<(
 fn replay_journal(fs: &Fs, file_name: Option<&str>, prj: &mut Project) -> Option<(Option<Project>, replay::Replayed)> {
     let manifest = std::path::Path::new(file_name?);
     let dir = manifest.parent().filter(|_| layout::is_manifest(manifest) && fs.is_file(manifest))?;
-    let pending = replay::pending(&**fs, dir).ok()?;
+    let mut pending = replay::pending(&**fs, dir).ok()?;
     if pending.is_empty() {
         // Segments a fold held already, left by a program ended before it dropped them.
         return (!pending.segments().is_empty() || pending.has_live()).then(|| (None, pending.replay(prj, false)));
     }
     // The hash check: files changed since the last fold (a pull, another program) make it a replay over foreign changes.
-    let foreign = ProjectFolderStore::open_in(fs, manifest).ok().and_then(|store| store.changed_since_fold()).is_none_or(|changed| !changed.is_empty());
+    let foreign = changed_elsewhere(fs, manifest);
     prj.normalize();
+    if foreign {
+        pending.judge(prj, &|_, _, _| None);
+    }
     let base = prj.clone();
     let replayed = pending.replay(prj, foreign);
     if !replayed.report.other.is_empty() {
         log::warn!("the operation journal of {} creates objects under ids the files have for others or elsewhere: {:?}", dir.display(), replayed.report.other);
     }
     Some((replayed.report.changed().then_some(base), replayed))
+}
+
+/// Whether another program changed files of the folder of `manifest` since the last fold, or that is not known.
+fn changed_elsewhere(fs: &Fs, manifest: &std::path::Path) -> bool {
+    ProjectFolderStore::open_in(fs, manifest).ok().and_then(|store| store.changed_since_fold()).is_none_or(|changed| !changed.is_empty())
+}
+
+/// Why `rights` do not allow the step from `before` to `after`, made by `command`.
+fn rights_refuse(rights: &openecraft_core::collab::Rights, before: &Project, after: &Project, command: &str) -> Option<String> {
+    openecraft_api::builtin::right(command).and_then(|r| rights.function(r).err()).or_else(|| rights.refused(before, after))
 }
 
 impl Session {
@@ -1087,7 +1100,9 @@ impl Session {
             // Beside those of a host on a share it took over ([`Session::replay_taken_over`]).
             self.replayed.retain(|name| !replayed.segments.contains(name));
             self.replayed.extend(replayed.segments);
+            self.undecided = !self.replay_conflicts.is_empty();
         }
+        self.read_undecided();
         self.hold_for_open_merge();
         self.replaced = true;
         self.cache_rev = None;
@@ -1872,7 +1887,9 @@ impl Session {
             self.leave_naming();
         }
         self.fold_committed();
-        self.keep_undecided();
+        if let Err(e) = self.keep_undecided() {
+            log::warn!("{e}");
+        }
         if self.discarded {
             self.drop_discarded();
         }
@@ -2124,12 +2141,17 @@ impl Session {
     pub fn take_replayed(&mut self, picked: &[usize]) -> Result<(), String> {
         self.not_shown()?;
         let ops = crate::conflicts::take_ops(&self.prj, &self.replay_conflicts, picked)?;
+        let left = crate::conflicts::left_after(&self.prj, &self.replay_conflicts, picked);
         if !ops.is_empty() {
             self.edit_ops(openecraft_core::engine::Origin::Editor, "replay_conflicts", ops.into_iter().map(Op::Typed).collect()).map_err(|e| e.to_string())?;
         }
-        self.replay_conflicts.clear();
-        self.undecided = false;
+        self.replay_conflicts = left;
+        self.undecided = true;
         self.replay_list = next_list();
+        // The next fold tries again.
+        if let Err(e) = self.keep_undecided() {
+            self.replay_notes.push(e);
+        }
         Ok(())
     }
 
@@ -2632,10 +2654,7 @@ impl Session {
         };
         let placed = || touched.then(|| openecraft_core::placements::refused(self.history.committed(), &self.prj)).flatten();
         let held = || openecraft_core::collab::held::refused(self.history.committed(), &self.prj, command);
-        let rights = || {
-            let function = openecraft_api::builtin::right(command).and_then(|r| self.rights.function(r).err());
-            function.or_else(|| self.rights.refused(self.history.committed(), &self.prj))
-        };
+        let rights = || rights_refuse(&self.rights, self.history.committed(), &self.prj, command);
         // An error an update brings is one of the project already; one of both together is refused by the merge.
         let prevented = || if update { None } else { openecraft_api::prevent::prevented(&self.prevent_checks, self.history.committed(), &self.prj) };
         if let Some(reason) = openecraft_core::model::protection::refused(self.history.committed(), &self.prj, command).or_else(placed).or_else(held).or_else(rights).or_else(prevented) {

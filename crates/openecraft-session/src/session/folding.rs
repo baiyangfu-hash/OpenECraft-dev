@@ -326,6 +326,10 @@ impl Session {
         if let Some(why) = self.unhosted.as_ref().map(local::Unhosted::why) {
             return self.retry_fold(why);
         }
+        // Before the lines they came from count as folded.
+        if let Err(e) = self.keep_undecided() {
+            return self.retry_fold(e);
+        }
         let due = !save || self.unfolded();
         let journal = self.journal.as_mut().filter(|_| due).map(|j| {
             j.new_segment();

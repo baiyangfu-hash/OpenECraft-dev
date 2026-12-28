@@ -126,7 +126,7 @@ fn take_ops_takes_a_conflict_that_needs_one_taken_before_it() {
     let page = Object::Page(Box::new(named_page(200, "4")));
     let create = TypedOp::Create { at: Place { parent: PROJECT, index: 1 }, object: page };
     let moved = TypedOp::Move { object: 17, from: Place { parent: 100, index: 0 }, to: Place { parent: 200, index: 0 } };
-    let conflict = |target: &str, property: &str, op: &TypedOp| Conflict { seq: 1, target: target.into(), property: property.into(), ours: Some(op.clone()), line: op.clone() };
+    let conflict = |target: &str, property: &str, op: &TypedOp| Conflict { seq: 1, target: target.into(), property: property.into(), ours: Some(op.clone()), line: op.clone(), step: None };
     let found = vec![conflict("200", "", &create), conflict("17", "place", &moved)];
     let ops = en(|| take_ops(&p, &found, &[0, 1])).unwrap();
     let mut next = p.clone();

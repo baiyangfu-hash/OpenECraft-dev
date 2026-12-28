@@ -20,7 +20,7 @@ use openecraft_core::fsys::{self, Native};
 use openecraft_core::model::Project;
 use openecraft_core::store::journal::{self, Journal};
 use openecraft_core::store::share::{self, peer::{JoinRequest, Role}};
-use openecraft_core::store::{fold, layout, local, replay, FolderStore, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{fold, layout, local, redo, replay, FolderStore, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -353,7 +353,8 @@ impl Session {
         let floor = journal::live_floor(&Native, &dir, Some((client, &session)));
         let seq = floor.map_or(h.journal.seq(), |first| h.journal.seq().min(first - 1));
         let before = self.saved.clone();
-        let done = self.write_folded(seq);
+        // Before the lines they came from count as folded.
+        let done = self.keep_undecided().and_then(|()| self.write_folded(seq));
         let Some(h) = &mut self.hosting else { return done.map(|_| seq) };
         match done {
             // The folded number stayed and no line goes: a kill, or files that cannot be read, lose nothing.
@@ -406,6 +407,8 @@ impl Session {
         let path = self.path.clone().ok_or_else(super::no_project)?;
         let loaded = ProjectFolderStore::open(&path)?.load()?;
         let mine = before.cloned().zip(self.project.clone());
+        // The steps that made it, each judged by what the files say now.
+        let steps = self.history.as_ref().map(|h| h.log().entries().to_vec()).unwrap_or_default();
         // The conflicts `take_replayed` has not decided yet wait on.
         let waiting = std::mem::take(&mut self.replay_conflicts);
         // The folder stays hosted: the project is replaced under it.
@@ -424,26 +427,32 @@ impl Session {
             (h.retry, h.urgent) = (None, false);
         }
         let seq = self.hosting.as_ref().map_or(0, |h| h.journal.seq());
-        let mut found = 0;
+        let (mut found, mut left) = (0, Vec::new());
         if let (Some(h), Some(prj), Some((before, now))) = (&mut self.history, &mut self.project, mine) {
-            let (next, report) = replay::redo(prj, &before, &now, seq);
+            let (next, report, refused) = redo::redo(prj, &before, &now, seq, &steps, &|a, b, _| self.plugins.rights().refused(a, b));
             let changed = report.changed();
-            found = report.conflicts.len();
+            found = report.conflicts.iter().filter(|c| c.step.is_none()).count();
+            left = redo::notes(&report.conflicts.iter().filter(|c| c.step.is_some()).cloned().collect::<Vec<_>>(), &refused);
             self.replay_conflicts = openecraft_session::conflicts::join(waiting, report.conflicts, &now, &next);
             h.told_only = true;
-            let tracked = changed && with_origin(h, self.origin, |h| h.track_ops(&next, engine::diff(prj, &next).into_iter().map(Op::Typed).collect(), "foreign_files"));
+            let ops: Vec<Op> = if changed { engine::diff(prj, &next).into_iter().map(Op::Typed).collect() } else { Vec::new() };
+            let tracked = if ops.is_empty() { None } else { Some(with_origin(h, self.origin, |h| h.track_told(&next, ops, "foreign_files"))) };
             h.told_only = false;
-            if tracked {
-                *prj = next;
+            match tracked {
+                None => {}
+                Some(Ok(())) => *prj = next,
+                Some(Err(why)) => left.push(tr_fmt!("The changes made here could not be made again on the files another program changed and were left out: {}", why)),
             }
         } else {
             self.replay_conflicts = waiting;
         }
+        self.undecided = true;
         self.journal_steps();
         self.warnings.push(replay::redone_note(foreign));
         if found > 0 {
             self.warnings.push(tr_fmt!("{} changes made here were left out: the other program changed the same values", found));
         }
+        self.warnings.extend(left);
         Ok(())
     }
 
@@ -528,6 +537,11 @@ impl Session {
         if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command).or_else(|| openecraft_core::collab::held::refused(h.committed(), &next, command)) {
             return local::Answer::Refused(reason);
         }
+        // Its program may not have read a release yet.
+        if let Some(why) = openecraft_session::conflicts::released_by_ops(h.committed(), &txn.ops) {
+            return local::Answer::Refused(why);
+        }
+        h.author = author.to_string();
         // The handlers of the program that made it answer it.
         (h.told_only, h.cause, h.operation, h.sent) = (true, txn.cause.clone(), txn.operation.clone(), txn.sent.clone());
         let done = with_origin(h, txn.origin, |h| {
@@ -535,6 +549,7 @@ impl Session {
             h.track_told(&next, txn.ops.clone(), command)
         });
         (h.told_only, h.cause, h.operation, h.sent) = (false, None, None, String::new());
+        h.author.clear();
         if let Err(e) = done {
             return local::Answer::Refused(e);
         }
