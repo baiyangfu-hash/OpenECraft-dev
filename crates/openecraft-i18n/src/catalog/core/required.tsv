@@ -2176,6 +2176,7 @@ Number of symbols	Anzahl Symbole	Nombre de symboles	Número de símbolos
 Number of undo steps	Anzahl der Rückgängig-Schritte	Nombre d'étapes d'annulation	Número de pasos de deshacer
 Number with PLC data beyond this function	Über diese Funktion hinaus mit SPS-Daten nummerieren	Numéroter avec les données API au-delà de cette fonction	Numerar con datos del PLC más allá de esta función
 Numbered with PLC data	Mit SPS-Daten nummeriert	Numéroté avec les données API	Numerado con datos del PLC
+Numbering scheme {} exists already	Das Nummerierungsschema {} gibt es schon	Le schéma de numérotation {} existe déjà	El esquema de numeración {} ya existe
 Numbering schemes of the library items	Nummerierungsschemata der Bibliothekselemente	Schémas de numérotation des éléments de bibliothèque	Esquemas de numeración de los elementos de biblioteca
 Numbering schemes of the revision index	Nummerierungsschemata des Revisionsindex	Schémas de numérotation de l'indice de révision	Esquemas de numeración del índice de revisión
 Numbering units	Nummerierungseinheiten	Unités de numérotation	Unidades de numeración
@@ -2992,6 +2993,7 @@ Schematic (multi-line)	Schaltplan (mehrpolig)	Schéma (multifilaire)	Esquema (mu
 Schematic A4 portrait	Schaltplan A4 hoch	Schéma A4 portrait	Esquema A4 vertical
 Scheme {} of the report {}: nothing fills in the placeholder {}	Schema {} der Auswertung {}: Der Platzhalter {} wird durch nichts gefüllt	Schéma {} du rapport {} : rien ne remplit l'espace réservé {}	Esquema {} del informe {}: nada rellena el marcador {}
 Scheme {} of the report {}: the report has no column {}	Schema {} der Auswertung {}: Die Auswertung hat keine Spalte {}	Schéma {} du rapport {} : le rapport n'a pas de colonne {}	Esquema {} del informe {}: el informe no tiene la columna {}
+Schemes of the numbering with PLC data	Schemata der Nummerierung mit SPS-Daten	Schémas de la numérotation avec les données API	Esquemas de la numeración con datos del PLC
 Screen fabric, 5 % open	Screen-Gewebe, 5 % offen	Toile screen, 5 % d'ouverture	Tejido screen, 5 % de apertura
 Search direction of strip and tag adoption	Suchrichtung der Übernahme von Klemmenleiste und Kennzeichen	Sens de recherche de la reprise du bornier et du repère	Dirección de búsqueda de la adopción de regleta y identificador
 Search direction of tag adoption	Suchrichtung der Kennzeichenübernahme	Sens de recherche de la reprise du repère	Dirección de búsqueda de la adopción del identificador
@@ -3872,6 +3874,7 @@ The scale must be greater than 0	Der Maßstab muss größer als 0 sein	L’éche
 The scale of the floor plan must be greater than 0	Der Maßstab des Grundrisses muss größer als 0 sein	L'échelle du plan doit être supérieure à 0	La escala del plano debe ser mayor que 0
 The scheme has the column {} twice	Das Schema hat die Spalte {} zweimal	Le schéma contient deux fois la colonne {}	El esquema tiene dos veces la columna {}
 The scheme needs a name	Das Schema braucht einen Namen	Le schéma a besoin d'un nom	El esquema necesita un nombre
+The scheme {} of the numbering with PLC data comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Das Schema {} der Nummerierung mit SPS-Daten kommt aus der Norm {}: Um das eigene des Projekts zu ändern, entfernen Sie es aus der Norm oder nehmen Sie die Norm aus der Liste	Le schéma {} de la numérotation avec les données API vient de la norme {} : pour modifier celui du projet, retirez-le de la norme ou retirez la norme de la liste	El esquema {} de la numeración con datos del PLC procede de la norma {}: para cambiar el propio del proyecto, quítelo de la norma o quite la norma de la lista
 The separator of join stays its first argument	Das Trennzeichen von join bleibt sein erstes Argument	Le séparateur de join reste son premier argument	El separador de join sigue siendo su primer argumento
 The separator of {} must be 1 or 2 characters long	Das Trennzeichen von {} muss 1 oder 2 Zeichen lang sein	Le séparateur de {} doit comporter 1 ou 2 caractères	El separador de {} debe tener 1 o 2 caracteres
 The session was not renewed in time	Die Sitzung wurde nicht rechtzeitig erneuert	La session n'a pas été renouvelée à temps	La sesión no se renovó a tiempo
@@ -5369,5 +5372,3 @@ yellow	gelb	jaune	amarillo
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows	… {} weitere Zeilen	… {} autres lignes	… {} filas más
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
-Schemes of the numbering with PLC data	Schemata der Nummerierung mit SPS-Daten	Schémas de la numérotation avec les données API	Esquemas de la numeración con datos del PLC
-The scheme {} of the numbering with PLC data comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Das Schema {} der Nummerierung mit SPS-Daten kommt aus der Norm {}: Um das eigene des Projekts zu ändern, entfernen Sie es aus der Norm oder nehmen Sie die Norm aus der Liste	Le schéma {} de la numérotation avec les données API vient de la norme {} : pour modifier celui du projet, retirez-le de la norme ou retirez la norme de la liste	El esquema {} de la numeración con datos del PLC procede de la norma {}: para cambiar el propio del proyecto, quítelo de la norma o quite la norma de la lista
