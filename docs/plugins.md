@@ -1040,6 +1040,9 @@ parts of the generated cables from it (`cables`, `manual`: those made by hand to
 `exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
 `dry_run`) and names in `not_fitting` those no core fits.
+`run_on_cables` (`step`, `cables`, `dry_run`) does one of these on several cables in one undo step: `reassign`,
+`reassign_all`, `collect`, `spare_terminals` or `free_terminals`; `cables` answers for each and `skipped` names those
+left out with the `reason`.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) makes a new cable of a part with its definition line: `cores`
 lists the connections with the core each got, `not_fitting` those without one, `free` the cores left.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) puts a free core, the first or the one named, on the
@@ -1131,6 +1134,8 @@ With the project property `project.plc_manual_addresses` points are placed, and 
 Address areas (`areas` of a module in `get_plc_hardware`, as `I0:16`: inputs or outputs, start byte, size in bits) are derived from the start bytes and the description of a card. `set_plc_card` takes `areas` to store them, which sets the start bytes too; a new start byte moves stored areas with it, and an empty text goes back to the derived ones. `plc_hardware` reports two cards of one address space whose areas share a bit. `terminal_strips_and_plc` reports a symbolic address used by more than one point of an address space, without regard to case.
 
 A drive, valve terminal or converter on a bus that is no station has bus ports of its own (`bus_ports` in `get_plc_hardware`: device, port, kind, network, address). `set_bus_port` creates or changes one, `remove_bus_port` removes it with its connections. `connect_ports` and `disconnect_port` take a port as `station:port` or `device:port`; a port without bus system joins the one of its connection. `plc_hardware` checks these devices like stations: an address used twice, a device that is not connected, a port of another kind of bus. AutomationML files contain stations only.
+
+`list_bus_kinds` lists the kinds of bus systems (F10.3) with their key, their name, whether their devices have an IP address (`ip`), whether a port takes the two cables of a line (`line`) and the usual ports of a device. `set_station` and `set_bus_port` also take the network data: `subnet_mask`, `interface` (the ports of one share an address), `logical_network` and `master`; `get_plc_hardware` gives those that are set. `plc_hardware` reports a subnet mask that is none and two masters of one logical network.
 
 Station scheme conversion includes complete-module digital channels and their linked representations. It retains each configured address offset and signal name. Custom address text that is not a supported digital address remains unchanged.
 

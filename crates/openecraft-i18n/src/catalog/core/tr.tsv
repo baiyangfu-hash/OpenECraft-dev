@@ -1650,6 +1650,7 @@ Pins	Pinler
 Pipe	Boru
 Piston diameter	Piston çapı
 Piston rod diameter	Piston kolu çapı
+Placed macros	Yerleştirilen makrolar
 Placeholders and columns of the forms	Formların yer tutucuları ve sütunları
 Planned	Planlandı
 Plant	Tesis
@@ -2191,7 +2192,6 @@ Structure identifiers	Yapı tanımlayıcıları
 Structure overview	Yapı genel bakışı
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	2009 baskısının alt sınıfları: -KF1 röle, -QA1 kontaktör, -SF1 buton
 Subgroup	Alt grup
-Subnet mask	Alt ağ maskesi
 Subproject {} is already out	{} alt projesi zaten dışarıda
 Subproject {} is being edited outside (since {})	{} alt projesi dışarıda düzenleniyor ({} tarihinden beri)
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Alt proje {}, çakışan istemci numarasının kimlikleriyle dışarı alınmış: önce geri ekleyin, sonra çakışmayı çözün
@@ -2753,7 +2753,7 @@ coding key	kodlama anahtarı
 contains	içerir
 cooling unit {} W	soğutma ünitesi {} W
 cut from {} to {} poles	{} kutuptan {} kutba kısaltıldı
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (varsayılan), connections, terminals, cables, plugs, plc, pages, parts, inspection veya inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (varsayılan), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data veya objects
 direct (no ducts)	doğrudan (kanal yok)
 disturbing	rahatsız edici
 does not contain	içermez
@@ -2922,6 +2922,7 @@ yellow	sarı
 {} is no input of the symbol	{} sembolün bir girişi değil
 {} is no luminaire for the ceiling	{} bir tavan armatürü değil
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} bir giriş adı değil: küçük harfler, rakamlar ve _, biçim dilinin bir sözcüğü olmamalı
+{} is no structure: enter it as =A1+CAB1	{} bir yapı değil: =A1+CAB1 biçiminde girin
 {} is no valid library item of the kind {}: it was not applied	{} geçerli bir {} türü kütüphane öğesi değil: uygulanmadı
 {} is no valid name: letters, digits and _, not starting with a digit	{} geçerli bir ad değil: harfler, rakamlar ve _, rakamla başlamamalı
 {} is not a busbar machine	{} bir bara işleme makinesi değil
@@ -3097,6 +3098,7 @@ yellow	sarı
 {}: not placed in the panel layout	{}: pano yerleşiminde yerleştirilmemiş
 {}: only a single-line or overview symbol can be a further placement	{}: yalnızca tek hat veya genel bakış sembolü ek yerleştirme olabilir
 {}: only terminals on schematic pages have levels ({})	{}: yalnızca şema sayfalarındaki klemenslerin katı olur ({})
+{}: open the project and save it before the folder is reorganised	{}: klasör yeniden düzenlenmeden önce projeyi açıp kaydedin
 {}: operations per year needed for the B10d of {}	{}: {} cihazının B10d değeri için yıllık çalışma sayısı gerekli
 {}: part {} is not in the project parts	{}: {} parçası proje parçalarında yok
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: {} parçası proje parçalarında yok (Parça yönetimi › eşitle)
