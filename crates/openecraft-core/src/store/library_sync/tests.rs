@@ -850,7 +850,7 @@ fn a_symbol_retired_in_the_master_is_retired_in_the_project_that_places_it() {
     let mut wo = writer(&p.rec, || 2_000);
     let mut placed = prj.clone();
     let id = placed.new_id();
-    placed.pages[0].symbols.push(SymbolInst { id, sym: "user:x".into(), tag: "-A99".into(), ..Default::default() });
+    placed.pages[0].symbols.push(crate::model::SymbolInst { id, sym: "user:x".into(), tag: "-A99".into(), ..Default::default() });
     commit(&p.fs, &p.original, &prj, &placed, &mut wo);
     let placed = load(&p.fs, &p.original);
     let mut master = prj.clone();
