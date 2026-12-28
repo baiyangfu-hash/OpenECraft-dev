@@ -60,11 +60,11 @@ struct Budget {
 const PAN: Budget = Budget { name: "pan, canvas", unit: "ms", target: Some(16.0), limit: [5.0, 5.0, 16.0] };
 const ZOOM: Budget = Budget { name: "zoom, canvas", unit: "ms", target: Some(16.0), limit: [5.0, 5.0, 30.0] };
 const DRAG: Budget = Budget { name: "drag, canvas", unit: "ms", target: Some(16.0), limit: [35.0, 35.0, 5_000.0] };
-/// The session's commit and refresh of a drag frame; on 5,000 pages its history and analysis
-/// grow with the project (plan question 1), so that limit stays wide until measured nightly.
-const DRAG_SESSION: Budget = Budget { name: "drag, session", unit: "ms", target: None, limit: [60.0, 10_000.0, 100.0] };
+/// The session's commit and refresh of a drag frame. Nothing is committed or analysed while the mouse is
+/// down; the device index is brought up to date in place, a copy of it exceeds the limit on 5,000 pages.
+const DRAG_SESSION: Budget = Budget { name: "drag, session", unit: "ms", target: None, limit: [10.0, 10.0, 100.0] };
 /// Canvas and session of the same drag frame together: what the 60 fps of roadmap 1.4 are about.
-const DRAG_FRAME: Budget = Budget { name: "drag, whole frame", unit: "ms", target: Some(16.0), limit: [95.0, 10_000.0, 5_100.0] };
+const DRAG_FRAME: Budget = Budget { name: "drag, whole frame", unit: "ms", target: Some(16.0), limit: [25.0, 25.0, 5_100.0] };
 const SCALE: Budget = Budget { name: "scale 1/1.5, canvas", unit: "ms", target: Some(16.0), limit: [10.0, 10.0, 1_500.0] };
 /// The median of the bytes a pan frame uploads: the target of the retained scene is none of geometry.
 const PAN_BYTES: Budget = Budget { name: "pan, upload per frame,", unit: "KB", target: Some(0.0), limit: [2_000.0, 2_000.0, 100.0] };
