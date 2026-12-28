@@ -1049,7 +1049,9 @@ pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`)
 extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `terminal`, `structure`, `letters` et `tag`, `letters` et
 `end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`. `reassign_cores` place les liaisons d'un câble sur
 des conducteurs de leur type, couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun
-ne convient. `generate_lines` numérote et
+ne convient. `connect_spare_cores` (`cable`, `dry_run`) donne à chaque conducteur libre d'un câble entre deux borniers une nouvelle
+borne de réserve sur les deux, encore sur aucune page ; la commande les liste dans `connected` et les conducteurs de blindage libres dans
+`shields_left`, et `list_cable_cores` nomme les bornes dans `spare_terminals`. `generate_lines` numérote et
 choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
 Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `conduit`, `pipe`, `hose` ou
@@ -1115,6 +1117,8 @@ Points API et entraînements (F10.1) : `set_plc_point` définit le groupe de dé
 
 Canaux API (F10.2) : `set_plc_point` définit aussi la désignation du canal d'un point (`channel`, la propriété `plc.channel_designation`), son type de signal (`signal_type` : `DI`, `DO`, `AI`, `AO`, `F-DI`, `F-DO`, ou deux d'entre eux comme `DI/DO` pour un point multifonction, `plc.signal_type`), sa plage de signal (`signal_range`, `plc.signal_range`) et son type de données (`data_type`, `plc.data_type`). Un point sans valeur propre montre celle du point que sa carte garde avec sa désignation, puis celle du modèle de fonction de l'article de la carte qu'il remplit : un modèle a les champs facultatifs `channel`, `signal_type`, `signal_range` et `data_type`. `get_plc_points` donne `signal_type`, `signal_range` et `placed` ; un point à deux fonctions a le type des deux (`DI/DO`), sa direction et son adresse restent celles de son symbole. `set_plc_card_point` garde un point sur une carte sans symbole placé (`card`, `designation` unique sur la carte, données de canal, `address`, `symbolic`, `comment` ; `remove`) : `get_plc_points` le liste avec `placed: false` et les fonctions non placées le proposent jusqu'à ce qu'un point de la carte avec sa désignation soit placé. Les fonctions API ouvertes de l'article d'une carte sans description d'appareil y sont aussi proposées, avec leur canal et leur plage de signal.
 
+Adresses API (F10.4) : `address_station` adresse les cartes d'une station (`station`) l'une après l'autre dans l'ordre de leurs châssis, entrées et sorties séparément ; avec `remote`, les stations décentralisées de l'automate suivent par numéro d'appareil. `input_start`, `output_start`, `analog_input_start` et `analog_output_start` donnent les premiers octets : sans eux, l'adressage commence au premier octet actuel des cartes, et les cartes analogiques suivent les autres sur un octet pair. Un point avec `set_plc_point not_addressed` (la propriété `plc.not_addressed`) garde son adresse, qu'aucun autre point de sa carte ne reçoit. La réponse contient les octets de départ des cartes (`cards`) et les points modifiés (`points`) avec leur ancienne et leur nouvelle adresse, le nombre de points qui gardent la leur (`kept`) et les conflits (`conflicts`) : zones partagées avec une autre carte de l'espace d'adressage et adresses utilisées deux fois. `dry_run` ne change rien ; un adressage avec des conflits est refusé.
+
 Les plages d'adresses (`areas` d'un module dans `get_plc_hardware`, sous la forme `I0:16` : entrées ou sorties, octet de début, taille en bits) sont dérivées des octets de début et de la description d'une carte. `set_plc_card` prend `areas` pour les enregistrer, ce qui fixe aussi les octets de début ; un nouvel octet de début déplace avec lui les plages enregistrées, et un texte vide revient aux plages dérivées. `plc_hardware` signale deux cartes d'un même espace d'adressage dont les plages partagent un bit. `terminal_strips_and_plc` signale une adresse symbolique utilisée par plus d'un point d'un espace d'adressage, sans tenir compte de la casse.
 
 Un variateur, un îlot de distributeurs ou un convertisseur sur un bus qui n'est pas une station a ses propres ports de bus (`bus_ports` dans `get_plc_hardware` : appareil, port, type, système de bus, adresse). `set_bus_port` en crée ou en modifie un, `remove_bus_port` le supprime avec ses liaisons. `connect_ports` et `disconnect_port` prennent un port sous la forme `station:port` ou `device:port` ; un port sans système de bus rejoint celui de sa liaison. `plc_hardware` contrôle ces appareils comme des stations : une adresse utilisée deux fois, un appareil non relié, un port d'un autre type de bus. Les fichiers AutomationML ne contiennent que des stations.
@@ -1172,6 +1176,14 @@ lignes d'accessoire, sauf si le réglage `project.skip_required_accessories` est
 les liste dans `accessories` ; `add_accessories` ajoute ceux qui manquent encore à un
 appareil ; la vérification `required_accessories` signale un article sans l'un d'eux.
 `replace_part` et `replace_device_part` ajoutent de même ceux du nouvel article.
+
+`select_part` et `assign_part` d'un article de base prennent sa variante dont la `variant_rule` s'applique à
+l'appareil (feuille de route 4.4) ; `part` de la réponse de `select_part` est l'article pris. `select_variants` suit à
+nouveau les règles pour un `tag` ou tous les appareils et liste `changed` (`tag`, `old`, `part`) et `problems`.
+`set_part_data` définit `description` et `note` d'un article du projet par `language`, son `price` et son
+`price_unit` par `currency` et sa `variant_rule`. Les données de l'article les ont comme `descriptions`, `notes`
+(par code de langue) et `prices` (par devise, chacun `price` et `price_unit`) à côté de `description`, `note` et
+`price` ; le réglage `project.part_currency` choisit la devise que montrent les rapports et les exports.
 
 `place_part` et `assign_part` ajoutent les accessoires obligatoires d'un article que l'appareil
 n'avait pas, et listent ceux ajoutés dans `accessories` et ceux encore à choisir dans
@@ -1735,7 +1747,7 @@ La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`,
 du projet (articles, symboles, cartouches, cadres, macros, schémas de rapports et les autres
 types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `standard`
 (`general`, ou la norme du projet qui le contient), `kind`, `key`,
-`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `panel_label_scheme` ; un autre
+`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme` ; un autre
 nom est une erreur qui les énumère.
 
 `pin_library_revision` (`kind`, `key` ; `unpin` le retire) épingle un élément de bibliothèque à

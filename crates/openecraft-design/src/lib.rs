@@ -58,6 +58,7 @@ pub mod section_cut;
 pub mod shortcircuit;
 pub mod shortest;
 pub mod sizing;
+pub mod spare_ends;
 pub mod strip_accessories;
 pub mod strips;
 pub mod structure_boxes;

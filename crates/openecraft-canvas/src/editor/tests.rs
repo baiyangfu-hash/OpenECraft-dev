@@ -1,4 +1,5 @@
 use openecraft_core::ops::ClipExt;
+use openecraft_core::macros::MacroExt;
 use super::*;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::sample::demo_project;

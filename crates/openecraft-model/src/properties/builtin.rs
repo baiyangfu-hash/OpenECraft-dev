@@ -645,6 +645,8 @@ pub(super) const ROWS: &[Row] = &[
     r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
     // The channel designation of a PLC point (F10.2, E-10-011); without one the point shows that of its template.
     r("plc.channel_designation", tr_const!("Channel designation"), PlcPoint, Plc, Text, ""),
+    // The prices are never converted: a part without one in this currency has none (roadmap 4.4).
+    r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
@@ -663,4 +665,13 @@ pub(super) const ROWS: &[Row] = &[
     r("project.tag_counter_characters", tr_const!("Counter characters in tags"), Project, General, Choice, "").of(TAG_CHARACTERS).setting(),
     r("project.tag_prefix_digits", tr_const!("Digits before the letters of tags"), Project, General, Choice, "").of(TAG_PREFIX_DIGITS).setting(),
     r("project.tag_special_characters", tr_const!("Further characters allowed in tags"), Project, General, Text, "").setting(),
+    // A second number of a page, typed or given by a report block (`ReportBlock::sheet_start`).
+    r("page.sheet_supplement", tr_const!("Sheet number supplement"), Page, General, Text, ""),
+    // The pages with the same value of a property (`properties::pages_alike`).
+    r("project.pages_alike_by", tr_const!("Property that counts pages with the same value"), Project, General, Text, ""),
+    r("page.alike_count", tr_const!("Number of pages with the same value"), Page, General, Integer, "").ro(),
+    r("page.alike_names", tr_const!("Names of the pages with the same value"), Page, General, Text, "").ro(),
+    r("page.alike_counter", tr_const!("Counter among the pages with the same value"), Page, General, Integer, "").ro(),
+    // A point that keeps the address typed for it when its card or station is addressed (F10.4).
+    r("plc.not_addressed", tr_const!("Leave out of addressing"), PlcPoint, Plc, Bool, ""),
 ];
