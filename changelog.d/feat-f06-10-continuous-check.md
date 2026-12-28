@@ -1,0 +1,1 @@
+- **Check of continuous connections:** the check `continuous_connections` reports pairs of `function.continuous_points` that let no conductor through: a connection point the splice lacks, one in two pairs, or a device that is no splice.
