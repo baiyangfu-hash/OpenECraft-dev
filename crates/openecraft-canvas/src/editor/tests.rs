@@ -1383,6 +1383,32 @@ fn the_corner_tool_wires_facing_pins_in_with_autoconnect() {
     assert_eq!(ed.tool, Tool::Junction(JunctionKind::Corner));
 }
 
+/// F06.9: the T-junction tool on a corner replaces it, with the wire to the connection point its new arm faces.
+#[test]
+fn the_tee_tool_replaces_a_corner() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "no".into(), pos: p(60.0, 40.0), ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 2, sym: "coil".into(), pos: p(120.0, 80.0), rot: 1, ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Junction(JunctionKind::Corner));
+    ed.symbol_proto = Junction::corner(P::default(), TeeDir::Up, TeeDir::Right);
+    ed.typed = Some(p(60.0, 80.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    let corner = prj.pages[0].junctions[0].id;
+    let id = prj.new_id();
+    prj.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), pos: p(60.0, 120.0), ..Default::default() });
+    ed.set_tool(Tool::Junction(JunctionKind::Tee));
+    ed.typed = Some(p(60.0, 80.0));
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    let js = &prj.pages[0].junctions;
+    assert_eq!((js.len(), js[0].id, js[0].kind, js[0].dir), (1, corner, JunctionKind::Tee, TeeDir::Right), "{:?}", out.message);
+    assert_eq!(prj.pages[0].wires.len(), 3);
+    assert!(junctions::fits(&prj, &prj.pages[0], &js[0]));
+}
+
 #[test]
 fn the_crossing_tool_connects_crossing_wires_and_turns_with_r() {
     let mut prj = Project::default();

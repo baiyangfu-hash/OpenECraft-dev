@@ -1,0 +1,1 @@
+- **Connection symbols replace each other:** a T-junction, corner, crossing or bridge placed on another connection symbol takes its place and keeps the wires that fit (`replace` of the `add_…` commands).
