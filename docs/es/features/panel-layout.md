@@ -435,6 +435,11 @@ de la envolvente en un archivo ZIP, un clic en un programa solo ese; *Entregar c
 los registra, y la comprobación nombra los programas que cambian después. Las órdenes son
 `machining_strategy`, `set_cnc_machine` y `manufacturing_handoff`.
 
+Los recortes girados y los de esquinas redondeadas se fresan a lo largo de su contorno, con la
+herramienta más gruesa que entra en las esquinas; una punzonadora los mordisquea con un punzón
+redondo o toma el punzón rectangular del tamaño. Si todas las herramientas son demasiado
+gruesas para el radio de esquina, el plan y la comprobación dicen qué radio reciben.
+
 Para una máquina que lee un dibujo, *Datos CN en DXF y DWG* en la misma ventana fija la capa y
 el color del contorno, los taladros, las roscas, los espárragos soldados y los recortes. Un
 nombre de capa puede contener `{face}`, `{diameter}` y `{thread}`: `HOLE_D{diameter}` da una

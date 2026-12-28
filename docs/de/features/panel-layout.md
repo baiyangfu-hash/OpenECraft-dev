@@ -444,6 +444,11 @@ ein Klick auf ein Programm nur dieses; *Als Auftrag übergeben* hält sie fest, 
 Prüfung nennt Programme, die sich danach ändern. Die Befehle sind `machining_strategy`,
 `set_cnc_machine` und `manufacturing_handoff`.
 
+Gedrehte Ausschnitte und solche mit runden Ecken werden entlang ihrer Kontur gefräst, mit dem
+dicksten Werkzeug, das in die Ecken passt; eine Stanzmaschine nibbelt sie mit einem runden
+Stempel oder nimmt den rechteckigen Stempel der Größe. Ist jedes Werkzeug für den Eckenradius
+zu dick, sagen der Plan und die Prüfung, welchen Radius die Ecken erhalten.
+
 Für eine Maschine, die eine Zeichnung liest, legt *NC-Daten als DXF und DWG* im selben Fenster
 den Layer und die Farbe der Kontur, der Bohrungen, der Gewinde, der Schweißbolzen und der
 Ausschnitte fest. Ein Layername kann `{face}`, `{diameter}` und `{thread}` enthalten:

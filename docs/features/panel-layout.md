@@ -384,6 +384,11 @@ enclosure into one ZIP file, a click on a program only that one; *Hand off as a 
 them, and the check names programs that change afterwards. The commands are
 `machining_strategy`, `set_cnc_machine` and `manufacturing_handoff`.
 
+Turned cutouts and those with rounded corners are milled along their contour, with the
+thickest tool that gets into the corners; a punching machine nibbles them with a round
+punch, or takes the rectangular punch of the size. Where every tool is too thick for the
+corner radius, the plan and the check say which radius the corners get.
+
 For a machine that takes a drawing, *NC data as DXF and DWG* in the same pane sets the layer
 and the colour of the outline, the holes, the threads, the weld studs and the cutouts. A
 layer name may hold `{face}`, `{diameter}` and `{thread}`: `HOLE_D{diameter}` makes a layer

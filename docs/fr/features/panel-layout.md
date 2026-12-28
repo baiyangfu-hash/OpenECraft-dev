@@ -437,6 +437,11 @@ l'enveloppe dans un fichier ZIP, un clic sur un programme seulement celui-ci ; *
 comme ordre* les enregistre, et le contrôle nomme les programmes modifiés ensuite. Les
 commandes sont `machining_strategy`, `set_cnc_machine` et `manufacturing_handoff`.
 
+Les découpes tournées et celles aux angles arrondis sont fraisées le long de leur contour,
+avec l'outil le plus épais qui entre dans les angles ; une poinçonneuse les grignote avec un
+poinçon rond ou prend le poinçon rectangulaire de la taille. Si chaque outil est trop épais
+pour le rayon d'angle, le plan et le contrôle disent quel rayon les angles reçoivent.
+
 Pour une machine qui lit un dessin, *Données CN en DXF et DWG* dans la même fenêtre fixe le
 calque et la couleur du contour, des perçages, des filetages, des goujons soudés et des
 découpes. Un nom de calque peut contenir `{face}`, `{diameter}` et `{thread}` :

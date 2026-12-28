@@ -4997,3 +4997,4 @@ yellow	gelb	jaune	amarillo
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows	… {} weitere Zeilen	… {} autres lignes	… {} filas más
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
+{}: the corners of the cutout get a radius of {} mm instead of {} mm, {} has no thinner tool	{}: Die Ecken des Ausschnitts erhalten einen Radius von {} mm statt {} mm, {} hat kein dünneres Werkzeug	{} : les angles de la découpe reçoivent un rayon de {} mm au lieu de {} mm, {} n'a pas d'outil plus mince	{}: las esquinas del recorte reciben un radio de {} mm en lugar de {} mm, {} no tiene una herramienta más delgada
