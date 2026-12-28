@@ -352,8 +352,10 @@ fn as_check(session: &mut Session, plugins: &Plugins, check: &str, run: impl FnO
 pub fn fixes_of_kind(issues: &[Issue], like: &Issue) -> Vec<(String, serde_json::Value)> {
     let code = like.code();
     let mut out: Vec<(String, serde_json::Value)> = Vec::new();
+    // The menu asks for them in every frame, and a kind may have thousands.
+    let mut seen: std::collections::HashSet<(&str, String)> = std::collections::HashSet::new();
     for fix in issues.iter().filter(|i| !i.accepted && i.fix.is_some() && i.check == like.check && i.code() == code).filter_map(|i| i.fix.as_ref()) {
-        if !out.iter().any(|(command, args)| *command == fix.command && *args == fix.args) {
+        if seen.insert((fix.command.as_str(), fix.args.to_string())) {
             out.push((fix.command.clone(), fix.args.clone()));
         }
     }
