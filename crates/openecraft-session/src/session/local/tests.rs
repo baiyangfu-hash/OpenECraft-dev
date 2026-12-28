@@ -809,22 +809,16 @@ fn a_second_editor_on_a_share_follows_the_host_over_the_network_and_takes_over_w
 
 #[test]
 fn the_lease_of_a_share_is_read_beside_the_window_before_the_step_of_a_guest() {
-    use std::sync::Mutex;
     let (_dir, manifest) = project_folder("share-lease-beside");
     let mut first = open_on_share(&manifest);
-    let jobs: Arc<Mutex<Vec<Box<dyn FnOnce() + Send>>>> = Arc::default();
-    let queue = jobs.clone();
-    first.set_runner(Some(Runner::new(move |work| queue.lock().unwrap().push(work), || {})));
+    let (runner, jobs) = held();
+    first.set_runner(Some(runner));
     let mut second = open_on_share(&manifest);
     assert!(first.is_host() && second.follows_host());
     second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
     serve_until(&mut [&mut first, &mut second], |s| s[0].leased.is_some());
     first.serve_clients(true);
     assert!(first.has_requests() && first.prj.pages[0].name != "From the second", "not before the lease is known");
-    let run = |jobs: &Mutex<Vec<Box<dyn FnOnce() + Send>>>| {
-        let due = std::mem::take(&mut *jobs.lock().unwrap());
-        due.into_iter().for_each(|work| work());
-    };
     // Read long ago: the computer slept since, and another one may have taken over.
     let old = first.runner.as_ref().unwrap().start::<_, ()>("", |_| (true, 0));
     run(&jobs);
