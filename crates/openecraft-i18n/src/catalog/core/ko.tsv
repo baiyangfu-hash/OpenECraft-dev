@@ -1967,7 +1967,7 @@ Signal name	신호 이름
 Signed by	서명자
 Signed on	서명일
 Silencer	소음기
-Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	시뮬레이션 {}, 단계 {}: {} 중에 멈췄습니다. 회로와 PLC 프로그램이 계산할 것이 너무 많습니다. 이후 단계는 실행되지 않습니다
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	시뮬레이션 {}, 단계 {}: {} 중에 중단되었습니다. 회로와 PLC 프로그램이 계산할 것이 너무 많습니다. 이후 단계는 실행되지 않습니다
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	시뮬레이션 {}, 단계 {}: {}의 전류가 {} A입니다(예상: {} A 미만)
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	시뮬레이션 {}, 단계 {}: {}의 전류가 {} A입니다(예상: {} A 초과)
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	시뮬레이션 {}, 단계 {}: {}의 전력이 {} W입니다(예상: {} W 미만)
@@ -2309,7 +2309,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	축척은 0보다 커야 합니다
 The scheme needs a name	스키마에는 이름이 필요합니다
 The separator of join stays its first argument	join의 구분 기호는 첫 번째 인수로 유지됩니다
-The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	시뮬레이션이 {} s에서 단계 {} 중에 멈췄습니다: 회로와 PLC 프로그램이 계산할 것이 너무 많습니다. 더 짧게 기다리거나 PLC 사이클을 늘리세요
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	시뮬레이션이 {} s에서 단계 {} 중에 중단되었습니다: 회로와 PLC 프로그램이 계산할 것이 너무 많습니다. 더 짧게 기다리거나 PLC 사이클을 늘리세요
 The slanted walls of {} rooms: they got corners at right angles	방 {}개의 경사진 벽: 직각 모서리가 되었습니다
 The subproject needs a name	하위 프로젝트에는 이름이 필요합니다
 The symbol has no connection points.	심볼에 연결 지점이 없습니다.
