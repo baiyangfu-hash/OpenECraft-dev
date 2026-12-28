@@ -44,7 +44,7 @@ fn placed(c: &Circuit, seed: usize) -> Option<Project> {
     for (i, (name, sym, part)) in c.devices.iter().enumerate() {
         let (x, y) = (40.0 + 40.0 * i as f32, 40.0 + 4.0 * ((i * i * 31 + i * (7 + seed * 13) + seed) % 60) as f32);
         // The label of a potential or a terminal follows its name.
-        let (tag, label) = if name.starts_with('-') { name.split_once('/').unwrap_or((name, "")) } else { ("", name.split('#').next().unwrap()) };
+        let (tag, label) = if name.starts_with('-') { name.split('#').next().unwrap().split_once('/').unwrap_or((name, "")) } else { ("", name.split('#').next().unwrap()) };
         ids.push(k.sym(sym, x, y, tag, label));
         if let Some((kind, current, voltage, data)) = part {
             k.part(tag, *kind, "", |p: &mut Part| {
@@ -319,6 +319,46 @@ fn voltages() -> Vec<Circuit> {
         vec!["L1 -F1:1", "-F1:2 -K1:A1 -W1.1", "-K1:A2 N"],
         vec![("-W1", Amps(0.1))],
     );
+    // A device of 230 V with an input on 24 V: at L and N it is 230 V. 9 A as stated; 2000 / 230 = 8.696.
+    let started = |part| vec![("L1", "pot_l1", None), ("N", "pot_n", None), ("+24V", "pot_24", None), ("0V", "pot_0v", None), ("-F1", "cb1", breaker("16 A")), ("-E1", "box2", part)];
+    let inputs = || vec!["L1 -F1:1", "-F1:2 -E1:1 -W1.1", "-E1:2 N", "+24V -E1:3", "-E1:4 0V"];
+    add("device of 230 V and 9 A with an input of 24 V", vec![], started(load(Generic, "9 A", "")), inputs(), vec![("-W1", Amps(9.0))]);
+    add("device of 230 V and 2000 W with an input of 24 V", vec![], started(power(Generic, "2000 W", "")), inputs(), vec![("-W1", Amps(8.696))]);
+    // The mating pin of the plug is drawn apart.
+    add(
+        "load behind a plug whose halves are drawn apart",
+        vec![],
+        vec![("+24V", "pot_24", None), ("-F1", "cb1", breaker("16 A")), ("-X7/1", "plug_m", None), ("-X7/1#2", "plug_f", None), ("-E1", "box1", load(Generic, "15 A", "24 V DC"))],
+        vec!["+24V -F1:1", "-F1:2 -X7/1 -W1.1", "-X7/1#2 -E1:1"],
+        vec![("-W1", Amps(15.0))],
+    );
+    // Three loads of 50 A in balance give no current in the PEN conductor, not 150 A.
+    let on = |tag| (tag, "box1", load(Generic, "50 A", "230 V AC"));
+    add(
+        "PEN of three phases in a cable of its own",
+        vec![],
+        vec![("PEN", "pot_pe", None), ("L1", "pot_l1", None), ("L2", "pot_l2", None), ("L3", "pot_l3", None), ("-X1/1", "term", None), ("-X2/1", "term", None), on("-E1"), on("-E2"), on("-E3")],
+        vec!["PEN -X1/1", "-X1/1:~ -X2/1 -W1.1", "-X2/1:~ -E1:2", "-X2/1:~ -E2:2", "-X2/1:~ -E3:2", "L1 -E1:1", "L2 -E2:1", "L3 -E3:1"],
+        vec![("-W1", NotVerified("only return conductors"))],
+    );
+    // Behind one main breaker each circuit has its 8 A, not the 24 A of all three.
+    let of = |tag| (tag, "heater", load(Heater, "8 A", "230 V AC"));
+    add(
+        "one terminal label in three circuits",
+        vec![],
+        vec![
+            ("L1", "pot_l1", None), ("-F0", "cb1", breaker("40 A")),
+            ("-F1", "cb1", breaker("10 A")), ("-F2", "cb1", breaker("10 A")), ("-F3", "cb1", breaker("10 A")),
+            ("-X1/L", "term", None), ("-X1/L#2", "term", None), ("-X1/L#3", "term", None), of("-E1"), of("-E2"), of("-E3"),
+        ],
+        vec!["L1 -F0:1", "-F0:2 -F1:1", "-F0:2 -F2:1", "-F0:2 -F3:1", "-F1:2 -X1/L", "-F2:2 -X1/L#2", "-F3:2 -X1/L#3", "-X1/L:~ -E1:1 -W1.1", "-X1/L#2:~ -E2:1 -W2.1", "-X1/L#3:~ -E3:1 -W3.1"],
+        vec![("-W1", Amps(8.0)), ("-W2", Amps(8.0)), ("-W3", Amps(8.0))],
+    );
+    // The supply is left at 400 V. 120 V is neither its line voltage nor 400 / 1.73 or / 2: which one is wrong is not known.
+    add("phases that do not fit the supply of the project", vec![("L1", "120 V AC"), ("L2", "120 V AC"), ("N", "120 V AC")], two(heater("4800 W", "")), between(), vec![("-W1", NotVerified("its phases state 120 V, the supply of the project is set to 400 V"))]);
+    // 240 V may be 400 / 1.73 too; without a third phase it is the line voltage: 4800 / 240 = 20, 1200 / 120 = 10.
+    add("two phases of 240 V, N without a voltage", vec![("L1", "240 V AC"), ("L2", "240 V AC"), ("N", "")], two(heater("4800 W", "")), between(), vec![("-W1", Amps(20.0))]);
+    add("one of two phases of 240 V, N without a voltage", vec![("L1", "240 V AC"), ("L2", "240 V AC"), ("N", "")], [one(heater("1200 W", "")), vec![("L2", "pot_l2", None)]].concat(), to_n(), vec![("-W1", Amps(10.0))]);
     // Core 1: 230 / 230 = 1. Core 2: 72 / 24 = 3, not 72 / 400 = 0.18.
     add(
         "two voltages in one cable",
@@ -501,4 +541,15 @@ fn a_terminal_drawn_on_two_pages_does_not_turn_the_feed_side() {
     prj.pages.push(page);
     let d = drops(&prj).remove(0);
     assert!(d.idle.is_none() && (d.current == Some(15.0) || !d.missing().is_empty()), "{d:?}");
+}
+
+#[test]
+fn the_voltage_drop_of_a_device_with_an_input_of_24_v_is_a_part_of_230_v() {
+    let c = table().into_iter().find(|c| c.name == "device of 230 V and 9 A with an input of 24 V").unwrap();
+    let prj = drawn(&c);
+    let d = drops(&prj).remove(0);
+    // There and back over 5 m of 10 mm², as a part of 230 V, not of 24 V.
+    let volts = 2.0 * 9.0 * 5.0 * prj.electrical.conditions.rho_hot() / 10.0;
+    let (drop, percent) = d.drop.unwrap();
+    assert!(d.voltage == Some(230.0) && (drop - volts).abs() < 0.001 && (percent - volts / 230.0 * 100.0).abs() < 0.001, "{d:?}");
 }

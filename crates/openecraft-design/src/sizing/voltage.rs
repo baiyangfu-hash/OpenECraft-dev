@@ -36,8 +36,27 @@ pub(super) struct Sources<'a> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Traced {
     Volts(f32),
+    /// The phases state this voltage, which does not fit the supply of the project.
+    Against(f32),
     /// Not both sides, or potentials without a voltage.
     Unknown,
+}
+
+/// The voltage between two sources that belong together.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Between {
+    Volts(f32),
+    /// [`Traced::Against`].
+    Against(f32),
+}
+
+/// What the voltage stated at a phase is.
+enum Meant {
+    /// Between two phases.
+    Line,
+    ToNeutral,
+    /// Neither, by the supply of the project.
+    Against,
 }
 
 /// What the data of a load state of its voltage.
@@ -93,6 +112,7 @@ impl Volts {
 fn settle(traced: Traced, stated: Option<Stated>, resistor: bool) -> Result<Volts, Open> {
     let same = |u: f32| Volts { divide: u, factor: 1.0, at: u };
     match (traced, stated) {
+        (Traced::Against(u), _) => Err(Open::Supply { stated: u.round() as u16 }),
         (Traced::Volts(t), None) => Ok(same(t)),
         (Traced::Volts(t), Some(s)) if t > s.highest() * AGREE => Err(Open::Above { at: t.round() as u16, rated: s.highest().round() as u16 }),
         (Traced::Volts(t), Some(Stated::One(s))) if resistor => Ok(Volts { divide: s, factor: (t / s).max(1.0), at: t.min(s) }),
@@ -166,6 +186,17 @@ impl<'a> Sources<'a> {
         out
     }
 
+    /// The points are fed apart: each behind a protective device the other is not behind (`behind`: those of each net; a
+    /// main breaker is in front of both), or by different sources.
+    pub fn fed_apart(&self, points: &[PinRef], behind: &HashMap<usize, BTreeSet<u64>>) -> bool {
+        let nets: Vec<usize> = points.iter().filter_map(|p| self.nl.pin_net.get(&(self.prj.pages[p.page].symbols[p.sym].id, p.pin)).copied()).collect();
+        nets.iter().enumerate().any(|(i, a)| nets[i + 1..].iter().any(|b| {
+            let devices = behind.get(a).zip(behind.get(b)).is_some_and(|(x, y)| !x.is_subset(y) && !y.is_subset(x));
+            let sources = self.of.get(a).zip(self.of.get(b)).is_some_and(|(x, y)| x.iter().all(|s| !y.contains(s)));
+            a != b && (devices || sources)
+        }))
+    }
+
     /// The source the connection point of a device is, which needs no potential.
     fn at_output(&self, s: &'a SymbolInst, pin: usize) -> Option<Feeder<'a>> {
         let name = s.pins[pin].trim();
@@ -194,34 +225,65 @@ impl<'a> Sources<'a> {
         parts.iter().find_map(|p| crate::loads::output_voltage(&p.voltage)).or_else(|| parts.iter().find_map(|p| Some(Stated::parse(&p.voltage)?.highest())))
     }
 
-    /// Between two phases: as they state it; where that is the voltage to the neutral, the line voltage of the supply.
-    fn line(&self, a: &str, b: &str) -> Option<f32> {
-        let u = self.stated_at(a)?.min(self.stated_at(b)?);
-        let supply = &self.prj.electrical.supply;
-        let near = |to: f32| (u / to).max(to / u) <= AGREE;
-        // A neutral conductor that states less than the phases tells that they state the line voltage.
-        let neutral = self.prj.potentials.iter().filter(|d| d.kind == PotentialKind::N).find_map(|d| self.stated_at(&d.name));
-        let to_neutral = neutral.map_or(near(supply.u0()) || (self.phases == 2 && near(supply.voltage / 2.0)), |n| u <= n * AGREE);
-        Some(if to_neutral { supply.voltage } else { u })
+    /// The voltage a neutral conductor of the project states.
+    fn at_neutral(&self) -> Option<f32> {
+        self.prj.potentials.iter().filter(|d| d.kind == PotentialKind::N).find_map(|d| self.stated_at(&d.name))
     }
 
-    fn to_neutral(&self, phase: &str, neutral: &str) -> Option<f32> {
-        let supply = self.prj.electrical.supply.voltage;
-        match (self.stated_at(phase), self.stated_at(neutral)) {
-            (Some(l), Some(n)) => Some(l.min(n)),
-            (None, n) => n,
-            (Some(l), None) if (l / supply).max(supply / l) > AGREE => Some(l),
-            (Some(l), None) => Some(if self.phases == 2 { l / 2.0 } else { l / 3f32.sqrt() }),
+    /// How the voltage `u` a phase states is meant, where no neutral conductor tells it: by the supply of the project.
+    fn meant(&self, u: f32) -> Meant {
+        let supply = &self.prj.electrical.supply;
+        let near = |to: f32| (u / to).max(to / u) <= AGREE;
+        // On a supply of two phases against a neutral between them; the preset one says nothing about that.
+        let half = self.phases <= 2 && near(supply.voltage / 2.0) && supply.voltage != crate::electrical::Supply::default().voltage;
+        match () {
+            () if near(supply.voltage) => Meant::Line,
+            () if half => Meant::ToNeutral,
+            // 240 V on the preset 400 V: without a third phase the reading with more current.
+            () if near(supply.u0()) && self.phases == 2 => Meant::Line,
+            () if near(supply.u0()) => Meant::ToNeutral,
+            () => Meant::Against,
         }
     }
 
+    /// Between two phases: as they state it; where that is the voltage to the neutral, the line voltage of the supply.
+    fn line(&self, a: &str, b: &str) -> Option<Between> {
+        let u = self.stated_at(a)?.min(self.stated_at(b)?);
+        let supply = self.prj.electrical.supply.voltage;
+        let meant = match self.at_neutral() {
+            // A neutral conductor that states less than the phases tells that they state the line voltage.
+            Some(n) if u > n * AGREE => Meant::Line,
+            Some(_) if [3f32.sqrt(), 2.0].iter().any(|k| (u * k / supply).max(supply / (u * k)) <= AGREE) => Meant::ToNeutral,
+            Some(_) => Meant::Against,
+            None => self.meant(u),
+        };
+        Some(match meant {
+            Meant::Line => Between::Volts(u),
+            Meant::ToNeutral => Between::Volts(supply),
+            Meant::Against => Between::Against(u),
+        })
+    }
+
+    fn to_neutral(&self, phase: &str, neutral: &str) -> Option<Between> {
+        let l = match (self.stated_at(phase), self.stated_at(neutral)) {
+            (Some(l), Some(n)) => return Some(Between::Volts(l.min(n))),
+            (None, n) => return n.map(Between::Volts),
+            (Some(l), None) => l,
+        };
+        Some(match self.meant(l) {
+            Meant::Line => Between::Volts(if self.phases == 2 { l / 2.0 } else { l / 3f32.sqrt() }),
+            Meant::ToNeutral => Between::Volts(l),
+            Meant::Against => Between::Against(l),
+        })
+    }
+
     /// The voltage between two sources, `None` where they do not belong together.
-    fn between(&self, a: &Feeder, b: &Feeder) -> Option<f32> {
+    fn between(&self, a: &Feeder, b: &Feeder) -> Option<Between> {
         use Feeder::*;
         let supply = self.prj.electrical.supply.voltage;
-        match (a, b) {
-            (Phase(x), Phase(y)) if x != y => self.line(x, y),
-            (Phase(l), Neutral(n)) | (Neutral(n), Phase(l)) => self.to_neutral(l, n),
+        let volts = match (a, b) {
+            (Phase(x), Phase(y)) if x != y => return self.line(x, y),
+            (Phase(l), Neutral(n)) | (Neutral(n), Phase(l)) => return self.to_neutral(l, n),
             // A control circuit of alternating voltage with `0V`, not the mains.
             (Phase(l), Minus(_)) | (Minus(_), Phase(l)) => self.stated_at(l).filter(|u| (u / supply).max(supply / u) > AGREE),
             (Plus(x), Minus(_) | OutputMinus(_)) | (Minus(_) | OutputMinus(_), Plus(x)) => self.stated_at(x),
@@ -230,51 +292,51 @@ impl<'a> Sources<'a> {
             // The other end of the secondary is drawn as a potential.
             (End(t, _), Neutral(_) | Minus(_)) | (Neutral(_) | Minus(_), End(t, _)) => self.given(t),
             _ => None,
-        }
+        };
+        volts.map(Between::Volts)
     }
 
-    /// What lies between the points of the device `tag`.
-    fn traced(&self, tag: &str, points: &[(u64, usize)]) -> Traced {
+    /// What lies between the point `at` of the device `tag`, where the current enters it, and its other points: another
+    /// supply of the device (`+24V` at a start input) tells nothing about this one.
+    fn traced(&self, tag: &str, at: (u64, usize), points: &[(u64, usize)]) -> Traced {
         let own = |s: &Feeder| matches!(s, Feeder::Output(t) | Feeder::OutputMinus(t) | Feeder::End(t, _) if *t == tag);
-        let at = |p: &(u64, usize)| -> Vec<&Feeder<'a>> { self.nl.pin_net.get(p).and_then(|n| self.of.get(n)).into_iter().flatten().map(|&i| &self.all[i]).filter(|s| !own(s)).collect() };
-        let points: Vec<Vec<&Feeder>> = points.iter().map(at).filter(|s| !s.is_empty()).collect();
-        let phase = |s: &Feeder| matches!(s, Feeder::Phase(_));
-        let plus = |s: &Feeder| matches!(s, Feeder::Plus(_) | Feeder::Output(_));
+        let feeders = |p: &(u64, usize)| -> Vec<&Feeder<'a>> { self.nl.pin_net.get(p).and_then(|n| self.of.get(n)).into_iter().flatten().map(|&i| &self.all[i]).filter(|s| !own(s)).collect() };
+        let here = feeders(&at);
+        let others: Vec<Vec<&Feeder>> = points.iter().filter(|p| **p != at).map(feeders).filter(|s| !s.is_empty()).collect();
+        let phases = |on: &[&Feeder]| !on.is_empty() && on.iter().all(|s| matches!(s, Feeder::Phase(_)));
+        let several = |other: &Vec<&Feeder>| phases(&here) && phases(other) && here.iter().any(|x| other.iter().any(|y| x != y));
         // On several phases at once it takes the line voltage, also with a neutral beside them.
-        let on_phases: Vec<&Vec<&Feeder>> = points.iter().filter(|s| s.iter().all(|x| phase(x))).collect();
-        let several = on_phases.iter().flat_map(|s| s.iter()).collect::<HashSet<_>>().len() >= 2 && on_phases.len() >= 2;
-        let mut lowest: Option<f32> = None;
-        for (i, a) in points.iter().enumerate() {
-            for b in &points[i + 1..] {
-                for (x, y) in a.iter().flat_map(|x| b.iter().map(move |y| (x, y))).filter(|(x, y)| !several || (phase(x) && phase(y))) {
-                    let Some(u) = self.between(x, y) else { continue };
-                    lowest = Some(lowest.map_or(u, |v| v.min(u)));
-                }
-            }
+        let on_phases = others.iter().any(several);
+        let mut found: Vec<Between> = Vec::new();
+        for other in others.iter().filter(|o| !on_phases || several(o)) {
+            found.extend(here.iter().flat_map(|x| other.iter().map(move |y| (x, y))).filter_map(|(x, y)| self.between(x, y)));
         }
+        if let Some(Between::Against(stated)) = found.iter().find(|b| matches!(b, Between::Against(_))) {
+            return Traced::Against(*stated);
+        }
+        let lowest = found.iter().filter_map(|b| if let Between::Volts(u) = b { Some(*u) } else { None }).reduce(f32::min);
         // A plus states its voltage against its minus; a phase alone has two meanings.
         let alone = || {
-            let all: Vec<&&Feeder> = points.iter().flatten().collect();
-            let volts = |s: &Feeder| match s {
+            let volts = |s: &&Feeder| match s {
                 Feeder::Plus(x) => self.stated_at(x),
                 Feeder::Output(t) => self.given(t),
                 _ => None,
             };
-            all.iter().all(|s| plus(s)).then(|| all.iter().filter_map(|s| volts(s)).reduce(f32::min)).flatten()
+            here.iter().all(|s| matches!(s, Feeder::Plus(_) | Feeder::Output(_))).then(|| here.iter().filter_map(volts).reduce(f32::min)).flatten()
         };
         lowest.or_else(alone).map_or(Traced::Unknown, Traced::Volts)
     }
 
     /// The voltage of the load `s` of the kind, by its connection points and what its data state. `three`: it is
-    /// connected to three phases.
-    pub fn of_load(&self, s: &SymbolInst, kind: FnKind, stated: Option<Stated>, three: bool) -> Result<Volts, Open> {
+    /// connected to three phases. The current enters it at `pin`.
+    pub fn of_load(&self, s: &SymbolInst, pin: usize, kind: FnKind, stated: Option<Stated>, three: bool) -> Result<Volts, Open> {
         let prj = self.prj;
         let drawn_as_points = |s: &SymbolInst| prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Terminal | Func::Plug(_) | Func::Connection));
         // Of a contactor the points of the coil, not those of its contacts.
         let alike = |o: &&SymbolInst| if drawn_as_points(s) { drawn_as_points(o) } else { kind_of(prj, o) == kind_of(prj, s) };
         // What a power supply gives at its output is not what it is fed with.
         let points: Vec<(u64, usize)> = crate::ratings::placed_symbols(prj, &s.tag).into_iter().filter(alike).flat_map(|o| (0..o.pins.len()).filter(|&i| self.at_output(o, i).is_none()).map(|i| (o.id, i))).collect();
-        let traced = self.traced(&s.tag, &points);
+        let traced = self.traced(&s.tag, (s.id, pin), &points);
         // Three elements in star state the voltage of one of them: 230 V on 400 V, its nominal voltage.
         let stated = match (traced, stated) {
             (Traced::Volts(t), Some(Stated::One(u))) if kind == FnKind::Heater && three && (u * 3f32.sqrt() / t - 1.0).abs() <= 0.1 => Some(Stated::One(t)),

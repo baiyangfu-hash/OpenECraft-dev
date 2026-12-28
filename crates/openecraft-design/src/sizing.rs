@@ -709,6 +709,10 @@ pub struct CableDrop {
     pub no_voltage: Option<String>,
     /// Loads at a higher voltage than their rated one: name, rated and connected voltage, V.
     pub above: Vec<(String, u16, u16)>,
+    /// Loads on phases whose voltage, V, does not fit the supply of the project ([`Self::supply`]).
+    pub against_supply: Vec<(String, u16)>,
+    /// The voltage of the supply of the project, V.
+    pub supply: f32,
     /// The drawing does not tell what it connects ([`joined::Joined::untraced`]).
     pub untraced: bool,
     pub current: Option<f32>,
@@ -758,6 +762,9 @@ impl CableDrop {
         for (tag, rated, at) in &self.above {
             out.push(IssueText::new(tr_const!("{}: not verified, {} is rated for {} V, but connected to {} V"), &[&self.cable, tag, rated, at]));
         }
+        for (tag, stated) in &self.against_supply {
+            out.push(IssueText::new(tr_const!("{}: not verified, the voltage of {} is not known: its phases state {} V, the supply of the project is set to {} V"), &[&self.cable, tag, stated, &self.supply]));
+        }
         if let Some(source) = &self.source {
             out.push(IssueText::new(tr_const!("{}: not verified, what {} feeds over it is not known"), &[&self.cable, source]));
         }
@@ -787,7 +794,7 @@ impl CableDrop {
 
     /// The result with the voltage drop limit `limit` (%); `None` without a load.
     pub fn verdict(&self, limit: f32) -> Option<Verdict> {
-        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && self.above.is_empty() && !self.returning && !self.untraced {
+        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && self.above.is_empty() && self.against_supply.is_empty() && !self.returning && !self.untraced {
             return None;
         }
         let failed = self.carries == Some(false) || self.drop.is_some_and(|d| d.1 > limit);
@@ -868,6 +875,8 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
                 behind: found.named(Open::Behind),
                 no_voltage: found.named(Open::Voltage),
                 above: found.above(),
+                against_supply: found.against_supply(),
+                supply: prj.electrical.supply.voltage,
                 current,
                 voltage,
                 three_phase: of_cable && counted.iter().all(|(d, _)| on_three(d)),
@@ -900,7 +909,9 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
             if !failed || bound.is_empty() {
                 break d;
             }
-            bound.into_iter().for_each(|(tag, feeds)| _ = if feeds { &mut source } else { &mut unstated }.insert(tag));
+            // Where its voltages contradict each other, that is the message.
+            let told: Vec<String> = found.above().into_iter().map(|x| x.0).chain(found.against_supply().into_iter().map(|x| x.0)).collect();
+            bound.into_iter().filter(|(tag, _)| !told.contains(tag)).for_each(|(tag, feeds)| _ = if feeds { &mut source } else { &mut unstated }.insert(tag));
             found.draws.retain(|d| !d.bound);
         };
         let named = |tags: BTreeSet<String>| (!tags.is_empty()).then(|| shortened(&tags.iter().map(String::as_str).collect::<Vec<_>>()));
