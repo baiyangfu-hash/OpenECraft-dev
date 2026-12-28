@@ -906,6 +906,7 @@ Field segment {} refers to the missing node {}	Reittiosuus {} viittaa puuttuvaan
 Fieldbus	Kenttäväylä
 File name written into the file header	Tiedoston otsakkeeseen kirjoitettava tiedostonimi
 File type of the pictures: png (default), jpg, bmp, gif or tiff	Kuvien tiedostotyyppi: png (oletus), jpg, bmp, gif tai tiff
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Toinen ohjelma muutti vahvistetun tallennuksen tiedostoja ennen kuin ne siirtyivät paikoilleen: sen versio säilyy, tallennuksen versio ei ole tiedostoissa: {}
 Fill level (%)	Täyttöaste (%)
 Filled area	Täytetty alue
 Filling the cable ducts	Täytetään kaapelikouruja
@@ -1419,7 +1420,10 @@ MTTFd	MTTFd
 Machine (example identifiers)	Kone (esimerkkitunnukset)
 Machine frame	Koneen runko
 Machine number	Koneen numero
+Macro {} comes from standard {}, further down the list than {}	Makro {} tulee standardista {}, listassa alempana kuin {}
 Macro {} has no variant {}	Makrolla {} ei ole muunnelmaa {}
+Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projektissa ei ole enää makroa, josta tämä kehys sijoitettiin. Päivitä kehys ensin
+Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projektissa ei ole enää makroa, josta tämä kehys sijoitettiin. Kehyksen päivitys piirtää sen sijaan standardin {} makron
 Magnetic sensor	Magneettianturi
 Magnetic trip current	Magneettinen laukaisuvirta
 Main bonding	Suojapotentiaalintasaus
@@ -2922,6 +2926,8 @@ The loop does not end within a cycle	Silmukka ei pääty yhden kierron aikana
 The lower limit {} is above the upper limit {}	Alaraja {} on ylärajan {} yläpuolella
 The luminaire can hang 0 to {} mm below the ceiling	Katon valaisin voi riippua 0–{} mm katon alapuolella
 The macro box has no items left	Makrolaatikossa ei ole enää kohteita
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
+The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	Osan makrolla {} on sama nimi kuin toisella makrolla standardissa {}: makrokehysten päivitys korvaisi sen piirustuksen
 The maintenance factor is above 0 and at most 1	Huoltokerroin on yli 0 ja enintään 1
 The masters (stencils) of the Visio file expand to too many shapes	Visio-tiedoston perusmuodoista (kaavaimista) syntyy liian monta muotoa
 The matching key {} cannot be computed for {}: {}	Kohdistusavainta {} ei voi laskea kohteelle {}: {}
