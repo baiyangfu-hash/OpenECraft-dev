@@ -251,6 +251,10 @@ pub struct App {
     manage_layouts: Option<workspaces_ui::ManageLayouts>,
     /// What waits for the user to keep or drop the unsaved changes.
     discard: crate::session::Guard<Replace>,
+    /// What leaves a project and waits for its folder, with the project it was asked for ([`App::go_on_leaving`]).
+    leaving: Option<(u32, Replace)>,
+    /// The project whose folder is reorganised once its files are written.
+    reorganizing: Option<u32>,
     /// A project of an older file format that waits for the user to agree to upgrade it.
     upgrade: crate::session::Guard<files::Upgrade>,
     /// Projects whose save waits for the user to agree to the newest file format.
@@ -391,10 +395,12 @@ pub struct App {
     library_items: library_items_ui::LibraryItemsUi,
     standards_ui: standards_ui::StandardsUi,
     library_sync: library_sync_ui::LibrarySyncUi,
+    /// Those of the other open projects with something to answer, by their numbers.
+    library_syncs: std::collections::BTreeMap<u32, library_sync_ui::LibrarySyncUi>,
     /// The time of the input at the last look at the library files of the project folder.
     library_polled: f64,
-    /// The master library of the project just opened is to be looked at (roadmap 3.5 PR 2).
-    library_master_due: bool,
+    /// The projects just opened whose master library is to be looked at (roadmap 3.5 PR 2).
+    library_master_due: BTreeSet<u32>,
     /// The master libraries read without asking (app settings, not the project).
     library_masters: library_sync_ui::MasterTrust,
     requests_ui: requests_ui::RequestsUi,
@@ -770,6 +776,8 @@ impl App {
             layout_description: String::new(),
             manage_layouts: None,
             discard: Default::default(),
+            leaving: None,
+            reorganizing: None,
             upgrade: Default::default(),
             raised: Vec::new(),
             replaces: Vec::new(),
@@ -856,8 +864,9 @@ impl App {
             library_items: Default::default(),
             standards_ui: Default::default(),
             library_sync: Default::default(),
+            library_syncs: Default::default(),
             library_polled: 0.0,
-            library_master_due: false,
+            library_master_due: BTreeSet::new(),
             library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: Vec::new() },
             requests_ui: Default::default(),
             branches_ui: Default::default(),
@@ -1354,9 +1363,7 @@ impl App {
     /// Tells the notes, the failed save and the files changed by another program of the
     /// last commit.
     fn tell_session_notes(&mut self, ctx: &egui::Context) {
-        for note in self.session.take_notes() {
-            self.notify_warning(ctx, note);
-        }
+        self.tell_notes(ctx);
         // An opening that replayed the journal with conflicts asks which values win.
         if self.replay_ui.notice(&self.session) {
             self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
@@ -1375,6 +1382,13 @@ impl App {
         }
         if let Some(e) = save {
             self.notify_error(ctx, tr_fmt!("The changes could not be saved: {}", e));
+        }
+    }
+
+    /// Tells the notes of the project shown, also before it is left: files of another program it read in.
+    pub(super) fn tell_notes(&mut self, ctx: &egui::Context) {
+        for note in self.session.take_notes() {
+            self.notify_warning(ctx, note);
         }
     }
 
@@ -1398,6 +1412,7 @@ impl App {
 
     /// Every action that replaces the project (or closes the window) comes here: with
     /// unsaved changes the discard dialog asks first.
+    /// While a project folder is written or read beside the window it waits for that ([`App::go_on_leaving`]).
     fn request_replace(&mut self, ctx: &egui::Context, r: Replace) {
         // A server or vault project replaces the main project: it comes to the front, so
         // the question about unsaved changes and a save before it are about that project.
@@ -1405,8 +1420,20 @@ impl App {
             self.projects.focus(&self.shell.windows, None);
             self.activate(crate::projects::MAIN);
         }
-        self.fold_projects();
         let close = matches!(r, Replace::Close { .. });
+        if !self.folders_settled() {
+            if close || !matches!(self.leaving, Some((_, Replace::Close { .. }))) {
+                self.leaving = Some((self.current, r));
+            }
+            ctx.request_repaint();
+            return;
+        }
+        // A folder to reorganise waits on.
+        let reorganizing = self.reorganizing;
+        self.stay();
+        self.reorganizing = reorganizing;
+        self.fold_projects();
+        self.tell_notes(ctx);
         if !self.copies_done(ctx, close) {
             return;
         }
@@ -1466,6 +1493,8 @@ impl App {
                     self.finish_folds();
                     // Unsaved changes here were discarded in the dialog.
                     self.shell.discarded = self.session.dirty();
+                    // Told of the copy made now: the folder gets a step of another program that comes since.
+                    self.shell.dirty = self.session.needs_copy();
                     // The open caches of the projects of the other windows are written too.
                     let others: Vec<&crate::session::Session> = self.parked.iter().map(|p| &p.session).collect();
                     self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &self.session, &others, &self.parts_db, &self.macro_lib, ctx));
@@ -1543,6 +1572,8 @@ impl App {
         // A folder kept in the browser is saved once its worker confirmed the last write.
         !self.raised.is_empty() || !self.replaces.is_empty() || !self.changed_files.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
             || self.session.is_folding() || self.parked.iter().any(|p| p.session.is_folding())
+            // The host of the folder makes the save.
+            || self.session.is_saving() || self.parked.iter().any(|p| p.session.is_saving())
             // One that was not made may lead to a question (`ask_changed`).
             || self.save_untold()
     }
@@ -1653,10 +1684,6 @@ impl App {
             self.vault.origin = None;
             self.forget_reopen();
         }
-        // A folder of the browser's file system is listed on File › Open, not among the recent files.
-        if let Some(path) = file_name.as_ref().filter(|_| fs.is_none()) {
-            self.remember_recent(path);
-        }
         // A question about the project of the start-up is no longer about the open one.
         self.upgrade.cancel();
         // Nor is one about saving the project replaced.
@@ -1664,9 +1691,6 @@ impl App {
         self.raised.retain(|r| r.project != current);
         self.replaces.retain(|r| r.project != current);
         self.changed_files.retain(|c| c.project != current);
-        // The files of a split project as they were just read, if this is that project.
-        let tracked = self.opened.take();
-        let seen_file = self.opened_file.take();
         self.web_target = None;
         self.web_saving = None;
         // The copy dialog of the project replaced copies no other.
@@ -1679,14 +1703,8 @@ impl App {
         }
         // The files of the project shown, read again.
         let same = file_name.is_some() && self.session.file_name == file_name && self.session.prj.info.id == prj.info.id;
-        self.session.replace_in(fs, prj, file_name, tracked);
+        self.take_project(fs, read_only, prj, file_name);
         self.compare_ui.project_replaced(same);
-        self.session.seen_file = seen_file;
-        self.library_master_due = !own && !read_only;
-        if read_only {
-            // Before any edit: its step would be written to the folder the other tab holds.
-            self.session.detach_store();
-        }
         if !own && self.current == crate::projects::MAIN {
             if let Some(browser) = &mut self.browser {
                 browser.close();
@@ -1698,6 +1716,35 @@ impl App {
         }
         self.example = None;
         self.find_ui.clear_results();
+        self.page_tabs.clear();
+        self.backstage = None;
+        self.simulation_follows_project();
+        self.lighting.clear();
+    }
+
+    /// Opens `prj` in the session shown, for the main window ([`App::replace_project_in`]) and one of its own
+    /// ([`App::open_project_window`]) alike: a project folder is saved with every change from now on, as its host or
+    /// with the program that has it open, and gets back what its journal holds.
+    pub(super) fn take_project(&mut self, fs: Option<openecraft_core::fsys::Fs>, read_only: bool, prj: Project, file_name: Option<String>) {
+        // A folder of the browser's file system is listed on File › Open, not among the recent files.
+        if let Some(path) = file_name.as_ref().filter(|_| fs.is_none()) {
+            self.remember_recent(path);
+        }
+        // The files of a split project as they were just read, if this is that project.
+        let tracked = self.opened.take();
+        let seen_file = self.opened_file.take();
+        let own = fs.is_some();
+        self.session.replace_in(fs, prj, file_name, tracked);
+        self.session.seen_file = seen_file;
+        if !own && !read_only {
+            self.library_master_due.insert(self.current);
+        } else {
+            self.library_master_due.remove(&self.current);
+        }
+        if read_only {
+            // Before any edit: its step would be written to the folder the other tab holds.
+            self.session.detach_store();
+        }
         // One step when it links something (then the project is unsaved and a project folder writes the links): `can_undo` tells callers that mark it saved afterwards.
         // Looked for first, so that opening a project with nothing to link copies and compares nothing.
         if !read_only && !parts::unassigned_plc_links(&self.session.prj, &self.parts_db, None).is_empty() {
@@ -1718,10 +1765,6 @@ impl App {
         self.editor.cancel();
         self.editor.project_replaced();
         self.editor.fit_pending = true;
-        self.page_tabs.clear();
-        self.backstage = None;
-        self.simulation_follows_project();
-        self.lighting.clear();
     }
 
     /// Folds the edits the project folders of all open projects lack into their files now:
@@ -2320,6 +2363,8 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.main_window.watch(ctx);
         self.serve_other_programs(ctx);
+        self.go_on_leaving(ctx);
+        self.leave_hidden(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -2348,12 +2393,7 @@ impl eframe::App for App {
         // Only the windows drawn this frame count; they are drawn after the refresh.
         let windows_were_busy = std::mem::take(&mut self.windows_busy);
         // Ask about unsaved changes, then keep the window until recovery is ready.
-        if ctx.input(|i| i.viewport().close_requested()) && !self.closing {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            if self.shutdown.is_none() {
-                self.request_replace(&ctx, Replace::Close { restart: false });
-            }
-        }
+        self.close_asked(&ctx);
         if self.shutdown.is_some() {
             self.closing_window(ui);
             return;
@@ -2566,7 +2606,9 @@ impl eframe::App for App {
         stored::set(storage, crate::recent::TEMPLATES_KEY, &self.templates_ui.recent);
         let mut shell = self.shell.clone();
         shell.update_check = shell.updates.looks_at_start();
-        shell.dirty = self.session.needs_copy();
+        if self.shutdown.is_none() {
+            shell.dirty = self.session.needs_copy();
+        }
         shell.closed = self.closed;
         shell.view_3d = self.panel_ui.prefs_3d;
         shell.workspace = self.workspace.key().to_string();
