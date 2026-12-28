@@ -109,7 +109,7 @@ one of its wires is named, and one with drawn targets, jumpers, cables or device
 The first rule for the type and the name of its potential counts: *One after the other* with the shortest wires, *All from the first*, or *As drawn*, which
 leaves the net alone, for example a safety circuit whose order is part of the design. *First device* names the device it starts from, such as the bar of the
 protective earth `-XPE*`; *By enclosure* keeps the devices of an enclosure together, so that few wires leave it. *By the rules* in *Wiring order* applies
-them to one net, `order_wiring` to all. The check *Wiring order by rules* reports a net whose order cannot be worked out, for example because a device is not
+them to one net, `order_wiring` to all. The check *Wiring order of nets* reports a net whose order cannot be worked out, for example because a device is not
 placed. An order once worked out stays when devices are moved, until it is worked out again; on a released page it does not change.
 
 ## Connection classes
