@@ -718,6 +718,29 @@ fn a_change_made_again_is_judged_by_what_the_files_say_now() {
     assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{e}");
     let now = stored();
     assert_eq!((now.check_settings.agents, now.check_settings.agent_changes.len()), (AgentPolicy::None, 0));
+    // A person releases the page an agent changes; a change of another page goes.
+    for (page, goes) in [(1, false), (2, true)] {
+        let mut s = open();
+        s.edit("set_page", |p| p.pages[page].description = "Agent".into()).unwrap();
+        person(&|p| {
+            p.pages[1].locked = true;
+            p.pages[2].function = "Theirs".into();
+        });
+        let written = s.write_back();
+        let now = stored();
+        assert!(now.pages[1].locked && now.pages[1].description != "Agent");
+        if goes {
+            written.unwrap();
+            assert_eq!((now.pages[2].description.as_str(), now.pages[2].function.as_str()), ("Agent", "Theirs"));
+        } else {
+            let e = written.unwrap_err();
+            assert!(openecraft_api::kind_of(&e) == openecraft_api::ErrorKind::Locked && e.contains(&now.pages[1].name), "{e}");
+        }
+        person(&|p| {
+            p.pages[1].locked = false;
+            p.pages[2].function.clear();
+        });
+    }
 }
 
 #[test]

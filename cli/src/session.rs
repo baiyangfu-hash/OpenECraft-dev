@@ -1335,6 +1335,10 @@ impl Session {
         self.replay_conflicts = openecraft_session::conflicts::join(waiting, report.conflicts, &now, &next);
         self.warnings.push(replay::redone_note(self.changed.len().max(1)));
         let made = changed && (left_out.is_empty() || self.hosts);
+        let released = if made { released_meanwhile(&before, self.project()?, &next) } else { Vec::new() };
+        if !released.is_empty() {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Locked, tr_fmt!("Not saved: pages were released in {} meanwhile, and a released page is not changed: {}", path.display(), released.join(", "))));
+        }
         if made {
             // Judged again by what the project says now: a person may have protected something or changed what a program may do.
             self.edit_typed(&command, |_| Ok((next, ())))?;
@@ -2154,6 +2158,16 @@ fn step_txn(e: &engine::log::Entry) -> engine::Txn {
         engine::Kind::Undo => engine::Txn { command: "undo".into(), sent: String::new(), ..e.txn.clone() },
         engine::Kind::Redo => engine::Txn { command: "redo".into(), sent: String::new(), ..e.txn.clone() },
     }
+}
+
+/// The names of the pages free in `before`, the project a command worked on, and released in `files` that `next` would change.
+/// On one released before, the command decided itself what it may change.
+fn released_meanwhile(before: &Project, files: &Project, next: &Project) -> Vec<String> {
+    let by_id = |prj: &Project| -> std::collections::HashMap<u64, usize> { prj.pages.iter().enumerate().map(|(i, pg)| (pg.id, i)).collect() };
+    let (was, is) = (by_id(before), by_id(next));
+    let free = |id: u64| was.get(&id).is_some_and(|i| !before.pages[*i].locked);
+    let changed = |pg: &openecraft_core::model::Page| is.get(&pg.id).is_none_or(|i| next.pages[*i] != *pg);
+    files.pages.iter().filter(|pg| pg.locked && free(pg.id) && changed(pg)).map(|pg| pg.name.clone()).collect()
 }
 
 /// How many characters of a value the message about a conflict shows.
