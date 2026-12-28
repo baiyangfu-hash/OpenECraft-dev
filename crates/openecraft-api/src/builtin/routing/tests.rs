@@ -1569,7 +1569,7 @@ fn a_net_is_wired_the_shortest_way_through_the_layout() {
     assert_eq!((unplaced["nets"].as_array().unwrap().len(), unplaced["left"].as_array().unwrap().len()), (0, 1), "{unplaced}");
     // On the plate the devices stand in the order 1, 3, 2, 4.
     let prj = s.project_mut().unwrap();
-    let mut e = panel::Enclosure { tag: "+C1".into(), ..panel::Enclosure::default() };
+    let mut e = panel::Enclosure { name: "+C1".into(), ..panel::Enclosure::default() };
     for (i, at) in [100.0, 300.0, 200.0, 400.0].into_iter().enumerate() {
         e.items.push(panel::PanelItem { id: 900 + i as u64, kind: panel::ItemKind::Device, tag: format!("-K{}", i + 1), x: at, y: 200.0, w: 40.0, h: 40.0, d: 40.0, ..Default::default() });
     }
