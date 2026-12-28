@@ -139,8 +139,14 @@ impl App {
                 if !self.closed && self.source_segment(ui) {
                     self.show_pane(Pane::Tool(ToolPane::ProjectServer));
                 }
-                // For as long as it lasts: the message of a save that failed goes with the next one.
-                if let Some(why) = self.session.not_saved().filter(|_| !self.closed) {
+                // An action waits for the project folders, perhaps for a share that does not answer: it can be taken back.
+                if self.is_waiting() {
+                    ui.weak(tr("Saving…"));
+                    if ui.small_button(tr("Cancel")).clicked() {
+                        self.take_back();
+                    }
+                } else if let Some(why) = self.session.not_saved().filter(|_| !self.closed) {
+                    // For as long as it lasts: the message of a save that failed goes with the next one.
                     let color = crate::style::colors(self.dark).error;
                     ui.label(RichText::new(tr("Changes not saved")).color(color)).on_hover_text(why);
                 }
