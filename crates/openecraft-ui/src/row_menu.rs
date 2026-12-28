@@ -8,7 +8,7 @@
 
 use egui::text_selection::LabelSelectionState;
 use egui::{Context, Id, Popup, Rect, Response, SetOpenCommand, Ui, ViewportId};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::fmt::Write;
 use std::hash::{DefaultHasher, Hasher};
@@ -49,6 +49,14 @@ thread_local! {
     static OPEN: RefCell<Vec<Open>> = const { RefCell::new(Vec::new()) };
     /// The parents of the rows being drawn ([`within`]), the innermost last.
     static PARENTS: RefCell<Vec<Id>> = const { RefCell::new(Vec::new()) };
+    /// How often all menus were closed ([`close_all`]): the rows have other names after it.
+    static CLOSED: Cell<u64> = const { Cell::new(0) };
+}
+
+/// Closes the menus of all rows, and an entry chosen does nothing: another project is shown, whose objects may have the
+/// same IDs.
+pub fn close_all() {
+    CLOSED.set(CLOSED.get() + 1);
 }
 
 /// The entry chosen in the menu of a row: its place among the entries of the same name, and the pass it was chosen in.
@@ -130,9 +138,9 @@ pub fn within(parent: impl std::hash::Hash + std::fmt::Debug) -> Within {
     })
 }
 
-/// What the row about to be drawn is in: the parent given and the row around it.
-fn around() -> (Option<Id>, Option<Id>) {
-    (PARENTS.with_borrow(|parents| parents.last().copied()), OPEN.with_borrow(|open| open.last().map(|o| o.id)))
+/// What the row about to be drawn is in: the project shown, the parent given and the row around it.
+fn around() -> (u64, Option<Id>, Option<Id>) {
+    (CLOSED.get(), PARENTS.with_borrow(|parents| parents.last().copied()), OPEN.with_borrow(|open| open.last().map(|o| o.id)))
 }
 
 /// The passes a chosen entry waits for its button: one that is not drawn any more is not pressed later.

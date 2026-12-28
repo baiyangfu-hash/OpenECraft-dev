@@ -432,3 +432,24 @@ fn a_part_with_actions_that_is_not_drawn_any_more_has_no_menu() {
         assert_eq!(shown.iter().filter(|(t, _)| t == "Delete").count(), menus, "with the actions drawn: {actions_too}");
     }
 }
+
+/// Another project comes into the window, with an object of the same ID and one of the same place.
+#[test]
+fn all_menus_are_closed_when_the_project_is_replaced() {
+    let ctx = Context::default();
+    let mut gone = Vec::new();
+    let mut selected = Some(0);
+    let mut draw = |ui: &mut Ui| {
+        of_parent("Station", &mut gone, ui);
+        by_place(&["One"], &mut selected, &mut gone, ui);
+    };
+    let texts = frame(&ctx, Vec::new(), &mut draw);
+    for row in ["Rack 1", "One"] {
+        let shown = click(&ctx, at(&texts, row), PointerButton::Secondary, &mut draw);
+        assert!(has(&shown, "Delete"), "{row}: {shown:?}");
+        close_all();
+        let shown = frame(&ctx, Vec::new(), &mut draw);
+        assert!(!has(&shown, "Delete"), "{row}: {shown:?}");
+    }
+    assert!(gone.is_empty(), "{gone:?}");
+}

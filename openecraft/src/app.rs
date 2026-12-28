@@ -1590,6 +1590,7 @@ impl App {
 
     /// The views start on the state of the project that came in its place.
     fn show_project_state(&mut self) {
+        openecraft_ui::row_menu::close_all();
         self.bulk_replace = Default::default();
         self.editor.selection.clear();
         self.editor.project_replaced();
@@ -1606,6 +1607,7 @@ impl App {
     /// `read_only`: another tab of the browser edits the folder; it is shown, never written, and
     /// takes no edit on opening.
     fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, read_only: bool, prj: Project, file_name: Option<String>) {
+        openecraft_ui::row_menu::close_all();
         self.drop_waiting();
         self.rename_cable = None;
         self.replace_symbol = None;
