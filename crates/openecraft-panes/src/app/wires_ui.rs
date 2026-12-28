@@ -6,8 +6,9 @@ use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_i18n::tr;
 use openecraft_core::geom::{p, P};
 use openecraft_core::model::cable_ends::{EndBy, EndRule, EndRules};
+use openecraft_core::potentials::PotentialKind;
 use openecraft_core::model::wiring_rules::{Shape, WiringRule, WiringRules};
-use openecraft_core::model::{ConnectionEnd, JumpStyle, JumpWire, PotentialKind, Project, SourceBy, TeeStyle, Wire, WireSettings};
+use openecraft_core::model::{ConnectionEnd, JumpStyle, JumpWire, Project, SourceBy, TeeStyle, Wire, WireSettings};
 use openecraft_core::render::jumps;
 use openecraft_ui::icons::{self, Icon};
 

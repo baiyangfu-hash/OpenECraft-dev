@@ -1,7 +1,7 @@
 //! The rules that say how the software wires the nets whose targets are not drawn (roadmap F06.13, decision D-H8). Part of
 //! the wire settings, so that they go along with them to other projects and into settings schemes.
 
-use super::PotentialKind;
+use super::potentials::PotentialKind;
 use serde::{Deserialize, Serialize};
 
 /// A rule: the nets it is for ([`WiringRule::is_for`]) are wired as it says.
@@ -64,9 +64,9 @@ impl WiringRule {
     }
 }
 
-/// Whether one of the names in `list`, separated by commas, is `name` ([`openecraft_parts::text::wildcard`]).
+/// Whether one of the names in `list`, separated by commas, is `name` ([`openecraft_parts::wildcard`]).
 fn names(list: &str, name: &str) -> bool {
-    list.split(',').map(str::trim).filter(|p| !p.is_empty()).any(|p| openecraft_parts::text::wildcard(p, name))
+    list.split(',').map(str::trim).filter(|p| !p.is_empty()).any(|p| openecraft_parts::wildcard(p, name))
 }
 
 /// The rules of a project in their order: the first that is for a net counts; none: the shortest chain.
