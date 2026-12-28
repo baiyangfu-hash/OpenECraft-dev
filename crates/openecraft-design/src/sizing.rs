@@ -16,13 +16,13 @@ use crate::netlist::{Connection, Net, Netlist, PinRef};
 use crate::functions::kind_of;
 use crate::parts::{FnKind, Part};
 use crate::potentials::{joined_net, short_between, Source};
-use crate::ratings::{hand_set, keep_symbols, main_part, settle, settled, OwnRatings};
+use crate::ratings::{hand_set, keep_device_symbols, keep_symbols, main_part, settle, settled, OwnRatings};
 pub use crate::functions::{declared_partner, primary_partner};
 use crate::issue::{Issue, IssueText, Severity, Verdict};
 use crate::symbols::{ContactKind, Func};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 pub use motors::{motor_overloads, overload_setting, relay_wires, MotorOverload};
-use draws::{Core, Draw, Open, Search};
+use draws::{Draw, Open, Search};
 use parallel::{Parallel, Share};
 
 mod draws;
@@ -753,37 +753,37 @@ fn shortened(tags: &[&str]) -> String {
 /// Voltage drop and current-carrying capacity of every cable. The loads behind it are added per conductor, all
 /// running at once; the diversity factor of the project is not applied.
 pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
-    drops_on(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), conns)
+    let nl = Netlist::build(prj, true);
+    drops_on(prj, &nl, &Netlist::build(prj, false), conns, &fed_at_even(prj, &nl))
 }
 
 /// [`cable_drops`] with the netlists there already, with bridged terminals and without.
-fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Vec<CableDrop> {
-    let _kept = keep_symbols(prj);
+fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], turned: &FeedSides) -> Vec<CableDrop> {
+    // Every load asks for the symbols of its device.
+    let _kept = keep_device_symbols(prj);
     let mut out = Vec::new();
     let parallel = Parallel::new(prj, conns);
-    let turned = fed_at_even(prj, nl);
     let joined = joined::Joined::new(prj, conns);
     let limit = crate::rules::limits(prj).voltage_drop;
-    let search = Search::new(prj, conns, &joined, &turned, nl, open);
+    let search = Search::new(prj, conns, &joined, turned, nl, open);
     for cable in &prj.cables {
-        let on: Vec<&Connection> = conns.iter().filter(|c| c.cable == cable.tag).collect();
-        let mut found = search.behind(&cable.tag, &on);
-        let phases = |t: &str| conns.iter().filter(|c| c.cable == t && !crate::potentials::is_protective(prj, &c.net)).map(|c| search.core(c)).collect::<BTreeSet<Core>>().len();
-        let of_cable = phases(&cable.tag) >= 3;
+        let on = search.conns(&cable.tag);
+        let mut found = search.behind(&cable.tag, on);
+        let of_cable = search.live_cores(&cable.tag) >= 3;
         let potential = search.potential(&cable.tag);
         let mm2 = crate::production::cross_section_mm2(&cable.cross_section);
-        let (alike, uneven) = match parallel.cable(&cable.tag) {
+        let (alike, uneven) = match parallel.cable(on) {
             Some(Share::Alike(n)) => (n as f32, false),
             Some(Share::Uneven) => (1.0, true),
             None => (1.0, false),
         };
-        let untraced = joined.untraced(&cable.tag, &on);
+        let untraced = joined.untraced(&cable.tag, on);
         let uneven = uneven || untraced;
         let evaluate = |found: &draws::Found| {
             let (counted, sum) = found.highest(|_, i| i);
             // Three-phase where the cable and the cable at its load are (a single-phase load
             // behind a junction box on a five-core feeder draws on one phase).
-            let on_three = |d: &Draw| of_cable && if d.by == cable.tag { d.cores.len() >= 3 } else { phases(d.by) >= 3 };
+            let on_three = |d: &Draw| of_cable && if d.by == cable.tag { d.cores.len() >= 3 } else { search.live_cores(d.by) >= 3 };
             let voltage_of = |d: &Draw| d.voltage.or(potential).filter(|u| *u > 0.0);
             let largest = counted.iter().copied().reduce(|a, b| if b.1 > a.1 { b } else { a }).map(|x| x.0);
             let voltage = if counted.iter().all(|(d, _)| voltage_of(d).is_some()) { largest.map_or(potential, voltage_of) } else { None };
@@ -853,8 +853,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -
 
 /// The cables with a load and the protective devices no potential feeds, in one message: the side they are fed at is
 /// assumed.
-fn assumed_feed(prj: &Project, nl: &Netlist, cables: &[CableDrop]) -> Option<IssueText> {
-    let turned = fed_at_even(prj, nl);
+fn assumed_feed(prj: &Project, nl: &Netlist, cables: &[CableDrop], turned: &FeedSides) -> Option<IssueText> {
     let connected = |s: &SymbolInst| (0..s.pins.len()).any(|i| nl.pin_net.get(&(s.id, i)).is_some_and(|&n| nl.nets[n].pins.len() > 1));
     let symbols = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols);
     let devices = symbols.filter(|s| !s.tag.is_empty() && is_protective(prj, s) && !turned.knows(s) && !isolates_only(prj, &s.tag) && connected(s)).map(|s| s.tag.as_str());
@@ -887,7 +886,8 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         );
         issue(true, message, Some(o.target));
     }
-    let cables = drops_on(prj, nl, open, conns);
+    let turned = fed_at_even(prj, nl);
+    let cables = drops_on(prj, nl, open, conns, &turned);
     for d in &cables {
         if let (Some(i), Some(iz), false) = (d.current, d.ampacity, d.uneven) {
             if iz + 0.01 < i {
@@ -917,7 +917,7 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
     for d in cables.iter().filter(|d| d.outlets > 1 || (d.outlets == 1 && d.loads.len() > 1)) {
         v.push(IssueText::new(tr_const!("{}: its socket outlets count once, with the largest, and at most with what the protective device in front leaves beside the other loads"), &[&d.cable]).issue(Severity::Info, None));
     }
-    v.extend(assumed_feed(prj, nl, &cables).map(|text| text.issue(Severity::Info, None)));
+    v.extend(assumed_feed(prj, nl, &cables, &turned).map(|text| text.issue(Severity::Info, None)));
     v.extend(motors::problems(prj, nl).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
     if prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).any(|s| is_protective(prj, s)) || cables.iter().any(|d| d.current.is_some()) {
         v.extend(assumed_conditions(prj).map(|text| text.issue(Severity::Info, None)));

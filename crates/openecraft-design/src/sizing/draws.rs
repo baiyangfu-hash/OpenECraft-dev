@@ -191,7 +191,12 @@ struct Start<'a, 'c> {
 
 pub(super) struct Search<'a> {
     prj: &'a Project,
-    conns: &'a [Connection],
+    /// The connections of each cable, in their order.
+    cables: HashMap<&'a str, OfCable<'a>>,
+    /// The cables with a connection at each junction box.
+    boxes: HashMap<&'a str, BTreeSet<&'a str>>,
+    /// The first cable of each designation.
+    defined: HashMap<&'a str, &'a Cable>,
     joined: &'a Joined<'a>,
     turned: &'a FeedSides,
     nl: &'a Netlist,
@@ -203,12 +208,37 @@ pub(super) struct Search<'a> {
     mains: OnceCell<BTreeMap<usize, String>>,
 }
 
+/// What the walks ask of a cable again and again, found once.
+#[derive(Default)]
+struct OfCable<'a> {
+    conns: Vec<&'a Connection>,
+    potential: OnceCell<Option<f32>>,
+    cores: OnceCell<usize>,
+}
+
+/// The symbols of a junction box: a cable goes on there with the cables that start at it.
+fn is_box(s: &SymbolInst) -> bool {
+    matches!(s.sym.as_str(), "jbox" | "jbox3" | "inst_junction")
+}
+
 /// The connections of one core between the same points: the walk behind the cable does not go back over them.
 type Cut = HashSet<(PinRef, PinRef)>;
 
 impl<'a> Search<'a> {
     pub fn new(prj: &'a Project, conns: &'a [Connection], joined: &'a Joined<'a>, turned: &'a FeedSides, nl: &'a Netlist, open: &'a Netlist) -> Search<'a> {
-        let mut out = Search { prj, conns, joined, turned, nl, open, supplied: HashSet::new(), mains: OnceCell::new() };
+        let mut cables: HashMap<&'a str, OfCable<'a>> = HashMap::new();
+        conns.iter().for_each(|c| cables.entry(&c.cable).or_default().conns.push(c));
+        let symbol = |p: PinRef| &prj.pages[p.page].symbols[p.sym];
+        let tags: HashSet<&'a str> = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| is_box(s)).map(|s| s.tag.as_str()).collect();
+        let mut boxes: HashMap<&'a str, BTreeSet<&'a str>> = HashMap::new();
+        for c in conns.iter().filter(|c| !tags.is_empty() && !c.cable.is_empty()) {
+            for tag in [c.a, c.b].map(|p| symbol(p).tag.as_str()).into_iter().filter(|t| tags.contains(t)) {
+                boxes.entry(tag).or_default().insert(&c.cable);
+            }
+        }
+        let mut defined: HashMap<&'a str, &'a Cable> = HashMap::new();
+        prj.cables.iter().for_each(|c| _ = defined.entry(&c.tag).or_insert(c));
+        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), mains: OnceCell::new() };
         out.supplied = open.nets.iter().enumerate().filter(|(_, n)| n.pins.iter().any(|p| out.feeds(*p))).map(|x| x.0).collect();
         out
     }
@@ -419,7 +449,7 @@ impl<'a> Search<'a> {
                 continue;
             }
             let s = self.symbol(p);
-            if matches!(s.sym.as_str(), "jbox" | "jbox3" | "inst_junction") {
+            if is_box(s) {
                 if !boxes.contains(&s.tag.as_str()) && !self.junction_box(&s.tag, by, &mut cables, &mut todo) {
                     out.open.insert((Open::Behind, &s.tag));
                 }
@@ -448,15 +478,13 @@ impl<'a> Search<'a> {
     /// of the cables starting there, as far as the cables know their source and target (`place_installation`). Which
     /// core leads to them is not told: they count on each. Returns whether it is known which cables start there.
     fn junction_box(&self, tag: &str, by: &str, cables: &mut Vec<&'a str>, todo: &mut Vec<(PinRef, &'a str)>) -> bool {
-        let end = |cable: &str, key: &str| self.prj.cables.iter().find(|c| c.tag == cable).and_then(|c| c.own(self.prj, key)).is_some_and(|t| t.as_ref() == tag);
+        let end = |cable: &str, key: &str| self.defined.get(cable).and_then(|c| c.own(self.prj, key)).is_some_and(|t| t.as_ref() == tag);
         if tag.is_empty() || !end(by, "cable.target") {
             // The cable starts there: that is where it is fed.
             return !tag.is_empty() && end(by, "cable.source");
         }
-        let at_box = |c: &&'a Connection| [c.a, c.b].iter().any(|q| self.symbol(*q).tag == tag);
-        let there: BTreeSet<&'a str> = self.conns.iter().filter(at_box).map(|c| c.cable.as_str()).filter(|t| !t.is_empty()).collect();
         let mut known = true;
-        for t in there {
+        for &t in self.boxes.get(tag).into_iter().flatten() {
             if cables.contains(&t) || end(t, "cable.target") {
                 continue;
             }
@@ -465,7 +493,7 @@ impl<'a> Search<'a> {
                 continue;
             }
             cables.push(t);
-            todo.extend(self.conns.iter().filter(|c| c.cable == t && !crate::potentials::is_protective(self.prj, &c.net)).flat_map(|c| [(c.a, t), (c.b, t)]));
+            todo.extend(self.conns(t).iter().filter(|c| !crate::potentials::is_protective(self.prj, &c.net)).flat_map(|c| [(c.a, t), (c.b, t)]));
         }
         known
     }
@@ -658,7 +686,19 @@ impl<'a> Search<'a> {
 
     /// The voltage of the first potential on the cable `tag` that states one.
     pub fn potential(&self, tag: &str) -> Option<f32> {
-        self.conns.iter().filter(|c| c.cable == tag).find_map(|c| self.prj.potential(&c.net).and_then(|d| parse_voltage(&d.voltage)))
+        let of = self.cables.get(tag)?;
+        *of.potential.get_or_init(|| of.conns.iter().find_map(|c| self.prj.potential(&c.net).and_then(|d| parse_voltage(&d.voltage))))
+    }
+
+    /// The connections of the cable `tag`.
+    pub fn conns(&self, tag: &str) -> &[&'a Connection] {
+        self.cables.get(tag).map_or(&[], |of| &of.conns)
+    }
+
+    /// How many cores of the cable `tag` are connected, the protective conductor left out.
+    pub fn live_cores(&self, tag: &str) -> usize {
+        let count = |of: &OfCable<'a>| of.conns.iter().filter(|c| !crate::potentials::is_protective(self.prj, &c.net)).map(|c| self.core(c)).collect::<BTreeSet<Core>>().len();
+        self.cables.get(tag).map_or(0, |of| *of.cores.get_or_init(|| count(of)))
     }
 }
 

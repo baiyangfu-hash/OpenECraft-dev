@@ -16,7 +16,7 @@ use std::borrow::Cow;
 
 // The sizing, the loads and the climate read the current of a part from here: they do not refer to the protection.
 pub use crate::protection::stated_current;
-pub(crate) use crate::properties::placed_symbols;
+pub(crate) use crate::properties::{keep_device_symbols, placed_symbols};
 
 const CURRENT: &str = "device.rated_current";
 const POWER: &str = "device.rated_power";
