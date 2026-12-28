@@ -3068,8 +3068,6 @@ The automatic routing lays the stretch from the last point to the end, through t
 The bars of a count need a pitch	Die Schienen einer Anzahl brauchen einen Versatz	Les barres d'un nombre ont besoin d'un décalage	Las pletinas de una cantidad necesitan un desplazamiento
 The block is not generated again and its pages keep the content they show now; false: they follow the report again	Der Block wird nicht neu erzeugt, und seine Seiten behalten den Inhalt, den sie jetzt zeigen; false: sie folgen der Auswertung wieder	Le bloc n'est plus généré et ses pages gardent le contenu qu'elles montrent maintenant ; false : elles suivent à nouveau le rapport	El bloque no se vuelve a generar y sus páginas conservan el contenido que muestran ahora; false: siguen de nuevo el informe
 The cabinet to take over from (see similar_enclosures)	Der Schrank, von dem übernommen wird (siehe similar_enclosures)	L'armoire dont on reprend (voir similar_enclosures)	El armario del que se adopta (véase similar_enclosures)
-The cable definition line crosses no wire	Die Kabeldefinitionslinie kreuzt keine Leitung	La ligne de définition de câble ne croise aucun fil	La línea de definición de manguera no cruza ningún hilo
-The cable definition line has no length	Die Kabeldefinitionslinie hat keine Länge	La ligne de définition de câble n'a pas de longueur	La línea de definición de manguera no tiene longitud
 The cable has an overall shield	Das Kabel hat einen Gesamtschirm	Le câble a un blindage global	La manguera tiene una pantalla general
 The cable tag	Die Kabelkennung	Le repère du câble	La referencia del cable
 The card holds the CPU of its station	Die Karte enthält die CPU ihrer Station	La carte contient la CPU de sa station	La tarjeta contiene la CPU de su estación
