@@ -3656,32 +3656,35 @@ impl Dragged {
     /// The next frame of both windows with `events` (at places of the page) shows the same; whether it is
     /// another picture than the one before.
     fn frame(&mut self, what: &str, down: bool, events: &[(Option<P>, Event)]) -> bool {
-        let plugins = &self.plugins;
-        let [scene, painter] = self.windows.each_mut().map(|(w, session, held)| {
-            let at = |q: P| w.ed.w2s(w.ed.screen, q);
-            let events = events.iter().map(|(q, e)| match (q, e.clone()) {
-                (Some(q), Event::PointerMoved(_)) => Event::PointerMoved(at(*q)),
-                (Some(q), Event::PointerButton { button, pressed, modifiers, .. }) => Event::PointerButton { pos: at(*q), button, pressed, modifiers },
-                (_, e) => e,
-            });
-            let events = events.collect();
-            let idx = std::mem::take(&mut session.index);
-            let picture = w.frame(true, events, |ed, ui| {
-                let mut prj = CopyOnWrite::with_copy(&session.prj, held.take(&session.prj));
-                ed.shown_state = Some(session.shown_state());
-                ed.ui(ui, &mut prj, 0, &idx, &session.analysis);
-                let ops = prj.ops();
-                let copy = prj.into_copy().filter(|_| ed.busy());
-                session.apply_typed(ops).expect("the ops of a frame fit the project");
-                held.keep(&session.prj, copy);
-            });
-            session.index = idx;
-            session.commit(!down);
-            session.refresh(plugins, down);
-            picture
-        });
+        let [scene, painter] = [0, 1].map(|i| self.frame_of(i, 0, down, events));
         crate::raster::compare_in(&crate::raster::pictures_dir(), "dragged-scene", &painter, &scene).unwrap_or_else(|e| panic!("{what}: {e}"));
         std::mem::replace(&mut self.shown, scene) != self.shown
+    }
+
+    /// The next frame of one window, which shows the page `page_i`.
+    fn frame_of(&mut self, window: usize, page_i: usize, down: bool, events: &[(Option<P>, Event)]) -> crate::raster::Picture {
+        let (w, session, held) = &mut self.windows[window];
+        let at = |q: P| w.ed.w2s(w.ed.screen, q);
+        let events = events.iter().map(|(q, e)| match (q, e.clone()) {
+            (Some(q), Event::PointerMoved(_)) => Event::PointerMoved(at(*q)),
+            (Some(q), Event::PointerButton { button, pressed, modifiers, .. }) => Event::PointerButton { pos: at(*q), button, pressed, modifiers },
+            (_, e) => e,
+        });
+        let events = events.collect();
+        let idx = std::mem::take(&mut session.index);
+        let picture = w.frame(true, events, |ed, ui| {
+            let mut prj = CopyOnWrite::with_copy(&session.prj, held.take(&session.prj));
+            ed.shown_state = Some(session.shown_state());
+            ed.ui(ui, &mut prj, page_i, &idx, &session.analysis);
+            let ops = prj.ops();
+            let copy = prj.into_copy().filter(|_| ed.busy());
+            session.apply_typed(ops).expect("the ops of a frame fit the project");
+            held.keep(&session.prj, copy);
+        });
+        session.index = idx;
+        session.commit(!down);
+        session.refresh(&self.plugins, down);
+        picture
     }
 
     fn button(at: P, pressed: bool) -> (Option<P>, Event) {
@@ -3903,6 +3906,7 @@ fn a_previewed_move_cut_off_leaves_the_page_and_a_failed_card_writes_it() {
         let idx = std::mem::take(&mut session.index);
         w.frame(true, vec![Event::PointerMoved(w.ed.w2s(w.ed.screen, from + p(8., 0.)))], |ed, ui| {
             let mut prj = CopyOnWrite::new(&session.prj);
+            ed.shown_state = Some(session.shown_state());
             ed.ui(ui, &mut prj, 0, &idx, &session.analysis);
             let ops = prj.ops();
             session.apply_typed(ops).unwrap();
@@ -3912,6 +3916,112 @@ fn a_previewed_move_cut_off_leaves_the_page_and_a_failed_card_writes_it() {
     assert!(matches!(w.ed.drag, Drag::Move { preview: None, .. }));
     let [failed, stepped] = d.windows.each_ref().map(|(_, session, _)| &session.prj.pages[0]);
     assert!(failed == stepped);
+}
+
+/// What something else than the drag, as another user of a shared project, does to the project between two frames.
+fn meanwhile(d: &mut Dragged, change: impl FnOnce(&mut Project)) {
+    let (_, session, _) = &mut d.windows[0];
+    session.edit(openecraft_core::engine::Origin::Editor, "meanwhile", change);
+    session.refresh(&d.plugins, true);
+}
+
+/// A window with the coil 10 selected and pressed, moved by 8 mm when `moved`, with the project before it.
+fn previewed_coil(moved: bool) -> (Dragged, P, Project) {
+    let mut d = Dragged::new(&crowded_page());
+    let from = p(60., 100.);
+    (d.windows[0].0.ed.selection, d.windows[0].0.ed.autoconnect) = (BTreeSet::from([10]), false);
+    d.frame_of(0, 0, false, &[Dragged::moved(from)]);
+    d.frame_of(0, 0, true, &[Dragged::button(from, true)]);
+    if moved {
+        d.frame_of(0, 0, true, &[Dragged::moved(from + p(8., 0.))]);
+        assert!(matches!(d.windows[0].0.ed.drag, Drag::Move { preview: Some(_), .. }));
+    }
+    let before = d.windows[0].1.prj.clone();
+    (d, from, before)
+}
+
+/// The project after the coil 10 was moved by `by` on the page 1 of `prj`, as without a preview.
+fn with_coil_moved(prj: &Project, by: P) -> Project {
+    let mut out = prj.clone();
+    let page_i = out.pages.iter().position(|pg| pg.id == 1).unwrap();
+    routing::move_selection(&mut out, page_i, &BTreeSet::from([10]), by);
+    out
+}
+
+#[test]
+fn a_previewed_move_follows_a_page_that_comes_meanwhile() {
+    let (mut d, from, _) = previewed_coil(true);
+    // The contact image of the coil now lists a contact on a page the preview was made without.
+    meanwhile(&mut d, |prj| {
+        let mut third = Page::new(3, "3", "", PageKind::Schematic);
+        third.symbols.push(SymbolInst { id: 900_001, sym: "no".into(), pos: p(80., 100.), tag: "-K1".into(), pins: vec!["23".into(), "24".into()], ..Default::default() });
+        prj.pages.push(third);
+        prj.fix_next_id();
+    });
+    let before = d.windows[0].1.prj.clone();
+    d.frame_of(0, 0, true, &[]);
+    assert!(matches!(d.windows[0].0.ed.drag, Drag::Move { preview: Some(_), .. }), "previewed on");
+    let shown = d.frame_of(0, 0, true, &[Dragged::moved(from + p(12., 8.))]);
+    assert!(d.windows[0].1.prj.pages == before.pages, "written at the drop only");
+    d.frame_of(0, 0, false, &[Dragged::button(from + p(12., 8.), false)]);
+    assert!(d.windows[0].1.prj.pages == with_coil_moved(&before, p(12., 8.)).pages);
+    // The preview showed what the page shows now.
+    let after = d.frame_of(0, 0, false, &[]);
+    crate::raster::compare_in(&crate::raster::pictures_dir(), "previewed-meanwhile", &after, &shown).unwrap();
+}
+
+#[test]
+fn a_move_keeps_what_another_user_did_to_the_page_meanwhile() {
+    // Before the first movement, whose moving would put the wires of before back, and with a preview.
+    for moved in [false, true] {
+        let (mut d, from, _) = previewed_coil(moved);
+        meanwhile(&mut d, |prj| {
+            prj.pages[0].wires.push(Wire { id: 900_001, a: p(20., 200.), b: p(60., 200.), ..Default::default() });
+            // One of the items is gone too.
+            prj.pages[0].symbols.retain(|s| s.id != 11);
+        });
+        let before = d.windows[0].1.prj.clone();
+        d.windows[0].0.ed.selection.insert(11);
+        d.frame_of(0, 0, true, &[]);
+        d.frame_of(0, 0, true, &[Dragged::moved(from + p(12., 8.))]);
+        assert!(d.windows[0].1.prj.pages == before.pages && matches!(d.windows[0].0.ed.drag, Drag::Move { preview: Some(_), .. }), "previewed on");
+        d.frame_of(0, 0, false, &[Dragged::button(from + p(12., 8.), false)]);
+        assert!(d.windows[0].1.prj.pages[0].wires.iter().any(|w| w.id == 900_001), "the wire of the other user, moved {moved}");
+        assert!(d.windows[0].1.prj.pages == with_coil_moved(&before, p(12., 8.)).pages, "moved {moved}");
+    }
+}
+
+#[test]
+fn a_move_ends_on_another_page_and_follows_its_own() {
+    for follows in [false, true] {
+        let (mut d, from, _) = previewed_coil(true);
+        // The second page has the wires the first had: nothing of the drag may reach it.
+        meanwhile(&mut d, |prj| {
+            let mut first = Page::new(3, "0", "", PageKind::Schematic);
+            first.symbols.extend((0..20).map(|i| coil(900_010 + i, p(20. * i as f32, 200.), "")));
+            first.wires.push(Wire { id: 900_001, a: p(20., 60.), b: p(60., 60.), ..Default::default() });
+            prj.pages.insert(0, first);
+            prj.fix_next_id();
+        });
+        let before = d.windows[0].1.prj.clone();
+        // The window shows the place of the page, or the page where it is now.
+        let page_i = usize::from(follows);
+        d.frame_of(0, page_i, true, &[]);
+        assert_eq!(matches!(d.windows[0].0.ed.drag, Drag::Move { .. }), follows);
+        d.frame_of(0, page_i, true, &[Dragged::moved(from + p(12., 8.))]);
+        d.frame_of(0, page_i, false, &[Dragged::button(from + p(12., 8.), false)]);
+        let expected = if follows { with_coil_moved(&before, p(12., 8.)) } else { before };
+        assert!(d.windows[0].1.prj.pages == expected.pages, "follows {follows}");
+    }
+}
+
+#[test]
+fn a_previewed_move_writes_nothing_on_a_page_that_became_read_only() {
+    let (mut d, from, before) = previewed_coil(true);
+    d.windows[0].0.ed.read_only = true;
+    d.frame_of(0, 0, true, &[]);
+    d.frame_of(0, 0, false, &[Dragged::button(from + p(8., 0.), false)]);
+    assert!(d.windows[0].1.prj.pages == before.pages);
 }
 
 // ------------------------------------------------------------ text fields and text mode

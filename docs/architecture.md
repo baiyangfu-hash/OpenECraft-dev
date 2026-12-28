@@ -768,8 +768,11 @@ A move of up to 500 items on a page of 5,000 symbols, wires and texts or more is
 holds what lies around the start of the move and around where it is now, `routing::Moving` moves the items on it, and
 its drawing before and after the move is compared (`scene2d/change.rs`). What differs is left out of the kept scene
 (`Scene::leave_out`) and drawn over it. The drop makes the whole move on the page in one step (`Editor::settle`),
-which gives what the single steps gave, as a move depends on where the items are and not on their way. Whatever else
-writes the page during the drag settles the move first; after a key the rest of the drag is written step by step.
+which gives what the single steps gave, as a move depends on where the items are and not on their way. A key
+settles the move first, and the rest of the drag is written step by step. When something else changes the project
+during the drag (another user of a shared project), the move goes on from the project as it is now
+(`Editor::follow_project`, by the numbers of `Editor::shown_state`); it ends without a write when another page is
+shown or the page cannot be changed any more.
 
     cargo bench -p openecraft-canvas --bench view3d            # the panel layout of 500 pages
     cargo bench -p openecraft-canvas --bench view3d -- 2000    # of another number of pages

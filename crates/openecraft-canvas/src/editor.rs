@@ -165,8 +165,10 @@ enum Drag {
     /// The selection with the connection points of its device boxes (`items`) moves;
     /// its connection points and wire ends (`points`) snap to the invisible grid lines
     /// of what stays (`lines`). With a `preview` the page is not written before the drop ([`Editor::settle`]);
-    /// none is made once something `else_wrote` the page: the steps go on from what `moving` knows.
-    Move { start: P, applied: P, moving: Box<routing::Moving>, items: BTreeSet<u64>, points: Vec<P>, lines: snap_lines::SnapLines, preview: Option<Box<preview::Preview>>, else_wrote: bool },
+    /// none is made once something `else_wrote` the page: the steps go on from what `moving` knows. `page` is the ID
+    /// of the page, `known` the project `moving` and the preview were made of, none once the move wrote the page
+    /// ([`Editor::follow_project`]).
+    Move { page: u64, known: Option<Known>, start: P, applied: P, moving: Box<routing::Moving>, items: BTreeSet<u64>, points: Vec<P>, lines: snap_lines::SnapLines, preview: Option<Box<preview::Preview>>, else_wrote: bool },
     /// One end of a selected wire moves alone, from `from`, snapping like a moved
     /// connection point.
     End { start: P, from: P, applied: P, moving: Box<routing::Moving>, lines: snap_lines::SnapLines },
@@ -592,6 +594,25 @@ pub(crate) fn skewed(painter: &Painter, shape: &TextShape, k: f32, wide: f32, te
     mesh
 }
 
+/// A project and a page as a move knows them: the state the front end numbers ([`Editor::shown_state`]) and the
+/// address of the page.
+type Known = (Option<(u64, u64)>, std::sync::Weak<Page>);
+
+fn known(state: Option<(u64, u64)>, prj: &Project, page_i: usize) -> Known {
+    (state, Arc::downgrade(&prj.pages.as_arcs()[page_i]))
+}
+
+/// A move goes on from the page as it is now: its points and the lines they snap to.
+fn move_anew(prj: &Project, page_i: usize, grid: f32, items: &BTreeSet<u64>, moving: &mut routing::Moving) -> (Vec<P>, snap_lines::SnapLines) {
+    let mut next = routing::Moving::keeping(prj, page_i, items, moving.keeps());
+    next.carry_warnings(moving);
+    *moving = next;
+    let page = &prj.pages[page_i];
+    let points = snap_lines::points_of(prj, page, items);
+    let lines = snap_lines::SnapLines::without(prj, page, grid, &points);
+    (points, lines)
+}
+
 /// Input of the keyboard that may change the page.
 fn edits_page(event: &egui::Event) -> bool {
     matches!(event, egui::Event::Key { pressed: true, key, .. } if *key != Key::Escape) || matches!(event, egui::Event::Cut | egui::Event::Paste(_))
@@ -846,6 +867,8 @@ pub struct Editor {
     page_gpu: crate::scene2d::gpu::PageGpu,
     /// The scenes of the pages shown last, the one shown at the end.
     scenes: Vec<KeptScene>,
+    /// The `shown_state` of the frame being drawn.
+    state_now: Option<(u64, u64)>,
     /// The bytes of the scenes kept beside the one shown.
     kept_bytes: usize,
     /// What `core_labels` were laid out from; none: not known.
@@ -1049,6 +1072,7 @@ impl Default for Editor {
             kept_bytes: openecraft_ui::io::KEPT_PAGES_BYTES,
             core_labels_from: None,
             shown_state: None,
+            state_now: None,
             scene_stats: None,
             route_cache: None,
             snap_cache: None,
@@ -1948,6 +1972,7 @@ impl Editor {
     pub fn ui(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, page_i: usize, idx: &Index, an: &Analysis) -> CanvasOutput {
         let mut out = CanvasOutput::default();
         let shown = self.shown_state.take();
+        self.state_now = shown;
         let dark = ui.visuals().dark_mode;
         let pal = Palette::new(dark);
         self.coords.inches = openecraft_core::us::inches(prj);
@@ -2038,9 +2063,7 @@ impl Editor {
         let cores = OnceCell::new();
         let cores = || cores.get_or_init(|| an.wire_cores(page_i));
         // What this frame wrote has no number yet.
-        if matches!(&self.drag, Drag::Move { preview: Some(p), .. } if !p.is_of(prj, page_i)) {
-            self.settle_for_another(prj, page_i);
-        }
+        self.follow_project(prj, idx, page_i, editable);
         let small = self.small();
         let state = shown.filter(|_| self.gpu_pages && !prj.written()).map(|shown| State::of(shown, prj, an, page_i));
         if state.is_some() && self.core_labels_from == state {
@@ -3395,18 +3418,14 @@ impl Editor {
             self.settle(prj, page_i);
         }
         for counter_clockwise in rotations {
-            if let Drag::Move { start, applied, moving, items, points, lines, .. } = &mut self.drag {
+            if let Drag::Move { known, start, applied, moving, items, points, lines, .. } = &mut self.drag {
+                *known = None;
                 if counter_clockwise {
                     routing::rotate_back(prj.write(), page_i, items);
                 } else {
                     routing::rotate(prj.write(), page_i, items);
                 }
-                let mut next = routing::Moving::keeping(prj, page_i, items, moving.keeps());
-                next.carry_warnings(moving);
-                **moving = next;
-                let page = &prj.pages[page_i];
-                *points = snap_lines::points_of(prj, page, items);
-                *lines = snap_lines::SnapLines::without(prj, page, self.grid, points);
+                (*points, *lines) = move_anew(prj, page_i, self.grid, items, moving);
                 if let Some(w) = world {
                     *start = w - *applied;
                 }
@@ -3577,7 +3596,7 @@ impl Editor {
     fn moves_by_preview(&self, prj: &Project, page_i: usize, items: &BTreeSet<u64>) -> bool {
         let page = &prj.pages[page_i];
         let many = page.symbols.len() + page.wires.len() + page.texts.len() >= preview::MANY;
-        many && items.len() <= preview::FEW && self.gpu_pages && !self.page_gpu.failed() && page.graphics_ready().is_some_and(|g| !g.ref_drawings().iter().any(|r| items.contains(&r.id)))
+        self.state_now.is_some() && many && items.len() <= preview::FEW && self.gpu_pages && !self.page_gpu.failed() && page.graphics_ready().is_some_and(|g| !g.ref_drawings().iter().any(|r| items.contains(&r.id)))
     }
 
     /// The project with the small page of a preview.
@@ -3596,19 +3615,41 @@ impl Editor {
         }
     }
 
+    /// A move under way follows a project that something else changed since: another user, pages generated again. What
+    /// it remembers of the page would put the wires of before back, and the small page of a preview would be read with
+    /// an index of other pages. It ends, writing nothing, when another page is shown or the page cannot be changed any more.
+    fn follow_project(&mut self, prj: &Project, idx: &Index, page_i: usize, editable: bool) {
+        let now = known(self.state_now, prj, page_i);
+        let Drag::Move { page, known, applied, moving, items, points, lines, preview, .. } = &mut self.drag else { return };
+        if prj.pages[page_i].id != *page || (known.is_some() && !editable) {
+            self.drag = Drag::None;
+            return;
+        }
+        if known.as_ref().is_none_or(|k| k.0 == now.0 && k.1.ptr_eq(&now.1)) {
+            return;
+        }
+        (*points, *lines) = move_anew(prj, page_i, self.grid, items, moving);
+        if let Some(p) = preview {
+            **p = preview::Preview::new(prj, idx, page_i, items, moving.keeps(), p.written);
+            p.step(prj, idx, page_i, items, *applied);
+        }
+        *known = Some(now);
+    }
+
     /// [`Editor::settle`] where something else than the move writes the page.
     fn settle_for_another(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize) {
         self.settle(prj, page_i);
-        if let Drag::Move { else_wrote, .. } = &mut self.drag {
-            *else_wrote = true;
+        if let Drag::Move { else_wrote, known, .. } = &mut self.drag {
+            (*else_wrote, *known) = (true, None);
         }
     }
 
     /// Writes a move shown by a preview to the page, as one step: it depends on where the items are, not on the
     /// way they took.
     fn settle(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize) {
-        if let Drag::Move { applied, moving, items, preview, .. } = &mut self.drag {
+        if let Drag::Move { known, applied, moving, items, preview, .. } = &mut self.drag {
             if let Some(p) = preview.take() {
+                *known = None;
                 moving.step(prj.write_page(page_i), page_i, items, *applied - p.written);
             }
         }
@@ -3629,13 +3670,18 @@ impl Editor {
                     bend_wire(w, q, *start, *controls, *t, self.grid);
                 }
             }
-            (Drag::Move { start, applied, moving, items, points, lines, preview, .. }, Some(w)) => {
+            (Drag::Move { known: of, start, applied, moving, items, points, lines, preview, .. }, Some(w)) => {
                 let total = lines.snap_from(w - *start, points, self.grid);
                 let delta = total - *applied;
                 if delta.x != 0.0 || delta.y != 0.0 {
                     if by_preview {
-                        preview.get_or_insert_with(|| Box::new(preview::Preview::new(prj, idx, page_i, items, moving.keeps(), *applied))).step(prj, idx, page_i, items, total);
+                        let shown = preview.get_or_insert_with(|| {
+                            *of = Some(known(self.state_now, prj, page_i));
+                            Box::new(preview::Preview::new(prj, idx, page_i, items, moving.keeps(), *applied))
+                        });
+                        shown.step(prj, idx, page_i, items, total);
                     } else {
+                        *of = None;
                         moving.step(prj.write_page(page_i), page_i, items, delta);
                     }
                     *applied = total;
@@ -3749,7 +3795,8 @@ impl Editor {
                 let page = &prj.pages[page_i];
                 let points = snap_lines::points_of(prj, page, &items);
                 let lines = snap_lines::SnapLines::without(prj, page, self.grid, &points);
-                self.drag = Drag::Move { start: ow, applied: p(0.0, 0.0), moving, items, points, lines, preview: None, else_wrote: false };
+                let known = Some(known(self.state_now, prj, page_i));
+                self.drag = Drag::Move { page: page.id, known, start: ow, applied: p(0.0, 0.0), moving, items, points, lines, preview: None, else_wrote: false };
             } else if self.plan_drag.is_none() {
                 self.drag = Drag::Box { start: origin };
             }

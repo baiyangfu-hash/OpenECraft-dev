@@ -7,7 +7,6 @@ use crate::scene2d::change::{ByOwner, Change};
 use openecraft_core::model::{lookup, Page};
 use openecraft_core::wirenum::{self, NumbersDrawn};
 use std::collections::BTreeMap;
-use std::sync::Weak;
 
 /// From this many symbols, wires and texts on, a page is not written while items of it move.
 pub(super) const MANY: usize = 5_000;
@@ -19,8 +18,6 @@ const AROUND: f32 = 20.0;
 const ROOM: f32 = 25.0;
 
 pub(super) struct Preview {
-    /// The page it was made of, told by its address.
-    of: Weak<Page>,
     /// The part of the move that is on the page.
     pub written: P,
     /// The project with the small page in place of the page. All symbols keep their places in its list, which the
@@ -86,17 +83,11 @@ impl Preview {
         pg.graphics_mut().ref_drawings_mut().clear();
         pg.macro_boxes.clear();
         let moving = routing::Moving::new(&small, page_i, &BTreeSet::new());
-        let of = Arc::downgrade(&prj.pages.as_arcs()[page_i]);
         let start = Arc::clone(&small.pages.as_arcs()[page_i]);
         let none = P::default();
-        let mut out = Preview { of, written, small: Arc::new(small), start, whole: Vec::new(), moving, keep, moved, stretched, ends, made_for: none, at: none, looks: None, before: None, shown: None };
+        let mut out = Preview { written, small: Arc::new(small), start, whole: Vec::new(), moving, keep, moved, stretched, ends, made_for: none, at: none, looks: None, before: None, shown: None };
         out.make(prj, idx, page_i, items);
         out
-    }
-
-    /// Whether the page is still the one it was made of.
-    pub fn is_of(&self, prj: &Project, page_i: usize) -> bool {
-        std::ptr::eq(self.of.as_ptr(), Arc::as_ptr(&prj.pages.as_arcs()[page_i]))
     }
 
     /// The project with the small page.
