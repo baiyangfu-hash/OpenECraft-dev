@@ -86,6 +86,7 @@ pub use item_labels::{item_labels, ItemLabelKind, PlacedItemLabel};
 
 mod contact_cross;
 mod contact_lines;
+mod contact_turn;
 mod contact_rows;
 mod contact_table;
 pub use contact_rows::contact_image_origin;
@@ -245,7 +246,7 @@ fn draw_page_texts(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
         crate::review::draw(d, prj, page_i, opts.review_selected);
     }
     if opts.screen && opts.macro_boxes {
-        for b in &page.macro_boxes {
+        for b in page.macro_boxes.iter().filter(|b| b.made_by.is_none()) {
             if let Some(r) = crate::macro_boxes::bounds(prj, page_i, b) {
                 let (a, c) = (p(r.min.x - 2.0, r.min.y - 4.5), p(r.max.x + 2.0, r.max.y + 2.0));
                 d.poly(&[a, p(c.x, a.y), c, p(a.x, c.y)], true, 0.2, Ink::Ghost, false);
@@ -489,12 +490,20 @@ fn draw_shape_on_layer(d: &mut dyn Draw, s: &Shape, ink: Ink, look: graphics::Lo
         }
     }
     if s.fill && closed && ink != Ink::Ghost {
+        // A highlight takes the fill too.
+        let ink = match (s.fill_color, ink) {
+            (Some(c), Ink::Line | Ink::Color(_)) => Ink::Color(look.blend(c)),
+            _ => ink,
+        };
         if graphics::is_sector(s) {
             d.fan(pts[0], &pts[1..], ink);
         } else if !pieces.is_empty() {
             d.curve(&pieces, true, 0.0, ink, true);
         } else {
             d.poly(&pts, true, 0.0, ink, true);
+        }
+        if s.no_stroke {
+            return;
         }
     }
     let lt = look.shape_line_type(s);
@@ -504,10 +513,10 @@ fn draw_shape_on_layer(d: &mut dyn Draw, s: &Shape, ink: Ink, look: graphics::Lo
     let dotted = legacy && lt.name == "dash_dot";
     let dashed = legacy && lt.name == "dashed";
     let pattern = if legacy { None } else { lt.dashes(s.pattern_length, width) };
+    let curve = graphics::is_spline(s) || matches!(s.kind, ShapeKind::Circle | ShapeKind::Ellipse | ShapeKind::Arc);
     if let Some(pattern) = pattern {
         // Curves and outlines of the projection "continuous" run the pattern on across
         // their points; the corners of other outlines start it anew.
-        let curve = graphics::is_spline(s) || matches!(s.kind, ShapeKind::Circle | ShapeKind::Ellipse | ShapeKind::Arc);
         if curve || lt.projection == graphics::Projection::Continuous {
             patterned(d, &pts, closed, width, ink, pattern.period, &pattern.marks);
         } else {
@@ -516,7 +525,7 @@ fn draw_shape_on_layer(d: &mut dyn Draw, s: &Shape, ink: Ink, look: graphics::Lo
                 patterned(d, &[pts[i], pts[(i + 1) % pts.len()]], false, width, ink, pattern.period, &pattern.marks);
             }
         }
-    } else if (dashed || dotted) && graphics::is_spline(s) {
+    } else if (dashed || dotted) && curve {
         // The points of a curve lie close together: the pattern runs on along the whole
         // curve instead of starting again at each of them (also when it stops at a head).
         let marks: &[(f64, f64)] = if dotted { &[(0.0, 6.0), (7.2, 0.4)] } else { &[(0.0, 1.5)] };
@@ -2279,8 +2288,13 @@ impl ContactImage {
         self.origin + self.shift + contact_rows::step(self) * i as f32
     }
 
-    /// Area of the contact image with its lines (to pick and drag it).
+    /// Area of the contact image with its lines, as it is turned (to pick and drag it).
     pub fn bounds(&self) -> R {
+        contact_turn::turned(self.unturned(), self.origin + self.shift, self.style.options.quarters())
+    }
+
+    /// Area of the contact image with its lines before it is turned.
+    fn unturned(&self) -> R {
         self.lines.around(self.area(), self.size)
     }
 
@@ -2289,7 +2303,7 @@ impl ContactImage {
         let origin = self.origin + self.shift;
         match self.style.form {
             ContactImageForm::Mirror => contact_rows::bounds(self),
-            ContactImageForm::Cross => contact_cross::Cross::of(&self.rows, self.size).bounds(origin),
+            ContactImageForm::Cross => contact_cross::Cross::of(&self.rows, &self.style.options, self.size).bounds(origin),
             ContactImageForm::Table => contact_table::Table::of(&self.rows, &self.style.options, self.size).bounds(origin),
         }
     }
@@ -2319,7 +2333,7 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
     let origin = match (s.contact_image_offset, style.form) {
         (Some(o), _) => s.pos + o,
         (None, ContactImageForm::Mirror) => contact_image_origin(prj, page_i, def, s, &rows, &style.options),
-        (None, ContactImageForm::Cross) => contact_cross::origin(prj, page_i, def, s, &rows),
+        (None, ContactImageForm::Cross) => contact_cross::origin(prj, page_i, def, s, &rows, &style.options),
         (None, ContactImageForm::Table) => contact_table::origin(prj, page_i, def, s, &rows, &style.options),
     };
     let at = s.contact_text.as_ref();
@@ -2334,8 +2348,11 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
         image.origin.y += if at_bottom { -below } else { above };
         // Right of the wires of an upright symbol, also with a line wider than the contacts.
         if !at_bottom && s.rot.is_multiple_of(2) {
-            image.origin.x += image.area().min.x - image.bounds().min.x;
+            image.origin.x += image.area().min.x - image.unturned().min.x;
         }
+        // Turned it begins, or at the bottom of the page ends, where it would unturned.
+        let (plain, turned) = (image.unturned(), image.bounds());
+        image.origin = image.origin + p(plain.min.x - turned.min.x, if at_bottom { plain.max.y - turned.max.y } else { plain.min.y - turned.min.y });
     }
     Some(image)
 }
@@ -3571,7 +3588,7 @@ fn draw_enclosure_tagged(
                     d.poly(&pts, true, 0.3, ink, false);
                     // Two lines through the middle, from corner to corner.
                     let half = pts.len() / 2;
-                    for i in [0, half / 2] {
+                    for i in [0, half / 2].into_iter().filter(|_| it.cutout.shape != crate::model::panel::CutoutShape::Free) {
                         d.line(pts[i], pts[i + half], 0.12, line_ink, false);
                     }
                 }

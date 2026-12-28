@@ -5297,3 +5297,25 @@ fn the_definition_line_of_a_cable_part_is_asked_for() {
     ed.set_tool(Tool::CableDef);
     assert!(ed.cable_part.is_none(), "the tool chosen again draws an ordinary line");
 }
+
+#[test]
+fn ctrl_click_adds_to_the_selection_and_takes_out_of_it() {
+    let mut prj = Project::default();
+    for (id, y) in [(5, 60.0), (6, 100.0), (7, 160.0)] {
+        prj.pages[0].wires.push(Wire { id, a: p(40.0, y), b: p(60.0, y), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    click(&mut ed, &ctx, &mut prj, 0, p(50.0, 60.0));
+    click_with(&mut ed, &ctx, &mut prj, p(50.0, 100.0), Modifiers::COMMAND);
+    assert_eq!(ed.selection, BTreeSet::from([5, 6]));
+    // A click beside everything keeps what is selected.
+    click_with(&mut ed, &ctx, &mut prj, p(150.0, 130.0), Modifiers::COMMAND);
+    assert_eq!(ed.selection, BTreeSet::from([5, 6]));
+    click_with(&mut ed, &ctx, &mut prj, p(50.0, 60.0), Modifiers::COMMAND);
+    assert_eq!(ed.selection, BTreeSet::from([6]));
+    drag_with(&mut ed, &ctx, &mut prj, 0, p(30.0, 140.0), p(70.0, 180.0), Modifiers::COMMAND);
+    assert_eq!(ed.selection, BTreeSet::from([6, 7]));
+}
