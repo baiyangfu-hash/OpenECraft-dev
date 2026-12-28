@@ -147,6 +147,7 @@ Connector	Csatlakozó
 Contact image	Érintkezőtükör
 Contact voltage UB (V)	Érintési feszültség UB (V)
 Contactor	Mágneskapcsoló
+Contacts	Érintkezők
 Contacts bounce when they close	Az érintkezők záráskor peregnek
 Content	Tartalom
 Control	Vezérlés
@@ -185,6 +186,7 @@ Date	Dátum
 Daylight factor	Nappali fénytényező
 Default	Alapértelmezett
 Default value	Alapértelmezett érték
+Definition	Definíció
 Degree of protection	Védettségi fokozat
 Delete	Törlés
 Density	Sűrűség
@@ -299,6 +301,7 @@ Function definitions	Funkciódefiníciók
 Function template	Funkciósablon
 Function test	Működéspróba
 Function text	Funkciószöveg
+Functional assignment (==)	Funkcionális hozzárendelés (==)
 Functional safety	Funkcionális biztonság
 Functions	Funkciók
 Fuse	Biztosító
@@ -345,6 +348,7 @@ Inspector	Ellenőr
 Install	Telepítés
 Installation	Felállítás
 Installation site	Telepítési hely
+Installation site (++)	Telepítési hely (++)
 Installer	Kivitelező
 Insulating floors and walls (kΩ)	Szigetelő padlók és falak (kΩ)
 Insulation	Szigetelés
@@ -567,6 +571,7 @@ Not applicable	Nem alkalmazható
 Not imported	Nem importálva
 Not in the schematic	Nincs a kapcsolási rajzon
 Not passed	Nem felelt meg
+Not placed	Nincs elhelyezve
 Not rated	Nincs értékelve
 Not signed	Nincs aláírva
 Not tested	Nincs vizsgálva
@@ -601,6 +606,7 @@ Order number	Rendelési szám
 Orientation	Tájolás
 Other	Egyéb
 Other aspect	Egyéb aspektus
+Other aspect (#)	Egyéb aspektus (#)
 Outer diameter	Külső átmérő
 Outline	Körvonal
 Output	Kimenet
@@ -980,6 +986,7 @@ Tools	Szerszámok
 Top	Fent
 Total	Összesen
 Total weight	Össztömeg
+Trade	Szakág
 Transformer	Transzformátor
 Tutorial	Oktatóanyag
 Type	Típus
@@ -1127,4 +1134,5 @@ yes	igen
 {}, together with the wire to {}	{}, a(z) {} felé menő vezetékkel együtt
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nem a padlón áll, válasszon padlón álló alkatrészt
+{}: {} is too large	{}: a(z) {} túl nagy
 ➕ Add accessory	➕ Tartozék hozzáadása

@@ -141,6 +141,7 @@ Connector	コネクター
 Contact image	接点イメージ
 Contact voltage UB (V)	接触電圧 UB (V)
 Contactor	電磁接触器
+Contacts	接点
 Contacts bounce when they close	接点は閉じるときにバウンスする
 Content	内容
 Control	制御
@@ -179,6 +180,7 @@ Date	日付
 Daylight factor	昼光率
 Default	既定
 Default value	既定値
+Definition	定義
 Degree of protection	保護等級
 Delete	削除
 Density	密度
@@ -291,6 +293,7 @@ Function definitions	機能定義
 Function template	機能テンプレート
 Function test	動作試験
 Function text	機能テキスト
+Functional assignment (==)	機能割り当て (==)
 Functional safety	機能安全
 Functions	機能
 Fuse	ヒューズ
@@ -337,6 +340,7 @@ Inspector	点検者
 Install	インストール
 Installation	設置方法
 Installation site	設置場所
+Installation site (++)	設置場所 (++)
 Installer	施工者
 Insulating floors and walls (kΩ)	絶縁性の床と壁 (kΩ)
 Insulation	絶縁
@@ -557,6 +561,7 @@ Not applicable	該当なし
 Not imported	未インポート
 Not in the schematic	回路図にありません
 Not passed	不合格
+Not placed	未配置
 Not rated	評価なし
 Not signed	未サイン
 Not tested	未試験
@@ -591,6 +596,7 @@ Order number	注文番号
 Orientation	向き
 Other	その他
 Other aspect	その他のアスペクト
+Other aspect (#)	その他のアスペクト (#)
 Outer diameter	外径
 Outline	輪郭
 Output	出力
@@ -963,6 +969,7 @@ Tools	工具
 Top	上
 Total	合計
 Total weight	総重量
+Trade	分野
 Transformer	変圧器
 Tutorial	チュートリアル
 Type	タイプ
@@ -1105,4 +1112,5 @@ yes	はい
 {}, together with the wire to {}	{}、{} への電線と共用
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} は床置きではありません。床置き部品を選択してください
+{}: {} is too large	{}: {} は大きすぎます
 ➕ Add accessory	➕ 付属品を追加

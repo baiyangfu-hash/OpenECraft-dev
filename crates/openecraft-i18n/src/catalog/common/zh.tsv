@@ -140,6 +140,7 @@ Connector	连接器
 Contact image	触点映像
 Contact voltage UB (V)	接触电压 UB (V)
 Contactor	接触器
+Contacts	触点
 Contacts bounce when they close	触点闭合时弹跳
 Content	内容
 Control	控制
@@ -178,6 +179,7 @@ Date	日期
 Daylight factor	采光系数
 Default	默认
 Default value	默认值
+Definition	定义
 Degree of protection	防护等级
 Delete	删除
 Density	密度
@@ -290,6 +292,7 @@ Function definitions	功能定义
 Function template	功能模板
 Function test	功能测试
 Function text	功能文本
+Functional assignment (==)	功能分配 (==)
 Functional safety	功能安全
 Functions	功能
 Fuse	熔断器
@@ -336,6 +339,7 @@ Inspector	检验员
 Install	安装
 Installation	安装方式
 Installation site	安装地点
+Installation site (++)	安装地点 (++)
 Installer	安装单位
 Insulating floors and walls (kΩ)	绝缘地面和墙壁 (kΩ)
 Insulation	绝缘
@@ -556,6 +560,7 @@ Not applicable	不适用
 Not imported	未导入
 Not in the schematic	不在原理图中
 Not passed	未通过
+Not placed	未放置
 Not rated	未评定
 Not signed	未签名
 Not tested	未测试
@@ -590,6 +595,7 @@ Order number	订货号
 Orientation	方向
 Other	其他
 Other aspect	其他方面
+Other aspect (#)	其他方面 (#)
 Outer diameter	外径
 Outline	轮廓
 Output	输出
@@ -962,6 +968,7 @@ Tools	刀具
 Top	顶部
 Total	合计
 Total weight	总重量
+Trade	专业
 Transformer	变压器
 Tutorial	教程
 Type	类型
@@ -1105,4 +1112,5 @@ yes	是
 {}, together with the wire to {}	{}，与通往 {} 的导线共用
 {}: {}	{}：{}
 {}: {} does not stand on the floor, choose a floor-standing part	{}：{} 不是落地式，请选择落地式部件
+{}: {} is too large	{}：{} 过大
 ➕ Add accessory	➕ 添加附件
