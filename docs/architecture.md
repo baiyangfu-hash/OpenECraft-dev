@@ -664,6 +664,15 @@ targets yet, so a limit is the time measured ×1.5 (roadmap 1.1, decision D-R8: 
 and on the `scale` projects on a desktop where that was less, until the first times of CI replace them; a case not yet measured keeps a wide margin); limits are only ever lowered, to the new
 measurement ×1.5 as work lands, never raised to make a change pass.
 
+    cargo bench -p openecraft-analysis --bench speed -- goal     # the goal of phase 2 only
+
+Measures the goal of [phase 2](roadmap/phase-2-object-model.md) on 500 and 2,000 pages, in a session with a runner as the
+editor has it: the time from an edit (one symbol moved, one device retagged) until the visible page is drawn from the
+analysis of the edited project, and until the tables of four open reports (device list, bill of materials, terminal
+diagram, connection list) are of it as well. Target 100 ms for both. The checks of an edit run on beside it and are not
+waited for. Before that it prints where the time of each edit goes, step by step on one thread: the analysis with its own
+steps, each of the four reports and the page drawn. It runs only when named, also not in CI: opening the 2,000 pages runs every check once.
+
     cargo bench -p openecraft-analysis --bench speed -- block    # the block properties only
 
 Before the projects it measures 10,000 block properties of devices that read their device and the project (roadmap
@@ -712,11 +721,13 @@ one on a page of 50,000 objects; the 95th percentile of each stays under 1 ms (r
 headless `egui::Context` of 1920 × 1080 points on the middle page of the 1,000- or 5,000-page project or on a page of
 100,000 entities (`sample::big_page_project`: 10,000 symbols, 50,000 wires, 20,000 texts and a reference drawing of
 20,000 elements on an A0 page), then egui's tessellation. Its scenarios are 120 frames panning, 60 zooming, 120
-dragging a symbol one grid step each (the session's refresh after each frame, as the app runs it, reported apart) and
+dragging a symbol one grid step each (the session's commit and refresh after each frame, as the app runs them, reported apart
+with their parts, the commit, the look for a new analysis and the device index, and together with the canvas as the whole frame) and
 60 alternating between 1.0 and 1.5 pixels per point; a frame of the big page takes seconds with today's painter, so
 there each scenario runs a twelfth of these frames and its times are checked by their median, not a 95th percentile
 of ten frames. The drag zooms in until a grid step is 16 points (as a user would on a page fitted to the window), and
-its session part is the commit of finished edits and the refresh, the release included. Per frame it takes the
+its session part is the commit of finished edits and the refresh, the release included. The project of 5,000 pages is opened
+without the checks, which are no part of a frame and take hours on it. Per frame it takes the
 processor time of the canvas (median and 95th percentile), the bytes the glow painter would upload (vertices, indices, texture updates), its draw calls (the
 tessellated meshes) and the rebuilds of the font atlas. It draws the page from the retained scene (below), as the
 editor does, whose bytes, draw calls and texts laid out it takes from `SceneStats`; `OEC_GPU_PAGES=0` measures the
