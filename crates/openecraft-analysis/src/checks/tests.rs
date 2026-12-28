@@ -586,6 +586,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "wires" => check_wires(prj, &an.netlist, &an.open, &an.connections),
         "terminal_strips_and_plc" => check_strips_and_plc(prj, &an.netlist),
         "letter_codes" => openecraft_core::letter_codes::problems(prj),
+        "drawn_bus_ports" => openecraft_core::plc::bus::problems(prj, &an.connections),
         "plc_hardware" => openecraft_core::plc_hw::problems(prj),
         "knx" => openecraft_core::knx::problems(prj),
         "page_numbers" => check_page_numbers(prj),
@@ -759,6 +760,16 @@ fn classes_page() -> Project {
         prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), pos: p(x, y), pins, ..Default::default() });
     }
     prj.pages[0].frame = "ZZ frame".into();
+    // A line between two bus ports the PLC hardware does not connect.
+    for (tag, x) in [("-T1", 240.0), ("-T2", 260.0)] {
+        let (id, port) = (prj.new_id(), prj.new_id());
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plug_f".into(), tag: tag.into(), label: "X1".into(), pos: p(x, 80.0), ..Default::default() });
+        prj.plc.ports.push(openecraft_core::plc_hw::BusPort { id: port, device: tag.into(), name: "X1".into(), ..Default::default() });
+    }
+    let n = prj.pages[0].symbols.len();
+    let [a, b] = [n - 2, n - 1].map(|sym| openecraft_core::netlist::PinRef { page: 0, sym, pin: 0 }.world(&prj).unwrap());
+    let id = prj.new_id();
+    prj.pages[0].wires.push(openecraft_core::model::Wire { id, a, b, ..Default::default() });
     prj
 }
 
@@ -963,7 +974,7 @@ fn the_samples_load_the_same_with_the_shields_of_their_cables_on_the_rows() {
 fn the_checks_that_declare_their_areas_find_what_they_found_on_the_whole_project() {
     let declared: Vec<Check> = builtin().into_iter().filter(|c| matches!(&c.reads, openecraft_core::ext::Reads::Declared(d) if !d.areas.is_empty())).collect();
     let names: Vec<&str> = declared.iter().map(|c| c.name.as_str()).collect();
-    for name in ["cable_sizing", "short_circuit", "terminal_clamps", "installation", "assembly_ratings", "busbar_ratings", "emc", "rule_sets", "clamp_wires", "twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "plc_hardware", "accessories", "required_accessories", "main_functions", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "bill_numbers", "monitored_parts", "open_tags", "interruption_directions", "readability", "orphan_definition_point", "conflicting_definition_points", "cable_cores", "core_count_mismatch", "symbol_inputs", "mounting_pages", "duct_fill", "climate", "connection_symbols", "cable_definitions", "safety", "wiring_marks", "ferrule_sizes", "preplanning", "field_wiring", "buildings", "grid_operator", "routing_3d", "harnesses", "moved_lines"] {
+    for name in ["cable_sizing", "short_circuit", "terminal_clamps", "installation", "assembly_ratings", "busbar_ratings", "emc", "rule_sets", "clamp_wires", "twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "drawn_bus_ports", "plc_hardware", "accessories", "required_accessories", "main_functions", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "bill_numbers", "monitored_parts", "open_tags", "interruption_directions", "readability", "orphan_definition_point", "conflicting_definition_points", "cable_cores", "core_count_mismatch", "symbol_inputs", "mounting_pages", "duct_fill", "climate", "connection_symbols", "cable_definitions", "safety", "wiring_marks", "ferrule_sizes", "preplanning", "field_wiring", "buildings", "grid_operator", "routing_3d", "harnesses", "moved_lines"] {
         assert!(names.contains(&name), "{name} declares its areas");
     }
     let mut found: BTreeMap<String, usize> = BTreeMap::new();

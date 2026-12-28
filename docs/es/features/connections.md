@@ -234,6 +234,10 @@ una recibe un conductor libre que sirva según las reglas anteriores; las conexi
 conductores. Una conexión para la que no sirve ningún conductor libre sigue siendo un hilo suelto y se indica. Es
 un solo paso de deshacer, y *Sin conexión* en el conductor quita una de ellas.
 
+**Todos los cables mostrados** encima de la lista realiza uno de estos pasos en cada cable de la lista, tal como la
+muestran el filtro y la vista: reasignar conductores, recopilar conexiones o conectar los conductores libres a bornes.
+Es un solo paso de deshacer. Un cable en el que no se puede hacer se omite y se indica con el motivo.
+
 **Conectar los conductores libres a bornes de reserva** en el mismo menú sirve para un cable entre dos regletas
 de bornes del que no todos los conductores están dibujados. Cada conductor libre recibe un nuevo borne de reserva
 al final de ambas regletas, numerado a partir del número más alto, y queda conectado entre ellos; un conductor de
@@ -551,6 +555,10 @@ conexión. Un proyecto anterior a estas reglas no tiene ninguna, así que sus in
 *Reglas predeterminadas* (`cable_end_rules --default true`) toma las de un proyecto nuevo. La tabla pertenece al proyecto y acompaña a un esquema de ajustes.
 *Intercambiar origen y destino* en el menú contextual de un cable en el navegador de cables
 (`set_cable --exchange_ends true`) da la vuelta a un solo cable. Las conexiones mismas conservan su origen.
+*Mostrar los aparatos conectados en lugar de los pines* en el mismo lugar (`set_cable --connected_devices true`)
+hace que los informes de cables nombren los aparatos detrás de los conectores de los extremos del cable, también a
+través de otros conectores. Un conector sin nada conectado detrás, o solo con otro cable, se muestra tal cual. El
+cable y las conexiones no cambian.
 
 ## Números de hilo
 
@@ -631,7 +639,7 @@ contado por cada valor del resto), dígitos y paso del contador, y tipos de pote
 no reciben número (p. ej. PE). Comandos: `renumber_devices`, `renumber_pages`,
 `set_wire_numbering`.
 
-La numeración de páginas puede tomar solo las páginas elegidas en el navegador. *Conservar las distancias entre los números* las desplaza tal como están: las páginas 1, 2, 3 y 8 desde 2 pasan a ser 2, 3, 4 y 9, y el paso no cuenta. *Conservar el texto alrededor de los números* convierte `E12b` en `E5b` y deja su nombre a una página sin número; si no, el texto desaparece. Las subpáginas se quedan con la página anterior, se cuentan desde 1 en cada página o se convierten en páginas. `renumber_pages` admite `keep_interval`, `keep_text`, `count_subpages` y `subpages`; con `dry_run` solo lista los nombres nuevos y los conflictos.
+La numeración de páginas puede tomar solo las páginas elegidas en el navegador. *Conservar las distancias entre los números* las desplaza tal como están: las páginas 1, 2, 3 y 8 desde 2 pasan a ser 2, 3, 4 y 9, y el paso no cuenta. *Conservar el texto alrededor de los números* convierte `E12b` en `E5b` y deja su nombre a una página sin número; si no, el texto desaparece. Las subpáginas se quedan con la página anterior, se cuentan desde 1 en cada página o se convierten en páginas. Un nombre de la lista se puede corregir antes de numerar las páginas; las siguientes se cuentan como sin él, y *Descartar los nombres corregidos* vuelve a tomar los números. `renumber_pages` admite `keep_interval`, `keep_text`, `count_subpages`, `names` y `subpages`; con `dry_run` solo lista los nombres nuevos y los conflictos.
 
 La numeración de páginas lista los nombres antiguos y nuevos; un nombre que entonces también tiene otra página de la misma designación, como una liberada o una no elegida, aparece en rojo, y la numeración se rechaza mientras quede alguno.
 
@@ -652,3 +660,12 @@ formato y vuelve a ajustar las designaciones a sus lugares. Un número ya asigna
 vuelve a asignar, salvo que se elija *Rellenar los huecos de dispositivos borrados*;
 cada designación asignada automáticamente queda marcada en el historial. Comandos:
 `device_tags`, `next_device_tag`.
+
+*Al colocar un símbolo* elige entre un número, un identificador para numerar después (`-K1?`, no se gasta
+ningún número) y ningún identificador. Sin identificador, un dispositivo y sus contactos quedan sin nombre;
+bornes, conectores, tarjetas PLC, cajas de dispositivo y artículos colocados reciben siempre uno, igual que
+un símbolo cuyo identificador se ha escrito. *Numeración de dispositivos…* con *También los dispositivos
+sin identificador* numera las funciones principales sin identificador de las páginas de esquema; los
+contactos sin identificador siguen sin él, pues no se conoce su dispositivo. Hasta entonces, la
+comprobación `open_tags` nombra estos dispositivos. Comandos: `device_tags` con `insertion`,
+`renumber_devices` con `untagged`.

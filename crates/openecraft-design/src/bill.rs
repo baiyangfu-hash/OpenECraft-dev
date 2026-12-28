@@ -76,8 +76,8 @@ pub fn bill_of_parts(prj: &Project, idx: &Index, scope: Scope) -> Vec<BillRow> {
     let empty = DeviceEntry::default();
     let mut out = Vec::new();
     for tag in tags {
-        let Some(data) = prj.devices.get(tag) else { continue };
-        if data.parts.is_empty() || parts::excluded_from_bom(prj, tag) {
+        let none = prj.devices.get(tag).is_none_or(|d| d.parts.is_empty());
+        if none && !strips::areas::any_part(prj, tag) || parts::excluded_from_bom(prj, tag) {
             continue;
         }
         let dev = idx.devices.get(tag).unwrap_or(&empty);

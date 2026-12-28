@@ -84,6 +84,10 @@ variante affichée. Pendant le placement, la touche Tab (modifiable dans *Raccou
 variantes, et la variante d'un symbole placé est un champ de ses propriétés : repère, désignations et
 fils restent. Commandes : `make_symbol_variant` et `remove_symbol_variant`.
 
+Avec Ctrl enfoncé, le symbole à placer reste en place et le pointeur autour de lui choisit la variante : la première au-dessus,
+les autres dans le sens horaire. *Par défaut* dans l'éditeur de symboles dit par quelle variante commence un nouveau placement ;
+les symboles placés gardent celle avec laquelle ils sont dessinés. Commande : `set_default_symbol_variant`.
+
 La liste des normes du projet décide de la façon dont les symboles livrés sont dessinés
 (commande `set_standards`, aussi pour les seuls symboles avec `--kind symbol`) : avec `ch`
 en tête, chaque borne est dessinée carrée ; avec `nfpa`, les bobines, contacts,

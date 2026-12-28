@@ -1013,5 +1013,6 @@ pub fn edit_point(prj:&mut Project,point:&Point,address:&str,symbolic:&str,comme
 }
 
 pub mod addressing;
+pub mod bus;
 pub mod channels;
 pub mod lists;

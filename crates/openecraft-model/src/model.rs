@@ -215,6 +215,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// A terminal strip can have entered accessories ([`StripData::accessories`], roadmap F08.4), which the builds before
 /// would drop on a save.
 /// A terminal can be drawn open ([`SymbolInst::opened`], roadmap F08.8), which the builds before would drop on a save.
+/// A terminal can be a main terminal with a part for its area ([`SymbolInst::area_start`], roadmap F08.5), which the
+/// builds before would drop on a save.
 /// A terminal can have its sides swapped ([`SymbolInst::sides_swapped`], roadmap F08.3), which the builds before would
 /// drop on a save.
 /// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
@@ -226,6 +228,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// potentials.
 /// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
 /// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
+/// The bus systems have further kinds ([`devdesc::BusKind`], roadmap F10.3), which the builds before cannot read, and a
+/// station and a bus port network data ([`plc_hw::PortNet`]), which they would drop on a save.
 /// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
@@ -910,10 +914,12 @@ pub enum ReportKind {
     AssemblyOverview,
     /// The PLC cards with their place, the points used and the addresses they take.
     PlcCardOverview,
+    /// The macros placed on the pages with their variant and the values of their placeholders.
+    PlacedMacros,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 68] = [
+    pub const ALL: [ReportKind; 69] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -982,6 +988,7 @@ impl ReportKind {
         ReportKind::ConnectionTracking,
         ReportKind::AssemblyOverview,
         ReportKind::PlcCardOverview,
+        ReportKind::PlacedMacros,
     ];
 
     /// English catalog key of the title.
@@ -1055,6 +1062,7 @@ impl ReportKind {
             ReportKind::ConnectionTracking => tr_const!("Connection tracking"),
             ReportKind::AssemblyOverview => tr_const!("Assembly overview"),
             ReportKind::PlcCardOverview => tr_const!("PLC card overview"),
+            ReportKind::PlacedMacros => tr_const!("Placed macros"),
         }
     }
 
@@ -1134,6 +1142,7 @@ impl ReportKind {
             ReportKind::ConnectionTracking => "connection_tracking",
             ReportKind::AssemblyOverview => "assembly_overview",
             ReportKind::PlcCardOverview => "plc_card_overview",
+            ReportKind::PlacedMacros => "placed_macros",
         }
     }
 
@@ -2023,6 +2032,13 @@ pub struct SymbolInst {
     /// shows nets sees it open; the calculations reckon with it closed (roadmap F08.8, `netlist::as_drawn`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub opened: bool,
+    /// Terminals: a main terminal, which begins an area of its strip that reaches to the next one (roadmap F08.5,
+    /// `strips::areas`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub area_start: bool,
+    /// Main terminals: number of the part of their area; empty: the parts of the strip.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub area_part: String,
     /// Terminals: external and internal side are the other way round than its strip says
     /// ([`StripData::external_below`], roadmap F08.3).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -2313,6 +2329,8 @@ impl Default for SymbolInst {
             sort_key: String::new(),
             block: 0,
             opened: false,
+            area_start: false,
+            area_part: String::new(),
             sides_swapped: false,
             template: 0,
             props: Vec::new(),
@@ -2826,6 +2844,9 @@ pub struct Cable {
     /// Source and target are the other way round than the rules say ([`WireSettings::cable_ends`]).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub exchange_ends: bool,
+    /// Its reports show the devices behind the plugs at its ends instead of the plug pins.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub connected_devices: bool,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -2971,6 +2992,10 @@ pub struct StripData {
     /// The lower side of the terminals is the external one in the reports instead of the upper side.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub external_below: bool,
+    /// The strip is one device: its main terminals ([`SymbolInst::area_start`]) begin no areas, and the parts are those of
+    /// the strip alone.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub no_main_terminals: bool,
     /// The reports the strip is left out of.
     #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub left_out: std::collections::BTreeSet<StripReport>,

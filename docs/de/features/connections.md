@@ -236,6 +236,10 @@ des Kabels bleiben auf ihren Adern. Eine Verbindung, zu der keine freie Ader pas
 wird genannt. Es ist ein Schritt für Rückgängig, und *Keine Verbindung* an der Ader nimmt eine einzelne wieder
 heraus.
 
+**Alle gezeigten Kabel** über der Liste führt einen dieser Schritte an jedem Kabel der Liste aus, so wie Filter und
+Ansicht sie zeigen: Adern neu zuordnen, Verbindungen einsammeln oder freie Adern an Klemmen anschließen. Es ist ein
+Schritt für Rückgängig. Ein Kabel, an dem der Schritt nicht möglich ist, wird ausgelassen und mit dem Grund genannt.
+
 **Freie Adern an Reserveklemmen anschließen** im selben Menü ist für ein Kabel zwischen zwei
 Klemmenleisten, von dem nicht jede Ader gezeichnet ist. Jede freie Ader erhält am Ende beider Leisten eine
 neue Reserveklemme, ab der höchsten Nummer weitergezählt, und wird dazwischen angeschlossen; eine
@@ -579,6 +583,10 @@ Quelle der ersten Verbindung. Ein Projekt aus der Zeit vor diesen Regeln hat kei
 bleiben also, wie sie waren; *Standardregeln* (`cable_end_rules --default true`) nimmt die eines neuen Projekts. Die Tabelle gehört zum Projekt und geht mit einem Einstellungsschema mit.
 *Quelle und Ziel vertauschen* im Kontextmenü eines Kabels im Kabel-Navigator
 (`set_cable --exchange_ends true`) dreht ein einzelnes Kabel um. Die Verbindungen selbst behalten ihre Quelle.
+*Angeschlossene Betriebsmittel statt der Steckerstifte zeigen* ebendort (`set_cable --connected_devices true`)
+lässt die Kabelauswertungen die Betriebsmittel hinter den Steckern an den Enden des Kabels nennen, auch über
+weitere Stecker hinweg. Ein Stecker, hinter dem nichts oder nur ein anderes Kabel angeschlossen ist, bleibt
+stehen. Kabel und Verbindungen ändern sich nicht.
 
 ## Verbindungsnummern
 
@@ -665,7 +673,7 @@ Wert des Rests), Zählerstellen und Schrittweite sowie Potenzialarten, die keine
 erhalten
 (z. B. PE). Befehle: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
 
-Die Seitennummerierung kann nur die im Navigator gewählten Seiten nehmen. *Abstände zwischen den Nummern beibehalten* verschiebt sie, wie sie sind: Aus den Seiten 1, 2, 3 und 8 werden ab 2 die Seiten 2, 3, 4 und 9, und die Schrittweite zählt nicht. *Text um die Nummern beibehalten* macht aus `E12b` `E5b` und lässt einer Seite ohne Nummer ihren Namen; sonst fällt der Text weg. Unterseiten bleiben bei der vorherigen Seite, werden für jede Seite ab 1 gezählt oder werden Seiten. `renumber_pages` nimmt `keep_interval`, `keep_text`, `count_subpages` und `subpages`; mit `dry_run` listet es nur die neuen Namen und die Konflikte auf.
+Die Seitennummerierung kann nur die im Navigator gewählten Seiten nehmen. *Abstände zwischen den Nummern beibehalten* verschiebt sie, wie sie sind: Aus den Seiten 1, 2, 3 und 8 werden ab 2 die Seiten 2, 3, 4 und 9, und die Schrittweite zählt nicht. *Text um die Nummern beibehalten* macht aus `E12b` `E5b` und lässt einer Seite ohne Nummer ihren Namen; sonst fällt der Text weg. Unterseiten bleiben bei der vorherigen Seite, werden für jede Seite ab 1 gezählt oder werden Seiten. Ein Name in der Liste lässt sich berichtigen, bevor die Seiten nummeriert werden; die Seiten danach werden wie ohne ihn gezählt, und *Berichtigte Namen verwerfen* nimmt wieder die Nummern. `renumber_pages` nimmt `keep_interval`, `keep_text`, `count_subpages`, `names` und `subpages`; mit `dry_run` listet es nur die neuen Namen und die Konflikte auf.
 
 Die Seitennummerierung führt die alten und neuen Namen auf; ein Name, den dann auch eine andere Seite derselben Kennzeichnung hat, etwa eine freigegebene oder eine nicht gewählte Seite, ist rot, und die Nummerierung wird abgelehnt, bis keiner übrig ist.
 
@@ -688,3 +696,12 @@ Kennzeichen wieder in Einklang mit ihren Plätzen. Einmal vergebene Nummern werd
 wieder vergeben, außer *Lücken gelöschter Betriebsmittel füllen* ist gewählt; jedes
 automatisch vergebene Kennzeichen wird im Verlauf markiert. Befehle: `device_tags`,
 `next_device_tag`.
+
+*Beim Platzieren eines Symbols* wählt zwischen einer Nummer, einem später zu nummerierenden Kennzeichen
+(`-K1?`, es wird keine Nummer verbraucht) und keinem Kennzeichen. Ohne Kennzeichen bleiben ein
+Betriebsmittel und seine Kontakte unbenannt; Klemmen, Stecker, SPS-Karten, Gerätekästen und platzierte
+Artikel erhalten immer eines, ebenso ein Symbol, dessen Kennzeichen eingegeben wurde. *Betriebsmittel
+nummerieren…* mit *Auch Betriebsmittel ohne Kennzeichen* nummeriert die Hauptfunktionen ohne Kennzeichen
+auf den Schaltplanseiten; Kontakte ohne Kennzeichen behalten keines, da ihr Betriebsmittel nicht bekannt
+ist. Bis dahin nennt die Prüfung `open_tags` diese Betriebsmittel. Befehle: `device_tags` mit `insertion`,
+`renumber_devices` mit `untagged`.

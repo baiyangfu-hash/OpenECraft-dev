@@ -604,7 +604,8 @@ pub fn opened_terminals(prj: &Project) -> impl Iterator<Item = (usize, &SymbolIn
 
 /// The nets as they are drawn: `nl`, the netlist of `prj` with the terminals bridged, with those open that are drawn
 /// open. The one place that decides who sees a terminal open: windows, lists of nets and potentials, terminal and
-/// connection reports ask for it. The calculations of protection, cable sizing, loads and short circuit do not: they
+/// connection reports ask for it, pane, export and report of one thing alike. What names something does not: the numbers
+/// and data of wires, the labels on the sheets and the tags of a PLC stay when a terminal is opened. The calculations of protection, cable sizing, loads and short circuit do not: they
 /// reckon with every terminal closed (roadmap F08.8).
 pub fn as_drawn<'a>(prj: &Project, nl: &'a Netlist) -> std::borrow::Cow<'a, Netlist> {
     match opened_terminals(prj).next() {
@@ -613,11 +614,17 @@ pub fn as_drawn<'a>(prj: &Project, nl: &'a Netlist) -> std::borrow::Cow<'a, Netl
     }
 }
 
-/// The connections `conns` of `prj` with the potentials of the nets [`as_drawn`].
+/// The connections `conns` of `prj` with the potentials of the nets [`as_drawn`]. Their numbers, colours, cross-sections
+/// and parts stay: a wire is the same one when a terminal is opened.
 pub fn connections_as_drawn<'a>(prj: &Project, conns: &'a [Connection]) -> std::borrow::Cow<'a, [Connection]> {
     match opened_terminals(prj).next() {
         None => std::borrow::Cow::Borrowed(conns),
-        Some(_) => std::borrow::Cow::Owned(connections(prj, &Netlist::build_with(prj, Sides::AsDrawn), &Netlist::build(prj, false))),
+        Some(_) => {
+            let drawn = connections(prj, &Netlist::build_with(prj, Sides::AsDrawn), &Netlist::build(prj, false));
+            let potentials: HashMap<ConnectionKey, String> = drawn.into_iter().map(|c| (c.key, c.potential)).collect();
+            let shown = |c: &Connection| Connection { potential: potentials.get(&c.key).unwrap_or(&c.potential).clone(), ..c.clone() };
+            std::borrow::Cow::Owned(conns.iter().map(shown).collect())
+        }
     }
 }
 

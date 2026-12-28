@@ -501,6 +501,7 @@ impl DerivedRows {
     fn read(prj: &Project, rd: &Reader, root: &ReportRoot) -> Option<Self> {
         // What shows nets sees the terminals drawn open; the calculations below do not.
         let drawn = |nl| openecraft_core::netlist::as_drawn(prj, nl);
+        let connections = || openecraft_core::netlist::connections_as_drawn(prj, rd.connections());
         Some(match root.derived()? {
             DerivedKind::Net => Self::nets(prj, &drawn(rd.netlist())),
             DerivedKind::PlcChannel => Self::plc(prj, &drawn(rd.netlist())),
@@ -508,11 +509,11 @@ impl DerivedRows {
             DerivedKind::Tubing => Self::tubing(prj, rd.open()),
             DerivedKind::Loop => Self::loops(prj, rd.index()),
             DerivedKind::Marker => Self::markers(prj, rd.index(), rd.connections()),
-            DerivedKind::Connection => Self::connections(prj, &openecraft_core::netlist::connections_as_drawn(prj, rd.connections()), rd.ends()),
-            DerivedKind::Terminal => points::terminals(prj, rd.connections(), &drawn(rd.netlist())),
-            DerivedKind::PlugPin => points::plug_pins(prj, rd.connections(), &drawn(rd.netlist())),
-            DerivedKind::ConnectionPoint => points::connection_points(prj, rd.connections()),
-            DerivedKind::CableCore => points::cores(prj, rd.connections()),
+            DerivedKind::Connection => Self::connections(prj, &connections(), rd.ends()),
+            DerivedKind::Terminal => points::terminals(prj, &connections(), &drawn(rd.netlist())),
+            DerivedKind::PlugPin => points::plug_pins(prj, &connections(), &drawn(rd.netlist())),
+            DerivedKind::ConnectionPoint => points::connection_points(prj, &connections()),
+            DerivedKind::CableCore => points::cores(prj, &connections()),
             DerivedKind::TerminalStrip => strips::strips(prj, &drawn(rd.netlist()), rd.open()),
             DerivedKind::StripElement => strips::strip_elements(prj),
             DerivedKind::Safety => electrical::safety(prj),

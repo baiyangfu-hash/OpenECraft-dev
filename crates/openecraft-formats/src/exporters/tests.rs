@@ -336,6 +336,12 @@ fn a_pdf_takes_the_zoom_of_links_and_the_order_of_bookmarks() {
     assert!(top(&run(json!({ "bookmarks": "page_type" })).unwrap()) < top(&run(json!({})).unwrap()));
     assert!(run(json!({ "zoom": "huge" })).is_err());
     assert!(run(json!({ "bookmarks": "colour" })).is_err());
+    // The filter chooses among the pages of the devices; alone it makes none.
+    let count = |a: Value| run(a).unwrap().matches("/Type /Page ").count();
+    let (all, chosen) = (count(json!({ "device_pages": true })), count(json!({ "device_pages": true, "device_filter": "-K1, -M*" })));
+    assert!(prj.pages.len() < chosen && chosen < all);
+    assert_eq!(count(json!({ "device_filter": "-K1" })), prj.pages.len());
+    assert!(run(json!({ "device_pages": true, "device_filter": "-NONE*" })).unwrap_err().contains("-NONE*"));
 }
 
 #[test]

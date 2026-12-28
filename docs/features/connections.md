@@ -218,6 +218,10 @@ a free core that fits by the rules above; the connections the cable has stay on 
 that no free core fits stays a single wire and is named. It is one undo step, and one connection is taken
 off again by choosing *No connection* at its core.
 
+**All cables shown** above the list does one of these steps on every cable of the list, as the filter and the view
+show it: reassign the cores, collect connections or connect free cores to terminals. It is one undo step. A cable the
+step cannot be done on is left out and named with the reason.
+
 **Connect free cores to spare terminals** in the same menu is for a cable between two terminal strips
 of which not every core is drawn. Each free core gets a new spare terminal at the end of both strips,
 numbered on from the highest number, and is connected between them; a protective core gets protective
@@ -508,6 +512,9 @@ first connection counts. A project from before these rules has none, so its repo
 *Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
 *Exchange source and target* in the context menu of a cable in the cable navigator
 (`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
+*Show connected devices instead of plug pins* there (`set_cable --connected_devices true`) makes the cable
+reports name the devices behind the plugs at the ends of the cable, also through further plugs. A plug with
+nothing connected behind it, or only another cable, is shown as it is. Cable and connections stay unchanged.
 
 ## Wire numbers
 
@@ -581,7 +588,7 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
 
-The page numbering can take only the pages chosen in the navigator. *Keep the distances between the numbers* moves them as they are: pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9, and the step does not count. *Keep the text around the numbers* turns `E12b` into `E5b` and leaves a page without a number its name; otherwise the text goes. Sub-pages stay with the page before, are counted from 1 for every page, or become pages. `renumber_pages` takes `keep_interval`, `keep_text`, `count_subpages` and `subpages`; with `dry_run` it only lists the new names and the clashes.
+The page numbering can take only the pages chosen in the navigator. *Keep the distances between the numbers* moves them as they are: pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9, and the step does not count. *Keep the text around the numbers* turns `E12b` into `E5b` and leaves a page without a number its name; otherwise the text goes. Sub-pages stay with the page before, are counted from 1 for every page, or become pages. A name in the list can be corrected before the pages are numbered; the pages after it are counted as without it, and *Discard the corrected names* takes the numbers again. `renumber_pages` takes `keep_interval`, `keep_text`, `count_subpages`, `names` and `subpages`; with `dry_run` it only lists the new names and the clashes.
 
 The page numbering lists the old and new names; a name another page of the same designation has then too, such as one of a released page or of a page not chosen, is red, and the numbering is refused until none is left.
 
@@ -600,3 +607,10 @@ numbering…* starts from the same format and brings the tags in line with their
 again. Numbers once given are not given again unless *Fill the gaps of deleted devices*
 is chosen; every tag given automatically is marked in the history. Commands:
 `device_tags`, `next_device_tag`.
+
+*When a symbol is placed* chooses between a number, a tag to be numbered later (`-K1?`, no number is used
+up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, PLC cards, device
+boxes and placed parts always get one, and so does a symbol whose tag was typed. *Device numbering…* with
+*Devices without a tag too* numbers the main functions without a tag on the schematic pages; contacts
+without one keep none, as their device is not known. Until then the check `open_tags` names these
+devices. Commands: `device_tags` with `insertion`, `renumber_devices` with `untagged`.

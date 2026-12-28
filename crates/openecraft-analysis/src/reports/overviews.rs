@@ -1,5 +1,5 @@
 //! The report types of roadmap F14.1 that list what a project holds: its parts per device,
-//! plugs, companies, symbols, forms, plot frames and options.
+//! plugs, companies, symbols, forms, plot frames, options and placed macros.
 
 use openecraft_core::bill::{self, Scope};
 use openecraft_core::index::Index;
@@ -8,7 +8,7 @@ use openecraft_core::netlist::{Connection, Netlist};
 use openecraft_core::panel::RoutedWire;
 use openecraft_core::parts::Part;
 use openecraft_core::table::Table;
-use openecraft_core::{forms, frame, options, plc, plc_hw, plugs};
+use openecraft_core::{forms, frame, macro_boxes, macros, options, plc, plc_hw, plugs};
 use openecraft_i18n::{tr, tr_const};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -120,7 +120,7 @@ pub(super) fn plug_overview(prj: &Project, nl: &Netlist, open: &Netlist) -> Tabl
         (tr_const!("Parts"), 1.6),
         (tr_const!("Pages"), 1.0),
     ]);
-    for (plug, rows) in plugs::all_rows(prj, nl, open) {
+    for (plug, rows) in plugs::all_rows(prj, &openecraft_core::netlist::as_drawn(prj, nl), open) {
         let connected = rows.iter().filter(|r| !r.socket.is_empty() || !r.pin.is_empty()).count();
         let unused = rows.iter().filter(|r| r.pins.is_empty()).count();
         let pages: BTreeSet<usize> = rows.iter().flat_map(|r| &r.pins).map(|p| p.page).collect();
@@ -386,6 +386,29 @@ pub(super) fn options_overview(prj: &Project) -> Table {
         // Its first page, else the page of its first element; none while it is switched off.
         let target = prj.pages.iter().enumerate().find_map(|(i, pg)| if o.members.contains(&pg.id) { Some((i, 0)) } else { options::item_ids(pg).into_iter().find(|id| o.members.contains(id)).map(|id| (i, id)) });
         t.push(vec![o.name.clone(), o.description.clone(), o.condition.clone(), active.into(), pages.to_string(), (o.members.len() - pages).to_string()], target);
+    }
+    t
+}
+
+/// The window macros placed on the pages with the values of their placeholders. The value set is known only of a macro
+/// with parameters, which the project keeps: the first one the values given are those of.
+pub(super) fn placed_macros(prj: &Project) -> Table {
+    let mut t = Table::with_widths(&[
+        (tr_const!("Macro"), 1.6),
+        (tr_const!("Description"), 2.0),
+        (tr_const!("Variant"), 0.8),
+        (tr_const!("Value set"), 1.2),
+        (tr_const!("Values"), 2.4),
+        (tr_const!("Page"), 0.8),
+    ]);
+    let mut boxes = macro_boxes::all(prj);
+    boxes.sort_by(|a, b| a.1.name.cmp(&b.1.name));
+    for (page, b) in boxes {
+        let kept = macros::kept(prj, &b.name);
+        let set = kept.and_then(|m| m.value_sets.iter().find(|preset| !preset.values.is_empty() && preset.values == b.values)).map(|preset| preset.name.clone());
+        let values = b.values.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; ");
+        let item = macro_boxes::live_items(&prj.pages[page], b).first().copied().unwrap_or(0);
+        t.push(vec![b.name.clone(), kept.map(|m| m.description.clone()).unwrap_or_default(), b.variant.clone(), set.unwrap_or_default(), values, prj.pages[page].name.clone()], Some((page, item)));
     }
     t
 }

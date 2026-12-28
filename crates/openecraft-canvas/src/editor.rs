@@ -222,7 +222,7 @@ impl Tracking {
     /// Follows the connection again when the project was analysed anew.
     fn update(&mut self, prj: &Project, an: &Analysis) {
         if self.analysis != Some(an.id) {
-            self.wires = potentials::track(prj, &an.netlist, &an.open, self.wire, self.extent).unwrap_or_default().wires;
+            self.wires = potentials::track(prj, an.drawn(prj), &an.open, self.wire, self.extent).unwrap_or_default().wires;
             self.analysis = Some(an.id);
         }
     }
@@ -781,6 +781,8 @@ pub struct Editor {
     pub selection: BTreeSet<u64>,
     pub place_rot: u8,
     pub place_mirror: bool,
+    /// Where the symbol to place stays while Ctrl is held and the pointer around it chooses its drawn variant.
+    variant_turn: Option<P>,
     /// The connection symbol the junction tools place where the wires do not decide
     /// it (R turns it).
     pub symbol_proto: Junction,
@@ -1050,6 +1052,7 @@ impl Default for Editor {
             zoom: 3.0,
             selection: BTreeSet::new(),
             place_rot: 0,
+            variant_turn: None,
             place_mirror: false,
             symbol_proto: Junction::new(JunctionKind::Tee, P::default()),
             dots: None,
@@ -1333,6 +1336,32 @@ impl Editor {
         prj.symbol(&next).map(|def| def.key)
     }
 
+    /// With `turning` (Ctrl held) the symbol to place stays where it is, and the direction of the pointer from it chooses
+    /// its drawn variant: the first above it, the others clockwise. Gives where the symbol is placed.
+    fn variant_at_pointer(&mut self, prj: &Project, turning: bool, world: Option<P>, snapped: Option<P>) -> Option<P> {
+        /// Nearer to the symbol, in mm, the pointer points in no direction.
+        const NEAR: f32 = 3.0;
+        let Tool::Place(key) = self.tool.clone() else {
+            self.variant_turn = None;
+            return snapped;
+        };
+        if !turning || self.next_symbol_variant(prj).is_none() || matches!(self.drag, Drag::Row { .. }) {
+            self.variant_turn = None;
+            return snapped;
+        }
+        let at = *self.variant_turn.get_or_insert(snapped?);
+        let u = openecraft_core::symlib::library_symbol(prj, key)?;
+        if let Some(d) = world.map(|w| w - at).filter(|d| d.x.hypot(d.y) >= NEAR) {
+            let all = variants::letters(u);
+            let turn = d.x.atan2(-d.y).rem_euclid(std::f32::consts::TAU) / std::f32::consts::TAU;
+            let letter = &all[(turn * all.len() as f32).round() as usize % all.len()];
+            if let Some(def) = prj.symbol(&variants::key_of(u, key, letter)) {
+                self.tool = Tool::Place(def.key);
+            }
+        }
+        Some(at)
+    }
+
     pub fn set_tool(&mut self, tool: Tool) {
         if matches!(self.drag, Drag::Row { .. }) {
             self.drag = Drag::None;
@@ -1388,7 +1417,7 @@ impl Editor {
         let Tool::Place(key) = &self.tool else { return None };
         let u = openecraft_core::symlib::library_symbol(prj, key)?;
         let letter = variants::letter_of(u, &inputs::values_of(key))?;
-        Some(tr_fmt!("Variant {} ({}) · {} next variant", letter, variants::letters(u).join(" "), self.key(Action::NextRouting.id())))
+        Some(tr_fmt!("Variant {} ({}) · {} next variant · Ctrl and the pointer around the symbol choose one", letter, variants::letters(u).join(" "), self.key(Action::NextRouting.id())))
     }
 
     /// What the current tool expects, with the user's keys.
@@ -2287,6 +2316,8 @@ impl Editor {
         } else {
             None
         };
+        let turning = ui.input(|i| i.modifiers.ctrl || i.modifiers.command);
+        let snapped = self.variant_at_pointer(prj, turning, world, snapped);
         self.hover = world;
         // New items never go onto a hidden or locked layer.
         if !layer_usable(prj, &self.active_layer) {

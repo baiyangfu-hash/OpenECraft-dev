@@ -131,9 +131,7 @@ impl CablesPane {
         }
     }
 
-    /// The toolbar and the cables, each open with its cores.
-    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, can: &CablesCan) -> CablesOut {
-        let mut out = CablesOut::default();
+    fn toolbar(&mut self, ui: &mut egui::Ui, can: &CablesCan, out: &mut CablesOut) {
         openecraft_ui::ui_kit::toolbar(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 if ui.add_enabled_ui(can.add, |ui| icons::text_button(ui, Icon::Plus, tr("New cable"))).inner.on_hover_text(tr("In the structure of the current page")).on_disabled_hover_text(tr("The plugin of this command is switched off")).clicked() {
@@ -142,10 +140,17 @@ impl CablesPane {
                 if ui.button(tr("Cables…")).clicked() {
                     out.show_cables = true;
                 }
+                run_menu(ui, self.tags(), can.cores, out);
             });
             let w = ui.available_width().max(80.0);
             ui.add_enabled(pane_views::takes_filter(&self.def), egui::TextEdit::singleline(&mut self.filter).hint_text(tr("Filter cables…")).desired_width(w));
         });
+    }
+
+    /// The toolbar and the cables, each open with its cores.
+    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, can: &CablesCan) -> CablesOut {
+        let mut out = CablesOut::default();
+        self.toolbar(ui, can, &mut out);
         self.shown = true;
         if !self.is_current(session) {
             // The cables follow in the next frame (`update`).
@@ -247,16 +252,7 @@ impl CablesPane {
                             if !c.media.is_fluid() {
                                 core_steps(ui, c, &drawn.strips, can.device, can.cores, &mut out);
                             }
-                            let mut by_hand = c.manual_part;
-                            if ui.add_enabled(can.cores, egui::Checkbox::new(&mut by_hand, tr("Choose the part by hand only"))).on_hover_text(tr("Select cable parts leaves this cable alone")).clicked() {
-                                out.command = Some(("set_cable", json!({ "cable": c.tag, "manual_part": by_hand })));
-                                ui.close();
-                            }
-                            let mut exchanged = c.exchange_ends;
-                            if ui.add_enabled(can.cores, egui::Checkbox::new(&mut exchanged, tr("Exchange source and target"))).on_hover_text(tr("The other way round than the rules for cables say; the reports of the cable follow")).clicked() {
-                                out.command = Some(("set_cable", json!({ "cable": c.tag, "exchange_ends": exchanged })));
-                                ui.close();
-                            }
+                            switches(ui, c, can.cores, &mut out.command);
                             if c.generated && ui.add_enabled(can.cores, egui::Button::new(tr("Keep as manual cable"))).on_hover_text(tr("Later runs of Generate cables leave it alone")).clicked() {
                                 out.command = Some(("keep_generated_cables", json!({ "cables": c.tag })));
                                 ui.close();
@@ -275,6 +271,67 @@ impl CablesPane {
             }
         });
         out
+    }
+}
+
+/// The steps on all cables of the view, `tags`, in one run.
+fn run_menu<'a>(ui: &mut egui::Ui, tags: impl Iterator<Item = &'a String>, enabled: bool, out: &mut CablesOut) {
+    let mut tags = tags.peekable();
+    ui.add_enabled_ui(enabled && tags.peek().is_some(), |ui| {
+        ui.menu_button(tr("All cables shown"), |ui| {
+            for (step, text) in [
+                ("reassign", tr("Reassign cores")),
+                ("reassign_all", tr("Reassign all cores")),
+                ("collect", tr("Collect connections")),
+                ("spare_terminals", tr("Connect free cores to spare terminals")),
+                ("free_terminals", tr("Connect free cores to free terminals")),
+            ] {
+                if ui.button(text).clicked() {
+                    out.command = Some(("run_on_cables", json!({ "step": step, "cables": tags.by_ref().map(String::as_str).collect::<Vec<_>>().join(" ") })));
+                    ui.close();
+                }
+            }
+        })
+        .response
+        .on_hover_text(tr("One step on every cable of the list below, as filtered; one undo step"));
+    });
+}
+
+/// What `run_on_cables` answered, as the editor tells it.
+pub fn ran_on_cables(answer: &Value) -> String {
+    /// How many of the cables left out are named.
+    const NAMED: usize = 8;
+    let list = |v: &Value| v.as_array().cloned().unwrap_or_default();
+    let (cables, skipped) = (list(&answer["cables"]), list(&answer["skipped"]));
+    let changed = cables.iter().filter(|c| c["changed"] == true).count();
+    let open: usize = cables.iter().map(|c| list(&c["not_fitting"]).len() + list(&c["without_terminal"]).len()).sum();
+    let mut text = tr_fmt!("Cables changed: {}, nothing to do: {}, left out: {}.", changed, cables.len() - changed, skipped.len());
+    let mut line = |t: &str| {
+        text.push('\n');
+        text.push_str(t);
+    };
+    if open > 0 {
+        line(&tr_fmt!("Connections or cores without a match: {}", open));
+    }
+    skipped.iter().take(NAMED).filter_map(|s| s["reason"].as_str()).for_each(&mut line);
+    if skipped.len() > NAMED {
+        line(&tr_fmt!("Further cables left out: {}", skipped.len() - NAMED));
+    }
+    text
+}
+
+/// What `set_cable` switches on and off for the cable `c`, as check boxes of its context menu.
+fn switches(ui: &mut egui::Ui, c: &Cable, enabled: bool, command: &mut Option<(&'static str, Value)>) {
+    let list = [
+        ("manual_part", c.manual_part, tr("Choose the part by hand only"), tr("Select cable parts leaves this cable alone")),
+        ("exchange_ends", c.exchange_ends, tr("Exchange source and target"), tr("The other way round than the rules for cables say; the reports of the cable follow")),
+        ("connected_devices", c.connected_devices, tr("Show connected devices instead of plug pins"), tr("The reports of the cable name the devices behind the plugs at its ends")),
+    ];
+    for (key, mut on, text, hint) in list {
+        if ui.add_enabled(enabled, egui::Checkbox::new(&mut on, text)).on_hover_text(hint).clicked() {
+            *command = Some(("set_cable", json!({ "cable": c.tag, key: on })));
+            ui.close();
+        }
     }
 }
 

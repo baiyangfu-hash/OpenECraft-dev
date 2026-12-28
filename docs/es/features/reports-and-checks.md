@@ -59,7 +59,9 @@ qué páginas.
 La *Vista general de conjuntos* (`assembly_overview`) lista los conjuntos usados con sus componentes a cualquier
 profundidad: cuántos tiene un conjunto y cuántos necesita el proyecto. La *Vista general de tarjetas PLC*
 (`plc_card_overview`) lista las tarjetas por estación, bastidor y ranura con su artículo, las entradas y salidas dibujadas y
-los bytes que ocupan en la imagen de proceso.
+los bytes que ocupan en la imagen de proceso. *Macros colocadas* (`placed_macros`) lista las macros de ventana de las
+páginas con su variante y los valores de sus marcadores de posición. La descripción y el conjunto de valores solo aparecen en
+las macros con parámetros, que el proyecto conserva; en las demás ambos quedan vacíos.
 
 **Diagrama de bornes por punto de conexión**: *Diagrama de bornes por punto de conexión* (`terminal_points`) tiene una fila
 por cada par de un punto externo y uno interno de un borne, es decir, dos para un borne de cuatro puntos. Cada fila nombra

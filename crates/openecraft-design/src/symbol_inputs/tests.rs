@@ -259,6 +259,28 @@ fn a_placed_symbol_changes_its_variant_and_keeps_points_and_wires() {
 }
 
 #[test]
+fn another_default_variant_leaves_the_placed_symbols_as_they_are_drawn() {
+    let mut prj = project();
+    make_symbol_variant(&mut prj, "user:socket", None, None, 1, false).unwrap();
+    let drawn = |prj: &Project| prj.pages[0].symbols.iter().map(|s| prj.symbol(&s.sym).unwrap().pins.iter().map(|q| q.pos).collect::<Vec<_>>()).collect::<Vec<_>>();
+    let before = drawn(&prj);
+    set_default_symbol_variant(&mut prj, "user:socket", "b").unwrap();
+    assert_eq!(drawn(&prj), before);
+    let keys: Vec<&str> = prj.pages[0].symbols.iter().filter(|s| s.library_key() == "user:socket").map(|s| s.sym.as_str()).collect();
+    assert!(!keys.is_empty() && keys.iter().all(|k| k.contains("variant=A")), "{keys:?}");
+    // The former default can go now, the new one cannot.
+    assert!(remove_symbol_variant(&mut prj, "user:socket", "B").is_err());
+    set_default_symbol_variant(&mut prj, "user:socket", "A").unwrap();
+    assert!(prj.pages[0].symbols.iter().all(|s| !s.sym.contains("variant")), "the default is not named");
+    assert_eq!(drawn(&prj), before);
+    assert!(set_default_symbol_variant(&mut prj, "user:socket", "H").is_err());
+    prj.pages[0].locked = true;
+    let kept = prj.to_json();
+    assert!(set_default_symbol_variant(&mut prj, "user:socket", "B").is_err(), "a released page");
+    assert_eq!(prj.to_json(), kept);
+}
+
+#[test]
 fn a_variant_without_a_wired_point_is_refused() {
     let mut prj = project();
     make_symbol_variant(&mut prj, "user:socket", None, None, 0, false).unwrap();
