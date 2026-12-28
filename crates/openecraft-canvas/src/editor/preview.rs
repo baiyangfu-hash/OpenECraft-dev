@@ -32,10 +32,10 @@ pub(super) struct Preview {
     /// The bounds of what moves, of the wires that stretch with it, and the ends of these that move.
     moved: Vec<R>,
     stretched: BTreeMap<u64, R>,
-    ends: Vec<P>,
+    moved_ends: Vec<P>,
     /// The move the small page was made for and the one it shows, both beyond `written`.
     made_for: P,
-    at: P,
+    moved_by: P,
     /// The wire numbers and colours of the whole page.
     looks: Option<(Arc<NumbersDrawn>, Option<Arc<HashMap<u64, String>>>)>,
     /// What the small page drew before the move, and what is drawn now.
@@ -85,7 +85,7 @@ impl Preview {
         let moving = routing::Moving::new(&small, page_i, &BTreeSet::new());
         let start = Arc::clone(&small.pages.as_arcs()[page_i]);
         let none = P::default();
-        let mut out = Preview { written, small: Arc::new(small), start, whole: Vec::new(), moving, keep, moved, stretched, ends, made_for: none, at: none, looks: None, before: None, shown: None };
+        let mut out = Preview { written, small: Arc::new(small), start, whole: Vec::new(), moving, keep, moved, stretched, moved_ends: ends, made_for: none, moved_by: none, looks: None, before: None, shown: None };
         out.make(prj, idx, page_i, items);
         out
     }
@@ -108,7 +108,7 @@ impl Preview {
         let there = |r: R| R { min: r.min + d, max: r.max + d }.expand(AROUND + ROOM);
         let mut areas: Vec<R> = self.moved.iter().chain(self.stretched.values()).map(|r| r.expand(AROUND)).collect();
         areas.extend(self.moved.iter().map(|r| there(*r)));
-        areas.extend(self.ends.iter().map(|q| there(R::from_points(*q, *q))));
+        areas.extend(self.moved_ends.iter().map(|q| there(R::from_points(*q, *q))));
         let symbols: HashSet<u64> = areas.iter().flat_map(|r| on.symbols_in(r)).map(|(s, _)| s.id).collect();
         // Where the conductors of the interruption points among them land: their texts name it.
         let landed: HashSet<usize> = idx.interruptions.values().flatten().filter(|l| l.page == page_i && symbols.contains(&l.sym_id)).filter_map(|l| openecraft_core::references::landing(prj, idx, l)).map(|pin| pin.sym).collect();
@@ -139,7 +139,7 @@ impl Preview {
         *pg.graphics_mut().images_mut() = g.images().iter().filter(|i| items.contains(&i.id)).cloned().collect();
         self.start = Arc::clone(&self.small.pages.as_arcs()[page_i]);
         self.moving = routing::Moving::keeping(&self.small, page_i, items, self.keep);
-        self.at = P::default();
+        self.moved_by = P::default();
         (self.before, self.shown) = (None, None);
     }
 
@@ -151,13 +151,13 @@ impl Preview {
             self.made_for = to;
             self.make(prj, idx, page_i, items);
         }
-        self.moving.step(Arc::make_mut(&mut self.small), page_i, items, to - self.at);
-        self.at = to;
+        self.moving.step(Arc::make_mut(&mut self.small), page_i, items, to - self.moved_by);
+        self.moved_by = to;
     }
 
     /// What it changes of the page drawn with `opts`.
     pub fn shown(&mut self, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, cores: &openecraft_core::netlist::WireCores<'_>) -> Arc<Shown> {
-        if let Some((_, _, shown)) = self.shown.as_ref().filter(|(o, at, _)| o == opts && *at == self.at) {
+        if let Some((_, _, shown)) = self.shown.as_ref().filter(|(o, at, _)| o == opts && *at == self.moved_by) {
             return Arc::clone(shown);
         }
         let (numbers, wire_colors) = self.looks.get_or_insert_with(|| {
@@ -180,7 +180,7 @@ impl Preview {
         let (now, core_labels) = record(&self.small);
         let change = Arc::new(Change::between(&self.before.as_ref().expect("recorded").1, &now));
         let shown = Arc::new(Shown { change, core_labels });
-        self.shown = Some((opts.clone(), self.at, Arc::clone(&shown)));
+        self.shown = Some((opts.clone(), self.moved_by, Arc::clone(&shown)));
         shown
     }
 }
