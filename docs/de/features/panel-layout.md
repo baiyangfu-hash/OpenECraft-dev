@@ -453,6 +453,19 @@ ein Klick auf ein Programm nur dieses; *Als Auftrag übergeben* hält sie fest, 
 Prüfung nennt Programme, die sich danach ändern. Die Befehle sind `machining_strategy`,
 `set_cnc_machine` und `manufacturing_handoff`.
 
+Für eine Maschine, die eine Zeichnung liest, legt *NC-Daten als DXF und DWG* im selben Fenster
+den Layer und die Farbe der Kontur, der Bohrungen, der Gewinde, der Schweißbolzen und der
+Ausschnitte fest. Ein Layername kann `{face}`, `{diameter}` und `{thread}` enthalten:
+`HOLE_D{diameter}` ergibt einen Layer je Durchmesser. *Grenzdurchmesser* entscheidet, was
+gebohrt wird: runde Bohrungen und Ausschnitte bis zu ihm werden als Bohrungen geschrieben,
+größere als Ausschnitte, eine Gewindebohrung ist aber immer eine Bohrung. Eine
+Gewindebohrung erhält ihr Kernloch und ihren Nenndurchmesser oder nur eines davon, dann auf
+dem Layer der Gewinde. *Dateiname* nimmt `{project}`, `{enclosure}` und `{face}`. *Alle Bleche
+als DXF speichern…* und *… als DWG…* schreiben jedes Blech mit einer Bohrung oder einem
+Ausschnitt in eine ZIP-Datei. Der Befehl ist `nc_dxf_settings`, die Exporte sind `nc_dxf`,
+`nc_dwg` und `nc_csv` (`enclosure`, `face`) und `nc_zip` (`files=dxf`, `dwg` oder `csv`). Die
+Abwicklungen der Kupferschienen behalten ihre eigenen Layer.
+
 ## Virtuelle Verdrahtung und Füllgrade der Kabelkanäle
 
 Jede Schaltplanverbindung zwischen platzierten Betriebsmitteln wird von ihrem

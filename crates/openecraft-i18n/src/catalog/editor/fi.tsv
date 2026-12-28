@@ -1027,6 +1027,7 @@ Default medium	Oletusväliaine
 Default of the definition	Määrittelyn oletus
 Default properties	Oletusominaisuudet
 Default rules	Oletussäännöt
+Default settings	Oletusasetukset
 Default values	Oletusarvot
 Define	Määritä
 Define all used	Määritä kaikki käytetyt
@@ -2056,6 +2057,7 @@ Lightning protection	Ukkossuojaus
 Lightning protection of building {}	Rakennuksen {} ukkossuojaus
 Lights	Valaisimet
 Like two fingers	Kuten kaksi sormea
+Limit diameter	Rajahalkaisija
 Limits in effect	Voimassa olevat raja-arvot
 Line spacing	Riviväli
 Line to PE at the supply point; 0 = from the highest short-circuit current	Vaihe–PE syöttöpisteessä; 0 = suurimmasta oikosulkuvirrasta
@@ -2279,6 +2281,7 @@ My page	Oma sivu
 NC data	NC-tiedot
 NC data (DWG)	NC-tiedot (DWG)
 NC data (DXF)	NC-tiedot (DXF)
+NC data as DXF and DWG	NC-tiedot DXF- ja DWG-muodossa
 NC data of this face (DWG)	Tämän pinnan NC-tiedot (DWG)
 NC data of this face (DXF)	Tämän pinnan NC-tiedot (DXF)
 Nailboard (SVG)…	Naulalauta (SVG)…
@@ -2496,6 +2499,7 @@ No user symbols yet. Create one or copy a built-in symbol.	Ei vielä käyttäjä
 No voltage: no source reaches this wire	Ei jännitettä: mikään lähde ei ulotu tähän johtoon
 Node	Solmu
 Nodes	Solmut
+Nominal diameter only	Vain nimellishalkaisija
 None – draw it with the redline / greenline tools of the toolbar.	Ei mitään – piirrä ne työkalurivin redline- / greenline-työkaluilla.
 None – editing a page or the project data locks it.	Ei mitään – sivun tai projektin tietojen muokkaaminen lukitsee ne.
 None: it stays dark	Ei mitään: se pysyy pimeänä
@@ -3936,6 +3940,8 @@ Takes the rights of the role away, whatever other grants give	Poistaa roolin oik
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Valitsee reitin, jonka paino on pienin: sen pituus ruudukon askelina, 1,2 mutkaa kohden ja 1,5 risteävää johdinta kohden. Pois: johtimet venyvät ja säilyttävät kulmansa.
 Takes the year of weather out of the project	Poistaa säävuoden projektista
 Target folder	Kohdekansio
+Tap drill only	Vain kierteen esireikä
+Tapped holes	Kierrereiät
 Target languages	Kohdekielet
 Target: {}	Kohdekansio: {}
 Task area on it	Tehtäväalue sen päällä

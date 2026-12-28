@@ -773,6 +773,7 @@ Default label	Varsayılan yazı
 Default medium	Varsayılan ortam
 Default of the definition	Tanımın varsayılanı
 Default rules	Varsayılan kurallar
+Default settings	Varsayılan ayarlar
 Default values	Varsayılan değerler
 Define	Tanımla
 Define all used	Kullanılanların tümünü tanımla
@@ -1596,6 +1597,7 @@ Lighting view	Aydınlatma görünümü
 Lightning protection	Yıldırımdan korunma
 Lightning protection of building {}	{} binasının yıldırımdan korunması
 Like two fingers	İki parmak gibi
+Limit diameter	Sınır çapı
 Limits in effect	Geçerli sınırlar
 Line to PE at the supply point; 0 = from the highest short-circuit current	Besleme noktasında faz-PE; 0 = en yüksek kısa devre akımından
 Line up on the rail	Ray üzerinde sırala
@@ -1781,6 +1783,7 @@ My page	Sayfam
 NC data	NC verileri
 NC data (DWG)	NC verileri (DWG)
 NC data (DXF)	NC verileri (DXF)
+NC data as DXF and DWG	DXF ve DWG olarak NC verileri
 NC data of this face (DWG)	Bu yüzeyin NC verileri (DWG)
 NC data of this face (DXF)	Bu yüzeyin NC verileri (DXF)
 Nailboard (SVG)…	Çivili tahta (SVG)…
@@ -1948,6 +1951,7 @@ No terminal strips: place terminals in a schematic first.	Klemens şeridi yok: �
 No user symbols yet. Create one or copy a built-in symbol.	Henüz kullanıcı sembolü yok. Bir tane oluşturun veya yerleşik bir sembolü kopyalayın.
 No voltage: no source reaches this wire	Gerilim yok: bu tele hiçbir kaynak ulaşmıyor
 Node	Düğüm
+Nominal diameter only	Yalnızca anma çapı
 None – draw it with the redline / greenline tools of the toolbar.	Yok – araç çubuğunun redline / greenline araçlarıyla çizin.
 None – editing a page or the project data locks it.	Yok – bir sayfayı veya proje verilerini düzenlemek onu kilitler.
 None: it stays dark	Yok: karanlık kalır
@@ -3101,6 +3105,8 @@ Takes the rights of the role away, whatever other grants give	Diğer atamalar ne
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	En düşük ağırlıklı yolu seçer: ızgara adımı cinsinden uzunluğu, büküm başına 1,2 ve kesişilen tel başına 1,5. Kapalı: teller uzar ve köşelerini korur.
 Takes the year of weather out of the project	Hava durumu yılını projeden çıkarır
 Target folder	Hedef klasör
+Tap drill only	Yalnızca diş deliği
+Tapped holes	Dişli delikler
 Target languages	Hedef diller
 Target: {}	Hedef: {}
 Task area on it	Üzerinde görev alanı

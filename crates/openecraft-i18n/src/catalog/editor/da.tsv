@@ -765,6 +765,7 @@ Default label	Standardetiket
 Default medium	Standardmedie
 Default of the definition	Definitionens standard
 Default rules	Standardregler
+Default settings	Standardindstillinger
 Default values	Standardværdier
 Define	Definer
 Define all used	Definer alle brugte
@@ -1585,6 +1586,7 @@ Lighting view	Belysningsvisning
 Lightning protection	Lynbeskyttelse
 Lightning protection of building {}	Lynbeskyttelse af bygning {}
 Like two fingers	Som to fingre
+Limit diameter	Grænsediameter
 Limits in effect	Gældende grænser
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fase mod PE ved forsyningspunktet; 0 = fra den højeste kortslutningsstrøm
 Line up on the rail	Stil op på skinnen
@@ -1770,6 +1772,7 @@ My page	Min side
 NC data	NC-data
 NC data (DWG)	NC-data (DWG)
 NC data (DXF)	NC-data (DXF)
+NC data as DXF and DWG	NC-data som DXF og DWG
 NC data of this face (DWG)	NC-data for denne flade (DWG)
 NC data of this face (DXF)	NC-data for denne flade (DXF)
 Nailboard (SVG)…	Sømbræt (SVG)…
@@ -1936,6 +1939,7 @@ No terminal strips: place terminals in a schematic first.	Ingen klemrækker: Pla
 No user symbols yet. Create one or copy a built-in symbol.	Endnu ingen brugersymboler. Opret et, eller kopiér et indbygget symbol.
 No voltage: no source reaches this wire	Ingen spænding: ingen kilde når denne ledning
 Node	Knude
+Nominal diameter only	Kun nominel diameter
 None – draw it with the redline / greenline tools of the toolbar.	Ingen – tegn dem med redline- / greenline-værktøjerne på værktøjslinjen.
 None – editing a page or the project data locks it.	Ingen – når du redigerer en side eller projektdataene, låses de.
 None: it stays dark	Ingen: den forbliver mørk
@@ -3087,6 +3091,8 @@ Takes the rights of the role away, whatever other grants give	Fratager rollens r
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Vælger vejen med den laveste vægt: dens længde i gittertrin, 1,2 pr. knæk og 1,5 pr. krydset ledning. Fra: ledningerne strækkes og beholder deres hjørner.
 Takes the year of weather out of the project	Fjerner vejråret fra projektet
 Target folder	Målmappe
+Tap drill only	Kun kernehul
+Tapped holes	Gevindhuller
 Target languages	Målsprog
 Target: {}	Mål: {}
 Task area on it	Synsopgaveområde på det

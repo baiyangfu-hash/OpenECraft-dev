@@ -765,6 +765,7 @@ Default label	Rótulo padrão
 Default medium	Meio padrão
 Default of the definition	Padrão da definição
 Default rules	Regras padrão
+Default settings	Configurações padrão
 Default values	Valores padrão
 Define	Definir
 Define all used	Definir todos os usados
@@ -1585,6 +1586,7 @@ Lighting view	Vista de iluminação
 Lightning protection	Proteção contra descargas atmosféricas
 Lightning protection of building {}	Proteção contra descargas atmosféricas do edifício {}
 Like two fingers	Como dois dedos
+Limit diameter	Diâmetro limite
 Limits in effect	Limites em vigor
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fase-PE no ponto de alimentação; 0 = a partir da maior corrente de curto-circuito
 Line up on the rail	Alinhar no trilho
@@ -1770,6 +1772,7 @@ My page	Minha página
 NC data	Dados CN
 NC data (DWG)	Dados CN (DWG)
 NC data (DXF)	Dados CN (DXF)
+NC data as DXF and DWG	Dados NC em DXF e DWG
 NC data of this face (DWG)	Dados CN desta face (DWG)
 NC data of this face (DXF)	Dados CN desta face (DXF)
 Nailboard (SVG)…	Gabarito de montagem (SVG)…
@@ -1936,6 +1939,7 @@ No terminal strips: place terminals in a schematic first.	Nenhuma régua de born
 No user symbols yet. Create one or copy a built-in symbol.	Ainda não há símbolos do usuário. Crie um ou copie um símbolo integrado.
 No voltage: no source reaches this wire	Sem tensão: nenhuma fonte chega a este fio
 Node	Nó
+Nominal diameter only	Somente diâmetro nominal
 None – draw it with the redline / greenline tools of the toolbar.	Nenhuma – desenhe-as com as ferramentas redline / greenline da barra de ferramentas.
 None – editing a page or the project data locks it.	Nenhum – editar uma página ou os dados do projeto os bloqueia.
 None: it stays dark	Nenhuma: permanece apagada
@@ -3087,6 +3091,8 @@ Takes the rights of the role away, whatever other grants give	Retira os direitos
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Usa o caminho de menor peso: seu comprimento em passos de grade, 1,2 por curva e 1,5 por fio cruzado. Desligado: os fios se esticam e mantêm seus cantos.
 Takes the year of weather out of the project	Remove o ano de clima do projeto
 Target folder	Pasta de destino
+Tap drill only	Somente furo para rosca
+Tapped holes	Furos roscados
 Target languages	Idiomas de destino
 Target: {}	Destino: {}
 Task area on it	Área de tarefa sobre ela

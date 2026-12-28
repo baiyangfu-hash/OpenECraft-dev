@@ -765,6 +765,7 @@ Default label	Etichetă implicită
 Default medium	Mediu implicit
 Default of the definition	Implicit al definiției
 Default rules	Reguli implicite
+Default settings	Setări implicite
 Default values	Valori implicite
 Define	Definire
 Define all used	Definire toți cei utilizați
@@ -1585,6 +1586,7 @@ Lighting view	Vizualizare iluminat
 Lightning protection	Protecție contra trăsnetului
 Lightning protection of building {}	Protecția contra trăsnetului a clădirii {}
 Like two fingers	Ca două degete
+Limit diameter	Diametru limită
 Limits in effect	Limite în vigoare
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fază–PE în punctul de alimentare; 0 = din cel mai mare curent de scurtcircuit
 Line up on the rail	Aliniere pe șină
@@ -1770,6 +1772,7 @@ My page	Pagina mea
 NC data	Date CN
 NC data (DWG)	Date NC (DWG)
 NC data (DXF)	Date NC (DXF)
+NC data as DXF and DWG	Date NC ca DXF și DWG
 NC data of this face (DWG)	Date NC ale acestei fețe (DWG)
 NC data of this face (DXF)	Date NC ale acestei fețe (DXF)
 Nailboard (SVG)…	Planșetă (SVG)…
@@ -1936,6 +1939,7 @@ No terminal strips: place terminals in a schematic first.	Fără șiruri de born
 No user symbols yet. Create one or copy a built-in symbol.	Încă nu există simboluri ale utilizatorului. Creați unul sau copiați un simbol integrat.
 No voltage: no source reaches this wire	Fără tensiune: nicio sursă nu ajunge la acest conductor
 Node	Nod
+Nominal diameter only	Numai diametrul nominal
 None – draw it with the redline / greenline tools of the toolbar.	Niciuna – desenați-le cu instrumentele redline / greenline din bara de instrumente.
 None – editing a page or the project data locks it.	Niciuna – editarea unei pagini sau a datelor proiectului le blochează.
 None: it stays dark	Niciuna: rămâne stins
@@ -3087,6 +3091,8 @@ Takes the rights of the role away, whatever other grants give	Retrage drepturile
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Alege drumul cu cea mai mică pondere: lungimea în pași de grilă, 1,2 pe cot și 1,5 pe fir încrucișat. Dezactivat: firele se întind și își păstrează colțurile.
 Takes the year of weather out of the project	Elimină anul meteorologic din proiect
 Target folder	Folder de destinație
+Tap drill only	Numai gaura pentru filet
+Tapped holes	Găuri filetate
 Target languages	Limbi țintă
 Target: {}	Destinație: {}
 Task area on it	Zonă de lucru pe el

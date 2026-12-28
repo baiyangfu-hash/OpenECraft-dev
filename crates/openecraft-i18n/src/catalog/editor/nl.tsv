@@ -765,6 +765,7 @@ Default label	Standaardlabel
 Default medium	Standaardmedium
 Default of the definition	Standaard van de definitie
 Default rules	Standaardregels
+Default settings	Standaardinstellingen
 Default values	Standaardwaarden
 Define	Definiëren
 Define all used	Alle gebruikte definiëren
@@ -1585,6 +1586,7 @@ Lighting view	Verlichtingsweergave
 Lightning protection	Bliksembeveiliging
 Lightning protection of building {}	Bliksembeveiliging van gebouw {}
 Like two fingers	Zoals twee vingers
+Limit diameter	Grensdiameter
 Limits in effect	Geldende grenswaarden
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fase naar PE op het voedingspunt; 0 = uit de hoogste kortsluitstroom
 Line up on the rail	Op de rail uitlijnen
@@ -1770,6 +1772,7 @@ My page	Mijn pagina
 NC data	NC-gegevens
 NC data (DWG)	NC-gegevens (DWG)
 NC data (DXF)	NC-gegevens (DXF)
+NC data as DXF and DWG	NC-gegevens als DXF en DWG
 NC data of this face (DWG)	NC-gegevens van dit vlak (DWG)
 NC data of this face (DXF)	NC-gegevens van dit vlak (DXF)
 Nailboard (SVG)…	Spijkerbord (SVG)…
@@ -1936,6 +1939,7 @@ No terminal strips: place terminals in a schematic first.	Geen klemmenstroken: p
 No user symbols yet. Create one or copy a built-in symbol.	Nog geen gebruikerssymbolen. Maak er een of kopieer een ingebouwd symbool.
 No voltage: no source reaches this wire	Geen spanning: geen bron bereikt deze draad
 Node	Knooppunt
+Nominal diameter only	Alleen nominale diameter
 None – draw it with the redline / greenline tools of the toolbar.	Geen – teken ze met de redline- / greenline-gereedschappen van de werkbalk.
 None – editing a page or the project data locks it.	Geen – als je een pagina of de projectgegevens bewerkt, worden die vergrendeld.
 None: it stays dark	Geen: het blijft donker
@@ -3087,6 +3091,8 @@ Takes the rights of the role away, whatever other grants give	Ontneemt de rechte
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Neemt de weg met het laagste gewicht: de lengte in rasterstappen, 1,2 per bocht en 1,5 per gekruiste draad. Uit: de draden rekken op en houden hun hoeken.
 Takes the year of weather out of the project	Haalt het weerjaar uit het project
 Target folder	Doelmap
+Tap drill only	Alleen kerngat
+Tapped holes	Tapgaten
 Target languages	Doeltalen
 Target: {}	Doel: {}
 Task area on it	Taakgebied erop

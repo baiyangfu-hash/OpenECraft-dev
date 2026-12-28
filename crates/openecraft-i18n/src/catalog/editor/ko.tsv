@@ -743,6 +743,7 @@ Default label	기본 레이블
 Default medium	기본 매체
 Default of the definition	정의의 기본값
 Default rules	기본 규칙
+Default settings	기본 설정
 Default values	기본값
 Define	정의
 Define all used	사용된 항목 모두 정의
@@ -1538,6 +1539,7 @@ Lighting view	조명 보기
 Lightning protection	피뢰
 Lightning protection of building {}	건물 {}의 피뢰
 Like two fingers	두 손가락과 같게
+Limit diameter	한계 직경
 Limits in effect	적용되는 한계값
 Line to PE at the supply point; 0 = from the highest short-circuit current	전원 공급점의 선-PE 간. 0 = 최대 단락 전류에서
 Line up on the rail	레일에 정렬 배치
@@ -1722,6 +1724,7 @@ My page	내 페이지
 NC data	NC 데이터
 NC data (DWG)	NC 데이터(DWG)
 NC data (DXF)	NC 데이터(DXF)
+NC data as DXF and DWG	DXF 및 DWG 형식의 NC 데이터
 NC data of this face (DWG)	이 면의 NC 데이터(DWG)
 NC data of this face (DXF)	이 면의 NC 데이터(DXF)
 Nailboard (SVG)…	네일보드(SVG)…
@@ -1880,6 +1883,7 @@ No terminal strips: place terminals in a schematic first.	단자대 없음: 먼�
 No user symbols yet. Create one or copy a built-in symbol.	아직 사용자 심볼이 없습니다. 새로 만들거나 기본 제공 심볼을 복사하세요.
 No voltage: no source reaches this wire	전압 없음: 이 전선에 도달하는 전원이 없습니다
 Node	노드
+Nominal diameter only	공칭 직경만
 None – draw it with the redline / greenline tools of the toolbar.	없음 – 도구 모음의 레드라인 / 그린라인 도구로 그리세요.
 None – editing a page or the project data locks it.	없음 – 페이지나 프로젝트 데이터를 편집하면 잠깁니다.
 None: it stays dark	없음: 어두운 상태로 남습니다
@@ -2991,6 +2995,8 @@ Takes the rights of the role away, whatever other grants give	다른 권한 부�
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	가중치가 가장 작은 경로를 택합니다: 그리드 단위 길이, 꺾임마다 1.2, 교차하는 전선마다 1.5. 사용 안 함: 전선이 늘어나며 모서리를 유지합니다.
 Takes the year of weather out of the project	프로젝트에서 연간 기상을 제거합니다
 Target folder	대상 폴더
+Tap drill only	밑구멍만
+Tapped holes	나사 구멍
 Target languages	대상 언어
 Target: {}	대상: {}
 Task area on it	그 위의 작업 영역

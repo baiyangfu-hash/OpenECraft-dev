@@ -144,3 +144,29 @@ fn only_a_saved_wire_list_counts_as_exported() {
     let out = no_step(&mut session, |s| click(&ctx, "Save new wires…", |ui| machining_pane(s, &plugins, &mut st, 0, ui)));
     assert_eq!((out.save, st.wires.unwrap().1), (None, WireCounts { exported: wires, ..Default::default() }), "nothing is new");
 }
+
+#[test]
+fn the_nc_settings_are_one_step_and_the_zip_uses_them() {
+    let mut session = Session::new(demo_project(), None);
+    let (plugins, ctx) = (plugins(), egui::Context::default());
+    let mut s = session.prj.layout.manufacturing.nc_dxf.clone();
+    s.holes.name = "DRILL".into();
+    s.file_name = "{enclosure}-{face}".into();
+    let mut st = MachiningUi { nc: Some(s.clone()), ..Default::default() };
+    let out = one_step(&mut session, "nc_dxf_settings", |x| click(&ctx, "Apply", |ui| machining_pane(x, &plugins, &mut st, 0, ui)));
+    assert_eq!((out.error, &session.prj.layout.manufacturing.nc_dxf), (None, &s));
+    assert!(st.nc.is_none());
+    let out = no_step(&mut session, |x| click(&ctx, "Save all sheets as DXF…", |ui| machining_pane(x, &plugins, &mut st, 0, ui)));
+    let (name, ext, zip) = out.save.expect("a ZIP file");
+    assert_eq!((name.as_str(), ext), ("nc_zip.zip", "zip"));
+    let files = openecraft_core::zip::read_zip(&zip).unwrap();
+    let plate = &files.iter().find(|f| f.0 == "_CAB1-plate.dxf").expect("the plate").1;
+    assert!(String::from_utf8_lossy(plate).contains("\nDRILL\n"));
+    one_step(&mut session, "nc_dxf_settings", |x| click(&ctx, "Default settings", |ui| machining_pane(x, &plugins, &mut st, 0, ui)));
+    assert!(session.prj.layout.manufacturing.nc_dxf.is_default());
+    // Settings no reader takes are not stored.
+    s.holes.name = "{size}".into();
+    st.nc = Some(s);
+    no_step(&mut session, |x| click(&ctx, "Apply", |ui| machining_pane(x, &plugins, &mut st, 0, ui)));
+    assert!(st.nc.is_some());
+}

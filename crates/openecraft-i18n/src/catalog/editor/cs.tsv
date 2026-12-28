@@ -765,6 +765,7 @@ Default label	Výchozí popisek
 Default medium	Výchozí médium
 Default of the definition	Výchozí hodnota definice
 Default rules	Výchozí pravidla
+Default settings	Výchozí nastavení
 Default values	Výchozí hodnoty
 Define	Definovat
 Define all used	Definovat všechny použité
@@ -1585,6 +1586,7 @@ Lighting view	Zobrazení osvětlení
 Lightning protection	Ochrana před bleskem
 Lightning protection of building {}	Ochrana před bleskem budovy {}
 Like two fingers	Jako dva prsty
+Limit diameter	Mezní průměr
 Limits in effect	Platné mezní hodnoty
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fáze proti PE v místě přívodu; 0 = z nejvyššího zkratového proudu
 Line up on the rail	Seřadit na liště
@@ -1770,6 +1772,7 @@ My page	Moje stránka
 NC data	Data NC
 NC data (DWG)	Data NC (DWG)
 NC data (DXF)	Data NC (DXF)
+NC data as DXF and DWG	NC data jako DXF a DWG
 NC data of this face (DWG)	Data NC této plochy (DWG)
 NC data of this face (DXF)	Data NC této plochy (DXF)
 Nailboard (SVG)…	Formovací deska (SVG)…
@@ -1936,6 +1939,7 @@ No terminal strips: place terminals in a schematic first.	Žádné svorkovnice: 
 No user symbols yet. Create one or copy a built-in symbol.	Zatím žádné uživatelské symboly. Vytvořte nový nebo zkopírujte vestavěný symbol.
 No voltage: no source reaches this wire	Bez napětí: k tomuto vodiči nedosáhne žádný zdroj
 Node	Uzel
+Nominal diameter only	Jen jmenovitý průměr
 None – draw it with the redline / greenline tools of the toolbar.	Žádné – nakreslete je nástroji Redline / Greenline na panelu nástrojů.
 None – editing a page or the project data locks it.	Žádné – úprava stránky nebo dat projektu je uzamkne.
 None: it stays dark	Žádný: zůstává tmavé
@@ -3087,6 +3091,8 @@ Takes the rights of the role away, whatever other grants give	Odebere práva rol
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Zvolí cestu s nejmenší váhou: její délka v krocích mřížky, 1,2 za ohyb a 1,5 za křížený vodič. Vypnuto: vodiče se natáhnou a ponechají si rohy.
 Takes the year of weather out of the project	Odebere meteorologický rok z projektu
 Target folder	Cílová složka
+Tap drill only	Jen otvor pro závit
+Tapped holes	Závitové otvory
 Target languages	Cílové jazyky
 Target: {}	Cíl: {}
 Task area on it	Oblast zrakového úkolu na něm

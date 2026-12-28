@@ -392,6 +392,17 @@ enclosure into one ZIP file, a click on a program only that one; *Hand off as a 
 them, and the check names programs that change afterwards. The commands are
 `machining_strategy`, `set_cnc_machine` and `manufacturing_handoff`.
 
+For a machine that takes a drawing, *NC data as DXF and DWG* in the same pane sets the layer
+and the colour of the outline, the holes, the threads, the weld studs and the cutouts. A
+layer name may hold `{face}`, `{diameter}` and `{thread}`: `HOLE_D{diameter}` makes a layer
+per diameter. *Limit diameter* decides what is drilled: round holes and cutouts up to it are
+written as holes, larger ones as cutouts, but a tapped hole is always a hole. A tapped hole
+gets its tap drill and its nominal diameter, or only one of them, then on the layer of the
+threads. *File name* takes `{project}`, `{enclosure}` and `{face}`. *Save all sheets as DXF…*
+and *… as DWG…* write every sheet with a hole or a cutout into one ZIP file. The command is
+`nc_dxf_settings`, the exports are `nc_dxf`, `nc_dwg` and `nc_csv` (`enclosure`, `face`) and
+`nc_zip` (`files=dxf`, `dwg` or `csv`). The flat patterns of copper bars keep their own layers.
+
 ## Virtual wiring and duct fill levels
 
 Every schematic connection between placed devices is routed from its connection point
