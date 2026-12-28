@@ -18,7 +18,7 @@
 //! at 5,000 pages).
 
 use openecraft_api::Plugins;
-use openecraft_core::analysis::{Analysis, QueryDb};
+use openecraft_core::analysis::{Analysis, Progress, QueryDb, Step};
 use openecraft_core::engine::{Object, Op, PropRef, TypedOp, Value};
 use openecraft_core::geom::P;
 use openecraft_core::history::History;
@@ -42,7 +42,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 /// `target_ms`: the budget of `docs/architecture.md` (None: the document names none); only
@@ -96,6 +96,8 @@ const GOAL: [[Budget; 2]; 2] = [
 const GOAL_PAGE: Budget = Budget { name: "symbol moved, page drawn", target_ms: Some(100.0), limit_ms: [2_000.0, 20_000.0, 100_000.0] };
 /// How often each edit of [`GOAL`] is timed; the median counts.
 const GOAL_ROUNDS: usize = 7;
+/// How often the steps of each edit are timed ([`goal_steps`]); the median counts.
+const GOAL_STEP_ROUNDS: usize = 3;
 const EDIT_FRAME_INLINE: Budget = Budget { name: "edit frame, analysis inline", target_ms: None, limit_ms: [2_900.0, 61_000.0, 400_000.0] };
 const SNAPSHOT: Budget = Budget { name: "snapshot (project + queries)", target_ms: Some(10.0), limit_ms: [2.1, 31.0, 64.0] };
 const COMMIT: Budget = Budget { name: "commit one edit (tracked)", target_ms: Some(10.0), limit_ms: [1.0, 1.0, 2.6] };
@@ -578,21 +580,14 @@ fn goal_ms(pages: usize) -> [[f64; 2]; 2] {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut s = Session::new(scale_project(pages), None);
     s.wait_opened(&plugins);
-    // In the middle: the main function of a device, so that its tag stands in the device list.
-    let (page, sym) = (pages / 2..s.prj.pages.len())
-        .find_map(|page| {
-            let main = |x: &&SymbolInst| s.index.devices.get(&x.tag).is_some_and(|d| d.mains.iter().any(|l| l.sym_id == x.id));
-            s.prj.pages[page].symbols.iter().find(main).map(|x| (page, x.id))
-        })
-        .expect("a page with a device");
+    let (page, sym) = goal_symbol(&s.prj, &s.index);
     s.page = page;
     s.set_runner(Some(Runner::new(|work| drop(std::thread::spawn(work)), || {})));
     let mut times: [[Vec<f64>; 2]; 2] = Default::default();
     // The first round warms up: it makes the tables for the first time.
     for round in 0..=GOAL_ROUNDS {
-        let tag = format!("-K9{round:04}");
-        let edits = [(PropRef::SymbolPos, Value::Pos(P { x: 50.0 + 2.0 * round as f32, y: 7.0 })), (PropRef::SymbolTag, Value::Text(tag.clone()))];
-        for (times, (prop, value)) in times.iter_mut().zip(edits) {
+        let tag = goal_tag(round);
+        for (times, (prop, value)) in times.iter_mut().zip(goal_edits(round)) {
             let op = Op::Typed(TypedOp::set(&s.prj, sym, prop, value).expect("symbol"));
             let ms = page_and_reports_ms(&mut s, &plugins, page, op);
             if round > 0 {
@@ -629,9 +624,98 @@ fn page_and_reports_ms(s: &mut Session, plugins: &Plugins, page: usize, op: Op) 
     }
 }
 
+/// The symbol the edits of [`GOAL`] change, with its page: in the middle, the main function of a device, so that its tag
+/// stands in the device list.
+fn goal_symbol(prj: &Project, idx: &Index) -> (usize, u64) {
+    let main = |x: &&SymbolInst| idx.devices.get(&x.tag).is_some_and(|d| d.mains.iter().any(|l| l.sym_id == x.id));
+    let middle = prj.pages.len() / 2;
+    prj.pages.iter().enumerate().skip(middle).find_map(|(page, pg)| pg.symbols.iter().find(main).map(|x| (page, x.id))).expect("a page with a device")
+}
+
+fn goal_tag(round: usize) -> String {
+    format!("-K9{round:04}")
+}
+
+/// The two edits of [`GOAL`], other values in each round.
+fn goal_edits(round: usize) -> [(PropRef, Value); 2] {
+    [(PropRef::SymbolPos, Value::Pos(P { x: 50.0 + 2.0 * round as f32, y: 7.0 })), (PropRef::SymbolTag, Value::Text(goal_tag(round)))]
+}
+
+/// Named times in milliseconds, one per round, in the order the steps first ran.
+#[derive(Default)]
+struct Steps(Vec<(String, Vec<f64>)>);
+
+impl Steps {
+    fn add(&mut self, name: &str, ms: f64) {
+        match self.0.iter_mut().find(|(n, _)| n == name) {
+            Some((_, all)) => all.push(ms),
+            None => self.0.push((name.to_string(), vec![ms])),
+        }
+    }
+
+    fn time<T>(&mut self, name: &str, f: impl FnOnce() -> T) -> T {
+        let at = Instant::now();
+        let out = f();
+        self.add(name, at.elapsed().as_secs_f64() * 1000.0);
+        out
+    }
+}
+
+/// Where the time of each edit of [`GOAL`] goes: the analysis with its own steps, each report and the drawing of the page, one
+/// after the other on this thread with nothing beside them. The session makes the same calls in its job; what it adds (copies
+/// of the project and the queries, handing the results over, waiting for a frame) is not in them.
+fn goal_steps(pages: usize) -> [Steps; 2] {
+    // It commits the edits only: never refreshed, it analyses nothing itself.
+    let mut s = Session::new(scale_project(pages), None);
+    let (reports, mut cache) = (openecraft_analysis::reports::builtin(), QueryDb::default());
+    let mut an = cache.analyse(&s.prj);
+    an.set_reports(reports.iter().cloned());
+    for kind in REPORTS {
+        assert!(!an.report(&s.prj, kind).expect("report").rows.is_empty(), "{kind:?} has rows");
+    }
+    let (page, sym) = goal_symbol(&s.prj, &an.index);
+    let mut steps: [Steps; 2] = Default::default();
+    for round in 0..GOAL_STEP_ROUNDS {
+        for (steps, (prop, value)) in steps.iter_mut().zip(goal_edits(round)) {
+            let (op, rev) = (Op::Typed(TypedOp::set(&s.prj, sym, prop, value).expect("symbol")), s.history.rev);
+            s.edit_ops(openecraft_core::engine::Origin::Editor, "edit", vec![op]).expect("op");
+            cache.set_changes(s.history.changes_since(rev));
+            let (before, begun) = (an.routing.clone(), Mutex::new(Vec::<(Step, Instant)>::new()));
+            // Each step tells once that it begins; the 3D routing tells its routes too.
+            let progress = |p: Progress| {
+                if p.total == 0 {
+                    begun.lock().expect("steps").push((p.step, Instant::now()));
+                }
+            };
+            an = steps.time("analysis", || cache.analyse_kept_progress(&s.prj, &before, &progress));
+            let (end, begun) = (Instant::now(), begun.into_inner().expect("steps"));
+            for (i, (step, at)) in begun.iter().enumerate() {
+                let until = begun.get(i + 1).map_or(end, |next| next.1);
+                steps.add(&format!("  of it {step:?}"), (until - *at).as_secs_f64() * 1000.0);
+            }
+            an.set_reports(reports.iter().cloned());
+            for kind in REPORTS {
+                let table = steps.time(&format!("{kind:?}"), || an.report(&s.prj, kind).expect("report"));
+                assert!(!table.rows.is_empty(), "{kind:?} has rows");
+            }
+            steps.time("page drawn", || draw_page(&mut Count::default(), &s.prj, &an.index, &an, page, &Opts::default()));
+        }
+    }
+    steps
+}
+
 /// The goal of phase 2 on 500 and on 2,000 pages, the typical size.
 fn goal_budgets() -> bool {
     let mut ok = true;
+    // The steps first, on both sizes: the checks a session started may still run after it.
+    for pages in SIZES.into_iter().take(2) {
+        for (budgets, steps) in GOAL.iter().zip(goal_steps(pages)) {
+            println!("{pages:>5} pages  {}, step by step:", budgets[0].name);
+            for (name, ms) in steps.0 {
+                println!("{:>13}{name:<34} {:>9.2} ms", "", median(ms));
+            }
+        }
+    }
     for (size, pages) in SIZES.into_iter().enumerate().take(2) {
         for (budgets, ms) in GOAL.iter().zip(goal_ms(pages)) {
             for (budget, ms) in budgets.iter().zip(ms) {
