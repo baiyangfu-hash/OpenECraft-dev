@@ -881,32 +881,6 @@ pub fn plcopen_type(ty: &str) -> String {
     format!("<{element}/>")
 }
 
-/// Takes the comments (or names) of a PLC symbol table as function texts of the
-/// points with the same address. Columns are found by their header (`Address` /
-/// `Logical Address`, `Comment`, `Name`); `;`, `,` or tab separated. Returns the
-/// number of updated points.
-pub fn import_symbol_table(prj: &mut Project, text: &str) -> Result<usize, String> {
-    let mut lines = text.lines().filter(|l| !l.trim().is_empty());
-    let header = lines.next().ok_or("empty file")?;
-    let sep = [';', '\t', ','].into_iter().max_by_key(|c| header.matches(*c).count()).unwrap_or(';');
-    let cols: Vec<String> = header.split(sep).map(|c| c.trim().trim_matches('"').to_lowercase()).collect();
-    let find = |names: &[&str]| cols.iter().position(|c| names.contains(&c.as_str()));
-    let addr_col = find(&["logical address", "address", "adresse"]).ok_or("no address column")?;
-    let comment_col = find(&["comment", "kommentar"]);
-    let name_col = find(&["name", "symbol"]);
-    let mut texts = Vec::new();
-    let mut channel_rows=Vec::new();
-    for line in lines {
-        let cells: Vec<&str> = line.split(sep).map(|c| c.trim().trim_matches('"')).collect();
-        let Some(addr) = cells.get(addr_col).filter(|a| !a.is_empty()) else { continue };
-        let comment = comment_col.and_then(|i| cells.get(i)).filter(|c| !c.is_empty());
-        let text = comment.or(name_col.and_then(|i| cells.get(i))).map(|t| t.to_string()).unwrap_or_default();
-        channel_rows.push((addr.to_string(),name_col.and_then(|i|cells.get(i)).map(|s|s.to_string()).unwrap_or_default(),comment.map(|s|s.to_string()).unwrap_or_default()));
-        texts.push((addr.to_string(), text));
-    }
-    Ok(channels::import_rows(prj,&channel_rows)+apply_legacy_texts(prj,None,&texts))
-}
-
 /// Sets the function texts of the points by address (only on the cards of address
 /// space `domain` if given). A leading card tag (as in exported comments) is dropped.
 /// Returns the number of changed points.
@@ -1005,3 +979,4 @@ pub fn edit_point(prj:&mut Project,point:&Point,address:&str,symbolic:&str,comme
 
 pub mod addressing;
 pub mod channels;
+pub mod lists;

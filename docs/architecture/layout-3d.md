@@ -21,13 +21,14 @@ The panel layout already holds most of these tables. Item 2.26 extends its recor
 | `length` | `w` or `h`, the longer one | |
 | `mounted_on_id`, `handle_key` | `mounted_on` with `pair` (`handle`, `receiver`) | The receiver is named by its key on the support, not by an ID. A pair without `mounted_on` is one with the face. No `pair`: anywhere on the support |
 | `state` | `panel::outside`, computed | Not stored |
-| `mounting_features` | Computed from the item, its face and the drill holes of its part (`panel::pairs`) | Features of a part come with 4.5 and live in the part's `mounting_data`; features of one placement follow later |
+| `mounting_features` | Computed from the item, its face, the drill holes of its part (`panel::pairs`) and its mounting points and placement areas (`MountingData::points`, `panel::part_points`) | Keys are the names on the part, not IDs; features of one placement follow later |
 | Rail handle | `PanelItem::rail_mount`, from `MountingData::rail` of the part | |
 | `plane` features | `Face`, and `MountingPlane` with its two sides; the fronts of items are computed (`panel::types::auto_planes`) | |
 | Locked areas | `MountingData::restricted` of the enclosure's part | On parts only, not drawn by the user |
 | Group with a handle | `ItemGroup` with `handle`, its members by `PanelItem::group` | A list beside the hierarchy, not a placement of its own: members keep their supports. The handle is a point of the box around the group or of a member (`panel::group_handle`) |
 | `constraints` | `Enclosure::constraints` | The space is the record's place, so there is no `layout_space_id`; a reference is an item ID and the key of a point |
 | A side of an item as a mounting surface | `ItemSurface`: the item and its side, the face `Face::Plane` with the ID of the record | No frame is stored: `panel::item_surfaces` reads it from the item. No sheet, so no drilling and no parts |
+| Another cabinet as a template | Nothing is stored: `panel::similar` compares when asked and adds what the cabinet lacks | The templates are the cabinets of the open project, not those of other projects or of parts |
 | A surface referred to | `SurfaceRef`: the ID of its owner (enclosure, plane, inner wall, item) and its name there | Resolved by `panel::surfaces::find`; nothing stores one yet |
 | Patterns | `MountingData::holes`, `cutouts`, `patterns` | |
 | `item_types`, `plane_types` | `ItemKind`, `PlaneKind`, with their rules in the table `panel::types` | Built in, library items when a company type is needed |
@@ -44,6 +45,8 @@ The panel layout already holds most of these tables. Item 2.26 extends its recor
 | Face, side of a mounting plane | | The nine points of the area inside its flanges; a barrier has none |
 
 The nine points are `top_left`, `top`, `top_right`, `left`, `middle`, `right`, `bottom_left`, `bottom`, `bottom_right`, as the face is seen, whichever way the item is turned. Drill holes are `hole1`, `hole2`, … in the order of the part's data, or of the drilling pattern the item is fitted with. On a rail that runs down, `start` is the top. The keys are fixed: they are stored in projects.
+
+A part adds points of its own (roadmap 4.5), to a device, a mounting plate or an accessory: `point:<name>` for a point, `area:<name>:<one of the nine points>` for a placement area. They are handles or mounting points as the part says, stand for a drill hole in the rules below, and one that takes a handle does so wherever the middle of the item comes to lie.
 
 `panel::types` holds the kinds of items and planes as a table: their handles, their mounting points and what those carry. A clip goes on a rail; a point of a back or a drill hole goes on a point of a surface or on a drill hole. The middle of the item has to be on its support.
 

@@ -313,7 +313,9 @@ headings are the contacts themselves or texts of your own, and a contact of the 
 is not placed yet stands there by its connection points. Further options put the cross
 references on the left, arrange the contacts vertically side by side, underline the cross
 references of the contacts that open, make the texts smaller, hide the first or second
-designation and leave out the contacts that are not placed. *Contact image with settings of
+designation and leave out the contacts that are not placed. *Own cross reference* writes the
+place of the symbol itself above the image; the numbers and types of the first two parts of the
+device can stand above or below it, and the image makes room for them. *Contact image with settings of
 its own* in *Property placement* gives one device its own form and options, which win over
 those of the project; *No contact image* as its place lists its contacts as cross references
 beside its tag instead, and any other place draws one although the project draws none. A
@@ -542,6 +544,15 @@ rotated selection; DXF / DWG import keeps text rotation, alignment and width fac
 have a width factor too, set in the properties of the symbol editor. Command line /
 MCP: `add_text`, `update_text`.
 
+*Function texts of the device…* (*Devices*, or the menu of a selected symbol) lists all functions of a device, placed
+or not, with their function texts. *Use for all* carries one text over to the others, translations included; *Apply*
+enters what was edited as one step. A function on a released page keeps its text. Command line / MCP:
+`list_function_texts`, `set_function_texts`.
+
+*Rename device…* onto a tag that is taken offers to merge the two devices and lists what does not go together: values
+that differ, with a choice of the one that stays, two main parts or main functions and connection points both have.
+Command line / MCP: `list_merge_conflicts`, `rename_device` with `merge` and `take`.
+
 ## Schematic graphics
 
 Lines, rectangles, circles, ellipses, arcs, sectors (*Insert › Graphics › Sector*:
@@ -636,6 +647,18 @@ Auto-connect draws wires between facing free connection points when
 symbols are placed or moved; while a symbol is placed or moved with the mouse, faint
 dotted lines show the wires it would draw; the wire tool can route around symbols and other wires
 (A); collinear wire pieces can be joined. Also as `route` / `autoconnect` commands.
+
+A drag with a symbol on the cursor places a row: copies follow the pointer across or
+down the page, at the width of the symbol in steps of 8 mm (terminals 8 mm apart, like
+the poles of a device), and on release all are placed and joined in one undo step.
+Terminals number on in their strip, contacts in their device, devices take the next tag.
+The row ends at the edge of the page; Esc gives it up and keeps the tool. A symbol is not
+placed on the insertion point of another symbol, nor where a connection point would lie
+on one that leads the same way: a message names the symbol there, and of a row nothing is
+placed. Connection points that face each other may touch and connect their symbols. A
+pump, a valve or another symbol with two ports put on a pipe turns to its flow, from a
+pump or supply towards a suction port; where the page does not tell the flow it only turns
+into the line. Command: `place_symbol` (`count`, `pitch`, `down`).
 
 ## Property placement
 
@@ -841,6 +864,18 @@ with `language`) puts out the documentation per language – project texts from 
 dictionary, reports and title blocks in that language (English, German, French,
 Spanish; other languages get English report headings).
 
+**Display languages** show a project in several languages at once: choose them in *Project data ›
+Project languages…*, in the order of the pages (command line: `set_project_languages` with `display`).
+Function texts, free texts, page and project descriptions, the fields of the title block and the headings of the
+reports then stand in the first language with the others below it, or on one line with a separator. A text without a
+translation is shown in the source language, equal texts once; device tags and other designations stay as they are.
+A field of the title block keeps to its place: its languages are written smaller around the line there was. A free text
+or a placed property can show one language only (*Languages* in its properties): one of the project, the
+language of the user interface, or display language 1 to 5, which follows the order chosen. An export in one language
+leaves the others out, except in texts limited to another language and on frozen report pages, which keep what they
+show. The words a report writes into its rows (types, states) stay in the language of the user interface, in an export
+in its language. Without display languages the pages show the source language as before.
+
 One entry covers all texts that differ only in their numbers: in the source line and its
 translation, `%0` to `%99` each stand for one run of digits. `Motor %0` translates
 "Motor 1" and "Motor 40", and "1.3kw" is `%0.%1kw`, a decimal number being two, so that the
@@ -856,6 +891,14 @@ are not translated* of the same window (or right-click a line of the dictionary 
 *Do not translate*); `OEC-%0` stands for every number of a series. A listed text is left
 unchanged in every language, even if the dictionary has a translation for it, is not
 reported as missing and is not sent to a machine translation.
+
+A part of the project is translated by its pages (or a working section) in the same window:
+*Preview translation* looks the open texts up in the system dictionary, asks the translator of
+a plugin for the rest and shows the result; *Apply* takes it as one undo step. A text used on
+other pages too is translated there as well, and the preview says so. For a translator outside,
+the missing words of these pages go out as CSV or Excel with a column per language, and *Import
+list…* shows what the filled list would change. The bin beside a target language removes it with
+all its translations.
 
 ## Project templates
 
