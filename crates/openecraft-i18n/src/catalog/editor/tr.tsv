@@ -2274,7 +2274,6 @@ Place text	Metin yerleştir
 Place the georeferenced point everything is measured from	Her şeyin ölçüldüğü coğrafi referanslı noktayı yerleştirin
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Tesisin coğrafi referanslı noktasını vaziyet planına yerleştirin; koordinatları Binalar paneline girilir, her nokta ondan ölçülür
 Place {} devices in a row	{} cihazı sıra halinde yerleştir
-Placed	Yerleştirildi
 Placed by hand	Elle yerleştirildi
 Placed by hand; choosing a side places them anew.	Elle yerleştirildi; bir taraf seçmek onları yeniden yerleştirir.
 Placed here: {}	Buraya yerleştirildi: {}
@@ -2955,7 +2954,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Bazı tellerin uzunluğu yok: cihazlarını pano yerleşimine yerleştirin veya alan uzunluğunu ayarlayın.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Bir yerde duran ve tek yöne bakan biri: armatürlerin kamaşması artık varsayılan oturma yerlerinde değil, orada değerlendirilir
 Sort	Sıralama
-Sort by designation	Tanıma göre sırala
 Sort order	Sıralama
 Sort pages by designation	Sayfaları tanıma göre sırala
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sayfaları bölümleri içinde tanımlarına göre sıralar: sayfa ağacının seviyeleri ve belge türlerinin sırası (yapı yönetimi)

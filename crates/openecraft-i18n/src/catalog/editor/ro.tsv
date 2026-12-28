@@ -2262,7 +2262,6 @@ Place text	Plasare text
 Place the georeferenced point everything is measured from	Plasați punctul georeferențiat de la care se măsoară totul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Plasați punctul georeferențiat al instalației în planul de situație; coordonatele lui se introduc în panoul Clădiri, fiecare punct se măsoară de la el
 Place {} devices in a row	Plasează {} aparate în rând
-Placed	Plasat
 Placed by hand	Plasat manual
 Placed by hand; choosing a side places them anew.	Plasate manual; alegerea unei laturi le plasează din nou.
 Placed here: {}	Plasat aici: {}
@@ -2941,7 +2940,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Unele conductoare nu au lungime: plasați dispozitivele lor în amplasarea în tablou sau setați lungimea câmpului.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	O persoană la un loc, care privește într-o direcție: orbirea provocată de corpurile de iluminat este evaluată acolo și nu mai este evaluată la locuri presupuse
 Sort	Sortare
-Sort by designation	Sortare după denumire
 Sort order	Ordine de sortare
 Sort pages by designation	Sortează paginile după denumire
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sortează paginile în cadrul secțiunilor lor după denumire: nivelurile arborelui paginilor și ordinea tipurilor de document (gestionarea structurii)
