@@ -101,3 +101,18 @@ fn removing_a_language_takes_its_translations_and_marks_and_leaves_the_others() 
     assert_eq!(prj.languages.dictionary["Motor"], [("fr".to_string(), "Moteur".to_string())].into());
     assert!(prj.languages.dictionary["Valve"].is_empty(), "the source line stays");
 }
+
+/// Roadmap 4.4: the texts of a part per language are data of the part, not of the dictionary.
+#[test]
+fn the_own_texts_of_a_part_are_no_missing_words_and_stay_when_a_language_goes() {
+    let mut prj = project();
+    let before = missing_words_in(&prj, "de", None);
+    let texts = BTreeMap::from([("de".to_string(), "Schütz".to_string()), ("en".to_string(), "Contactor".to_string())]);
+    prj.parts.push(crate::parts::Part { number: "K".into(), description: "Contactor".into(), descriptions: texts.clone(), notes: texts.clone(), ..Default::default() });
+    prj.devices.entry("-M1".into()).or_default().parts = vec![crate::parts::PartRef { number: "K".into(), ..Default::default() }];
+    assert_eq!(missing_words_in(&prj, "de", None), before);
+    set(&mut prj, "Motor", "de", "Antrieb");
+    assert_eq!(remove_language(&mut prj, "de"), 1);
+    assert_eq!((&prj.parts[0].descriptions, &prj.parts[0].notes), (&texts, &texts));
+    assert_eq!(crate::translation::translated(&prj, "de").parts[0].description, "Schütz");
+}
