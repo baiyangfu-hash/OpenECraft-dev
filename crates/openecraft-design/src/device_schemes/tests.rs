@@ -149,3 +149,12 @@ fn the_check_names_a_tag_with_an_aspect_that_does_not_identify() {
     assert_eq!(found.len(), 2);
     assert!(found[0].contains("=A1+CAB1-X1") && found[0].contains("=A1-X1"), "{found:?}");
 }
+
+#[test]
+fn a_connection_point_typed_with_its_device_finds_it_by_the_scheme() {
+    let mut prj = project();
+    set(&mut prj, DeviceKind::General, describing(&[Aspect::Location])).unwrap();
+    let at = p(120.0, 40.0);
+    assert_eq!(crate::device_boxes::entered_point(&prj, 1, at, "-K1:A2"), Some(("=A1-K1".into(), "A2".into())));
+    assert_eq!(crate::device_boxes::entered_point(&prj, 1, at, "-A9:L"), Some(("=A1+CAB2-A9".into(), "L".into())));
+}
