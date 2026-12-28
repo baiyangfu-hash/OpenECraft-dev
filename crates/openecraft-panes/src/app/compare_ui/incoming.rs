@@ -44,7 +44,7 @@ pub fn check(incoming: &Project, reference: &Project, go_on: &dyn Fn() -> bool) 
     let rule = |level| match level {
         Level::Error => Severity::Error,
         Level::Warning => Severity::Warning,
-        Level::Info | Level::Off => Severity::Info,
+        Level::Info => Severity::Info,
     };
     let items = |failed: &[openecraft_core::rules::Item]| failed.iter().map(|i| i.label.as_str()).collect::<Vec<_>>().join(", ");
     Some(Report {
