@@ -1,0 +1,192 @@
+use super::*;
+use crate::session::folding::{gated, manifest, names, rarely, rename_page, taken_in, threads, Gated};
+use openecraft_core::engine::{Origin, PropRef, Value};
+use openecraft_core::fsys::FileSystem;
+use std::time::{Duration, Instant};
+
+const PATIENCE: Duration = Duration::from_secs(30);
+
+fn page_file(s: &Session, page: usize) -> PathBuf {
+    manifest().parent().unwrap().join(format!("pages/{}.json", s.prj.pages[page].id))
+}
+
+/// Another program renames the page `page` in the files.
+fn rename_theirs(gated: &Gated, s: &Session, page: usize) {
+    let path = page_file(s, page);
+    let old = String::from_utf8(gated.fs.read(&path).unwrap()).unwrap();
+    let new = old.replace(&format!("\"{}\"", s.prj.pages[page].name), "\"Theirs\"");
+    assert_ne!(old, new);
+    gated.fs.write(&path, new.as_bytes()).unwrap();
+}
+
+fn on_disk(gated: &Gated) -> Project {
+    let fs: Fs = gated.fs.clone();
+    ProjectFolderStore::open_in(&fs, &manifest()).unwrap().load().unwrap().project
+}
+
+/// A Save that found the first page changed by another program, which was edited here too: its read has yet to start.
+fn found() -> (Arc<Gated>, Session) {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    rename_theirs(&gated, &s, 0);
+    s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+    assert!(s.save_beside());
+    s.wait_folded();
+    s.commit(true);
+    assert!(s.foreign.is_some() && s.is_saving() && !s.save_unmade(), "the Save waits for the files");
+    (gated, s)
+}
+
+/// Frames of the editor until the Save is over.
+fn until_saved(s: &mut Session) {
+    let start = Instant::now();
+    while s.is_saving() && !s.save_unmade() {
+        assert!(start.elapsed() < PATIENCE, "waited in vain");
+        s.commit(true);
+        s.serve_clients(true);
+        std::thread::sleep(Duration::from_millis(1));
+    }
+}
+
+#[test]
+fn an_edit_made_while_the_files_of_others_are_read_is_not_lost_and_writes_over_none() {
+    let (gated, mut s) = found();
+    gated.set(|g| g.stuck = true);
+    s.serve_clients(true);
+    assert!(s.reading.is_some() && s.prj.pages[0].name != "Theirs", "the window goes on");
+    rename_page(&mut s, 1, "Meanwhile");
+    s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours since".into());
+    s.commit(true);
+    s.fold_beside();
+    assert!(s.folding.is_none(), "nothing is written while they are read");
+    assert_eq!(on_disk(&gated).pages[0].name, "Theirs");
+    gated.set(|g| g.stuck = false);
+    until_saved(&mut s);
+    assert_eq!((s.take_saved(), s.dirty(), s.replay_conflicts().len()), (Some(true), false, 0));
+    for prj in [&on_disk(&gated), &s.prj.project] {
+        assert_eq!((names(prj), prj.pages[0].description.as_str()), (["Theirs", "Meanwhile"], "Ours since"));
+    }
+    // The steps made here can be undone, theirs is none.
+    for _ in 0..3 {
+        s.undo();
+    }
+    assert_eq!((s.prj.pages[0].name.as_str(), s.prj.pages[0].description.as_str()), ("Theirs", openecraft_core::sample::demo_project().pages[0].description.as_str()));
+}
+
+/// Where both changed one value the files keep theirs, and the user decides.
+#[test]
+fn a_value_changed_here_while_the_files_are_read_is_a_conflict() {
+    let (gated, mut s) = found();
+    gated.set(|g| g.stuck = true);
+    s.serve_clients(true);
+    rename_page(&mut s, 0, "Ours");
+    s.commit(true);
+    gated.set(|g| g.stuck = false);
+    until_saved(&mut s);
+    assert_eq!((on_disk(&gated).pages[0].name.as_str(), s.prj.pages[0].name.as_str(), s.replay_conflicts().len()), ("Theirs", "Theirs", 1));
+}
+
+#[test]
+fn the_files_read_wait_for_the_end_of_an_edit() {
+    let (gated, mut s) = found();
+    s.serve_clients(true);
+    let op = TypedOp::set(&s.prj, s.prj.pages[1].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
+    s.apply_typed(vec![op]).unwrap();
+    if let Some(reading) = &s.reading {
+        reading.job.wait();
+    }
+    s.serve_clients(true);
+    assert!(s.has_open_ops() && s.foreign.is_some() && s.prj.pages[0].name != "Theirs");
+    until_saved(&mut s);
+    assert_eq!((s.take_saved(), names(&on_disk(&gated)), names(&s.prj)), (Some(true), ["Theirs", "Typed"], ["Theirs", "Typed"]));
+}
+
+/// A step in every frame: the files are read once, and in place after a few rounds.
+#[test]
+fn a_user_who_does_not_pause_gets_the_files_of_others() {
+    let (gated, mut s) = found();
+    let mut frames = 0;
+    while s.foreign.is_some() {
+        s.serve_clients(true);
+        if let Some(reading) = &s.reading {
+            reading.job.wait();
+        }
+        rename_page(&mut s, 1, &format!("Name {frames}"));
+        s.commit(true);
+        frames += 1;
+        assert!(frames < REDONE + 4, "never in place");
+    }
+    until_saved(&mut s);
+    s.fold_now();
+    assert_eq!(names(&on_disk(&gated)), ["Theirs", format!("Name {}", frames - 1).as_str()]);
+}
+
+#[test]
+fn closing_while_the_files_are_read_loses_neither_change() {
+    let (gated, mut s) = found();
+    gated.set(|g| g.stuck = true);
+    s.serve_clients(true);
+    rename_page(&mut s, 1, "At the end");
+    let opener = std::thread::spawn({
+        let gated = gated.clone();
+        move || {
+            std::thread::sleep(Duration::from_millis(50));
+            gated.set(|g| g.stuck = false);
+        }
+    });
+    drop(s);
+    opener.join().unwrap();
+    let files = on_disk(&gated);
+    assert_eq!((names(&files), files.pages[0].description.as_str()), (["Theirs", "At the end"], "Ours"));
+}
+
+#[test]
+fn files_that_cannot_be_read_end_the_save_with_the_reason_and_are_tried_again() {
+    let (gated, mut s) = found();
+    let path = page_file(&s, 0);
+    let whole = gated.fs.read(&path).unwrap();
+    gated.fs.write(&path, b"{").unwrap();
+    until_saved(&mut s);
+    assert_eq!((s.take_saved(), s.take_save_error()), (Some(false), None), "told once");
+    assert!(s.take_save_refused().is_some_and(|why| !why.is_empty()) && s.dirty());
+    assert_eq!(gated.fs.read(&path).unwrap(), b"{", "not written over");
+    gated.fs.write(&path, &whole).unwrap();
+    assert!(s.save_beside());
+    until_saved(&mut s);
+    assert_eq!((s.take_saved(), on_disk(&gated).pages[0].description.as_str(), s.prj.pages[0].name.as_str()), (Some(true), "Ours", "Theirs"));
+}
+
+/// Another program has the turn of the folder: the fold after the read waits for it, the window does not.
+#[test]
+fn the_window_does_not_wait_for_the_lock_after_the_files_of_others_were_read() {
+    let dir = std::env::temp_dir().join(format!("openecraft-session-read-turn-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let manifest = dir.join("plant.oecproj");
+    ProjectFolderStore::create(&manifest, &openecraft_core::sample::demo_project()).unwrap();
+    let load = || ProjectFolderStore::open(&manifest).unwrap().load().unwrap().project;
+    let mut s = Session::new(Project::default(), None);
+    s.replace(load(), Some(manifest.display().to_string()), None);
+    s.set_runner(Some(threads()));
+    rarely(&mut s);
+    let page = dir.join(format!("pages/{}.json", s.prj.pages[0].id));
+    let old = std::fs::read_to_string(&page).unwrap();
+    std::fs::write(&page, old.replace(&format!("\"{}\"", s.prj.pages[0].name), "\"Theirs\"")).unwrap();
+    s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+    assert!(s.save_beside());
+    s.wait_folded();
+    s.commit(true);
+    assert!(s.foreign.is_some());
+    let held = fold::turn(&openecraft_core::fsys::Native, &dir).unwrap();
+    taken_in(&mut s);
+    assert!(s.prj.pages[0].name == "Theirs" && s.is_saving() && s.folding.is_some(), "in place, and its fold waits");
+    rename_page(&mut s, 1, "Meanwhile");
+    s.commit(true);
+    assert!(s.is_saving());
+    drop(held);
+    until_saved(&mut s);
+    assert_eq!(s.take_saved(), Some(true));
+    drop(s);
+    let files = load();
+    assert_eq!((names(&files), files.pages[0].description.as_str()), (["Theirs", "Meanwhile"], "Ours"));
+    let _ = std::fs::remove_dir_all(&dir);
+}

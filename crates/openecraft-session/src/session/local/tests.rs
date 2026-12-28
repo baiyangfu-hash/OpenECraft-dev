@@ -126,8 +126,15 @@ fn another_program_reads_the_files_after_the_fold_it_asked_for() {
 
 #[test]
 fn a_fold_another_program_asks_for_holds_the_change_to_a_file_changed_elsewhere() {
+    for beside in [false, true] {
+        fold_of_a_changed_file(beside);
+    }
+}
+
+fn fold_of_a_changed_file(beside: bool) {
     let (_dir, manifest) = project_folder("fold-foreign");
     let mut s = open_folder(&manifest);
+    s.set_runner(beside.then(crate::session::folding::threads));
     s.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Edited".into());
     let mut theirs = ProjectFolder::open(&manifest).unwrap().peek().unwrap().project;
     theirs.pages[0].description = "Theirs".into();

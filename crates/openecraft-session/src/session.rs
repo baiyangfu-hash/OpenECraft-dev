@@ -463,6 +463,8 @@ pub struct Session {
     held: std::sync::Weak<()>,
     /// A merge of git changes the files, or has changed them since they were read ([`Session::hold_for_merge`]).
     merging: Option<Merging>,
+    /// The files another program changed are being read beside the window ([`reading`]).
+    reading: Option<reading::Reading>,
     /// Conflicts with such files wait for the user ([`Session::keep_undecided`]).
     undecided: bool,
     /// When the open cache of the folder was last handed over (milliseconds of
@@ -612,7 +614,8 @@ struct Foreign {
     /// The project of the last fold that kept none: what changed since is made again on the files.
     base: Arc<Project>,
     files: usize,
-    /// git changed the files: nothing is folded into them before they are read ([`Session::take_merged`]).
+    /// git changed the files ([`Session::take_merged`]), or they are being read ([`reading`]): nothing is folded into them
+    /// before the project has them.
     unread: bool,
 }
 
@@ -957,6 +960,7 @@ impl Session {
             share: None,
             foreign: None,
             merging: None,
+            reading: None,
             undecided: false,
             cache_written: None,
             cache_due: None,
@@ -1397,6 +1401,7 @@ impl Session {
         self.stored_checked = false;
         self.fold_retry = None;
         self.unfolded_since = None;
+        self.leave_reading();
         (self.foreign, self.merging) = (None, None);
         self.replayed.clear();
         self.folded_line = 0;
@@ -4301,6 +4306,7 @@ fn first_schematic(prj: &Project) -> usize {
 }
 
 mod folding;
+mod reading;
 mod saving_as;
 mod telling;
 mod local;

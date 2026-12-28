@@ -315,7 +315,7 @@ impl Session {
         let job = runner.start("", move |_| {
             let (result, mut placed) = openecraft_i18n::with_lang(lang, || work(&mut writer));
             placed.kind = result.as_ref().err().map(|why| kind_of(why));
-            Folded { result: result.map(|_| None).map_err(Into::into), seq: None, writer, saved: false, failed: None, placed }
+            Folded { result: result.map(|_| None).map_err(Into::into), seq: None, writer, saved: false, kept: 0, failed: None, placed }
         });
         self.folding = Some(Folding::of_place(job, committed, self.history.rev, place));
         self.take_folded();
