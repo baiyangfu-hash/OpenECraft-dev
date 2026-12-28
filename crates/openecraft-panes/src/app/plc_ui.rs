@@ -19,6 +19,8 @@ use egui::{pos2, vec2, Align2, Color32, RichText, Stroke};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
+mod addressing;
+
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum Tab {
     #[default]
@@ -49,6 +51,8 @@ pub struct PlcUi {
     pub answers: Answers,
     /// The number of the rack of the station whose table is shown.
     pub rack: String,
+    /// The addressing of the station in one run.
+    addressing: addressing::Form,
     /// Start and step of the numbering of the slots of the rack table.
     pub number_start: u32,
     pub number_step: u32,
@@ -83,6 +87,8 @@ pub enum Action {
     MoveCard(Value),
     /// The station, the rack number, the first slot and the step of `number_rack`.
     NumberRack(String, String, u32, u32),
+    /// The arguments of `address_station`; with `dry_run` its answer is shown as the preview.
+    AddressStation(Value),
 }
 
 /// A choice of the racks of the station `st` for a card: its rack's ID in `rack` (0: none).
@@ -155,6 +161,8 @@ pub struct PlcOut {
     pub told: Vec<Result<String, String>>,
     /// A file to export: its name, the kind of file and the text.
     pub export: Option<(String, (&'static str, &'static str), String)>,
+    /// The export that waits for the analysis of the project as it is now: [`plc_action`] runs it then.
+    pub later: Option<Action>,
     /// A file to choose and import.
     pub open: Option<Purpose>,
 }
@@ -443,6 +451,8 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
         ui.add_space(6.0);
         plc_rack_table(session, state, sections, ui, &st, actions);
     }
+    ui.add_space(6.0);
+    addressing::show(session, &mut state.addressing, ui, &st, actions);
     ui.add_space(6.0);
     openecraft_ui::ui_kit::card(ui, |ui| {
         let modules = plc_hw::modules(&session.prj, station);
@@ -913,6 +923,10 @@ fn plc_run(session: &mut Session, plugins: &Plugins, out: &mut PlcOut, name: &st
 #[allow(clippy::too_many_lines)]
 pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a: Action, out: &mut PlcOut) {
     let count = |v: &serde_json::Value, key: &str| v[key].as_u64().unwrap_or(0);
+    if matches!(a, Action::ExportAml | Action::ExportIec) && !session.reports_ready(&[]) {
+        out.later = Some(a);
+        return;
+    }
     match a {
         Action::Auto => {
             if let Some(v) = plc_run(session, plugins, out, "configure_plc_hardware", json!({ "cables": !state.no_cables })) {
@@ -938,6 +952,7 @@ pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a
         Action::NumberRack(station, number, start, step) => {
             plc_run(session, plugins, out, "number_rack", json!({ "station": station, "number": number, "start": start, "step": step }));
         }
+        Action::AddressStation(args) => addressing::run(session, plugins, &mut state.addressing, args, out),
         Action::AddStation => {
             let name = (1..).map(|i| format!("PLC{i}")).find(|n| session.prj.plc.station(n).is_none()).unwrap();
             // The ID is taken in the same step, so that undo gives it back.

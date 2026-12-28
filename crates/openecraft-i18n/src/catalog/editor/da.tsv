@@ -1053,6 +1053,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Hver fil, som reparationen ændrer, kopieres først ved siden af projektmappen. Alle andre filer forbliver, som de er.
 Every item of the scope that meets the conditions must meet the requirement.	Hvert element i omfanget, der opfylder betingelserne, skal opfylde kravet.
 Every library item that can be judged is used.	Alle bibliotekselementer, der kan vurderes, bruges.
+Every mounting surface	Alle monteringsflader
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Hver ny værdi i kolonnen står i en overskrift over sine rækker, den første kolonne yderst; rækkerne sorteres efter dem
 Every project without a value of its own takes this one	Hvert projekt uden egen værdi tager denne
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Hver start begynder uden projekt: seneste projekter, demo- og eksempelprojekterne og selvstudiet
@@ -1640,7 +1641,6 @@ Macro boxes	Makrobokse
 Macro boxes ({})	Makrobokse ({})
 Macro saved to the library	Makro gemt i biblioteket
 Macro {} saved	Makroen {} er gemt
-Macros	Makroer
 Macros ({})	Makroer ({})
 Macro…	Makro…
 Main earthing busbar	Hovedjordskinne
@@ -2198,6 +2198,7 @@ Part of the device by position	Enhedens artikel efter position
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Kun en del af sidebetegnelsen (=A1+CAB1&EFS/3): enheder arver den ikke. Slås den fra, fjernes dens koder
 Part of the profile: generic types or parts from the parts store	Profilens artikel: generiske typer eller artikler fra artikellageret
 Part of this function	Artikel for denne funktion
+Part prices	Artikelpriser
 Part selection from the parts database	Artikelvalg fra artikeldatabasen
 Part selection – {}	Artikelvalg – {}
 Part selection…	Artikelvalg…
@@ -2869,6 +2870,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Viser en anden side af projektet i sit eget vindue, der kan flyttes til en anden skærm
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Viser en anden side af projektet til højre for siden, med egen zoom; båndet arbejder på den side, der sidst blev klikket på
 Shows all rooms of the level in the lighting view	Viser alle niveauets rum i belysningsvisningen
+Shows everything	Viser alt
 Shows it in the other view: the panel layout or the schematic	Viser den i den anden visning: tavlelayoutet eller diagrammet
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Viser 3D-visningen af tavlelayoutet i sit eget vindue, der kan flyttes til en anden skærm og maksimeres
 Shows the differences of your version to the open project; selected ones can be taken over	Viser forskellene mellem din version og det åbne projekt; de valgte kan overtages
@@ -2911,6 +2913,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Simuleringsstyring
 Simulation speed	Simuleringshastighed
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulering: klik på en trykknap eller en afbryder for at betjene den; med Skift forbliver en trykknap trykket ind
+Single items	Enkelte elementer
 Single step	Enkelttrin
 Single-line	Enstreget
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Enstregede symboler for diagrammets effektenheder, der endnu ikke har nogen, på en ny oversigtsside
@@ -3639,6 +3642,7 @@ With daylight	Med dagslys
 With everything below it	Med alt under det
 With its middle where the roof was clicked in the 3D view	Med midten, hvor der blev klikket på taget i 3D-visningen
 With the current pages; the approvals so far become void	Med de aktuelle sider; de hidtidige godkendelser bortfalder
+With the enclosure	Med kabinettet
 With values only	Kun med værdier
 Withdraw	Træk tilbage
 Without a reference point the plant is measured from its origin, north towards the rear.	Uden referencepunkt måles anlægget fra sit origo, nord bagud.
@@ -3943,6 +3947,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} er ikke beregnet til vægmontage: placer den på en skinne
 {} is set off by hand; the next click lets it go	{} er slået fra manuelt; næste klik frigiver den
 {} is set on by hand; the next click lets it go	{} er slået til manuelt; næste klik frigiver den
+{} items	{} elementer
 {} items copied	{} elementer kopieret
 {} items deleted	{} elementer slettet
 {} items selected	{} elementer markeret
