@@ -255,6 +255,8 @@ struct PageScan {
     /// (symbol index, symbol id, pin, node, fluid port, touches nothing else)
     pins: Vec<(usize, u64, usize, usize, bool, bool)>,
     connection_points: Vec<(u64, usize, usize)>,
+    /// (symbol index, symbol id, pin) where a conductor that runs through a device ([`passed`]) meets nothing.
+    passed_open: Vec<(usize, u64, usize)>,
     /// (wire id, node)
     wires: Vec<(u64, usize)>,
     /// (strip, terminal designation) -> node
@@ -284,6 +286,12 @@ fn passed(passages: &[(usize, usize)], pin: usize) -> bool {
     passages.iter().any(|(a, b)| pin == *a || pin == *b)
 }
 
+/// Whether the connection point `pin` is left free on purpose (`function.unused_pins`, the spare traveller of a two-way
+/// switch): it is not open.
+fn left_free(s: &crate::model::SymbolInst, pin: usize) -> bool {
+    s.pins.get(pin).is_some_and(|d| s.values.unused_pins().split_whitespace().any(|u| u == d))
+}
+
 impl PageScan {
     fn new(prj: &Project, page: &Page, sides: Sides, bases: &BlockBases) -> PageScan {
         if contacts::enabled(prj,page) {
@@ -296,6 +304,7 @@ impl PageScan {
         let mut degree: HashMap<usize, usize> = HashMap::new();
         let mut pins = Vec::new();
         let mut wires = Vec::new();
+        let mut passed_pins = Vec::new();
         let mut scan = PageScan::default();
         let mut ends = wire_ends(page);
         // Crossings and bridges connect the wires passing through their point.
@@ -357,6 +366,7 @@ impl PageScan {
             for (x, y) in inner_links(&def, s, sides.joins(s)) {
                 uf.union(nodes[x], nodes[y]);
             }
+            passed_pins.extend(passages.iter().flat_map(|(a, b)| [*a, *b]).map(|i| (si, s.id, i, nodes[i])));
             if def.func == Func::Terminal && !nodes.is_empty() {
                 let base = bases.get(&s.block).filter(|(tag, _)| s.block != s.id && *tag == s.tag).map(|(_, label)| label.as_str());
                 scan.terminals.push(((s.tag.clone(), crate::model::terminal_blocks::key(s, base)), nodes[0]));
@@ -374,6 +384,7 @@ impl PageScan {
                 _ => {}
             }
         }
+        scan.passed_open = passed_pins.into_iter().filter(|(.., n)| degree.get(n).copied().unwrap_or(0) <= 1).map(|(si, id, i, _)| (si, id, i)).collect();
         // Local nodes: one per group of connected points.
         let mut local: HashMap<usize, usize> = HashMap::new();
         let mut node = |uf: &mut Uf, n: usize| {
@@ -718,13 +729,12 @@ impl Netlist {
                 }
                 nl.pin_net.insert((sym_id, pin), ni);
                 let s = &page_at(*pi).symbols[si];
-                // Connection points left free on purpose (`function.unused_pins`, the
-                // spare traveller of a two-way switch) are not open.
-                let unused = s.pins.get(pin).is_some_and(|d| s.values.unused_pins().split_whitespace().any(|u| u == d));
-                if unconnected && !unused && !s.pins.get(pin).is_some_and(|d| wired_views.contains(&(s.tag.as_str(), d.as_str()))) {
+                if unconnected && !left_free(s, pin) && !s.pins.get(pin).is_some_and(|d| wired_views.contains(&(s.tag.as_str(), d.as_str()))) {
                     nl.unconnected.push((*pi, sym_id, pin));
                 }
             }
+            let symbols = &page_at(*pi).symbols;
+            nl.unconnected.extend(scan.passed_open.iter().filter(|(si, _, pin)| !left_free(&symbols[*si], *pin)).map(|&(_, id, pin)| (*pi, id, pin)));
         }
         for (pi, scan, first) in &offsets {
             for v in &scan.shown {
