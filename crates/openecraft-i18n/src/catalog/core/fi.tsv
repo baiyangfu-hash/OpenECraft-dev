@@ -2675,7 +2675,6 @@ Structure identifiers	Rakennetunnukset
 Structure overview	Rakennetunnusten yleiskatsaus
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Vuoden 2009 painoksen alaluokat: -KF1 rele, -QA1 kontaktori, -SF1 painike
 Subgroup	Alaryhmä
-Subnet mask	Aliverkon peite
 Subproject {} is already out	Aliprojekti {} on jo irrotettu
 Subproject {} is being edited outside (since {})	Aliprojektia {} muokataan ulkoisesti ({} alkaen)
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Aliprojekti {} on otettu ulos ristiriitaisen asiakasnumeron tunnuksilla: lisää se ensin takaisin ja ratkaise sitten ristiriita
@@ -3422,7 +3421,7 @@ coding key	koodausavain
 contains	sisältää
 cooling unit {} W	jäähdytyslaite {} W
 cut from {} to {} poles	lyhennetty {} navasta {} napaan
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (oletus), connections, terminals, cables, plugs, plc, pages, parts, inspection tai inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (oletus), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data tai objects
 direct (no ducts)	suora (ei kouruja)
 disturbing	häiritsevä
 does not contain	ei sisällä
@@ -3682,6 +3681,7 @@ yellow	keltainen
 {} is no protective device of a final circuit in the schematic	{} ei ole piirikaavion ryhmäpiirin suojalaite
 {} is no socket outlet, switch, light or heating element	{} ei ole pistorasia, kytkin, valaisin eikä lämmityselementti
 {} is no socket outlet, switch, light or heating element of circuit {}	{} ei ole pistorasia, kytkin, valaisin eikä lämmityselementti piirissä {}
+{} is no structure: enter it as =A1+CAB1	{} ei ole rakenne: anna se muodossa =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} ei ole kelvollinen tyypin {} kirjastokohde: sitä ei otettu käyttöön
 {} is no valid name: letters, digits and _, not starting with a digit	{} ei ole kelvollinen nimi: kirjaimet, numerot ja _, ei saa alkaa numerolla
 {} is not a PNG, JPEG or SVG image	{} ei ole PNG-, JPEG- tai SVG-kuva
@@ -3940,6 +3940,7 @@ yellow	keltainen
 {}: not placed in the panel layout	{}: ei sijoitettu kaappiasennukseen
 {}: only a single-line or overview symbol can be a further placement	{}: vain yksinapainen symboli tai yleiskatsaussymboli voi olla lisäsijoitus
 {}: only terminals on schematic pages have levels ({})	{}: vain kaaviosivujen riviliittimillä on kerroksia ({})
+{}: open the project and save it before the folder is reorganised	{}: avaa projekti ja tallenna se ennen kansion uudelleenjärjestämistä
 {}: operations per year needed for the B10d of {}	{}: tarvitaan kytkentäkerrat vuodessa kohteen {} B10d-arvoa varten
 {}: part {} is not in the project parts	{}: osa {} ei ole projektin osissa
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: osa {} ei ole projektin osissa (Osien hallinta › synkronoi)

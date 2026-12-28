@@ -90,7 +90,6 @@ A format that gives true for the objects listed; empty: all of them	Format, któ
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Rama za drzwiami, która wychyla się na zawiasach: kliknij szafę w widoku 3D (albo pokazaną powierzchnię), aby ją wstawić, a potem przeciągnij uchwyty, aby ją przesunąć
 A further view of the model beside the others, at the same scale	Kolejny widok modelu obok pozostałych, w tej samej skali
 A grid size the page keeps as its own; (your grid size): the page uses yours	Rozmiar siatki, który strona zachowuje jako własny; (Twój rozmiar siatki): strona używa Twojego
-A heading cannot contain {}: {}	Nagłówek nie może zawierać {}: {}
 A large text across every page, e.g. DRAFT while a revision is being prepared; texts take placeholders, empty: no stamp.	Duży tekst na każdej stronie, np. PROJEKT, gdy przygotowywana jest rewizja; teksty przyjmują symbole zastępcze, pusty: brak stempla.
 A level on top of the highest one	Kondygnacja nad najwyższą
 A local file opens locally, a server project is opened on the project server again	Plik lokalny otwiera się lokalnie, projekt z serwera jest ponownie otwierany na serwerze projektów
@@ -631,6 +630,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Schemat porównania {}
 Compartments: {}	Przedziały: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Pełne oznaczenie: {}\nBrakujące tu aspekty są przejmowane ze strony (=funkcja +miejsce montażu) lub z ramki struktury, w której leży symbol.
+Completed planning data ({})	Zakończone dane planowania ({})
 Concrete base	Podstawa betonowa
 Condition (OPTION=value & …)	Warunek (OPTION=wartość & …)
 Conductive frame	Rama przewodząca
@@ -2040,6 +2040,7 @@ Only rows that pass all filters are shown	Wyświetlane są tylko wiersze spełni
 Only the largest body	Tylko największa bryła
 Only when filled	Tylko gdy wypełnione
 Only while the messages are of an earlier state and the project as it is now is analysed	Tylko dopóki komunikaty pochodzą z wcześniejszego stanu, a projekt w obecnej postaci jest przeanalizowany
+Only within the structure	Tylko w obrębie struktury
 Open a specific project	Otwórz określony projekt
 Open and save shared projects, lock pages	Otwieraj i zapisuj projekty współdzielone, blokuj strony
 Open archive…	Otwórz archiwum…
@@ -2290,6 +2291,7 @@ Placing symbols	Umieszczanie symboli
 Placing {}	Umieszczanie {}
 Placing {} devices in a row	Umieszczanie {} urządzeń w rzędzie
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planuj urządzenia na schemacie jednokreskowym, generuj schemat elektryczny i utrzymuj ich synchronizację
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Planowane urządzenia uszczegółowione do urządzenia, które ma ich wartości, oraz kontenery i segmenty, w których nie ma nic innego. Urządzenia pozostają; planowana moc i napięcie również zostają usunięte.
 Plant layout	Plan instalacji
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Plan instalacji, sieć tras, planowanie kabli obiektowych, połączenia wyrównawcze i akcesoria kablowe
 Plant segments with planned devices before the schematic	Segmenty instalacji z zaplanowanymi urządzeniami przed schematem
@@ -3027,6 +3029,7 @@ Subproject {} inserted: {} pages replaced by {}	Wstawiono podprojekt {}: {} stro
 Subprojects	Podprojekty
 Subsystem {}	Podsystem {}
 Subtotals	Sumy częściowe
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Na przykład =A1+CAB1 lub =A*, wraz z niższymi poziomami. Części, tłumaczenia, układy właściwości i kody stron nie mają miejsca w strukturze i wtedy pozostają.
 Suggested texts	Proponowane teksty
 Sum of the prices	Suma cen
 Sums the column in a row below the last row of the report	Sumuje kolumnę w wierszu pod ostatnim wierszem raportu
@@ -3345,7 +3348,6 @@ The room or luminaire picked in the lighting view: use, required illuminance, wo
 The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Pomieszczenia poziomu z ich oprawami i obliczonym natężeniem oświetlenia w postaci mapy; oprawy na suficie są tu przesuwane
 The rooms of the level side by side; click the level again for all of the plant	Pomieszczenia kondygnacji obok siebie; kliknij kondygnację ponownie, aby zobaczyć całą instalację
 The rooms with the illuminance and uniformity asked for and reached; a click shows the room	Pomieszczenia z wymaganym i osiągniętym natężeniem oświetlenia i równomiernością; kliknięcie pokazuje pomieszczenie
-The scheme needs a column	Schemat wymaga kolumny
 The second fault is checked at the line-to-earth voltage	Podwójne zwarcie jest sprawdzane przy napięciu przewód–ziemia
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Wybrane urządzenie jest wyróżnione na wszystkich stronach: cewka ze wszystkimi stykami, pozostałe funkcje urządzenia
 The selected devices side by side on the selected rail, from its left end	Zaznaczone urządzenia obok siebie na zaznaczonej szynie, od jej lewego końca

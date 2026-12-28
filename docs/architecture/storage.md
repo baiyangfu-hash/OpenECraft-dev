@@ -914,9 +914,19 @@ undoable command that lists first. There is no index of links yet, so any text o
 ID of an item counts as a reference, followed from item to item; an item mentioned by chance stays. It judges the kinds
 whose use the project records (`JUDGED`); items used by hand (`BY_HAND`: page templates, 3D macros, scripts, report and
 view definitions, report forms, import schemes, export profiles) and those in place of a built-in one stay and are named.
-What a revision shows stays and is listed, and the items of the other standards are not touched. Not built yet: the
-filter by structure and the planning data of compress, synchronising (3.4), the
-journal fold and the history entry (3.26); the editor's window offers all five.
+What a revision shows stays and is listed, and the items of the other standards are not touched. The editor's
+window offers all five.
+`compress_project` takes a filter by structure and the planning data (#2271). With `within` (`=A1+CAB1`, `=A*`; the
+patterns of work areas) only what has a place within the structure is removed: identifiers, planning data and the unknown
+property rows of pages, symbols, devices and cables. What has none (parts, dictionary, arrangements, page codes, the
+project's own rows) stays, since a filter must not change what it leaves out. `planning` (default false, as the planned
+power and voltage are nowhere else) removes what `planning::completed` finds: planned devices refined into a device that
+exists, with no planned value still to be transferred, and containers and segments whose whole content is completed.
+Synchronising from a master or another project is `sync_library` and `publish_library` for the library items (3.8, 3.13);
+the other settings are taken over with a settings file (`export_settings`, `import_settings`), not compared. The journal is folded before a folder is reorganised by the editor and by the program that
+hosts it; `reorganize_project` refuses a folder whose journal still holds changes. Not built yet: unplaced functions and
+connections in compress ([F01.7](../roadmap/phase-4-parity/01-project.md#f01-7)), and the maintenance entry of a
+reorganisation in the history, whose lines are operations only.
 Collected files (#1799): a plain file put into `documents/` would be in no archive or copy, and a save may remove it. So
 the project holds them, `Project::collected_files` (`openecraft_core::collected_files`), written to `documents/` by
 their hash like every embedded document, and a link names one: `document:<name>`, read through that list, also where
@@ -970,10 +980,11 @@ The other ways to write a project:
   (`<file>.unsaved-copy-<n>`) until it is on the disk. A crash then can leave the project file damaged; the message of an
   open that fails names the copy. In a folder that lets the user make no file, it is written in place without a copy.
   A save compares the hash of the file with the one it had when this program read or last wrote it (`seen_file`, kept
-  between runs of the editor), again just before the new content takes its place. A file another program changed is not
+  between runs of the editor), again before every try of the rename, which another program that holds the file can refuse
+  for a moment, and before a write in place, once the lock is held. A file another program changed is not
   written over: the editor asks, the command line and the MCP server end with `changed_elsewhere`. Overwriting on purpose
-  keeps the other content as `<file>.replaced-<n>` first. A change in the instant between the last look and the rename
-  is not noticed.
+  keeps the other content as `<file>.replaced-<n>` first and looks again: a version written meanwhile is kept in place of
+  that one. A change in the instant between the last look and the rename is not noticed.
 - **One program at a time writes a project folder:** a commit, a save, a new project ID, a repair, `fmt`, the end of a git
   merge and the finish of a stopped step hold the lock `.save/turn` of the operating system (`fold::turn`) from their
   look at the files to the last rename. Others wait up to 10 s, then end with `locked`; the lock goes with a program
@@ -1579,7 +1590,10 @@ it runs at once on the calling thread; the command line and the servers do not u
   project. It has a manifest at once: another program may open it before the session moves. What every program changes that
   writes or opens a folder (the manifest, the index, the hashes, the list of the journal) is looked at when the job ends
   and at the move; after a change the files are read before the next fold. Where the editor asked whether the project there
-  may be replaced, the job looks at it once more before it writes (`LastLook`): one changed since stays as it is.
+  may be replaced, the save looks at it once more (`LastLook`): one changed since stays as it is. A folder is looked at
+  once the save has its turn (`.save/turn`) and before it changes anything (`ProjectFolder::save_over_if`), a file or
+  split project before its new content is written beside it. A save on the thread of the window, where no job can save,
+  takes the same look.
 - **Save as a file,** and Save of a project in one (`Session::save_file_beside`, `Kind::File`): the front end gives the
   function that writes it (backup, check for a newer format, a file beside it renamed over; a split project only its
   changed files), the job runs it. The record of the counter is kept before the file is written. The edits made meanwhile

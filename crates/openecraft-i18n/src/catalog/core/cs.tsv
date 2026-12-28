@@ -2189,7 +2189,6 @@ Structure identifiers	Identifikátory struktury
 Structure overview	Přehled struktury
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Podtřídy vydání z roku 2009: -KF1 relé, -QA1 stykač, -SF1 tlačítko
 Subgroup	Podskupina
-Subnet mask	Maska podsítě
 Subproject {} is already out	Podprojekt {} je již vyčleněn
 Subproject {} is being edited outside (since {})	Podprojekt {} se upravuje externě (od {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Dílčí projekt {} je vyjmut s ID kolidujícího čísla klienta: nejprve jej vložte, pak vyřešte kolizi
@@ -2748,7 +2747,7 @@ coding key	kódovací klíč
 contains	obsahuje
 cooling unit {} W	chladicí jednotka {} W
 cut from {} to {} poles	zkráceno z {} na {} pólů
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (výchozí), connections, terminals, cables, plugs, plc, pages, parts, inspection nebo inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (výchozí), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data nebo objects
 direct (no ducts)	přímo (bez kanálů)
 disturbing	rušivé
 does not contain	neobsahuje
@@ -2919,6 +2918,7 @@ yellow	žlutá
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} už neexistuje, jiný program jej přejmenoval, přesunul nebo odstranil: nic nebylo zapsáno
 {} is no luminaire for the ceiling	{} není stropní svítidlo
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} není název vstupu: malá písmena, číslice a _, ne slovo jazyka formátů
+{} is no structure: enter it as =A1+CAB1	{} není struktura: zadejte ji jako =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} není platná položka knihovny druhu {}: nebyla použita
 {} is no valid name: letters, digits and _, not starting with a digit	{} není platný název: písmena, číslice a _, nesmí začínat číslicí
 {} is not a busbar machine	{} není stroj na zpracování přípojnic
@@ -3090,6 +3090,7 @@ yellow	žlutá
 {}: not placed in the panel layout	{}: není umístěno v rozvržení rozváděče
 {}: only a single-line or overview symbol can be a further placement	{}: dalším umístěním může být jen jednopólový nebo přehledový symbol
 {}: only terminals on schematic pages have levels ({})	{}: patra mají jen svorky na stránkách schématu ({})
+{}: open the project and save it before the folder is reorganised	{}: před reorganizací složky projekt otevřete a uložte
 {}: operations per year needed for the B10d of {}	{}: pro B10d {} je potřeba počet operací za rok
 {}: part {} is not in the project parts	{}: artikl {} není mezi artikly projektu
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: artikl {} není mezi artikly projektu (Správa artiklů › synchronizovat)

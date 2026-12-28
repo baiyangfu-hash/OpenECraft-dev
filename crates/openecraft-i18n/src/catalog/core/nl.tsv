@@ -2192,7 +2192,6 @@ Structure identifiers	Structuuraanduidingen
 Structure overview	Structuuroverzicht
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Subklassen van de uitgave van 2009: -KF1 relais, -QA1 magneetschakelaar, -SF1 drukknop
 Subgroup	Subgroep
-Subnet mask	Subnetmasker
 Subproject {} is already out	Deelproject {} is al afgesplitst
 Subproject {} is being edited outside (since {})	Deelproject {} wordt extern bewerkt (sinds {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Deelproject {} is uitgenomen met ID's van het conflicterende clientnummer: voeg het eerst weer in en los dan het conflict op
@@ -2754,7 +2753,7 @@ coding key	codeernok
 contains	bevat
 cooling unit {} W	koelaggregaat {} W
 cut from {} to {} poles	ingekort van {} naar {} polen
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (standaard), connections, terminals, cables, plugs, plc, pages, parts, inspection of inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (standaard), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data of objects
 direct (no ducts)	direct (geen goten)
 disturbing	storend
 does not contain	bevat niet
@@ -2926,6 +2925,7 @@ yellow	geel
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} is er niet meer, een ander programma heeft het hernoemd, verplaatst of verwijderd: er is niets geschreven
 {} is no luminaire for the ceiling	{} is geen armatuur voor het plafond
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} is geen naam van een invoer: kleine letters, cijfers en _, geen woord van de opmaaktaal
+{} is no structure: enter it as =A1+CAB1	{} is geen structuur: voer deze in als =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} is geen geldig bibliotheekitem van de soort {}: het is niet toegepast
 {} is no valid name: letters, digits and _, not starting with a digit	{} is geen geldige naam: letters, cijfers en _, niet beginnend met een cijfer
 {} is not a busbar machine	{} is geen railbewerkingsmachine
@@ -3097,6 +3097,7 @@ yellow	geel
 {}: not placed in the panel layout	{}: niet in de kastlay-out geplaatst
 {}: only a single-line or overview symbol can be a further placement	{}: alleen een eenlijnig symbool of een overzichtssymbool kan een extra plaatsing zijn
 {}: only terminals on schematic pages have levels ({})	{}: alleen klemmen op schemapagina's hebben etages ({})
+{}: open the project and save it before the folder is reorganised	{}: open het project en sla het op voordat de map wordt gereorganiseerd
 {}: operations per year needed for the B10d of {}	{}: schakelcycli per jaar nodig voor de B10d van {}
 {}: part {} is not in the project parts	{}: artikel {} staat niet in de projectartikelen
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: artikel {} staat niet in de projectartikelen (Artikelbeheer › synchroniseren)

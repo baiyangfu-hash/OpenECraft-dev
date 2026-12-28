@@ -459,6 +459,13 @@ contour est fraisé avec l'outil le plus épais qui le suit en entier. Là où c
 quelque chose dans un angle aigu ou un endroit étroit, le plan dit combien ; une découpe dont
 aucun outil ne fait le tour est laissée au travail manuel.
 
+Un perçage sans foret ou poinçon de sa taille est fraisé ou grignoté, ou laissé au travail
+manuel. *Perçages sans outil de leur taille* dans la stratégie prend à la place l'outil plus
+petit ou plus grand suivant (`machining_strategy next_tool=bigger next_limit=0.3`), mais pas pour
+l'avant-trou d'un filetage ni pour les découpes. Les *Exceptions* d'une machine disent quel foret
+ou poinçon rond fait un diamètre (`set_cnc_machine exceptions="4.1 T4"`), un avant-trou aussi. Le
+plan nomme chaque perçage fait avec une autre taille (`other_size`).
+
 Les découpes tournées et celles aux angles arrondis sont fraisées le long de leur contour,
 avec l'outil le plus épais qui entre dans les angles ; une poinçonneuse les grignote avec un
 poinçon rond ou prend le poinçon rectangulaire de la taille. Si chaque outil est trop épais
@@ -1969,8 +1976,8 @@ par le routage automatique ; ce qui est posé à la main passe avant, et les aut
 parcours font de la place. Cela vaut pour les fils, les câbles, les flexibles
 pneumatiques et les tuyaux hydrauliques, dans les armoires et dans les salles. *Espace de
 montage › Cheminement › Router à la main* pose les points de passage l'un après l'autre,
-dans la vue de face et dans la vue 3D : sélectionnez le fil, câble ou tube (ou cliquez
-d'abord dessus), puis cliquez sur les surfaces où il passe. Le parcours est posé à partir de
+dans la vue de face et dans la vue 3D : sélectionnez d'abord le fil, câble ou
+tube, puis cliquez sur les surfaces où il passe. Le parcours est posé à partir de
 l'appareil dont le chemin jusqu'au premier point est le plus court, par les points dans leur
 ordre, puis jusqu'à l'autre appareil ; la ligne en bas de la vue nomme les deux (*Départ*,
 *arrivée*), et les points sont numérotés à partir de cet appareil. Entre les points et à partir
@@ -2014,9 +2021,13 @@ extrémités de ce tronçon. *Router automatiquement* les retire tous.
   automatiquement* supprime les points de passage et ce que suit le parcours.
 
 **Suivre un autre parcours.** *Espace de montage › Cheminement › Suivre un parcours*
-(aussi dans le menu contextuel) pose le fil, câble ou tube sélectionné à côté de celui
-sur lequel on clique : il le rejoint, passe à côté de lui sur la voie libre la plus
-proche et le quitte près de sa propre fin. Quand l'autre est posé autrement, il
+(aussi dans le menu contextuel et comme bouton de la vue 3D) pose le fil, câble ou tube
+sélectionné à côté d'un autre : cliquez sur celui qu'il doit suivre, puis, sur celui-ci, à l'endroit
+où il le rejoint et à l'endroit où il le quitte. D'autres clics le font continuer à côté d'un
+suivant. Ctrl+clic fait suivre un parcours de plus, Retour arrière annule le dernier clic, Entrée ou
+Échap termine l'outil. Le parcours passe à côté de l'autre sur la voie libre la plus proche. Après
+l'endroit où il le quitte, le routage automatique pose la suite ; sans cet endroit, il reste à côté
+de lui jusque près de sa propre fin. Quand l'autre est posé autrement, il
 l'accompagne. Un parcours peut en suivre un qui en suit lui-même un autre, mais pas en
 cercle. Quand le parcours suivi est supprimé,
 le premier de ceux qui le suivaient reprend ses points de passage et les autres suivent
@@ -2074,7 +2085,7 @@ ensuite ; *Automatique* l'annule. Une goulotte où passe un tel parcours est tou
 remplie depuis son fond. Chaque couche commence une rangée à elle tant que la
 goulotte est assez profonde pour toutes ; dans une goulotte plus remplie, seul l'ordre reste. La couche
 vaut dans toutes les goulottes que prend le parcours et reste quand il est posé autrement.
-Les parcours avec des points de passage se trouvent là où sont ceux-ci et n'ont pas de couche.
+Un parcours posé à la main se trouve là où le mènent ses points de passage ou le parcours qu'il suit ; sa couche vaut là où le routage automatique le pose : avant le premier point, après le dernier et à partir de l'endroit où il quitte le parcours suivi. Un parcours mené sur toute sa longueur n'a pas de couche.
 Commande : `stack_route` avec `place` (`bottom`, `top`, `under` ou `over` avec `other`, `automatic`).
 
 **Encastré dans les salles.** Chaque câble, fil et tube est posé dans les salles *en

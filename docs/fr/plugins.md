@@ -1085,6 +1085,9 @@ extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `term
 `end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`. `reassign_cores` place les liaisons d'un câble sur
 des conducteurs de leur type, couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun
 ne convient.
+`run_on_cables` (`step`, `cables`, `dry_run`) effectue l'une d'elles sur plusieurs câbles en une étape d'annulation :
+`reassign`, `reassign_all`, `collect`, `spare_terminals` ou `free_terminals` ; `cables` répond pour chacun et `skipped`
+nomme ceux laissés de côté avec la raison (`reason`).
 `insert_cable_part` (`page`, `points`, `part`, `cable`) crée un nouveau câble d'un article avec sa ligne de définition :
 `cores` liste les liaisons avec leur conducteur, `not_fitting` celles sans, `free` les conducteurs restants.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) met un conducteur libre, le premier ou celui nommé, sur
@@ -1184,6 +1187,8 @@ Avec la propriété de projet `project.plc_manual_addresses`, les points sont pl
 Les plages d'adresses (`areas` d'un module dans `get_plc_hardware`, sous la forme `I0:16` : entrées ou sorties, octet de début, taille en bits) sont dérivées des octets de début et de la description d'une carte. `set_plc_card` prend `areas` pour les enregistrer, ce qui fixe aussi les octets de début ; un nouvel octet de début déplace avec lui les plages enregistrées, et un texte vide revient aux plages dérivées. `plc_hardware` signale deux cartes d'un même espace d'adressage dont les plages partagent un bit. `terminal_strips_and_plc` signale une adresse symbolique utilisée par plus d'un point d'un espace d'adressage, sans tenir compte de la casse.
 
 Un variateur, un îlot de distributeurs ou un convertisseur sur un bus qui n'est pas une station a ses propres ports de bus (`bus_ports` dans `get_plc_hardware` : appareil, port, type, système de bus, adresse). `set_bus_port` en crée ou en modifie un, `remove_bus_port` le supprime avec ses liaisons. `connect_ports` et `disconnect_port` prennent un port sous la forme `station:port` ou `device:port` ; un port sans système de bus rejoint celui de sa liaison. `plc_hardware` contrôle ces appareils comme des stations : une adresse utilisée deux fois, un appareil non relié, un port d'un autre type de bus. Les fichiers AutomationML ne contiennent que des stations.
+
+`list_bus_kinds` liste les types de systèmes de bus (F10.3) avec leur clé, leur nom, si leurs appareils ont une adresse IP (`ip`), si un port reçoit les deux câbles d'une ligne (`line`) et les ports habituels d'un appareil. `set_station` et `set_bus_port` prennent aussi les données du réseau : `subnet_mask`, `interface` (les ports d'une même interface partagent une adresse), `logical_network` et `master` ; `get_plc_hardware` donne celles qui sont définies. `plc_hardware` signale un masque de sous-réseau qui n'en est pas un et deux maîtres d'un même réseau logique.
 
 La conversion du schéma de station comprend les voies numériques des modules complets et leurs représentations liées. Elle conserve chaque décalage d'adresse configuré et chaque nom de signal. Un texte d'adresse personnalisé qui n'est pas une adresse numérique prise en charge reste inchangé.
 

@@ -218,6 +218,10 @@ a free core that fits by the rules above; the connections the cable has stay on 
 that no free core fits stays a single wire and is named. It is one undo step, and one connection is taken
 off again by choosing *No connection* at its core.
 
+**All cables shown** above the list does one of these steps on every cable of the list, as the filter and the view
+show it: reassign the cores, collect connections or connect free cores to terminals. It is one undo step. A cable the
+step cannot be done on is left out and named with the reason.
+
 **Connect free cores to spare terminals** in the same menu is for a cable between two terminal strips
 of which not every core is drawn. Each free core gets a new spare terminal at the end of both strips,
 numbered on from the highest number, and is connected between them; a protective core gets protective

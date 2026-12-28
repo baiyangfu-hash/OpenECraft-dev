@@ -1082,6 +1082,9 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
 indica en `not_fitting` aquellas para las que no sirve ninguno.
+`run_on_cables` (`step`, `cables`, `dry_run`) realiza uno de ellos en varios cables en un paso de deshacer: `reassign`,
+`reassign_all`, `collect`, `spare_terminals` o `free_terminals`; `cables` responde por cada uno y `skipped` indica los
+omitidos con el motivo (`reason`).
 `insert_cable_part` (`page`, `points`, `part`, `cable`) crea un cable nuevo de un artículo con su línea de definición:
 `cores` lista las conexiones con su conductor, `not_fitting` las que no tienen, `free` los conductores restantes.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) pone un conductor libre, el primero o el indicado, en la
@@ -1179,6 +1182,8 @@ Con la propiedad de proyecto `project.plc_manual_addresses`, los puntos se coloc
 Las áreas de direcciones (`areas` de un módulo en `get_plc_hardware`, como `I0:16`: entradas o salidas, byte inicial, tamaño en bits) se derivan de los bytes iniciales y de la descripción de una tarjeta. `set_plc_card` toma `areas` para guardarlas, lo que también fija los bytes iniciales; un nuevo byte inicial desplaza consigo las áreas guardadas, y un texto vacío vuelve a las derivadas. `plc_hardware` informa de dos tarjetas de un mismo espacio de direcciones cuyas áreas comparten un bit. `terminal_strips_and_plc` informa de una dirección simbólica usada por más de un punto de un espacio de direcciones, sin distinguir mayúsculas y minúsculas.
 
 Un accionamiento, una isla de válvulas o un convertidor en un bus que no es una estación tiene puertos de bus propios (`bus_ports` en `get_plc_hardware`: dispositivo, puerto, tipo, sistema de bus, dirección). `set_bus_port` crea o modifica uno, `remove_bus_port` lo elimina con sus conexiones. `connect_ports` y `disconnect_port` toman un puerto como `station:port` o `device:port`; un puerto sin sistema de bus se une al de su conexión. `plc_hardware` comprueba estos dispositivos como estaciones: una dirección usada dos veces, un dispositivo sin conectar, un puerto de otro tipo de bus. Los archivos AutomationML solo contienen estaciones.
+
+`list_bus_kinds` lista los tipos de sistemas de bus (F10.3) con su clave, su nombre, si sus dispositivos tienen dirección IP (`ip`), si un puerto admite los dos cables de una línea (`line`) y los puertos habituales de un dispositivo. `set_station` y `set_bus_port` también toman los datos de red: `subnet_mask`, `interface` (los puertos de una misma comparten una dirección), `logical_network` y `master`; `get_plc_hardware` da los que están definidos. `plc_hardware` notifica una máscara de subred que no lo es y dos maestros de una misma red lógica.
 
 La conversión del esquema de estación incluye los canales digitales de los módulos completos y sus representaciones vinculadas. Conserva cada desplazamiento de dirección configurado y cada nombre de señal. El texto de dirección personalizado que no es una dirección digital admitida no cambia.
 

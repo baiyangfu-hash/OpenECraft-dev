@@ -90,7 +90,6 @@ A format that gives true for the objects listed; empty: all of them	Un format ca
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Cadru în spatele ușii care se rabatează pe balamale: faceți clic pe dulap în vederea 3D (sau pe fața afișată) pentru a-l monta, apoi glisați mânerele pentru a-l muta
 A further view of the model beside the others, at the same scale	O altă vedere a modelului lângă celelalte, la aceeași scară
 A grid size the page keeps as its own; (your grid size): the page uses yours	O dimensiune a grilei pe care pagina o păstrează ca proprie; (dimensiunea grilei dumneavoastră): pagina o folosește pe a dumneavoastră
-A heading cannot contain {}: {}	Un titlu nu poate conține {}: {}
 A large text across every page, e.g. DRAFT while a revision is being prepared; texts take placeholders, empty: no stamp.	Un text mare peste fiecare pagină, de ex. CIORNĂ cât timp se pregătește o revizie; textele acceptă substituenți, gol: fără ștampilă.
 A level on top of the highest one	Un nivel deasupra celui mai înalt
 A local file opens locally, a server project is opened on the project server again	Un fișier local se deschide local, un proiect de pe server este redeschis pe serverul de proiecte
@@ -631,6 +630,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Schema de comparare {}
 Compartments: {}	Compartimente: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Identificator complet: {}\nAspectele care lipsesc aici se preiau de la pagină (=funcție +loc de montare) sau de la caseta de structură în care se află simbolul.
+Completed planning data ({})	Date de planificare finalizate ({})
 Concrete base	Bază din beton
 Condition (OPTION=value & …)	Condiție (OPTION=valoare & …)
 Conductive frame	Cadru conductor
@@ -2039,6 +2039,7 @@ Only rows that pass all filters are shown	Se afișează doar rândurile care tre
 Only the largest body	Doar cel mai mare corp
 Only when filled	Doar dacă este completat
 Only while the messages are of an earlier state and the project as it is now is analysed	Doar cât timp mesajele sunt dintr-o stare anterioară și proiectul așa cum este acum este analizat
+Only within the structure	Numai în cadrul structurii
 Open a specific project	Deschide un anumit proiect
 Open and save shared projects, lock pages	Deschiderea și salvarea proiectelor partajate, blocarea paginilor
 Open archive…	Deschidere arhivă…
@@ -2289,6 +2290,7 @@ Placing symbols	Plasarea simbolurilor
 Placing {}	Se plasează {}
 Placing {} devices in a row	Se plasează {} aparate în rând
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planificați dispozitivele în schema monofilară, generați schema multifilară și mențineți-le sincronizate
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Dispozitive planificate rafinate într-un dispozitiv care are valorile lor, precum și containerele și segmentele în care nu mai este nimic altceva. Dispozitivele rămân; puterea și tensiunea planificate dispar și ele.
 Plant layout	Plan de amplasare a instalației
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Plan de amplasare a instalației, rețea de trasee, planificarea cablurilor de câmp, legătură echipotențială și accesorii de cablu
 Plant segments with planned devices before the schematic	Segmente de instalație cu dispozitive planificate înainte de schemă
@@ -3026,6 +3028,7 @@ Subproject {} inserted: {} pages replaced by {}	Subproiectul {} a fost inserat: 
 Subprojects	Subproiecte
 Subsystem {}	Subsistemul {}
 Subtotals	Subtotaluri
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	De exemplu =A1+CAB1 sau =A*, cu nivelurile inferioare. Articolele, traducerile, aranjamentele de proprietăți și codurile de pagină nu au loc în structură și atunci rămân.
 Suggested texts	Texte sugerate
 Sum of the prices	Suma prețurilor
 Sums the column in a row below the last row of the report	Însumează coloana într-un rând sub ultimul rând al raportului
@@ -3343,7 +3346,6 @@ The room or luminaire picked in the lighting view: use, required illuminance, wo
 The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Încăperile unui nivel cu corpurile lor de iluminat și iluminarea calculată sub formă de hartă; corpurile de iluminat de pe tavan se mută aici
 The rooms of the level side by side; click the level again for all of the plant	Încăperile nivelului una lângă alta; faceți din nou clic pe nivel pentru toată instalația
 The rooms with the illuminance and uniformity asked for and reached; a click shows the room	Încăperile cu iluminarea și uniformitatea cerute și atinse; un clic afișează încăperea
-The scheme needs a column	Schema are nevoie de o coloană
 The second fault is checked at the line-to-earth voltage	Al doilea defect este verificat la tensiunea fază-pământ
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Dispozitivul selectat este evidențiat pe toate paginile: o bobină cu toate contactele sale, celelalte funcții ale dispozitivului
 The selected devices side by side on the selected rail, from its left end	Dispozitivele selectate unul lângă altul pe șina selectată, de la capătul ei stâng

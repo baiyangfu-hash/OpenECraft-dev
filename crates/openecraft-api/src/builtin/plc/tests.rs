@@ -767,3 +767,24 @@ fn a_station_takes_an_address_scheme_of_the_library() {
     let mut s = with_project(prj);
     assert_eq!(address(&mut s, 21), before);
 }
+
+/// Any kind of bus system can be made; ports and stations keep their network data, and what cannot be right is named.
+#[test]
+fn a_port_has_the_network_data_of_its_bus_system() {
+    use crate::builtin::step_testing::step;
+    let mut s = with_supply_and_drives();
+    let kinds = run(&mut s, "list_bus_kinds", json!({})).unwrap();
+    assert!(kinds["kinds"].as_array().unwrap().iter().any(|k| k["key"] == "io_link" && k["ip"] == false && k["ports"] == json!(["X1"])), "{kinds}");
+    run(&mut s, "set_bus_system", json!({ "name": "IOL", "kind": "IO-Link" })).unwrap();
+    run(&mut s, "set_bus_system", json!({ "name": "PN", "kind": "profinet" })).unwrap();
+    run(&mut s, "set_station", json!({ "name": "PLC1", "network": "PN", "subnet_mask": "255.255.255.0", "logical_network": "IO system 1", "master": true })).unwrap();
+    let hw = run(&mut s, "set_station", json!({ "name": "PLC2", "network": "PN", "logical_network": "IO system 1", "master": true, "interface": "X1" })).unwrap();
+    assert_eq!((&hw["bus_systems"][0]["kind"], &hw["stations"][0]["subnet_mask"], &hw["stations"][1]["interface"]), (&json!("io_link"), &json!("255.255.255.0"), &json!("X1")));
+    assert!(hw["stations"][1].get("subnet_mask").is_none(), "only what is set");
+    let clash = |hw: &Value| hw["problems"].as_array().unwrap().iter().filter(|p| p.as_str().unwrap().contains("IO system 1")).count();
+    assert_eq!(clash(&hw), 1, "{}", hw["problems"]);
+    assert_eq!(clash(&run(&mut s, "set_station", json!({ "name": "PLC2", "master": false })).unwrap()), 0);
+    assert!(run(&mut s, "set_station", json!({ "name": "PLC1", "subnet_mask": "255.0.255.0" })).is_err());
+    let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    step(&p, &prj, "set_bus_port", json!({ "device": "-A1", "port": "X9", "network": "PN", "subnet_mask": "255.255.0.0", "master": true }), true, &[]);
+}
