@@ -561,13 +561,13 @@ fn an_item_drawn_on_two_pages_is_found_without_loading_them() {
     }
     let mut prj = demo_project();
     let id = prj.new_id();
-    for pg in &mut prj.pages[..2] {
+    for pg in prj.pages.iter_mut().take(2) {
         pg.graphics_mut().shapes_mut().push(crate::model::Shape { id, ..Default::default() });
     }
     let pages: BTreeSet<u64> = prj.pages[..2].iter().map(|pg| pg.id).collect();
     for on_disk in 0..=2 {
         let mut prj = prj.clone();
-        for pg in &mut prj.pages[..on_disk] {
+        for pg in prj.pages.iter_mut().take(on_disk) {
             let summary = pg.graphics().summary();
             pg.put_on_disk(Arc::new(Panics), "h".into(), summary);
         }
