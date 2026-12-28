@@ -1648,6 +1648,7 @@ Pins	Pin
 Pipe	Tubazione
 Piston diameter	Diametro del pistone
 Piston rod diameter	Diametro dello stelo
+Placed macros	Macro posizionate
 Placeholders and columns of the forms	Segnaposto e colonne dei moduli
 Planned	Pianificato
 Plant	Impianto
@@ -2190,7 +2191,6 @@ Structure identifiers	Identificatori di struttura
 Structure overview	Panoramica strutture
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Sottoclassi dell'edizione 2009: -KF1 relè, -QA1 contattore, -SF1 pulsante
 Subgroup	Sottogruppo
-Subnet mask	Subnet mask
 Subproject {} is already out	Il sottoprogetto {} è già estratto
 Subproject {} is being edited outside (since {})	Il sottoprogetto {} è in modifica all'esterno (dal {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Il sottoprogetto {} è estratto con ID del numero client in collisione: reinserirlo prima, poi risolvere la collisione
@@ -2751,7 +2751,7 @@ coding key	chiave di codifica
 contains	contiene
 cooling unit {} W	condizionatore {} W
 cut from {} to {} poles	accorciato da {} a {} poli
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (predefinito), connections, terminals, cables, plugs, plc, pages, parts, inspection o inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (predefinito), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data o objects
 direct (no ducts)	diretto (senza canaline)
 disturbing	fastidioso
 does not contain	non contiene
@@ -2923,6 +2923,7 @@ yellow	giallo
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} non c'è più, un altro programma l'ha rinominato, spostato o rimosso: non è stato scritto nulla
 {} is no luminaire for the ceiling	{} non è un apparecchio di illuminazione per soffitto
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} non è un nome di ingresso: lettere minuscole, cifre e _, non una parola del linguaggio di formato
+{} is no structure: enter it as =A1+CAB1	{} non è una struttura: inserirla come =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} non è un elemento di libreria valido del tipo {}: non è stato applicato
 {} is no valid name: letters, digits and _, not starting with a digit	{} non è un nome valido: lettere, cifre e _, senza iniziare con una cifra
 {} is not a busbar machine	{} non è una macchina per la lavorazione delle barre
@@ -3094,6 +3095,7 @@ yellow	giallo
 {}: not placed in the panel layout	{}: non posizionato nel layout quadro
 {}: only a single-line or overview symbol can be a further placement	{}: solo un simbolo unifilare o panoramico può essere un ulteriore posizionamento
 {}: only terminals on schematic pages have levels ({})	{}: solo i morsetti sulle pagine di schema hanno livelli ({})
+{}: open the project and save it before the folder is reorganised	{}: aprire il progetto e salvarlo prima di riorganizzare la cartella
 {}: operations per year needed for the B10d of {}	{}: manovre all'anno necessarie per il B10d di {}
 {}: part {} is not in the project parts	{}: l'articolo {} non è negli articoli del progetto
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: l'articolo {} non è negli articoli del progetto (Gestione articoli › sincronizza)

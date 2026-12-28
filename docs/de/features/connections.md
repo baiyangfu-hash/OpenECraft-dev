@@ -236,6 +236,10 @@ des Kabels bleiben auf ihren Adern. Eine Verbindung, zu der keine freie Ader pas
 wird genannt. Es ist ein Schritt für Rückgängig, und *Keine Verbindung* an der Ader nimmt eine einzelne wieder
 heraus.
 
+**Alle gezeigten Kabel** über der Liste führt einen dieser Schritte an jedem Kabel der Liste aus, so wie Filter und
+Ansicht sie zeigen: Adern neu zuordnen, Verbindungen einsammeln oder freie Adern an Klemmen anschließen. Es ist ein
+Schritt für Rückgängig. Ein Kabel, an dem der Schritt nicht möglich ist, wird ausgelassen und mit dem Grund genannt.
+
 **Freie Adern an Reserveklemmen anschließen** im selben Menü ist für ein Kabel zwischen zwei
 Klemmenleisten, von dem nicht jede Ader gezeichnet ist. Jede freie Ader erhält am Ende beider Leisten eine
 neue Reserveklemme, ab der höchsten Nummer weitergezählt, und wird dazwischen angeschlossen; eine

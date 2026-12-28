@@ -51,7 +51,10 @@ frame documentation* (`frame_overview`) and *Project options overview*
 (`options_overview`) list what the project is drawn with and the pages that use it.
 The *Assembly overview* (`assembly_overview`) lists the assemblies used with their components at any depth: how many
 one assembly has, how many the project needs. The *PLC card overview* (`plc_card_overview`) lists the cards by station,
-rack and slot with their part, the inputs and outputs drawn and the bytes they take in the process image.
+rack and slot with their part, the inputs and outputs drawn and the bytes they take in the process image. *Placed macros*
+(`placed_macros`) lists the window macros on the pages with their variant and the values of their placeholders. The
+description and the value set are shown for macros with parameters only, which the project keeps; for the others both stay
+empty.
 
 **Terminal diagram by connection point**: *Terminal diagram by connection point* (`terminal_points`) has a row for each
 pair of an external and an internal connection point of a terminal, so a terminal with four connection points has two. Each

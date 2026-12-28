@@ -234,6 +234,11 @@ liaison dessinée du câble. Chacune reçoit un conducteur libre qui convient se
 liaisons du câble restent sur leurs conducteurs. Une liaison à laquelle aucun conducteur libre ne convient reste
 un fil simple et est nommée. C'est une seule étape d'annulation, et *Aucune liaison* au conducteur en retire une.
 
+**Tous les câbles affichés** au-dessus de la liste effectue l'une de ces étapes sur chaque câble de la liste, telle que
+le filtre et la vue la montrent : réaffecter les conducteurs, collecter les liaisons ou raccorder les conducteurs libres
+à des bornes. C'est une seule étape d'annulation. Un câble sur lequel l'étape est impossible est laissé de côté et nommé
+avec la raison.
+
 **Raccorder les conducteurs libres à des bornes de réserve** dans le même menu sert à un câble entre deux
 borniers dont tous les conducteurs ne sont pas dessinés. Chaque conducteur libre reçoit une nouvelle borne de
 réserve à la fin des deux borniers, numérotée à la suite du numéro le plus élevé, et est raccordé entre elles ;
