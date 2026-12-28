@@ -786,7 +786,7 @@ fn the_location_of_the_devices_decides_the_external_side() {
     let mut prj = before;
     prj.pages[0].location.clear();
     let conns = openecraft_analysis::builtin_analysis(&prj).connections.clone();
-    let found = strips::sides_by_location(&prj, &conns, "-X1");
+    let found = terminal_sides::by_location(&prj, &conns, "-X1");
     assert_eq!((found.swap.len(), found.open.len()), (0, 4));
 }
 

@@ -16,6 +16,7 @@ use openecraft_core::strip_accessories::{self, Place};
 use openecraft_core::strips::{self, ElementKind};
 use openecraft_core::terminal_gen::{self, Pattern};
 use openecraft_core::terminal_join;
+use openecraft_core::terminal_sides;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -590,7 +591,7 @@ fn terminal_sides_by_location(ctx: &mut Ctx, a: &Args) -> Result<Value, String> 
     let prj = ctx.project();
     let strip = strip_tag(prj, a);
     existing(prj, &strip)?;
-    let found = strips::sides_by_location(prj, &Analysis::build(prj).connections, &strip);
+    let found = terminal_sides::by_location(prj, &Analysis::build(prj).connections, &strip);
     let result = |prj: &Project| -> Result<Value, String> {
         let mut out = get_strip(prj, a)?;
         out["swapped"] = json!(found.swap);
