@@ -345,3 +345,16 @@ fn the_descriptions_of_the_structure_are_translated() {
     assert_eq!(de.structures.code_description("document", "EFS"), "Schaltplan");
     assert_eq!(prj.structures.entry(Aspect::Function, "A1").unwrap().description, "Conveyor\nHall 2", "the project keeps its language");
 }
+
+/// Roadmap 4.4: an output in another language takes the texts the parts have in it.
+#[test]
+fn the_parts_of_a_translated_project_show_their_own_texts() {
+    use crate::parts::Part;
+    let part = |number: &str, texts: &[(&str, &str)]| Part { number: number.into(), description: "Contactor".into(), descriptions: texts.iter().map(|(l, t)| (l.to_string(), t.to_string())).collect(), ..Default::default() };
+    let mut prj = Project::default();
+    prj.languages.source = "de".into();
+    prj.parts = vec![part("A", &[("de", "Schütz"), ("fr", "Contacteur")]), part("B", &[("de", "Schütz")]), part("C", &[])];
+    let shown = |prj: &Project| ["A", "B", "C"].map(|n| crate::parts::shown_part(prj, n).unwrap().description.clone());
+    assert_eq!(shown(&prj), ["Schütz", "Schütz", "Contactor"]);
+    assert_eq!(shown(&translated(&prj, "fr")), ["Contacteur", "Schütz", "Contactor"], "without one that of the source language");
+}
