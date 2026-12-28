@@ -130,3 +130,30 @@ fn what_a_working_section_keeps_is_not_numbered_or_moved() {
     assert!(!changes.is_empty() && open_changes(&session.prj, changes.clone(), &[]).is_ok());
     assert!(open_changes(&session.prj, changes, &sections).unwrap_err().contains("Kept"));
 }
+
+/// A terminal on no page yet is judged as well: a working section lets nobody change it.
+#[test]
+fn a_working_section_keeps_the_terminals_not_placed_yet() {
+    use openecraft_core::collab::held;
+    use openecraft_core::forms::{ReportRoot, ViewDef};
+    let ctx = egui::Context::default();
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = openecraft_core::sample::demo_project();
+    let pattern = openecraft_core::terminal_gen::Pattern::read("1", 3, false).unwrap();
+    openecraft_core::terminal_gen::generate(&mut prj, "-X90", &pattern).unwrap();
+    prj.pages[0].description = "Kept".into();
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Page, filter: "page.description = \"Kept\"".into(), working_section: true, ..Default::default() });
+    let limit = held::take(&prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let sections = [Arc::new(held::read_only(&prj))];
+    let mut session = Session::new(prj, None);
+    session.refresh(&plugins, false);
+    let mut st = EngineeringUi { strip: "-X90".into(), ..Default::default() };
+    st.numbering.open = true;
+    st.numbering.rule.start = 20;
+    let out = crate::app::testkit::click(&ctx, tr("Assign numbers"), Default::default(), &mut |ui| strips_pane(&mut session, &plugins, &mut st, true, &sections, ui));
+    assert_eq!(out.steps.is_empty(), sections[0].unplaced().is_some());
+    let changes = openecraft_core::member_numbers::plan_terminals(&session.prj, &session.analysis.netlist, &session.analysis.connections, "-X90", &[], &st.numbering.rule).unwrap();
+    assert_eq!(changes.len(), 3);
+    assert_eq!(open_changes(&session.prj, changes, &sections).err().as_deref(), sections[0].unplaced());
+}
