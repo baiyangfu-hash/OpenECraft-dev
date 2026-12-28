@@ -47,6 +47,20 @@ fn a_macro_that_does_not_fit_the_part_is_refused() {
 }
 
 #[test]
+fn a_variant_stands_for_its_base_in_the_macro_it_inherits() {
+    let mut base = Part { number: "P".into(), ..Default::default() };
+    let mut m = window();
+    m.clip.devices.entry("-K1".into()).or_default().parts.push(PartRef { number: "P".into(), count: 1, ..Default::default() });
+    let items = vec![PanelItem { id: 1, part: "P".into(), ..Default::default() }, PanelItem { id: 2, part: "A".into(), ..Default::default() }];
+    m.representations.push(MacroRepresentation { kind: PANEL_2D.into(), panel: Some(PanelMacro { items, ..Default::default() }), ..Default::default() });
+    set(&mut base, Some(m)).unwrap();
+    let prj = Project { parts: vec![base, Part { number: "V".into(), variant_of: "P".into(), ..Default::default() }], ..Default::default() };
+    let m = of_part(&parts::find_part(&prj, None, "V").unwrap()).unwrap();
+    assert_eq!(m.clip.devices["-K1"].parts.iter().map(|r| r.number.as_str()).collect::<Vec<_>>(), ["V"]);
+    assert_eq!(m.panel(&Default::default()).unwrap().items.iter().map(|i| i.part.as_str()).collect::<Vec<_>>(), ["V", "A"]);
+}
+
+#[test]
 fn what_the_part_consists_of_comes_with_its_macro() {
     let mut part = Part { number: "P".into(), required_accessories: vec!["A".into()], ..Default::default() };
     part.components = vec![parts::Component { number: "C".into(), quantity: 2.0 }];

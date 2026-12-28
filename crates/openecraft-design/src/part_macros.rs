@@ -14,10 +14,35 @@ fn clips(m: &mut Macro) -> impl Iterator<Item = &mut Clip> {
     std::iter::once(&mut m.clip).chain(m.variants.iter_mut().map(|v| &mut v.clip)).chain(m.representations.iter_mut().map(|r| &mut r.clip))
 }
 
+/// Names a variant in the macro it has from its base, whose devices and items have the base.
+fn name_variant(m: &mut Macro, part: &Part) {
+    for clip in clips(m) {
+        if clip.devices.values().any(|d| d.parts.iter().any(|r| r.number == part.number)) {
+            continue;
+        }
+        for d in clip.devices.values_mut() {
+            for r in d.parts.iter_mut().filter(|r| r.number == part.variant_of) {
+                r.number.clone_from(&part.number);
+            }
+        }
+    }
+    for panel in m.representations.iter_mut().filter_map(|r| r.panel.as_mut()) {
+        if panel.items.iter().any(|i| i.part == part.number) {
+            continue;
+        }
+        for i in panel.items.iter_mut().filter(|i| i.part == part.variant_of) {
+            i.part.clone_from(&part.number);
+        }
+    }
+}
+
 /// The macro of a part, `None` for a part without one that can be read. A drawing none of whose
 /// devices has the part gives it to its first one.
 pub fn of_part(part: &Part) -> Option<Macro> {
     let mut m: Macro = serde::Deserialize::deserialize(&**part.native_macro.as_ref()?).ok()?;
+    if !part.variant_of.is_empty() {
+        name_variant(&mut m, part);
+    }
     for clip in clips(&mut m) {
         let Some(first) = clip.symbols.iter().map(|s| &s.tag).find(|t| !t.is_empty()) else { continue };
         if !clip.devices.values().any(|d| d.parts.iter().any(|r| r.number == part.number)) {
