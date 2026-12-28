@@ -157,6 +157,14 @@ and each project generates the one for its customer or standard; a condition tha
 stops the generation with its reason and leaves the pages as they are.
 `generate_report_blocks kind=terminal_diagram` generates all blocks of one report again.
 
+**Sheet number supplement and counts of pages.** A page can have a second number, the *Sheet number supplement*
+(`page.sheet_supplement`), typed in its properties. *Count from* in a report block gives it to the pages of the
+block with every generation, counting up from that number (`set_report_block` with `sheet_start`). Typed and
+counted numbers can repeat or leave gaps; the *Page counter* (`page.counter`) never does. The project property
+*Property that counts pages with the same value* (`project.pages_alike_by`) takes the key of a page property, for
+example `page.location`. Each page then knows how many pages have its value, their names, and its own place among
+them (`page.alike_count`, `page.alike_names`, `page.alike_counter`), always up to date.
+
 **Names, descriptions and structure of the pages of a block**: *Number the pages with every
 generation* counts the pages on from the last page before the block: *Offset* is the
 distance from it and *Next multiple of* rounds up (page 47 with 10 and 10 gives 60), for
@@ -464,6 +472,13 @@ or to outgoing on the last, and about one whose next (or previous) page of the n
 point that comes in (goes out) there; the points of the first page count as going out and
 those of the last as coming in, whatever their arrows. Interruption points without a counterpart and
 symbols that are not defined are reported by the check *Devices and connection points*.
+
+**Syntax of the device tags** (`tag_syntax`). Settings say which characters the structure
+identifiers, the letters and the counter of a tag may have, whether digits stand before the letters, and
+which further characters are allowed (`project.tag_identifier_characters`, `project.tag_letter_characters`, `project.tag_counter_characters`,
+`project.tag_prefix_digits`, `project.tag_special_characters`).
+A tag typed against them is flagged part by part below its field and taken all the same; the check lists
+the tags there are. Without a setting nothing is checked.
 
 **Boxes, stacked symbols and forms.** *Interruption points* (`interruption_points`) warns about a
 point without a name and names those of one name that are all on one page. *Device boxes*

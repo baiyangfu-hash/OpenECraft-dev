@@ -1048,7 +1048,9 @@ fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`
 Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
 `set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
-`dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt. `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
+`dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt. `connect_spare_cores` (`cable`, `dry_run`) gibt jeder
+freien Ader eines Kabels zwischen zwei Klemmenleisten auf beiden eine neue Reserveklemme, noch auf keiner Seite; der Befehl listet
+sie in `connected` und die freien Schirmadern in `shields_left`, und `list_cable_cores` nennt die Klemmen in `spare_terminals`. `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
 Eine Leitung bündelt ein Medium (`media` von `add_cable` und `set_cable`: `cable`, `conduit`, `pipe`, `hose`
 oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, über den `key` von `list_hoses`,
@@ -1173,6 +1175,15 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `add_accessories` fügt die hinzu, die einem Gerät noch fehlen; die Prüfung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
+
+`select_part` und `assign_part` eines Basisartikels nehmen seine Variante, deren `variant_rule` am
+Gerät zutrifft (Roadmap 4.4); `part` der Antwort von `select_part` ist der genommene Artikel. `select_variants`
+folgt den Regeln erneut für ein `tag` oder jedes Gerät und listet `changed` (`tag`, `old`, `part`) und
+`problems`. `set_part_data` setzt `description` und `note` eines Projektartikels je `language`, seinen
+`price` und `price_unit` je `currency` und seine `variant_rule`. Die Artikeldaten haben sie als
+`descriptions`, `notes` (nach Sprachcode) und `prices` (nach Währung, je `price` und `price_unit`) neben
+`description`, `note` und `price`; die Einstellung `project.part_currency` wählt die Währung, die Auswertungen und
+Exporte zeigen.
 
 `place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
 noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
@@ -1732,7 +1743,7 @@ Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
 übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit
 `standard` (`general` oder die Norm des Projekts, die es enthält), `kind`,
-`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `panel_label_scheme`, `address_scheme`; ein
+`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`, `address_scheme`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
 `pin_library_revision` (`kind`, `key`; `unpin` nimmt es zurück) heftet ein Bibliothekselement

@@ -248,6 +248,7 @@ project_fields!(
     panel_label_schemes: Vec<crate::model::panel_labels::PanelLabelScheme>,
     address_schemes: Vec<crate::model::address_schemes::AddressScheme>,
     collected_files: Vec<Document>,
+    component_classes: Vec<openecraft_parts::Shared<crate::model::macros::Macro>>,
     bill_numbers: crate::model::bill_numbers::BillNumbers,
     record_kinds: BTreeMap<String, crate::model::records::RecordKind>,
     records: BTreeMap<u64, crate::model::records::Record>,

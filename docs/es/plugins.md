@@ -1045,7 +1045,9 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `by`, uno de `terminal`, `structure`, `letters` y `tag`, `letters` y `end`; `default`); `set_cable` con
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
-indica en `not_fitting` aquellas para las que no sirve ninguno. `generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
+indica en `not_fitting` aquellas para las que no sirve ninguno. `connect_spare_cores` (`cable`, `dry_run`) da a cada conductor
+libre de un cable entre dos regletas de bornes un nuevo borne de reserva en ambas, aún en ninguna página; los lista en `connected` y los
+conductores de pantalla libres en `shields_left`, y `list_cable_cores` nombra los bornes en `spare_terminals`. `generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
 que nombra su artículo.
 Una línea agrupa un medio (`media` de `add_cable` y `set_cable`: `cable`, `conduit`, `pipe`, `hose` o
 `busbar`). Los conductores de una tubería o línea de mangueras llevan mangueras, por la `key` de `list_hoses`,
@@ -1170,6 +1172,14 @@ accesorio de ella, salvo que el ajuste `project.skip_required_accessories` esté
 los lista en `accessories`; `add_accessories` añade los que aún le faltan a un dispositivo;
 la comprobación `required_accessories` informa de un artículo sin alguno de ellos.
 `replace_part` y `replace_device_part` añaden del mismo modo los del nuevo artículo.
+
+`select_part` y `assign_part` de un artículo base toman su variante cuya `variant_rule` se cumple en el
+dispositivo (hoja de ruta 4.4); `part` de la respuesta de `select_part` es el artículo tomado. `select_variants` vuelve
+a seguir las reglas para un `tag` o todos los dispositivos y lista `changed` (`tag`, `old`, `part`) y `problems`.
+`set_part_data` define `description` y `note` de un artículo del proyecto por `language`, su `price` y
+`price_unit` por `currency` y su `variant_rule`. Los datos del artículo los tienen como `descriptions`, `notes` (por
+código de idioma) y `prices` (por moneda, cada uno `price` y `price_unit`) junto a `description`, `note` y `price`;
+el ajuste `project.part_currency` elige la moneda que muestran los informes y las exportaciones.
 
 `place_part` y `assign_part` añaden los accesorios obligatorios de un artículo que el dispositivo no
 tenía, y listan los añadidos en `accessories` y los que aún se pueden elegir en `offered_accessories`
@@ -1737,7 +1747,7 @@ El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`
 proyecto (artículos, símbolos, cajetines, marcos, macros, esquemas de informes y los demás
 tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con
 `standard` (`general`, o la norma del proyecto que lo contiene), `kind`,
-`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `panel_label_scheme`, `address_scheme`; otro
+`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`, `address_scheme`; otro
 nombre es un error que los enumera.
 
 `pin_library_revision` (`kind`, `key`; `unpin` lo quita) fija un elemento de biblioteca en la

@@ -311,14 +311,20 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
   the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
   save or commit of an older folder only raises its layout.
-- Thirteenth slice (folder layout 31): the label schemes of the mounting layout pages (`Project::panel_label_schemes`,
+- Thirteenth slice (folder layout 31, roadmap 2.49): the macros with parameters the project uses
+  (`Project::component_classes`) are the kind `component_class`, keyed by their name, taken out of the index
+  (`component_classes`). They are written as the macro library has them, tags as text, so their hash is that of the same
+  macro in any other project. The first save or commit of a folder of layout 30 only raises its layout; a project
+  without such a macro gets no other file or key. Older builds refuse a folder of layout 31 by its layout and an archive
+  of it by the archive version 22.
+- Fourteenth slice (folder layout 32): the label schemes of the mounting layout pages (`Project::panel_label_schemes`,
   roadmap F16.9) are the kind `panel_label_scheme`, keyed by their names, taken out of the index (`panel_label_schemes`).
   No earlier version knew them: the first save or commit of an older folder only raises its layout. Older builds refuse a
-  folder of layout 31 by its layout and an archive of it by the archive version 22.
-- Fourteenth slice (folder layout 32): the PLC address schemes (`Project::address_schemes`, roadmap F10.4) are the kind
+  folder of layout 32 by its layout and an archive of it by the archive version 23.
+- Fifteenth slice (folder layout 33): the PLC address schemes (`Project::address_schemes`, roadmap F10.4) are the kind
   `address_scheme`, keyed by their names, taken out of the index (`address_schemes`). No earlier version knew them: the
-  first save or commit of an older folder only raises its layout. Older builds refuse a folder of layout 32 by its
-  layout and an archive of it by the archive version 23. A station names its scheme (`address_scheme`).
+  first save or commit of an older folder only raises its layout. Older builds refuse a folder of layout 33 by its
+  layout and an archive of it by the archive version 24. A station names its scheme (`address_scheme`).
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own

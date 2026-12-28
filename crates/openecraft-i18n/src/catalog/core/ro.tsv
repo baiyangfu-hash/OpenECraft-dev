@@ -465,6 +465,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Secțiunea {} suportă {
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Încrucișarea de pe pagina {} nu se potrivește firelor sale: are nevoie de un fir în toate cele patru direcții și niciun punct de conexiune acolo
 Cubic metre per hour	Metru cub pe oră
 Cubic metre per second	Metru cub pe secundă
+Currency of the part prices	Moneda prețurilor articolelor
 Current capacity (A)	Capacitate de curent (A)
 Current consumption	Consum de curent
 Current of the mains and delta contactor	Curentul contactorului de rețea și al celui de triunghi
@@ -1101,7 +1102,6 @@ Left door leaf	Canatul stâng al ușii
 Left door leaf (front view)	Canatul stâng al ușii (vedere frontală)
 Left side panel	Perete lateral stânga
 Legend plate text	Text plăcuță de marcare
-Length (m)	Lungime (m)
 Length (mm)	Lungime (mm)
 Length known (not calculated)	Lungime cunoscută (necalculată)
 Letter codes of the device tags	Codurile de litere ale identificatorilor de dispozitiv

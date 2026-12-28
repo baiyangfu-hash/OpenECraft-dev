@@ -8,7 +8,7 @@ use openecraft_core::bill::{bill_of_parts, Scope};
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::bill_numbers::{BillNumbers, Restart};
 use openecraft_core::model::{natural_cmp, Project};
-use openecraft_core::parts::find_part;
+use openecraft_core::parts::{find_part, shown_part};
 use openecraft_core::structure::{self, Aspect, Dt};
 use openecraft_i18n::{tr, tr_const};
 use std::cmp::Ordering;
@@ -119,7 +119,7 @@ pub fn groups(prj: &Project, an: &Analysis, by: GroupBy) -> Vec<Group> {
     }
     let mut out: BTreeMap<String, Vec<Line>> = BTreeMap::new();
     for (part, g) in bom_groups(prj, &an.index, &an.wiring, &an.connections) {
-        let data = find_part(prj, None, &part);
+        let data = shown_part(prj, &part);
         let mut line = Line { known: data.is_some(), quantity: g.qty, uses: uses.remove(&part).unwrap_or_default(), components: g.components, ..Default::default() };
         if let Some(p) = data {
             line.describe(&p);
@@ -163,7 +163,7 @@ pub fn without_device(prj: &Project, of: &[Group]) -> Vec<Line> {
         .filter(|p| !p.is_accessory_list() && !used.contains(p.number.as_str()))
         .map(|p| {
             let mut line = Line { part: p.number.clone(), known: true, ..Default::default() };
-            line.describe(&find_part(prj, None, &p.number).unwrap_or(std::borrow::Cow::Borrowed(p)));
+            line.describe(&shown_part(prj, &p.number).unwrap_or(std::borrow::Cow::Borrowed(p)));
             line
         })
         .collect();

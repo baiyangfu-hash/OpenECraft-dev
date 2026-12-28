@@ -8485,7 +8485,7 @@
           "description": "EMC environment",
           "title": "project.emc"
         },
-        "0.540": {
+        "0.541": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8506,7 +8506,7 @@
           "description": "The motors behind it run together",
           "title": "device.motors_together"
         },
-        "0.541": {
+        "0.542": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8527,7 +8527,7 @@
           "description": "The motors behind a protective device run together",
           "title": "project.motors_together"
         },
-        "0.542": {
+        "0.543": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8548,7 +8548,7 @@
           "description": "Source of the star",
           "title": "function.interruption_star"
         },
-        "0.543": {
+        "0.544": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8569,7 +8569,7 @@
           "description": "Report scheme",
           "title": "device.report_scheme"
         },
-        "0.544": {
+        "0.545": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8590,7 +8590,73 @@
           "description": "Report scheme",
           "title": "cable.report_scheme"
         },
-        "0.547": {
+        "0.548": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "enum": [
+                    "Alternative",
+                    "Only from boxes"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Search direction of tag adoption",
+          "title": "function.tag_search_direction"
+        },
+        "0.554": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Sheet number supplement",
+          "title": "page.sheet_supplement"
+        },
+        "0.555": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Property that counts pages with the same value",
+          "title": "project.pages_alike_by"
+        },
+        "0.559": {
           "anyOf": [
             {
               "additionalProperties": false,
