@@ -21,7 +21,7 @@ pub const HERE: &str = tr_const!("No quick fix here: there is one where a single
 /// The reason for a built-in check.
 pub fn of(check: &str) -> &'static str {
     match check {
-        "integration" | "translations" => DATA,
+        "integration" | "translations" | "part_properties" => DATA,
         "connection_symbols" | "readability" | "moved_lines" => DRAWING,
         "busbars" | "duct_fill" | "separation" | "field_wiring" | "buildings" | "routing_3d" | "door_crossings" | "panel_manufacturing" | "panel_layout" => LAYOUT,
         "climate" | "temperature_rise" | "cable_sizing" | "short_circuit" | "assembly_ratings" | "busbar_ratings" | "loads" | "motor_rotation" | "emc" | "safety" | "ferrule_sizes" | "clamp_wires" | "terminal_clamps" | "installation" | "knx" | "grid_operator" | "lighting" | "emergency_lighting" | "daylight" => DESIGN,

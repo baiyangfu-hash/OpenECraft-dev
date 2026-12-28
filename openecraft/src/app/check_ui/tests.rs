@@ -459,3 +459,22 @@ fn the_quick_fixes_of_a_kind_of_message_are_one_step() {
     assert!(step(&mut session, all(&fixes)).unwrap_err().contains("no_such_command"));
     assert!(open(&session).iter().all(|i| i.fix.is_none()));
 }
+
+#[test]
+fn a_message_about_a_part_opens_it_in_the_parts_management() {
+    use openecraft_core::parts::Part;
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let parts = vec![Part { number: "ACME.1".into(), ..Default::default() }, Part { number: "ACME.2".into(), type_number: "The part opened".into(), ..Default::default() }];
+    app.replace_project(openecraft_core::model::Project { parts, ..Default::default() }, None);
+    app.check_asked(&ctx, CheckOut { part: Some("ACME.2".into()), ..Default::default() });
+    assert!(app.parts_ui.open);
+    let mut shown = false;
+    for _ in 0..3 {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() };
+        let out = ctx.run_ui(input, |ui| _ = app.parts_ui.manager(ui, &mut app.parts_db, &mut app.session.prj.clone(), None));
+        shown = out.shapes.iter().any(|s| format!("{:?}", s.shape).contains("The part opened"));
+        out.drop_without_applying_deltas();
+    }
+    assert!(shown, "the editor shows the part");
+}

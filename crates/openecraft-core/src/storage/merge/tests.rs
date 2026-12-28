@@ -1548,6 +1548,49 @@ fn texts_that_are_not_translated_survive_the_folder_and_two_branches_that_add_so
     assert_eq!(merged.languages.keep.keys().collect::<Vec<_>>(), ["OEC-%0", "Phoenix"]);
 }
 
+/// A project with the configuration `name` of a station, made as `client`.
+fn with_configuration(prj: &Project, client: u16, name: &str) -> Project {
+    let lib = serde_json::from_str(r#"{"macros": [{"name": "Station", "parameters": [{"name": "pumps", "kind": "number", "default": "2"}], "components": [{"key": "pump", "macro": "Pump", "count": "pumps"}]},
+        {"name": "Pump", "kind": "Page", "clip": {"texts": [{"id": 1, "text": "P", "size": 2.5}]}}]}"#).unwrap();
+    let mut prj = prj.clone();
+    prj.client = client;
+    crate::macro_class::instances::create(&mut prj, &lib, name, "Station").unwrap();
+    prj
+}
+
+#[test]
+fn configurations_added_on_both_sides_are_both_there_and_resolve() {
+    // Also where the base has a configuration already, and options.
+    let mut later = with_configuration(&demo_project(), 0, "First");
+    later.sync_library_ids(&Project::default());
+    let mut without = later.clone();
+    without.configuration = Default::default();
+    later.configuration.options.push(crate::config::ConfigOption { name: "LINE".into(), ..Default::default() });
+    for base in [without, later] {
+        let (ours, theirs) = (with_configuration(&base, 5, "Ours"), with_configuration(&base, 6, "Theirs"));
+        let files = |prj: &Project| {
+            let mut files = split(prj).unwrap();
+            crate::storage::library::extract(&mut files).unwrap();
+            files
+        };
+        assert_eq!(files(&base).contains_key("data/configuration.json"), !base.configuration.is_empty());
+        let (mut out, conflicts) = merge_files(&files(&base), &files(&ours), &files(&theirs));
+        // The counters of the two clients aside.
+        let conflicts: Vec<_> = conflicts.iter().filter(|c| !c.ends_with(": client") && !c.contains("next_id")).collect();
+        assert!(conflicts.is_empty(), "{conflicts:?}");
+        let library = out.iter().filter(|(p, _)| crate::storage::library::is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+        out.retain(|p, _| !crate::storage::library::is_file(p));
+        crate::storage::library::restore(&mut out, &library).unwrap();
+        let merged = join(&out).unwrap().0;
+        let names: Vec<&str> = merged.configuration.instances.iter().map(|i| i.name.as_str()).collect();
+        assert_eq!((names.len(), names.contains(&"Ours"), names.contains(&"Theirs")), (base.configuration.instances.len() + 2, true, true));
+        assert_eq!((merged.component_classes.len(), merged.configuration.options.len()), (2, base.configuration.options.len()));
+        for i in &merged.configuration.instances {
+            assert_eq!(crate::macro_class::instances::tree(&merged, i).unwrap().len(), 3);
+        }
+    }
+}
+
 #[test]
 fn crossings_two_branches_change_on_one_door_merge_by_their_id() {
     use crate::routing3d::DoorCrossing;
@@ -1695,6 +1738,29 @@ fn an_item_of_a_standard_one_branch_removed_while_the_other_moved_it_into_a_file
     }
     // The index whose items are in files still counts as one with standards.
     assert!(holds_standards(&serde_json::from_slice(&moved).unwrap()));
+}
+
+/// Two branches that change different pins of one plug's definition merge; the same pin changed on
+/// both is a conflict. The comparison shows the plug as changed.
+#[test]
+fn the_pins_of_a_plug_definition_merge_one_by_one() {
+    use crate::plugs::{add_pins, define, definition, remove_pins, Definition};
+    use crate::symbols::PinKind;
+    let mut base = demo_project();
+    define(&mut base, "-X90", Definition::default()).unwrap();
+    add_pins(&mut base, "-X90", &["1".into(), "2".into()], None).unwrap();
+    base.normalize();
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    add_pins(&mut ours, "-X90", &["3".into()], Some(PinKind::Male)).unwrap();
+    add_pins(&mut theirs, "-X90", &["4".into()], None).unwrap();
+    remove_pins(&mut theirs, "-X90", &["1".into()]).unwrap();
+    let (both, conflicts) = merge_projects(&base, &ours, &theirs);
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let pins = &definition(&both, "-X90").unwrap().pins;
+    assert_eq!(pins.iter().map(|(l, k)| (l.as_str(), *k)).collect::<Vec<_>>(), [("2", PinKind::Pair), ("3", PinKind::Male), ("4", PinKind::Pair)]);
+    assert!(crate::compare::diff(&ours, &base).iter().any(|d| d.item == crate::compare::Item::Plug("-X90".into())));
+    add_pins(&mut theirs, "-X90", &["3".into()], Some(PinKind::Female)).unwrap();
+    assert!(!merge_projects(&base, &ours, &theirs).1.is_empty());
 }
 
 #[test]

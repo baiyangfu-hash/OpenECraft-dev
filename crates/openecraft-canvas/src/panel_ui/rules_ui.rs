@@ -111,13 +111,14 @@ fn lead(prj: &mut Project, pick: &RulePick, object: u64) {
     }
 }
 
-/// The cable ducts and routing paths of the line-up of enclosure `ei` a rule can name.
+/// The cable ducts, routing paths and door crossings of the line-up of enclosure `ei` a rule can name.
 fn objects(prj: &Project, ei: usize) -> Vec<(u64, String)> {
     let named = |id: u64| route_rules::object_name(&prj.layout, id).map(|(_, name)| (id, name));
     let of = |k: usize| {
         let e = &prj.layout.enclosures[k];
         let ducts = e.items.iter().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Plate).map(|i| i.id);
-        ducts.chain(e.paths.iter().filter(|x| x.face.is_none()).map(|x| x.id)).filter_map(named).collect::<Vec<_>>()
+        let paths = e.paths.iter().filter(|x| x.face.is_none()).map(|x| x.id);
+        ducts.chain(paths).chain(e.door_crossings.iter().map(|c| c.id)).filter_map(named).collect::<Vec<_>>()
     };
     panel::lineup_of(&prj.layout, ei).into_iter().flat_map(of).collect()
 }
@@ -245,7 +246,7 @@ impl PanelUi {
 
     fn network_of_3d(&self, prj: &Project, an: &Analysis, ei: usize, g: &dyn Fn([f32; 3]) -> [f32; 3], out: &mut Vec<RouteLine>) {
         let mut line = |points: Vec<[f32; 3]>, color: Color32, width: f32| {
-            out.push(RouteLine { points, color, stripe: None, width, diameter: 0.0, bends: Vec::new(), rest: [0.0; 3], below: f32::INFINITY, on_top: true, target: RouteRef::None, looks: Default::default(), as_is: false, tied: false, layer: 0, leave: [[0.0; 3]; 2], into: [0.0; 2], ends: Default::default(), turns: Vec::new() });
+            out.push(RouteLine { points, color, stripe: None, width, diameter: 0.0, bends: Vec::new(), rest: [0.0; 3], below: f32::INFINITY, on_top: true, target: RouteRef::None, looks: Default::default(), as_is: false, open: Vec::new(), tied: false, layer: 0, leave: [[0.0; 3]; 2], into: [0.0; 2], ends: Default::default(), turns: Vec::new() });
         };
         let (lines, junctions) = self.network(prj, an, ei);
         for l in lines {

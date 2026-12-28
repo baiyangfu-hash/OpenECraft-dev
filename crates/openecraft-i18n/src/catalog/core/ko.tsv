@@ -470,7 +470,6 @@ Daylight {} lx, {} lx at the darkest point	주광 {} lx, 가장 어두운 점 {}
 Daylight: no window to the sky	주광: 하늘로 난 창문 없음
 Daylight: the room has no window to the sky, asked for {}	주광: 방에 하늘로 난 창문이 없으며 {}이(가) 요구됩니다
 Default {} ({})	기본값 {} ({})
-Definition	정의
 Definition points on no line	선 위에 없는 정의점
 Definition points that contradict each other	서로 모순되는 정의점
 Degree	도
@@ -582,7 +581,6 @@ EMC cable gland	EMC 케이블 글랜드
 EMC environment	EMC 환경
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP 품목 마스터 및 부품 목록(CSV)
-ERP number	ERP 번호
 ETIM class	ETIM 클래스
 Earth electrode	접지극
 Earth rod	접지봉
@@ -699,6 +697,7 @@ File name written into the file header	파일 헤더에 기록되는 파일 이�
 Fill level (%)	충전율(%)
 Filled area	채워진 영역
 Filter fan with outlet filter	배출 필터가 있는 필터 팬
+Filter pins…	핀 필터…
 Filter rating	여과 등급
 Fire barriers and protection against thermal effects	방화 구획 및 열적 영향에 대한 보호
 Firmware version	펌웨어 버전
@@ -888,6 +887,7 @@ Hour meter	운전 시간계
 House connection box	인입함
 Housing colour	하우징 색상
 Housing material	하우징 재질
+Housing part	하우징 부품
 Hydraulic motor	유압 모터
 Hydraulic oil	유압유
 Hydraulic power unit	유압 파워 유닛
@@ -1540,8 +1540,10 @@ Pilot lamp PL (JIS)	파일럿 램프 PL(JIS)
 Pilot light (NFPA)	표시등(NFPA)
 Pilot line	파일럿 라인
 Pin connection diagram	핀 연결 다이어그램
+Pin side	핀 측
 Pin side (male)	핀 측 (수)
 Pin terminal	핀 단자
+Pin {} of plug {} has only the other side	플러그 {1}의 핀 {0}에는 반대쪽만 있습니다
 Pipe	배관
 Piston diameter	피스톤 직경
 Piston rod diameter	피스톤 로드 직경
@@ -1562,6 +1564,7 @@ Plug male pin	플러그 수 핀
 Plug pin and socket	플러그 핀 및 소켓
 Plug pin {}	플러그 핀 {}
 Plug pins	플러그 핀
+Plug sides	플러그 측
 Plug tag, e.g. -X10 (default: all plugs)	플러그 태그, 예: -X10 (기본값: 모든 플러그)
 Plug, socket outlet	플러그, 콘센트
 Plug-in jumper	플러그인 점퍼
@@ -1835,10 +1838,14 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	DIALux 및 Relux용 방과 조명기구 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	DIALux 및 Relux용 방과 조명기구 (STF)
 Rooms without a level	레벨 없는 방
+Rotation	회전
 Round punch	원형 펀치
 Route {}	배선 경로 {}
 Route {} has no control point {}	경로 {}에 경유점 {}이(가) 없음
 Routing list (3D)	배선 경로 목록(3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	배선 경로 규칙 {}: 적용 대상 중 다음 위치의 힌지를 지나는 것이 없습니다: {}. 단계 {}을(를) 건너뜁니다
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	배선 경로 규칙 {}: 단계 {}의 케이블 덕트, 배선 경로 또는 도어 통과부가 없어져 이 단계를 건너뜁니다
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	배선 경로 규칙 {}: 전선 {}은(는) 다음 위치의 힌지를 지나지 않습니다: {}. 단계 {}을(를) 건너뜁니다
 Row {} not found	행 {}을(를) 찾을 수 없음
 Row {}: no job	{}행: 작업 없음
 Row {}: unknown status {}	{}행: 알 수 없는 상태 {}
@@ -1847,9 +1854,9 @@ Rule checks	규칙 검사
 Rule set verification	규칙 세트 검증
 Rule sets	규칙 집합
 Rule {}: no macro {}	규칙 {}: 매크로 {} 없음
+Rule {}: the macro {} does not hold a whole page	규칙 {}: 매크로 {}에는 페이지 전체가 없습니다
 Rule {}: {}	규칙 {}: {}
 Rule {}: {} has no variant {}	규칙 {0}: {1}에 변형 {2}이(가) 없습니다
-Rule {}: {} is no page macro	규칙 {}: {}은(는) 페이지 매크로가 아닙니다
 Run-up time	기동 시간
 SELV, PELV, Electrical separation or none	SELV, PELV, 전기적 분리 또는 없음
 SVG image (one page)	SVG 이미지(한 페이지)
@@ -1998,6 +2005,7 @@ Smoke detector	연기 감지기
 Socket outlet	콘센트
 Socket outlet three-phase	3상 콘센트
 Socket outlets and power	콘센트 및 동력
+Socket side	소켓 측
 Socket side (female)	소켓 측 (암)
 Soft starter	소프트 스타터
 Solar charge controller	태양광 충전 컨트롤러
@@ -2580,6 +2588,7 @@ direct (no ducts)	직접(덕트 없음)
 disturbing	방해됨
 does not contain	포함하지 않음
 does not equal	같지 않음
+door crossing {} ({})	도어 통과부 {} ({})
 draft	초안
 enclosures not bayed	외함이 결합되지 않음
 equals	같음
@@ -2734,6 +2743,7 @@ yellow	노랑
 {} is no ID: an ID is a whole number of a client and a counter	{}은(는) ID가 아닙니다: ID는 클라이언트와 카운터로 이루어진 정수입니다
 {} is no cabinet: only cabinets have mounting planes	{}은(는) 외함이 아님: 외함에만 장착면이 있음
 {} is no luminaire for the ceiling	{}은(는) 천장용 조명기구가 아닙니다
+{} is no structure: enter it as =A1+CAB1	{}은(는) 구조가 아닙니다. =A1+CAB1 형식으로 입력하십시오
 {} is no valid name: letters, digits and _, not starting with a digit	{}은(는) 올바른 이름이 아닙니다: 문자, 숫자 및 _만 사용할 수 있으며 숫자로 시작할 수 없습니다
 {} is not a busbar machine	{}은(는) 부스바 가공기가 아닙니다
 {} is not a column of the report	{}은(는) 보고서의 열이 아닙니다
@@ -2797,6 +2807,7 @@ yellow	노랑
 {} unused device data records removed	사용하지 않는 장치 데이터 레코드 {}개를 제거했습니다
 {} was changed by another program since it was read: open it again and repeat the changes	{}은(는) 읽은 후 다른 프로그램에서 변경되었습니다. 다시 열고 변경을 반복하십시오
 {} was not sent: the master library has another state of it now	{}을(를) 보내지 않았습니다: 마스터 라이브러리에 이제 다른 상태가 있습니다
+{} wires	전선 {}개
 {} wiring marks belong to wires that no longer exist	배선 작업 표시 {}개가 더 이상 없는 전선에 속합니다
 {} without device tag on page {}	페이지 {1}에 장치 태그 없는 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {}을(를) 경유점 {}을(를) 지나 배선할 수 없음: 모든 것에서 두께의 절반 간격을 유지하며 반경 {} mm로 굽는 경로 없음. 경유점 없이 배선됩니다. 경유점을 이동하십시오.
@@ -2897,6 +2908,7 @@ yellow	노랑
 {}: not placed in the panel layout	{}: 패널 레이아웃에 배치되지 않음
 {}: only a single-line or overview symbol can be a further placement	{}: 단선 심볼 또는 개요 심볼만 추가 배치가 될 수 있습니다
 {}: only terminals on schematic pages have levels ({})	{}: 회로도 페이지의 단자만 단이 있습니다({})
+{}: open the project and save it before the folder is reorganised	{}: 폴더를 재구성하기 전에 프로젝트를 열고 저장하십시오
 {}: operations per year needed for the B10d of {}	{0}: {1}의 B10d에 연간 동작 횟수가 필요합니다
 {}: part {} is not in the project parts	{}: 부품 {}이(가) 프로젝트 부품에 없습니다
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: 부품 {}이(가) 프로젝트 부품에 없습니다(부품 관리 › 동기화)

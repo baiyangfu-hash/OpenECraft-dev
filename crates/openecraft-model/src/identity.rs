@@ -13,8 +13,8 @@ pub(crate) const REF_FIELDS: [&str; 13] = ["pages", "layout", "harnesses", "fiel
 impl Project {
     /// Every hidden id stored in the project: pages and the objects on them, the
     /// panel layout, cables, harnesses, field wiring, the content of inactive options,
-    /// the devices, the levels of the structure identifiers, the pre-planning and the bus systems
-    /// and stations of the PLC hardware.
+    /// the devices, the levels of the structure identifiers, the pre-planning, the bus systems
+    /// and stations of the PLC hardware and the configurations.
     pub fn object_ids(&self) -> Vec<u64> {
         let mut ids = Vec::new();
         for pg in &self.pages {
@@ -61,6 +61,7 @@ impl Project {
         ids.extend(self.plc.configurations.iter().map(|c| c.id).filter(|id| *id != 0));
         // Report blocks (roadmap 2.33).
         ids.extend(self.report_blocks.iter().map(|b| b.id).filter(|id| *id != 0));
+        ids.extend(self.configuration.instances.iter().map(|i| i.id));
         ids
     }
 
@@ -189,8 +190,9 @@ impl Project {
     /// its report; the plot style table and the dictionary are one item each, keyed `project`; a
     /// labeling scheme, a report definition, a check scheme, a view definition, a revision style, an
     /// import scheme, an export profile and a numbering scheme of the revision index by its name; a
-    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme by its name.
-    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 29] {
+    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme and a macro
+    /// with parameters by its name.
+    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 30] {
         fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
             list.iter().map(key).filter(|k| !k.is_empty()).collect()
         }
@@ -225,6 +227,7 @@ impl Project {
             ("script", names(&self.scripts, |s| &s.name)),
             ("numbering_scheme", names(&self.numbering_schemes, |s| &s.kind)),
             ("comparison_scheme", names(&self.comparison_schemes, |s| &s.name)),
+            ("component_class", names(&self.component_classes, |m| &m.name)),
         ]
     }
 
