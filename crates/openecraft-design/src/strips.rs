@@ -6,6 +6,7 @@ pub mod areas;
 
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::model::*;
+use crate::cable_ends::Shown;
 use crate::netlist::{PinRef, pin_designation, Netlist};
 use crate::parts::FnKind;
 use crate::symbols::Func;
@@ -840,43 +841,71 @@ pub struct Row {
     pub function_text: String,
 }
 
-/// The designation of a connection point and the symbol (page, index) it is of.
-type Named = (String, (usize, usize));
+/// A connection point on a net as a list of its points names it.
+struct Named {
+    name: String,
+    /// The symbol (page, index) it is of.
+    at: (usize, usize),
+    /// The symbol on the net it stands for ([`Shown::on_net`]), else its own.
+    of: (usize, usize),
+    /// Only named for this symbol: all that stands for the point is on it.
+    only_for: Option<(usize, usize)>,
+}
 
 /// The connection points on the nets of a netlist with the terminal sides apart, as [`rows_of`] names them: those of a net
 /// are named and sorted once, however many terminals are on it (a potential runs over the whole project).
 pub struct NetTargets<'a> {
     prj: &'a Project,
     open: &'a Netlist,
+    /// The ends of cables as the reports show them.
+    shown: Option<&'a Shown<'a>>,
     /// By net: the designations in order.
     nets: std::collections::HashMap<usize, Vec<Named>>,
 }
 
 impl<'a> NetTargets<'a> {
     pub fn new(prj: &'a Project, open: &'a Netlist) -> Self {
-        NetTargets { prj, open, nets: std::collections::HashMap::new() }
+        NetTargets { prj, open, shown: None, nets: std::collections::HashMap::new() }
+    }
+
+    /// With the ends of cables as `shown` has them, for the reports.
+    pub fn showing(prj: &'a Project, open: &'a Netlist, shown: &'a Shown<'a>) -> Self {
+        NetTargets { shown: Some(shown), ..NetTargets::new(prj, open) }
+    }
+
+    /// The connection points of `net` by their designations.
+    fn named(&self, net: usize) -> Vec<Named> {
+        let mut v: Vec<Named> = Vec::new();
+        for &p in &self.open.nets[net].pins {
+            let (own, of) = (|p: PinRef| pin_designation(self.prj, p), (p.page, p.sym));
+            let list = self.shown.map_or_else(|| vec![p], |s| s.on_net(p, &[]));
+            let first = (list[0].page, list[0].sym);
+            if first != of && list.iter().all(|q| (q.page, q.sym) == first) {
+                v.push(Named { name: own(p), at: of, of, only_for: Some(first) });
+            }
+            v.extend(list.into_iter().map(|q| Named { name: own(q), at: (q.page, q.sym), of, only_for: None }));
+        }
+        v.sort_by(|a, b| natural_cmp(&a.name, &b.name));
+        v
     }
 
     /// The connection points on `net`, without those of the symbol `exclude`.
     fn of(&mut self, net: Option<usize>, exclude: (usize, usize)) -> String {
         let Some(ni) = net else { return String::new() };
-        let (prj, open) = (self.prj, self.open);
-        let named = self.nets.entry(ni).or_insert_with(|| {
-            let mut v: Vec<Named> = open.nets[ni].pins.iter().map(|p| (pin_designation(prj, *p), (p.page, p.sym))).collect();
-            v.sort_by(|a, b| natural_cmp(&a.0, &b.0));
-            v
-        });
+        if !self.nets.contains_key(&ni) {
+            self.nets.insert(ni, self.named(ni));
+        }
         let mut out = String::new();
         let mut last: Option<&str> = None;
-        for (name, _) in named.iter().filter(|(_, at)| *at != exclude) {
-            if last == Some(name.as_str()) {
+        for n in self.nets[&ni].iter().filter(|n| n.at != exclude && n.of != exclude && n.only_for.is_none_or(|s| s == exclude)) {
+            if last == Some(n.name.as_str()) {
                 continue;
             }
             if last.is_some() {
                 out.push_str(", ");
             }
-            out.push_str(name);
-            last = Some(name.as_str());
+            out.push_str(&n.name);
+            last = Some(n.name.as_str());
         }
         out
     }
@@ -887,6 +916,11 @@ impl<'a> NetTargets<'a> {
 /// `open`: terminal sides apart.
 pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
     rows_of(strip, nl, &mut NetTargets::new(prj, open))
+}
+
+/// [`rows`] with the ends of cables as `shown` has them, for the reports.
+pub fn rows_showing(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist, shown: &Shown) -> Vec<Row> {
+    rows_of(strip, nl, &mut NetTargets::showing(prj, open, shown))
 }
 
 /// [`rows`] for many strips of a project, one after the other: `targets` keeps what they read of the nets.
