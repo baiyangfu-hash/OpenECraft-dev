@@ -32,6 +32,9 @@ pub struct Languages {
     /// (`crate::translation::translated`): the texts limited to another language are made from the source line.
     #[serde(skip)]
     pub origin: BTreeMap<String, String>,
+    /// The parts with their texts per language in such a project, whose own parts have those of the output alone.
+    #[serde(skip)]
+    pub part_texts: Vec<openecraft_parts::Part>,
 }
 
 /// An entry of [`Languages::keep`].

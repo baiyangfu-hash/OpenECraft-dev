@@ -31,7 +31,8 @@ pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> St
     let _page = properties::seen_from(prj, page_i);
     let raw = properties::get(prj, &obj, &pp.key);
     let v = format_value(d, &raw, &pp.value);
-    if v.is_empty() {
+    // A part can have a text in another language alone.
+    if v.is_empty() && !d.is_part_text() {
         return v;
     }
     let langs = &prj.languages;
@@ -45,6 +46,10 @@ pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> St
     match &pp.format.languages {
         PropLanguages::Neutral => v,
         PropLanguages::Source if !d.is_project_text() => with_name(v),
+        which if d.is_part_text() => langs.compose(which, &|_| match format_value(d, &properties::get(prj, &obj, &pp.key), &pp.value) {
+            t if t.is_empty() => t,
+            t => with_name(t),
+        }),
         which => langs.compose(which, &|l| with_name(langs.translate(&v, l))),
     }
 }
@@ -124,8 +129,11 @@ pub fn symbol_property_shown(prj: &Project, page_i: usize, symbol: &SymbolInst, 
         None => Some(properties::Object::Function(symbol.id)),
     };
     let Some(object) = object else { return parts::Shown::default() };
-    let text = properties::display(prj, &object, key);
-    let text = in_languages(prj, key, text);
+    let text = if properties::valid_key(prj, key).is_some_and(|d| d.is_part_text()) {
+        prj.languages.compose(&PropLanguages::Source, &|_| properties::display(prj, &object, key))
+    } else {
+        in_languages(prj, key, properties::display(prj, &object, key))
+    };
     let parts = parts::of(prj, &object, key, &text);
     let targets = parts.as_ref().map(|r| parts::targets(prj, r)).unwrap_or_default();
     parts::Shown { text, parts, targets }
@@ -356,9 +364,11 @@ fn placed(e: &PlacedProp, r: P) -> PlacedProp {
 }
 
 /// Places a scheme again at a symbol that uses it ([`apply_scheme`]), keeping the texts changed
-/// at the symbol (`local`): they take the place of the scheme's entries of their key.
+/// at the symbol (`local`): they take the place of the scheme's entries of their key. With one of them all texts of its key
+/// stay and are marked, so that none is lost.
 pub fn place_again(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: &str) {
-    let local: Vec<PlacedProp> = s.props.iter().filter(|pp| pp.local).cloned().collect();
+    let kept = |pp: &&PlacedProp| s.props.iter().any(|q| q.local && q.key == pp.key);
+    let local: Vec<PlacedProp> = s.props.iter().filter(kept).map(|pp| PlacedProp { local: true, ..pp.clone() }).collect();
     apply_scheme(symbols, s, scheme, id);
     let mut props: Vec<PlacedProp> = Vec::new();
     for pp in std::mem::take(&mut s.props) {
@@ -381,8 +391,19 @@ pub fn mark_changes(before: &SymbolInst, s: &mut SymbolInst) {
     }
 }
 
+/// Whether the text `pp` is just what the entry `e` of its scheme places at a symbol with the reference point `r`, apart
+/// from the mark: the way to the scheme and back rounds its place.
+fn is_as_placed(e: &PlacedProp, r: P, pp: &PlacedProp) -> bool {
+    let e = placed(e, r);
+    let off = e.offset - pp.offset;
+    off.x.abs() < 0.001 && off.y.abs() < 0.001 && PlacedProp { offset: pp.offset, ..e } == PlacedProp { local: false, ..pp.clone() }
+}
+
 /// Takes the mark (`local`) away from the texts of the property `key` that are just what the scheme of their symbol places,
-/// after the scheme took their settings: they follow the scheme again. Released pages stay as they are.
+/// after the scheme took their settings: they follow the scheme again. A symbol whose texts of `key` are not one for one
+/// those of the scheme (one differs, one was removed there) keeps the marks: placing the scheme again would lose one or
+/// bring one back ([`place_again`]).
+/// Released pages stay as they are.
 pub fn unmark_as_placed(prj: &mut Project, key: &str) {
     let mut entries = std::collections::HashMap::<String, Vec<PlacedProp>>::new();
     for s in prj.whole_pages().flat_map(|pg| &pg.symbols) {
@@ -392,18 +413,22 @@ pub fn unmark_as_placed(prj: &mut Project, key: &str) {
         let of_key = scheme(prj, &s.scheme).map(|x| x.entries.iter().filter(|e| e.key == key).cloned().collect());
         entries.insert(s.scheme.clone(), of_key.unwrap_or_default());
     }
-    let entries = &entries;
-    let placed = |of: &str, pp: &PlacedProp| {
-        let same = |e: &PlacedProp| PlacedProp { local: false, ..e.clone() } == PlacedProp { local: false, ..pp.clone() };
-        pp.local && pp.key == key && entries.get(of).is_some_and(|list| list.iter().any(same))
+    if entries.is_empty() {
+        return;
+    }
+    let symbols = prj.symbol_table();
+    let marked = |pp: &PlacedProp| pp.local && pp.key == key;
+    let as_placed = |s: &SymbolInst| {
+        let Some(list) = entries.get(&s.scheme).filter(|_| s.props.iter().any(marked)) else { return false };
+        let r = reference(&symbols, s);
+        let mut left: Vec<&PlacedProp> = list.iter().collect();
+        let mut of_key = s.props.iter().filter(|pp| pp.key == key);
+        of_key.all(|pp| left.iter().position(|e| is_as_placed(e, r, pp)).map(|i| left.swap_remove(i)).is_some()) && left.is_empty()
     };
-    let uses = |pg: &Page| pg.is_editable() && pg.symbols.iter().any(|s| s.props.iter().any(|pp| placed(&s.scheme, pp)));
+    let uses = |pg: &Page| pg.is_editable() && pg.symbols.iter().any(as_placed);
     for s in prj.whole_pages_mut_if(uses).flat_map(|pg| pg.symbols.iter_mut()) {
-        let found: Vec<bool> = s.props.iter().map(|pp| placed(&s.scheme, pp)).collect();
-        for (pp, found) in s.props.iter_mut().zip(found) {
-            if found {
-                pp.local = false;
-            }
+        if as_placed(s) {
+            s.props.iter_mut().filter(|pp| marked(pp)).for_each(|pp| pp.local = false);
         }
     }
 }
@@ -670,3 +695,6 @@ pub fn apply_to(prj: &mut Project, r: &str, ids: &[u64]) -> Result<usize, String
     }
     Ok(n)
 }
+
+#[cfg(test)]
+mod tests;

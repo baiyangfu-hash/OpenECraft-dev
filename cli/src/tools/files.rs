@@ -6,7 +6,7 @@
 use super::{optional, param, Args, Kind, Tool};
 use crate::mcp::resolve;
 use crate::session::Session;
-use openecraft_core::fsys::{self, FileSystem};
+use openecraft_core::fsys;
 use openecraft_core::model::device_ref::key_id;
 use openecraft_core::model::names::{Kind as NameKind, Texts};
 use openecraft_core::model::Project;
@@ -377,7 +377,7 @@ fn fmt(s: &mut Session, a: &Args) -> Result<Value, String> {
         return Ok(json!({ "files": files.len(), "not_canonical": [] }));
     }
     for (_, file, content) in &changed {
-        fsys::Native.write_atomic(file, content).map_err(|e| tr_fmt!("Cannot write {}: {}", fsys::display_path(file), openecraft_i18n::io_error(&e)))?;
+        fsys::write_durable(&fsys::Native, file, content).map_err(|e| tr_fmt!("Cannot write {}: {}", fsys::display_path(file), openecraft_i18n::io_error(&e)))?;
     }
     Ok(json!({ "files": files.len(), "changed": names, "not_typed": untyped }))
 }
@@ -440,6 +440,10 @@ fn repair_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let plan = repair::plan(&on.opener)?;
     let mut out = json!({ "path": fsys::display_path(&on.opener), "backup": plan.backup, "files": plan.files, "notes": plan.notes, "applied": a.flag("apply") });
     if a.flag("apply") {
+        // Another content than the last one saved is an earlier state, with the sign-offs and the settings of its day.
+        if s.origin == openecraft_core::engine::Origin::Mcp && plan.files.iter().any(|f| f.as_saved != Some(true)) {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr("The repair would bring an earlier state of the project back, which is left to a person: in the editor or with repair_project at a terminal").to_string()));
+        }
         out["kept"] = json!(fsys::display_path(&plan.apply()?));
     }
     // The open project is read again from the files as they are now.

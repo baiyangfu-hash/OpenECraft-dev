@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Tilføjer en tekst til en side
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Føjer alle linjer i projektteksterne til ordbogen og fjerner eventuelt poster, der ikke længere bruges
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Tilføjer tilbehør til en kabelende: forskruning, EMC-forskruning, stikforbinder, trækaflastning, skærmklemme, beskyttelsesslange, terminalrør, mærkat
-Adds an accessory to a device; it must fit one of the device's parts	Tilføjer et tilbehør til en enhed; det skal passe til en af enhedens artikler
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Tilføjer en fangstang på en bygnings tage, forbundet med dens fangledere; bygningen får en lynbeskyttelse af klasse III, hvis den ikke har en
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Tilføjer en jordelektrode til en bygning: en fundamentjord i bundpladen på det laveste niveau langs ydervæggene i masker, en ringjord i jorden rundt om væggene eller et jordspyd; materialet kommer i styklisten
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Tilføjer en kapsling: fra et system i en af dets størrelser (eller en brugerdefineret størrelse) eller fra en kapslingsartikel
@@ -78,6 +77,7 @@ Also properties without a value	Også egenskaber uden en værdi
 Also remove entries the project no longer uses	Fjern også poster, som projektet ikke længere bruger
 Also renumber terminal strips, plugs and PLC cards	Omnummerér også klemrækker, stik og PLC-kort
 Also renumber wires with a fixed number	Omnummerér også ledninger med et fast nummer
+Also send every item the master library does not have	Send også hvert element, som hovedbiblioteket ikke har
 Also the items of layers that are not printed	Også elementerne på lag, der ikke udskrives
 Also what inactive project options switch off; these hits name their option	Også det, som inaktive projektoptioner slår fra; disse fund angiver deres option
 Altitude of the site in m	Opstillingsstedets højde i m
@@ -829,6 +829,7 @@ Name of the work area	Arbejdsområdets navn
 Name or id; the tag for places	Navn eller id; betegnelsen for placeringer
 Name placed by hand: X offset from the insertion point in mm	Navn placeret manuelt: X-forskydning fra indsætningspunktet i mm
 Name placed by hand: Y offset from the insertion point in mm	Navn placeret manuelt: Y-forskydning fra indsætningspunktet i mm
+Name the folder to send to: the project has no master library (set_library_master)	Angiv mappen, der skal sendes til: projektet har intet hovedbibliotek (set_library_master)
 Name, e.g. light blue	Navn, f.eks. lyseblå
 Name, e.g. the location +M1	Navn, f.eks. placeringen +M1
 Name, parameters, formulas and page conditions of a project template	Navn, parametre, formler og sidebetingelser for en projektskabelon
@@ -943,6 +944,7 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Kun for denne type bibliotekselement (f.eks. plot_frame): general alene giver den kun General, en tom rækkefølge fører den tilbage til projektets liste
 Only lines without a translation into this language	Kun linjer uden oversættelse til dette sprog
 Only list the new tags, change nothing	Vis kun de nye betegnelser, ændr intet
+Only list what would be sent (default true); false sends it	Vis kun, hvad der ville blive sendt (standard true); false sender det
 Only meters, generic functions and functions that pass the potential on declare pairs of connection points	Kun målere, generiske funktioner og funktioner, der fører potentialet videre, angiver par af tilslutningspunkter
 Only schematic, overview and graphics pages keep a grid size	Kun diagram-, oversigts- og grafiksider beholder en gitterstørrelse
 Only shows the package, no job is recorded	Viser kun pakken, der registreres ingen ordre
@@ -956,6 +958,7 @@ Only the pages of this work area (list_structure)	Kun siderne i dette arbejdsomr
 Only the settings that come from this level: default, company, workstation, user or project	Kun indstillingerne, der kommer fra dette niveau: default, company, workstation, user eller project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Kun symbolerne for denne enhed eller kabeldefinitionerne for dette kabel (dets betegnelse)
 Only these identifying letters (separated by commas, e.g. K,Q)	Kun disse kendebogstaver (adskilt af kommaer, f.eks. K,Q)
+Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Kun disse elementer, som <kind>:<key> adskilt af kommaer (de navne, svaret viser). Et element markeret uncertain sendes kun, når det nævnes her: historikken viser ikke, at dets tilstand er lavet ud fra den i masterbiblioteket, som afsendelsen overskriver for alle
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Kun disse typer, adskilt af kommaer: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Kun disse typer, adskilt af kommaer: page, function_text, text, description
 Only these objects (ids of page items)	Kun disse objekter (id'er for sideelementer)
@@ -1013,7 +1016,6 @@ Parameter {} does not go with {}	Parameteren {} passer ikke sammen med {}
 Parameters of the prompt	Promptens parametre
 Part lifecycle	Artiklens livscyklus
 Part number of a luminaire for the ceiling	Artikelnummer på en loftarmatur
-Part number of the accessory	Tilbehørets artikelnummer
 Part number of the base	Artikelnummer for basen
 Part number of the cable	Kablets varenummer
 Part number of the carrier (per metre)	Kabelbærerens artikelnummer (pr. meter)
@@ -1049,7 +1051,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Placerer et hjørne: der mødes to ledere i ret vinkel, og tilslutningspunkter over for dets arme forbindes med det
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Placerer et rettet T-stykke, hvor tre ledere mødes: det angiver den enhed, forbindelsens to ledere udgår fra (kilden), og rækkefølgen af deres mål i stedet for diagrammets rækkefølge
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Placerer en rettet krydsning, hvor to ledere krydser hinanden: den forbinder dem, og hver ende af dens linje forbindes først ligeud og derefter til en arm på tværs
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Placerer en artikel på en side: symbolet for dens hovedfunktion med tilslutningsbetegnelserne, som en ny enhed, artiklen tildeles (projektartikler og eksempelkataloget)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Placerer et symbol på en side som en selvstændig funktion; place_function tegner en eksisterende en gang til. Uden mærkning bruges den næste ledige; hjælpekontakter får de næste ledige kontaktnumre for deres enhed
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Placerer en kapsling (+CAB1), en enhed (-M1) eller en maskinplacering (+M1) ved en knude i føringsnettet
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Placerer kapslingstilbehør (ventilator, filter, kabelforskruning, lys, greb, PE-skinne) på en flade
@@ -1233,7 +1234,7 @@ Rule libraries of standards and customer rule sets with the limits in effect; en
 Rule number, from 1	Regelnummer, fra 1
 Run the check	Kør kontrollen
 Runs a report definition without storing it: the objects of one kind that a filter keeps, sorted, with a column per format	Kører en rapportdefinition uden at gemme den: objekterne af én slags, som et filter beholder, sorteret, med en kolonne pr. format
-Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	Kører kommandoer efter hinanden som én ændring: ét fortryd-trin, og kontroller, rapporter og tegning opdateres én gang til sidst. Hvis en kommando mislykkes, tages hele batchen tilbage, og fejlen angiver trinnet (talt fra 0). Kun kommandoer fra plugins kan være trin, ikke sessionens værktøjer som undo, save_project eller add_page
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Steps are commands of the plugins, add_page and set_project_info (without a logo file), not tools of the session such as undo or save_project	Kører kommandoer efter hinanden som én ændring: ét fortryd-trin, og kontroller, rapporter og tegning opdateres én gang til sidst. Hvis en kommando mislykkes, tages hele batchen tilbage, og fejlen angiver trinnet (talt fra 0). Trin er kommandoer fra plugins, add_page og set_project_info (uden en logofil), ikke sessionens værktøjer som undo eller save_project
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	SVG, HTML, PDF, DXF og DWG af siderne, produktions- og PLC-lister, udvekslingsfiler for ledningsnet og PLC, tavlelayoutet i 3D og oversættelsesordbogen
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Sikkerhedsfunktion, der skal tilføjes eller erstattes (efter navn): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Sikkerhedsfunktioner (ISO 13849-1) med det opnåede Performance Level; tilføjer, erstatter eller fjerner en
@@ -1250,6 +1251,7 @@ Segments not to use, comma separated	Afsnit, der ikke må bruges, kommasepareret
 Segments of the scheme: {}	Skemaets segmenter: {}
 Selective up to this short-circuit current in kA (0: not given)	Selektiv op til denne kortslutningsstrøm i kA (0: ikke angivet)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektivitet og backupbeskyttelse af enhedspar fra producenternes tabeller efter artikelnummer; tilføjer, erstatter eller fjerner en post
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Sender bibliotekselementer i projektet med deres revisioner til et hovedbibliotek (en anden projektmappe eller biblioteksmappe), hvilket fortryd ikke tager tilbage: viser, hvad der ville blive sendt, medmindre dry_run er false. De elementer, der er nyere i projektet, sendes, et nyt kun når det nævnes, eller med new. Et element, der er nyere i hovedbiblioteket, ændret på begge sider eller fjernet på en side, skrives aldrig og vises med sit tilfælde og begge datoer (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synkroniser først (sync_library)
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Flytter symboler, tekster, billeder og figurer bag de andre af samme slags
 Separator: semicolon, comma or tab	Separator: semicolon, comma eller tab
 Sequences of commands kept in the project, each a command of its own	Rækker af kommandoer gemt i projektet, hver sin egen kommando
@@ -1448,7 +1450,6 @@ The cable has an overall shield	Kablet har en samlet skærm
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Kredsløbene simuleret: trykknapper, relæer, lamper og motorer med deres spændinger og strømme, scenarier med forventninger
 The classes may overlap (no collision)	Klasserne må overlappe (ingen kollision)
 The clocks run in the time zone of the longitude of the plot again	Urene går igen i tidszonen for grundens længdegrad
-The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Kommandoerne i deres rækkefølge: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	Konfigurationen (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	Tilslutningspunkterne for symbolet {} ({}) er ikke dem for en funktion i artiklen {} ({})
 The copies would leave the page	Kopierne ville komme uden for siden
@@ -1496,6 +1497,7 @@ The plugin program failed: {}	Plugin-programmet mislykkedes: {}
 The points of its centre line in the floor plan of the room (x, z in mm), from the start to the exit; without: from the middle of the room to its door	Punkterne på dens midterlinje i rummets plantegning (x, z i mm), fra start til udgang; uden: fra rummets midte til dets dør
 The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	Potentialet fortsætter gennem polerne (1 til 2, 3 til 4, N til N'): ledningerne efter dem får dets farve og tværsnit; uden angivelse som funktionsskabelonen har det
 The program as Structured Text	Programmet som struktureret tekst
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Projektmappen (eller dens manifest) eller biblioteksmappen, der sendes til; standard: projektets hovedbibliotek (set_library_master)
 The project has no check scheme {}, and it cannot be read as a file: {}	Projektet har intet kontrolskema {}, og det kan ikke læses som en fil: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Projektet har ingen bogstavkoder: vælg et skema, eller angiv klassernes koder
 The project has no library item {} of the kind {}	Projektet har intet bibliotekselement {} af arten {}
@@ -1513,6 +1515,7 @@ The scheme names columns the report does not have: {}	Skemaet nævner kolonner, 
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmenterne i rækkefølge: objekter med en nøgle key (et segment points sammenlignes med elementets tilslutningspunkter), et vist navn name (standard: det medleverede segments med nøglen) og trinnet step for nye numre (standard 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel af dagslyset, som snavs efterlader på vinduernes glas, over 0 op til 1 (standard 0.9)
 The share of the wire's length must be from 0 to 1	Andelen af ledningens længde skal være mellem 0 og 1
+The standard of the project whose items are sent, to its own master library; default: general	Den standard i projektet, hvis elementer sendes, til dens eget hovedbibliotek; standard: general
 The standard to copy it from (default: the one it resolves from)	Standarden, der kopieres fra (standard: den, den findes fra)
 The standard to copy it into	Standarden, der kopieres til
 The standard to remove it from	Standarden, det fjernes fra
@@ -1761,12 +1764,14 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {} and {} are needed together	{} og {} skal angives sammen
 {} cannot be bayed to itself	{} kan ikke sammenbygges med sig selv
 {} cannot be mounted on the {}	{} kan ikke monteres på {}
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} kan ikke sendes ({}): hovedbibliotekets tilstand overskrives aldrig. Synkroniser først (sync_library)
 {} cannot be translated: only the values of text properties can	{} kan ikke oversættes: kun værdierne af tekstegenskaber kan
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} kan ikke få et områdes værdi: det kan kun egenskaber for enheder, funktioner, klemmer og PLC-tilslutningspunkter uden format, der tillader en værdi pr. objekt
 {} exists already: pass merge to make both one identifier	{} findes allerede: angiv merge for at samle begge til én betegnelse
 {} has no enclosure bayed to its right side	{} har ingen kapsling sammenbygget på sin højre side
 {} has no enclosure system; give one	{} har intet kapslingssystem; angiv et
 {} has no mounting plane {}	{} har intet monteringsplan {}
+{} has no price in {}	{} har ingen pris i {}
 {} has no window to the sky	{} har intet vindue mod himlen
 {} is a built-in frame; give the frame a new name	{} er en indbygget ramme; giv rammen et nyt navn
 {} is a built-in title block; give the title block a new name	{} er et indbygget tegningshoved; giv tegningshovedet et nyt navn
@@ -1776,6 +1781,7 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {} is ambiguous: use #id:pin	{} er tvetydig: Brug #id:pin
 {} is an enclosure already	{} er allerede en kapsling
 {} is no EPLAN variant of part {} and no symbol of the project	{} er hverken en EPLAN-variant af artiklen {} eller et symbol i projektet
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} er ikke et bibliotekselement, der afviger fra hovedbiblioteket (navne er <kind>:<key>, som prøvekørslen viser dem)
 {} is not a connection point (TAG:PIN)	{} er ikke et tilslutningspunkt (TAG:PIN)
 {} is not a language of the project	{} er ikke et sprog i projektet
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} er ikke en meddelelseskode, som check viser den (f.eks. wires.3f9a1c)

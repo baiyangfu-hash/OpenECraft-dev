@@ -22,7 +22,7 @@ pub mod placeholders;
 
 impl Default for Languages {
     fn default() -> Self {
-        Languages { source: "en".into(), targets: Vec::new(), dictionary: BTreeMap::new(), machine: BTreeMap::new(), keep: BTreeMap::new(), display: Vec::new(), separator: String::new(), origin: BTreeMap::new() }
+        Languages { source: "en".into(), targets: Vec::new(), dictionary: BTreeMap::new(), machine: BTreeMap::new(), keep: BTreeMap::new(), display: Vec::new(), separator: String::new(), origin: BTreeMap::new(), part_texts: Vec::new() }
     }
 }
 
@@ -162,6 +162,11 @@ impl Languages {
             Some(i) => self.display.get(i).cloned(),
             None => Some(code.to_string()),
         }
+    }
+
+    /// The language of the text that is being made ([`Languages::versions`]) and whether it is limited to it.
+    pub fn making(&self) -> Option<(String, bool)> {
+        ONLY.with_borrow(|o| o.as_ref().map(|o| (o.lang.clone(), o.limited)))
     }
 
     /// What `make` gives for each language `which` shows, in their order: equal texts once (as a text without a
@@ -460,6 +465,11 @@ pub fn translated(prj: &Project, lang: &str) -> Project {
                 out.pages[i].texts.iter_mut().filter(|o| o.id == t.id).for_each(|o| o.text = t.text.clone());
             }
         }
+        // A part has its own texts per language (roadmap 4.4); one without this language shows that of the source.
+        if out.parts.iter().any(|p| !p.descriptions.is_empty() || !p.notes.is_empty()) {
+            out.languages.part_texts = prj.parts.clone();
+        }
+        out.parts.iter_mut().for_each(|p| p.take_language(lang, &langs.source));
     }
     out.languages.display.clear();
     out

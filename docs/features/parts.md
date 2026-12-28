@@ -63,9 +63,18 @@ used, so a large database opens quickly.
   its own terminals, and the device gets wider or deeper. An accessory the part does
   not work without is marked *Required*: selecting the part for a device adds it, unless
   the setting `project.skip_required_accessories` is on, and the check
-  `required_accessories` reports a device that lacks it. Command line / MCP:
-  `list_accessories`, `add_accessory`, `add_accessories`; parts server: `GET /parts/{number}/accessories`;
-  CSV columns `Accessory`, `Accessory mounting`, `Fits`, `Required accessories` (part
+  `required_accessories` reports a device that lacks it. Placing the part as a new device
+  adds it too, in the same undo step, and tells how many optional ones can be chosen; the part
+  selection lists both beside the part. An **accessory list** (*New accessory list*) is a named record
+  in the parts tree that holds accessories with their quantities and that many parts refer to, so it is
+  edited once. A required list with *Insert the list complete* brings all its accessories, any other
+  required list asks for one of them, and choosing the list adds all of them. Required accessories
+  are added for the quantity the part has when it is placed or chosen; a later change of the quantity
+  leaves them. An accessory and an
+  accessory list cannot have accessories of their own. Command line / MCP:
+  `list_accessories`, `add_accessory`, `add_accessories`, `list_accessory_lists`,
+  `set_accessory_list`, `set_part_accessory`, `remove_part_accessory`; parts server: `GET /parts/{number}/accessories`;
+  CSV columns `Accessory`, `Accessory mounting`, `Fits`, `Required accessories`, `Accessory list` (part
   numbers separated by `,`, by ` | ` when one has a comma); BMEcat
   references of the kinds `accessories` and `base_product`; EPLAN XML and EDZ
   `P_ARTICLE_ISACCESSORY` and `<accessoryposition>` (`necessary`: required; an accessory
@@ -112,6 +121,26 @@ used, so a large database opens quickly.
   The EPLAN XML export writes a part and its variants as one `<part>` with its `<variant>`s,
   with their accessory positions, so that imported parts read back as they were; a variant
   whose base is not in the export is a `<part>` of its own.
+- **Variants chosen by rule**: *Variant rule* of a variant (tab *Data portal*) says when it is the
+  one to take, as an expression of the format language read at the device
+  (`device.location = "A1"`). Selecting or assigning the base part to a device takes the variant
+  whose rule holds, or the base part when none does; when the rules of several hold, the selection
+  is refused and names them. `select_variants` (command line / MCP) follows the rules again after
+  the project changed; a variant without a rule was chosen by hand and stays. The base part and its variants
+  with a rule come into the project together. CSV column `Variant rule`.
+- **Texts per language**: description and note can have a text for every language (tab *General*,
+  *Other languages*). Reports, the bill of materials and exports show that of the source language
+  of the project, an output in another language that of its language; without one the description
+  and the note of the part stand for it. Pages with display languages show the text of each of them,
+  one the part does not have from the translation dictionary. EPLAN XML and EDZ files bring and keep all their
+  languages. CSV columns `Descriptions` and `Notes` (a JSON object by language code).
+- **Prices in several currencies**: besides its price a part can have one for every further
+  currency, each with its own price unit (tab *Prices / other*, *Further prices*). The project setting
+  `project.part_currency` (*Currency of the part prices* in the settings) chooses the one that
+  reports, the bill of materials and exports show; without it each part shows its own. Prices are
+  never converted: a part without a price in the chosen currency shows `?`, and so do the sums it
+  is part of. CSV column `Prices` (a JSON object by currency). On the command line / MCP
+  `set_part_data` sets the texts, the prices and the variant rule of a part of the project.
 - **Typed mounting data** per part (tab *Mounting*): clearances (top, bottom, left,
   right, front, EMC, service space), mounting holes with thread, door, front and face cutouts
   (several per part, each round or rectangular with its centre from the middle of the

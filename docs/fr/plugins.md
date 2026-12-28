@@ -672,6 +672,12 @@ façon. Lire ne demande aucun droit par fonction, sauf `export`. Les annotations
 d'inspection demandent `review` ou un droit de modification, et commencer, diffuser ou supprimer une révision
 (aussi avec `start_revision`) demande `release`.
 
+Quels que soient les droits, une étape d'un plugin n'achève aucune diffusion ni validation de sécurité, même quand une personne lance la commande dans
+l'éditeur ([programmes et agents IA](features/revisions-and-review.md#programmes-et-agents-ia)) : elle est refusée avec le type d'erreur
+`refused`, et ce qu'elle modifie dans les réglages de vérification est enregistré sous l'identifiant du plugin. L'hôte lit les opérations de
+l'étape (`openecraft_core::signoff`), un plugin ne déclare rien pour cela. `agents`, `agent_changes` et `suggestions` de
+`check_settings` dans le projet sont écrits par l'hôte.
+
 `graphics` d'une commande, d'une vérification, d'un rapport, d'un export ou d'un prompt de `describe` vaut `false`
 pour un élément qui ne lit aucun dessin (`document`, `shapes`, `dimensions`, `images` et `ref_drawings` d'une page) :
 ses requêtes reçoivent alors `project` sous la forme d'ingénierie, chaque page sans ces cinq champs, y compris les
@@ -764,6 +770,9 @@ Les broches de symboles utilisateur peuvent régler `internal: true` pour des no
 rattachement de cavaliers. Elles participent toujours aux ponts locaux mais n'apparaissent
 pas comme extrémités physiques d'appareil. Un fil qui traverse une broche interne s'y
 connecte ; les autres broches ont besoin d'une extrémité de fil à cet endroit.
+`find_shorts` nomme les fils, symboles et ponts qui relient les potentiels dont la
+vérification signale le court-circuit ; `together` indique qu'il faut tous les supprimer
+pour séparer les potentiels.
 `list_nets` expose l'appartenance native par identifiant de symbole et indice de broche à
 partir de zéro ; son tableau `pins` contient les extrémités physiques d'appareil. Le tableau
 supplémentaire `connection_points` comprend les points de rattachement de jonctions et de
@@ -818,6 +827,9 @@ et les contrôles d'extrémités ouvertes utilisent les mêmes règles.
 `device_box_roles` ajoute `SymbolInst.box_role` aux boîtes d'appareil : `extension` ajoute des points de raccordement à
 l'appareil du repère de la boîte, `view` montre des points de raccordement qu'il a déjà et les relie d'une
 page à l'autre par appareil et désignation ; la valeur par défaut `device` est omise du fichier.
+`device_box_outline` ajoute aux boîtes d'appareil `SymbolInst.outline` (coins `{"x", "y"}` relatifs à `pos`,
+avant la rotation ; vide pour un rectangle, sinon `size` est l'étendue) et `SymbolInst.scale_texts` (ses textes à
+l'échelle de la page, sur les pages de schéma seulement) ; tous deux sont omis du fichier à leur valeur par défaut.
 Une instance d'interruption peut stocker `function.connection_scope` dans ses `values`.
 Les points ne se relient et ne se renvoient qu'à d'autres de même portée et de même
 libellé ; une portée vide conserve le comportement existant à l'échelle du projet. Le
@@ -900,7 +912,7 @@ Un plugin peut aussi être un module WebAssembly, exécuté dans un bac à sable
 
 Un plugin qui décrit une entrée sans la capacité nécessaire n'est pas chargé, pas plus qu'un plugin avec une capacité que l'hôte ne connaît pas. Un fichier à importer est choisi par l'utilisateur et ne demande aucune capacité.
 
-- **`reads` est obligatoire** pour chaque contrôle, rapport et étape de rapport (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`) : le plugin ne reçoit que ces parties du projet et de son analyse, et son résultat est conservé jusqu'à ce que l'une d'elles, la langue ou le plugin change.
+- **`reads` est obligatoire** pour chaque contrôle, rapport et étape de rapport (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`) : le plugin ne reçoit que ces parties du projet et de son analyse, et son résultat est conservé jusqu'à ce que l'une d'elles, la langue ou le plugin change. Dans un dossier de projet, les constats de ses contrôles sont aussi conservés d'une session à l'autre, d'après le contenu du module et de ce qu'il a reçu : un projet rouvert n'interroge le plugin que sur ce qui a changé.
 - **Limites :** un module de 16 Mo, 3 Go de mémoire et 250 milliards de pas par requête (comptés, non chronométrés : le résultat est le même sur chaque ordinateur), 30 milliards pour un événement et 20 milliards pour `before_removal`. L'exemple lit un projet de 5 000 pages avec tous les dessins en 110 milliards de pas et 2 Go, sans eux en 24 milliards et 0,4 Go. Une requête qui atteint une limite échoue avec un message qui la nomme et n'est pas relancée tant qu'elle reste la même. Les contrôles s'arrêtent quand leur exécution est annulée, `before_removal` après 2 secondes.
 - **Non disponibles :** `plc_gateways` et l'`interval` des événements.
 - L'éditeur web ne charge que des plugins WASM, depuis un fichier (Gérer les plugins › Charger un plugin WASM…) : une archive ZIP avec `plugin.json` et le module. Il les conserve dans le navigateur, et leurs contrôles s'exécutent dans un worker de la page. L'éditeur de bureau charge aussi un tel fichier. Avant de charger un plugin non signé, ou signé avec une clé que personne n'a confirmée, l'éditeur nomme l'auteur, la signature et ce qu'il peut faire, et demande si vous lui faites confiance ; sa carte les nomme aussi. Un plugin auquel vous avez fait confiance est conservé sans nouvelle question ; pour une autre version, la question est posée de nouveau. Une archive dont la signature ne correspond pas à ses fichiers est refusée. Un plugin conservé qui ne se charge plus reste conservé jusqu'à ce que vous le retiriez.
@@ -1129,6 +1141,24 @@ lignes d'accessoire, sauf si le réglage `project.skip_required_accessories` est
 les liste dans `accessories` ; `add_accessories` ajoute ceux qui manquent encore à un
 appareil ; la vérification `required_accessories` signale un article sans l'un d'eux.
 `replace_part` et `replace_device_part` ajoutent de même ceux du nouvel article.
+
+`select_part` et `assign_part` d'un article de base prennent sa variante dont la `variant_rule` s'applique à
+l'appareil (feuille de route 4.4) ; `part` de la réponse de `select_part` est l'article pris. `select_variants` suit à
+nouveau les règles pour un `tag` ou tous les appareils et liste `changed` (`tag`, `old`, `part`) et `problems`.
+`set_part_data` définit `description` et `note` d'un article du projet par `language`, son `price` et son
+`price_unit` par `currency` et sa `variant_rule`. Les données de l'article les ont comme `descriptions`, `notes`
+(par code de langue) et `prices` (par devise, chacun `price` et `price_unit`) à côté de `description`, `note` et
+`price` ; le réglage `project.part_currency` choisit la devise que montrent les rapports et les exports.
+
+`place_part` et `assign_part` ajoutent les accessoires obligatoires d'un article que l'appareil
+n'avait pas, et listent ceux ajoutés dans `accessories` et ceux encore à choisir dans
+`offered_accessories` (`select_part` aussi). Une liste d'accessoires partagée est un enregistrement
+d'article avec `accessory_list` (`choice` : un de ses accessoires doit être choisi quand la liste est
+obligatoire, `complete` : tous viennent avec l'article) : son `number` est la clé à laquelle renvoient
+les `accessories` et `required_accessories` des articles, sa `description` le nom, ses `components` les
+accessoires avec leurs quantités. `list_accessory_lists` donne les listes, `set_accessory_list` en crée
+ou en modifie une, `set_part_accessory` et `remove_part_accessory` modifient les accessoires d'un
+article du projet, et `add_accessory` avec la clé d'une liste ajoute tous ses accessoires.
 
 Une fonction garde le modèle de fonctions auquel elle a été associée : `template` de son
 symbole, le numéro du modèle parmi les modèles des articles de l'appareil (à partir de 1 ; 0 ou
@@ -1653,7 +1683,7 @@ La commande `edit_routing_path` (plugin `routing` ; `enclosure`, `id` et, en opt
 
 Les commandes `add_route_rule` (plugin `routing` ; `wire` sous la forme `from|to`, `through` et `avoid` avec des ID de goulottes et de chemins de routage, en option `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) et `remove_route_rule` (`id`) modifient la liste ordonnée des règles de routage, une étape d'annulation chacune ; `list_route_rules` donne les règles avec leurs étapes et leurs problèmes (feuille de route 2.27). La première règle a la plus haute priorité. Le contrôle `route_rules` signale chaque étape ignorée. `route_rules` est un nouveau champ de l'implantation dans le fichier de projet, omis quand il est vide (il demande le format 2026.12.22, dans lequel tout projet est écrit) : `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Au lieu de `wire`, une règle générale a `potential` (un nom), `class` (`power`, `control` ou `signal`) ou `all` (`cables` ou `wires`), exactement un d'entre eux ; `list_route_rules` rend la même clé, et le fichier de projet a `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` ou `"Wires"` dans `applies_to`. Depuis le format 2026.12.24, la liste contient aussi la façon dont un tracé est posé à la main : une règle avec la cible `{"Route": "<route>"}` (`{"Wire": …}` est toujours lu comme telle), dont les étapes sont `{"point": {…}}` et `{"beside": {"route": …, "from": {…}, "to": {…}}}`. Le champ `controls` de l'implantation ne garde que la couche et les extrémités dénudées d'un tracé ; ses anciens `points`, `slant_end` et `follow` sont lus et deviennent de telles règles. Les commandes des tracés gardent leurs noms, paramètres et réponses ; `list_route_rules` donne ces règles sous la clé `route`, et `edit_route_rule` les refuse. Une telle règle peut avoir plusieurs étapes `beside`, dans leur ordre : le parcours longe chacune entre son `from` et son `to`, et le routage automatique pose le chemin entre deux d'entre elles ; `follow_route` prend `stretch` (à partir de 1) pour une étape supplémentaire et renvoie sous `further` les parcours qu'il suit plus loin. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
-Les commandes `add_door_crossing` (plugin `routing` ; `enclosure`, `y` et, en option, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` et ce qui change) et `remove_door_crossing` (`enclosure`, `id`) modifient les passages des vantaux, une étape d'annulation chacune ; `list_door_crossings` les donne avec leurs problèmes, que le contrôle `door_crossings` signale aussi (feuille de route 2.27). Ils sont seulement enregistrés : rien n'y est encore routé. `leaf` compte à partir de 1 dans les commandes. `door_crossings` est un nouveau champ d'une armoire dans le fichier de projet, omis quand il est vide (il demande le format 2026.12.22, dans lequel tout projet est écrit), où `leaf` compte à partir de 0 : `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
+Les commandes `add_door_crossing` (plugin `routing` ; `enclosure`, `y` et, en option, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` et ce qui change) et `remove_door_crossing` (`enclosure`, `id`) modifient les passages des vantaux, une étape d'annulation chacune ; `list_door_crossings` les donne avec leurs problèmes, que le contrôle `door_crossings` signale aussi (feuille de route 2.27). Les fils, les câbles et la longueur calculée des tuyaux y passent : d'abord par un passage pour leur genre ou leur classe, puis par le plus proche. `leaf` compte à partir de 1 dans les commandes. `door_crossings` est un nouveau champ d'une armoire dans le fichier de projet, omis quand il est vide (il demande le format 2026.12.22, dans lequel tout projet est écrit), où `leaf` compte à partir de 0 : `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
 La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`, `b`, `kind`, `width`, `height`, `classes`, `divider`, `reserve`, `part`, `length`, `bend_radius`, `closed`, `name`) modifie un tronçon du réseau de cheminement de l'installation en une étape d'annulation (feuille de route 2.27) ; ce qui n'est pas indiqué reste, `classes` vide les autorise toutes. Aucun câble n'est posé dans un tronçon `closed` ; `field_add_segment` accepte aussi `closed`, et `field_plan` l'indique. `closed` est un nouveau champ d'un tronçon dans le fichier de projet, omis quand il n'est pas mis (il demande le format 2026.12.22, dans lequel tout projet est écrit). Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
@@ -1663,7 +1693,7 @@ La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`,
 du projet (articles, symboles, cartouches, cadres, macros, schémas de rapports et les autres
 types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `standard`
 (`general`, ou la norme du projet qui le contient), `kind`, `key`,
-`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme` ; un autre
+`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class` ; un autre
 nom est une erreur qui les énumère.
 
 `pin_library_revision` (`kind`, `key` ; `unpin` le retire) épingle un élément de bibliothèque à
@@ -1674,8 +1704,35 @@ récente, et un `take` de cet élément est refusé. Les épinglages sont gardé
 renommage) ; `list_library_items` les donne comme `revision_pins`. `unpin` accepte aussi un tel ID
 comme `key` : l'épinglage d'un élément qui n'existe plus n'est trouvé par aucune clé.
 
+Une synchronisation ne reprend sans demander un élément plus récent dans la source que si les historiques montrent que l'état de la
+source est issu de celui du projet. Si le projet est revenu à son état depuis un état à partir duquel la source a continué (une
+synchronisation annulée, une modification en arrière), l'élément est `both_changed` et le côté du projet est proposé, même avec une date
+plus ancienne. Si l'état du projet n'est pas celui de sa dernière révision, ou si la source l'a dépassé puis y est revenue, il reste
+`source_newer` mais n'est pas repris. Les deux lignes ont `uncertain` (date et auteur de l'état du projet), une note le dit, et `take`
+avec le nom reprend l'élément. Une modification propre que le projet a annulée ne compte pas, ni un élément sans révisions.
+Tant que l'historique du projet n'est pas entièrement lisible, chaque élément n'est repris que par son nom ; les notes disent
+ce qui manque. Aucune commande ne répare les lignes endommagées : restaurez les fichiers de `history/` depuis git ou une sauvegarde.
+
+`publish_library` (ligne de commande, MCP et l'assistant de l'éditeur) envoie des éléments dans l'autre sens, à la
+bibliothèque maître ou au dossier `target`. Il liste ce qui serait envoyé sauf si `dry_run` est `false`, car l'annulation
+n'atteint pas ce dossier. Sont envoyés les éléments plus récents dans le projet (`newer`) ; un élément que la bibliothèque maître
+n'a pas (`new`) seulement avec `items` (`<kind>:<key>`, séparés par des virgules : seulement ceux-ci) ou `new`. Un élément marqué `uncertain` (date et auteur de l'état de la
+bibliothèque maître) ne part que s'il est nommé : les historiques ne montrent pas que l'état du projet est issu de l'état actuel de la
+bibliothèque maître, par exemple après une synchronisation annulée, même suivie d'une modification, ou si celle-ci n'a pas d'historique
+de l'élément. L'envoi écrase cet état pour tous, et la réponse en avertit. Les autres sont
+listés avec leur cas et jamais écrits, même s'ils sont nommés : `newer_in_master`, `both_changed`, `no_history`,
+`removed_in_master` et `removed_in_project`. Pour envoyer un élément modifié des deux côtés, reprenez celui de la bibliothèque
+maître avec `sync_library`, puis modifiez l'élément à nouveau, ou annulez cette étape et nommez l'élément : l'élément du projet suit alors celui de la
+bibliothèque maître. Les révisions vont dans `history/` de la bibliothèque maître, avec une entrée `publish_library` au
+nom de l'expéditeur. L'envoi tient le fichier de verrou `journal/library.lock` dans le dossier maître et compare encore une fois sous
+ce verrou : si deux personnes envoient en même temps, la seconde est jugée d'après ce que la première a envoyé. Rien n'est envoyé tant que l'historique ou la bibliothèque n'est pas entièrement lisible, ni si la bibliothèque maître est un projet
+d'un autre format de fichier : ouvrez-la et enregistrez-la d'abord avec cette version. Un élément sans place dans la bibliothèque maître est
+listé avec la raison et ne retient pas les autres. Un dossier
+verrouillé, un dossier impossible à écrire et un fichier modifié entre-temps sont des erreurs, et rien n'est écrit. Dans l'éditeur, un agent
+n'envoie qu'à la bibliothèque maître que le projet nomme.
+
 Une norme autre que General a sa propre bibliothèque maître : `set_library_master`, `set_library_follow`,
-`sync_library` et `pin_library_revision` acceptent `standard` (une norme que le projet nomme ; General s'il
+`sync_library`, `publish_library` et `pin_library_revision` acceptent `standard` (une norme que le projet nomme ; General s'il
 manque). Une synchronisation porte sur une norme : elle lit les fichiers de `library/<norme>/` de sa bibliothèque
 maître, connaît les mêmes cas que celle de General et ne change ni la liste, ni les épinglages, ni les éléments
 d'une autre norme. Ses lignes portent `standard` et s'appellent `<norme>:<type>:<clé>`

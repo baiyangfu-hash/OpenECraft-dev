@@ -233,14 +233,27 @@ fn title_in(prj: &Project, form: Option<&ReportForm>, kind: &ReportId, group: Op
     }
 }
 
-/// Puts the project texts of the rows (`cols`: the columns of `table` they have) in the display languages.
-fn show_texts(langs: &crate::model::translation::Languages, table: &Table, cols: &[usize], rows: &mut [Vec<String>]) {
+/// Puts the project texts of the rows (`shown` and `cols`: the rows and columns of `table` they have) in the display
+/// languages; the description of the part a row names is in the texts of that part.
+fn show_texts(prj: &Project, table: &Table, (shown, cols): (&[usize], &[usize]), rows: &mut [Vec<String>]) {
+    let langs = &prj.languages;
     if langs.display.is_empty() {
         return;
     }
-    for (i, _) in cols.iter().enumerate().filter(|(_, &c)| TEXT_COLUMNS.iter().any(|k| *table.headers[c] == **k)) {
-        for cell in rows.iter_mut().filter_map(|r| r.get_mut(i)) {
-            *cell = langs.one_line(&|lang| langs.translate(cell, lang));
+    let numbers: std::collections::HashSet<&str> = prj.parts.iter().filter(|p| !p.descriptions.is_empty() || p.inherits()).map(|p| p.number.as_str()).collect();
+    // Behind the quantity: `2× NUMBER`.
+    let number = |cell: &String| numbers.get(cell.split_once("× ").map_or(cell.as_str(), |(_, n)| n)).or_else(|| numbers.get(cell.as_str())).copied();
+    let texts: Vec<usize> = (0..cols.len()).filter(|&i| TEXT_COLUMNS.iter().any(|k| *table.headers[cols[i]] == **k)).collect();
+    for (row, &at) in rows.iter_mut().zip(shown) {
+        let part = if numbers.is_empty() { None } else { table.rows[at].iter().find_map(number) };
+        let described = || part.and_then(|n| crate::parts::shown_part(prj, n)).map(|p| p.description.clone());
+        for &i in &texts {
+            let Some(cell) = row.get_mut(i) else { continue };
+            *cell = if described().is_some_and(|d| d == *cell) {
+                langs.one_line(&|_| described().unwrap_or_default())
+            } else {
+                langs.one_line(&|lang| langs.translate(cell, lang))
+            };
         }
     }
 }
@@ -358,7 +371,7 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     let stacks = !graphic && layout.is_none();
     let title = if stacks { langs.compose(&crate::model::PropLanguages::Source, &title_in) } else { langs.one_line(&title_in) };
     let header = |c: usize| if stacks { langs.compose(&crate::model::PropLanguages::Source, &|_| table.header_text(c).to_string()) } else { table.header_text(c).to_string() };
-    show_texts(langs, &table, &cols, &mut out_rows);
+    show_texts(prj, &table, (&shown, &cols), &mut out_rows);
     let lineup = if kind == ReportId::from(ReportKind::TerminalLineup) { lineup_boxes(&table, &shown) } else { Vec::new() };
     let table_form = form.filter(|_| !graphic && layout.is_none());
     let totals = match table_form {
@@ -1226,14 +1239,21 @@ pub fn rename_block_at(prj: &mut Project, block: usize, new: &str) -> bool {
 pub fn generate_all_with(prj: &mut Project, reports: Vec<crate::ext::Report>) -> Result<usize, String> {
     let mut an = Analysis::build(prj);
     an.set_reports(reports);
-    tables_first(prj, &an, |b| !b.frozen);
+    generate_all_from(prj, &an)
+}
+
+/// Generates all report blocks but the frozen ones from `an`, the analysis of `prj` with its reports.
+pub fn generate_all_from(prj: &mut Project, an: &Analysis) -> Result<usize, String> {
+    let routed = an.routes_pending.then(|| complete(prj, an));
+    let an = routed.as_ref().unwrap_or(an);
+    tables_first(prj, an, |b| !b.frozen);
     let live: Vec<usize> = (0..prj.report_blocks.len()).filter(|&i| !prj.report_blocks[i].frozen).collect();
     let before = report_pages_now(prj);
     let mut n = 0;
     for &i in &live {
-        n += generate_pages(prj, &an, i)?;
+        n += generate_pages(prj, an, i)?;
     }
-    keep_results(prj, &an, &live, &before);
+    keep_results(prj, an, &live, &before);
     Ok(n)
 }
 

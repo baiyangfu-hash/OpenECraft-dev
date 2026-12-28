@@ -419,3 +419,43 @@ fn a_placed_property_limited_to_a_language_keeps_it_in_output_in_another() {
     assert_eq!(shown(&de, PropLanguages::Source), "Pumpe\n  Fan");
     assert!(serde_json::to_value(&de.languages).unwrap().get("origin").is_none());
 }
+
+/// Roadmap 4.4: an output in another language takes the texts the parts have in it.
+#[test]
+fn the_parts_of_a_translated_project_show_their_own_texts() {
+    use crate::parts::Part;
+    let part = |number: &str, texts: &[(&str, &str)]| Part { number: number.into(), description: "Contactor".into(), descriptions: texts.iter().map(|(l, t)| (l.to_string(), t.to_string())).collect(), ..Default::default() };
+    let mut prj = Project::default();
+    prj.languages.source = "de".into();
+    prj.parts = vec![part("A", &[("de", "Schütz"), ("fr", "Contacteur")]), part("B", &[("de", "Schütz")]), part("C", &[])];
+    let shown = |prj: &Project| ["A", "B", "C"].map(|n| crate::parts::shown_part(prj, n).unwrap().description.clone());
+    assert_eq!(shown(&prj), ["Schütz", "Schütz", "Contactor"]);
+    assert_eq!(shown(&translated(&prj, "fr")), ["Contacteur", "Schütz", "Contactor"], "without one that of the source language");
+}
+
+/// F22.3 with roadmap 4.4: the display languages show the texts of the part itself, before those of the dictionary.
+#[test]
+fn a_part_text_at_a_symbol_is_the_one_the_part_has_in_each_display_language() {
+    use crate::parts::Part;
+    let texts = |t: &[(&str, &str)]| t.iter().map(|(l, t)| (l.to_string(), t.to_string())).collect();
+    let mut prj = project();
+    prj.languages = with_display(&["de", "fr", "en"]);
+    prj.languages.set("Motor", "de", "WRONG");
+    // The German text is a source line of the dictionary too.
+    prj.parts = vec![Part { number: "A".into(), description: "Drive".into(), descriptions: texts(&[("de", "Motor"), ("fr", "Moteur")]), note: "Fan".into(), ..Default::default() }];
+    prj.pages[0].symbols[0].tag = "-M1".into();
+    prj.devices.entry("-M1".into()).or_default().parts = vec![crate::model::PartRef { number: "A".into(), count: 1, ..Default::default() }];
+    let shown = |prj: &Project, key: &str, languages| {
+        let pp = crate::model::PlacedProp { key: key.into(), format: crate::model::PropFormat { languages, ..Default::default() }, ..Default::default() };
+        crate::props::text(prj, 0, &prj.pages[0].symbols[0], &pp)
+    };
+    let one = |code: &str| PropLanguages::One(code.into());
+    assert_eq!(shown(&prj, "part.description", PropLanguages::Source), "Motor\nMoteur\nDrive");
+    assert_eq!(shown(&prj, "part.description", one("display2")), "Moteur");
+    assert_eq!(shown(&prj, "part.note", PropLanguages::Source), "Fan\nVentilateur", "without a text of its own that of the dictionary");
+    assert_eq!(crate::props::symbol_property_text(&prj, 0, &prj.pages[0].symbols[0], "part.description"), "Motor\nMoteur\nDrive");
+    let de = translated(&prj, "de");
+    assert_eq!([PropLanguages::Source, one("fr"), one("en"), one("de")].map(|l| shown(&de, "part.description", l)), ["Motor", "Moteur", "Drive", "Motor"], "a text limited to a language keeps it");
+    prj.languages.display.clear();
+    assert_eq!(shown(&prj, "part.description", PropLanguages::Source), "Drive");
+}

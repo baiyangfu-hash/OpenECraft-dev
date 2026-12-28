@@ -516,12 +516,6 @@ const HELD_RETRY: Duration = Duration::from_millis(50);
 /// The segments one write skips at most because they exist (a safety net).
 const MAX_SKIPS: u32 = 100;
 
-/// An error of a file another program holds for a moment (a virus scanner, a sync client):
-/// the file was not opened, so nothing was written. Windows: a sharing or lock violation.
-pub fn held(e: &io::Error) -> bool {
-    matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ResourceBusy) || (cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33)))
-}
-
 impl Writer {
     fn push(&mut self, seq: u64, date: &str, json: String) {
         if date > self.day.as_str() {
@@ -579,7 +573,7 @@ impl Writer {
                     self.shift();
                 }
                 Err(e) => {
-                    let held = held(&e);
+                    let held = fsys::held(&e);
                     if self.started.contains(&segment) && !held {
                         self.shift();
                     }
@@ -657,6 +651,8 @@ impl Writer {
 
 enum Msg {
     Line { seq: u64, date: String, json: String },
+    /// A line with the content of embedded files, checked but for them: made into text by the writer, not by the caller.
+    Files(Box<Line>),
     NewSegment,
     /// Write and flush now, then answer.
     Flush(Sender<()>),
@@ -924,7 +920,7 @@ impl Journal {
         let seq = self.seq.checked_add(1).ok_or_else(|| refused(format!("no sequence number after {}", self.seq)))?;
         let time = if txn.time_ms == 0 { (self.clock)() } else { txn.time_ms };
         let line = Line::at(seq, self.client, &self.session, txn, time).by(&self.author);
-        let json = line.encode().map_err(refused)?;
+        let (json, files) = line.encode_beside_files().map_err(refused)?;
         self.seq = seq;
         if !txn.sent.is_empty() {
             self.sent.insert(txn.sent.clone(), seq);
@@ -935,12 +931,13 @@ impl Journal {
         let date = line.date().to_string();
         match &mut self.mode {
             Mode::Thread { tx, .. } => {
-                if tx.send(Msg::Line { seq, date, json }).is_err() {
+                let msg = if files { Msg::Files(Box::new(line)) } else { Msg::Line { seq, date, json } };
+                if tx.send(msg).is_err() {
                     self.stopped();
                 }
             }
             Mode::Inline(w) => {
-                w.push(seq, &date, json);
+                w.push(seq, &date, if files { line.to_json() } else { json });
                 w.settle();
             }
         }
@@ -1120,6 +1117,10 @@ fn run(mut w: Writer, rx: &Receiver<Msg>, timing: Timing) {
             match msg {
                 Ok(Msg::Line { seq, date, json }) => {
                     w.push(seq, &date, json);
+                    lines = true;
+                }
+                Ok(Msg::Files(line)) => {
+                    w.push(line.seq, line.date(), line.to_json());
                     lines = true;
                 }
                 Ok(Msg::NewSegment) => w.new_segment(),
