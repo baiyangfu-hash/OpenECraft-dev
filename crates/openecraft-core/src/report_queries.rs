@@ -482,9 +482,9 @@ fn index_reads_alike(a: &Index, b: &Index) -> bool {
         same(mains, &b.mains) && same(auxs, &b.auxs) && same(others, &b.others) && same(plc_points, &b.plc_points) && same(overviews, &b.overviews) && same(boxes, &b.boxes)
     };
     a.devices.len() == b.devices.len()
-        && a.devices.iter().zip(&b.devices).all(|((x, a), (y, b))| x == y && device(a, b))
+        && a.devices.iter().zip(b.devices.iter()).all(|((x, a), (y, b))| x == y && device(a, b))
         && a.interruptions.len() == b.interruptions.len()
-        && a.interruptions.iter().zip(&b.interruptions).all(|((x, a), (y, b))| x == y && same(a, b))
+        && a.interruptions.iter().zip(b.interruptions.iter()).all(|((x, a), (y, b))| x == y && same(a, b))
 }
 
 /// The areas of a project and its analysis as inputs of a query database: each area is the input
