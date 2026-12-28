@@ -606,6 +606,11 @@ identificadores con signo de interrogación* los numera de una vez y deja todos 
 entonces los nombra la comprobación `open_tags`, igual que los cables con un identificador así.
 Comandos: `copy_items` con `tags` `later`, `renumber_devices` con `only_open`.
 
+*Identificadores de los equipos…* fija para el proyecto qué hacen *Pegar*, *Copia múltiple…* y las macros con los
+dispositivos que ya tiene: identificadores nuevos (predeterminado), conservar los identificadores o identificadores para
+numerar después. *Pegar con identificadores nuevos* y los dos comandos anteriores tienen prioridad. Comandos:
+`device_tags` con `paste`; `copy_items` e `insert_macro` sin `tags` lo siguen.
+
 ## Textos
 
 Textos libres con giro (0 … 359°, p. ej. para leer hacia arriba a lo largo de una

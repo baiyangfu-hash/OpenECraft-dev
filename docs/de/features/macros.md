@@ -60,9 +60,10 @@ nicht annehmen, werden übergangen. Esc oder ein Rechtsklick beendet und wählt 
 **Betriebsmittel, die das Projekt schon hat**: Mit *Neue Kennzeichen* erhalten die Betriebsmittel eines Makros die nächsten
 freien Kennzeichen; mit *Kennzeichen behalten* kommen seine Funktionen zum Betriebsmittel mit demselben Kennzeichen, eine
 weitere Hauptfunktion als Hilfsfunktion, und das Betriebsmittel behält seine Artikel und Daten. Kabel erhalten in beiden
-Fällen eigene Kennzeichen. Die Auswahl steht neben *➕ Einfügen* im Bereich Makros, kehrt mit einem anderen Makro zu neuen
-Kennzeichen zurück und gilt für Fenster- und Seitenmakros auf Schaltplanseiten; das Einfügezentrum vergibt immer neue
-Kennzeichen. Befehle: `insert_macro` und `insert_library_macro` mit `tags` (`new` oder `keep`).
+Fällen eigene Kennzeichen. Mit *Später zu nummerierende Kennzeichen* erhalten sie Kennzeichen wie `-K1?`. Die
+Auswahl steht neben *➕ Einfügen* im Bereich Makros und gilt für Fenster- und Seitenmakros auf Schaltplanseiten. Mit
+einem anderen Makro kehrt sie zu dem zurück, was *Betriebsmittelkennzeichen…* für das Projekt festlegt; dem folgt auch das
+Einfügezentrum. Befehle: `insert_macro` und `insert_library_macro` mit `tags` (`new`, `keep` oder `later`).
 
 **3D-Makros** des Aufbauplans: eine aus einem 3D-Makro eingefügte Baugruppe merkt sich
 das Makro. Wird ein 3D-Makro unter seinem Namen erneut gespeichert (*Als 3D-Makro
