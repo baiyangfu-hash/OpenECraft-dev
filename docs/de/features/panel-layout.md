@@ -1460,6 +1460,22 @@ zu nah an den Nachbarn oder ein Zubehör, dessen Artikel nicht für diese Fläch
 ist. Ein Klick wählt die Elemente aus, und was in Ordnung gebracht wurde, verschwindet
 aus der Liste. Befehl: `exchange_mounting_surfaces`.
 
+## Auf den Seiten eines Elements montieren
+
+*Auf seinen Seiten montieren* in den Eigenschaften eines Elements in einem Schaltschrank macht seine
+Vorderseite, seine linke oder rechte Seite, seine Oberseite oder seine Unterseite zu einer
+Montagefläche und zeigt sie: ein Schild auf der Seite eines Kanals, eine Klemme auf der Seite eines
+Transformators. Was dort montiert ist, wandert mit, wenn das Element bewegt, gedreht oder in der
+Größe geändert wird. Die Seite ist eine Fläche wie die anderen unter *Montiert auf*, in den Ansichten,
+in der Verlegung der Drähte und beim Tauschen von Montageflächen; auf der Kommandozeile heißt sie
+`item12_left`. Ein Element kommt nicht auf eine eigene Seite oder eine dessen, was es trägt.
+
+Die Seite eines Elements ist kein Blech des Schranks: Sie steht in keiner Stückliste, keinem Bohrbild
+und keinem Maschinenprogramm, daher werden auch die Löcher dessen, was darauf geschraubt ist, nicht
+aufgeführt. Wird das Element gelöscht oder die Fläche mit *Entfernen*, wird gelöscht, was darauf
+montiert ist. Elemente auf der Tür, Ausbrüche und auf dem Boden stehende Betriebsmittel haben keine
+solchen Seiten, Räume auch nicht. Befehle: `add_item_surface`, `remove_item_surface`.
+
 ## Artikel eines Gehäuses tauschen
 
 *Tauschen…* neben dem Artikel in den Eigenschaften eines Gehäuses öffnet die Suche der

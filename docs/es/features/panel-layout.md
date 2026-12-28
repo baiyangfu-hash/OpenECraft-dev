@@ -1465,6 +1465,22 @@ sus vecinos, o un accesorio cuyo artículo no está hecho para esa superficie. U
 selecciona los elementos, y lo que se corrigió sale de la lista. Comando:
 `exchange_mounting_surfaces`.
 
+## Montar en los lados de un elemento
+
+*Montar en sus lados* en las propiedades de un elemento de un armario convierte su frente, su lado
+izquierdo o derecho, su parte superior o su parte inferior en una superficie de montaje y la muestra:
+una etiqueta en el lado de una canaleta, un borne en el lado de un transformador. Lo que se pone allí
+se mueve con el elemento cuando este se mueve, se gira o cambia de tamaño. El lado es una cara como las
+demás en *Montado en*, en las vistas, en el trazado de los hilos y en el intercambio de superficies de
+montaje; en la línea de comandos se llama `item12_left`. Un elemento no va en uno de sus propios lados
+ni en uno de lo que lleva.
+
+El lado de un elemento no es una chapa del armario: no está en ninguna lista de materiales, plantilla
+de taladrado ni programa de máquina, por lo que tampoco se enumeran los agujeros de lo que se atornilla
+en él. Al borrar el elemento, o la superficie con *Quitar*, se borra lo que está montado en ella. Los
+elementos de la puerta, los recortes y los aparatos apoyados en el fondo no tienen tales lados, y las
+salas tampoco. Comandos: `add_item_surface`, `remove_item_surface`.
+
 ## Intercambiar el artículo de una envolvente
 
 *Intercambiar…* junto al artículo en las propiedades de una envolvente abre la búsqueda de

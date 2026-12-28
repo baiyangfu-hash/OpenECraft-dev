@@ -403,7 +403,6 @@ Contactor coil KM (GOST)	Bobină de contactor KM (GOST)
 Contactor main contacts KM (GB)	Contacte principale de contactor KM (GB)
 Contactor main contacts KM (GOST)	Contacte principale de contactor KM (GOST)
 Contactor main contacts MC (JIS)	Contacte principale de contactor MC (JIS)
-Contacts	Contacte
 Contacts of relays, contactors and timers	Contacte de relee, contactoare și relee de timp
 Contents	Conținut
 Continued on the next page	Continuare pe pagina următoare
@@ -512,7 +511,6 @@ Default folder of libraries	Folderul implicit al bibliotecilor
 Default folder of projects	Folderul implicit al proiectelor
 Default folder of templates	Folderul implicit al șabloanelor
 Default {} ({})	Implicit {} ({})
-Definition	Definiție
 Definition points on no line	Puncte de definire în afara unei linii
 Definition points that contradict each other	Puncte de definire care se contrazic
 Degree	Grad
@@ -814,7 +812,6 @@ Function of the page	Funcția paginii
 Function text shown	Text de funcție afișat
 Function, installation site and location	Funcție, amplasament și loc de montare
 Functional assignment	Alocare funcțională
-Functional assignment (==)	Alocare funcțională (==)
 Functional bonding	Legătură echipotențială funcțională
 Furniture is at least 10 mm wide, deep and high	Mobilierul are cel puțin 10 mm lățime, adâncime și înălțime
 Furniture stands between the floor and the ceiling at {} mm	Mobilierul se află între podea și tavan, la {} mm
@@ -1008,7 +1005,6 @@ Installation devices	Aparataj de instalații
 Installation method	Mod de pozare
 Installation of {}	Instalația {}
 Installation plan (IEC 60617-11)	Plan de instalații (IEC 60617-11)
-Installation site (++)	Amplasament (++)
 Installation site and location	Amplasament și loc de montare
 Installation site of the page	Amplasamentul paginii
 Installation switch	Întrerupător de instalații
@@ -1482,7 +1478,6 @@ Optocoupler	Optocuplor
 Order numbers	Numere de comandă
 Order status	Stare comandă
 Ordered	Comandat
-Other aspect (#)	Alt aspect (#)
 Other bus device	Alt participant la magistrală
 Other module	Alt modul
 Other properties	Alte proprietăți
@@ -2527,7 +2522,6 @@ Total price	Preț total
 Total {}	Total {}
 Touch sensor, 2-wire	Senzor tactil, 2 fire
 Touch sensor, 3-wire	Senzor tactil, 3 fire
-Trade	Domeniu
 Transformation ratio	Raport de transformare
 Transformer (single-line)	Transformator (monofilar)
 Transformer 1	Transformatorul 1

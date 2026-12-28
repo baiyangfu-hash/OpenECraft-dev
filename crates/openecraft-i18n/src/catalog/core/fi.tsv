@@ -541,7 +541,6 @@ Contactor coil KM (GOST)	Kontaktorin kela KM (GOST)
 Contactor main contacts KM (GB)	Kontaktorin pääkoskettimet KM (GB)
 Contactor main contacts KM (GOST)	Kontaktorin pääkoskettimet KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorin pääkoskettimet MC (JIS)
-Contacts	Koskettimet
 Contacts of relays, contactors and timers	Releiden, kontaktorien ja aikareleiden koskettimet
 Contents	Sisältö
 Continued on the next page	Jatkuu seuraavalla sivulla
@@ -663,7 +662,6 @@ Default folder of libraries	Kirjastojen oletuskansio
 Default folder of projects	Projektien oletuskansio
 Default folder of templates	Mallien oletuskansio
 Default {} ({})	Oletus {} ({})
-Definition	Määritelmä
 Definition points on no line	Määrityspisteet ilman johtoa
 Definition points that contradict each other	Toisensa kanssa ristiriitaiset määrityspisteet
 Degree	Aste
@@ -1006,7 +1004,6 @@ Function of the page	Sivun toiminto
 Function text shown	Näytetty toimintoteksti
 Function, installation site and location	Toiminto, asennuspaikka ja sijainti
 Functional assignment	Toiminnallinen kohdistus
-Functional assignment (==)	Toiminnallinen kohdistus (==)
 Functional bonding	Toiminnallinen potentiaalintasaus
 Functions placed	Sijoitetut toiminnot
 Furniture is at least 10 mm wide, deep and high	Kaluste on vähintään 10 mm leveä, syvä ja korkea
@@ -1245,7 +1242,6 @@ Installation of {}	Asennus: {}
 Installation plan	Asennussuunnitelma
 Installation plan (IEC 60617-11)	Asennuskaavio (IEC 60617-11)
 Installation plan {}	Asennussuunnitelma {}
-Installation site (++)	Asennuspaikka (++)
 Installation site and location	Asennuspaikka ja sijainti
 Installation site of the page	Sivun asennuspaikka
 Installation switch	Asennuskytkin
@@ -1833,7 +1829,6 @@ Optocoupler	Optoerotin
 Order numbers	Tilausnumerot
 Order status	Tilauksen tila
 Ordered	Tilattu
-Other aspect (#)	Muu aspekti (#)
 Other bus device	Muu väylälaite
 Other module	Muu moduuli
 Other properties	Muut ominaisuudet
@@ -3141,7 +3136,6 @@ Total price	Kokonaishinta
 Total {}	Yhteensä {}
 Touch sensor, 2-wire	Kosketusanturi, 2-johtiminen
 Touch sensor, 3-wire	Kosketusanturi, 3-johtiminen
-Trade	Ala
 Transformation ratio	Muuntosuhde
 Transformer (single-line)	Muuntaja (yksiviivakaavio)
 Transformer 1	Muuntaja 1
