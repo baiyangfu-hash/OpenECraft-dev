@@ -305,6 +305,8 @@ pub struct Session {
     /// The files of a split project as they were when it was opened or last saved:
     /// a save writes what differs from them and leaves what another program changed.
     pub tracked: Option<Tracked>,
+    /// The project file (`.oec`) as it was read or last saved: a save does not write over what another program changed.
+    pub seen_file: Option<openecraft_core::seen_file::SeenFile>,
     /// A working copy of a project folder or split project: what the computer's record
     /// keys it by, and whether its client number was registered when it was opened, so
     /// that the first write of the folder holds the client file
@@ -818,6 +820,9 @@ fn replay_journal(fs: &Fs, file_name: Option<&str>, prj: &mut Project) -> Option
     prj.normalize();
     let base = prj.clone();
     let replayed = pending.replay(prj, foreign);
+    if !replayed.report.other.is_empty() {
+        log::warn!("the operation journal of {} creates objects under ids the files have for others or elsewhere: {:?}", dir.display(), replayed.report.other);
+    }
     Some((replayed.report.changed().then_some(base), replayed))
 }
 
@@ -871,6 +876,7 @@ impl Session {
             saved,
             file_name,
             tracked,
+            seen_file: None,
             working,
             copies,
             stored: None,
@@ -1018,6 +1024,7 @@ impl Session {
         self.fs = fs;
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::is_split_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = read.or_else(|| track(file_name.as_deref()));
+        self.seen_file = None;
         self.working = work(&mut prj, file_name.as_deref(), self.fs.as_ref());
         // A write: the new project has a generation of its own, and the views that kept a copy drop it.
         self.prj = Prj::new(prj, self.prj.writes + 1);
@@ -2620,12 +2627,12 @@ impl Session {
         self.history.set_known(named.is_some());
         let changed = match self.history.try_track_ops(&self.prj, ops, command) {
             Ok(changed) => changed,
-            // The ops do not fit the committed project or bring a value that is not a number (named in the message): an edit
+            // The ops do not fit the committed project or bring a number that is not finite (named in the message): an edit
             // kept without a step would be lost by the next undo and never saved, so it is taken back.
             Err(e) => {
                 self.drop_open();
                 return Err(match e {
-                    openecraft_core::engine::EngineError::NoNumber(message) => message,
+                    openecraft_core::engine::EngineError::NotFinite(message) => message,
                     _ => openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string(),
                 });
             }
