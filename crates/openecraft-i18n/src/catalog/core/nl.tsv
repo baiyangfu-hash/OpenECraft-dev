@@ -1928,6 +1928,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Ruimtes en armaturen voor DIALux en Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Ruimtes en armaturen voor DIALux en Relux (STF)
 Rooms without a level	Ruimtes zonder niveau
+Rotation	Draaiing
 Round punch	Ronde stempel
 Route {}	Route {}
 Route {} has no control point {}	Route {} heeft geen steunpunt {}
@@ -1943,9 +1944,9 @@ Rule checks	Regelcontroles
 Rule set verification	Verificatie volgens regelsets
 Rule sets	Regelsets
 Rule {}: no macro {}	Regel {}: geen macro {}
+Rule {}: the macro {} does not hold a whole page	Regel {}: macro {} bevat geen hele pagina
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} heeft geen variant {}
-Rule {}: {} is no page macro	Regel {}: {} is geen paginamacro
 Run-up time	Aanlooptijd
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrische scheiding of geen
 SVG image (one page)	SVG-afbeelding (één pagina)
@@ -2884,6 +2885,7 @@ yellow	geel
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} is er niet meer, een ander programma heeft het hernoemd, verplaatst of verwijderd: er is niets geschreven
 {} is no luminaire for the ceiling	{} is geen armatuur voor het plafond
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} is geen naam van een invoer: kleine letters, cijfers en _, geen woord van de opmaaktaal
+{} is no structure: enter it as =A1+CAB1	{} is geen structuur: voer deze in als =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} is geen geldig bibliotheekitem van de soort {}: het is niet toegepast
 {} is no valid name: letters, digits and _, not starting with a digit	{} is geen geldige naam: letters, cijfers en _, niet beginnend met een cijfer
 {} is not a busbar machine	{} is geen railbewerkingsmachine
@@ -2950,6 +2952,7 @@ yellow	geel
 {} was changed by another program since it was read: open it again and repeat the changes	{} is sinds het lezen door een ander programma gewijzigd: open het opnieuw en herhaal de wijzigingen
 {} was not applied: {}	{} is niet toegepast: {}
 {} was not sent: the master library has another state of it now	{} is niet verzonden: de hoofdbibliotheek heeft er nu een andere toestand van
+{} wires	{} draden
 {} wiring marks belong to wires that no longer exist	{} bedradingsmarkeringen horen bij draden die niet meer bestaan
 {} without device tag on page {}	{} zonder apparaataanduiding op pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} kan niet via zijn steunpunt {} worden gerouteerd: geen weg die de halve dikte vrij houdt van alles en buigt met zijn radius van {} mm. Het wordt gelegd zonder zijn steunpunten; verplaats het steunpunt.
@@ -3051,6 +3054,7 @@ yellow	geel
 {}: not placed in the panel layout	{}: niet in de kastlay-out geplaatst
 {}: only a single-line or overview symbol can be a further placement	{}: alleen een eenlijnig symbool of een overzichtssymbool kan een extra plaatsing zijn
 {}: only terminals on schematic pages have levels ({})	{}: alleen klemmen op schemapagina's hebben etages ({})
+{}: open the project and save it before the folder is reorganised	{}: open het project en sla het op voordat de map wordt gereorganiseerd
 {}: operations per year needed for the B10d of {}	{}: schakelcycli per jaar nodig voor de B10d van {}
 {}: part {} is not in the project parts	{}: artikel {} staat niet in de projectartikelen
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: artikel {} staat niet in de projectartikelen (Artikelbeheer › synchroniseren)
