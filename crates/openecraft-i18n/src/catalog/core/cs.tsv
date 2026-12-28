@@ -729,6 +729,7 @@ Field segment {} is filled to {} % (allowed {} %)	Úsek trasy {} je zaplněn na 
 Field segment {} refers to the missing node {}	Úsek trasy {} odkazuje na chybějící uzel {}
 Fieldbus	Sběrnice fieldbus
 File name written into the file header	Název souboru zapsaný do záhlaví souboru
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Soubory potvrzeného uložení změnil jiný program dříve, než zaujaly své místo: jeho verze zůstává, verze z uložení v souborech není: {}
 Fill level (%)	Zaplnění (%)
 Filled area	Vyplněná plocha
 Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
@@ -1450,7 +1451,6 @@ Only revisions that are not released can be submitted	Předložit lze jen revize
 Only symbols of the symbol library can be scaled	Měnit měřítko lze jen u symbolů z knihovny symbolů
 Only {}	Jen {}
 Only {} of {} items were sent: {} cannot be written ({})	Odesláno bylo jen {} z {} položek: nelze zapsat {} ({})
-Open	Otevřené
 Open area	Protipanická oblast
 Open connection point {} ({})	Otevřený přípojný bod {} ({})
 Open connection points of terminals on a jumper	Otevřené přípojné body svorek na propojce
@@ -2878,6 +2878,7 @@ yellow	žlutá
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} už neexistuje, jiný program jej přejmenoval, přesunul nebo odstranil: nic nebylo zapsáno
 {} is no luminaire for the ceiling	{} není stropní svítidlo
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} není název vstupu: malá písmena, číslice a _, ne slovo jazyka formátů
+{} is no structure: enter it as =A1+CAB1	{} není struktura: zadejte ji jako =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} není platná položka knihovny druhu {}: nebyla použita
 {} is no valid name: letters, digits and _, not starting with a digit	{} není platný název: písmena, číslice a _, nesmí začínat číslicí
 {} is not a busbar machine	{} není stroj na zpracování přípojnic
@@ -3046,6 +3047,7 @@ yellow	žlutá
 {}: not placed in the panel layout	{}: není umístěno v rozvržení rozváděče
 {}: only a single-line or overview symbol can be a further placement	{}: dalším umístěním může být jen jednopólový nebo přehledový symbol
 {}: only terminals on schematic pages have levels ({})	{}: patra mají jen svorky na stránkách schématu ({})
+{}: open the project and save it before the folder is reorganised	{}: před reorganizací složky projekt otevřete a uložte
 {}: operations per year needed for the B10d of {}	{}: pro B10d {} je potřeba počet operací za rok
 {}: part {} is not in the project parts	{}: artikl {} není mezi artikly projektu
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: artikl {} není mezi artikly projektu (Správa artiklů › synchronizovat)
