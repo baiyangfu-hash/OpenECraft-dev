@@ -4376,9 +4376,23 @@ fn the_points_of_a_busbar_placed_one_after_another_need_no_designations() {
     let nl = openecraft_core::netlist::Netlist::build(prj, true);
     let nets = [(points[0], 0), (points[1], 0), (points[2], 0), (points[2], 1)].map(|p| nl.pin_net[&p]);
     assert!(nets.iter().all(|n| *n == nets[0]), "one conductor");
-    let an = openecraft_analysis::builtin_analysis(prj);
-    let found: Vec<String> = openecraft_analysis::checks::builtin().iter().find(|c| c.name == "devices").map(|c| (c.run)(prj, &an).unwrap()).unwrap().iter().map(|i| i.message()).filter(|m| m.contains("-W9") && !m.starts_with("Open connection point")).collect();
-    assert!(found.is_empty(), "{found:?}");
+    let twice = |prj: &openecraft_core::model::Project| {
+        let an = openecraft_analysis::builtin_analysis(prj);
+        let devices = openecraft_analysis::checks::builtin().into_iter().find(|c| c.name == "devices").unwrap();
+        (devices.run)(prj, &an).unwrap().iter().map(|i| i.message()).filter(|m| m.contains("used more than once")).collect::<Vec<_>>()
+    };
+    assert!(twice(prj).is_empty(), "{:?}", twice(prj));
+    // Designations given are told apart, those of splices with one tag too.
+    let mut prj = prj.clone();
+    for s in prj.pages[0].symbols.iter_mut().filter(|s| points[..2].contains(&s.id)) {
+        s.pins[0] = "7".into();
+    }
+    assert_eq!(twice(&prj), ["-W9: designation '7' used more than once"]);
+    let mut s = new_session();
+    for x in [60, 100] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "splice", "x": x, "y": 60, "tag": "-X9" })).unwrap();
+    }
+    assert_eq!(twice(s.project().unwrap()), ["1", "2", "3"].map(|n| format!("-X9: designation '{n}' used more than once")));
 }
 
 #[test]
