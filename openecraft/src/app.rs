@@ -368,6 +368,7 @@ pub struct App {
     languages_ui: languages_ui::LanguagesUi,
     tables_ui: tables_ui::TablesUi,
     bill_ui: openecraft_panes::app::bill_ui::BillUi,
+    monitored_ui: openecraft_panes::app::monitored_ui::MonitoredUi,
     object_table: openecraft_panes::app::object_table_ui::ObjectTableUi,
     interruptions: openecraft_panes::app::interruptions_ui::InterruptionsPane,
     view_filter: Option<openecraft_panes::app::view_filter_ui::ViewFilter>,
@@ -866,6 +867,7 @@ impl App {
             languages_ui: Default::default(),
             tables_ui: Default::default(),
             bill_ui: Default::default(),
+            monitored_ui: Default::default(),
             object_table: Default::default(),
             interruptions: Default::default(),
             view_filter: None,
@@ -1607,6 +1609,7 @@ impl App {
         self.drop_waiting();
         self.rename_cable = None;
         self.device_merge = Default::default();
+        self.monitored_ui = Default::default();
         self.function_texts = None;
         self.tag_parts = None;
         self.replace_symbol = None;
@@ -1645,6 +1648,7 @@ impl App {
         self.drop_waiting();
         self.rename_cable = None;
         self.device_merge = Default::default();
+        self.monitored_ui = Default::default();
         self.function_texts = None;
         self.tag_parts = None;
         self.replace_symbol = None;

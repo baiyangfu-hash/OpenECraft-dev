@@ -267,6 +267,7 @@ pub enum Cmd {
     PropertiesPane,
     ReportsPane,
     BillOfMaterials,
+    MonitoredParts,
     TablesPane,
     ObjectTable,
     FindPane,
@@ -1053,6 +1054,9 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Symbols, macros, devices and unplaced functions: search, favorites, recently used")),
     d(C::PropertiesPane, "properties_pane", tr_const!("Properties pane"), I::Properties).pane(Pane::Properties),
     d(C::ReportsPane, "reports", tr_const!("Reports"), I::Report).tool(ToolPane::Reports),
+    d(C::MonitoredParts, "monitored_parts", tr_const!("Monitored parts"), I::Parts)
+        .tool(ToolPane::MonitoredParts)
+        .tip(tr_const!("The parts the project is meant to use, with how many of each are allowed, used and left")),
     d(C::BillOfMaterials, "bill_of_materials", tr_const!("Bill of materials"), I::Parts)
         .tool(ToolPane::BillOfMaterials)
         .tip(tr_const!("Every part of the project with its quantity and devices, by manufacturer, product group or structure: change quantities, replace parts")),

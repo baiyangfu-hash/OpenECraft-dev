@@ -46,6 +46,7 @@ pub mod cross_select_ui;
 pub mod dialog;
 pub mod dock_ui;
 pub mod edge_tabs_ui;
+pub mod monitored_ui;
 pub mod monitors_ui;
 pub mod page_views_ui;
 pub mod pane_windows_ui;

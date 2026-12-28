@@ -100,6 +100,7 @@ pub fn rest(prj: &Project) -> Project {
     r.address_schemes.clear();
     r.collected_files.clear();
     r.bill_numbers = Default::default();
+    r.monitored_parts.clear();
     r.forms = Default::default();
     r.report_blocks.clear();
     r.revisions.clear();

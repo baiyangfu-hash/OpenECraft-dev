@@ -187,7 +187,7 @@ pub static TABS: &[Tab] = &[
         context: false,
         groups: &[
             g("navigators", tr_const!("Navigators"), &[S(C::DevicesPane), S(C::StripsPane), S(C::PlcPane)]),
-            g("devices", tr_const!("Devices"), &[L(C::NewDevice)]),
+            g("devices", tr_const!("Devices"), &[L(C::NewDevice), S(C::MonitoredParts)]),
             g("numbering", tr_const!("Numbering"), &[L(C::DeviceNumbering), S(C::DeviceTags), S(C::RenameDevice), S(C::ExchangeDeviceTags), S(C::FunctionTexts)]),
             g("terminals", tr_const!("Terminals"), &[L(C::TerminalStrips), S(C::NewTerminalStrip)]),
             g("plugs", tr_const!("Plugs"), &[L(C::Plugs)]),

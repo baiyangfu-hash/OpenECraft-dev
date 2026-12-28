@@ -273,6 +273,13 @@ and the check `bill_numbers` names it, as well as a number given twice. Commands
 Dragged onto a schematic page, a part becomes a device there. Commands:
 `list_parts_without_device`, `place_part`.
 
+**Monitored parts** (tab *Devices*, a pane): the parts the project is meant to use, entered before or while the
+schematic is drawn, each with the number allowed, the part of the plant and a description. A part can have several
+entries; their numbers are added up. The pane shows how many are used and how many remain, counted as the bill of
+materials does, and lists the parts used without being on the list. The check `monitored_parts` warns of a part used more
+often than allowed and notes what is still to be used. The list changes neither devices nor the bill of materials.
+Commands: `list_monitored_parts`, `set_monitored_part`, `remove_monitored_part`.
+
 ## Import and export
 
 - **CSV** (`;` separated, header names) and **JSON**, import and export.
