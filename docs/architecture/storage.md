@@ -1548,14 +1548,33 @@ it runs at once on the calling thread; the command line and the servers do not u
   open (a value being typed, a drag) ends it the same way before the job starts: the files get what the window shows, and
   what the user goes on with is the next step.
 - **Files another program changed** in a project folder are read by a job (`session/reading.rs`), which also makes the changes
-  made here on them again (`replay::redo_since`), first those up to each fold since, which wrote all files but the ones it kept,
-  then those since. Nothing is written into the folder until the result is in place, as the read makes
+  made here on them again (`replay::redo`, the table below). Nothing is written into the folder until the result is in place, as the read makes
   the files known to the program: a fold in between would write over them. The window puts the result in place with no edit
   open. After steps made meanwhile a further job makes the changes again on the files read, three times at most, then the
   window does. Where both changed one value the files keep theirs and the conflict is listed. A Save that met such files
   goes on by itself afterwards, also when only the comparison of the whole project found them, and a fold a guest asked for
   is answered after it. What leaves the project waits for the read and puts the result in place itself. After a panic of the
   job nothing is folded until the files are read. A host that lost the lease of a share meanwhile leaves them to the new one.
+
+  Each file is compared with what this program last wrote into it (`Foreign::held`, `replay::as_written`): the project at the
+  last fold that wrote the file, not at one that kept it; the project as read where none did. For each value and object:
+
+  | In the files | Here, since it was last written | Result |
+  | --- | --- | --- |
+  | As last written | Not changed | Stays |
+  | As last written | Changed, deleted or taken back | As here |
+  | Changed or deleted by others, also to an older value of ours | Not changed | As in the files |
+  | Changed by others | Changed to the same | That |
+  | Changed or deleted by others | Changed otherwise | As in the files, a conflict |
+  | Changed by others | Deleted | Stays as in the files, a conflict |
+  | Another object under the ID | New | As in the files, a conflict |
+  | The page is gone | Object moved to it | Stays on the page the files have it on, a conflict |
+  | On the page it came from, a file the fold kept | Moved to a page the fold wrote | On the new page; on the old one, a conflict, where others changed it |
+
+  The data of a field in several files (`data/cables/…`, the parts) counts as one: where a fold kept one of them, all of
+  them count as before that fold. A value of ours others put back in another file of the field is then made again, and a
+  change of a value that such a fold wrote is a conflict.
+
 - **Save of a guest** (`Session::save_beside` of a session that follows a host) writes no file: it asks the host to fold,
   after the steps sent to it before (`Guest::fold`, the request `Fold` of the protocol, so an older host answers it too),
   and the status bar shows "Saving…" until the answer. An edit made meanwhile is sent after it and is no part of the

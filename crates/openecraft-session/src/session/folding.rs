@@ -29,9 +29,6 @@ use std::path::PathBuf;
 /// How often a Save is started again for files another program changed just before they were written.
 const SAVE_TRIES: u32 = 3;
 
-/// So many folds are remembered while files of another program cannot be read: of older ones only the changes together.
-const FOLDS_KEPT: usize = 32;
-
 /// What a fold writes and how, taken from the session as it starts.
 struct Fold {
     fs: Fs,
@@ -47,8 +44,8 @@ struct Fold {
     /// The counter of the working copy, on a project without anything else, and the key of its record.
     counter: Option<(Project, String)>,
     journal: Option<Lines>,
-    /// Files kept as another program's lack changes: their lines stay until those are made again.
-    foreign: bool,
+    /// Files kept as another program's lack changes: their lines stay until those are made again ([`Foreign::held`]).
+    held: Option<Arc<Project>>,
     /// The segments of other sessions replayed on opening.
     replayed: Vec<String>,
     lease: Option<(openecraft_core::store::lease::Held, u64)>,
@@ -80,6 +77,8 @@ pub(super) struct Folded {
     pub(super) saved: bool,
     /// How many files of another program only that save found, and kept.
     pub(super) kept: usize,
+    /// [`Foreign::held`] after it, while files of another program are kept.
+    pub(super) held: Option<Arc<Project>>,
     /// Why an explicit Save was not made and of what kind that is, which the job's thread knows.
     pub(super) failed: Option<(ErrorKind, String)>,
     /// What a Save as wrote.
@@ -141,7 +140,7 @@ impl Fold {
         let lines = self.journal.take().map(|l| (l.client, l.session, l.seq, l.flush.wait()));
         let dir = self.manifest.parent().unwrap_or(std::path::Path::new("")).to_path_buf();
         // Below the lines of another program that has the folder open: they are not in these files.
-        let seq = lines.as_ref().filter(|_| !self.foreign).map(|(client, session, seq, _)| {
+        let seq = lines.as_ref().filter(|_| self.held.is_none()).map(|(client, session, seq, _)| {
             let floor = journal::live_floor(&*self.fs, &dir, Some((*client, session.as_str())));
             floor.map_or(*seq, |first| (*seq).min(first - 1))
         });
@@ -171,7 +170,7 @@ impl Fold {
             }
             _ => false,
         };
-        Folded { result: result.map(Some), seq, writer: self.writer, saved, kept, failed: failed.filter(|_| self.save), placed: Default::default() }
+        Folded { result: result.map(Some), seq, writer: self.writer, saved, kept, held: self.held, failed: failed.filter(|_| self.save), placed: Default::default() }
     }
 
     fn commit(&mut self, seq: Option<u64>) -> Result<(ProjectFolderStore, Saved), fold::Stopped> {
@@ -196,7 +195,12 @@ impl Fold {
             Some(set) if !stale => store.touched(&self.base, &self.committed, set)?,
             _ => store.changes(Some(&self.base), &self.committed, stale)?,
         };
-        store.commit_folded(&changes, seq, &retry, Some(&mut self.writer)).map(|saved| (store, saved))
+        let saved = store.commit_folded(&changes, seq, &retry, Some(&mut self.writer))?;
+        if saved.foreign > 0 || self.held.is_some() {
+            let held = self.held.as_ref().unwrap_or(&self.base);
+            self.held = Some(Arc::new(replay::as_written(held, &self.committed, &changes, store.kept())));
+        }
+        Ok((store, saved))
     }
 }
 
@@ -400,7 +404,7 @@ impl Session {
                 (counted, key.clone())
             }),
             journal,
-            foreign: self.foreign.is_some(),
+            held: self.foreign.as_ref().map(|foreign| foreign.held.clone()),
             replayed: self.replayed.clone(),
             lease: self.lease.clone().map(|lease| (lease, self.lease_folded)),
             writer: self.writer.lend(),
@@ -478,33 +482,19 @@ impl Session {
         }
     }
 
-    /// The files have the project of a fold, but for those of others. Gives the one before, which such a file may still hold.
-    fn store_folded(&mut self, committed: Arc<Project>) -> Option<Arc<Project>> {
-        let before = self.stored.replace(committed);
-        if let (Some(foreign), Some(before)) = (&mut self.foreign, &before) {
-            if !Arc::ptr_eq(&foreign.base, before) {
-                foreign.folded.push(before.clone());
-                if foreign.folded.len() > FOLDS_KEPT {
-                    foreign.folded.remove(0);
-                }
-            }
-        }
-        before
-    }
-
     fn take_outcome(&mut self) {
         let Some(outcome) = self.folding.as_ref().and_then(|f| f.job.take()) else { return };
         let Some(Folding { committed, rev, state, line, since, due, save, place, .. }) = self.folding.take() else { return };
         if let Some(drawings) = &self.drawings {
             drawings.set_folding(false);
         }
-        let Folded { result, seq, writer, saved: written, kept, failed, placed } = match outcome {
+        let Folded { result, seq, writer, saved: written, kept, held, failed, placed } = match outcome {
             Outcome::Done(folded) => folded,
-            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false, kept: 0, failed: None, placed: Default::default() },
+            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false, kept: 0, held: None, failed: None, placed: Default::default() },
             Outcome::Failed(why) => {
                 // How far it came is not known: the next one compares the whole project.
                 (self.folded_rev, self.stored_checked) = (None, false);
-                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false, kept: 0, failed: None, placed: Default::default() }
+                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false, kept: 0, held: None, failed: None, placed: Default::default() }
             }
         };
         self.writer.take_back(writer);
@@ -531,7 +521,7 @@ impl Session {
                 // The next fold finishes this step first: its changes count from here, also when
                 // an undo takes these back meanwhile.
                 if journaled {
-                    self.store_folded(committed);
+                    self.stored = Some(committed);
                     (self.folded_rev, self.stored_checked, self.folded_line) = (Some(rev), true, line);
                 }
                 self.unfolded_since = since.or(self.unfolded_since);
@@ -544,15 +534,15 @@ impl Session {
         };
         self.store_writes += 1;
         let written_of = committed.clone();
-        let base = self.store_folded(committed);
+        let base = self.stored.replace(committed);
         (self.folded_rev, self.stored_checked) = (Some(rev), true);
         if let Some((_, registered)) = &mut self.working {
             *registered = false;
         }
         (self.fold_retry, self.fold_error) = (None, None);
         if saved.foreign > 0 || self.foreign.is_some() {
-            let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), folded: Vec::new(), files: 0, unread: false });
-            self.foreign = Some(Foreign { files: kept.files.max(saved.foreign), ..kept });
+            let (files, unread) = self.foreign.as_ref().map_or((0, false), |foreign| (foreign.files, foreign.unread));
+            self.foreign = Some(Foreign { held: held.or(base).unwrap_or_default(), files: files.max(saved.foreign), unread });
             // Unsaved at any state until the files have the changes.
             (self.saved, self.unconfirmed) = (None, None);
             self.unfolded_since = since.or(self.unfolded_since).or(Some(0));
@@ -573,7 +563,7 @@ impl Session {
         self.folded_line = line;
         if kept > 0 {
             // Files the fold had no change for: the save found them.
-            self.foreign = Some(Foreign { base: written_of, folded: Vec::new(), files: kept, unread: true });
+            self.foreign = Some(Foreign { held: written_of, files: kept, unread: true });
             (self.saved, self.unconfirmed) = (None, None);
             self.save_after_foreign(save);
             return;

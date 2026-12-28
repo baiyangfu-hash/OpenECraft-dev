@@ -218,6 +218,52 @@ fn a_file_changed_by_others_between_two_folds_is_compared_with_the_fold_that_wro
     }
 }
 
+/// What the last fold wrote and another program took back or changed on purpose stays as it is there, without a conflict.
+#[test]
+fn what_others_made_of_the_last_fold_stays() {
+    for put_back in [true, false] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        rename_theirs(&gated, &s, 0);
+        let fold = |s: &mut Session, text: &str, id: Option<u64>| {
+            s.edit(Origin::Editor, "describe_page", |p| {
+                (p.pages[0].description, p.pages[1].description) = (text.into(), text.into());
+                p.pages[1].texts.extend(id.map(|id| openecraft_core::model::TextItem { id, text: "Ours".into(), ..Default::default() }));
+            });
+            s.commit(true);
+            s.fold_beside();
+            s.wait_folded();
+            s.take_folded();
+            assert!(s.foreign.as_ref().is_some_and(|foreign| !foreign.unread));
+        };
+        fold(&mut s, "A", None);
+        let dir = manifest().parent().unwrap().to_path_buf();
+        let paths = openecraft_core::storage::page_files(&format!("pages/{}.json", s.prj.pages[1].id)).into_iter().map(|name| dir.join(name));
+        let first: Vec<_> = paths.map(|path| (gated.fs.read(&path).ok(), path)).collect();
+        let id = s.prj.project.clone().new_id();
+        fold(&mut s, "B", Some(id));
+        assert_eq!(on_disk(&gated).pages[1].description, "B");
+        for (old, path) in first {
+            match old {
+                Some(old) if put_back => gated.fs.write(&path, &old).unwrap(),
+                None if put_back => _ = gated.fs.remove_file(&path),
+                _ => {
+                    let Ok(now) = gated.fs.read(&path) else { continue };
+                    gated.fs.write(&path, String::from_utf8(now).unwrap().replace("\"Ours\"", "\"Theirs\"").as_bytes()).unwrap();
+                }
+            }
+        }
+        s.fold_now();
+        assert!(s.foreign.is_none());
+        for prj in [&on_disk(&gated), &s.prj.project] {
+            let text = prj.pages[1].texts.iter().find(|t| t.id == id).map(|t| t.text.as_str());
+            assert_eq!((prj.pages[1].description.as_str(), text), if put_back { ("A", None) } else { ("B", Some("Theirs")) });
+            assert_eq!((prj.pages[0].name.as_str(), prj.pages[0].description.as_str()), ("Theirs", "B"));
+        }
+        assert_eq!(s.replay_conflicts().len(), 0, "{put_back}");
+    }
+}
+
 /// A read that ended with a panic may have made the files known: a fold would write over them.
 #[test]
 fn after_a_panic_of_the_read_nothing_is_folded_before_the_files_are_read() {
