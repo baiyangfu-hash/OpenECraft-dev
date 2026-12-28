@@ -326,6 +326,9 @@ falta en la lista aparece como *No está en el archivo* y se queda; una fila sin
 dirección que su punto no puede tener o que vale para varios puntos aparece con el motivo.
 Las filas marcadas son un solo paso para deshacer.
 
+Con varias estaciones, cada exportación de PLC pregunta por la estación: la lista tiene entonces
+sus puntos y los de sus estaciones remotas, todos con los nombres de la lista del proyecto entero.
+
 ## Marcado
 
 **Marcado** (*Conexiones › Marcado…*: texto del marcador de hilo, material por tipo con

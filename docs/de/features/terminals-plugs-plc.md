@@ -343,6 +343,9 @@ in der Liste fehlt, steht als *Nicht in der Datei* da und bleibt; eine Zeile ohn
 mit einer Adresse, die ihr Anschluss nicht haben kann, oder einer, die zu mehreren passt,
 steht mit dem Grund da. Die angekreuzten Zeilen sind ein Schritt zum Rückgängigmachen.
 
+Bei mehreren Stationen fragt jeder SPS-Export nach der Station: Die Liste hat dann ihre Anschlüsse
+und die ihrer dezentralen Stationen, alle unter den Namen aus der Liste des ganzen Projekts.
+
 ## Beschriftung
 
 **Beschriftung** (*Verbindungen › Beschriftung…*: Text der Leitungsmarkierer, Material je
