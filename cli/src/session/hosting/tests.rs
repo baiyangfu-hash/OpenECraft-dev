@@ -1129,7 +1129,7 @@ fn changes_that_cannot_be_a_step_are_told_when_they_are_left_out() {
     let mut s = mcp_on(&file);
     rename_in_run(&mut s, "Ours").unwrap();
     // A number no file can hold, there without a step.
-    s.project.as_mut().unwrap().pages[1].symbols[0].pos.x = f64::INFINITY;
+    s.project.as_mut().unwrap().pages[1].symbols[0].pos.x = f32::INFINITY;
     released_in_the_files(&file, 0);
     s.fold_now().ok();
     let warnings = s.take_warnings();
