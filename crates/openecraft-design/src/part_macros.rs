@@ -2,7 +2,7 @@
 //! macro, drawn when the part is placed on a page, whose panel layout representation is the 3D
 //! macro of the part, the items that come with it in an enclosure.
 
-use crate::macros::{Macro, MacroKind, PANEL_2D};
+use crate::macros::{Macro, MacroExt, MacroKind, PANEL_2D};
 use crate::model::Project;
 use crate::ops::Clip;
 use crate::panel;
