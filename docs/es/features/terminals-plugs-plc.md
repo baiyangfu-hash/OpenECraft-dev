@@ -77,7 +77,7 @@ carril de montaje ya están unidos; una línea entre dos de ellos figura por eso
 de conexiones como ese puente y no se cablea, corta ni marca, y una cadena de dispositivos
 no recibe un segundo cable hacia ellos; un conductor de cable sigue siendo un conductor. Un cable entre dos bornas de una misma regleta (un puente de cable, o una línea sin puente) se cablea: figura con su longitud en la lista de control del cableado, como unión dentro de la regleta que no se tiende por los canales. Comandos:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plano de bornes: cableado, barras, colores.** Junto a todos los dispositivos de su
 potencial, el plano de bornes nombra los dispositivos cableados directamente a cada
@@ -141,6 +141,12 @@ distintos, p. ej. tras activar la opción y antes de volver a numerar las conexi
 **Lado externo abajo** (ventana de la regleta, `set_strip external_side=bottom`): el lado superior
 de un borne es el externo en el plano de bornes y en las conexiones de bornes. En una regleta
 dibujada entre los aparatos del armario arriba y el campo abajo es el lado inferior.
+
+**Intercambiar los lados de bornes** (ventana de regletas, *Intercambiar los lados* para las filas
+marcadas; `swap_terminal_sides`): el lado externo y el interno de estos bornes están al revés de lo
+que dice su regleta, p. ej. en un borne cuyo cable de campo llega por el otro lado. El plano de
+bornes, el esquema de conexión de bornes y el orden por cables externos lo siguen, y la ventana
+señala un borne así. Una segunda vez lo deshace; el dibujo no cambia.
 
 Las **designaciones de los puntos de conexión** de una borna (p. ej. `a` / `b`, `a` … `d` en
 la borna con cuatro puntos de conexión) se introducen en *Propiedades › Puntos de conexión*

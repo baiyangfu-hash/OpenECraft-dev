@@ -221,6 +221,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| change_accessories(c, a, |prj, strip, _| strip_accessories::remove(prj, strip, accessory_index(a)).map(|_| ())),
     },
     CtxSpec {
+        name: "swap_terminal_sides",
+        help: tr_const!("Swaps the external and internal side of terminals against the setting of their strip (external_side of set_strip); a second time takes it back. The terminal diagram, the terminal connection diagram and the order by external cables follow"),
+        params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of the terminals (see get_strip)"))],
+        run: swap_terminal_sides,
+    },
+    CtxSpec {
         name: "renumber_strip",
         help: tr_const!("Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay"),
         params: &[STRIP],
@@ -325,11 +331,16 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
     // The terminals on no page yet by their keys: the id to place each with.
     let unplaced = strips::unplaced_terminals(prj, strip);
     let unplaced_id = |r: &strips::Row| unplaced.iter().find(|t| r.terminal.is_none() && t.key == r.label).map(|t| t.id);
+    let all = strips::all_terminals(prj, strip);
+    let swapped = |r: &strips::Row| {
+        let id = r.terminal.as_ref().map(|t| t.id).or_else(|| unplaced_id(r));
+        all.iter().find(|t| Some(t.id) == id).is_some_and(|t| strips::symbol_of(prj, t).sides_swapped)
+    };
     let terminals: Vec<Value> = strips::rows(prj, strip, &an.netlist, &an.open)
         .into_iter()
         .map(|r| {
             json!({
-                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "external": r.external,
+                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "sides_swapped": swapped(&r), "external": r.external,
                 "internal": r.internal, "potential": r.potential, "location": r.location, "function_text": r.function_text
             })
         })
@@ -361,8 +372,7 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
         })
         .collect();
     // The links of the jumpers by the keys of the terminals they join; a lone one names its terminal twice.
-    let list = strips::all_terminals(prj, strip);
-    let key = |id: u64| list.iter().find(|t| t.id == id).map(|t| t.key.as_str());
+    let key = |id: u64| all.iter().find(|t| t.id == id).map(|t| t.key.as_str());
     let links: Vec<Value> = prj.strips.get(strip).map(|d| d.links.iter().map(|l| json!({ "a": key(l.a.symbol), "b": key(l.b.symbol), "kind": kind_code(l.kind) })).collect()).unwrap_or_default();
     // The entered accessories, numbered as the commands for them take them.
     let entered = prj.strips.get(strip).map(|d| d.accessories.as_slice()).unwrap_or_default();
@@ -545,6 +555,15 @@ fn change_accessories(ctx: &mut Ctx, a: &Args, change: impl FnOnce(&mut Project,
         existing(prj, &strip)?;
         let place = Place { terminal: a.str("terminal").map(str::trim), before: a.flag("before") };
         panel::refitting(prj, &strip, |prj| change(prj, &strip, place)).map_err(|e| crate::coded(crate::ErrorKind::NotFound, e))?;
+        get_strip(prj, a)
+    })
+}
+
+fn swap_terminal_sides(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        strips::swap_sides(prj, &strip, &a.ids("ids"))?;
         get_strip(prj, a)
     })
 }

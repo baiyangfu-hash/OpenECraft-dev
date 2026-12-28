@@ -80,7 +80,7 @@ von ihnen steht daher in der Verbindungsliste als diese Brücke und wird nicht v
 abgelängt oder beschriftet, und eine Kette von Betriebsmitteln bekommt keinen zweiten
 Draht zu ihnen; eine Kabelader bleibt eine Ader. Ein Draht zwischen zwei Klemmen einer Leiste (eine Drahtbrücke oder eine Linie ohne Brücke) wird verdrahtet: Er steht mit seiner Länge in der Verdrahtungs-Checkliste, als Verbindung innerhalb der Leiste, die nicht durch die Kanäle gelegt wird. Befehle:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Klemmenplan: Verdrahtung, Sammelschienen, Farben.** Neben allen Betriebsmitteln seines
 Potentials nennt der Klemmenplan die direkt an jede Seite verdrahteten Betriebsmittel mit
@@ -145,6 +145,12 @@ Option eingeschaltet und bevor die Verbindungen neu nummeriert wurden.
 Klemme ist im Klemmenplan und in den Klemmenverbindungen die externe. Bei einer Leiste, die
 zwischen den Geräten des Schaltschranks darüber und dem Feld darunter gezeichnet ist, ist es die
 untere.
+
+**Seiten von Klemmen tauschen** (Leistenfenster, *Seiten tauschen* für die markierten Zeilen;
+`swap_terminal_sides`): die externe und die interne Seite dieser Klemmen liegen umgekehrt, als ihre
+Leiste es sagt, z. B. bei einer Klemme, deren Feldkabel von der anderen Seite kommt. Der
+Klemmenplan, der Klemmenanschlussplan und die Reihenfolge nach externen Kabeln folgen, und das
+Fenster kennzeichnet eine solche Klemme. Ein zweites Mal macht es rückgängig; die Zeichnung bleibt.
 
 **Anschlussbezeichnungen** einer Klemme (z. B. `a` / `b`, `a` … `d` an der Klemme mit
 vier Anschlusspunkten) werden in *Eigenschaften › Anschlusspunkte* eingetragen und an den

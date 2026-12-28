@@ -73,7 +73,7 @@ a busbar or on the mounting rail are connected already, so a line drawn between 
 listed in the connection list as that jumper and not wired, cut or marked, and a chain of devices
 takes no second wire to them; a cable core stays a core. A wire between two terminals of one strip (a wire jumper, or a line without a jumper) is wired: it is in the wiring checklist with its length, as a link of the strip that is not laid through the ducts. Commands:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Terminal diagram: wiring, busbars, colours.** Beside every device of its potential the
 terminal diagram names the devices wired directly to each side with cable and core
@@ -132,6 +132,12 @@ e.g. after the option was switched on and before the connections are numbered ag
 **External side at the bottom** (strip window, `set_strip external_side=bottom`): the upper side
 of a terminal is its external one in the terminal diagram and the terminal connections. For a
 strip drawn between the devices of the cabinet above and the field below it is the lower one.
+
+**Swapping the sides of terminals** (strip window, *Swap sides* for the marked rows;
+`swap_terminal_sides`): the external and the internal side of these terminals are the other way
+round than their strip says, e.g. for a terminal whose field cable arrives from the other side.
+The terminal diagram, the terminal connection diagram and the order by external cables follow, and
+the window marks such a terminal. A second time takes it back; the drawing stays as it is.
 
 **Connection point designations** of a terminal (e.g. `a` / `b`, `a` … `d` on the
 terminal with four connection points) are entered in *Properties › Connection points*

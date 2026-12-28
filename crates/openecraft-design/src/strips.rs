@@ -58,6 +58,25 @@ fn symbol_of_mut<'a>(prj: &'a mut Project, t: &Terminal) -> &'a mut SymbolInst {
     &mut prj.pages[t.page].symbols[t.sym]
 }
 
+/// Whether the external side of the terminal `s` is the lower one: as its strip says, the other way round when its
+/// sides are swapped.
+pub fn external_below(prj: &Project, s: &SymbolInst) -> bool {
+    prj.strips.get(&s.tag).is_some_and(|d| d.external_below) != s.sides_swapped
+}
+
+/// Swaps the external and internal side of the terminals `ids` of `strip`; a second time takes it back.
+pub fn swap_sides(prj: &mut Project, strip: &str, ids: &[u64]) -> Result<(), String> {
+    let list = all_terminals(prj, strip);
+    if let Some(id) = ids.iter().find(|id| !list.iter().any(|t| t.id == **id)) {
+        return Err(tr_fmt!("No terminal {} on strip {}", id, strip));
+    }
+    for t in list.iter().filter(|t| ids.contains(&t.id)) {
+        let s = symbol_of_mut(prj, t);
+        s.sides_swapped = !s.sides_swapped;
+    }
+    Ok(())
+}
+
 /// The terminals of `strip` that are on no page yet ([`Terminal::page`] is [`OFF_PAGE`]), in strip order.
 pub fn unplaced_terminals(prj: &Project, strip: &str) -> Vec<Terminal> {
     let one = |(sym, s): (usize, &SymbolInst)| Terminal { page: OFF_PAGE, sym, id: s.id, label: s.label.clone(), level: s.own_level().unwrap_or(1), key: prj.terminal_key(s) };
@@ -824,7 +843,6 @@ fn targets(prj: &Project, nl: &Netlist, net: Option<usize>, exclude: (usize, usi
 /// `open`: terminal sides apart.
 pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
     let data = prj.strips.get(strip).cloned().unwrap_or_default();
-    let external_below = data.external_below;
     let numbers = jumper_numbers(prj, strip);
     let mut out = Vec::new();
     let mut max = 0u32;
@@ -846,6 +864,7 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
             continue;
         }
         let s = &prj.pages[t.page].symbols[t.sym];
+        let below = external_below(prj, s);
         // Every connection point of a side: a terminal can have two clamps on a side.
         let side = |bottom: bool| {
             let pins = prj.symbol(&s.sym).map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom));
@@ -859,8 +878,8 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
             level: t.level,
             label: t.label.clone(),
             jumper: numbers.get(&t.key).copied().unwrap_or(0),
-            external: side(external_below),
-            internal: side(!external_below),
+            external: side(below),
+            internal: side(!below),
             potential: nl.pin_net.get(&(s.id, 0)).map(|&n| crate::potentials::name_at(prj, nl, n)).unwrap_or_default(),
             location: crate::frame::reference(prj, t.page, s.pos),
             function_text: crate::text::function_text(prj, t.page, s).replace('\n', " "),

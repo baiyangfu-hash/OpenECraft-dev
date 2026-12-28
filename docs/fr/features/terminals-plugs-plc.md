@@ -79,7 +79,7 @@ d'entre elles figure donc dans la liste des connexions comme ce pont et n'est ni
 ni coupée, ni repérée, et une chaîne d'appareils ne reçoit pas de second fil vers elles ;
 un conducteur de câble reste un conducteur. Un fil entre deux bornes d'un même bornier (un pont filaire, ou une ligne sans pont) est câblé : il figure avec sa longueur dans la liste de contrôle du câblage, comme liaison interne au bornier qui ne passe pas par les goulottes. Commandes :
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plan de bornes : câblage, barres, couleurs.** À côté de tous les appareils de son
 potentiel, le plan de bornes nomme les appareils câblés directement à chaque côté avec
@@ -144,6 +144,12 @@ l'option et avant une nouvelle numérotation des liaisons.
 d'une borne est son côté externe dans le plan de bornes et les liaisons des bornes. Pour un
 bornier dessiné entre les appareils de l'armoire au-dessus et le terrain en dessous, c'est le
 côté inférieur.
+
+**Inverser les côtés de bornes** (fenêtre des borniers, *Inverser les côtés* pour les lignes
+marquées ; `swap_terminal_sides`) : le côté externe et le côté interne de ces bornes sont à
+l'inverse de ce que dit leur bornier, p. ex. pour une borne dont le câble de terrain arrive de
+l'autre côté. Le plan de bornes, le plan de raccordement des bornes et l'ordre par câbles externes
+suivent, et la fenêtre signale une telle borne. Une seconde fois l'annule ; le dessin ne change pas.
 
 Les **désignations des points de connexion** d'une borne (p. ex. `a` / `b`, `a` … `d` sur la
 borne à quatre points de connexion) se saisissent dans *Propriétés › Points de connexion*

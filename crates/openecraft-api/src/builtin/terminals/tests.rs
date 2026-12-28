@@ -731,6 +731,31 @@ fn renumbering_counts_the_terminals_not_placed_yet() {
     assert_eq!(strip["blocks"], json!([["1"], ["2"], ["3"]]));
 }
 
+/// Roadmap F08.3: marked terminals get their sides swapped, placed or not, and a second time back.
+#[test]
+fn the_sides_of_marked_terminals_are_swapped() {
+    use crate::builtin::step_testing::step;
+    let mut s = demo_session();
+    run(&mut s, "generate_terminals", json!({ "strip": "-X1", "designations": "21" })).unwrap();
+    let before = s.project().unwrap().clone();
+    let strip = run(&mut s, "get_strip", json!({ "strip": "-X1" })).unwrap();
+    let row = |strip: &Value, name: &str| strip["terminals"].as_array().unwrap().iter().find(|t| t["terminal"] == name).unwrap().clone();
+    let ids = json!([row(&strip, "1")["id"], row(&strip, "21")["unplaced_id"]]);
+    let swap = json!({ "strip": "-X1", "ids": ids });
+    let turned = run(&mut s, "swap_terminal_sides", swap.clone()).unwrap();
+    let (old, new) = (row(&strip, "1"), row(&turned, "1"));
+    assert_ne!(old["external"], old["internal"]);
+    assert_eq!((&new["external"], &new["internal"]), (&old["internal"], &old["external"]));
+    let marked: Vec<&str> = turned["terminals"].as_array().unwrap().iter().filter(|t| t["sides_swapped"] == true).map(|t| t["terminal"].as_str().unwrap()).collect();
+    assert_eq!(marked, ["1", "21"]);
+    let (saved, _) = openecraft_core::storage::join(&openecraft_core::storage::split(s.project().unwrap()).unwrap()).unwrap();
+    assert!(strips::all_terminals(&saved, "-X1").iter().all(|t| strips::symbol_of(&saved, t).sides_swapped == ["1", "21"].contains(&t.label.as_str())));
+    assert!(run(&mut s, "swap_terminal_sides", json!({ "strip": "-X1", "ids": [999_999] })).is_err());
+    run(&mut s, "swap_terminal_sides", swap.clone()).unwrap();
+    assert_eq!(*s.project().unwrap(), before);
+    step(&crate::Plugins::new(Vec::<String>::new()), &before, "swap_terminal_sides", swap, true, &[]);
+}
+
 /// Terminals on no page yet are numbered, moved, sorted and joined with the others.
 #[test]
 fn terminals_not_placed_yet_are_worked_on_with_the_others() {
