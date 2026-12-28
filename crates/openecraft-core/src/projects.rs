@@ -557,7 +557,12 @@ impl Batch {
         if local::is_hosted(&*fs, dir) || local::is_leased(&*fs, dir) {
             return Err(coded(ErrorKind::Locked, tr_fmt!("{} is open in another program: close it there first", manifest.display())));
         }
-        let pending = replay::pending(&*fs, dir).map_err(|e| tr_fmt!("The operation journal cannot be read: {}", openecraft_i18n::io_error(&e)))?;
+        let unreadable = |e: std::io::Error| tr_fmt!("The operation journal cannot be read: {}", openecraft_i18n::io_error(&e));
+        let mut pending = replay::pending(&*fs, dir).map_err(unreadable)?;
+        // What a file of the journal holds that cannot be read is not known: it may wait too.
+        if let Some(e) = pending.take_unread() {
+            return Err(unreadable(e));
+        }
         if let Some(why) = pending.waiting() {
             return Err(coded(ErrorKind::Locked, tr_fmt!("{}: {}. Open the project once and save it", manifest.display(), why)));
         }

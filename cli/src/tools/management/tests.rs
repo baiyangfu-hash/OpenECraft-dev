@@ -1297,6 +1297,10 @@ fn a_batch_on_an_open_project_folder_is_a_step_of_it() {
     let out = run(&mut host, "batch_project_properties", args("NS")).unwrap();
     assert_eq!(out[0]["written"], true, "{out}");
     assert_eq!(host.project().unwrap().info.creator, "NS");
+    // The query looks at the open project, whose steps are not in the files yet.
+    let mut asked = args("NS");
+    asked["query"] = json!("creator=NS");
+    assert_eq!(run(&mut host, "batch_project_properties", asked).unwrap().as_array().unwrap().len(), 1);
     let refused = run(&mut host, "batch_project_properties", json!({ "files": file.display().to_string(), "set": { "project.approved_by": "Anna" } })).unwrap();
     assert_eq!(openecraft_api::kind_of(refused[0]["error"].as_str().unwrap()), openecraft_api::ErrorKind::Refused, "{refused}");
     host.fold_now().unwrap();

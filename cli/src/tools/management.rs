@@ -296,10 +296,13 @@ fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> 
     let mut out = Vec::new();
     for path in files {
         let name = path.display().to_string();
-        if !query.is_empty() && !Entry::load(&name, None).matches(query) {
+        let open = open_folder(s, &path);
+        // The files of the folder open here lag behind its steps.
+        let entry = || if open { s.main().map(|prj| Entry::of(&name, prj, None)).unwrap_or_default() } else { Entry::load(&name, None) };
+        if !query.is_empty() && !entry().matches(query) {
             continue;
         }
-        let applied = match open_folder(s, &path) {
+        let applied = match open {
             // The project folder open here: a step of its own history, written as every other one.
             true => batch_on_open(s, &b, dry),
             false => b.apply_on_disk(&name, &date, !dry, Some((openecraft_pdf::pdf::document_with, &|p: &openecraft_core::model::Project| s.plugins.reports_of(p))), &by).map(|done| {

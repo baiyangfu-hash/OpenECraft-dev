@@ -339,3 +339,22 @@ fn a_batch_leaves_a_folder_whose_journal_waits() {
     drop(left);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// What a journal file holds that cannot be read is not known: nothing is written over it.
+#[cfg(unix)]
+#[test]
+fn a_batch_leaves_a_folder_whose_journal_cannot_be_read() {
+    use crate::store::journal;
+    let dir = std::env::temp_dir().join(format!("openecraft-batch-unread-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("p.oecproj");
+    let prj = crate::sample::demo_project();
+    ProjectFolderStore::create(&file, &prj).unwrap();
+    std::fs::create_dir_all(dir.join(journal::DIR)).unwrap();
+    std::os::unix::fs::symlink(dir.join("gone.jsonl"), dir.join(journal::DIR).join("1-2026-12-03-b.jsonl")).unwrap();
+    let batch = Batch { set: [("creator".to_string(), "NS".to_string())].into(), ..Default::default() };
+    assert!(batch.apply_on_disk(file.to_str().unwrap(), "2026-12-28", true, None, &by()).is_err());
+    assert_eq!(peek_path(&file).unwrap().0.info.creator, prj.info.creator);
+    let _ = std::fs::remove_dir_all(&dir);
+}
