@@ -381,7 +381,10 @@ pub(crate) fn supply_output(prj: &Project, s: &SymbolInst, pin: usize) -> bool {
     let name = |i: usize| s.pins[i].trim();
     let plus = |i: usize| matches!(name(i), "L+" | "+" | "V+" | "24V" | "+24V");
     let named = pin < s.pins.len() && (plus(pin) || matches!(name(pin), "L+'" | "L" | "U" | "V" | "W" | "T1" | "T2" | "T3" | "2T1" | "4T2" | "6T3"));
-    match kind_of(prj, s).filter(|_| named) {
+    if !named {
+        return false;
+    }
+    match kind_of(prj, s) {
         Some(FnKind::FrequencyConverter) => return matches!(name(pin), "U" | "V" | "W"),
         Some(FnKind::SoftStarter) => return name(pin).contains('T'),
         Some(FnKind::PowerSupply) => {}
@@ -412,9 +415,13 @@ pub fn fed_at_even(prj: &Project, nl: &Netlist) -> FeedSides {
     // A power supply feeds what is behind it, also where no plus is drawn.
     let supplies = prj.pages.iter().flat_map(|p| &p.symbols).flat_map(|s| (0..s.pins.len()).filter(|&i| supply_output(prj, s, i)).filter_map(|i| nl.pin_net.get(&(s.id, i)).copied()));
     queue.extend(supplies.collect::<Vec<_>>());
-    let mut seen: BTreeSet<usize> = queue.iter().copied().collect();
+    // Many supplies feed one net: each net once.
+    let mut seen: BTreeSet<usize> = BTreeSet::new();
+    queue.retain(|&n| seen.insert(n));
     let mut out = FeedSides { even: BTreeSet::new(), fed: BTreeSet::new(), entered: BTreeSet::new(), left: BTreeSet::new() };
     while let Some(n) = queue.pop_front() {
+        #[cfg(test)]
+        draws::tests::step(nl.nets[n].pins.len());
         for p in &nl.nets[n].pins {
             let s = &prj.pages[p.page].symbols[p.sym];
             if !passes_current(prj, s) && !is_protective(prj, s) && conductor_partner(prj, s, p.pin).is_none() {

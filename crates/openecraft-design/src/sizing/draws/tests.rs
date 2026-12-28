@@ -91,3 +91,30 @@ fn the_fed_side_is_looked_for_on_the_page_not_on_the_net_of_all_pages() {
     // As much for each cable, however many pages have the potential.
     assert!(a > 0 && few > 0 && many * a <= few * b, "{few} steps for {a} cables, {many} for {b}");
 }
+
+#[test]
+fn a_net_fed_by_many_supplies_is_walked_once() {
+    let steps = |n: usize| {
+        let mut prj = circuits(n, false);
+        for c in 0..n {
+            let pins = prj.symbol("psu").unwrap().pins.iter().map(|x| x.label.to_string()).collect();
+            let def = prj.symbol("psu").unwrap();
+            let plus = def.pins.iter().position(|x| x.label == "L+" || x.label == "+").unwrap();
+            // Its plus on the connection point of the potential of the page.
+            let pot = &prj.pages[c].symbols[0];
+            let (at, own) = (prj.symbol(&pot.sym).unwrap().pin_world(0, pot.pos, pot.rot, pot.mirror), def.pin_world(plus, p(300.0, 200.0), 0, false));
+            let id = prj.new_id();
+            prj.pages[c].symbols.push(SymbolInst { id, sym: "psu".into(), pos: p(300.0, 200.0), tag: format!("-T{c}"), pins, ..Default::default() });
+            let id = prj.new_id();
+            prj.pages[c].wires.push(Wire { id, a: at, b: own, ..Default::default() });
+        }
+        let nl = Netlist::build(&prj, true);
+        let plus = nl.nets.iter().find(|x| x.name == "+24V").unwrap();
+        assert!(plus.pins.len() >= 3 * n, "{} points on +24V for {n} supplies", plus.pins.len());
+        STEPS.with(|s| s.set(0));
+        fed_at_even(&prj, &nl);
+        STEPS.with(Cell::get)
+    };
+    let (few, many) = (steps(10), steps(80));
+    assert!(few > 0 && many <= 9 * few, "{few} steps for 10 supplies, {many} for 80");
+}
