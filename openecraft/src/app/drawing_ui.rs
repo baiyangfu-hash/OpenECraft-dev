@@ -175,6 +175,7 @@ impl App {
             let answer = self.named_step(ctx, name, args);
             let text = answer.and_then(|answer| match name {
                 "reassign_cores" => Some(openecraft_panes::app::cables_pane::reassigned(&self.session.prj, &self.session.analysis.connections, &answer)),
+                "collect_cable_connections" => Some(openecraft_panes::app::cables_pane::collected(&self.session.prj, &self.session.analysis.connections, &answer)),
                 "connect_spare_cores" => Some(openecraft_panes::app::cables_pane::spares_connected(&answer)),
                 _ => None,
             });
