@@ -1576,6 +1576,10 @@ it runs at once on the calling thread; the command line and the servers do not u
   field is put together from the files last written, those kept as they were before that fold. The pages are not split for it:
   a drawing on disk would be read from a file others may have changed.
 
+  Limit: a field stays as it was before the fold where one of its kept files has a name the project does not write (a folder of
+  an older layout), or where its files cannot be split or joined (no case known). A change that fold wrote and that is taken
+  back before the read is over then stays, and one made on top of it is a conflict the files win.
+
 - **Save of a guest** (`Session::save_beside` of a session that follows a host) writes no file: it asks the host to fold,
   after the steps sent to it before (`Guest::fold`, the request `Fold` of the protocol, so an older host answers it too),
   and the status bar shows "Saving…" until the answer. An edit made meanwhile is sent after it and is no part of the

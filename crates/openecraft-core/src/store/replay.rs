@@ -304,16 +304,19 @@ fn object_of(op: &TypedOp) -> Option<u64> {
     }
 }
 
-/// The ids that are on more than one page, with these pages.
+/// The ids that are on more than one page, with these pages; those drawn on a page on disk from its summary, not loaded.
 fn on_pages(prj: &Project) -> BTreeMap<u64, BTreeSet<u64>> {
     let (mut first, mut out) = (std::collections::HashMap::new(), BTreeMap::<u64, BTreeSet<u64>>::new());
     for pg in &prj.pages {
-        engine::objects_on(pg, |_, id| {
+        let mut add = |id: u64| {
             let at = *first.entry(id).or_insert(pg.id);
             if at != pg.id {
                 out.entry(id).or_default().extend([at, pg.id]);
             }
-        });
+        };
+        if !engine::objects_on(pg, |_, id| add(id)) {
+            pg.drawn_ids().into_iter().for_each(add);
+        }
     }
     out
 }
@@ -347,7 +350,8 @@ pub fn as_written(held: &Project, stored: &Project, folded: &Project, changes: &
     let joined = (!mixed.is_empty() || !kinds.is_empty()).then(|| joined([held, stored, folded], &mixed, kept, present));
     let joined = match joined {
         Some(Ok((joined, files))) => {
-            // A file kept under a name the project does not write: its field stays as it was held.
+            // A file kept under a name the project does not write (an older layout): its field stays as it was held, with the same limit
+            // as one that cannot be split or joined, below.
             let unknown: Vec<&String> = kept.iter().filter(|name| !is_page(name) && !files.contains(*name)).collect();
             mixed.retain(|mixed| !unknown.iter().any(|name| field(name).as_ref() == Some(mixed)));
             if unknown.iter().any(|name| library::record_of(name).as_deref() == Some(storage::INDEX)) {
@@ -357,7 +361,7 @@ pub fn as_written(held: &Project, stored: &Project, folded: &Project, changes: &
             Some(joined)
         }
         Some(Err(_)) => {
-            // As held: a change made here may be told as a conflict, none is lost.
+            // As held before the fold: a change made here may be told as a conflict, and one taken back since stays as the fold wrote it.
             mixed.clear();
             if !kinds.is_empty() {
                 names.remove(storage::INDEX);

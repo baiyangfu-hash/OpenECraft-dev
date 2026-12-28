@@ -550,6 +550,31 @@ fn an_object_moved_from_a_page_the_fold_kept_is_on_one_page() {
     }
 }
 
+/// A drawing that is on disk is not loaded to see that one of its items is on another page too.
+#[test]
+fn an_item_drawn_on_two_pages_is_found_without_loading_them() {
+    struct Panics;
+    impl crate::model::page_graphics::GraphicsSource for Panics {
+        fn load(&self, page: u64, _hash: &str) -> Result<(crate::model::page_graphics::Drawing, String), String> {
+            panic!("the drawing of page {page} was loaded")
+        }
+    }
+    let mut prj = demo_project();
+    let id = prj.new_id();
+    for pg in &mut prj.pages[..2] {
+        pg.graphics_mut().shapes_mut().push(crate::model::Shape { id, ..Default::default() });
+    }
+    let pages: BTreeSet<u64> = prj.pages[..2].iter().map(|pg| pg.id).collect();
+    for on_disk in 0..=2 {
+        let mut prj = prj.clone();
+        for pg in &mut prj.pages[..on_disk] {
+            let summary = pg.graphics().summary();
+            pg.put_on_disk(Arc::new(Panics), "h".into(), summary);
+        }
+        assert_eq!(on_pages(&prj).get(&id), Some(&pages), "{on_disk}");
+    }
+}
+
 /// The files of the split format that differ, the library items in files of their own.
 fn other_files(a: &Project, b: &Project) -> BTreeSet<String> {
     let files = |prj: &Project| {
