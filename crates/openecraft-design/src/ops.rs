@@ -2296,9 +2296,14 @@ pub fn add_cable(prj: &mut Project, structure: &str) -> String {
     let letter = crate::letter_codes::letter_for(prj, Some("cable"), "W");
     let named = prj.structures.device_schemes.contains_key(&DeviceKind::Cable).then(|| prj.structures.identifying(DeviceKind::Cable, crate::structure::Dt::parse_structure(structure)).structure());
     let tag = prj.allocate_tag(named.as_deref().unwrap_or(structure), &letter);
-    let id = prj.new_id();
-    prj.cables.push(Cable { id, tag: tag.clone(), cores: "BN BK GY GNYE".into(), cross_section: "1.5 mm²".into(), ..Default::default() });
+    add_cable_as(prj, &tag);
     tag
+}
+
+/// Adds a cable with the tag `tag`, which the caller has checked ([`new_cable_problem`]).
+pub fn add_cable_as(prj: &mut Project, tag: &str) {
+    let id = prj.new_id();
+    prj.cables.push(Cable { id, tag: tag.into(), cores: "BN BK GY GNYE".into(), cross_section: "1.5 mm²".into(), ..Default::default() });
 }
 
 /// Why a new cable cannot get the tag `tag` (None: it can): an invalid tag, or one of
