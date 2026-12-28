@@ -342,6 +342,7 @@ Fluid power	Fluidtechnik	Technique des fluides	Técnica de fluidos
 Format	Format	Format	Formato
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Format des Projekts, das sagt, ob der Block gilt, z. B. project.name = \"Line 1\"; ein Block, der nicht gilt, hat keine Seiten; leer: er gilt	Format du projet qui dit si le bloc s'applique, p. ex. project.name = \"Line 1\" ; un bloc qui ne s'applique pas n'a pas de pages ; vide : il s'applique	Formato del proyecto que dice si el bloque se aplica, p. ej. project.name = \"Line 1\"; un bloque que no se aplica no tiene páginas; vacío: se aplica
 Frame	Rahmen	Cadre	Marco
+Free	Frei	Libre	Libre
 Frequency	Frequenz	Fréquence	Frecuencia
 Frequency converter	Frequenzumrichter	Variateur de fréquence	Variador de frecuencia
 Frequency in Hz (0: not set)	Frequenz in Hz (0: nicht gesetzt)	Fréquence en Hz (0 : non définie)	Frecuencia en Hz (0: sin definir)

@@ -1221,7 +1221,6 @@ Format of {}: {}	Format von {}: {}	Format de {} : {}	Formato de {}: {}
 Forms documentation	Formulardokumentation	Documentation des formulaires	Documentación de formularios
 Foundation earth electrode	Fundamenterder	Prise de terre de fondation	Electrodo de cimentación
 Frame size	Baugröße	Taille de carcasse	Tamaño constructivo
-Free	Frei	Libre	Libre
 Free air (mm)	Freie Verlegung (mm)	Air libre (mm)	Aire libre (mm)
 Free run	Freie Verlegung	Pose libre	Tendido libre
 FreeCAD panel layout (macro, .FCStd)	FreeCAD-Schaltschrankaufbau (Makro, .FCStd)	Implantation d'armoire FreeCAD (macro, .FCStd)	Diseño de armario para FreeCAD (macro, .FCStd)
@@ -1964,6 +1963,7 @@ Neutral (N)	Neutralleiter (N)	Neutre (N)	Neutro (N)
 Neutral and other return conductors are not checked against the protective devices	Neutral- und andere Rückleiter werden nicht gegen die Schutzeinrichtungen geprüft	Le neutre et les autres conducteurs de retour ne sont pas contrôlés par rapport aux dispositifs de protection	El neutro y otros conductores de retorno no se comprueban frente a los dispositivos de protección
 Neutral and protective conductors identified	Neutral- und Schutzleiter gekennzeichnet	Conducteurs neutre et de protection repérés	Conductores neutro y de protección identificados
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Neutralleiter müssen hellblau sein (IEC 60204-1, 13.2.3)	Les conducteurs neutres doivent être bleu clair (IEC 60204-1, 13.2.3)	Los conductores neutros deben ser azul claro (IEC 60204-1, 13.2.3)
+New PLC points and cards take free addresses between the others	Neue SPS-Anschlüsse und -Karten nehmen freie Adressen zwischen den anderen	Les nouveaux points et cartes d'automate prennent les adresses libres entre les autres	Los puntos y tarjetas de PLC nuevos toman direcciones libres entre las demás
 New T-junctions, crossings and bridges are drawn as a dot	Neue T-Stücke, Kreuzungen und Brücken werden als Punkt gezeichnet	Les nouvelles pièces en T, croisements et ponts sont dessinés comme un point	Las nuevas piezas en T, cruces y puentes se dibujan como un punto
 New layers: {}	Neue Ebenen: {}	Nouveaux calques : {}	Capas nuevas: {}
 New own item of the visual inspection	Neuer eigener Punkt der Besichtigung	Nouveau point propre de l'examen visuel	Nuevo punto propio de la inspección visual
