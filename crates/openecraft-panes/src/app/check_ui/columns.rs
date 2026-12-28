@@ -143,6 +143,7 @@ impl Facts {
 /// The menu that chooses the columns: those shown in their order, each with buttons to move it, then the others.
 pub fn columns_menu(ui: &mut egui::Ui, chosen: &mut Vec<Column>) {
     use openecraft_ui::icons::{self, Icon};
+    ui.set_max_width(220.0);
     let now = shown(chosen);
     let mut after = now.clone();
     for (i, c) in now.iter().enumerate() {

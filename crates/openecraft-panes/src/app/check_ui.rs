@@ -606,7 +606,8 @@ pub fn check_pane(session: &mut Session, plugins: &Plugins, st: &mut CheckUi, se
             .response
             .on_hover_text(tr("The check scheme the project uses: which checks run, the level and the category of their messages"))
             .on_disabled_hover_text(plugin_off());
-            ui.menu_button(tr("Columns"), |ui| columns::columns_menu(ui, &mut st.columns));
+            let button = ui.button(tr("Columns"));
+            egui::Popup::menu(&button).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| columns::columns_menu(ui, &mut st.columns));
             settings = icons::button(ui, Icon::Settings, tr("Check settings: checks, message levels, accepted messages")).clicked();
             export = ui.add_enabled_ui(!outdated, |ui| icons::button(ui, Icon::Download, tr("Export the messages as CSV"))).inner.on_disabled_hover_text(tr("The messages are those of an earlier state: check the project again before exporting them")).clicked();
         });
