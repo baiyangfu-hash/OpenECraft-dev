@@ -53,3 +53,43 @@ fn a_scheme_that_cannot_number_is_refused_and_stays_in_the_form() {
     save(&mut s, &plugins, &mut form, args, &mut out);
     assert!(form.scheme.name == "Bad" && out.told.iter().any(Result::is_err) && schemes(&s.prj).is_empty());
 }
+
+/// The texts the tab draws, once the first frames have measured its grids, and how much it asked for.
+fn drawn(s: &Session, form: &mut Form) -> (Vec<String>, usize) {
+    fn texts(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+            egui::Shape::Vec(all) => all.iter().for_each(|s| texts(s, out)),
+            _ => {}
+        }
+    }
+    let ctx = egui::Context::default();
+    let (mut out, mut asked) = (Vec::new(), 0);
+    for _ in 0..3 {
+        let mut actions = Vec::new();
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000.0, 900.0))), ..Default::default() };
+        let mut full = ctx.run_ui(input, |ui| show(s, form, ui, &mut actions));
+        out.clear();
+        std::mem::take(&mut full.shapes).iter().for_each(|s| texts(&s.shape, &mut out));
+        full.drop_without_applying_deltas();
+        asked += actions.len();
+    }
+    (out, asked)
+}
+
+#[test]
+fn the_tab_shows_an_example_of_a_format_and_the_preview() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (mut s, mut form, mut out) = (session(), Form::default(), PlcOut::default());
+    let (texts, _) = drawn(&s, &mut form);
+    assert!(texts.iter().any(|t| t == "New scheme") && !texts.iter().any(|t| t == "Preview"), "no scheme, nothing to run: {texts:?}");
+    form.scheme = PointNumbering { name: "GOST".into(), groups: vec![Group { of: Numbered::Terminals, extent: Extent::Net, format: "{byte:3}/{bit}".into() }], ..Default::default() };
+    let args = form.args();
+    save(&mut s, &plugins, &mut form, args, &mut out);
+    let args = form.run_args(true);
+    run(&mut s, &plugins, &mut form, args, &mut out);
+    let before = s.prj.clone();
+    let (texts, asked) = drawn(&s, &mut form);
+    assert!(texts.iter().filter(|t| *t == "010/4").count() >= 2, "the example and the row of the preview: {texts:?}");
+    assert!(asked == 0 && *s.prj == before && form.preview.is_some(), "drawing changes nothing");
+}

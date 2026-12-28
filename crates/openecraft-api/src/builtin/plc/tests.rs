@@ -859,7 +859,7 @@ fn terminals_numbered_with_plc_data_can_keep_their_designations() {
     prj.put_function_value(30, "function.plc_numbered", "true");
     let mut s = with_project(prj);
     let labels = |s: &Session| s.project().unwrap().pages[0].symbols.iter().map(|s| s.label.clone()).collect::<Vec<_>>();
-    run(&mut s, "number_terminals", json!({ "strip": "-X1", "keep_plc": true, "letters": "number" })).unwrap();
+    run(&mut s, "number_terminals", json!({ "strip": "-X1", "keep_plc": true, "letters": "replace" })).unwrap();
     assert_eq!(labels(&s), ["I10.4", "1", "2"]);
     let v = run(&mut s, "set_plc_numbering", json!({ "name": "A", "groups": [{ "group": "pins", "format": "{address}", "extent": "net" }, { "group": "terminals", "format": "{byte}{bit}" }] })).unwrap();
     assert_eq!(v["schemes"][0]["groups"].as_array().unwrap().len(), 2, "{v}");
