@@ -61,7 +61,7 @@ fn exports(p: &Plugins, prj: &Project, page: &str, which: &[String]) -> Vec<Resu
             "harness" if a.required => harness.clone(),
             _ => None,
         };
-        let args = e.params.iter().filter_map(|a| Some((a.name.to_string(), given(a)?))).collect();
+        let args = e.params.iter().filter_map(|a| Some((a.name.to_string(), given(a)?.into()))).collect();
         (e.run)(prj, &an, &Args(&args)).map(|x| x.into_bytes())
     };
     which.iter().map(|name| run(p.exporter(name).unwrap())).collect()
