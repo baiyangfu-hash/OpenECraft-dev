@@ -344,4 +344,8 @@ fn a_part_imported_again_keeps_the_chosen_and_removed_symbol_variants() {
     let part = &prj.parts[0];
     let left: Vec<_> = part.eplan_variants.iter().map(|v| (v["symbol"]["key"].as_str().unwrap(), v["symbol"]["name"].as_str().unwrap())).collect();
     assert_eq!((left, part.eplan_choices.default.as_str()), (vec![("c", "New")], "c"));
+    // The way back: the part imported afresh into the database, the project's copy then taken from there.
+    let db = PartsDb::new(vec![import("New")]);
+    assert_eq!(sync_project_from_db(&mut prj, &db), 1);
+    assert_eq!(prj.parts[0], import("New"));
 }

@@ -87,6 +87,28 @@ fn another_import_brings_new_graphics_and_keeps_the_choices() {
 }
 
 #[test]
+fn an_update_from_the_parts_server_keeps_the_choices() {
+    use crate::portal::{apply_updates, check_updates};
+    let mut known = imported("Old");
+    known.set_default_eplan_variant("o");
+    known.remove_eplan_variant("m1");
+    // The same data on the server, without the choices, is no update.
+    let mut local = vec![known.clone()];
+    assert!(check_updates(&local, &[imported("Old")]).is_empty());
+    let remote = vec![Part { revision: 1, price: 5.0, ..imported("New") }];
+    let updates = check_updates(&local, &remote);
+    assert_eq!(apply_updates(&mut local, &remote, &updates), 1);
+    // So does a download into the database.
+    let mut db = crate::PartsDb::new(vec![known.clone()]);
+    assert_eq!(db.merge(remote.clone()), (0, 1));
+    assert_eq!(db.merge(remote), (0, 0));
+    for part in [&local[0], db.get("P.1").unwrap()] {
+        assert_eq!((part.price, &part.eplan_choices, default(part).as_deref()), (5.0, &known.eplan_choices, Some("o")));
+        assert_eq!((keys(part)[..2].to_vec(), list(part)[0].name), (vec!["m2".to_string(), "o".to_string()], "New"));
+    }
+}
+
+#[test]
 fn choices_of_an_import_are_joined() {
     let choices = |default: &str, removed: &[&str]| EplanChoices { default: default.into(), removed: removed.iter().map(|k| k.to_string()).collect() };
     assert_eq!(choices("a", &["b"]).over(&choices("c", &["d"])), choices("a", &["b", "d"]));

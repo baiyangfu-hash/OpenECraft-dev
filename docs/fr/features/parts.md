@@ -194,9 +194,11 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   choisie (une macro du fabricant passe avant). **Retirer** en enlève une ; les symboles déjà placés gardent leur
   dessin. **Modifier le symbole** ouvre le symbole dans l'éditeur de symboles dès que le projet l'a, donc après le
   placement de la variante ; la modification se voit sur chaque placement du projet, l'article lui-même garde le dessin
-  importé. Le choix par défaut et les retraits restent quand l'article est importé de nouveau ; pour récupérer une
-  variante retirée, supprimer l'article et l'importer de nouveau. Commandes : `list_part_variants`,
-  `set_part_variant_default`, `remove_part_variant`.
+  importé. Le choix par défaut et les retraits restent quand l'article est importé de nouveau ou mis à jour depuis le
+  serveur d'articles. Pour récupérer une variante retirée, supprimer l'article de la base d'articles et l'importer de
+  nouveau, puis synchroniser les articles du projet depuis la base (menu *Extras*), ce qui remplace les copies de tous
+  les articles du projet par celles de la base. Commandes : `list_part_variants`, `set_part_variant_default`,
+  `remove_part_variant`.
 - **Points de connexion** par article (désignation, position dans la vue de face, la
   direction par laquelle le fil part) ; les articles qui n'en ont pas en propre les
   reçoivent des modèles de fonction selon la convention IEC (désignations impaires en

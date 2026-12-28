@@ -187,9 +187,11 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   ist (ein Makro des Herstellers geht vor). **Entfernen** nimmt eine weg; bereits platzierte Symbole behalten ihre
   Zeichnung. **Symbol bearbeiten** öffnet das Symbol im Symboleditor, sobald das Projekt es hat, also nachdem die
   Variante platziert wurde; die Änderung zeigt sich an jeder Platzierung im Projekt, der Artikel selbst behält die
-  importierte Zeichnung. Vorgabe und Entfernungen bleiben, wenn der Artikel erneut importiert wird; um eine entfernte
-  Variante zurückzubekommen, den Artikel löschen und neu importieren. Befehle: `list_part_variants`,
-  `set_part_variant_default`, `remove_part_variant`.
+  importierte Zeichnung. Vorgabe und Entfernungen bleiben, wenn der Artikel erneut importiert oder vom Artikelserver
+  aktualisiert wird. Um eine entfernte Variante zurückzubekommen, den Artikel aus der Artikeldatenbank löschen und neu
+  importieren, dann die Projektartikel aus der Datenbank synchronisieren (Menü *Extras*); das ersetzt die Kopien aller
+  Artikel im Projekt durch die der Datenbank. Befehle: `list_part_variants`, `set_part_variant_default`,
+  `remove_part_variant`.
 - **Anschlusspunkte** je Artikel (Bezeichnung, Position in der Frontansicht, die
   Richtung, in der der Draht abgeht); Artikel ohne eigene erhalten sie aus den
   Funktionsvorlagen nach der IEC-Konvention (ungerade Bezeichnungen oben, gerade unten,

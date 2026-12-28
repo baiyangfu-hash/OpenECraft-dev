@@ -192,8 +192,10 @@ rápido.
   variante (una macro del fabricante va antes). **Quitar** retira una; los símbolos ya colocados conservan su dibujo.
   **Editar símbolo** abre el símbolo en el editor de símbolos en cuanto el proyecto lo tiene, es decir, después de
   colocar la variante; el cambio se ve en cada colocación del proyecto, el propio artículo conserva el dibujo
-  importado. La predeterminada y las retiradas se mantienen al importar de nuevo el artículo; para recuperar una
-  variante retirada, eliminar el artículo e importarlo de nuevo. Comandos: `list_part_variants`,
+  importado. La predeterminada y las retiradas se mantienen al importar de nuevo el artículo o al actualizarlo desde el
+  servidor de artículos. Para recuperar una variante retirada, eliminar el artículo de la base de datos de artículos e
+  importarlo de nuevo, y después sincronizar los artículos del proyecto desde la base de datos (menú *Extras*), lo que
+  sustituye las copias de todos los artículos del proyecto por las de la base. Comandos: `list_part_variants`,
   `set_part_variant_default`, `remove_part_variant`.
 - **Puntos de conexión** por artículo (designación, posición en la vista frontal, la
   dirección por la que sale el hilo); los artículos que no tienen propios los reciben de

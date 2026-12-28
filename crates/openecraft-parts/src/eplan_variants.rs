@@ -133,6 +133,12 @@ impl Part {
         found
     }
 
+    /// Takes the choices of `known`, the record this part replaces, over its own ones.
+    pub fn keep_eplan_choices(&mut self, known: &Part) {
+        self.eplan_choices = known.eplan_choices.over(&self.eplan_choices);
+        self.drop_removed_eplan_variants();
+    }
+
     /// Leaves out the symbol variants that were taken away, after others came to the part.
     pub fn drop_removed_eplan_variants(&mut self) {
         let removed = &self.eplan_choices.removed;

@@ -165,9 +165,10 @@ used, so a large database opens quickly.
   function, which is placed when no variant is chosen (a macro of the manufacturer goes before it). **Remove** takes
   one away; symbols already placed keep their drawing. **Edit symbol** opens the symbol in the symbol editor once the
   project has it, that is after the variant was placed; the change shows on every placement in the project, the part
-  itself keeps the imported drawing. The default and the removals stay when the part is imported again; to get a
-  removed variant back, delete the part and import it again. Commands: `list_part_variants`,
-  `set_part_variant_default`, `remove_part_variant`.
+  itself keeps the imported drawing. The default and the removals stay when the part is imported again or updated from
+  the parts server. To get a removed variant back, delete the part from the parts database and import it again, then
+  synchronize the project parts from the database (menu *Extras*), which replaces the project's copies of all parts
+  with the database's. Commands: `list_part_variants`, `set_part_variant_default`, `remove_part_variant`.
 - **Connection points** per part (designation, position in the front view, the
   direction the wire leaves); parts without their own get them from the function
   templates by the IEC convention (odd designations at the top, even at the bottom, door
