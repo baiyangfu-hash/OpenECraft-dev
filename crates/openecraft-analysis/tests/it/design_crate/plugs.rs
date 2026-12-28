@@ -198,7 +198,7 @@ fn a_plug_coupled_to_its_counterpart_joins_the_potential_pin_by_pin() {
     // The queries of the editor join them too.
     let mut q = openecraft_core::netlist::queries::NetQueries::default();
     q.sync(&prj);
-    assert!(q.netlists(&prj).0 == nl);
+    assert!(*q.netlists(&prj).0 == nl);
     // A sort of the pins and a rename keep the coupling.
     move_pin(&mut prj, "-X2", "2", Some("1")).unwrap();
     sort(&mut prj, "-X2");
