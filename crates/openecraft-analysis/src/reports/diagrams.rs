@@ -148,7 +148,10 @@ pub(super) fn terminal_points(prj: &Project, nl: &Netlist, open: &Netlist, conns
                 [row[7], row[9], row[8]] = internal.get(i).cloned().unwrap_or_default();
                 row[10].clone_from(&r.potential);
                 row[11] = super::address_at(&addresses, nl, term.id);
-                row[12] = if s.opened { format!("{} {}", r.function_text, tr("(open)")).trim().to_string() } else { r.function_text.clone() };
+                row[12].clone_from(&r.function_text);
+                if s.opened {
+                    row[12] = format!("{} {}", row[12], tr("(open)")).trim().to_string();
+                }
                 row[13].clone_from(&r.location);
                 t.push(row, Some((term.page, term.id)));
             }
