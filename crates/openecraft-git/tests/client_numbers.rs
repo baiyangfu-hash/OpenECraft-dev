@@ -81,7 +81,7 @@ fn two_work_trees_take_different_client_numbers() {
     assert!(c.new_id() > ids[0]);
     // On another computer a clone takes a number the project does not know yet.
     ProjectFolder::open(&dir.join(&entry)).unwrap().save(&main).unwrap();
-    // The file of the number is a new one, which `commit -a` leaves out.
+    // The number is in a new file, which `commit -a` would leave out.
     git(&repo, &["add", "-A"], None).unwrap();
     git(&repo, &["commit", "-q", "-m", "the number of this computer"], None).unwrap();
     let committed = git(&repo, &["show", "--name-only", "--format=", "HEAD"], None).unwrap();
