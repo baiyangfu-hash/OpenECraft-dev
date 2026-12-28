@@ -18,7 +18,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 
 /// The kinds whose use the project records: a page, an object, a format or a setting names the item.
-pub const JUDGED: [&str; 18] = [
+pub const JUDGED: [&str; 17] = [
     "symbol",
     "title_block",
     "plot_frame",
@@ -31,7 +31,6 @@ pub const JUDGED: [&str; 18] = [
     "labeling_scheme",
     "panel_label_scheme",
     "address_scheme",
-    "plc_numbering_scheme",
     "page_type",
     "check_scheme",
     "revision_style",
@@ -41,8 +40,8 @@ pub const JUDGED: [&str; 18] = [
 
 /// The kinds a person starts by hand, which leaves no trace of the item in the project: one nothing
 /// mentions may be in use all the same. It stays and is named.
-pub const BY_HAND: [&str; 10] =
-    ["macro", "component_class", "page_template", "report_form", "report_definition", "view_definition", "import_scheme", "export_profile", "script", "comparison_scheme"];
+pub const BY_HAND: [&str; 11] =
+    ["macro", "component_class", "page_template", "report_form", "report_definition", "view_definition", "import_scheme", "export_profile", "script", "comparison_scheme", "plc_numbering_scheme"];
 
 /// The kinds this module leaves alone: [`crate::maintenance::compress`] judges the parts, the property
 /// arrangements and the dictionary; the plot style table is in effect for every page, a numbering scheme for
@@ -181,7 +180,6 @@ fn items(prj: &Project) -> Result<Vec<Item>, String> {
     prj.marking.schemes.iter().try_for_each(|x| l.add("labeling_scheme", &x.name, &[], marking::is_builtin(&x.name), x))?;
     prj.panel_label_schemes.iter().try_for_each(|x| l.add("panel_label_scheme", &x.name, &[], false, x))?;
     prj.address_schemes.iter().try_for_each(|x| l.add("address_scheme", &x.name, &[], false, x))?;
-    prj.plc_numbering_schemes.iter().try_for_each(|x| l.add("plc_numbering_scheme", &x.name, &[], false, x))?;
     prj.page_types.iter().try_for_each(|x| l.add("page_type", &x.key, &[], page_types::builtin(&x.key).is_some(), x))?;
     prj.check_settings.schemes.iter().try_for_each(|x| l.add("check_scheme", &x.name, &[&x.id], false, x))?;
     prj.revision_marking.styles.iter().try_for_each(|x| l.add("revision_style", &x.name, &[], false, x))?;
@@ -198,6 +196,7 @@ fn items(prj: &Project) -> Result<Vec<Item>, String> {
     prj.integration.export_profiles.iter().try_for_each(|x| l.add("export_profile", &x.name, &[], false, x))?;
     prj.scripts.iter().try_for_each(|x| l.add("script", &x.name, &[], false, x))?;
     prj.comparison_schemes.iter().try_for_each(|x| l.add("comparison_scheme", &x.name, &[], false, x))?;
+    prj.plc_numbering_schemes.iter().try_for_each(|x| l.add("plc_numbering_scheme", &x.name, &[], false, x))?;
     Ok(l.items)
 }
 
