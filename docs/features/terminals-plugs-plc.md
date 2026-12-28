@@ -265,6 +265,9 @@ cell changes nothing. A point the list lacks is listed as *Not in the file* and 
 without a point, with an address its point cannot have or one that fits several points is
 listed with the reason. The ticked rows are one undo step.
 
+With several stations every PLC export asks for the station: the list then has its points and
+those of its remote stations, all under the names they have in the list of the whole project.
+
 ## Marking
 
 **Marking** (*Connections › Marking…*: wire marker text, material per kind with piece

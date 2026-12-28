@@ -296,6 +296,9 @@ reste ; une ligne sans point, avec une adresse que son point ne peut pas avoir o
 convient à plusieurs points est indiquée avec la raison. Les lignes cochées forment une
 seule étape à annuler.
 
+Avec plusieurs stations, chaque export d'automate demande la station : la liste contient alors
+ses points et ceux de ses stations décentralisées, tous sous les noms de la liste du projet entier.
+
 ## Marquage
 
 **Marquage** (*Liaisons › Marquage…* : texte des repères de fil, matériel par type avec

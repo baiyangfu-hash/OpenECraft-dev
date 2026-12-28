@@ -12,7 +12,7 @@ use openecraft_i18n::{tr_const, tr_fmt};
 const FIELDS: [&str; 3] = ["plc.address", "plc.symbolic", "function.function_text"];
 
 const MATCH: Param = optional("match", Kind::Str, tr_const!("What finds the point of a row: address (default) takes over names and comments, name takes over addresses and comments"));
-const STATION: Param = optional("station", Kind::Str, tr_const!("Only the points of this PLC station (default: all)"));
+const STATION: Param = optional("station", Kind::Str, tr_const!("Only the points of this PLC station and its remote stations (default: all)"));
 
 pub(super) fn register(reg: &mut Registry) {
     reg.own_merger(
