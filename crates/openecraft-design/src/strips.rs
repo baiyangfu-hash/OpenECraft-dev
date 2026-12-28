@@ -515,6 +515,9 @@ fn apply_change(prj: &mut Project, strip: &str, symbols: &[(usize, usize)], labe
         s.level = level;
         s.block = block;
     }
+    if level.is_some() {
+        areas::settle(prj, strip);
+    }
 }
 
 /// A terminal symbol (page, index), the designation and the own level a key asks for.
