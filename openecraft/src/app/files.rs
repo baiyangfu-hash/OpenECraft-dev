@@ -782,7 +782,9 @@ impl App {
     /// Runs an export; exports with parameters beyond the page and the file name ask
     /// for them first.
     pub(super) fn run_exporter(&mut self, ctx: &egui::Context, e: &openecraft_api::Exporter, lang: Option<&str>) {
-        if e.params.iter().any(|p| p.name != "page" && p.name != "file") {
+        // A list of one PLC station is only a choice where there are several.
+        let stations = self.session.prj.plc.stations.len() > 1;
+        if e.params.iter().any(|p| p.name != "page" && p.name != "file" && (p.name != "station" || stations)) {
             let page = self.session.prj.pages[self.session.page].name.clone();
             let harness = self.harness_ui.sel.clone().or_else(|| self.session.prj.harnesses.first().map(|h| h.tag.clone())).unwrap_or_default();
             let texts = e
@@ -823,6 +825,12 @@ impl App {
                         let before = t.clone();
                         section_combo(ui, &self.session.prj, t);
                         section_chosen |= *t != before && !t.is_empty();
+                        ui.end_row();
+                        continue;
+                    }
+                    if p.name == "station" {
+                        ui.label(tr("Station")).on_hover_text(text(&p.help));
+                        station_combo(ui, &self.session.prj, t);
                         ui.end_row();
                         continue;
                     }
@@ -2145,6 +2153,17 @@ fn marking_combo(ui: &mut egui::Ui, id: &str, (default, names): (&str, &[String]
             if ui.selectable_label(*t == value, name).clicked() {
                 *t = value;
             }
+        }
+    });
+}
+
+/// The PLC station of an export; empty: all.
+fn station_combo(ui: &mut egui::Ui, prj: &Project, chosen: &mut String) {
+    let shown = if chosen.is_empty() { tr("All stations") } else { chosen.as_str() };
+    egui::ComboBox::from_id_salt("export_station").selected_text(shown.to_string()).show_ui(ui, |ui| {
+        ui.selectable_value(chosen, String::new(), tr("All stations"));
+        for st in &prj.plc.stations {
+            ui.selectable_value(chosen, st.name.clone(), &st.name);
         }
     });
 }

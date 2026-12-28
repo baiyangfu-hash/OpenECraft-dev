@@ -412,7 +412,6 @@ Ask the AI assistant	Kysy tekoälyavustajalta
 Ask the AI assistant about the selection	Kysy tekoälyavustajalta valinnasta
 Asks before the two devices are joined	Kysyy ennen kahden laitteen yhdistämistä
 Aspects of the pages	Sivujen aspektit
-Aspects, identifiers and work areas as a file for other projects	Aspektit, tunnukset ja työalueet tiedostona muita projekteja varten
 Assembly {}	Kokoonpano {}
 Assembly: {}	Kokoonpano: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Määritä yhteydet: valitse piirikaaviosta kahden laitteen väliset johdot › Määritä johtosarjaan.
@@ -2893,7 +2892,6 @@ Place the georeferenced point everything is measured from	Sijoita georeferoitu p
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Sijoita laitoksen georeferoitu piste asemapiirrokseen; sen koordinaatit annetaan Rakennukset-paneelissa, ja jokainen piste mitataan siitä
 Place the part	Sijoita osa
 Place {} devices in a row	Sijoita {} laitetta riviin
-Placed	Sijoitettu
 Placed by hand	Sijoitettu käsin
 Placed by hand; choosing a side places them anew.	Sijoitettu käsin; puolen valinta sijoittaa ne uudelleen.
 Placed here: {}	Sijoitettu tähän: {}
@@ -3288,6 +3286,7 @@ Reset base point	Palauta peruspiste
 Reset database	Palauta tietokanta
 Reset pane layout	Palauta paneelien asettelu
 Reset parts database…	Palauta osatietokanta…
+Reset text position	Palauta tekstin paikka
 Reset the parts database? Its {} parts are dropped and the example catalog is restored.	Palautetaanko osatietokanta? Sen {} osaa poistetaan ja esimerkkiluettelo palautetaan.
 Reset the ribbon	Palauta valintanauha
 Reset to automatic placement	Palauta automaattinen sijoittelu
@@ -3593,7 +3592,6 @@ Share of the capacity kept free for later additions	Kapasiteetin osuus, joka jä
 Share of the working plane that has it	Sen työtason osuus, jolla se on
 Shared project {} – revision {}, user {}	Jaettu projekti {} – revisio {}, käyttäjä {}
 Sheet	Piirustuslehti
-Shield	Suojavaippa
 Shield pigtail	Suojavaipan punos
 Shielded	Suojavaipallinen
 Shielded analogue cables	Suojavaipalliset analogiakaapelit
@@ -3757,7 +3755,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Joillakin johdoilla ei ole pituutta: sijoita niiden laitteet kaappiasennukseen tai aseta kentän pituus.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Joku paikalla, joka katsoo yhteen suuntaan: valaisimien häikäisy arvioidaan siellä, ei enää oletetuilla istumapaikoilla
 Sort	Lajittelu
-Sort by designation	Lajittele nimityksen mukaan
 Sort order	Lajittelujärjestys
 Sort pages by designation	Lajittele sivut tunnuksen mukaan
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Lajittelee sivut osioidensa sisällä tunnuksensa mukaan: sivupuun tasot ja dokumenttilajien järjestys (rakennetunnusten hallinta)
@@ -4768,7 +4765,6 @@ e.g. round(POWER_KW * 2, 1)	esim. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	esim. johto liian lyhyt, riviliitin puuttuu
 e.g. {}	esim. {}
 empty	tyhjä
-female	naaras
 for	kohteelle
 found on the search path	löytyi hakupolulta
 from the cross-section	poikkipinta-alasta
@@ -4789,7 +4785,6 @@ kWp	kWp
 known	tunnettu
 low side at the rear	matala puoli takana
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS ei anna OpenECraftin korvata kohdetta {}: salli OpenECraft kohdassa Järjestelmäasetukset › Yksityisyys ja suojaus › Apin hallinta tai asenna ladattu versio käsin
-male	uros
 manual	manuaalinen
 max. {} °C	enint. {} °C
 may overlap	saavat olla päällekkäin

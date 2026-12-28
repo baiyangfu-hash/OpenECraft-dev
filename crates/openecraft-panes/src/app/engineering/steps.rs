@@ -89,6 +89,8 @@ pub enum Step {
     Split { strip: String, ids: Vec<u64> },
     /// The external and internal side of these terminals swapped.
     SwapSides { strip: String, ids: Vec<u64> },
+    /// The external side of the terminals by the locations of the devices.
+    SidesByLocation(String),
     /// The terminals sorted by a criterion.
     Sort { strip: String, by: SortBy },
     /// The terminals numbered by a rule: the parameters of the command `number_terminals`.
@@ -124,7 +126,7 @@ pub enum Open {
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
 pub fn terminals_on(plugins: &Plugins) -> bool {
-    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "swap_terminal_sides", "number_terminals", "add_strip_accessory", "move_strip_accessory", "remove_strip_accessory", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
+    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "swap_terminal_sides", "terminal_sides_by_location", "number_terminals", "add_strip_accessory", "move_strip_accessory", "remove_strip_accessory", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks of the strip pane that run its commands are unavailable.
@@ -363,6 +365,12 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         Step::SwapSides { strip, ids } => {
             terminals(plugins)?;
             run_named(session, plugins, "swap_terminal_sides", json!({ "strip": strip, "ids": ids })).map(|_| None)
+        }
+        Step::SidesByLocation(strip) => {
+            terminals(plugins)?;
+            let out = run_named(session, plugins, "terminal_sides_by_location", json!({ "strip": strip }))?;
+            let count = |key: &str| out[key].as_array().map_or(0, Vec::len);
+            Ok(Some(tr_fmt!("{}: sides swapped at {} terminals; the locations do not decide at {}", strip, count("swapped"), count("undecided"))))
         }
         Step::Sort { strip, by } => {
             terminals(plugins)?;
