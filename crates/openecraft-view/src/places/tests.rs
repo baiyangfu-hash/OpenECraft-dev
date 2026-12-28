@@ -145,7 +145,32 @@ fn a_side_of_a_pin_is_a_row_with_the_columns_of_the_view() {
     // A property of the placed symbol, or of the plug for a side without one.
     let of = lines(&prj, &view("plug_sides", &["function.function_text", "device.tag"]));
     assert_eq!(line(&of, "side:-XP9:2 male").2, ["Valve", "-XP9"]);
-    assert_eq!(line(&of, "side:-XP9:1 female").2[1], "-XP9");
+    assert_eq!(line(&of, "side:-XP9:1 female").2, ["", "-XP9"]);
+}
+
+#[test]
+fn a_property_of_a_symbol_is_empty_at_a_side_without_one() {
+    use openecraft_core::forms::{LevelKey, ReportSort, ViewLevel};
+    use openecraft_core::model::properties::PropDef;
+    use openecraft_core::properties::{define, set_value, ObjectClass, PropValue};
+    let mut prj = sided();
+    define(&mut prj, PropDef { key: "user.tap".into(), name: "Tap".into(), class: ObjectClass::Function, indices: 3, ..Default::default() }).unwrap();
+    let id = prj.pages.iter().flat_map(|p| p.symbols.iter()).find(|s| s.tag == "-XP9").unwrap().id;
+    set_value(&mut prj, &Object::Function(id), "user.tap[2]", &PropValue::Text("T2".into())).unwrap();
+    let formats = ["function.function_text", "tap[2]", "user.tap[2]", "user.tap[ 2 ] & \"/\" & device.tag", "if function.function_text = empty { \"open\" } else { \"used\" }"];
+    let mut def = view("plug_sides", &formats);
+    // As a level, a sort and an input too, whose failures the view reports (`lines` expects none).
+    def.levels = vec![ViewLevel { by: LevelKey::Format("user.tap[2]".into()) }];
+    def.sorts = vec![ReportSort { format: "function.function_text".into(), ..Default::default() }];
+    def.inputs[0].of.push("function.function_text".into());
+    let of = lines(&prj, &def);
+    assert_eq!(line(&of, "side:-XP9:2 male").2, ["Valve", "T2", "T2", "T2/-XP9", "used"]);
+    for side in ["1 male", "1 female", "2 female"] {
+        assert_eq!(line(&of, &format!("side:-XP9:{side}")).2, ["", "", "", "/-XP9", "open"], "{side}");
+    }
+    // A name no property has stays an error.
+    def.columns[0].format = "function.no_such_name".into();
+    assert_eq!(line(&lines(&prj, &def), "side:-XP9:1 male").2[0], openecraft_core::block_format::ERROR_TEXT);
 }
 
 #[test]

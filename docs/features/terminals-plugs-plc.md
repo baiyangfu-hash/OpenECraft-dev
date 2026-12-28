@@ -161,7 +161,7 @@ coupled plug stand beside those of the plug. *Contacts* in a line sets the conta
 with `side`); those of the other side stay. A contact set for both sides is listed on the side its `Gender` names,
 without one on the male side, and is counted once. *Columns* chooses the columns, and *Add property* a property of the
 pin or the plug as one more. The choice is stored with a view of the project (`plug_sides`), as one undo step: a
-built-in view is copied into the project first.
+built-in view is copied into the project first. A property of the pin is empty for a side without a symbol.
 
 ## Connector pin-outs and flat cables
 

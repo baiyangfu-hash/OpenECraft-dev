@@ -181,6 +181,7 @@ stehen neben denen des Steckers. *Kontakte* in einer Zeile setzt die Kontakte ih
 nennt, ohne Angabe auf der Stiftseite, und wird einmal gezählt. *Spalten* wählt die Spalten, *Eigenschaft hinzufügen*
 eine Eigenschaft des Pins oder des Steckers als weitere. Die Wahl wird mit einer Ansicht des Projekts gespeichert
 (`plug_sides`), als ein Schritt zum Rückgängigmachen: Eine eingebaute Ansicht wird zuerst ins Projekt kopiert.
+Eine Eigenschaft des Pins ist bei einer Seite ohne Symbol leer.
 
 ## Steckerbelegungen und Flachbandkabel
 

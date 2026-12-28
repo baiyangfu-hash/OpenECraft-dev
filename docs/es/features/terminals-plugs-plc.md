@@ -173,6 +173,7 @@ conector acoplado están junto a los del conector. *Contactos* en una línea fij
 que indica su `Gender`, sin indicación en el lado macho, y se cuenta una vez. *Columnas* elige las columnas, y *Añadir
 propiedad* añade una con una propiedad del pin o del conector. La elección se guarda con una vista del proyecto
 (`plug_sides`), en un solo paso de deshacer: una vista integrada se copia primero al proyecto.
+Una propiedad del pin queda vacía en un lado sin símbolo.
 
 ## Asignación de pines de conectores y cables planos
 

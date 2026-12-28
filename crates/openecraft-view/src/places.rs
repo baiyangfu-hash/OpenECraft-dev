@@ -241,7 +241,7 @@ pub struct PlugSide {
 /// The names a view of the sides of plug pins reads: plug, designation, side (`male`, `female`), part numbers of
 /// the housings and of the contacts, connected connection points, potential, cable core, function text, place,
 /// the plug coupled with it and whether the side is placed. Every other name is a property of the placed
-/// symbol, or of the plug for a side without one.
+/// symbol; for a side without one, one of the plug, and a property only a symbol has is empty.
 pub const SIDE_NAMES: [&str; 12] = [
     "plug.tag", "plug.pin", "plug.side", "plug.housing", "plug.contacts", "plug.connected", "plug.potential", "plug.core", "plug.function_text", "plug.location",
     "plug.counterpart", "plug.placed",

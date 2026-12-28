@@ -179,6 +179,7 @@ de son côté (`set_plug_contacts` avec `side`) ; ceux de l'autre côté restent
 listé du côté que nomme son `Gender`, sans indication du côté mâle, et compté une fois. *Colonnes* choisit les colonnes,
 et *Ajouter une propriété* en ajoute une avec une propriété de la broche ou du connecteur. Le choix est enregistré avec
 une vue du projet (`plug_sides`), en une seule étape d'annulation : une vue intégrée est d'abord copiée dans le projet.
+Une propriété de la broche est vide pour un côté sans symbole.
 
 ## Brochages des connecteurs et câbles plats
 

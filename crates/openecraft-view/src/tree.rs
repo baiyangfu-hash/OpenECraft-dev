@@ -13,7 +13,8 @@ use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef};
 use openecraft_core::index::Index;
 use openecraft_core::model::{natural_cmp, Project};
 use openecraft_core::parts::PartsDb;
-use openecraft_core::properties::{keep_device_symbols, Object};
+use openecraft_core::properties::{keep_device_symbols, Object, ObjectClass};
+use openecraft_core::schema::path::naming;
 use openecraft_core::sections;
 use openecraft_core::netlist::pin_designation;
 use openecraft_core::structure::{self, Dt, WorkArea};
@@ -741,19 +742,30 @@ fn item_value(prj: &Project, object: &Object, item: Option<&Item>, text: &str, o
         return v;
     }
     let at = reads_at(Some(item));
-    value(prj, at.as_ref().unwrap_or(object), &with_values(item, text), own)
+    value(prj, at.as_ref().unwrap_or(object), &with_values(prj, item, text), own)
 }
 
-/// The format `text` with the names of `item` in it written as their values (`plug.side = "male"`).
-fn with_values(item: &Item, text: &str) -> String {
+/// The format `text` with the names of `item` in it written as their values (`plug.side = "male"`), and the
+/// properties of a function as `empty` for a side of a plug pin without a symbol, which is read at its plug.
+fn with_values(prj: &Project, item: &Item, text: &str) -> String {
     let mut out = text.to_string();
     let Ok(expr) = parse(text) else { return out };
+    let unplaced = matches!(item, Item::PlugSide(s) if s.place().is_none());
     let mut names: Vec<(Span, Value)> = paths(&expr)
         .into_iter()
-        .filter(|segs| segs.iter().all(|s| s.index.is_none()))
         .filter_map(|segs| {
-            let v = item.value(&segs.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join("."))?;
-            Some((Span { start: segs.first()?.span.start, end: segs.last()?.span.end }, v))
+            let (last, before) = segs.split_last()?;
+            if before.iter().any(|s| s.index.is_some()) {
+                return None;
+            }
+            let path: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
+            let named = if last.index.is_none() { item.value(&path.join(".")) } else { None };
+            let v = named.or_else(|| (unplaced && only_of_functions(prj, &path)).then_some(Value::Empty))?;
+            let end = match &last.index {
+                Some(i) => i.span.end + text[i.span.end..].find(']')? + 1,
+                None => last.span.end,
+            };
+            Some((Span { start: segs[0].span.start, end }, v))
         })
         .collect();
     names.sort_by_key(|n| std::cmp::Reverse(n.0.start));
@@ -761,11 +773,19 @@ fn with_values(item: &Item, text: &str) -> String {
         let kind = match v {
             Value::Bool(b) => Kind::Bool(b),
             Value::Num(n) => Kind::Num(n),
+            Value::Empty => Kind::Empty,
             v => Kind::Text(v.text().to_string()),
         };
         out.replace_range(span.start..span.end, &print(&Expr { kind, span }));
     }
     out
+}
+
+/// Whether the names denote a property that a placed plug pin has and a device has not.
+fn only_of_functions(prj: &Project, names: &[String]) -> bool {
+    // Without a hop: `function.` counts as one from a device too, but leads nowhere there.
+    let has = |class| naming(prj, &[class, ObjectClass::Part], names).map(|found| matches!(found, Some((0, _))));
+    has(ObjectClass::Function) == Ok(true) && has(ObjectClass::Device) == Ok(false)
 }
 
 /// The object whose properties the formats of a row read, when it is not its own: a side of a plug pin reads
