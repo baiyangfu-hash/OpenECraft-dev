@@ -4,6 +4,7 @@
 (no structure)	(geen structuur)
 (none)	(geen)
 (optional)	(optioneel)
+(several)	(meerdere)
 --json needs a JSON object	--json verwacht een JSON-object
 3D	3D
 3D model	3D-model
@@ -194,7 +195,7 @@ Deny	Weigeren
 Depth	Diepte
 Descending	Aflopend
 Description	Beschrijving
-Description (page macros: default the page description)	Beschrijving (paginamacro's: standaard de paginabeschrijving)
+Description (for a whole page: default the page description)	Beschrijving (voor een hele pagina: standaard de paginabeschrijving)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Omschrijving van de gegenereerde pagina's; {report}, {group}, {from}, {to}, {page}, {pages} en kolomnamen tussen accolades worden vervangen; leeg: de titel van het rapport met de groep
 Designation	Benaming
 Device	Apparaat
@@ -343,6 +344,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Inch
 Incomplete	Onvolledig
 Input	Ingang
+Input bytes	Ingangsbytes
 Insert after this page (default: at the end)	Invoegen na deze pagina (standaard: aan het einde)
 Inspection and test report	Inspectie- en testrapport
 Inspector	Inspecteur
@@ -367,7 +369,7 @@ Invalid item number: {}	Ongeldig itemnummer: {}
 Invalid segment name: {}	Ongeldige segmentnaam: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Het is niet verbonden met, goedgekeurd door of gesponsord door de eigenaren van deze namen.
 Italic	Cursief
-Item ids (default: the whole page as a page macro)	Element-id's (standaard: de hele pagina als paginamacro)
+Item ids (default: the whole page)	Element-id's (standaard: de hele pagina)
 Items	Elementen
 Its MPP tracker (input), from 1	Zijn MPP-tracker (ingang), vanaf 1
 Job	Opdracht
@@ -611,6 +613,7 @@ Other aspect (#)	Ander aspect (#)
 Outer diameter	Buitendiameter
 Outline	Contour
 Output	Uitgang
+Output bytes	Uitgangsbytes
 Output file; without it the content is returned	Uitvoerbestand; zonder dit bestand wordt de inhoud geretourneerd
 Output voltage (V)	Uitgangsspanning (V)
 Overview	Overzicht
@@ -640,6 +643,7 @@ Page templates	Paginasjablonen
 Page to put it under	Pagina waaronder hij wordt geplaatst
 Page type	Paginatype
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	Pagina {} wordt gegenereerd en kan niet worden bewerkt
 Page {} of {}	Pagina {} van {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagina's
@@ -1075,8 +1079,8 @@ Wires	Draden
 Wiring	Bedrading
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Hier wordt werk gedaan dat in het donker gevaarlijk is: het gebied behoudt in noodbedrijf een tiende van zijn verlichtingssterkte, minstens 15 lx
 Working plane	Werkvlak
-X position in mm (window macros)	X-positie in mm (venstermacro's)
-Y position in mm, downwards (window macros)	Y-positie in mm, naar beneden (venstermacro's)
+X position in mm (not for a whole page)	X-positie in mm (niet voor een hele pagina)
+Y position in mm, downwards (not for a whole page)	Y-positie in mm, naar beneden (niet voor een hele pagina)
 Yes	Ja
 Yes / no	Ja / nee
 Zs max (Ω)	Zs max (Ω)
@@ -1131,9 +1135,7 @@ yes	ja
 {} on page {}	{} op pagina {}
 {} parts	{} artikelen
 {} projects	{} projecten
-{} symbols	{} symbolen
 {} users	{} gebruikers
-{} wires	{} draden
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, samen met de draad naar {}
 {}: {}	{}: {}

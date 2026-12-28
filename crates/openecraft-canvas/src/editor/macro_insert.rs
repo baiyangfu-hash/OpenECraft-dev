@@ -47,6 +47,10 @@ impl MacroInsert {
         &self.placing
     }
 
+    pub fn values(&self) -> &BTreeMap<String, String> {
+        &self.values
+    }
+
     pub fn name(&self) -> &str {
         &self.whole.name
     }

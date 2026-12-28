@@ -6,7 +6,7 @@ use openecraft_core::index::Index;
 use openecraft_core::model::*;
 use openecraft_core::netlist::{pin_designation, Connection, Netlist, PinRef};
 use openecraft_core::panel::ItemKind;
-use openecraft_i18n::tr_const;
+use openecraft_i18n::{tr, tr_const};
 
 /// The conductor a terminal carries: `PE` and `N` for PE and N terminals (also those of
 /// the national sets), otherwise by
@@ -90,6 +90,8 @@ pub(super) fn terminal_extras(prj: &Project, conns: &[Connection], strip: &str, 
 /// that a terminal with more than two has several. A point is named by its designation, else by its place in the
 /// symbol; one without a connection has no target. Jumpers are no targets: the first row of a terminal has their number.
 pub(super) fn terminal_points(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Table {
+    let drawn = openecraft_core::netlist::as_drawn(prj, nl);
+    let nl = &*drawn;
     let mut t = Table::with_widths(&[
         (tr_const!("Strip"), 0.8),
         (tr_const!("Terminal"), 0.7),
@@ -147,6 +149,9 @@ pub(super) fn terminal_points(prj: &Project, nl: &Netlist, open: &Netlist, conns
                 row[10].clone_from(&r.potential);
                 row[11] = super::address_at(&addresses, nl, term.id);
                 row[12].clone_from(&r.function_text);
+                if s.opened {
+                    row[12] = format!("{} {}", row[12], tr("(open)")).trim().to_string();
+                }
                 row[13].clone_from(&r.location);
                 t.push(row, Some((term.page, term.id)));
             }
