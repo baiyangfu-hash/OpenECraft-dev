@@ -2967,6 +2967,7 @@ Test joints	試験用接続端子
 Text contrast	文字のコントラスト
 Text offset	テキストのオフセット
 Text size	テキストサイズ
+That project was changed while this question was open.	この確認を表示している間に、そのプロジェクトが変更されました。
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal では部品の検索と読み取りのみ可能です。部品を追加するには、データポータルのウィンドウを開いてください。
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	挿入センターはシンボル、マクロ、デバイス、未配置の機能を検索します。お気に入りと最近使用したものが先頭に来ます。
 The PLC runs: {} cycles of {} ms	PLC は実行中です: {} サイクル (各 {} ms)
@@ -3933,4 +3934,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
-That project was changed while this question was open.	この確認を表示している間に、そのプロジェクトが変更されました。
