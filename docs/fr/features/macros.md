@@ -141,6 +141,19 @@ version d'une telle macro, la boîte est signalée comme modifiée dans la bibli
 pointeur sur ce texte montre les différences, tout comme `update_macro` avec `dry_run`
 (`differences`), qui ne change rien. La mise à jour reprend la nouvelle version dans le projet.
 
+**Macros d'une norme** : une norme du projet peut contenir des macros de fenêtre et de page,
+trouvées par leur nom, p. ex. `motors/direct_on_line/3_kw`. La première norme de la liste qui a
+ce nom donne la macro, quel que soit le contenu de la bibliothèque de macros ; sans elle, c'est
+la macro de la bibliothèque, puis la copie que le projet garde. Le volet Macros, le centre
+d'insertion, le configurateur, la préplanification et les commandes l'insèrent tous ainsi, et
+`insert_macro` avec `name` seul n'a besoin d'aucune bibliothèque. Après un changement de la
+liste, les boîtes sont signalées comme modifiées dans la bibliothèque et la mise à jour leur
+donne la macro de la norme. Une boîte d'une telle macro n'est pas réenregistrée dans la
+bibliothèque. `copy_library_item` (`kind` `component_class`) copie dans une norme une macro à
+paramètres que le projet garde ; la synchronisation avec la bibliothèque maître de la norme
+apporte les siennes. Une macro sans paramètres n'est gardée dans aucun projet, elle n'entre
+donc dans une norme que comme fichier dans `library/<norme>/component_class/`.
+
 Une boîte de macro placée garde les valeurs données. Quand la macro change, la mise à jour
 donne à ses appareils l'article et les propriétés liées qui en découlent maintenant, aussi
 à la place de ceux modifiés à la main ; une boîte dont la macro n'accepte plus les valeurs

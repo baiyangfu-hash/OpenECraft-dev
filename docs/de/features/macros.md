@@ -141,6 +141,19 @@ Makros, gilt der Kasten als in der Bibliothek geändert; der Mauszeiger auf dies
 die Unterschiede, ebenso `update_macro` mit `dry_run` (`differences`), das nichts ändert. Die
 Aktualisierung übernimmt die neue Fassung in das Projekt.
 
+**Makros einer Norm**: Eine Norm des Projekts kann Fenster- und Seitenmakros enthalten, die
+über ihren Namen gefunden werden, z. B. `motors/direct_on_line/3_kw`. Die erste Norm der
+Liste, die den Namen hat, liefert das Makro, was auch immer die Makrobibliothek enthält; ohne
+eine solche ist es das Makro der Bibliothek, dann die Kopie, die das Projekt behält. Der
+Bereich Makros, das Einfügezentrum, der Konfigurator, die Vorplanung und die Befehle fügen es
+alle so ein, und `insert_macro` mit `name` allein braucht keine Bibliothek. Nach einer
+Änderung der Liste gelten die Kästen als in der Bibliothek geändert, und die Aktualisierung
+gibt ihnen das Makro der Norm. Ein Kasten eines solchen Makros wird nicht in die Bibliothek
+zurückgespeichert. `copy_library_item` (`kind` `component_class`) kopiert ein Makro mit
+Parametern, das das Projekt behält, in eine Norm; der Abgleich mit der Stammbibliothek der
+Norm bringt deren Makros. Ein Makro ohne Parameter behält kein Projekt, es kommt also nur als
+Datei in `library/<Norm>/component_class/` in eine Norm.
+
 Ein platzierter Makrokasten behält die angegebenen Werte. Ändert sich das Makro, gibt die
 Aktualisierung seinen Betriebsmitteln den Artikel und die gebundenen Eigenschaften, die
 jetzt folgen, auch anstelle von Hand geänderter; ein Kasten, dessen Werte das Makro nicht

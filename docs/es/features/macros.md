@@ -139,6 +139,19 @@ figura como cambiada en la biblioteca; el puntero sobre ese texto muestra las di
 que `update_macro` con `dry_run` (`differences`), que no cambia nada. La actualización pone la
 versión nueva en el proyecto.
 
+**Macros de una norma**: una norma del proyecto puede contener macros de ventana y de página,
+que se encuentran por su nombre, p. ej. `motors/direct_on_line/3_kw`. La primera norma de la
+lista que tiene el nombre da la macro, tenga lo que tenga la biblioteca de macros; sin ella es
+la macro de la biblioteca y luego la copia que conserva el proyecto. El panel Macros, el centro
+de inserción, el configurador, la planificación previa y los comandos la insertan todos así, e
+`insert_macro` solo con `name` no necesita biblioteca. Tras un cambio de la lista las cajas
+figuran como cambiadas en la biblioteca, y la actualización les da la macro de la norma. Una
+caja de una macro así no se guarda de vuelta en la biblioteca. `copy_library_item` (`kind`
+`component_class`) copia en una norma una macro con parámetros que conserva el proyecto; la
+sincronización con la biblioteca maestra de la norma trae las suyas. Una macro sin parámetros
+no se conserva en ningún proyecto, así que solo entra en una norma como archivo en
+`library/<norma>/component_class/`.
+
 Una caja de macro colocada conserva los valores indicados. Cuando la macro cambia, la
 actualización da a sus dispositivos el artículo y las propiedades enlazadas que resultan
 ahora, también en lugar de los cambiados a mano; una caja cuyos valores la macro ya no

@@ -124,6 +124,18 @@ the macro library has another version of such a macro, the box is *changed in th
 resting the pointer on that text lists the differences, and so does `update_macro` with
 `dry_run` (`differences`), which changes nothing. The update puts the new version into the project.
 
+**Macros of a standard**: a standard of the project can hold window and page macros, found by
+their names, e.g. `motors/direct_on_line/3_kw`. The first standard of the list that has the
+name gives the macro, whatever the macro library holds; without one it is the macro of the
+library, then the copy the project keeps. The Macros pane, the Insert center, the
+configurator, pre-planning and the commands all insert it that way, and `insert_macro` with
+`name` alone needs no library. After a change of the list the boxes are *changed in the
+library*, and *Update changed macros* gives them the macro of the standard. A box of such a
+macro is not saved back into the library. `copy_library_item` (`kind` `component_class`)
+copies a macro with parameters the project keeps into a standard, *Synchronize library*
+brings those of the master library of the standard. A macro without parameters is kept in no
+project, so it gets into a standard only as a file in `library/<standard>/component_class/`.
+
 A placed macro box keeps the values that were given. When the macro changes, *Update
 changed macros* gives its devices the part and the bound properties that follow now, also
 in place of ones changed by hand; a box whose values the macro no longer takes is left as
