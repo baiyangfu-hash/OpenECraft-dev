@@ -52,6 +52,8 @@ openecraft-panes = { path = "../crates/openecraft-panes", features = ["test-supp
 openecraft-git = { path = "../crates/openecraft-git", features = ["test-support"] }
 # The deferred runner of the compare pane's job test.
 openecraft-jobs = { path = "../crates/openecraft-jobs" }
+# The project kit of the test of cable cores.
+openecraft-core = { path = "../crates/openecraft-core", features = ["testkit"] }
 # The time limits of the tests of a PLC outside the simulation.
 openecraft-base = { path = "../crates/openecraft-base" }
 # The conventions test of the editor's steps reads the source as a syntax tree (`conventions/steps.rs`).

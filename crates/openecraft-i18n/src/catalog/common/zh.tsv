@@ -140,7 +140,6 @@ Connector	连接器
 Contact image	触点映像
 Contact voltage UB (V)	接触电压 UB (V)
 Contactor	接触器
-Contacts	触点
 Contacts bounce when they close	触点闭合时弹跳
 Content	内容
 Control	控制
@@ -660,8 +659,8 @@ Picture	图片
 Pieces	件数
 Pin	插针
 Pin layout: {}	引脚布局：{}
-Pin side	插针侧
 Place	位置
+Placed	已放置
 Placement	放置
 Placement scheme	放置方案
 Plate on stand-offs	支座上的板
@@ -829,13 +828,13 @@ Segment {} already exists	规划段 {} 已存在
 Select	选择
 Select a part in the tree or create a new one.	在树中选择一个部件或新建一个部件。
 Selection list	选择列表
-Sensor	传感器
 Sensors, switches, pushbuttons	传感器、开关、按钮
 Server	服务器
 Service space	维护空间
 Settings	设置
 Shape	形状
 Sheets	图纸
+Shield	屏蔽
 Short-circuit current	短路电流
 Short-circuit voltage	短路电压
 Shortest path between the hits of a tool	刀具各冲程之间的最短路径
@@ -868,7 +867,6 @@ Site plan	场地平面图
 Size	大小
 Slot	槽
 Smallest illuminance	最小照度
-Socket side	插孔侧
 Solenoid not linked	电磁线圈未关联
 Sort by	排序方式
 Source	来源
@@ -927,6 +925,8 @@ Text height in mm	文本高度 (mm)
 Text to find	要查找的文本
 Texts	文本
 The PLC plugin is switched off	PLC 插件已关闭
+The cable definition line crosses no wire	电缆定义线未穿过任何导线
+The cable definition line has no length	电缆定义线没有长度
 The change could not be made an undo step and was not made	无法将此更改记录为撤销步骤，因此未执行
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	按顺序排列的命令：[{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	显示关闭的门（否则省略门，可看到内部）
@@ -1067,9 +1067,11 @@ Zs max (Ω)	Zs 最大值 (Ω)
 access denied	拒绝访问
 approved	已批准
 bonded	已联结
+female	插孔
 file or folder not found	未找到文件或文件夹
 landscape	横向
 left	向左
+male	插针
 missing	缺失
 mm	mm
 not bonded	未联结

@@ -461,7 +461,7 @@ fn symbolic_names_a_tool_does_not_accept_are_mapped_and_listed() {
     let sdf = step7_sdf(&prj, &net);
     assert!(sdf.contains("\"Stoerung_Hauptschalter_S\"") && sdf.contains("\"Stoerung_Hauptschalter_2\""), "{sdf}");
     // Rockwell takes 40: the whole name in its characters.
-    let rockwell = changed_tags(&prj, &net, &rockwell_charset());
+    let rockwell = changed_tags(&prj, &net, &rockwell_charset().into());
     assert_eq!(rockwell[0].to, "Stoerung_Hauptschalter_Schrank_1_offen");
     assert_eq!(rockwell[1].to, "Stoerung_Hauptschalter_Schrank_1_offen_2");
     assert!(rockwell_tags(&prj, &net).contains("\"Stoerung_Hauptschalter_Schrank_1_offen_2\""));
@@ -471,7 +471,7 @@ fn symbolic_names_a_tool_does_not_accept_are_mapped_and_listed() {
 fn names_from_function_texts_are_not_listed() {
     let prj = demo_project();
     let net = nl(&prj);
-    assert!(changed_tags(&prj, &net, &step7_charset()).is_empty());
+    assert!(changed_tags(&prj, &net, &step7_charset().into()).is_empty());
     assert_eq!(tags(&prj, &net)[0].0, "Part_present");
 }
 
@@ -530,4 +530,64 @@ fn the_channels_of_a_module_count_by_the_type_of_their_page() {
     prj.page_types[0].analysed = true;
     prj.page_types[1].analysed = false;
     assert_eq!(used(&prj), [2, 0]);
+}
+
+/// -A1 on PLC1, -A2 on its remote station ET1; a second controller PLC2 has no cards.
+fn on_stations() -> Project {
+    use openecraft_core::plc_hw::{Station, StationKind};
+    let mut prj = demo_project();
+    prj.plc.stations = vec![
+        Station { id: 901, name: "PLC1".into(), ..Default::default() },
+        Station { id: 902, name: "ET1".into(), kind: StationKind::IoDevice, controller: 901, ..Default::default() },
+        Station { id: 903, name: "PLC2".into(), ..Default::default() },
+    ];
+    for (card, station) in [("-A1", 901), ("-A2", 902)] {
+        prj.plc_cards.entry(card.into()).or_default().station = station;
+    }
+    prj
+}
+
+#[test]
+fn a_list_of_one_station_has_its_points_and_those_of_its_remote_stations() {
+    let prj = on_stations();
+    let net = nl(&prj);
+    let of = |station| Selection { station, ..identifier().into() };
+    let all = symbol_table(&prj, &net);
+    assert_eq!(symbol_table_in(&prj, &net, &of(Some(901))), all);
+    let remote = symbol_table_in(&prj, &net, &of(Some(902)));
+    assert_eq!(remote.lines().count(), 3, "{remote}");
+    // A point has the same name in every list.
+    assert!(remote.lines().all(|l| all.lines().any(|a| a == l)), "{remote}");
+    assert_eq!(symbol_table_in(&prj, &net, &of(Some(903))).lines().count(), 1);
+    assert_eq!(mitsubishi_comments_in(&prj, &net, &of(Some(902))).lines().count(), 3);
+    // Taken over again for the same station, the list changes and misses nothing.
+    use lists::Outcome;
+    let plan = lists::plan(&prj, &net, &lists::read(&all).unwrap(), Default::default(), Some(901));
+    assert!(plan.entries.len() == 5 && plan.entries.iter().all(|e| e.outcome == Outcome::Unchanged), "{plan:?}");
+}
+
+#[test]
+fn only_the_changed_names_of_the_station_are_listed() {
+    let mut prj = on_stations();
+    let net = nl(&prj);
+    for p in points(&prj, &net) {
+        assert!(edit_point(&mut prj, &p, &p.address, &format!("Ventil {}", p.address), &p.function_text).unwrap());
+    }
+    let changed = |station| changed_tags(&prj, &net, &Selection { station, ..identifier().into() }).len();
+    assert_eq!([changed(None), changed(Some(902)), changed(Some(903))], [5, 2, 0]);
+}
+
+#[test]
+fn every_plc_export_takes_a_station_and_refuses_an_unknown_one() {
+    use openecraft_core::ext::Export;
+    let prj = on_stations();
+    let an = openecraft_analysis::builtin_analysis(&prj);
+    let exports: Vec<_> = openecraft_core::exporters::builtin().into_iter().filter(|e| e.name.starts_with("plc_")).collect();
+    assert_eq!(exports.len(), 9);
+    for e in exports {
+        let run = |station: &str| (e.run)(&prj, &an, &openecraft_core::params::Args(serde_json::json!({ "station": station }).as_object().unwrap()));
+        assert!(e.params.iter().any(|p| p.name == "station") && run("PLC9").is_err(), "{}", e.name);
+        let size = |x: Export| match x { Export::Text(t) => t.len(), Export::Binary(b) => b.len() };
+        assert!(size(run("ET1").unwrap().content) < size(run("").unwrap().content), "{}", e.name);
+    }
 }
