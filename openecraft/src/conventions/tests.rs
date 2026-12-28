@@ -591,6 +591,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("identity", &["model", "objectid", "options", "properties", "schema", "uuid"]),
     ("names", &["issue", "model", "structure"]),
     ("tag_parts", &["structure"]),
+    ("device_merge", &["model", "placement_ops", "properties", "symbols"]),
     ("function_texts", &["frame", "functions", "model", "properties", "representation"]),
     ("tag_form", &["model", "ops", "placement_ops", "properties", "strips", "structure", "symbols", "tag_parts"]),
     ("tag_syntax", &["issue", "model", "properties", "tag_parts"]),

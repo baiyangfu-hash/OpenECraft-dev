@@ -549,6 +549,10 @@ or not, with their function texts. *Use for all* carries one text over to the ot
 enters what was edited as one step. A function on a released page keeps its text. Command line / MCP:
 `list_function_texts`, `set_function_texts`.
 
+*Rename device…* onto a tag that is taken offers to merge the two devices and lists what does not go together: values
+that differ, with a choice of the one that stays, two main parts or main functions and connection points both have.
+Command line / MCP: `list_merge_conflicts`, `rename_device` with `merge` and `take`.
+
 ## Schematic graphics
 
 Lines, rectangles, circles, ellipses, arcs, sectors (*Insert › Graphics › Sector*:

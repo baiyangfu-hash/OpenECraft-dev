@@ -610,6 +610,10 @@ dispositivo, colocadas o no, con sus textos de función. *Usar para todas* trasl
 incluidas; *Aplicar* introduce lo editado en un paso. Una función de una página liberada conserva su texto. Línea de
 comandos / MCP: `list_function_texts`, `set_function_texts`.
 
+*Renombrar dispositivo…* hacia un identificador ya usado ofrece combinar los dos dispositivos y muestra lo que no encaja: los
+valores distintos, con la elección del que se mantiene, dos artículos principales o funciones principales y los puntos de
+conexión que ambos tienen. Línea de comandos / MCP: `list_merge_conflicts`, `rename_device` con `merge` y `take`.
+
 ## Gráficos del esquema
 
 Líneas, rectángulos, círculos, elipses, arcos, sectores (*Insertar › Gráficos › Sector*:

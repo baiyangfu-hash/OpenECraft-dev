@@ -200,6 +200,8 @@ pub struct App {
     report_filter: String,
     /// Rename device dialog: old tag and the tag entered.
     rename_device: Option<(String, String)>,
+    /// What does not go together when the dialog merges two devices, and the values chosen.
+    device_merge: openecraft_panes::app::device_merge_ui::MergeConflicts,
     /// The dialog for new devices without a symbol.
     new_device: Option<openecraft_panes::app::drawing_ui::NewDevice>,
     rename_cable: Option<cable_rename::Draft>,
@@ -767,6 +769,7 @@ impl App {
             unplaced_pane: Default::default(),
             report_filter: String::new(),
             rename_device: None,
+            device_merge: Default::default(),
             new_device: None,
             rename_cable: None,
             function_texts: None,
@@ -1613,6 +1616,7 @@ impl App {
     fn leave_project_state(&mut self) {
         self.drop_waiting();
         self.rename_cable = None;
+        self.device_merge = Default::default();
         self.function_texts = None;
         self.tag_parts = None;
         self.replace_symbol = None;
@@ -1651,6 +1655,7 @@ impl App {
     fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, read_only: bool, prj: Project, file_name: Option<String>) {
         self.drop_waiting();
         self.rename_cable = None;
+        self.device_merge = Default::default();
         self.function_texts = None;
         self.tag_parts = None;
         self.replace_symbol = None;
