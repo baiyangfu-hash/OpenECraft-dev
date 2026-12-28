@@ -744,6 +744,7 @@ Default label	既定のラベル
 Default medium	既定の媒体
 Default of the definition	定義の既定値
 Default rules	既定のルール
+Default settings	既定の設定
 Default values	既定値
 Define	定義
 Define all used	使用中のものをすべて定義
@@ -1450,7 +1451,6 @@ K, Q, MM …	K、Q、MM …
 Keep	保持
 Keep connections	接続を保持
 Keep on this page	このページに保持
-Keep sub-pages (3.a, 3.1) with the page before	サブページ (3.a、3.1) を前のページと一緒に維持
 Keep the degree of protection	保護等級を維持
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	キーをシステムの資格情報ストアに保存 (保存しない場合はエディターを閉じるまで有効)
 Keep the luminaires on the ceiling	照明器具を天井に残す
@@ -1539,6 +1539,7 @@ Lighting view	照明ビュー
 Lightning protection	雷保護
 Lightning protection of building {}	建物 {} の雷保護
 Like two fingers	2 本指と同じ
+Limit diameter	限界直径
 Limits in effect	適用中の制限値
 Line to PE at the supply point; 0 = from the highest short-circuit current	電源供給点での線-PE 間。0 = 最大短絡電流から算出
 Line up on the rail	レール上に整列
@@ -1723,6 +1724,7 @@ My page	マイページ
 NC data	NC データ
 NC data (DWG)	NC データ (DWG)
 NC data (DXF)	NC データ (DXF)
+NC data as DXF and DWG	DXF と DWG の NC データ
 NC data of this face (DWG)	この面の NC データ (DWG)
 NC data of this face (DXF)	この面の NC データ (DXF)
 Nailboard (SVG)…	布線板 (SVG)…
@@ -1860,7 +1862,6 @@ No parts of the product group Marking in the parts database.	部品データベ�
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	部品がありません: ピンのプロパティでハウジングを割り当ててください (機能「プラグピン」を持つ部品がピン数を決定します)。
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	部品の技術データにピン配置がありません：ピンは一列に表示されます (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No plugin adds a pane.	ペインを追加するプラグインはありません。
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	プラグがありません: 最初に回路図にプラグピン (シンボルグループ「プラグ」) を配置してください。
 No problems found	問題は見つかりませんでした
 No program: the outputs are what is set by hand.	プログラムなし: 出力は手動で設定した値になります。
 No projects. Add a folder with project files.	プロジェクトがありません。プロジェクトファイルのあるフォルダーを追加してください。
@@ -1882,6 +1883,7 @@ No terminal strips: place terminals in a schematic first.	端子台がありま�
 No user symbols yet. Create one or copy a built-in symbol.	ユーザーシンボルはまだありません。作成するか、組み込みシンボルをコピーしてください。
 No voltage: no source reaches this wire	電圧なし: どの電源もこの電線に達していません
 Node	ノード
+Nominal diameter only	呼び径のみ
 None – draw it with the redline / greenline tools of the toolbar.	なし – ツールバーのレッドライン / グリーンラインツールで描画してください。
 None – editing a page or the project data locks it.	なし – ページまたはプロジェクトデータを編集するとロックされます。
 None: it stays dark	なし: 消灯のまま
@@ -1904,7 +1906,6 @@ Not known until the project is checked again	プロジェクトを再度チェ�
 Not led through its control points: see the messages	経由点を通っていません: メッセージを確認してください
 Not on a wire	電線上にありません
 Not paired, the matching key is not unique ({})	対応付けなし、キーが一意ではありません ({})
-Not placed	未配置
 Not saved yet	未保存
 Not saved, locked or changed by another user	他のユーザーがロックまたは変更しているため保存されていません
 Not set	未設定
@@ -2994,6 +2995,8 @@ Takes the point out of the route	経路から点を取り除きます
 Takes the rights of the role away, whatever other grants give	他の付与内容にかかわらず、ロールの権限を取り消します
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	重みが最小の経路を選びます: グリッド単位の長さ、曲がりごとに 1.2、交差する配線ごとに 1.5。オフ: 配線は伸びて角を保ちます。
 Takes the year of weather out of the project	プロジェクトから年間気象を取り除きます
+Tap drill only	下穴のみ
+Tapped holes	ねじ穴
 Target folder	送信先フォルダ
 Target languages	ターゲット言語
 Target: {}	送信先: {}

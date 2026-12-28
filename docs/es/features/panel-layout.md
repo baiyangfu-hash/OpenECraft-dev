@@ -443,6 +443,19 @@ de la envolvente en un archivo ZIP, un clic en un programa solo ese; *Entregar c
 los registra, y la comprobación nombra los programas que cambian después. Las órdenes son
 `machining_strategy`, `set_cnc_machine` y `manufacturing_handoff`.
 
+Para una máquina que lee un dibujo, *Datos CN en DXF y DWG* en la misma ventana fija la capa y
+el color del contorno, los taladros, las roscas, los espárragos soldados y los recortes. Un
+nombre de capa puede contener `{face}`, `{diameter}` y `{thread}`: `HOLE_D{diameter}` da una
+capa por diámetro. *Diámetro límite* decide qué se taladra: los taladros y recortes redondos
+hasta ese diámetro se escriben como taladros, los mayores como recortes, pero un agujero
+roscado es siempre un taladro. Un agujero roscado recibe su taladro previo y su diámetro
+nominal, o solo uno de los dos, entonces en la capa de las roscas. *Nombre del archivo* acepta
+`{project}`, `{enclosure}` y `{face}`. *Guardar todas las chapas en DXF…* y *… en DWG…*
+escriben cada chapa con un taladro o un recorte en un archivo ZIP. La orden es
+`nc_dxf_settings`, las exportaciones son `nc_dxf`, `nc_dwg` y `nc_csv` (`enclosure`, `face`) y
+`nc_zip` (`files=dxf`, `dwg` o `csv`). Los desarrollos de las pletinas de cobre conservan sus
+propias capas.
+
 ## Cableado virtual y grados de llenado de las canaletas
 
 Cada conexión del esquema entre dispositivos colocados se tiende desde su punto de
@@ -1451,6 +1464,22 @@ motivo: fuera de la superficie, en colisión, en una zona restringida, demasiado
 sus vecinos, o un accesorio cuyo artículo no está hecho para esa superficie. Un clic
 selecciona los elementos, y lo que se corrigió sale de la lista. Comando:
 `exchange_mounting_surfaces`.
+
+## Montar en los lados de un elemento
+
+*Montar en sus lados* en las propiedades de un elemento de un armario convierte su frente, su lado
+izquierdo o derecho, su parte superior o su parte inferior en una superficie de montaje y la muestra:
+una etiqueta en el lado de una canaleta, un borne en el lado de un transformador. Lo que se pone allí
+se mueve con el elemento cuando este se mueve, se gira o cambia de tamaño. El lado es una cara como las
+demás en *Montado en*, en las vistas, en el trazado de los hilos y en el intercambio de superficies de
+montaje; en la línea de comandos se llama `item12_left`. Un elemento no va en uno de sus propios lados
+ni en uno de lo que lleva.
+
+El lado de un elemento no es una chapa del armario: no está en ninguna lista de materiales, plantilla
+de taladrado ni programa de máquina, por lo que tampoco se enumeran los agujeros de lo que se atornilla
+en él. Al borrar el elemento, o la superficie con *Quitar*, se borra lo que está montado en ella. Los
+elementos de la puerta, los recortes y los aparatos apoyados en el fondo no tienen tales lados, y las
+salas tampoco. Comandos: `add_item_surface`, `remove_item_surface`.
 
 ## Intercambiar el artículo de una envolvente
 

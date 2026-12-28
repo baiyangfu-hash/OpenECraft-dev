@@ -436,6 +436,9 @@ accepted messages give no mark. *Next message* (`Shift+F4`) and *Previous messag
 messages shown, one after another, and show the object of each. Where a message is about several objects,
 such as two pages of one name, *Go to the other objects* in its context menu leads to them. The levels, the
 page and the trade chosen are kept after a restart.
+*Columns* chooses what the table shows and in which order: also the code of the message, its category and trade, the
+position of the object on its page, the two connection points a wire joins, and who generated the message (OpenECraft or
+a plugin). A click on a header sorts by it, another click turns the order round. The columns and the order are kept too.
 
 **In the web editor** the check runs in a worker beside the page, so the page keeps
 answering while it runs; *Cancel* beside *Checking the project* in the status bar stops
@@ -479,6 +482,9 @@ which further characters are allowed (`project.tag_identifier_characters`, `proj
 `project.tag_prefix_digits`, `project.tag_special_characters`).
 A tag typed against them is flagged part by part below its field and taken all the same; the check lists
 the tags there are. Without a setting nothing is checked.
+*Parts of the tag…* beside the field opens a dialog with a field for each part: the structure identifiers, and
+for the device and the devices above it the digits, the letters, the counter and the subcounter. What is against the
+rules is named in the row of its part. Scripts change single parts with `change_tag_parts`.
 
 **Boxes, stacked symbols and forms.** *Interruption points* (`interruption_points`) warns about a
 point without a name and names those of one name that are all on one page. *Device boxes*
