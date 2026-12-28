@@ -2291,6 +2291,7 @@ PLC global variable list for Beckhoff TwinCAT 3 (TcGVL)	Globale SPS-Variablenlis
 PLC global variables (IEC 61131-3)	Globale SPS-Variablen (IEC 61131-3)	Variables globales API (IEC 61131-3)	Variables globales del PLC (IEC 61131-3)
 PLC hardware	SPS-Hardware	Matériel automate	Hardware PLC
 PLC hardware (AutomationML)	SPS-Hardware (AutomationML)	Matériel API (AutomationML)	Hardware del PLC (AutomationML)
+PLC points are placed without an address	SPS-Anschlüsse werden ohne Adresse platziert	Les points d'automate sont placés sans adresse	Los puntos de PLC se colocan sin dirección
 PLC program, line {}: {}	SPS-Programm, Zeile {}: {}	Programme d'automate, ligne {} : {}	Programa de PLC, línea {}: {}
 PLC subdevice: index	SPS-Untergerät: Index	Sous-appareil API : index	Subdispositivo PLC: índice
 PLC symbol table (CSV)	SPS-Symboltabelle (CSV)	Table de symboles API (CSV)	Tabla de símbolos del PLC (CSV)
@@ -5236,4 +5237,3 @@ yellow	gelb	jaune	amarillo
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows	… {} weitere Zeilen	… {} autres lignes	… {} filas más
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
-PLC points are placed without an address	SPS-Anschlüsse werden ohne Adresse platziert	Les points d'automate sont placés sans adresse	Los puntos de PLC se colocan sin dirección
