@@ -237,28 +237,8 @@ impl CablesPane {
                                 out.rename = Some(c.id);
                                 ui.close();
                             }
-                            for (all, text, hint) in [
-                                (false, tr("Reassign cores"), tr("Protective conductors on protective cores, shields on shields, colour and cross-section as the wires ask; cores that fit stay")),
-                                (true, tr("Reassign all cores"), tr("The same rules, all cores anew in the order of the drawing")),
-                            ] {
-                                if !c.media.is_fluid() && ui.add_enabled(can.cores, egui::Button::new(text)).on_hover_text(hint).clicked() {
-                                    out.command = Some(("reassign_cores", json!({ "cable": c.tag, "all": all })));
-                                    ui.close();
-                                }
-                            }
-                            let hint = tr("Wires on no cable between the same devices as this cable get its free cores, each one that fits");
-                            if !c.media.is_fluid() && ui.add_enabled(can.cores, egui::Button::new(tr("Collect connections"))).on_hover_text(hint).clicked() {
-                                out.command = Some(("collect_cable_connections", json!({ "cable": c.tag })));
-                                ui.close();
-                            }
-                            for (free, text, hint) in [
-                                (false, tr("Connect free cores to spare terminals"), tr("Each free core gets a new spare terminal on both terminal strips of the cable, to be placed later")),
-                                (true, tr("Connect free cores to free terminals"), tr("Each free core goes on a terminal of both strips that is on no page yet and that nothing connects")),
-                            ] {
-                                if !c.media.is_fluid() && ui.add_enabled(can.cores, egui::Button::new(text)).on_hover_text(hint).clicked() {
-                                    out.command = Some(("connect_spare_cores", json!({ "cable": c.tag, "free_terminals": free })));
-                                    ui.close();
-                                }
+                            if !c.media.is_fluid() {
+                                core_steps(ui, c, can.cores, &mut out.command);
                             }
                             let mut by_hand = c.manual_part;
                             if ui.add_enabled(can.cores, egui::Checkbox::new(&mut by_hand, tr("Choose the part by hand only"))).on_hover_text(tr("Select cable parts leaves this cable alone")).clicked() {
@@ -288,6 +268,33 @@ impl CablesPane {
             }
         });
         out
+    }
+}
+
+/// The steps of the context menu that put connections on the cores of the cable `c`.
+fn core_steps(ui: &mut egui::Ui, c: &Cable, enabled: bool, command: &mut Option<(&'static str, Value)>) {
+    for (all, text, hint) in [
+        (false, tr("Reassign cores"), tr("Protective conductors on protective cores, shields on shields, colour and cross-section as the wires ask; cores that fit stay")),
+        (true, tr("Reassign all cores"), tr("The same rules, all cores anew in the order of the drawing")),
+    ] {
+        if ui.add_enabled(enabled, egui::Button::new(text)).on_hover_text(hint).clicked() {
+            *command = Some(("reassign_cores", json!({ "cable": c.tag, "all": all })));
+            ui.close();
+        }
+    }
+    let hint = tr("Wires on no cable between the same devices as this cable get its free cores, each one that fits");
+    if ui.add_enabled(enabled, egui::Button::new(tr("Collect connections"))).on_hover_text(hint).clicked() {
+        *command = Some(("collect_cable_connections", json!({ "cable": c.tag })));
+        ui.close();
+    }
+    for (free, text, hint) in [
+        (false, tr("Connect free cores to spare terminals"), tr("Each free core gets a new spare terminal on both terminal strips of the cable, to be placed later")),
+        (true, tr("Connect free cores to free terminals"), tr("Each free core goes on a terminal of both strips that is on no page yet and that nothing connects")),
+    ] {
+        if ui.add_enabled(enabled, egui::Button::new(text)).on_hover_text(hint).clicked() {
+            *command = Some(("connect_spare_cores", json!({ "cable": c.tag, "free_terminals": free })));
+            ui.close();
+        }
     }
 }
 
