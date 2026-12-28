@@ -2017,6 +2017,26 @@ impl Editor {
         vec![a, corner, b]
     }
 
+    /// The core at the cursor and the wire it would go on.
+    fn core_preview(&self, g: &mut EguiDraw<'_>, page: &Page, world: P, sn: P) {
+        if let Some(core) = self.cores.first() {
+            g.text(sn + p(2.0, 3.0), core, render::SMALL_SIZE, Anchor::Left, VAnchor::Top, Ink::Ghost);
+        }
+        if let Some(w) = self.wire_point(page, world, sn).and_then(|q| conndef::wire_at(page, q)) {
+            g.poly(&w.drawn_points(), false, render::WIRE_W * 2.0, Ink::Ghost, false);
+        }
+    }
+
+    /// Asks for the core at the cursor on the wire clicked at `at` (the pointer and where it snapped); with Shift
+    /// also when that is on another core.
+    fn core_clicked(&self, ui: &egui::Ui, page: &Page, at: Option<(P, P)>, out: &mut CanvasOutput) {
+        let (Some((world, sn)), Some(core)) = (at, self.cores.first()) else { return };
+        match self.wire_point(page, world, sn) {
+            Some(at) => out.place_core = Some(PlaceCore { cable: self.cable_target.clone(), core: core.clone(), at, replace: ui.input(|i| i.modifiers.shift) }),
+            None => out.message = Some(tr("Click on a wire to place the core").to_string()),
+        }
+    }
+
     /// Point on a wire for a connection definition: the grid point if it is on a
     /// wire, otherwise the nearest point of a wire close to the pointer.
     fn wire_point(&self, page: &Page, world: P, snapped: P) -> Option<P> {
@@ -2760,15 +2780,7 @@ impl Editor {
                     }
                 }
             }
-            Tool::CableCores => {
-                if let Some(core) = self.cores.first() {
-                    g.text(sn + p(2.0, 3.0), core, render::SMALL_SIZE, Anchor::Left, VAnchor::Top, Ink::Ghost);
-                }
-                let wire = self.wire_point(page, world, sn).and_then(|q| conndef::wire_at(page, q));
-                if let Some(w) = wire {
-                    g.poly(&w.drawn_points(), false, render::WIRE_W * 2.0, Ink::Ghost, false);
-                }
-            }
+            Tool::CableCores => self.core_preview(g, page, world, sn),
             Tool::ConnDef => {
                 let places: Vec<P> = match self.pts.first() {
                     Some(&a) => {
@@ -3739,18 +3751,7 @@ impl Editor {
                     out.open_properties = true;
                 }
             }
-            Tool::CableCores => {
-                let target = match resp.clicked_by(PointerButton::Primary) {
-                    true => world.zip(snapped),
-                    false => click.map(|q| (q, q)),
-                };
-                if let (Some((w, sn)), Some(core)) = (target, self.cores.first()) {
-                    match self.wire_point(&prj.pages[page_i], w, sn) {
-                        Some(at) => out.place_core = Some(PlaceCore { cable: self.cable_target.clone(), core: core.clone(), at, replace: ui.input(|i| i.modifiers.shift) }),
-                        None => out.message = Some(tr("Click on a wire to place the core").to_string()),
-                    }
-                }
-            }
+            Tool::CableCores => self.core_clicked(ui, &prj.pages[page_i], world.zip(snapped).filter(|_| resp.clicked_by(PointerButton::Primary)).or(click.map(|q| (q, q))), out),
             Tool::ConnDef => {
                 if resp.drag_started_by(PointerButton::Primary) {
                     let pressed = ui.input(|i| i.pointer.press_origin()).map(|s| self.s2w(rect, s).snap(self.grid));
