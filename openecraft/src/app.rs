@@ -1408,7 +1408,10 @@ impl App {
             ctx.request_repaint();
             return;
         }
-        self.leaving = None;
+        // A folder to reorganise waits on.
+        let reorganizing = self.reorganizing;
+        self.stay();
+        self.reorganizing = reorganizing;
         self.fold_projects();
         if !self.copies_done(ctx, close) {
             return;
@@ -1469,6 +1472,8 @@ impl App {
                     self.finish_folds();
                     // Unsaved changes here were discarded in the dialog.
                     self.shell.discarded = self.session.dirty();
+                    // Told of the copy made now: the folder gets a step of another program that comes since.
+                    self.shell.dirty = self.session.needs_copy();
                     // The open caches of the projects of the other windows are written too.
                     let others: Vec<&crate::session::Session> = self.parked.iter().map(|p| &p.session).collect();
                     self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &self.session, &others, &self.parts_db, &self.macro_lib, ctx));
@@ -2319,6 +2324,8 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.main_window.watch(ctx);
         self.serve_other_programs(ctx);
+        self.go_on_leaving(ctx);
+        self.leave_hidden(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -2347,13 +2354,7 @@ impl eframe::App for App {
         // Only the windows drawn this frame count; they are drawn after the refresh.
         let windows_were_busy = std::mem::take(&mut self.windows_busy);
         // Ask about unsaved changes, then keep the window until recovery is ready.
-        if ctx.input(|i| i.viewport().close_requested()) && !self.closing {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            if self.shutdown.is_none() {
-                self.request_replace(&ctx, Replace::Close { restart: false });
-            }
-        }
-        self.go_on_leaving(&ctx);
+        self.close_asked(&ctx);
         if self.shutdown.is_some() {
             self.closing_window(ui);
             return;
@@ -2566,7 +2567,9 @@ impl eframe::App for App {
         stored::set(storage, crate::recent::TEMPLATES_KEY, &self.templates_ui.recent);
         let mut shell = self.shell.clone();
         shell.update_check = shell.updates.looks_at_start();
-        shell.dirty = self.session.needs_copy();
+        if self.shutdown.is_none() {
+            shell.dirty = self.session.needs_copy();
+        }
         shell.closed = self.closed;
         shell.view_3d = self.panel_ui.prefs_3d;
         shell.workspace = self.workspace.key().to_string();

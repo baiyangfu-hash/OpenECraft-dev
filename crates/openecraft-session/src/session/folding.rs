@@ -127,6 +127,11 @@ impl Folding {
         self.save
     }
 
+    /// A Save, or a Save as.
+    pub(super) fn is_asked_for(&self) -> bool {
+        self.save || self.place.is_some()
+    }
+
     /// `Project::retry_graphics` of the project the folder holds once the fold is over.
     pub(super) fn retry_graphics(&mut self, page: u64) {
         Arc::make_mut(&mut self.committed).retry_graphics(page);
@@ -554,7 +559,7 @@ impl Session {
             let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), folded: Vec::new(), files: 0, unread: false });
             self.foreign = Some(Foreign { files: kept.files.max(saved.foreign), ..kept });
             // Unsaved at any state until the files have the changes.
-            self.lined |= self.in_folder().is_some();
+            self.lined = (self.lined || self.in_folder().is_some()) && since != Some(0) && self.unfolded_since != Some(0);
             (self.saved, self.unconfirmed) = (None, None);
             self.unfolded_since = since.or(self.unfolded_since).or(Some(0));
             self.save_after_foreign(save);

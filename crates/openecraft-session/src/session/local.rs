@@ -231,6 +231,9 @@ const UNHOSTED_RETRY: u64 = 2_000;
 /// The host's transactions a guest keeps for files read again ([`Joined::recent`]).
 const RECENT: usize = 4096;
 
+/// So old is what was read of the lease of a share at most when a step of a guest is taken.
+const LEASE_READ_MS: u64 = 1_000;
+
 /// How often a session asks for the host that holds the lock of the folder but has not
 /// written its session file yet ([`Session::host_or_join`]), and how long it waits between.
 pub(super) const ANNOUNCE_TRIES: usize = 250;
@@ -1015,10 +1018,13 @@ impl Session {
         }
         // The other program heard that a withdrawn request is not done.
         self.requests.retain(|r| !r.reply.withdrawn());
+        let steps = self.requests.iter().any(|r| matches!(r.request, local::Request::Apply(_)));
+        if !steps {
+            self.leased = None;
+        }
         if self.requests.is_empty() && self.folds_asked.is_empty() || !can_commit || self.has_open_ops() {
             return followed;
         }
-        let steps = self.requests.iter().any(|r| matches!(r.request, local::Request::Apply(_)));
         let beside = steps && self.runner.is_some() && self.host.as_ref().is_some_and(local::Host::on_share);
         let lease = if beside { self.lease_read() } else { None };
         if beside && lease.is_none() {
@@ -1274,6 +1280,8 @@ impl Session {
         // No step of this session: the files and the lines in the journal hold it.
         self.journaled = self.history.log().entries().last().map_or(0, |e| e.seq);
         let now = (self.clock)();
+        // A change without a line is only in the project until the next fold.
+        self.lined &= self.unfolded_since != Some(0);
         (self.unfolded_since, self.last_edit) = (Some(now), now);
         if let Some(seq) = self.journal.as_ref().map(journal::Journal::seq) {
             self.tell(Word::Reset(seq));
@@ -1387,15 +1395,23 @@ impl Session {
     }
 
     /// Whether this host of a folder on a share holds its lease, read from the share by a job: none until it did. The steps
-    /// of guests wait for it. It may be a moment old: what counts is the check once the line is on the disk ([`super::telling`]).
+    /// of guests wait for it. It may be a moment old, [`LEASE_READ_MS`] at most (the computer may have slept since): what counts
+    /// is the check once the line is on the disk ([`super::telling`]).
     fn lease_read(&mut self) -> Option<bool> {
-        if self.leased.is_none() {
-            let teller = self.host.as_ref()?.teller();
-            self.leased = Some(self.runner.as_ref()?.start("", move |_| teller.confirm().is_ok()));
+        for _ in 0..2 {
+            if self.leased.is_none() {
+                let teller = self.host.as_ref()?.teller();
+                self.leased = Some(self.runner.as_ref()?.start("", move |_| (teller.confirm().is_ok(), openecraft_core::uuid::now_ms())));
+            }
+            let read = self.leased.as_ref()?.take()?;
+            self.leased = None;
+            match read {
+                Outcome::Done((held, at)) if openecraft_core::uuid::now_ms().abs_diff(at) <= LEASE_READ_MS => return Some(held),
+                Outcome::Done(_) => {}
+                Outcome::Failed(_) | Outcome::Cancelled => return Some(false),
+            }
         }
-        let read = self.leased.as_ref()?.take()?;
-        self.leased = None;
-        Some(matches!(read, Outcome::Done(true)))
+        None
     }
 
     /// Applies a transaction of another program as one step, journaled, and flushed before

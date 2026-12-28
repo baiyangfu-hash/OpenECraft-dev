@@ -470,8 +470,10 @@ pub struct Session {
     lined: bool,
     /// What a Save of a split project has yet to read or tell.
     kept: Option<reading::Kept>,
-    /// The lease of a share is being checked for steps of guests ([`Session::lease_read`]).
-    leased: Option<openecraft_jobs::Handle<bool>>,
+    /// The lease of a share is being checked for steps of guests ([`Session::lease_read`]): whether it is held, and when that was.
+    leased: Option<openecraft_jobs::Handle<(bool, u64)>>,
+    /// The project is about to be left ([`Session::settle`]).
+    settling: Option<settling::Settling>,
     /// Conflicts with such files wait for the user ([`Session::keep_undecided`]).
     undecided: bool,
     /// When the open cache of the folder was last handed over (milliseconds of
@@ -973,6 +975,7 @@ impl Session {
             lined: false,
             kept: None,
             leased: None,
+            settling: None,
             undecided: false,
             cache_written: None,
             cache_due: None,
@@ -1415,7 +1418,7 @@ impl Session {
         self.unfolded_since = None;
         self.leave_reading();
         (self.foreign, self.merging) = (None, None);
-        (self.lined, self.kept) = (false, None);
+        (self.lined, self.kept, self.settling) = (false, None, None);
         self.replayed.clear();
         self.folded_line = 0;
         self.confirmed.clear();
@@ -1706,7 +1709,7 @@ impl Session {
         self.start_save_as();
         self.take_named();
         // Files another program changed are read first, where the project may change ([`Session::serve_clients`]).
-        if self.folding.is_none() && self.foreign.is_none() && self.unfolded() && self.fold_due((self.clock)()) {
+        if self.folding.is_none() && self.foreign.is_none() && self.unfolded() && self.fold_due((self.clock)()) && !self.folder_has_mark() {
             self.fold_beside();
         }
     }
@@ -2293,7 +2296,14 @@ impl Session {
     /// Whether a copy of the project kept elsewhere has changes the next open of its file lacks: unsaved
     /// changes, unless the journal of the project folder has all of them (that open replays it).
     pub fn needs_copy(&self) -> bool {
-        self.dirty() && !self.in_journal() && !self.is_writing_branch()
+        self.dirty() && !(self.in_journal() && self.lines_on_disk()) && !self.is_writing_branch()
+    }
+
+    /// Whether the lines the files lack are on the disk, not only handed to the writer of the journal. While files another
+    /// program changed wait to be read the journal counts all the same: a copy would be written over them at the next start.
+    fn lines_on_disk(&self) -> bool {
+        let flushed = |status: journal::Status| status.error.is_none() && status.unwritten == 0 && status.synced >= status.written;
+        self.foreign.is_some() || self.journal.as_ref().is_some_and(|j| flushed(j.status()))
     }
 
     /// Whether leaving the project loses changes unless they are saved or discarded first: not while a merge of git waits
@@ -2314,7 +2324,7 @@ impl Session {
     }
 
     /// Before the state of the app is stored: the folder has every committed change, in its journal
-    /// where that is enough ([`Session::needs_copy`]; nothing waits then), else in its files. Where the folds or the read
+    /// where that is enough ([`Session::needs_copy`] once its lines are on the disk; nothing waits for that), else in its files. Where the folds or the read
     /// of files another program changed fail, the copy stored has them, and the next try is made beside the window.
     pub fn keep_committed(&mut self) {
         self.flush_store();

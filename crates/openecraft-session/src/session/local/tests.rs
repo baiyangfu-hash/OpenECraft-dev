@@ -825,6 +825,12 @@ fn the_lease_of_a_share_is_read_beside_the_window_before_the_step_of_a_guest() {
         let due = std::mem::take(&mut *jobs.lock().unwrap());
         due.into_iter().for_each(|work| work());
     };
+    // Read long ago: the computer slept since, and another one may have taken over.
+    let old = first.runner.as_ref().unwrap().start::<_, ()>("", |_| (true, 0));
+    run(&jobs);
+    first.leased = Some(old);
+    first.serve_clients(true);
+    assert!(first.leased.is_some() && first.prj.pages[0].name != "From the second", "read again");
     let start = std::time::Instant::now();
     while first.prj.pages[0].name != "From the second" || second.dirty() {
         assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
@@ -833,6 +839,8 @@ fn the_lease_of_a_share_is_read_beside_the_window_before_the_step_of_a_guest() {
         second.serve_clients(true);
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
+    first.serve_clients(true);
+    assert!(first.leased.is_none(), "nothing kept for a later step");
     first.set_runner(None);
     run(&jobs);
 }

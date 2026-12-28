@@ -675,7 +675,9 @@ fn keeping_the_edits_for_the_next_start_waits_for_no_fold() {
     assert!(gated.stopped(&s));
     rename_page(&mut s, 1, "Second");
     s.keep_committed();
-    assert!(s.is_folding() && s.dirty() && !s.needs_copy());
+    assert!(s.is_folding() && s.dirty());
+    s.journal.as_mut().unwrap().flush().unwrap();
+    assert!(!s.needs_copy(), "the lines are on the disk");
     gated.set(|g| (g.killed, g.pass) = (true, None));
     s.wait_folded();
     std::mem::forget(s);

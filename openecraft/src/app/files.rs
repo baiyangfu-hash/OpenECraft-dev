@@ -197,14 +197,23 @@ impl App {
 
     /// Goes on beside the window with what [`App::folders_settled`] lacks, and gives that. At the start of a frame, where the
     /// projects may change.
-    pub(super) fn settle_folders(&mut self, ctx: &egui::Context) -> bool {
+    /// `leaves`: which projects are left; an edit under way in one of the others goes on.
+    pub(super) fn settle_folders(&mut self, ctx: &egui::Context, leaves: impl Fn(u32) -> bool) -> bool {
         let mut settled = true;
+        // As for other programs ([`App::serve_other_programs`]): nobody edits in a hidden window.
+        let hidden = ctx.input(|i| i.viewport().minimized == Some(true));
+        let free = hidden || !self.input_busy(ctx);
+        // A field only has the focus.
+        let still = !ctx.input(|i| i.pointer.any_down()) && !self.panel_ui.busy() && !self.symed.busy() && !self.forms_ui.busy();
         let plugins = &self.plugins;
-        let sessions = std::iter::once((&mut self.session, &mut self.editor)).chain(self.parked.iter_mut().map(|p| (&mut p.session, &mut p.editor)));
-        for (session, editor) in sessions {
+        let sessions = std::iter::once((self.current, &mut self.session, &mut self.editor)).chain(self.parked.iter_mut().map(|p| (p.project, &mut p.session, &mut p.editor)));
+        for (project, session, editor) in sessions {
             let rev = session.history.rev;
-            settled &= session.settle();
-            if session.history.rev != rev {
+            let can_commit = !editor.busy() && (free || still && !session.has_open_ops());
+            // What was begun in a project that is left ends, once.
+            let ends = leaves(project) && !session.is_left() && !session.is_settled();
+            settled &= session.settle(leaves(project), can_commit);
+            if session.history.rev != rev || ends {
                 editor.cancel();
                 session.refresh_analysis(plugins);
             }
@@ -215,20 +224,75 @@ impl App {
         settled
     }
 
-    /// Goes on with what waits for the project folders: an action that leaves a project ([`App::request_replace`]), a folder to
-    /// reorganise.
-    pub(super) fn go_on_leaving(&mut self, ctx: &egui::Context) {
-        if self.leaving.is_none() && self.reorganizing.is_none() || !self.settle_folders(ctx) {
+    /// Whether an action waits for the project folders ([`App::go_on_leaving`]).
+    pub(super) fn is_leaving(&self) -> bool {
+        self.leaving.is_some() || self.reorganizing.is_some()
+    }
+
+    /// The action that waits is taken back, or goes on now.
+    pub(super) fn stay(&mut self) {
+        (self.leaving, self.reorganizing) = (None, None);
+        self.session.stop_settling();
+        self.parked.iter_mut().for_each(|p| p.session.stop_settling());
+    }
+
+    /// Asks about unsaved changes when the window is to be closed, and keeps it until recovery is ready.
+    pub(super) fn close_asked(&mut self, ctx: &egui::Context) {
+        if ctx.input(|i| i.viewport().close_requested()) && !self.closing {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            if self.shutdown.is_none() && !matches!(self.leaving, Some((_, Replace::Close { .. }))) {
+                self.request_replace(ctx, Replace::Close { restart: false });
+            }
+        }
+    }
+
+    /// Closing goes on in a minimised window, where only [`eframe::App::logic`] runs: the window is shown for a question, and
+    /// its last steps are drawn hidden.
+    pub(super) fn leave_hidden(&mut self, ctx: &egui::Context) {
+        if ctx.input(|i| i.viewport().minimized != Some(true)) {
             return;
+        }
+        // The request stays in the input until the window is drawn: asked once.
+        if self.discard.pending().is_none() {
+            self.close_asked(ctx);
+        }
+        if self.discard.pending().is_some() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        }
+        if self.shutdown.is_some() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaintWhileHidden);
+            ctx.request_repaint_after(std::time::Duration::from_millis(50));
+        }
+    }
+
+    /// Goes on with what waits for the project folders: an action that leaves a project ([`App::request_replace`]), a folder to
+    /// reorganise. From `logic`, which runs also while the window is minimised.
+    pub(super) fn go_on_leaving(&mut self, ctx: &egui::Context) {
+        if !self.is_leaving() {
+            return;
+        }
+        let closes = matches!(self.leaving, Some((_, Replace::Close { .. })));
+        let left = [self.leaving.as_ref().map(|(project, _)| *project), self.reorganizing];
+        if !self.settle_folders(ctx, |project| closes || left.contains(&Some(project))) {
+            return;
+        }
+        // What was edited since goes too.
+        let sessions = std::iter::once((self.current, &mut self.session, &mut self.editor)).chain(self.parked.iter_mut().map(|p| (p.project, &mut p.session, &mut p.editor)));
+        for (_, session, editor) in sessions.filter(|(project, ..)| closes || left.contains(&Some(*project))) {
+            if session.commit(true) {
+                editor.cancel();
+            }
         }
         if let Some(project) = self.reorganizing.take().filter(|project| self.session_of(*project).is_some()) {
             self.with_project(project, |app| app.start_reorganize(ctx));
         }
-        let Some((project, action)) = self.leaving.take() else { return };
-        if !matches!(action, Replace::Close { .. }) {
-            if self.session_of(project).is_none() {
-                return;
+        let Some((project, action)) = self.leaving.take().filter(|(project, _)| closes || self.session_of(*project).is_some()) else {
+            if !self.is_leaving() {
+                self.stay();
             }
+            return;
+        };
+        if !closes {
             // The one it was asked for, whichever came to the front since.
             self.bring_to_front(project);
         }

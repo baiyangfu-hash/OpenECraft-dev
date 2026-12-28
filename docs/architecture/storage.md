@@ -1607,11 +1607,14 @@ it runs at once on the calling thread; the command line and the servers do not u
   itself (`Session::take_save_refused`); the changes stay in the journal and the next fold writes them.
 - **Before the project is left or its folder reorganised** (`Session::settle`, `session/settling.rs`) the editor asks in its
   frames whether every project folder is written and the files of other programs are read; the action goes on once they are
-  (`App::go_on_leaving`), and the status bar shows "Saving…". A project window that was closed goes then too. A fold that failed
-  a moment ago is not tried again on the window's thread (`Session::failed_just_now`): the question about unsaved changes
+  (`App::go_on_leaving`), and the status bar shows "Saving…" with Cancel, which takes the action back. What is waited for is
+  the project as it was when this was asked for: what the user, a guest or an agent changes since goes with the last fold, on
+  the window's thread, so that nobody can hold up the close. An edit under way ends once, in the projects that are left only.
+  A project window that was closed goes then too. In a minimised window `App::logic` goes on with it (`App::leave_hidden`):
+  the window is shown only for a question. A fold that failed a moment ago is not tried again on the window's thread (`Session::failed_just_now`): the question about unsaved changes
   comes at once, and the last try is made as the session ends.
-- **The lease of a share** is read by a job before the steps of guests are taken (`Session::lease_read`); they wait for it. It may be
-  a moment old then: what fences a confirmation is the check after the flush, as before.
+- **The lease of a share** is read by a job before the steps of guests are taken (`Session::lease_read`); they wait for it. It is
+  a second old at most, else it is read again: what fences a confirmation is the check after the flush, as before.
 - **Save as of a branch** takes any of these ways. The branch is written as ever while the job runs, has every step made
   meanwhile, and is left when the project moves.
 - **Telling the guests** (`session/telling.rs`): the lines of the host's steps and the answers to its guests wait in one
@@ -1633,8 +1636,9 @@ it runs at once on the calling thread; the command line and the servers do not u
   names of their own and the IDs, which name the start, last. The tests of `branches/tests.rs` end the program at every
   change of both writes: the next open has the branch before or after.
 - **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
-  (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
-  so that the next start reads the folder and replays the journal, also while files of another program wait to be read. Changes
+  (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes
+  if the lines are on the disk by then (else a copy as before, not while files of another program wait: the next start would
+  write it over them), so that the next start reads the folder and replays the journal, also while files of another program wait to be read. Changes
   without a line (a restored project, a line the journal refused) and a session without a runner are folded first, as before.
   After a fold or read that failed nothing is tried here: the copy stored has the changes.
 - **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, the start of a Save as, the
@@ -1655,8 +1659,9 @@ What still runs on the window's thread:
   for the write of the autosave before, 30 seconds earlier, should that still run;
 - putting the files another program changed in place once they are read: the changes are made on the steps for undo too;
 - the folds of functions that need the files at once (`Session::fold_now`, `Session::fold_committed`), with the read of files
-  another program changed: a commit, pull, merge or switch in the Git pane, the library sync, a Save made while files of a
-  split project are read. They wait for the lock of the folder, up to 10 s;
+  another program changed: a commit, pull, merge or switch in the Git pane, the library sync and sending items back to a library,
+  the import of forms and of property definitions, the assistant's reads of the library history, a Save made while files of a
+  split project are read or that cannot be made beside the window, and what was edited while the project was about to be left. They wait for the lock of the folder, up to 10 s;
 - the last write of a branch, and a job that holds the files while the project is left: a merge of git is asked to stop;
 - the second try of a Save whose job failed for another reason than the lock;
 - a session that takes the place of a host that went (`Session::take_over`): the claim of the lease, the connection to the

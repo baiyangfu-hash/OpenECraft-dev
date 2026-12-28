@@ -102,7 +102,7 @@ impl App {
     fn close_orphans(&mut self, ctx: &egui::Context) {
         let orphans = self.projects.orphans(&self.shell.windows);
         // Its folder is written beside the other windows first: it is closed in a later frame.
-        if !orphans.is_empty() && !self.settle_folders(ctx) {
+        if !orphans.is_empty() && !self.settle_folders(ctx, |project| orphans.contains(&project)) {
             return;
         }
         // A Save as that is not over, or failed, is told in the window that comes back: whether it is over.
@@ -119,6 +119,7 @@ impl App {
             }
             self.tell_saves(ctx, true);
         }
+        let closed = !orphans.is_empty();
         for n in orphans {
             self.activate(MAIN);
             let dirty = self.session_of(n).is_some_and(|s| s.leaves_unsaved());
@@ -144,6 +145,9 @@ impl App {
                 self.working_sections_ui.forget_project(n);
                 self.projects.close(n);
             }
+        }
+        if closed && !self.is_leaving() {
+            self.stay();
         }
     }
 

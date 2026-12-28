@@ -138,6 +138,13 @@ impl App {
                 if !self.closed && self.source_segment(ui) {
                     self.show_pane(Pane::Tool(ToolPane::ProjectServer));
                 }
+                // An action waits for the project folders, perhaps for a share that does not answer: it can be taken back.
+                if self.is_leaving() {
+                    ui.weak(tr("Saving…"));
+                    if ui.small_button(tr("Cancel")).clicked() {
+                        self.stay();
+                    }
+                }
                 ui.separator();
                 let lang = openecraft_i18n::lang();
                 let r = ui.add(egui::Button::new(lang.native_name()).frame(false)).on_hover_text(tr("Language"));
@@ -307,7 +314,7 @@ impl App {
         let mut text = format!("{}{}", origin.label(), if self.session.dirty() { " *" } else { "" });
         if let Some(state) = state {
             text = format!("{text} – {}", state.label());
-        } else if self.session.awaiting_disk() || self.session.is_saving() || self.leaving.is_some() {
+        } else if self.session.awaiting_disk() || self.session.is_saving() {
             // Written, not yet confirmed by the browser's file system; or a Save beside the window.
             text = format!("{text} – {}", tr("Saving…"));
         }

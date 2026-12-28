@@ -1326,6 +1326,56 @@ fn leaving_and_reorganising_wait_for_the_folder_beside_the_window() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// It is the way out too when a share does not answer.
+#[test]
+fn an_action_that_waits_for_the_folder_can_be_taken_back() {
+    let (mut app, ctx, dir, file) = app_with_folder("leave-stay");
+    let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
+    rename_page(&mut app, "Stays");
+    app.request_replace(&ctx, crate::app::Replace::Close { restart: false });
+    app.go_on_leaving(&ctx);
+    assert!(app.is_leaving() && app.session.is_left());
+    app.stay();
+    assert!(!app.is_leaving() && !app.session.is_left());
+    drop(held);
+    app.session.finish_fold();
+    app.go_on_leaving(&ctx);
+    assert!(app.shutdown.is_none() && app.session.prj.pages[0].name == "Stays");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Only `logic` runs then: the window is not closed over the question, and the wait goes on.
+#[test]
+fn a_minimised_window_is_closed_without_being_shown_first() {
+    let (mut app, ctx, dir, file) = app_with_folder("leave-hidden");
+    let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
+    rename_page(&mut app, "Closed");
+    let mut hidden = egui::RawInput::default();
+    let root = hidden.viewports.entry(egui::ViewportId::ROOT).or_default();
+    (root.minimized, root.events) = (Some(true), vec![egui::ViewportEvent::Close]);
+    let mut logic = |app: &mut App| {
+        let out = ctx.run_logic(&hidden, |ctx| {
+            app.go_on_leaving(ctx);
+            app.leave_hidden(ctx);
+        });
+        out.viewport_commands.get(&egui::ViewportId::ROOT).cloned().unwrap_or_default()
+    };
+    assert!(logic(&mut app).contains(&egui::ViewportCommand::CancelClose));
+    assert!(app.is_leaving() && app.shutdown.is_none());
+    drop(held);
+    let start = std::time::Instant::now();
+    while app.shutdown.is_none() {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        logic(&mut app);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(page_on_disk(&file), "Closed");
+    assert!(logic(&mut app).contains(&egui::ViewportCommand::RequestPaintWhileHidden), "the last steps are drawn");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The question about unsaved changes waits for a Save beside the window, which is told once it is over.
 #[test]
 fn save_of_a_project_folder_runs_beside_the_window_and_the_question_waits_for_it() {
