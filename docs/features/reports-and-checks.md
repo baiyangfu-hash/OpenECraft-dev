@@ -50,6 +50,12 @@ used with their part numbers; parts without a company come last with an empty na
 frame documentation* (`frame_overview`) and *Project options overview*
 (`options_overview`) list what the project is drawn with and the pages that use it.
 
+**Terminal diagram by connection point**: *Terminal diagram by connection point* (`terminal_points`) has a row for each
+pair of an external and an internal connection point of a terminal, so a terminal with four connection points has two. Each
+row names both points, what is connected there and its cable with the core. A point without a designation is named by its
+number, one with nothing connected has no target. A jumper is no target: its number stands in the first row of the
+terminal. A strip left out of the terminal diagram is left out here too.
+
 **Connection tracking**: *Connection tracking* (`connection_tracking`) lists the connections in the order they are
 followed from device to device, through terminals, coupled plugs, poles and contacts (open or closed): path, step, both
 connection points, potential, wire number, cable, core and page. Every connection is on one path. Where a path
@@ -436,6 +442,8 @@ accepted messages give no mark. *Next message* (`Shift+F4`) and *Previous messag
 messages shown, one after another, and show the object of each. Where a message is about several objects,
 such as two pages of one name, *Go to the other objects* in its context menu leads to them. The levels, the
 page and the trade chosen are kept after a restart.
+*View › Message texts* writes the errors and warnings beside their objects on the page; a text goes with its message and is
+never printed.
 *Columns* chooses what the table shows and in which order: also the code of the message, its category and trade, the
 position of the object on its page, the two connection points a wire joins, and who generated the message (OpenECraft or
 a plugin). A click on a header sorts by it, another click turns the order round. The columns and the order are kept too.

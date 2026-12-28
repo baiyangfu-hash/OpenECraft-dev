@@ -61,7 +61,7 @@ fn the_pane_lists_the_cables_and_cores_of_before_on_every_sample() {
 fn frame(ctx: &egui::Context, pane: &mut CablesPane, s: &mut Session) {
     pane.update(s, &plugins(), &PaneViews::default());
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() }, |ui| {
-        pane.ui(ui, s, &CablesCan { add: true, rename: true, cores: true, target: "", sections: &[] });
+        pane.ui(ui, s, &CablesCan { add: true, rename: true, cores: true, target: "", device: None, sections: &[] });
     })
     .textures_delta
     .clear();
@@ -226,7 +226,7 @@ fn the_message_of_spare_cores_names_what_stays_free() {
         assert_eq!(spares_connected(&answer, false), "Cores connected: 2, new spare terminals: 4.\nShield cores left free: SH");
         assert_eq!(spares_connected(&json!({ "connected": [], "shields_left": [] }), false), "The cable has no free core to connect.");
         let some = json!({ "connected": [{ "core": "3" }], "without_terminal": ["4", "GNYE"] });
-        assert_eq!(spares_connected(&some, true), "Cores connected to free terminals: 1.\nNo free terminal of their kind on both strips for the cores 4 GNYE");
+        assert_eq!(spares_connected(&some, true), "Cores connected to free terminals: 1.\nNo free terminal or connection point of their kind at both ends for the cores 4 GNYE");
     });
 }
 

@@ -452,7 +452,6 @@ Counter contact NO	Sayaç kontağı NA
 Counter contact NO, cam operated	Sayaç kontağı NA, kam tahrikli
 Counter switch NC	Sayma şalteri NK
 Counter switch NO	Sayma şalteri NA
-Counterpart	Karşı parça
 Country of origin	Menşe ülke
 Cover	Kapak
 Cover and front matter	Kapak ve ön sayfalar
@@ -630,7 +629,6 @@ EMC cable gland	EMC kablo rakoru
 EMC environment	EMC ortamı
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP malzeme ana verileri ve malzeme listesi (CSV)
-ERP number	ERP numarası
 ETIM class	ETIM sınıfı
 Earth electrode	Topraklama elektrodu
 Earth rod	Topraklama kazığı
@@ -1948,6 +1946,9 @@ Rooms without a level	Seviyesi olmayan odalar
 Route {}	Güzergah {}
 Route {} has no control point {}	{} güzergâhında {} numaralı ara nokta yok
 Routing list (3D)	Yönlendirme listesi (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Yönlendirme kuralı {}: uygulandığı hiçbir şey şuradaki menteşenin üzerinden geçmiyor: {}. Adım {} atlanıyor
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Yönlendirme kuralı {}: {}. adımın kablo kanalı, yönlendirme yolu veya kapı geçişi artık yok, adım atlanıyor
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Yönlendirme kuralı {}: {} teli şuradaki menteşenin üzerinden geçmiyor: {}. Adım {} atlanıyor
 Row by row	Satır satır
 Row {} not found	{} satırı bulunamadı
 Row {}: no job	Satır {}: iş emri yok
@@ -2748,6 +2749,7 @@ direct (no ducts)	doğrudan (kanal yok)
 disturbing	rahatsız edici
 does not contain	içermez
 does not equal	eşit değildir
+door crossing {} ({})	kapı geçişi {} ({})
 draft	taslak
 enclosures not bayed	panolar yan yana bağlı değil
 equals	eşittir
