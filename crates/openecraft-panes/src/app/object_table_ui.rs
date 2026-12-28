@@ -219,7 +219,7 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
         ui.weak(tr("Select functions or wires on a page and add them; then go to the next page and add more."));
         return None;
     }
-    let (mut gone, mut dropped) = (None, None);
+    let (mut gone, mut dropped, mut moved) = (None, None, None);
     let editing = &mut st.editing;
     let (names, naming) = (&mut st.names, &mut st.naming);
     let prj = &session.prj;
@@ -235,6 +235,12 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
                         let b = ui.add_enabled_ui(fill.is_some(), |ui| icons::button(ui, Icon::ChevronDown, tr("Write the first value of the column to all rows that have the property"))).inner;
                         if let (true, Some((value, to))) = (b.clicked(), fill) {
                             write = Some((to, key.clone(), value));
+                        }
+                        if ui.add_enabled_ui(c > 0, |ui| icons::button(ui, Icon::ChevronLeft, tr("Move left"))).inner.clicked() {
+                            moved = Some((c, c - 1));
+                        }
+                        if ui.add_enabled_ui(c + 1 < columns.len(), |ui| icons::button(ui, Icon::ChevronRight, tr("Move right"))).inner.clicked() {
+                            moved = Some((c, c + 1));
                         }
                         if icons::button(ui, Icon::Delete, tr("Remove the column")).clicked() {
                             dropped = Some(c);
@@ -286,6 +292,9 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
     });
     if let Some(row) = gone {
         st.rows.retain(|r| *r != row);
+    }
+    if let Some((a, b)) = moved {
+        st.columns.swap(a, b);
     }
     if let Some(c) = dropped {
         st.columns.remove(c);
