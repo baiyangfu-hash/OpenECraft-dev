@@ -1052,6 +1052,32 @@ fn an_item_is_put_on_the_side_of_another_one() {
 }
 
 #[test]
+fn a_cutout_takes_the_outline_of_corners_or_of_a_drawing() {
+    let mut s = demo_session();
+    let place = |s: &mut Session, args: Value| {
+        let mut a = json!({ "enclosure": "+CAB1", "x": 300, "y": 600 });
+        a.as_object_mut().unwrap().extend(args.as_object().unwrap().clone());
+        run(s, "place_cutout", a)
+    };
+    let made = place(&mut s, json!({ "outline": "0,0; 80,0; 80,30; 30,30; 30,60; 0,60" })).unwrap();
+    assert_eq!((&made["shape"], &made["x"], &made["y"], &made["w"], &made["h"]), (&json!("outline"), &json!(260.0), &json!(570.0), &json!(80.0), &json!(60.0)));
+    assert_eq!(made["outline"].as_array().unwrap().len(), 6);
+    // The NC data of the sheet read back: its largest outline is the plate.
+    let dxf = openecraft_core::production::nc_dxf(s.project().unwrap(), 0, Face::Plate);
+    let id = made["id"].clone();
+    let plate = run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": id, "dxf": dxf })).unwrap();
+    assert_eq!(plate["outline"].as_array().unwrap().len(), 4);
+    // Another shape drops the outline.
+    let round = run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": id, "shape": "round", "diameter": 20 })).unwrap();
+    assert!(round["outline"].is_null() && round["w"] == 20.0);
+    let before = s.project().unwrap().clone();
+    for bad in [json!({ "outline": "0,0; 80" }), json!({ "outline": "0,0; 80,0" }), json!({ "outline": "0,0; 20,20; 20,0; 0,20" }), json!({ "outline": "0,0; 80,0; 80,30", "dxf": "0" }), json!({ "outline": "0,0; 80,0; 80,30", "width": 5 }), json!({ "dxf": "no drawing" }), json!({ "shape": "outline", "width": 20, "height": 20 })] {
+        assert!(place(&mut s, bad.clone()).is_err(), "{bad}");
+    }
+    assert_eq!(*s.project().unwrap(), before);
+}
+
+#[test]
 fn a_cabinet_takes_over_from_the_most_similar_one() {
     let mut prj = Project::default();
     let item = |id: u64, x: f32| PanelItem { id, kind: panel::ItemKind::Accessory, x, y: 100.0, w: 60.0, h: 80.0, d: 70.0, ..Default::default() };

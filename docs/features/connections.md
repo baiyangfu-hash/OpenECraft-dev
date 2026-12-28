@@ -73,7 +73,7 @@ without counter potentials. `set_potential` takes `frequency` and `counter_poten
 
 Wire type, part, length and layer are set for several connection definition points at once in their properties, and for the connections chosen in
 the Connections pane; *(several)* stands where they differ. The pane shows the wire type and the part a connection is made with, also those it
-takes from its class, its potential or the project.
+takes from its class, its potential or the project. The *Description* there is a remark on the connection, which report formats can show.
 
 A **potential definition point** (*Insert › Potential definition point*, symbol `pot_def`) sits on a wire and names the potential of its net,
 also where no potential symbol stands at an end. A click places one with the name the net has already, or a free one (`P1`); a drag across several
@@ -102,8 +102,19 @@ panel layout; *As drawn* takes it off. Drawn targets win: a net with a T-junctio
 devices when they are renamed, moved or copied; the check of contradicting definition points reports one that names a connection point no longer on the
 net. Command: `set_wiring_order`.
 *Shortest in the panel layout* puts the connection points into the one chain with the shortest wires between the devices as they are placed, led through the
-cable ducts. `order_wiring` does it for every net (`dry_run`: only lists what it would save); a net with a wiring order is left alone unless
-one of its wires is named, and one with drawn targets, jumpers, cables or devices not placed always.
+cable ducts. `order_wiring` does it for every net (`dry_run`: only lists what it would save); a net with a wiring order set by hand is left alone unless
+one of its wires is named, and one with drawn targets, jumpers, cables or devices not placed always. An order it worked out before it works out again.
+
+**Rules for the wiring order**: *Wiring order of nets* in *Connections › Wire crossings…* (`wiring_rules`) says how a net without drawn targets is wired.
+The first rule for the type and the name of its potential counts: *One after the other* with the shortest wires, *All from the first*, or *As drawn*, which
+leaves the net alone, for example a safety circuit whose order is part of the design. *First device* names the device it starts from, such as the bar of the
+protective earth `-XPE*`; *By enclosure* keeps the devices of an enclosure together, so that few wires leave it. *By the rules* in *Wiring order* applies
+them to one net, `order_wiring` to all. The check *Wiring order of nets* reports a net whose order cannot be worked out, for example because a device is not
+placed. An order once worked out stays when devices are moved, until it is worked out again.
+
+**Release**: a revision that is released keeps the order of every net, also of those nobody set one for. While the pages of a net are released it is wired in
+that order in reports, production data and the panel layout, also when a device is moved to another enclosure; once one of its pages is changed in the next
+revision, the rules above apply to it again. The check *Wiring order of nets* names a net that has other connection points than at its release.
 
 ## Connection classes
 
@@ -529,6 +540,9 @@ set on the one placed. An unplaced connection is drawn then and gone from the un
 The other way round, *Data of an existing connection* in the properties of a wire or of a connection definition point lists the connections to take the
 data from: those between the same connection points first, then those with one in common, then the other unplaced ones. The definition point
 there takes it.
+**Several points on one connection** are joined with *Merge the points of the connection* in the properties of one of them, or for the whole project with
+`merge_definition_points` (`dry_run`: only lists them): the point that counts first takes the values only the others give and their descriptions, and the others
+go. The connection keeps its values. A point with a cable core of its own wire stays, and so do points on released pages.
 
 ## Numbering
 

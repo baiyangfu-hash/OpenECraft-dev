@@ -223,6 +223,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| change_accessories(c, a, |prj, strip, _| strip_accessories::remove(prj, strip, accessory_index(a)).map(|_| ())),
     },
     CtxSpec {
+        name: "set_terminals_open",
+        help: tr_const!("Opens or closes disconnect, switching and fuse terminals of a strip: the sides of an open one are separate nets in the drawing, the lists and the terminal reports; protection, cable sizing, loads and short circuit are calculated with it closed"),
+        params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of the terminals (see get_strip)")), param("open", Kind::Bool, tr_const!("Open; false: closed again"))],
+        run: set_terminals_open,
+    },
+    CtxSpec {
         name: "swap_terminal_sides",
         help: tr_const!("Swaps the external and internal side of terminals against the setting of their strip (external_side of set_strip); a second time takes it back. The terminal diagram, the terminal connection diagram and the order by external cables follow"),
         params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of the terminals (see get_strip)"))],
@@ -344,15 +350,19 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
         let id = r.terminal.as_ref().map(|t| t.id).or_else(|| unplaced_id(r));
         all.iter().find(|t| Some(t.id) == id).map(|t| strips::terminal_type(prj, strips::symbol_of(prj, t)))
     };
+    let opened = |r: &strips::Row| {
+        let id = r.terminal.as_ref().map(|t| t.id).or_else(|| unplaced_id(r));
+        all.iter().find(|t| Some(t.id) == id).is_some_and(|t| strips::symbol_of(prj, t).opened)
+    };
     let swapped = |r: &strips::Row| {
         let id = r.terminal.as_ref().map(|t| t.id).or_else(|| unplaced_id(r));
         all.iter().find(|t| Some(t.id) == id).is_some_and(|t| strips::symbol_of(prj, t).sides_swapped)
     };
-    let terminals: Vec<Value> = strips::rows(prj, strip, &an.netlist, &an.open)
+    let terminals: Vec<Value> = strips::rows(prj, strip, an.drawn(prj), &an.open)
         .into_iter()
         .map(|r| {
             json!({
-                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "type": kind(&r), "sides_swapped": swapped(&r), "external": r.external,
+                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "type": kind(&r), "open": opened(&r), "sides_swapped": swapped(&r), "external": r.external,
                 "internal": r.internal, "potential": r.potential, "location": r.location, "function_text": r.function_text
             })
         })
@@ -578,6 +588,15 @@ fn change_accessories(ctx: &mut Ctx, a: &Args, change: impl FnOnce(&mut Project,
         existing(prj, &strip)?;
         let place = Place { terminal: a.str("terminal").map(str::trim), before: a.flag("before") };
         panel::refitting(prj, &strip, |prj| change(prj, &strip, place)).map_err(|e| crate::coded(crate::ErrorKind::NotFound, e))?;
+        get_strip(prj, a)
+    })
+}
+
+fn set_terminals_open(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        strips::set_opened(prj, &strip, &a.ids("ids"), a.flag("open"))?;
         get_strip(prj, a)
     })
 }

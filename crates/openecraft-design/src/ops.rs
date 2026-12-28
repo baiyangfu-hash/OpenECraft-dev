@@ -430,7 +430,8 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
                 let found = ctx.last_plc.get(def.key).map(String::as_str).or(previous).map(str::to_owned);
                 s.set_tag(found.unwrap_or_else(|| new_tag(prj)));
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, c.analog.is_some());
-                s.label = c.address_for(prj, &s.tag);
+                // A channel with a name of its own (`U1`) keeps it.
+                s.label = if c.address.is_empty() && crate::plc_hw::space::placed_without(prj) { String::new() } else { c.address_for(prj, &s.tag) };
                 s.function_text = c.function_text.clone();
             } else if !def.plc_channels.is_empty() {
                 s.set_tag(new_tag(prj));
@@ -1640,6 +1641,9 @@ fn is_plc_address(prj: &Project, card: &str, text: &str) -> bool {
 }
 
 fn next_plc_address(prj: &Project, def: &SymbolDef, card: &str) -> String {
+    if crate::plc_hw::space::placed_without(prj) {
+        return String::new();
+    }
     let analog = def.analog_input();
     let input = analog.or_else(|| def.digital_input()).unwrap_or(!def.default_label.starts_with('Q'));
     crate::plc_hw::next_address(prj, card, input, analog.is_some())
