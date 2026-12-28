@@ -118,3 +118,43 @@ fn a_net_fed_by_many_supplies_is_walked_once() {
     let (few, many) = (steps(10), steps(80));
     assert!(few > 0 && many <= 9 * few, "{few} steps for 10 supplies, {many} for 80");
 }
+
+#[test]
+fn a_motor_is_looked_up_once_not_in_all_symbols() {
+    let steps = |n: usize| {
+        let mut prj = Project::new_default();
+        prj.parts.push(Part { number: "MOTOR".into(), functions: vec![FunctionTemplate::new(FnKind::Motor3, "")], current: "3 A".into(), ..Default::default() });
+        prj.parts.push(Part { number: "SWITCH".into(), functions: vec![FunctionTemplate::new(FnKind::MotorProtection, "")], current: "2.5 - 4 A".into(), ..Default::default() });
+        for c in 0..n {
+            let x = 60.0 + 100.0 * c as f32;
+            for (key, y, tag, part) in [("mps3", 60.0, format!("-Q{c}"), "SWITCH"), ("motor3", 160.0, format!("-M{c}"), "MOTOR")] {
+                let id = prj.new_id();
+                let pins = prj.symbol(key).unwrap().pins.iter().map(|x| x.label.to_string()).collect();
+                prj.devices.entry(tag.clone()).or_default().parts.push(PartRef { number: part.into(), count: 1, ..Default::default() });
+                prj.pages[0].symbols.push(SymbolInst { id, sym: key.into(), pos: p(x, y), tag, pins, ..Default::default() });
+            }
+            let at = |s: usize, pin: &str| {
+                let s = &prj.pages[0].symbols[2 * c + s];
+                prj.symbol(&s.sym).unwrap().pin_world(s.pins.iter().position(|x| x == pin).unwrap(), s.pos, s.rot, s.mirror)
+            };
+            let (a, b) = (at(0, "2"), at(1, "U1"));
+            let id = prj.new_id();
+            prj.pages[0].wires.push(Wire { id, a, b, ..Default::default() });
+        }
+        let nl = Netlist::build(&prj, true);
+        STEPS.with(|s| s.set(0));
+        let found = motor_overloads(&prj, &nl);
+        assert!(found.len() == n && found.iter().all(|o| o.motors.len() == 1), "{found:?}");
+        let all = STEPS.with(Cell::get);
+        all - count_fed(&prj, &nl)
+    };
+    let (few, many) = (steps(10), steps(80));
+    assert!(few > 0 && many <= 9 * few, "{few} steps for 10 motors, {many} for 80");
+}
+
+/// The steps of [`fed_at_even`] alone.
+fn count_fed(prj: &Project, nl: &Netlist) -> usize {
+    let before = STEPS.with(Cell::get);
+    fed_at_even(prj, nl);
+    STEPS.with(Cell::get) - before
+}

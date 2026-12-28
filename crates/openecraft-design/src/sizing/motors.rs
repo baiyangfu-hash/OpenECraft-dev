@@ -116,21 +116,27 @@ fn walk(prj: &Project, nl: &Netlist) -> Vec<(MotorOverload, Behind)> {
     let _kept = keep_symbols(prj);
     let turned = fed_at_even(prj, nl);
     let mut out: Vec<(MotorOverload, BTreeSet<usize>)> = Vec::new();
+    let mut places: HashMap<&str, usize> = HashMap::new();
     for (pi, si, s) in devices(prj, &[FnKind::Overload, FnKind::MotorProtection]) {
         let nets = protected_nets(prj, nl, pi, si, &turned);
-        match out.iter_mut().find(|o| o.0.device == s.tag) {
-            Some(o) => o.1.extend(nets),
+        match places.get(s.tag.as_str()) {
+            Some(&i) => out[i].1.extend(nets),
             None => {
                 let relay = kind_of(prj, s) == Some(FnKind::Overload);
                 let set = hand_set(prj, &s.tag).is_some();
                 let single = |p: &Cow<Part>| settle(p, FnKind::Overload, None).0.is_some_and(|(low, high)| low == high);
                 let top_only = !set && overload_parts(prj, &s.tag).iter().any(single);
                 let setting = overload_setting(prj, &s.tag);
+                places.insert(&s.tag, out.len());
                 out.push((MotorOverload { device: s.tag.clone(), target: (pi, s.id), relay, setting, set, top_only, in_windings: Vec::new(), unplaced: Vec::new(), motors: Vec::new() }, nets));
             }
         }
     }
     let relays: BTreeSet<usize> = out.iter().filter(|o| o.0.relay).flat_map(|o| o.1.iter().copied()).collect();
+    let mut symbols: HashMap<&str, Vec<&SymbolInst>> = HashMap::new();
+    for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols) {
+        symbols.entry(&s.tag).or_default().push(s);
+    }
     let mut found = Vec::new();
     for (mut o, nets) in out {
         let mut behind = Behind::default();
@@ -147,7 +153,7 @@ fn walk(prj: &Project, nl: &Netlist) -> Vec<(MotorOverload, Behind)> {
                     Some(kind @ (FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)) => {
                         if !o.motors.iter().any(|m| m.0 == s.tag) {
                             o.motors.push((s.tag.clone(), motor_current(prj, &s.tag, kind)));
-                            match place_at(prj, nl, &s.tag, &nets) {
+                            match place_at(nl, symbols.get(s.tag.as_str()).map_or(&[], Vec::as_slice), &nets) {
                                 Place::Line => {}
                                 Place::Winding => o.in_windings.push(s.tag.clone()),
                                 Place::Unknown => o.unplaced.push(s.tag.clone()),
@@ -174,10 +180,12 @@ enum Place {
     Unknown,
 }
 
-/// The place of an overload device with the nets `nets` behind it at the motor `tag`.
-fn place_at(prj: &Project, nl: &Netlist, tag: &str, nets: &BTreeSet<usize>) -> Place {
+/// The place of an overload device with the nets `nets` behind it at the motor with these `symbols`.
+fn place_at(nl: &Netlist, symbols: &[&SymbolInst], nets: &BTreeSet<usize>) -> Place {
     let (mut drawn, mut ends) = (false, [BTreeSet::new(), BTreeSet::new()]);
-    for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == tag) {
+    for s in symbols {
+        #[cfg(test)]
+        super::draws::tests::step(1);
         for (i, pin) in s.pins.iter().enumerate() {
             let end = match pin.trim() {
                 "U1" | "V1" | "W1" => 0,
