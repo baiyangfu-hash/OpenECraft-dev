@@ -938,3 +938,46 @@ fn a_document_of_several_languages_holds_an_attached_file_once() {
         assert_eq!(pdf.matches("/Subtype /FileAttachment").count(), 2, "an icon on the page of each language");
     }
 }
+
+#[test]
+fn a_comment_goes_to_the_page_it_was_made_on() {
+    use crate::pdf_comments::{import, Imported};
+    let mut prj = demo_project();
+    let an = openecraft_analysis::builtin_analysis(&prj);
+    let ids: Vec<u64> = prj.pages.iter().map(|p| p.id).collect();
+    // A note on page `k` of the PDF.
+    let noted = |pdf: &str, k: usize, text: &str| {
+        let at = pdf.match_indices("/Annots [").nth(k).unwrap().0 + "/Annots [".len();
+        format!("{}<< /Type /Annot /Subtype /Text /Rect [100 100 120 120] /Contents ({text}) /T (Anna) >> {}", &pdf[..at], &pdf[at..])
+    };
+    let add = |prj: &mut Project, pdf: String| import(prj, pdf.as_bytes(), "me", &[], "2026-12-28").unwrap();
+    let page_of = |prj: &Project, text: &str| prj.review.live_comments().find(|c| c.text == text).map(|c| c.page);
+    let one = Imported { comments: 1, ..Default::default() };
+
+    let selection = document_pages_with(&prj, &an, &[2, 4], Options::default());
+    assert_eq!(add(&mut prj, noted(&selection, 1, "Selection")), one);
+    assert_eq!(page_of(&prj, "Selection"), Some(ids[4]));
+    // The second language shows the same pages: the same note there is the same comment.
+    let parts = ["A", "B"].map(|title| part(&prj, &an, &[2, 4], Options::default(), title.into())).into();
+    let languages = document_of_parts(&prj, &[2, 4], parts, Options::default());
+    assert_eq!(add(&mut prj, noted(&languages, 2, "Language")), one);
+    assert_eq!(page_of(&prj, "Language"), Some(ids[2]));
+    assert_eq!(add(&mut prj, noted(&languages, 0, "Language")).skipped, 1);
+    // Pages moved since the export, and a page deleted since.
+    let all = document_with(&prj, &an);
+    prj.pages.swap(0, 3);
+    assert_eq!(add(&mut prj, noted(&all, 3, "Moved")), one);
+    assert_eq!(page_of(&prj, "Moved"), Some(ids[3]));
+    prj.pages.retain(|p| p.id != ids[1]);
+    assert_eq!(add(&mut prj, noted(&all, 1, "Deleted")).outside, 1);
+    // A page of its own somebody put into the PDF, and an export of an older version.
+    let own = noted(&all, 4, "Foreign").replace(&format!(" /{PAGE_KEY} ({})", ids[4]), "");
+    assert_eq!(add(&mut prj, own).outside, 1);
+    let old = ids.iter().fold(noted(&all, 0, "Old"), |pdf, id| pdf.replace(&format!(" /{PAGE_KEY} ({id})"), ""));
+    assert!(!old.contains(PAGE_KEY));
+    assert_eq!(add(&mut prj, old), one);
+    assert_eq!(page_of(&prj, "Old"), Some(prj.pages[0].id));
+    // Pages without ids of their own are matched by their order.
+    prj.pages[1].id = 0;
+    assert!(!document_pages(&prj, &openecraft_analysis::builtin_analysis(&prj), &[0]).contains(PAGE_KEY));
+}
