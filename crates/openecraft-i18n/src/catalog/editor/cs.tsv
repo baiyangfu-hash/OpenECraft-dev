@@ -90,7 +90,6 @@ A format that gives true for the objects listed; empty: all of them	Formát, kte
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Rám za dveřmi, který se vyklápí na závěsech: klikněte ve 3D pohledu na skříň (nebo na zobrazenou plochu), tím jej vložíte; pak jej přesunete tažením za úchyty
 A further view of the model beside the others, at the same scale	Další pohled na model vedle ostatních, ve stejném měřítku
 A grid size the page keeps as its own; (your grid size): the page uses yours	Velikost mřížky, kterou si stránka ponechá jako vlastní; (vaše velikost mřížky): stránka používá vaši
-A heading cannot contain {}: {}	Nadpis nesmí obsahovat {}: {}
 A large text across every page, e.g. DRAFT while a revision is being prepared; texts take placeholders, empty: no stamp.	Velký text přes každou stránku, např. NÁVRH, když se připravuje revize; texty přijímají zástupné symboly, prázdné: žádné razítko.
 A level on top of the highest one	Podlaží nad nejvyšším
 A local file opens locally, a server project is opened on the project server again	Místní soubor se otevře místně, projekt ze serveru se znovu otevře na serveru projektů
@@ -631,6 +630,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Schéma porovnání {}
 Compartments: {}	Oddíly: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Úplné označení: {}\nChybějící aspekty se převezmou ze stránky (=funkce +umístění) nebo z rámečku struktury, ve kterém symbol leží.
+Completed planning data ({})	Dokončená plánovací data ({})
 Concrete base	Betonový podstavec
 Condition (OPTION=value & …)	Podmínka (OPTION=hodnota & …)
 Conductive frame	Vodivý rám
@@ -2039,6 +2039,7 @@ Only rows that pass all filters are shown	Zobrazí se jen řádky, které splňu
 Only the largest body	Jen největší těleso
 Only when filled	Jen když je vyplněno
 Only while the messages are of an earlier state and the project as it is now is analysed	Jen dokud jsou hlášení z dřívějšího stavu a projekt v nynější podobě je analyzován
+Only within the structure	Pouze v rámci struktury
 Open a specific project	Otevřít určitý projekt
 Open and save shared projects, lock pages	Otevírat a ukládat sdílené projekty, zamykat stránky
 Open archive…	Otevřít archiv…
@@ -2289,6 +2290,7 @@ Placing symbols	Umístění symbolů
 Placing {}	Umísťování {}
 Placing {} devices in a row	Umísťování {} přístrojů v řadě
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Plánovat přístroje v jednopólovém schématu, generovat schéma zapojení a udržovat obě synchronizovaná
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Plánované přístroje zpřesněné na přístroj, který má jejich hodnoty, a kontejnery a segmenty, v nichž nic jiného není. Přístroje zůstanou; plánovaný výkon a napětí se odstraní také.
 Plant layout	Dispozice zařízení
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Dispozice zařízení, síť tras, plánování polních kabelů, ochranné pospojování a kabelové příslušenství
 Plant segments with planned devices before the schematic	Segmenty zařízení s plánovanými přístroji před schématem zapojení
@@ -3026,6 +3028,7 @@ Subproject {} inserted: {} pages replaced by {}	Podprojekt {} vložen: {} strán
 Subprojects	Podprojekty
 Subsystem {}	Subsystém {}
 Subtotals	Mezisoučty
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Například =A1+CAB1 nebo =A*, včetně nižších úrovní. Díly, překlady, uspořádání vlastností a kódy stránek nemají ve struktuře místo, a proto zůstanou.
 Suggested texts	Navržené texty
 Sum of the prices	Součet cen
 Sums the column in a row below the last row of the report	Sečte sloupec v řádku pod posledním řádkem sestavy
@@ -3344,7 +3347,6 @@ The room or luminaire picked in the lighting view: use, required illuminance, wo
 The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Místnosti podlaží s jejich svítidly a vypočtená osvětlenost jako mapa; svítidla na stropě se přesouvají zde
 The rooms of the level side by side; click the level again for all of the plant	Místnosti podlaží vedle sebe; dalším kliknutím na podlaží celé zařízení
 The rooms with the illuminance and uniformity asked for and reached; a click shows the room	Místnosti s požadovanou a dosaženou osvětleností a rovnoměrností; kliknutí zobrazí místnost
-The scheme needs a column	Schéma potřebuje sloupec
 The second fault is checked at the line-to-earth voltage	Druhá porucha se kontroluje při napětí fáze proti zemi
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Vybraný přístroj se zvýrazní na všech stránkách: cívka se všemi svými kontakty, ostatní funkce přístroje
 The selected devices side by side on the selected rail, from its left end	Vybrané přístroje vedle sebe na vybrané liště, od jejího levého konce
@@ -3530,9 +3532,7 @@ User / group	Uživatel / skupina
 User defined property	Uživatelsky definovaná vlastnost
 User names, separated by commas	Uživatelská jména oddělená čárkami
 User setting: the page of the target in projects created with New project	Uživatelské nastavení: stránka cíle v projektech vytvořených příkazem Nový projekt
-Value set	Sada hodnot
 Value sets	Sady hodnot
-Values	Hodnoty
 Values (KEY=value; …)	Hodnoty (KEY=hodnota; …)
 Values separated by commas	Hodnoty oddělené čárkami
 Values without a property definition (free project properties, removed definitions)	Hodnoty bez definice vlastnosti (volné vlastnosti projektu, odebrané definice)

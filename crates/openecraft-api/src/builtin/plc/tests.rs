@@ -767,3 +767,51 @@ fn a_station_takes_an_address_scheme_of_the_library() {
     let mut s = with_project(prj);
     assert_eq!(address(&mut s, 21), before);
 }
+
+/// Any kind of bus system can be made; ports and stations keep their network data, and what cannot be right is named.
+#[test]
+fn a_port_has_the_network_data_of_its_bus_system() {
+    use crate::builtin::step_testing::step;
+    let mut s = with_supply_and_drives();
+    let kinds = run(&mut s, "list_bus_kinds", json!({})).unwrap();
+    assert!(kinds["kinds"].as_array().unwrap().iter().any(|k| k["key"] == "io_link" && k["ip"] == false && k["ports"] == json!(["X1"])), "{kinds}");
+    run(&mut s, "set_bus_system", json!({ "name": "IOL", "kind": "IO-Link" })).unwrap();
+    run(&mut s, "set_bus_system", json!({ "name": "PN", "kind": "profinet" })).unwrap();
+    run(&mut s, "set_station", json!({ "name": "PLC1", "network": "PN", "subnet_mask": "255.255.255.0", "logical_network": "IO system 1", "master": true })).unwrap();
+    let hw = run(&mut s, "set_station", json!({ "name": "PLC2", "network": "PN", "logical_network": "IO system 1", "master": true, "interface": "X1" })).unwrap();
+    assert_eq!((&hw["bus_systems"][0]["kind"], &hw["stations"][0]["subnet_mask"], &hw["stations"][1]["interface"]), (&json!("io_link"), &json!("255.255.255.0"), &json!("X1")));
+    assert!(hw["stations"][1].get("subnet_mask").is_none(), "only what is set");
+    let clash = |hw: &Value| hw["problems"].as_array().unwrap().iter().filter(|p| p.as_str().unwrap().contains("IO system 1")).count();
+    assert_eq!(clash(&hw), 1, "{}", hw["problems"]);
+    assert_eq!(clash(&run(&mut s, "set_station", json!({ "name": "PLC2", "master": false })).unwrap()), 0);
+    assert!(run(&mut s, "set_station", json!({ "name": "PLC1", "subnet_mask": "255.0.255.0" })).is_err());
+    let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    step(&p, &prj, "set_bus_port", json!({ "device": "-A1", "port": "X9", "network": "PN", "subnet_mask": "255.255.0.0", "master": true }), true, &[]);
+}
+
+#[test]
+fn lines_drawn_between_bus_ports_are_entered_as_bus_connections() {
+    use crate::builtin::step_testing::step;
+    use openecraft_core::geom::p;
+    use openecraft_core::model::{SymbolInst, Wire};
+    use openecraft_core::netlist::PinRef;
+    let mut prj = Project::default();
+    for (id, tag, x) in [(30, "-T1", 0.0), (31, "-T2", 20.0)] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plug_f".into(), tag: tag.into(), label: "X1".into(), pos: p(x, 40.0), ..Default::default() });
+    }
+    let ends: Vec<_> = [0, 1].iter().map(|&sym| PinRef { page: 0, sym, pin: 0 }.world(&prj).unwrap()).collect();
+    prj.pages[0].wires.push(Wire { id: 40, a: ends[0], b: ends[1], ..Default::default() });
+    let mut s = with_project(prj);
+    for (tag, network) in [("-T1", "PN"), ("-T2", "")] {
+        run(&mut s, "set_bus_system", json!({ "name": "PN", "kind": "profinet" })).unwrap();
+        run(&mut s, "set_bus_port", json!({ "device": tag, "port": "X1", "network": network })).unwrap();
+    }
+    let (plugins, before) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    let after = step(&plugins, &before, "connect_drawn_ports", json!({}), true, &[]);
+    assert_eq!(after.plc.connections.len(), 1);
+    assert_eq!(after.plc.port_of("-T2", "X1").unwrap().bus, after.plc.network("PN").unwrap().id, "the port joins the bus system");
+    let v = run(&mut s, "connect_drawn_ports", json!({})).unwrap();
+    assert_eq!((v["connected"].as_array().unwrap().len(), &v["not_connected"]), (1, &json!([])), "{v}");
+    let v = run(&mut s, "connect_drawn_ports", json!({})).unwrap();
+    assert_eq!(v["connected"], json!([]), "entered already");
+}

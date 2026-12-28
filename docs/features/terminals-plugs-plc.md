@@ -124,9 +124,10 @@ it but have different potential types (attribute `potential_type` of the points)
 **Main terminals and areas** (strip window, *Make main terminals* for the marked rows; `set_main_terminals`): a main terminal begins an area of the strip that reaches to the next main terminal, a device on the rail that can have a part of its own (*Strip on the rail*, the list of areas; `set_area_part`). The part counts once in the bill of materials, and the terminals of the area fill its function templates in strip order: one per terminal function, or one per level of a part with a single one. A terminal beyond the last template has no part, is named by the check and never takes one of the next area; `get_strip` lists the areas with what is open. What stands before the first main terminal, and an area without a part, has the parts of the strip. A block stands in one area, so only its first terminal can be a main terminal. Without *Use main terminals* (`set_strip` with `main_terminals`) the strip is one device with its own parts. With the project setting *New terminals are main terminals* (`project.new_main_terminals`, off by default) every terminal placed or generated begins an area of its own, as in EPLAN; those joined into a block are one area.
 
 **Open and closed terminals** (strip window, *Open terminals* / *Close terminals* for the marked rows; `set_terminals_open`): a disconnect,
-switching or fuse terminal can be open. Its two sides are then separate nets: when a wire is highlighted, in the potentials of the strip
-window, in the potential, connection and plug reports and in report definitions over nets, connections, terminals and PLC points, and
-wire numbers do not go through it. The drawing marks it with a cross, the terminal diagram with *(open)* after the function text.
+switching or fuse terminal can be open. Its two sides are then separate nets: when a wire is highlighted, when a connection is
+followed over the pages, in the strip, plug, PLC and connections windows, the tables, the plug pin-outs and the reports and report definitions about
+the same things. **What names something stays**: wire numbers, colours and cross-sections, the potential written at a wire on the sheet and the tags
+of a PLC export do not change. The potentials window, the simulation, the inspection and the exchange files see the terminal closed. The drawing marks it with a cross, the terminal diagram with *(open)* after the function text.
 **The calculations reckon with it closed**, as in operation: protection, cable sizing, loads, short circuit, selectivity and the circuits of
 the installation. Their reports name the opened terminals in a row of their own, and the project check lists each of them.
 
