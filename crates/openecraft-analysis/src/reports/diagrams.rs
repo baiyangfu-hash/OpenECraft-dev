@@ -4,7 +4,7 @@ use openecraft_core::panel::PanelItemExt;
 use super::Table;
 use openecraft_core::index::Index;
 use openecraft_core::model::*;
-use openecraft_core::netlist::{pin_designation, Connection, PinRef};
+use openecraft_core::netlist::{pin_designation, Connection, Netlist, PinRef};
 use openecraft_core::panel::ItemKind;
 use openecraft_i18n::tr_const;
 
@@ -84,6 +84,75 @@ pub(super) fn terminal_extras(prj: &Project, conns: &[Connection], strip: &str, 
     let conductor = if named.is_empty() { phase.unwrap_or("").to_string() } else { named.to_string() };
     let below = openecraft_core::strips::external_below(prj, &prj.pages[term.page].symbols[term.sym]);
     [kind, conductor, side(below), side(!below)]
+}
+
+/// The terminal diagram by connection point: a row for each pair of an external and an internal connection point, so
+/// that a terminal with more than two has several. A point is named by its designation, else by its place in the
+/// symbol; one without a connection has no target. Jumpers are no targets: the first row of a terminal has their number.
+pub(super) fn terminal_points(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Table {
+    let mut t = Table::with_widths(&[
+        (tr_const!("Strip"), 0.8),
+        (tr_const!("Terminal"), 0.7),
+        (tr_const!("Level"), 0.4),
+        (tr_const!("Jumper"), 0.5),
+        (tr_const!("External target"), 1.6),
+        (tr_const!("External cable"), 1.0),
+        (tr_const!("External point"), 0.6),
+        (tr_const!("Internal point"), 0.6),
+        (tr_const!("Internal cable"), 1.0),
+        (tr_const!("Internal target"), 1.6),
+        (tr_const!("Potential"), 1.0),
+        (tr_const!("PLC address"), 0.8),
+        (tr_const!("Function text"), 1.6),
+        (tr_const!("Location"), 0.8),
+    ]);
+    let addresses = super::addresses_by_net(prj, nl);
+    let mut at: std::collections::HashMap<PinRef, Vec<(PinRef, &Connection)>> = Default::default();
+    for c in conns.iter().filter(|c| c.joint.is_empty()) {
+        at.entry(c.a).or_default().push((c.b, c));
+        at.entry(c.b).or_default().push((c.a, c));
+    }
+    let listed = |strip: &String| prj.strip_listed(strip, openecraft_core::model::StripReport::TerminalDiagram);
+    for strip in openecraft_core::strips::strip_tags(prj).into_iter().filter(listed) {
+        for r in openecraft_core::strips::rows(prj, &strip, nl, open) {
+            let mut row = vec![String::new(); t.headers.len()];
+            row[0].clone_from(&strip);
+            row[1].clone_from(&r.label);
+            row[2] = if r.level > 1 { r.level.to_string() } else { String::new() };
+            row[3] = if r.jumper > 0 { r.jumper.to_string() } else { String::new() };
+            let Some(term) = &r.terminal else {
+                (row[4], row[9], row[12]) = (r.external, r.internal, r.function_text);
+                t.push(row, None);
+                continue;
+            };
+            let s = &prj.pages[term.page].symbols[term.sym];
+            row[1].clone_from(&term.key);
+            // Designation, targets and cables with their cores of a connection point.
+            let point = |pin: usize| -> [String; 3] {
+                let ends = at.get(&PinRef { page: term.page, sym: term.sym, pin }).into_iter().flatten().filter(|(other, _)| (other.page, other.sym) != (term.page, term.sym));
+                let (targets, cables): (Vec<String>, Vec<String>) = ends.map(|(other, c)| (pin_designation(prj, *other), format!("{} {}", c.cable, c.core).trim().to_string())).unzip();
+                let name = s.pins.get(pin).filter(|d| !d.is_empty()).cloned().unwrap_or_else(|| (pin + 1).to_string());
+                [name, targets.join(", "), cables.into_iter().filter(|c| !c.is_empty()).collect::<Vec<_>>().join(", ")]
+            };
+            let below = openecraft_core::strips::external_below(prj, s);
+            let side = |bottom: bool| -> Vec<[String; 3]> { prj.symbol(&s.sym).map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom)).into_iter().map(point).collect() };
+            let (external, internal) = (side(below), side(!below));
+            for i in 0..external.len().max(internal.len()).max(1) {
+                let mut row = row.clone();
+                if i > 0 {
+                    row[3].clear();
+                }
+                [row[6], row[4], row[5]] = external.get(i).cloned().unwrap_or_default();
+                [row[7], row[9], row[8]] = internal.get(i).cloned().unwrap_or_default();
+                row[10].clone_from(&r.potential);
+                row[11] = super::address_at(&addresses, nl, term.id);
+                row[12].clone_from(&r.function_text);
+                row[13].clone_from(&r.location);
+                t.push(row, Some((term.page, term.id)));
+            }
+        }
+    }
+    t
 }
 
 /// Legend of the panel layout: the devices of every enclosure numbered top to bottom,

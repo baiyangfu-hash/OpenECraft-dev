@@ -50,6 +50,12 @@ used with their part numbers; parts without a company come last with an empty na
 frame documentation* (`frame_overview`) and *Project options overview*
 (`options_overview`) list what the project is drawn with and the pages that use it.
 
+**Terminal diagram by connection point**: *Terminal diagram by connection point* (`terminal_points`) has a row for each
+pair of an external and an internal connection point of a terminal, so a terminal with four connection points has two. Each
+row names both points, what is connected there and its cable with the core. A point without a designation is named by its
+number, one with nothing connected has no target. A jumper is no target: its number stands in the first row of the
+terminal. A strip left out of the terminal diagram is left out here too.
+
 **Connection tracking**: *Connection tracking* (`connection_tracking`) lists the connections in the order they are
 followed from device to device, through terminals, coupled plugs, poles and contacts (open or closed): path, step, both
 connection points, potential, wire number, cable, core and page. Every connection is on one path. Where a path

@@ -106,6 +106,7 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::FrameOverview => overviews::frame_overview(prj),
         ReportKind::OptionsOverview => overviews::options_overview(prj),
         ReportKind::ConnectionTracking => connection_tracking(prj, netlist, conns),
+        ReportKind::TerminalPoints => diagrams::terminal_points(prj, netlist, open, conns),
         ReportKind::PlcAssignment
         | ReportKind::TubingList
         | ReportKind::PctLoops
@@ -171,6 +172,7 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
         ReportKind::KnxDevices => Some((vec![Pages, Rest, Parts], Arc::new(|rd: &Reader| Ok(knx_devices(&rd.view(&[Pages, Rest, Parts])))))),
         ReportKind::Lighting => layout_and_parts(openecraft_core::lighting::report::table),
         ReportKind::TerminalDiagram => Some((vec![Pages, Rest, Netlist, Open, Connections], Arc::new(move |rd: &Reader| Ok(terminal_diagram(&rd.view(&project), rd.netlist(), rd.open(), rd.connections()))))),
+        ReportKind::TerminalPoints => Some((vec![Pages, Rest, Netlist, Open, Connections], Arc::new(move |rd: &Reader| Ok(diagrams::terminal_points(&rd.view(&project), rd.netlist(), rd.open(), rd.connections()))))),
         ReportKind::CopperBars => layout_and_parts(copper_bars),
         ReportKind::CableSizing => Some((vec![Pages, Rest, Connections], Arc::new(move |rd: &Reader| Ok(cable_sizing(&rd.view(&project), rd.connections()))))),
         ReportKind::ElectroFluid => Some((vec![Pages, Rest, Index], Arc::new(move |rd: &Reader| Ok(fluid_reports::electro_fluid(&rd.view(&project), rd.index()))))),
@@ -297,6 +299,7 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::FormsOverview => &["Title blocks", "Formulardokumentation"],
         K::FrameOverview => &["Sheet format", "Normblattdokumentation"],
         K::OptionsOverview => &["Variants", "Projektoptionen"],
+        K::TerminalPoints => &["Connection points", "Connection point-specific", "Anschlussbezogen", "Clamps"],
         K::ConnectionTracking => &["Signal path", "Trace", "Wire path", "Verbindungsverfolgung"],
         K::KnxDevices => &["KNX", "ETS", "Physical address", "Bus load", "Line coupler", "Physikalische Adresse", "Busspannungsversorgung"],
         K::DrillingPattern => &["Drilling plan", "Hole pattern", "Bohrbild", "NC"],

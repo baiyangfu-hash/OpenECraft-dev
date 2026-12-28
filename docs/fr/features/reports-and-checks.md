@@ -56,6 +56,12 @@ viennent en dernier avec un nom vide. La *Vue d'ensemble des symboles*
 *Documentation des cadres* (`frame_overview`) et la *Vue d'ensemble des options du projet*
 (`options_overview`) listent ce avec quoi le projet est dessiné et les pages concernées.
 
+**Plan de bornes par point de raccordement** : *Plan de bornes par point de raccordement* (`terminal_points`) a une ligne
+pour chaque paire d'un point externe et d'un point interne d'une borne, donc deux pour une borne à quatre points. Chaque
+ligne nomme les deux points, ce qui y est raccordé et le câble avec le conducteur. Un point sans désignation porte son
+numéro, un point sans raccordement n'a pas de cible. Un pont n'est pas une cible : son numéro figure sur la première ligne de
+la borne. Un bornier laissé hors du plan de bornes l'est aussi ici.
+
 **Suivi des connexions** : *Suivi des connexions* (`connection_tracking`) liste les connexions dans l'ordre où on les suit
 d'appareil en appareil, à travers les bornes, les connecteurs accouplés, les pôles et les contacts (ouverts ou fermés) :
 chemin, étape, les deux points de raccordement, potentiel, numéro de fil, câble, conducteur et page. Chaque connexion est
