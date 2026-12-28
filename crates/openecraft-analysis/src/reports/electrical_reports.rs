@@ -36,6 +36,7 @@ pub(super) fn short_circuit(prj: &Project, nl: &Netlist, conns: &[Connection]) -
         (tr_const!("Permitted (s)"), 0.7),
         (tr_const!("Result"), 0.6),
     ]);
+    t.other_tag_columns = vec![0, 3, 6];
     for f in openecraft_core::shortcircuit::faults(prj, nl, conns) {
         let p = &f.protection;
         let disconnection = if f.residual.is_some() {
@@ -81,6 +82,7 @@ pub(super) fn selectivity(prj: &Project, nl: &Netlist, conns: &[Connection]) -> 
         (tr_const!("Selectivity"), 0.8),
         (tr_const!("Basis"), 1.0),
     ]);
+    t.other_tag_columns = vec![0, 1];
     for s in openecraft_core::shortcircuit::selectivity(prj, nl, conns) {
         let grade = if s.is_total() { tr("Total") } else { tr("Partial") };
         t.push(vec![s.upstream.clone(), s.downstream.clone(), num(s.limit, 0), num(s.ik, 0), grade.into(), s.basis.title().into()], Some(s.target));
@@ -417,6 +419,7 @@ pub(super) fn board_overview(prj: &Project, nl: &Netlist, conns: &[Connection]) 
         (tr_const!("Location"), 0.6),
     ]);
     t.tag_columns = vec![1, 5];
+    t.other_tag_columns = vec![8];
     t.tree_column = Some(1);
     let feeds = openecraft_core::electrical::feeds(prj, nl);
     let turned = openecraft_core::sizing::fed_at_even(prj, nl);
