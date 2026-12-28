@@ -1983,13 +1983,18 @@ impl Session {
         }
         self.fold_now();
         if self.dirty() || self.unfolded_since.is_some() || self.foreign.is_some() {
-            return Err(self.save_error.take().unwrap_or_else(|| openecraft_i18n::tr("Save the open project first").into()));
+            return Err(self.why_unsaved());
         }
         let alive = Arc::new(());
         self.held = Arc::downgrade(&alive);
         // The first fold after it compares the files with what they are then.
         self.stored_checked = false;
         Ok(FilesHold { manifest, lease: self.lease.clone(), _alive: alive })
+    }
+
+    /// Why the files still lack changes after [`Session::fold_now`], also when that was told before.
+    fn why_unsaved(&mut self) -> String {
+        self.save_error.take().or_else(|| self.fold_error.clone()).unwrap_or_else(|| openecraft_i18n::tr("Save the open project first").into())
     }
 
     /// [`Session::hold_files`] for a job in which git merges into the files, also those of a split project. The session
@@ -2013,7 +2018,7 @@ impl Session {
             self.commit(true);
             self.fold_now();
             if self.file_name.is_none() || self.dirty() || self.unfolded_since.is_some() || self.foreign.is_some() {
-                return Err(self.save_error.take().unwrap_or_else(|| openecraft_i18n::tr("Save the open project first").into()));
+                return Err(self.why_unsaved());
             }
             self.merging = Some(Merging { base: Arc::new(self.history.committed().clone()), switch: false, signals: Arc::default() });
         }
