@@ -252,6 +252,7 @@ Address format {}: a digital address counts points, or bytes or words and their 
 Address format {}: an analog address counts bytes or words	Adressformat {}: Eine analoge Adresse zählt Bytes oder Wörter	Format d'adresse {} : une adresse analogique compte des octets ou des mots	Formato de dirección {}: una dirección analógica cuenta bytes o palabras
 Address format {}: unknown counter {}	Adressformat {}: unbekannter Zähler {}	Format d'adresse {} : compteur inconnu {}	Formato de dirección {}: contador desconocido {}
 Address formats {} and {} write the same addresses	Die Adressformate {} und {} schreiben dieselben Adressen	Les formats d'adresse {} et {} écrivent les mêmes adresses	Los formatos de dirección {} y {} escriben las mismas direcciones
+Address of the PLC point	Adresse des SPS-Punkts	Adresse du point API	Dirección del punto PLC
 Address ranges of {} and {} overlap	Adressbereiche von {} und {} überschneiden sich	Les plages d'adresses de {} et {} se chevauchent	Los rangos de direcciones de {} y {} se solapan
 Address {} is used by {} and {}	Adresse {} wird von {} und {} verwendet	L'adresse {} est utilisée par {} et {}	La dirección {} la usan {} y {}
 Address {} is used {} times ({})	Adresse {} ist {}-mal verwendet ({})	L'adresse {} est utilisée {} fois ({})	La dirección {} se usa {} veces ({})
@@ -654,6 +655,8 @@ Colour of selected objects	Farbe ausgewählter Objekte	Couleur des objets sélec
 Colour or number of the connection	Farbe oder Nummer der Verbindung	Couleur ou numéro de la liaison	Color o número de la conexión
 Column Segment is missing	Spalte Segment fehlt	La colonne Segment manque	Falta la columna Segment
 Column by column	Spalte für Spalte	Colonne par colonne	Columna por columna
+Column of the PLC point	Spalte des SPS-Punkts	Colonne du point API	Columna del punto PLC
+Column of the device	Spalte des Betriebsmittels	Colonne de l'appareil	Columna del dispositivo
 Column of the main function	Spalte der Hauptfunktion	Colonne de la fonction principale	Columna de la función principal
 Column {} cannot be changed	Spalte {} kann nicht geändert werden	La colonne {} ne peut pas être modifiée	La columna {} no se puede cambiar
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Spalten in ihrer Reihenfolge, durch ; getrennt, nach Name oder Eigenschaftsschlüssel, jede mit eigener Überschrift nach = (Standard: alle Spalten)	Colonnes dans leur ordre, séparées par ;, par nom ou clé de propriété, chacune avec son propre titre après = (par défaut : toutes les colonnes)	Columnas en su orden, separadas por ;, por nombre o clave de propiedad, cada una con su propio encabezado después de = (predeterminado: todas las columnas)
@@ -726,6 +729,7 @@ Contactor main contacts KM (GB)	Hauptkontakte Schütz KM (GB)	Contacts principau
 Contactor main contacts KM (GOST)	Hauptkontakte Schütz KM (GOST)	Contacts principaux de contacteur KM (GOST)	Contactos principales de contactor KM (GOST)
 Contactor main contacts MC (JIS)	Hauptkontakte Schütz MC (JIS)	Contacts principaux de contacteur MC (JIS)	Contactos principales de contactor MC (JIS)
 Contacts	Kontakte	Contacts	Contactos
+Contacts and poles	Kontakte und Pole	Contacts et pôles	Contactos y polos
 Contacts of relays, contactors and timers	Kontakte von Relais, Schützen und Zeitrelais	Contacts de relais, contacteurs et relais temporisés	Contactos de relés, contactores y temporizadores
 Contents	Inhalt	Contenu	Contenido
 Continued on the next page	Fortsetzung auf der nächsten Seite	Suite à la page suivante	Continúa en la página siguiente
@@ -888,6 +892,7 @@ Description of the page's document kind (structure management)	Beschreibung der 
 Description of the page's function (structure management)	Beschreibung der Funktion der Seite (Strukturkennzeichenverwaltung)	Description de la fonction de la page (gestion de structure)	Descripción de la función de la página (gestión de estructura)
 Description of the page's location (structure management)	Beschreibung des Orts der Seite (Strukturkennzeichenverwaltung)	Description de l'emplacement de la page (gestion de structure)	Descripción de la ubicación de la página (gestión de estructura)
 Description of the page's revision	Beschreibung der Revision der Seite	Description de la révision de la page	Descripción de la revisión de la página
+Designation of the PLC connection point	Bezeichnung des SPS-Anschlusses	Désignation du point de connexion API	Designación del punto de conexión PLC
 Designer	Konstrukteur	Concepteur	Proyectista
 Desk	Schreibtisch	Bureau	Escritorio
 Developed length (mm)	Gestreckte Länge (mm)	Longueur développée (mm)	Longitud desarrollada (mm)
@@ -1161,6 +1166,7 @@ Field segment {} carries power together with signal cables without a divider	Tra
 Field segment {} is filled to {} % (allowed {} %)	Trassenabschnitt {} ist zu {} % gefüllt (zulässig {} %)	Le tronçon {} est rempli à {} % (admis {} %)	El tramo {} está lleno al {} % (permitido {} %)
 Field segment {} refers to the missing node {}	Trassenabschnitt {} verweist auf den fehlenden Knoten {}	Le tronçon {} fait référence au nœud manquant {}	El tramo {} hace referencia al nodo inexistente {}
 Fieldbus	Feldbus	Bus de terrain	Bus de campo
+Fifth last counter of the address	Fünftletzter Zähler der Adresse	Cinquième compteur de l'adresse à partir de la fin	Quinto contador de la dirección desde el final
 File name written into the file header	Dateiname, der in den Dateikopf geschrieben wird	Nom de fichier écrit dans l'en-tête du fichier	Nombre de archivo escrito en la cabecera del archivo
 File type of the pictures: png (default), jpg, bmp, gif or tiff	Dateityp der Bilder: png (Standard), jpg, bmp, gif oder tiff	Type de fichier des images : png (par défaut), jpg, bmp, gif ou tiff	Tipo de archivo de las imágenes: png (por defecto), jpg, bmp, gif o tiff
 Files changed since the merge stopped, and taking it back would lose that: finish the merge with git, or take it back with git merge --abort	Seit dem Halt des Merge haben sich Dateien geändert, und das ginge beim Zurücknehmen verloren: Schließen Sie den Merge mit git ab, oder nehmen Sie ihn mit git merge --abort zurück	Des fichiers ont changé depuis l'arrêt de la fusion, et l'annuler les perdrait : terminez la fusion avec git, ou annulez-la avec git merge --abort	Hay archivos cambiados desde que se detuvo la fusión y se perderían al deshacerla: termine la fusión con git o deshágala con git merge --abort
@@ -1181,6 +1187,7 @@ Firmware version	Firmwareversion	Version du firmware	Versión de firmware
 First column of the page (continues over the project or the structure)	Erste Spalte der Seite (zählt über das Projekt oder die Struktur weiter)	Première colonne de la page (se poursuit sur le projet ou la structure)	Primera columna de la página (continúa por el proyecto o la estructura)
 First end only	Nur erstes Ende	Première extrémité seulement	Solo el primer extremo
 First floor	Erstes Obergeschoss	Premier étage	Primera planta
+First target	Erstes Ziel	Première cible	Primer destino
 Fitting	Verschraubung	Raccord	Racor
 Fittings	Verschraubungen	Raccords	Racores
 Flame retardant	Flammwidrig	Ignifuge	Retardante de llama
@@ -1229,6 +1236,7 @@ Format of the automatic function text	Format des automatischen Funktionstexts	Fo
 Format of {}: {}	Format von {}: {}	Format de {} : {}	Formato de {}: {}
 Forms documentation	Formulardokumentation	Documentation des formulaires	Documentación de formularios
 Foundation earth electrode	Fundamenterder	Prise de terre de fondation	Electrodo de cimentación
+Fourth last counter of the address	Viertletzter Zähler der Adresse	Quatrième compteur de l'adresse à partir de la fin	Cuarto contador de la dirección desde el final
 Frame size	Baugröße	Taille de carcasse	Tamaño constructivo
 Free air (mm)	Freie Verlegung (mm)	Air libre (mm)	Aire libre (mm)
 Free outline	Freie Kontur	Contour libre	Contorno libre
@@ -1469,6 +1477,7 @@ Icw (kA)	Icw (kA)	Icw (kA)	Icw (kA)
 Id {} is used more than once	Die ID {} wird mehrfach verwendet	L'ID {} est utilisé plusieurs fois	El ID {} se usa más de una vez
 Identifier characters in tags	Strukturkennzeichen: erlaubte Zeichen	Caractères des identifiants dans les repères	Caracteres de los identificadores de estructura en los identificadores
 Identifying	Identifizierend	Identifiant	Identificativo
+Identifying letters of the device	Kennbuchstaben des Betriebsmittels	Lettres d'identification de l'appareil	Letras de identificación del dispositivo
 Ik max (A)	Ik max (A)	Ik max (A)	Ik máx (A)
 Ik max (kA)	Ik max (kA)	Ik max (kA)	Ik máx (kA)
 Ik1 min (A)	Ik1 min (A)	Ik1 min (A)	Ik1 mín (A)
@@ -1579,6 +1588,7 @@ Isometric	Isometrisch	Isométrique	Isométrica
 It holds data of a newer version of OpenECraft: open the project again	Sie enthält Daten einer neueren Version von OpenECraft: Projekt erneut öffnen	Il contient des données d'une version plus récente d'OpenECraft : rouvrez le projet	Contiene datos de una versión más reciente de OpenECraft: vuelva a abrir el proyecto
 It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Es ist nicht bekannt, ob {} gesendet wurde: Der Ordner antwortet nicht ({}). Das nächste Senden zeigt es	On ne sait pas si {} a été envoyé : le dossier ne répond pas ({}). Le prochain envoi le dira	No se sabe si {} se envió: la carpeta no responde ({}). El próximo envío lo dirá
 It is on a released or protected page, or one of the two objects is protected	Es steht auf einer freigegebenen oder geschützten Seite, oder eines der beiden Objekte ist geschützt	Il est sur une page validée ou protégée, ou l'un des deux objets est protégé	Está en una página liberada o protegida, o uno de los dos objetos está protegido
+It is on a released page	Es ist auf einer freigegebenen Seite	Il se trouve sur une page validée	Está en una página liberada
 Item	Element	Élément	Elemento
 Item ID	Teile-ID	ID d'article	ID de artículo
 Item number {} has {} segments, the numbering scheme of its kind has {}	Die Elementnummer {} hat {} Segmente, das Nummerierungsschema ihrer Art hat {}	Le numéro d'élément {} a {} segments, le schéma de numérotation de son type en a {}	El número de elemento {} tiene {} segmentos, el esquema de numeración de su tipo tiene {}
@@ -1644,6 +1654,7 @@ Languages and dictionary	Sprachen und Wörterbuch	Langues et dictionnaire	Idioma
 Languages of the project in the file, in this order, e.g. de, en: all pages once per language, each language with its bookmarks (default: the language of the export)	Sprachen des Projekts in der Datei, in dieser Reihenfolge, z. B. de, en: alle Seiten einmal je Sprache, jede Sprache mit ihren Lesezeichen (Standard: die Sprache des Exports)	Langues du projet dans le fichier, dans cet ordre, p. ex. de, en : toutes les pages une fois par langue, chaque langue avec ses signets (par défaut : la langue de l'export)	Idiomas del proyecto en el archivo, en este orden, p. ej. de, en: todas las páginas una vez por idioma, cada idioma con sus marcadores (por defecto: el idioma de la exportación)
 Larger than 20 MB	Größer als 20 MB	Plus de 20 Mo	Más de 20 MB
 Last column of the page	Letzte Spalte der Seite	Dernière colonne de la page	Última columna de la página
+Last counter of the address	Letzter Zähler der Adresse	Dernier compteur de l'adresse	Último contador de la dirección
 Last edited by	Zuletzt bearbeitet von	Dernière modification par	Última edición por
 Last inspection	Letzte Prüfung	Dernière inspection	Última inspección
 Last page number in section	Letzte Seitennummer im Abschnitt	Dernier numéro de page de la section	Último número de página de la sección
@@ -1953,6 +1964,7 @@ NO contact, timed closing (NFPA)	Schließer, verzögert schließend (NFPA)	Conta
 NO contact, timed opening (NFPA)	Schließer, verzögert öffnend (NFPA)	Contact NO, ouverture temporisée (NFPA)	Contacto NA, apertura temporizada (NFPA)
 Nailboard {}	Nagelbrett {}	Plan de clouage {}	Plano de clavos {}
 Name already used	Name bereits vergeben	Nom déjà utilisé	Nombre ya utilizado
+Name of the PLC card	Name der SPS-Karte	Nom de la carte API	Nombre de la tarjeta PLC
 Name of the system the IDs of the file belong to, e.g. erp (default: csv)	Name des Systems, zu dem die IDs der Datei gehören, z. B. erp (Standard: csv)	Nom du système auquel appartiennent les ID du fichier, p. ex. erp (par défaut : csv)	Nombre del sistema al que pertenecen los ID del archivo, p. ej. erp (por defecto: csv)
 Name written as creator and editor	Als Ersteller und Bearbeiter geschriebener Name	Nom inscrit comme créateur et éditeur	Nombre escrito como creador y editor
 Names building level {}, which the files do not have	Nennt die Gebäudeebene {}, die die Dateien nicht haben	Nomme le niveau du bâtiment {}, que les fichiers n'ont pas	Nombra el nivel del edificio {}, que los archivos no tienen
@@ -2143,6 +2155,7 @@ Nothing was sent: another program changed {} in the master library meanwhile. Tr
 Nothing was sent: {} cannot be written ({})	Nichts wurde gesendet: {} kann nicht geschrieben werden ({})	Rien n'a été envoyé : impossible d'écrire {} ({})	No se envió nada: no se puede escribir {} ({})
 Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Nichts wurde gesendet: {} sendet gerade Bibliothekselemente an diese Stammbibliothek ({}). Versuchen Sie es gleich noch einmal	Rien n'a été envoyé : {} envoie en ce moment des éléments à cette bibliothèque maître ({}). Réessayez dans un instant	No se envió nada: {} está enviando elementos a esta biblioteca maestra ahora mismo ({}). Inténtelo de nuevo en un momento
 Number like the others	Wie die anderen nummerieren	Numéroter comme les autres	Numerar como los demás
+Number nothing with the data of this point	Nichts mit den Daten dieses Punkts nummerieren	Ne rien numéroter avec les données de ce point	No numerar nada con los datos de este punto
 Number of NC contacts	Anzahl Öffner	Nombre de contacts à ouverture	Número de contactos NC
 Number of NO contacts	Anzahl Schließer	Nombre de contacts à fermeture	Número de contactos NA
 Number of auxiliary functions	Anzahl der Hilfsfunktionen	Nombre de fonctions auxiliaires	Número de funciones auxiliares
@@ -2161,6 +2174,8 @@ Number of sheets	Anzahl der Blätter	Nombre de feuilles	Número de hojas
 Number of switch positions	Anzahl Schaltstellungen	Nombre de positions	Número de posiciones
 Number of symbols	Anzahl Symbole	Nombre de symboles	Número de símbolos
 Number of undo steps	Anzahl der Rückgängig-Schritte	Nombre d'étapes d'annulation	Número de pasos de deshacer
+Number with PLC data beyond this function	Über diese Funktion hinaus mit SPS-Daten nummerieren	Numéroter avec les données API au-delà de cette fonction	Numerar con datos del PLC más allá de esta función
+Numbered with PLC data	Mit SPS-Daten nummeriert	Numéroté avec les données API	Numerado con datos del PLC
 Numbering schemes of the library items	Nummerierungsschemata der Bibliothekselemente	Schémas de numérotation des éléments de bibliothèque	Esquemas de numeración de los elementos de biblioteca
 Numbering schemes of the revision index	Nummerierungsschemata des Revisionsindex	Schémas de numérotation de l'indice de révision	Esquemas de numeración del índice de revisión
 Numbering units	Nummerierungseinheiten	Unités de numérotation	Unidades de numeración
@@ -2365,6 +2380,8 @@ Page number as printed	Seitennummer in der Ausgabe	Numéro de page imprimé	Núm
 Page number {} is on different pages of the two sides	Die Seitennummer {} steht auf beiden Seiten des Merge auf verschiedenen Seiten	Le numéro de page {} est sur des pages différentes des deux côtés	El número de página {} está en páginas distintas de los dos lados
 Page numbers used more than once	Mehrfach vergebene Seitennummern	Numéros de page utilisés plusieurs fois	Números de página usados más de una vez
 Page of another type	Seite eines anderen Typs	Page d'un autre type	Página de otro tipo
+Page of the PLC point	Seite des SPS-Punkts	Page du point API	Página del punto PLC
+Page of the device	Seite des Betriebsmittels	Page de l'appareil	Página del dispositivo
 Page order	Seitenreihenfolge	Ordre des pages	Orden de páginas
 Page property of the property database (by key)	Seiteneigenschaft der Eigenschaftsdatenbank (über den Schlüssel)	Propriété de page de la base de propriétés (par clé)	Propiedad de página de la base de propiedades (por clave)
 Page structure (=A1+CAB1)	Seitenstruktur (=A1+CAB1)	Structure de la page (=A1+CAB1)	Estructura de la página (=A1+CAB1)
@@ -2918,6 +2935,8 @@ Routing rule {}: the {} is closed, step {} is skipped	Verlegeregel {}: Gesperrt:
 Routing rule {}: what has control points or follows another route is not led by it: {}	Verlegeregel {}: Was Stützpunkte hat oder einer anderen Verlegung folgt, führt sie nicht: {}	Règle de routage {} : elle ne guide pas ce qui a des points de passage ou suit un autre tracé : {}	Regla de tendido {}: no guía lo que tiene puntos de paso o sigue otro recorrido: {}
 Routing rule {}: {} is no longer in the panel layout, its control points are kept	Verlegeregel {}: {} ist nicht mehr im Schaltschrankaufbau, die Stützpunkte bleiben erhalten	Règle de routage {} : {} n'est plus dans l'implantation de l'armoire, ses points de passage sont conservés	Regla de tendido {}: {} ya no está en el diseño del armario, sus puntos de paso se conservan
 Row by row	Reihe für Reihe	Rangée par rangée	Fila por fila
+Row of the PLC point	Zeile des SPS-Punkts	Ligne du point API	Fila del punto PLC
+Row of the device	Zeile des Betriebsmittels	Ligne de l'appareil	Fila del dispositivo
 Row {} not found	Zeile {} nicht gefunden	Ligne {} introuvable	Fila {} no encontrada
 Row {}: no job	Zeile {}: kein Auftrag	Ligne {} : pas d'ordre	Fila {}: sin orden
 Row {}: unknown status {}	Zeile {}: unbekannter Status {}	Ligne {} : état inconnu {}	Fila {}: estado desconocido {}
@@ -2978,6 +2997,7 @@ Search direction of strip and tag adoption	Suchrichtung der Übernahme von Klemm
 Search direction of tag adoption	Suchrichtung der Kennzeichenübernahme	Sens de recherche de la reprise du repère	Dirección de búsqueda de la adopción del identificador
 Second	Sekunde	Seconde	Segundo
 Second end only	Nur zweites Ende	Seconde extrémité seulement	Solo el segundo extremo
+Second last counter of the address	Vorletzter Zähler der Adresse	Avant-dernier compteur de l'adresse	Penúltimo contador de la dirección
 Secondary voltage	Sekundärspannung	Tension secondaire	Tensión secundaria
 Segment definition {} nests too deep	Abschnittsdefinition {} ist zu tief verschachtelt	La définition de tronçon {} est imbriquée trop profondément	La definición de tramo {} está anidada demasiado profundamente
 Segment definitions	Segmentdefinitionen	Définitions de segment	Definiciones de segmento
@@ -3349,6 +3369,7 @@ Termination (from)	Abschluss (von)	Terminaison (de)	Terminación (desde)
 Termination (to)	Abschluss (nach)	Terminaison (à)	Terminación (hasta)
 Tessellation quality of imported 3D models	Tessellierungsqualität importierter 3D-Modelle	Qualité de tessellation des modèles 3D importés	Calidad de teselado de los modelos 3D importados
 Test or derivation (10.10.2, 10.10.3)	Prüfung oder Ableitung (10.10.2, 10.10.3)	Essai ou dérivation (10.10.2, 10.10.3)	Ensayo o derivación (10.10.2, 10.10.3)
+Text before the first counter of the address	Text vor dem ersten Zähler der Adresse	Texte avant le premier compteur de l'adresse	Texto antes del primer contador de la dirección
 Text file	Textdatei	Fichier texte	Archivo de texto
 Text of a property	Text einer Eigenschaft	Texte d'une propriété	Texto de una propiedad
 Text of the connected device	Text des verbundenen Betriebsmittels	Texte de l'appareil raccordé	Texto del aparato conectado
@@ -3566,6 +3587,8 @@ The format needs {}	Das Format braucht {}	Le format a besoin de {}	El formato ne
 The format of a property takes many steps to evaluate, which slows down every page and report that shows it. Fix: shorten the format, for example by fewer nested lists and conditions, or show the property in fewer places.	Das Format einer Eigenschaft braucht viele Schritte zur Auswertung, was jede Seite und Auswertung bremst, die sie zeigt. Behebung: Das Format kürzen, etwa mit weniger verschachtelten Listen und Bedingungen, oder die Eigenschaft an weniger Stellen zeigen.	Le format d'une propriété demande beaucoup d'étapes d'évaluation, ce qui ralentit chaque page et rapport qui l'affiche. Correction : raccourcir le format, par exemple avec moins de listes et de conditions imbriquées, ou afficher la propriété à moins d'endroits.	El formato de una propiedad necesita muchos pasos para evaluarse, lo que ralentiza cada página e informe que la muestra. Corrección: acortar el formato, por ejemplo con menos listas y condiciones anidadas, o mostrar la propiedad en menos sitios.
 The format of {} reads {}, which cannot be written there as {}	Das Format von {} liest {}, das dort nicht als {} geschrieben werden kann	Le format de {} lit {}, qui ne peut pas y être écrit comme {}	El formato de {} lee {}, que no se puede escribir allí como {}
 The format of {} takes about {} steps, more than {}	Das Format von {} braucht etwa {} Schritte, mehr als {}	Le format de {} demande environ {} étapes, plus de {}	El formato de {} necesita unos {} pasos, más de {}
+The format {} has a bracket that is not closed	Das Format {} hat eine Klammer, die nicht geschlossen ist	Le format {} a un crochet qui n'est pas fermé	El formato {} tiene un paréntesis sin cerrar
+The format {} has no data of the PLC point	Das Format {} enthält keine Daten des SPS-Punkts	Le format {} ne contient aucune donnée du point API	El formato {} no contiene datos del punto PLC
 The formula ends too early	Die Formel endet zu früh	La formule se termine trop tôt	La fórmula termina demasiado pronto
 The formula is nested too deeply	Die Formel ist zu tief verschachtelt	La formule est imbriquée trop profondément	La fórmula está anidada demasiado profundamente
 The frame takes 0 to less than 1 of a window	Der Rahmen nimmt 0 bis unter 1 eines Fensters ein	Le cadre prend de 0 à moins de 1 d'une fenêtre	El marco ocupa de 0 a menos de 1 de una ventana
@@ -3682,6 +3705,7 @@ The numbering scheme of the kind {} comes from standard {}, further down the lis
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Das Nummerierungsschema der Art {} kommt aus der Norm {}: Um das des Projekts zu ändern, entfernen Sie es aus der Norm oder nehmen Sie die Norm aus der Liste	Le schéma de numérotation du type {} vient de la norme {} : pour modifier celui du projet, retirez-le de la norme ou retirez la norme de la liste	El esquema de numeración del tipo {} viene de la norma {}: para cambiar el del proyecto, quítelo de la norma o quite la norma de la lista
 The numbering scheme of the revision index {} comes from standard {}, further down the list than {}	Das Nummernschema des Revisionsindex {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le schéma de numérotation de l'indice de révision {} vient de la norme {}, plus bas dans la liste que {}	El esquema de numeración del índice de revisión {} viene de la norma {}, más abajo en la lista que {}
 The numbering scheme of the revision index {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Das Nummernschema des Revisionsindex {} kommt aus der Norm {}: Um das des Projekts zu ändern, entfernen Sie es aus der Norm oder nehmen Sie die Norm aus der Liste	Le schéma de numérotation de l'indice de révision {} vient de la norme {} : pour modifier celui du projet, retirez-le de la norme ou retirez la norme de la liste	El esquema de numeración del índice de revisión {} viene de la norma {}: para cambiar el del proyecto, quítelo de la norma o quite la norma de la lista
+The numbering scheme {} has no format	Das Nummerierungsschema {} hat kein Format	Le schéma de numérotation {} n'a pas de format	El esquema de numeración {} no tiene formato
 The object at {} has fewer than {} keys	Das Objekt bei {} hat weniger als {} Schlüssel	L'objet à {} a moins de {} clés	El objeto en {} tiene menos de {} claves
 The object at {} has the key {}, which the schema of the file does not allow	Das Objekt bei {} hat den Schlüssel {}, den das Schema der Datei nicht erlaubt	L'objet à {} a la clé {}, que le schéma du fichier n'autorise pas	El objeto en {} tiene la clave {}, que el esquema del archivo no permite
 The object at {} lacks the key {}	Dem Objekt bei {} fehlt der Schlüssel {}	Il manque à l'objet à {} la clé {}	Al objeto en {} le falta la clave {}
@@ -3727,6 +3751,7 @@ The phases reach U, V and W of the motor in the order of anticlockwise rotation,
 The picture is too large	Das Bild ist zu groß	L'image est trop grande	La imagen es demasiado grande
 The picture of a frozen view cannot be read: release the view or freeze it again	Das Bild einer eingefrorenen Ansicht ist nicht lesbar: Lösen Sie die Ansicht oder frieren Sie sie neu ein	L'image d'une vue figée est illisible : libérez la vue ou figez-la de nouveau	La imagen de una vista congelada no se puede leer: libere la vista o congélela de nuevo
 The place must be finite numbers	Der Ort muss aus endlichen Zahlen bestehen	La position doit être faite de nombres finis	La posición debe constar de números finitos
+The placeholder {} is only for devices	Der Platzhalter {} gilt nur für Betriebsmittel	Le caractère de substitution {} n'est que pour les appareils	El marcador {} es solo para dispositivos
 The plant layout cannot carry its cables as planned: a cable finds no way or a device has no place, a tray is too full or carries power beside signals, a gland or drag chain does not fit its cable, or an item is not bonded. Fix: place the device, complete or enlarge the segments of the way, choose a fitting accessory, or add the bonding conductor.	Die Feldverlegung trägt ihre Kabel nicht wie geplant: Ein Kabel findet keinen Weg oder ein Betriebsmittel hat keinen Platz, eine Trasse ist zu voll oder führt Leistung neben Signalen, eine Verschraubung oder Energiekette passt nicht zum Kabel, oder ein Teil ist nicht in den Potenzialausgleich einbezogen. Behebung: Das Betriebsmittel platzieren, die Abschnitte des Wegs ergänzen oder vergrößern, passendes Zubehör wählen oder den Potenzialausgleichsleiter hinzufügen.	L'implantation du site ne peut pas porter ses câbles comme prévu : un câble ne trouve pas de chemin ou un appareil n'a pas de place, un chemin de câbles est trop rempli ou porte puissance et signaux côte à côte, un presse-étoupe ou une chaîne porte-câbles ne convient pas au câble, ou un élément n'est pas relié à la liaison équipotentielle. Correction : placer l'appareil, compléter ou agrandir les tronçons du chemin, choisir un accessoire adapté ou ajouter le conducteur d'équipotentialité.	La instalación de campo no puede llevar sus cables como se planificó: un cable no encuentra camino o un aparato no tiene sitio, una bandeja está demasiado llena o lleva potencia junto a señales, un prensaestopas o una cadena portacables no sirve para el cable, o un elemento no está en la conexión equipotencial. Corrección: colocar el aparato, completar o ampliar los tramos del camino, elegir un accesorio adecuado o añadir el conductor equipotencial.
 The plant of level 15 with an office building: the office on the ground level and the attic under a gable roof whose slopes cut its ceiling down to the knee wall, a stair turned at a quarter landing, roof windows in the front slope; Gira socket outlets, a network outlet and a switch, an MDT KNX push button and room temperature controller, a TV outlet at their mounting heights, a COSMO heating circuit manifold and a single-room control box.	Die Anlage von Stufe 15 mit einem Bürogebäude: das Büro auf der Erdgeschossebene und das Dachgeschoss unter einem Satteldach, dessen Dachflächen die Decke bis auf den Kniestock herunter schräg machen, eine an einem Viertelpodest gewinkelte Treppe, Dachfenster in der vorderen Dachfläche; Gira-Steckdosen, eine Netzwerkdose und ein Schalter, ein MDT-KNX-Taster und -Raumtemperaturregler, eine TV-Dose auf ihren Montagehöhen, ein COSMO-Heizkreisverteiler und eine Einzelraum-Regelbox.	L'installation du niveau 15 avec un immeuble de bureaux : le bureau au rez-de-chaussée et les combles sous un toit à deux pans dont les versants rendent le plafond rampant jusqu'à la jambette, un escalier tournant sur un palier d'angle, des fenêtres de toit dans le versant avant ; des prises Gira, une prise réseau et un interrupteur, un bouton-poussoir et un régulateur de température ambiante KNX MDT, une prise TV à leurs hauteurs de pose, un collecteur de chauffage COSMO et un boîtier de régulation pièce par pièce.	La instalación del nivel 15 con un edificio de oficinas: la oficina en la planta baja y el ático bajo una cubierta a dos aguas cuyos faldones inclinan su techo hasta el murete, una escalera girada en un descansillo de esquina, ventanas de tejado en el faldón delantero; tomas de corriente Gira, una toma de red y un interruptor, un pulsador y un regulador de temperatura ambiente KNX de MDT, una toma de TV a sus alturas de montaje, un colector de calefacción COSMO y una caja de regulación individual.
 The plot boundary crosses itself	Die Grundstücksgrenze kreuzt sich selbst	La limite du terrain se croise elle-même	El límite de la parcela se cruza consigo mismo
@@ -3958,6 +3983,7 @@ Thermistor (PTC)	Kaltleiter (PTC)	Thermistance (CTP)	Termistor (PTC)
 Thermistor NTC	Heißleiter (NTC)	Thermistance CTN	Termistor NTC
 Thermistor PTC	Kaltleiter PTC	Thermistance CTP	Termistor PTC
 Thermometer / pyrometer	Thermometer / Pyrometer	Thermomètre / pyromètre	Termómetro / pirómetro
+Third last counter of the address	Drittletzter Zähler der Adresse	Troisième compteur de l'adresse à partir de la fin	Tercer contador de la dirección desde el final
 This computer has no ID in the project	Dieser Computer hat keine ID im Projekt	Cet ordinateur n'a pas d'identifiant dans le projet	Este equipo no tiene ID en el proyecto
 This computer is registered in the client table of neither side	Dieser Computer ist in der Clienttabelle keiner der beiden Seiten eingetragen	Cet ordinateur n'est inscrit dans la table des clients d'aucun des deux côtés	Este equipo no está registrado en la tabla de clientes de ninguno de los dos lados
 This computer keeps no record of its working copies	Dieser Computer führt keinen Datensatz seiner Arbeitskopien	Cet ordinateur ne tient aucun registre de ses copies de travail	Este equipo no guarda ningún registro de sus copias de trabajo
@@ -4121,6 +4147,7 @@ Unknown override level: {}	Unbekannte Ebene für Werte: {}	Niveau de valeur inco
 Unknown page aspect: {}	Unbekannter Seitenaspekt: {}	Aspect de page inconnu : {}	Aspecto de página desconocido: {}
 Unknown paper format {}	Unbekanntes Papierformat {}	Format de papier inconnu {}	Formato de papel desconocido {}
 Unknown picture type {}, use {}	Unbekannter Bildtyp {}, möglich sind {}	Type d'image inconnu {}, utiliser {}	Tipo de imagen desconocido {}, use {}
+Unknown placeholder {} in the format	Unbekannter Platzhalter {} im Format	Caractère de substitution {} inconnu dans le format	Marcador {} desconocido en el formato
 Unknown placeholder {} in the text of a wire, use {}	Unbekannter Platzhalter {} im Text einer Leitung, möglich sind {}	Paramètre inconnu {} dans le texte d'un fil, utilisez {}	Marcador desconocido {} en el texto de un hilo, use {}
 Unknown property {} in the format	Unbekannte Eigenschaft {} im Format	Propriété inconnue {} dans le format	Propiedad desconocida {} en el formato
 Unknown replacement table {} in the format	Unbekannte Ersetzungstabelle {} im Format	Table de remplacement {} inconnue dans le format	Tabla de sustitución {} desconocida en el formato
@@ -4140,6 +4167,8 @@ Unlock page {}	Seite {} entsperren	Déverrouiller la page {}	Desbloquear la pág
 Unsupported PDF filter {}	Nicht unterstützter PDF-Filter {}	Filtre PDF non pris en charge {}	Filtro PDF no compatible {}
 Unterminated symbol record	Unvollständiger Symboldatensatz	Enregistrement de symbole inachevé	Registro de símbolo sin terminar
 Unused connection points	Nicht belegte Anschlusspunkte	Points de connexion non utilisés	Puntos de conexión no utilizados
+Up to every sensor or actuator	Bis zu jedem Sensor oder Aktor	Jusqu'à chaque capteur ou actionneur	Hasta cada sensor o actuador
+Up to the first sensor or actuator	Bis zum ersten Sensor oder Aktor	Jusqu'au premier capteur ou actionneur	Hasta el primer sensor o actuador
 Upper limit of the setting range	Obergrenze des Einstellbereichs	Limite supérieure de la plage de réglage	Límite superior del rango de ajuste
 Upper-case letters (3.A)	Großbuchstaben (3.A)	Lettres majuscules (3.A)	Letras mayúsculas (3.A)
 Upstream	Vorgeschaltet	Amont	Aguas arriba
@@ -4744,6 +4773,7 @@ yellow	gelb	jaune	amarillo
 {} is short-circuited	{} ist kurzgeschlossen	{} est court-circuité	{} está cortocircuitado
 {} is short-circuited through {}	{} ist über {} kurzgeschlossen	{} est court-circuité par {}	{} está cortocircuitado a través de {}
 {} is still to be numbered	{} ist noch zu nummerieren	{} est encore à numéroter	{} aún está por numerar
+{} is taken	{} ist vergeben	{} est déjà pris	{} ya está ocupado
 {} is the archive of a project folder and is only read: import it as a project folder to change the project	{} ist das Archiv eines Projektordners und wird nur gelesen: zum Ändern des Projekts als Projektordner importieren	{} est l'archive d'un dossier de projet et n'est que lue : importez-la comme dossier de projet pour modifier le projet	{} es el archivo comprimido de una carpeta de proyecto y solo se lee: impórtelo como carpeta de proyecto para cambiar el proyecto
 {} is the name of a built-in address scheme	{} ist der Name eines eingebauten Adressschemas	{} est le nom d'un schéma d'adressage intégré	{} es el nombre de un esquema de direcciones integrado
 {} is there already: choose another name	{} gibt es bereits: Wählen Sie einen anderen Namen	{} existe déjà : choisissez un autre nom	{} ya existe: elija otro nombre
