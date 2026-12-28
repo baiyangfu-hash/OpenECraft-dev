@@ -1628,6 +1628,14 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
         }
     }
 
+    for (q, anchor, r) in if xrefs { pin_references(prj, idx, page_i, def, s) } else { Vec::new() } {
+        d.text(q, &r.text, 2.0, anchor, VAnchor::Middle, Ink::CrossRef);
+        if let Some(page) = r.page {
+            d.link_symbol(r.sym_id);
+            link_text(d, q, &r.text, 2.0, anchor, page);
+        }
+    }
+
     let placed = crate::props::layout::layout(prj, page_i, s, Some(def));
     for (pp, pl) in s.props.iter().zip(&placed) {
         match pl {
@@ -1676,13 +1684,36 @@ pub fn hides_tag(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) 
 /// (same row, at most 20 mm apart): the tag is shown once, at the first of the row, or
 /// it would run into the terminal and pin numbers.
 pub fn continues_strip(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> bool {
-    def.func.is_feedthrough()
-        && s.tag_offset.is_none()
-        && s.rot.is_multiple_of(2)
-        && prj.pages[page_i].symbols.iter().any(|o| {
-            let dx = s.pos.x - o.pos.x;
-            o.id != s.id && o.tag == s.tag && (o.pos.y - s.pos.y).abs() < 0.1 && dx > 0.0 && dx <= 20.0 && o.rot == s.rot && prj.symbol(&o.sym).is_some_and(|d| o.func(&d).is_feedthrough())
-        })
+    before_in_strip(prj, page_i, def, s).next().is_some()
+}
+
+/// The terminals or plug pins [`continues_strip`] looks for.
+fn before_in_strip<'a>(prj: &'a Project, page_i: usize, def: &SymbolDef, s: &'a SymbolInst) -> impl Iterator<Item = &'a SymbolInst> {
+    let continues = def.func.is_feedthrough() && s.tag_offset.is_none() && s.rot.is_multiple_of(2);
+    prj.pages[page_i].symbols.iter().filter(move |o| {
+        let dx = s.pos.x - o.pos.x;
+        continues && o.id != s.id && o.tag == s.tag && (o.pos.y - s.pos.y).abs() < 0.1 && dx > 0.0 && dx <= 20.0 && o.rot == s.rot && prj.symbol(&o.sym).is_some_and(|d| o.func(&d).is_feedthrough())
+    })
+}
+
+/// The cross references of a plug pin whose symbol has no tag block, with the place of each: in lines under the tag the
+/// symbol writes, over it where a turned symbol has it above its conductor.
+fn pin_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<(P, Anchor, references::Reference)> {
+    let refs = references::at_pin(prj, idx, page_i, def, s, || before_in_strip(prj, page_i, def, s).max_by(|a, b| a.pos.x.total_cmp(&b.pos.x)));
+    if refs.is_empty() {
+        return Vec::new();
+    }
+    const LINE: f32 = 2.0 * 1.35;
+    let tag = def.prims.iter().find_map(|prim| match prim.plain() {
+        Prim::Field { kind: FieldKind::Tag, pos, anchor, .. } => Some((s.pos + pos.transform(s.rot, s.mirror), rotated_anchor(*anchor, s, *pos, &|| def.bounds))),
+        _ => None,
+    });
+    let (from, anchor) = tag.unwrap_or_else(|| {
+        let (x, top, anchor) = tag_block_origin(def, s, &vec![2.0; refs.len()], TagSide::order(s)[0]);
+        (p(x, top - LINE / 2.0), anchor)
+    });
+    let line = if !s.rot.is_multiple_of(2) && from.y < s.pos.y && tag.is_some() { -LINE } else { LINE };
+    refs.into_iter().enumerate().map(|(i, r)| (from + p(0.0, line * (i + 1) as f32), anchor, r)).collect()
 }
 
 /// Side of its symbol a tag block is placed on automatically.

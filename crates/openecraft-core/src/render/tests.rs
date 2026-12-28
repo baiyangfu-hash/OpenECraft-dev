@@ -3173,6 +3173,46 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
 }
 
+/// The pins of a plug show their mating pins under the tag, the tag of the counterpart once in a row; uncoupled they
+/// are drawn as before.
+#[test]
+fn the_mating_pins_of_a_counterpart_are_drawn_under_the_tag() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(crate::model::Page::new(id, "2", "", crate::model::PageKind::Schematic));
+    // Pins 1 and 2 in a row, 3 on its own, 4 turned with its tag above the conductor.
+    for (i, x, rot) in [(1u64, 60.0, 0), (2, 72.0, 0), (3, 140.0, 0), (4, 220.0, 1)] {
+        prj.pages[0].symbols.push(SymbolInst { id: 10 + i, sym: "plug_m".into(), tag: "-A1-X1".into(), label: i.to_string(), pos: p(x, 100.0), rot, ..Default::default() });
+        prj.pages[1].symbols.push(SymbolInst { id: 20 + i, sym: "plug_f".into(), tag: "-X5".into(), label: i.to_string(), pos: p(x, 100.0), ..Default::default() });
+    }
+    prj.next_id = 100;
+    let drawn = |prj: &Project| {
+        let mut d = Rec::default();
+        let an = Analysis::build(prj);
+        draw_page(&mut d, prj, &an.index, &an, 0, &Opts::default());
+        d
+    };
+    let before = drawn(&prj);
+    crate::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
+    let after = drawn(&prj);
+    let coupled = prj.clone();
+    let place = |x: f32| crate::properties::position_from(&coupled, 1, p(x, 100.0), 0);
+    let added: Vec<_> = after.texts.iter().filter(|t| !before.texts.contains(t)).cloned().collect();
+    assert_eq!(added.iter().map(|t| t.1.clone()).collect::<Vec<_>>(), [format!("-X5 {}", place(60.0)), place(72.0), format!("-X5 {}", place(140.0)), format!("-X5 {}", place(220.0))]);
+    assert_eq!((after.texts.len() - before.texts.len(), &after.link_symbols[..], after.page_links.iter().all(|l| l.2 == 1)), (4, &[21, 22, 23, 24][..], true));
+    let tags: Vec<P> = after.texts.iter().filter(|t| t.1 == "-A1-X1").map(|t| t.0).collect();
+    assert!((added[0].0 - tags[0] - p(0.0, 2.7)).len() < 0.01, "under the tag: {tags:?} {added:?}");
+    assert!((added[3].0.y < tags[2].y) == (tags[2].y < 100.0), "away from the conductor: {tags:?} {added:?}");
+    // The reference as a field of its own replaces it, and the switch hides it.
+    let s = &mut prj.pages[0].symbols[2];
+    s.props.push(PlacedProp { key: references::PROPERTY.into(), offset: p(10.0, 10.0), ..Default::default() });
+    let moved = drawn(&prj);
+    assert_eq!(moved.texts.iter().filter(|t| t.1 == format!("-X5 {}", place(140.0))).map(|t| t.0).collect::<Vec<_>>(), [p(150.0, 110.0)]);
+    prj.pages[0].symbols[0].values.insert(references::DISPLAY_PROPERTY.into(), "Never".into());
+    let hidden = drawn(&prj);
+    assert!(!hidden.link_symbols.contains(&21) && hidden.texts.iter().any(|t| t.1 == format!("-X5 {}", place(72.0))), "the next pin of the row names the counterpart");
+}
+
 #[test]
 fn a_device_box_with_corners_is_drawn_along_its_outline_with_its_tag_inside() {
     let mut prj = Project::default();
