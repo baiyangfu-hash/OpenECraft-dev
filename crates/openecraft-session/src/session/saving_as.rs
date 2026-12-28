@@ -45,6 +45,9 @@ const LEAVING: Duration = Duration::from_secs(5);
 /// how many of them another program changed and were kept.
 pub type WriteFile = Box<dyn FnOnce(&Path, &Project, &mut Option<Tracked>) -> Result<usize, String> + Send>;
 
+/// What the job of a Save as does.
+type Work = Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send>;
+
 /// What a Save as writes.
 enum Kind {
     /// A folder without a project.
@@ -254,7 +257,7 @@ impl Session {
         let (manifest, project) = (place.manifest.clone(), committed.clone());
         let (fs, own_fs) = (self.place_files(), self.place_fs().is_some());
         let mut writer = self.writer.lend();
-        let work: Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send> = match &mut place.kind {
+        let work: Work = match &mut place.kind {
             Kind::New(folder) => {
                 let folder = folder.clone();
                 Box::new(move |_| (write_new(&folder, &manifest, &project).map(|_| ()), Written::default()))

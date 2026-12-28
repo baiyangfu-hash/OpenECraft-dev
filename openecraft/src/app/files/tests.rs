@@ -1420,6 +1420,8 @@ fn a_project_in_a_file_is_saved_beside_the_window() {
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         let path = file.display().to_string();
         rename_page(&mut app, "Copied");
+        // Otherwise the folder of before is written first, and the file has the next edit too.
+        app.session.fold_now();
         assert!(app.write_beside(&path));
         rename_page(&mut app, "Meanwhile");
         let told = app.messages.len();

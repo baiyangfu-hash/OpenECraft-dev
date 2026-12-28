@@ -866,7 +866,7 @@ fn positions_are_named_as_given_and_items_stay_on_the_page() {
     let err = run(&mut s, "add_wire", json!({ "page": "1", "points": [[10, 10], [900, 10]] })).unwrap_err();
     assert!(err.contains("900 / 10 mm"), "{err}");
     let err = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 1e308, "y": 100 })).unwrap_err();
-    assert!(err.contains("1e308") && !err.contains("inf"), "{err}");
+    assert!(err.contains("x: 1e+308 is too large"), "{err}");
     let coil = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 100 })).unwrap();
     let ids = json!([coil["id"]]);
     let before = s.project().unwrap().clone();
@@ -2262,7 +2262,7 @@ fn shape_commands_refuse_invalid_input_without_a_change() {
         ("add_shape", add(json!({ "points": [] })), "Two points needed"),
         ("add_shape", add(json!({ "points": [[20, 40]] })), "Two points needed"),
         ("add_shape", add(json!({ "points": [[20, 40], [21, 41]] })), "no size"),
-        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "outside the page"),
+        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "too large"),
         ("add_shape", add(json!({ "points": [[20, 40], [500, 80]] })), "outside the page"),
         ("add_shape", add(json!({ "kind": "polyline", "points": [[20, 40], [20, 40]] })), "at least two points"),
         ("add_shape", add(json!({ "kind": "polygon", "points": [[20, 40], [40, 40]] })), "at least three points"),
@@ -3477,6 +3477,16 @@ fn a_macro_with_parameters_is_defined_and_inserted() {
     }
     assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Quad"})).unwrap_err().contains("Quad"));
     assert_eq!(*s.project().unwrap(), before);
+    // The project keeps the macro once; a dry run tells what a newer one changes and leaves the project alone.
+    assert_eq!(before.component_classes.iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["Socket"]);
+    let newer = m.replace("SO-3U", "SO-3V");
+    let dry = run(&mut s, "update_macro", json!({"macro": newer, "dry_run": true})).unwrap();
+    assert_eq!((dry["updated"].clone(), dry["differences"][0]["path"].clone()), (json!(2), json!("combinations[1].part")), "{dry}");
+    assert_eq!(*s.project().unwrap(), before);
+    let done = run(&mut s, "update_macro", json!({"macro": newer})).unwrap();
+    assert_eq!(done["differences"], dry["differences"]);
+    assert_eq!(s.project().unwrap().component_classes[0].combinations[1].part, "SO-3V");
+    assert_eq!(run(&mut s, "update_macro", json!({"macro": newer, "dry_run": true})).unwrap()["differences"], json!([]));
 }
 
 #[test]
