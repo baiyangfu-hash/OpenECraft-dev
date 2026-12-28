@@ -54,6 +54,7 @@ mod insert_center_ui;
 mod layout_panes;
 mod navigator;
 mod maintenance_ui;
+mod collected_files_ui;
 mod repair_ui;
 mod numbering_ui;
 mod properties_panel;
@@ -116,6 +117,7 @@ use openecraft_panes::app::{report_designer_ui, working_sections_ui};
 mod symbol_editor;
 mod update_ui;
 mod vault_ui;
+mod waiting;
 mod whats_new;
 
 pub struct App {
@@ -258,6 +260,9 @@ pub struct App {
     shutdown: Option<crate::shutdown::Shutdown>,
     /// Page (id) whose deletion waits for the confirmation, with its items counted when the command ran.
     confirm_delete_page: Option<(u64, usize)>,
+    /// A file read into a table, waiting for the answer whether the cells working sections keep are left out: the project
+    /// and its table, the file and what is told.
+    import_kept: Option<((u32, openecraft_core::tables::TableKind), Vec<u8>, String)>,
     /// The window Project maintenance, when open.
     maintenance: Option<maintenance_ui::Maintenance>,
     /// Project folders that did not open and their repair, planned, asked about or made, one after the other.
@@ -293,6 +298,8 @@ pub struct App {
     deferred: Vec<Deferred>,
     /// Exports and imports running on another thread.
     jobs: Vec<crate::jobs::Job<files::Done>>,
+    /// Commands that wait for the analysis ([`App::when_analysed`]).
+    waiting: Vec<waiting::Waiting>,
     /// A project folder being read beside the window (its files or its open cache).
     reading: Option<files::Reading>,
     /// The folder of the last session whose read again a close stopped, and whether the
@@ -761,6 +768,7 @@ impl App {
             closed,
             shutdown: None,
             confirm_delete_page: None,
+            import_kept: None,
             maintenance: None,
             repairs: Vec::new(),
             pick_folder: None,
@@ -777,6 +785,7 @@ impl App {
             ribbon_window: false,
             deferred: Vec::new(),
             jobs: Vec::new(),
+            waiting: Vec::new(),
             reading: None,
             stopped_reopen: None,
             frame_stats: crate::frame_stats::FrameStats::default(),
@@ -1545,6 +1554,7 @@ impl App {
 
     /// Drops what the views hold of the project shown, before another state of it comes in its place.
     fn leave_project_state(&mut self) {
+        self.drop_waiting();
         self.rename_cable = None;
         self.replace_symbol = None;
         self.forms_ui.forget_typed(self.current);
@@ -1576,6 +1586,7 @@ impl App {
     /// `read_only`: another tab of the browser edits the folder; it is shown, never written, and
     /// takes no edit on opening.
     fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, read_only: bool, prj: Project, file_name: Option<String>) {
+        self.drop_waiting();
         self.rename_cable = None;
         self.replace_symbol = None;
         self.bulk_replace = Default::default();
@@ -2296,6 +2307,7 @@ impl eframe::App for App {
         }
         self.follow_focused_window(&ctx);
         self.follow_front_window(&ctx);
+        openecraft_ui::links::offer(&ctx, self.current);
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
         self.take_opens(&ctx, dropped);
         self.poll_browser_projects(&ctx);
@@ -2304,6 +2316,7 @@ impl eframe::App for App {
         // question about unsaved changes was asked before the read. Jobs and agents wait.
         if self.reading.is_none() {
             self.poll_jobs(&ctx);
+            self.run_waiting(&ctx, windows_were_busy);
         }
         self.poll_reading(&ctx);
         if self.reading.is_none() {
@@ -2400,6 +2413,7 @@ impl eframe::App for App {
         self.cross_select_frame();
         self.session.index = idx;
         self.windows(&ctx);
+        self.open_collected_links(&ctx);
         self.probe_repaint(&ctx);
 
         let can_commit = self.commit_frame(&ctx);

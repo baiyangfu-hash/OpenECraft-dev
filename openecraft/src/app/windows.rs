@@ -65,6 +65,14 @@ impl App {
         if let Some((name, csv)) = out.csv {
             self.export(ctx, name, ("CSV", "csv"), csv);
         }
+        if let Some((kind, section, excel)) = out.later {
+            let key = format!("{} {} {section}", if excel { "xlsx" } else { "csv" }, kind.as_str());
+            self.when_analysed(ctx, key, tables_to_export(kind, &section), move |app, ctx| {
+                let mut out = ReportsOut::default();
+                export_report(&mut app.session, &app.plugins, kind, &section, excel, &mut out);
+                app.reports_asked(ctx, out);
+            });
+        }
         if let Some(kind) = out.add_page {
             self.add_page(PageKind::Report(kind));
         }
@@ -177,6 +185,7 @@ impl App {
         self.reconnect_window(ctx);
         self.server_project_window(ctx);
         self.delete_page_window(ctx);
+        self.import_kept_window(ctx);
         self.drawing_insert_ask(ctx);
         self.pick_folder_window(ctx);
         self.remove_layout_window(ctx);

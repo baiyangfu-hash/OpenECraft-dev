@@ -31,7 +31,7 @@ réenregistrée dans la bibliothèque (commande `list_macro_boxes`, outil
 `update_macro_boxes`). Le bouton à côté d'une boîte modifiée met à jour chaque placement
 de cette seule macro ; la commande `update_macro` (JSON de macro ou de bibliothèque,
 `name`) et `update_macro_boxes` avec `name` font de même en une étape d'annulation et
-répondent avec les pages modifiées (`pages`). Chaque placement conserve ses repères et
+répondent avec les pages modifiées (`pages`). Les boîtes qu'une section de travail retient restent inchangées et sont comptées (`kept_by_working_sections`). Chaque placement conserve ses repères et
 les valeurs de ses espaces réservés.
 
 **Le volet Macros** (*Affichage › Panneaux › Données de base › Macros*) contient la
@@ -132,6 +132,14 @@ même façon ; la préplanification prend les valeurs par défaut. La commande `
 comme bibliothèque de macros ; une sélection enregistrée sur une telle macro garde ses
 paramètres. OpenECraft 0.1.7 et les versions antérieures les perdent en enregistrant la
 bibliothèque.
+
+Le projet garde chaque macro à paramètres qu'il utilise, comme élément du type
+`component_class` de sa bibliothèque : sur un ordinateur sans la bibliothèque de macros, la
+mise à jour des boîtes et leur enregistrement fonctionnent toujours, et `sync_library`
+en reprend une plus récente d'un autre projet. Quand la bibliothèque de macros a une autre
+version d'une telle macro, la boîte est signalée comme modifiée dans la bibliothèque ; le
+pointeur sur ce texte montre les différences, tout comme `update_macro` avec `dry_run`
+(`differences`), qui ne change rien. La mise à jour reprend la nouvelle version dans le projet.
 
 Une boîte de macro placée garde les valeurs données. Quand la macro change, la mise à jour
 donne à ses appareils l'article et les propriétés liées qui en découlent maintenant, aussi

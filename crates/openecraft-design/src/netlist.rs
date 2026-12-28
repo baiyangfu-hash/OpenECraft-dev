@@ -455,22 +455,32 @@ fn end_counts(prj: &Project, page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     let mut count: HashMap<(i64, i64), (P, usize)> = ends.clone();
     // Ends by their x and y key: a horizontal or vertical wire (the usual case) only
     // passes through ends in its own row or column (±1 key for the 0.01 mm tolerance
-    // of `on_segment_interior`), so only those are tested against it.
-    let mut by_x: HashMap<i64, Vec<(i64, i64)>> = HashMap::new();
-    let mut by_y: HashMap<i64, Vec<(i64, i64)>> = HashMap::new();
+    // of `on_segment_interior`) and between its own ends, so only those are tested against it.
+    // Each list is in the order of the other key.
+    let mut by_x: HashMap<i64, Vec<i64>> = HashMap::new();
+    let mut by_y: HashMap<i64, Vec<i64>> = HashMap::new();
     for k in ends.keys() {
-        by_x.entry(k.0).or_default().push(*k);
-        by_y.entry(k.1).or_default().push(*k);
+        by_x.entry(k.0).or_default().push(k.1);
+        by_y.entry(k.1).or_default().push(k.0);
     }
+    by_x.values_mut().chain(by_y.values_mut()).for_each(|line| line.sort_unstable());
     let all: Vec<(i64, i64)> = ends.keys().copied().collect();
     let pins_only = device_points(prj, page);
-    let near =|by: &HashMap<i64, Vec<(i64, i64)>>, c: i64| (c - 1..=c + 1).flat_map(|c| by.get(&c).into_iter().flatten().copied()).collect::<Vec<_>>();
+    let near = |by: &HashMap<i64, Vec<i64>>, c: i64, from: i64, to: i64| {
+        let (from, to) = (from.min(to) - 2, from.max(to) + 2);
+        let mut out = Vec::new();
+        for c in c - 1..=c + 1 {
+            let line = by.get(&c).map_or(&[][..], Vec::as_slice);
+            out.extend(line[line.partition_point(|o| *o < from)..].iter().take_while(|o| **o <= to).map(|o| (c, *o)));
+        }
+        out
+    };
     for w in &page.wires {
         let (a, b) = (w.a.key(), w.b.key());
         let candidates = if a.0 == b.0 {
-            near(&by_x, a.0)
+            near(&by_x, a.0, a.1, b.1)
         } else if a.1 == b.1 {
-            near(&by_y, a.1)
+            near(&by_y, a.1, a.0, b.0).into_iter().map(|(y, x)| (x, y)).collect()
         } else {
             all.clone()
         };
@@ -1078,9 +1088,13 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
     let net_props = std::cell::OnceCell::new();
     let net_type = std::cell::OnceCell::new();
     let net_number = std::cell::OnceCell::new();
+    let ways = if traced.is_none() && sourced.is_none() && net_core.is_some() { clear_ways(prj, net, &net_wires, &pairs) } else { None };
     let own = match sourced {
         Some((_, own)) => Some(own),
-        None if traced.is_none() => pair_cables(prj, net, &net_wires, &pairs),
+        None if traced.is_none() => pair_cables(prj, net, &net_wires, &pairs).or_else(|| {
+            let cored = |w: &(usize, u64)| net_wires.iter().copied().find(|x| x.id == w.1 && !x.cable.is_empty());
+            Some(ways.as_ref()?.iter().map(|way| way.iter().find_map(cored)).collect())
+        }),
         None => None,
     };
     // Numbered per wire: the number of the wire between the pair as drawn.
@@ -1154,7 +1168,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             core,
             harness,
             joint,
-            wires: route.map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
+            wires: route.or_else(|| ways.as_ref().map(|w| &w[i])).map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
             route_traced: traced.is_some(),
         });
     }
@@ -1257,6 +1271,47 @@ fn pair_cables<'a>(prj: &Project, net: &Net, wires: &[&'a crate::model::Wire], p
         })
         .collect();
     own.iter().any(Option::is_some).then_some(own)
+}
+
+/// The wires of each pair where every pair of the net is joined by a way of its own: from
+/// connection point to connection point without a branch, all on one page. `None` where a
+/// way is not clear or two pairs share a wire: their connections share the wires of the net.
+fn clear_ways(prj: &Project, net: &Net, wires: &[&crate::model::Wire], pairs: &[[PinRef; 2]]) -> Option<Vec<Vec<(usize, u64)>>> {
+    let page = net.wires.first()?.0;
+    if pairs.len() < 2 || net.wires.iter().any(|w| w.0 != page) || net.pins.iter().any(|p| p.page != page) {
+        return None;
+    }
+    let points: Vec<P> = net.pins.iter().map(|p| p.world(prj)).collect::<Option<_>>()?;
+    let inside = |q: P| wires.iter().any(|w| w.contact_inside(q));
+    if points.iter().any(|&q| inside(q)) || wires.iter().any(|w| inside(w.a) || inside(w.b)) {
+        return None;
+    }
+    let mut used: HashSet<u64> = HashSet::new();
+    let mut out = Vec::with_capacity(pairs.len());
+    for pair in pairs {
+        let (from, to) = (pair[0].world(prj)?, pair[1].world(prj)?);
+        let way = wires.iter().filter(|w| w.a.same(from) || w.b.same(from)).find_map(|first| {
+            let (mut at, mut last, mut way) = (from, *first, Vec::new());
+            loop {
+                way.push((page, last.id));
+                at = if last.a.same(at) { last.b } else { last.a };
+                if at.same(to) {
+                    return Some(way);
+                }
+                let mut next = wires.iter().filter(|w| w.id != last.id && (w.a.same(at) || w.b.same(at)));
+                let one = next.next()?;
+                if next.next().is_some() || points.iter().any(|q| q.same(at)) || way.len() > wires.len() {
+                    return None;
+                }
+                last = *one;
+            }
+        })?;
+        if !way.iter().all(|w| used.insert(w.1)) {
+            return None;
+        }
+        out.push(way);
+    }
+    Some(out)
 }
 
 /// The net runs over a page with *Cable of each connection at its connection points*
