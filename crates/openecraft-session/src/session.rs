@@ -305,6 +305,8 @@ pub struct Session {
     /// The files of a split project as they were when it was opened or last saved:
     /// a save writes what differs from them and leaves what another program changed.
     pub tracked: Option<Tracked>,
+    /// The project file (`.oec`) as it was read or last saved: a save does not write over what another program changed.
+    pub seen_file: Option<openecraft_core::seen_file::SeenFile>,
     /// A working copy of a project folder or split project: what the computer's record
     /// keys it by, and whether its client number was registered when it was opened, so
     /// that the first write of the folder holds the client file
@@ -357,6 +359,8 @@ pub struct Session {
     journal_unopened: Option<std::io::Error>,
     /// The error of the journal that lasts was told ([`Session::take_journal_error`]).
     journal_told: bool,
+    /// It was told while the files took the changes: told again once they wait ([`Session::folds_wait`]).
+    journal_told_kept: bool,
     /// The number of the last entry of the history's log handed to the journal.
     journaled: u64,
     /// The segments of the journal of other sessions replayed on opening the folder: they go
@@ -387,6 +391,8 @@ pub struct Session {
     /// The host of the folder for the other programs on this computer that open it
     /// ([`local`]): their requests are answered by [`Session::serve_clients`].
     host: Option<openecraft_core::store::local::Host>,
+    /// What the guests of the host are still to hear, told beside the window.
+    to_guests: telling::Telling,
     /// Requests of other programs waiting for the end of an edit.
     requests: Vec<openecraft_core::store::local::Incoming>,
     /// The steps of this session a host on a share journaled lately (number of the line, of the
@@ -423,10 +429,20 @@ pub struct Session {
     save_due: bool,
     /// What came of the last one ([`Session::take_saved`]).
     saved_beside: Option<bool>,
-    /// A Save as another project folder was asked for and has yet to start ([`Session::save_as_beside`]).
+    /// Why it was not made ([`Session::take_save_refused`]).
+    save_refused: Option<String>,
+    /// How often it was started again.
+    save_tries: u32,
+    /// A Save as was asked for and has yet to start ([`Session::save_as_beside`]).
     save_as_due: Option<saving_as::Due>,
     /// What came of the last one ([`Session::take_saved_as`]).
     saved_as: Option<Result<String, String>>,
+    /// [`Session::saved_as_kept`].
+    saved_as_kept: usize,
+    /// [`Session::take_saved_note`].
+    saved_note: Option<String>,
+    /// [`Session::take_file_changed`].
+    file_changed: bool,
     naming: Option<saving_as::Naming>,
     /// How long a manifest another program holds is tried; none: as long as usual.
     save_as_patience: Option<std::time::Duration>,
@@ -818,6 +834,9 @@ fn replay_journal(fs: &Fs, file_name: Option<&str>, prj: &mut Project) -> Option
     prj.normalize();
     let base = prj.clone();
     let replayed = pending.replay(prj, foreign);
+    if !replayed.report.other.is_empty() {
+        log::warn!("the operation journal of {} creates objects under ids the files have for others or elsewhere: {:?}", dir.display(), replayed.report.other);
+    }
     Some((replayed.report.changed().then_some(base), replayed))
 }
 
@@ -871,6 +890,7 @@ impl Session {
             saved,
             file_name,
             tracked,
+            seen_file: None,
             working,
             copies,
             stored: None,
@@ -885,6 +905,7 @@ impl Session {
             journal: None,
             journal_unopened: None,
             journal_told: false,
+            journal_told_kept: false,
             journaled: 0,
             replayed: Vec::new(),
             folded_line: 0,
@@ -898,6 +919,7 @@ impl Session {
             fold_times: FoldTimes::default(),
             fold_retry: None,
             host: None,
+            to_guests: telling::Telling::default(),
             requests: Vec::new(),
             own_lines: std::collections::VecDeque::new(),
             guest: None,
@@ -916,8 +938,13 @@ impl Session {
             folding: None,
             save_due: false,
             saved_beside: None,
+            save_refused: None,
+            save_tries: 0,
             save_as_due: None,
             saved_as: None,
+            saved_as_kept: 0,
+            saved_note: None,
+            file_changed: false,
             naming: None,
             save_as_patience: None,
             serving: false,
@@ -1018,6 +1045,7 @@ impl Session {
         self.fs = fs;
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::is_split_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = read.or_else(|| track(file_name.as_deref()));
+        self.seen_file = None;
         self.working = work(&mut prj, file_name.as_deref(), self.fs.as_ref());
         // A write: the new project has a generation of its own, and the views that kept a copy drop it.
         self.prj = Prj::new(prj, self.prj.writes + 1);
@@ -1197,18 +1225,6 @@ impl Session {
         }
     }
 
-    /// Takes over the files another program changed in the folder (`names`) from
-    /// the project read again, into the project and its undo and redo steps: undo
-    /// must not take back the changes of others. The result counts as saved.
-    pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
-        let after = |p: &Project| openecraft_core::storage::take_over(p, from, names);
-        // The files do not tell who changed them.
-        self.rebase_over(&after, &after, Some(&|_| Some((openecraft_core::engine::UNKNOWN, Default::default()))));
-        self.tracked = Some(tracked);
-        self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
-        self.mark_saved();
-    }
-
     /// Changes the project by `f` as a change the user did not make (the server of a shared project refused
     /// edits, or gave the id counter): into the project and its undo and redo steps (`History::rebase`,
     /// logged as one `Op::Rebase`), the route the server's newer states take. It is no undo step of its
@@ -1328,6 +1344,12 @@ impl Session {
         self.lost || self.fold_retry.is_some()
     }
 
+    /// The file system of the folder lost a change (the worker of the browser): nothing is written there any more, and
+    /// nothing is tried again.
+    pub fn folder_lost(&self) -> bool {
+        self.lost
+    }
+
     /// The project folder of `manifest` on the file system of the project file. One of its own has
     /// no daily backup, which nobody could reach there, and no open cache until the times of its
     /// files are checked in browsers (plan 3.30).
@@ -1384,7 +1406,7 @@ impl Session {
         self.confirmed.clear();
         self.discarded = false;
         // A save beside the window was of the folder before.
-        (self.save_due, self.saved_beside) = (false, None);
+        (self.save_due, self.saved_beside, self.save_refused) = (false, None, None);
         self.own_lines.clear();
         self.replay_taken_over();
         self.unconfirmed = None;
@@ -1750,7 +1772,12 @@ impl Session {
     /// journal does not have (a project restored with unsaved changes, a client number registered).
     /// Never while the session follows a host, which folds.
     fn unfolded(&self) -> bool {
-        self.stored.is_some() && !self.files_held() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && (self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some())
+        self.stored.is_some() && !self.files_held() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && self.files_lack()
+    }
+
+    /// The files of the folder lack something of the project, or the journal does.
+    fn files_lack(&self) -> bool {
+        self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some()
     }
 
     /// The history state the folder holds (or the file of the last Save), confirmed by its file system or not yet.
@@ -2034,10 +2061,36 @@ impl Session {
         }
     }
 
-    /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage.
+    /// Changes wait to be written to the files of the folder, and no fold is due: the newest file format waits for the user's
+    /// answer, or a job or a merge of git holds the files.
+    pub fn folds_wait(&self) -> bool {
+        self.files_wait() && self.files_lack()
+    }
+
+    /// [`Session::folds_wait`], also without a change that waits.
+    fn files_wait(&self) -> bool {
+        self.stored.is_some() && self.guest.is_none() && !self.lost && (self.raise.held || self.files_held())
+    }
+
+    /// The journal cannot be written, and whether the files take the changes is not known yet: a fold is due or being
+    /// written, or the files wait and lack nothing so far. What it means for the user depends on that.
+    pub fn journal_in_doubt(&self) -> bool {
+        !self.journal_told && self.journal_error().is_some() && !self.folder_failed() && (self.folding.is_some() || self.unfolded() || (self.files_wait() && !self.files_lack()))
+    }
+
+    /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage, and not while it is
+    /// [in doubt](Session::journal_in_doubt); once more when the files, which took the changes, [wait](Session::folds_wait) now.
     pub fn take_journal_error(&mut self) -> Option<String> {
+        if self.journal_in_doubt() {
+            return None;
+        }
         let error = self.journal_error();
-        let told = std::mem::replace(&mut self.journal_told, error.is_some());
+        let waits = self.folds_wait();
+        let told = self.journal_told && !(waits && self.journal_told_kept);
+        if error.is_none() || !told {
+            self.journal_told_kept = error.is_some() && !waits && !self.folder_failed();
+        }
+        self.journal_told = error.is_some();
         error.filter(|_| !told)
     }
 
@@ -2083,8 +2136,9 @@ impl Session {
     /// A fold failed with `error`: the next try waits longer every time.
     fn retry_fold(&mut self, error: String) {
         let (at, failed) = self.fold_retry.unwrap_or((0, 0));
-        // Shown once per transaction, not at every try.
-        if at == 0 {
+        // Shown once per transaction, not at every try; once per outage where the journal takes nothing either: every
+        // edit would tell the same again.
+        if at == 0 && (failed == 0 || self.journal_error().is_none()) {
             self.save_error = Some(error);
         }
         let wait = FOLD_RETRY_MS.saturating_mul(1 << failed.min(5)).min(FOLD_RETRY_MAX_MS);
@@ -2620,12 +2674,12 @@ impl Session {
         self.history.set_known(named.is_some());
         let changed = match self.history.try_track_ops(&self.prj, ops, command) {
             Ok(changed) => changed,
-            // The ops do not fit the committed project or bring a value that is not a number (named in the message): an edit
+            // The ops do not fit the committed project or bring a number that is not finite (named in the message): an edit
             // kept without a step would be lost by the next undo and never saved, so it is taken back.
             Err(e) => {
                 self.drop_open();
                 return Err(match e {
-                    openecraft_core::engine::EngineError::NoNumber(message) => message,
+                    openecraft_core::engine::EngineError::NotFinite(message) => message,
                     _ => openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string(),
                 });
             }
@@ -2781,6 +2835,27 @@ impl Session {
         self.views.evaluated()
     }
 
+    /// Lets the drawing of `page` be read again if it could not be, in the project, its history and the copy of the folder.
+    fn retry_drawing(&mut self, page: u64) {
+        if !self.prj.retry_graphics(page) {
+            return;
+        }
+        self.history.retry_graphics(page);
+        if let Some(stored) = &mut self.stored {
+            Arc::make_mut(stored).retry_graphics(page);
+        }
+        if let Some(folding) = &mut self.folding {
+            folding.retry_graphics(page);
+        }
+    }
+
+    /// Before a save: the drawings that could not be read are tried again, as the folder may be back.
+    pub fn retry_drawings(&mut self) {
+        for page in self.prj.pages.iter().map(|pg| pg.id).collect::<Vec<_>>() {
+            self.retry_drawing(page);
+        }
+    }
+
     /// Keeps the drawings of the pages shown last loaded and drops those of the others that
     /// are on disk and unchanged (plan 3.27, section 6: the 32 most recent), in the project, its
     /// history and the copy of the folder (`stored`, which shares the pages' cells). A page shown
@@ -2790,14 +2865,8 @@ impl Session {
         openecraft_core::model::page_graphics::load_requested();
         let Some(id) = self.prj.pages.get(self.page).map(|pg| pg.id) else { return };
         let Some(drawings) = self.drawings.clone() else { return };
-        if self.shown_pages.last() != Some(id) && self.prj.retry_graphics(id) {
-            self.history.retry_graphics(id);
-            if let Some(stored) = &mut self.stored {
-                Arc::make_mut(stored).retry_graphics(id);
-            }
-            if let Some(folding) = &mut self.folding {
-                folding.retry_graphics(id);
-            }
+        if self.shown_pages.last() != Some(id) {
+            self.retry_drawing(id);
         }
         let mut dropped = false;
         for page in self.shown_also.iter().copied().chain([id]) {
@@ -4281,6 +4350,7 @@ fn first_schematic(prj: &Project) -> usize {
 
 mod folding;
 mod saving_as;
+mod telling;
 mod local;
 
 /// The author the revision lines of library items name: the identity the user set
@@ -4327,6 +4397,7 @@ pub mod branches;
 mod library_files;
 mod switching;
 pub use library_files::{LibraryFiles, LIBRARY_FILES};
+pub use saving_as::{Known, LastLook, WriteFile};
 
 #[cfg(any(test, feature = "test-support"))]
 mod test_support;

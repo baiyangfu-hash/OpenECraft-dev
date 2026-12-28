@@ -261,8 +261,35 @@ fn macro_tree_is_cached_until_the_library_or_the_search_changes() {
     lib.macros[0].category = "Pumps".into();
     let renamed = cache.macros(&lib, &center);
     assert_eq!(renamed.children[0].title, "Pumps");
+    lib.macros[0].value_sets.push(openecraft_core::macros::ValueSet { name: "Small".into(), ..Default::default() });
+    assert_eq!(entries(&cache.macros(&lib, &center)).len(), 2);
+    lib.macros[0].value_sets[0].name = "Large".into();
+    assert!(entries(&cache.macros(&lib, &center)).contains(&Entry::Preset("Fan".into(), "Large".into())));
     center.query = "nothing".into();
     assert_eq!(cache.macros(&lib, &center).count, 0);
+}
+
+#[test]
+fn the_presets_of_a_macro_are_listed_below_it() {
+    use openecraft_core::macros::{Macro, MacroLibrary, ValueSet};
+    let m = |name: &str, category: &str, presets: &[&str]| {
+        let value_sets = presets.iter().map(|p| ValueSet { name: p.to_string(), ..Default::default() }).collect();
+        Macro { name: name.into(), category: category.into(), value_sets, ..Default::default() }
+    };
+    let lib = MacroLibrary { macros: vec![m("Socket", "Outlets", &["Triple", " ", "Double"]), m("Switch", "Outlets", &[]), m("Loose", "", &["Red"])] };
+    let find = |query: &str| {
+        let root = macro_tree(&lib, &InsertCenter { query: query.into(), ..Default::default() });
+        (root.count, entries(&root))
+    };
+    let (socket, switch) = (Entry::Macro("Socket".into()), Entry::Macro("Switch".into()));
+    let preset = |name: &str| Entry::Preset("Socket".into(), name.into());
+    let root = macro_tree(&lib, &InsertCenter::default());
+    assert_eq!((root.count, entries(&root.children[0])), (3, vec![socket.clone(), preset("Triple"), preset("Double"), switch]), "presets are not counted");
+    assert_eq!(root.items.iter().map(|(_, e)| e.clone()).collect::<Vec<_>>(), [Entry::Macro("Loose".into()), Entry::Preset("Loose".into(), "Red".into())]);
+    // Found by its preset the macro is there with that one, found by itself with all.
+    assert_eq!(find("double"), (1, vec![socket.clone(), preset("Double")]));
+    assert_eq!(find("socket triple"), (1, vec![socket.clone(), preset("Triple")]));
+    assert_eq!(find("socket"), (1, vec![socket, preset("Triple"), preset("Double")]));
 }
 
 #[test]
@@ -349,7 +376,7 @@ fn card_variants_form_one_loose_entry_or_one_catalog_device() {
 
 #[test]
 fn keys_round_trip() {
-    for e in [Entry::Symbol("coil".into()), Entry::Macro("Motor star-delta".into()), Entry::Part("3RT2016:1BB41".into())] {
+    for e in [Entry::Symbol("coil".into()), Entry::Macro("Motor star-delta".into()), Entry::Preset("Pump: 2".into(), "1.5 kW: DOL".into()), Entry::Part("3RT2016:1BB41".into())] {
         assert_eq!(Entry::from_key(&e.key()), Some(e));
     }
     assert_eq!(Entry::from_key("symbol:"), None);
@@ -474,11 +501,11 @@ fn builtin_tree_has_the_paths_of_the_insert_center() {
     let center = InsertCenter::default();
     let heater = Entry::Symbol("heater".into());
     let all = symbol_tree(&Project::default(), &no_parts(), &center);
-    let builtin = builtin_symbol_tree(&center, &[]);
+    let builtin = builtin_symbol_tree(&center, &[], &Default::default());
     assert_eq!(path_of(&builtin, &heater), path_of(&all, &heater));
     assert!(path_of(&builtin, &heater).is_some_and(|p| p.iter().any(|s| s == "1.180.10")));
     let center = InsertCenter { query: "heating".into(), ..Default::default() };
-    let found: Vec<Entry> = builtin_symbol_tree(&center, &[]).iter().flat_map(entries).collect();
+    let found: Vec<Entry> = builtin_symbol_tree(&center, &[], &Default::default()).iter().flat_map(entries).collect();
     assert!(found.contains(&heater) && found.iter().all(|e| matches!(e, Entry::Symbol(_))));
 }
 
@@ -489,11 +516,11 @@ fn the_copy_of_a_built_in_symbol_is_listed_beside_it() {
     copy.name = "Heater 1 kW".into();
     let key = copy.key.clone();
     prj.symbols.push(copy);
-    let tree = builtin_symbol_tree(&InsertCenter::default(), &prj.symbols);
+    let tree = builtin_symbol_tree(&InsertCenter::default(), &prj.symbols, &Default::default());
     let heater = Entry::Symbol("heater".into());
     assert_eq!(path_of(&tree, &Entry::Symbol(key.clone())), path_of(&tree, &heater));
     let center = InsertCenter { query: "1 kW".into(), ..Default::default() };
-    let found: Vec<Entry> = builtin_symbol_tree(&center, &prj.symbols).iter().flat_map(entries).collect();
+    let found: Vec<Entry> = builtin_symbol_tree(&center, &prj.symbols, &Default::default()).iter().flat_map(entries).collect();
     assert!(found.contains(&Entry::Symbol(key)));
 }
 
@@ -507,4 +534,25 @@ fn a_project_symbol_shows_its_item_number_and_is_found_by_it() {
     let search = |query: &str| valve(&symbol_tree(&prj, &no_parts(), &InsertCenter { query: query.into(), ..Default::default() }));
     assert!(search("2.10.10").is_some(), "found by the start of its number");
     assert!(search("2.20.10").is_none());
+}
+
+#[test]
+fn a_retired_symbol_is_not_offered_also_by_its_exact_name() {
+    let mut prj = user_project();
+    let mut copy = openecraft_core::symlib::from_def(openecraft_core::symbols::builtin("heater").unwrap(), &prj.symbols);
+    copy.name = "Heater 1 kW".into();
+    prj.symbols.push(copy);
+    let mut cache = CatalogCache::default();
+    let mut shown = |prj: &Project, query: &str| -> Vec<Entry> { cache.get(prj, &no_parts(), &InsertCenter { query: query.into(), ..Default::default() }).iter().flat_map(entries).collect() };
+    let keys: Vec<Entry> = prj.symbols.iter().map(|u| Entry::Symbol(u.key.clone())).collect();
+    assert!(keys.iter().all(|k| shown(&prj, "").contains(k)));
+    for u in prj.symbols.iter_mut() {
+        u.retired = true;
+    }
+    for query in ["", "Valve block", "Heater 1 kW"] {
+        assert!(!shown(&prj, query).iter().any(|e| keys.contains(e)), "{query}");
+    }
+    assert!(shown(&prj, "").contains(&Entry::Symbol("heater".into())), "the built-in symbol stays");
+    prj.symbols[0].retired = false;
+    assert!(shown(&prj, "Valve block").contains(&keys[0]), "offered again");
 }

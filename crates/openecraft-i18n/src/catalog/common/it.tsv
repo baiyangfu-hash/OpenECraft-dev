@@ -4,6 +4,7 @@
 (no structure)	(nessuna struttura)
 (none)	(nessuno)
 (optional)	(facoltativo)
+(several)	(diversi)
 --json needs a JSON object	--json richiede un oggetto JSON
 3D	3D
 3D model	Modello 3D
@@ -153,6 +154,7 @@ Cores	Anime
 Corner	Angolo
 Cost of running closer than the segregation distance	Costo di un passaggio più vicino della distanza di separazione
 Count	Numero
+Counterpart	Controparte
 Cover sheet	Pagina di copertina
 Created by	Creato da
 Cross reference text	Testo del riferimento incrociato
@@ -176,6 +178,7 @@ Date	Data
 Daylight factor	Fattore di luce diurna
 Default	Predefinito
 Default value	Valore predefinito
+Definition	Definizione
 Degree of protection	Grado di protezione
 Delete	Elimina
 Density	Densità
@@ -183,7 +186,7 @@ Deny	Nega
 Depth	Profondità
 Descending	Decrescente
 Description	Descrizione
-Description (page macros: default the page description)	Descrizione (macro di pagina: predefinita la descrizione della pagina)
+Description (for a whole page: default the page description)	Descrizione (per una pagina intera: predefinita la descrizione della pagina)
 Designation	Designazione
 Device	Dispositivo
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Dispositivo (generatore fotovoltaico) a cui appartengono i moduli; i suoi articoli li contano allora nella distinta base
@@ -221,6 +224,7 @@ Drive	Azionamento
 Drives	Azionamenti
 EMC clearance	Distanza EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal e altri nomi sono marchi dei rispettivi proprietari. OpenECraft è un progetto indipendente.
+ERP number	Numero ERP
 Earth electrode resistance RA (Ω)	Resistenza del dispersore RA (Ω)
 Edit	Modifica
 Editor	Editor
@@ -344,7 +348,7 @@ Invalid item number: {}	Numero di elemento non valido: {}
 Invalid segment name: {}	Nome del segmento non valido: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Non è affiliato, approvato o sponsorizzato dai proprietari di questi nomi.
 Italic	Corsivo
-Item ids (default: the whole page as a page macro)	ID elementi (predefinito: l'intera pagina come macro di pagina)
+Item ids (default: the whole page)	ID elementi (predefinito: l'intera pagina)
 Items	Elementi
 Its MPP tracker (input), from 1	Il suo inseguitore MPP (ingresso), da 1
 Job	Commessa
@@ -408,6 +412,7 @@ Machine	Macchina
 Macro	Macro
 Macro name	Nome macro
 Macro of the library (default: its only macro)	Macro della libreria (predefinito: la sua unica macro)
+Macros	Macro
 Main	Princ.
 Main earthing busbar (device) it is connected to; empty: none	Collettore principale di terra (apparecchio) a cui è collegato; vuoto: nessuno
 Main earthing terminal	Collettore principale di terra
@@ -537,6 +542,7 @@ Not a valid rule set file: {}	Non è un file di set di regole valido: {}
 Not applicable	Non applicabile
 Not in the schematic	Non nello schema
 Not passed	Non superato
+Not placed	Non posizionato
 Not rated	Non valutato
 Not signed	Non firmato
 Not tested	Non verificato
@@ -574,6 +580,7 @@ Overview	Panoramica
 Own item of the visual inspection	Voce propria dell'esame a vista
 PCT loop	Loop PCT
 PCT loop overview	Panoramica loop PCT
+PDM number	Numero PDM
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -595,6 +602,7 @@ Page templates	Modelli di pagina
 Page to put it under	Pagina sotto cui posizionarlo
 Page type	Tipo di pagina
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	La pagina {} è generata e non può essere modificata
 Page {} of {}	Pagina {} di {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagine
@@ -623,8 +631,8 @@ Picture	Immagine
 Pieces	Pezzi
 Pin	Pin
 Pin layout: {}	Disposizione dei pin: {}
-Pin side	Lato maschio
 Place	Posto
+Placed	Posizionato
 Placement	Posizionamento
 Placement scheme	Schema di posizionamento
 Plate on stand-offs	Piastra su distanziali
@@ -760,7 +768,6 @@ Roof	Tetto
 Room	Locale
 Room (location, e.g. +ROOM1); without: every room	Locale (ubicazione, ad es. +ROOM1); senza: ogni locale
 Rooms	Locali
-Rotation	Rotazione
 Round	Rotondo
 Route	Instrada
 Routing	Instradamento
@@ -828,7 +835,6 @@ Site plan	Planimetria
 Size	Dimensione
 Slot	Asola
 Smallest illuminance	Illuminamento minimo
-Socket side	Lato femmina
 Solenoid not linked	Bobina non collegata
 Sort by	Ordina per
 Source	Fonte
@@ -1013,18 +1019,20 @@ Wires	Conduttori
 Wiring	Cablatura
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Vi si svolge un lavoro pericoloso al buio: l'area mantiene un decimo del suo illuminamento, almeno 15 lx, in funzionamento di emergenza
 Working plane	Piano di lavoro
-X position in mm (window macros)	Posizione X in mm (macro finestra)
-Y position in mm, downwards (window macros)	Posizione Y in mm, verso il basso (macro finestra)
+X position in mm (not for a whole page)	Posizione X in mm (non per una pagina intera)
+Y position in mm, downwards (not for a whole page)	Posizione Y in mm, verso il basso (non per una pagina intera)
 Yes	Sì
 Yes / no	Sì / no
 Zs max (Ω)	Zs max (Ω)
 access denied	accesso negato
 approved	approvato
 bonded	collegato
+female	femmina
 file or folder not found	file o cartella non trovati
 git {} failed: {}	git {} non riuscito: {}
 landscape	orizzontale
 left	verso sinistra
+male	maschio
 missing	mancante
 mm	mm
 none	nessuno
@@ -1065,11 +1073,10 @@ yes	sì
 {} on page {}	{} nella pagina {}
 {} parts	{} articoli
 {} projects	{} progetti
-{} symbols	{} simboli
 {} users	{} utenti
-{} wires	{} conduttori
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, insieme al conduttore verso {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} non poggia sul pavimento, scegli un articolo a pavimento
+{}: {} is too large	{}: {} è troppo grande
 ➕ Add accessory	➕ Aggiungi accessorio

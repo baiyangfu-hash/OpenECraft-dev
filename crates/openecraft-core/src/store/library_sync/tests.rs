@@ -579,6 +579,17 @@ fn the_diff_lists_changed_added_and_removed_fields_by_their_paths() {
 }
 
 #[test]
+fn a_changed_drawing_of_a_macro_is_one_field_of_its_diff() {
+    let m: Macro = serde_json::from_value(json!({"name": "M", "clip": {"texts": [{"id": 1, "text": "a"}]}, "parameters": [{"name": "power"}], "variants": [{"name": "B"}]})).unwrap();
+    assert!(macro_diff(&m, &m).is_empty());
+    let mut n = m.clone();
+    n.clip.texts[0].text = "b".into();
+    n.description = "Newer".into();
+    let paths: Vec<String> = macro_diff(&m, &n).into_iter().map(|f| f.path).collect();
+    assert_eq!(paths, ["clip", "description"]);
+}
+
+#[test]
 fn a_newer_item_of_the_master_is_offered_with_its_diff_and_a_new_one_with_every_field() {
     let (p, prj) = pair("diff");
     let c_dir = p.copy.parent().unwrap().to_path_buf();
@@ -600,6 +611,29 @@ fn a_newer_item_of_the_master_is_offered_with_its_diff_and_a_new_one_with_every_
     assert!(fields.iter().any(|f| f.path == "key" && f.after == Some(json!("user:y"))) && fields.iter().all(|f| f.before.is_none()), "{fields:?}");
     // The plan and its diff change nothing.
     assert_eq!(load(&p.fs, &p.original), prj);
+}
+
+#[test]
+fn a_macro_with_parameters_opens_from_its_folder_and_a_new_and_a_newer_one_are_taken() {
+    let (p, prj) = pair("macros");
+    let class = |text: &str| -> Macro { serde_json::from_value(json!({"name": "Socket", "description": text, "parameters": [{"name": "outlets"}]})).unwrap() };
+    let with = |prj: &Project, text: &str| {
+        let mut prj = prj.clone();
+        crate::macros::keep(&mut prj, &class(text));
+        prj
+    };
+    let (mut w, mut wc) = (writer(&p.rec, || 1_000), writer(&p.rec, || 2_000));
+    let first = with(&prj, "one");
+    commit(&p.fs, &p.copy, &prj, &first, &mut wc);
+    assert_eq!(load(&p.fs, &p.copy).component_classes, first.component_classes);
+    let (answer, taken) = sync_and_save(&p.fs, &p.original, &prj, &p.copy, &[], &mut w);
+    assert_eq!(row(&answer, "Socket").unwrap()["case"], "new", "{answer}");
+    assert_eq!(taken.component_classes, first.component_classes);
+    let copy = load(&p.fs, &p.copy);
+    commit(&p.fs, &p.copy, &copy, &with(&copy, "two"), &mut wc);
+    let (answer, taken) = sync_and_save(&p.fs, &p.original, &taken, &p.copy, &[], &mut w);
+    assert_eq!(row(&answer, "Socket").unwrap()["case"], "source_newer", "{answer}");
+    assert_eq!(taken.component_classes[0].description, "two");
 }
 
 #[test]
@@ -841,4 +875,49 @@ fn a_source_without_items_of_the_standard_is_named() {
     let (p, prj) = pair("standard-none");
     let e = sides(&*p.fs, &prj, p.original.parent(), p.copy.parent().unwrap(), "acme").unwrap_err();
     assert!(e.contains("acme"), "{e}");
+}
+
+/// A master of an older version holds the symbol of a DXF block by its older key (#2156).
+#[test]
+fn a_dxf_symbol_of_an_older_master_is_taken_by_its_key_of_today_once() {
+    let mut master = demo_project();
+    master.symbols.push(UserSymbol { key: "dxf_demo".into(), name: "DEMO".into(), ..Default::default() });
+    let memory = MemoryFs::new();
+    let fs: Fs = Arc::new(memory);
+    let (from, to) = (PathBuf::from("/m/m.oecproj"), PathBuf::from("/p/p.oecproj"));
+    ProjectFolderStore::create_in(&fs, &from, &master).unwrap();
+    ProjectFolderStore::create_in(&fs, &to, &demo_project()).unwrap();
+    let rec = Arc::new(Mutex::new(Computer::default()));
+    let mut w = writer(&rec, || 1_000);
+    let prj = load(&fs, &to);
+    let (_, next) = sync_and_save(&fs, &to, &prj, Path::new("/m"), &[], &mut w);
+    for prj in [next, load(&fs, &to)] {
+        let keys: Vec<&str> = prj.symbols.iter().filter(|u| u.name == "DEMO").map(|u| u.key.as_str()).collect();
+        assert_eq!(keys, ["user:dxf:demo"]);
+        assert_eq!(prj.library_id("symbol", "user:dxf:demo"), Project::derived_library_id("symbol", "dxf_demo"));
+        assert!(!prj.library_ids.get("symbol").is_some_and(|ids| ids.contains_key("dxf_demo")));
+        // Nothing to take again.
+        let again = sync(&*fs, &prj, to.parent(), Path::new("/m"), true, &[]).unwrap().answer;
+        assert_eq!(again["taken"], 0, "{again}");
+    }
+}
+
+#[test]
+fn a_symbol_retired_in_the_master_is_retired_in_the_project_that_places_it() {
+    let (p, prj) = pair("retired");
+    let c_dir = p.copy.parent().unwrap().to_path_buf();
+    let mut wo = writer(&p.rec, || 2_000);
+    let mut placed = prj.clone();
+    let id = placed.new_id();
+    placed.pages[0].symbols.push(crate::model::SymbolInst { id, sym: "user:x".into(), tag: "-A99".into(), ..Default::default() });
+    commit(&p.fs, &p.original, &prj, &placed, &mut wo);
+    let placed = load(&p.fs, &p.original);
+    let mut master = prj.clone();
+    master.symbols.iter_mut().find(|s| s.key == "user:x").unwrap().retired = true;
+    commit(&p.fs, &p.copy, &prj, &master, &mut writer(&p.rec, || 1_000));
+    let (_, taken) = sync_and_save(&p.fs, &p.original, &placed, &c_dir, &[], &mut wo);
+    assert_eq!(crate::symlib::retired_keys(&taken), ["user:x"].into());
+    assert_eq!(taken.pages, placed.pages, "what is placed stays");
+    let saved = load(&p.fs, &p.original);
+    assert!(saved.symbol("user:x").is_some() && crate::symlib::retired_keys(&saved).contains("user:x"));
 }
