@@ -71,7 +71,7 @@ entities, measured before it, a drag frame takes 223 s (258), and the page about
 pages. After that the drag on the 100,000 entities no longer compares all pairs of wires in every step, and drawing a page
 finds the wires and symbols near a symbol through a lookup of the page (`model/lookup.rs`): the median canvas part of a
 frame went from 167 s (a busy Windows desktop) to 1.0 s (a Linux server). Then PR 7 for large pages only: a move of a few
-items on a page of 5,000 objects or more is shown by a preview and written at the drop (`editor/preview.rs`): 14 to 17 ms on the
+items on a page of 5,000 objects or more is shown by a preview and written at the drop (`editor/preview.rs`): 14 to 18 ms on the
 Windows desktop. The first frame of the drag and the drop still take about a second there. Still open of the plan: the GL test in both contexts, the GPU time in `frame_stats`.
 
 ## Goal and done-when

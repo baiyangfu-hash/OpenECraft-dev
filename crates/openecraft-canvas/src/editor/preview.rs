@@ -17,6 +17,9 @@ const AROUND: f32 = 20.0;
 /// How far what moves goes on before the small page is made again, mm.
 const ROOM: f32 = 25.0;
 
+/// The wire numbers of a page, and the colours of its wires where they are drawn in them.
+type Looks = (Arc<NumbersDrawn>, Option<Arc<HashMap<u64, String>>>);
+
 pub(super) struct Preview {
     /// The part of the move that is on the page.
     pub written: P,
@@ -37,7 +40,7 @@ pub(super) struct Preview {
     made_for: P,
     moved_by: P,
     /// The wire numbers and colours of the whole page.
-    looks: Option<(Arc<NumbersDrawn>, Option<Arc<HashMap<u64, String>>>)>,
+    looks: Option<Looks>,
     /// What the small page drew before the move, and what is drawn now.
     before: Option<(Opts, ByOwner)>,
     shown: Option<(Opts, P, Arc<Shown>)>,
