@@ -5,7 +5,7 @@
 //! - Nothing is written into the folder from the start of the read until its result is in place (`Foreign::unread`): a read
 //!   makes the files known to the program, and a fold in between would take those of the other program for its own and
 //!   write over them.
-//! - The last fold wrote all files but those it kept: what was changed since is made again as a step after it.
+//! - A fold writes all files but those it keeps: what was changed since each fold is made again as a step after it.
 //! - A step made meanwhile is not in the result: a further job makes the changes again on the files read. After
 //!   [`REDONE`] of them the window does it, so that a user who does not pause is not kept from the files.
 //! - What waits for the files on the window's thread ([`Session::settle_foreign`]) takes the read under way.
@@ -53,8 +53,8 @@ pub(super) struct Reading {
 /// What a job needs of the session to make its changes again.
 struct Changes {
     base: Arc<Project>,
-    /// The project of the last fold, which the files not of others hold.
-    folded: Option<Arc<Project>>,
+    /// The projects of the folds since, the last one last: every file holds one of them, or that and what others changed.
+    folded: Vec<Arc<Project>>,
     now: Arc<Project>,
     seq: u64,
     rev: u64,
@@ -62,7 +62,7 @@ struct Changes {
 
 impl Changes {
     fn redo(&self, files: Files) -> Read {
-        let folded: Vec<&Project> = self.folded.as_ref().filter(|folded| !Arc::ptr_eq(folded, &self.base)).map(|folded| &**folded).into_iter().collect();
+        let folded: Vec<&Project> = self.folded.iter().map(|folded| &**folded).collect();
         let (project, report) = replay::redo_since(&files.project, &self.base, &folded, &self.now, self.seq);
         Read { files, project, report, rev: self.rev }
     }
@@ -87,9 +87,11 @@ impl Session {
     }
 
     fn changes_here(&self) -> Option<Changes> {
-        let base = self.foreign.as_ref()?.base.clone();
+        let foreign = self.foreign.as_ref()?;
+        let base = foreign.base.clone();
+        let folded = foreign.folded.iter().chain(&self.stored).filter(|folded| !Arc::ptr_eq(folded, &base)).cloned().collect();
         let seq = self.journal.as_ref().filter(|_| self.stored.is_some()).map_or(0, |j| j.seq());
-        Some(Changes { base, folded: self.stored.clone(), now: Arc::new(self.history.committed().clone()), seq, rev: self.history.rev })
+        Some(Changes { base, folded, now: Arc::new(self.history.committed().clone()), seq, rev: self.history.rev })
     }
 
     /// The files of others with the changes made here, read on this thread, or by the job that reads them already.

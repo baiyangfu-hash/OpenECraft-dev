@@ -613,6 +613,8 @@ fn ms(time: std::time::Duration) -> u64 {
 struct Foreign {
     /// The project of the last fold that kept none: what changed since is made again on the files.
     base: Arc<Project>,
+    /// The projects of the folds since, without the last one (`Session::stored`): a file may hold any of them.
+    folded: Vec<Arc<Project>>,
     files: usize,
     /// git changed the files ([`Session::take_merged`]), or they are being read ([`reading`]): nothing is folded into them
     /// before the project has them.
@@ -2025,7 +2027,7 @@ impl Session {
     /// Once a merge has ended, the files are to be read again, with the changes made here since on them.
     fn take_merged(&mut self) {
         if self.merging.is_some() && !self.files_held() {
-            self.foreign = self.merging.take().map(|merging| Foreign { base: merging.base, files: 0, unread: true });
+            self.foreign = self.merging.take().map(|merging| Foreign { base: merging.base, folded: Vec::new(), files: 0, unread: true });
         }
     }
 

@@ -525,7 +525,7 @@ impl Session {
     /// again and the changes made here since are made on it, as after a merge of git ([`Session::take_in_kept`]).
     fn keep_foreign(&mut self, written: Arc<Project>, wrote: &Written) {
         if wrote.foreign > 0 {
-            self.foreign = Some(Foreign { base: written, files: wrote.foreign, unread: true });
+            self.foreign = Some(Foreign { base: written, folded: Vec::new(), files: wrote.foreign, unread: true });
         }
     }
 
@@ -634,7 +634,7 @@ impl Session {
     fn read_again(&mut self, files: usize) {
         let (Some(base), Some(manifest)) = (self.stored.clone(), self.stored_at.clone()) else { return };
         if self.guest.is_none() {
-            self.foreign = Some(Foreign { base, files, unread: true });
+            self.foreign = Some(Foreign { base, folded: Vec::new(), files, unread: true });
             return;
         }
         let dir = manifest.parent().unwrap_or(Path::new(""));

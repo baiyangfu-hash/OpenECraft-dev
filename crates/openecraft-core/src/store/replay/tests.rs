@@ -440,6 +440,37 @@ fn what_a_fold_wrote_and_was_changed_since_is_no_conflict_with_the_files() {
     assert_eq!((next.pages[0].description.as_str(), report.conflicts.len()), ("Theirs", 0));
 }
 
+/// Every file holds the state of the last fold that wrote it.
+#[test]
+fn the_steps_of_two_folds_are_no_conflict_with_files_that_hold_either() {
+    let before = crate::sample::demo_project();
+    let id = before.clone().new_id();
+    let was = before.pages[1].description.clone();
+    let with = |text: &str| {
+        let mut prj = before.clone();
+        prj.pages[1].description = text.into();
+        prj.pages[1].texts.push(crate::model::TextItem { id, text: text.into(), ..Default::default() });
+        prj.fix_next_id();
+        prj
+    };
+    let (first, second) = (with("A"), with("B"));
+    for files in [&first, &second] {
+        for now in ["C", "A", was.as_str()] {
+            let mut files = files.clone();
+            files.pages[1].name = "Theirs".into();
+            let (next, report) = redo_since(&files, &before, &[&first, &second], &with(now), 0);
+            let text = next.pages[1].texts.iter().find(|t| t.id == id).map(|t| t.text.as_str());
+            assert_eq!((next.pages[1].description.as_str(), text, next.pages[1].name.as_str()), (now, Some(now), "Theirs"));
+            assert!(report.conflicts.is_empty(), "{now}: {:?}", report.conflicts);
+        }
+    }
+    // A value of the other program still is one.
+    let mut files = first.clone();
+    files.pages[1].description = "Theirs".into();
+    let (next, report) = redo_since(&files, &before, &[&first, &second], &with("C"), 0);
+    assert_eq!((next.pages[1].description.as_str(), report.conflicts.len()), ("Theirs", 1));
+}
+
 /// An external plugin counts the ids of its objects itself, so two programs may still give the same one.
 #[test]
 fn a_new_object_under_an_id_the_files_have_for_another_is_a_conflict() {

@@ -1548,7 +1548,7 @@ it runs at once on the calling thread; the command line and the servers do not u
   open (a value being typed, a drag) ends it the same way before the job starts: the files get what the window shows, and
   what the user goes on with is the next step.
 - **Files another program changed** in a project folder are read by a job (`session/reading.rs`), which also makes the changes
-  made here on them again (`replay::redo_since`), first those up to the last fold, which wrote all files but the ones it kept,
+  made here on them again (`replay::redo_since`), first those up to each fold since, which wrote all files but the ones it kept,
   then those since. Nothing is written into the folder until the result is in place, as the read makes
   the files known to the program: a fold in between would write over them. The window puts the result in place with no edit
   open. After steps made meanwhile a further job makes the changes again on the files read, three times at most, then the

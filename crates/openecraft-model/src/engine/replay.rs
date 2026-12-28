@@ -55,6 +55,18 @@ impl Conflict {
         (shown(now), shown(line))
     }
 
+    /// Whether `a` and `b` hold the same where the conflict is.
+    pub fn same_in(&self, a: &Project, b: &Project) -> bool {
+        let mut differ = Vec::new();
+        changed_paths(sides(a, &self.line).0.as_ref(), sides(b, &self.line).0.as_ref(), "", &mut differ);
+        let within = |path: &str, of: &str| path.strip_prefix(of).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
+        let mut paths = self.property.split(',').filter(|path| path.starts_with('/')).peekable();
+        if paths.peek().is_none() {
+            return differ.is_empty();
+        }
+        !paths.any(|path| differ.iter().any(|d| within(d, path) || within(path, d)))
+    }
+
     /// Whether the line's value can be put over `p` as it is now: there is an op for it, and `p`
     /// holds the value it was built over. An edit of another property of the object since does not count.
     pub fn fits(&self, p: &mut Project) -> bool {

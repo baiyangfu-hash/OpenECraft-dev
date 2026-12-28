@@ -29,6 +29,9 @@ use std::path::PathBuf;
 /// How often a Save is started again for files another program changed just before they were written.
 const SAVE_TRIES: u32 = 3;
 
+/// So many folds are remembered while files of another program cannot be read: of older ones only the changes together.
+const FOLDS_KEPT: usize = 32;
+
 /// What a fold writes and how, taken from the session as it starts.
 struct Fold {
     fs: Fs,
@@ -475,6 +478,20 @@ impl Session {
         }
     }
 
+    /// The files have the project of a fold, but for those of others. Gives the one before, which such a file may still hold.
+    fn store_folded(&mut self, committed: Arc<Project>) -> Option<Arc<Project>> {
+        let before = self.stored.replace(committed);
+        if let (Some(foreign), Some(before)) = (&mut self.foreign, &before) {
+            if !Arc::ptr_eq(&foreign.base, before) {
+                foreign.folded.push(before.clone());
+                if foreign.folded.len() > FOLDS_KEPT {
+                    foreign.folded.remove(0);
+                }
+            }
+        }
+        before
+    }
+
     fn take_outcome(&mut self) {
         let Some(outcome) = self.folding.as_ref().and_then(|f| f.job.take()) else { return };
         let Some(Folding { committed, rev, state, line, since, due, save, place, .. }) = self.folding.take() else { return };
@@ -514,7 +531,7 @@ impl Session {
                 // The next fold finishes this step first: its changes count from here, also when
                 // an undo takes these back meanwhile.
                 if journaled {
-                    self.stored = Some(committed);
+                    self.store_folded(committed);
                     (self.folded_rev, self.stored_checked, self.folded_line) = (Some(rev), true, line);
                 }
                 self.unfolded_since = since.or(self.unfolded_since);
@@ -527,14 +544,14 @@ impl Session {
         };
         self.store_writes += 1;
         let written_of = committed.clone();
-        let base = self.stored.replace(committed);
+        let base = self.store_folded(committed);
         (self.folded_rev, self.stored_checked) = (Some(rev), true);
         if let Some((_, registered)) = &mut self.working {
             *registered = false;
         }
         (self.fold_retry, self.fold_error) = (None, None);
         if saved.foreign > 0 || self.foreign.is_some() {
-            let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), files: 0, unread: false });
+            let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), folded: Vec::new(), files: 0, unread: false });
             self.foreign = Some(Foreign { files: kept.files.max(saved.foreign), ..kept });
             // Unsaved at any state until the files have the changes.
             (self.saved, self.unconfirmed) = (None, None);
@@ -556,7 +573,7 @@ impl Session {
         self.folded_line = line;
         if kept > 0 {
             // Files the fold had no change for: the save found them.
-            self.foreign = Some(Foreign { base: written_of, files: kept, unread: true });
+            self.foreign = Some(Foreign { base: written_of, folded: Vec::new(), files: kept, unread: true });
             (self.saved, self.unconfirmed) = (None, None);
             self.save_after_foreign(save);
             return;

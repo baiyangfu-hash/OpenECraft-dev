@@ -184,6 +184,40 @@ fn steps_since_the_fold_on_what_it_wrote_are_kept_without_a_conflict() {
     }
 }
 
+/// Another program changes a second file after a fold: that file holds the state of this fold, the others that of the next one.
+#[test]
+fn a_file_changed_by_others_between_two_folds_is_compared_with_the_fold_that_wrote_it() {
+    for taken_back in [false, true] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        rename_theirs(&gated, &s, 0);
+        let was = s.prj.pages[1].description.clone();
+        let describe = |s: &mut Session, page: usize, text: &str| {
+            s.edit(Origin::Editor, "describe_page", |p| p.pages[page].description = text.into());
+            s.commit(true);
+        };
+        describe(&mut s, 0, "Ours");
+        describe(&mut s, 2, "A");
+        describe(&mut s, 1, "A");
+        s.fold_beside();
+        s.wait_folded();
+        s.take_folded();
+        assert!(s.foreign.as_ref().is_some_and(|foreign| !foreign.unread) && on_disk(&gated).pages[1].description == "A");
+        rename_theirs(&gated, &s, 1);
+        if taken_back { s.undo() } else { describe(&mut s, 1, "B") }
+        describe(&mut s, 2, "B");
+        let writes = s.store_writes();
+        s.fold_now();
+        assert!(s.store_writes() > writes + 1 && s.foreign.is_none(), "once before the read, once after it");
+        let last = if taken_back { was.as_str() } else { "B" };
+        for prj in [&on_disk(&gated), &s.prj.project] {
+            assert_eq!((names(prj), prj.pages[0].description.as_str()), (["Theirs", "Theirs"], "Ours"));
+            assert_eq!((prj.pages[1].description.as_str(), prj.pages[2].description.as_str()), (last, "B"));
+        }
+        assert_eq!(s.replay_conflicts().len(), 0, "{taken_back}");
+    }
+}
+
 /// A read that ended with a panic may have made the files known: a fold would write over them.
 #[test]
 fn after_a_panic_of_the_read_nothing_is_folded_before_the_files_are_read() {
