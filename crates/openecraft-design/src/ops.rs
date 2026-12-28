@@ -1767,10 +1767,11 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
 #[allow(clippy::too_many_lines)]
 pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, tags: PasteTags) -> Pasted {
     let clip = &*with_main_functions(prj, clip);
-    // An older clip or macro holds the order of its strips and plugs by designation.
+    // An older clip or macro holds the order of its strips and plugs by designation, or the older keys of imported symbols.
     let upgraded;
-    let clip = if clip.has_legacy_order() {
+    let clip = if clip.has_legacy_order() || clip.has_old_dxf_keys() {
         let mut c = clip.clone();
+        c.repair_dxf_keys(prj);
         c.upgrade_terminal_order(prj);
         upgraded = c;
         &upgraded
