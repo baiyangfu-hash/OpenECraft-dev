@@ -57,6 +57,11 @@ extrémités ; d'un embout double, la liste nomme l'article au premier de ses de
 liaisons que l'implantation n'a pas pu router n'ont pas de longueur et n'y figurent pas :
 vérifiez d'abord les fils ouverts.
 
+**Textes sur les fils :** une machine qui imprime sur les fils reçoit un texte pour le début, la fin et le milieu de chaque
+fil (`text_from`, `text_to`, `text_middle` des listes pour Komax, Schleuniger et Rittal). `{wire}`, `{from}`, `{to}`,
+`{harness}`, `{color}` et `{section}` représentent les valeurs du fil : `{wire} {to}` imprime son numéro et sa destination.
+La liste a alors les colonnes `TextFrom`, `TextTo` et `TextMiddle` ; un profil d'exportation garde les textes d'une machine.
+
 **Seulement le nouveau :** le projet peut retenir quels fils la machine a reçus.
 *Enregistrer les nouveaux fils…* dans *Espace de montage › Usinage* enregistre les fils
 nouveaux ou modifiés depuis la dernière liste et les note (paramètre `scope=new` des quatre
