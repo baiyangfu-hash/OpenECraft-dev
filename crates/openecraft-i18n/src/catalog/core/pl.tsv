@@ -406,7 +406,6 @@ Contactor coil KM (GOST)	Cewka stycznika KM (GOST)
 Contactor main contacts KM (GB)	Styki główne stycznika KM (GB)
 Contactor main contacts KM (GOST)	Styki główne stycznika KM (GOST)
 Contactor main contacts MC (JIS)	Styki główne stycznika MC (JIS)
-Contacts	Styki
 Contacts of relays, contactors and timers	Styki przekaźników, styczników i przekaźników czasowych
 Contents	Zawartość
 Continued on the next page	Ciąg dalszy na następnej stronie
@@ -471,6 +470,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Przekrój {} przenosi {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Skrzyżowanie na stronie {} nie pasuje do swoich przewodów: potrzebuje przewodu we wszystkich czterech kierunkach i braku punktu przyłączenia w tym miejscu
 Cubic metre per hour	Metr sześcienny na godzinę
 Cubic metre per second	Metr sześcienny na sekundę
+Currency of the part prices	Waluta cen artykułów
 Current capacity (A)	Obciążalność prądowa (A)
 Current consumption	Pobór prądu
 Current of the mains and delta contactor	Prąd stycznika sieciowego i stycznika trójkąta
@@ -518,7 +518,6 @@ Default folder of libraries	Domyślny folder bibliotek
 Default folder of projects	Domyślny folder projektów
 Default folder of templates	Domyślny folder szablonów
 Default {} ({})	Domyślnie {} ({})
-Definition	Definicja
 Definition points on no line	Punkty definicji poza linią
 Definition points that contradict each other	Sprzeczne punkty definicji
 Degree	Stopień
@@ -820,7 +819,6 @@ Function of the page	Funkcja strony
 Function text shown	Wyświetlany tekst funkcji
 Function, installation site and location	Funkcja, miejsce instalacji i miejsce montażu
 Functional assignment	Przyporządkowanie funkcjonalne
-Functional assignment (==)	Przyporządkowanie funkcjonalne (==)
 Functional bonding	Połączenia wyrównawcze funkcjonalne
 Furniture is at least 10 mm wide, deep and high	Meble mają co najmniej 10 mm szerokości, głębokości i wysokości
 Furniture stands between the floor and the ceiling at {} mm	Meble stoją między podłogą a sufitem na wysokości {} mm
@@ -1017,7 +1015,6 @@ Installation devices	Aparatura instalacyjna
 Installation method	Sposób ułożenia
 Installation of {}	Instalacja {}
 Installation plan (IEC 60617-11)	Plan instalacji (IEC 60617-11)
-Installation site (++)	Miejsce instalacji (++)
 Installation site and location	Miejsce instalacji i miejsce montażu
 Installation site of the page	Miejsce instalacji strony
 Installation switch	Łącznik instalacyjny
@@ -1112,7 +1109,6 @@ Left door leaf	Lewe skrzydło drzwi
 Left door leaf (front view)	Lewe skrzydło drzwi (widok z przodu)
 Left side panel	Lewa ściana boczna
 Legend plate text	Tekst tabliczki opisowej
-Length (m)	Długość (m)
 Length (mm)	Długość (mm)
 Length known (not calculated)	Długość znana (nie obliczona)
 Letter codes of the device tags	Kody literowe oznaczeń urządzeń
@@ -1495,7 +1491,6 @@ Optocoupler	Transoptor
 Order numbers	Numery zamówieniowe
 Order status	Status zamówienia
 Ordered	Zamówione
-Other aspect (#)	Inny aspekt (#)
 Other bus device	Inne urządzenie magistrali
 Other module	Inny moduł
 Other properties	Inne właściwości
@@ -2506,6 +2501,7 @@ This format needs a page	Ten format wymaga strony
 This is subproject {} of {}	To jest podprojekt {} projektu {}
 This project is not a subproject	Ten projekt nie jest podprojektem
 Thread	Gwint
+Threads	Gwinty
 Through hole	Otwór przelotowy
 Through hole with nut	Otwór przelotowy z nakrętką
 Through-beam receiver, 3-wire	Odbiornik bariery jednodrożnej, 3-przewodowy
@@ -2692,6 +2688,7 @@ Wattmeter, recording	Watomierz rejestrujący
 Wavemeter	Falomierz
 Wearing part	Część zużywająca się
 Weld stud	Kołek do przyspawania
+Weld studs	Kołki do przyspawania
 Wetted material	Materiał w kontakcie z medium
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Co pokazuje łącze do miejsca na stronie: keep (powiększenie przeglądarki, domyślnie), page (cała strona) lub procent rozmiaru rysunku, np. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	To, co zabrudzenie pozostawia ze światła dziennego na szybie, jest powyżej 0 i co najwyżej 1

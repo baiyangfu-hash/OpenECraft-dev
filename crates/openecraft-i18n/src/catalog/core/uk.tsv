@@ -402,7 +402,6 @@ Contactor coil KM (GOST)	Котушка контактора KM (ГОСТ)
 Contactor main contacts KM (GB)	Головні контакти контактора KM (GB)
 Contactor main contacts KM (GOST)	Головні контакти контактора KM (ГОСТ)
 Contactor main contacts MC (JIS)	Головні контакти контактора MC (JIS)
-Contacts	Контакти
 Contacts of relays, contactors and timers	Контакти реле, контакторів і реле часу
 Contents	Вміст
 Continued on the next page	Продовження на наступній сторінці
@@ -464,6 +463,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Переріз {} вит
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Перехрестя на сторінці {} не відповідає своїм проводам: потрібен провід у всіх чотирьох напрямках і жодної точки підключення там
 Cubic metre per hour	Кубічний метр за годину
 Cubic metre per second	Кубічний метр за секунду
+Currency of the part prices	Валюта цін виробів
 Current capacity (A)	Допустимий струм (A)
 Current consumption	Споживаний струм
 Current of the mains and delta contactor	Струм мережевого контактора та контактора трикутника
@@ -510,7 +510,6 @@ Default folder of libraries	Тека бібліотек за замовчува�
 Default folder of projects	Тека проєктів за замовчуванням
 Default folder of templates	Тека шаблонів за замовчуванням
 Default {} ({})	Типово {} ({})
-Definition	Визначення
 Definition points on no line	Точки визначення поза лінією
 Definition points that contradict each other	Суперечливі точки визначення
 Degree	Градус
@@ -812,7 +811,6 @@ Function of the page	Функція сторінки
 Function text shown	Показаний текст функції
 Function, installation site and location	Функція, місце встановлення та розташування
 Functional assignment	Функціональна належність
-Functional assignment (==)	Функціональна належність (==)
 Functional bonding	Функціональне вирівнювання потенціалів
 Furniture is at least 10 mm wide, deep and high	Меблі мають ширину, глибину та висоту щонайменше 10 mm
 Furniture stands between the floor and the ceiling at {} mm	Меблі стоять між підлогою та стелею на висоті {} mm
@@ -1006,7 +1004,6 @@ Installation devices	Електроустановчі пристрої
 Installation method	Спосіб прокладання
 Installation of {}	Електроустановка {}
 Installation plan (IEC 60617-11)	План електроустановки (IEC 60617-11)
-Installation site (++)	Місце встановлення (++)
 Installation site and location	Місце встановлення та розташування
 Installation site of the page	Місце встановлення сторінки
 Installation switch	Електроустановчий вимикач
@@ -1100,7 +1097,6 @@ Left door leaf	Ліва стулка дверей
 Left door leaf (front view)	Ліва стулка дверей (фронтальний вигляд)
 Left side panel	Ліва бічна стінка
 Legend plate text	Текст таблички
-Length (m)	Довжина (м)
 Length (mm)	Довжина (мм)
 Length known (not calculated)	Довжина відома (не розрахована)
 Letter codes of the device tags	Літерні коди позначень пристроїв
@@ -1481,7 +1477,6 @@ Optocoupler	Оптрон
 Order numbers	Номери для замовлення
 Order status	Стан замовлення
 Ordered	Замовлено
-Other aspect (#)	Інший аспект (#)
 Other bus device	Інший абонент шини
 Other module	Інший модуль
 Other properties	Інші властивості
@@ -2484,6 +2479,7 @@ This computer keeps no record of its working copies	Цей комп'ютер н�
 This format needs a page	Цей формат потребує сторінки
 This is subproject {} of {}	Це підпроєкт {} проєкту {}
 This project is not a subproject	Цей проєкт не є підпроєктом
+Threads	Різьби
 Through hole	Наскрізний отвір
 Through hole with nut	Наскрізний отвір із гайкою
 Through-beam receiver, 3-wire	Однопроменевий датчик, приймач, 3-провідний
@@ -2670,6 +2666,7 @@ Wattmeter, recording	Ватметр, самописний
 Wavemeter	Хвилемір
 Wearing part	Швидкозношувана деталь
 Weld stud	Приварна шпилька
+Weld studs	Приварні шпильки
 Wetted material	Матеріал, що контактує із середовищем
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Що показує посилання на місце сторінки: keep (масштаб переглядача, типово), page (уся сторінка) або відсоток від розміру креслення, напр. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Те, що забруднення залишає від денного світла на склі, більше за 0 і не більше за 1

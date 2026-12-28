@@ -20,8 +20,10 @@ use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
 use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
+use openecraft_core::store::library_sync::macro_diff;
 use openecraft_core::{cabledef, conndef, device_kinds, graphics, macro_boxes, placement_ops, references, render, representation, routing, symbol_inputs};
-use openecraft_core::macros::{self, MacroKind, MacroLibrary};
+use openecraft_core::macro_class::MacroClassExt;
+use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -153,8 +155,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
+            optional("dry_run", Kind::Bool, tr_const!("Only list what the update would change")),
         ],
-        run: |c, a| c.edit(|p| update_macro(p, a)),
+        run: |c, a| if a.flag("dry_run") { update_macro(&mut c.project().clone(), a) } else { c.edit(|p| update_macro(p, a)) },
+    },
+    CtxSpec {
+        name: "set_macro_values",
+        help: tr_const!("Changes values of a placed macro with parameters in place: its symbols keep their device tags and wires. Lists what was added, removed and written over changes made by hand. Refused when a wire outside the macro would lose its connection point"),
+        params: &[
+            param("macro_box", Kind::Int, tr_const!("Macro box id from insert_macro or list_macro_boxes")),
+            param("values", Kind::Object, tr_const!("Values by the name of the parameter or placeholder, variant for the drawing; null takes a value back, the others stay")),
+        ],
+        run: |c, a| c.edit(|p| set_macro_values(p, a)),
     },
     CtxSpec {
         name: "make_macro",
@@ -840,6 +852,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("dx", Kind::Num, tr_const!("Distance in X (mm)")),
             param("dy", Kind::Num, tr_const!("Distance in Y (mm)")),
             optional("keep_connections", Kind::Bool, tr_const!("Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them")),
+            optional("keep_tags", Kind::Bool, tr_const!("Functions with an adopted tag keep it instead of adopting that of their new neighbour")),
         ],
         run: |c, a| on_its_page!(c, a, move_items),
     },
@@ -876,6 +889,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Lists the interruption points by name in their order, each with its page, its reference and the points it refers to; a name without a counterpart has one point"),
         params: &[optional("name", Kind::Str, tr_const!("Only the points of this name"))],
         run: |c, a| list_interruption_points(c.project(), a),
+    },
+    CtxSpec {
+        name: "name_interruption_points",
+        help: tr_const!("Gives interruption points on the pages a name, or the name and the data of another point (its function text and properties, not how it is drawn or sorted)"),
+        params: &[
+            param("ids", Kind::Ids, tr_const!("Ids of interruption points")),
+            optional("name", Kind::Str, tr_const!("The name")),
+            optional("like", Kind::Int, tr_const!("Id of the interruption point whose name and data they take, instead of a name")),
+        ],
+        run: |c, a| c.edit(|p| name_interruption_points(p, a)),
     },
     CtxSpec {
         name: "sort_interruption_points",
@@ -1584,6 +1607,10 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
     let tag = tag.as_deref();
     let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
+    if def.key == openecraft_core::symbols::POTENTIAL_POINT {
+        let wire = conndef::wire_at(&prj.pages[i], pos).map(|w| w.id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire at {} / {} mm", mm(pos.x.into()), mm(pos.y.into()))))?;
+        sym.label = openecraft_core::potentials::point_name(prj, &openecraft_core::netlist::Netlist::build(prj, false), wire);
+    }
     if let Some(tag) = tag.filter(|_| def.func.has_tag()) {
         if def.func == Func::Connection && sym.tag != tag {
             sym.pins = vec![openecraft_core::device_boxes::next_designation(prj, tag)];
@@ -1887,6 +1914,11 @@ fn input_text(value: &Value) -> Result<Option<String>, String> {
     }
 }
 
+/// The object `values`: numbers and booleans as text, null as none.
+fn given_values(a: &Args) -> Result<std::collections::BTreeMap<String, Option<String>>, String> {
+    a.value("values").and_then(Value::as_object).into_iter().flatten().map(|(name, value)| Ok((name.clone(), input_text(value)?))).collect()
+}
+
 fn set_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = placed_id(prj, a)?;
     let page = prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.id == id)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
@@ -1894,7 +1926,10 @@ fn set_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Err(crate::coded(crate::ErrorKind::Locked, tr_fmt!("Page {} is generated and cannot be edited", prj.pages[page].name)));
     }
     placement_ops::released(prj, [page])?;
-    let values = a.value("values").and_then(Value::as_object).into_iter().flatten().map(|(name, value)| Ok((name.clone(), input_text(value)?))).collect::<Result<_, String>>()?;
+    let values: std::collections::BTreeMap<String, Option<String>> = given_values(a)?;
+    if let Some((name, of)) = values.keys().find_map(|name| Some((name, macro_boxes::feeding(prj, page, id, name)?))) {
+        return Err(tr_fmt!("Input {} is given by the macro {}. Change the values of the macro", name, of));
+    }
     symbol_inputs::set_symbol_inputs(prj, page, id, &values)?;
     let s = prj.pages[page].symbols.iter().find(|s| s.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     Ok(symbol_json(prj, &prj.symbol_table(), s))
@@ -2072,7 +2107,8 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
         let after = page_index(prj, page)?;
         let variant = m.placed(prj, &values)?.variant;
         let at = macros::insert_page_as(prj, after, &m, &values, tags)?;
-        return Ok(json!({ "page": prj.pages[at].name, "variant": variant, "symbol_definitions": definitions }));
+        let macro_box = prj.pages[at].macro_boxes.first().map(|b| b.id);
+        return Ok(json!({ "page": prj.pages[at].name, "macro_box": macro_box, "variant": variant, "symbol_definitions": definitions }));
     }
     let page = editable(prj, page)?;
     let m = m.for_page(&prj.pages[page]);
@@ -2156,13 +2192,32 @@ fn set_macro_representation(prj: &Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "macro": m, "representations": m.representation_keys(), "replaced": replaced }))
 }
 
+fn set_macro_values(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = a.int("macro_box").and_then(|id| u64::try_from(id).ok()).unwrap_or_default();
+    let found = prj.pages.iter().position(|pg| pg.macro_boxes.iter().any(|b| b.id == id));
+    let page = found.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr("Unknown macro box").to_string()))?;
+    if !prj.pages[page].is_editable() {
+        return Err(crate::coded(crate::ErrorKind::Locked, tr_fmt!("Page {} is generated and cannot be edited", prj.pages[page].name)));
+    }
+    placement_ops::released(prj, [page])?;
+    let done = macro_boxes::set_values(prj, page, id, &given_values(a)?)?;
+    let b = prj.pages[page].macro_boxes.iter().find(|b| b.id == id).cloned().unwrap_or_default();
+    let overwritten: Vec<Value> = done.overwritten.iter().map(|o| json!({ "id": (o.item != 0).then_some(o.item), "device": o.device, "property": o.property, "value": o.value })).collect();
+    Ok(json!({
+        "macro_box": id, "macro": b.name, "variant": done.variant, "values": b.values, "ids": b.items,
+        "added": done.added, "removed": done.removed, "removed_devices": done.removed_devices, "overwritten": overwritten, "left": done.left,
+    }))
+}
+
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
-    let name = lib.pick(a.str("name"), "")?.name;
+    let m = lib.pick(a.str("name"), "")?;
+    let differences = macros::kept(prj, &m.name).map(|kept| macro_diff(kept, &m)).unwrap_or_default();
+    let name = m.name;
     let limits = openecraft_core::collab::held::read_only(prj);
     let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, Some(&name), &[&limits]);
     let done = macro_boxes::update_except(prj, &lib, Some(&name), &kept);
-    let mut told = json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
+    let mut told = json!({ "macro": name, "differences": differences, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
     if let Some((_, why)) = left {
         told["kept_because"] = why.into();
     }
@@ -2395,17 +2450,25 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     routing::orient(prj, i, id, rot.unwrap_or(s.rot), mirror);
     let symbols = if a.value("scale").is_some() { prj.symbol_table() } else { symbols };
     // The function moves to the device of the tag with what is set on it (issue #1132).
-    if let Some(tag) = tag {
-        placement_ops::retag(prj, id, &tag)?;
-        // Also one that is the adopted one: typed, it stays.
-        if let Some(s) = prj.pages[i].symbols.iter_mut().find(|s| s.id == id) {
-            s.adopted = false;
+    let retagged = match tag {
+        Some(tag) => {
+            let renamed = placement_ops::retag(prj, id, &tag)?;
+            // Also one that is the adopted one: typed, it stays.
+            if let Some(s) = prj.pages[i].symbols.iter_mut().find(|s| s.id == id) {
+                s.adopted = false;
+            }
+            renamed
         }
-    }
+        None => false,
+    };
     let sym = prj.pages[i].symbols.iter_mut().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     apply_symbol_params(sym, a)?;
     if !placement {
+        let label = sym.label.clone();
         apply_function_params(sym, a, terminal);
+        if !retagged {
+            openecraft_core::model::plugs::relabelled(prj, id, &label);
+        }
     } else if let Some(function) = function {
         let (page, at) = prj.pages.iter().enumerate().find_map(|(page, p)| p.symbols.iter().position(|x| x.id == function).map(|at| (page, at))).expect("the function is on a page");
         let terminal = symbols.get(&prj.pages[page].symbols[at].sym).is_some_and(|d| d.func == Func::Terminal);
@@ -3296,7 +3359,13 @@ fn move_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
         prj.pages[i] = before;
         return Err(tr("The items would leave the page").to_string());
     }
-    let adopted = openecraft_core::adoption::after_move(prj, i, &sel);
+    let adopted = match a.flag("keep_tags") {
+        true => {
+            openecraft_core::adoption::keep_tags(prj, i, &sel);
+            Vec::new()
+        }
+        false => openecraft_core::adoption::after_move(prj, i, &sel),
+    };
     let mut out = json!({ "moved": sel.len(), "dx": d.x, "dy": d.y });
     if !adopted.is_empty() {
         out["adopted"] = prj.pages[i].symbols.iter().filter(|s| adopted.contains(&s.id)).map(|s| json!({ "id": s.id, "tag": s.tag })).collect();
@@ -3399,6 +3468,25 @@ fn list_interruption_points(prj: &Project, a: &Args) -> Result<Value, String> {
         list.push(json!({ "name": name, "sorted": all.iter().filter_map(symbol).any(|s| !s.sort_key.is_empty()), "points": points }));
     }
     Ok(Value::Array(list))
+}
+
+fn name_interruption_points(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let ids: Vec<u64> = a.ids("ids").into_iter().collect();
+    if ids.is_empty() {
+        return Err(tr("Give the interruption points to name").to_string());
+    }
+    let mut locked: Vec<u64> = prj.pages.iter().filter(|p| p.locked && p.symbols.iter().any(|s| ids.contains(&s.id))).map(|p| p.id).collect();
+    locked.dedup();
+    if !locked.is_empty() {
+        return Err(openecraft_core::model::released::Refusal::of(prj, locked).refuse());
+    }
+    match (a.str("name").map(str::trim).filter(|n| !n.is_empty()), a.int("like")) {
+        (Some(name), None) => openecraft_core::references::name_points(prj, &ids, name)?,
+        (None, Some(like)) => openecraft_core::references::take_over_point(prj, &ids, like as u64)?,
+        _ => return Err(tr("Give a name or the point to take the data of, not both").to_string()),
+    }
+    let name = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| ids.contains(&s.id)).map_or(String::new(), |s| s.label.clone());
+    Ok(json!({ "name": name, "named": ids.len() }))
 }
 
 fn sort_interruption_points(prj: &mut Project, a: &Args) -> Result<Value, String> {

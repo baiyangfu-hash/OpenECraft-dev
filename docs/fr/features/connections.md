@@ -71,6 +71,25 @@ prise entre deux potentiels dont l'un indique ses contre-potentiels et dont aucu
 potentiel. Elle ne connaît que les potentiels qui atteignent le consommateur par leur nom, à travers les fusibles ou les contacts principaux : une bobine
 derrière un contact de commande n'est pas vérifiée, un potentiel sans contre-potentiels non plus. `set_potential` prend `frequency` et `counter_potentials`.
 
+Le type de conducteur, l'article, la longueur et le calque se définissent pour plusieurs points de définition de liaison à la fois dans leurs
+propriétés, et pour les liaisons choisies dans le volet Liaisons ; *(plusieurs)* figure là où ils diffèrent. Le volet montre le type de conducteur et
+l'article avec lesquels une liaison est réalisée, aussi ceux de sa classe, de son potentiel ou du projet.
+
+Un **point de définition de potentiel** (*Insertion › Point de définition de potentiel*, symbole `pot_def`) se trouve sur un fil et nomme le
+potentiel de son réseau, aussi là où aucun symbole de potentiel n'est à une extrémité. Un clic en place un avec le nom que le réseau a déjà, ou un nom
+libre (`P1`) ; un glissement sur plusieurs fils en place un sur chacun. La liaison entre les appareils reste une seule. Les propriétés du point,
+et de tout symbole de potentiel, définissent le potentiel : signal, type, tension, fréquence, contre-potentiels, couleur, section, type de
+conducteur, article et calque, pour tout le potentiel.
+
+**Extrémités du fil** dans les propriétés d'un fil et d'un point de définition de liaison choisissent, pour les deux extrémités de la liaison, la
+terminaison (nue, embout, cosse), la longueur de l'embout et la longueur de dénudage, comme l'implantation d'armoire ; la liste de câblage, les
+fichiers des machines à fils et la nomenclature les reprennent. Une longueur de dénudage fixée à la main, en millimètres entiers, reste jusqu'à
+*Réinitialiser* ou une autre terminaison. Commandes : `set_termination`, `set_ferrule_length`, `set_stripping_length`.
+
+La flèche à côté d'un champ de **section** propose les tailles au choix : les tailles métriques, AWG et kcmil habituelles, ou la liste du projet
+(*Sections du projet* dans le volet Potentiels, `set_cross_sections`). Toute autre taille peut toujours être saisie. L'info-bulle du champ montre la
+taille dans l'autre mesure : `14 AWG` fait environ 2.08 mm², 2.5 mm² environ `14 AWG`. `list_cross_sections` donne la liste avec les deux.
+
 ## Classes de liaison
 
 Les **classes de liaison** (*Liaisons › Classes de liaison*) donnent aux fils
@@ -162,6 +181,31 @@ section, ou dont le fil indique une couleur, seulement sur un conducteur qui l'i
 conducteur sans section ne répond pas à une liaison qui en demande une. Les liaisons qui conviennent
 restent ; *Réaffecter tous les conducteurs* les reprend dans l'ordre du dessin. Ce à quoi rien ne
 convient reste où il est et est nommé. Les conducteurs de réserve restent libres.
+
+**Collecter les liaisons** dans le même menu trouve les fils à côté d'un câble : les liaisons qui ne sont sur
+aucun câble, dans aucun faisceau et ne sont pas des ponts, et qui relient les deux mêmes appareils qu'une
+liaison dessinée du câble. Chacune reçoit un conducteur libre qui convient selon les règles ci-dessus ; les
+liaisons du câble restent sur leurs conducteurs. Une liaison à laquelle aucun conducteur libre ne convient reste
+un fil simple et est nommée. C'est une seule étape d'annulation, et *Aucune liaison* au conducteur en retire une.
+
+**Raccorder les conducteurs libres à des bornes de réserve** dans le même menu sert à un câble entre deux
+borniers dont tous les conducteurs ne sont pas dessinés. Chaque conducteur libre reçoit une nouvelle borne de
+réserve à la fin des deux borniers, numérotée à la suite du numéro le plus élevé, et est raccordé entre elles ;
+un conducteur de protection reçoit des bornes de terre. Une liaison du câble doit être dessinée d'un bornier à
+l'autre : elle indique quels borniers et quel côté des bornes. Les nouvelles bornes ne sont encore sur aucune
+page. Les borniers et le schéma de câbles les montrent, et une borne placée plus tard garde son conducteur. Un
+conducteur de blindage libre reste libre et est nommé, car il n'y a pas de borne de blindage. Supprimer une de
+ces bornes libère son conducteur. *Raccorder les conducteurs libres à des bornes libres* prend des bornes que
+les borniers ont déjà au lieu d'en créer : celles qui ne sont encore sur aucune page, sans conducteur ni pont,
+dans l'ordre du bornier, un conducteur de protection seulement sur une borne de terre. Les conducteurs sans borne
+libre sur les deux borniers sont nommés.
+
+Un câble prédéfini, avec un repère et des conducteurs mais sans liaison dessinée, se pose avec **Poser depuis le
+bornier** : choisissez le bornier d'où il vient, celui où il va, et si ses conducteurs reçoivent de nouvelles bornes de
+réserve ou des bornes libres. Il quitte le premier bornier en bas des bornes et arrive en haut sur l'autre. La vue
+d'ensemble des câbles nomme alors les deux borniers ; les conducteurs comptent comme réserve tant qu'ils ne sont pas
+dessinés, et le dimensionnement du câble est signalé comme non vérifié. Un câble dont les conducteurs relient déjà plusieurs paires de borniers met ses conducteurs libres sur la
+paire choisie ici.
 
 ## Définitions de liaison et de câble
 

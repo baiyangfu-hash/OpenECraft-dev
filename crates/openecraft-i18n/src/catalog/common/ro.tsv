@@ -146,6 +146,7 @@ Connector	Conector
 Contact image	Imaginea contactelor
 Contact voltage UB (V)	Tensiune de atingere UB (V)
 Contactor	Contactor
+Contacts	Contacte
 Contacts bounce when they close	Contactele vibrează la închidere
 Content	Conținut
 Control	Comandă
@@ -184,6 +185,7 @@ Date	Dată
 Daylight factor	Factor de lumină naturală
 Default	Implicit
 Default value	Valoare implicită
+Definition	Definiție
 Degree of protection	Grad de protecție
 Delete	Ștergere
 Density	Densitate
@@ -297,6 +299,7 @@ Function definitions	Definiții de funcție
 Function template	Șablon de funcție
 Function test	Probă de funcționare
 Function text	Text de funcție
+Functional assignment (==)	Alocare funcțională (==)
 Functional safety	Siguranță funcțională
 Functions	Funcții
 Fuse	Siguranță fuzibilă
@@ -343,6 +346,7 @@ Inspector	Verificator
 Install	Instalare
 Installation	Instalare
 Installation site	Amplasament
+Installation site (++)	Amplasament (++)
 Installer	Instalator
 Insulating floors and walls (kΩ)	Pardoseli și pereți izolanți (kΩ)
 Insulation	Izolație
@@ -389,6 +393,7 @@ Legal and privacy	Informații legale și confidențialitate
 Legal notice	Informații legale
 Legal notice of the operator, disclaimer and privacy notice	Informații legale ale operatorului, declinarea răspunderii și notificarea de confidențialitate
 Length	Lungime
+Length (m)	Lungime (m)
 Length counted for what runs along it, in mm (0: as drawn)	Lungime în mm socotită pentru tot ce trece pe ea (0: ca în desen)
 Letter-code class	Clasa codului de litere
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litere de la A la Z, alte coduri acceptate după | (QA|FC); gol: literele simbolurilor
@@ -428,6 +433,7 @@ Machine	Mașină
 Macro	Macro
 Macro name	Nume macro
 Macro of the library (default: its only macro)	Macro-ul bibliotecii (implicit: singurul ei macro)
+Macros	Macro-uri
 Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Bara principală de împământare (aparat) la care este conectată; gol: niciuna
 Main earthing terminal	Bornă principală de împământare
@@ -551,6 +557,7 @@ Nominal size	Diametru nominal
 None	Niciuna
 Not OK	Nu este OK
 Not a check scheme: {}	Nu este o schemă de verificare: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Nu este o secțiune: {} (de ex. 1.5 mm²)
 Not a language code: {}	Nu este un cod de limbă: {}
 Not a macro file: {}	Nu este un fișier de macro-uri: {}
 Not a settings file: {}	Nu este un fișier de setări: {}
@@ -562,6 +569,7 @@ Not applicable	Nu se aplică
 Not imported	Neimportat
 Not in the schematic	Nu este în schemă
 Not passed	Respins
+Not placed	Neplasat
 Not rated	Neevaluat
 Not signed	Nesemnat
 Not tested	Neverificat
@@ -596,6 +604,7 @@ Order number	Număr de comandă
 Orientation	Orientare
 Other	Altele
 Other aspect	Alt aspect
+Other aspect (#)	Alt aspect (#)
 Outer diameter	Diametru exterior
 Outline	Contur
 Output	Ieșire
@@ -944,6 +953,7 @@ The part number must not be empty	Numărul de articol nu poate fi gol
 The plugin Project management is switched off	Pluginul Gestionarea proiectelor este dezactivat
 The plugin Sheets is switched off	Pluginul Foi este dezactivat
 The plugin of the lighting calculation is switched off	Pluginul calculului iluminatului este dezactivat
+The price refers to this many units	Prețul se referă la acest număr de unități
 The project changed: the simulation starts at rest again	Proiectul s-a modificat: simularea pornește din nou din repaus
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
 The project has no collected file {}	Proiectul nu are niciun fișier colectat {}
@@ -1121,4 +1131,5 @@ yes	da
 {}, together with the wire to {}	{}, împreună cu conductorul spre {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nu stă pe pardoseală, alegeți un articol care stă pe pardoseală
+{}: {} is too large	{}: {} este prea mare
 ➕ Add accessory	➕ Adăugare accesoriu

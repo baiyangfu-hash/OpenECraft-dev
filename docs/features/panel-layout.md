@@ -252,8 +252,14 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   isometric, each with the doors closed or left out (*Doors closed*), the overall width
   and height dimensioned (*Overall dimensions*) and, if wanted, placed at a point of the
   page (*Placed*). The first view can be cut open, exploded and carry hand dimensions.
+  A view can show only what is on one mounting surface, some kinds of item or single items
+  with what is mounted on them, with or without the enclosure around them. A view that is
+  *Frozen* keeps its picture and no longer follows the layout, also when a part changes;
+  it says *frozen* below the drawing, what it shows is locked until it is released, and
+  the check tells when the layout has changed since. *Refresh* takes the present picture.
   Commands: `add_page --kind model_view`, `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove --only_face
+  --only_kinds --only_items --with_enclosure --freeze`.
 - Jump between a device in the schematic and its place in the panel layout.
 
 ## Collision and boundary checks
@@ -385,6 +391,17 @@ of a machine or copies it as one of the project. *Save programs…* writes all p
 enclosure into one ZIP file, a click on a program only that one; *Hand off as a job* records
 them, and the check names programs that change afterwards. The commands are
 `machining_strategy`, `set_cnc_machine` and `manufacturing_handoff`.
+
+For a machine that takes a drawing, *NC data as DXF and DWG* in the same pane sets the layer
+and the colour of the outline, the holes, the threads, the weld studs and the cutouts. A
+layer name may hold `{face}`, `{diameter}` and `{thread}`: `HOLE_D{diameter}` makes a layer
+per diameter. *Limit diameter* decides what is drilled: round holes and cutouts up to it are
+written as holes, larger ones as cutouts, but a tapped hole is always a hole. A tapped hole
+gets its tap drill and its nominal diameter, or only one of them, then on the layer of the
+threads. *File name* takes `{project}`, `{enclosure}` and `{face}`. *Save all sheets as DXF…*
+and *… as DWG…* write every sheet with a hole or a cutout into one ZIP file. The command is
+`nc_dxf_settings`, the exports are `nc_dxf`, `nc_dwg` and `nc_csv` (`enclosure`, `face`) and
+`nc_zip` (`files=dxf`, `dwg` or `csv`). The flat patterns of copper bars keep their own layers.
 
 ## Virtual wiring and duct fill levels
 
@@ -1276,6 +1293,21 @@ Nothing is refused for want of room. What does not fit in its new place is liste
 the reason: outside the surface, in collision, in a restricted area, too close to its
 neighbours, or an accessory whose part is not made for that surface. A click selects the
 items, and what was put right leaves the list. Command: `exchange_mounting_surfaces`.
+
+## Mount on the sides of an item
+
+*Mount on its sides* in the properties of an item in a cabinet makes its front, its left or right
+side, its top or its bottom a mounting surface and shows it: a label on the side of a duct, a
+terminal block on the side of a transformer. What is put there goes along when the item is moved,
+turned or resized. The side is a face like the others in *Mounted on*, in the views, in the
+routing of the wires and in the exchange of mounting surfaces; a face with that name on the command
+line is `item12_left`. An item does not go on a side of itself or of what it carries.
+
+The side of an item is no sheet of the cabinet: it is in no parts list, no drilling pattern and no
+program of a machine, so the holes of what is screwed onto it are not listed either. Deleting the
+item, or the surface with *Remove*, deletes what is mounted on it. Items on the door, cutouts and
+devices standing on the bottom have no such sides, nor do rooms. Commands: `add_item_surface`,
+`remove_item_surface`.
 
 ## Exchange the part of an enclosure
 

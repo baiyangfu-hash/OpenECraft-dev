@@ -80,7 +80,7 @@ pub(super) fn cable_totals(prj: &Project) -> Table {
         let ty = if !c.cable_type.is_empty() || c.part.is_empty() {
             c.cable_type.clone()
         } else {
-            panel::part_by_number(prj, &c.part).map(|p| if p.type_number.is_empty() { p.description.clone() } else { p.type_number.clone() }).unwrap_or_default()
+            openecraft_core::parts::shown_part(prj, &c.part).map(|p| if p.type_number.is_empty() { p.description.clone() } else { p.type_number.clone() }).unwrap_or_default()
         };
         let same = |g: &Group| if c.part.is_empty() { g.part.is_empty() && g.cable_type == ty && g.size == size } else { g.part == c.part };
         let i = match groups.iter().position(same) {
@@ -153,7 +153,7 @@ pub(super) fn ducts_rails_totals(prj: &Project) -> Table {
     groups.sort_by(|a, b| rank(a.0).cmp(&rank(b.0)).then_with(|| natural_cmp(&a.1, &b.1)));
     for (_, part, pieces) in groups {
         let stock = panel::stock_length(prj, &part);
-        let description = panel::part_by_number(prj, &part).map(|p| p.description.clone()).unwrap_or_default();
+        let description = openecraft_core::parts::shown_part(prj, &part).map(|p| p.description.clone()).unwrap_or_default();
         let bars = if stock > 0.0 { panel::bars_needed(&pieces, stock).to_string() } else { "–".into() };
         let total: f32 = pieces.iter().sum();
         let stock = if stock > 0.0 { panel::mm_text(stock) } else { "–".into() };

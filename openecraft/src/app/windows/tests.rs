@@ -259,6 +259,23 @@ fn every_click_and_choice_of_the_page_properties_is_one_named_step() {
 }
 
 #[test]
+fn a_view_is_frozen_refreshed_and_released_in_a_step_each() {
+    let mut prj = rich_project(false);
+    let id = prj.layout.enclosures[0].id;
+    prj.pages.push(openecraft_core::model::Page::new(987_001, "MV", "", PageKind::Model(id)));
+    let mut session = Session::new(prj, None);
+    let pi = session.prj.pages.len() - 1;
+    let page = PageAt::of(&session.prj, pi);
+    one_step(&mut session, "set_model_view", |s| page_step(s, page, PageStep::Freeze { view: 0, on: true }));
+    assert!(session.prj.pages[pi].model.frozen.is_some());
+    one_step(&mut session, "set_model_view", |s| page_step(s, page, PageStep::Freeze { view: 0, on: false }));
+    assert!(session.prj.pages[pi].model.frozen.is_none());
+    refused(&mut session, |s| page_step(s, page, PageStep::Freeze { view: 3, on: true }));
+    let schematic = PageAt::of(&session.prj, 1);
+    refused(&mut session, |s| page_step(s, schematic, PageStep::Freeze { view: 0, on: true }));
+}
+
+#[test]
 fn a_failing_page_step_is_refused_and_changes_nothing() {
     let mut session = Session::new(rich_project(false), None);
     analyse(&mut session, &plugins());

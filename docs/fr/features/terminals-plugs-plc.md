@@ -4,7 +4,7 @@ Les borniers avec bornes à étages et accessoires, les connecteurs, les cartes 
 
 Une nouvelle borne rejoint avec le numéro suivant le bornier de la dernière borne placée ou sélectionnée ; sans celle-ci, elle commence au numéro 1 un nouveau bornier avec le prochain repère libre (`-X2` quand `-X1` existe), nommé selon le format des repères d'appareil du projet.
 
-Avec un **sens de recherche** (Gauche, Droite, Haut ou Bas), une nouvelle borne rejoint plutôt le bornier de la borne la plus proche dans ce sens depuis l'endroit où elle est placée, et un contact ou une autre fonction sans repère propre prend le repère de l'appareil le plus proche portant sa lettre ; s'il n'y en a aucun dans ce sens, elle commence un nouveau bornier ou un nouvel appareil, et tant qu'elle est attachée au curseur elle affiche le repère qu'elle prendra ou `-X?`. Le projet le définit avec le paramètre *Sens de recherche de la reprise du bornier et du repère* (`set_setting search_direction Left`, aussi au niveau de l'entreprise, du poste de travail ou de l'utilisateur), une page le remplace par la propriété du même nom (`set_properties` avec `page.search_direction` ; vide : comme le projet). Sans sens de recherche, les bornes et les contacts rejoignent comme avant le dernier bornier ou appareil placé. Un repère repris est déterminé de nouveau quand la fonction est déplacée : déposée dans la rangée d'un autre bornier, une borne le rejoint, avec le prochain numéro libre si le sien y est pris. Un repère saisi lui est propre et reste ; *Reprendre le repère* dans les propriétés (`adopt_device_tag`) revient au repère repris. Les bornes des blocs à étages gardent leur bornier.
+Avec un **sens de recherche** (Gauche, Droite, Haut ou Bas), une nouvelle borne rejoint plutôt le bornier de la borne la plus proche dans ce sens depuis l'endroit où elle est placée, et un contact ou une autre fonction sans repère propre prend le repère de l'appareil le plus proche portant sa lettre ; s'il n'y en a aucun dans ce sens, elle commence un nouveau bornier ou un nouvel appareil, et tant qu'elle est attachée au curseur elle affiche le repère qu'elle prendra ou `-X?`. Le projet le définit avec le paramètre *Sens de recherche de la reprise du bornier et du repère* (`set_setting search_direction Left`, aussi au niveau de l'entreprise, du poste de travail ou de l'utilisateur), une page le remplace par la propriété du même nom (`set_properties` avec `page.search_direction` ; vide : comme le projet). Sans sens de recherche, les bornes et les contacts rejoignent comme avant le dernier bornier ou appareil placé. Un repère repris est déterminé de nouveau quand la fonction est déplacée : déposée dans la rangée d'un autre bornier, une borne le rejoint, avec le prochain numéro libre si le sien y est pris. Un repère saisi lui est propre et reste ; *Reprendre le repère* dans les propriétés (`adopt_device_tag`) revient au repère repris. Les bornes des blocs à étages gardent leur bornier. Dans une boîte d'appareil, une fonction ne reprend le repère que des fonctions de la même boîte, sinon celui de la boîte. La propriété *Sens de recherche de la reprise du repère* (`function.tag_search_direction`) fait chercher une fonction en travers du sens de sa page (*Autre sens* : en haut au lieu de gauche, en bas au lieu de droite) ou prendre son repère *Seulement des boîtes*. Maj maintenue à la fin d'un déplacement (*Raccourcis clavier…* ; `keep_tags` de `move_items`) laisse les repères tels quels. La vérification *Repères repris* (`tag_adoption`) nomme les fonctions sans voisin et celles dont le voisin a maintenant un autre repère.
 
 ## Éditeur de borniers
 
@@ -129,6 +129,8 @@ le plan de bornes nomme les deux conducteurs d'un côté.
 
 **Accessoires saisis sur un bornier** (fenêtre des borniers, *Ajouter un accessoire…* ; `add_strip_accessory`, `move_strip_accessory`, `remove_strip_accessory`) : un article sur le rail à côté d'une borne, p. ex. une cloison, un flasque d'extrémité ou un porte-étiquette, après ou avant elle, ou à une extrémité du bornier. Il suit sa borne quand elle est déplacée, triée ou renumérotée, et reste à la fin du bornier quand la borne est supprimée. Il figure sur le rail, dans la nomenclature, dans le plan de bornes avec une ligne à lui, dans l'implantation et dans la longueur du bornier. À côté d'un flasque ou d'une butée automatique du même article, il en prend la place, de sorte que l'article est là une fois. Un pont enfichable ou à cavalier qui le traverserait est signalé. Le menu propose les articles du projet et du catalogue intégré du groupe *Bornes* qui ne sont pas des bornes.
 
+**Rapports d'un bornier** (fenêtre des borniers, *Rapports* ; `set_strip left_out_of=…`) : un bornier peut être laissé hors du plan de bornes, du plan de raccordement des bornes, de la vue d'ensemble des borniers ou de l'alignement des bornes, chacun pour soi. Partout ailleurs il reste un bornier : sur le rail, dans la nomenclature, dans la liste des réseaux et dans les contrôles. Les blocs de rapport perdent les pages d'un bornier laissé hors du rapport à leur prochaine génération. Vos propres définitions de rapport sur les bornes, les borniers et les éléments de bornier montrent chaque bornier ; le nom `listed` (`terminal.listed`, `terminal_strip.listed`, `strip_element.listed`) dit si le rapport intégré le montre, aussi comme filtre.
+
 **Constats d'un bornier** : la fenêtre des borniers liste ce que le contrôle du projet a trouvé sur les bornes du bornier, dont les ponts et les étages qui ne conviennent pas ; un clic mène à la borne. Tant que les constats sont d'un état antérieur, la fenêtre le dit, et *Contrôler ce bornier* met à jour ceux de ce bornier. En ligne de commande et via MCP : `check` avec `device` et le repère du bornier.
 
 **Même numéro de fil des deux côtés** (fenêtre du bornier, `set_strip same_number=true`) :
@@ -167,6 +169,24 @@ nombre de broches (les broches inutilisées sont listées comme réserve). La v�
 signale les broches placées deux fois et plus de broches que les articles du connecteur
 n'en ont ; l'export KBL nomme l'article de boîtier des connecteurs avec toutes les
 alvéoles de l'article.
+
+**Définition d'un connecteur.** Un connecteur peut être défini avant qu'une broche soit placée : saisissez son repère sous
+*Nouveau connecteur* dans la fenêtre des connecteurs (`define_plug`), ou appuyez sur *Définir* pour un connecteur qui a des
+broches placées, que la définition reprend. La définition dit s'il s'agit d'un connecteur, d'un prolongateur ou d'une
+embase et si ses broches sont mâles, femelles ou les deux, et contient un texte de fonction et les broches
+(`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). Un boîtier ajouté apporte les broches de ses définitions de
+fonction ; son `Gender` donne leur côté. Les broches sans symbole sont listées comme non placées dans la fenêtre des
+connecteurs, dans le navigateur de borniers et de connecteurs et sous *Non placés* : cliquez sur l'une d'elles ou
+faites-la glisser dans la page. Une broche placée avec le repère du connecteur prend la première qui convient, sinon elle
+est une broche de plus du connecteur. Supprimer la dernière broche placée laisse le connecteur ; supprimer l'appareil
+le retire. La copie d'une broche est un nouveau connecteur avec toute la définition ; une broche coupée reprend sa place.
+
+Les contacts sont des articles sur des broches (`set_plug_contacts`, ou la colonne *Contacts* de la fenêtre des
+connecteurs). La nomenclature compte le boîtier une fois et chaque contact une fois par broche, que les broches soient
+placées ou non. Des connecteurs définis avec des broches du même côté, tous deux mâles ou tous deux femelles, ne peuvent
+pas être couplés, et la vérification signale plus de broches définies que le boîtier n'en a. Les connecteurs sans
+définition fonctionnent comme avant. *Supprimer* dans la fenêtre des connecteurs (`delete_device`) supprime le connecteur
+avec ses symboles et ses articles.
 
 ## Brochages des connecteurs et câbles plats
 
@@ -225,7 +245,7 @@ borniers de la fenêtre des borniers) crée un bornier sans bornes ; **Ajouter u
 de réserve** dans le menu d'un bornier en ajoute une à sa fin, prête à être glissée
 dans la page.
 
-**Bornes selon un modèle** (**Générer des bornes…** dans le menu d'un bornier du navigateur et dans la fenêtre des borniers ; `generate_terminals`) : les désignations de la première borne, séparées par des virgules et avec l'étage du bas en premier, et le nombre de bornes. Le premier nombre de chaque désignation est incrémenté : 1, 1+, 1-, 1PE pour cinq bornes donne 20 désignations sur cinq bornes à quatre étages. Une plage à la fin dit la même chose en une ligne (`1,1+,1-,1PE,2-5PE`, ou `1-10` pour dix bornes). Avec *Chaque désignation est une borne à part* elles se trouvent côte à côte. Une désignation avec PE est une borne de terre. Le dialogue liste ce qui est créé, et une désignation que le bornier a déjà est refusée. Les bornes sont aussitôt sur leur bornier, sur le rail, dans la nomenclature et comme bornes de réserve dans le plan de bornes, mais encore sur aucune page. Le navigateur liste chacune comme *non placée* : glissée dans une page ou placée avec `place_unplaced_function`, elle reste la même borne sur son bloc, et **Supprimer la borne** dans son menu l'enlève. Les ponts et les étages se règlent une fois la borne placée.
+**Bornes selon un modèle** (**Générer des bornes…** dans le menu d'un bornier du navigateur et dans la fenêtre des borniers ; `generate_terminals`) : les désignations de la première borne, séparées par des virgules et avec l'étage du bas en premier, et le nombre de bornes. Le premier nombre de chaque désignation est incrémenté : 1, 1+, 1-, 1PE pour cinq bornes donne 20 désignations sur cinq bornes à quatre étages. Une plage à la fin dit la même chose en une ligne (`1,1+,1-,1PE,2-5PE`, ou `1-10` pour dix bornes). Avec *Chaque désignation est une borne à part* elles se trouvent côte à côte. Une désignation avec PE est une borne de terre. Le dialogue liste ce qui est créé, et une désignation que le bornier a déjà est refusée. Les bornes sont aussitôt sur leur bornier, sur le rail, dans la nomenclature et comme bornes de réserve dans le plan de bornes, mais encore sur aucune page. Le navigateur liste chacune comme *non placée* : glissée dans une page ou placée avec `place_unplaced_function`, elle reste la même borne sur son bloc, et **Supprimer la borne** dans son menu l'enlève. La numérotation, le déplacement, le tri et le regroupement des bornes d'un bornier comprennent celles qui ne sont pas encore placées, et la fenêtre des borniers les liste là où elles se trouvent sur le rail ; page par page, elles viennent en dernier. Les ponts et les étages se règlent une fois la borne placée.
 
 ## Navigateur API
 
@@ -285,11 +305,12 @@ PRO, Brady, Murrplastik et Partex (points de départ – à copier et à adapter
 du programme), les schémas personnels sont enregistrés dans le projet ; celui d'une norme du projet passe avant et se copie pour être modifié (commandes
 `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, exporteurs `marking` / `marking_xlsx` avec
-`scheme`).
+`scheme`). Un schéma peut aussi montrer l'article de ce qui est repéré – l'article principal de l'appareil, l'article
+de la borne, du fil ou du câble : `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Fichiers d'étiquetage** : un schéma peut aussi écrire un fichier d'après ses propres textes
 (*Fichier d'étiquetage* dans le volet de repérage, export `labeling`, `set_marking_scheme`
 avec `file`) : un en-tête, une étiquette et un pied avec des paramètres pour les colonnes
-(`{Text}`, `{Enclosure}` …), le projet (`{project}`, `{date}`), le nombre d'étiquettes
+(`{Text}`, `{Enclosure}`, `{PartNumber}` …), le projet (`{project}`, `{date}`), le nombre d'étiquettes
 (`{labels}`) et la page du fichier (`{file.page}`, `{file.pages}`). Les étiquettes sont les
 repères ou les lignes d'un rapport quelconque, filtrées et triées par un schéma de rapport
 (`{Device tag}`, `{Function text}` …) ; elles se suivent l'une sous l'autre ou côte à côte,

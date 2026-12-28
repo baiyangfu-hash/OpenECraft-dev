@@ -4,7 +4,7 @@
 use super::{Editor, Tool};
 use openecraft_core::geom::P;
 use openecraft_core::macro_boxes;
-use openecraft_core::macro_class::VARIANT;
+use openecraft_core::macro_class::{MacroClassExt, VARIANT};
 use openecraft_core::macros::{self, Macro};
 use openecraft_core::model::Project;
 use openecraft_core::ops::{self, Clip, PasteTags};

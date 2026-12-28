@@ -146,6 +146,7 @@ Connector	Роз’єм
 Contact image	Відображення контактів
 Contact voltage UB (V)	Напруга дотику UB (В)
 Contactor	Контактор
+Contacts	Контакти
 Contacts bounce when they close	Контакти брязкотять під час замикання
 Content	Вміст
 Control	Керування
@@ -184,6 +185,7 @@ Date	Дата
 Daylight factor	Коефіцієнт денного світла
 Default	За замовчуванням
 Default value	Значення за замовчуванням
+Definition	Визначення
 Degree of protection	Ступінь захисту
 Delete	Видалити
 Density	Густина
@@ -297,6 +299,7 @@ Function definitions	Визначення функцій
 Function template	Шаблон функцій
 Function test	Перевірка функціонування
 Function text	Текст функції
+Functional assignment (==)	Функціональна належність (==)
 Functional safety	Функціональна безпека
 Functions	Функції
 Fuse	Запобіжник
@@ -343,6 +346,7 @@ Inspector	Перевіряючий
 Install	Встановити
 Installation	Встановлення
 Installation site	Місце встановлення
+Installation site (++)	Місце встановлення (++)
 Installer	Монтажна організація
 Insulating floors and walls (kΩ)	Ізолювальні підлоги та стіни (кОм)
 Insulation	Ізоляція
@@ -389,6 +393,7 @@ Legal and privacy	Правова інформація та конфіденці�
 Legal notice	Вихідні дані
 Legal notice of the operator, disclaimer and privacy notice	Вихідні дані оператора, відмова від відповідальності та повідомлення про конфіденційність
 Length	Довжина
+Length (m)	Довжина (м)
 Length counted for what runs along it, in mm (0: as drawn)	Довжина в мм, що враховується для всього, що нею прокладено (0: як накреслено)
 Letter-code class	Клас літерного коду
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Літери від A до Z, інші допустимі коди після | (QA|FC); порожньо: літери символів
@@ -428,6 +433,7 @@ Machine	Машина
 Macro	Макрос
 Macro name	Назва макросу
 Macro of the library (default: its only macro)	Макрос бібліотеки (за замовчуванням: її єдиний макрос)
+Macros	Макроси
 Main	Головн.
 Main earthing busbar (device) it is connected to; empty: none	Головна заземлювальна шина (пристрій), до якої він під'єднаний; порожньо: немає
 Main earthing terminal	Головна заземлювальна шина
@@ -551,6 +557,7 @@ Nominal size	Номінальний розмір
 None	Немає
 Not OK	Не OK
 Not a check scheme: {}	Не є схемою перевірки: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Не є перерізом: {} (напр. 1.5 mm²)
 Not a language code: {}	Не код мови: {}
 Not a macro file: {}	Не файл макросів: {}
 Not a settings file: {}	Не файл налаштувань: {}
@@ -562,6 +569,7 @@ Not applicable	Не застосовується
 Not imported	Не імпортовано
 Not in the schematic	Немає на схемі
 Not passed	Не пройдено
+Not placed	Не розміщено
 Not rated	Не оцінено
 Not signed	Не підписано
 Not tested	Не перевірено
@@ -596,6 +604,7 @@ Order number	Номер для замовлення
 Orientation	Орієнтація
 Other	Інше
 Other aspect	Інший аспект
+Other aspect (#)	Інший аспект (#)
 Outer diameter	Зовнішній діаметр
 Outline	Контур
 Output	Вихід
@@ -944,6 +953,7 @@ The part number must not be empty	Номер виробу не може бути
 The plugin Project management is switched off	Плагін «Керування проєктами» вимкнено
 The plugin Sheets is switched off	Плагін «Аркуші» вимкнено
 The plugin of the lighting calculation is switched off	Плагін розрахунку освітлення вимкнено
+The price refers to this many units	Ціна стосується такої кількості одиниць
 The project changed: the simulation starts at rest again	Проєкт змінено: симуляція знову починається зі стану спокою
 The project has no circuits fed from the mains	У проєкті немає кіл, що живляться від мережі
 The project has no collected file {}	У проєкті немає зібраного файлу {}
@@ -1121,4 +1131,5 @@ yes	так
 {}, together with the wire to {}	{}, разом із проводом до {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} не встановлюється на підлогу, виберіть виріб, що стоїть на підлозі
+{}: {} is too large	{}: {} завелике
 ➕ Add accessory	➕ Додати аксесуар

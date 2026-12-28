@@ -5,7 +5,7 @@ use super::{measured, text_value, DerivedRows, Target};
 use crate::reports::{pin_place, sorted_cables};
 use openecraft_core::cable_ends::connections_of;
 use openecraft_core::format_lang::Value;
-use openecraft_core::model::{natural_cmp, Project};
+use openecraft_core::model::{natural_cmp, Project, StripReport};
 use openecraft_core::netlist::{pin_designation, Connection, Netlist, PinRef};
 use openecraft_core::properties::DerivedKind;
 use openecraft_core::symbols::{Func, PinKind};
@@ -80,12 +80,14 @@ fn addresses<'a>(prj: &Project, nl: &'a Netlist) -> impl Fn(u64) -> Value + 'a {
 }
 
 /// The terminals of the strips with the connections on their external and internal side; `page` is that of the target.
-/// A terminal with nothing connected has one row without a side and a target.
+/// A terminal with nothing connected has one row without a side and a target. `listed`: the terminal connection diagram
+/// shows the strip.
 pub(super) fn terminals(prj: &Project, conns: &[Connection], nl: &Netlist) -> DerivedRows {
     let address = addresses(prj, nl);
     let mut points = Points::new(DerivedKind::Terminal, prj, conns);
     for strip in openecraft_core::strips::strip_tags(prj) {
         let below = prj.strips.get(&strip).is_some_and(|d| d.external_below);
+        let listed = prj.strip_listed(&strip, StripReport::TerminalConnections);
         for term in openecraft_core::strips::terminals(prj, &strip) {
             let def = prj.symbol(&prj.pages[term.page].symbols[term.sym].sym);
             let side = |bottom: bool, side: Side| {
@@ -93,7 +95,7 @@ pub(super) fn terminals(prj: &Project, conns: &[Connection], nl: &Netlist) -> De
                 pins.into_iter().map(move |pin| (PinRef { page: term.page, sym: term.sym, pin }, Some(side)))
             };
             let sides: Vec<_> = side(below, (tr("External"), "external")).chain(side(!below, (tr("Internal"), "internal"))).collect();
-            points.push(&[text_value(&strip), text_value(&term.key)], &sides, &[address(term.id)]);
+            points.push(&[text_value(&strip), text_value(&term.key)], &sides, &[address(term.id), Value::Bool(listed)]);
         }
     }
     points.rows()
@@ -156,15 +158,17 @@ pub(super) fn connection_points(prj: &Project, conns: &[Connection]) -> DerivedR
 }
 
 /// The cores of the cables with both ends, `length` and `length_text` (as the report shows it) those of the cable. A
-/// core without a connection is a `reserve`; its `potential` says so in the language of the run, as in the report.
+/// core without a drawn connection is a `reserve`, with the ends of its spare terminals if it has some; its `potential` says so in the language of the run, as in the report.
 pub(super) fn cores(prj: &Project, conns: &[Connection]) -> DerivedRows {
     let mut of_cable: HashMap<&str, Vec<&Connection>> = HashMap::new();
     for c in conns {
         of_cable.entry(&c.cable).or_default().push(c);
     }
     let mut rows = Vec::new();
+    let unplaced = openecraft_core::line::unplaced(prj);
     for cable in sorted_cables(prj) {
         let used = connections_of(prj, of_cable.get(cable.tag.as_str()).into_iter().flatten().copied(), &cable.tag);
+        let spares = openecraft_core::spare_ends::ends_of(prj, &unplaced, &cable.tag, &used);
         let length = measured(cable.length, UnitGroup::Length, "m");
         let length_text = if cable.length > 0.0 { cable.length.to_string() } else { String::new() };
         let mut cores = cable.core_list();
@@ -197,7 +201,8 @@ pub(super) fn cores(prj: &Project, conns: &[Connection]) -> DerivedRows {
                 push(&pin_designation(prj, c.a), &pin_designation(prj, c.b), &c.number, &c.potential, &c.cross_section, false, leads);
             }
             if reserve {
-                push("", "", "", tr("Reserve"), "", true, None);
+                let (source, target) = spares.iter().find(|s| s.0 == core).map_or(("", ""), |(_, [a, b])| (a, b));
+                push(source, target, "", tr("Reserve"), "", true, None);
             }
         }
     }

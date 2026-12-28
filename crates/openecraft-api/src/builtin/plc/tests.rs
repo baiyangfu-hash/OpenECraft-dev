@@ -507,7 +507,10 @@ fn the_point_and_drive_commands_make_typed_steps_that_undo() {
     use crate::builtin::step_testing::step;
     let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), supply_and_drives());
     let prj = step(&p, &prj, "set_plc_point", json!({ "symbol": 22, "group": "card_supply", "subdevice": 1 }), true, &[]);
-    step(&p, &prj, "set_drive", json!({ "symbol": 10, "drive": "Axis 1", "device_type": "Converter" }), true, &[]);
+    let prj = step(&p, &prj, "set_drive", json!({ "symbol": 10, "drive": "Axis 1", "device_type": "Converter" }), true, &[]);
+    let prj = step(&p, &prj, "set_station", json!({ "name": "PLC1" }), true, &[]);
+    let prj = step(&p, &prj, "set_plc_card", json!({ "card": "-A1", "station": "PLC1" }), true, &[]);
+    step(&p, &prj, "address_station", json!({ "station": "PLC1", "input_start": 12 }), true, &[]);
 }
 
 #[test]
@@ -689,4 +692,66 @@ fn the_card_point_command_makes_a_typed_step_that_undoes() {
     let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), templates_card());
     let prj = step(&p, &prj, "set_plc_card_point", json!({ "card": "-A3", "designation": "4", "signal_range": "24 V DC" }), true, &[]);
     step(&p, &prj, "set_plc_point", json!({ "symbol": 30, "signal_range": "0-20 mA" }), true, &[]);
+}
+
+/// A station addressed in one run: the preview changes nothing, a clash is refused as a whole, the run is one step and
+/// a point left out keeps its address.
+#[test]
+fn a_station_is_addressed_in_one_step_after_a_preview() {
+    let mut s = with_supply_and_drives();
+    run(&mut s, "set_station", json!({ "name": "PLC1" })).unwrap();
+    run(&mut s, "set_plc_card", json!({ "card": "-A1", "station": "PLC1", "slot": 2, "readdress": true })).unwrap();
+    assert_eq!(run(&mut s, "set_plc_point", json!({ "symbol": 21, "not_addressed": true })).unwrap()["not_addressed"], true);
+    let address = |s: &mut Session, id: u64| point(&run(s, "get_plc_points", json!({})).unwrap(), id)["address"].as_str().unwrap().to_string();
+    let before = serde_json::to_value(s.project().unwrap()).unwrap();
+    let dry = run(&mut s, "address_station", json!({ "station": "PLC1", "input_start": 30, "dry_run": true })).unwrap();
+    assert_eq!((dry["cards"][0]["input_after"].as_u64(), dry["kept"].as_u64(), dry["conflicts"].as_array().unwrap().len()), (Some(30), Some(1), 0));
+    assert_eq!(serde_json::to_value(s.project().unwrap()).unwrap(), before);
+    let done = run(&mut s, "address_station", json!({ "station": "PLC1", "input_start": 30 })).unwrap();
+    assert_eq!(done["points"], dry["points"]);
+    assert_eq!([20, 21, 22].map(|id| address(&mut s, id)), ["I30.0", "I0.1", "I30.1"]);
+    // The bytes of a card of the remote station stand against a run.
+    let mut prj = s.project().unwrap().clone();
+    let controller = prj.plc.station_id("PLC1");
+    prj.plc.stations.push(Station { id: 900, name: "ET1".into(), kind: StationKind::IoDevice, controller, ..Default::default() });
+    prj.plc_cards.insert("-A2".into(), openecraft_core::model::PlcCard { station: 900, areas: vec![plc_hw::AddressArea::new(true, 40, 8)], start_byte: 40, ..Default::default() });
+    let mut s = with_project(prj);
+    let before = serde_json::to_value(s.project().unwrap()).unwrap();
+    assert!(run(&mut s, "address_station", json!({ "station": "PLC1", "input_start": 40 })).unwrap_err().contains("-A2"));
+    assert_eq!(serde_json::to_value(s.project().unwrap()).unwrap(), before, "refused as a whole");
+    assert!(run(&mut s, "address_station", json!({ "station": "PLC9" })).is_err());
+    assert!(run(&mut s, "address_station", json!({ "station": "PLC1", "input_start": -1 })).is_err());
+}
+
+/// A scheme of the library is stored, taken by a station, changed with its addresses and refused while it cannot go.
+#[test]
+fn a_station_takes_an_address_scheme_of_the_library() {
+    use crate::builtin::step_testing::step;
+    let mut s = with_supply_and_drives();
+    run(&mut s, "set_station", json!({ "name": "PLC1" })).unwrap();
+    run(&mut s, "set_plc_card", json!({ "card": "-A1", "station": "PLC1", "slot": 2, "readdress": true })).unwrap();
+    let address = |s: &mut Session, id: u64| point(&run(s, "get_plc_points", json!({})).unwrap(), id)["address"].as_str().unwrap().to_string();
+    let before = address(&mut s, 21);
+    let made = run(&mut s, "set_address_scheme", json!({ "name": "Octal", "input": "X{point:03o}", "output": "Y{point:03o}" })).unwrap();
+    assert_eq!((&made["schemes"][0]["examples"], &made["addresses_changed"]), (&json!(["X021", "Y021", "IW2", "QW2"]), &json!(0)));
+    let taken = run(&mut s, "set_station", json!({ "name": "PLC1", "scheme": "Octal" })).unwrap();
+    assert!(taken["addresses_changed"].as_u64().unwrap() > 0 && taken["stations"][0]["scheme"] == "Octal", "{taken}");
+    assert!(address(&mut s, 21).starts_with('X'));
+    assert_eq!(run(&mut s, "list_address_schemes", json!({})).unwrap()["schemes"][0]["stations"], json!(["PLC1"]));
+    for (args, why) in [
+        (json!({ "name": "Octal", "remove": true }), "used by PLC1"),
+        (json!({ "name": "Octal", "input": "X{byte}" }), "names no bit"),
+        (json!({ "name": "Siemens", "input": "X{point}", "output": "Y{point}" }), "a built-in scheme"),
+        (json!({ "name": "Gone", "remove": true }), "no such scheme"),
+    ] {
+        assert!(run(&mut s, "set_address_scheme", args).is_err(), "{why}");
+    }
+    assert!(run(&mut s, "set_station", json!({ "name": "PLC1", "scheme": "Gone" })).is_err());
+    // Each is one typed step that undo takes back.
+    let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    let prj = step(&p, &prj, "set_address_scheme", json!({ "name": "Octal", "input": "E{word}.{bit16:02}" }), true, &[]);
+    let prj = step(&p, &prj, "set_station", json!({ "name": "PLC1", "scheme": "siemens" }), true, &[]);
+    step(&p, &prj, "set_address_scheme", json!({ "name": "Octal", "remove": true }), true, &[]);
+    let mut s = with_project(prj);
+    assert_eq!(address(&mut s, 21), before);
 }

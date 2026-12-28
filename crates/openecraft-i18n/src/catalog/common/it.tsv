@@ -146,6 +146,7 @@ Connector	Connettore
 Contact image	Immagine dei contatti
 Contact voltage UB (V)	Tensione di contatto UB (V)
 Contactor	Contattore
+Contacts	Contatti
 Contacts bounce when they close	I contatti rimbalzano alla chiusura
 Content	Contenuto
 Control	Comando
@@ -184,6 +185,7 @@ Date	Data
 Daylight factor	Fattore di luce diurna
 Default	Predefinito
 Default value	Valore predefinito
+Definition	Definizione
 Degree of protection	Grado di protezione
 Delete	Elimina
 Density	Densità
@@ -297,6 +299,7 @@ Function definitions	Definizioni di funzione
 Function template	Modello di funzione
 Function test	Prova di funzionamento
 Function text	Testo funzione
+Functional assignment (==)	Assegnazione funzionale (==)
 Functional safety	Sicurezza funzionale
 Functions	Funzioni
 Fuse	Fusibile
@@ -343,6 +346,7 @@ Inspector	Verificatore
 Install	Installa
 Installation	Installazione
 Installation site	Sito di installazione
+Installation site (++)	Sito di installazione (++)
 Installer	Installatore
 Insulating floors and walls (kΩ)	Pavimenti e pareti isolanti (kΩ)
 Insulation	Isolamento
@@ -389,6 +393,7 @@ Legal and privacy	Note legali e privacy
 Legal notice	Note legali
 Legal notice of the operator, disclaimer and privacy notice	Note legali del gestore, esclusione di responsabilità e informativa sulla privacy
 Length	Lunghezza
+Length (m)	Lunghezza (m)
 Length counted for what runs along it, in mm (0: as drawn)	Lunghezza in mm contata per tutto ciò che vi passa (0: come disegnata)
 Letter-code class	Classe del codice letterale
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Lettere dalla A alla Z, altri codici ammessi dopo | (QA|FC); vuoto: le lettere dei simboli
@@ -428,6 +433,7 @@ Machine	Macchina
 Macro	Macro
 Macro name	Nome macro
 Macro of the library (default: its only macro)	Macro della libreria (predefinito: la sua unica macro)
+Macros	Macro
 Main	Princ.
 Main earthing busbar (device) it is connected to; empty: none	Collettore principale di terra (apparecchio) a cui è collegato; vuoto: nessuno
 Main earthing terminal	Collettore principale di terra
@@ -551,6 +557,7 @@ Nominal size	Diametro nominale
 None	Nessuno
 Not OK	Non OK
 Not a check scheme: {}	Non è uno schema di verifica: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Non è una sezione: {} (ad es. 1.5 mm²)
 Not a language code: {}	Non è un codice lingua: {}
 Not a macro file: {}	Non è un file di macro: {}
 Not a settings file: {}	Non è un file di impostazioni: {}
@@ -562,6 +569,7 @@ Not applicable	Non applicabile
 Not imported	Non importato
 Not in the schematic	Non nello schema
 Not passed	Non superato
+Not placed	Non posizionato
 Not rated	Non valutato
 Not signed	Non firmato
 Not tested	Non verificato
@@ -596,6 +604,7 @@ Order number	Codice d'ordine
 Orientation	Orientamento
 Other	Altro
 Other aspect	Altro aspetto
+Other aspect (#)	Altro aspetto (#)
 Outer diameter	Diametro esterno
 Outline	Contorno
 Output	Uscita
@@ -944,6 +953,7 @@ The part number must not be empty	Il codice articolo non può essere vuoto
 The plugin Project management is switched off	Il plugin Gestione progetti è disattivato
 The plugin Sheets is switched off	Il plugin Fogli è disattivato
 The plugin of the lighting calculation is switched off	Il plugin del calcolo dell'illuminazione è disattivato
+The price refers to this many units	Il prezzo si riferisce a questo numero di unità
 The project changed: the simulation starts at rest again	Il progetto è cambiato: la simulazione riparte a riposo
 The project has no circuits fed from the mains	Il progetto non ha circuiti alimentati dalla rete
 The project has no collected file {}	Il progetto non ha alcun file raccolto {}
@@ -1121,4 +1131,5 @@ yes	sì
 {}, together with the wire to {}	{}, insieme al conduttore verso {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} non poggia sul pavimento, scegli un articolo a pavimento
+{}: {} is too large	{}: {} è troppo grande
 ➕ Add accessory	➕ Aggiungi accessorio

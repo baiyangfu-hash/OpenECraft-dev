@@ -163,6 +163,7 @@ Connector	Liitin
 Contact image	Kosketinkuvio
 Contact voltage UB (V)	Kosketusjännite UB (V)
 Contactor	Kontaktori
+Contacts	Koskettimet
 Contacts bounce when they close	Koskettimet värähtelevät sulkeutuessaan
 Content	Sisältö
 Control	Ohjaus
@@ -202,6 +203,7 @@ Date	Päivämäärä
 Daylight factor	Päivänvalokerroin
 Default	Oletus
 Default value	Oletusarvo
+Definition	Määritelmä
 Degree of protection	Kotelointiluokka
 Delete	Poista
 Density	Tiheys
@@ -327,6 +329,7 @@ Function definitions	Toimintomäärittelyt
 Function template	Toimintomalli
 Function test	Toimintakoe
 Function text	Toimintoteksti
+Functional assignment (==)	Toiminnallinen kohdistus (==)
 Functional safety	Toiminnallinen turvallisuus
 Functions	Toiminnot
 Fuse	Sulake
@@ -380,6 +383,7 @@ Inspector	Tarkastaja
 Install	Asenna
 Installation	Sijoitus
 Installation site	Asennuspaikka
+Installation site (++)	Asennuspaikka (++)
 Installer	Asentaja
 Insulating floors and walls (kΩ)	Eristävät lattiat ja seinät (kΩ)
 Insulation	Eristys
@@ -430,6 +434,7 @@ Legal and privacy	Oikeudelliset tiedot ja tietosuoja
 Legal notice	Oikeudelliset tiedot
 Legal notice of the operator, disclaimer and privacy notice	Ylläpitäjän oikeudelliset tiedot, vastuuvapauslauseke ja tietosuojaseloste
 Length	Pituus
+Length (m)	Pituus (m)
 Length counted for what runs along it, in mm (0: as drawn)	Kaikelle sitä pitkin kulkevalle laskettava pituus, mm (0: kuten piirretty)
 Letter-code class	Kirjaintunnuksen luokka
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Kirjaimet A:sta Z:aan, muut hyväksytyt tunnukset |-merkin jälkeen (QA|FC); tyhjä: symbolien kirjaimet
@@ -474,6 +479,7 @@ Machine	Kone
 Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
+Macros	Makrot
 Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
 Main earthing terminal	Päämaadoituskisko
@@ -617,6 +623,7 @@ Nominal size	Nimelliskoko
 None	Ei mitään
 Not OK	Ei OK
 Not a check scheme: {}	Ei tarkistusskeema: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Ei poikkipinta-ala: {} (esim. 1.5 mm²)
 Not a language code: {}	Ei kielikoodi: {}
 Not a macro file: {}	Ei makrotiedosto: {}
 Not a settings file: {}	Ei asetustiedosto: {}
@@ -630,6 +637,7 @@ Not imported	Ei tuotu
 Not in the file	Ei tiedostossa
 Not in the schematic	Ei piirikaaviossa
 Not passed	Hylätty
+Not placed	Ei sijoitettu
 Not rated	Ei arvioitu
 Not signed	Ei allekirjoitettu
 Not tested	Ei testattu
@@ -667,6 +675,7 @@ Order number	Tilausnumero
 Orientation	Suunta
 Other	Muu
 Other aspect	Muu aspekti
+Other aspect (#)	Muu aspekti (#)
 Outer diameter	Ulkohalkaisija
 Outline	Ääriviiva
 Output	Lähtö
@@ -1034,6 +1043,7 @@ The part number must not be empty	Osanumero ei saa olla tyhjä
 The plugin Project management is switched off	Liitännäinen Projektinhallinta on poistettu käytöstä
 The plugin Sheets is switched off	Liitännäinen Arkit on poistettu käytöstä
 The plugin of the lighting calculation is switched off	Valaistuslaskennan laajennus on poistettu käytöstä
+The price refers to this many units	Hinta koskee tätä yksikkömäärää
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
 The project has no collected file {}	Projektissa ei ole koottua tiedostoa {}
@@ -1234,4 +1244,5 @@ yes	kyllä
 {}, together with the wire to {}	{}, yhdessä johtimen {} kanssa
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} ei seiso lattialla, valitse lattialle sijoitettava osa
+{}: {} is too large	{}: {} on liian suuri
 ➕ Add accessory	➕ Lisää tarvike

@@ -629,6 +629,7 @@ fn a_macro_fills_the_placeholders_of_the_cables_through_the_setters() {
         *cable = "-WT{n}".into();
         *r = CableRef(99);
     }
+    use openecraft_core::macros::MacroExt;
     assert!(m.placeholders().contains(&"n".to_string()));
     let clip = m.resolve(&[("n".to_string(), "7".to_string())].into());
     let filled = |cable: &str, r: CableRef| cable == "-WT7" && r.id().is_none();
@@ -2093,7 +2094,7 @@ fn side_pointed() -> Project {
     let mut prj = cabled_project();
     prj.wiring_marks.push(WiringMark { from: "-K1:A1".into(), to: "-S1:13".into(), ..Default::default() });
     prj.wiring_marks.push(WiringMark { from: "-T1:1".into(), to: "-NOROW:2".into(), ..Default::default() });
-    let termination = |at: &str, to: &str| WireTermination { at: at.into(), to: to.into(), kind: openecraft_core::production::Termination::Bare, sleeve: 0.0, cut: 0.0 };
+    let termination = |at: &str, to: &str| WireTermination { at: at.into(), to: to.into(), kind: openecraft_core::production::Termination::Bare, sleeve: 0.0, cut: 0.0, strip: 0.0 };
     prj.layout.terminations.extend([termination("-K1:A2", ""), termination("-S1", "-K1:A1")]);
     prj.layout.connection_sources.push(ConnectionSource { source: "-S1:14".into(), target: "-K1:A1".into() });
     for key in ["-K1:A1|-S1:13", "hose:-M1:1|-K1:2", "-WT1"] {

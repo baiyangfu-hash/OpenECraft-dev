@@ -307,6 +307,8 @@ pub fn points_in<'a>(prj: &Project, index: &crate::model::connection::Index<'a>,
 /// to its ends `a` and `b` (infinite where not reached) and its own drawn length.
 fn source_distances(prj: &Project, net: &Net) -> Option<HashMap<u64, (f32, f32, f32)>> {
     let mut pins = net.pins.clone();
+    // A potential definition point on the wire is no end of it.
+    pins.retain(|p| !crate::netlist::on_definition_point(prj, *p));
     pins.sort_by_key(|p| (p.page, p.sym, p.pin));
     pins.dedup();
     let [a, b] = pins[..] else { return None };
@@ -404,7 +406,8 @@ pub type NumbersDrawn = Vec<(u64, String)>;
 /// with the wire it stands on ([`label_wire`]).
 pub fn numbers_drawn(prj: &Project, open: &Netlist, page: usize) -> NumbersDrawn {
     let index = open.points_on(prj, page);
-    let drawn = |unit: Cow<Net>| Some((label_wire(&prj.pages[page], page, &unit)?.id, number_in(prj, &index, &unit)));
+    let on = crate::model::lookup::of(prj, page);
+    let drawn = |unit: Cow<Net>| Some((longest_wire(page, &unit, |id| on.wire(id))?.id, number_in(prj, &index, &unit)));
     open.nets_on(page).flat_map(|n| units_of(prj, n)).filter_map(drawn).collect()
 }
 
@@ -891,10 +894,15 @@ pub fn remove(prj: &mut Project, open: &Netlist, wires: Option<&HashSet<u64>>, w
 
 /// Wire of a connection on a page that carries its label (the longest one).
 pub fn label_wire<'a>(page: &'a Page, page_i: usize, net: &Net) -> Option<&'a Wire> {
+    longest_wire(page_i, net, |id| page.wires.iter().find(|w| w.id == id))
+}
+
+/// [`label_wire`] with the wires of the page found by `wire`.
+fn longest_wire<'a>(page_i: usize, net: &Net, wire: impl Fn(u64) -> Option<&'a Wire>) -> Option<&'a Wire> {
     net.wires
         .iter()
         .filter(|(pi, _)| *pi == page_i)
-        .filter_map(|(_, id)| page.wires.iter().find(|w| w.id == *id))
+        .filter_map(|(_, id)| wire(*id))
         .filter(|w| !w.hide_labels)
         .max_by(|a, b| (a.b - a.a).len().total_cmp(&(b.b - b.a).len()).then(b.id.cmp(&a.id)))
 }

@@ -146,6 +146,7 @@ Connector	Conector
 Contact image	Espelho de contatos
 Contact voltage UB (V)	Tensão de contato UB (V)
 Contactor	Contator
+Contacts	Contatos
 Contacts bounce when they close	Os contatos repicam ao fechar
 Content	Conteúdo
 Control	Comando
@@ -184,6 +185,7 @@ Date	Data
 Daylight factor	Fator de luz do dia
 Default	Padrão
 Default value	Valor padrão
+Definition	Definição
 Degree of protection	Grau de proteção
 Delete	Excluir
 Density	Densidade
@@ -297,6 +299,7 @@ Function definitions	Definições de função
 Function template	Modelo de função
 Function test	Teste de funcionamento
 Function text	Texto de função
+Functional assignment (==)	Atribuição funcional (==)
 Functional safety	Segurança funcional
 Functions	Funções
 Fuse	Fusível
@@ -343,6 +346,7 @@ Inspector	Inspetor
 Install	Instalar
 Installation	Instalação
 Installation site	Local de instalação
+Installation site (++)	Local de instalação (++)
 Installer	Instalador
 Insulating floors and walls (kΩ)	Pisos e paredes isolantes (kΩ)
 Insulation	Isolação
@@ -389,6 +393,7 @@ Legal and privacy	Aviso legal e privacidade
 Legal notice	Aviso legal
 Legal notice of the operator, disclaimer and privacy notice	Aviso legal do operador, isenção de responsabilidade e aviso de privacidade
 Length	Comprimento
+Length (m)	Comprimento (m)
 Length counted for what runs along it, in mm (0: as drawn)	Comprimento em mm contado para tudo o que passa por ele (0: como desenhado)
 Letter-code class	Classe do código de letras
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letras de A a Z, outros códigos aceitos após | (QA|FC); vazio: as letras dos símbolos
@@ -428,6 +433,7 @@ Machine	Máquina
 Macro	Macro
 Macro name	Nome da macro
 Macro of the library (default: its only macro)	Macro da biblioteca (padrão: sua única macro)
+Macros	Macros
 Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Barramento de equipotencialização principal (dispositivo) ao qual está ligado; vazio: nenhum
 Main earthing terminal	Barramento de aterramento principal
@@ -551,6 +557,7 @@ Nominal size	Diâmetro nominal
 None	Nenhum
 Not OK	Não OK
 Not a check scheme: {}	Não é um esquema de verificação: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Não é uma seção transversal: {} (por exemplo, 1.5 mm²)
 Not a language code: {}	Não é um código de idioma: {}
 Not a macro file: {}	Não é um arquivo de macro: {}
 Not a settings file: {}	Não é um arquivo de configurações: {}
@@ -562,6 +569,7 @@ Not applicable	Não aplicável
 Not imported	Não importado
 Not in the schematic	Não está no esquema elétrico
 Not passed	Reprovado
+Not placed	Não posicionado
 Not rated	Não avaliado
 Not signed	Não assinado
 Not tested	Não verificado
@@ -596,6 +604,7 @@ Order number	Número de pedido
 Orientation	Orientação
 Other	Outro
 Other aspect	Outro aspecto
+Other aspect (#)	Outro aspecto (#)
 Outer diameter	Diâmetro externo
 Outline	Contorno
 Output	Saída
@@ -944,6 +953,7 @@ The part number must not be empty	O número da peça não pode ficar vazio
 The plugin Project management is switched off	O plug-in Gerenciamento de projetos está desativado
 The plugin Sheets is switched off	O plugin Folhas está desativado
 The plugin of the lighting calculation is switched off	O plug-in do cálculo de iluminação está desativado
+The price refers to this many units	O preço se refere a esta quantidade de unidades
 The project changed: the simulation starts at rest again	O projeto foi alterado: a simulação recomeça em repouso
 The project has no circuits fed from the mains	O projeto não tem circuitos alimentados pela rede
 The project has no collected file {}	O projeto não tem nenhum arquivo coletado {}
@@ -1121,4 +1131,5 @@ yes	sim
 {}, together with the wire to {}	{}, junto com o fio para {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} não fica no piso, escolha uma peça apoiada no piso
+{}: {} is too large	{}: {} é grande demais
 ➕ Add accessory	➕ Adicionar acessório

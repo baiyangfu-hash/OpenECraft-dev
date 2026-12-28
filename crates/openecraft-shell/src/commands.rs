@@ -112,6 +112,7 @@ pub enum Cmd {
     BreakPointTool,
     InterruptionPoint,
     PotentialPoint,
+    PotentialDefPoint,
     DeviceBoxTool,
     DeviceBoxOutlineTool,
     DeviceConnectionTool,
@@ -272,6 +273,7 @@ pub enum Cmd {
     CableEditor,
     Potentials,
     ConnectionClasses,
+    InterruptionPoints,
     TerminalStrips,
     NewDevice,
     NewTerminalStrip,
@@ -564,6 +566,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::BreakPointTool
             | Cmd::InterruptionPoint
             | Cmd::PotentialPoint
+            | Cmd::PotentialDefPoint
             | Cmd::DeviceBoxTool
             | Cmd::DeviceBoxOutlineTool
             | Cmd::DeviceConnectionTool
@@ -821,6 +824,8 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Break point: automatic connections do not run across it; a connection drawn there is removed")),
     d(C::InterruptionPoint, "interruption_point", tr_const!("Interruption point"), I::Interruption),
     d(C::PotentialPoint, "potential_point", tr_const!("Potential"), I::Potential),
+    d(C::PotentialDefPoint, "potential_definition_point", tr_const!("Potential definition point"), I::Potential)
+        .tip(tr_const!("A point on a wire that names the potential of its net; type, voltage, colour and the other values are set in its properties")),
     d(C::DeviceBoxTool, "device_box", tr_const!("Device box"), I::DeviceBox)
         .tip(tr_const!("Device box: draw a box of any size as a device (power supply, measuring instrument, control module)")),
     d(C::DeviceBoxOutlineTool, "device_box_outline", tr_const!("Device box with corners"), I::DeviceBox)
@@ -1063,6 +1068,9 @@ pub static ALL: &[Def] = &[
     d(C::ConnectionClasses, "connection_classes", tr_const!("Connection classes"), I::Wire)
         .tool(ToolPane::ConnectionClasses)
         .tip(tr_const!("Colour, cross-section and wire type that wires take by class, without joining their nets")),
+    d(C::InterruptionPoints, "interruption_points", tr_const!("Interruption points"), I::Interruption)
+        .tool(ToolPane::InterruptionPoints)
+        .tip(tr_const!("The names of the interruption points with their points in order, those without a counterpart, and a name to place again")),
     d(C::TerminalStrips, "terminal_strips", tr_const!("Terminal strips"), I::Terminal).tool(ToolPane::TerminalStrips),
     d(C::NewDevice, "new_device", tr_const!("New device…"), I::Device).tip(tr_const!("Devices without a symbol: with tag, part and description, one or a numbered row, to be placed from the Devices pane later")),
     d(C::NewTerminalStrip, "new_terminal_strip", tr_const!("New terminal strip…"), I::Terminal).tip(tr_const!("A terminal strip without terminals: add spare terminals to it, or place terminals with its tag")),

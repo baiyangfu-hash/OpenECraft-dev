@@ -32,7 +32,7 @@ impl Project {
             ids.push(e.id);
             ids.extend(e.items.iter().map(|i| i.id));
             ids.extend(e.inner_walls.iter().map(|w| w.id).chain(e.paths.iter().map(|p| p.id)).chain(e.door_crossings.iter().map(|c| c.id)));
-            ids.extend(e.planes.iter().map(|p| p.id).chain(e.constraints.iter().map(|c| c.id)));
+            ids.extend(e.planes.iter().map(|p| p.id).chain(e.item_surfaces.iter().map(|s| s.id)).chain(e.constraints.iter().map(|c| c.id)));
             ids.extend(e.obstructions.iter().map(|o| o.id).chain(e.task_areas.iter().map(|t| t.id)).chain(e.observers.iter().map(|o| o.id)));
         }
         for b in &self.layout.buildings {
@@ -189,9 +189,9 @@ impl Project {
     /// its report; the plot style table and the dictionary are one item each, keyed `project`; a
     /// labeling scheme, a report definition, a check scheme, a view definition, a revision style, an
     /// import scheme, an export profile and a numbering scheme of the revision index by its name; a
-    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme and a
-    /// labelling scheme of the panel pages by their names.
-    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 30] {
+    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme, a
+    /// macro with parameters, a labelling scheme of the panel pages and a PLC address scheme by their names.
+    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 32] {
         fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
             list.iter().map(key).filter(|k| !k.is_empty()).collect()
         }
@@ -226,7 +226,9 @@ impl Project {
             ("script", names(&self.scripts, |s| &s.name)),
             ("numbering_scheme", names(&self.numbering_schemes, |s| &s.kind)),
             ("comparison_scheme", names(&self.comparison_schemes, |s| &s.name)),
+            ("component_class", names(&self.component_classes, |m| &m.name)),
             ("panel_label_scheme", names(&self.panel_label_schemes, |s| &s.name)),
+            ("address_scheme", names(&self.address_schemes, |s| &s.name)),
         ]
     }
 

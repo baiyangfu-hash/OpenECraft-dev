@@ -4,7 +4,7 @@ Klemmenleisten mit Etagenklemmen und Zubehör, Stecker, SPS-Karten mit dem Austa
 
 Eine neue Klemme kommt mit der nächsten Nummer in die Klemmenleiste der zuletzt platzierten oder ausgewählten Klemme; ohne eine solche beginnt sie mit Nummer 1 eine neue Klemmenleiste mit dem nächsten freien Kennzeichen (`-X2`, wenn es `-X1` gibt), benannt nach dem Format der Betriebsmittelkennzeichen des Projekts.
 
-Mit einer **Suchrichtung** (Links, Rechts, Oben oder Unten) kommt eine neue Klemme stattdessen in die Klemmenleiste der nächsten Klemme in dieser Richtung von ihrem Platz aus, und ein Kontakt oder eine andere Funktion ohne eigenes Kennzeichen übernimmt das Kennzeichen des nächsten Betriebsmittels mit ihrem Kennbuchstaben; liegt dort keines, beginnt sie eine neue Klemmenleiste oder ein neues Betriebsmittel, und solange sie am Mauszeiger hängt, zeigt sie das Kennzeichen, das sie übernimmt, oder `-X?`. Das Projekt legt sie mit der Einstellung *Suchrichtung der Übernahme von Klemmenleiste und Kennzeichen* fest (`set_setting search_direction Left`, auch auf der Ebene der Firma, des Arbeitsplatzes oder des Benutzers), eine Seite überschreibt sie mit der gleichnamigen Eigenschaft (`set_properties` mit `page.search_direction`; leer: wie das Projekt). Ohne Suchrichtung kommen Klemmen und Kontakte wie bisher zur zuletzt platzierten Klemmenleiste oder zum zuletzt platzierten Betriebsmittel. Ein übernommenes Kennzeichen wird beim Verschieben neu bestimmt: In der Reihe einer anderen Klemmenleiste abgelegt, kommt eine Klemme in diese, mit der nächsten freien Nummer, wenn ihre dort vergeben ist. Ein eingegebenes Kennzeichen ist ein eigenes und bleibt; *Kennzeichen übernehmen* in den Eigenschaften (`adopt_device_tag`) kehrt zum übernommenen zurück. Klemmen von Etagenblöcken behalten ihre Klemmenleiste.
+Mit einer **Suchrichtung** (Links, Rechts, Oben oder Unten) kommt eine neue Klemme stattdessen in die Klemmenleiste der nächsten Klemme in dieser Richtung von ihrem Platz aus, und ein Kontakt oder eine andere Funktion ohne eigenes Kennzeichen übernimmt das Kennzeichen des nächsten Betriebsmittels mit ihrem Kennbuchstaben; liegt dort keines, beginnt sie eine neue Klemmenleiste oder ein neues Betriebsmittel, und solange sie am Mauszeiger hängt, zeigt sie das Kennzeichen, das sie übernimmt, oder `-X?`. Das Projekt legt sie mit der Einstellung *Suchrichtung der Übernahme von Klemmenleiste und Kennzeichen* fest (`set_setting search_direction Left`, auch auf der Ebene der Firma, des Arbeitsplatzes oder des Benutzers), eine Seite überschreibt sie mit der gleichnamigen Eigenschaft (`set_properties` mit `page.search_direction`; leer: wie das Projekt). Ohne Suchrichtung kommen Klemmen und Kontakte wie bisher zur zuletzt platzierten Klemmenleiste oder zum zuletzt platzierten Betriebsmittel. Ein übernommenes Kennzeichen wird beim Verschieben neu bestimmt: In der Reihe einer anderen Klemmenleiste abgelegt, kommt eine Klemme in diese, mit der nächsten freien Nummer, wenn ihre dort vergeben ist. Ein eingegebenes Kennzeichen ist ein eigenes und bleibt; *Kennzeichen übernehmen* in den Eigenschaften (`adopt_device_tag`) kehrt zum übernommenen zurück. Klemmen von Etagenblöcken behalten ihre Klemmenleiste. In einer Gerätebox übernimmt eine Funktion nur von den Funktionen in derselben Box, sonst das Kennzeichen der Box. Die Eigenschaft *Suchrichtung der Kennzeichenübernahme* (`function.tag_search_direction`) lässt eine einzelne Funktion quer zur Richtung ihrer Seite suchen (*Alternativ*: oben statt links, unten statt rechts) oder ihr Kennzeichen *Nur aus Boxen* nehmen. Umschalt am Ende einer Verschiebung (*Tastenkürzel…*; `keep_tags` von `move_items`) lässt die Kennzeichen, wie sie sind. Die Prüfung *Übernommene Kennzeichen* (`tag_adoption`) nennt Funktionen ohne Nachbarn und solche, deren Nachbar jetzt ein anderes Kennzeichen hat.
 
 ## Klemmenleisteneditor
 
@@ -130,6 +130,8 @@ einer Seite.
 
 **Auf einer Leiste eingegebenes Zubehör** (Leistenfenster, *Zubehör hinzufügen…*; `add_strip_accessory`, `move_strip_accessory`, `remove_strip_accessory`): ein Artikel auf der Schiene neben einer Klemme, etwa eine Trennwand, ein Abschlussdeckel oder ein Schildträger, danach oder davor, oder an einem Ende der Leiste. Er geht mit seiner Klemme, wenn diese verschoben, sortiert oder umnummeriert wird, und bleibt am Ende der Leiste, wenn die Klemme gelöscht wird. Er steht auf der Schiene, in der Stückliste, im Klemmenplan mit einer eigenen Zeile, im Schaltschrankaufbau und in der Länge der Leiste. Neben einem automatischen Abschlussdeckel oder Endhalter mit demselben Artikel tritt er an dessen Stelle, sodass der Artikel einmal da ist. Eine Steck- oder Sattelbrücke, die ihn überqueren würde, wird gemeldet. Das Menü bietet die Artikel des Projekts und des eingebauten Katalogs der Gruppe *Klemmen* an, die keine Klemmen sind.
 
+**Berichte einer Leiste** (Leistenfenster, *Berichte*; `set_strip left_out_of=…`): Eine Leiste kann aus dem Klemmenplan, dem Klemmenanschlussplan, der Klemmenleistenübersicht oder der Klemmenaufreihung herausgelassen werden, aus jedem für sich. Überall sonst bleibt sie eine Leiste: auf der Schiene, in der Stückliste, in der Netzliste und in den Prüfungen. Berichtsblöcke verlieren die Seiten einer herausgelassenen Leiste mit ihrer nächsten Erzeugung. Eigene Auswertungsdefinitionen über Klemmen, Klemmleisten und Leistenelemente zeigen jede Leiste; der Name `listed` (`terminal.listed`, `terminal_strip.listed`, `strip_element.listed`) sagt, ob der eingebaute Bericht sie zeigt, auch als Filter.
+
 **Befunde einer Leiste**: Das Leistenfenster führt auf, was die Projektprüfung über die Klemmen der Leiste gefunden hat, darunter Brücken und Etagen, die nicht passen; ein Klick führt zur Klemme. Solange die Befunde von einem früheren Stand sind, sagt das Fenster es, und *Diese Leiste prüfen* bringt die dieser Leiste auf den neuesten Stand. In der Befehlszeile und über MCP: `check` mit `device` und dem Kennzeichen der Leiste.
 
 **Dieselbe Leitungsnummer auf beiden Seiten** (Leistenfenster, `set_strip same_number=true`):
@@ -170,6 +172,23 @@ werden als Reserve aufgeführt). Die Prüfung meldet doppelt platzierte Pins und
 als die Steckerartikel
 haben; der KBL-Export nennt den Gehäuseartikel von Steckverbindern mit allen
 Kammern des Artikels.
+
+**Definition eines Steckers.** Ein Stecker kann definiert werden, bevor ein Pin platziert ist: sein Kennzeichen unter
+*Neuer Stecker* im Steckerfenster eingeben (`define_plug`) oder bei einem Stecker mit platzierten Pins *Definieren* drücken;
+die Definition übernimmt sie dann. Die Definition sagt, ob es ein Stecker, eine Kupplung oder eine Einbaudose ist und ob
+seine Pins Stifte, Buchsen oder beides sind, und enthält einen Funktionstext und die Pins (`add_plug_pins`,
+`remove_plug_pins`, `rename_plug_pin`). Ein hinzugefügtes Gehäuse bringt die Pins seiner Funktionsdefinitionen mit; sein
+`Gender` gibt ihre Seite vor. Die Pins ohne Symbol stehen als nicht platziert im Steckerfenster, im Navigator für
+Leisten und Stecker und unter *Nicht platziert*: einen anklicken oder in die Seite ziehen. Ein Pin, der mit dem
+Kennzeichen des Steckers platziert wird, nimmt den ersten passenden davon, sonst ist er ein weiterer Pin des Steckers.
+Wird der letzte platzierte Pin gelöscht, bleibt der Stecker; das Löschen des Betriebsmittels entfernt ihn. Eine Kopie
+eines Pins ist ein neuer Stecker mit der ganzen Definition; ein ausgeschnittener Pin füllt seinen Platz wieder.
+
+Kontakte sind Artikel an einzelnen Pins (`set_plug_contacts` oder die Spalte *Kontakte* des Steckerfensters). Die
+Stückliste zählt das Gehäuse einmal und jeden Kontakt einmal je Pin, ob die Pins platziert sind oder nicht. Stecker, die
+mit Pins derselben Seite definiert sind, beide mit Stiften oder beide mit Buchsen, lassen sich nicht koppeln, und die
+Prüfung meldet mehr definierte Pins, als das Gehäuse hat. Stecker ohne Definition arbeiten wie bisher.
+*Löschen* im Steckerfenster (`delete_device`) löscht den Stecker mit seinen Symbolen und Artikeln.
 
 ## Steckerbelegungen und Flachbandkabel
 
@@ -235,7 +254,7 @@ Leistenliste des Fensters Klemmenleisten) legt eine Leiste ohne Klemmen an;
 **Reserveklemme hinzufügen** im Menü einer Leiste fügt an ihrem Ende eine hinzu, die
 sich in die Seite ziehen lässt.
 
-**Klemmen nach einem Muster** (**Klemmen erzeugen…** im Menü einer Leiste im Navigator und im Leistenfenster; `generate_terminals`): die Bezeichnungen der ersten Klemme, durch Kommas getrennt und mit der untersten Etage zuerst, und die Anzahl der Klemmen. Die erste Zahl jeder Bezeichnung zählt hoch: 1, 1+, 1-, 1PE für fünf Klemmen ergibt 20 Bezeichnungen auf fünf Klemmen mit vier Etagen. Ein Bereich am Ende sagt dasselbe in einer Zeile (`1,1+,1-,1PE,2-5PE`, oder `1-10` für zehn Klemmen). Mit *Jede Bezeichnung ist eine eigene Klemme* stehen sie nebeneinander. Eine Bezeichnung mit PE ist eine Schutzleiterklemme. Der Dialog führt auf, was entsteht, und eine Bezeichnung, die die Leiste schon hat, wird abgelehnt. Die Klemmen sind sofort auf ihrer Leiste, auf der Schiene, in der Stückliste und als Reserveklemmen im Klemmenplan, aber noch auf keiner Seite. Der Navigator führt jede als *nicht platziert* auf: In eine Seite gezogen oder mit `place_unplaced_function` platziert bleibt sie dieselbe Klemme auf ihrem Block, und **Klemme löschen** in ihrem Menü entfernt sie. Brücken und Etagen werden gesetzt, sobald eine Klemme platziert ist.
+**Klemmen nach einem Muster** (**Klemmen erzeugen…** im Menü einer Leiste im Navigator und im Leistenfenster; `generate_terminals`): die Bezeichnungen der ersten Klemme, durch Kommas getrennt und mit der untersten Etage zuerst, und die Anzahl der Klemmen. Die erste Zahl jeder Bezeichnung zählt hoch: 1, 1+, 1-, 1PE für fünf Klemmen ergibt 20 Bezeichnungen auf fünf Klemmen mit vier Etagen. Ein Bereich am Ende sagt dasselbe in einer Zeile (`1,1+,1-,1PE,2-5PE`, oder `1-10` für zehn Klemmen). Mit *Jede Bezeichnung ist eine eigene Klemme* stehen sie nebeneinander. Eine Bezeichnung mit PE ist eine Schutzleiterklemme. Der Dialog führt auf, was entsteht, und eine Bezeichnung, die die Leiste schon hat, wird abgelehnt. Die Klemmen sind sofort auf ihrer Leiste, auf der Schiene, in der Stückliste und als Reserveklemmen im Klemmenplan, aber noch auf keiner Seite. Der Navigator führt jede als *nicht platziert* auf: In eine Seite gezogen oder mit `place_unplaced_function` platziert bleibt sie dieselbe Klemme auf ihrem Block, und **Klemme löschen** in ihrem Menü entfernt sie. Nummerieren, Verschieben, Sortieren und Zusammenfassen der Klemmen einer Leiste schließen die noch nicht platzierten ein, und das Leistenfenster führt sie dort auf, wo sie auf der Schiene stehen; seitenweise kommen sie zuletzt. Brücken und Etagen werden gesetzt, sobald eine Klemme platziert ist.
 
 ## SPS-Navigator
 
@@ -299,10 +318,11 @@ Importtabellen für Phoenix Contact CLIP PROJECT, Weidmüller M-Print PRO, Brady
 Murrplastik und Partex (Ausgangspunkte – kopieren und an die Programmversion anpassen),
 eigene Schemata werden im Projekt gespeichert; eines aus einer Norm des Projekts hat Vorrang und wird zum Ändern kopiert (Befehle `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, Exporter `marking` / `marking_xlsx` mit
-`scheme`).
+`scheme`). Ein Schema kann auch den Artikel des Beschrifteten zeigen – den Hauptartikel des Betriebsmittels, den Artikel
+der Klemme, der Ader oder des Kabels: `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Beschriftungsdateien**: Ein Schema kann auch eine Datei nach eigenen Texten schreiben
 (*Beschriftungsdatei* im Fenster Beschriftung, Export `labeling`, `set_marking_scheme` mit
-`file`): Kopf, Etikett und Fuß mit Platzhaltern für die Spalten (`{Text}`, `{Enclosure}` …),
+`file`): Kopf, Etikett und Fuß mit Platzhaltern für die Spalten (`{Text}`, `{Enclosure}`, `{PartNumber}` …),
 das Projekt (`{project}`, `{date}`), die Zahl der Etiketten (`{labels}`) und die Seite der
 Datei (`{file.page}`, `{file.pages}`). Die Etiketten sind die Schilder oder die Zeilen
 einer beliebigen Auswertung, gefiltert und sortiert durch ein Auswertungsschema (`{Device

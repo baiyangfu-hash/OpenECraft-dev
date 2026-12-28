@@ -765,6 +765,7 @@ Default label	Standardetikett
 Default medium	Standardmedium
 Default of the definition	Definitionens standard
 Default rules	Standardregler
+Default settings	Standardinställningar
 Default values	Standardvärden
 Define	Definiera
 Define all used	Definiera alla använda
@@ -1053,6 +1054,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Varje fil som reparationen ändrar kopieras först bredvid projektmappen. Alla andra filer förblir som de är.
 Every item of the scope that meets the conditions must meet the requirement.	Varje objekt i omfattningen som uppfyller villkoren måste uppfylla kravet.
 Every library item that can be judged is used.	Alla biblioteksobjekt som kan bedömas används.
+Every mounting surface	Alla monteringsytor
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Varje nytt värde i kolumnen står i en rubrik ovanför sina rader, första kolumnen ytterst; raderna sorteras efter dem
 Every project without a value of its own takes this one	Varje projekt utan eget värde tar detta
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Varje start börjar utan projekt: senaste projekt, demo- och exempelprojekten och självstudien
@@ -1583,6 +1585,7 @@ Lighting view	Belysningsvy
 Lightning protection	Åskskydd
 Lightning protection of building {}	Åskskydd för byggnad {}
 Like two fingers	Som två fingrar
+Limit diameter	Gränsdiameter
 Limits in effect	Gällande gränsvärden
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fas mot PE vid matningspunkten; 0 = från den högsta kortslutningsströmmen
 Line up on the rail	Rada upp på skenan
@@ -1640,7 +1643,6 @@ Macro boxes	Makrorutor
 Macro boxes ({})	Makrorutor ({})
 Macro saved to the library	Makrot sparat i biblioteket
 Macro {} saved	Makro {} sparat
-Macros	Makron
 Macros ({})	Makron ({})
 Macro…	Makro…
 Main earthing busbar	Huvudjordningsskena
@@ -1769,6 +1771,7 @@ My page	Min sida
 NC data	NC-data
 NC data (DWG)	NC-data (DWG)
 NC data (DXF)	NC-data (DXF)
+NC data as DXF and DWG	NC-data som DXF och DWG
 NC data of this face (DWG)	NC-data för den här ytan (DWG)
 NC data of this face (DXF)	NC-data för den här ytan (DXF)
 Nailboard (SVG)…	Spikbräde (SVG)…
@@ -1913,7 +1916,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Ingen stiftlayout i artikelns tekniska data: stiften visas på en rad (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Ingen placering att ersätta är markerad
 No plugin adds a pane.	Inget plugin lägger till en panel.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Inga kontaktdon: placera först kontaktdonsstift (symbolgruppen Kontaktdon) i ett schema.
 No problems found	Inga problem hittades
 No program: the outputs are what is set by hand.	Inget program: utgångarna är det som sätts manuellt.
 No projects. Add a folder with project files.	Inga projekt. Lägg till en mapp med projektfiler.
@@ -1936,6 +1938,7 @@ No terminal strips: place terminals in a schematic first.	Inga plintrader: place
 No user symbols yet. Create one or copy a built-in symbol.	Inga användarsymboler ännu. Skapa en eller kopiera en inbyggd symbol.
 No voltage: no source reaches this wire	Ingen spänning: ingen källa når den här ledningen
 Node	Nod
+Nominal diameter only	Endast nominell diameter
 None – draw it with the redline / greenline tools of the toolbar.	Inga – rita dem med redline- / greenline-verktygen i verktygsfältet.
 None – editing a page or the project data locks it.	Inga – när du redigerar en sida eller projektdata låses den.
 None: it stays dark	Ingen: den förblir mörk
@@ -1961,7 +1964,6 @@ Not known until the project is checked again	Okänt tills projektet kontrolleras
 Not led through its control points: see the messages	Inte dragen genom sina stödpunkter: se meddelandena
 Not on a wire	Inte på en ledning
 Not paired, the matching key is not unique ({})	Inte ihopparade, nyckeln är inte entydig ({})
-Not placed	Inte placerad
 Not saved yet	Inte sparat ännu
 Not saved, locked or changed by another user	Inte sparat, låst eller ändrat av en annan användare
 Not set	Inte angivet
@@ -2198,6 +2200,7 @@ Part of the device by position	Enhetens artikel efter position
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Endast en del av sidbeteckningen (=A1+CAB1&EFS/3): apparater ärver den inte. Att stänga av den tar bort dess koder
 Part of the profile: generic types or parts from the parts store	Profilens artikel: generiska typer eller artiklar från artikellagret
 Part of this function	Artikel för denna funktion
+Part prices	Artikelpriser
 Part selection from the parts database	Artikelval från artikeldatabasen
 Part selection – {}	Artikelval – {}
 Part selection…	Artikelval…
@@ -2869,6 +2872,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Visar en andra sida av projektet i ett eget fönster som kan flyttas till en annan skärm
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Visar en andra sida av projektet till höger om sidan, med egen zoom; menyfliksområdet arbetar på sidan som klickades senast
 Shows all rooms of the level in the lighting view	Visar alla rum på nivån i belysningsvyn
+Shows everything	Visar allt
 Shows it in the other view: the panel layout or the schematic	Visar den i den andra vyn: skåplayouten eller schemat
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Visar 3D-vyn av skåpslayouten i ett eget fönster som kan flyttas till en annan skärm och maximeras
 Shows the differences of your version to the open project; selected ones can be taken over	Visar skillnaderna mellan din version och det öppna projektet; valda kan tas över
@@ -2911,6 +2915,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Simuleringsstyrning
 Simulation speed	Simuleringshastighet
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulering: klicka på en tryckknapp eller en brytare för att manövrera den; med Shift förblir en tryckknapp intryckt
+Single items	Enskilda objekt
 Single step	Enkelsteg
 Single-line	Enlinje
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Enlinjesymboler för de kraftapparater i kretsschemat som ännu saknar sådana, på en ny översiktssida
@@ -3084,6 +3089,8 @@ Takes the point out of the route	Tar bort punkten från vägen
 Takes the rights of the role away, whatever other grants give	Tar bort rollens behörigheter, oavsett vad andra tilldelningar ger
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Tar vägen med lägst vikt: dess längd i rastersteg, 1,2 per böj och 1,5 per korsad ledning. Av: ledningarna sträcks och behåller sina hörn.
 Takes the year of weather out of the project	Tar bort väderåret från projektet
+Tap drill only	Endast gänghål
+Tapped holes	Gängade hål
 Target folder	Målmapp
 Target languages	Målspråk
 Target: {}	Mål: {}
@@ -3639,6 +3646,7 @@ With daylight	Med dagsljus
 With everything below it	Med allt under det
 With its middle where the roof was clicked in the 3D view	Med mitten där taket klickades i 3D-vyn
 With the current pages; the approvals so far become void	Med de aktuella sidorna; de hittillsvarande godkännandena blir ogiltiga
+With the enclosure	Med skåpet
 With values only	Endast med värden
 Withdraw	Dra tillbaka
 Without a reference point the plant is measured from its origin, north towards the rear.	Utan referenspunkt mäts anläggningen från sitt origo, norr bakåt.
@@ -3943,6 +3951,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} är inte avsedd för väggmontage: placera den på en skena
 {} is set off by hand; the next click lets it go	{} är manuellt satt till av; nästa klick frigör den
 {} is set on by hand; the next click lets it go	{} är manuellt satt till på; nästa klick frigör den
+{} items	{} objekt
 {} items copied	{} objekt kopierade
 {} items deleted	{} objekt borttagna
 {} items selected	{} objekt markerade

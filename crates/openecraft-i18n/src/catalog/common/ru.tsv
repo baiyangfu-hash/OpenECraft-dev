@@ -146,6 +146,7 @@ Connector	Разъём
 Contact image	Зеркало контактов
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
 Contactor	Контактор
+Contacts	Контакты
 Contacts bounce when they close	Контакты дребезжат при замыкании
 Content	Содержимое
 Control	Управление
@@ -184,6 +185,7 @@ Date	Дата
 Daylight factor	Коэффициент естественной освещённости
 Default	По умолчанию
 Default value	Значение по умолчанию
+Definition	Определение
 Degree of protection	Степень защиты
 Delete	Удалить
 Density	Плотность
@@ -297,6 +299,7 @@ Function definitions	Определения функций
 Function template	Шаблон функции
 Function test	Проверка функционирования
 Function text	Текст функции
+Functional assignment (==)	Функциональная принадлежность (==)
 Functional safety	Функциональная безопасность
 Functions	Функции
 Fuse	Предохранитель
@@ -343,6 +346,7 @@ Inspector	Проверяющий
 Install	Установить
 Installation	Установка
 Installation site	Объект установки
+Installation site (++)	Установка (++)
 Installer	Монтажная организация
 Insulating floors and walls (kΩ)	Изолирующие полы и стены (кОм)
 Insulation	Изоляция
@@ -389,6 +393,7 @@ Legal and privacy	Правовая информация и конфиденци�
 Legal notice	Выходные данные
 Legal notice of the operator, disclaimer and privacy notice	Выходные данные оператора, отказ от ответственности и уведомление о конфиденциальности
 Length	Длина
+Length (m)	Длина (м)
 Length counted for what runs along it, in mm (0: as drawn)	Длина в мм, учитываемая для всего, что по нему проложено (0: как начерчено)
 Letter-code class	Класс буквенного кода
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Буквы от A до Z, другие допустимые коды после | (QA|FC); пусто: буквы символов
@@ -428,6 +433,7 @@ Machine	Машина
 Macro	Макрос
 Macro name	Имя макроса
 Macro of the library (default: its only macro)	Макрос библиотеки (по умолчанию: её единственный макрос)
+Macros	Макросы
 Main	Главн.
 Main earthing busbar (device) it is connected to; empty: none	Главная заземляющая шина (устройство), к которой он подключён; пусто: нет
 Main earthing terminal	Главная заземляющая шина
@@ -551,6 +557,7 @@ Nominal size	Условный проход
 None	Нет
 Not OK	Не OK
 Not a check scheme: {}	Не схема проверки: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Не является сечением: {} (например 1.5 mm²)
 Not a language code: {}	Не код языка: {}
 Not a macro file: {}	Не файл макросов: {}
 Not a settings file: {}	Не файл настроек: {}
@@ -562,6 +569,7 @@ Not applicable	Не применимо
 Not imported	Не импортировано
 Not in the schematic	Нет на схеме
 Not passed	Не пройдено
+Not placed	Не размещено
 Not rated	Не оценивается
 Not signed	Не подписано
 Not tested	Не проверено
@@ -596,6 +604,7 @@ Order number	Номер для заказа
 Orientation	Ориентация
 Other	Прочее
 Other aspect	Прочий аспект
+Other aspect (#)	Прочий аспект (#)
 Outer diameter	Наружный диаметр
 Outline	Контур
 Output	Выход
@@ -944,6 +953,7 @@ The part number must not be empty	Номер изделия не может бы
 The plugin Project management is switched off	Плагин «Управление проектами» отключён
 The plugin Sheets is switched off	Плагин «Оформление листов» отключён
 The plugin of the lighting calculation is switched off	Плагин расчёта освещения выключен
+The price refers to this many units	Цена относится к этому количеству единиц
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
 The project has no collected file {}	В проекте нет собранного файла {}
@@ -1121,4 +1131,5 @@ yes	да
 {}, together with the wire to {}	{}, вместе с проводом к {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} не устанавливается на пол, выберите напольное изделие
+{}: {} is too large	{}: {} слишком велико
 ➕ Add accessory	➕ Добавить принадлежность

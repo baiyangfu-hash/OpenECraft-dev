@@ -146,6 +146,7 @@ Connector	Connector
 Contact image	Contactspiegel
 Contact voltage UB (V)	Aanraakspanning UB (V)
 Contactor	Magneetschakelaar
+Contacts	Contacten
 Contacts bounce when they close	Contacten denderen bij het sluiten
 Content	Inhoud
 Control	Besturing
@@ -184,6 +185,7 @@ Date	Datum
 Daylight factor	Daglichtfactor
 Default	Standaard
 Default value	Standaardwaarde
+Definition	Definitie
 Degree of protection	Beschermingsgraad
 Delete	Verwijderen
 Density	Dichtheid
@@ -297,6 +299,7 @@ Function definitions	Functiedefinities
 Function template	Functiesjabloon
 Function test	Functietest
 Function text	Functietekst
+Functional assignment (==)	Functionele toewijzing (==)
 Functional safety	Functionele veiligheid
 Functions	Functies
 Fuse	Zekering
@@ -343,6 +346,7 @@ Inspector	Inspecteur
 Install	Installeren
 Installation	Opstelling
 Installation site	Installatieplaats
+Installation site (++)	Installatie (++)
 Installer	Installateur
 Insulating floors and walls (kΩ)	Isolerende vloeren en wanden (kΩ)
 Insulation	Isolatie
@@ -389,6 +393,7 @@ Legal and privacy	Juridisch en privacy
 Legal notice	Colofon
 Legal notice of the operator, disclaimer and privacy notice	Colofon van de exploitant, disclaimer en privacyverklaring
 Length	Lengte
+Length (m)	Lengte (m)
 Length counted for what runs along it, in mm (0: as drawn)	Lengte in mm die telt voor alles wat erlangs loopt (0: zoals getekend)
 Letter-code class	Lettercodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letters A tot en met Z, verdere toegestane codes na | (QA|FC); leeg: de letters van de symbolen
@@ -428,6 +433,7 @@ Machine	Machine
 Macro	Macro
 Macro name	Macronaam
 Macro of the library (default: its only macro)	Macro van de bibliotheek (standaard: de enige macro)
+Macros	Macro's
 Main	Hoofd
 Main earthing busbar (device) it is connected to; empty: none	Hoofdaardrail (apparaat) waarop hij is aangesloten; leeg: geen
 Main earthing terminal	Hoofdaardrail
@@ -551,6 +557,7 @@ Nominal size	Nominale diameter
 None	Geen
 Not OK	Niet OK
 Not a check scheme: {}	Geen controleschema: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Geen doorsnede: {} (bijv. 1.5 mm²)
 Not a language code: {}	Geen taalcode: {}
 Not a macro file: {}	Geen macrobestand: {}
 Not a settings file: {}	Geen instellingenbestand: {}
@@ -562,6 +569,7 @@ Not applicable	Niet van toepassing
 Not imported	Niet geïmporteerd
 Not in the schematic	Niet in het schema
 Not passed	Afgekeurd
+Not placed	Niet geplaatst
 Not rated	Niet beoordeeld
 Not signed	Niet ondertekend
 Not tested	Niet getest
@@ -596,6 +604,7 @@ Order number	Bestelnummer
 Orientation	Oriëntatie
 Other	Overig
 Other aspect	Ander aspect
+Other aspect (#)	Ander aspect (#)
 Outer diameter	Buitendiameter
 Outline	Contour
 Output	Uitgang
@@ -944,6 +953,7 @@ The part number must not be empty	Het artikelnummer mag niet leeg zijn
 The plugin Project management is switched off	De plugin Projectbeheer is uitgeschakeld
 The plugin Sheets is switched off	De plugin Bladen is uitgeschakeld
 The plugin of the lighting calculation is switched off	De plugin van de verlichtingsberekening is uitgeschakeld
+The price refers to this many units	De prijs geldt voor dit aantal eenheden
 The project changed: the simulation starts at rest again	Het project is gewijzigd: de simulatie begint weer in rust
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
 The project has no collected file {}	Het project heeft geen verzameld bestand {}
@@ -1120,4 +1130,5 @@ yes	ja
 {}, together with the wire to {}	{}, samen met de draad naar {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} staat niet op de vloer, kies een vloerstaand artikel
+{}: {} is too large	{}: {} is te groot
 ➕ Add accessory	➕ Toebehoren toevoegen

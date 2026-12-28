@@ -5,6 +5,7 @@ pub(crate) use openecraft_panes::app::tables_ui::*;
 
 /// A file to be read into a table, waiting for the answer to the question of [`App::import_table`].
 pub(crate) struct KeptImport {
+    project: u32,
     kind: TableKind,
     /// The scheme the file was written with; empty: none.
     scheme: String,
@@ -17,14 +18,18 @@ impl App {
     /// Applies a CSV or Excel file to the table it was exported from; asks first when working sections keep some of its
     /// cells as they are.
     pub(super) fn import_table(&mut self, ctx: &egui::Context, kind: TableKind, bytes: &[u8]) {
+        let bytes = bytes.to_vec();
         let scheme = std::mem::take(&mut self.tables_ui.importing);
-        let sections = self.sections();
-        match import_kept(&mut self.session, &self.plugins, kind, &scheme, bytes, &sections) {
-            Some(told) => self.import_kept = Some(KeptImport { kind, scheme, bytes: bytes.to_vec(), told }),
-            None => self.import_open_cells(ctx, kind, &scheme, bytes),
-        }
+        self.when_analysed_edit(ctx, "", Vec::new(), move |app, ctx| {
+            let sections = app.sections();
+            match import_kept(&mut app.session, &app.plugins, kind, &scheme, &bytes, &sections) {
+                Some(told) => app.import_kept = Some(KeptImport { project: app.current, kind, scheme, bytes, told }),
+                None => app.import_open_cells(ctx, kind, &scheme, &bytes),
+            }
+        });
     }
 
+    /// Reads the file into the table without the cells working sections keep. The analysis is there.
     fn import_open_cells(&mut self, ctx: &egui::Context, kind: TableKind, scheme: &str, bytes: &[u8]) {
         let sections = self.sections();
         match import_csv(&mut self.session, &self.plugins, kind, scheme, bytes, &sections) {
@@ -46,8 +51,10 @@ impl App {
     pub(super) fn import_kept_window(&mut self, ctx: &egui::Context) {
         let Some(kept) = &self.import_kept else { return };
         let Some(import) = import_question(ctx, &kept.told) else { return };
-        if let Some(file) = self.import_kept.take().filter(|_| import) {
-            self.import_open_cells(ctx, file.kind, &file.scheme, &file.bytes);
+        let Some(KeptImport { project, kind, scheme, bytes, .. }) = self.import_kept.take().filter(|_| import) else { return };
+        // Another project may have come to the front since the file was read.
+        if self.session_of(project).is_some() {
+            self.with_project(project, |app| app.when_analysed_edit(ctx, "", Vec::new(), move |app, ctx| app.import_open_cells(ctx, kind, &scheme, &bytes)));
         }
     }
 }

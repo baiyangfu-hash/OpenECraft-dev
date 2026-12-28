@@ -403,7 +403,6 @@ Contactor coil KM (GOST)	Cívka stykače KM (GOST)
 Contactor main contacts KM (GB)	Hlavní kontakty stykače KM (GB)
 Contactor main contacts KM (GOST)	Hlavní kontakty stykače KM (GOST)
 Contactor main contacts MC (JIS)	Hlavní kontakty stykače MC (JIS)
-Contacts	Kontakty
 Contacts of relays, contactors and timers	Kontakty relé, stykačů a časových relé
 Contents	Obsah
 Continued on the next page	Pokračování na další stránce
@@ -465,6 +464,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Průřez {} snese {} A, 
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Křížení na straně {} neodpovídá svým vodičům: potřebuje vodič ve všech čtyřech směrech a žádný připojovací bod v místě
 Cubic metre per hour	Metr krychlový za hodinu
 Cubic metre per second	Metr krychlový za sekundu
+Currency of the part prices	Měna cen artiklů
 Current capacity (A)	Proudová zatížitelnost (A)
 Current consumption	Odběr proudu
 Current of the mains and delta contactor	Proud síťového a trojúhelníkového stykače
@@ -511,7 +511,6 @@ Default folder of libraries	Výchozí složka knihoven
 Default folder of projects	Výchozí složka projektů
 Default folder of templates	Výchozí složka šablon
 Default {} ({})	Výchozí {} ({})
-Definition	Definice
 Definition points on no line	Body definice mimo vedení
 Definition points that contradict each other	Protichůdné body definice
 Degree	Stupeň
@@ -813,7 +812,6 @@ Function of the page	Funkce stránky
 Function text shown	Zobrazený text funkce
 Function, installation site and location	Funkce, místo instalace a umístění
 Functional assignment	Funkční přiřazení
-Functional assignment (==)	Funkční přiřazení (==)
 Functional bonding	Funkční pospojování
 Furniture is at least 10 mm wide, deep and high	Nábytek je široký, hluboký a vysoký alespoň 10 mm
 Furniture stands between the floor and the ceiling at {} mm	Nábytek stojí mezi podlahou a stropem ve výšce {} mm
@@ -1007,7 +1005,6 @@ Installation devices	Instalační přístroje
 Installation method	Způsob uložení
 Installation of {}	Instalace {}
 Installation plan (IEC 60617-11)	Instalační plán (IEC 60617-11)
-Installation site (++)	Místo instalace (++)
 Installation site and location	Místo instalace a umístění
 Installation site of the page	Místo instalace stránky
 Installation switch	Instalační spínač
@@ -1102,7 +1099,6 @@ Left door leaf	Levé křídlo dveří
 Left door leaf (front view)	Levé křídlo dveří (čelní pohled)
 Left side panel	Levá boční stěna
 Legend plate text	Text štítku
-Length (m)	Délka (m)
 Length (mm)	Délka (mm)
 Length known (not calculated)	Délka známá (nepočítaná)
 Letter codes of the device tags	Písmenné kódy označení přístrojů
@@ -1483,7 +1479,6 @@ Optocoupler	Optočlen
 Order numbers	Objednací čísla
 Order status	Stav objednávky
 Ordered	Objednáno
-Other aspect (#)	Jiný aspekt (#)
 Other bus device	Jiný účastník sběrnice
 Other module	Jiný modul
 Other properties	Další vlastnosti
@@ -2487,6 +2482,7 @@ This computer keeps no record of its working copies	Tento počítač nevede záz
 This format needs a page	Tento formát vyžaduje stránku
 This is subproject {} of {}	Toto je podprojekt {} projektu {}
 This project is not a subproject	Tento projekt není podprojekt
+Threads	Závity
 Through hole	Průchozí otvor
 Through hole with nut	Průchozí otvor s maticí
 Through-beam receiver, 3-wire	Přijímač jednocestné závory, 3vodičový
@@ -2673,6 +2669,7 @@ Wattmeter, recording	Wattmetr, zapisovací
 Wavemeter	Vlnoměr
 Wearing part	Rychle opotřebitelný díl
 Weld stud	Přivařovací svorník
+Weld studs	Přivařovací svorníky
 Wetted material	Materiál ve styku s médiem
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Co ukáže odkaz na místo na stránce: keep (přiblížení prohlížeče, výchozí), page (celá stránka) nebo procento velikosti výkresu, např. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	To, co znečištění ponechá z denního světla na skle, je nad 0 a nanejvýš 1

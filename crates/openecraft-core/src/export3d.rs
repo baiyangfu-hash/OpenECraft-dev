@@ -74,6 +74,9 @@ pub struct Source {
     pub role: String,
 }
 
+/// The role of a copper bar in its [`Source`].
+pub const COPPER_BAR: &str = "copper bar";
+
 impl Source {
     fn of(object: u64, role: impl Into<String>) -> Source {
         Source { item: None, object, role: role.into() }
@@ -191,7 +194,7 @@ fn enclosure_sources(prj: &Project, e: &Enclosure) -> Vec<(Source, Solid)> {
     let m = &prj.layout.manufacturing;
     for b in m.bars.iter().filter(|b| b.enclosure == e.name && b.place.is_some()) {
         // With a role: `Project::object_ids` leaves the bars out, so an item can have the same id.
-        solid(Source::of(b.id, "copper bar"), &format!("Copper bar {}", b.name), panel::busbars::COPPER, false, panel::copper::mesh(e, b, &m.bar_rules).into_iter().map(|t| t.map(up)).collect(), Vec::new());
+        solid(Source::of(b.id, COPPER_BAR), &format!("Copper bar {}", b.name), panel::busbars::COPPER, false, panel::copper::mesh(e, b, &m.bar_rules).into_iter().map(|t| t.map(up)).collect(), Vec::new());
     }
     // The drives of the machines on the floor (shafts, couplings, belts, gear cases).
     for d in panel::drives(prj, e) {
@@ -205,9 +208,14 @@ fn enclosure_sources(prj: &Project, e: &Enclosure) -> Vec<(Source, Solid)> {
 /// The solids of an enclosure in the coordinates of its 3D view; with `lineup` those of
 /// the enclosures bayed with it beside it, as they stand in the line-up.
 pub fn lineup_solids(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<Solid> {
+    lineup_sources(prj, e, lineup).into_iter().map(|(_, s)| s).collect()
+}
+
+/// [`lineup_solids`], each with what it shows.
+pub fn lineup_sources(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<(Source, Solid)> {
     let layout = &prj.layout;
     let Some(ei) = layout.enclosures.iter().position(|x| x.id == e.id).filter(|_| lineup) else {
-        return enclosure_solids(prj, e);
+        return enclosure_sources(prj, e);
     };
     let pos = panel::positions(layout);
     let base = [pos[ei][0], e.build.plinth, pos[ei][2]];
@@ -215,11 +223,11 @@ pub fn lineup_solids(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<Solid> {
     for i in panel::lineup_of(layout, ei) {
         let x = &layout.enclosures[i];
         let o = [pos[i][0] - base[0], x.build.plinth - base[1], pos[i][2] - base[2]];
-        for mut s in enclosure_solids(prj, x) {
+        for (from, mut s) in enclosure_sources(prj, x) {
             for t in &mut s.triangles {
                 *t = t.map(|q| [q[0] + o[0], q[1] + o[1], q[2] + o[2]]);
             }
-            out.push(s);
+            out.push((from, s));
         }
     }
     out

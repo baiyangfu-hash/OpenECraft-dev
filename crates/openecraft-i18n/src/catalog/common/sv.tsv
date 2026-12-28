@@ -146,6 +146,7 @@ Connector	Kontaktdon
 Contact image	Kontaktavbildning
 Contact voltage UB (V)	Beröringsspänning UB (V)
 Contactor	Kontaktor
+Contacts	Kontakter
 Contacts bounce when they close	Kontakterna studsar när de sluter
 Content	Innehåll
 Control	Styrning
@@ -184,6 +185,7 @@ Date	Datum
 Daylight factor	Dagsljusfaktor
 Default	Standard
 Default value	Standardvärde
+Definition	Definition
 Degree of protection	Kapslingsklass
 Delete	Ta bort
 Density	Densitet
@@ -297,6 +299,7 @@ Function definitions	Funktionsdefinitioner
 Function template	Funktionsmall
 Function test	Funktionsprov
 Function text	Funktionstext
+Functional assignment (==)	Funktionell tillordning (==)
 Functional safety	Funktionssäkerhet
 Functions	Funktioner
 Fuse	Säkring
@@ -343,6 +346,7 @@ Inspector	Besiktningsman
 Install	Installera
 Installation	Uppställning
 Installation site	Uppställningsplats
+Installation site (++)	Uppställningsplats (++)
 Installer	Installatör
 Insulating floors and walls (kΩ)	Isolerande golv och väggar (kΩ)
 Insulation	Isolering
@@ -389,6 +393,7 @@ Legal and privacy	Juridisk information och integritet
 Legal notice	Juridisk information
 Legal notice of the operator, disclaimer and privacy notice	Operatörens juridiska information, ansvarsfriskrivning och integritetsmeddelande
 Length	Längd
+Length (m)	Längd (m)
 Length counted for what runs along it, in mm (0: as drawn)	Längd i mm som räknas för allt som dras längs den (0: som ritad)
 Letter-code class	Bokstavskodsklass
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bokstäverna A till Z, fler godtagna koder efter | (QA|FC); tomt: symbolernas bokstäver
@@ -428,6 +433,7 @@ Machine	Maskin
 Macro	Makro
 Macro name	Makronamn
 Macro of the library (default: its only macro)	Bibliotekets makro (standard: dess enda makro)
+Macros	Makron
 Main	Huvud
 Main earthing busbar (device) it is connected to; empty: none	Huvudjordningsskena (apparat) som det är anslutet till; tom: ingen
 Main earthing terminal	Huvudjordningsskena
@@ -551,6 +557,7 @@ Nominal size	Nominell storlek
 None	Inga
 Not OK	Inte OK
 Not a check scheme: {}	Inte ett kontrollschema: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Inget tvärsnitt: {} (t.ex. 1.5 mm²)
 Not a language code: {}	Inte en språkkod: {}
 Not a macro file: {}	Inte en makrofil: {}
 Not a settings file: {}	Ingen inställningsfil: {}
@@ -562,6 +569,7 @@ Not applicable	Ej tillämplig
 Not imported	Inte importerat
 Not in the schematic	Inte i schemat
 Not passed	Underkänd
+Not placed	Inte placerad
 Not rated	Ej värderad
 Not signed	Inte signerad
 Not tested	Inte provad
@@ -596,6 +604,7 @@ Order number	Beställningsnummer
 Orientation	Orientering
 Other	Övrigt
 Other aspect	Annan aspekt
+Other aspect (#)	Annan aspekt (#)
 Outer diameter	Ytterdiameter
 Outline	Kontur
 Output	Utgång
@@ -944,6 +953,7 @@ The part number must not be empty	Artikelnumret får inte vara tomt
 The plugin Project management is switched off	Tillägget Projekthantering är avstängt
 The plugin Sheets is switched off	Tillägget Blad är avstängt
 The plugin of the lighting calculation is switched off	Pluginet för belysningsberäkningen är avstängt
+The price refers to this many units	Priset avser så här många enheter
 The project changed: the simulation starts at rest again	Projektet har ändrats: simuleringen börjar om i vila
 The project has no circuits fed from the mains	Projektet har inga kretsar som matas från nätet
 The project has no collected file {}	Projektet har ingen insamlad fil {}
@@ -1121,4 +1131,5 @@ yes	ja
 {}, together with the wire to {}	{}, tillsammans med ledaren till {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står inte på golvet, välj en golvstående artikel
+{}: {} is too large	{}: {} är för stort
 ➕ Add accessory	➕ Lägg till tillbehör

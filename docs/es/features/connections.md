@@ -72,6 +72,25 @@ enchufe entre dos potenciales de los que uno indica sus contrapotenciales y ning
 potencial. Solo conoce los potenciales que llegan al consumidor por su nombre, a través de fusibles o de contactos principales: una bobina tras un
 contacto de mando no se comprueba, y un potencial sin contrapotenciales tampoco. `set_potential` toma `frequency` y `counter_potentials`.
 
+El tipo de conductor, el artículo, la longitud y la capa se definen para varios puntos de definición de conexión a la vez en sus propiedades, y para
+las conexiones elegidas en el panel Conexiones; *(varios)* figura donde difieren. El panel muestra el tipo de conductor y el artículo con los que se
+realiza una conexión, también los de su clase, su potencial o el proyecto.
+
+Un **punto de definición de potencial** (*Insertar › Punto de definición de potencial*, símbolo `pot_def`) está sobre un hilo y nombra el
+potencial de su red, también donde no hay ningún símbolo de potencial en un extremo. Un clic coloca uno con el nombre que la red ya tiene, o uno libre
+(`P1`); arrastrar sobre varios hilos coloca uno en cada uno. La conexión entre los aparatos sigue siendo una. Las propiedades del punto, y de todo
+símbolo de potencial, definen el potencial: señal, tipo, tensión, frecuencia, contrapotenciales, color, sección, tipo de conductor, artículo y
+capa, para todo el potencial.
+
+**Extremos del cable** en las propiedades de un hilo y de un punto de definición de conexión eligen, para los dos extremos de la conexión, la
+terminación (desnudo, puntera, terminal), la longitud de la puntera y la longitud de pelado, como la disposición del armario; la lista de
+cableado, los archivos de las máquinas de hilos y la lista de materiales las toman. Una longitud de pelado fijada a mano, en milímetros enteros,
+queda hasta *Restablecer* u otra terminación. Comandos: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
+
+La flecha junto a un campo de **sección** ofrece los tamaños para elegir: los métricos, AWG y kcmil habituales, o la lista del proyecto (*Secciones
+del proyecto* en el panel Potenciales, `set_cross_sections`). Aún se puede escribir cualquier otro tamaño. La ayuda del campo muestra el tamaño en
+la otra medida: `14 AWG` son unos 2.08 mm², 2.5 mm² unos `14 AWG`. `list_cross_sections` da la lista con ambos.
+
 ## Clases de conexión
 
 Las **clases de conexión** (*Conexiones › Clases de conexión*) dan a los cables que
@@ -163,6 +182,29 @@ un color, solo en un conductor que también lo indica. Un conductor sin sección
 conexión que pide una. Las conexiones que sirven se quedan; *Reasignar todos los conductores* las
 toma de nuevo en el orden del dibujo. Lo que no encaja en ninguno queda donde está y se indica. Los
 conductores de reserva quedan libres.
+
+**Recopilar conexiones** en el mismo menú encuentra los hilos junto a un cable: conexiones que no están en ningún
+cable ni mazo, que no son puentes y que unen los mismos dos aparatos que una conexión dibujada del cable. Cada
+una recibe un conductor libre que sirva según las reglas anteriores; las conexiones del cable siguen en sus
+conductores. Una conexión para la que no sirve ningún conductor libre sigue siendo un hilo suelto y se indica. Es
+un solo paso de deshacer, y *Sin conexión* en el conductor quita una de ellas.
+
+**Conectar los conductores libres a bornes de reserva** en el mismo menú sirve para un cable entre dos regletas
+de bornes del que no todos los conductores están dibujados. Cada conductor libre recibe un nuevo borne de reserva
+al final de ambas regletas, numerado a partir del número más alto, y queda conectado entre ellos; un conductor de
+protección recibe bornes de tierra. Una conexión del cable tiene que estar dibujada de regleta a regleta: indica
+qué regletas y qué lado de los bornes. Los nuevos bornes no están todavía en ninguna página. Las regletas de bornes
+y el diagrama de cables los muestran, y un borne colocado más tarde conserva su conductor. Un conductor de pantalla
+libre queda libre y se indica, porque no hay borne de pantalla. Al borrar uno de los bornes, su conductor queda
+libre. *Conectar los conductores libres a bornes libres* toma bornes que las regletas ya tienen en lugar de crear
+nuevos: los que aún no están en ninguna página, sin conductor ni puente, en el orden de la regleta, un conductor de
+protección solo en un borne de tierra. Los conductores sin borne libre en ambas regletas se indican.
+
+Un cable predefinido, con identificador y conductores pero sin conexión dibujada, se tiende con **Tender desde la
+regleta de bornes**: elija la regleta de la que viene, aquella a la que va y si sus conductores reciben nuevos bornes de
+reserva o bornes libres. Sale de la primera regleta por la parte inferior de los bornes y llega a la otra por la
+superior. El resumen de cables indica entonces ambas regletas; los conductores cuentan como reserva hasta que se
+dibujan, y el dimensionado del cable se indica como no verificado. Un cable cuyos conductores ya unen varios pares de regletas lleva sus conductores libres al par elegido aquí.
 
 ## Definiciones de conexión y de cable
 

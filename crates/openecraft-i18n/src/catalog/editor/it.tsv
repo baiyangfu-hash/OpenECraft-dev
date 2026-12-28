@@ -765,6 +765,7 @@ Default label	Etichetta predefinita
 Default medium	Fluido predefinito
 Default of the definition	Predefinito della definizione
 Default rules	Regole predefinite
+Default settings	Impostazioni predefinite
 Default values	Valori predefiniti
 Define	Definisci
 Define all used	Definisci tutti quelli usati
@@ -1053,6 +1054,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Ogni file modificato dalla riparazione viene prima copiato accanto alla cartella del progetto. Tutti gli altri file restano come sono.
 Every item of the scope that meets the conditions must meet the requirement.	Ogni elemento dell'ambito che soddisfa le condizioni deve soddisfare il requisito.
 Every library item that can be judged is used.	Ogni elemento di libreria che si può valutare è usato.
+Every mounting surface	Tutte le superfici di montaggio
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Ogni nuovo valore della colonna sta in un'intestazione sopra le sue righe, la prima colonna più esterna; le righe sono ordinate di conseguenza
 Every project without a value of its own takes this one	Ogni progetto senza un valore proprio usa questo
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Ogni avvio inizia senza progetto: progetti recenti, i progetti dimostrativi e di esempio e il tutorial
@@ -1583,6 +1585,7 @@ Lighting view	Vista illuminazione
 Lightning protection	Protezione contro i fulmini
 Lightning protection of building {}	Protezione contro i fulmini dell'edificio {}
 Like two fingers	Come due dita
+Limit diameter	Diametro limite
 Limits in effect	Limiti in vigore
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fase-PE nel punto di alimentazione; 0 = dalla corrente di cortocircuito massima
 Line up on the rail	Allinea sulla guida
@@ -1640,7 +1643,6 @@ Macro boxes	Riquadri macro
 Macro boxes ({})	Riquadri macro ({})
 Macro saved to the library	Macro salvata nella libreria
 Macro {} saved	Macro {} salvata
-Macros	Macro
 Macros ({})	Macro ({})
 Macro…	Macro…
 Main earthing busbar	Collettore principale di terra
@@ -1769,6 +1771,7 @@ My page	La mia pagina
 NC data	Dati CN
 NC data (DWG)	Dati NC (DWG)
 NC data (DXF)	Dati NC (DXF)
+NC data as DXF and DWG	Dati NC in DXF e DWG
 NC data of this face (DWG)	Dati NC di questa faccia (DWG)
 NC data of this face (DXF)	Dati NC di questa faccia (DXF)
 Nailboard (SVG)…	Tavola chiodata (SVG)…
@@ -1913,7 +1916,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Nessuna disposizione dei pin nei dati tecnici dell'articolo: i pin sono mostrati in una fila (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Nessun posizionamento da sostituire è selezionato
 No plugin adds a pane.	Nessun plugin aggiunge un riquadro.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Nessun connettore: posiziona prima i pin dei connettori (gruppo di simboli Connettori) in uno schema.
 No problems found	Nessun problema rilevato
 No program: the outputs are what is set by hand.	Nessun programma: le uscite sono ciò che viene impostato a mano.
 No projects. Add a folder with project files.	Nessun progetto. Aggiungi una cartella con file di progetto.
@@ -1936,6 +1938,7 @@ No terminal strips: place terminals in a schematic first.	Nessuna morsettiera: p
 No user symbols yet. Create one or copy a built-in symbol.	Ancora nessun simbolo utente. Creane uno o copia un simbolo integrato.
 No voltage: no source reaches this wire	Nessuna tensione: nessuna sorgente raggiunge questo conduttore
 Node	Nodo
+Nominal diameter only	Solo diametro nominale
 None – draw it with the redline / greenline tools of the toolbar.	Nessuna – disegnale con gli strumenti redline / greenline della barra degli strumenti.
 None – editing a page or the project data locks it.	Nessuno – la modifica di una pagina o dei dati del progetto la blocca.
 None: it stays dark	Nessuno: resta spento
@@ -1961,7 +1964,6 @@ Not known until the project is checked again	Non noto finché il progetto non vi
 Not led through its control points: see the messages	Non passa per i suoi punti di passaggio: vedere i messaggi
 Not on a wire	Non su un conduttore
 Not paired, the matching key is not unique ({})	Non abbinati, la chiave non è univoca ({})
-Not placed	Non posizionato
 Not saved yet	Non ancora salvato
 Not saved, locked or changed by another user	Non salvato, bloccato o modificato da un altro utente
 Not set	Non impostato
@@ -2198,6 +2200,7 @@ Part of the device by position	Articolo del dispositivo per posizione
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Solo parte della designazione della pagina (=A1+CAB1&EFS/3): i dispositivi non lo ereditano. Disattivarlo rimuove i suoi codici
 Part of the profile: generic types or parts from the parts store	Articolo del profilo: tipi generici o articoli dell'archivio articoli
 Part of this function	Articolo di questa funzione
+Part prices	Prezzi degli articoli
 Part selection from the parts database	Selezione articoli dal database articoli
 Part selection – {}	Selezione articoli – {}
 Part selection…	Selezione articolo…
@@ -2869,6 +2872,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Mostra una seconda pagina del progetto in una finestra propria, da spostare su un altro monitor
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Mostra una seconda pagina del progetto a destra della pagina, con il proprio zoom; la barra multifunzione agisce sull'ultima pagina cliccata
 Shows all rooms of the level in the lighting view	Mostra tutti i locali del livello nella vista illuminazione
+Shows everything	Mostra tutto
 Shows it in the other view: the panel layout or the schematic	Lo mostra nell'altra vista: il layout del quadro o lo schema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Mostra la vista 3D del layout del quadro in una finestra propria, da spostare su un altro monitor e ingrandire
 Shows the differences of your version to the open project; selected ones can be taken over	Mostra le differenze della tua versione rispetto al progetto aperto; quelle selezionate possono essere riprese
@@ -2911,6 +2915,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Controllo della simulazione
 Simulation speed	Velocità della simulazione
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulazione: fai clic su un pulsante o un interruttore per azionarlo; con Maiusc un pulsante resta premuto
+Single items	Singoli elementi
 Single step	Passo singolo
 Single-line	Unifilare
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Simboli unifilari per i dispositivi di potenza dello schema che non ne hanno ancora, su una nuova pagina panoramica
@@ -3084,6 +3089,8 @@ Takes the point out of the route	Rimuove il punto dal percorso
 Takes the rights of the role away, whatever other grants give	Revoca i diritti del ruolo, indipendentemente da quanto concesso da altre assegnazioni
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Prende il percorso di peso minimo: la sua lunghezza in passi di griglia, 1,2 per curva e 1,5 per filo incrociato. Disattivato: i fili si allungano e mantengono i loro angoli.
 Takes the year of weather out of the project	Rimuove l'anno meteorologico dal progetto
+Tap drill only	Solo preforo
+Tapped holes	Fori filettati
 Target folder	Cartella di destinazione
 Target languages	Lingue di destinazione
 Target: {}	Destinazione: {}
@@ -3639,6 +3646,7 @@ With daylight	Con luce diurna
 With everything below it	Con tutto ciò che si trova al di sotto
 With its middle where the roof was clicked in the 3D view	Con il centro dove è stato cliccato il tetto nella vista 3D
 With the current pages; the approvals so far become void	Con le pagine attuali; le approvazioni finora ottenute decadono
+With the enclosure	Con l'armadio
 With values only	Solo con valori
 Withdraw	Ritira
 Without a reference point the plant is measured from its origin, north towards the rear.	Senza punto di riferimento l'impianto si misura dalla sua origine, nord verso il retro.
@@ -3943,6 +3951,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} non è previsto per il montaggio a parete: posizionarlo su una guida
 {} is set off by hand; the next click lets it go	{} è disattivato a mano; il clic successivo lo rilascia
 {} is set on by hand; the next click lets it go	{} è attivato a mano; il clic successivo lo rilascia
+{} items	{} elementi
 {} items copied	{} elementi copiati
 {} items deleted	{} elementi eliminati
 {} items selected	{} elementi selezionati

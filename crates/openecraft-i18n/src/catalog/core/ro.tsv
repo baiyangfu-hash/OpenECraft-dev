@@ -403,7 +403,6 @@ Contactor coil KM (GOST)	Bobină de contactor KM (GOST)
 Contactor main contacts KM (GB)	Contacte principale de contactor KM (GB)
 Contactor main contacts KM (GOST)	Contacte principale de contactor KM (GOST)
 Contactor main contacts MC (JIS)	Contacte principale de contactor MC (JIS)
-Contacts	Contacte
 Contacts of relays, contactors and timers	Contacte de relee, contactoare și relee de timp
 Contents	Conținut
 Continued on the next page	Continuare pe pagina următoare
@@ -465,6 +464,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Secțiunea {} suportă {
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Încrucișarea de pe pagina {} nu se potrivește firelor sale: are nevoie de un fir în toate cele patru direcții și niciun punct de conexiune acolo
 Cubic metre per hour	Metru cub pe oră
 Cubic metre per second	Metru cub pe secundă
+Currency of the part prices	Moneda prețurilor articolelor
 Current capacity (A)	Capacitate de curent (A)
 Current consumption	Consum de curent
 Current of the mains and delta contactor	Curentul contactorului de rețea și al celui de triunghi
@@ -511,7 +511,6 @@ Default folder of libraries	Folderul implicit al bibliotecilor
 Default folder of projects	Folderul implicit al proiectelor
 Default folder of templates	Folderul implicit al șabloanelor
 Default {} ({})	Implicit {} ({})
-Definition	Definiție
 Definition points on no line	Puncte de definire în afara unei linii
 Definition points that contradict each other	Puncte de definire care se contrazic
 Degree	Grad
@@ -813,7 +812,6 @@ Function of the page	Funcția paginii
 Function text shown	Text de funcție afișat
 Function, installation site and location	Funcție, amplasament și loc de montare
 Functional assignment	Alocare funcțională
-Functional assignment (==)	Alocare funcțională (==)
 Functional bonding	Legătură echipotențială funcțională
 Furniture is at least 10 mm wide, deep and high	Mobilierul are cel puțin 10 mm lățime, adâncime și înălțime
 Furniture stands between the floor and the ceiling at {} mm	Mobilierul se află între podea și tavan, la {} mm
@@ -1007,7 +1005,6 @@ Installation devices	Aparataj de instalații
 Installation method	Mod de pozare
 Installation of {}	Instalația {}
 Installation plan (IEC 60617-11)	Plan de instalații (IEC 60617-11)
-Installation site (++)	Amplasament (++)
 Installation site and location	Amplasament și loc de montare
 Installation site of the page	Amplasamentul paginii
 Installation switch	Întrerupător de instalații
@@ -1101,7 +1098,6 @@ Left door leaf	Canatul stâng al ușii
 Left door leaf (front view)	Canatul stâng al ușii (vedere frontală)
 Left side panel	Perete lateral stânga
 Legend plate text	Text plăcuță de marcare
-Length (m)	Lungime (m)
 Length (mm)	Lungime (mm)
 Length known (not calculated)	Lungime cunoscută (necalculată)
 Letter codes of the device tags	Codurile de litere ale identificatorilor de dispozitiv
@@ -1482,7 +1478,6 @@ Optocoupler	Optocuplor
 Order numbers	Numere de comandă
 Order status	Stare comandă
 Ordered	Comandat
-Other aspect (#)	Alt aspect (#)
 Other bus device	Alt participant la magistrală
 Other module	Alt modul
 Other properties	Alte proprietăți
@@ -2486,6 +2481,7 @@ This computer keeps no record of its working copies	Acest calculator nu ține ev
 This format needs a page	Acest format necesită o pagină
 This is subproject {} of {}	Acesta este subproiectul {} al {}
 This project is not a subproject	Acest proiect nu este un subproiect
+Threads	Filete
 Through hole	Gaură de trecere
 Through hole with nut	Gaură de trecere cu piuliță
 Through-beam receiver, 3-wire	Receptor barieră unidirecțională, 3 fire
@@ -2672,6 +2668,7 @@ Wattmeter, recording	Wattmetru, înregistrator
 Wavemeter	Undametru
 Wearing part	Piesă de uzură
 Weld stud	Bolț sudat
+Weld studs	Știfturi sudate
 Wetted material	Material în contact cu mediul
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Ce arată un link către un loc de pe o pagină: keep (zoomul vizualizatorului, implicit), page (toată pagina) sau un procent din dimensiunea desenului, de ex. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Ce lasă murdăria din lumina naturală pe sticlă este peste 0 și cel mult 1

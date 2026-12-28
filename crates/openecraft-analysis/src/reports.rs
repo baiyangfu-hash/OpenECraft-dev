@@ -259,8 +259,8 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
                 Ok(openecraft_core::frame::with_column_offsets(&prj, || hose_list(&prj, rd.open())))
             }),
         )),
-        // The lengths come from the virtual wiring, those of a stored topology from the 3D routing.
-        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Routing, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
+        // The lengths come from the virtual wiring or a stored topology.
+        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
         // Those that run from the formats of their definition.
         _ => None,
     }
@@ -462,7 +462,7 @@ fn rack_elevation(prj: &Project) -> Table {
                 let Some(it) = e.item(id) else { continue };
                 let units = if n > 1 { format!("{} – {}", first + n - 1, first) } else { first.to_string() };
                 let units = if rear { tr_fmt!("{} (rear)", units) } else { units };
-                let desc = panel::part_by_number(prj, &it.part).map(|p| p.description.clone()).unwrap_or_default();
+                let desc = openecraft_core::parts::shown_part(prj, &it.part).map(|p| p.description.clone()).unwrap_or_default();
                 t.push(vec![e.name.clone(), units, it.tag.clone(), it.part.clone(), desc, format!("{:.0}", it.d)], None);
             }
             let used: u32 = taken.iter().map(|o| o.1).sum();
@@ -704,8 +704,8 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
         let refs: Vec<Option<&openecraft_core::model::PartRef>> = if data.parts.is_empty() { vec![None] } else { data.parts.iter().map(Some).collect() };
         for (i, r) in refs.into_iter().enumerate() {
             let part = r.and_then(|r| openecraft_core::parts::find_part(prj, None, &r.number));
-            let number = r.map(|r| if r.count > 1 { format!("{}× {}", r.count, r.number) } else { r.number.clone() }).unwrap_or_default();
-            let part_desc = part.as_ref().map(|p| p.description.clone()).unwrap_or_default();
+            let number = r.map(|r| if r.pieces() > 1 { format!("{}× {}", r.pieces(), r.number) } else { r.number.clone() }).unwrap_or_default();
+            let part_desc = part.as_ref().map(|p| p.description_in(&prj.languages.source).to_string()).unwrap_or_default();
             let mut row = if i == 0 {
                 vec![tag.clone(), name.clone(), ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), number]
             } else {
@@ -887,20 +887,24 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
     for (pos, part) in crate::bill::positions(prj, groups.keys()) {
         let BomGroup { qty, used: tags, components } = &groups[part];
         let below = |k: usize| if pos.is_empty() { String::new() } else { format!("{pos}.{k}") };
-        let pd = openecraft_core::parts::find_part(prj, None, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
+        let pd = openecraft_core::parts::shown_part(prj, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
             description: "(part not in project – synchronize parts)".into(),
+            currency: Some(openecraft_core::parts::currency(prj)).filter(|c| !c.is_empty()).unwrap_or(Part::default().currency),
             ..Default::default()
         });
         let total = pd.total_price(*qty);
-        let unknown = unknown_lengths.contains(part);
+        let unknown_length = unknown_lengths.contains(part);
+        // No price in the currency chosen for the project: the sum is not known either.
+        let unpriced = openecraft_core::parts::price_missing(prj, &pd);
+        let unknown = unknown_length || unpriced;
         if total != 0.0 || unknown {
             let s = sums.entry(pd.currency.clone()).or_default();
             // The totals as the lines show them, so that the column adds up to the sum.
             s.0 += (total * 100.0).round() / 100.0;
             s.1 |= unknown;
         }
-        let uncertain = |value: String, zero: bool| if !unknown { value } else if zero { "?".into() } else { format!("{value} + ?") };
-        let unit_price = if pd.price_unit > 1 { format!("{:.2}/{}", pd.price, pd.price_unit) } else { format!("{:.2}", pd.price) };
+        let uncertain = |value: String, zero: bool| if !unknown_length { value } else if zero { "?".into() } else { format!("{value} + ?") };
+        let unit_price = if unpriced { "?".into() } else if pd.price_unit > 1 { format!("{:.2}/{}", pd.price, pd.price_unit) } else { format!("{:.2}", pd.price) };
         let cells = part_cells(&pd);
         t.push(
             [vec![
@@ -913,14 +917,14 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
                 pd.description,
                 tags.join(", "),
                 format!("{unit_price} {}", pd.currency),
-                uncertain(format!("{total:.2}"), *qty == 0.0),
+                if unpriced { "?".into() } else { uncertain(format!("{total:.2}"), *qty == 0.0) },
             ], cells].concat(),
             None,
         );
         // Components of an assembly below it, included in its price.
         let first_cut = components.len() + 1;
         for (k, (sub, n)) in components.iter().enumerate() {
-            let sd = openecraft_core::parts::find_part(prj, None, sub).map(std::borrow::Cow::into_owned).unwrap_or_default();
+            let sd = openecraft_core::parts::shown_part(prj, sub).map(std::borrow::Cow::into_owned).unwrap_or_default();
             let cells = part_cells(&sd);
             t.push(
                 [vec![
@@ -1107,7 +1111,8 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
     let addresses = addresses_by_net(prj, nl);
     use openecraft_core::strips::ElementKind;
     let mut phases = None;
-    for strip in openecraft_core::strips::strip_tags(prj) {
+    let listed = |strip: &String| prj.strip_listed(strip, openecraft_core::model::StripReport::TerminalDiagram);
+    for strip in openecraft_core::strips::strip_tags(prj).into_iter().filter(listed) {
         let mut rows = openecraft_core::strips::rows(prj, &strip, nl, open);
         let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, &strip);
         let phases = phases.get_or_insert_with(|| diagrams::phases_by_net(prj, nl));
@@ -1310,6 +1315,7 @@ fn cable_overview(prj: &Project, conns: &[Connection]) -> Table {
         (tr_const!("Part number"), 1.4),
         (tr_const!("Description"), 2.0),
     ]);
+    let unplaced = openecraft_core::line::unplaced(prj);
     for cable in sorted_cables(prj) {
         let used = connections_of(prj, conns, &cable.tag);
         let ends = |f: fn(&Connection) -> PinRef| {
@@ -1327,6 +1333,9 @@ fn cable_overview(prj: &Project, conns: &[Connection]) -> Table {
         };
         let (from, to, cores_used) = if used.is_empty() && !links.is_empty() {
             (port_ends(|c| &c.a), port_ends(|c| &c.b), cable.core_list().len())
+        } else if used.is_empty() {
+            let [from, to] = openecraft_core::spare_ends::devices(prj, &unplaced, &cable.tag);
+            (from.join(", "), to.join(", "), 0)
         } else {
             (ends(|c| c.a), ends(|c| c.b), cores.len())
         };
@@ -1358,8 +1367,10 @@ fn cable_diagram(prj: &Project, conns: &[Connection]) -> Table {
         (tr_const!("Wire no."), 0.8),
         ("Cross-section", 0.9),
     ]);
+    let unplaced = openecraft_core::line::unplaced(prj);
     for cable in sorted_cables(prj) {
         let used = connections_of(prj, conns, &cable.tag);
+        let spares = openecraft_core::spare_ends::ends_of(prj, &unplaced, &cable.tag, &used);
         let mut cores = cable.core_list();
         // Cores in use that the cable does not list (shown by the project check).
         for c in &used {
@@ -1380,7 +1391,9 @@ fn cable_diagram(prj: &Project, conns: &[Connection]) -> Table {
         for core in cores {
             let on_core: Vec<&Connection> = used.iter().filter(|c| c.core == core).collect();
             if on_core.is_empty() {
-                t.push(vec![cable.tag.clone(), core.clone(), "reserve".into(), String::new(), String::new(), String::new(), cable.cross_section.clone()], None);
+                // On spare terminals, or free.
+                let (from, to, potential) = spares.iter().find(|s| s.0 == core).map_or(("reserve", "", ""), |(_, [a, b])| (a, b, "reserve"));
+                t.push(vec![cable.tag.clone(), core.clone(), from.into(), to.into(), potential.into(), String::new(), cable.cross_section.clone()], None);
             }
             for c in on_core {
                 let cs = if c.cross_section.is_empty() { cable.cross_section.clone() } else { c.cross_section.clone() };
@@ -1416,6 +1429,21 @@ fn revision_overview(prj: &Project) -> Table {
     t
 }
 
+/// The end treatment of the wire end `at` of the harness wire to `other`: the terminal and the stripping length set in
+/// the harness, each where it is not set as the panel wiring treats the end. Empty when neither is known.
+fn harness_end(prj: &Project, h: &openecraft_core::harness::Harness, ends: &openecraft_core::production::Ends, at: &(String, String), other: &(String, String), cross_section: &str) -> String {
+    use openecraft_core::harness::{end_of, joined};
+    let set = end_of(h, &at.0, &at.1);
+    let otherwise = ends.end(prj, &joined(at), &joined(other), cross_section);
+    let what = set.map(|e| e.terminal.clone()).filter(|t| !t.is_empty()).or_else(|| otherwise.map(|e| e.describe()));
+    let strip = set.map(|e| e.strip).filter(|s| *s > 0.0).or_else(|| otherwise.map(|e| e.strip)).map(|s| format!("{s:.0}"));
+    match (strip, what) {
+        (Some(strip), Some(what)) => tr_fmt!("strip {} mm, {}", strip, what),
+        (Some(strip), None) => tr_fmt!("strip {} mm", strip),
+        (None, what) => what.unwrap_or_default(),
+    }
+}
+
 /// Harness data: per harness its wires with lengths and end treatment, and a
 /// summary row (wires, connectors, total length, bundle diameter).
 fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &openecraft_core::production::Ends) -> Table {
@@ -1430,18 +1458,11 @@ fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &
         (tr_const!("End treatment"), 1.6),
     ]);
     for h in &prj.harnesses {
-        let ws = openecraft_core::harness::wires(prj, an, &h.tag);
-        for w in &ws {
-            let fmt_end = |e: &(String, String)| if e.1.is_empty() { e.0.clone() } else { format!("{}:{}", e.0, e.1) };
-            let end = [(&w.from, &w.to), (&w.to, &w.from)]
-                .map(|(at, other)| {
-                    ends.end(prj, &fmt_end(at), &fmt_end(other), &w.cross_section)
-                        .map(|e| tr_fmt!("strip {} mm, {}", format!("{:.0}", e.strip), e.describe()))
-                        .unwrap_or_default()
-                })
-                .join(" / ");
+        let ws = an.harness_wires(prj, h);
+        for w in ws.iter() {
+            let end = [(&w.from, &w.to), (&w.to, &w.from)].map(|(at, other)| harness_end(prj, h, ends, at, other, &w.cross_section)).join(" / ");
             let length = if w.length > 0.0 { format!("{:.0}{}", w.length, if w.routed { "" } else { " *" }) } else { "?".into() };
-            let fmt = |e: &(String, String)| if e.1.is_empty() { e.0.clone() } else { format!("{}:{}", e.0, e.1) };
+            let fmt = openecraft_core::harness::joined;
             t.push(vec![h.tag.clone(), w.number.clone(), fmt(&w.from), fmt(&w.to), w.color.clone(), w.cross_section.clone(), length, end], w.target);
         }
         let total: f32 = ws.iter().map(|w| w.length).sum();

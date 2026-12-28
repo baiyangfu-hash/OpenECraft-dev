@@ -765,6 +765,7 @@ Default label	Výchozí popisek
 Default medium	Výchozí médium
 Default of the definition	Výchozí hodnota definice
 Default rules	Výchozí pravidla
+Default settings	Výchozí nastavení
 Default values	Výchozí hodnoty
 Define	Definovat
 Define all used	Definovat všechny použité
@@ -1053,6 +1054,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Každý soubor, který oprava mění, se nejprve zkopíruje vedle složky projektu. Všechny ostatní soubory zůstanou beze změny.
 Every item of the scope that meets the conditions must meet the requirement.	Každý prvek rozsahu, který splňuje podmínky, musí splňovat požadavek.
 Every library item that can be judged is used.	Každá položka knihovny, kterou lze posoudit, se používá.
+Every mounting surface	Všechny montážní plochy
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Každá nová hodnota sloupce stojí v nadpisu nad svými řádky, první sloupec jako vnější; řádky se podle nich řadí
 Every project without a value of its own takes this one	Každý projekt bez vlastní hodnoty převezme tuto
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Každé spuštění začíná bez projektu: poslední projekty, demonstrační a ukázkové projekty a výukový kurz
@@ -1583,6 +1585,7 @@ Lighting view	Zobrazení osvětlení
 Lightning protection	Ochrana před bleskem
 Lightning protection of building {}	Ochrana před bleskem budovy {}
 Like two fingers	Jako dva prsty
+Limit diameter	Mezní průměr
 Limits in effect	Platné mezní hodnoty
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fáze proti PE v místě přívodu; 0 = z nejvyššího zkratového proudu
 Line up on the rail	Seřadit na liště
@@ -1640,7 +1643,6 @@ Macro boxes	Rámečky maker
 Macro boxes ({})	Rámečky maker ({})
 Macro saved to the library	Makro uloženo do knihovny
 Macro {} saved	Makro {} uloženo
-Macros	Makra
 Macros ({})	Makra ({})
 Macro…	Makro…
 Main earthing busbar	Hlavní uzemňovací přípojnice
@@ -1769,6 +1771,7 @@ My page	Moje stránka
 NC data	Data NC
 NC data (DWG)	Data NC (DWG)
 NC data (DXF)	Data NC (DXF)
+NC data as DXF and DWG	NC data jako DXF a DWG
 NC data of this face (DWG)	Data NC této plochy (DWG)
 NC data of this face (DXF)	Data NC této plochy (DXF)
 Nailboard (SVG)…	Formovací deska (SVG)…
@@ -1913,7 +1916,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	V technických datech dílu chybí rozložení pinů: piny jsou zobrazeny v řadě (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Není zaškrtnuto žádné umístění k nahrazení
 No plugin adds a pane.	Žádný plugin nepřidává panel.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Žádné konektory: nejprve umístěte do schématu kolíky konektorů (skupina symbolů Konektory).
 No problems found	Nebyly nalezeny žádné problémy
 No program: the outputs are what is set by hand.	Žádný program: výstupy jsou takové, jak jsou nastaveny ručně.
 No projects. Add a folder with project files.	Žádné projekty. Přidejte složku s projektovými soubory.
@@ -1936,6 +1938,7 @@ No terminal strips: place terminals in a schematic first.	Žádné svorkovnice: 
 No user symbols yet. Create one or copy a built-in symbol.	Zatím žádné uživatelské symboly. Vytvořte nový nebo zkopírujte vestavěný symbol.
 No voltage: no source reaches this wire	Bez napětí: k tomuto vodiči nedosáhne žádný zdroj
 Node	Uzel
+Nominal diameter only	Jen jmenovitý průměr
 None – draw it with the redline / greenline tools of the toolbar.	Žádné – nakreslete je nástroji Redline / Greenline na panelu nástrojů.
 None – editing a page or the project data locks it.	Žádné – úprava stránky nebo dat projektu je uzamkne.
 None: it stays dark	Žádný: zůstává tmavé
@@ -1961,7 +1964,6 @@ Not known until the project is checked again	Není známo, dokud nebude projekt 
 Not led through its control points: see the messages	Nevede přes své průchozí body: viz zprávy
 Not on a wire	Neleží na vodiči
 Not paired, the matching key is not unique ({})	Nespárováno, párovací klíč není jednoznačný ({})
-Not placed	Neumístěno
 Not saved yet	Ještě neuloženo
 Not saved, locked or changed by another user	Neuloženo, uzamčeno nebo změněno jiným uživatelem
 Not set	Nenastaveno
@@ -2198,6 +2200,7 @@ Part of the device by position	Artikl zařízení podle pozice
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Pouze součást označení stránky (=A1+CAB1&EFS/3): přístroje jej nedědí. Vypnutí odstraní jeho kódy
 Part of the profile: generic types or parts from the parts store	Artikl profilu: obecné typy nebo artikly z kmene artiklů
 Part of this function	Artikl této funkce
+Part prices	Ceny artiklů
 Part selection from the parts database	Výběr artiklu z databáze artiklů
 Part selection – {}	Výběr artiklu – {}
 Part selection…	Výběr artiklu…
@@ -2869,6 +2872,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Zobrazí druhou stránku projektu ve vlastním okně, které lze přesunout na jiný monitor
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Zobrazí druhou stránku projektu vpravo od stránky, s vlastním zvětšením; pás karet pracuje s naposledy kliknutou stránkou
 Shows all rooms of the level in the lighting view	Zobrazí všechny místnosti podlaží v zobrazení osvětlení
+Shows everything	Zobrazuje vše
 Shows it in the other view: the panel layout or the schematic	Zobrazí jej v druhém pohledu: v rozvržení rozváděče nebo ve schématu
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Zobrazí 3D pohled rozvaděče ve vlastním okně, které lze přesunout na jiný monitor a maximalizovat
 Shows the differences of your version to the open project; selected ones can be taken over	Zobrazí rozdíly vaší verze oproti otevřenému projektu; vybrané lze převzít
@@ -2911,6 +2915,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Řízení simulace
 Simulation speed	Rychlost simulace
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulace: kliknutím tlačítko nebo spínač ovládáte, s klávesou Shift zůstane tlačítko stisknuté
+Single items	Jednotlivé položky
 Single step	Jednotlivý krok
 Single-line	Jednopólové
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Jednopólové symboly pro silové přístroje schématu zapojení, které je ještě nemají, na nové přehledové stránce
@@ -3084,6 +3089,8 @@ Takes the point out of the route	Odebere bod z cesty
 Takes the rights of the role away, whatever other grants give	Odebere práva role bez ohledu na to, co dávají jiná přidělení
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Zvolí cestu s nejmenší váhou: její délka v krocích mřížky, 1,2 za ohyb a 1,5 za křížený vodič. Vypnuto: vodiče se natáhnou a ponechají si rohy.
 Takes the year of weather out of the project	Odebere meteorologický rok z projektu
+Tap drill only	Jen otvor pro závit
+Tapped holes	Závitové otvory
 Target folder	Cílová složka
 Target languages	Cílové jazyky
 Target: {}	Cíl: {}
@@ -3639,6 +3646,7 @@ With daylight	S denním světlem
 With everything below it	Se vším, co je pod ním
 With its middle where the roof was clicked in the 3D view	Se středem tam, kde se ve 3D pohledu kliklo na střechu
 With the current pages; the approvals so far become void	S aktuálními stránkami; dosavadní schválení pozbudou platnosti
+With the enclosure	Se skříní
 With values only	Pouze s hodnotami
 Withdraw	Stáhnout zpět
 Without a reference point the plant is measured from its origin, north towards the rear.	Bez referenčního bodu se zařízení měří od počátku, sever směrem dozadu.
@@ -3943,6 +3951,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} není určen pro montáž na stěnu: umístěte jej na lištu
 {} is set off by hand; the next click lets it go	{}: ručně nastaveno na vypnuto; dalším kliknutím se uvolní
 {} is set on by hand; the next click lets it go	{}: ručně nastaveno na zapnuto; dalším kliknutím se uvolní
+{} items	{} položek
 {} items copied	Zkopírováno {} prvků
 {} items deleted	Odstraněno položek: {}
 {} items selected	Vybráno prvků: {}

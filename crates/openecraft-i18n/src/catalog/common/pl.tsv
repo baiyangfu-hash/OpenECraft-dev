@@ -146,6 +146,7 @@ Connector	Złącze
 Contact image	Obraz styków
 Contact voltage UB (V)	Napięcie dotykowe UB (V)
 Contactor	Stycznik
+Contacts	Styki
 Contacts bounce when they close	Styki drgają przy zamykaniu
 Content	Zawartość
 Control	Sterowanie
@@ -185,6 +186,7 @@ Date	Data
 Daylight factor	Współczynnik światła dziennego
 Default	Domyślne
 Default value	Wartość domyślna
+Definition	Definicja
 Degree of protection	Stopień ochrony
 Delete	Usuń
 Density	Gęstość
@@ -301,6 +303,7 @@ Function definitions	Definicje funkcji
 Function template	Szablon funkcji
 Function test	Próba działania
 Function text	Tekst funkcji
+Functional assignment (==)	Przyporządkowanie funkcjonalne (==)
 Functional safety	Bezpieczeństwo funkcjonalne
 Functions	Funkcje
 Fuse	Bezpiecznik
@@ -347,6 +350,7 @@ Inspector	Sprawdzający
 Install	Zainstaluj
 Installation	Ustawienie
 Installation site	Miejsce instalacji
+Installation site (++)	Miejsce instalacji (++)
 Installer	Instalator
 Insulating floors and walls (kΩ)	Izolujące podłogi i ściany (kΩ)
 Insulation	Izolacja
@@ -393,6 +397,7 @@ Legal and privacy	Informacje prawne i prywatność
 Legal notice	Nota prawna
 Legal notice of the operator, disclaimer and privacy notice	Nota prawna operatora, wyłączenie odpowiedzialności i informacja o ochronie prywatności
 Length	Długość
+Length (m)	Długość (m)
 Length counted for what runs along it, in mm (0: as drawn)	Długość w mm liczona dla wszystkiego, co nią biegnie (0: jak narysowano)
 Letter-code class	Klasa kodu literowego
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litery od A do Z, dalsze dopuszczalne kody po | (QA|FC); puste: litery symboli
@@ -432,6 +437,7 @@ Machine	Maszyna
 Macro	Makro
 Macro name	Nazwa makra
 Macro of the library (default: its only macro)	Makro z biblioteki (domyślnie: jej jedyne makro)
+Macros	Makra
 Main	Główny
 Main earthing busbar (device) it is connected to; empty: none	Główna szyna uziemiająca (urządzenie), do której jest podłączony; puste: brak
 Main earthing terminal	Główna szyna uziemiająca
@@ -555,6 +561,7 @@ Nominal size	Średnica nominalna
 None	Brak
 Not OK	Nie OK
 Not a check scheme: {}	To nie jest schemat kontroli: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	To nie jest przekrój: {} (np. 1.5 mm²)
 Not a language code: {}	To nie jest kod języka: {}
 Not a macro file: {}	To nie jest plik makr: {}
 Not a settings file: {}	To nie jest plik ustawień: {}
@@ -566,6 +573,7 @@ Not applicable	Nie dotyczy
 Not imported	Nie zaimportowano
 Not in the schematic	Nie na schemacie
 Not passed	Negatywny
+Not placed	Nie umieszczono
 Not rated	Nieoceniane
 Not signed	Niepodpisany
 Not tested	Nie badano
@@ -600,6 +608,7 @@ Order number	Numer zamówieniowy
 Orientation	Orientacja
 Other	Inne
 Other aspect	Inny aspekt
+Other aspect (#)	Inny aspekt (#)
 Outer diameter	Średnica zewnętrzna
 Outline	Obrys
 Output	Wyjście
@@ -948,6 +957,7 @@ The part number must not be empty	Numer artykułu nie może być pusty
 The plugin Project management is switched off	Wtyczka Zarządzanie projektami jest wyłączona
 The plugin Sheets is switched off	Wtyczka Arkusze jest wyłączona
 The plugin of the lighting calculation is switched off	Wtyczka obliczeń oświetlenia jest wyłączona
+The price refers to this many units	Cena odnosi się do tej liczby jednostek
 The project changed: the simulation starts at rest again	Projekt się zmienił: symulacja ponownie zaczyna od stanu spoczynku
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
 The project has no collected file {}	Projekt nie ma zebranego pliku {}
@@ -1125,4 +1135,5 @@ yes	tak
 {}, together with the wire to {}	{}, razem z przewodem do {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nie stoi na podłodze, wybierz artykuł stojący na podłodze
+{}: {} is too large	{}: {} jest za duże
 ➕ Add accessory	➕ Dodaj akcesorium

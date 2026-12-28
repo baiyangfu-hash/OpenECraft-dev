@@ -378,6 +378,12 @@ orden manual es el del esquema (*Orden del esquema* vuelve a él); un punto colo
 ordenados. *Nombres* junto al nombre ofrece los nombres en uso, primero los que no tienen contraparte. Comandos:
 `list_interruption_points`, `sort_interruption_points`.
 
+El panel *Puntos de interrupción* (*Conexiones › Navegadores*) lista todos los nombres con sus puntos en orden: a qué remite cada uno, los
+puntos sin contraparte (también solo esos nombres), y los mismos movimientos hacia arriba y hacia abajo. El botón junto a un nombre coloca un
+punto más con él con el próximo clic en la página.
+Con puntos de interrupción seleccionados en la página, el botón de flecha junto a un nombre les da ese nombre, y el botón de copiar junto a un punto les da su
+nombre, texto de función y propiedades, pero no cómo se dibuja u ordena. Comando: `name_interruption_points`.
+
 *Origen de la estrella* en el mismo lugar (propiedad `function.interruption_star`, comando `set_properties`) convierte un nombre en
 estrella en cualquier modo: su origen remite a todos los demás puntos del nombre y estos a él; los demás nombres siguen el
 ajuste del proyecto. Con varios orígenes, cada uno de los demás puntos remite a todos ellos.
@@ -861,7 +867,7 @@ dibujar una definición de cable), capas y la comprobación.
 La pestaña *No colocados* lista lo que los datos del proyecto tienen y el esquema no:
 los canales de las tarjetas de PLC con descripción de dispositivo que no tienen símbolo
 de entrada / salida (con su dirección), las funciones de los artículos asignados que
-ningún símbolo usa (bobinas, contactos con sus designaciones) y los potenciales
+ningún símbolo usa (bobinas, contactos con sus designaciones), los pines definidos de los conectores sin símbolo y los potenciales
 definidos en el proyecto que ningún punto de conexión de potencial lleva todavía;
 arrastre uno a la página (o haga clic en él y después en la página) para colocarlo con
 identificador, dirección y designaciones. Comando:

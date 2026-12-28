@@ -731,6 +731,49 @@ fn renumbering_counts_the_terminals_not_placed_yet() {
     assert_eq!(strip["blocks"], json!([["1"], ["2"], ["3"]]));
 }
 
+/// Terminals on no page yet are numbered, moved, sorted and joined with the others.
+#[test]
+fn terminals_not_placed_yet_are_worked_on_with_the_others() {
+    let mut s = new_session();
+    let strip = run(&mut s, "generate_terminals", json!({ "strip": "-X5", "designations": "1", "count": 4 })).unwrap();
+    let ids: Vec<u64> = ["1", "2", "3", "4"].iter().map(|n| unplaced_id(&strip, n)).collect();
+    for (n, x) in [(1, 100), (3, 140)] {
+        run(&mut s, "place_unplaced_function", json!({ "id": ids[n], "page": "1", "x": x, "y": 100 })).unwrap();
+    }
+    let blocks = |s: &mut Session| run(s, "get_strip", json!({ "strip": "-X5" })).unwrap()["blocks"].clone();
+    let shown = |s: &mut Session| {
+        let strip = run(s, "get_strip", json!({ "strip": "-X5" })).unwrap();
+        strip["terminals"].as_array().unwrap().iter().map(|t| t["terminal"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    // The rows stand in the order of the rail.
+    assert_eq!(shown(&mut s), ["1", "2", "3", "4"]);
+    // One alone never takes a number that one on no page has.
+    run(&mut s, "number_terminals", json!({ "strip": "-X5", "ids": [ids[1]] })).unwrap();
+    assert_eq!(blocks(&mut s), json!([["1"], ["2"], ["3"], ["4"]]));
+    run(&mut s, "number_terminals", json!({ "strip": "-X5", "start": 10 })).unwrap();
+    assert_eq!(blocks(&mut s), json!([["10"], ["11"], ["12"], ["13"]]));
+    run(&mut s, "move_terminals", json!({ "strip": "-X5", "ids": [ids[2]], "steps": -2 })).unwrap();
+    assert_eq!(blocks(&mut s), json!([["12"], ["10"], ["11"], ["13"]]));
+    // To the end is behind those on no page too.
+    run(&mut s, "move_terminal", json!({ "strip": "-X5", "terminal": "11" })).unwrap();
+    assert_eq!(blocks(&mut s), json!([["12"], ["10"], ["13"], ["11"]]));
+    run(&mut s, "sort_strip", json!({ "strip": "-X5", "by": "numeric" })).unwrap();
+    assert_eq!(blocks(&mut s), json!([["10"], ["11"], ["12"], ["13"]]));
+    // Page by page what is on no page comes last.
+    run(&mut s, "sort_strip", json!({ "strip": "-X5", "by": "page" })).unwrap();
+    assert_eq!(blocks(&mut s), json!([["11"], ["13"], ["10"], ["12"]]));
+    run(&mut s, "sort_strip", json!({ "strip": "-X5", "by": "designation" })).unwrap();
+    run(&mut s, "join_terminals", json!({ "strip": "-X5", "ids": [ids[0], ids[1]] })).unwrap();
+    assert_eq!(blocks(&mut s), json!([["10", "11"], ["12"], ["13"]]));
+    run(&mut s, "split_terminals", json!({ "strip": "-X5", "ids": [ids[1]] })).unwrap();
+    assert_eq!(blocks(&mut s), json!([["10"], ["11"], ["12"], ["13"]]));
+    // An accessory beside one on no page stands there too.
+    let strip = run(&mut s, "add_strip_accessory", json!({ "strip": "-X5", "part": "GEN.TB-END", "terminal": "10" })).unwrap();
+    assert_eq!(strip["accessories"][0]["terminal"], "10");
+    let shown = rail(&strip);
+    assert_eq!(shown.iter().position(|e| e == "+GEN.TB-END"), shown.iter().position(|e| e == "10").map(|i| i + 1));
+}
+
 #[test]
 fn generating_and_placing_terminals_are_typed_steps_that_undo() {
     use crate::builtin::step_testing::step;
@@ -742,8 +785,48 @@ fn generating_and_placing_terminals_are_typed_steps_that_undo() {
     p.run(p.command("generate_terminals").unwrap(), &mut prj, args.as_object().unwrap()).unwrap();
     let id = strips::unplaced_terminals(&prj, "-X1")[0].id;
     let page = prj.pages.iter().find(|p| p.is_editable()).unwrap().name.clone();
+    for (command, args) in [
+        ("number_terminals", json!({ "strip": "-X1", "ids": [id], "start": 50 })),
+        ("move_terminals", json!({ "strip": "-X1", "ids": [id], "steps": -1 })),
+        ("sort_strip", json!({ "strip": "-X1", "by": "alphanumeric" })),
+    ] {
+        step(&p, &prj, command, args, true, &[]);
+    }
     step(&p, &prj, "place_unplaced_function", json!({ "id": id, "page": page, "x": 40, "y": 40 }), true, &[]);
     step(&p, &prj, "delete_unplaced_function", json!({ "id": id }), true, &[]);
+}
+
+/// Roadmap F08.1: a strip left out of a report stays out of that one, and only there.
+#[test]
+fn a_strip_is_left_out_of_the_reports_named() {
+    use openecraft_core::model::StripReport;
+    let mut s = demo_session();
+    run(&mut s, "add_strip", json!({ "strip": "-X90" })).unwrap();
+    run(&mut s, "add_spare_terminal", json!({ "strip": "-X90" })).unwrap();
+    let p = crate::Plugins::new(Vec::<String>::new());
+    let shows = |s: &Session, report: StripReport, strip: &str| {
+        let prj = s.project().unwrap();
+        let an = openecraft_analysis::builtin_analysis(prj);
+        let table = (p.report(report.report().name()).unwrap().run)(prj, &an).unwrap();
+        table.rows.iter().any(|r| r[0] == strip)
+    };
+    // A strip of spares has no connections to show: the wired one is the example there.
+    for left_out in StripReport::ALL {
+        let strip = run(&mut s, "set_strip", json!({ "strip": "-X1", "left_out_of": left_out.report().name() })).unwrap();
+        assert_eq!(strip["left_out_of"], json!([left_out.report().name()]));
+        for report in StripReport::ALL {
+            assert_eq!(shows(&s, report, "-X1"), report != left_out, "{report:?} without {left_out:?}");
+        }
+        assert!(shows(&s, StripReport::TerminalDiagram, "-X90"), "the other strip stays");
+    }
+    // It is still a strip with its parts, and saved with the project.
+    assert!(run(&mut s, "list_strips", json!({})).unwrap().as_array().unwrap().iter().any(|x| x["strip"] == "-X1"));
+    let (saved, _) = openecraft_core::storage::join(&openecraft_core::storage::split(s.project().unwrap()).unwrap()).unwrap();
+    assert_eq!(saved.strips["-X1"].left_out, std::collections::BTreeSet::from([StripReport::TerminalLineup]));
+    assert!(run(&mut s, "set_strip", json!({ "strip": "-X1", "left_out_of": "device_list" })).is_err());
+    let strip = run(&mut s, "set_strip", json!({ "strip": "-X1", "left_out_of": "" })).unwrap();
+    assert_eq!(strip["left_out_of"], json!([]));
+    assert!(StripReport::ALL.into_iter().all(|r| shows(&s, r, "-X1")));
 }
 
 /// The rail of a strip: designations of the terminals, parts of the accessories, entered ones with a `+`.

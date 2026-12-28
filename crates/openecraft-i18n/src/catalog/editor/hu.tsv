@@ -766,6 +766,7 @@ Default label	Alapértelmezett felirat
 Default medium	Alapértelmezett közeg
 Default of the definition	A definíció alapértelmezése
 Default rules	Alapértelmezett szabályok
+Default settings	Alapértelmezett beállítások
 Default values	Alapértelmezett értékek
 Define	Definiálás
 Define all used	Az összes használt definiálása
@@ -1056,6 +1057,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	A javítás minden fájlt, amelyet módosít, először a projektmappa mellé másol. Az összes többi fájl változatlan marad.
 Every item of the scope that meets the conditions must meet the requirement.	A hatókör minden olyan elemének, amely megfelel a feltételeknek, teljesítenie kell a követelményt.
 Every library item that can be judged is used.	Minden megítélhető könyvtári elem használatban van.
+Every mounting surface	Minden szerelőfelület
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Az oszlop minden új értéke fejlécben áll a sorai fölött, az első oszlop a legkülső; a sorok ezek szerint vannak rendezve
 Every project without a value of its own takes this one	Minden saját érték nélküli projekt ezt veszi át
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Minden indítás projekt nélkül kezdődik: legutóbbi projektek, a bemutató- és mintaprojektek és az oktatóanyag
@@ -1586,6 +1588,7 @@ Lighting view	Világítási nézet
 Lightning protection	Villámvédelem
 Lightning protection of building {}	A(z) {} épület villámvédelme
 Like two fingers	Mint két ujj
+Limit diameter	Határátmérő
 Limits in effect	Érvényes határértékek
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fázis–PE a betáplálási pontnál; 0 = a legnagyobb zárlati áramból
 Line up on the rail	Felsorakoztatás a sínen
@@ -1643,7 +1646,6 @@ Macro boxes	Makródobozok
 Macro boxes ({})	Makródobozok ({})
 Macro saved to the library	Makró mentve a könyvtárba
 Macro {} saved	A(z) {} makró mentve
-Macros	Makrók
 Macros ({})	Makrók ({})
 Macro…	Makró…
 Main earthing busbar	Fő földelősín
@@ -1772,6 +1774,7 @@ My page	Saját oldal
 NC data	NC-adatok
 NC data (DWG)	NC-adatok (DWG)
 NC data (DXF)	NC-adatok (DXF)
+NC data as DXF and DWG	NC-adatok DXF és DWG formátumban
 NC data of this face (DWG)	E felület NC-adatai (DWG)
 NC data of this face (DXF)	A felület NC-adatai (DXF)
 Nailboard (SVG)…	Szögestábla (SVG)…
@@ -1917,7 +1920,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Az alkatrész műszaki adataiban nincs lábelrendezés: a lábak egy sorban jelennek meg (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Nincs bejelölve cserélendő elhelyezés
 No plugin adds a pane.	Egyetlen bővítmény sem ad hozzá panelt.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Nincsenek csatlakozódugók: először helyezzen el csatlakozódugó-tűket (Csatlakozódugók szimbólumcsoport) egy kapcsolási rajzon.
 No problems found	Nem található probléma
 No program: the outputs are what is set by hand.	Nincs program: a kimenetek értéke az, amit kézzel beállítanak.
 No projects. Add a folder with project files.	Nincsenek projektek. Adjon hozzá egy projektfájlokat tartalmazó mappát.
@@ -1940,6 +1942,7 @@ No terminal strips: place terminals in a schematic first.	Nincsenek sorkapocslé
 No user symbols yet. Create one or copy a built-in symbol.	Még nincsenek felhasználói szimbólumok. Hozzon létre egyet, vagy másoljon egy beépített szimbólumot.
 No voltage: no source reaches this wire	Nincs feszültség: egyetlen forrás sem éri el ezt a vezetéket
 Node	Csomópont
+Nominal diameter only	Csak névleges átmérő
 None – draw it with the redline / greenline tools of the toolbar.	Nincs – rajzolja meg az eszköztár redline / greenline eszközeivel.
 None – editing a page or the project data locks it.	Nincs – egy oldal vagy a projektadatok szerkesztése zárolja azokat.
 None: it stays dark	Nincs: sötét marad
@@ -1966,7 +1969,6 @@ Not known until the project is checked again	Nem ismert, amíg a projektet újra
 Not led through its control points: see the messages	Nem halad át a támpontjain: lásd az üzeneteket
 Not on a wire	Nincs vezetéken
 Not paired, the matching key is not unique ({})	Nincs párosítva, a kulcs nem egyértelmű ({})
-Not placed	Nincs elhelyezve
 Not saved yet	Még nincs mentve
 Not saved, locked or changed by another user	Nincs mentve, egy másik felhasználó zárolta vagy módosította
 Not set	Nincs beállítva
@@ -2203,6 +2205,7 @@ Part of the device by position	Az eszköz alkatrésze pozíció szerint
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Csak az oldaljelölés része (=A1+CAB1&EFS/3): a készülékek nem öröklik. Kikapcsolása eltávolítja a kódjait
 Part of the profile: generic types or parts from the parts store	A profil alkatrésze: általános típusok vagy alkatrészek az alkatrész-törzsadatbázisból
 Part of this function	Ennek a funkciónak az alkatrésze
+Part prices	Cikkárak
 Part selection from the parts database	Alkatrész kiválasztása az alkatrész-adatbázisból
 Part selection – {}	Alkatrész kiválasztása – {}
 Part selection…	Alkatrész kiválasztása…
@@ -2874,6 +2877,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	A projekt egy második oldalát mutatja saját ablakban, amely másik monitorra helyezhető
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	A projekt egy második oldalát mutatja az oldaltól jobbra, saját nagyítással; a menüszalag a legutóbb kattintott oldalon dolgozik
 Shows all rooms of the level in the lighting view	Megjeleníti a szint összes helyiségét a világítási nézetben
+Shows everything	Mindent mutat
 Shows it in the other view: the panel layout or the schematic	Megmutatja a másik nézetben: a szekrényelrendezésben vagy a kapcsolási rajzon
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	A szekrényelrendezés 3D nézetét saját ablakban mutatja, amely másik monitorra helyezhető és teljes méretűre nagyítható
 Shows the differences of your version to the open project; selected ones can be taken over	Megmutatja a változata eltéréseit a megnyitott projekttől; a kijelöltek átvehetők
@@ -2916,6 +2920,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Szimulációvezérlés
 Simulation speed	Szimulációs sebesség
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Szimuláció: kattintson egy nyomógombra vagy kapcsolóra a működtetéséhez; a Shift billentyűvel a nyomógomb lenyomva marad
+Single items	Egyes elemek
 Single step	Egy lépés
 Single-line	Egyvonalas
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Egyvonalas szimbólumok a kapcsolási rajz azon erősáramú készülékeihez, amelyeknek még nincs, új áttekintő oldalon
@@ -3089,6 +3094,8 @@ Takes the point out of the route	Kiveszi a pontot az útvonalból
 Takes the rights of the role away, whatever other grants give	Visszavonja a szerepkör jogosultságait, függetlenül attól, hogy más hozzárendelések mit adnak
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	A legkisebb súlyú utat választja: hossza rácslépésekben, töréspontonként 1,2 és keresztezett vezetékenként 1,5. Ki: a vezetékek megnyúlnak, és megtartják a sarkaikat.
 Takes the year of weather out of the project	Kiveszi az időjárási évet a projektből
+Tap drill only	Csak magfurat
+Tapped holes	Menetes furatok
 Target folder	Célmappa
 Target languages	Célnyelvek
 Target: {}	Cél: {}
@@ -3644,6 +3651,7 @@ With daylight	Nappali fénnyel
 With everything below it	Mindazzal együtt, ami alatta van
 With its middle where the roof was clicked in the 3D view	A közepével ott, ahol a 3D nézetben a tetőre kattintottak
 With the current pages; the approvals so far become void	Az aktuális oldalakkal; az eddigi jóváhagyások érvényüket vesztik
+With the enclosure	A szekrénnyel
 With values only	Csak értékkel rendelkezők
 Withdraw	Visszavonás
 Without a reference point the plant is measured from its origin, north towards the rear.	Referenciapont nélkül a létesítményt az origójától mérik, észak hátrafelé.
@@ -3949,6 +3957,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} nem falra szerelésre készült: helyezze szerelősínre
 {} is set off by hand; the next click lets it go	A(z) {} kézzel ki van kapcsolva; a következő kattintás felszabadítja
 {} is set on by hand; the next click lets it go	A(z) {} kézzel be van kapcsolva; a következő kattintás felszabadítja
+{} items	{} elem
 {} items copied	{} elem másolva
 {} items deleted	{} elem törölve
 {} items selected	{} elem kijelölve

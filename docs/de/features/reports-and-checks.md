@@ -553,6 +553,16 @@ immer ihre Pfeile zeigen.
 Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Prüfung
 *Geräte und Anschlüsse*.
 
+**Syntax der Betriebsmittelkennzeichen** (`tag_syntax`). Einstellungen legen fest, welche
+Zeichen die Strukturkennzeichen, die Kennbuchstaben und der Zähler eines Kennzeichens haben dürfen, ob Ziffern vor
+den Kennbuchstaben stehen und welche weiteren Zeichen erlaubt sind (`project.tag_identifier_characters`, `project.tag_letter_characters`, `project.tag_counter_characters`,
+`project.tag_prefix_digits`, `project.tag_special_characters`).
+Ein Kennzeichen, das dagegen verstößt, wird bei der Eingabe Teil für Teil unter seinem Feld gemeldet und trotzdem
+übernommen; die Prüfung listet die vorhandenen. Ohne Einstellung wird nichts geprüft.
+*Teile des Kennzeichens…* neben dem Feld öffnet einen Dialog mit einem Feld für jeden Teil: die Strukturkennzeichen und
+für das Betriebsmittel und die übergeordneten die Ziffern, die Kennbuchstaben, den Zähler und den Unterzähler. Was gegen
+die Regeln verstößt, steht in der Zeile seines Teils. Skripte ändern einzelne Teile mit `change_tag_parts`.
+
 **Boxen, übereinander liegende Symbole und Formulare.** *Unterbrechungspunkte* (`interruption_points`) warnt
 vor einem Punkt ohne Namen und nennt Punkte eines Namens, die alle auf einer Seite liegen. *Geräteboxen*
 (`device_boxes`) warnt vor einem Bauteil in zwei Geräteboxen, von denen keine in der anderen liegt, und nennt

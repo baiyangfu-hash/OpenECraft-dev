@@ -8,6 +8,7 @@ use super::edit_copy;
 use crate::editor::{symbol_icon, PlacePayload};
 use crate::insert_center::{CatalogCache, CatalogNode, Entry, InsertCenter};
 use openecraft_core::item_number::ItemNumber;
+use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
 use openecraft_core::ops::PasteTags;
 use openecraft_core::parts::PartsDb;

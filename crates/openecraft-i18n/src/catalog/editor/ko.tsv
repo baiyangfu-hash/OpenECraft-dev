@@ -743,6 +743,7 @@ Default label	기본 레이블
 Default medium	기본 매체
 Default of the definition	정의의 기본값
 Default rules	기본 규칙
+Default settings	기본 설정
 Default values	기본값
 Define	정의
 Define all used	사용된 항목 모두 정의
@@ -1022,6 +1023,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	복구로 변경되는 모든 파일은 먼저 프로젝트 폴더 옆에 복사됩니다. 다른 파일은 모두 그대로 유지됩니다.
 Every item of the scope that meets the conditions must meet the requirement.	범위 내에서 조건을 충족하는 모든 항목은 요구 사항을 충족해야 합니다.
 Every library item that can be judged is used.	판단할 수 있는 모든 라이브러리 항목이 사용 중입니다.
+Every mounting surface	모든 장착면
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	열의 새 값마다 해당 행 위에 제목으로 표시됩니다. 첫 번째 열이 가장 바깥쪽이며 행은 이에 따라 정렬됩니다
 Every project without a value of its own takes this one	자체 값이 없는 모든 프로젝트가 이 값을 사용합니다
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	시작할 때마다 프로젝트 없이 시작합니다: 최근 프로젝트, 데모 및 예제 프로젝트와 튜토리얼
@@ -1536,6 +1538,7 @@ Lighting view	조명 보기
 Lightning protection	피뢰
 Lightning protection of building {}	건물 {}의 피뢰
 Like two fingers	두 손가락과 같게
+Limit diameter	한계 직경
 Limits in effect	적용되는 한계값
 Line to PE at the supply point; 0 = from the highest short-circuit current	전원 공급점의 선-PE 간. 0 = 최대 단락 전류에서
 Line up on the rail	레일에 정렬 배치
@@ -1592,7 +1595,6 @@ Macro boxes	매크로 박스
 Macro boxes ({})	매크로 박스({})
 Macro saved to the library	매크로를 라이브러리에 저장했습니다
 Macro {} saved	매크로 {} 저장됨
-Macros	매크로
 Macros ({})	매크로 ({})
 Macro…	매크로…
 Main earthing busbar	주 접지 부스바
@@ -1721,6 +1723,7 @@ My page	내 페이지
 NC data	NC 데이터
 NC data (DWG)	NC 데이터(DWG)
 NC data (DXF)	NC 데이터(DXF)
+NC data as DXF and DWG	DXF 및 DWG 형식의 NC 데이터
 NC data of this face (DWG)	이 면의 NC 데이터(DWG)
 NC data of this face (DXF)	이 면의 NC 데이터(DXF)
 Nailboard (SVG)…	네일보드(SVG)…
@@ -1858,7 +1861,6 @@ No parts of the product group Marking in the parts database.	부품 데이터베
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	부품 없음: 핀의 속성에서 하우징을 지정하세요(기능이 플러그 핀인 부품이 핀 수를 결정함).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	부품의 기술 데이터에 핀 배치가 없습니다: 핀이 한 줄로 표시됩니다 (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No plugin adds a pane.	창을 추가하는 플러그인이 없습니다.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	플러그 없음: 먼저 회로도에 플러그 핀(심볼 그룹 플러그)을 배치하세요.
 No problems found	문제가 없습니다
 No program: the outputs are what is set by hand.	프로그램 없음: 출력은 수동으로 설정한 값이 됩니다.
 No projects. Add a folder with project files.	프로젝트가 없습니다. 프로젝트 파일이 있는 폴더를 추가하세요.
@@ -1880,6 +1882,7 @@ No terminal strips: place terminals in a schematic first.	단자대 없음: 먼�
 No user symbols yet. Create one or copy a built-in symbol.	아직 사용자 심볼이 없습니다. 새로 만들거나 기본 제공 심볼을 복사하세요.
 No voltage: no source reaches this wire	전압 없음: 이 전선에 도달하는 전원이 없습니다
 Node	노드
+Nominal diameter only	공칭 직경만
 None – draw it with the redline / greenline tools of the toolbar.	없음 – 도구 모음의 레드라인 / 그린라인 도구로 그리세요.
 None – editing a page or the project data locks it.	없음 – 페이지나 프로젝트 데이터를 편집하면 잠깁니다.
 None: it stays dark	없음: 어두운 상태로 남습니다
@@ -1902,7 +1905,6 @@ Not known until the project is checked again	프로젝트를 다시 검사할 �
 Not led through its control points: see the messages	경유점을 지나지 않음: 메시지를 확인하십시오
 Not on a wire	전선 위에 없음
 Not paired, the matching key is not unique ({})	연결되지 않음, 키가 고유하지 않음 ({})
-Not placed	배치 안 됨
 Not saved yet	아직 저장되지 않음
 Not saved, locked or changed by another user	다른 사용자가 잠그거나 변경하여 저장되지 않음
 Not set	설정 안 함
@@ -2782,6 +2784,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	프로젝트의 두 번째 페이지를 별도 창에 표시하여 다른 모니터로 옮길 수 있습니다
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	프로젝트의 두 번째 페이지를 페이지 오른쪽에 자체 확대/축소로 표시합니다. 리본은 마지막으로 클릭한 페이지에서 작동합니다
 Shows all rooms of the level in the lighting view	조명 보기에서 레벨의 모든 방을 표시합니다
+Shows everything	모두 표시
 Shows it in the other view: the panel layout or the schematic	다른 뷰에서 표시: 패널 레이아웃 또는 회로도
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	패널 레이아웃의 3D 보기를 별도 창에 표시하여 다른 모니터로 옮기고 최대화할 수 있습니다
 Shows the differences of your version to the open project; selected ones can be taken over	내 버전과 열린 프로젝트의 차이를 표시합니다. 선택한 항목을 가져올 수 있습니다
@@ -2821,6 +2824,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	시뮬레이션 제어
 Simulation speed	시뮬레이션 속도
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	시뮬레이션: 푸시 버튼이나 스위치를 클릭하여 조작합니다. Shift를 누른 채 클릭하면 푸시 버튼이 누른 상태로 유지됩니다
+Single items	개별 항목
 Single step	한 단계 실행
 Single-line	단선
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	아직 단선 심볼이 없는 회로도 전력 장치의 단선 심볼(새 개요 페이지에 생성)
@@ -2989,6 +2993,8 @@ Takes the point out of the route	경로에서 점을 제거합니다
 Takes the rights of the role away, whatever other grants give	다른 권한 부여와 관계없이 역할의 권한을 박탈합니다
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	가중치가 가장 작은 경로를 택합니다: 그리드 단위 길이, 꺾임마다 1.2, 교차하는 전선마다 1.5. 사용 안 함: 전선이 늘어나며 모서리를 유지합니다.
 Takes the year of weather out of the project	프로젝트에서 연간 기상을 제거합니다
+Tap drill only	밑구멍만
+Tapped holes	나사 구멍
 Target folder	대상 폴더
 Target languages	대상 언어
 Target: {}	대상: {}
@@ -3527,6 +3533,7 @@ With daylight	주광 포함
 With everything below it	그 아래의 모든 항목 포함
 With its middle where the roof was clicked in the 3D view	3D 보기에서 지붕을 클릭한 위치에 중심을 둠
 With the current pages; the approvals so far become void	현재 페이지로 제출합니다. 지금까지의 승인은 무효가 됩니다
+With the enclosure	외함 포함
 With values only	값이 있는 항목만
 Withdraw	철회
 Without a reference point the plant is measured from its origin, north towards the rear.	기준점이 없으면 설비는 원점에서 측정되며 북쪽은 뒤쪽입니다.
@@ -3815,6 +3822,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the parts database yet: import it, then drag it here	{}이(가) 아직 부품 데이터베이스에 없습니다. 가져온 후 여기로 드래그하세요
 {} is set off by hand; the next click lets it go	{}이(가) 수동으로 꺼짐으로 설정되어 있습니다. 다음 클릭으로 해제됩니다
 {} is set on by hand; the next click lets it go	{}이(가) 수동으로 켜짐으로 설정되어 있습니다. 다음 클릭으로 해제됩니다
+{} items	{}개 항목
 {} items copied	항목 {}개를 복사했습니다
 {} items deleted	항목 {}개 삭제됨
 {} items selected	항목 {}개 선택됨

@@ -70,6 +70,24 @@ states its counter potentials and neither names the other; a protective conducto
 reach the consumer by name, through fuses or through main contacts: a coil behind a control contact is not checked, and neither is a potential
 without counter potentials. `set_potential` takes `frequency` and `counter_potentials`.
 
+Wire type, part, length and layer are set for several connection definition points at once in their properties, and for the connections chosen in
+the Connections pane; *(several)* stands where they differ. The pane shows the wire type and the part a connection is made with, also those it
+takes from its class, its potential or the project.
+
+A **potential definition point** (*Insert › Potential definition point*, symbol `pot_def`) sits on a wire and names the potential of its net,
+also where no potential symbol stands at an end. A click places one with the name the net has already, or a free one (`P1`); a drag across several
+wires places one on each. The connection between the devices stays one. The properties of the point, and of every potential symbol, define
+the potential: signal, type, voltage, frequency, counter potentials, colour, cross-section, wire type, part and layer, for the whole potential.
+
+**Wire ends** in the properties of a wire and of a connection definition point choose, for both ends of its connection, the termination (bare,
+ferrule, crimped terminal), the length of the ferrule and the stripping length, as the panel layout does; the wiring list, the wire machine
+files and the bill of materials take them. A stripping length set by hand, in whole millimetres, stays until *Reset* or another termination.
+Commands: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
+
+The arrow beside a **cross-section** field offers the sizes to choose from: the usual metric, AWG and kcmil ones, or the list of the project
+(*Cross-sections of the project* in the Potentials pane, `set_cross_sections`). Any other size can still be typed. The hint of the field shows the
+size in the other measure: `14 AWG` is about 2.08 mm², 2.5 mm² about `14 AWG`. `list_cross_sections` gives the list with both.
+
 ## Connection classes
 
 **Connection classes** (*Connections › Connection classes*) give wires that are
@@ -155,6 +173,29 @@ whose wire or potential states a cross-section, or whose wire states a colour, o
 states it too. A core without a cross-section is no answer to a connection that asks for one.
 Connections that fit stay; *Reassign all cores* takes them anew in the order of the drawing. What no
 core fits stays where it is and is named. Spare cores are left free.
+
+**Collect connections** in the same menu finds the wires beside a cable: connections on no cable, in no
+harness and no jumper, that run between the same two devices as a drawn connection of the cable. Each gets
+a free core that fits by the rules above; the connections the cable has stay on their cores. A connection
+that no free core fits stays a single wire and is named. It is one undo step, and one connection is taken
+off again by choosing *No connection* at its core.
+
+**Connect free cores to spare terminals** in the same menu is for a cable between two terminal strips
+of which not every core is drawn. Each free core gets a new spare terminal at the end of both strips,
+numbered on from the highest number, and is connected between them; a protective core gets protective
+earth terminals. One connection of the cable has to be drawn from strip to strip: it says which strips
+and which side of the terminals. The new terminals are on no page yet. The terminal strips and the cable
+diagram show them, and a terminal placed later keeps its core. A free shield core stays free and is
+named, as there is no shield terminal. Deleting one of the terminals frees its core. *Connect free cores to free terminals* takes terminals
+the strips have already instead of making new ones: those on no page yet with no core and no jumper, in the
+order of the strip, a protective core only on a protective earth terminal. Cores left without a terminal on
+both strips are named.
+
+A predefined cable, with a tag and cores but no drawn connection, is laid with **Lay from terminal strip**: choose
+the strip it comes from, the one it goes to, and whether its cores get new spare terminals or free ones. It leaves
+the first strip at the bottom of the terminals and arrives at the top on the other. The cable overview then
+names both strips; the cores count as reserve until they are drawn, and the sizing of the cable is reported as not verified. A cable whose cores already run between
+several pairs of strips takes its free cores to the pair chosen here.
 
 ## Connection and cable definitions
 

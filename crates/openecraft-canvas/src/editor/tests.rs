@@ -1,4 +1,5 @@
 use openecraft_core::ops::ClipExt;
+use openecraft_core::macros::MacroExt;
 use super::*;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::sample::demo_project;
@@ -1117,6 +1118,32 @@ fn a_drag_across_wires_places_a_definition_point_on_each() {
     // Beside the wires nothing is placed.
     drag(&mut ed, &ctx, &mut prj, 0, p(140.0, 30.0), p(140.0, 90.0));
     assert_eq!(prj.pages[0].conn_defs.len(), 3);
+}
+
+/// F06.12: a potential definition point goes onto a wire only, takes the name of its net or a free one, and a drag
+/// places one on each wire crossed.
+#[test]
+fn a_potential_definition_point_goes_onto_a_wire() {
+    let mut prj = Project::default();
+    for (i, y) in [40.0, 60.0, 80.0].into_iter().enumerate() {
+        prj.pages[0].wires.push(Wire { id: i as u64 + 1, a: p(40.0, y), b: p(120.0, y), ..Default::default() });
+    }
+    prj.next_id = prj.next_id.max(100);
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let tool = Tool::Place(openecraft_core::symbols::POTENTIAL_POINT);
+    ed.set_tool(tool.clone());
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 120.0));
+    assert!(prj.pages[0].symbols.is_empty(), "not beside a wire");
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 40.0));
+    let placed = |prj: &Project| prj.pages[0].symbols.iter().map(|s| (s.label.clone(), s.pos)).collect::<Vec<_>>();
+    assert_eq!(placed(&prj), [("P1".to_string(), p(80.0, 40.0))]);
+    assert_eq!((ed.tool.clone(), prj.pages[0].wires.len()), (tool, 3), "the tool stays, the wire is not cut");
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 30.0), p(100.0, 90.0));
+    let names: Vec<String> = placed(&prj)[1..].iter().map(|s| s.0.clone()).collect();
+    assert_eq!(names, ["P1", "P2", "P3"], "the net named already keeps its name");
+    assert_eq!(ed.selection.len(), 3);
 }
 
 #[test]
@@ -4806,4 +4833,20 @@ fn a_dragged_terminal_adopts_the_strip_where_it_is_dropped() {
     };
     assert_eq!(to_row(&mut ed, &mut prj, 40.0, 160.0), (160.0, "-X1".into()), "no strip there: it keeps its own");
     assert_eq!(to_row(&mut ed, &mut prj, 160.0, 120.0), (120.0, "-X3".into()));
+}
+
+#[test]
+fn shift_at_the_drop_keeps_the_tag_of_a_dragged_terminal() {
+    let mut prj = Project::default();
+    for (id, tag, x, y) in [(1, "-X1", 40.0, 40.0), (2, "-X2", 40.0, 120.0), (7, "-X1", 100.0, 40.0)] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "term".into(), tag: tag.into(), label: id.to_string(), pos: p(x, y), adopted: id == 7, ..Default::default() });
+    }
+    prj.fix_next_id();
+    openecraft_core::settings::set(&mut prj, openecraft_core::settings::SEARCH_DIRECTION, "Left").unwrap();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    drag_with(&mut ed, &ctx, &mut prj, 0, p(100.0, 40.0), p(100.0, 120.0), Modifiers::SHIFT);
+    let s = prj.pages[0].symbols.iter().find(|s| s.id == 7).unwrap();
+    assert_eq!((s.pos.y, s.tag.as_str(), s.adopted), (120.0, "-X1", false));
 }

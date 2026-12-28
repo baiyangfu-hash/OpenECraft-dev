@@ -292,9 +292,16 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   jede mit geschlossenen oder weggelassenen Türen (*Türen geschlossen*), bemaßter
   Gesamtbreite und -höhe (*Gesamtmaße*) und, falls gewünscht, an einen Punkt der Seite
   gesetzt (*Platziert*). Die erste Ansicht kann geschnitten, explodiert und mit
-  Handbemaßungen versehen werden. Befehle: `add_page --kind model_view`,
-  `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  Handbemaßungen versehen werden.
+  Eine Ansicht kann nur zeigen, was auf einer Montagefläche sitzt, einige Arten von
+  Elementen oder einzelne Elemente mit dem, was auf ihnen montiert ist, mit oder ohne das
+  Gehäuse darum. Eine *eingefrorene* Ansicht behält ihr Bild und folgt dem Aufbau nicht
+  mehr, auch wenn sich ein Artikel ändert; unter der Zeichnung steht *eingefroren*, was sie
+  zeigt, ist gesperrt, bis sie gelöst wird, und die Prüfung meldet, wenn sich der Aufbau
+  seitdem geändert hat. *Aktualisieren* nimmt das heutige Bild.
+  Befehle: `add_page --kind model_view`, `set_page --view --lineup --scale`,
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove --only_face
+  --only_kinds --only_items --with_enclosure --freeze`.
 - Sprung zwischen einem Betriebsmittel im Schaltplan und seinem Platz im
   Schaltschrankaufbau.
 
@@ -445,6 +452,19 @@ Projekts. *Programme speichern…* schreibt alle Programme des Gehäuses in eine
 ein Klick auf ein Programm nur dieses; *Als Auftrag übergeben* hält sie fest, und die
 Prüfung nennt Programme, die sich danach ändern. Die Befehle sind `machining_strategy`,
 `set_cnc_machine` und `manufacturing_handoff`.
+
+Für eine Maschine, die eine Zeichnung liest, legt *NC-Daten als DXF und DWG* im selben Fenster
+den Layer und die Farbe der Kontur, der Bohrungen, der Gewinde, der Schweißbolzen und der
+Ausschnitte fest. Ein Layername kann `{face}`, `{diameter}` und `{thread}` enthalten:
+`HOLE_D{diameter}` ergibt einen Layer je Durchmesser. *Grenzdurchmesser* entscheidet, was
+gebohrt wird: runde Bohrungen und Ausschnitte bis zu ihm werden als Bohrungen geschrieben,
+größere als Ausschnitte, eine Gewindebohrung ist aber immer eine Bohrung. Eine
+Gewindebohrung erhält ihr Kernloch und ihren Nenndurchmesser oder nur eines davon, dann auf
+dem Layer der Gewinde. *Dateiname* nimmt `{project}`, `{enclosure}` und `{face}`. *Alle Bleche
+als DXF speichern…* und *… als DWG…* schreiben jedes Blech mit einer Bohrung oder einem
+Ausschnitt in eine ZIP-Datei. Der Befehl ist `nc_dxf_settings`, die Exporte sind `nc_dxf`,
+`nc_dwg` und `nc_csv` (`enclosure`, `face`) und `nc_zip` (`files=dxf`, `dwg` oder `csv`). Die
+Abwicklungen der Kupferschienen behalten ihre eigenen Layer.
 
 ## Virtuelle Verdrahtung und Füllgrade der Kabelkanäle
 
@@ -1439,6 +1459,22 @@ dem Grund aufgeführt: außerhalb der Fläche, in einer Kollision, in einem Sper
 zu nah an den Nachbarn oder ein Zubehör, dessen Artikel nicht für diese Fläche gemacht
 ist. Ein Klick wählt die Elemente aus, und was in Ordnung gebracht wurde, verschwindet
 aus der Liste. Befehl: `exchange_mounting_surfaces`.
+
+## Auf den Seiten eines Elements montieren
+
+*Auf seinen Seiten montieren* in den Eigenschaften eines Elements in einem Schaltschrank macht seine
+Vorderseite, seine linke oder rechte Seite, seine Oberseite oder seine Unterseite zu einer
+Montagefläche und zeigt sie: ein Schild auf der Seite eines Kanals, eine Klemme auf der Seite eines
+Transformators. Was dort montiert ist, wandert mit, wenn das Element bewegt, gedreht oder in der
+Größe geändert wird. Die Seite ist eine Fläche wie die anderen unter *Montiert auf*, in den Ansichten,
+in der Verlegung der Drähte und beim Tauschen von Montageflächen; auf der Kommandozeile heißt sie
+`item12_left`. Ein Element kommt nicht auf eine eigene Seite oder eine dessen, was es trägt.
+
+Die Seite eines Elements ist kein Blech des Schranks: Sie steht in keiner Stückliste, keinem Bohrbild
+und keinem Maschinenprogramm, daher werden auch die Löcher dessen, was darauf geschraubt ist, nicht
+aufgeführt. Wird das Element gelöscht oder die Fläche mit *Entfernen*, wird gelöscht, was darauf
+montiert ist. Elemente auf der Tür, Ausbrüche und auf dem Boden stehende Betriebsmittel haben keine
+solchen Seiten, Räume auch nicht. Befehle: `add_item_surface`, `remove_item_surface`.
 
 ## Artikel eines Gehäuses tauschen
 

@@ -72,6 +72,8 @@ pub struct PropertiesOut {
     pub rename_cable: Option<u64>,
     /// The dialog to rename a device opens with the new tag.
     pub rename_device: Option<(String, String)>,
+    /// The dialog with the parts of the tag of the symbol with the id opens.
+    pub tag_parts: Option<u64>,
     /// The picker of Replace symbol opens.
     pub replace_symbol: Option<super::replace_symbol::Picker>,
     /// The device is shown in the panel layout.
@@ -324,11 +326,31 @@ impl PropertiesState<'_> {
                 let (mut color, mut cs) = (color_was.clone(), cs_was.clone());
                 let several = |differs: bool| if differs { tr("(several)").to_string() } else { String::new() };
                 let auto = potentials::WireProps { color: several(color_differs), cross_section: several(cs_differs), ..Default::default() };
-                potentials_ui::wire_fields(ui, potentials::Palette::of(prj), &mut color, &mut cs, &auto);
+                potentials_ui::wire_fields(ui, prj, &mut color, &mut cs, &auto);
                 let (class_was, class_differs) = common(|c| &c.class);
                 let shown = if class_differs { tr("(several)").to_string() } else { class_was };
                 let mut class = shown.clone();
                 potentials_ui::class_field(ui, &mut class, &prj.connection_classes);
+                let ((type_was, type_differs), (part_was, part_differs)) = (common(|c| &c.wire_type), common(|c| &c.part));
+                let (mut wire_type, mut part) = (type_was.clone(), part_was.clone());
+                ui.label(tr("Wire type"));
+                ui.add(egui::TextEdit::singleline(&mut wire_type).hint_text(several(type_differs)));
+                ui.end_row();
+                ui.label(tr("Part"));
+                ui.add(egui::TextEdit::singleline(&mut part).hint_text(several(part_differs))).on_hover_text(tr("Part number of the wire"));
+                ui.end_row();
+                // One field of its own while the lengths differ: a drag would start from none of them.
+                let length_differs = points.iter().any(|c| c.length != points[0].length);
+                let mut length = if length_differs { 0.0 } else { points[0].length };
+                ui.label(tr("Length"));
+                let field = egui::DragValue::new(&mut length).speed(0.1).range(0.0..=openecraft_core::conndef::MAX_LENGTH).clamp_existing_to_range(false).max_decimals(3).suffix(" m");
+                let field = if length_differs { field.custom_formatter(|l, _| if l > 0.0 { format!("{l}") } else { tr("(several)").to_string() }) } else { field };
+                let length_changed = ui.add(field).on_hover_text(tr("Length of the connection in metres (0: not set)")).changed();
+                ui.end_row();
+                let (layer_was, layer_differs) = common(|c| &c.layer);
+                let layer_shown = if layer_differs { tr("(several)").to_string() } else { layer_was };
+                let mut layer = layer_shown.clone();
+                potentials_ui::line_layer_row(ui, &mut layer, prj);
                 let (description_was, differs) = common(|c| &c.description);
                 let mut description = description_was.clone();
                 ui.label(tr("Description"));
@@ -339,8 +361,11 @@ impl PropertiesState<'_> {
                     color: changed(color, &color_was),
                     cross_section: changed(cs, &cs_was),
                     class: changed(class, &shown),
+                    wire_type: changed(wire_type, &type_was),
+                    part: changed(part, &part_was),
+                    length: length_changed.then_some(length),
+                    layer: changed(layer, &layer_shown),
                     description: changed(description, &description_was),
-                    ..Default::default()
                 };
             });
             if !change.is_empty() {
@@ -476,7 +501,7 @@ impl PropertiesState<'_> {
                     let auto = potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
                     let data = potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
                     egui::Grid::new("wprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                        potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut color, &mut cs, &auto);
+                        potentials_ui::wire_fields(ui, &self.session.prj, &mut color, &mut cs, &auto);
                         ui.label(tr("Wire type"));
                         ui.add(egui::TextEdit::singleline(&mut wire_type).hint_text(potentials::WireProps::hint(&data.wire_type, &data.wire_type_source)));
                         ui.end_row();
@@ -856,6 +881,7 @@ impl PropertiesState<'_> {
                 (a.format(&v), from)
             })
             .collect();
+        let mut tag_typed: Option<String> = None;
         let mut tag_note: Option<(String, bool)> = None;
         // A device box takes its connection points to another device.
         let box_points = if device_boxes::is_box(&s) { device_boxes::points_of(&self.session.prj, &self.session.prj.pages[pi], s.id) } else { Vec::new() };
@@ -902,6 +928,9 @@ impl PropertiesState<'_> {
                                         edited.pins[0] = designation;
                                     }
                                 }
+                                if let (true, TagEdit::Move(tag)) = (r.has_focus(), typed_tag_edit(&notation, &entered(&typed).0, &edited.tag, &here, false)) {
+                                    tag_typed = Some(tag);
+                                }
                                 tag_note = if r.has_focus() { tag_note_of(&notation, &entered(&typed).0, &edited.tag, &here, idx) } else { None };
                                 if r.has_focus() {
                                     ui.data_mut(|d| d.insert_temp(key, typed));
@@ -924,6 +953,11 @@ impl PropertiesState<'_> {
                                 })
                                 .response
                                 .on_hover_text(tr("Assign to existing device"));
+                                let known = self.plugins.command("change_tag_parts").is_some();
+                                // The tag of a cable symbol is the cable's.
+                                if !s.is_cable_symbol() && ui.add_enabled(known, egui::Button::new(tr("Parts of the tag…"))).on_hover_text(tr("The structure identifiers, letters and counters of the tag, each in a field of its own")).on_disabled_hover_text(tr("The plugin of this command is switched off")).clicked() {
+                                    self.asked.tag_parts = Some(s.id);
+                                }
                             });
                         });
                         ui.end_row();
@@ -936,9 +970,18 @@ impl PropertiesState<'_> {
                             }
                             ui.end_row();
                         }
-                        if ops::search_direction(&self.session.prj, pi).is_some() && !linked && openecraft_core::adoption::can_adopt(&self.session.prj, pi, &s) {
+                        // The syntax rules of the project, part by part: the typed tag is taken all the same.
+                        let faults = openecraft_core::tag_syntax::Rules::of(&self.session.prj).faults(tag_typed.as_deref().unwrap_or(&edited.tag));
+                        for fault in faults {
                             ui.label("");
-                            if s.adopted {
+                            ui.colored_label(crate::style::warning(), fault.reason);
+                            ui.end_row();
+                        }
+                        if (ops::search_direction(&self.session.prj, pi).is_some() || ops::SearchMode::of(&self.session.prj, &s) == ops::SearchMode::BoxesOnly) && !linked && openecraft_core::adoption::can_adopt(&self.session.prj, pi, &s) {
+                            ui.label("");
+                            if openecraft_core::adoption::finds_none(&self.session.prj, pi, &s) {
+                                ui.colored_label(crate::style::warning(), tr("No neighbour to adopt the tag from; it keeps the one it had"));
+                            } else if s.adopted {
                                 ui.weak(tr("Adopted from the neighbour")).on_hover_text(tr("The tag of the nearest function in the search direction; moved, it adopts again. A typed tag is its own and stays."));
                             } else if ui.small_button(tr("Adopt tag")).on_hover_text(tr("Takes the tag of the nearest function in the search direction, now and whenever it is moved")).clicked() {
                                 out.steps.push(Step::AdoptTag { symbol: s.id });
@@ -1091,6 +1134,13 @@ impl PropertiesState<'_> {
                     self.device_box_fields(ui, pi, &edited, box_points.len(), out);
                 } else if def.func == Func::Connection {
                     self.device_point_fields(ui, pi, &mut edited, out);
+                } else if def.func == Func::Potential && edited.label == s.label {
+                    ui_kit::hairline(ui);
+                    match potentials_ui::definition_at_symbol(ui, &self.session.prj, &s.label) {
+                        Some(potentials_ui::AtSymbol::Define(name)) => out.steps.push(Step::Command { name: "set_potential", args: serde_json::json!({ "name": name }) }),
+                        Some(potentials_ui::AtSymbol::Change(before, after)) => out.opens.push(Open::Potential { before, after }),
+                        None => {}
+                    }
                 }
             });
         }
@@ -1212,15 +1262,17 @@ impl PropertiesState<'_> {
                     ui_kit::card_header(ui, &tr_fmt!("Parts of {}", edited.tag));
                     egui::Grid::new("devparts").num_columns(2).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
                         for (i, r) in data.parts.iter_mut().enumerate() {
-                            let known = self.session.prj.parts.iter().find(|p| p.number == r.number);
+                            let known = self.session.prj.parts.iter().find(|p| p.number == r.number).map(|p| parts::shown(&self.session.prj, std::borrow::Cow::Borrowed(p)));
                             // Accessories show the part they are attached to.
-                            let on = known.filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
+                            let on = known.as_deref().filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
+                            // A contact is on pins of the plug, which are counted.
                             let link = match &on {
+                                None if !r.of_device() => ui.link(RichText::new(format!("{}  [{}]", r.number, r.pins.join(", "))).monospace()),
                                 Some(Some(main)) => ui.link(RichText::new(format!("{}  ({})", r.number, main)).monospace()),
                                 Some(None) => ui.link(RichText::new(&r.number).monospace().color(crate::style::warning())),
                                 None => ui.link(RichText::new(&r.number).monospace()),
                             };
-                            let link = match (known, &on) {
+                            let link = match (known.as_deref(), &on) {
                                 (Some(p), Some(None)) => link.on_hover_text(format!("{}\n{}", p.description, tr("The accessory fits none of the device's parts"))),
                                 (Some(p), Some(Some(main))) => link.on_hover_text(format!("{}\n{}", p.description, tr_fmt!("Fits {}", main))),
                                 (Some(p), None) => link.on_hover_text(format!("{}\n{}", p.description, p.template_summary())),
@@ -1503,7 +1555,7 @@ impl PropertiesState<'_> {
                     });
                     ui.end_row();
                 }
-                potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut w.color, &mut w.cross_section, &auto);
+                potentials_ui::wire_fields(ui, &self.session.prj, &mut w.color, &mut w.cross_section, &auto);
                 ui.label(tr("Wire type"));
                 let data = potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, id);
                 ui.add(egui::TextEdit::singleline(&mut w.wire_type).hint_text(potentials::WireProps::hint(&data.wire_type, &data.wire_type_source)));
@@ -1549,6 +1601,10 @@ impl PropertiesState<'_> {
                 let wires = net.wires.iter().filter_map(|&(page, wire)| self.session.prj.pages.get(page).map(|_| (PageRef::of(&self.session.prj, page), wire))).collect();
                 out.opens.push(Open::WireNumber { wires, number: number.trim().to_string() });
             }
+        }
+        for change in super::drawing_ui::wire_ends(ui, self.session, id) {
+            let (name, args) = change.as_command();
+            out.steps.push(Step::Command { name, args });
         }
         if !conns.is_empty() {
             ui.add_space(6.0);

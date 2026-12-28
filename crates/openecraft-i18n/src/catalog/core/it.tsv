@@ -403,7 +403,6 @@ Contactor coil KM (GOST)	Bobina contattore KM (GOST)
 Contactor main contacts KM (GB)	Contatti principali contattore KM (GB)
 Contactor main contacts KM (GOST)	Contatti principali contattore KM (GOST)
 Contactor main contacts MC (JIS)	Contatti principali contattore MC (JIS)
-Contacts	Contatti
 Contacts of relays, contactors and timers	Contatti di relè, contattori e temporizzatori
 Contents	Contenuto
 Continued on the next page	Continua alla pagina successiva
@@ -465,6 +464,7 @@ Cross-section {} carries {} A, less than the {} A of {}	La sezione {} porta {} A
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	L'incrocio a pagina {} non corrisponde ai suoi conduttori: serve un conduttore nelle quattro direzioni e nessun punto di collegamento lì
 Cubic metre per hour	Metro cubo all'ora
 Cubic metre per second	Metro cubo al secondo
+Currency of the part prices	Valuta dei prezzi degli articoli
 Current capacity (A)	Portata (A)
 Current consumption	Assorbimento di corrente
 Current of the mains and delta contactor	Corrente del contattore di rete e di triangolo
@@ -511,7 +511,6 @@ Default folder of libraries	Cartella predefinita delle librerie
 Default folder of projects	Cartella predefinita dei progetti
 Default folder of templates	Cartella predefinita dei modelli
 Default {} ({})	Predefinito {} ({})
-Definition	Definizione
 Definition points on no line	Punti di definizione su nessuna linea
 Definition points that contradict each other	Punti di definizione in contraddizione
 Degree	Grado
@@ -813,7 +812,6 @@ Function of the page	Funzione della pagina
 Function text shown	Testo funzione mostrato
 Function, installation site and location	Funzione, sito di installazione e luogo
 Functional assignment	Assegnazione funzionale
-Functional assignment (==)	Assegnazione funzionale (==)
 Functional bonding	Collegamento equipotenziale funzionale
 Furniture is at least 10 mm wide, deep and high	Un arredo è largo, profondo e alto almeno 10 mm
 Furniture stands between the floor and the ceiling at {} mm	Un arredo si trova tra il pavimento e il soffitto a {} mm
@@ -1007,7 +1005,6 @@ Installation devices	Apparecchi d'installazione
 Installation method	Modalità di posa
 Installation of {}	Installazione di {}
 Installation plan (IEC 60617-11)	Schema di installazione (IEC 60617-11)
-Installation site (++)	Sito di installazione (++)
 Installation site and location	Sito di installazione e luogo
 Installation site of the page	Sito di installazione della pagina
 Installation switch	Interruttore per installazione
@@ -1103,7 +1100,6 @@ Left door leaf (front view)	Anta sinistra della porta (vista frontale)
 Left out, as they are links to a folder, to nothing or to a file that is not the project's: {}	Tralasciati, perché sono collegamenti a una cartella, a nulla o a un file che non appartiene al progetto: {}
 Left side panel	Parete laterale sinistra
 Legend plate text	Testo della targhetta
-Length (m)	Lunghezza (m)
 Length (mm)	Lunghezza (mm)
 Length known (not calculated)	Lunghezza nota (non calcolata)
 Letter codes of the device tags	Codici letterali delle sigle dispositivo
@@ -1485,7 +1481,6 @@ Optocoupler	Optoisolatore
 Order numbers	Codici d'ordine
 Order status	Stato dell'ordine
 Ordered	Ordinato
-Other aspect (#)	Altro aspetto (#)
 Other bus device	Altro dispositivo bus
 Other module	Altro modulo
 Other properties	Altre proprietà
@@ -2306,8 +2301,9 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	Il costruttore del qu
 The board has no outline on the layer Edge.Cuts	La scheda non ha un contorno sul livello Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Gli armadi affiancati nel loro locale: pianta a L, parete interna, porta e finestra, gli armadi al loro posto, una guida con una presa su una parete, una lampada di emergenza a parete e una passerella portacavi sotto il soffitto.
 The cable of {} needs at least {} cores	Il cavo di {} richiede almeno {} anime
-The change gives object {} on page {} a value that is not a number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero
-The change gives page {} a value that is not a number	La modifica dà alla pagina {} un valore che non è un numero
+The change gives object {} on page {} a value that is not a finite number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero finito
+The change gives page {} a value that is not a finite number	La modifica dà alla pagina {} un valore che non è un numero finito
+The change gives {} a value that is not a finite number	La modifica dà a {} un valore che non è un numero finito
 The change would change what {} stands for in another element	La modifica cambierebbe ciò che {} rappresenta in un altro elemento
 The character set {} does not have: {}	Il set di caratteri {} non contiene: {}
 The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di controllo scelto non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
@@ -2491,6 +2487,7 @@ This computer keeps no record of its working copies	Questo computer non tiene un
 This format needs a page	Questo formato richiede una pagina
 This is subproject {} of {}	Questo è il sottoprogetto {} di {}
 This project is not a subproject	Questo progetto non è un sottoprogetto
+Threads	Filettature
 Through hole	Foro passante
 Through hole with nut	Foro passante con dado
 Through-beam receiver, 3-wire	Ricevitore barriera a sbarramento, 3 fili
@@ -2677,6 +2674,7 @@ Wattmeter, recording	Wattmetro registratore
 Wavemeter	Ondametro
 Wearing part	Parte soggetta a usura
 Weld stud	Perno a saldare
+Weld studs	Perni saldati
 Wetted material	Materiale a contatto con il fluido
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Cosa mostra un collegamento a un punto di una pagina: keep (lo zoom del visualizzatore, predefinito), page (l'intera pagina) o una percentuale della dimensione del disegno, ad es. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Ciò che la sporcizia lascia passare della luce diurna sul vetro è superiore a 0 e al massimo 1

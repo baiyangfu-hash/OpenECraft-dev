@@ -19,6 +19,9 @@ use egui::{pos2, vec2, Align2, Color32, RichText, Stroke};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
+mod addressing;
+mod schemes;
+
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum Tab {
     #[default]
@@ -49,6 +52,10 @@ pub struct PlcUi {
     pub answers: Answers,
     /// The number of the rack of the station whose table is shown.
     pub rack: String,
+    /// The addressing of the station in one run.
+    addressing: addressing::Form,
+    /// The address scheme shown.
+    schemes: schemes::Form,
     /// Start and step of the numbering of the slots of the rack table.
     pub number_start: u32,
     pub number_step: u32,
@@ -63,7 +70,7 @@ pub enum Action {
     AddStation,
     RemoveStation(String),
     Rename(String, String),
-    Scheme(usize, Scheme),
+    Scheme(usize, String),
     AddCard(String),
     Card(String, Box<PlcCard>),
     /// A rack with the next free number for the station.
@@ -83,6 +90,10 @@ pub enum Action {
     MoveCard(Value),
     /// The station, the rack number, the first slot and the step of `number_rack`.
     NumberRack(String, String, u32, u32),
+    /// The arguments of `address_station`; with `dry_run` its answer is shown as the preview.
+    AddressStation(Value),
+    /// The arguments of `set_address_scheme`.
+    AddressScheme(Value),
 }
 
 /// A choice of the racks of the station `st` for a card: its rack's ID in `rack` (0: none).
@@ -155,6 +166,8 @@ pub struct PlcOut {
     pub told: Vec<Result<String, String>>,
     /// A file to export: its name, the kind of file and the text.
     pub export: Option<(String, (&'static str, &'static str), String)>,
+    /// The export that waits for the analysis of the project as it is now: [`plc_action`] runs it then.
+    pub later: Option<Action>,
     /// A file to choose and import.
     pub open: Option<Purpose>,
 }
@@ -321,7 +334,6 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
         let networks: Vec<String> = session.prj.plc.networks.iter().map(|n| n.name.clone()).collect();
         let controllers: Vec<String> = session.prj.plc.stations.iter().filter(|s| s.kind == StationKind::Controller).map(|s| s.name.clone()).collect();
         let mut st = session.prj.plc.stations[si].clone();
-        let old_scheme = st.scheme;
         openecraft_ui::ui_kit::hairline(ui);
         egui::ScrollArea::horizontal().id_salt("plcstation_scroll").auto_shrink([false, true]).show(ui, |ui| {
             egui::Grid::new("plcstation").num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
@@ -349,9 +361,14 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
                 combo(ui, "plchead", &mut st.device, &heads, 200.0);
                 ui.end_row();
                 ui.label(tr("Address scheme"));
-                egui::ComboBox::from_id_salt("plcscheme").selected_text(st.scheme.title()).show_ui(ui, |ui| {
-                    for k in Scheme::ALL {
-                        ui.selectable_value(&mut st.scheme, k, k.title());
+                let shown = if st.address_scheme.is_empty() { st.scheme.title() } else { &st.address_scheme };
+                egui::ComboBox::from_id_salt("plcscheme").selected_text(shown).show_ui(ui, |ui| {
+                    let own = plc_hw::schemes::all(&session.prj).into_iter().map(|s| (s.name.as_str(), s.name.as_str()));
+                    for (key, title) in Scheme::ALL.iter().map(|k| (k.key(), k.title())).chain(own) {
+                        let chosen = st.scheme_key() == key;
+                        if ui.selectable_label(chosen, title).clicked() && !chosen {
+                            actions.push(Action::Scheme(si, key.to_string()));
+                        }
                     }
                 });
                 ui.label(tr("Bus system"));
@@ -408,10 +425,6 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
             actions.push(Action::AddRack(st.name.clone()));
         }
         if st != session.prj.plc.stations[si] {
-            if st.scheme != old_scheme {
-                actions.push(Action::Scheme(si, st.scheme));
-                st.scheme = old_scheme;
-            }
             let mut hw = session.prj.plc.clone();
             hw.stations[si] = st.clone();
             plc_open_edit(session, hw);
@@ -443,6 +456,9 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
         ui.add_space(6.0);
         plc_rack_table(session, state, sections, ui, &st, actions);
     }
+    ui.add_space(6.0);
+    addressing::show(session, &mut state.addressing, ui, &st, actions);
+    schemes::show(session, &mut state.schemes, ui, actions);
     ui.add_space(6.0);
     openecraft_ui::ui_kit::card(ui, |ui| {
         let modules = plc_hw::modules(&session.prj, station);
@@ -913,6 +929,10 @@ fn plc_run(session: &mut Session, plugins: &Plugins, out: &mut PlcOut, name: &st
 #[allow(clippy::too_many_lines)]
 pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a: Action, out: &mut PlcOut) {
     let count = |v: &serde_json::Value, key: &str| v[key].as_u64().unwrap_or(0);
+    if matches!(a, Action::ExportAml | Action::ExportIec) && !session.reports_ready(&[]) {
+        out.later = Some(a);
+        return;
+    }
     match a {
         Action::Auto => {
             if let Some(v) = plc_run(session, plugins, out, "configure_plc_hardware", json!({ "cables": !state.no_cables })) {
@@ -938,6 +958,8 @@ pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a
         Action::NumberRack(station, number, start, step) => {
             plc_run(session, plugins, out, "number_rack", json!({ "station": station, "number": number, "start": start, "step": step }));
         }
+        Action::AddressScheme(args) => schemes::run(session, plugins, &mut state.schemes, args, out),
+        Action::AddressStation(args) => addressing::run(session, plugins, &mut state.addressing, args, out),
         Action::AddStation => {
             let name = (1..).map(|i| format!("PLC{i}")).find(|n| session.prj.plc.station(n).is_none()).unwrap();
             // The ID is taken in the same step, so that undo gives it back.
@@ -975,7 +997,7 @@ pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a
         }
         Action::Scheme(i, scheme) => {
             let Some(name) = session.prj.plc.stations.get(i).map(|s| s.name.clone()) else { return };
-            if let Some(v) = plc_run(session, plugins, out, "set_station", json!({ "name": name, "scheme": scheme.key() })) {
+            if let Some(v) = plc_run(session, plugins, out, "set_station", json!({ "name": name, "scheme": scheme })) {
                 out.told.push(Ok(tr_fmt!("{} addresses changed", count(&v, "addresses_changed"))));
             }
         }

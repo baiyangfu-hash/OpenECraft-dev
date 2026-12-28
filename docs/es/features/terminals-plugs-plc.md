@@ -4,7 +4,7 @@ Regletas de bornes con bornes de varios niveles y accesorios, conectores, tarjet
 
 Un borne nuevo se añade con el número siguiente a la regleta del último borne colocado o seleccionado; sin él comienza con el número 1 una regleta nueva con el siguiente identificador libre (`-X2` cuando existe `-X1`), nombrada según el formato de los identificadores de dispositivo del proyecto.
 
-Con una **dirección de búsqueda** (Izquierda, Derecha, Arriba o Abajo), un borne nuevo se añade en cambio a la regleta del borne más cercano en esa dirección desde donde se coloca, y un contacto u otra función sin identificador propio toma el identificador del dispositivo más cercano con su letra; si no hay ninguno en esa dirección comienza una regleta o un dispositivo nuevo, y mientras cuelga del cursor muestra el identificador que tomará o `-X?`. El proyecto la fija con el ajuste *Dirección de búsqueda de la adopción de regleta y identificador* (`set_setting search_direction Left`, también en el nivel de la empresa, del puesto de trabajo o del usuario), una página la sustituye con la propiedad del mismo nombre (`set_properties` con `page.search_direction`; vacía: como el proyecto). Sin dirección de búsqueda, los bornes y los contactos se añaden como antes a la última regleta o dispositivo colocado. Un identificador adoptado se determina de nuevo al mover la función: soltado en la fila de otra regleta, un borne se une a ella, con el siguiente número libre si el suyo está ocupado. Un identificador escrito es propio y se conserva; *Adoptar identificador* en las propiedades (`adopt_device_tag`) vuelve al adoptado. Los bornes de bloques de varios niveles conservan su regleta.
+Con una **dirección de búsqueda** (Izquierda, Derecha, Arriba o Abajo), un borne nuevo se añade en cambio a la regleta del borne más cercano en esa dirección desde donde se coloca, y un contacto u otra función sin identificador propio toma el identificador del dispositivo más cercano con su letra; si no hay ninguno en esa dirección comienza una regleta o un dispositivo nuevo, y mientras cuelga del cursor muestra el identificador que tomará o `-X?`. El proyecto la fija con el ajuste *Dirección de búsqueda de la adopción de regleta y identificador* (`set_setting search_direction Left`, también en el nivel de la empresa, del puesto de trabajo o del usuario), una página la sustituye con la propiedad del mismo nombre (`set_properties` con `page.search_direction`; vacía: como el proyecto). Sin dirección de búsqueda, los bornes y los contactos se añaden como antes a la última regleta o dispositivo colocado. Un identificador adoptado se determina de nuevo al mover la función: soltado en la fila de otra regleta, un borne se une a ella, con el siguiente número libre si el suyo está ocupado. Un identificador escrito es propio y se conserva; *Adoptar identificador* en las propiedades (`adopt_device_tag`) vuelve al adoptado. Los bornes de bloques de varios niveles conservan su regleta. En una caja de dispositivo una función adopta solo de las funciones de la misma caja; si no, el identificador de la caja. La propiedad *Dirección de búsqueda de la adopción del identificador* (`function.tag_search_direction`) hace que una función busque a través de la dirección de su página (*Alternativa*: arriba en lugar de izquierda, abajo en lugar de derecha) o tome su identificador *Solo de cajas*. Mayús pulsada al final de un movimiento (*Atajos de teclado…*; `keep_tags` de `move_items`) deja los identificadores como están. La comprobación *Identificadores adoptados* (`tag_adoption`) nombra las funciones sin vecino y aquellas cuyo vecino tiene ahora otro identificador.
 
 ## Editor de regletas de bornes
 
@@ -128,6 +128,8 @@ lado.
 
 **Accesorios introducidos en una regleta** (ventana de regletas, *Añadir accesorio…*; `add_strip_accessory`, `move_strip_accessory`, `remove_strip_accessory`): un artículo en el carril junto a un borne, p. ej. una placa separadora, una tapa final o un portaetiquetas, después o antes de él, o en un extremo de la regleta. Va con su borne cuando este se mueve, se ordena o se renumera, y queda al final de la regleta cuando el borne se elimina. Está en el carril, en la lista de materiales, en el plano de bornes con una línea propia, en la disposición del armario y en la longitud de la regleta. Junto a una tapa o un soporte final automático del mismo artículo ocupa su lugar, de modo que el artículo está una vez. Se avisa de un puente enchufable o de montura que lo cruzaría. El menú ofrece los artículos del proyecto y del catálogo integrado del grupo *Bornes* que no son bornes.
 
+**Informes de una regleta** (ventana de regletas, *Informes*; `set_strip left_out_of=…`): una regleta se puede dejar fuera del diagrama de bornes, del esquema de conexión de bornes, de la vista general de regletas o de la disposición de bornes, de cada uno por separado. En todo lo demás sigue siendo una regleta: en el carril, en la lista de materiales, en la lista de redes y en las comprobaciones. Los bloques de informe pierden las páginas de una regleta excluida con su próxima generación. Las definiciones de informe propias sobre bornes, regletas y elementos de regleta muestran todas las regletas; el nombre `listed` (`terminal.listed`, `terminal_strip.listed`, `strip_element.listed`) dice si el informe integrado la muestra, también como filtro.
+
 **Hallazgos de una regleta**: la ventana de regletas lista lo que la comprobación del proyecto encontró sobre los bornes de la regleta, entre ello puentes y niveles que no encajan; un clic lleva al borne. Mientras los hallazgos son de un estado anterior, la ventana lo dice, y *Comprobar esta regleta* actualiza los de esta regleta. En la línea de comandos y MCP: `check` con `device` y la identificación de la regleta.
 
 **Mismo número de hilo a ambos lados** (ventana de la regleta, `set_strip same_number=true`):
@@ -163,6 +165,22 @@ artículos con funciones `Plug pin` dan el número de pines (los pines no usados
 como reserva). La comprobación notifica los pines colocados dos veces y más pines de los
 que tienen los artículos del conector; la exportación KBL nombra el artículo de carcasa
 de los conectores con todas las cavidades del artículo.
+
+**Definición de un conector.** Un conector se puede definir antes de colocar un pin: escriba su identificador en
+*Nuevo conector* en la ventana de conectores (`define_plug`), o pulse *Definir* en un conector con pines colocados, que la
+definición recoge. La definición dice si es un conector, un acoplador o una base, y si sus pines son macho, hembra o
+ambos, y contiene un texto de función y los pines (`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). Una carcasa
+añadida aporta los pines de sus definiciones de función; su `Gender` da el lado. Los pines sin símbolo aparecen como no
+colocados en la ventana de conectores, en el navegador de regletas y conectores y en *No colocados*: haga clic en uno o
+arrástrelo a la página. Un pin colocado con el identificador del conector toma el primero que encaja; si no hay ninguno,
+es un pin más del conector. Al borrar el último pin colocado el conector se queda; al borrar el dispositivo desaparece.
+La copia de un pin es un conector nuevo con toda la definición; un pin cortado vuelve a ocupar su lugar.
+
+Los contactos son artículos en pines sueltos (`set_plug_contacts`, o la columna *Contactos* de la ventana de conectores).
+La lista de artículos cuenta la carcasa una vez y cada contacto una vez por pin, estén o no colocados los pines. Los
+conectores definidos con pines del mismo lado, los dos macho o los dos hembra, no se pueden acoplar, y la comprobación
+notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes. *Eliminar* en la
+ventana de conectores (`delete_device`) elimina el conector con sus símbolos y artículos.
 
 ## Asignación de pines de conectores y cables planos
 
@@ -219,7 +237,7 @@ pines no usados se arrastran a la página. El botón junto a *Regletas de bornes
 ventana de regletas) crea una regleta sin bornes; **Añadir un borne de reserva** en el
 menú de una regleta añade uno al final, listo para arrastrarlo a la página.
 
-**Bornes según un patrón** (**Generar bornes…** en el menú de una regleta del navegador y en la ventana de regletas; `generate_terminals`): las designaciones del primer borne, separadas por comas y con el nivel inferior primero, y el número de bornes. El primer número de cada designación se incrementa: 1, 1+, 1-, 1PE para cinco bornes da 20 designaciones en cinco bornes de cuatro niveles. Un rango al final dice lo mismo en una línea (`1,1+,1-,1PE,2-5PE`, o `1-10` para diez bornes). Con *Cada designación es un borne propio* quedan uno junto a otro. Una designación con PE es un borne de tierra. El diálogo lista lo que se crea, y se rechaza una designación que la regleta ya tiene. Los bornes están enseguida en su regleta, en el carril, en la lista de materiales y como bornes de reserva en el plano de bornes, pero todavía en ninguna página. El navegador lista cada uno como *sin colocar*: arrastrado a una página o colocado con `place_unplaced_function` sigue siendo el mismo borne en su bloque, y **Eliminar borne** en su menú lo quita. Los puentes y niveles se ajustan una vez colocado el borne.
+**Bornes según un patrón** (**Generar bornes…** en el menú de una regleta del navegador y en la ventana de regletas; `generate_terminals`): las designaciones del primer borne, separadas por comas y con el nivel inferior primero, y el número de bornes. El primer número de cada designación se incrementa: 1, 1+, 1-, 1PE para cinco bornes da 20 designaciones en cinco bornes de cuatro niveles. Un rango al final dice lo mismo en una línea (`1,1+,1-,1PE,2-5PE`, o `1-10` para diez bornes). Con *Cada designación es un borne propio* quedan uno junto a otro. Una designación con PE es un borne de tierra. El diálogo lista lo que se crea, y se rechaza una designación que la regleta ya tiene. Los bornes están enseguida en su regleta, en el carril, en la lista de materiales y como bornes de reserva en el plano de bornes, pero todavía en ninguna página. El navegador lista cada uno como *sin colocar*: arrastrado a una página o colocado con `place_unplaced_function` sigue siendo el mismo borne en su bloque, y **Eliminar borne** en su menú lo quita. La numeración, el desplazamiento, la ordenación y la unión de los bornes de una regleta incluyen los que aún no están colocados, y la ventana de regletas los lista donde están en el carril; página por página van al final. Los puentes y niveles se ajustan una vez colocado el borne.
 
 ## Navegador de PLC
 
@@ -276,11 +294,12 @@ separador, el encabezado y una fila por etiqueta impresa, para la exportación C
 texto y Excel; tablas de importación integradas para Phoenix Contact CLIP PROJECT,
 Weidmüller M-Print PRO, Brady, Murrplastik y Partex (puntos de partida – cópielos y
 ajústelos a la versión del programa), los esquemas propios se guardan en el proyecto; el de una norma del proyecto tiene prioridad y se copia para cambiarlo (comandos `marking_schemes`, `set_marking_scheme`, `move_marking_column`,
-exportadores `marking` / `marking_xlsx` con `scheme`).
+exportadores `marking` / `marking_xlsx` con `scheme`). Un esquema también puede mostrar el artículo de lo rotulado – el artículo principal del
+dispositivo, el artículo del borne, del hilo o del cable: `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Archivos de rotulación**: un esquema también puede escribir un archivo con textos propios
 (*Archivo de rotulación* en el panel de rotulación, exportación `labeling`,
 `set_marking_scheme` con `file`): una cabecera, una etiqueta y un pie con marcadores para las
-columnas (`{Text}`, `{Enclosure}` …), el proyecto (`{project}`, `{date}`), el número de
+columnas (`{Text}`, `{Enclosure}`, `{PartNumber}` …), el proyecto (`{project}`, `{date}`), el número de
 etiquetas (`{labels}`) y la página del archivo (`{file.page}`, `{file.pages}`). Las etiquetas
 son los rótulos o las filas de cualquier informe, filtradas y ordenadas por un esquema de
 informe (`{Device tag}`, `{Function text}` …); van una debajo de otra o una junto a otra, en

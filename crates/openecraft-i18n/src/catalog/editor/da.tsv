@@ -765,6 +765,7 @@ Default label	Standardetiket
 Default medium	Standardmedie
 Default of the definition	Definitionens standard
 Default rules	Standardregler
+Default settings	Standardindstillinger
 Default values	Standardværdier
 Define	Definer
 Define all used	Definer alle brugte
@@ -1053,6 +1054,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Hver fil, som reparationen ændrer, kopieres først ved siden af projektmappen. Alle andre filer forbliver, som de er.
 Every item of the scope that meets the conditions must meet the requirement.	Hvert element i omfanget, der opfylder betingelserne, skal opfylde kravet.
 Every library item that can be judged is used.	Alle bibliotekselementer, der kan vurderes, bruges.
+Every mounting surface	Alle monteringsflader
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Hver ny værdi i kolonnen står i en overskrift over sine rækker, den første kolonne yderst; rækkerne sorteres efter dem
 Every project without a value of its own takes this one	Hvert projekt uden egen værdi tager denne
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Hver start begynder uden projekt: seneste projekter, demo- og eksempelprojekterne og selvstudiet
@@ -1583,6 +1585,7 @@ Lighting view	Belysningsvisning
 Lightning protection	Lynbeskyttelse
 Lightning protection of building {}	Lynbeskyttelse af bygning {}
 Like two fingers	Som to fingre
+Limit diameter	Grænsediameter
 Limits in effect	Gældende grænser
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fase mod PE ved forsyningspunktet; 0 = fra den højeste kortslutningsstrøm
 Line up on the rail	Stil op på skinnen
@@ -1640,7 +1643,6 @@ Macro boxes	Makrobokse
 Macro boxes ({})	Makrobokse ({})
 Macro saved to the library	Makro gemt i biblioteket
 Macro {} saved	Makroen {} er gemt
-Macros	Makroer
 Macros ({})	Makroer ({})
 Macro…	Makro…
 Main earthing busbar	Hovedjordskinne
@@ -1769,6 +1771,7 @@ My page	Min side
 NC data	NC-data
 NC data (DWG)	NC-data (DWG)
 NC data (DXF)	NC-data (DXF)
+NC data as DXF and DWG	NC-data som DXF og DWG
 NC data of this face (DWG)	NC-data for denne flade (DWG)
 NC data of this face (DXF)	NC-data for denne flade (DXF)
 Nailboard (SVG)…	Sømbræt (SVG)…
@@ -1913,7 +1916,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Ingen benplacering i artiklens tekniske data: benene vises på en række (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Ingen placering, der skal erstattes, er markeret
 No plugin adds a pane.	Intet plugin tilføjer et panel.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Ingen stik: Placer først stikben (symbolgruppen Stik) i et diagram.
 No problems found	Ingen problemer fundet
 No program: the outputs are what is set by hand.	Intet program: udgangene er det, der sættes manuelt.
 No projects. Add a folder with project files.	Ingen projekter. Tilføj en mappe med projektfiler.
@@ -1936,6 +1938,7 @@ No terminal strips: place terminals in a schematic first.	Ingen klemrækker: Pla
 No user symbols yet. Create one or copy a built-in symbol.	Endnu ingen brugersymboler. Opret et, eller kopiér et indbygget symbol.
 No voltage: no source reaches this wire	Ingen spænding: ingen kilde når denne ledning
 Node	Knude
+Nominal diameter only	Kun nominel diameter
 None – draw it with the redline / greenline tools of the toolbar.	Ingen – tegn dem med redline- / greenline-værktøjerne på værktøjslinjen.
 None – editing a page or the project data locks it.	Ingen – når du redigerer en side eller projektdataene, låses de.
 None: it stays dark	Ingen: den forbliver mørk
@@ -1961,7 +1964,6 @@ Not known until the project is checked again	Ikke kendt, før projektet kontroll
 Not led through its control points: see the messages	Ikke ført gennem sine støttepunkter: se meddelelserne
 Not on a wire	Ikke på en ledning
 Not paired, the matching key is not unique ({})	Ikke parret, nøglen er ikke entydig ({})
-Not placed	Ikke placeret
 Not saved yet	Ikke gemt endnu
 Not saved, locked or changed by another user	Ikke gemt, låst eller ændret af en anden bruger
 Not set	Ikke indstillet
@@ -2198,6 +2200,7 @@ Part of the device by position	Enhedens artikel efter position
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Kun en del af sidebetegnelsen (=A1+CAB1&EFS/3): enheder arver den ikke. Slås den fra, fjernes dens koder
 Part of the profile: generic types or parts from the parts store	Profilens artikel: generiske typer eller artikler fra artikellageret
 Part of this function	Artikel for denne funktion
+Part prices	Artikelpriser
 Part selection from the parts database	Artikelvalg fra artikeldatabasen
 Part selection – {}	Artikelvalg – {}
 Part selection…	Artikelvalg…
@@ -2869,6 +2872,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Viser en anden side af projektet i sit eget vindue, der kan flyttes til en anden skærm
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Viser en anden side af projektet til højre for siden, med egen zoom; båndet arbejder på den side, der sidst blev klikket på
 Shows all rooms of the level in the lighting view	Viser alle niveauets rum i belysningsvisningen
+Shows everything	Viser alt
 Shows it in the other view: the panel layout or the schematic	Viser den i den anden visning: tavlelayoutet eller diagrammet
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Viser 3D-visningen af tavlelayoutet i sit eget vindue, der kan flyttes til en anden skærm og maksimeres
 Shows the differences of your version to the open project; selected ones can be taken over	Viser forskellene mellem din version og det åbne projekt; de valgte kan overtages
@@ -2911,6 +2915,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Simuleringsstyring
 Simulation speed	Simuleringshastighed
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulering: klik på en trykknap eller en afbryder for at betjene den; med Skift forbliver en trykknap trykket ind
+Single items	Enkelte elementer
 Single step	Enkelttrin
 Single-line	Enstreget
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Enstregede symboler for diagrammets effektenheder, der endnu ikke har nogen, på en ny oversigtsside
@@ -3084,6 +3089,8 @@ Takes the point out of the route	Fjerner punktet fra vejen
 Takes the rights of the role away, whatever other grants give	Fratager rollens rettigheder, uanset hvad andre tildelinger giver
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Vælger vejen med den laveste vægt: dens længde i gittertrin, 1,2 pr. knæk og 1,5 pr. krydset ledning. Fra: ledningerne strækkes og beholder deres hjørner.
 Takes the year of weather out of the project	Fjerner vejråret fra projektet
+Tap drill only	Kun kernehul
+Tapped holes	Gevindhuller
 Target folder	Målmappe
 Target languages	Målsprog
 Target: {}	Mål: {}
@@ -3639,6 +3646,7 @@ With daylight	Med dagslys
 With everything below it	Med alt under det
 With its middle where the roof was clicked in the 3D view	Med midten, hvor der blev klikket på taget i 3D-visningen
 With the current pages; the approvals so far become void	Med de aktuelle sider; de hidtidige godkendelser bortfalder
+With the enclosure	Med kabinettet
 With values only	Kun med værdier
 Withdraw	Træk tilbage
 Without a reference point the plant is measured from its origin, north towards the rear.	Uden referencepunkt måles anlægget fra sit origo, nord bagud.
@@ -3943,6 +3951,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} er ikke beregnet til vægmontage: placer den på en skinne
 {} is set off by hand; the next click lets it go	{} er slået fra manuelt; næste klik frigiver den
 {} is set on by hand; the next click lets it go	{} er slået til manuelt; næste klik frigiver den
+{} items	{} elementer
 {} items copied	{} elementer kopieret
 {} items deleted	{} elementer slettet
 {} items selected	{} elementer markeret

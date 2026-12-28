@@ -116,14 +116,20 @@ fn next_terminal(prj: &Project, strip: &str) -> String {
     (max + 1).to_string()
 }
 
-/// Next free pin number of a plug for pins of this kind (a pair counts as both).
+/// Next free pin number of a plug for pins of this kind (a pair counts as both): the first pin of
+/// its definition no symbol shows, else the number after the highest one.
 fn next_plug_pin(prj: &Project, plug: &str, kind: PinKind) -> String {
+    if let Some((label, _)) = crate::plugs::open_pins(prj, plug).into_iter().find(|(_, k)| *k == kind || *k == PinKind::Pair) {
+        return label;
+    }
+    let defined = crate::model::plugs::definition(prj, plug).into_iter().flat_map(|d| d.pins.keys()).filter_map(|l| l.parse::<u32>().ok()).max();
     let max = symbols_with_tag(prj, plug)
         .filter(|s| match prj.symbol(&s.sym).map(|d| s.func(&d)) {
             Some(Func::Plug(k)) => k == kind || k == PinKind::Pair || kind == PinKind::Pair,
             _ => false,
         })
         .filter_map(|s| s.label.parse::<u32>().ok())
+        .chain(defined)
         .max()
         .unwrap_or(0);
     (max + 1).to_string()
@@ -277,28 +283,77 @@ fn adoption_group(f: Func) -> Option<u8> {
     }
 }
 
+/// The key of a function's own way to look for the tag it adopts ([`SearchMode`]).
+pub const FUNCTION_SEARCH_DIRECTION: &str = "function.tag_search_direction";
+
+/// Where a function looks for the tag it adopts.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SearchMode {
+    /// In the search direction of its page.
+    #[default]
+    Page,
+    /// Across it: up where the page looks to the left, down where it looks to the right, and the reverse.
+    Alternative,
+    /// Only the device box it lies in gives it a tag.
+    BoxesOnly,
+}
+
+impl SearchMode {
+    /// The values of [`FUNCTION_SEARCH_DIRECTION`]; without one [`SearchMode::Page`].
+    pub const KEYS: [&'static str; 2] = ["Alternative", "Only from boxes"];
+
+    pub fn of(prj: &Project, s: &SymbolInst) -> SearchMode {
+        match s.own(prj, FUNCTION_SEARCH_DIRECTION).as_deref().map(str::trim) {
+            Some(v) if v.eq_ignore_ascii_case(Self::KEYS[0]) => SearchMode::Alternative,
+            Some(v) if v.eq_ignore_ascii_case(Self::KEYS[1]) => SearchMode::BoxesOnly,
+            _ => SearchMode::Page,
+        }
+    }
+
+    /// The direction on `page` as a step (y down); `None` where the function looks in none.
+    pub fn direction(self, prj: &Project, page: usize) -> Option<P> {
+        let dir = search_direction(prj, page)?;
+        match self {
+            SearchMode::Page => Some(dir),
+            SearchMode::Alternative => Some(crate::geom::p(dir.y, dir.x)),
+            SearchMode::BoxesOnly => None,
+        }
+    }
+}
+
 /// The tag a function of `def` placed at `pos` adopts: that of the nearest function of its
-/// group and letter on the page whose outline the search direction from `pos` meets. `None`
-/// without a search direction; `Some(None)` when none lies that way (a new strip or device).
-pub fn adopted_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P) -> Option<Option<String>> {
+/// group and letter on the page whose outline the search direction from `pos` meets. In a device
+/// box only the functions in the same box count, then the tag of the box. `None` for a function that
+/// does not look; `Some(None)` when none lies that way (a new strip or device).
+pub fn adopted_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P, mode: SearchMode) -> Option<Option<String>> {
     let group = adoption_group(def.func).filter(|_| !matches!(def.func, Func::Main { .. }))?;
-    let dir = search_direction(prj, page)?;
+    let dir = mode.direction(prj, page);
+    if dir.is_none() && mode != SearchMode::BoxesOnly {
+        return None;
+    }
+    let pg = &prj.pages[page];
+    let around = crate::device_boxes::box_at(prj, pg, pos);
     let letter = crate::letter_codes::letter(prj, def);
-    let found = prj.pages[page].symbols.iter().filter(|s| !s.tag.is_empty()).filter_map(|s| {
-        let d = prj.symbol(&s.sym)?;
-        let b = s.bounds(&d);
-        let distance = (s.pos.x - pos.x) * dir.x + (s.pos.y - pos.y) * dir.y;
-        let across = if dir.x != 0.0 { (b.min.y..=b.max.y).contains(&pos.y) } else { (b.min.x..=b.max.x).contains(&pos.x) };
-        (across && distance > 1e-3 && adoption_group(d.func) == Some(group) && crate::letter_codes::letter(prj, &d) == letter).then_some((distance, &s.tag))
+    let found = dir.and_then(|dir| {
+        let near = pg.symbols.iter().filter(|s| !s.tag.is_empty()).filter_map(|s| {
+            let d = prj.symbol(&s.sym)?;
+            let b = s.bounds(&d);
+            let distance = (s.pos.x - pos.x) * dir.x + (s.pos.y - pos.y) * dir.y;
+            let across = if dir.x != 0.0 { (b.min.y..=b.max.y).contains(&pos.y) } else { (b.min.x..=b.max.x).contains(&pos.x) };
+            let fits = across && distance > 1e-3 && adoption_group(d.func) == Some(group) && crate::letter_codes::letter(prj, &d) == letter;
+            let inside = |b: &SymbolInst| !crate::device_boxes::is_box(s) && crate::device_boxes::box_at(prj, pg, s.pos).is_some_and(|o| o.id == b.id);
+            (fits && around.is_none_or(inside)).then_some((distance, &s.tag))
+        });
+        near.min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, tag)| tag.clone())
     });
-    Some(found.min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, tag)| tag.clone()))
+    Some(found.or_else(|| around.map(|b| b.tag.clone()).filter(|t| !t.is_empty())))
 }
 
 /// The tag a function shows while it hangs on the cursor: the one it adopts in the search
 /// direction, or `-X?` (its letter) where it starts a new strip or device. `None` without a
 /// search direction or for a function that adopts nothing.
 pub fn preview_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P) -> Option<String> {
-    let adopted = adopted_tag(prj, page, def, pos)?;
+    let adopted = adopted_tag(prj, page, def, pos, SearchMode::of(prj, &symbol_preview(prj, def)))?;
     // A connection point in a device box takes the device of the box, as `new_symbol` gives it.
     if let Some(tag) = crate::device_boxes::tag_at(prj, page, pos).filter(|_| def.func == Func::Connection) {
         return Some(tag);
@@ -335,7 +390,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
     let letter = letter.as_str();
     let new_tag = |prj: &mut Project| prj.allocate_device_tag(Some((page, pos)), &structure, letter);
     // With a search direction the strip or device found that way, not the one placed last.
-    let adopted = if ctx.tag_given { None } else { adopted_tag(prj, page, def, pos) };
+    let adopted = if ctx.tag_given { None } else { adopted_tag(prj, page, def, pos, SearchMode::of(prj, &symbol_preview(prj, def))) };
     let last = |placed: Option<&String>| adopted.clone().unwrap_or_else(|| placed.cloned());
     let mut s = SymbolInst {
         id: prj.new_id(),
@@ -1435,7 +1490,7 @@ fn paste_cables(prj:&mut Project,clip:&Clip,place:&Rebase,
 }
 
 /// Whether an item of a page refers to cable `tag`, switched off or not.
-fn cable_in_use(prj:&Project,tag:&str)->bool {
+pub(crate) fn cable_in_use(prj:&Project,tag:&str)->bool {
     prj.whole_project().pages.iter().any(|pg| pg.wires.iter().any(|w|w.cable==tag) || pg.conn_defs.iter().any(|x|x.cable==tag)
         || pg.cable_defs.iter().any(|x|x.cable==tag) || pg.symbols.iter().any(|s|s.tag==tag || s.values.get("function.cable").is_some_and(|c|c==tag)))
 }
@@ -1519,6 +1574,29 @@ struct Relabeled {
     tags: HashMap<String, String>,
 }
 
+/// The defined plugs of the target the clip was cut from, or that wait for its pins: the pins join
+/// them instead of making a plug of their own. Each pin of the clip has to be missing there: an open
+/// pin of the definition or, where the clip holds the same definition, one no symbol shows.
+fn joined_plugs(prj: &Project, clip: &Clip, place: &Rebase) -> BTreeSet<String> {
+    if clip.plugs.is_empty() && !prj.plugs.values().any(|d| d.definition.is_some()) {
+        return BTreeSet::new();
+    }
+    let mut pins: BTreeMap<String, Vec<(&str, PinKind)>> = BTreeMap::new();
+    for s in &clip.symbols {
+        if let Some(Func::Plug(kind)) = clip.symbol(prj, &s.sym).map(|d| s.func(&d)) {
+            pins.entry(place.tag(&s.tag)).or_default().push((s.label.as_str(), kind));
+        }
+    }
+    let fits = |tag: &str, pins: &[(&str, PinKind)]| {
+        let Some(definition) = crate::plugs::definition(prj, tag) else { return false };
+        let same = clip.plugs.iter().any(|(t, d)| d.definition.as_ref() == Some(definition) && place.tag(t) == tag);
+        let (open, placed) = (crate::plugs::open_pins(prj, tag), crate::plugs::pins(prj, tag));
+        let shown = |label: &str, kind: PinKind| placed.iter().any(|p| p.label == label && (p.kind == kind || p.kind == PinKind::Pair || kind == PinKind::Pair));
+        pins.iter().all(|(label, kind)| open.iter().any(|(l, k)| l == label && (k == kind || *k == PinKind::Pair)) || (same && !shown(label, *kind)))
+    };
+    pins.into_iter().filter(|(tag, pins)| fits(tag, pins)).map(|(tag, _)| tag).collect()
+}
+
 /// Next free tag with the letters of `tag` (`-X10` → `-X11`), reserved for the paste.
 fn new_tag(prj: &mut Project, tag: &str, letter: &str, reserved: &mut BTreeSet<String>) -> String {
     let dt = crate::structure::Dt::parse(tag);
@@ -1538,6 +1616,11 @@ fn open_tag(tag: &str, letter: &str, taken: &BTreeSet<String>, reserved: &mut BT
 }
 
 /// Next free address of `card` for a new point of symbol `def`.
+fn is_plc_address(prj: &Project, card: &str, text: &str) -> bool {
+    let text = crate::plc_hw::standard(prj, card, text);
+    crate::plc_hw::parse_address(&text).is_some() || crate::plc_hw::parse_word_address(&text).is_some()
+}
+
 fn next_plc_address(prj: &Project, def: &SymbolDef, card: &str) -> String {
     let analog = def.analog_input();
     let input = analog.or_else(|| def.digital_input()).unwrap_or(!def.default_label.starts_with('Q'));
@@ -1552,6 +1635,7 @@ fn paste_strip(prj: &mut Project, tag: &str, data: &StripData, ids: impl Fn(u64)
         strip.spares = data.spares;
         strip.manual_accessories = data.manual_accessories;
         strip.external_below = data.external_below;
+        strip.left_out.clone_from(&data.left_out);
     }
     // Those beside a pasted terminal come with it, those of no terminal only with a new strip.
     let accessories = crate::model::strip_accessories::remapped(&data.accessories, &ids);
@@ -1577,6 +1661,12 @@ fn paste_strip_plug_and_plc_data(prj: &mut Project, clip: &Clip, pasted: &Relabe
     // The pasted terminals and pins come after those there, in the order of the clip.
     for tag in pasted.tags.keys() {
         crate::model::terminal_order::order_pasted(prj, &to(tag), new_ids);
+    }
+    for (tag, data) in clip.plugs.iter().filter(|(_, d)| d.definition.is_some()) {
+        let to = to(tag);
+        if !existing.contains(&to) && crate::model::plugs::definition(prj, &to).is_none() {
+            prj.plugs.entry(to).or_default().definition.clone_from(&data.definition);
+        }
     }
     for (tag, card) in &clip.plc_cards {
         let to = to(tag);
@@ -1735,9 +1825,11 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, tags: Past
     };
     // The tags given to be numbered later: the further functions of their devices have them already.
     let mut given: BTreeSet<String> = BTreeSet::new();
+    let joins = joined_plugs(prj, clip, &place);
     let mut symbols_out = Vec::new();
     let mut terminal_numbers = PastedTerminals::default();
-    let placed: BTreeSet<String> = prj.all_tags().into_iter().collect();
+    // A plug is there with a placed pin or with a definition.
+    let placed: BTreeSet<String> = prj.all_tags().into_iter().chain(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).map(|(t, _)| t.clone())).collect();
     // Tags and designations the clip's terminals, pins and PLC points got.
     let mut pasted = Relabeled::default();
     for s in &clip.symbols {
@@ -1784,19 +1876,20 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, tags: Past
                 }
                 Func::Plug(kind) => {
                     // A plug is one device: a plug the target has already gets a new tag.
-                    if own_tag(&s.tag, &placed, &given) && !continuing.contains(&s.tag) && !rename.contains_key(&s.tag) {
+                    if own_tag(&s.tag, &placed, &given) && (tags == PasteTags::Later || !joins.contains(&s.tag)) && !continuing.contains(&s.tag) && !rename.contains_key(&s.tag) {
                         let n = if tags == PasteTags::Later { open_tag(&s.tag, def.letter, &existing, &mut reserved) } else { new_tag(prj, &s.tag, def.letter, &mut reserved) };
                         given.insert(n.clone());
                         rename.insert(s.tag.clone(), n.clone());
                         s.set_tag(n);
                     }
-                    if s.label.chars().all(|c| c.is_ascii_digit()) {
+                    // The pins of a definition keep their designations: it comes with them, or they fill it.
+                    if clip.plugs.get(&clip_tag).is_none_or(|d| d.definition.is_none()) && !joins.contains(&s.tag) && s.label.chars().all(|c| c.is_ascii_digit()) {
                         s.label = next_plug_pin(prj, &s.tag, kind);
                     }
                 }
                 // Points on a card the target has already take its next free addresses.
                 Func::Plc if existing.contains(&s.tag) && def.plc_channel.is_none() && def.plc_channels.is_empty()
-                    && (crate::plc_hw::parse_address(&s.label).is_some() || plc_hw::parse_word_address(&s.label).is_some()) => {
+                    && is_plc_address(prj, &s.tag, &s.label) => {
                     s.label = next_plc_address(prj, &def, &s.tag);
                 }
                 _ => {}

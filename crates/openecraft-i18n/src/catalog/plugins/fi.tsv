@@ -56,7 +56,6 @@ Activates (shows) or deactivates (hides) the content of a project option	Aktivoi
 Additional power loss in W	Lisähäviöteho W:na
 Address areas as I0:16, Q4:8 (inputs or outputs, start byte, size in bits); they set the start bytes; empty: from the start bytes and the description	Osoitealueet muodossa I0:16, Q4:8 (tulot tai lähdöt, aloitustavu, koko bitteinä); ne asettavat aloitustavut; tyhjä: aloitustavuista ja kuvauksesta
 Address of the web editor (default: the public one, https://editor.openecraft.org/)	Verkkoeditorin osoite (oletus: julkinen osoite, https://editor.openecraft.org/)
-Address scheme: siemens, iec or rockwell	Osoitemalli: siemens, iec tai rockwell
 Adds a 19-inch rack: a frame with two pairs of 19-inch mounting rails, as many rack units high as fit (42 U in 2000 mm)	Lisää 19 tuuman räkin: kehys, jossa on kaksi paria 19 tuuman asennuskiskoja, korkeudeltaan niin monta korkeusyksikköä kuin mahtuu (42 U 2000 mm:ssä)
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	Lisää aurinkopaneelikentän katolle: moduulirivejä kiskoilla ja kattokoukuilla lappeen suuntaisesti tai tasakatolla kallistettuna tai itä-länsi-suuntaisesti painotetuilla asennusjaloilla; ilman x:ää ja z:aa etu- tai oikean lappeen keskelle. Ilman rakennusta ja kattoa maa-asennettu kenttä tontille: kallistettujen pöytien rivejä lyöntipaaluilla, ilman x:ää ja z:aa laitoksessa olevien kohteiden eteen. Moduulit ja asennustarvikkeet menevät osaluetteloon
 Adds a bent and drilled copper bar (or replaces the one of the same name in the enclosure)	Lisää taivutetun ja poratun kuparikiskon (tai korvaa samannimisen kiskon kotelossa)
@@ -276,7 +275,6 @@ Changes the shape, the rectangle, the eaves, the pitch, the overhang or the thic
 Changes the size or the place of a room; the cabinets in it move with it. Width or depth make it rectangular again	Muuttaa huoneen kokoa tai sijaintia; siinä olevat keskuskaapit siirtyvät mukana. Leveys tai syvyys tekee siitä jälleen suorakulmaisen
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Muuttaa kotelon järjestelmää, kokoa ja komponentteja (sokkeli, rivitetyt sivut, läpivientilevy); ankkuroidut kohteet seuraavat
 Changes type, cores, cross-section, length, description or medium of a cable; wires keep their place when the cores are renamed	Muuttaa kaapelin tyyppiä, johtimia, poikkipinta-alaa, pituutta, kuvausta tai väliainetta; johtimet säilyttävät paikkansa, kun johtimia nimetään uudelleen
-Changes, adds or removes a view of a model view page: direction, doors, overall dimensions and place on the page (all views at the scale of the page, set_page --scale)	Muuttaa, lisää tai poistaa mallinäkymäsivun näkymän: suunta, ovet, päämitat ja sijainti sivulla (kaikki näkymät sivun mittakaavassa, set_page --scale)
 Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Tarkista vain tarkistetuiksi hyväksytyt ilmoitukset: yhä löytyvät jäävät, muut luetellaan ratkaistuina
 Check scheme a new one copies	Tarkistuskaavio, jonka uusi kopioi
 Check scheme for this run only: one of the project by its name or ID, a check scheme file, or its JSON	Tarkistusskeema vain tälle ajolle: projektin skeema nimen tai ID:n mukaan, tarkistusskeematiedosto tai sen JSON
@@ -316,13 +314,13 @@ Column labels also below the drawing area	Sarakemerkinnät myös piirustusalueen
 Column mapping {field code: column name}	Sarakemääritys {kenttäkoodi: sarakkeen nimi}
 Column name, e.g. Description	Sarakkeen nimi, esim. Description
 Column to move (its header)	Siirrettävä sarake (sen otsikko)
-Column to move: Material, Category, Text, Count, Enclosure, Group, No	Siirrettävä sarake: Material, Category, Text, Count, Enclosure, Group, No
+Column to move: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Siirrettävä sarake: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Column to put it before; without it: at the end	Sarake, jonka eteen se sijoitetaan; ilman: loppuun
 Column {} is listed twice	Sarake {} on lueteltu kahdesti
 Columns not shown, comma separated (their headers); empty: all shown	Piilotetut sarakkeet pilkuin erotettuina (otsikot); tyhjä: kaikki näytetään
 Columns of the pattern	Kuvion sarakkeet
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Sarakkeet sivuittain (page), jatkuen projektissa (project) tai saman rakenteen sivuilla (aspektin avain: function, location …)
-Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Sarakkeet pilkuilla erotettuina: Material, Category, Text, Count, Enclosure, Group, No
+Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	Sarakkeet pilkuilla erotettuina: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description
 Comma-separated up, right, down, left, all, or none	Pilkuin erotettuina: up, right, down, left, all tai none
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Vertailukaavio projektille, jolla ei ole yhteistä historiaa: kohteet yhdistetään sen kohdistusavaimilla, ei tunnisteella (standard: mukana toimitettu kaavio)
 Complete tag of the device (default: the planned tag)	Laitteen täydellinen laitetunnus (oletus: suunniteltu tunnus)
@@ -1457,7 +1455,6 @@ None of the items is an interruption point	Mikään kohteista ei ole katkospiste
 Northing in m	Pohjoiskoordinaatti metreinä
 Not a colour (#RRGGBB): {}	Ei väri (#RRGGBB): {}
 Not a corner: {}	Ei ole kulmapiste: {}
-Not a cross-section: {} (e.g. 1.5 mm²)	Ei poikkipinta-ala: {} (esim. 1.5 mm²)
 Not a direction: {}	Ei ole suunta: {}
 Not a name of a standard: {} (letters, digits, _ - . only)	Ei standardin nimi: {} (vain kirjaimet, numerot, _ - .)
 Not a pattern: {}	Ei ole kuvio: {}
@@ -2844,6 +2841,7 @@ z of the foot of the rod in the floor plan of the building, mm	Tangon jalan z ra
 {} has no enclosure system; give one	Kohteella {} ei ole kotelojärjestelmää; anna sellainen
 {} has no mounting plane {}	Kohteessa {} ei ole asennustasoa {}
 {} has no open function template	Kohteella {} ei ole avointa toimintomallia
+{} has no price in {}	{}: ei hintaa valuutassa {}
 {} has no such building entry	Kohteella {} ei ole tällaista rakennusläpivientiä
 {} has no window to the sky	{} ei ole ikkunaa taivaalle
 {} is a built-in frame; give the frame a new name	{} on sisäinen kehys; anna kehykselle uusi nimi
@@ -2883,4 +2881,3 @@ z of the foot of the rod in the floor plan of the building, mm	Tangon jalan z ra
 {}: part {} is discontinued	{}: osa {} on poistunut valikoimasta
 {}: part {} is discontinued, successor {}	{}: osa {} on poistunut valikoimasta, seuraaja {}
 {}: the program to run is missing	{}: suoritettava ohjelma puuttuu
-{}: {} is too large	{}: {} on liian suuri

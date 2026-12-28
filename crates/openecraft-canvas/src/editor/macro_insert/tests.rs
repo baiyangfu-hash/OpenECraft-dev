@@ -1,5 +1,5 @@
 use super::*;
-use openecraft_core::macros::{MacroRepresentation, SINGLE_LINE};
+use openecraft_core::macros::{MacroExt, MacroRepresentation, SINGLE_LINE};
 use openecraft_core::model::PageKind;
 use openecraft_core::sample::demo_project;
 use openecraft_core::geom::p;
