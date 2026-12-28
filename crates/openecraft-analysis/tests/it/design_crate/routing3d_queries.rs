@@ -226,10 +226,11 @@ fn a_route_that_stays_as_it_is_stops_what_reads_its_length() {
     assert!(differs <= changed);
 }
 
-/// A symbol moved or given another tag, one after the other: the routing is kept exactly where everything to be routed is
-/// the same, and most often that is told without listing it.
+/// A symbol moved with its wires, moved off them or given another tag, one after the other: the routing is kept
+/// exactly where everything to be routed is the same, and for some of them that is told without listing it.
 #[test]
 fn the_routing_is_kept_while_what_is_routed_stays_the_same() {
+    use openecraft_core::ops;
     use openecraft_core::routing3d::{analyse_cached, jobs, kept, Cache};
     use std::sync::Arc;
     let (mut spared, mut listed, mut other) = (0, 0, 0);
@@ -244,11 +245,14 @@ fn the_routing_is_kept_while_what_is_routed_stays_the_same() {
         let symbols: Vec<(usize, usize)> = start.pages.iter().enumerate().flat_map(|(pi, pg)| (0..pg.symbols.len()).map(move |si| (pi, si))).step_by(5).collect();
         for (n, (pi, si)) in symbols.into_iter().enumerate() {
             let mut prj = start.clone();
-            let s = &mut prj.pages[pi].symbols[si];
-            if n % 4 == 3 {
-                s.set_tag("-Q987".to_string());
-            } else {
-                s.pos.x += 10.0;
+            match n % 4 {
+                3 => prj.pages[pi].symbols[si].set_tag("-Q987".to_string()),
+                2 => prj.pages[pi].symbols[si].pos.x += 10.0,
+                _ => {
+                    let sel = BTreeSet::from([prj.pages[pi].symbols[si].id]);
+                    let ends = ops::attached_wire_ends(&prj.symbol_table(), &prj.pages[pi], &sel);
+                    ops::translate(&mut prj.pages[pi], &sel, &ends, openecraft_core::geom::p(2.0, 0.0));
+                }
             }
             let (now, conns, open) = inputs(&prj);
             let (conns, open) = (Arc::new(conns), Arc::new(open));
