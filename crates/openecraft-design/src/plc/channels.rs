@@ -126,19 +126,6 @@ pub(super) fn apply_texts(prj:&mut Project,domain:Option<&str>,texts:&[(String,S
     updates.into_iter().filter(|(id,index,text)|set(prj,*id,*index,"comment",text).unwrap_or(false)).count()
 }
 
-pub(super) fn import_rows(prj:&mut Project,rows:&[(String,String,String)])->usize {
-    let mut updates=Vec::new();
-    for point in addressed(prj) {
-        if let Some((_,name,comment))=rows.iter().find(|(a,_,_)|same_address(a,&point.address)||same_address(a,&crate::plc_hw::standard(prj,&point.card,&point.address))) {
-            updates.push((point.id,point.index,name.clone(),comment.strip_prefix(&format!("{} ",point.card)).unwrap_or(comment).to_owned()));
-        }
-    }
-    updates.into_iter().filter(|(id,index,name,comment)| {
-        let a=set(prj,*id,*index,"symbol",name).unwrap_or(false);
-        let b=set(prj,*id,*index,"comment",comment).unwrap_or(false);a||b
-    }).count()
-}
-
 pub(super) fn readdress(prj:&mut Project,card:&str)->usize {
     let symbols=prj.symbol_table();let mut updates=Vec::new();let mut seen=HashSet::new();
     for page in prj.pages.iter().filter(|p|prj.analysed(p)) {

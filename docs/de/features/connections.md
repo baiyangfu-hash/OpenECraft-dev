@@ -36,7 +36,8 @@ der IEC 60757, jeder mit seinem Namen und der Farbe, in der er gezeichnet wird, 
 gelten überall, wo eine Aderfarbe angegeben wird (Verbindungen, Potenziale, Vorgabe, zwei
 Farben wie `WH/LBU`), und Verbindungslisten, Verbindungsbeschriftungen und Markierung
 zeigen sie so, wie sie geschrieben sind. Ein Code, den Verbindungen oder Potenziale
-verwenden, kann nicht gelöscht werden.
+verwenden, kann nicht gelöscht werden. Auswertungsformate lesen den Namen der Farbe als `connection.color_name`
+(`list_connections` gibt ihn auch aus): die der IEC 60757 übersetzt das Programm, die des Projekts sein Wörterbuch.
 
 **Verfolgen** (*Verbindungen › Potenziale*) hebt die Verbindung der ausgewählten Leitung auf jeder Seite hervor und bleibt beim
 Blättern an; derselbe Befehl erneut schaltet es aus. *Netz verfolgen* folgt den Leitungen über Unterbrechungspunkte bis zu den
@@ -87,9 +88,26 @@ Endenbehandlung (blank, Aderendhülse, Kabelschuh), die Länge der Aderendhülse
 Verdrahtungsliste, die Dateien der Konfektioniermaschinen und die Stückliste übernehmen sie. Eine von Hand gesetzte Abisolierlänge, in ganzen Millimetern,
 bleibt bis *Zurücksetzen* oder bis zu einer anderen Endenbehandlung. Befehle: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
 
+Wo an einem Ende, seinem Anschluss und seinem Gerät nichts gewählt ist, zählen die **Vorgaben**: *Verbindungsenden* der Verbindungsklasse, dann des
+Potenzials (ein Signal nimmt die seines Potenzials), dann des Projekts, mit Endenbehandlung und Abisolierlänge. Eine Stufe, die eine Endenbehandlung
+nennt, beendet die Suche; ihre Länge ist die daneben, sonst die der Endenbehandlung. Ohne Vorgabe entscheidet der Aufbau (*Leitungsenden mit Aderendhülsen*). Die Eigenschaften der Leitung nennen die Stufe, von der die Vorgabe kommt. Die Vorgabe des Projekts erreicht die Verbindungen eines
+definierten Potenzials nur, wo das Projekt seine Vorgaben weitergibt. `set_connection_class`, `set_potential` und `set_wire_defaults` nehmen
+`termination` und `stripping_length`.
+
 Der Pfeil neben einem Feld für den **Querschnitt** bietet die Größen zur Auswahl an: die üblichen metrischen, AWG- und kcmil-Größen oder die Liste des
 Projekts (*Querschnitte des Projekts* im Bereich Potenziale, `set_cross_sections`). Jede andere Größe kann weiter eingetippt werden. Der Hinweis
 des Felds zeigt die Größe im anderen Maß: `14 AWG` sind etwa 2.08 mm², 2.5 mm² etwa `14 AWG`. `list_cross_sections` gibt die Liste mit beiden aus.
+
+**Verdrahtungsreihenfolge**: In den Eigenschaften einer Leitung oder eines Verbindungsdefinitionspunkts auf einem Netz mit drei oder mehr Anschlüssen listet
+*Verdrahtungsreihenfolge* diese in der Reihenfolge, in der sie verdrahtet werden. Die Pfeile verschieben einen, *Einer nach dem anderen* verdrahtet jeden mit
+dem nächsten, *Alle vom ersten* jeden anderen mit dem ersten. Die Reihenfolge steht an einem Verbindungsdefinitionspunkt auf dem Netz und zählt in der
+Verbindungsliste, den Verdrahtungslisten und im Schaltschrankaufbau; *Wie gezeichnet* nimmt sie weg. Gezeichnete Ziele gehen vor: Ein Netz mit einem
+T-Stück oder auf einer Seite, die ihre gezeichneten Leitungsziele verwendet, wird verdrahtet, wie es gezeichnet ist. Anschlüsse, die später dazukommen, folgen am Ende. Sie bleibt bei ihren Betriebsmitteln, wenn diese umbenannt, verschoben oder kopiert
+werden; die Prüfung widersprüchlicher Definitionspunkte meldet eine, die einen Anschluss nennt, der nicht mehr auf dem Netz liegt. Befehl:
+`set_wiring_order`.
+*Kürzeste im Schaltschrankaufbau* bringt die Anschlüsse in die eine Kette mit den kürzesten Leitungen zwischen den Betriebsmitteln, wie sie platziert sind,
+geführt durch die Kabelkanäle. `order_wiring` tut es für jedes Netz (`dry_run`: listet nur, was es spart); ein Netz mit einer Verdrahtungsreihenfolge
+bleibt, wenn nicht eine seiner Leitungen genannt ist, und eines mit gezeichneten Zielen, Brücken, Kabeln oder nicht platzierten Betriebsmitteln immer.
 
 ## Verbindungsklassen
 
@@ -207,9 +225,13 @@ ist, werden genannt.
 Ein vordefiniertes Kabel, mit Kennzeichen und Adern, aber ohne gezeichnete Verbindung, wird mit **Verlegen von
 Klemmenleiste** verlegt: die Leiste wählen, von der es kommt, die, zu der es geht, und ob seine Adern neue
 Reserveklemmen oder freie Klemmen erhalten. Es verlässt die erste Leiste unten an den Klemmen und kommt an der
-anderen oben an. Die Kabelübersicht nennt dann beide Leisten; die Adern gelten als Reserve, bis sie gezeichnet sind, und die Bemessung des Kabels wird als nicht geprüft gemeldet.
+anderen oben an. Die Kabelübersicht nennt dann beide Leisten, Quelle und Ziel nach den Regeln des Projekts; die Adern gelten als Reserve, bis sie gezeichnet sind, und die Bemessung des Kabels wird als nicht geprüft gemeldet.
 Ein Kabel, dessen Adern schon zwischen mehreren Paaren von Leisten verlaufen, legt seine freien Adern auf das hier
 gewählte Paar.
+Auch das auf der Seite ausgewählte Gerät wird als Ziel angeboten: Das Kabel geht von der Leiste an seine
+freien Anschlüsse, ein Motorkabel zum Beispiel an U1, V1, W1 und PE. Die Adern nehmen sie in der Reihenfolge des
+Symbols, eine Schutzleiterader nur den Anschluss mit dem Namen PE; ein Anschluss mit einer Leitung oder einer Ader ist
+nicht frei. Übrige Adern werden genannt.
 
 ## Verbindungs- und Kabeldefinitionen
 
@@ -441,6 +463,15 @@ Verknüpfungen zwischen seinen Armen; wo eine Leitung ein anderes Symbol erreich
 dieses Symbol die
 Betriebsmittel der Arme weiter, die mit dem verknüpft sind, an dem die Leitung ankommt.
 
+Ein Verbindungssymbol, das auf ein anderes platziert wird, **nimmt dessen Platz ein**: ein T-Stück auf einer Ecke behält die zwei Leitungen, dreht sich nach ihnen
+und wird mit *Autoverbinden* mit dem Anschluss verbunden, der seinem neuen Arm gegenüberliegt. Ein Symbol ohne Arm für eine der Leitungen dort wird
+abgelehnt, und ein Trennpunkt ersetzt nichts. Solange ein Symbolwerkzeug aktiv ist, zeichnet *Punkt* im Bereich Eigenschaften die nächsten Symbole als Punkt, für alle Werkzeuge, bis es
+ausgeschaltet wird; *Einstellungen › 2D- und 3D-Umgebung* sagt, womit die Werkzeuge beginnen. Befehle: `replace` von `add_t_junction`, `add_corner`, `add_crossing` und `add_bridge`.
+
+Eine **diagonale Verbindung** (*Einfügen › Verbindungen › Diagonale Verbindung*) läuft gerade zwischen den zwei angeklickten Punkten, auch schräg: zwei
+davon tauschen die Plätze zweier Phasen. Diagonalen, die sich kreuzen, verbinden sich nicht, und auf das Ende einer Diagonale gehört kein
+Verbindungssymbol. Befehl: `add_wire` mit den zwei Punkten.
+
 Ein **Trennpunkt** (*Einfügen › Verbindungen › Trennpunkt*) hält zwei einander zugewandte Anschlüsse
 getrennt: Automatische Verbindungen laufen nicht darüber. Auf eine Leitung gesetzt, entfernt er die Verbindung bis zum
 nächsten Anschluss oder Abzweig auf beiden Seiten. Er wird als kleines Kreuz nur auf dem Bildschirm gezeichnet, nicht in
@@ -541,6 +572,13 @@ erhält einen. Ein geleertes Feld entfernt den Wert wieder, sodass Klasse, Poten
 gezeichnete Verbindung übernimmt ihre Werte, und die unplatzierte entfällt. *Platzierung löschen* im Menü einer gezeichneten Verbindung entfernt ihre Leitungen und
 behält sie als unplatzierte mit ihren Werten (`unplace_connection`); eine Kabelader und eine Verbindung von mehr als zwei
 Anschlüssen werden abgelehnt.
+*Auf eine Leitung platzieren* im Menü einer Verbindung, oder unter den Werten der gewählten, bringt ihre Daten auf eine andere Leitung der
+Zeichnung: auf die Leitung klicken, oder über mehrere ziehen, um die gewählten Verbindungen der Reihe nach zu platzieren. Ein
+Verbindungsdefinitionspunkt dort gibt der Verbindung der Leitung, was an der platzierten gesetzt ist. Eine unplatzierte Verbindung ist damit
+gezeichnet und nicht mehr unter den unplatzierten; eine gezeichnete behält Nummer und Länge für sich (`place_connection`).
+Umgekehrt listet *Daten einer vorhandenen Verbindung* in den Eigenschaften einer Leitung oder eines Verbindungsdefinitionspunkts die Verbindungen, deren
+Daten übernommen werden können: zuerst die zwischen denselben Anschlüssen, dann die mit einem gemeinsamen, dann die übrigen unplatzierten. Der
+Definitionspunkt dort übernimmt sie.
 
 ## Nummerierung
 
