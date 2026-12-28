@@ -707,8 +707,8 @@ pub fn replacements_for(prj: &Project, placed: &[(usize, u64)]) -> Vec<Replaceme
     let points = placed.iter().map(|(_, _, d)| d.pins.len()).min().unwrap_or_default();
     let retired = crate::symlib::retired_keys(prj);
     // Each kind of function once: there can be thousands of placements for hundreds of symbols.
-    let functions: HashMap<(&str, &str), &SymbolInst> = placed.iter().map(|(_, s, _)| prj.function_of(s)).map(|f| ((f.function_def.as_str(), f.sym.as_str()), f)).collect();
-    let categories: BTreeSet<_> = functions.into_values().map(|f| crate::functions::category_of_function(prj, f)).collect();
+    let functions: HashMap<(&str, &str), &SymbolInst> = placed.iter().map(|(_, s, _)| ((prj.function_of(s).function_def.as_str(), prj.function_of(s).sym.as_str()), *s)).collect();
+    let categories: BTreeSet<_> = functions.into_values().map(|s| crate::functions::category_of_function(prj, s)).collect();
     let same_category = |key: &str| {
         let new = crate::functions::category_of_symbol(prj, key);
         categories.iter().all(|c| crate::functions::same_category(*c, new))
