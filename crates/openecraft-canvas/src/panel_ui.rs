@@ -38,11 +38,13 @@ mod gpu3d;
 mod instancing;
 mod legend_ui;
 mod grips_ui;
+mod follow_ui;
 mod hand_ui;
 mod text_mode;
 mod menu_write;
 mod nav3d;
 mod new_enclosure;
+mod open_ways;
 mod place_row;
 mod pairs_ui;
 mod plan;
@@ -3618,7 +3620,7 @@ impl PanelUi {
             let font = egui::TextStyle::Body.resolve(ui.style());
             let width = ui.painter().layout_no_wrap(title.clone(), font, Color32::WHITE).size().x;
             let size = ui.spacing().interact_size.y;
-            let bar = if self.prefs_3d.view_bar { self.view_bar_commands().len() as f32 * (size + 2.0) + 8.0 } else { 0.0 };
+            let bar = if self.prefs_3d.view_bar { self.view_bar_width(size) } else { 0.0 };
             let below = top.x + 16.0 + width > ui.max_rect().center().x - bar / 2.0;
             let y = if below { size + 24.0 } else { 6.0 };
             let at = egui::Rect::from_min_size(top + egui::vec2(8.0, y), egui::vec2(width + 8.0, 20.0));
@@ -4859,7 +4861,7 @@ impl PanelUi {
                     _ => {}
                 }
             }
-            if self.selection.is_empty() && matches!(self.tool, Tool::Select | Tool::RouteByHand) {
+            if self.selection.is_empty() && matches!(self.tool, Tool::Select | Tool::RouteByHand | Tool::FollowRoute) {
                 self.hand_keys(ui, prj, an);
             } else if del && !self.selection.is_empty() {
                 self.remove_selection(prj.write(), ei);
