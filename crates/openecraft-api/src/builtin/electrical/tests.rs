@@ -173,3 +173,15 @@ fn what_is_not_known_is_null_and_named_not_true() {
     let r = run(&mut s, "safety_functions", json!({ "set": blank })).unwrap();
     assert_eq!((&r[0]["result"], &r[0]["achieved"], &r[0]["subsystems"][0]["missing"]), (&json!("not_verified"), &Value::Null, &json!(["Output: category missing"])));
 }
+
+/// Read as infinity, such a number made a project that could not be opened again.
+#[test]
+fn a_supply_value_too_large_to_be_kept_is_refused() {
+    let mut s = demo_session();
+    let before = run(&mut s, "electrical_settings", json!({})).unwrap();
+    for name in ["voltage", "frequency", "ik_max", "ik_min", "rated_current", "ambient", "diversity", "transformer_kva"] {
+        let e = run(&mut s, "electrical_settings", json!({ name: 1e39 })).unwrap_err();
+        assert!(e.contains(name) && e.contains("too large"), "{e}");
+    }
+    assert_eq!(run(&mut s, "electrical_settings", json!({})).unwrap(), before);
+}
