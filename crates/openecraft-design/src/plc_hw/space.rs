@@ -15,6 +15,15 @@ pub fn reuses(prj: &Project) -> bool {
     crate::properties::get(prj, &crate::properties::Object::Project, REUSE) == "true"
 }
 
+/// The setting of the project that places PLC points without an address: they get theirs when their card or station is
+/// addressed.
+pub const MANUAL: &str = "project.plc_manual_addresses";
+
+/// Whether points are placed without an address ([`MANUAL`]).
+pub fn placed_without(prj: &Project) -> bool {
+    crate::properties::get(prj, &crate::properties::Object::Project, MANUAL) == "true"
+}
+
 /// An area of an address space in one direction: that of a card, or a free one between them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Span {
