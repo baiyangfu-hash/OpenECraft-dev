@@ -1,16 +1,9 @@
-#![allow(unused_imports)]
 use openecraft_core::device_boxes::*;
 // uses of the module
-use openecraft_i18n::{tr, tr_fmt};
-
-use openecraft_core::geom::{dist_to_segment, p, P, R, GRID};
-
-use openecraft_core::model::{DeviceBoxRole, Page, PageKind, Project, SymbolInst};
-
+use openecraft_core::geom::{p, R};
+use openecraft_core::model::{DeviceBoxRole, Page, Project, SymbolInst};
 use openecraft_core::ops;
-
-use openecraft_core::symbols::{Func, DEVICE_BOX, DEVICE_POINT};
-
+use openecraft_core::symbols::{DEVICE_BOX, DEVICE_POINT};
 use std::collections::BTreeSet;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::model::{PinLabel, Wire};
@@ -167,10 +160,10 @@ fn boxes_and_points_survive_saving_and_export() {
 
 #[test]
 fn only_the_outline_of_a_box_is_hit() {
-    let r = R::from_points(p(0.0, 0.0), p(40.0, 20.0));
-    assert!(outline_hit(r, p(20.0, 0.3), 0.5));
-    assert!(outline_hit(r, p(40.2, 10.0), 0.5));
-    assert!(!outline_hit(r, p(20.0, 10.0), 0.5));
+    let o = [p(0.0, 0.0), p(40.0, 0.0), p(40.0, 20.0), p(0.0, 20.0)];
+    assert!(outline_hit(&o, p(20.0, 0.3), 0.5));
+    assert!(outline_hit(&o, p(40.2, 10.0), 0.5));
+    assert!(!outline_hit(&o, p(20.0, 10.0), 0.5));
 }
 /// The device of `setup` and an empty second page.
 pub(crate) fn with_second_page() -> Project {

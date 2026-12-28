@@ -1,17 +1,15 @@
-#![allow(unused_imports)]
 use openecraft_core::ops::*;
 // uses of the module
-use openecraft_i18n::{tr, tr_const, tr_fmt};
-use openecraft_core::geom::{on_segment_interior, P, R, GRID};
+use openecraft_i18n::tr;
+use openecraft_core::geom::{P, R};
 use openecraft_core::model::*;
-use openecraft_core::model::released::Refusal;
 use openecraft_core::model::structure::Aspect;
 use openecraft_core::sections;
 use openecraft_core::symlib::Symbols;
-use openecraft_core::symbols::{ContactKind, Func, PinKind, SymbolDef};
+use openecraft_core::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use openecraft_core::model::ops::Clip;
-use openecraft_core::ops::emit::{delete_ops, emit, move_ops, paste_ops, place_symbol_ops, rotate_ops};
+use openecraft_core::ops::emit::place_symbol_ops;
 
 #[test]
 fn explicit_macro_accessories_do_not_replace_local_articles_or_add_automatic_parts() {
@@ -1271,6 +1269,7 @@ fn an_old_macro_inserted_twice_keeps_the_order_of_each_copy() {
     clip.strips.entry("-X1".into()).or_default().order = vec!["3".into(), "1".into(), "2".into()];
     clip.plugs.entry("-X10".into()).or_default().order = vec!["2".into(), "3".into(), "1".into()];
     assert!(clip.symbols.iter().all(|s| s.sort_key.is_empty()));
+    use openecraft_core::macros::MacroExt;
     let m = openecraft_core::macros::Macro { name: "Motor".into(), clip, ..Default::default() };
     let m: openecraft_core::macros::Macro = serde_json::from_str(&serde_json::to_string(&m).unwrap()).unwrap();
     let mut prj = Project::default();

@@ -62,7 +62,7 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   spares) and snapped onto rails; rotate, delete.
 - **Handle and mounting point.** An item dragged alone or placed is held by one of its
   points, the *handle* (red): the edges and the middle of the rail clip of a device, the
-  corners, edge middles and middle of its back, or the drill holes of its part. `A` takes the next
+  corners, edge middles and middle of its back, or the drill holes and handles of its part. `A` takes the next
   one (*Settings › Keys and gestures*). The mounting points in reach (blue) are marked: the ends and
   the middle of a rail, the points of a face, a mounting plate or the front of an item, drill holes.
   Dropped on one, the item is mounted there; what is mounted on it moves along. This works in the
@@ -1346,8 +1346,13 @@ loop, what it is for (wires, cables, tubes or any) and the classes it admits. Th
 `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` and `list_door_crossings`
 write and list them, and the check *Door crossings* reports one that reaches beyond its leaf,
 overlaps another one or whose leaf is gone. When the leaves of the door change, a crossing
-keeps its hinge. So far they are only stored and checked: wires,
-cables and tubes still cross the hinge as without them (roadmap 2.27).
+keeps its hinge. What goes to a device on the door runs along the door to the
+crossing of its leaf that is meant for its kind or class, otherwise to one open to all; of
+several to the nearest. It crosses there as near to its device as the width allows, and the
+length set for the loop counts in the length of the wire (0: as without a crossing). Where no
+crossing admits it, it crosses as on a door without crossings. A route led by hand on the door
+crosses at the height of its last point there. The crossings of hoses count in their
+calculated length; the way of a hose in 3D does not follow them yet (roadmap 2.27).
 
 The wires of a cabinet with cable ducts on its mounting plate run through the ducts
 (layout setting *Route wires in 3D* routes them like cables instead). In a cabinet

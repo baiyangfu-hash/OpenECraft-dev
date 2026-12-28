@@ -82,7 +82,8 @@ pub(super) fn terminal_extras(prj: &Project, conns: &[Connection], strip: &str, 
     };
     let named = conductor(prj, sym, &r.potential);
     let conductor = if named.is_empty() { phase.unwrap_or("").to_string() } else { named.to_string() };
-    [kind, conductor, side(false), side(true)]
+    let below = prj.strips.get(strip).is_some_and(|d| d.external_below);
+    [kind, conductor, side(below), side(!below)]
 }
 
 /// Legend of the panel layout: the devices of every enclosure numbered top to bottom,
@@ -106,7 +107,7 @@ pub(super) fn panel_legend(prj: &Project, idx: &Index) -> Table {
         for (n, it) in devices.into_iter().chain(profiles).enumerate() {
             let part = find(&it.part);
             let part = part.as_deref();
-            let part_text = || part.map(|p| p.description.clone()).filter(|d| !d.is_empty());
+            let part_text = || part.map(|p| p.description_in(&prj.languages.source).to_string()).filter(|d| !d.is_empty());
             let (description, target, size, length) = if it.kind == ItemKind::Device {
                 let data = prj.devices.get(&it.tag);
                 let description = data.map(|d| d.description.clone()).filter(|d| !d.is_empty()).or_else(part_text).unwrap_or_default();

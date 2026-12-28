@@ -71,6 +71,7 @@ pub mod import_preview_ui;
 pub mod library_items_ui;
 pub mod standards_ui;
 pub mod replay_ui;
+pub mod library_send_ui;
 pub mod library_sync_ui;
 pub mod engineering;
 pub mod field_ui;
@@ -130,6 +131,8 @@ pub mod whats_new;
 pub const RECENT_KEY: &str = "recent_projects";
 /// The files of the open split project as they were read (`Session::tracked`).
 pub const TRACKED_KEY: &str = "split_project_files";
+/// The open project file as it was read or last saved (`Session::seen_file`).
+pub const SEEN_FILE_KEY: &str = "project_file_seen";
 pub const UI_KEY: &str = "shell";
 /// The server project of the last session (open or as a local copy).
 pub const SERVER_PROJECT_KEY: &str = "project_server_project";
@@ -210,7 +213,8 @@ pub struct ShellState {
     /// A double-click on a device, a cable or a wire shows it in the other view (the
     /// panel layout or the schematic) instead of opening its properties.
     pub double_click_other: bool,
-    /// The 3D view of the panel layout is drawn by the graphics card.
+    /// The pages and the 3D views are drawn by the graphics card (Settings › Appearance › Graphics card;
+    /// the name is from when it was the 3D view's alone).
     pub gpu_3d: bool,
     /// The data portal shows the logos of the parts server's catalogs.
     pub catalog_logos: bool,

@@ -124,8 +124,36 @@ fn touches(w: &Wire, q: P) -> bool {
 /// Directions in which wires of the page leave `q` (a wire passing through counts
 /// in both); None when a diagonal wire touches the point.
 pub fn arms(page: &Page, q: P) -> Option<Vec<TeeDir>> {
+    arms_of(page.wires.iter().filter(|w| touches(w, q)), q)
+}
+
+/// [`arms`] at each of the places `at`, with one look at the wires of the page.
+pub fn arms_at(page: &Page, at: &[P]) -> Vec<Option<Vec<TeeDir>>> {
+    /// Larger than the distance at which a wire still touches a place.
+    const NEAR: f32 = 0.05;
+    if at.is_empty() {
+        return Vec::new();
+    }
+    let mut order: Vec<usize> = (0..at.len()).collect();
+    order.sort_unstable_by(|a, b| at[*a].x.total_cmp(&at[*b].x));
+    let mut wires: Vec<Vec<&Wire>> = vec![Vec::new(); at.len()];
+    for w in &page.wires {
+        let (left, right) = (w.a.x.min(w.b.x) - NEAR, w.a.x.max(w.b.x) + NEAR);
+        let (top, bottom) = (w.a.y.min(w.b.y) - NEAR, w.a.y.max(w.b.y) + NEAR);
+        let from = order.partition_point(|i| at[*i].x < left);
+        for &i in order[from..].iter().take_while(|i| at[**i].x <= right) {
+            if at[i].y >= top && at[i].y <= bottom && touches(w, at[i]) {
+                wires[i].push(w);
+            }
+        }
+    }
+    wires.into_iter().zip(at).map(|(wires, q)| arms_of(wires.into_iter(), *q)).collect()
+}
+
+/// The directions in which `wires`, which all touch `q`, leave it ([`arms`]).
+fn arms_of<'a>(wires: impl Iterator<Item = &'a Wire>, q: P) -> Option<Vec<TeeDir>> {
     let mut v = Vec::new();
-    for w in page.wires.iter().filter(|w| touches(w, q)) {
+    for w in wires {
         if w.a.same(q) {
             v.push(dir_of(q, w.leaving_towards(q, w.b))?);
         } else if w.b.same(q) {
@@ -162,8 +190,9 @@ pub fn corner_of(arms: &[TeeDir]) -> Option<(TeeDir, TeeDir)> {
 /// yet, for the automatic connections.
 pub fn free_arms(page: &Page) -> Vec<(u64, P, TeeDir)> {
     let mut v = Vec::new();
-    for j in &page.junctions {
-        let have = arms(page, j.pos).unwrap_or_default();
+    let at: Vec<P> = page.junctions.iter().map(|j| j.pos).collect();
+    for (j, have) in page.junctions.iter().zip(arms_at(page, &at)) {
+        let have = have.unwrap_or_default();
         v.extend(j.arms().into_iter().filter(|d| !have.contains(d)).map(|d| (j.id, j.pos, d)));
     }
     v
@@ -359,8 +388,9 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
             push(&mut found, pair[0], pair[1], false);
         }
     }
-    // A pair over a symbol without a source is only a wire when nothing else joins
-    // its devices: two groups of devices need one wire between them.
+    // A pair over a symbol without a source, or between the targets of two symbols
+    // with a common source, is only a wire when nothing else joins its devices: two
+    // groups of devices need one wire between them.
     let mut joined = Uf { parent: Vec::new() };
     let mut group: HashMap<PinRef, usize> = HashMap::new();
     let mut join = |[a, b]: [PinRef; 2]| {
@@ -405,8 +435,20 @@ impl Ctx<'_> {
     /// Whether the arm several links of symbol `k` meet at leads to no device.
     fn sourceless(&self, k: usize) -> bool {
         let j = self.tees[k].1;
-        let links = j.links();
-        j.arms().into_iter().any(|arm| links.iter().filter(|&&(a, b)| a == arm || b == arm).count() > 1 && !self.reaches_device(k, arm))
+        j.arms().into_iter().any(|arm| self.is_source(k, arm) && !self.reaches_device(k, arm))
+    }
+
+    /// Whether several links of symbol `k` meet at arm `arm`.
+    fn is_source(&self, k: usize, arm: TeeDir) -> bool {
+        self.tees[k].1.links().iter().filter(|&&(a, b)| a == arm || b == arm).count() > 1
+    }
+
+    /// Whether a symbol leads a device to the wires `c` through a target arm: the
+    /// source of every symbol whose source arm lies on them.
+    fn fed(&self, c: usize) -> bool {
+        self.ports_of.get(&c).into_iter().flatten().any(|&(k, arm)| {
+            !self.is_source(k, arm) && self.links(k).into_iter().any(|(a, b)| (a == arm && self.reaches_device(k, b)) || (b == arm && self.reaches_device(k, a)))
+        })
     }
 
     /// Whether a device lies on the wires beyond arm `arm` of symbol `k`, over any
@@ -431,7 +473,8 @@ impl Ctx<'_> {
     /// The devices the wire of arm `arm` of symbol `k` leads to: the first connection
     /// point on it, or what the symbols it reaches hand on: the devices of the arms
     /// linked with the arm the wire comes in at. The flag tells that the way there
-    /// leads over a symbol without a source.
+    /// leads over a symbol without a source, or from one source arm into another one
+    /// beside the source both have.
     fn beyond(&self, k: usize, arm: TeeDir, path: &mut Vec<usize>) -> Vec<(PinRef, bool)> {
         let Some(&c) = self.port_comp.get(&(k, arm)) else { return Vec::new() };
         if let Some(pins) = self.pins_of.get(&c).filter(|p| !p.is_empty()) {
@@ -443,7 +486,7 @@ impl Ctx<'_> {
                 continue;
             }
             path.push(k2);
-            let handed = self.sourceless(k2);
+            let handed = self.sourceless(k2) || (self.is_source(k, arm) && self.is_source(k2, arm2) && self.fed(c));
             for (a, b) in self.links(k2) {
                 let on = if a == arm2 { b } else if b == arm2 { a } else { continue };
                 out.extend(self.beyond(k2, on, path).into_iter().map(|(pin, over)| (pin, over || handed)));

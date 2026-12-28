@@ -115,6 +115,10 @@ per wire (between two connection points)* a side looped on to another wire keeps
 numbers. The check *Cables and wire numbers* warns when the sides carry different numbers,
 e.g. after the option was switched on and before the connections are numbered again.
 
+**External side at the bottom** (strip window, `set_strip external_side=bottom`): the upper side
+of a terminal is its external one in the terminal diagram and the terminal connections. For a
+strip drawn between the devices of the cabinet above and the field below it is the lower one.
+
 **Connection point designations** of a terminal (e.g. `a` / `b`, `a` … `d` on the
 terminal with four connection points) are entered in *Properties › Connection points*
 and drawn at the ends of its leads, placed like those of other symbols; the reports and
@@ -135,6 +139,21 @@ the potential; parts with `Plug pin` functions give the pin count (unused pins a
 listed as spare). The check reports pins placed twice and more pins than the plug
 parts have; the KBL export names the housing part of plug connectors with all
 cavities of the part.
+
+**Definition of a plug.** A plug can be defined before any of its pins is placed: enter its tag under *New plug*
+in the plug window (`define_plug`), or press *Define* for a plug that has placed pins, which the definition takes
+over. The definition says whether it is a plug, a coupling or a receptacle, whether its pins are male, female or both,
+and holds a function text and the pins (`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). A housing added to it
+brings the pins of its function definitions; its `Gender` gives their side. The pins without a symbol are listed as not
+placed in the plug window, in the strip and plug navigator and under *Unplaced*: click one or drag it into the page. A
+pin placed with the tag of the plug takes the first of them that fits, otherwise it is one more pin of the plug.
+Deleting the last placed pin leaves the plug; deleting the device removes it. A copy of a pin is a new plug with the
+whole definition; a pin that was cut fills its place again.
+
+Contacts are parts on single pins (`set_plug_contacts`, or the column *Contacts* of the plug window). The parts list counts
+the housing once and each contact once per pin, whether the pins are placed or not. Plugs defined with pins of the same
+side, both male or both female, cannot be coupled, and the check reports more defined pins than the housing has. Plugs
+without a definition work as before. *Delete* in the plug window (`delete_device`) deletes the plug with its symbols and parts.
 
 ## Connector pin-outs and flat cables
 

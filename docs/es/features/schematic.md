@@ -59,6 +59,36 @@ dispositivo nuevo con sus propios puntos. Comandos: `add_device_box`,
 `update_device_box`, `add_device_connections` (varios a una distancia, con designaciones
 dadas o numeradas en serie), `update_device_connection`, `list_device_boxes`.
 
+Una caja no tiene que ser un rectángulo: *Insertar › Caja de dispositivo con esquinas* dibuja su
+contorno esquina a esquina (doble clic, Intro o clic derecho lo completa), en la cuadrícula. Los
+puntos en cualquiera de sus bordes le pertenecen y salen del borde, lo que está en un entrante del
+contorno queda fuera de la caja, y las conexiones pueden pasar por el entrante. Una caja
+seleccionada tiene un tirador en cada esquina: los puntos de los dos bordes que se mueven van al
+lugar libre de la cuadrícula más cercano en ellos, sus hilos los siguen. Un punto cuyo borde no
+tiene tal lugar, o un contorno con otras esquinas, deja el punto donde estaba: conserva su
+dispositivo y muestra su identificador. Se rechaza un contorno que se cruza a sí mismo o no
+encierra superficie. Girar una caja gira su contorno, reflejarla lo deja como está, igual que con
+una caja rectangular. La línea de comandos y MCP toman las esquinas como `outline` de
+`add_device_box` y `update_device_box`.
+
+Un punto de conexión se puede introducir con su dispositivo: `-A1:L` en su campo *Pertenece al dispositivo*,
+o como designación de `add_device_connections` y `update_device_connection`, lo asigna al
+dispositivo `-A1` con la designación `L`. Los primeros dos puntos terminan el identificador, salvo
+que exista un dispositivo cuyo identificador contenga dos puntos. Un texto sin identificador de
+dispositivo antes de los dos puntos (`+24V:1`) sigue siendo una designación.
+
+*Textos a la escala de la página* en las propiedades de una caja (`scale_texts`) dibuja su
+identificador, su texto de función y sus demás textos a la escala de la página en las páginas de
+esquema: a 1 : 2 la mitad de grandes. En las demás páginas, y en las cajas de proyectos
+anteriores, conservan su tamaño. La comprobación de legibilidad mide los textos tal como se
+dibujan y notifica los que quedan demasiado pequeños.
+
+Una caja dentro de otra es un dispositivo propio. *Anidado en -A1* en sus propiedades (`nested`)
+antepone el identificador de la caja más pequeña que la rodea al propio, `-X1` pasa a ser
+`-A1-X1`, y lo quita de nuevo; el dispositivo se renombra en todas partes, con los dispositivos
+anidados en él. Renombrar o mover después la caja exterior deja el identificador interior como
+está.
+
 Una caja también puede continuar un dispositivo colocado en otro lugar: dele el
 identificador del dispositivo y elija su *Rol* en las propiedades (`role` de
 `add_device_box` y `update_device_box`). Una *Extensión* añade puntos de conexión al
@@ -462,7 +492,10 @@ regleta de bornes), alineación a la izquierda / centrada / a la derecha, un anc
 vertical, ajuste de línea a una anchura fijada, un factor de anchura de las letras
 (0,8: rotulación estrecha; se dibuja así en pantalla y en las exportaciones SVG, PDF y
 DXF / DWG), negrita / cursiva / subrayado, un borde y un fondo opaco, y un hipervínculo
-(Ctrl + clic lo abre; se puede pulsar en la exportación PDF y SVG). Un doble clic en un
+(Ctrl + clic lo abre; se puede pulsar en la exportación PDF y SVG). Un archivo
+nombrado por una ruta no es un enlace que se abra; *Datos de proyecto › Mantenimiento del
+proyecto › Buscar archivos enlazados* incorpora esos archivos al proyecto, y el enlace abre
+entonces una copia del archivo (un tipo que puede ejecutar algo solo se guarda). Un doble clic en un
 texto libre lo edita en la página: Intro o un clic al lado conserva el texto (un paso de
 deshacer), Mayús + Intro parte la línea, Esc lo deja como estaba. Los **textos
 especiales** muestran propiedades del proyecto y de la página en cualquier lugar de una
@@ -721,7 +754,7 @@ dibujar una definición de cable), capas y la comprobación.
 La pestaña *No colocados* lista lo que los datos del proyecto tienen y el esquema no:
 los canales de las tarjetas de PLC con descripción de dispositivo que no tienen símbolo
 de entrada / salida (con su dirección), las funciones de los artículos asignados que
-ningún símbolo usa (bobinas, contactos con sus designaciones) y los potenciales
+ningún símbolo usa (bobinas, contactos con sus designaciones), los pines definidos de los conectores sin símbolo y los potenciales
 definidos en el proyecto que ningún punto de conexión de potencial lleva todavía;
 arrastre uno a la página (o haga clic en él y después en la página) para colocarlo con
 identificador, dirección y designaciones. Comando:
