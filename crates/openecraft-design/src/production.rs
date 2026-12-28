@@ -1423,9 +1423,10 @@ pub fn set_strip(prj: &mut Project, ends: &Ends, at: &str, to: &str, strip: f32)
     let other = ends.twin(prj, at, to).filter(|_| kind == Termination::TwinFerrule);
     for to in [Some(to.to_string()), other.map(|t| t.with)].into_iter().flatten() {
         let (sleeve, cut) = chosen_for(prj, at, &to).filter(|t| t.kind == kind).map_or((0.0, 0.0), |t| (t.sleeve, t.cut));
+        let wider = chosen_for(prj, at, &to).is_some_and(|t| t.strip > 0.0);
         match prj.layout.terminations.iter_mut().find(|t| t.at == at && t.to == to.as_str()) {
             Some(t) => t.strip = strip,
-            None if strip > 0.0 || chosen_for(prj, at, &to).is_some_and(|t| t.strip > 0.0) => prj.layout.terminations.push(WireTermination { at: at.into(), to: to.as_str().into(), kind, sleeve, cut, strip }),
+            None if strip > 0.0 || wider => prj.layout.terminations.push(WireTermination { at: at.into(), to: to.as_str().into(), kind, sleeve, cut, strip }),
             None => {}
         }
     }
