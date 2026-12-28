@@ -68,6 +68,7 @@ pub fn builtin() -> Vec<Check> {
             let mut v = openecraft_core::conndef::conflicts(prj, rd.open());
             v.extend(openecraft_core::conndef::drawn_plans(prj, rd.connections()));
             v.extend(openecraft_core::conndef::lost_orders(prj, rd.open()));
+            v.extend(openecraft_core::conndef::changed_released(prj, rd.open()));
             v
         }).explained(tr_const!("Two definition points on one connection give it different values, or a point plans a connection that is drawn by now, so its values are not read, or the wiring order of a net names a connection point that left it. Fix: delete one of the points, give both the same values, or set the wiring order again.")),
         reading("wiring_rules", tr_const!("Wiring order by rules"), &[Area::Pages, Area::Rest, Area::Layout, Area::Open, Area::Connections], |prj, rd| openecraft_core::panel::shorten::unordered(prj, rd.open(), rd.connections()))

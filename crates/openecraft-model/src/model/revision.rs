@@ -46,6 +46,10 @@ pub struct Revision {
     /// project then.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub project_snapshot: String,
+    /// The connection points of each net without drawn targets and without an order of its own in the order the release wired
+    /// them (decision D-H8): it counts while the pages of the net are released. None in a revision released before.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub wiring: Vec<Vec<super::connection::PinKey>>,
 }
 
 /// A page completed for a revision (roadmap F19.3): what the title block shows of it.
