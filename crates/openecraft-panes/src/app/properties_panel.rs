@@ -1058,6 +1058,16 @@ impl PropertiesState<'_> {
                         out.steps.push(Step::FunctionDefinition { symbol: s.id, key });
                     }
                     ui.end_row();
+                    if openecraft_core::functions::primary_partner(s, 0).is_some() {
+                        ui.label(tr("Primary"));
+                        let mut passes = openecraft_core::functions::conductor_passes(s);
+                        let hint = tr("The conductor runs through the current transformer in one piece: the connection goes from the device before it to the device behind it, and no wire ends at P1 and P2");
+                        if ui.add_enabled(can_assign, egui::Checkbox::new(&mut passes, tr("The conductor passes through"))).on_hover_text(hint).changed() {
+                            let values = serde_json::json!({ openecraft_core::functions::CONDUCTOR_PASSES: if passes { "true" } else { "" } });
+                            out.steps.push(Step::Command { name: "set_properties", args: serde_json::json!({ "object": format!("function:{}", s.id), "values": values }) });
+                        }
+                        ui.end_row();
+                    }
                     if def.show_pin_labels {
                         ui.label(tr("Connection points"));
                         // Fixed rows of four: a wrapping row in a grid cell would overlap the

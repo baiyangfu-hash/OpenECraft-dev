@@ -264,7 +264,7 @@ fn wire_conns(db: &Db, k: u64) -> Result<Wires, Error> {
             wire_type: String::new(),
             part: String::new(),
             length: 0.0,
-            description: String::new(),
+            description: String::new(), feedthroughs: Vec::new(),
             number: c.number.clone(),
             cable: c.cable.clone(),
             core: String::new(),

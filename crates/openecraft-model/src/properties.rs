@@ -1345,7 +1345,7 @@ impl DerivedKind {
             DerivedKind::Connection => &[
                 "number", "potential", "from", "to", "page", "color", "cross_section", "cable", "core", "wire_type", "key", "from_device", "to_device", "to_page",
                 "harness", "route_traced", "kind", "administration", "part", "length", "signal", "signal_potential", "color_name",
-                "net", "net_index", "from_termination", "to_termination", "from_termination_code", "to_termination_code", "from_strip", "to_strip", "from_end_part", "to_end_part", "description",
+                "net", "net_index", "from_termination", "to_termination", "from_termination_code", "to_termination_code", "from_strip", "to_strip", "from_end_part", "to_end_part", "description", "feedthroughs",
             ],
             DerivedKind::Terminal => &["strip", "terminal", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address", "listed"],
             DerivedKind::PlugPin => &["plug", "pin", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address"],
@@ -1763,13 +1763,14 @@ fn values_mut<'a>(prj: &'a mut Project, obj: &Object) -> Option<&'a mut dyn Valu
 /// cable of a symbol, the scope of an interruption point, the pins left free on purpose)
 /// and the values the views of a PLC channel share (`plc_hw::bindings`): fields of the values
 /// of a page or a symbol ([`PageValues`], [`SymbolValues`]), written under `values` as before.
-pub const MODEL_KEYS: [&str; 10] = [
+pub const MODEL_KEYS: [&str; 11] = [
     "page.explicit_wire_junctions",
     "page.use_drawn_wire_targets",
     "page.cable_per_connection",
     "function.cable",
     "function.connection_scope",
     "function.unused_pins",
+    "function.conductor_passes",
     "function.plc_address",
     "function.plc_symbol",
     "function.plc_comment",
