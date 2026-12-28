@@ -1088,7 +1088,8 @@ las dibujadas del cable en sus conductores libres según las mismas reglas: `col
 libre de un cable entre dos regletas de bornes un nuevo borne de reserva en ambas, aún en ninguna página; los lista en `connected` y los
 conductores de pantalla libres en `shields_left`, y `list_cable_cores` nombra los bornes en `spare_terminals`.
 `from` y `to` indican las dos regletas para un cable
-sin conexión dibujada o en varios pares de regletas. Con `free_terminals` pone los conductores en bornes de las regletas que no están en ninguna página y a los que no hay
+sin conexión dibujada o en varios pares de regletas; una de ellas puede ser un
+aparato, cuyos puntos de conexión libres reciben los conductores. Con `free_terminals` pone los conductores en bornes de las regletas que no están en ninguna página y a los que no hay
 nada conectado en lugar de crear nuevos; `without_terminal` indica los conductores que quedan.
 `generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
 que nombra su artículo.

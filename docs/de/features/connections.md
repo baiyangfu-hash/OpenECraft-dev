@@ -214,9 +214,13 @@ ist, werden genannt.
 Ein vordefiniertes Kabel, mit Kennzeichen und Adern, aber ohne gezeichnete Verbindung, wird mit **Verlegen von
 Klemmenleiste** verlegt: die Leiste wählen, von der es kommt, die, zu der es geht, und ob seine Adern neue
 Reserveklemmen oder freie Klemmen erhalten. Es verlässt die erste Leiste unten an den Klemmen und kommt an der
-anderen oben an. Die Kabelübersicht nennt dann beide Leisten; die Adern gelten als Reserve, bis sie gezeichnet sind, und die Bemessung des Kabels wird als nicht geprüft gemeldet.
+anderen oben an. Die Kabelübersicht nennt dann beide Leisten, Quelle und Ziel nach den Regeln des Projekts; die Adern gelten als Reserve, bis sie gezeichnet sind, und die Bemessung des Kabels wird als nicht geprüft gemeldet.
 Ein Kabel, dessen Adern schon zwischen mehreren Paaren von Leisten verlaufen, legt seine freien Adern auf das hier
 gewählte Paar.
+Auch das auf der Seite ausgewählte Gerät wird als Ziel angeboten: Das Kabel geht von der Leiste an seine
+freien Anschlüsse, ein Motorkabel zum Beispiel an U1, V1, W1 und PE. Die Adern nehmen sie in der Reihenfolge des
+Symbols, eine Schutzleiterader nur den Anschluss mit dem Namen PE; ein Anschluss mit einer Leitung oder einer Ader ist
+nicht frei. Übrige Adern werden genannt.
 
 ## Verbindungs- und Kabeldefinitionen
 

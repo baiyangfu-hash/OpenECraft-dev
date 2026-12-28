@@ -1090,7 +1090,8 @@ jeder Verbindung, `not_fitting` wie oben.
 freien Ader eines Kabels zwischen zwei Klemmenleisten auf beiden eine neue Reserveklemme, noch auf keiner Seite; der Befehl listet
 sie in `connected` und die freien Schirmadern in `shields_left`, und `list_cable_cores` nennt die Klemmen in `spare_terminals`.
 `from` und `to` nennen die beiden Leisten für ein Kabel
-ohne gezeichnete Verbindung oder eines auf mehreren Paaren von Leisten. Mit `free_terminals` legt der Befehl die Adern auf Klemmen der Leisten, die auf keiner Seite sind und an denen nichts
+ohne gezeichnete Verbindung oder eines auf mehreren Paaren von Leisten; eine davon kann ein
+Gerät sein, dessen freie Anschlüsse die Adern aufnehmen. Mit `free_terminals` legt der Befehl die Adern auf Klemmen der Leisten, die auf keiner Seite sind und an denen nichts
 angeschlossen ist, statt neue anzulegen; `without_terminal` nennt die übrigen Adern.
 `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.

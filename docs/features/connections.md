@@ -201,8 +201,11 @@ both strips are named.
 A predefined cable, with a tag and cores but no drawn connection, is laid with **Lay from terminal strip**: choose
 the strip it comes from, the one it goes to, and whether its cores get new spare terminals or free ones. It leaves
 the first strip at the bottom of the terminals and arrives at the top on the other. The cable overview then
-names both strips; the cores count as reserve until they are drawn, and the sizing of the cable is reported as not verified. A cable whose cores already run between
+names both strips, source and target by the rules of the project; the cores count as reserve until they are drawn, and the sizing of the cable is reported as not verified. A cable whose cores already run between
 several pairs of strips takes its free cores to the pair chosen here.
+The device selected on the page is offered as a target too: the cable goes from the strip to its free
+connection points, a motor cable to U1, V1, W1 and PE for example. The cores take them in the order of the symbol, a
+protective core only the point named PE; a point with a wire or a core is not free. Cores left over are named.
 
 ## Connection and cable definitions
 

@@ -1045,7 +1045,8 @@ same devices as the drawn ones of the cable on its free cores by the same rules:
 core of a cable between two terminal strips a new spare terminal on both, on no page yet; it lists them in `connected`
 and the free shield cores in `shields_left`, and `list_cable_cores` names the terminals in `spare_terminals`.
 `from` and `to` name the two strips for a cable
-without a drawn connection, or one on several pairs of strips. With `free_terminals` it puts the cores on terminals of the strips that are on no page and that nothing connects
+without a drawn connection, or one on several pairs of strips; one of them can be a
+device, whose free connection points take the cores. With `free_terminals` it puts the cores on terminals of the strips that are on no page and that nothing connects
 instead of making new ones; `without_terminal` names the cores left.
 `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
