@@ -574,6 +574,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "cable_cores" => check_cable_cores(prj, &an.open, &an.connections),
         "core_count_mismatch" => check_core_count(prj),
         "conflicting_definition_points" => [openecraft_core::conndef::conflicts(prj, &an.open), openecraft_core::conndef::drawn_plans(prj, &an.connections)].concat(),
+        "wiring_order" => openecraft_core::panel::shorten::unordered(prj, &an.open, &an.connections),
         "fluid_and_process" => check_fluid_and_process(prj, &an.index, &an.open),
         "structure" => {
             let mut v: Vec<Issue> = openecraft_core::structure::problems(prj).into_iter().map(|message| Issue::plain(Severity::Warning, message, None)).collect();
@@ -628,7 +629,8 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
 /// terminal that is not placed, a device of a letter-code class that does not exist and a PLC station on a bus system
 /// that does not exist (so the PLC cards on the pages are not assigned to a station), a page with the name of
 /// another and interruption points running from page to page, the first of them set to incoming, a routing rule
-/// for a wire that does not exist and a crossing of a door leaf that does not exist.
+/// for a wire that does not exist, a crossing of a door leaf that does not exist and a net of three coils without the
+/// device the wiring rule puts first.
 fn odd_demo() -> Project {
     let mut odd = demo_project();
     odd.parts.push(openecraft_core::model::Part { number: "ODD.1".into(), width: -1.0, ..Default::default() });
@@ -637,6 +639,7 @@ fn odd_demo() -> Project {
     odd.layout.ferrules = true;
     // One part has an position number of the bill of materials, the others have none.
     odd.cables.push(openecraft_core::model::Cable { id: 999_003, tag: "-W99?".into(), ..Default::default() });
+    odd.wire_settings.wiring_rules.0.push(openecraft_core::model::wiring_rules::WiringRule { first: "-ZZ*".into(), ..Default::default() });
     odd.bill_numbers.numbers.insert(odd.parts[0].number.clone(), 1);
     let applies_to = openecraft_core::routing3d::RuleTarget::Route("-K99:1|-K99:2".into());
     odd.layout.route_rules.push(openecraft_core::routing3d::RouteRule { id: 999_001, applies_to, ..Default::default() });
@@ -675,6 +678,15 @@ fn odd_demo() -> Project {
     (frame.name, frame.columns) = ("Odd".into(), 4);
     openecraft_core::frame::set(&mut odd, frame).expect("the frame of the project");
     odd.pages[page].frame = "Odd".into();
+    // Three coils on one net, on a page of their own.
+    let mut coils = openecraft_core::testkit::Kit::new();
+    coils.prj.next_id = 999_100;
+    let ids = [60.0, 80.0, 100.0].map(|x| coils.sym("coil", x, 80.0, &format!("-K9{x}"), ""));
+    coils.wire_at((ids[0], 0), (ids[1], 0));
+    coils.wire_at((ids[1], 0), (ids[2], 0));
+    let mut own = coils.prj.pages[0].clone();
+    (own.id, own.name) = (odd.new_id(), "Coils".into());
+    odd.pages.push(own);
     let twice = odd.cables[0].clone();
     odd.cables.push(twice);
     // A cable with a core more than its part names.

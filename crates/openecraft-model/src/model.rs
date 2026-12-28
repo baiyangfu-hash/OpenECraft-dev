@@ -43,6 +43,7 @@ pub mod bill_numbers;
 pub mod graphics;
 pub mod potentials;
 pub mod cable_ends;
+pub mod wiring_rules;
 pub mod cable_selection;
 pub mod checks;
 pub mod mounting;
@@ -182,8 +183,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// The newest file format this version reads and writes. 2026.12.28 holds what came after 0.1.8, which writes
 /// 2026.12.27 (the format 2026.12.24 of its development builds named after the release): line types of symbol graphics
 /// by name ([`crate::symbols::Dash`]), which 0.1.8 cannot read, and the outlines of device boxes
-/// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, which it
-/// would drop on a save. 2026.12.22 names the device or cable of a
+/// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, the rules for the wiring order of nets
+/// ([`wiring_rules`]), which it would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -3478,6 +3479,9 @@ pub struct WireSettings {
     /// without one the source of its first connection.
     #[serde(skip_serializing_if = "cable_ends::EndRules::is_empty")]
     pub cable_ends: cable_ends::EndRules,
+    /// How nets without drawn targets are wired when the software works out their order: the first rule for a net counts.
+    #[serde(skip_serializing_if = "wiring_rules::WiringRules::is_empty")]
+    pub wiring_rules: wiring_rules::WiringRules,
 }
 
 /// How the source of a connection is chosen.
@@ -4087,6 +4091,9 @@ pub struct ConnDef {
     /// With `order`: every other connection point is joined to the first one, not one to the next.
     #[serde(skip_serializing_if = "is_zero")]
     pub star: bool,
+    /// With `order`: the software worked it out ([`wiring_rules`]) and may do so again; one set by hand it leaves alone.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub worked_out: bool,
     /// The number is set by hand: automatic numbering keeps it.
     #[serde(skip_serializing_if = "is_zero")]
     pub fixed: bool,

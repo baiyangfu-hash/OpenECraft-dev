@@ -1,28 +1,39 @@
 //! The wiring order of nets with the shortest wires in the panel layout (roadmap F06.13): the connection points of a net as
-//! one chain whose wires, led as [`super::wire_connections`] leads them, are together as short as can be.
+//! one chain whose wires, led as [`super::wire_connections`] leads them, are together as short as can be, or as the first rule
+//! of the project for the net ([`crate::model::wiring_rules`]) says.
 
 use super::wire_connections;
 use crate::netlist::{chained_pins, connection_key, order, Connection, Net, Netlist, PinRef};
+use crate::model::wiring_rules::{Shape, WiringRule};
 use crate::model::Project;
+use crate::issue::{Issue, Severity};
 use openecraft_i18n::tr_const;
+use std::collections::HashMap;
 
 /// The most connection points of a net to order.
 pub const MOST_POINTS: usize = 40;
 /// Up to this many every order is looked at; above, the best one found by exchanging stretches of the chain.
 const EXACT: usize = 11;
+const NOT_PLACED: &str = tr_const!("not all its devices are placed where wires reach them");
 /// A saving below this is none, mm.
 const LEAST_SAVING: f32 = 1.0;
 
-/// A shorter order of a net.
+/// Added for a wire from one enclosure to another where a rule keeps the devices of each together, mm: more than any wire is long.
+const LEAVES: f32 = 100_000.0;
+
+/// A better order of a net: shorter, or as its rule says.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shorter {
     /// A wire of the net: its page and its id.
     pub wire: (usize, u64),
     pub net: String,
     pub points: Vec<PinRef>,
-    /// The length of its wires together as they are and in this order, mm.
-    pub before: f32,
-    pub after: f32,
+    /// All from the first instead of one after the other.
+    pub star: bool,
+    /// The rule it follows, by its place in the list.
+    pub rule: Option<usize>,
+    /// The length of its wires together as they are and in this order, mm; none where not every device is placed.
+    pub lengths: Option<[f32; 2]>,
 }
 
 /// What [`shorter`] found, and the nets of three or more connection points it left as they are with the reason
@@ -33,11 +44,12 @@ pub struct Found {
     pub left: Vec<(String, &'static str)>,
 }
 
-/// Shorter orders for the nets of `open` the wires `wires` are on, else for every net without a wiring order: one set by hand
+/// Better orders for the nets of `open` the wires `wires` are on, else for every net without a wiring order set by hand: that
 /// is changed only where its net is asked for. A net whose targets are drawn ([`order::drawn`]) keeps them.
 pub fn shorter(prj: &Project, open: &Netlist, conns: &[Connection], wires: Option<&[u64]>) -> Found {
     let mut out = Found::default();
     let index = crate::model::connection::Index::all(prj);
+    let items = super::DeviceItems::new(&prj.layout);
     for net in open.nets.iter().filter(|n| !n.fluid && !n.wires.is_empty()) {
         if wires.is_some_and(|w| !net.wires.iter().any(|x| w.contains(&x.1))) {
             continue;
@@ -47,20 +59,23 @@ pub fn shorter(prj: &Project, open: &Netlist, conns: &[Connection], wires: Optio
             continue;
         }
         let own: Vec<&Connection> = conns.iter().filter(|c| points.contains(&c.a) && points.contains(&c.b)).collect();
+        let rule = order::rule_of(prj, net, own.first().map_or("", |c| c.potential.as_str()));
         let left = if order::drawn(prj, open, net) {
             Some(tr_const!("its targets are drawn"))
-        } else if wires.is_none() && order::point_of(prj, &index, net).is_some() {
+        } else if rule.is_some_and(|(_, r)| r.shape == Shape::Drawn) {
+            Some(tr_const!("a rule keeps the order of the drawing"))
+        } else if wires.is_none() && order::point_of(prj, &index, net).is_some_and(|c| !c.worked_out) {
             Some(tr_const!("it has a wiring order"))
         } else if own.iter().any(|c| !c.joint.is_empty()) {
             Some(tr_const!("jumpers join its terminals"))
         } else if own.iter().any(|c| !c.cable.is_empty() || !c.harness.is_empty()) {
             Some(tr_const!("cables or harnesses run on it"))
-        } else if points.len() > MOST_POINTS {
+        } else if points.len() > MOST_POINTS && rule.is_none_or(|(_, r)| r.shape != Shape::Star) {
             Some(tr_const!("too many connection points"))
         } else {
             None
         };
-        match left.map_or_else(|| of_net(prj, net, &points, &own), Err) {
+        match left.map_or_else(|| of_net(prj, net, &points, &own, rule, &items), Err) {
             Ok(Some(s)) => out.shorter.push(s),
             Ok(None) => {}
             Err(reason) => out.left.push((net.name.clone(), reason)),
@@ -69,32 +84,108 @@ pub fn shorter(prj: &Project, open: &Netlist, conns: &[Connection], wires: Optio
     out
 }
 
-fn of_net(prj: &Project, net: &Net, points: &[PinRef], own: &[&Connection]) -> Result<Option<Shorter>, &'static str> {
+/// The nets a rule of the project is for whose order cannot be worked out, those with a stored order left out: a device is not
+/// placed, or none the rule puts first is on the net. Jumpers, cables and harnesses say for themselves how a net is wired.
+pub fn unordered(prj: &Project, open: &Netlist, conns: &[Connection]) -> Vec<Issue> {
+    if prj.wire_settings.wiring_rules.is_empty() {
+        return Vec::new();
+    }
+    let mut on: HashMap<(usize, u64), (&str, bool)> = HashMap::new();
+    for c in conns {
+        let own = c.joint.is_empty() && c.cable.is_empty() && c.harness.is_empty();
+        c.wires.iter().for_each(|w| on.entry(*w).or_insert((&c.potential, true)).1 &= own);
+    }
+    let (items, index) = (super::DeviceItems::new(&prj.layout), crate::model::connection::Index::all(prj));
+    open.nets.iter().filter(|n| !n.fluid).filter_map(|net| {
+        let at = *net.wires.first()?;
+        let points = chained_pins(prj, net);
+        let (potential, free) = *on.get(&at)?;
+        let (i, rule) = order::rule_of(prj, net, potential).filter(|_| free)?;
+        if points.len() < 3 || rule.shape == Shape::Drawn || order::point_of(prj, &index, net).is_some() || order::drawn(prj, open, net) {
+            return None;
+        }
+        let symbols = || points.iter().map(|p| &prj.pages[p.page].symbols[p.sym]);
+        let named = !rule.first.trim().is_empty();
+        if named && !symbols().any(|s| rule.puts_first(&s.tag)) {
+            return Some(crate::issue!(Severity::Warning, Some(at), "Net {} is not wired by rule {}: no device the rule puts first is on it", net.name, i + 1));
+        }
+        let lost = symbols().find(|s| items.locate(prj, s).is_none()).filter(|_| rule.shape == Shape::Chain || !named)?;
+        Some(crate::issue!(Severity::Warning, Some(at), "Net {} is not wired by rule {}: {} is not placed in the panel layout", net.name, i + 1, lost.tag))
+    }).collect()
+}
+
+/// The lengths of the wires between each two of `points`, wired like `like`; none where not every device is placed.
+fn distances(prj: &Project, points: &[PinRef], like: &Connection) -> Option<Vec<Vec<f32>>> {
+    let n = points.len();
+    let mut far = vec![vec![0.0_f32; n]; n];
+    // One by one: the wire between two points of a device counts for every pair.
+    for i in 0..n {
+        for j in i + 1..n {
+            let one = Connection { key: connection_key(prj, points[i], points[j]), a: points[i], b: points[j], ..like.clone() };
+            let wired = wire_connections(prj, std::slice::from_ref(&one));
+            if !wired.open.is_empty() {
+                return None;
+            }
+            // Two on one busbar system, or bridged in their device, take no wire.
+            let l = wired.routed.first().map_or(0.0, |w| w.length);
+            (far[i][j], far[j][i]) = (l, l);
+        }
+    }
+    Some(far)
+}
+
+fn of_net(prj: &Project, net: &Net, points: &[PinRef], own: &[&Connection], rule: Option<(usize, &WiringRule)>, items: &super::DeviceItems) -> Result<Option<Shorter>, &'static str> {
     let Some(&like) = own.first() else { return Ok(None) };
     let n = points.len();
-    let at: Vec<(usize, usize)> = (0..n).flat_map(|i| (i + 1..n).map(move |j| (i, j))).collect();
-    let between = |a: PinRef, b: PinRef| Connection { key: connection_key(prj, a, b), a, b, ..like.clone() };
-    let lengths = |conns: &[Connection]| -> Option<Vec<f32>> {
-        let wired = wire_connections(prj, conns);
-        // Two on one busbar system, or bridged in their device, take no wire.
-        let mut out = vec![0.0; conns.len()];
-        wired.routed.iter().zip(&wired.routed_at).for_each(|(w, i)| out[*i] = w.length);
-        wired.open.is_empty().then_some(out)
-    };
-    const NOT_PLACED: &str = tr_const!("not all its devices are placed where wires reach them");
-    let mut far = vec![vec![0.0_f32; n]; n];
-    let all: Vec<Connection> = at.iter().map(|&(i, j)| between(points[i], points[j])).collect();
-    // One by one: the wire between two points of a device counts for every pair.
-    for (&(i, j), c) in at.iter().zip(&all) {
-        let l = lengths(std::slice::from_ref(c)).ok_or(NOT_PLACED)?[0];
-        (far[i][j], far[j][i]) = (l, l);
+    let at = |p: PinRef| points.iter().position(|q| *q == p);
+    let now: Vec<[usize; 2]> = own.iter().filter_map(|c| Some([at(c.a)?, at(c.b)?])).collect();
+    let symbol = |p: PinRef| &prj.pages[p.page].symbols[p.sym];
+    let rule_at = rule.map(|(i, _)| i);
+    let of_rule = rule.map(|(_, r)| r);
+    let first = of_rule.and_then(|r| (0..n).find(|i| r.puts_first(&symbol(points[*i]).tag)));
+    if of_rule.is_some_and(|r| !r.first.trim().is_empty()) && first.is_none() {
+        return Err(tr_const!("no device its rule puts first is on it"));
     }
-    let place = |p: PinRef| points.iter().position(|q| *q == p);
-    let before: f32 = own.iter().filter_map(|c| Some(far[place(c.a)?][place(c.b)?])).sum();
-    let chain = if n <= EXACT { exact(&far) } else { exchanged(&far) };
-    let after = length(&far, &chain);
-    let wire = net.wires[0];
-    Ok((after + LEAST_SAVING < before).then(|| Shorter { wire, net: net.name.clone(), points: chain.into_iter().map(|i| points[i]).collect(), before, after }))
+    let star = of_rule.is_some_and(|r| r.shape == Shape::Star);
+    // A star from a device the rule names needs no layout; its lengths do.
+    let far = if star && n > MOST_POINTS { None } else { distances(prj, points, like) };
+    let (order, lengths) = if star {
+        let hub = match (first, &far) {
+            (Some(hub), _) => hub,
+            (None, Some(far)) => (0..n).min_by(|a, b| far[*a].iter().sum::<f32>().total_cmp(&far[*b].iter().sum())).unwrap_or(0),
+            (None, None) if n > MOST_POINTS => return Err(tr_const!("too many connection points")),
+            (None, None) => return Err(NOT_PLACED),
+        };
+        if now.len() == n - 1 && now.iter().all(|p| p.contains(&hub)) {
+            return Ok(None);
+        }
+        let order: Vec<usize> = [hub].into_iter().chain((0..n).filter(|i| *i != hub)).collect();
+        let lengths = far.map(|far| [along(&far, &now), far[hub].iter().sum()]);
+        (order, lengths)
+    } else {
+        let far = far.ok_or(NOT_PLACED)?;
+        let mut cost = far.clone();
+        if of_rule.is_some_and(|r| r.by_enclosure) {
+            let place: Vec<Option<usize>> = points.iter().map(|p| items.locate(prj, symbol(*p)).map(|(e, _)| e)).collect();
+            for (i, row) in cost.iter_mut().enumerate() {
+                row.iter_mut().enumerate().filter(|(j, _)| place[*j] != place[i]).for_each(|(_, l)| *l += LEAVES);
+            }
+        }
+        let chain = if n <= EXACT { exact(&cost, first) } else { exchanged(&cost, first) };
+        // As it is: one chain from the first device of the rule, and no longer.
+        let ends = |i: usize| now.iter().filter(|p| p.contains(&i)).count();
+        let fits = rule.is_none() || now.len() == n - 1 && (0..n).all(|i| ends(i) <= 2) && first.is_none_or(|f| ends(f) == 1);
+        if fits && length(&cost, &chain) + LEAST_SAVING >= along(&cost, &now) {
+            return Ok(None);
+        }
+        let lengths = [along(&far, &now), length(&far, &chain)];
+        (chain, Some(lengths))
+    };
+    Ok(Some(Shorter { wire: net.wires[0], net: net.name.clone(), points: order.into_iter().map(|i| points[i]).collect(), star, rule: rule_at, lengths }))
+}
+
+fn along(far: &[Vec<f32>], pairs: &[[usize; 2]]) -> f32 {
+    pairs.iter().map(|[a, b]| far[*a][*b]).sum()
 }
 
 fn length(far: &[Vec<f32>], chain: &[usize]) -> f32 {
@@ -102,10 +193,11 @@ fn length(far: &[Vec<f32>], chain: &[usize]) -> f32 {
 }
 
 /// The shortest chain through all points: for every set of points and its last one the shortest way.
-fn exact(far: &[Vec<f32>]) -> Vec<usize> {
+/// `first`: where it starts.
+fn exact(far: &[Vec<f32>], first: Option<usize>) -> Vec<usize> {
     let n = far.len();
     let mut best = vec![vec![(f32::INFINITY, usize::MAX); n]; 1 << n];
-    (0..n).for_each(|i| best[1 << i][i] = (0.0, usize::MAX));
+    (0..n).filter(|i| first.is_none_or(|f| f == *i)).for_each(|i| best[1 << i][i] = (0.0, usize::MAX));
     for set in 1..1_usize << n {
         for last in (0..n).filter(|l| set & (1 << l) != 0) {
             let (so_far, _) = best[set][last];
@@ -131,8 +223,8 @@ fn exact(far: &[Vec<f32>]) -> Vec<usize> {
 }
 
 /// A short chain through many points: from each point on to the nearest one left, then stretches turned round while that
-/// shortens it.
-fn exchanged(far: &[Vec<f32>]) -> Vec<usize> {
+/// shortens it. `first`: where it starts.
+fn exchanged(far: &[Vec<f32>], first: Option<usize>) -> Vec<usize> {
     let n = far.len();
     let from = |start: usize| {
         let mut chain = vec![start];
@@ -144,7 +236,7 @@ fn exchanged(far: &[Vec<f32>]) -> Vec<usize> {
         let mut better = true;
         while better {
             better = false;
-            for i in 0..n - 1 {
+            for i in usize::from(first.is_some())..n - 1 {
                 for j in i + 1..n {
                     let edge = |a: Option<usize>, b: Option<usize>| a.zip(b).map_or(0.0, |(a, b)| far[a][b]);
                     let (left, right) = (i.checked_sub(1).map(|k| chain[k]), chain.get(j + 1).copied());
@@ -158,7 +250,7 @@ fn exchanged(far: &[Vec<f32>]) -> Vec<usize> {
         }
         chain
     };
-    (0..n).map(from).min_by(|a, b| length(far, a).total_cmp(&length(far, b))).unwrap_or_default()
+    (0..n).filter(|i| first.is_none_or(|f| f == *i)).map(from).min_by(|a, b| length(far, a).total_cmp(&length(far, b))).unwrap_or_default()
 }
 
 #[cfg(test)]

@@ -936,8 +936,8 @@ pub fn drawing_steps(session: &mut Session, plugins: &Plugins, steps: Vec<Step>,
 }
 
 /// How the net of the wire `wire` is wired, for a net of three or more connection points: their order to change, one after
-/// the other or all from the first. Gives the arguments of `set_wiring_order`.
-pub fn wiring_order(ui: &mut egui::Ui, session: &Session, wire: u64) -> Option<serde_json::Value> {
+/// the other or all from the first. Gives the command that changes it, with its arguments.
+pub fn wiring_order(ui: &mut egui::Ui, session: &Session, wire: u64) -> Option<(&'static str, serde_json::Value)> {
     use openecraft_core::netlist::{chained_pins, order};
     let (prj, an) = (&session.prj, &session.analysis);
     let net = an.open.net_of_wire(wire)?;
@@ -945,6 +945,7 @@ pub fn wiring_order(ui: &mut egui::Ui, session: &Session, wire: u64) -> Option<s
     if net.fluid || !(3..=60).contains(&net.pins.len()) || chained_pins(prj, net).len() < 3 {
         return None;
     }
+    const SET: &str = "set_wiring_order";
     let mut out = None;
     egui::CollapsingHeader::new(tr("Wiring order")).id_salt("wiring_order").show(ui, |ui| {
         let index = openecraft_core::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0));
@@ -952,7 +953,7 @@ pub fn wiring_order(ui: &mut egui::Ui, session: &Session, wire: u64) -> Option<s
         if order::drawn(prj, &an.open, net) {
             ui.weak(tr("The targets of the net are drawn: its connection symbols say how it is wired"));
             if own && ui.button(tr("As drawn")).clicked() {
-                out = Some(serde_json::json!({ "wire": wire }));
+                out = Some((SET, serde_json::json!({ "wire": wire })));
             }
             return;
         }
@@ -976,13 +977,21 @@ pub fn wiring_order(ui: &mut egui::Ui, session: &Session, wire: u64) -> Option<s
         }
         let reset = own && ui.button(tr("As drawn")).on_hover_text(tr("The net is wired as the drawing and its connection symbols say again")).clicked();
         let said = egui::Id::unique("shortest_wiring");
-        if ui.button(tr("Shortest in the panel layout")).on_hover_text(tr("One after the other, with the shortest wires between the devices as they are placed")).clicked() {
+        let button = if prj.wire_settings.wiring_rules.is_empty() {
+            ui.button(tr("Shortest in the panel layout")).on_hover_text(tr("One after the other, with the shortest wires between the devices as they are placed"))
+        } else {
+            ui.button(tr("By the rules")).on_hover_text(tr("As the first rule for this net in Connections › Wire crossings… says; without one the shortest wires between the devices as they are placed"))
+        };
+        if button.clicked() {
             let found = openecraft_core::panel::shorten::shorter(prj, &an.open, &an.connections, Some(&[wire]));
             let text = match (found.shorter.first(), found.left.first()) {
                 (Some(s), _) => {
-                    let keys: Vec<String> = s.points.iter().map(|p| format!("{}:{}", prj.pages[p.page].symbols[p.sym].id, p.pin)).collect();
-                    out = Some(serde_json::json!({ "wire": wire, "points": keys, "star": false }));
-                    tr_fmt!("{} mm less wire", (s.before - s.after).round())
+                    out = Some(("order_wiring", serde_json::json!({ "wires": [wire] })));
+                    match (s.lengths, s.rule) {
+                        (Some([before, after]), _) if after < before => tr_fmt!("{} mm less wire", (before - after).round()),
+                        (_, Some(rule)) => tr_fmt!("Ordered by rule {}", rule + 1),
+                        _ => String::new(),
+                    }
                 }
                 (None, Some((_, why))) => tr_fmt!("Not ordered: {}", tr(why)),
                 (None, None) => tr("There is no order with shorter wires").to_string(),
@@ -999,10 +1008,10 @@ pub fn wiring_order(ui: &mut egui::Ui, session: &Session, wire: u64) -> Option<s
             points.swap(from, to);
         }
         if reset {
-            out = Some(serde_json::json!({ "wire": wire }));
+            out = Some((SET, serde_json::json!({ "wire": wire })));
         } else if moved.is_some() || now != star {
             let keys: Vec<String> = points.iter().map(|p| format!("{}:{}", prj.pages[p.page].symbols[p.sym].id, p.pin)).collect();
-            out = Some(serde_json::json!({ "wire": wire, "points": keys, "star": now }));
+            out = Some((SET, serde_json::json!({ "wire": wire, "points": keys, "star": now })));
         }
     });
     out
@@ -1485,7 +1494,7 @@ impl PropertiesState<'_> {
         if let Some((connection, line)) = taken {
             steps.push(Step::UseConnection { connection, page: pi, line, t: before.t });
         }
-        steps.extend(order.map(Step::WiringOrder));
+        steps.extend(order.map(|(name, args)| Step::WiringOrder(name, args)));
         if !same(&cd, &before) {
             steps.push(Step::OpenConnDef { page: pi, before: Box::new(before), after: Box::new(cd) });
         }
