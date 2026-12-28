@@ -101,6 +101,9 @@ The order is kept at a connection definition point on the net and counts before 
 connection list, the wire lists and the panel layout; *As drawn* takes it off. Connection points that come to the net later follow at the end. It stays with its
 devices when they are renamed, moved or copied; the check of contradicting definition points reports one that names a connection point no longer on the
 net. Command: `set_wiring_order`.
+*Shortest in the panel layout* puts the connection points into the one chain with the shortest wires between the devices as they are placed, led through the
+cable ducts. `shorten_wiring` does it for every net (`dry_run`: only lists what it would save); a net with a T-junction or a wiring order is left alone
+unless one of its wires is named, and one with jumpers, cables or devices not placed always.
 
 ## Connection classes
 

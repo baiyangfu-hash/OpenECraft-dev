@@ -1551,3 +1551,41 @@ fn free_cores_are_connected_to_spare_terminals_in_one_step() {
     assert_eq!(run(&mut s, "connect_spare_cores", json!({ "cable": "-W1" })).unwrap()["connected"], json!([]));
     assert!(run(&mut s, "connect_spare_cores", json!({ "cable": "-W9" })).unwrap_err().contains("No cable"));
 }
+
+/// F06.13: a net gets the order with the shortest wires between the devices as they are placed; one its T-junction wires is
+/// changed only when asked for, one with a device not placed never.
+#[test]
+fn a_net_is_wired_the_shortest_way_through_the_layout() {
+    let mut s = new_session();
+    let x = [60, 80, 100, 120];
+    for (i, x) in x.iter().enumerate() {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": x, "y": 80, "tag": format!("-K{}", i + 1) })).unwrap();
+    }
+    let rail = run(&mut s, "add_wire", json!({ "page": "1", "points": [[60, 76], [60, 60], [120, 60], [120, 76]] })).unwrap()["ids"][0].as_u64().unwrap();
+    for x in [80, 100] {
+        run(&mut s, "add_wire", json!({ "page": "1", "points": [[x, 60], [x, 76]] })).unwrap();
+    }
+    let unplaced = run(&mut s, "shorten_wiring", json!({})).unwrap();
+    assert_eq!((unplaced["nets"].as_array().unwrap().len(), unplaced["left"].as_array().unwrap().len()), (0, 1), "{unplaced}");
+    // On the plate the devices stand in the order 1, 3, 2, 4.
+    let prj = s.project_mut().unwrap();
+    let mut e = panel::Enclosure { tag: "+C1".into(), ..panel::Enclosure::default() };
+    for (i, at) in [100.0, 300.0, 200.0, 400.0].into_iter().enumerate() {
+        e.items.push(panel::PanelItem { id: 900 + i as u64, kind: panel::ItemKind::Device, tag: format!("-K{}", i + 1), x: at, y: 200.0, w: 40.0, h: 40.0, d: 40.0, ..Default::default() });
+    }
+    prj.layout.enclosures.push(e);
+    let dry = run(&mut s, "shorten_wiring", json!({ "dry_run": true })).unwrap();
+    let points: Vec<&str> = dry["nets"][0]["points"].as_array().unwrap().iter().map(|p| p.as_str().unwrap()).collect();
+    assert!([["-K1:A1", "-K3:A1", "-K2:A1", "-K4:A1"], ["-K4:A1", "-K2:A1", "-K3:A1", "-K1:A1"]].iter().any(|o| points == o), "{dry}");
+    assert!(dry["saved_mm"].as_f64().unwrap() > 100.0 && dry["nets"][0]["after_mm"].as_f64() < dry["nets"][0]["before_mm"].as_f64());
+    assert!(s.project().unwrap().pages[0].conn_defs.is_empty(), "nothing changed");
+    run(&mut s, "add_t_junction", json!({ "page": "1", "x": 80, "y": 60 })).unwrap();
+    assert_eq!(run(&mut s, "shorten_wiring", json!({})).unwrap()["left"].as_array().unwrap().len(), 1, "the drawing says how");
+    run(&mut s, "shorten_wiring", json!({ "wires": [rail] })).unwrap();
+    let an = Analysis::build(s.project().unwrap());
+    let prj = s.project().unwrap();
+    let joined: Vec<String> = an.connections.iter().flat_map(|c| [c.a, c.b]).map(|p| openecraft_core::netlist::pin_designation(prj, p)).collect();
+    assert_eq!((joined.len(), joined.iter().filter(|t| *t == "-K3:A1").count(), joined.iter().filter(|t| *t == "-K1:A1").count()), (6, 2, 1), "{joined:?}");
+    assert!(run(&mut s, "shorten_wiring", json!({ "wires": [rail] })).unwrap()["nets"].as_array().unwrap().is_empty(), "it is the shortest now");
+    assert!(run(&mut s, "shorten_wiring", json!({ "wires": [999_999] })).is_err());
+}

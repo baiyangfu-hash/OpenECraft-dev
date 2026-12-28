@@ -105,6 +105,9 @@ Zeichnung, ihren T-Stücken und gezeichneten Leitungszielen vor, in der Verbindu
 nimmt sie weg. Anschlüsse, die später dazukommen, folgen am Ende. Sie bleibt bei ihren Betriebsmitteln, wenn diese umbenannt, verschoben oder kopiert
 werden; die Prüfung widersprüchlicher Definitionspunkte meldet eine, die einen Anschluss nennt, der nicht mehr auf dem Netz liegt. Befehl:
 `set_wiring_order`.
+*Kürzeste im Schaltschrankaufbau* bringt die Anschlüsse in die eine Kette mit den kürzesten Leitungen zwischen den Betriebsmitteln, wie sie platziert sind,
+geführt durch die Kabelkanäle. `shorten_wiring` tut es für jedes Netz (`dry_run`: listet nur, was es spart); ein Netz mit einem T-Stück oder einer
+Verdrahtungsreihenfolge bleibt, wenn nicht eine seiner Leitungen genannt ist, und eines mit Brücken, Kabeln oder nicht platzierten Betriebsmitteln immer.
 
 ## Verbindungsklassen
 
