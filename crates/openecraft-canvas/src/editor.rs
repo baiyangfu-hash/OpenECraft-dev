@@ -2652,6 +2652,21 @@ impl Editor {
         out
     }
 
+    /// Where the definition point tool places its points: on the wire at the pointer, or on those a drag crosses.
+    fn definition_point_previews(&self, g: &mut EguiDraw<'_>, page: &Page, an: &Analysis, world: P, sn: P) {
+        let places: Vec<P> = match self.pts.first() {
+            Some(&a) => {
+                g.line(a, sn, render::SYMBOL_W, Ink::Ghost, false);
+                conndef::crossings(page, &an.open, a, sn).into_iter().map(|c| c.1).collect()
+            }
+            None => self.wire_point(page, world, sn).into_iter().collect(),
+        };
+        for q in places {
+            let r = 0.9;
+            g.poly(&[q + p(0.0, -r), q + p(r, 0.0), q + p(0.0, r), q + p(-r, 0.0)], true, render::SYMBOL_W, Ink::Ghost, true);
+        }
+    }
+
     fn previews(&mut self, g: &mut EguiDraw<'_>, prj: &Project, an: &Analysis, page_i: usize, world: P, sn: P) {
         let page = &prj.pages[page_i];
         match self.tool.clone() {
@@ -2759,19 +2774,7 @@ impl Editor {
                     }
                 }
             }
-            Tool::ConnDef => {
-                let places: Vec<P> = match self.pts.first() {
-                    Some(&a) => {
-                        g.line(a, sn, render::SYMBOL_W, Ink::Ghost, false);
-                        conndef::crossings(page, &an.open, a, sn).into_iter().map(|c| c.1).collect()
-                    }
-                    None => self.wire_point(page, world, sn).into_iter().collect(),
-                };
-                for q in places {
-                    let r = 0.9;
-                    g.poly(&[q + p(0.0, -r), q + p(r, 0.0), q + p(0.0, r), q + p(-r, 0.0)], true, render::SYMBOL_W, Ink::Ghost, true);
-                }
-            }
+            Tool::ConnDef => self.definition_point_previews(g, page, an, world, sn),
             Tool::Junction(kind) => {
                 let j = self.junction_at(prj, page, sn, kind);
                 // The arms themselves where no wires are there yet.
