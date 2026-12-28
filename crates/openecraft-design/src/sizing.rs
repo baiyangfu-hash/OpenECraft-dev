@@ -276,6 +276,12 @@ fn pole_number(text: &str) -> Option<u32> {
         if let Ok(n) = t.parse::<u32>() {
             return Some(n).filter(|n| *n > 0);
         }
+        // `1L1`, `2T1`: both numberings, where they agree.
+        if let Some((n, pole)) = t.split_at_checked(1).and_then(|(n, pole)| Some((n.parse::<u32>().ok()?, pole))) {
+            let (side, pole) = pole.split_at_checked(1)?;
+            let pole = pole.parse::<u32>().ok().filter(|p| (1..=4).contains(p))?;
+            return Some(n).filter(|n| (side == "L" && *n == 2 * pole - 1) || (side == "T" && *n == 2 * pole));
+        }
         let (t, out) = t.strip_suffix('\'').map_or((t, false), |t| (t, true));
         let (outgoing, pole) = match t.split_at_checked(1)? {
             ("L", "") => (out, 1),
@@ -367,6 +373,28 @@ impl FeedSides {
     }
 }
 
+/// The connection point is the live output of a power supply: the plus where the symbol has one only, the second one
+/// of a DC converter (`L+'`), the phase of an inverter. A supply that works both ways (`psu_bidir`) does not tell.
+pub(crate) fn supply_output(prj: &Project, s: &SymbolInst, pin: usize) -> bool {
+    let name = |i: usize| s.pins[i].trim();
+    let plus = |i: usize| matches!(name(i), "L+" | "+" | "V+" | "24V" | "+24V");
+    let named = pin < s.pins.len() && (plus(pin) || matches!(name(pin), "L+'" | "L"));
+    if !named || kind_of(prj, s) != Some(FnKind::PowerSupply) {
+        return false;
+    }
+    let second = (0..s.pins.len()).any(|i| name(i) == "L+'");
+    match crate::symbols::iec_equivalent(&s.sym).unwrap_or(&s.sym) {
+        "psu_bidir" => false,
+        "psu_dcac" => name(pin) == "L",
+        _ => name(pin) == "L+'" || (plus(pin) && !second && (0..s.pins.len()).filter(|&i| plus(i)).count() == 1),
+    }
+}
+
+/// The connection point is the minus of a power supply: the return of what it feeds.
+pub(crate) fn supply_minus(prj: &Project, s: &SymbolInst, pin: usize) -> bool {
+    s.pins.get(pin).is_some_and(|p| matches!(p.trim(), "M" | "M'" | "-")) && kind_of(prj, s) == Some(FnKind::PowerSupply)
+}
+
 /// Which symbols are fed at their even connection points (drawn with
 /// the supply at 2, 4, 6, as a switch through which the power flows upwards): walking
 /// breadth first from the phase and plus potentials through protective and pass-through
@@ -376,6 +404,9 @@ pub fn fed_at_even(prj: &Project, nl: &Netlist) -> FeedSides {
     use crate::model::potentials::PotentialKind::{DcPlus, L};
     let phase = |name: &str| matches!(crate::potentials::net_kind(prj, name), L | DcPlus);
     let mut queue: VecDeque<usize> = nl.nets.iter().enumerate().filter(|(_, n)| n.named && phase(crate::potentials::common_name(prj, n).unwrap_or(&n.name))).map(|(i, _)| i).collect();
+    // A power supply feeds what is behind it, also where no plus is drawn.
+    let supplies = prj.pages.iter().flat_map(|p| &p.symbols).flat_map(|s| (0..s.pins.len()).filter(|&i| supply_output(prj, s, i)).filter_map(|i| nl.pin_net.get(&(s.id, i)).copied()));
+    queue.extend(supplies.collect::<Vec<_>>());
     let mut seen: BTreeSet<usize> = queue.iter().copied().collect();
     let mut out = FeedSides { even: BTreeSet::new(), fed: BTreeSet::new(), entered: BTreeSet::new(), left: BTreeSet::new() };
     while let Some(n) = queue.pop_front() {
@@ -665,6 +696,8 @@ pub struct CableDrop {
     /// A protective device fed over it, or without a load at its ends a load that may be: what flows there is
     /// not known, also beside a load that is.
     pub behind: Option<String>,
+    /// Loads of a stated coil power without the voltage of the coil or its circuit.
+    pub no_voltage: Option<String>,
     /// The drawing does not tell what it connects ([`joined::Joined::untraced`]).
     pub untraced: bool,
     pub current: Option<f32>,
@@ -705,6 +738,9 @@ impl CableDrop {
         if let Some(load) = &self.unstated {
             out.push(IssueText::new(tr_const!("{}: not verified, what {} draws is not stated"), &[&self.cable, load]));
         }
+        if let Some(coil) = &self.no_voltage {
+            out.push(IssueText::new(tr_const!("{}: not verified, the voltage of {} is missing: its coil power alone gives no current"), &[&self.cable, coil]));
+        }
         if let Some(source) = &self.source {
             out.push(IssueText::new(tr_const!("{}: not verified, what {} feeds over it is not known"), &[&self.cable, source]));
         }
@@ -734,7 +770,7 @@ impl CableDrop {
 
     /// The result with the voltage drop limit `limit` (%); `None` without a load.
     pub fn verdict(&self, limit: f32) -> Option<Verdict> {
-        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && !self.untraced {
+        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && !self.untraced {
             return None;
         }
         let failed = self.carries == Some(false) || self.drop.is_some_and(|d| d.1 > limit);
@@ -810,6 +846,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
                 undirected: false,
                 assumed: found.assumed && !counted.is_empty(),
                 behind: found.named(Open::Behind),
+                no_voltage: found.named(Open::Voltage),
                 current,
                 voltage,
                 three_phase: of_cable && counted.iter().all(|(d, _)| on_three(d)),

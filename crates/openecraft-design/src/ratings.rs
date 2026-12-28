@@ -275,6 +275,12 @@ pub(crate) fn consumption_at(prj: &Project, tag: &str, u: Option<f32>) -> Option
     }
 }
 
+/// The voltage of the coil of a device, V: the one set for it, else the one its parts state for the coil.
+pub(crate) fn coil_voltage(prj: &Project, tag: &str) -> Option<f32> {
+    let set = properties::number_in_unit(prj, &Object::Device(tag.into()), "device.coil_voltage").map(|u| u as f32);
+    set.or_else(|| device_parts(prj, tag).iter().find_map(|p| p.tech_value("Coil voltage").and_then(crate::units::parse_voltage))).filter(|u| *u > 0.0)
+}
+
 /// A function that draws from the control voltage.
 pub(crate) fn draws_control(kind: FnKind) -> bool {
     matches!(kind, FnKind::MotorDc | FnKind::Valve | FnKind::Brake | FnKind::Actuator | FnKind::Signal | FnKind::Coil)

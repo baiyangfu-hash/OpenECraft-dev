@@ -349,3 +349,197 @@ fn a_fuse_link_whose_current_cannot_be_read_is_named() {
     let said = sizing_of(&k);
     assert!(said.iter().any(|x| x.1.contains("the current \"63\" of its part") && x.1.contains(&link)), "{said:?}");
 }
+
+#[test]
+fn the_poles_of_a_switch_stay_apart() {
+    // Every contact and pass-through symbol with numbered poles: what enters at one leaves at its partner only.
+    let mut seen = 0;
+    for d in library().iter().filter(|d| d.pins.len() > 2 && matches!(d.func, Func::Main { .. } | Func::Aux(_))) {
+        let mut k = Kit::new();
+        k.sym(d.key, 100.0, 100.0, "-Q1", "");
+        let s = k.prj.pages[0].symbols[0].clone();
+        let poles: Vec<(usize, usize)> = (0..s.pins.len()).filter_map(|i| Some((i, partner_pin(&s, i)?))).filter(|(i, j)| i < j).collect();
+        let kind = kind_of_symbol(d.key);
+        let switching = matches!(kind, Some(FnKind::SwitchNo | FnKind::SwitchNc | FnKind::No | FnKind::Nc | FnKind::PushbuttonNo | FnKind::PushbuttonNc)) || passes_current(&k.prj, &s);
+        if poles.len() < 2 || !switching {
+            continue;
+        }
+        seen += 1;
+        // Two loads of 10 A, each behind a pole of its own, the cable in front with a core for each.
+        let (mut k, ends) = feeder(&["L1", "L2"]);
+        let q = k.sym(d.key, 100.0, 140.0, "-Q1", "");
+        for (n, (a, b)) in poles.iter().take(2).enumerate() {
+            behind(&mut k, ends[n], q, &s.pins[*a]);
+            let e = heater(&mut k, 60.0 + 80.0 * n as f32, 240.0, &format!("-E{n}"), "10 A");
+            k.wire((q, &s.pins[*b]), (e, "1"));
+        }
+        assert_eq!(drops_of(&k)[0].current, Some(10.0), "{}", d.key);
+    }
+    assert!(seen >= 8, "{seen}");
+}
+
+/// The coil -K1 on the cable -W1; without a potential the voltage of the circuit is not known.
+fn contactor(voltage: &str, data: &str, potential: Option<&str>) -> CableDrop {
+    let mut k = Kit::new();
+    let x0 = k.sym("term", 60.0, 40.0, "-X0", "1");
+    if let Some(label) = potential {
+        let p = k.sym("pot_24", 60.0, 20.0, "", label);
+        k.wire((p, ""), (x0, ""));
+    }
+    let x1 = k.sym("term", 60.0, 80.0, "-X1", "1");
+    k.core((x0, ""), (x1, ""), "-W1", "1");
+    k.cable("-W1", "1 2", "0.75 mm²", 1.0);
+    for i in 0..12 {
+        let tag = format!("-K{i}");
+        let c = k.sym("coil", 60.0 + 20.0 * i as f32, 140.0, &tag, "");
+        k.part(&tag, FnKind::Coil, "A1 A2", |p| (p.voltage, p.tech_data) = (voltage.into(), data.into()));
+        behind(&mut k, x1, c, "A1");
+    }
+    drops_of(&k)[0].clone()
+}
+
+#[test]
+fn the_voltage_of_the_contacts_is_not_that_of_the_coil() {
+    // 12 coils of 12 W at 24 V: 6 A, not 0.21 A at the 690 V of the contacts.
+    let near = |d: &CableDrop, i: f32| d.current.is_some_and(|c| (c - i).abs() < 0.01);
+    let stated = contactor("690 V AC", "Coil voltage: 24 V DC\nCoil power: 12 W", None);
+    assert!(near(&stated, 6.0), "{stated:?}");
+    // The coil voltage counts before that of the circuit, else that of the circuit.
+    let mut k = contactor("690 V AC", "Coil power: 12 W", None);
+    assert_eq!((k.current, k.verdict(4.0)), (None, Some(Verdict::NotVerified)));
+    assert!(missing(&k).iter().any(|m| m.starts_with("-W1: not verified, the voltage of -K0, -K1")), "{:?}", missing(&k));
+    k = contactor("690 V AC", "Coil power: 12 W", Some("L1"));
+    assert!(missing(&k).iter().any(|m| m.contains("the voltage of")) || k.current.is_some(), "{k:?}");
+    // A stated current needs no voltage.
+    assert!(near(&contactor("690 V AC", "Current consumption: 500 mA", None), 6.0));
+}
+
+/// Power supply -T1 → breaker -F3 → -W5 → sensor -B1 (drawn as a box) → input of the card -A1, with and without a
+/// drawn plus and the function of a sensor assigned.
+fn sensor_circuit(plus: bool, assigned: bool) -> CableDrop {
+    let mut k = Kit::new();
+    let t = k.sym("psu", 60.0, 40.0, "-T1", "");
+    let f = k.sym("cb1", 60.0, 100.0, "-F3", "");
+    let ids: Vec<u64> = (0..3).map(|i| k.sym("term", 60.0 + 20.0 * i as f32, 140.0, "-X1", &(i + 1).to_string())).collect();
+    let b = k.sym("box4", 60.0, 220.0, "-B1", "");
+    rename(&mut k, b, &["1", "3", "4", "", "", "", "", ""]);
+    if assigned {
+        k.prj.pages[0].symbols.last_mut().unwrap().function_def = "fn.proximity".into();
+    }
+    let a = k.sym("plcbox_di8", 160.0, 40.0, "-A1", "");
+    k.wire((t, "L+"), (f, "1"));
+    k.wire((f, "2"), (ids[0], ""));
+    k.wire((t, "M"), (ids[1], ""));
+    k.wire((ids[2], ""), (a, "0"));
+    for (i, pin) in ["1", "3", "4"].iter().enumerate() {
+        k.core((ids[i], ""), (b, pin), "-W5", &(i + 1).to_string());
+    }
+    if plus {
+        let p = k.sym("pot_24", 20.0, 20.0, "", "+24V");
+        k.wire((p, ""), (t, "L+"));
+    }
+    k.cable("-W5", "1 2 3", "0.34 mm²", 5.0);
+    k.part("-F3", FnKind::Breaker1, "1 2", |p| (p.current, p.tech_data) = ("2 A".into(), "Characteristic: C\nBreaking capacity: 10 kA".into()));
+    k.part("-T1", FnKind::PowerSupply, "L N PE L+ M", |p| (p.current, p.voltage) = ("5 A".into(), "230 V AC / 24 V DC".into()));
+    k.part("-B1", FnKind::Sensor, "1 3 4", |p| (p.voltage, p.tech_data) = ("10 - 30 V DC".into(), "Current consumption: 15 mA".into()));
+    k.part("-A1", FnKind::PlcInput, "0 1 2 3 4 5 6 7", |p| p.tech_data = "Current consumption: 200 mA".into());
+    drops_of(&k)[0].clone()
+}
+
+#[test]
+fn the_output_of_a_power_supply_feeds_without_a_drawn_plus() {
+    for assigned in [false, true] {
+        let (drawn, bare) = (sensor_circuit(true, assigned), sensor_circuit(false, assigned));
+        assert_eq!((drawn.current, missing(&drawn)), (Some(0.015), vec![]), "{drawn:?}");
+        assert_eq!((bare.current, missing(&bare), bare.assumed), (Some(0.015), vec![], drawn.assumed), "{assigned}: {bare:?}");
+    }
+}
+
+/// +24V → -W1 → terminal -X1 → the supply of the card -A1 (50 mA), eight valves of 2 A on its outputs; `second`: where
+/// a second supply of it is connected.
+fn card(points: bool, second: Option<&str>) -> CableDrop {
+    let mut k = Kit::new();
+    let l = k.sym("pot_24", 60.0, 20.0, "", "+24V");
+    let x1 = k.sym("term", 60.0, 60.0, "-X1", "1");
+    k.core((l, ""), (x1, ""), "-W1", "1");
+    k.cable("-W1", "1 2", "0.75 mm²", 1.0);
+    // The outputs on the card or as symbols of their own.
+    let a = k.sym("plcbox_do8", 60.0, 120.0, "-A1", "");
+    k.part("-A1", FnKind::Generic, "", |p| p.tech_data = "Current consumption: 50 mA".into());
+    behind(&mut k, x1, a, "L+");
+    for i in 0..8 {
+        let tag = format!("-Y{i}");
+        let y = k.sym("valve", 40.0 + 20.0 * i as f32, 240.0, &tag, "");
+        let pin = first(&k, y);
+        k.part(&tag, FnKind::Valve, "", |p| p.tech_data = "Current consumption: 2 A".into());
+        if points {
+            let o = k.sym("plc_out", 40.0 + 20.0 * i as f32, 200.0, "-A1", &format!("Q0.{i}"));
+            k.wire((o, ""), (y, &pin));
+        } else {
+            k.wire((a, &i.to_string()), (y, &pin));
+        }
+    }
+    if let Some(at) = second {
+        let c = k.sym("term", 100.0, 100.0, "-A1", "1L+");
+        if at == "same" {
+            k.wire((x1, ""), (c, ""));
+        } else {
+            let p = k.sym("pot_24", 200.0, 20.0, "", "+24V2");
+            k.wire((p, ""), (c, ""));
+        }
+    }
+    drops_of(&k)[0].clone()
+}
+
+#[test]
+fn what_a_card_switches_is_added_to_what_it_takes_itself() {
+    for points in [false, true] {
+        let d = card(points, None);
+        assert!((d.current.unwrap() - 16.05).abs() < 0.01 && d.loads.len() == 9, "{points}: {d:?}");
+        assert_eq!(d.verdict(4.0), Some(Verdict::Fail));
+        // Its two supplies over the same core.
+        let d = card(points, Some("same"));
+        assert!((d.current.unwrap() - 16.05).abs() < 0.01, "{points}: {d:?}");
+        // The outputs may be supplied elsewhere: one message.
+        let d = card(points, Some("else"));
+        assert_eq!((d.current, missing(&d).len()), (Some(0.05), 1), "{points}: {:?} {d:?}", missing(&d));
+        assert!(missing(&d)[0].contains("-A1") && d.verdict(4.0) == Some(Verdict::NotVerified));
+    }
+}
+
+#[test]
+fn what_is_behind_a_device_with_a_consumption_of_its_own_counts() {
+    let behind_a = |sym: &str, kind: FnKind, pins: [&str; 2], data: fn(&mut openecraft_core::parts::Part)| {
+        let (mut k, ends) = feeder(&["L1"]);
+        let z = k.sym(sym, 60.0, 120.0, "-Z1", "");
+        k.part("-Z1", kind, "", data);
+        behind(&mut k, ends[0], z, pins[0]);
+        let e = heater(&mut k, 60.0, 240.0, "-E1", "30 A");
+        k.wire((z, pins[1]), (e, "1"));
+        drops_of(&k)[0].clone()
+    };
+    let d = behind_a("box1", FnKind::Generic, ["1", "2"], |p| p.tech_data = "Current consumption: 20 mA".into());
+    assert!((d.current.unwrap() - 30.02).abs() < 0.01, "{d:?}");
+    // The rating of a converter contains what is behind it.
+    let d = behind_a("psu", FnKind::PowerSupply, ["L", "L+"], |p| (p.power, p.voltage) = ("120 W".into(), "230 V AC / 24 V DC".into()));
+    assert!(d.current.unwrap() < 1.0 && d.loads.len() == 1, "{d:?}");
+    // The motor of a soft starter flows through it: the larger of the two.
+    let starter = |a: &str| {
+        let (mut k, ends) = feeder(&["L1", "L2", "L3"]);
+        let def = library().iter().find(|d| kind_of_symbol(d.key) == Some(FnKind::SoftStarter)).unwrap();
+        let g = k.sym(def.key, 120.0, 140.0, "-G1", "");
+        let m = k.sym("motor3", 120.0, 240.0, "-M1", "");
+        k.part("-G1", FnKind::SoftStarter, "", |p| p.current = a.into());
+        k.part("-M1", FnKind::Motor3, "U1 V1 W1 PE", |p| (p.current, p.voltage) = ("20 A".into(), "400 V AC".into()));
+        let s = k.prj.pages[0].symbols.iter().find(|s| s.id == g).unwrap().clone();
+        for (i, end) in ends.iter().enumerate() {
+            let at = (0..s.pins.len()).filter(|&p| through_partner(&k.prj, &s, p).is_some()).nth(i).unwrap();
+            // Slanted: the phases do not touch.
+            k.wire((*end, ""), (g, &s.pins[at]));
+            k.wire((g, &s.pins[through_partner(&k.prj, &s, at).unwrap()]), (m, ["U1", "V1", "W1"][i]));
+        }
+        drops_of(&k)[0].clone()
+    };
+    let (small, large) = (starter("16 A"), starter("25 A"));
+    assert_eq!((small.current, large.current), (Some(20.0), Some(25.0)), "{large:?}");
+}

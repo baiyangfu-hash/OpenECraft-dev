@@ -49,6 +49,13 @@
   terminals, further cables and contacts; an information names them. Socket outlets count once. Cables that
   looked fine before may show errors now. A device behind a cable that cannot be judged is named as *Not
   verified* instead of being left out. A heater on three phases counts with the current of three phases.
+- **What a PLC card or another device feeds is added:** a cable to a card of 50 mA with eight valves of 2 A on its
+  outputs now counts 16 A; before, only the 50 mA. Where the card has a second supply over another cable it is *Not
+  verified*. Behind a soft starter the larger of its rated current and that of the motor counts.
+- **Coils:** the current of a coil power is taken at the coil voltage (*Coil voltage* of the device or part), else at
+  that of the circuit, never at the voltage of the contacts.
+- **The poles of two-pole switches** are followed apart: their loads are no longer added on one conductor. The output
+  of a power supply counts as a feed without a potential symbol.
 - **Protective devices with the designations `1/L1` / `2/T1` or `L1` / `T1`**, as many real parts have them, are
   checked now. Before, the wires and the short circuit behind them were not looked at, without a message. One
   whose designations tell no line side is *Not verified*.
