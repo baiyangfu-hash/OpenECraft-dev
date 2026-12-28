@@ -36,9 +36,28 @@ pub fn read(fs: &dyn FileSystem, dir: &Path) -> Result<Vec<Conflict>, String> {
     Ok(content.conflicts)
 }
 
-/// Makes `conflicts` those that wait in the folder `dir`; the file goes with the last one. One that cannot be read is kept
-/// beside it.
-pub fn write(fs: &dyn FileSystem, dir: &Path, conflicts: &[Conflict]) -> Result<(), String> {
+/// Adds the conflicts `found` to those that wait in the folder `dir`: before the fold that counts their lines as done.
+pub fn add(fs: &dyn FileSystem, dir: &Path, found: &[Conflict]) -> Result<(), String> {
+    settle(fs, dir, &[], found)
+}
+
+/// Makes the conflicts `now` wait in the folder `dir` in place of `before`, those the session knew there; what another
+/// program added stays. After the write that holds what was decided. The file goes with the last one.
+pub fn settle(fs: &dyn FileSystem, dir: &Path, before: &[Conflict], now: &[Conflict]) -> Result<(), String> {
+    let has = |list: &[Conflict], c: &Conflict| list.iter().any(|l| l.is(c));
+    let there = read(fs, dir);
+    let old = there.as_deref().unwrap_or_default();
+    let mut all: Vec<Conflict> = old.iter().filter(|c| !has(before, c) || has(now, c)).cloned().collect();
+    for c in now {
+        if !has(&all, c) {
+            all.push(Conflict { ours: None, ..c.clone() });
+        }
+    }
+    if there.is_ok() && all.len() == old.len() && all.iter().all(|c| has(old, c)) { Ok(()) } else { write(fs, dir, &all) }
+}
+
+/// Makes `conflicts` those that wait in the folder `dir`. A file that cannot be read is kept beside it.
+fn write(fs: &dyn FileSystem, dir: &Path, conflicts: &[Conflict]) -> Result<(), String> {
     let path = dir.join(FILE);
     let failed = |e: io::Error| tr_fmt!("Cannot write {}: {}", path.display(), io_error(&e));
     if fs.exists(&path) && read(fs, dir).is_err() {

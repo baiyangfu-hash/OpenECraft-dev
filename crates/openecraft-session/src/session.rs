@@ -461,8 +461,10 @@ pub struct Session {
     held: std::sync::Weak<()>,
     /// A merge of git changes the files, or has changed them since they were read ([`Session::hold_for_merge`]).
     merging: Option<Merging>,
-    /// The conflicts that wait for the user are others than the file of the folder has ([`Session::keep_undecided`]).
-    undecided: bool,
+    /// The conflicts the file of the folder has as far as this session knows ([`Session::keep_undecided`]).
+    kept: Vec<Conflict>,
+    /// Set for the fold of [`Session::read_foreign`] beside files that cannot be read.
+    unreadable: bool,
     /// When the open cache of the folder was last handed over (milliseconds of
     /// `uuid::now_ms`): after a commit at most once a minute.
     cache_written: Option<u64>,
@@ -610,8 +612,11 @@ struct Foreign {
     /// The project of the last fold that kept none: what changed since is made again on the files.
     base: Arc<Project>,
     files: usize,
-    /// git changed the files: nothing is folded into them before they are read ([`Session::take_merged`]).
+    /// git changed the files, or a fold met files another program changed: nothing is folded into them before they are read
+    /// ([`Session::take_merged`]).
     unread: bool,
+    /// A fold met them. Where they cannot be read (a file is gone), a step still goes in that touches none of them.
+    met: bool,
 }
 
 /// A merge of git in the folder of the session ([`Session::hold_for_merge`]), or a `switch` of its branch
@@ -972,7 +977,8 @@ impl Session {
             share: None,
             foreign: None,
             merging: None,
-            undecided: false,
+            kept: Vec::new(),
+            unreadable: false,
             cache_written: None,
             cache_due: None,
             results: Default::default(),
@@ -1091,7 +1097,7 @@ impl Session {
         self.committed_writes = self.prj.writes();
         self.mark_saved();
         self.replay_conflicts.clear();
-        self.undecided = false;
+        self.kept.clear();
         self.replay_list = next_list();
         if let Some((base, replayed)) = replayed.filter(|_| self.stored.is_some()) {
             // The files lack the replayed changes: the next fold writes them and drops the segments.
@@ -1105,7 +1111,6 @@ impl Session {
             // Beside those of a host on a share it took over ([`Session::replay_taken_over`]).
             self.replayed.retain(|name| !replayed.segments.contains(name));
             self.replayed.extend(replayed.segments);
-            self.undecided = !self.replay_conflicts.is_empty();
         }
         self.read_undecided();
         self.hold_for_open_merge();
@@ -1289,6 +1294,10 @@ impl Session {
         let from = self.drawings.take();
         let away = self.stored.is_none();
         self.attach(from, None, Vec::new());
+        self.kept.clear();
+        if let Err(e) = self.keep_undecided() {
+            self.replay_notes.push(e);
+        }
         if away {
             self.replay_left();
         }
@@ -1896,7 +1905,8 @@ impl Session {
             self.leave_naming();
         }
         self.fold_committed();
-        if let Err(e) = self.keep_undecided() {
+        // One decided before a fold that failed is asked again: the journal has the change.
+        if let Err(e) = if self.unfolded_since.is_some() { self.keep_undecided() } else { self.settle_undecided() } {
             log::warn!("{e}");
         }
         if self.discarded {
@@ -2050,7 +2060,7 @@ impl Session {
     /// Once a merge has ended, the files are to be read again, with the changes made here since on them.
     fn take_merged(&mut self) {
         if self.merging.is_some() && !self.files_held() {
-            self.foreign = self.merging.take().map(|merging| Foreign { base: merging.base, files: 0, unread: true });
+            self.foreign = self.merging.take().map(|merging| Foreign { base: merging.base, files: 0, unread: true, met: false });
         }
     }
 
@@ -2155,11 +2165,12 @@ impl Session {
             self.edit_ops(openecraft_core::engine::Origin::Editor, "replay_conflicts", ops.into_iter().map(Op::Typed).collect()).map_err(|e| e.to_string())?;
         }
         self.replay_conflicts = left;
-        self.undecided = true;
         self.replay_list = next_list();
-        // The next fold tries again.
-        if let Err(e) = self.keep_undecided() {
-            self.replay_notes.push(e);
+        // With a change to write the file follows the fold that writes it.
+        if picked.is_empty() {
+            if let Err(e) = self.settle_undecided() {
+                self.replay_notes.push(e);
+            }
         }
         Ok(())
     }

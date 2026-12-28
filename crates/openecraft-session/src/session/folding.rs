@@ -54,6 +54,10 @@ struct Fold {
     due: bool,
     /// An explicit Save: every file is compared with the project after the fold.
     save: bool,
+    /// Another program had changed files: nothing was written.
+    stopped: bool,
+    /// The files another program changed cannot be read: only what is as it was read is written, all of it or nothing.
+    unreadable: bool,
 }
 
 /// The lines of the journal a fold holds.
@@ -79,6 +83,8 @@ pub(super) struct Folded {
     pub(super) failed: Option<(ErrorKind, String)>,
     /// What a Save as wrote.
     pub(super) placed: saving_as::Written,
+    /// Nothing was written, as another program had changed files.
+    pub(super) stopped: bool,
 }
 
 /// A fold being written, with the state of the session it is of.
@@ -164,7 +170,7 @@ impl Fold {
             }
             _ => false,
         };
-        Folded { result: result.map(Some), seq, writer: self.writer, saved, failed: failed.filter(|_| self.save), placed: Default::default() }
+        Folded { result: result.map(Some), seq, writer: self.writer, saved, failed: failed.filter(|_| self.save), placed: Default::default(), stopped: self.stopped }
     }
 
     fn commit(&mut self, seq: Option<u64>) -> Result<(ProjectFolderStore, Saved), fold::Stopped> {
@@ -189,7 +195,22 @@ impl Fold {
             Some(set) if !stale => store.touched(&self.base, &self.committed, set)?,
             _ => store.changes(Some(&self.base), &self.committed, stale)?,
         };
-        store.commit_folded(&changes, seq, &retry, Some(&mut self.writer)).map(|saved| (store, saved))
+        // Nothing of a step goes to the files before it is known that another program changed none: what the files say then
+        // decides whether the step may go in, all of it or nothing ([`Session::read_foreign`]).
+        let mut store = if self.unreadable { store.whole() } else { store.as_read() };
+        match store.commit_folded(&changes, seq, &retry, Some(&mut self.writer)) {
+            Ok(saved) => Ok((store, saved)),
+            Err(stopped) if !stopped.journaled && kind_of(&stopped.error) == ErrorKind::ChangedElsewhere && self.manifest_is_there() => {
+                self.stopped = true;
+                Ok((store, Saved { foreign: 1, ..Saved::default() }))
+            }
+            Err(stopped) => Err(stopped),
+        }
+    }
+
+    /// The folder was not renamed or moved, which is an error of the same kind.
+    fn manifest_is_there(&self) -> bool {
+        self.fs.is_file(&self.manifest)
     }
 }
 
@@ -360,6 +381,8 @@ impl Session {
             writer: self.writer.lend(),
             due,
             save,
+            stopped: false,
+            unreadable: self.unreadable,
         };
         if let Some(drawings) = &self.drawings {
             drawings.set_folding(true);
@@ -433,13 +456,13 @@ impl Session {
         if let Some(drawings) = &self.drawings {
             drawings.set_folding(false);
         }
-        let Folded { result, seq, writer, saved: written, failed, placed } = match outcome {
+        let Folded { result, seq, writer, saved: written, failed, placed, stopped } = match outcome {
             Outcome::Done(folded) => folded,
-            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false, failed: None, placed: Default::default() },
+            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false, failed: None, placed: Default::default(), stopped: false },
             Outcome::Failed(why) => {
                 // How far it came is not known: the next one compares the whole project.
                 (self.folded_rev, self.stored_checked) = (None, false);
-                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false, failed: None, placed: Default::default() }
+                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false, failed: None, placed: Default::default(), stopped: false }
             }
         };
         self.writer.take_back(writer);
@@ -477,6 +500,15 @@ impl Session {
                 return;
             }
         };
+        if stopped {
+            // The files are read before the next fold; what changed here since the last one is made again on them.
+            let base = self.stored.clone().unwrap_or_default();
+            let foreign = self.foreign.get_or_insert(Foreign { base, files: saved.foreign, unread: true, met: true });
+            (foreign.unread, foreign.met) = (true, true);
+            (self.saved, self.unconfirmed) = (None, None);
+            self.unfolded_since = since.or(self.unfolded_since).or(Some(0));
+            return;
+        }
         self.store_writes += 1;
         let base = self.stored.replace(committed);
         (self.folded_rev, self.stored_checked) = (Some(rev), true);
@@ -485,7 +517,7 @@ impl Session {
         }
         self.fold_retry = None;
         if saved.foreign > 0 || self.foreign.is_some() {
-            let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), files: 0, unread: false });
+            let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), files: 0, unread: false, met: false });
             self.foreign = Some(Foreign { files: kept.files.max(saved.foreign), ..kept });
             // Unsaved at any state until the files have the changes.
             (self.saved, self.unconfirmed) = (None, None);
@@ -502,6 +534,9 @@ impl Session {
                 host.set_folded(seq);
             }
             self.replayed.clear();
+            if let Err(e) = self.settle_undecided() {
+                self.replay_notes.push(e);
+            }
         }
         self.folded_line = line;
         // On a file system that confirms later (the browser's) the folder is saved once it did.

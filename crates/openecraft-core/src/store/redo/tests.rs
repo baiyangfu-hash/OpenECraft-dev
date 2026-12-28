@@ -158,7 +158,7 @@ fn what_the_rights_do_not_allow_is_left_out() {
 }
 
 #[test]
-fn steps_that_cannot_be_told_apart_count_as_one_of_a_program_if_one_is() {
+fn steps_that_cannot_be_told_apart_wait_for_a_person() {
     let mut made = Made::new();
     made.rename(Origin::Editor, 0, "Ours");
     made.rename(Origin::Mcp, 1, "Agent");
@@ -167,7 +167,8 @@ fn steps_that_cannot_be_told_apart_count_as_one_of_a_program_if_one_is() {
     let mut files = made.before.clone();
     files.pages[0].locked = true;
     let (next, report, left) = redo(&files, &made.before, &made.now, 7, log, ALL);
-    assert!(next.pages == files.pages && report.conflicts.is_empty() && left.refused.len() == 1);
+    assert!(next.pages == files.pages && report.conflicts.len() == 1 && left.refused.is_empty());
+    assert_eq!(report.conflicts[0].step.as_ref().unwrap().command, SEVERAL);
 }
 
 #[test]

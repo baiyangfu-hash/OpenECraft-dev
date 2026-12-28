@@ -108,7 +108,7 @@ pub fn pending_taken_over(fs: &dyn FileSystem, project_dir: &Path, from: &[(u16,
     // Never made: where the files hold no other value a replay would.
     for line in pending.lines.extract_if(.., |l| l.command == UNDECIDED) {
         let conflict = |op| match op {
-            LineOp::Typed(op) => Some(replay::Conflict { seq: line.seq, target: String::new(), property: String::new(), ours: None, line: op, step: None }),
+            LineOp::Typed(op) => Some(replay::Conflict { seq: line.seq, target: String::new(), property: String::new(), ours: None, line: op, step: None, program: false }),
             _ => None,
         };
         pending.left.conflicts.extend(line.ops.into_iter().filter_map(conflict));
@@ -166,6 +166,7 @@ impl Pending {
     /// Leaves only the lines a replay over `prj`, the project of files another program changed, may make now
     /// ([`redo::judged`]).
     pub fn judge(&mut self, prj: &Project, gate: &redo::Gate) {
+        redo::cancel(&mut self.lines);
         let left = redo::judged(prj, &mut self.lines, gate);
         self.left.conflicts.extend(left.conflicts);
         self.left.refused.extend(left.refused);
@@ -269,7 +270,7 @@ pub(super) fn carried_on(files: &Project, now: &Project) -> Project {
 pub(super) fn taken(files: &Project, lines: &[Line], seq: u64) -> Vec<replay::Conflict> {
     let taken = |op: &LineOp| match op {
         LineOp::Typed(create @ TypedOp::Create { object, .. }) if engine::object::find(files, object.id()).is_some_and(|(_, theirs)| theirs != *object) => {
-            Some(replay::Conflict { seq, target: object.id().to_string(), property: "id".into(), ours: None, line: create.clone(), step: None })
+            Some(replay::Conflict { seq, target: object.id().to_string(), property: "id".into(), ours: None, line: create.clone(), step: None, program: false })
         }
         _ => None,
     };

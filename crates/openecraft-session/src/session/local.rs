@@ -1192,6 +1192,8 @@ impl Session {
             // An undo since the last commit has no line yet.
             self.feed_journal();
         }
+        // A read that succeeds forgets the wait: a program that goes on writing makes it longer all the same.
+        let waited = self.fold_retry;
         for _ in 0..FOREIGN_TRIES {
             if self.foreign.is_none() || self.has_open_ops() || self.discarded || self.lost {
                 break;
@@ -1208,6 +1210,10 @@ impl Session {
             }
             self.fold();
         }
+        if self.foreign.is_some() && self.fold_retry.is_none() && !self.has_open_ops() && !self.discarded && !self.lost {
+            self.fold_retry = waited;
+            self.retry_fold(tr("Another program keeps changing the files of the project: the changes made here are in the operation journal and go into the files once it stops").to_string());
+        }
         self.history.rev != rev
     }
 
@@ -1220,8 +1226,10 @@ impl Session {
             return self.read_split();
         }
         let (Some(foreign), Some(manifest)) = (&self.foreign, self.stored_at.clone()) else { return false };
-        let mut files = match self.folder(&manifest).and_then(|f| f.load()) {
-            Ok(loaded) => loaded.project,
+        let (mut files, changed) = match self.folder(&manifest).and_then(|f| f.load()) {
+            Ok(loaded) => (loaded.project, loaded.changed.len()),
+            // A step that touches none of the files another program changed goes in all the same: it may bring a file back.
+            Err(_) if foreign.met && self.folded_rev != Some(self.history.rev) && self.fold_beside_unreadable() => return true,
             Err(e) => {
                 self.retry_fold(e);
                 return false;
@@ -1232,7 +1240,7 @@ impl Session {
         let seq = self.journal.as_ref().map_or(0, |j| j.seq());
         let (project, report, left) = self.redo_on(&files, &foreign.base, seq);
         if foreign.files > 0 {
-            self.replay_notes.push(replay::redone_note(foreign.files));
+            self.replay_notes.push(replay::redone_note(foreign.files.max(changed)));
         }
         let notes = redo::notes(&report.conflicts, &left.refused);
         let (found, waiting) = (report.conflicts.len(), std::mem::take(&mut self.replay_conflicts));
@@ -1254,8 +1262,27 @@ impl Session {
         }
         self.replay_conflicts = list;
         self.replay_notes.extend(notes);
-        self.undecided |= found > 0 || self.replay_conflicts.len() != listed;
         true
+    }
+
+    /// Folds although the files another program changed cannot be read. Whether it was written; they are read again then.
+    fn fold_beside_unreadable(&mut self) -> bool {
+        let waited = self.fold_retry;
+        if let Some(foreign) = &mut self.foreign {
+            foreign.unread = false;
+        }
+        let writes = self.store_writes;
+        self.unreadable = true;
+        self.fold();
+        self.unreadable = false;
+        let written = self.store_writes != writes;
+        if let Some(foreign) = &mut self.foreign {
+            foreign.unread = true;
+        }
+        if !written {
+            (self.fold_retry, self.save_error) = (waited, None);
+        }
+        written
     }
 
     /// The changes made here since `base` made again on `files`, those of the steps that may go in now ([`redo::redo`]).
@@ -1288,33 +1315,42 @@ impl Session {
         true
     }
 
-    /// Writes the conflicts the user has not decided beside the journal ([`undecided`]) when they changed: before the fold
-    /// that counts their lines as done, so that neither the end of the session nor a crash loses them. Only the program
-    /// that writes the folder keeps them.
+    /// The folder whose conflicts this session keeps ([`undecided`]): only the program that writes the folder does.
+    fn undecided_in(&self) -> Option<std::path::PathBuf> {
+        let writes = self.guest.is_none() && self.stored.is_some();
+        self.stored_at.as_deref().filter(|_| writes).and_then(Path::parent).map(Path::to_path_buf)
+    }
+
+    /// Writes the conflicts found beside the journal ([`undecided`]): before the fold that counts their lines as done, so
+    /// that neither the end of the session nor a crash loses them.
     pub(super) fn keep_undecided(&mut self) -> Result<(), String> {
-        if !self.undecided || self.guest.is_some() || self.stored.is_none() {
-            return Ok(());
-        }
-        let Some(dir) = self.stored_at.as_deref().and_then(Path::parent) else { return Ok(()) };
-        undecided::write(&*self.file_system(), dir, &self.replay_conflicts)?;
-        self.undecided = false;
+        let new: Vec<_> = self.replay_conflicts.iter().filter(|c| !self.kept.iter().any(|k| k.is(c))).cloned().collect();
+        let Some(dir) = self.undecided_in().filter(|_| !new.is_empty()) else { return Ok(()) };
+        undecided::add(&*self.file_system(), &dir, &new)?;
+        self.kept.extend(new);
+        Ok(())
+    }
+
+    /// Takes those that were decided out of the file: once the files hold what was taken.
+    pub(super) fn settle_undecided(&mut self) -> Result<(), String> {
+        self.keep_undecided()?;
+        let decided = self.kept.iter().any(|k| !self.replay_conflicts.iter().any(|c| k.is(c)));
+        let Some(dir) = self.undecided_in().filter(|_| decided) else { return Ok(()) };
+        undecided::settle(&*self.file_system(), &dir, &self.kept, &self.replay_conflicts)?;
+        self.kept.clone_from(&self.replay_conflicts);
         Ok(())
     }
 
     /// The conflicts that wait in the folder this session writes wait here, with those its journal gave on opening.
     pub(super) fn read_undecided(&mut self) {
-        if self.guest.is_some() || self.stored.is_none() {
-            return;
-        }
-        let Some(dir) = self.stored_at.as_deref().and_then(Path::parent) else { return };
-        let kept = match undecided::read(&*self.file_system(), dir) {
+        let Some(dir) = self.undecided_in() else { return };
+        let kept = match undecided::read(&*self.file_system(), &dir) {
             Ok(kept) if kept.is_empty() => return,
             Ok(kept) => kept,
             Err(e) => return self.replay_notes.push(e),
         };
-        let before = kept.len();
+        self.kept.clone_from(&kept);
         self.replay_conflicts = crate::conflicts::with_kept(kept, std::mem::take(&mut self.replay_conflicts), &self.prj.project);
-        self.undecided |= self.replay_conflicts.len() != before;
         self.replay_list = super::next_list();
     }
 
@@ -1328,7 +1364,6 @@ impl Session {
         self.replay_notes.extend(redo::notes(&report.conflicts, &[]));
         self.replay_conflicts = crate::conflicts::join(std::mem::take(&mut self.replay_conflicts), report.conflicts, &self.prj.project, &self.prj.project);
         self.replay_list = super::next_list();
-        self.undecided = true;
     }
 
     /// Before a host closes: answers what guests of this program sent it that it has not

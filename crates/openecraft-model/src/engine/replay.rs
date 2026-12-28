@@ -43,6 +43,9 @@ pub struct Conflict {
     /// A whole step that may not go in: `line` is its first op, there is no `ours`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub step: Option<Box<LeftOut>>,
+    /// A program made the change, no person: it may decide the conflict itself. Not known: a person's.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub program: bool,
 }
 
 /// A step of a person that was left out whole when it was made again on files another program changed.
@@ -65,9 +68,18 @@ impl LeftOut {
 }
 
 impl Conflict {
+    /// Whether `other` is this conflict, whatever the project holds now. A step found again has another number.
+    pub fn is(&self, other: &Conflict) -> bool {
+        match (&self.step, &other.step) {
+            (Some(a), Some(b)) => a.ops == b.ops,
+            (None, None) => (&self.target, &self.property, &self.line) == (&other.target, &other.property, &other.line),
+            _ => false,
+        }
+    }
+
     /// The step `step` of the line `seq`, the `n`th left out of it, whose first op is `line`.
     pub fn left_out(seq: u64, n: usize, line: TypedOp, step: LeftOut) -> Conflict {
-        Conflict { seq, target: format!("step:{seq}:{n}"), property: String::new(), ours: None, line, step: Some(Box::new(step)) }
+        Conflict { seq, target: format!("step:{seq}:{n}"), property: String::new(), ours: None, line, step: Some(Box::new(step)), program: false }
     }
 
     /// The values of the property that differs as JSON: the files' (what `p` holds now) and the
@@ -375,7 +387,7 @@ fn replay_with(p: &mut Project, line: &Line, report: &mut Report, theirs: bool) 
         let named = match named(p, op) {
             Ok(named) => named,
             Err(id) => {
-                report.conflicts.push(Conflict { seq: line.seq, target: format!("device:{}", crate::model::structure_refs::missing_row_text(id)), property: "id".into(), ours: None, line: op.clone(), step: None });
+                report.conflicts.push(Conflict { seq: line.seq, target: format!("device:{}", crate::model::structure_refs::missing_row_text(id)), property: "id".into(), ours: None, line: op.clone(), step: None, program: line.front_end != super::Origin::Editor });
                 continue;
             }
         };
@@ -416,7 +428,7 @@ fn replay_with(p: &mut Project, line: &Line, report: &mut Report, theirs: bool) 
                         done.push(Op::Typed(op.clone()));
                     }
                 }
-                report.conflicts.push(Conflict { seq: line.seq, target, property, ours, line: op.clone(), step: None });
+                report.conflicts.push(Conflict { seq: line.seq, target, property, ours, line: op.clone(), step: None, program: line.front_end != super::Origin::Editor });
             }
         }
     }

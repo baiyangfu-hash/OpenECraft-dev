@@ -38,9 +38,27 @@ pub fn released_text(names: &[String]) -> String {
     tr_fmt!("The pages {} are released: start the next revision to change them", names.join(", "))
 }
 
-/// Whether a person made the step of `line` in the editor.
-fn by_person(line: &Line) -> bool {
-    line.front_end == Origin::Editor
+/// The command of steps that cannot be told apart.
+pub const SEVERAL: &str = "several_steps";
+
+/// Whether the step of `line` waits for a person when it may not go in: one of a person, or several that cannot be told
+/// apart, where one may be a person's.
+fn waits(line: &Line) -> bool {
+    line.front_end == Origin::Editor || line.command == SEVERAL
+}
+
+/// Takes the lines away that took each other back: a step and its undo.
+pub(super) fn cancel(lines: &mut Vec<Line>) {
+    let mut kept: Vec<Line> = Vec::new();
+    for line in std::mem::take(lines) {
+        let back = (line.command == "undo").then(|| kept.iter().rposition(|k| k.client == line.client && k.command != "undo")).flatten();
+        let inverse = |k: &Line| -> Option<Vec<LineOp>> { k.ops.iter().rev().map(|op| if let LineOp::Typed(op) = op { Some(LineOp::Typed(op.inverse())) } else { None }).collect() };
+        match back.filter(|i| inverse(&kept[*i]).as_ref() == Some(&line.ops)) {
+            Some(i) => _ = kept.remove(i),
+            None => kept.push(line),
+        }
+    }
+    *lines = kept;
 }
 
 /// Whether `line` takes the release of a page back: it knew of it.
@@ -91,7 +109,7 @@ pub fn judged(p: &Project, lines: &mut Vec<Line>, gate: &Gate) -> Left {
         if !line.sent.is_empty() {
             left.told.push(LeftOutStep { sent: line.sent.clone(), reason: reason.clone() });
         }
-        if !by_person(line) {
+        if !waits(line) {
             left.refused.push(tr_fmt!("{} was not made again on the files another program changed: {}", line.command, reason));
         } else if let Some(first) = ops.first().cloned() {
             let step = LeftOut { command: line.command.clone(), author: line.author.clone(), reason, ops };
@@ -177,7 +195,7 @@ fn counted_out(ops: Vec<TypedOp>) -> Vec<TypedOp> {
 /// steps of programs refused with what guests are told.
 pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[log::Entry], gate: &Gate) -> (Project, Report, Left) {
     let whole = super::replay::redo(files, before, now, seq);
-    let program = log.iter().rev().take(STEPS).map(|e| line_of(e, seq)).find(|l| !by_person(l));
+    let program = log.iter().rev().take(STEPS).map(|e| line_of(e, seq)).find(|l| l.front_end != Origin::Editor);
     // Judged at once first: nearly always all of it may go in.
     let all = Line { ops: engine::diff(files, &whole.0).into_iter().map(LineOp::Typed).collect(), ..program.clone().unwrap_or_else(|| Line::at(seq, 0, "", &engine::Txn::new(engine::ClientId(0), Origin::Editor, "", 0, Vec::new()), 0)) };
     let mut after = whole.0.clone();
@@ -185,8 +203,8 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[l
     if !whole.1.changed() || (refused(files, &mut after, &named, gate).is_none() && same_acceptances(&after, &whole.0)) {
         return (whole.0, whole.1, Left::default());
     }
-    // One step that cannot be told apart counts as a program's when one of the steps is.
-    let mut lines = steps(log, before, now, seq).unwrap_or_else(|| vec![Line { ops: counted_out(engine::diff(before, now)).into_iter().map(LineOp::Typed).collect(), ..all }]);
+    // Steps that cannot be told apart are judged as a program's when one of them is, and wait for a person.
+    let mut lines = steps(log, before, now, seq).unwrap_or_else(|| vec![Line { command: SEVERAL.into(), ops: counted_out(engine::diff(before, now)).into_iter().map(LineOp::Typed).collect(), ..all }]);
     let mut next = super::replay::carried_on(files, now);
     let mut left = judged(&next, &mut lines, gate);
     let taken = super::replay::taken(files, &lines, seq);

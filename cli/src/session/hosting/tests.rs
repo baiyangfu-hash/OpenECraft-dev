@@ -688,6 +688,8 @@ fn a_host_back_from_a_branch_has_the_conflicts_that_waited() {
     s.leave_branch().unwrap();
     assert!(s.is_host());
     assert!(!s.take_warnings().iter().any(|w| w.contains("while the tools worked on a branch")), "nobody changed the project meanwhile");
+    // The change was a person's, who decides.
+    s.origin = Origin::Cli;
     s.take_replayed(&[0]).unwrap();
     assert_eq!(s.project().unwrap().pages[0].name, "Ours");
 }
@@ -705,6 +707,8 @@ fn a_host_that_reads_the_folder_again_after_a_branch_keeps_the_conflicts_that_wa
     s.leave_branch().unwrap();
     assert_eq!(s.project().unwrap().info.name, "Theirs");
     assert_eq!(s.replay_conflicts().len(), 1);
+    // The change was a person's, who decides.
+    s.origin = Origin::Cli;
     s.take_replayed(&[0]).unwrap();
     assert_eq!(s.project().unwrap().pages[0].name, "Ours");
 }
@@ -1170,8 +1174,74 @@ fn a_conflict_waits_for_the_next_run_after_the_files_were_written() {
     drop(s);
     let mut s = mcp_on(&file);
     assert_eq!((s.project().unwrap().info.name.as_str(), s.replay_conflicts().len()), ("Written", 1));
+    // The change was a person's, who decides.
+    s.origin = Origin::Cli;
     s.take_replayed(&[0]).unwrap();
     s.close_folder();
     assert_eq!(stored(&file).pages[0].name, "Ours");
     assert!(mcp_on(&file).replay_conflicts().is_empty());
+}
+
+#[test]
+fn an_agent_neither_takes_nor_drops_the_waiting_change_of_a_person() {
+    let dir = temp_dir("hosting-person-decides");
+    let file = demo_folder(&dir);
+    conflicting_rename(&file);
+    let mut s = mcp_on(&file);
+    let before = s.project().unwrap().pages[0].name.clone();
+    let e = s.take_replayed(&[0]).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).code(), "refused", "{e}");
+    let answer = crate::testing::run(&mut s, "take_replayed", serde_json::json!({})).unwrap();
+    assert_eq!((answer["kept"].as_u64(), answer["waiting"].as_u64()), (Some(0), Some(1)), "{answer}");
+    assert_eq!((s.replay_conflicts().len(), s.project().unwrap().pages[0].name.as_str()), (1, before.as_str()));
+    let read = crate::testing::run(&mut s, "replay_conflicts", serde_json::json!({})).unwrap();
+    assert_eq!(read["conflicts"].as_array().unwrap().len(), 1, "it may read them");
+}
+
+#[test]
+fn a_decision_leaves_the_folder_with_the_files_that_hold_it() {
+    use openecraft_core::store::undecided;
+    let dir = temp_dir("hosting-decided");
+    let file = demo_folder(&dir);
+    conflicting_rename(&file);
+    let mut s = mcp_on(&file);
+    s.origin = Origin::Cli;
+    rename_in_run(&mut s, "Written").unwrap();
+    s.fold_now().unwrap();
+    let waits = || undecided::read(&Native, file.parent().unwrap()).unwrap().len();
+    assert_eq!(waits(), 1);
+    s.take_replayed(&[0]).unwrap();
+    assert_eq!((s.replay_conflicts().len(), waits()), (0, 1), "not before the files have the change");
+    s.commit();
+    s.fold_now().unwrap();
+    assert_eq!((stored(&file).pages[0].name.as_str(), waits()), ("Ours", 0));
+}
+
+#[test]
+fn a_step_of_the_server_over_several_pages_is_in_the_files_whole_or_not_at_all() {
+    for pages in [2, 3] {
+        let dir = temp_dir(&format!("hosting-whole-{pages}"));
+        let file = demo_folder(&dir);
+        let mut s = mcp_on(&file);
+        let before = stored(&file);
+        let from = before.pages.iter().position(|pg| !pg.symbols.is_empty()).unwrap();
+        let (to, third) = ((from + 1) % before.pages.len(), (from + 2) % before.pages.len());
+        s.edit("move_placement", |p| {
+            let symbol = p.pages[from].symbols.remove(0);
+            p.pages[to].symbols.push(symbol);
+            if pages == 3 {
+                p.pages[third].name = "Third".into();
+            }
+        })
+        .unwrap();
+        s.commit();
+        released_in_the_files(&file, to);
+        s.fold_now().unwrap();
+        s.close_folder();
+        let now = stored(&file);
+        let symbols = |p: &Project| p.pages.iter().map(|pg| pg.symbols.len()).collect::<Vec<_>>();
+        assert_eq!(symbols(&now), symbols(&before), "{pages} pages");
+        assert_eq!((now.devices.len(), &now.pages[third].name), (before.devices.len(), &before.pages[third].name));
+        assert!(s.take_warnings().iter().any(|w| w.starts_with("move_placement was not made again")));
+    }
 }

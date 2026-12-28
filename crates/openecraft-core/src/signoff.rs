@@ -447,7 +447,14 @@ pub fn gate(before: &Project, after: &mut Project, line: &crate::engine::journal
     }
     let mut ops: Vec<Op> = crate::engine::diff(before, after).into_iter().map(Op::Typed).collect();
     let date = line.time.get(..10).unwrap_or_default();
-    settle(before, after, &mut ops, &Maker { origin: line.front_end, date, ..Maker::default() }, Way::Step).err()
+    // The line does not tell the program: its own record does, which the rules wrote when the step was made.
+    let new = |a: &CheckSettings, b: &CheckSettings| -> Option<String> {
+        let change = b.agent_changes.iter().rev().find(|c| !a.agent_changes.iter().any(|k| k.id == c.id)).map(|c| c.by.clone());
+        let accepted = || b.accepted.iter().rev().find(|x| is_new(x, &a.accepted)).map(|x| x.user.clone());
+        change.or_else(accepted).or_else(|| b.suggestions.iter().rev().find(|x| !a.suggestions.contains(x)).map(|x| x.by.clone()))
+    };
+    let name = new(&before.check_settings, &after.check_settings).unwrap_or_default();
+    settle(before, after, &mut ops, &Maker { origin: line.front_end, name: &name, date, ..Maker::default() }, Way::Step).err()
 }
 
 /// Whether the setting `key`, by its full name or its last part, is one a person sets alone: the name they sign with.

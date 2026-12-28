@@ -465,7 +465,13 @@ fn take_replayed(s: &mut Session, a: &Args) -> Result<Value, String> {
     let picked: Vec<usize> = picked.into_iter().collect();
     let all = s.replay_conflicts().len();
     s.take_replayed(&picked)?;
-    Ok(json!({ "taken": picked.len(), "kept": all - picked.len() }))
+    let waiting = s.replay_conflicts().len();
+    let mut out = json!({ "taken": picked.len(), "kept": all - picked.len() - waiting });
+    // Of a released page, or a person's where an agent asks.
+    if waiting > 0 {
+        out["waiting"] = json!(waiting);
+    }
+    Ok(out)
 }
 
 fn undo(s: &mut Session, a: &Args) -> Result<Value, String> {

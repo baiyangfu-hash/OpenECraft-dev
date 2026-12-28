@@ -47,9 +47,10 @@ pub fn rows(p: &Project, conflicts: &[Conflict]) -> Vec<ConflictRow> {
             let released = p.pages.iter().any(|pg| pg.locked);
             if c.step.is_some() || released {
                 let mut next = scratch.get_or_insert_with(|| p.clone()).clone();
-                held = put(c, &mut next).then(|| released_by(p, &next)).flatten();
+                let fits = put(c, &mut next);
+                held = fits.then(|| released_by(p, &next)).flatten();
                 if let Some(step) = &c.step {
-                    let takes = held.is_none() && next != *p;
+                    let takes = fits && held.is_none();
                     let property = match step.author.trim() {
                         "" => tr_fmt!("Step {}", step.command),
                         author => tr_fmt!("Step {} by {}", step.command, author),
@@ -111,12 +112,26 @@ pub fn left_after(p: &Project, conflicts: &[Conflict], picked: &[usize]) -> Vec<
 /// The conflicts `kept` in the folder and those `found` in its journal on opening, as they stand over `now`: a step found
 /// again is the one kept.
 pub fn with_kept(kept: Vec<Conflict>, found: Vec<Conflict>, now: &Project) -> Vec<Conflict> {
-    let ops = |c: &Conflict| c.step.as_ref().map(|s| s.ops.clone());
-    let again = |c: &Conflict| c.step.is_some() && found.iter().any(|f| ops(f) == ops(c));
-    let kept: Vec<Conflict> = kept.into_iter().filter(|c| !again(c)).collect();
-    let mut report = Report { conflicts: kept.into_iter().chain(found).collect(), ..Report::default() };
+    let mut report = Report { conflicts: once(kept.into_iter().chain(found)), ..Report::default() };
     report.settle(now);
+    // A step the project holds already was taken before a crash.
+    report.conflicts.retain(|c| {
+        let mut next = now.clone();
+        c.step.is_none() || !put(c, &mut next) || next != *now
+    });
     report.conflicts
+}
+
+/// `all` with a step found again only once, as it was found last.
+fn once(all: impl Iterator<Item = Conflict>) -> Vec<Conflict> {
+    let mut out: Vec<Conflict> = Vec::new();
+    for c in all {
+        match out.iter().position(|o| o.step.is_some() && o.is(&c)) {
+            Some(i) => out[i] = c,
+            None => out.push(c),
+        }
+    }
+    out
 }
 
 /// The ops that take the journal's values of the conflicts `picked` (indices of `conflicts`,
@@ -165,7 +180,7 @@ pub fn join(waiting: Vec<Conflict>, found: Vec<Conflict>, before: &Project, now:
     }
     let mut scratch = before.clone();
     let (open, edited): (Vec<Conflict>, Vec<Conflict>) = waiting.into_iter().partition(|c| c.ours.is_none() || c.fits(&mut scratch));
-    let mut report = Report { conflicts: open.into_iter().chain(found).collect(), ..Report::default() };
+    let mut report = Report { conflicts: once(open.into_iter().chain(found)), ..Report::default() };
     report.settle(now);
     let settled = report.conflicts;
     let mut all: Vec<Conflict> = edited.into_iter().filter(|c| !settled.iter().any(|s| s.target == c.target && s.property == c.property)).collect();
