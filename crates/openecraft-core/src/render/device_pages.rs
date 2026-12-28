@@ -113,7 +113,7 @@ fn lines_of(prj: &Project, tag: &str, e: &crate::index::DeviceEntry, sel: &[usiz
             // What tells it from the others there: the number of a terminal, the address of a channel, the connection points.
             let own = |key| properties::get(prj, &Object::Function(l.sym_id), key);
             let value = [l.reference(prj), own("function.label"), own("function.pins"), page.description.clone()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("   ");
-            row(&mut out, if i == 0 { role } else { "" }, &value, Some((l.page, l.pos)).filter(|_| sel.contains(&l.page)));
+            row(&mut out, if i == 0 { role } else { "" }, &value, sel.contains(&l.page).then_some((l.page, l.pos)));
         }
     }
     out
