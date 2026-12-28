@@ -73,7 +73,9 @@ field of its properties: tag, designations and wires stay. Commands: `make_symbo
 
 With Ctrl held the symbol to place stays where it is, and the pointer around it chooses the variant: the first above it, the
 others clockwise. *Make default* in the symbol editor says which variant a new placement starts with; the symbols placed keep
-the one they are drawn with. Command: `set_default_symbol_variant`.
+the one they are drawn with. Command: `set_default_symbol_variant`. A right click on the symbol in the Insert center
+shows its variants, and a click on one places the symbol in it. The symbol editor shows the next symbol in the same variant,
+or says that it has none.
 
 The project's list of standards decides how the shipped symbols are drawn (command
 `set_standards`, also for symbols alone with `--kind symbol`): with `ch` in front every
