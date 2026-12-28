@@ -1577,19 +1577,19 @@ struct Relabeled {
 /// The defined plugs of the target the clip was cut from, or that wait for its pins: the pins join
 /// them instead of making a plug of their own. Each pin of the clip has to be missing there: an open
 /// pin of the definition or, where the clip holds the same definition, one no symbol shows.
-fn joined_plugs(prj: &Project, clip: &Clip, source: &crate::structure::Dt, target: &crate::structure::Dt) -> BTreeSet<String> {
+fn joined_plugs(prj: &Project, clip: &Clip, place: &Rebase) -> BTreeSet<String> {
     if clip.plugs.is_empty() && !prj.plugs.values().any(|d| d.definition.is_some()) {
         return BTreeSet::new();
     }
     let mut pins: BTreeMap<String, Vec<(&str, PinKind)>> = BTreeMap::new();
     for s in &clip.symbols {
         if let Some(Func::Plug(kind)) = clip.symbol(prj, &s.sym).map(|d| s.func(&d)) {
-            pins.entry(target.complete(&source.relative(&s.tag))).or_default().push((s.label.as_str(), kind));
+            pins.entry(place.tag(&s.tag)).or_default().push((s.label.as_str(), kind));
         }
     }
     let fits = |tag: &str, pins: &[(&str, PinKind)]| {
         let Some(definition) = crate::plugs::definition(prj, tag) else { return false };
-        let same = clip.plugs.iter().any(|(t, d)| d.definition.as_ref() == Some(definition) && target.complete(&source.relative(t)) == tag);
+        let same = clip.plugs.iter().any(|(t, d)| d.definition.as_ref() == Some(definition) && place.tag(t) == tag);
         let (open, placed) = (crate::plugs::open_pins(prj, tag), crate::plugs::pins(prj, tag));
         let shown = |label: &str, kind: PinKind| placed.iter().any(|p| p.label == label && (p.kind == kind || p.kind == PinKind::Pair || kind == PinKind::Pair));
         pins.iter().all(|(label, kind)| open.iter().any(|(l, k)| l == label && (k == kind || *k == PinKind::Pair)) || (same && !shown(label, *kind)))
@@ -1820,7 +1820,7 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, tags: Past
     };
     // The tags given to be numbered later: the further functions of their devices have them already.
     let mut given: BTreeSet<String> = BTreeSet::new();
-    let joins = joined_plugs(prj, clip, &source, &target);
+    let joins = joined_plugs(prj, clip, &place);
     let mut symbols_out = Vec::new();
     let mut terminal_numbers = PastedTerminals::default();
     // A plug is there with a placed pin or with a definition.
