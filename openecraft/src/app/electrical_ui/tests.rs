@@ -216,6 +216,7 @@ fn the_menu_of_a_row_inside_a_card_deletes_that_row_only() {
     };
     assert_eq!(row_menu(&ctx, "Contactor", 0, &mut pane), [tr("Delete")]);
     assert_eq!(choose(&ctx, tr("Delete"), &mut pane).last(), Some(&vec![vec!["Sensor".to_string()]]));
-    assert_eq!(row_menu(&ctx, "Stop", 0, &mut pane), [tr("Delete")]);
+    // The card has the button for one more subsystem too.
+    assert_eq!(row_menu(&ctx, "Stop", 0, &mut pane), [tr("Delete"), tr("Subsystem")]);
     assert_eq!(choose(&ctx, tr("Delete"), &mut pane).last(), Some(&Vec::new()));
 }
