@@ -987,9 +987,14 @@ fn a_host_on_a_share_that_lost_the_lease_takes_in_no_files_of_others() {
     first.foreign = Some(super::super::Foreign { held, files: 1, unread: false });
     first.leave_lost_host(ANNOUNCE_TRIES);
     assert!(first.follows_host() && first.foreign.is_none() && first.reading.is_none());
+    assert_eq!(stored_page_name(&manifest), before);
+    let writes = (first.store_writes(), third.store_writes());
     serve_until(&mut [&mut first, &mut third], |s| s[1].prj.pages[1].name == "After the wake");
+    // The fold of what it took over is due at once: the new host writes it with the first step it is asked for.
+    let stored = stored_page_name(&manifest);
+    assert_eq!((first.store_writes(), third.store_writes() > writes.1), (writes.0, stored != before), "the new host alone writes the files");
     drop(first);
-    assert_eq!(stored_page_name(&manifest), before, "the new host alone writes the files");
+    assert_eq!(stored_page_name(&manifest), stored, "nor does the old one as it closes");
 }
 
 #[test]
