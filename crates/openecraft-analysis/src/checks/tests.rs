@@ -636,6 +636,7 @@ fn odd_demo() -> Project {
     odd.layout.ferrules = true;
     // One part has an position number of the bill of materials, the others have none.
     odd.cables.push(openecraft_core::model::Cable { id: 999_003, tag: "-W99?".into(), ..Default::default() });
+    odd.wire_settings.wiring_rules.0.push(openecraft_core::model::wiring_rules::WiringRule { first: "-ZZ*".into(), ..Default::default() });
     odd.bill_numbers.numbers.insert(odd.parts[0].number.clone(), 1);
     let applies_to = openecraft_core::routing3d::RuleTarget::Route("-K99:1|-K99:2".into());
     odd.layout.route_rules.push(openecraft_core::routing3d::RouteRule { id: 999_001, applies_to, ..Default::default() });
