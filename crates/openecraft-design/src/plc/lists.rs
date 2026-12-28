@@ -286,7 +286,7 @@ pub fn apply(prj: &mut Project, nl: &Netlist, station: Option<u64>, chosen: &[(S
         let p = points.keys.iter().position(|k| k == key).map(|i| &points.list[i]).ok_or_else(|| tr_fmt!("No PLC point {}", key))?;
         let s = &prj.pages[p.page].symbols[p.sym];
         // What stays is written as it is stored: a point shows its text on one line.
-        let kept = p.channel_index.map_or_else(|| s.function_text.clone(), |i| super::channels::value(s, "comment", i));
+        let kept = p.channel_index.map_or_else(|| prj.function_of(s).function_text.clone(), |i| super::channels::value(s, "comment", i));
         n += usize::from(edit_point(prj, p, address.as_ref().unwrap_or(&p.address), name.as_ref().unwrap_or(&p.symbolic), text.as_ref().unwrap_or(&kept))?);
     }
     Ok(n)

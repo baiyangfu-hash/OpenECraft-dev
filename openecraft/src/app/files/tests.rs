@@ -1112,6 +1112,12 @@ fn a_plc_list_opens_the_import_preview() {
     app.file_loaded(&ctx, file(Purpose::PlcTable, "symbols.csv", format!("Address;Comment\n{};Imported comment\n", point.address)));
     assert_eq!(app.import_preview.merger_name(), Some("plc_list"));
     assert_eq!(app.session.prj, before, "nothing is imported before the preview is applied");
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while !app.session.analysis_current() {
+        app.session.refresh(&app.plugins, false);
+        assert!(std::time::Instant::now() < until, "the project is analysed");
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
     app.import_preview.refresh(&app.session);
     one_named_step(&mut app, "import_into", |app| _ = app.import_preview.apply(&mut app.session).unwrap());
     let after = openecraft_core::plc::points(&app.session.prj, &openecraft_core::netlist::Netlist::build(&app.session.prj, true));

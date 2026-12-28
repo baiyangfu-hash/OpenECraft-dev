@@ -25,11 +25,14 @@ fn outcome<'a>(p: &'a Plan, key: &str) -> &'a Outcome {
     &p.entries.iter().find(|e| e.key == key).unwrap_or_else(|| panic!("{key}: {p:?}")).outcome
 }
 
-/// Takes over all changes.
+/// Takes over all changes, only what differs, as the import does.
 fn take(prj: &mut Project, list: &str, by: MatchBy, station: Option<u64>) -> usize {
     let nl = Netlist::build(prj, true);
     let chosen: Vec<_> = planned(prj, list, by, station).entries.into_iter()
-        .filter_map(|e| match e.outcome { Outcome::Change { after, .. } => Some((e.key, after.map(Some))), _ => None }).collect();
+        .filter_map(|e| match e.outcome { Outcome::Change { before, after } => {
+            let mut old = before.into_iter();
+            Some((e.key, after.map(|new| Some(new).filter(|n| old.next().as_ref() != Some(n)))))
+        } _ => None }).collect();
     apply(prj, &nl, station, &chosen).unwrap()
 }
 
