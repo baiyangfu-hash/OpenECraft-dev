@@ -5,7 +5,8 @@
 use super::wire_connections;
 use crate::netlist::{chained_pins, connection_key, order, Connection, Net, Netlist, PinRef};
 use crate::model::wiring_rules::{Shape, WiringRule};
-use crate::model::{PotentialKind, Project};
+use crate::model::potentials::PotentialKind;
+use crate::model::Project;
 use crate::issue::{Issue, Severity};
 use openecraft_i18n::tr_const;
 use std::collections::HashMap;
