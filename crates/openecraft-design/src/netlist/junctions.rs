@@ -594,7 +594,7 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
 pub fn idle_passages(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
-        for s in pg.symbols.iter().filter(|s| !s.values.continuous_points().is_empty()) {
+        for s in pg.symbols.iter().filter(|s| s.may_let_through()) {
             let Some(def) = prj.symbol(&s.sym) else { continue };
             let idle = s.idle_passages(&def);
             if !idle.is_empty() {
