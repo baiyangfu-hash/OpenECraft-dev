@@ -12,7 +12,7 @@
 //! - What waits for the files on the window's thread ([`Session::settle_foreign`]) takes the read under way.
 
 use super::*;
-use openecraft_core::store::replay::Report;
+use openecraft_core::engine::replay::Report;
 use openecraft_jobs::Handle;
 use std::path::PathBuf;
 
