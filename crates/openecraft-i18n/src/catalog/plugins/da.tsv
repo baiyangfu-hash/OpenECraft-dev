@@ -462,6 +462,7 @@ Give the latitude and the longitude together	Angiv breddegrad og længdegrad sam
 Give the latitude and the longitude: the reference point of the plot has none	Angiv breddegrad og længdegrad: grundens referencepunkt har ingen
 Give the month and the day together	Angiv måned og dag sammen
 Give the name and the text of the file, or remove	Angiv filens navn og tekst, eller remove
+Give the segments or the scheme of a plugin, not both	Angiv segmenterne eller skemaet fra et plugin, ikke begge
 Give the text of a weather file (epw), synthetic or remove	Angiv teksten i en vejrfil (epw), synthetic eller remove
 Give the window (id) or the room	Angiv vinduet (id) eller rummet
 Give x and y or a symbol	Angiv x og y eller et symbol
@@ -698,7 +699,7 @@ Lists the simulation scenarios of the project with their steps	Viser projektets 
 Lists the source and target languages of the project texts with the number of untranslated lines	Viser projektteksternes kilde- og målsprog med antallet af ikke-oversatte linjer
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Viser strukturstyringen: sidernes aspekter, definerede og brugte betegnelser, arbejdsområder
 Lists the subprojects taken out of the project, or the project it was taken from	Viser de delprojekter, der er udtaget fra projektet, eller det projekt, det er udtaget fra
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Viser de symboler, der kan placeres, med deres tilslutningspunkter i forhold til indsættelsespunktet
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Viser de symboler, der tilbydes til placering, med deres tilslutningspunkter i forhold til indsættelsespunktet; et udgået kun, når søgningen er dets nøgle eller navn
 Lists the terminal strips with their number of terminals and length on the rail	Viser klemrækkerne med deres antal klemmer og længde på skinnen
 Lists the terminations chosen for wire ends and the kinds there are	Viser de valgte afslutninger af lederender og de typer, der findes
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Viser tegningshovederne (indbyggede og projektets egne) med deres elementer, projektets standard og pladsholderne
@@ -797,6 +798,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Angi
 Name in the list of templates	Navn på listen over skabeloner
 Name of a revision or checkpoint of the project to compare with instead	Navn på en revision eller et kontrolpunkt i projektet, der i stedet skal sammenlignes med
 Name of a scenario of the project to play	Navnet på et scenarie i projektet, der skal afspilles
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Navn på et skema, som et plugin tilbyder for typen (offered i list_numbering_schemes), kopieres til projektet i stedet for segments
 Name of the assembly	Samlingens navn
 Name of the bar, e.g. L1 -Q1	Skinnens navn, f.eks. L1 -Q1
 Name of the block	Blokkens navn
@@ -876,6 +878,7 @@ No page template named {}	Ingen sideskabelon med navnet {}
 No page type {}	Ingen sidetype {}
 No panel item with id {}	Intet layoutelement med id {}
 No plot frame named {}	Ingen plotramme med navnet {}
+No plugin offers a numbering scheme {} for the kind {}	Intet plugin tilbyder nummereringsskemaet {} for typen {}
 No potential definition {}	Ingen potentialedefinition {}
 No project function definition {}	Ingen funktionsdefinition {} i projektet
 No reference drawing {}	Ingen referencetegning {}

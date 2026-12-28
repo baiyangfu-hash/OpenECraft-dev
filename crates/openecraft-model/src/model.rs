@@ -183,7 +183,11 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
 /// before would drop on a save, as they would the definition of a plug ([`plugs::PlugData::definition`]) and the pins a
 /// part is on ([`crate::parts::PartRef::pins`], roadmap F08.15).
+/// A symbol can be retired ([`symlib::UserSymbol::retired`], F05.4), left out when it is not.
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
+/// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
+/// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
+/// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -192,9 +196,22 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// one does.
 pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 24);
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
-/// counter, and the drawn IDs the source of the pages on disk read after the open.
+/// counter, the drawn IDs the source of the pages on disk read after the open, and the counters this program has for itself
+/// ([`crate::objectid::Numbers`]).
 #[derive(Clone, Debug, Default)]
-pub struct IdFloor(pub u64, pub page_graphics::DrawnIds);
+pub struct IdFloor(pub u64, pub page_graphics::DrawnIds, pub Option<std::sync::Arc<dyn crate::objectid::Numbers>>);
+
+impl IdFloor {
+    /// The counter `n` of `client`, or the next one after it that no other program of this computer gives.
+    pub fn fit(&self, client: u16, n: u64) -> u64 {
+        self.2.as_ref().map_or(n, |reserved| reserved.fit(client, n))
+    }
+
+    /// The same for a project edited beside this one (a branch, a program of an agent): counters of its own.
+    pub fn apart(&self) -> Option<std::sync::Arc<dyn crate::objectid::Numbers>> {
+        self.2.as_ref().map(|reserved| reserved.apart())
+    }
+}
 
 impl PartialEq for IdFloor {
     fn eq(&self, _: &IdFloor) -> bool {
@@ -3358,6 +3375,9 @@ pub struct TextItem {
     /// have none of their own.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub path_function: bool,
+    /// Which languages of the project the text shows.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub languages: PropLanguages,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3384,6 +3404,7 @@ impl Default for TextItem {
             background: false,
             link: String::new(),
             path_function: false,
+            languages: PropLanguages::Source,
             extra: Default::default(),
         }
     }
@@ -4315,6 +4336,7 @@ impl Project {
     /// builds its ops from the project without changing it.
     pub fn peek_id(&self) -> (u64, u64) {
         let n = self.next_id.max(self.id_floor.0).max(self.id_floor.1.floor(self.client)).max(u64::from(self.client == 0));
+        let n = self.id_floor.fit(self.client, n);
         (crate::objectid::make(self.client, n), n + 1)
     }
 
