@@ -637,7 +637,7 @@ fn set_part_mounting(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn set_part_macro(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    use openecraft_core::macros::{Macro, MacroLibrary, MacroRepresentation, PANEL_2D};
+    use openecraft_core::macros::{Macro, MacroExt, MacroLibrary, MacroRepresentation, PANEL_2D};
     let number = a.req("part").trim();
     let given = |name: &str| a.str(name).map(str::trim).filter(|t| !t.is_empty());
     ctx.edit(|prj| {
