@@ -1172,6 +1172,10 @@ La importación `plc_list` del complemento `plc` (F10.7, `import_into` con `merg
 
 Las exportaciones de los puntos de PLC (`plc_table`, `plc_variables`, `plc_tia`, `plc_rockwell`, `plc_step7`, `plc_twincat`, `plc_mitsubishi`, `plc_schneider`, `plc_plcnext`) también toman una `station`: la lista tiene entonces los puntos de esa estación y de las estaciones remotas que controla. Un punto tiene el mismo nombre en cada lista. `plc_list` cuenta los puntos de una `station` del mismo modo.
 
+El informe `plc_address_space` (F10.5) lista el espacio de direcciones de cada controlador con sus estaciones remotas, entradas y salidas por separado: el área de cada tarjeta con los bits que ocupan sus puntos y las áreas libres antes y entre las tarjetas. Las estaciones con direcciones Rockwell no tienen ninguno. Con la propiedad de proyecto `project.plc_reuse_addresses`, un punto nuevo toma la primera dirección libre de su tarjeta y una tarjeta nueva cuyo artículo o descripción da su tamaño toma el primer hueco en el que cabe; sin ella, ambos van detrás del último.
+
+Con la propiedad de proyecto `project.plc_manual_addresses`, los puntos se colocan, y se pegan en una tarjeta existente, sin dirección. Reciben la suya cuando la tarjeta se redirecciona o con `address_station`.
+
 Las áreas de direcciones (`areas` de un módulo en `get_plc_hardware`, como `I0:16`: entradas o salidas, byte inicial, tamaño en bits) se derivan de los bytes iniciales y de la descripción de una tarjeta. `set_plc_card` toma `areas` para guardarlas, lo que también fija los bytes iniciales; un nuevo byte inicial desplaza consigo las áreas guardadas, y un texto vacío vuelve a las derivadas. `plc_hardware` informa de dos tarjetas de un mismo espacio de direcciones cuyas áreas comparten un bit. `terminal_strips_and_plc` informa de una dirección simbólica usada por más de un punto de un espacio de direcciones, sin distinguir mayúsculas y minúsculas.
 
 Un accionamiento, una isla de válvulas o un convertidor en un bus que no es una estación tiene puertos de bus propios (`bus_ports` en `get_plc_hardware`: dispositivo, puerto, tipo, sistema de bus, dirección). `set_bus_port` crea o modifica uno, `remove_bus_port` lo elimina con sus conexiones. `connect_ports` y `disconnect_port` toman un puerto como `station:port` o `device:port`; un puerto sin sistema de bus se une al de su conexión. `plc_hardware` comprueba estos dispositivos como estaciones: una dirección usada dos veces, un dispositivo sin conectar, un puerto de otro tipo de bus. Los archivos AutomationML solo contienen estaciones.
@@ -1398,9 +1402,9 @@ disponible mediante el registro compartido en todas las interfaces.
 
 `macro` también puede ser una biblioteca de macros (la exportación JSON del editor):
 `name` elige la macro, que puede omitirse cuando la biblioteca solo contiene una, y
-`variant` una de sus variantes (por defecto la primera). Una macro de ventana se pega en
+`variant` una de sus variantes (por defecto la primera). Se pega en
 `x` / `y` y se registra como caja de macro (`macro_box` de la respuesta), como al
-colocarla en el editor; una macro de página se inserta como página nueva tras `page`
+colocarla en el editor; una macro de una página entera se inserta como página nueva tras `page`
 (`page` de la respuesta). `make_macro` devuelve la macro de elementos de una página
 (`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
 artículos que usa, sin cambiar el proyecto.
@@ -1436,6 +1440,23 @@ la macro sobrescribió, con `id` o `device`, `property` y el `value` anterior) y
 gráficos cambiados a mano que quedan como están; bornes, pines de conector y puntos de PLC que
 conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
 una macro.
+
+`define_macro` toma también `components`, las macros que contiene una macro, en una matriz
+`items` con `key`, `macro`, `count`, `enable`, `values` y `structure`; `macro` tiene que ser
+entonces la biblioteca con sus macros, salvo que el proyecto las conserve.
+`show_component_tree` los resuelve para los `values` indicados y devuelve `components`, una
+lista desde arriba con `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` o
+`error`), `error` y `pin`. No cambia nada.
+
+`create_config_instance` (`name`, `macro`: el nombre de una macro, `library`: la biblioteca de
+macros que la tiene con las que contiene, opcional cuando el proyecto las conserva, `values`,
+`structure`, `section`) crea una configuración. `set_config_values` (`instance`: nombre o
+identificador, `values`, `structure`, `section`) la cambia; null retira un valor, los no nombrados
+se conservan. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` o `none`) decide
+para un componente. Estos comandos y `list_config_instances` responden con `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (cuántos están activos) y `errors` (`path` y
+`error`); `show_component_tree` con `instance` en lugar de la macro da el árbol entero.
+`delete_config_instance` elimina la configuración. Cada uno es un paso.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
@@ -1999,7 +2020,7 @@ tenga que deducirlos de las páginas:
       "key": "12:0-34:1",
       "from": { "page": 0, "symbol": 12, "pin": 0, "device": "-K1", "designation": "-K1:A1" },
       "to": { "page": 0, "symbol": 34, "pin": 1, "device": "-X1", "designation": "-X1:3" },
-      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0,
+      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0, "description": "",
       "cable": "", "core": "", "harness": "", "joint": "", "route_traced": true,
       "wires": [{ "page": 0, "id": 56 }] }],
     "nets": [{

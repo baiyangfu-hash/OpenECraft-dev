@@ -363,7 +363,9 @@ Querverweise nach links, ordnen die Kontakte senkrecht nebeneinander an, unterst
 Querverweise der öffnenden Kontakte, verkleinern die Texte, blenden die erste oder zweite
 Bezeichnung aus und lassen nicht platzierte Kontakte weg. *Eigener Querverweis* schreibt den
 Platz des Symbols selbst über den Kontaktspiegel; die Nummern und Typen der ersten beiden Artikel
-des Geräts können darüber oder darunter stehen, und der Kontaktspiegel macht ihnen Platz. *Kontaktspiegel mit eigenen
+des Geräts können darüber oder darunter stehen, und der Kontaktspiegel macht ihnen Platz. Er lässt sich um 90, 180 oder 270 Grad drehen; seine
+Texte bleiben von unten oder von rechts lesbar. Ein Kreuz oder eine Tabelle kann eine
+Mindestbreite und Mindesthöhe haben; 0 passt sie ihren Einträgen an. *Kontaktspiegel mit eigenen
 Einstellungen* in der *Eigenschaftsplatzierung* gibt einem Gerät eine eigene Form und eigene
 Optionen, die vor denen des Projekts gelten; *Kein Kontaktspiegel* als Platz führt seine
 Kontakte stattdessen als Querverweise beim Kennzeichen auf, und jeder andere Platz zeichnet
@@ -583,6 +585,15 @@ Kabel der ausgewählten Leitungen auf, Seite für Seite. *Spalte hinzufügen* w�
 Eigenschaften; ein Strich steht, wo ein Objekt die Eigenschaft nicht hat. Der Pfeil einer Spalte
 schreibt ihren ersten Wert in alle Zeilen, die die Eigenschaft haben, als ein Rückgängig-Schritt.
 Befehle: `list_property_table`, `set_properties` mit `objects`.
+
+*Kennzeichenspalte hinzufügen* teilt das Betriebsmittelkennzeichen auf: Funktion, Ort und die
+übrigen Strukturkennzeichen, das übergeordnete Betriebsmittel, Ziffern, Kennbuchstaben, Zähler und Unterzähler
+stehen je in einer eigenen Spalte. Eine Zelle benennt das Betriebsmittel oder das Kabel um; bei einer
+Funktion wechselt nur diese zum Betriebsmittel ihres neuen Kennzeichens, wie bei *Teile des
+Kennzeichens…*. Der Pfeil gibt allen Zeilen den Teil oder keiner, wenn eine ihn nicht haben kann: Ein
+Betriebsmittel geht so nie in einem anderen auf. Ein Doppelklick auf eine Überschrift benennt die
+Spalte; Namen und Spalten werden nicht gespeichert. Befehl: `set_tag_part`; `list_property_table` nimmt
+`tag.letters` und dergleichen.
 
 *Einfügen* macht aus den kopierten Betriebsmitteln neue mit den nächsten freien Kennzeichen.
 *Einfügen und Kennzeichen behalten* (`Umschalt+V`) lässt die Kennzeichen, wie sie sind: Die

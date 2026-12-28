@@ -978,7 +978,6 @@ Format of {}: {}	Kohteen {} muotoilu: {}
 Forms documentation	Lomakkeiden dokumentaatio
 Foundation earth electrode	Perustusmaadoitus
 Frame size	Runkokoko
-Free	Vapaa
 Free air (mm)	Vapaa reititys (mm)
 Free run	Vapaa asennus
 FreeCAD panel layout (macro, .FCStd)	FreeCAD-kaappiasennus (makro, .FCStd)
@@ -2415,9 +2414,9 @@ Rule checks	Sääntötarkastukset
 Rule set verification	Sääntökokoelmien validointi
 Rule sets	Sääntöjoukot
 Rule {}: no macro {}	Sääntö {}: ei makroa {}
+Rule {}: the macro {} does not hold a whole page	Sääntö {}: makro {} ei sisällä koko sivua
 Rule {}: {}	Sääntö {}: {}
 Rule {}: {} has no variant {}	Sääntö {}: kohteella {} ei ole muunnelmaa {}
-Rule {}: {} is no page macro	Sääntö {}: {} ei ole sivumakro
 Run-up time	Kiihdytysaika
 SELV, PELV, Electrical separation or none	SELV, PELV, Sähköinen erotus tai ei mitään
 SVG image (one page)	SVG-kuva (yksi sivu)
@@ -3799,6 +3798,7 @@ yellow	keltainen
 {} was changed by another program since it was read: open it again and repeat the changes	Toinen ohjelma on muuttanut kohdetta {} lukemisen jälkeen: avaa se uudelleen ja toista muutokset
 {} was not applied: {}	Kohdetta {} ei otettu käyttöön: {}
 {} was not sent: the master library has another state of it now	{} jäi lähettämättä: pääkirjastossa on nyt sen toinen tila
+{} wires	{} johtoa
 {} wires crossed, {} assigned, {} free cores, {} unassigned	{} johdinta risteää, {} määritetty, {} vapaata johdinta, {} määrittämättä
 {} wires were drawn between the connection points that meet; the wires and wire numbers of the export were not read	{} johdinta piirrettiin toisensa kohtaavien liitäntäpisteiden välille; viennin johtimia ja johdinnumeroita ei luettu
 {} wiring marks belong to wires that no longer exist	{} johdotusmerkintää kuuluu johtoihin, joita ei enää ole

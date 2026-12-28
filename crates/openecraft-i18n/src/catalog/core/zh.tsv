@@ -751,7 +751,6 @@ Format (placeholders)	格式（占位符）
 Forms documentation	表单文档
 Foundation earth electrode	基础接地极
 Frame size	机座号
-Free	自由
 Free air (mm)	自由布线 (mm)
 Free run	自由敷设
 Freestanding on posts	立柱上的地面安装
@@ -1860,9 +1859,9 @@ Rule checks	规则检查
 Rule set verification	规则集验证
 Rule sets	规则集
 Rule {}: no macro {}	规则 {}：没有宏 {}
+Rule {}: the macro {} does not hold a whole page	规则 {}：宏 {} 不包含整页
 Rule {}: {}	规则 {}：{}
 Rule {}: {} has no variant {}	规则 {}：{} 没有变体 {}
-Rule {}: {} is no page macro	规则 {}：{} 不是页宏
 Run-up time	启动时间
 SELV, PELV, Electrical separation or none	SELV、PELV、电气隔离或无
 SVG image (one page)	SVG 图像（一页）
@@ -2826,6 +2825,7 @@ yellow	黄色
 {} unused device data records removed	已删除 {} 条未使用的设备数据记录
 {} was changed by another program since it was read: open it again and repeat the changes	{} 在读取后已被其他程序更改：请重新打开并重复更改
 {} was not sent: the master library has another state of it now	未发送 {}：主库中现在是它的另一个状态
+{} wires	{} 条导线
 {} wiring marks belong to wires that no longer exist	{} 个接线标记属于已不存在的导线
 {} without device tag on page {}	页 {1} 上没有设备标识符的 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} 无法经过其控制点 {} 布线：没有与一切保持半个厚度间距并以 {} mm 半径弯曲的路径。将不经过其控制点布线；请移动控制点。

@@ -1177,6 +1177,10 @@ L'import `plc_list` du plugin `plc` (F10.7, `import_into` avec `merger` `plc_lis
 
 Les exports des points d'automate (`plc_table`, `plc_variables`, `plc_tia`, `plc_rockwell`, `plc_step7`, `plc_twincat`, `plc_mitsubishi`, `plc_schneider`, `plc_plcnext`) prennent aussi une `station` : la liste contient alors les points de cette station et des stations décentralisées qu'elle commande. Un point a le même nom dans chaque liste. `plc_list` compte les points d'une `station` de la même façon.
 
+Le rapport `plc_address_space` (F10.5) liste l'espace d'adressage de chaque automate avec ses stations décentralisées, entrées et sorties séparément : la zone de chaque carte avec les bits que ses points occupent, et les zones libres avant et entre les cartes. Les stations aux adresses Rockwell n'en ont pas. Avec la propriété de projet `project.plc_reuse_addresses`, un nouveau point prend la première adresse libre de sa carte et une nouvelle carte dont l'article ou la description donne la taille prend le premier intervalle où elle tient ; sans elle, les deux viennent après le dernier.
+
+Avec la propriété de projet `project.plc_manual_addresses`, les points sont placés, et collés sur une carte existante, sans adresse. Ils reçoivent la leur quand la carte est réadressée ou avec `address_station`.
+
 Les plages d'adresses (`areas` d'un module dans `get_plc_hardware`, sous la forme `I0:16` : entrées ou sorties, octet de début, taille en bits) sont dérivées des octets de début et de la description d'une carte. `set_plc_card` prend `areas` pour les enregistrer, ce qui fixe aussi les octets de début ; un nouvel octet de début déplace avec lui les plages enregistrées, et un texte vide revient aux plages dérivées. `plc_hardware` signale deux cartes d'un même espace d'adressage dont les plages partagent un bit. `terminal_strips_and_plc` signale une adresse symbolique utilisée par plus d'un point d'un espace d'adressage, sans tenir compte de la casse.
 
 Un variateur, un îlot de distributeurs ou un convertisseur sur un bus qui n'est pas une station a ses propres ports de bus (`bus_ports` dans `get_plc_hardware` : appareil, port, type, système de bus, adresse). `set_bus_port` en crée ou en modifie un, `remove_bus_port` le supprime avec ses liaisons. `connect_ports` et `disconnect_port` prennent un port sous la forme `station:port` ou `device:port` ; un port sans système de bus rejoint celui de sa liaison. `plc_hardware` contrôle ces appareils comme des stations : une adresse utilisée deux fois, un appareil non relié, un port d'un autre type de bus. Les fichiers AutomationML ne contiennent que des stations.
@@ -1398,9 +1402,8 @@ registre commun dans chaque interface.
 
 `macro` peut aussi être une bibliothèque de macros (l'export JSON de l'éditeur) : `name`
 choisit la macro, qui peut être omise quand la bibliothèque n'en contient qu'une, et
-`variant` l'une de ses variantes (par défaut la première). Une macro de fenêtre est
-collée en `x` / `y` et enregistrée comme boîte de macro (`macro_box` de la réponse),
-comme lors de son placement dans l'éditeur ; une macro de page est insérée comme nouvelle
+`variant` l'une de ses variantes (par défaut la première). Elle est collée en `x` / `y` et enregistrée comme boîte de macro (`macro_box` de la réponse),
+comme lors de son placement dans l'éditeur ; une macro d'une page entière est insérée comme nouvelle
 page après `page` (`page` de la réponse). `make_macro` renvoie la macro d'éléments d'une
 page (`ids`) ou de la page entière avec les définitions de symboles, appareils, câbles et
 articles qu'elle utilise, sans modifier le projet.
@@ -1437,6 +1440,23 @@ saisies à la main que la macro a remplacées, avec `id` ou `device`, `property`
 bornes, broches de connecteur et points d'API qui gardent leur numéro ou adresse là où la macro
 en a maintenant un autre).
 `set_symbol_inputs` refuse une entrée donnée par une macro.
+
+`define_macro` prend aussi `components`, les macros qu'une macro contient, dans un tableau
+`items` avec `key`, `macro`, `count`, `enable`, `values` et `structure` ; `macro` doit alors
+être la bibliothèque avec leurs macros, sauf si le projet les garde. `show_component_tree`
+les résout pour les `values` données et renvoie `components`, une liste depuis le haut avec
+`path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` ou `error`), `error` et
+`pin`. Elle ne change rien.
+
+`create_config_instance` (`name`, `macro` : le nom d'une macro, `library` : la bibliothèque de
+macros qui la contient avec celles qu'elle contient, facultative quand le projet les garde,
+`values`, `structure`, `section`) crée une configuration. `set_config_values` (`instance` : nom ou
+identifiant, `values`, `structure`, `section`) la modifie ; null retire une valeur, celles qui ne
+sont pas nommées restent. `pin_component` (`instance`, `path`, `pin` : `on`, `off`, `detached` ou
+`none`) décide pour un composant. Ces commandes et `list_config_instances` répondent avec `id`,
+`name`, `macro`, `values`, `structure`, `section`, `pins`, `components` (combien sont actifs) et
+`errors` (`path` et `error`) ; `show_component_tree` avec `instance` à la place de la macro donne
+l'arbre entier. `delete_config_instance` supprime la configuration. Chacune est une étape.
 
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été
@@ -1999,7 +2019,7 @@ n'ait pas à les déduire des pages :
       "key": "12:0-34:1",
       "from": { "page": 0, "symbol": 12, "pin": 0, "device": "-K1", "designation": "-K1:A1" },
       "to": { "page": 0, "symbol": 34, "pin": 1, "device": "-X1", "designation": "-X1:3" },
-      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0,
+      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "", "part": "", "length": 0.0, "description": "",
       "cable": "", "core": "", "harness": "", "joint": "", "route_traced": true,
       "wires": [{ "page": 0, "id": 56 }] }],
     "nets": [{

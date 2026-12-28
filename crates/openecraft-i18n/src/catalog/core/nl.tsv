@@ -792,7 +792,6 @@ Format (placeholders)	Indeling (tijdelijke aanduidingen)
 Forms documentation	Documentatie formulieren
 Foundation earth electrode	Funderingsaarde
 Frame size	Bouwgrootte
-Free	Vrij
 Free air (mm)	Vrij in de lucht (mm)
 Free run	Vrije installatie
 FreeCAD panel layout (macro, .FCStd)	FreeCAD-kastlay-out (macro, .FCStd)
@@ -1966,9 +1965,9 @@ Rule checks	Regelcontroles
 Rule set verification	Verificatie volgens regelsets
 Rule sets	Regelsets
 Rule {}: no macro {}	Regel {}: geen macro {}
+Rule {}: the macro {} does not hold a whole page	Regel {}: macro {} bevat geen hele pagina
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} heeft geen variant {}
-Rule {}: {} is no page macro	Regel {}: {} is geen paginamacro
 Run-up time	Aanlooptijd
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrische scheiding of geen
 SVG image (one page)	SVG-afbeelding (één pagina)
@@ -2991,6 +2990,7 @@ yellow	geel
 {} was changed by another program since it was read: open it again and repeat the changes	{} is sinds het lezen door een ander programma gewijzigd: open het opnieuw en herhaal de wijzigingen
 {} was not applied: {}	{} is niet toegepast: {}
 {} was not sent: the master library has another state of it now	{} is niet verzonden: de hoofdbibliotheek heeft er nu een andere toestand van
+{} wires	{} draden
 {} wiring marks belong to wires that no longer exist	{} bedradingsmarkeringen horen bij draden die niet meer bestaan
 {} without device tag on page {}	{} zonder apparaataanduiding op pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} kan niet via zijn steunpunt {} worden gerouteerd: geen weg die de halve dikte vrij houdt van alles en buigt met zijn radius van {} mm. Het wordt gelegd zonder zijn steunpunten; verplaats het steunpunt.

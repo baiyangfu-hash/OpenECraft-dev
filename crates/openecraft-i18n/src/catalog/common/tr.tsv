@@ -4,6 +4,7 @@
 (no structure)	(yapı yok)
 (none)	(yok)
 (optional)	(isteğe bağlı)
+(several)	(çeşitli)
 --json needs a JSON object	--json bir JSON nesnesi gerektirir
 3D	3D
 3D model	3D model
@@ -194,7 +195,7 @@ Deny	Reddet
 Depth	Derinlik
 Descending	Azalan
 Description	Açıklama
-Description (page macros: default the page description)	Açıklama (sayfa makroları: varsayılan sayfa açıklaması)
+Description (for a whole page: default the page description)	Açıklama (sayfanın tamamı için: varsayılan sayfa açıklaması)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Oluşturulan sayfaların açıklaması; {report}, {group}, {from}, {to}, {page}, {pages} ve süslü parantez içindeki sütun adları değiştirilir; boş: grupla birlikte raporun başlığı
 Designation	Tanım
 Device	Cihaz
@@ -290,6 +291,7 @@ Fluid power	Akışkan gücü
 Format	Format
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Bloğun geçerli olup olmadığını söyleyen proje formatı, örn. project.name = \"Line 1\"; geçerli olmayan bloğun sayfası yoktur; boş: geçerlidir
 Frame	Çerçeve
+Free	Serbest
 Frequency	Frekans
 Frequency converter	Frekans konvertörü
 From	Başlangıç
@@ -367,7 +369,7 @@ Invalid item number: {}	Geçersiz öğe numarası: {}
 Invalid segment name: {}	Geçersiz segment adı: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Bu adların sahipleriyle bağlantılı değildir, onlar tarafından onaylanmamış ve desteklenmemiştir.
 Italic	İtalik
-Item ids (default: the whole page as a page macro)	Öğe kimlikleri (varsayılan: sayfa makrosu olarak sayfanın tamamı)
+Item ids (default: the whole page)	Öğe kimlikleri (varsayılan: sayfanın tamamı)
 Items	Öğeler
 Its MPP tracker (input), from 1	MPP izleyicisi (giriş), 1'den itibaren
 Job	İş emri
@@ -641,6 +643,7 @@ Page templates	Sayfa şablonları
 Page to put it under	Altına konulacak sayfa
 Page type	Sayfa tipi
 Page {}	Sayfa {}
+Page {} is generated and cannot be edited	Sayfa {} otomatik oluşturulur ve düzenlenemez
 Page {} of {}	Sayfa {} / {}
 Page {}: {}	Sayfa {}: {}
 Pages	Sayfalar
@@ -1079,8 +1082,8 @@ Wires	Teller
 Wiring	Kablolama
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Orada karanlıkta tehlikeli olan bir iş yapılır: alan acil durum işletiminde aydınlık şiddetinin onda birini, en az 15 lx'i korur
 Working plane	Çalışma düzlemi
-X position in mm (window macros)	mm cinsinden X konumu (pencere makroları)
-Y position in mm, downwards (window macros)	mm cinsinden Y konumu, aşağı doğru (pencere makroları)
+X position in mm (not for a whole page)	mm cinsinden X konumu (sayfanın tamamı için değil)
+Y position in mm, downwards (not for a whole page)	mm cinsinden Y konumu, aşağı doğru (sayfanın tamamı için değil)
 Yes	Evet
 Yes / no	Evet / hayır
 Zs max (Ω)	Zs maks. (Ω)
@@ -1135,9 +1138,7 @@ yes	evet
 {} on page {}	{}, {} sayfasında
 {} parts	{} parça
 {} projects	{} proje
-{} symbols	{} sembol
 {} users	{} kullanıcı
-{} wires	{} tel
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, {} yönündeki telle birlikte
 {}: {}	{}: {}

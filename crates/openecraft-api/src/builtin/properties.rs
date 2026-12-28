@@ -10,6 +10,7 @@ use openecraft_core::format_lang::Value as FormatValue;
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
 use openecraft_core::model::{ArrangedKind, Project};
 use openecraft_core::parts::FnKind;
+use openecraft_core::tag_form;
 use openecraft_core::properties::{self, DataType, FormatDef, Group, Object, ObjectClass, Origin, OverrideLevel, PropDef, PropId, PropValue, Protection, Replacement, ReplacementTable};
 use openecraft_core::schema::path::{self, Comparison, Path};
 use openecraft_core::schema::{self, Schema};
@@ -196,7 +197,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Lists chosen properties of several objects as a table, a row per object; null where an object has no such property"),
         params: &[
             param("objects", Kind::Str, tr_const!("The objects, comma-separated: device:<tag>, function:<symbol id>, cable:<tag>, page:<name>")),
-            param("keys", Kind::Str, tr_const!("Property keys separated by commas")),
+            param("keys", Kind::Str, tr_const!("Property keys separated by commas; tag.letters, tag.counter, tag.location, ... show the parts of the tag set_tag_part takes")),
         ],
         run: |c, a| list_property_table(c.project(), a),
     },
@@ -644,12 +645,12 @@ fn origin_key(o: Origin) -> &'static str {
 fn list_property_table(prj: &Project, a: &Args) -> Result<Value, String> {
     let words = |name| a.req(name).split(',').map(str::trim).filter(|w| !w.is_empty()).collect::<Vec<_>>();
     let keys: Vec<String> = words("keys").into_iter().map(String::from).collect();
-    if let Some(k) = keys.iter().find(|k| properties::valid_key(prj, k).is_none()) {
+    if let Some(k) = keys.iter().find(|k| tag_form::Part::of_column(k).is_none() && properties::valid_key(prj, k).is_none()) {
         return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown property: {}", k)));
     }
     let names = words("objects");
     let objects = names.iter().map(|o| Object::parse(prj, o)).collect::<Result<Vec<_>, _>>()?;
-    let rows = names.iter().zip(properties::table(prj, &objects, &keys)).map(|(name, cells)| {
+    let rows = names.iter().zip(tag_form::table(prj, &objects, &keys)).map(|(name, cells)| {
         let values: Map<String, Value> = keys.iter().zip(cells).map(|(k, c)| (k.clone(), c.map_or(Value::Null, |c| c.value.into()))).collect();
         json!({ "object": name, "values": values })
     });
