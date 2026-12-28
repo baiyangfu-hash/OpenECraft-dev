@@ -1308,3 +1308,39 @@ fn an_open_terminal_parts_a_net_with_a_conductor_through_a_transformer() {
         assert_eq!(all.iter().map(|c| c.feedthroughs.as_slice()).collect::<Vec<_>>(), [&[][..], &["-T1".to_string()][..]]);
     }
 }
+
+/// An opened terminal before a splice parts what is drawn there only: the wires of the splice stay on one potential,
+/// whether its conductors end at it or one runs through it uncut.
+#[test]
+fn an_opened_terminal_parts_a_net_with_a_splice() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (q, x) = (k.sym("cb1", 100.0, 60.0, "-Q1", ""), k.sym("term", 100.0, 100.0, "-X1", "1"));
+    let (splice, k1, k2) = (k.sym("splice", 100.0, 140.0, "-X7", ""), k.sym("coil", 100.0, 180.0, "-K1", ""), k.sym("coil", 180.0, 180.0, "-K2", ""));
+    k.wire_at((q, 1), (x, 0));
+    k.wire_at((x, 1), (splice, 0));
+    k.wire_at((splice, 1), (k1, 0));
+    k.wire_at((splice, 2), (k2, 0));
+    let mut prj = k.prj;
+    let mut queries = NetQueries::default();
+    for (opened, through) in [(false, false), (true, false), (true, true), (false, true)] {
+        for s in &mut prj.pages[0].symbols {
+            s.opened = opened && s.id == x;
+            if s.id == splice {
+                s.values.insert("function.continuous_points".into(), if through { "1:2" } else { "" }.into());
+            }
+        }
+        assert_same(&prj, &mut queries, "opened or closed, cut or not");
+        let nl = Netlist::build(&prj, true);
+        let drawn = as_drawn(&prj, &nl);
+        let joined = |nl: &Netlist, a: (u64, usize), b: (u64, usize)| nl.pin_net[&a] == nl.pin_net[&b];
+        for coil in [k1, k2] {
+            assert!(joined(&nl, (q, 1), (coil, 0)), "the calculations reckon with it closed");
+            assert_eq!(joined(&drawn, (q, 1), (coil, 0)), !opened);
+            assert!(joined(&drawn, (x, 1), (coil, 0)), "the splice joins its wires");
+        }
+        // The same connections whether the terminal is open or not; the uncut conductor is one of them.
+        let all = legacy(&prj).2;
+        assert_eq!(all.len(), if through { 3 } else { 4 });
+        assert_eq!(all.iter().filter(|c| c.feedthroughs == ["-X7"]).count(), usize::from(through));
+    }
+}
