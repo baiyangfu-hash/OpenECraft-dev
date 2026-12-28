@@ -1081,6 +1081,9 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
 indica en `not_fitting` aquellas para las que no sirve ninguno.
+`run_on_cables` (`step`, `cables`, `dry_run`) realiza uno de ellos en varios cables en un paso de deshacer: `reassign`,
+`reassign_all`, `collect`, `spare_terminals` o `free_terminals`; `cables` responde por cada uno y `skipped` indica los
+omitidos con el motivo (`reason`).
 `insert_cable_part` (`page`, `points`, `part`, `cable`) crea un cable nuevo de un artículo con su línea de definición:
 `cores` lista las conexiones con su conductor, `not_fitting` las que no tienen, `free` los conductores restantes.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) pone un conductor libre, el primero o el indicado, en la

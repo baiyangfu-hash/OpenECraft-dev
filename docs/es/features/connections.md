@@ -219,6 +219,10 @@ una recibe un conductor libre que sirva según las reglas anteriores; las conexi
 conductores. Una conexión para la que no sirve ningún conductor libre sigue siendo un hilo suelto y se indica. Es
 un solo paso de deshacer, y *Sin conexión* en el conductor quita una de ellas.
 
+**Todos los cables mostrados** encima de la lista realiza uno de estos pasos en cada cable de la lista, tal como la
+muestran el filtro y la vista: reasignar conductores, recopilar conexiones o conectar los conductores libres a bornes.
+Es un solo paso de deshacer. Un cable en el que no se puede hacer se omite y se indica con el motivo.
+
 **Conectar los conductores libres a bornes de reserva** en el mismo menú sirve para un cable entre dos regletas
 de bornes del que no todos los conductores están dibujados. Cada conductor libre recibe un nuevo borne de reserva
 al final de ambas regletas, numerado a partir del número más alto, y queda conectado entre ellos; un conductor de
