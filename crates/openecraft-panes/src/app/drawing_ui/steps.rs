@@ -347,7 +347,7 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             Ok(Done::Nothing)
         }
         Step::WireEnd(change) => {
-            let (name, args) = change.command();
+            let (name, args) = change.as_command();
             run_named(session, plugins, name, args)?;
             Ok(Done::Nothing)
         }
