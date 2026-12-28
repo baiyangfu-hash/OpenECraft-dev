@@ -148,6 +148,9 @@ fn a_closed_window_that_waits_for_its_folder_holds_up_no_other_project() {
     app.open_project_window(read(&other), Some(other.display().to_string()));
     let n = *app.projects.ids().last().unwrap();
     app.activate(n);
+    // Saved with every change, as after a Save in the window.
+    app.session.attach_store();
+    assert!(app.session.saves_per_operation());
     app.session.set_runner(Some(threads()));
     let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, other.parent().unwrap()).unwrap();
     app.session.prj.test_edit().pages[0].name = "Other".into();
@@ -155,7 +158,9 @@ fn a_closed_window_that_waits_for_its_folder_holds_up_no_other_project() {
     app.activate(MAIN);
     app.shell.windows.remove(Pane::Project(n));
     app.close_orphans(&ctx);
-    assert!(app.is_waiting() && !app.is_leaving() && app.projects.ids().contains(&n));
+    assert!(app.projects.ids().contains(&n), "not closed yet");
+    assert!(app.is_waiting(), "its window did not come back either");
+    assert!(!app.is_leaving());
     // Its folds are due as ever.
     app.session.set_clock(|| 1);
     app.session.prj.test_edit().pages[0].name = "Own".into();
