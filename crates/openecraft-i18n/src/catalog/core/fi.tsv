@@ -2047,8 +2047,8 @@ Pin connection diagram	Pistoliittimen liitäntäkaavio
 Pin side	Nastapuoli
 Pin side (male)	Nastapuoli (uros)
 Pin terminal	Tappikaapelikenkä
-Pins	Nastat
 Pin {} of plug {} has only the other side	Pistoliittimen {1} nastalla {0} on vain toinen puoli
+Pins	Nastat
 Pipe	Putkisto
 Pipe connection (in / out)	Putkiliitäntä (tulo / lähtö)
 Pipe runs go on the walls, the ceiling or the floor inside the room	Putkireitit kulkevat tilan sisällä seinillä, katossa tai lattiassa
