@@ -1039,3 +1039,32 @@ fn an_accessory_on_the_rail_and_in_the_parts_list_counts_once() {
     prj.devices.get_mut("-X1").unwrap().parts.push(PartRef { number: "GEN.TB-END".into(), ..Default::default() });
     assert_eq!(count(&prj), before);
 }
+
+/// Roadmap F08.13: a rule kept by its name in the library numbers strips and plugs; what is given beside it goes before it.
+#[test]
+fn a_numbering_scheme_of_the_library_gives_the_rule() {
+    use crate::builtin::step_testing::step;
+    let mut s = demo_session();
+    let made = run(&mut s, "set_member_numbering", json!({ "name": "Tens", "start": 10, "step": 10, "letters": "keep" })).unwrap();
+    assert_eq!((&made["schemes"][0]["name"], &made["schemes"][0]["step"], &made["schemes"][0]["standard"]), (&json!("Tens"), &json!(10), &json!("general")));
+    // What is not given stays as it was.
+    let changed = run(&mut s, "set_member_numbering", json!({ "name": "Tens", "letters": "skip" })).unwrap();
+    assert_eq!((&changed["schemes"][0]["step"], &changed["schemes"][0]["letters"]), (&json!(10), &json!("skip")));
+    let out = run(&mut s, "number_terminals", json!({ "strip": "-X1", "scheme": "Tens" })).unwrap();
+    assert_eq!(labels(&out), ["10", "20", "30", "PE"]);
+    let out = run(&mut s, "number_terminals", json!({ "strip": "-X1", "scheme": "Tens", "step": 1 })).unwrap();
+    assert_eq!(labels(&out), ["10", "11", "12", "PE"]);
+    for (name, args, why) in [
+        ("number_terminals", json!({ "strip": "-X1", "scheme": "Gone" }), "no such scheme"),
+        ("set_member_numbering", json!({ "name": " " }), "no name"),
+        ("set_member_numbering", json!({ "name": "Bad", "prefix": "a?" }), "a sign no designation has"),
+        ("set_member_numbering", json!({ "name": "Gone", "remove": true }), "no such scheme"),
+    ] {
+        assert!(run(&mut s, name, args).is_err(), "{why}");
+    }
+    // Each is one typed step that undo takes back.
+    let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    let prj = step(&p, &prj, "set_member_numbering", json!({ "name": "Tens", "sort": true }), true, &[]);
+    let prj = step(&p, &prj, "set_member_numbering", json!({ "name": "Tens", "remove": true }), true, &[]);
+    assert!(prj.member_numberings.is_empty());
+}

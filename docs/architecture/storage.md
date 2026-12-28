@@ -325,6 +325,11 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   `address_scheme`, keyed by their names, taken out of the index (`address_schemes`). No earlier version knew them: the
   first save or commit of an older folder only raises its layout. Older builds refuse a folder of layout 33 by its
   layout and an archive of it by the archive version 24. A station names its scheme (`address_scheme`).
+- Sixteenth slice (folder layout 34): the numbering schemes of terminals and pins (`Project::member_numberings`, roadmap
+  F08.13) are the kind `member_numbering`, keyed by their names, taken out of the index (`member_numberings`). No earlier
+  version knew them: the first save or commit of an older folder only raises its layout. Older builds refuse a folder of
+  layout 34 by its layout and an archive of it by the archive version 25. Nothing in the project names a scheme: a
+  numbering takes its rule when it is made.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own

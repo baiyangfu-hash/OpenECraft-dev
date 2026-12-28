@@ -191,7 +191,7 @@ impl Project {
     /// import scheme, an export profile and a numbering scheme of the revision index by its name; a
     /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme, a
     /// macro with parameters, a labelling scheme of the panel pages and a PLC address scheme by their names.
-    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 32] {
+    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 33] {
         fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
             list.iter().map(key).filter(|k| !k.is_empty()).collect()
         }
@@ -229,6 +229,7 @@ impl Project {
             ("component_class", names(&self.component_classes, |m| &m.name)),
             ("panel_label_scheme", names(&self.panel_label_schemes, |s| &s.name)),
             ("address_scheme", names(&self.address_schemes, |s| &s.name)),
+            ("member_numbering", names(&self.member_numberings, |s| &s.name)),
         ]
     }
 

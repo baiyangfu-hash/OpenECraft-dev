@@ -95,6 +95,8 @@ pub enum Step {
     Sort { strip: String, by: SortBy },
     /// The terminals numbered by a rule: the parameters of the command `number_terminals`.
     Number { strip: String, args: Value },
+    /// A numbering scheme saved or removed: the parameters of the command `set_member_numbering`.
+    NumberingScheme(Value),
     /// The lines drawn between neighbouring terminals made jumpers of this kind.
     DrawnJumpers { strip: String, kind: JumperKind },
     /// The terminals numbered 1 … n.
@@ -380,6 +382,10 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             terminals(plugins)?;
             let out = run_named(session, plugins, "number_terminals", args)?;
             Ok(Some(tr_fmt!("{}: {} terminals renumbered", strip, out["numbered"].as_array().map_or(0, Vec::len))))
+        }
+        Step::NumberingScheme(args) => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_member_numbering", args).map(|_| None)
         }
         Step::DrawnJumpers { strip, kind } => {
             terminals(plugins)?;

@@ -77,7 +77,7 @@ carril de montaje ya están unidos; una línea entre dos de ellos figura por eso
 de conexiones como ese puente y no se cablea, corta ni marca, y una cadena de dispositivos
 no recibe un segundo cable hacia ellos; un conductor de cable sigue siendo un conductor. Un cable entre dos bornas de una misma regleta (un puente de cable, o una línea sin puente) se cablea: figura con su longitud en la lista de control del cableado, como unión dentro de la regleta que no se tiende por los canales. Comandos:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `list_member_numberings`, `set_member_numbering`, `renumber_strip`, `renumber_jumpers`.
 
 **Plano de bornes: cableado, barras, colores.** Junto a todos los dispositivos de su
 potencial, el plano de bornes nombra los dispositivos cableados directamente a cada
@@ -117,6 +117,8 @@ cada lado: un conductor en cada uno, el plano de bornas nombra los dos conductor
 lado.
 
 **Numeración según una regla** (ventana de regletas y ventana de conectores, *Numerar según una regla…*; `number_terminals`, `number_plug_pins`): valor inicial, paso, prefijo y sufijo, el orden (en el orden mostrado, página por página, nivel por nivel, por cables externos y sus hilos) y qué ocurre con las designaciones con letras: se conservan, mantienen sus letras con un número nuevo o ceden su lugar al número. Un número por bloque convierte los niveles `3`, `4+`, `5-` en `1`, `1+`, `1-`. Los bornes N y PE pueden conservarse, con o sin un número omitido para ellos. Se pueden numerar solo las filas marcadas, o solo las designaciones con un `?` en lugar de un número; los números de todas las demás se omiten. La ventana muestra cada cambio antes de hacerlo. Los puentes y los bloques se quedan en sus bornes, todo conserva su lugar salvo que se elija ordenar, y los pines de un conector complementario acoplado los siguen, de modo que siguen encajando.
+
+Una regla que se volverá a usar se guarda como **esquema de numeración**, un elemento de biblioteca con nombre: *Guardar esquema* en la tarjeta, *Esquema* toma uno (`set_member_numbering`, `list_member_numberings`; `number_terminals` y `number_plug_pins` con `scheme`, los demás parámetros indicados cambian su regla). Sirve para regletas y conectores, una norma del proyecto puede aportarlo, y guardar o quitar un esquema no vuelve a numerar nada.
 
 **Mover y ordenar** (ventana de regletas y ventana de conectores): las flechas de una fila marcada mueven todas las filas marcadas un lugar, con los huecos entre ellas; *Filas marcadas al principio* y *Filas marcadas al final* las juntan (`move_terminals`, `move_plug_pins`). *Ordenar* ordena una vez la regleta o el conector por designación, por número, alfanuméricamente, página por página, por los cables externos y sus hilos o por puentes, de modo que los bornes de un puente quedan uno junto a otro (`sort_strip`, `sort_plug_pins`). Los niveles de un bloque permanecen juntos, un movimiento es un solo paso de deshacer y no se renumera nada.
 

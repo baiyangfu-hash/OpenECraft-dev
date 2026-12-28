@@ -79,7 +79,7 @@ d'entre elles figure donc dans la liste des connexions comme ce pont et n'est ni
 ni coupée, ni repérée, et une chaîne d'appareils ne reçoit pas de second fil vers elles ;
 un conducteur de câble reste un conducteur. Un fil entre deux bornes d'un même bornier (un pont filaire, ou une ligne sans pont) est câblé : il figure avec sa longueur dans la liste de contrôle du câblage, comme liaison interne au bornier qui ne passe pas par les goulottes. Commandes :
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `list_member_numberings`, `set_member_numbering`, `renumber_strip`, `renumber_jumpers`.
 
 **Plan de bornes : câblage, barres, couleurs.** À côté de tous les appareils de son
 potentiel, le plan de bornes nomme les appareils câblés directement à chaque côté avec
@@ -118,6 +118,8 @@ points de raccordement* a deux points de serrage de chaque côté : un conducteu
 le plan de bornes nomme les deux conducteurs d'un côté.
 
 **Numérotation selon une règle** (fenêtre des borniers et fenêtre des connecteurs, *Numéroter selon une règle…* ; `number_terminals`, `number_plug_pins`) : valeur de départ, pas, préfixe et suffixe, l'ordre (dans l'ordre affiché, page par page, étage par étage, par câbles externes et leurs conducteurs) et ce que deviennent les désignations avec lettres : elles restent, gardent leurs lettres avec un nouveau numéro ou cèdent la place au numéro. Un numéro par bloc change les étages `3`, `4+`, `5-` en `1`, `1+`, `1-`. Les bornes N et PE peuvent rester, avec ou sans numéro omis pour elles. On peut ne numéroter que les lignes marquées, ou que les désignations avec un `?` à la place d'un numéro ; les numéros de toutes les autres sont omis. La fenêtre montre chaque changement avant qu'il soit fait. Les ponts et les blocs restent sur leurs bornes, tout garde sa place sauf si le tri est choisi, et les broches d'un contre-connecteur couplé suivent, de sorte qu'elles s'enfichent toujours.
+
+Une règle qui resservira se garde comme **schéma de numérotation**, un élément de bibliothèque avec un nom : *Enregistrer le schéma* dans la carte, *Schéma* en reprend un (`set_member_numbering`, `list_member_numberings` ; `number_terminals` et `number_plug_pins` avec `scheme`, les autres paramètres donnés modifient sa règle). Il sert aux borniers comme aux connecteurs, une norme du projet peut l'apporter, et enregistrer ou retirer un schéma ne renumérote rien.
 
 **Déplacer et trier** (fenêtre des borniers et fenêtre des connecteurs) : les flèches d'une ligne marquée déplacent toutes les lignes marquées d'une place, avec les intervalles entre elles ; *Lignes marquées au début* et *Lignes marquées à la fin* les réunissent (`move_terminals`, `move_plug_pins`). *Trier* ordonne une fois le bornier ou le connecteur par désignation, par numéro, alphanumériquement, page par page, par les câbles externes et leurs conducteurs ou par ponts, de sorte que les bornes d'un pont se trouvent côte à côte (`sort_strip`, `sort_plug_pins`). Les étages d'un bloc restent ensemble, un déplacement est une seule étape d'annulation et rien n'est renuméroté.
 
