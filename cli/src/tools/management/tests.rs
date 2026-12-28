@@ -1072,6 +1072,18 @@ fn an_agent_saves_no_file_a_person_changed_since_it_was_opened() {
     run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
     std::fs::write(&now, &unsigned).unwrap();
     refused(&mut s, &unsigned);
+    // Nor is what a person accepted meanwhile, or was to decide.
+    use openecraft_core::model::checks::{Accepted, Suggestion};
+    let mut decided = |change: &dyn Fn(&mut Project)| {
+        run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
+        let (mut theirs, _, _) = crate::session::read_project(&now).unwrap();
+        change(&mut theirs);
+        std::fs::write(&now, theirs.to_json()).unwrap();
+        refused(&mut s, theirs.to_json().as_bytes());
+    };
+    decided(&|p| p.check_settings.accepted.push(Accepted { id: "wires.1a:2:3".into(), user: "Kim".into(), ..Default::default() }));
+    decided(&|p| p.check_settings.accepted[0].note = "Seen on site".into());
+    decided(&|p| p.check_settings.suggestions.push(Suggestion { id: 7, command: "set_check".into(), by: "MCP".into(), ..Default::default() }));
     // A change of the content alone is written over, and kept.
     run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
     let (mut theirs, _, _) = crate::session::read_project(&now).unwrap();

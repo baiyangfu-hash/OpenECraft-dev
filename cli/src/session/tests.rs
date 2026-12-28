@@ -718,6 +718,7 @@ fn a_change_made_again_is_judged_by_what_the_files_say_now() {
     assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{e}");
     let now = stored();
     assert_eq!((now.check_settings.agents, now.check_settings.agent_changes.len()), (AgentPolicy::None, 0));
+    assert!(e.contains("Another program changed files"), "{e}");
     // A person releases the page an agent changes; a change of another page goes.
     for (page, goes) in [(1, false), (2, true)] {
         let mut s = open();
@@ -740,6 +741,24 @@ fn a_change_made_again_is_judged_by_what_the_files_say_now() {
             p.pages[1].locked = false;
             p.pages[2].function.clear();
         });
+    }
+}
+
+/// The files of a stopped save are finished later: whoever repeats the command would make its change twice.
+#[test]
+fn an_error_after_a_recorded_save_says_that_the_changes_are_kept() {
+    for recorded in [true, false] {
+        let dir = temp_dir(&format!("session-recorded-{recorded}"));
+        let file = demo_folder(&dir);
+        let mut s = session();
+        s.open(file.to_str().unwrap()).unwrap();
+        s.edit("rename", |prj| prj.info.name = "Mine".into()).unwrap();
+        s.recorded = recorded;
+        let index = dir.join("plant/project.json");
+        std::fs::remove_file(&index).unwrap();
+        std::fs::create_dir(&index).unwrap();
+        let e = s.write_back().unwrap_err();
+        assert_eq!(e.contains("do not make them again"), recorded, "{e}");
     }
 }
 

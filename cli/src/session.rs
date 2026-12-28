@@ -63,6 +63,8 @@ pub struct Session {
     /// nothing is merged and [`Session::take_outdated`] says so. Ends with its first write.
     pub runs_again: bool,
     outdated: bool,
+    /// The last write of the folder stopped with its journal written: the next one, or the next open, finishes it.
+    recorded: bool,
     /// A working copy of a project folder or split project: what the computer's record
     /// keys it by, and whether its client number was registered when it was read and is
     /// not in the files yet ([`openecraft_core::working_copy`]).
@@ -254,6 +256,7 @@ impl Session {
             overwrite_changed: false,
             runs_again: false,
             outdated: false,
+            recorded: false,
             older: None,
             raise: Some(Upgrade::Ask),
             changed: Vec::new(),
@@ -942,7 +945,10 @@ impl Session {
         let (before, _) = openecraft_core::archive::read_project(theirs)?;
         let mut after = prj.clone();
         let judged = openecraft_core::signoff::settle_file(&before, &mut after, &self.program_name(), "");
-        if judged.is_ok() && after == *prj {
+        // What a person accepted, or was to decide, would be gone without a step that says so.
+        let (theirs, ours) = (&before.check_settings, &prj.check_settings);
+        let kept = theirs.accepted.iter().all(|a| ours.accepted.contains(a)) && theirs.suggestions.iter().all(|s| ours.suggestions.contains(s));
+        if judged.is_ok() && kept && after == *prj {
             return Ok(());
         }
         let text = tr_fmt!("{} was changed by another program, also in sign-offs or check settings, and an AI agent does not write over these: save the project as another file or open it again", path.display());
@@ -1253,7 +1259,9 @@ impl Session {
         let mut store = if self.runs_again { store.as_read() } else { store };
         let stale = !checked && store.pages_stale(&base)?;
         let changes = store.changes(Some(&base), prj, stale)?;
-        let written = store.commit_with(&changes, Some(&mut self.writer));
+        let written = store.commit_folded(&changes, None, &openecraft_core::store::fold::Retry::default(), Some(&mut self.writer));
+        self.recorded = written.as_ref().is_err_and(|stopped| stopped.journaled);
+        let written = written.map_err(|stopped| stopped.error);
         self.may_run_again(&written);
         written?;
         self.saved = self.project.clone();
@@ -1341,7 +1349,10 @@ impl Session {
         }
         if made {
             // Judged again by what the project says now: a person may have protected something or changed what a program may do.
-            self.edit_typed(&command, |_| Ok((next, ())))?;
+            self.edit_typed(&command, |_| Ok((next, ()))).map_err(|why| {
+                let text = tr_fmt!("{}. Another program changed files of the project meanwhile, and the change made here was not saved", why);
+                openecraft_api::coded(openecraft_api::kind_of(&why), text)
+            })?;
         }
         if !left_out.is_empty() {
             return Err(openecraft_api::coded(openecraft_api::ErrorKind::ChangedElsewhere, tr_fmt!("Not saved: another program changed the same values in {} meanwhile, which has its values. The changes not saved: {}", path.display(), left_out.join("; "))));
@@ -1750,7 +1761,10 @@ impl Session {
             return self.write_branch();
         }
         match (&self.path, &self.archive) {
-            (Some(_), _) => self.save(None).map(|_| ()),
+            (Some(_), _) => {
+                let recorded = std::mem::take(&mut self.recorded);
+                self.save(None).map(|_| ()).map_err(|e| if recorded { recorded_all_the_same(&e) } else { e })
+            }
             (None, Some(a)) => Err(tr_fmt!("{} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)", a.display())),
             (None, None) => match &self.shared {
                 Some(name) => Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("{} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor", name))),
@@ -2179,6 +2193,11 @@ const FOREIGN_TRIES: usize = 30;
 /// Whether the error `e` tells that another program changed what was to be written.
 fn is_changed_elsewhere(e: &str) -> bool {
     openecraft_api::kind_of(e) == openecraft_api::ErrorKind::ChangedElsewhere
+}
+
+/// The error `e` of a command whose changes are recorded in the journal of the folder.
+fn recorded_all_the_same(e: &str) -> String {
+    tr_fmt!("{}. The changes are recorded all the same and are finished when the project is next opened or saved: do not make them again", e)
 }
 
 /// Whether the error of a save says that it wrote nothing, not even its journal: both kinds end it before.
