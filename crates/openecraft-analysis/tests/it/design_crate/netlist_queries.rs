@@ -1187,7 +1187,7 @@ fn a_device_placed_part_by_part_later_has_its_parts_read() {
 /// F06.13: the wiring order of a net set and taken off gives the connections of a full computation each time.
 #[test]
 fn a_wiring_order_reaches_the_connections_of_its_net() {
-    let mut prj = demo_project();
+    let mut prj = openecraft_core::sample::demo_project();
     let mut q = NetQueries::default();
     assert_same(&prj, &mut q, "before");
     let open = Netlist::build(&prj, false);
