@@ -3562,6 +3562,26 @@ impl Editor {
         }
     }
 
+    /// Places a connection definition point, or the next connection of the queue, on the wire at `at` (as clicked, snapped).
+    fn define_at(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize, at: (P, P), an: &Analysis, out: &mut CanvasOutput) {
+        match self.wire_point(&prj.pages[page_i], at.0, at.1) {
+            Some(q) if !self.connection_queue.is_empty() => {
+                let line = conndef::wire_at(&prj.pages[page_i], q).map(|w| (w.id, q));
+                self.place_queued(prj, page_i, line.as_slice(), out);
+            }
+            Some(q) => {
+                let prj = prj.write();
+                let mut cd = conndef::adopt(prj, &an.open, page_i, q);
+                cd.id = prj.new_id();
+                let id = cd.id;
+                prj.pages[page_i].conn_defs.push(cd);
+                self.selection = BTreeSet::from([id]);
+                out.open_properties = true;
+            }
+            None => out.message = Some(tr("Click on a wire to place the connection definition point").to_string()),
+        }
+    }
+
     /// Places a connection definition point on every wire the line `a`–`b` crosses and selects them.
     fn define_across(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize, a: P, b: P, an: &Analysis, out: &mut CanvasOutput) {
         if conndef::crossings(&prj.pages[page_i], &an.open, a, b).is_empty() {
@@ -3762,22 +3782,7 @@ impl Editor {
                     false => click.map(|q| (q, q)),
                 };
                 if let Some((w, sn)) = target {
-                    match self.wire_point(&prj.pages[page_i], w, sn) {
-                        Some(q) if !self.connection_queue.is_empty() => {
-                            let line = conndef::wire_at(&prj.pages[page_i], q).map(|w| (w.id, q));
-                            self.place_queued(prj, page_i, line.as_slice(), out);
-                        }
-                        Some(q) => {
-                            let prj = prj.write();
-                            let mut cd = conndef::adopt(prj, &an.open, page_i, q);
-                            cd.id = prj.new_id();
-                            let id = cd.id;
-                            prj.pages[page_i].conn_defs.push(cd);
-                            self.selection = BTreeSet::from([id]);
-                            out.open_properties = true;
-                        }
-                        None => out.message = Some(tr("Click on a wire to place the connection definition point").to_string()),
-                    }
+                    self.define_at(prj, page_i, (w, sn), an, out);
                 }
             }
             Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region | Tool::DeviceBoxOutline => {
