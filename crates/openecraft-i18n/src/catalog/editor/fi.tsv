@@ -4767,7 +4767,6 @@ e.g. round(POWER_KW * 2, 1)	esim. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	esim. johto liian lyhyt, riviliitin puuttuu
 e.g. {}	esim. {}
 empty	tyhjä
-female	naaras
 for	kohteelle
 found on the search path	löytyi hakupolulta
 from the cross-section	poikkipinta-alasta
@@ -4788,7 +4787,6 @@ kWp	kWp
 known	tunnettu
 low side at the rear	matala puoli takana
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS ei anna OpenECraftin korvata kohdetta {}: salli OpenECraft kohdassa Järjestelmäasetukset › Yksityisyys ja suojaus › Apin hallinta tai asenna ladattu versio käsin
-male	uros
 manual	manuaalinen
 max. {} °C	enint. {} °C
 may overlap	saavat olla päällekkäin

@@ -3740,7 +3740,6 @@ e.g. light blue	np. jasnoniebieski
 e.g. round(POWER_KW * 2, 1)	np. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	np. przewód za krótki, brak zacisku
 empty	pusta
-female	żeński
 from the definition point on page {}	z punktu definicji na stronie {}
 from the parts	z artykułów
 from the wire	z przewodu
@@ -3757,7 +3756,6 @@ kW	kW
 known	znana
 low side at the rear	niska strona z tyłu
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS nie pozwala OpenECraft zastąpić {}: zezwól OpenECraft w Ustawieniach systemowych › Prywatność i ochrona › Zarządzanie aplikacjami albo zainstaluj pobraną wersję ręcznie
-male	męski
 manual	ręcznie
 max. {} °C	maks. {} °C
 may overlap	mogą się nakładać

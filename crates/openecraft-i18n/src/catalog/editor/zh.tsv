@@ -3615,7 +3615,6 @@ e.g. light blue	例如 浅蓝色
 e.g. round(POWER_KW * 2, 1)	例如 round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例如导线太短、缺少端子
 empty	空
-female	插孔
 from the definition point on page {}	来自第 {} 页的定义点
 from the parts	取自部件
 from the wire	来自导线
@@ -3631,7 +3630,6 @@ kW	kW
 known	已知
 low side at the rear	低侧在后
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS 不允许 OpenECraft 替换 {}：请在“系统设置 › 隐私与安全性 › App 管理”中允许 OpenECraft，或手动安装已下载的版本
-male	插针
 manual	手动
 max. {} °C	最高 {} °C
 may overlap	允许重叠

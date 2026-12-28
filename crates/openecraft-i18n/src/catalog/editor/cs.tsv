@@ -3738,7 +3738,6 @@ e.g. light blue	např. světle modrá
 e.g. round(POWER_KW * 2, 1)	např. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	např. vodič je příliš krátký, chybí svorka
 empty	prázdná
-female	zdířka
 from the definition point on page {}	z bodu definice na stránce {}
 from the parts	z artiklů
 from the wire	z vodiče
@@ -3755,7 +3754,6 @@ kW	kW
 known	známá
 low side at the rear	nízká strana vzadu
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS nedovolí OpenECraft nahradit {}: povolte OpenECraft v Nastavení systému › Soukromí a zabezpečení › Správa aplikací, nebo nainstalujte staženou verzi ručně
-male	kolík
 manual	ručně
 max. {} °C	max. {} °C
 may overlap	smějí se překrývat

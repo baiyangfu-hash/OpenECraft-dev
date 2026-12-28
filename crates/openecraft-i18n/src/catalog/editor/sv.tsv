@@ -3738,7 +3738,6 @@ e.g. light blue	t.ex. ljusblå
 e.g. round(POWER_KW * 2, 1)	t.ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	t.ex. ledningen för kort, plint saknas
 empty	tom
-female	hona
 from the definition point on page {}	från definitionspunkten på sidan {}
 from the parts	från artiklarna
 from the wire	från ledningen
@@ -3755,7 +3754,6 @@ kW	kW
 known	känd
 low side at the rear	låg sida bak
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS låter inte OpenECraft ersätta {}: tillåt OpenECraft i Systeminställningar › Integritet och säkerhet › Apphantering eller installera den hämtade versionen för hand
-male	hane
 manual	manuell
 max. {} °C	max. {} °C
 may overlap	får överlappa

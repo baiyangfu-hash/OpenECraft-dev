@@ -3618,7 +3618,6 @@ e.g. light blue	예: 하늘색
 e.g. round(POWER_KW * 2, 1)	예: round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	예: 전선이 너무 짧음, 단자 누락
 empty	비어 있음
-female	암
 from the definition point on page {}	{} 페이지의 정의점에서
 from the parts	부품에서
 from the wire	전선에서
@@ -3634,7 +3633,6 @@ kW	kW
 known	알려짐
 low side at the rear	낮은 쪽 뒤
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS가 OpenECraft의 {} 교체를 허용하지 않습니다: 시스템 설정 › 개인정보 보호 및 보안 › 앱 관리에서 OpenECraft를 허용하거나 다운로드한 버전을 직접 설치하십시오
-male	수
 manual	수동
 max. {} °C	최대 {} °C
 may overlap	겹침 허용

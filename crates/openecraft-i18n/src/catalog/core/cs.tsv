@@ -404,6 +404,7 @@ Contactor coil KM (GOST)	Cívka stykače KM (GOST)
 Contactor main contacts KM (GB)	Hlavní kontakty stykače KM (GB)
 Contactor main contacts KM (GOST)	Hlavní kontakty stykače KM (GOST)
 Contactor main contacts MC (JIS)	Hlavní kontakty stykače MC (JIS)
+Contacts	Kontakty
 Contacts of relays, contactors and timers	Kontakty relé, stykačů a časových relé
 Contents	Obsah
 Continued on the next page	Pokračování na další stránce
@@ -744,6 +745,7 @@ File name written into the file header	Název souboru zapsaný do záhlaví soub
 Fill level (%)	Zaplnění (%)
 Filled area	Vyplněná plocha
 Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
+Filter pins…	Filtrovat kolíky…
 Filter rating	Jemnost filtrace
 Fire barriers and protection against thermal effects	Protipožární přepážky a ochrana před tepelnými účinky
 Firmware version	Verze firmwaru
@@ -941,6 +943,7 @@ Hour meter	Počítadlo provozních hodin
 House connection box	Přípojková skříň
 Housing colour	Barva pouzdra
 Housing material	Materiál pouzdra
+Housing part	Artikl skříně
 Hydraulic motor	Hydromotor
 Hydraulic oil	Hydraulický olej
 Hydraulic power unit	Hydraulický agregát
@@ -1634,9 +1637,11 @@ Pilot lamp PL (JIS)	Signálka PL (JIS)
 Pilot light (NFPA)	Signálka (NFPA)
 Pilot line	Řídicí vedení
 Pin connection diagram	Schéma připojení kolíků
+Pin side	Strana kolíků
 Pin side (male)	Strana kolíků (samec)
 Pin terminal	Kolíkové oko
 Pins	Piny
+Pin {} of plug {} has only the other side	Kolík {} konektoru {} má jen druhou stranu
 Pipe	Potrubí
 Piston diameter	Průměr pístu
 Piston rod diameter	Průměr pístnice
@@ -1661,6 +1666,7 @@ Plug overview	Přehled konektorů
 Plug pin and socket	Kolík a zdířka konektoru
 Plug pin {}	Kolík konektoru {}
 Plug pins	Kolíky konektorů
+Plug sides	Strany konektorů
 Plug tag, e.g. -X10 (default: all plugs)	Označení konektoru, např. -X10 (výchozí: všechny konektory)
 Plug, socket outlet	Zástrčka, zásuvka
 Plug-in jumper	Zásuvná propojka
@@ -2108,6 +2114,7 @@ Socket outlet	Zásuvka
 Socket outlet three-phase	Zásuvka třífázová
 Socket outlet, 1 to 4 outlets	Zásuvka, 1 až 4 zásuvky
 Socket outlets and power	Zásuvky a silnoproud
+Socket side	Strana zdířek
 Socket side (female)	Strana zdířek (samice)
 Soft starter	Softstartér
 Solar charge controller	Solární regulátor nabíjení

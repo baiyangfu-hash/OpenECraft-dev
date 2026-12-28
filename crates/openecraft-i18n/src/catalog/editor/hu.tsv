@@ -3743,7 +3743,6 @@ e.g. light blue	pl. világoskék
 e.g. round(POWER_KW * 2, 1)	pl. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	pl. túl rövid a vezeték, hiányzik a sorkapocs
 empty	üres
-female	hüvely
 from the definition point on page {}	a(z) {} oldal definíciós pontjáról
 from the parts	az alkatrészekből
 from the wire	a vezetékről
@@ -3760,7 +3759,6 @@ kW	kW
 known	ismert
 low side at the rear	alacsony oldal hátul
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	A macOS nem engedi, hogy az OpenECraft lecserélje ezt: {}. Engedélyezze az OpenECraftot a Rendszerbeállítások › Adatvédelem és biztonság › Alkalmazáskezelés alatt, vagy telepítse kézzel a letöltött verziót
-male	tű
 manual	kézi
 max. {} °C	max. {} °C
 may overlap	átfedhetik egymást

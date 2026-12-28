@@ -178,7 +178,6 @@ Connector	Steckverbinder	Connecteur	Conector
 Contact image	Kontaktspiegel	Image de contacts	Imagen de contactos
 Contact voltage UB (V)	Berührungsspannung UB (V)	Tension de contact UB (V)	Tensión de contacto UB (V)
 Contactor	Schütz	Contacteur	Contactor
-Contacts	Kontakte	Contacts	Contactos
 Contacts bounce when they close	Kontakte prellen beim Schließen	Les contacts rebondissent à la fermeture	Los contactos rebotan al cerrarse
 Content	Inhalt	Contenu	Contenido
 Control	Steuerung	Commande	Control
@@ -795,8 +794,8 @@ Picture	Bild	Image	Imagen
 Pieces	Stück	Pièces	Piezas
 Pin	Stift	Broche	Pin
 Pin layout: {}	Pinbild: {}	Disposition des broches : {}	Disposición de pines: {}
-Pin side	Stiftseite	Côté broche	Lado macho
 Place	Platz	Emplacement	Posición
+Placed	Platziert	Placé	Colocado
 Placed wire labels	Platzierte Aderbeschriftungen	Étiquettes de fils placées	Etiquetas de cables colocadas
 Placement	Platzierung	Placement	Ubicación
 Placement scheme	Platzierungsschema	Schéma de placement	Esquema de colocación
@@ -1026,7 +1025,6 @@ Size	Größe	Taille	Tamaño
 Slot	Schlitz	Fente	Ranura
 Smaller cross references and connection point designations	Kleinere Querverweise und Anschlussbezeichnungen	Renvois et désignations de connexion plus petits	Referencias cruzadas y designaciones de conexión más pequeñas
 Smallest illuminance	Kleinste Beleuchtungsstärke	Éclairement minimal	Iluminancia mínima
-Socket side	Buchsenseite	Côté douille	Lado hembra
 Solenoid not linked	Magnetspule nicht verknüpft	Bobine non liée	Bobina no vinculada
 Sort by	Sortieren nach	Trier par	Ordenar por
 Source	Quelle	Source	Origen
@@ -1291,11 +1289,13 @@ at the end of the strip	am Ende der Leiste	à la fin du bornier	al final de la r
 at the start of the strip	am Anfang der Leiste	au début du bornier	al principio de la regleta
 bonded	angeschlossen	relié	conectado
 deleted	gelöscht	supprimé	eliminado
+female	Buchse	femelle	hembra
 file or folder not found	Datei oder Ordner nicht gefunden	fichier ou dossier introuvable	archivo o carpeta no encontrado
 git {} failed: {}	git {} ist fehlgeschlagen: {}	git {} a échoué : {}	git {} ha fallado: {}
 k / c / d / x	k / c / d / x	k / c / d / x	k / c / d / x
 landscape	quer	paysage	horizontal
 left	nach links	vers la gauche	hacia la izquierda
+male	Stift	mâle	macho
 missing	fehlt	manquant	falta
 mm	mm	mm	mm
 none	keins	aucun	ninguno

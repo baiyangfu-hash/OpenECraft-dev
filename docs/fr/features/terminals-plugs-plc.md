@@ -203,6 +203,15 @@ pas être couplés, et la vérification signale plus de broches définies que le
 définition fonctionnent comme avant. *Supprimer* dans la fenêtre des connecteurs (`delete_device`) supprime le connecteur
 avec ses symboles et ses articles.
 
+**Une ligne par côté.** La fenêtre des connecteurs liste chaque côté d'une broche sur sa propre ligne, mâle et femelle,
+avec le boîtier, les contacts, la cible, le potentiel, le conducteur de câble et le texte de fonction de ce côté ; les
+broches d'un connecteur couplé se trouvent à côté de celles du connecteur. *Contacts* dans une ligne définit les contacts
+de son côté (`set_plug_contacts` avec `side`) ; ceux de l'autre côté restent. Un contact défini pour les deux côtés est
+listé du côté que nomme son `Gender`, sans indication du côté mâle, et compté une fois. *Colonnes* choisit les colonnes,
+et *Ajouter une propriété* en ajoute une avec une propriété de la broche ou du connecteur. Le choix est enregistré avec
+une vue du projet (`plug_sides`), en une seule étape d'annulation : une vue intégrée est d'abord copiée dans le projet.
+Une propriété de la broche est vide pour un côté sans symbole.
+
 ## Brochages des connecteurs et câbles plats
 
 **Brochage** (fenêtre des connecteurs, export *Brochages des connecteurs (SVG)*
@@ -261,6 +270,11 @@ de réserve** dans le menu d'un bornier en ajoute une à sa fin, prête à être
 dans la page.
 
 **Bornes selon un modèle** (**Générer des bornes…** dans le menu d'un bornier du navigateur et dans la fenêtre des borniers ; `generate_terminals`) : les désignations de la première borne, séparées par des virgules et avec l'étage du bas en premier, et le nombre de bornes. Le premier nombre de chaque désignation est incrémenté : 1, 1+, 1-, 1PE pour cinq bornes donne 20 désignations sur cinq bornes à quatre étages. Une plage à la fin dit la même chose en une ligne (`1,1+,1-,1PE,2-5PE`, ou `1-10` pour dix bornes). Avec *Chaque désignation est une borne à part* elles se trouvent côte à côte. Une désignation avec PE est une borne de terre. Le dialogue liste ce qui est créé, et une désignation que le bornier a déjà est refusée. Les bornes sont aussitôt sur leur bornier, sur le rail, dans la nomenclature et comme bornes de réserve dans le plan de bornes, mais encore sur aucune page. Le navigateur liste chacune comme *non placée* : glissée dans une page ou placée avec `place_unplaced_function`, elle reste la même borne sur son bloc, et **Supprimer la borne** dans son menu l'enlève. La numérotation, le déplacement, le tri et le regroupement des bornes d'un bornier comprennent celles qui ne sont pas encore placées, et la fenêtre des borniers les liste là où elles se trouvent sur le rail ; page par page, elles viennent en dernier. Les ponts et les étages se règlent une fois la borne placée.
+
+*Afficher en liste* à côté de *Connecteurs* liste les côtés des broches de tous les connecteurs au lieu de l'arborescence :
+le champ au-dessus les filtre, un clic sur un en-tête trie, *Colonnes* choisit les colonnes et *Choisir la vue* prend une
+autre vue de la racine `plug_side`, avec son filtre, son tri et ses groupes. La liste et la fenêtre des connecteurs
+montrent les mêmes colonnes.
 
 ## Navigateur API
 

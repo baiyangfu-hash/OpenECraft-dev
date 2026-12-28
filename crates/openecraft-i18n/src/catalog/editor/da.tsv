@@ -3738,7 +3738,6 @@ e.g. light blue	f.eks. lyseblå
 e.g. round(POWER_KW * 2, 1)	f.eks. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	f.eks. ledning for kort, klemme mangler
 empty	tom
-female	hun
 from the definition point on page {}	fra definitionspunktet på side {}
 from the parts	fra artiklerne
 from the wire	fra ledningen
@@ -3755,7 +3754,6 @@ kW	kW
 known	kendt
 low side at the rear	lav side bagved
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS lader ikke OpenECraft erstatte {}: tillad OpenECraft under Systemindstillinger › Anonymitet & sikkerhed › Appadministration, eller installer den hentede version manuelt
-male	han
 manual	manuel
 max. {} °C	maks. {} °C
 may overlap	må overlappe

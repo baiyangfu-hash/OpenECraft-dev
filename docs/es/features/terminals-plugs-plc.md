@@ -198,6 +198,15 @@ conectores definidos con pines del mismo lado, los dos macho o los dos hembra, n
 notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes. *Eliminar* en la
 ventana de conectores (`delete_device`) elimina el conector con sus símbolos y artículos.
 
+**Una línea por lado.** La ventana de conectores muestra cada lado de un pin en una línea propia, macho y hembra, con la
+carcasa, los contactos, el destino, el potencial, el hilo de cable y el texto de función de ese lado; los pines de un
+conector acoplado están junto a los del conector. *Contactos* en una línea fija los contactos de su lado
+(`set_plug_contacts` con `side`); los del otro lado se conservan. Un contacto fijado para ambos lados aparece en el lado
+que indica su `Gender`, sin indicación en el lado macho, y se cuenta una vez. *Columnas* elige las columnas, y *Añadir
+propiedad* añade una con una propiedad del pin o del conector. La elección se guarda con una vista del proyecto
+(`plug_sides`), en un solo paso de deshacer: una vista integrada se copia primero al proyecto.
+Una propiedad del pin queda vacía en un lado sin símbolo.
+
 ## Asignación de pines de conectores y cables planos
 
 **Asignación de pines** (ventana de conectores, exportación *Asignación de pines de
@@ -254,6 +263,11 @@ ventana de regletas) crea una regleta sin bornes; **Añadir un borne de reserva*
 menú de una regleta añade uno al final, listo para arrastrarlo a la página.
 
 **Bornes según un patrón** (**Generar bornes…** en el menú de una regleta del navegador y en la ventana de regletas; `generate_terminals`): las designaciones del primer borne, separadas por comas y con el nivel inferior primero, y el número de bornes. El primer número de cada designación se incrementa: 1, 1+, 1-, 1PE para cinco bornes da 20 designaciones en cinco bornes de cuatro niveles. Un rango al final dice lo mismo en una línea (`1,1+,1-,1PE,2-5PE`, o `1-10` para diez bornes). Con *Cada designación es un borne propio* quedan uno junto a otro. Una designación con PE es un borne de tierra. El diálogo lista lo que se crea, y se rechaza una designación que la regleta ya tiene. Los bornes están enseguida en su regleta, en el carril, en la lista de materiales y como bornes de reserva en el plano de bornes, pero todavía en ninguna página. El navegador lista cada uno como *sin colocar*: arrastrado a una página o colocado con `place_unplaced_function` sigue siendo el mismo borne en su bloque, y **Eliminar borne** en su menú lo quita. La numeración, el desplazamiento, la ordenación y la unión de los bornes de una regleta incluyen los que aún no están colocados, y la ventana de regletas los lista donde están en el carril; página por página van al final. Los puentes y niveles se ajustan una vez colocado el borne.
+
+*Mostrar como lista* junto a *Conectores* muestra los lados de los pines de todos los conectores en lugar del árbol: el
+campo de arriba los filtra, un clic en un encabezado ordena, *Columnas* elige las columnas y *Elegir vista* toma otra
+vista de la raíz `plug_side`, con su propio filtro, orden y grupos. La lista y la ventana de conectores muestran las
+mismas columnas.
 
 ## Navegador de PLC
 

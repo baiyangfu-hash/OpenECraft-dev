@@ -3737,7 +3737,6 @@ e.g. light blue	напр. блакитний
 e.g. round(POWER_KW * 2, 1)	наприклад round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	напр. провід закороткий, бракує клеми
 empty	порожньо
-female	гніздо
 from the definition point on page {}	з точки визначення на сторінці {}
 from the parts	з виробів
 from the wire	з проводу
@@ -3754,7 +3753,6 @@ kW	kW
 known	відома
 low side at the rear	низький бік ззаду
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS не дозволяє OpenECraft замінити {}: дозвольте OpenECraft у Системних параметрах › Приватність і безпека › Керування програмами або встановіть завантажену версію вручну
-male	штир
 manual	вручну
 max. {} °C	макс. {} °C
 may overlap	можуть перекриватися

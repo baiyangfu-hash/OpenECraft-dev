@@ -3738,7 +3738,6 @@ e.g. light blue	bijv. lichtblauw
 e.g. round(POWER_KW * 2, 1)	bijv. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	bijv. draad te kort, klem ontbreekt
 empty	leeg
-female	bus
 from the definition point on page {}	van het definitiepunt op pagina {}
 from the parts	uit de artikelen
 from the wire	van de draad
@@ -3755,7 +3754,6 @@ kW	kW
 known	bekend
 low side at the rear	lage kant achter
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS laat OpenECraft {} niet vervangen: sta OpenECraft toe in Systeeminstellingen › Privacy en beveiliging › Appbeheer of installeer de gedownloade versie handmatig
-male	pen
 manual	handmatig
 max. {} °C	max. {} °C
 may overlap	mogen overlappen

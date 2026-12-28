@@ -3738,7 +3738,6 @@ e.g. light blue	ex.: azul-claro
 e.g. round(POWER_KW * 2, 1)	p. ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ex.: fio curto demais, borne ausente
 empty	vazia
-female	fêmea
 from the definition point on page {}	do ponto de definição na página {}
 from the parts	das peças
 from the wire	do fio
@@ -3755,7 +3754,6 @@ kW	kW
 known	conhecida
 low side at the rear	lado baixo atrás
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	O macOS não permite que o OpenECraft substitua {}: permita o OpenECraft em Ajustes do Sistema › Privacidade e Segurança › Gerenciamento de Apps ou instale a versão baixada manualmente
-male	macho
 manual	manual
 max. {} °C	máx. {} °C
 may overlap	podem se sobrepor

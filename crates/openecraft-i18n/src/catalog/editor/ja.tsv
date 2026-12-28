@@ -3622,7 +3622,6 @@ e.g. light blue	例: 水色
 e.g. round(POWER_KW * 2, 1)	例: round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例: 電線が短すぎる、端子がない
 empty	空
-female	メス
 from the definition point on page {}	ページ {} の定義ポイントから
 from the parts	部品から
 from the wire	電線から
@@ -3638,7 +3637,6 @@ kW	kW
 known	既知
 low side at the rear	低い側を後ろに
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS により OpenECraft は {} を置き換えられません：「システム設定 › プライバシーとセキュリティ › App の管理」で OpenECraft を許可するか、ダウンロードしたバージョンを手動でインストールしてください
-male	オス
 manual	手動
 max. {} °C	最大 {} °C
 may overlap	重なり可
