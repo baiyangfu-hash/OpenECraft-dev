@@ -201,11 +201,12 @@ impl Checked {
     }
 }
 
-const KINDS: [(ParameterKind, &str); 4] = [
+const KINDS: [(ParameterKind, &str); 5] = [
     (ParameterKind::Bool, tr_const!("Yes / no")),
     (ParameterKind::Number, tr_const!("Number")),
     (ParameterKind::Text, tr_const!("Text")),
     (ParameterKind::Part, tr_const!("Part number")),
+    (ParameterKind::Macro, tr_const!("Macro")),
 ];
 
 /// The width of a column of the lists.

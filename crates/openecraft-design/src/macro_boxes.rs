@@ -41,7 +41,8 @@ fn source(m: &Macro) -> u64 {
     if !m.components.is_empty() {
         json.push_str(&serde_json::to_string(&m.components).unwrap_or_default());
     }
-    hash(&json)
+    // A symbol of an older DXF import counts by its key of today: the project repairs the macro it keeps, the library does not.
+    hash(&json.replace("\"dxf_", "\"user:dxf:"))
 }
 
 /// The macro of a box from the library, else the one the project keeps (its variant and representation type if it has them).
