@@ -1058,7 +1058,10 @@ les liaisons dessinées du câble sur ses conducteurs libres selon les mêmes r�
 chacune, `not_fitting` comme ci-dessus.
 `connect_spare_cores` (`cable`, `dry_run`) donne à chaque conducteur libre d'un câble entre deux borniers une nouvelle
 borne de réserve sur les deux, encore sur aucune page ; la commande les liste dans `connected` et les conducteurs de blindage libres dans
-`shields_left`, et `list_cable_cores` nomme les bornes dans `spare_terminals`. `generate_lines` numérote et
+`shields_left`, et `list_cable_cores` nomme les bornes dans `spare_terminals`.
+Avec `free_terminals`, la commande met les conducteurs sur des bornes des borniers qui ne sont sur aucune page et
+auxquelles rien n'est raccordé au lieu d'en créer ; `without_terminal` nomme les conducteurs restants.
+`generate_lines` numérote et
 choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
 Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `conduit`, `pipe`, `hose` ou
