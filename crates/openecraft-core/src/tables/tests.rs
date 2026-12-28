@@ -1096,6 +1096,22 @@ fn a_row_of_a_deleted_object_and_a_new_terminal_are_no_new_objects() {
     assert_eq!(prj.to_json(), before);
 }
 
+/// The part column shows and changes the housing of a plug, not a contact entered before it.
+#[test]
+fn the_part_of_a_plug_is_its_housing() {
+    let mut prj = demo_project();
+    let open = Netlist::build(&prj, false);
+    let contact = crate::parts::PartRef { number: "T.PIN".into(), pins: vec!["1".into()], ..Default::default() };
+    prj.devices.entry("-K1".into()).or_default().parts = vec![contact.clone()];
+    let part = |prj: &Project| table(prj, TableKind::Devices).into_iter().find(|r| r.key == "-K1").unwrap().cells[3].clone();
+    let numbers = |prj: &Project| prj.devices["-K1"].parts.iter().map(|r| r.number.clone()).collect::<Vec<_>>();
+    assert_eq!(part(&prj), "");
+    assert!(set_cell(&mut prj, &open, TableKind::Devices, "-K1", 3, "T.HOUSING", &ViewUnits::new()).unwrap());
+    assert_eq!((part(&prj), numbers(&prj)), ("T.HOUSING".to_string(), vec!["T.HOUSING".to_string(), "T.PIN".into()]));
+    assert!(set_cell(&mut prj, &open, TableKind::Devices, "-K1", 3, "", &ViewUnits::new()).unwrap());
+    assert_eq!(prj.devices["-K1"].parts, [contact]);
+}
+
 /// Roadmap 4.4: the table shows and writes the language and the currency of the project.
 #[test]
 fn the_parts_table_has_the_language_and_the_currency_of_the_project() {

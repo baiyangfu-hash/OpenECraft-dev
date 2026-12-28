@@ -156,6 +156,21 @@ listed as spare). The check reports pins placed twice and more pins than the plu
 parts have; the KBL export names the housing part of plug connectors with all
 cavities of the part.
 
+**Definition of a plug.** A plug can be defined before any of its pins is placed: enter its tag under *New plug*
+in the plug window (`define_plug`), or press *Define* for a plug that has placed pins, which the definition takes
+over. The definition says whether it is a plug, a coupling or a receptacle, whether its pins are male, female or both,
+and holds a function text and the pins (`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). A housing added to it
+brings the pins of its function definitions; its `Gender` gives their side. The pins without a symbol are listed as not
+placed in the plug window, in the strip and plug navigator and under *Unplaced*: click one or drag it into the page. A
+pin placed with the tag of the plug takes the first of them that fits, otherwise it is one more pin of the plug.
+Deleting the last placed pin leaves the plug; deleting the device removes it. A copy of a pin is a new plug with the
+whole definition; a pin that was cut fills its place again.
+
+Contacts are parts on single pins (`set_plug_contacts`, or the column *Contacts* of the plug window). The parts list counts
+the housing once and each contact once per pin, whether the pins are placed or not. Plugs defined with pins of the same
+side, both male or both female, cannot be coupled, and the check reports more defined pins than the housing has. Plugs
+without a definition work as before. *Delete* in the plug window (`delete_device`) deletes the plug with its symbols and parts.
+
 ## Connector pin-outs and flat cables
 
 **Pin-out** (plug window, export *Connector pin-outs (SVG)* `pinouts`, command
@@ -205,7 +220,7 @@ strips* (or **New terminal strip…** in Devices › Terminals and in the strip 
 terminal strip window) makes a strip without terminals; **Add a spare terminal** in the
 menu of a strip adds one at its end, ready to be dragged into the page.
 
-**Terminals by a pattern** (**Generate terminals…** in the menu of a strip in the navigator and in the terminal strip window; `generate_terminals`): the designations of the first terminal, separated by commas and with the bottom level first, and how many terminals. The first number of every designation counts up: 1, 1+, 1-, 1PE for five terminals gives 20 designations on five terminals with four levels. A range at the end says the same in one line (`1,1+,1-,1PE,2-5PE`, or `1-10` for ten terminals). With *Every designation is a terminal of its own* they stand side by side. A designation with PE is a protective earth terminal. The dialog lists what is made, and a designation the strip already has is refused. The terminals are on their strip at once, on the rail, in the bill of materials and as spare ones in the terminal diagram, but on no page yet. The navigator lists each as *not placed*: dragged into a page or placed with `place_unplaced_function` it stays the same terminal on its block, and **Delete terminal** in its menu removes it. Jumpers and levels are set once a terminal is placed.
+**Terminals by a pattern** (**Generate terminals…** in the menu of a strip in the navigator and in the terminal strip window; `generate_terminals`): the designations of the first terminal, separated by commas and with the bottom level first, and how many terminals. The first number of every designation counts up: 1, 1+, 1-, 1PE for five terminals gives 20 designations on five terminals with four levels. A range at the end says the same in one line (`1,1+,1-,1PE,2-5PE`, or `1-10` for ten terminals). With *Every designation is a terminal of its own* they stand side by side. A designation with PE is a protective earth terminal. The dialog lists what is made, and a designation the strip already has is refused. The terminals are on their strip at once, on the rail, in the bill of materials and as spare ones in the terminal diagram, but on no page yet. The navigator lists each as *not placed*: dragged into a page or placed with `place_unplaced_function` it stays the same terminal on its block, and **Delete terminal** in its menu removes it. Numbering, moving, sorting and joining the terminals of a strip include those not placed yet, and the terminal strip window lists them where they stand on the rail; page by page they come last. Jumpers and levels are set once a terminal is placed.
 
 ## PLC navigator
 
@@ -258,10 +273,11 @@ import tables for Phoenix Contact CLIP PROJECT, Weidmüller M-Print PRO, Brady,
 Murrplastik and Partex (starting points – copy and adjust to the program version),
 own schemes are stored in the project; one of a standard of the project comes first and is copied to change it (commands `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, exporters `marking` / `marking_xlsx` with
-`scheme`).
+`scheme`). A scheme can also show the part of what is marked – the main part of the device, the part of the
+terminal, the wire or the cable: `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Labeling files**: a scheme can also write a file by texts of its own (*Labeling file* in
 the marking pane, exporter `labeling`, `set_marking_scheme` with `file`): a header, a
-label and a footer with placeholders for the columns (`{Text}`, `{Enclosure}` …), the
+label and a footer with placeholders for the columns (`{Text}`, `{Enclosure}`, `{PartNumber}` …), the
 project (`{project}`, `{date}`), the number of labels (`{labels}`) and the page of the file
 (`{file.page}`, `{file.pages}`). The labels are the markers or the rows of any report,
 filtered and sorted by a report scheme (`{Device tag}`, `{Function text}` …); they stand one

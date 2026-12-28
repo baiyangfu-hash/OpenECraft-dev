@@ -218,3 +218,89 @@ fn several_pins_move_in_one_step_and_are_sorted_by_a_criterion() {
     assert_eq!(order(&sorted), before);
     assert!(run(&mut s, "move_plug_pins", json!({ "plug": "-X20", "ids": [999_999] })).is_err());
 }
+
+#[test]
+fn a_plug_is_defined_without_a_placed_pin() {
+    let mut s = new_session();
+    let plug = run(&mut s, "define_plug", json!({ "plug": "-X20", "part": "GEN.CON-IDC-10F", "kind": "coupling", "function_text": "Panel" })).unwrap();
+    assert_eq!(plug["definition"], json!({ "kind": "coupling", "side": "female", "function_text": "Panel" }));
+    assert_eq!(plug["pins"].as_array().map(Vec::len), Some(10));
+    assert_eq!((plug["pins"][0]["not_placed"].as_str(), plug["pins"][0]["spare"].as_bool()), (Some("female"), Some(true)));
+    // Asked for again it changes nothing twice.
+    run(&mut s, "define_plug", json!({ "plug": "-X20", "part": "GEN.CON-IDC-10F" })).unwrap();
+    let list = run(&mut s, "list_plugs", json!({})).unwrap();
+    assert_eq!((list[0]["pins_used"].as_i64(), list[0]["pins_defined"].as_i64(), list[0]["parts"].as_array().map(Vec::len)), (Some(0), Some(10), Some(1)));
+    // Its pins are unplaced functions; one placed with the tag alone takes the first.
+    let open = |s: &mut _| run(s, "list_unplaced", json!({})).unwrap().to_string().matches("plug_f").count();
+    let before = open(&mut s);
+    let pin = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "plug_f", "x": 100, "y": 100, "tag": "-X20" })).unwrap();
+    assert_eq!((pin["label"].as_str(), before - open(&mut s)), (Some("1"), 1));
+    // The designation given to its symbol goes to the pin of the definition and its contact.
+    run(&mut s, "set_plug_contacts", json!({ "plug": "-X20", "pins": "1, 2", "parts": "GEN.FERRULE-0.5" })).unwrap_err();
+    let part = s.project().unwrap().parts[0].number.clone();
+    let plug = run(&mut s, "set_plug_contacts", json!({ "plug": "-X20", "pins": "1, 2", "parts": part })).unwrap();
+    assert_eq!(plug["pins"][1]["contacts"], json!([part]));
+    run(&mut s, "update_symbol", json!({ "page": "1", "id": pin["id"], "label": "A" })).unwrap();
+    let plug = run(&mut s, "get_plug", json!({ "plug": "-X20" })).unwrap();
+    let a = plug["pins"].as_array().unwrap().iter().find(|p| p["pin"] == "A").unwrap();
+    assert_eq!((a["defined"].as_str(), a["not_placed"].is_null(), &a["contacts"]), (Some("female"), true, &json!([part])));
+    let devices = run(&mut s, "list_devices", json!({})).unwrap().to_string();
+    assert!(devices.contains(r#""pins":["A","2"]"#), "{devices}");
+    run(&mut s, "delete_device", json!({ "tag": "-X20" })).unwrap();
+    assert_eq!(run(&mut s, "list_plugs", json!({})).unwrap(), json!([]));
+}
+
+#[test]
+fn the_commands_of_a_definition_refuse_what_does_not_fit() {
+    let mut s = new_session();
+    for (name, args, error) in [
+        ("define_plug", json!({ "plug": "-X1", "kind": "socket" }), "Unknown kind"),
+        ("define_plug", json!({ "plug": "-X1", "side": "left" }), "Unknown side"),
+        ("define_plug", json!({ "plug": "-X1", "part": "NONE" }), "Unknown part"),
+        ("add_plug_pins", json!({ "plug": "-X1", "pins": "1" }), "No plug"),
+    ] {
+        assert!(run(&mut s, name, args).unwrap_err().contains(error), "{name}");
+    }
+    assert!(s.project().unwrap().plugs.is_empty());
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "plug_m", "x": 100, "y": 100, "tag": "-X1" })).unwrap();
+    assert!(run(&mut s, "add_plug_pins", json!({ "plug": "-X1", "pins": "2" })).unwrap_err().contains("has no definition"));
+    run(&mut s, "define_plug", json!({ "plug": "-X1" })).unwrap();
+    assert!(run(&mut s, "add_plug_pins", json!({ "plug": "-X1", "pins": "1" })).unwrap_err().contains("already has a pin 1"));
+    assert!(run(&mut s, "remove_plug_pins", json!({ "plug": "-X1", "pins": "7" })).unwrap_err().contains("no defined pin 7"));
+}
+
+#[test]
+fn the_steps_of_a_definition_are_typed_and_undo() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let part = prj.parts[0].number.clone();
+    let prj = step(&p, &prj, "define_plug", json!({ "plug": "-X90", "part": "GEN.CON-IDC-10F" }), true, &[]);
+    let prj = step(&p, &prj, "add_plug_pins", json!({ "plug": "-X90", "pins": "11,12", "side": "male" }), true, &[]);
+    let prj = step(&p, &prj, "set_plug_contacts", json!({ "plug": "-X90", "pins": "11", "parts": part }), true, &[]);
+    let prj = step(&p, &prj, "rename_plug_pin", json!({ "plug": "-X90", "pin": "11", "new": "PE" }), true, &[]);
+    let prj = step(&p, &prj, "remove_plug_pins", json!({ "plug": "-X90", "pins": "PE" }), true, &[]);
+    let prj = step(&p, &prj, "rename_device", json!({ "tag": "-X90", "new_tag": "-X91" }), true, &[]);
+    step(&p, &prj, "delete_device", json!({ "tag": "-X91" }), true, &[]);
+}
+
+/// The definition of a plug (F08.15) and its contacts follow the numbering of its pins (F08.13), and a
+/// number of a pin not placed yet is left out.
+#[test]
+fn numbering_the_pins_renames_them_in_the_definition() {
+    let mut s = new_session();
+    run(&mut s, "define_plug", json!({ "plug": "-X20", "side": "female" })).unwrap();
+    run(&mut s, "add_plug_pins", json!({ "plug": "-X20", "pins": "1, 2, 3, 12" })).unwrap();
+    let part = "GEN.CON-IDC-10F";
+    run(&mut s, "define_plug", json!({ "plug": "-X21", "part": part })).unwrap();
+    run(&mut s, "set_plug_contacts", json!({ "plug": "-X20", "pins": "1", "parts": part })).unwrap();
+    for x in [100, 120, 140] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "plug_f", "x": x, "y": 100, "tag": "-X20" })).unwrap();
+    }
+    run(&mut s, "number_plug_pins", json!({ "plug": "-X20", "start": 11 })).unwrap();
+    let plug = run(&mut s, "get_plug", json!({ "plug": "-X20" })).unwrap();
+    let pins: Vec<(&str, bool)> = plug["pins"].as_array().unwrap().iter().map(|p| (p["pin"].as_str().unwrap(), p["not_placed"].is_null())).collect();
+    assert_eq!(pins.iter().filter(|p| p.1).map(|p| p.0).collect::<Vec<_>>(), ["11", "13", "14"]);
+    assert_eq!(pins.iter().filter(|p| !p.1).map(|p| p.0).collect::<Vec<_>>(), ["12"]);
+    let first = plug["pins"].as_array().unwrap().iter().find(|p| p["pin"] == "11").unwrap();
+    assert_eq!((first["defined"].as_str(), &first["contacts"]), (Some("female"), &json!([part])));
+}
