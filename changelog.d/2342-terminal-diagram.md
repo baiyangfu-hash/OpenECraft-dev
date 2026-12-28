@@ -1,0 +1,1 @@
+- **Terminal diagram and bill of materials faster in large projects:** the terminal diagram, and the marker material the bill of materials counts, read the pages, the potentials and the connections once instead of once for every strip and terminal. The tables are the same.
