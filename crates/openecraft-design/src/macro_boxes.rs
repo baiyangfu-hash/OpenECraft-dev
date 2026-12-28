@@ -37,7 +37,11 @@ fn source(m: &Macro) -> u64 {
         return fingerprint(&m.clip);
     }
     let whole = (&m.clip, &m.variant, &m.variants, &m.parameters, &m.bindings, &m.combinations, &m.children, m.further());
-    hash(&serde_json::to_string(&whole).unwrap_or_default())
+    let mut json = serde_json::to_string(&whole).unwrap_or_default();
+    if !m.components.is_empty() {
+        json.push_str(&serde_json::to_string(&m.components).unwrap_or_default());
+    }
+    hash(&json)
 }
 
 /// The macro of a box from the library, else the one the project keeps (its variant and representation type if it has them).

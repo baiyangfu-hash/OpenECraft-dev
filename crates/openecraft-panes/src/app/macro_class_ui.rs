@@ -147,6 +147,14 @@ fn rename(m: &mut Macro, values: &mut Values, from: &str, to: &str) {
     for b in &mut m.bindings {
         b.value = format_lang::renamed(&b.value, from, to);
     }
+    for c in &mut m.components {
+        for rule in [&mut c.count, &mut c.enable].into_iter().chain(c.values.values_mut()).chain(c.structure.values_mut()) {
+            *rule = format_lang::renamed(rule, from, to);
+        }
+        if c.macro_name.trim() == format!("{{{from}}}") {
+            c.macro_name = format!("{{{to}}}");
+        }
+    }
     if has_placeholder(m, from) {
         let new = Values::from([(from.to_string(), format!("{{{to}}}"))]);
         for (clip, page_description, _) in drawings_mut(m) {
