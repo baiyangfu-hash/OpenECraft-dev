@@ -77,7 +77,7 @@ carril de montaje ya están unidos; una línea entre dos de ellos figura por eso
 de conexiones como ese puente y no se cablea, corta ni marca, y una cadena de dispositivos
 no recibe un segundo cable hacia ellos; un conductor de cable sigue siendo un conductor. Un cable entre dos bornas de una misma regleta (un puente de cable, o una línea sin puente) se cablea: figura con su longitud en la lista de control del cableado, como unión dentro de la regleta que no se tiende por los canales. Comandos:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plano de bornes: cableado, barras, colores.** Junto a todos los dispositivos de su
 potencial, el plano de bornes nombra los dispositivos cableados directamente a cada
@@ -162,6 +162,10 @@ marcadas; `swap_terminal_sides`): el lado externo y el interno de estos bornes e
 que dice su regleta, p. ej. en un borne cuyo cable de campo llega por el otro lado. El plano de
 bornes, el esquema de conexión de bornes y el orden por cables externos lo siguen, y la ventana
 señala un borne así. Una segunda vez lo deshace; el dibujo no cambia.
+*Lado externo según la ubicación* (`terminal_sides_by_location`) lo hace una vez para toda la regleta: pasa a ser externo el lado cuyos
+aparatos conectados directamente están en otra ubicación que la regleta. La ubicación es la de la identificación, si no la de la
+página. Los bornes en los que las ubicaciones no deciden (ninguna indicada, u otra en ningún lado o en ambos) se quedan como están;
+el comando los lista como `undecided`.
 
 Las **designaciones de los puntos de conexión** de una borna (p. ej. `a` / `b`, `a` … `d` en
 la borna con cuatro puntos de conexión) se introducen en *Propiedades › Puntos de conexión*
@@ -210,6 +214,15 @@ La lista de artículos cuenta la carcasa una vez y cada contacto una vez por pin
 conectores definidos con pines del mismo lado, los dos macho o los dos hembra, no se pueden acoplar, y la comprobación
 notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes. *Eliminar* en la
 ventana de conectores (`delete_device`) elimina el conector con sus símbolos y artículos.
+
+**Una línea por lado.** La ventana de conectores muestra cada lado de un pin en una línea propia, macho y hembra, con la
+carcasa, los contactos, el destino, el potencial, el hilo de cable y el texto de función de ese lado; los pines de un
+conector acoplado están junto a los del conector. *Contactos* en una línea fija los contactos de su lado
+(`set_plug_contacts` con `side`); los del otro lado se conservan. Un contacto fijado para ambos lados aparece en el lado
+que indica su `Gender`, sin indicación en el lado macho, y se cuenta una vez. *Columnas* elige las columnas, y *Añadir
+propiedad* añade una con una propiedad del pin o del conector. La elección se guarda con una vista del proyecto
+(`plug_sides`), en un solo paso de deshacer: una vista integrada se copia primero al proyecto.
+Una propiedad del pin queda vacía en un lado sin símbolo.
 
 ## Asignación de pines de conectores y cables planos
 
@@ -268,6 +281,11 @@ menú de una regleta añade uno al final, listo para arrastrarlo a la página.
 
 **Bornes según un patrón** (**Generar bornes…** en el menú de una regleta del navegador y en la ventana de regletas; `generate_terminals`): las designaciones del primer borne, separadas por comas y con el nivel inferior primero, y el número de bornes. El primer número de cada designación se incrementa: 1, 1+, 1-, 1PE para cinco bornes da 20 designaciones en cinco bornes de cuatro niveles. Un rango al final dice lo mismo en una línea (`1,1+,1-,1PE,2-5PE`, o `1-10` para diez bornes). Con *Cada designación es un borne propio* quedan uno junto a otro. Una designación con PE es un borne de tierra. El diálogo lista lo que se crea, y se rechaza una designación que la regleta ya tiene. Los bornes están enseguida en su regleta, en el carril, en la lista de materiales y como bornes de reserva en el plano de bornes, pero todavía en ninguna página. El navegador lista cada uno como *sin colocar*: arrastrado a una página o colocado con `place_unplaced_function` sigue siendo el mismo borne en su bloque, y **Eliminar borne** en su menú lo quita. La numeración, el desplazamiento, la ordenación y la unión de los bornes de una regleta incluyen los que aún no están colocados, y la ventana de regletas los lista donde están en el carril; página por página van al final. Los puentes y niveles se ajustan una vez colocado el borne.
 
+*Mostrar como lista* junto a *Conectores* muestra los lados de los pines de todos los conectores en lugar del árbol: el
+campo de arriba los filtra, un clic en un encabezado ordena, *Columnas* elige las columnas y *Elegir vista* toma otra
+vista de la raíz `plug_side`, con su propio filtro, orden y grupos. La lista y la ventana de conectores muestran las
+mismas columnas.
+
 ## Navegador de PLC
 
 **Navegador de PLC** (pestaña de navegador *PLC*): las tarjetas con sus canales en el
@@ -314,6 +332,9 @@ comentarios, para todas las estaciones o una. Una celda vacía no cambia nada. U
 falta en la lista aparece como *No está en el archivo* y se queda; una fila sin punto, con una
 dirección que su punto no puede tener o que vale para varios puntos aparece con el motivo.
 Las filas marcadas son un solo paso para deshacer.
+
+Con varias estaciones, cada exportación de PLC pregunta por la estación: la lista tiene entonces
+sus puntos y los de sus estaciones remotas, todos con los nombres de la lista del proyecto entero.
 
 ## Marcado
 

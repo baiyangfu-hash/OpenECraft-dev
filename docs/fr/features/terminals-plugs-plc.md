@@ -79,7 +79,7 @@ d'entre elles figure donc dans la liste des connexions comme ce pont et n'est ni
 ni coupée, ni repérée, et une chaîne d'appareils ne reçoit pas de second fil vers elles ;
 un conducteur de câble reste un conducteur. Un fil entre deux bornes d'un même bornier (un pont filaire, ou une ligne sans pont) est câblé : il figure avec sa longueur dans la liste de contrôle du câblage, comme liaison interne au bornier qui ne passe pas par les goulottes. Commandes :
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plan de bornes : câblage, barres, couleurs.** À côté de tous les appareils de son
 potentiel, le plan de bornes nomme les appareils câblés directement à chaque côté avec
@@ -165,6 +165,10 @@ marquées ; `swap_terminal_sides`) : le côté externe et le côté interne de c
 l'inverse de ce que dit leur bornier, p. ex. pour une borne dont le câble de terrain arrive de
 l'autre côté. Le plan de bornes, le plan de raccordement des bornes et l'ordre par câbles externes
 suivent, et la fenêtre signale une telle borne. Une seconde fois l'annule ; le dessin ne change pas.
+*Côté externe selon l'emplacement* (`terminal_sides_by_location`) le fait une fois pour tout le bornier : le côté dont les appareils
+raccordés directement se trouvent à un autre emplacement que le bornier devient le côté externe. L'emplacement est celui du repère,
+sinon celui de la page. Les bornes où les emplacements ne décident pas (aucun indiqué, ou un autre d'aucun côté ou des deux)
+restent telles quelles ; la commande les liste comme `undecided`.
 
 Les **désignations des points de connexion** d'une borne (p. ex. `a` / `b`, `a` … `d` sur la
 borne à quatre points de connexion) se saisissent dans *Propriétés › Points de connexion*
@@ -215,6 +219,15 @@ placées ou non. Des connecteurs définis avec des broches du même côté, tous
 pas être couplés, et la vérification signale plus de broches définies que le boîtier n'en a. Les connecteurs sans
 définition fonctionnent comme avant. *Supprimer* dans la fenêtre des connecteurs (`delete_device`) supprime le connecteur
 avec ses symboles et ses articles.
+
+**Une ligne par côté.** La fenêtre des connecteurs liste chaque côté d'une broche sur sa propre ligne, mâle et femelle,
+avec le boîtier, les contacts, la cible, le potentiel, le conducteur de câble et le texte de fonction de ce côté ; les
+broches d'un connecteur couplé se trouvent à côté de celles du connecteur. *Contacts* dans une ligne définit les contacts
+de son côté (`set_plug_contacts` avec `side`) ; ceux de l'autre côté restent. Un contact défini pour les deux côtés est
+listé du côté que nomme son `Gender`, sans indication du côté mâle, et compté une fois. *Colonnes* choisit les colonnes,
+et *Ajouter une propriété* en ajoute une avec une propriété de la broche ou du connecteur. Le choix est enregistré avec
+une vue du projet (`plug_sides`), en une seule étape d'annulation : une vue intégrée est d'abord copiée dans le projet.
+Une propriété de la broche est vide pour un côté sans symbole.
 
 ## Brochages des connecteurs et câbles plats
 
@@ -275,6 +288,11 @@ dans la page.
 
 **Bornes selon un modèle** (**Générer des bornes…** dans le menu d'un bornier du navigateur et dans la fenêtre des borniers ; `generate_terminals`) : les désignations de la première borne, séparées par des virgules et avec l'étage du bas en premier, et le nombre de bornes. Le premier nombre de chaque désignation est incrémenté : 1, 1+, 1-, 1PE pour cinq bornes donne 20 désignations sur cinq bornes à quatre étages. Une plage à la fin dit la même chose en une ligne (`1,1+,1-,1PE,2-5PE`, ou `1-10` pour dix bornes). Avec *Chaque désignation est une borne à part* elles se trouvent côte à côte. Une désignation avec PE est une borne de terre. Le dialogue liste ce qui est créé, et une désignation que le bornier a déjà est refusée. Les bornes sont aussitôt sur leur bornier, sur le rail, dans la nomenclature et comme bornes de réserve dans le plan de bornes, mais encore sur aucune page. Le navigateur liste chacune comme *non placée* : glissée dans une page ou placée avec `place_unplaced_function`, elle reste la même borne sur son bloc, et **Supprimer la borne** dans son menu l'enlève. La numérotation, le déplacement, le tri et le regroupement des bornes d'un bornier comprennent celles qui ne sont pas encore placées, et la fenêtre des borniers les liste là où elles se trouvent sur le rail ; page par page, elles viennent en dernier. Les ponts et les étages se règlent une fois la borne placée.
 
+*Afficher en liste* à côté de *Connecteurs* liste les côtés des broches de tous les connecteurs au lieu de l'arborescence :
+le champ au-dessus les filtre, un clic sur un en-tête trie, *Colonnes* choisit les colonnes et *Choisir la vue* prend une
+autre vue de la racine `plug_side`, avec son filtre, son tri et ses groupes. La liste et la fenêtre des connecteurs
+montrent les mêmes colonnes.
+
 ## Navigateur API
 
 **Navigateur API** (onglet de navigateur *API*) : les cartes avec leurs canaux dans
@@ -323,6 +341,9 @@ cellule vide ne change rien. Un point absent de la liste est indiqué *Absent du
 reste ; une ligne sans point, avec une adresse que son point ne peut pas avoir ou qui
 convient à plusieurs points est indiquée avec la raison. Les lignes cochées forment une
 seule étape à annuler.
+
+Avec plusieurs stations, chaque export d'automate demande la station : la liste contient alors
+ses points et ceux de ses stations décentralisées, tous sous les noms de la liste du projet entier.
 
 ## Marquage
 

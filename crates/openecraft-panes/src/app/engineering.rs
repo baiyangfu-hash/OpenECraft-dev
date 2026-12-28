@@ -57,6 +57,8 @@ pub struct EngineeringUi {
     pub drawn_kind: Option<JumperKind>,
     /// The tag typed for a new terminal strip (New terminal strip dialog).
     pub new_strip: Option<String>,
+    /// The Generate functions dialog.
+    pub functions: Option<super::function_gen_ui::GenerateFunctions>,
     /// The Generate terminals dialog.
     pub generate: Option<super::terminal_gen_ui::GenerateUi>,
     pub show_plc: bool,
@@ -415,7 +417,7 @@ pub fn clip_preview(ui: &mut egui::Ui, prj: &Project, clip: &Clip, size: egui::V
     }
     for s in &clip.symbols {
         if let Some(def) = clip.symbol(prj,&s.sym) {
-            render::draw_symbol(&mut d, &def, s, Ink::Line);
+            render::draw_placed_symbol(&mut d, prj, &def, s, Ink::Line);
         }
     }
     for t in &clip.texts {
@@ -1016,6 +1018,15 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     .changed()
                 {
                     out.steps.push(Step::ExternalBelow { strip: strip.clone(), on: below });
+                }
+                let kept_sides = shut.list.iter().find_map(|t| kept(sections, |l| l.sides(&session.prj, t)));
+                let by_location = ui.add_enabled(commands && kept_sides.is_none(), egui::Button::new(tr("External side by location")));
+                if by_location
+                    .on_hover_text(tr("The side of each terminal becomes the external one whose directly connected devices are at another location than the strip; where the locations do not decide it stays"))
+                    .on_disabled_hover_text(kept_sides.unwrap_or(&off))
+                    .clicked()
+                {
+                    out.steps.push(Step::SidesByLocation(strip.clone()));
                 }
                 strip_reports(ui, &strip, &data, (settings, &why(&shut.data)), &mut out.steps);
             });

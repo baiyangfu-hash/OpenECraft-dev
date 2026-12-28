@@ -76,6 +76,7 @@ pub mod ref_drawing;
 pub mod installation_plan;
 pub mod lighting_plan;
 pub mod lighting_report;
+pub mod device_pages;
 pub use cable_labels::{cable_wires, core_labels, core_labels_with_index, core_text_bounds, page_cores, shown_core, preview_core_labels, align_core_labels, CoreLabel};
 mod wire_labels;
 pub use wire_labels::{all_wire_labels, placed_wire_labels, PlacedWireLabel};
@@ -887,10 +888,11 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     let refs = |key: &str| if key == references::PROPERTY { Some(reference_lines.clone()) } else { io_reference(key).filter(|r| xrefs && r.page.is_some()).map(|r| vec![r]) };
     let picture = |source| part_picture::of(prj, s, source);
     d.begin_symbol(def, s);
+    let placed = symbol_fields::with_places(def, s, &prj.function_of(s).function_text);
     if tag != s.tag || s.is_placement() || !prj.languages.display.is_empty() {
-        draw_symbol_resolved(d, def, &with_function_texts(prj, s, tag), ink, (&property, &refs, Some(&picture), Some(&prj.structures.notation)));
+        draw_symbol_resolved(d, def, &with_function_texts(prj, &placed, tag), ink, (&property, &refs, Some(&picture), Some(&prj.structures.notation)));
     } else {
-        draw_symbol_resolved(d, def, s, ink, (&property, &refs, Some(&picture), Some(&prj.structures.notation)));
+        draw_symbol_resolved(d, def, &placed, ink, (&property, &refs, Some(&picture), Some(&prj.structures.notation)));
     }
     draw_annotations(d, prj, idx, page_i, export, xrefs, def, s, ink);
     d.end_symbol();
@@ -927,6 +929,11 @@ pub fn symbol_targets(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef
     let mut links = Links::default();
     draw_page_symbol(&mut links, prj, idx, page_i, structured, false, true, def, s, Ink::Line);
     links.found
+}
+
+/// [`draw_symbol`] with the tag and label where they were placed by hand (previews of what is pasted).
+pub fn draw_placed_symbol(d: &mut dyn Draw, prj: &Project, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+    draw_symbol(d, def, &symbol_fields::with_places(def, s, &prj.function_of(s).function_text), ink);
 }
 
 /// Draws only the symbol graphics (used for canvas, ghost and library previews).
@@ -1685,7 +1692,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
         d.layer(None);
     } else if show_tag {
         let (lines, side) = tag_block_layout(prj, idx, page_i, def, s);
-        let (x, mut y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
+        let (x, mut y, anchor) = tag_block_origin(prj, def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
         for l in lines.iter().filter(|l| xrefs || !l.reference) {
             let q = p(x, y + l.size * 0.675);
             let ink = match (l.reference, l.text.as_str()) {
@@ -1781,6 +1788,7 @@ fn pin_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s:
         return Vec::new();
     }
     const SIZE: f32 = 2.0;
+    let s = &*symbol_fields::with_places(def, s, &prj.function_of(s).function_text);
     let tag = def.prims.iter().find_map(|prim| match prim.plain() {
         Prim::Field { kind: FieldKind::Tag, pos, size, anchor, angle } => {
             let (at, style) = symbol_fields::from_symbol(s, FieldKind::Tag, *pos, *size, *anchor, *angle, &|| def.bounds);
@@ -1793,7 +1801,7 @@ fn pin_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s:
     });
     let above = tag.is_some_and(|(at, _)| !s.rot.is_multiple_of(2) && at.y < s.pos.y);
     let (from, tag) = tag.unwrap_or_else(|| {
-        let (x, top, anchor) = tag_block_origin(def, s, &vec![SIZE; refs.len()], TagSide::order(s)[0]);
+        let (x, top, anchor) = tag_block_origin(prj, def, s, &vec![SIZE; refs.len()], TagSide::order(s)[0]);
         (p(x, top - SIZE * 0.675), TextStyle::plain(SIZE, anchor, VAnchor::Middle))
     });
     let style = TextStyle { angle: tag.angle, ..TextStyle::plain(SIZE, tag.h, VAnchor::Middle) };
@@ -1821,11 +1829,11 @@ impl TagSide {
 
 /// Where the tag block starts: x and top y of the first line and the text anchor
 /// (on side `side` of the symbol, or where it was placed).
-fn tag_block_origin(def: &SymbolDef, s: &SymbolInst, sizes: &[f32], side: TagSide) -> (f32, f32, Anchor) {
+fn tag_block_origin(prj: &Project, def: &SymbolDef, s: &SymbolInst, sizes: &[f32], side: TagSide) -> (f32, f32, Anchor) {
     let bounds = s.bounds(def);
     let total: f32 = sizes.iter().map(|z| z * 1.35).sum();
     match (s.tag_offset, side) {
-        (Some(o), _) => (s.pos.x + o.x, s.pos.y + o.y, Anchor::Left),
+        (Some(o), _) => (s.pos.x + o.x, s.pos.y + o.y + symbol_fields::below_tag(prj, def, s), Anchor::Left),
         // Inside the top left corner of a device box, clear of the points on its outline.
         (None, _) if crate::device_boxes::is_box(s) => {
             let at = s.page_outline().map_or(bounds.min + p(1.5, 1.5), |polygon| crate::model::region::Region { polygon, ..Default::default() }.label_pos() + p(0.5, 0.5));
@@ -1921,7 +1929,7 @@ fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s
     }
     let page = crate::model::lookup::of(prj, page_i);
     let place = |lines: &[TagLine], side: TagSide| {
-        let (x, y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
+        let (x, y, anchor) = tag_block_origin(prj, def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
         lines_box(x, y, anchor, lines)
     };
     if let Some(tag) = tag {
@@ -1980,7 +1988,7 @@ fn styled_tag_block(prj: &Project, def: &SymbolDef, s: &SymbolInst, lines: Vec<T
         }
     }
     let sizes: Vec<f32> = out.iter().map(|l| l.size).collect();
-    let (x, top, side_anchor) = tag_block_origin(def, s, &sizes, side);
+    let (x, top, side_anchor) = tag_block_origin(prj, def, s, &sizes, side);
     // At least as wide as its widest line: a word longer than the box width stays whole.
     let widest = out.iter().map(|l| text::drawn_width(&l.text, l.size, look.bold) * factor).fold(0.0, f32::max);
     let w = t.width.max(widest);
@@ -2042,7 +2050,7 @@ pub fn tag_block_corners(prj: &Project, idx: &Index, page_i: usize, def: &Symbol
         None => {
             // The box of the block, grown to the letters as the exports draw them.
             let (lines, side) = tag_block_layout(prj, idx, page_i, def, s);
-            let (x, mut y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
+            let (x, mut y, anchor) = tag_block_origin(prj, def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
             let mut b = r;
             for l in &lines {
                 let style = TextStyle::plain(l.size, anchor, VAnchor::Middle);
@@ -2064,7 +2072,7 @@ pub fn tag_block_baseline(prj: &Project, idx: &Index, page_i: usize, def: &Symbo
             return readability::baseline_of(*q, style);
         }
     }
-    let (x, y, anchor) = tag_block_origin(def, s, &sizes, side);
+    let (x, y, anchor) = tag_block_origin(prj, def, s, &sizes, side);
     let size = sizes.first().copied().unwrap_or(TAG_SIZE);
     readability::baseline_of(p(x, y + size * 0.675), &TextStyle::plain(size, anchor, VAnchor::Middle))
 }
@@ -2093,7 +2101,7 @@ pub fn tag_block_bounds(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
         }
         return Some(r);
     }
-    let (x, y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
+    let (x, y, anchor) = tag_block_origin(prj, def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
     Some(lines_box(x, y, anchor, &lines))
 }
 
@@ -3554,10 +3562,18 @@ fn draw_enclosure_tagged(
                     let r = it.w / 2.0 * k * std::f32::consts::FRAC_1_SQRT_2;
                     d.line(c + p(-r, -r), c + p(r, r), 0.12, line_ink, false);
                     d.line(c + p(-r, r), c + p(r, -r), 0.12, line_ink, false);
-                } else {
+                } else if it.cutout.is_upright() {
                     d.rect(a, b, 0.3, ink, false);
                     d.line(a, b, 0.12, line_ink, false);
                     d.line(p(a.x, b.y), p(b.x, a.y), 0.12, line_ink, false);
+                } else {
+                    let pts: Vec<P> = crate::production::item_opening(it).outline().into_iter().map(|q| tf(q.x, q.y)).collect();
+                    d.poly(&pts, true, 0.3, ink, false);
+                    // Two lines through the middle, from corner to corner.
+                    let half = pts.len() / 2;
+                    for i in [0, half / 2] {
+                        d.line(pts[i], pts[i + half], 0.12, line_ink, false);
+                    }
                 }
             }
             ItemKind::MountingPlate => {

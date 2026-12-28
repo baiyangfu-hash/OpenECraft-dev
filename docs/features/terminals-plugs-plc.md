@@ -73,7 +73,7 @@ a busbar or on the mounting rail are connected already, so a line drawn between 
 listed in the connection list as that jumper and not wired, cut or marked, and a chain of devices
 takes no second wire to them; a cable core stays a core. A wire between two terminals of one strip (a wire jumper, or a line without a jumper) is wired: it is in the wiring checklist with its length, as a link of the strip that is not laid through the ducts. Commands:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Terminal diagram: wiring, busbars, colours.** Beside every device of its potential the
 terminal diagram names the devices wired directly to each side with cable and core
@@ -153,6 +153,10 @@ strip drawn between the devices of the cabinet above and the field below it is t
 round than their strip says, e.g. for a terminal whose field cable arrives from the other side.
 The terminal diagram, the terminal connection diagram and the order by external cables follow, and
 the window marks such a terminal. A second time takes it back; the drawing stays as it is.
+*External side by location* (`terminal_sides_by_location`) does it for the whole strip once: the side whose directly connected
+devices are at another location than the strip becomes the external one. The location is that of the tag, else that of the page.
+Terminals where the locations do not decide (none given, or another one at neither side or both) stay as they are; the command
+lists them as `undecided`.
 
 **Connection point designations** of a terminal (e.g. `a` / `b`, `a` … `d` on the
 terminal with four connection points) are entered in *Properties › Connection points*
@@ -198,6 +202,14 @@ Contacts are parts on single pins (`set_plug_contacts`, or the column *Contacts*
 the housing once and each contact once per pin, whether the pins are placed or not. Plugs defined with pins of the same
 side, both male or both female, cannot be coupled, and the check reports more defined pins than the housing has. Plugs
 without a definition work as before. *Delete* in the plug window (`delete_device`) deletes the plug with its symbols and parts.
+
+**A line for each side.** The plug window lists each side of a pin in a line of its own, male and female, with the
+housing, the contacts, the target, the potential, the cable core and the function text of that side; the pins of a
+coupled plug stand beside those of the plug. *Contacts* in a line sets the contacts of its side (`set_plug_contacts`
+with `side`); those of the other side stay. A contact set for both sides is listed on the side its `Gender` names,
+without one on the male side, and is counted once. *Columns* chooses the columns, and *Add property* a property of the
+pin or the plug as one more. The choice is stored with a view of the project (`plug_sides`), as one undo step: a
+built-in view is copied into the project first. A property of the pin is empty for a side without a symbol.
 
 ## Connector pin-outs and flat cables
 
@@ -250,6 +262,10 @@ menu of a strip adds one at its end, ready to be dragged into the page.
 
 **Terminals by a pattern** (**Generate terminals…** in the menu of a strip in the navigator and in the terminal strip window; `generate_terminals`): the designations of the first terminal, separated by commas and with the bottom level first, and how many terminals. The first number of every designation counts up: 1, 1+, 1-, 1PE for five terminals gives 20 designations on five terminals with four levels. A range at the end says the same in one line (`1,1+,1-,1PE,2-5PE`, or `1-10` for ten terminals). With *Every designation is a terminal of its own* they stand side by side. A designation with PE is a protective earth terminal. The dialog lists what is made, and a designation the strip already has is refused. The terminals are on their strip at once, on the rail, in the bill of materials and as spare ones in the terminal diagram, but on no page yet. The navigator lists each as *not placed*: dragged into a page or placed with `place_unplaced_function` it stays the same terminal on its block, and **Delete terminal** in its menu removes it. Numbering, moving, sorting and joining the terminals of a strip include those not placed yet, and the terminal strip window lists them where they stand on the rail; page by page they come last. Jumpers and levels are set once a terminal is placed.
 
+*Show as list* beside *Plugs* lists the sides of the pins of all plugs instead of the tree: the box above it filters
+them, a click on a header sorts, *Columns* chooses the columns, and *Choose view* takes another view of the root
+`plug_side`, with a filter, sorting and groups of its own. The list and the plug window show the same columns.
+
 ## PLC navigator
 
 **PLC navigator** (navigator tab *PLC*): the cards with their channels in address
@@ -292,6 +308,9 @@ comments, or by the name and bring addresses and comments, for all stations or o
 cell changes nothing. A point the list lacks is listed as *Not in the file* and stays; a row
 without a point, with an address its point cannot have or one that fits several points is
 listed with the reason. The ticked rows are one undo step.
+
+With several stations every PLC export asks for the station: the list then has its points and
+those of its remote stations, all under the names they have in the list of the whole project.
 
 ## Marking
 

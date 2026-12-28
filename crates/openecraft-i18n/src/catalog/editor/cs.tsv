@@ -145,6 +145,7 @@ Above the project name	Nad názvem projektu
 Accept as checked	Přijmout jako zkontrolované
 Accepted messages ({})	Přijatá hlášení ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Přijatá hlášení, která již nejsou nalezena, zmizí; ostatní hlášení zůstanou beze změny
+Across flats	Rozměr klíče
 Actuators on the door	Ovládací prvky na dveřích
 Add I/O point texts	Přidat texty bodu V/V
 Add a command	Přidat příkaz
@@ -300,7 +301,6 @@ Ask the AI assistant	Zeptat se asistenta AI
 Ask the AI assistant about the selection	Zeptat se asistenta AI na výběr
 Asks before the two devices are joined	Před sloučením obou přístrojů se zeptá
 Aspects of the pages	Aspekty stránek
-Aspects, identifiers and work areas as a file for other projects	Aspekty, identifikátory a pracovní oblasti jako soubor pro jiné projekty
 Assembly {}	Sestava {}
 Assembly: {}	Sestava: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Přiřazení spojení: ve schématu vyberte vodiče mezi dvěma přístroji › Přiřadit ke svazku.
@@ -2263,7 +2263,6 @@ Place text	Umístit text
 Place the georeferenced point everything is measured from	Umístit georeferencovaný bod, od kterého se vše měří
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Umístěte georeferencovaný bod zařízení do situačního plánu; jeho souřadnice se zadávají v panelu Budovy, každý bod se pak měří od něj
 Place {} devices in a row	Umístit {} přístrojů v řadě
-Placed	Umístěno
 Placed by hand	Umístěno ručně
 Placed by hand; choosing a side places them anew.	Umístěno ručně; volba strany je umístí znovu.
 Placed here: {}	Zde umístěno: {}
@@ -2567,6 +2566,7 @@ Reset	Obnovit
 Reset all to the defaults	Obnovit vše na výchozí hodnoty
 Reset base point	Obnovit základní bod
 Reset pane layout	Obnovit uspořádání panelů
+Reset text position	Obnovit polohu textu
 Reset the ribbon	Obnovit pás karet
 Reset to automatic placement	Obnovit automatické umístění
 Reset to level above	Obnovit z vyšší úrovně
@@ -2941,7 +2941,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Některé vodiče nemají délku: umístěte jejich přístroje v rozvržení rozváděče nebo nastavte délku pole.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Někdo na určitém místě, kdo se dívá jedním směrem: oslnění od svítidel se hodnotí tam, a už ne na předpokládaných místech k sezení
 Sort	Řazení
-Sort by designation	Seřadit podle označení
 Sort order	Řazení
 Sort pages by designation	Seřadit stránky podle označení
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Seřadí stránky v rámci jejich oddílů podle označení: úrovně stromu stránek a pořadí druhů dokumentů (správa struktury)
@@ -3737,7 +3736,6 @@ e.g. light blue	např. světle modrá
 e.g. round(POWER_KW * 2, 1)	např. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	např. vodič je příliš krátký, chybí svorka
 empty	prázdná
-female	zdířka
 from the definition point on page {}	z bodu definice na stránce {}
 from the parts	z artiklů
 from the wire	z vodiče
@@ -3754,7 +3752,6 @@ kW	kW
 known	známá
 low side at the rear	nízká strana vzadu
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS nedovolí OpenECraft nahradit {}: povolte OpenECraft v Nastavení systému › Soukromí a zabezpečení › Správa aplikací, nebo nainstalujte staženou verzi ručně
-male	kolík
 manual	ručně
 max. {} °C	max. {} °C
 may overlap	smějí se překrývat
