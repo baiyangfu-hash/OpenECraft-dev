@@ -248,6 +248,11 @@ pub(crate) fn record_of(rel: &str) -> Option<String> {
     })
 }
 
+/// The kind of the item of the library file `rel` as [`with_files`] names it.
+pub(crate) fn kind_of_file(rel: &str) -> Option<String> {
+    Some(kind_in(standard_of(rel)?, kind_of(rel)?))
+}
+
 /// Whether `rel` is a library file of the parts: of a part, or their order.
 pub(crate) fn part_file(rel: &str) -> bool {
     rel.starts_with(&item_dir(&KINDS[0])) || rel == order_path(&KINDS[0])
@@ -1166,7 +1171,7 @@ pub fn with_files(prj: &Project, kinds: &BTreeSet<String>, change: impl FnOnce(&
 }
 
 /// Puts the items of `kind` and their IDs of `from` into `out`.
-fn take_kind(out: &mut Project, from: &Project, kind: &str) {
+pub(crate) fn take_kind(out: &mut Project, from: &Project, kind: &str) {
     if let Some((standard, kind)) = kind.split_once('/') {
         return out.standards.take(standard, kind, &from.standards);
     }

@@ -340,6 +340,52 @@ fn what_others_made_of_the_last_fold_stays() {
     }
 }
 
+/// The fold keeps the file of a device both changed and writes that of another one, which is undone or changed while the files are read.
+#[test]
+fn a_device_undone_while_the_file_of_another_is_read_stays_undone() {
+    use openecraft_core::storage;
+    for undone in [true, false] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        let path = |s: &Session, tag: &str| storage::device_path(s.prj.names.get(tag).copied().unwrap());
+        let x = s.prj.devices.keys().next().unwrap().clone();
+        let y = s.prj.devices.keys().find(|tag| path(&s, tag) != path(&s, &x)).unwrap().clone();
+        let was = s.prj.devices[&y].description.clone();
+        let mut theirs = s.prj.project.clone();
+        theirs.devices.get_mut(&x).unwrap().description = "Theirs".into();
+        let (name, dir) = (path(&s, &x), manifest().parent().unwrap().to_path_buf());
+        gated.fs.write(&dir.join(&name), &storage::split(&theirs).unwrap()[&name]).unwrap();
+        let describe = |s: &mut Session, tag: &str, text: &str, new: bool| {
+            s.edit(Origin::Editor, "describe_device", |p| {
+                p.devices.get_mut(tag).unwrap().description = text.into();
+                if new {
+                    p.devices.entry("-NEW901".into()).or_default().description = "New".into();
+                }
+            });
+            s.commit(true);
+        };
+        describe(&mut s, &x, "Ours", false);
+        describe(&mut s, &y, "B", true);
+        s.fold_beside();
+        s.wait_folded();
+        s.take_folded();
+        assert!(s.foreign.is_some() && on_disk(&gated).devices[&y].description == "B");
+        gated.set(|g| g.stuck = true);
+        s.serve_clients(true);
+        assert!(s.reading.is_some());
+        if undone { s.undo() } else { describe(&mut s, &y, "C", false) }
+        s.commit(true);
+        gated.set(|g| g.stuck = false);
+        s.fold_now();
+        assert!(s.foreign.is_none());
+        for prj in [&on_disk(&gated), &s.prj.project] {
+            assert_eq!((prj.devices[&x].description.as_str(), prj.devices[&y].description.as_str()), ("Theirs", if undone { was.as_str() } else { "C" }));
+            assert_eq!(prj.devices.contains_key("-NEW901"), !undone);
+        }
+        assert_eq!(s.replay_conflicts().len(), 1, "{undone}: of the device both changed");
+    }
+}
+
 /// A read that ended with a panic may have made the files known: a fold would write over them.
 #[test]
 fn after_a_panic_of_the_read_nothing_is_folded_before_the_files_are_read() {
