@@ -180,7 +180,11 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// refer to their station by its ID (roadmap 2.30 PR 2), which 0.1.7 would read as unassigned;
 /// opening an older file gives its stations IDs ([`Project::upgrade_plc_ids`]).
 pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
-/// The newest file format this version reads and writes. 2026.12.22 names the device or cable of a
+/// The newest file format this version reads and writes. 2026.12.28 holds what came after 0.1.8, which writes
+/// 2026.12.27 (the format 2026.12.24 of its development builds named after the release): line types of symbol graphics
+/// by name ([`crate::symbols::Dash`]), which 0.1.8 cannot read, and the outlines of device boxes
+/// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, which it
+/// would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -198,6 +202,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// before would drop on a save, as they would the definition of a plug ([`plugs::PlugData::definition`]) and the pins a
 /// part is on ([`crate::parts::PartRef::pins`], roadmap F08.15). A page can have break points ([`JunctionKind::Break`], roadmap F06.1), a kind the
 /// builds before cannot read.
+/// A symbol can be retired ([`symlib::UserSymbol::retired`], F05.4), left out when it is not.
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 /// The parts can have position numbers of the bill of materials ([`Project::bill_numbers`], roadmap F13.13), which the
 /// builds before would drop on a save.
@@ -207,6 +212,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// drop on a save.
 /// A terminal strip can have entered accessories ([`StripData::accessories`], roadmap F08.4), which the builds before
 /// would drop on a save.
+/// A terminal can have its sides swapped ([`SymbolInst::sides_swapped`], roadmap F08.3), which the builds before would
+/// drop on a save.
 /// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
 /// which the builds before would drop on a save, as they would the wire type and the part of a potential, a connection
 /// class and the project default ([`potentials::WireDefaults`], roadmap F06.4), that the default passes on
@@ -214,17 +221,33 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// roadmap F06.12). A potential and a definition point also name the layer their connections are drawn as
 /// (roadmap F06.6), and the project one per type of potential (F06.12). A potential has a frequency and counter
 /// potentials.
+/// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
+/// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
+/// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
 /// release renames it after the release's date (`docs/releasing.md`). Development builds thus
 /// write a format every later release reads (as older, upgraded with a backup) and no earlier
 /// one does.
-pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 24);
+pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 28);
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
-/// counter, and the drawn IDs the source of the pages on disk read after the open.
+/// counter, the drawn IDs the source of the pages on disk read after the open, and the counters this program has for itself
+/// ([`crate::objectid::Numbers`]).
 #[derive(Clone, Debug, Default)]
-pub struct IdFloor(pub u64, pub page_graphics::DrawnIds);
+pub struct IdFloor(pub u64, pub page_graphics::DrawnIds, pub Option<std::sync::Arc<dyn crate::objectid::Numbers>>);
+
+impl IdFloor {
+    /// The counter `n` of `client`, or the next one after it that no other program of this computer gives.
+    pub fn fit(&self, client: u16, n: u64) -> u64 {
+        self.2.as_ref().map_or(n, |reserved| reserved.fit(client, n))
+    }
+
+    /// The same for a project edited beside this one (a branch, a program of an agent): counters of its own.
+    pub fn apart(&self) -> Option<std::sync::Arc<dyn crate::objectid::Numbers>> {
+        self.2.as_ref().map(|reserved| reserved.apart())
+    }
+}
 
 impl PartialEq for IdFloor {
     fn eq(&self, _: &IdFloor) -> bool {
@@ -797,6 +820,8 @@ pub enum ReportKind {
     TerminalLineup,
     TerminalStripOverview,
     TerminalConnections,
+    /// The terminal diagram with a row for each pair of an external and an internal connection point.
+    TerminalPoints,
     PlugDiagram,
     PinConnections,
     ConnectionList,
@@ -875,7 +900,7 @@ pub enum ReportKind {
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 65] = [
+    pub const ALL: [ReportKind; 66] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -886,6 +911,7 @@ impl ReportKind {
         ReportKind::TerminalLineup,
         ReportKind::TerminalStripOverview,
         ReportKind::TerminalConnections,
+        ReportKind::TerminalPoints,
         ReportKind::PlugDiagram,
         ReportKind::PinConnections,
         ReportKind::PlugOverview,
@@ -953,6 +979,7 @@ impl ReportKind {
             ReportKind::TerminalLineup => tr_const!("Terminal line-up"),
             ReportKind::TerminalStripOverview => tr_const!("Terminal strip overview"),
             ReportKind::TerminalConnections => tr_const!("Terminal connection diagram"),
+            ReportKind::TerminalPoints => tr_const!("Terminal diagram by connection point"),
             ReportKind::PlugDiagram => tr_const!("Plug diagram"),
             ReportKind::PinConnections => tr_const!("Pin connection diagram"),
             ReportKind::DeviceConnections => tr_const!("Device connection diagram"),
@@ -1029,6 +1056,7 @@ impl ReportKind {
             ReportKind::TerminalLineup => "terminal_lineup",
             ReportKind::TerminalStripOverview => "terminal_strip_overview",
             ReportKind::TerminalConnections => "terminal_connections",
+            ReportKind::TerminalPoints => "terminal_points",
             ReportKind::PlugDiagram => "plug_diagram",
             ReportKind::PinConnections => "pin_connections",
             ReportKind::ConnectionList => "connection_list",
@@ -1964,6 +1992,10 @@ pub struct SymbolInst {
     /// leaves the blocks as they are ([`terminal_blocks`], roadmap 2.21).
     #[serde(skip_serializing_if = "stored_default")]
     pub block: u64,
+    /// Terminals: external and internal side are the other way round than its strip says
+    /// ([`StripData::external_below`], roadmap F08.3).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sides_swapped: bool,
     /// The function template of its device's parts it was paired with: its place in the
     /// templates of the parts, from 1; 0 is none ([`crate::parts::pair_templates`], roadmap 2.22).
     #[serde(skip_serializing_if = "is_zero")]
@@ -2249,6 +2281,7 @@ impl Default for SymbolInst {
             level: None,
             sort_key: String::new(),
             block: 0,
+            sides_swapped: false,
             template: 0,
             props: Vec::new(),
             scheme: String::new(),
@@ -3595,6 +3628,9 @@ pub struct TextItem {
     /// [`report_blocks::PlacedReport::WIDTH`]) and `size` the text height of its rows.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub table: Option<Box<report_blocks::PlacedReport>>,
+    /// Which languages of the project the text shows.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub languages: PropLanguages,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3622,6 +3658,7 @@ impl Default for TextItem {
             link: String::new(),
             path_function: false,
             table: None,
+            languages: PropLanguages::Source,
             extra: Default::default(),
         }
     }
@@ -4592,6 +4629,7 @@ impl Project {
     /// builds its ops from the project without changing it.
     pub fn peek_id(&self) -> (u64, u64) {
         let n = self.next_id.max(self.id_floor.0).max(self.id_floor.1.floor(self.client)).max(u64::from(self.client == 0));
+        let n = self.id_floor.fit(self.client, n);
         (crate::objectid::make(self.client, n), n + 1)
     }
 
