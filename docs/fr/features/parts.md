@@ -179,6 +179,17 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   anciens avec ces valeurs sous forme de lignes `Key: value` dans les données techniques
   fonctionnent toujours ; les imports et le catalogue intégré déplacent ces lignes dans
   les champs typés, l'éditeur d'articles le propose pour les articles existants.
+- **Points de montage et surfaces de placement** du fabricant (onglet *Montage*, *Points de montage* ;
+  colonne CSV `Mounting points`) : `handle foot 10/95/0; receiver front 0/0/60 45 x 90`. Un `handle` est un point
+  d'accroche par lequel l'article est tenu, un `receiver` un point de montage qui reçoit le point d'accroche d'un
+  autre article, chacun avec un nom et sa position depuis l'arête supérieure gauche du dos de l'article (x vers la
+  droite, y vers le bas, z vers l'avant, mm) ; un point avec une taille est une surface de placement avec ses coins,
+  les milieux de ses bords et son milieu. L'implantation d'armoire les propose à côté des points intégrés (commande
+  `set_part_mounting`).
+- **Macro du fabricant** (onglet *Graphiques*, *Macro*) : un fichier de macro avec une macro de fenêtre. Placer
+  l'article sur une page dessine la macro, comme nouvel appareil avec l'article et ses accessoires obligatoires. Si
+  la macro a une implantation, ses éléments sont la macro 3D de l'article : placé dans une armoire, l'article en
+  apporte les autres éléments dans un groupe (commande `set_part_macro`).
 - **Points de connexion** par article (désignation, position dans la vue de face, la
   direction par laquelle le fil part) ; les articles qui n'en ont pas en propre les
   reçoivent des modèles de fonction selon la convention IEC (désignations impaires en
@@ -294,6 +305,13 @@ pièce.
   ligne dans l'ordre du schéma.
 - **Numéros d'article qui ne diffèrent que par la casse** (`SIE.3RT2015` et
   `Sie.3rt2015`) : le contrôle `part_number_case` les signale.
+- **Contrôles des articles :** le contrôle du projet examine chaque article du projet, utilisé ou non : un numéro
+  d'article attribué deux fois (`part_number_twice`), une propriété manquante ou erronée comme une dimension négative
+  ou une tension sans unité (`part_properties`), un *Numéro ERP* ou *Numéro PDM* sur plusieurs articles
+  (`part_system_numbers` ; le numéro qu'un import ERP a donné à l'article compte aussi) et les articles arrêtés avec
+  leur successeur (`part_lifecycle`). Le schéma de contrôle dit lesquels sont exécutés et à quel niveau, et un message
+  accepté comme contrôlé le reste à l'exécution suivante. L'arborescence des articles du projet marque ceux qui ont
+  des messages ouverts, et un clic sur le message dans le volet Messages ouvre l'article.
 
 ## Import et export
 
