@@ -572,6 +572,14 @@ tiret indique qu'un objet n'a pas la propriété. La flèche d'une colonne écri
 dans toutes les lignes qui ont la propriété, en une étape d'annulation. Commandes :
 `list_property_table`, `set_properties` avec `objects`.
 
+*Ajouter une colonne du repère* divise le repère d'appareil : la fonction, l'emplacement et les autres
+identifiants, l'appareil supérieur, les chiffres, les lettres, le compteur et le sous-compteur ont
+chacun leur colonne. Une cellule renomme l'appareil ou le câble ; pour une fonction, elle seule passe à
+l'appareil de son nouveau repère, comme avec *Parties du repère…*. La flèche donne la partie à toutes
+les lignes, ou à aucune si l'une ne peut pas l'avoir : un appareil ne se fond jamais ainsi dans un
+autre. Un double clic sur un en-tête nomme la colonne ; noms et colonnes ne sont pas enregistrés. Commande :
+`set_tag_part` ; `list_property_table` accepte `tag.letters` et les autres.
+
 *Coller* fait des appareils copiés de nouveaux appareils avec les prochains repères libres.
 *Coller en gardant les repères* (`Shift+V`) laisse les repères tels quels : les fonctions
 rejoignent l'appareil du même repère, une fonction principale de plus comme fonction

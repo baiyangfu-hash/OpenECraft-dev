@@ -510,6 +510,13 @@ wires, page after page. *Add column* picks the properties; a dash stands where a
 such property. The arrow of a column writes its first value to all rows that have the property,
 as one undo step. Commands: `list_property_table`, `set_properties` with `objects`.
 
+*Add tag column* splits the device tag: the function, the location and the other identifiers, the
+device above, digits, letters, counter and subcounter each in a column of its own. A cell renames
+the device or the cable; at a function it moves that function alone to the device of its new tag, as
+*Parts of the tag…* does. The arrow gives all rows the part, or none when one of them cannot have
+it: a device never joins another one this way. A double click on a heading names the column; names
+and columns are not saved. Command: `set_tag_part`; `list_property_table` takes `tag.letters` and the like.
+
 *Paste* makes the copied devices new ones with the next free tags. *Paste and keep tags*
 (`Shift+V`) leaves their tags as they are: the functions join the device of the same tag, a
 further main function of it as an auxiliary one; cables get tags of their own either way.
