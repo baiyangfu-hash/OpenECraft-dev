@@ -83,9 +83,9 @@ impl App {
         if self.place_on_mounting(ctx, &m, &self.eng.macro_values.clone()) {
             return;
         }
-        // The macro of the library has the other variants to change to while it is placed.
+        // The macro of the library or of a standard has the other variants to change to while it is placed.
         let variant = if m.is_class() { m.wanted.clone() } else { m.main_variant().to_string() };
-        let whole = self.macro_lib.get(&m.name).filter(|w| w.with_variant(&variant).as_ref() == Some(&m)).cloned().unwrap_or(m);
+        let whole = macros::find(&self.session.prj, &self.macro_lib, &m.name).filter(|w| w.with_variant(&variant).as_ref() == Some(&m)).cloned().unwrap_or(m);
         if let Err(e) = self.editor.start_macro(&self.session.prj, self.session.page, whole, &variant, self.eng.macro_values.clone(), self.eng.macro_tags) {
             self.notify_warning(ctx, e);
             return;

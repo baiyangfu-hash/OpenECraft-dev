@@ -303,7 +303,7 @@ fn a_macro_with_parameters_is_armed_with_the_values_of_the_list_or_refused() {
     app.replace_project(prj, None);
     app.eng.macro_values.insert("outlets".into(), "3".into());
     app.insert_listed_macro(&ctx, 0);
-    assert_eq!(app.editor.insert_macro.as_ref().unwrap().0.combinations, acme.combinations);
+    assert_eq!(app.editor.insert_macro.as_ref().unwrap().placing().combinations, acme.combinations);
     assert_eq!(app.editor.insert.as_ref().unwrap().devices["-X90"].parts[0].number, "SO-A");
 }
 

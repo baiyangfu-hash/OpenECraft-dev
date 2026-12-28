@@ -499,6 +499,7 @@ mod before {
         for t in strips::terminals(prj, strip) {
             let s = &prj.pages[t.page].symbols[t.sym];
             max = max.max(t.label.parse().unwrap_or(0));
+            let below = strips::external_below(prj, s);
             let side = |bottom: bool| {
                 let pins = prj.symbol(&s.sym).map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom));
                 let mut all: Vec<String> = Vec::new();
@@ -511,8 +512,8 @@ mod before {
                 level: t.level,
                 label: t.label.clone(),
                 jumper: numbers.get(&t.key).copied().unwrap_or(0),
-                external: side(data.external_below),
-                internal: side(!data.external_below),
+                external: side(below),
+                internal: side(!below),
                 potential: nl.pin_net.get(&(s.id, 0)).map(|&n| openecraft_core::potentials::name_at(prj, nl, n)).unwrap_or_default(),
                 location: openecraft_core::frame::reference(prj, t.page, s.pos),
                 function_text: openecraft_core::text::function_text(prj, t.page, s).replace('\n', " "),
@@ -565,7 +566,7 @@ mod before {
         };
         let named = conductor(prj, sym, &r.potential);
         let conductor = if named.is_empty() { phase.unwrap_or("").to_string() } else { named.to_string() };
-        let below = prj.strips.get(strip).is_some_and(|d| d.external_below);
+        let below = strips::external_below(prj, &prj.pages[term.page].symbols[term.sym]);
         [kind, conductor, side(below), side(!below)]
     }
 
@@ -575,14 +576,14 @@ mod before {
     /// The rows and where each leads.
     pub fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Vec<LedRow> {
         let mut out = Vec::new();
-        let phases = phases_by_net(prj, nl);
-        for strip in strips::strip_tags(prj) {
+        let (phases, addresses) = (phases_by_net(prj, nl), crate::reports::addresses_by_net(prj, nl));
+        for strip in strips::strip_tags(prj).into_iter().filter(|s| prj.strip_listed(s, openecraft_core::model::StripReport::TerminalDiagram)) {
             let mut rows = strip_rows(prj, &strip, nl, open);
             let strip_jumpers = strips::strip_jumpers(prj, &strip);
             for e in strips::strip_layout(prj, &strip) {
                 let accessory = |title: &str| {
                     let mut v = vec![strip.clone(), title.to_string(), String::new(), String::new(), e.part.clone()];
-                    v.resize(13, String::new());
+                    v.resize(15, String::new());
                     v
                 };
                 match &e.kind {
@@ -596,17 +597,22 @@ mod before {
                             let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
                             let net = r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0)));
                             let [kind, conductor, ext_wired, int_wired] = terminal_extras(prj, conns, &strip, &r, &strip_jumpers, net.and_then(|n| phases.get(n)).map(String::as_str));
-                            out.push((vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired], target));
+                            let address = target.map(|(_, id)| crate::reports::address_at(&addresses, nl, id)).unwrap_or_default();
+                            let symbol = r.terminal.as_ref().map(|t| &prj.pages[t.page].symbols[t.sym]);
+                            assert!(!symbol.is_some_and(|s| s.opened), "none is open in these projects");
+                            let terminal_type = symbol.map(|s| openecraft_i18n::tr(strips::terminal_type(prj, s)).to_string()).unwrap_or_default();
+                            out.push((vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired, address, terminal_type], target));
                         }
                     }
                     ElementKind::EndBracket => out.push((accessory(openecraft_i18n::tr("End bracket")), None)),
                     ElementKind::EndPlate => out.push((accessory(openecraft_i18n::tr("End plate")), None)),
+                    ElementKind::Accessory(_) => out.push((accessory(openecraft_i18n::tr("Accessory")), None)),
                 }
             }
             for j in strip_jumpers {
                 let level = if j.level > 1 { j.level.to_string() } else { String::new() };
                 let mut row = vec![strip.clone(), strips::jumper_kind_title(j.kind).into(), level, j.number.to_string(), j.part.clone(), j.length_text(), String::new(), j.broken_text(), j.span_text()];
-                row.resize(13, String::new());
+                row.resize(15, String::new());
                 out.push((row, None));
             }
         }
