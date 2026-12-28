@@ -1139,6 +1139,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	Stroj (ukázkové identifikátory)
 Machine frame	Rám stroje
 Machine number	Číslo stroje
+Macro {} comes from standard {}, further down the list than {}	Makro {} pochází z normy {}, níže v seznamu než {}
 Macro {} has no variant {}	Makro {} nemá variantu {}
 Magnetic sensor	Magnetický senzor
 Magnetic trip current	Magnetický vybavovací proud
@@ -2341,6 +2342,7 @@ The lock {} was left by a program that stopped and was taken over	Zámek {} zane
 The loop does not end within a cycle	Smyčka neskončí během jednoho cyklu
 The luminaire can hang 0 to {} mm below the ceiling	Svítidlo může viset 0 až {} mm pod stropem
 The macro box has no items left	V rámečku makra nezůstaly žádné prvky
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} pochází z normy {}: chcete-li změnit makro projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The maintenance factor is above 0 and at most 1	Udržovací činitel je nad 0 a nanejvýš 1
 The matching key {} cannot be computed for {}: {}	Klíč přiřazení {} nelze pro {} vypočítat: {}
 The median illuminance outside is 0 or above	Medián venkovní osvětlenosti je 0 nebo vyšší
@@ -3171,5 +3173,3 @@ yellow	žlutá
 {}{} has to be reworked: {}	{}{} je nutné přepracovat: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} se odchyluje o {} mm od své polohy (tolerance {} mm)
 ~ length assumed: no wire of the connector has a length	~ předpokládaná délka: žádný vodič konektoru nemá délku
-Macro {} comes from standard {}, further down the list than {}	Makro {} pochází z normy {}, níže v seznamu než {}
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} pochází z normy {}: chcete-li změnit makro projektu, odeberte je z normy nebo odeberte normu ze seznamu

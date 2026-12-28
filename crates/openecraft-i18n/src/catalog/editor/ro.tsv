@@ -3296,6 +3296,7 @@ The share of the light the slats reflect	Ponderea luminii pe care o reflectă la
 The share of the opening its frame and bars take	Ponderea golului pe care o ocupă rama și traversele sale
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Ponderea planului util în care lumina naturală singură este suficientă în cel puțin jumătate din orele de utilizare
 The side of {} is open	Partea lui {} este deschisă
+The standard {} has a macro of this name: that one is inserted.	Standardul {} are un macro cu acest nume: acela este inserat.
 The standard {} has a template of this name: choose another name	Standardul {} are un șablon cu acest nume: alegeți alt nume
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Starea salvării apare în bara de stare și în panoul Server de proiecte: salvat, încă nesalvat, se salvează, se așteaptă serverul, eșuat sau salvat parțial. Copia locală de recuperare este ținută separat; ea nu este o salvare pe serverul de proiecte.
 The states of the devices and the values at the probes over the time of the simulation	Stările dispozitivelor și valorile din punctele de măsurare de-a lungul timpului simulării
@@ -4060,4 +4061,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
-The standard {} has a macro of this name: that one is inserted.	Standardul {} are un macro cu acest nume: acela este inserat.

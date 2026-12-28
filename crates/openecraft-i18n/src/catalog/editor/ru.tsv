@@ -3296,6 +3296,7 @@ The share of the light the slats reflect	Доля света, которую о�
 The share of the opening its frame and bars take	Доля проёма, которую занимают рама и переплёты
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Доля рабочей плоскости, где одного дневного света достаточно не менее чем в половине часов использования
 The side of {} is open	Сторона {} открыта
+The standard {} has a macro of this name: that one is inserted.	В стандарте {} есть макрос с этим именем: вставляется он.
 The standard {} has a template of this name: choose another name	В стандарте {} есть шаблон с этим именем: выберите другое имя
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Состояние сохранения показано в строке состояния и на панели «Сервер проектов»: сохранено, ещё не сохранено, сохранение, ожидание сервера, сбой или сохранено частично. Локальная копия восстановления ведётся дополнительно; она не является сохранением на сервере проектов.
 The states of the devices and the values at the probes over the time of the simulation	Состояния устройств и значения в точках измерения по времени симуляции
@@ -4060,4 +4061,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Список труб / трубок
 🔎 Data portal	🔎 Портал данных
 🗄 Parts database	🗄 База данных изделий
-The standard {} has a macro of this name: that one is inserted.	В стандарте {} есть макрос с этим именем: вставляется он.

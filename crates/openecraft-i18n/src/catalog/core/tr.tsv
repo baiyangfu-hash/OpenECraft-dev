@@ -1143,6 +1143,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	Makine (örnek tanımlayıcılar)
 Machine frame	Makine şasisi
 Machine number	Makine numarası
+Macro {} comes from standard {}, further down the list than {}	Makro {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Macro {} has no variant {}	{0} makrosunun {1} varyantı yok
 Magnetic sensor	Manyetik sensör
 Magnetic trip current	Manyetik açma akımı
@@ -2348,6 +2349,7 @@ The lock {} was left by a program that stopped and was taken over	Durmuş bir pr
 The loop does not end within a cycle	Döngü bir çevrim içinde sonlanmıyor
 The luminaire can hang 0 to {} mm below the ceiling	Armatür tavanın 0 ila {} mm altında asılabilir
 The macro box has no items left	Makro kutusunda hiç öğe kalmadı
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The maintenance factor is above 0 and at most 1	Bakım faktörü 0'ın üzerinde ve en çok 1'dir
 The matching key {} cannot be computed for {}: {}	{} eşleştirme anahtarı {} için hesaplanamıyor: {}
 The median illuminance outside is 0 or above	Dış aydınlık şiddetinin medyanı 0 veya üzerindedir
@@ -3183,5 +3185,3 @@ yellow	sarı
 {}{} has to be reworked: {}	{}{} yeniden işlenmeli: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} konumundan {} mm sapıyor (tolerans {} mm)
 ~ length assumed: no wire of the connector has a length	~ uzunluk varsayıldı: konnektörün hiçbir telinin uzunluğu yok
-Macro {} comes from standard {}, further down the list than {}	Makro {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın

@@ -3298,6 +3298,7 @@ The share of the light the slats reflect	Udział światła, który odbijają lam
 The share of the opening its frame and bars take	Udział otworu, który zajmują jego rama i szprosy
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Udział płaszczyzny roboczej, na którym samo światło dzienne wystarcza w co najmniej połowie godzin użytkowania
 The side of {} is open	Strona {} jest otwarta
+The standard {} has a macro of this name: that one is inserted.	Norma {} ma makro o tej nazwie: wstawiane jest makro z normy.
 The standard {} has a template of this name: choose another name	Norma {} ma szablon o tej nazwie: wybierz inną nazwę
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Stan zapisu jest widoczny na pasku stanu i w panelu Serwer projektów: zapisano, jeszcze nie zapisano, zapisywanie, oczekiwanie na serwer, niepowodzenie lub zapisano częściowo. Lokalna kopia odzyskiwania jest prowadzona dodatkowo; nie jest zapisem na serwerze projektów.
 The states of the devices and the values at the probes over the time of the simulation	Stany urządzeń i wartości w punktach pomiarowych w czasie symulacji
@@ -4066,4 +4067,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
-The standard {} has a macro of this name: that one is inserted.	Norma {} ma makro o tej nazwie: wstawiane jest makro z normy.

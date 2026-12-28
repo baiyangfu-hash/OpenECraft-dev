@@ -1419,6 +1419,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	Kone (esimerkkitunnukset)
 Machine frame	Koneen runko
 Machine number	Koneen numero
+Macro {} comes from standard {}, further down the list than {}	Makro {} tulee standardista {}, listassa alempana kuin {}
 Macro {} has no variant {}	Makrolla {} ei ole muunnelmaa {}
 Magnetic sensor	Magneettianturi
 Magnetic trip current	Magneettinen laukaisuvirta
@@ -2900,6 +2901,7 @@ The loop does not end within a cycle	Silmukka ei pääty yhden kierron aikana
 The lower limit {} is above the upper limit {}	Alaraja {} on ylärajan {} yläpuolella
 The luminaire can hang 0 to {} mm below the ceiling	Katon valaisin voi riippua 0–{} mm katon alapuolella
 The macro box has no items left	Makrolaatikossa ei ole enää kohteita
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The maintenance factor is above 0 and at most 1	Huoltokerroin on yli 0 ja enintään 1
 The masters (stencils) of the Visio file expand to too many shapes	Visio-tiedoston perusmuodoista (kaavaimista) syntyy liian monta muotoa
 The matching key {} cannot be computed for {}: {}	Kohdistusavainta {} ei voi laskea kohteelle {}: {}
@@ -4064,5 +4066,3 @@ yellow	keltainen
 Δt0.5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)
 … {} more rows: Page properties › Continue on following pages	… {} riviä lisää: Sivun ominaisuudet › Jatka seuraaville sivuille
-Macro {} comes from standard {}, further down the list than {}	Makro {} tulee standardista {}, listassa alempana kuin {}
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta

@@ -1149,6 +1149,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	Maszyna (przykładowe identyfikatory)
 Machine frame	Rama maszyny
 Machine number	Numer maszyny
+Macro {} comes from standard {}, further down the list than {}	Makro {} pochodzi z normy {}, niżej na liście niż {}
 Macro {} has no variant {}	Makro {} nie ma wariantu {}
 Magnetic sensor	Czujnik magnetyczny
 Magnetic trip current	Prąd wyzwalania elektromagnetycznego
@@ -2359,6 +2360,7 @@ The lock {} was left by a program that stopped and was taken over	Blokada {} poz
 The loop does not end within a cycle	Pętla nie kończy się w ciągu jednego cyklu
 The luminaire can hang 0 to {} mm below the ceiling	Oprawa może wisieć od 0 do {} mm pod sufitem
 The macro box has no items left	Ramka makra nie zawiera już żadnych elementów
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} pochodzi z normy {}: aby zmienić makro projektu, usuń je z normy lub usuń normę z listy
 The maintenance factor is above 0 and at most 1	Współczynnik utrzymania jest powyżej 0 i co najwyżej 1
 The matching key {} cannot be computed for {}: {}	Klucza dopasowania {} nie można obliczyć dla {}: {}
 The median illuminance outside is 0 or above	Mediana natężenia oświetlenia na zewnątrz wynosi 0 lub więcej
@@ -3198,5 +3200,3 @@ yellow	żółty
 {}{} has to be reworked: {}	{}{} wymaga poprawki: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} odbiega o {} mm od swojej pozycji (tolerancja {} mm)
 ~ length assumed: no wire of the connector has a length	~ długość przyjęta: żaden przewód złącza nie ma długości
-Macro {} comes from standard {}, further down the list than {}	Makro {} pochodzi z normy {}, niżej na liście niż {}
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} pochodzi z normy {}: aby zmienić makro projektu, usuń je z normy lub usuń normę z listy

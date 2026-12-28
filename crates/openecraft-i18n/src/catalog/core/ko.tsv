@@ -1074,6 +1074,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	기계(예제 식별자)
 Machine frame	기계 프레임
 Machine number	기계 번호
+Macro {} comes from standard {}, further down the list than {}	매크로 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Macro {} has no variant {}	매크로 {}에 변형 {}이(가) 없습니다
 Magnetic sensor	자기 센서
 Magnetic trip current	순시 트립 전류
@@ -2230,6 +2231,7 @@ The lock {} was left by a program that stopped and was taken over	잠금 {}은(�
 The loop does not end within a cycle	루프가 한 사이클 안에 끝나지 않습니다
 The luminaire can hang 0 to {} mm below the ceiling	조명기구는 천장 아래 0~{} mm에 매달 수 있습니다
 The macro box has no items left	매크로 박스에 남은 항목이 없습니다
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	매크로 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The maintenance factor is above 0 and at most 1	보수율은 0 초과 1 이하입니다
 The matching key {} cannot be computed for {}: {}	일치 키 {}을(를) {}에 대해 계산할 수 없습니다: {}
 The median illuminance outside is 0 or above	바깥 조도의 중앙값은 0 이상입니다
@@ -3025,5 +3027,3 @@ yellow	노랑
 {}{} has to be reworked: {}	{}{}을(를) 재작업해야 합니다: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{}이(가) 위치에서 {} mm 벗어났습니다(허용 오차 {} mm)
 ~ length assumed: no wire of the connector has a length	~ 길이 가정됨: 커넥터의 어떤 전선에도 길이가 없습니다
-Macro {} comes from standard {}, further down the list than {}	매크로 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	매크로 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오

@@ -1140,6 +1140,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	Macchina (identificatori di esempio)
 Machine frame	Telaio della macchina
 Machine number	Numero macchina
+Macro {} comes from standard {}, further down the list than {}	La macro {} viene dalla norma {}, più in basso nell'elenco di {}
 Macro {} has no variant {}	La macro {} non ha la variante {}
 Magnetic sensor	Sensore magnetico
 Magnetic trip current	Corrente di intervento magnetico
@@ -2345,6 +2346,7 @@ The lock {} was left by a program that stopped and was taken over	Il blocco {} l
 The loop does not end within a cycle	Il loop non termina entro un ciclo
 The luminaire can hang 0 to {} mm below the ceiling	L'apparecchio di illuminazione può essere sospeso da 0 a {} mm sotto il soffitto
 The macro box has no items left	Il riquadro macro non ha più elementi
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La macro {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The maintenance factor is above 0 and at most 1	Il fattore di manutenzione è superiore a 0 e al massimo 1
 The matching key {} cannot be computed for {}: {}	La chiave di abbinamento {} non può essere calcolata per {}: {}
 The median illuminance outside is 0 or above	La mediana dell'illuminamento esterno è 0 o superiore
@@ -3176,5 +3178,3 @@ yellow	giallo
 {}{} has to be reworked: {}	{}{} deve essere rilavorato: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} si discosta di {} mm dalla sua posizione (tolleranza {} mm)
 ~ length assumed: no wire of the connector has a length	~ lunghezza ipotizzata: nessun conduttore del connettore ha una lunghezza
-Macro {} comes from standard {}, further down the list than {}	La macro {} viene dalla norma {}, più in basso nell'elenco di {}
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La macro {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco

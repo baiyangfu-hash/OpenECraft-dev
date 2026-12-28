@@ -1071,6 +1071,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	机器（示例标识符）
 Machine frame	机器框架
 Machine number	机器编号
+Macro {} comes from standard {}, further down the list than {}	宏 {} 来自标准 {}，在列表中位于 {} 之后
 Macro {} has no variant {}	宏 {} 没有变体 {}
 Magnetic sensor	磁性传感器
 Magnetic trip current	电磁脱扣电流
@@ -2223,6 +2224,7 @@ The lock {} was left by a program that stopped and was taken over	锁 {} 由已�
 The loop does not end within a cycle	循环未在一个周期内结束
 The luminaire can hang 0 to {} mm below the ceiling	灯具可悬吊在天花板下方 0 到 {} mm
 The macro box has no items left	宏边框中已没有元素
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	宏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The maintenance factor is above 0 and at most 1	维护系数大于 0 且至多为 1
 The matching key {} cannot be computed for {}: {}	匹配键 {} 无法为 {} 计算：{}
 The median illuminance outside is 0 or above	室外照度中位数为 0 或更大
@@ -3015,5 +3017,3 @@ yellow	黄色
 {}{} has to be reworked: {}	{}{} 需要返工：{}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} 偏离其位置 {} mm（公差 {} mm）
 ~ length assumed: no wire of the connector has a length	~ 假定长度：该连接器的导线均无长度
-Macro {} comes from standard {}, further down the list than {}	宏 {} 来自标准 {}，在列表中位于 {} 之后
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	宏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表

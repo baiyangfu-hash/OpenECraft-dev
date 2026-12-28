@@ -1140,6 +1140,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	Machine (voorbeeldaanduidingen)
 Machine frame	Machineframe
 Machine number	Machinenummer
+Macro {} comes from standard {}, further down the list than {}	Macro {} komt uit norm {}, verder omlaag in de lijst dan {}
 Macro {} has no variant {}	Macro {} heeft geen variant {}
 Magnetic sensor	Magnetische sensor
 Magnetic trip current	Magnetische uitschakelstroom
@@ -2346,6 +2347,7 @@ The lock {} was left by a program that stopped and was taken over	De vergrendeli
 The loop does not end within a cycle	De lus eindigt niet binnen één cyclus
 The luminaire can hang 0 to {} mm below the ceiling	Het armatuur kan 0 tot {} mm onder het plafond hangen
 The macro box has no items left	Het macrokader heeft geen elementen meer
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	De macro {} komt uit norm {}: om die van het project te wijzigen, verwijder hem uit de norm of haal de norm uit de lijst
 The maintenance factor is above 0 and at most 1	De onderhoudsfactor is boven 0 en hoogstens 1
 The matching key {} cannot be computed for {}: {}	De koppelsleutel {} kan niet worden berekend voor {}: {}
 The median illuminance outside is 0 or above	De mediaan van de verlichtingssterkte buiten is 0 of hoger
@@ -3177,5 +3179,3 @@ yellow	geel
 {}{} has to be reworked: {}	{}{} moet worden nabewerkt: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} wijkt {} mm af van zijn positie (tolerantie {} mm)
 ~ length assumed: no wire of the connector has a length	~ lengte aangenomen: geen draad van de connector heeft een lengte
-Macro {} comes from standard {}, further down the list than {}	Macro {} komt uit norm {}, verder omlaag in de lijst dan {}
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	De macro {} komt uit norm {}: om die van het project te wijzigen, verwijder hem uit de norm of haal de norm uit de lijst

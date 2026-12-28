@@ -1088,6 +1088,7 @@ MTTFd	MTTFd
 Machine (example identifiers)	機械 (識別子の例)
 Machine frame	機械フレーム
 Machine number	機械番号
+Macro {} comes from standard {}, further down the list than {}	マクロ {} は規格 {} からのもので、リストで {} より下にあります
 Macro {} has no variant {}	マクロ {} にはバリアント {} がありません
 Magnetic sensor	磁気センサー
 Magnetic trip current	瞬時引き外し電流
@@ -2249,6 +2250,7 @@ The lock {} was left by a program that stopped and was taken over	ロック {} �
 The loop does not end within a cycle	ループが 1 サイクル内に終了しません
 The luminaire can hang 0 to {} mm below the ceiling	照明器具は天井から 0 ～ {} mm 下に吊り下げられます
 The macro box has no items left	マクロボックスにアイテムが残っていません
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	マクロ {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The maintenance factor is above 0 and at most 1	保守率は0より大きく1以下です
 The matching key {} cannot be computed for {}: {}	照合キー {} を {} について計算できません: {}
 The median illuminance outside is 0 or above	屋外の中央値照度は0以上です
@@ -3045,5 +3047,3 @@ yellow	黄
 {}{} has to be reworked: {}	{}{} は手直しが必要です: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} は位置から {} mm ずれています (許容差 {} mm)
 ~ length assumed: no wire of the connector has a length	~ 長さは推定値: コネクターのどの電線にも長さがありません
-Macro {} comes from standard {}, further down the list than {}	マクロ {} は規格 {} からのもので、リストで {} より下にあります
-The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	マクロ {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
