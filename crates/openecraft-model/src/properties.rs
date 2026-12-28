@@ -1104,6 +1104,19 @@ pub fn remove_unknown_rows(prj: &mut Project) -> usize {
     prj.property_rows.remove_unknown(|id| known.contains(&id))
 }
 
+/// [`unknown_rows`] of the objects `pick` takes alone.
+pub fn unknown_rows_of(prj: &Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows.unknown_of(|id| schema.by_id(id).is_some(), pick)
+}
+
+/// Removes the rows [`unknown_rows_of`] counts. Returns how many.
+pub fn remove_unknown_rows_of(prj: &mut Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    let known: std::collections::BTreeSet<_> = prj.property_rows.props().into_iter().filter(|id| schema.by_id(*id).is_some()).collect();
+    prj.property_rows.remove_unknown_of(|id| known.contains(&id), pick)
+}
+
 /// Values of user defined properties kept at a level their definition no longer allows (roadmap 2.14):
 /// key, level and number of values. The walk does not read them ([`provide`]); they apply again when the
 /// level is allowed again. Region values count as the object level, which they stand in for.
@@ -1234,7 +1247,7 @@ pub enum Object {
     /// A place of a PLC card, a terminal strip or a plug, with or without a symbol: the kind, the tag and what the
     /// place is called there (`plc:-A1:I0.3`, `terminal:-X1:5`, `pin:-XP1:4`), so that a free channel keeps its key
     /// when it is placed; also a function of a part or a potential not placed yet (`function:-K1:no 13-14`,
-    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `unplaced`).
+    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `plug_side`, `unplaced`).
     /// It has no properties.
     Place(String),
     /// An object of an analysis (a net, a PLC channel, a hose, a PCT loop, a marker, a connection, a terminal, a plug pin, a connection point, a core, a route, a bundle, a field cable, a bonding conductor or point, a row of the safety functions, a rule check, a circuit, source or item of the inspection and test report, a row of the load calculation or of a power supply, a switchgear assembly): its kind and its index among the rows of one
@@ -2582,6 +2595,8 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.group" => p.group.clone(),
         "part.subgroup" => p.subgroup.clone(),
         "part.identifier" => p.identifier.clone(),
+        "part.erp_number" => p.erp_number.clone(),
+        "part.pdm_number" => p.pdm_number.clone(),
         "part.price" => n(p.price),
         "part.currency" => p.currency.clone(),
         "part.price_unit" => p.price_unit.to_string(),

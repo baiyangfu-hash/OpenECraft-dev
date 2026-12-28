@@ -132,6 +132,10 @@ pub struct App {
     /// The files of the split project that was just read, until it becomes the open
     /// project (`replace_project`).
     opened: Option<openecraft_core::store::Tracked>,
+    /// The project file just read, for the session that takes its project.
+    opened_file: Option<openecraft_core::seen_file::SeenFile>,
+    /// Projects whose file another program changed: the user is asked before a save writes over it.
+    changed_files: Vec<files::ChangedFile>,
     editor: Editor,
     /// The copy of the project a drag on the page writes, kept between its frames.
     page_copy: crate::session::HeldCopy,
@@ -251,6 +255,8 @@ pub struct App {
     upgrade: crate::session::Guard<files::Upgrade>,
     /// Projects whose save waits for the user to agree to the newest file format.
     raised: Vec<files::Raised>,
+    /// Projects whose Save as waits for the user to give up the project that is in its place.
+    replaces: Vec<files::Replaces>,
     /// Recovery data is ready: the next close request is not cancelled.
     closing: bool,
     /// File › Close project: no project is open, the start page takes the place of the
@@ -564,6 +570,7 @@ impl App {
         let mut stored = false;
         let mut recovery = None;
         let mut tracked = None;
+        let mut seen_file: Option<openecraft_core::seen_file::SeenFile> = None;
         let mut foreign_copy = false;
         let mut refused = None;
         if let Some(storage) = cc.storage {
@@ -579,6 +586,7 @@ impl App {
             foreign_copy = packed.is_some() && prj.is_none();
             file_name = stored::get(storage, "file_name").flatten().filter(|_| !foreign_copy);
             tracked = stored::get(storage, TRACKED_KEY).flatten();
+            seen_file = stored::get(storage, SEEN_FILE_KEY).flatten();
             parts_db = stored::get_as(storage, "parts_db", PartsDb::from_json);
             parts_folders = stored::get(storage, crate::parts_folders::KEY);
             let default_parts = openecraft_client::Endpoint::default().url;
@@ -689,6 +697,8 @@ impl App {
             parked: Vec::new(),
             current: crate::projects::MAIN,
             opened: None,
+            opened_file: None,
+            changed_files: Vec::new(),
             editor: {
                 let mut editor = Editor::default();
                 editor.shortcuts = shortcuts;
@@ -762,6 +772,7 @@ impl App {
             discard: Default::default(),
             upgrade: Default::default(),
             raised: Vec::new(),
+            replaces: Vec::new(),
             closing: false,
             closed,
             shutdown: None,
@@ -908,6 +919,8 @@ impl App {
         // program changed while the app was closed (a `git pull`). Without unsaved
         // changes the project is read again, so that it shows them.
         app.session.restore_tracked(tracked);
+        // Changed while the app was closed: the next save asks.
+        app.session.seen_file = seen_file.filter(|_| app.session.file_name.is_some());
         // Asked once: on an offline network drive every question can take long.
         app.gone_at_start = app.restored_gone();
         let gone = app.gone_at_start.clone();
@@ -1348,10 +1361,19 @@ impl App {
         if self.replay_ui.notice(&self.session) {
             self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
         }
-        if let Some(e) = self.session.take_journal_error() {
-            self.notify_failure(ctx, status_bar::journal_lost(), e);
+        let (journal, save) = (self.session.take_journal_error(), self.session.take_save_error());
+        let outage = status_bar::Outage::of(&self.session);
+        if self.session.folder_lost() || (self.session.folder_failed() && self.session.journal_error().is_some()) {
+            // Neither the journal nor the files take the changes: one message says so.
+            if let Some(e) = save.or(journal) {
+                self.notify_failure(ctx, outage.text(), e);
+            }
+            return;
         }
-        if let Some(e) = self.session.take_save_error() {
+        if let Some(e) = journal {
+            self.notify_failure(ctx, outage.text(), e);
+        }
+        if let Some(e) = save {
             self.notify_error(ctx, tr_fmt!("The changes could not be saved: {}", e));
         }
     }
@@ -1519,8 +1541,33 @@ impl App {
     /// ([`crate::session::Guard::after_save`]).
     pub(super) fn saves_under_way(&self) -> bool {
         // A folder kept in the browser is saved once its worker confirmed the last write.
-        !self.raised.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
+        !self.raised.is_empty() || !self.replaces.is_empty() || !self.changed_files.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
             || self.session.is_folding() || self.parked.iter().any(|p| p.session.is_folding())
+            // One that was not made may lead to a question (`ask_changed`).
+            || self.save_untold()
+    }
+
+    /// Tells what the autosave in the browser moved or could not keep.
+    fn tell_autosave(&mut self, ctx: &egui::Context) {
+        if self.autosave.take_moved() {
+            self.notify_ok(ctx, tr("The project of the last session is now kept in the browser's file system."));
+        }
+        match self.autosave.take_trouble() {
+            Some(crate::autosave::Trouble::Unsaved(why)) => {
+                // Not at the next autosave: the page may be closed before.
+                self.with_main(|app| app.autosave.save(&app.session, &app.parts_db));
+                self.notify_failure(ctx, tr("The project can no longer be kept in the browser's file system; it is kept in the browser's database from now on."), why);
+            }
+            Some(crate::autosave::Trouble::Unread(why)) => {
+                self.notify_failure(ctx, tr("The project of the last session could not be read from the browser's file system. It stays there and is shown again at the next start that can read it; download what you draw until then."), why);
+            }
+            None => {}
+        }
+    }
+
+    /// What came of a save beside the window is told in the next frame ([`App::tell_saves`]).
+    fn save_untold(&self) -> bool {
+        self.session.save_untold() || self.parked.iter().any(|p| p.session.save_untold())
     }
 
     /// Shows the branch `name` of the project folder, or the project again (roadmap 3.12): the views of the project
@@ -1559,6 +1606,7 @@ impl App {
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
         self.review_ui.forget_project();
+        self.languages_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
         self.find_ui.clear_results();
@@ -1592,6 +1640,7 @@ impl App {
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
         self.review_ui.forget_project();
+        self.languages_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
         // The server, the vault and the reconnect offer belong to the main project.
@@ -1613,8 +1662,11 @@ impl App {
         // Nor is one about saving the project replaced.
         let current = self.current;
         self.raised.retain(|r| r.project != current);
+        self.replaces.retain(|r| r.project != current);
+        self.changed_files.retain(|c| c.project != current);
         // The files of a split project as they were just read, if this is that project.
         let tracked = self.opened.take();
+        let seen_file = self.opened_file.take();
         self.web_target = None;
         self.web_saving = None;
         // The copy dialog of the project replaced copies no other.
@@ -1625,7 +1677,11 @@ impl App {
         if self.current == crate::projects::MAIN {
             self.browser_read_only = read_only;
         }
+        // The files of the project shown, read again.
+        let same = file_name.is_some() && self.session.file_name == file_name && self.session.prj.info.id == prj.info.id;
         self.session.replace_in(fs, prj, file_name, tracked);
+        self.compare_ui.project_replaced(same);
+        self.session.seen_file = seen_file;
         self.library_master_due = !own && !read_only;
         if read_only {
             // Before any edit: its step would be written to the folder the other tab holds.
@@ -2327,20 +2383,7 @@ impl eframe::App for App {
         self.autosave.poll(&mut self.session, &mut self.parts_db);
         self.tell_refused_copy(&ctx);
         openecraft_ui::encryption::trust_dialog(&ctx);
-        if self.autosave.take_moved() {
-            self.notify_ok(&ctx, tr("The project of the last session is now kept in the browser's file system."));
-        }
-        match self.autosave.take_trouble() {
-            Some(crate::autosave::Trouble::Unsaved(why)) => {
-                // Not at the next autosave: the page may be closed before.
-                self.with_main(|app| app.autosave.save(&app.session, &app.parts_db));
-                self.notify_failure(&ctx, tr("The project can no longer be kept in the browser's file system; it is kept in the browser's database from now on."), why);
-            }
-            Some(crate::autosave::Trouble::Unread(why)) => {
-                self.notify_failure(&ctx, tr("The project of the last session could not be read from the browser's file system. It stays there and is shown again at the next start that can read it; download what you draw until then."), why);
-            }
-            None => {}
-        }
+        self.tell_autosave(&ctx);
         self.parts_ui.in_folder = self.autosave.parts_folders().is_some_and(|f| f.in_folder());
         if let Some(why) = self.autosave.take_parts_trouble() {
             self.notify_failure(&ctx, tr("The parts database could not be kept in its parts folder."), why);
@@ -2418,6 +2461,9 @@ impl eframe::App for App {
         if let Some(r) = self.discard.after_save(!self.unsaved_projects(close).is_empty(), self.saves_under_way()) {
             self.perform(&ctx, r);
         }
+        if self.save_untold() {
+            ctx.request_repaint();
+        }
         self.with_main(|app| {
             app.check_locks(&ctx);
             app.autosave_remote(&ctx, can_commit);
@@ -2484,6 +2530,7 @@ impl eframe::App for App {
             storage.set_string("project", String::new());
             stored::set(storage, "file_name", &self.session.file_name);
             stored::set(storage, TRACKED_KEY, &self.session.tracked);
+            stored::set(storage, SEEN_FILE_KEY, &self.session.seen_file);
         }
         stored::set(storage, "parts_server_url", &self.parts_ui.server.url_of(PortalKind::OpenECraft));
         stored::set(storage, "eplan_portal_url", &self.parts_ui.server.url_of(PortalKind::Eplan));

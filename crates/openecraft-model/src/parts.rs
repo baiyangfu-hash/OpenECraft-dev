@@ -44,6 +44,8 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     text(&mut old.picture, &new.picture);
     text(&mut old.eplan_macro, &new.eplan_macro);
     text(&mut old.licence, &new.licence);
+    text(&mut old.erp_number, &new.erp_number);
+    text(&mut old.pdm_number, &new.pdm_number);
     if new.width > 0.0 && new.height > 0.0 {
         (old.width, old.height, old.depth) = (new.width, new.height, new.depth);
     }
@@ -70,6 +72,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     }
     if !new.components.is_empty() {
         old.components.clone_from(&new.components);
+    }
+    if new.native_macro.is_some() {
+        old.native_macro.clone_from(&new.native_macro);
     }
     if new.has_eplan_representations() {
         old.eplan_variants.clone_from(&new.eplan_variants);
@@ -543,9 +548,26 @@ pub fn currency(prj: &Project) -> String {
     crate::settings::resolve(prj, crate::settings::PART_CURRENCY).0.trim().to_uppercase()
 }
 
-/// `part` as the project puts it out: its texts in the project's language and its price in the
-/// chosen currency (roadmap 4.4). For output only, never to be stored.
+/// `part` as the project puts it out: its texts in the project's language, inside a text made in another
+/// language ([`crate::translation::Languages::versions`]) in that one, and its price in the chosen currency
+/// (roadmap 4.4). For output only, never to be stored.
 pub fn shown<'a>(prj: &Project, part: Cow<'a, Part>) -> Cow<'a, Part> {
+    let langs = &prj.languages;
+    let part = match langs.making() {
+        Some((lang, limited)) => {
+            // Output in one language has the texts of the others aside.
+            let stored = if limited { part_in(&langs.part_texts, &part.number) } else { None };
+            let texts = stored.as_deref().unwrap_or(&part);
+            // Its own text wins over the dictionary.
+            let text = |own: &str, all: &BTreeMap<String, String>| match text_in(all, &lang) {
+                Some(t) => t.to_string(),
+                None => langs.translate(text_in(all, &langs.source).unwrap_or(own), &lang),
+            };
+            let (description, note) = (text(&texts.description, &texts.descriptions), text(&texts.note, &texts.notes));
+            Cow::Owned(Part { description, note, descriptions: BTreeMap::new(), notes: BTreeMap::new(), ..part.into_owned() })
+        }
+        None => part,
+    };
     match part.shown(&prj.languages.source, &currency(prj)) {
         Some(p) => Cow::Owned(p),
         None => part,
@@ -555,6 +577,13 @@ pub fn shown<'a>(prj: &Project, part: Cow<'a, Part>) -> Cow<'a, Part> {
 /// [`find_part`] without a database, as the project puts it out ([`shown`]).
 pub fn shown_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>> {
     find_part(prj, None, number).map(|p| shown(prj, p))
+}
+
+impl Project {
+    /// The description of the part `number` as the project puts it out ([`shown`]).
+    pub fn part_description(&self, number: &str) -> Option<String> {
+        shown_part(self, number).map(|p| p.description.clone())
+    }
 }
 
 /// Whether a part from [`shown`] has no price in the currency chosen for the project.

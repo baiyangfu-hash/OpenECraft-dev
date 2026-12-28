@@ -132,6 +132,7 @@ Analog input module	Modul analogových vstupů
 Analog output module	Modul analogových výstupů
 Analysis	Analýza
 Another program changed library items of the master library during the send: the contents before that are in {}	Jiný program během odesílání změnil položky hlavní knihovny: předchozí obsah je v {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Jiný program zapisuje složku projektu {} a nekončí: nic nebylo zapsáno. Zkuste to znovu
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Jiný program, který má projekt otevřený, má v deníku operací změny, které ještě nejsou v souborech: jsou ponechány jemu
 Another section here has this number	Jiný oddíl zde už má toto číslo
 Antenna outlet	Anténní zásuvka
@@ -391,6 +392,7 @@ Contactor coil KM (GOST)	Cívka stykače KM (GOST)
 Contactor main contacts KM (GB)	Hlavní kontakty stykače KM (GB)
 Contactor main contacts KM (GOST)	Hlavní kontakty stykače KM (GOST)
 Contactor main contacts MC (JIS)	Hlavní kontakty stykače MC (JIS)
+Contacts	Kontakty
 Contacts of relays, contactors and timers	Kontakty relé, stykačů a časových relé
 Contents	Obsah
 Continued on the next page	Pokračování na další stránce
@@ -612,7 +614,6 @@ EMC cable gland	Kabelová vývodka EMC
 EMC environment	Prostředí EMC
 ERP	ERP
 ERP item master and bill of materials (CSV)	Kmenová data položek ERP a kusovník (CSV)
-ERP number	Číslo ERP
 ETIM class	Třída ETIM
 Earth electrode	Zemnič
 Earth rod	Tyčový zemnič
@@ -731,6 +732,7 @@ File name written into the file header	Název souboru zapsaný do záhlaví soub
 Fill level (%)	Zaplnění (%)
 Filled area	Vyplněná plocha
 Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
+Filter pins…	Filtrovat kolíky…
 Filter rating	Jemnost filtrace
 Fire barriers and protection against thermal effects	Protipožární přepážky a ochrana před tepelnými účinky
 Firmware version	Verze firmwaru
@@ -927,6 +929,7 @@ Hour meter	Počítadlo provozních hodin
 House connection box	Přípojková skříň
 Housing colour	Barva pouzdra
 Housing material	Materiál pouzdra
+Housing part	Artikl skříně
 Hydraulic motor	Hydromotor
 Hydraulic oil	Hydraulický olej
 Hydraulic power unit	Hydraulický agregát
@@ -1621,8 +1624,10 @@ Pilot lamp PL (JIS)	Signálka PL (JIS)
 Pilot light (NFPA)	Signálka (NFPA)
 Pilot line	Řídicí vedení
 Pin connection diagram	Schéma připojení kolíků
+Pin side	Strana kolíků
 Pin side (male)	Strana kolíků (samec)
 Pin terminal	Kolíkové oko
+Pin {} of plug {} has only the other side	Kolík {} konektoru {} má jen druhou stranu
 Pipe	Potrubí
 Piston diameter	Průměr pístu
 Piston rod diameter	Průměr pístnice
@@ -1643,6 +1648,7 @@ Plug male pin	Kolík konektoru
 Plug pin and socket	Kolík a zdířka konektoru
 Plug pin {}	Kolík konektoru {}
 Plug pins	Kolíky konektorů
+Plug sides	Strany konektorů
 Plug tag, e.g. -X10 (default: all plugs)	Označení konektoru, např. -X10 (výchozí: všechny konektory)
 Plug, socket outlet	Zástrčka, zásuvka
 Plug-in jumper	Zásuvná propojka
@@ -1919,10 +1925,14 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Místnosti a svítidla pro DIALux a Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Místnosti a svítidla pro DIALux a Relux (STF)
 Rooms without a level	Místnosti bez podlaží
+Rotation	Otočení
 Round punch	Kruhový razník
 Route {}	Trasa {}
 Route {} has no control point {}	Trasa {} nemá průchozí bod {}
 Routing list (3D)	Seznam vedení (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Pravidlo vedení {}: nic, pro co platí, nevede přes závěs, u kterého je: {}. Krok {} se přeskočí
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Pravidlo vedení {}: kabelový kanál, trasa vedení nebo přechod dveří kroku {} už neexistuje, krok se přeskočí
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Pravidlo vedení {}: vodič {} nevede přes závěs, u kterého je: {}. Krok {} se přeskočí
 Row {} not found	Řádek {} nenalezen
 Row {}: no job	Řádek {}: žádná zakázka
 Row {}: unknown status {}	Řádek {}: neznámý stav {}
@@ -1931,9 +1941,9 @@ Rule checks	Kontroly pravidel
 Rule set verification	Ověření podle sad pravidel
 Rule sets	Sady pravidel
 Rule {}: no macro {}	Pravidlo {}: žádné makro {}
+Rule {}: the macro {} does not hold a whole page	Pravidlo {}: makro {} neobsahuje celou stránku
 Rule {}: {}	Pravidlo {}: {}
 Rule {}: {} has no variant {}	Pravidlo {}: {} nemá variantu {}
-Rule {}: {} is no page macro	Pravidlo {}: {} není makro stránky
 Run-up time	Doba rozběhu
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrické oddělení nebo žádné
 SVG image (one page)	Obrázek SVG (jedna stránka)
@@ -2083,6 +2093,7 @@ Socket outlet	Zásuvka
 Socket outlet three-phase	Zásuvka třífázová
 Socket outlet, 1 to 4 outlets	Zásuvka, 1 až 4 zásuvky
 Socket outlets and power	Zásuvky a silnoproud
+Socket side	Strana zdířek
 Socket side (female)	Strana zdířek (samice)
 Soft starter	Softstartér
 Solar charge controller	Solární regulátor nabíjení
@@ -2700,6 +2711,7 @@ direct (no ducts)	přímo (bez kanálů)
 disturbing	rušivé
 does not contain	neobsahuje
 does not equal	nerovná se
+door crossing {} ({})	přechod dveří {} ({})
 draft	koncept
 enclosures not bayed	skříně nejsou spojeny do řady
 equals	rovná se
@@ -2863,8 +2875,10 @@ yellow	žlutá
 {} is no ID: an ID is a whole number of a client and a counter	{} není ID: ID je celé číslo z klienta a čítače
 {} is no cabinet: only cabinets have mounting planes	{} není rozváděč: montážní roviny mají jen rozváděče
 {} is no input of the symbol	{} není vstup symbolu
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} už neexistuje, jiný program jej přejmenoval, přesunul nebo odstranil: nic nebylo zapsáno
 {} is no luminaire for the ceiling	{} není stropní svítidlo
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} není název vstupu: malá písmena, číslice a _, ne slovo jazyka formátů
+{} is no structure: enter it as =A1+CAB1	{} není struktura: zadejte ji jako =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} není platná položka knihovny druhu {}: nebyla použita
 {} is no valid name: letters, digits and _, not starting with a digit	{} není platný název: písmena, číslice a _, nesmí začínat číslicí
 {} is not a busbar machine	{} není stroj na zpracování přípojnic
@@ -2931,6 +2945,7 @@ yellow	žlutá
 {} was changed by another program since it was read: open it again and repeat the changes	{} od načtení změnil jiný program: otevřete jej znovu a změny zopakujte
 {} was not applied: {}	{} nebyl použit: {}
 {} was not sent: the master library has another state of it now	{} nebylo odesláno: hlavní knihovna má nyní její jiný stav
+{} wires	Vodiče: {}
 {} wiring marks belong to wires that no longer exist	Značky zapojení ({}) patří k vodičům, které již neexistují
 {} without device tag on page {}	{} bez označení přístroje na stránce {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nelze vést přes jeho průchozí bod {}: žádná cesta, která drží polovinu tloušťky od všeho a ohýbá se s poloměrem {} mm. Vede se bez průchozích bodů; přesuňte průchozí bod.
@@ -3032,6 +3047,7 @@ yellow	žlutá
 {}: not placed in the panel layout	{}: není umístěno v rozvržení rozváděče
 {}: only a single-line or overview symbol can be a further placement	{}: dalším umístěním může být jen jednopólový nebo přehledový symbol
 {}: only terminals on schematic pages have levels ({})	{}: patra mají jen svorky na stránkách schématu ({})
+{}: open the project and save it before the folder is reorganised	{}: před reorganizací složky projekt otevřete a uložte
 {}: operations per year needed for the B10d of {}	{}: pro B10d {} je potřeba počet operací za rok
 {}: part {} is not in the project parts	{}: artikl {} není mezi artikly projektu
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: artikl {} není mezi artikly projektu (Správa artiklů › synchronizovat)

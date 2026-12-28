@@ -168,7 +168,11 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// refer to their station by its ID (roadmap 2.30 PR 2), which 0.1.7 would read as unassigned;
 /// opening an older file gives its stations IDs ([`Project::upgrade_plc_ids`]).
 pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
-/// The newest file format this version reads and writes. 2026.12.22 names the device or cable of a
+/// The newest file format this version reads and writes. 2026.12.28 holds what came after 0.1.8, which writes
+/// 2026.12.27 (the format 2026.12.24 of its development builds named after the release): line types of symbol graphics
+/// by name ([`crate::symbols::Dash`]), which 0.1.8 cannot read, and the outlines of device boxes
+/// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, which it
+/// would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -183,18 +187,35 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
 /// before would drop on a save, as they would the definition of a plug ([`plugs::PlugData::definition`]) and the pins a
 /// part is on ([`crate::parts::PartRef::pins`], roadmap F08.15).
+/// A symbol can be retired ([`symlib::UserSymbol::retired`], F05.4), left out when it is not.
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
+/// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
+/// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
+/// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
 /// release renames it after the release's date (`docs/releasing.md`). Development builds thus
 /// write a format every later release reads (as older, upgraded with a backup) and no earlier
 /// one does.
-pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 24);
+pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 28);
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
-/// counter, and the drawn IDs the source of the pages on disk read after the open.
+/// counter, the drawn IDs the source of the pages on disk read after the open, and the counters this program has for itself
+/// ([`crate::objectid::Numbers`]).
 #[derive(Clone, Debug, Default)]
-pub struct IdFloor(pub u64, pub page_graphics::DrawnIds);
+pub struct IdFloor(pub u64, pub page_graphics::DrawnIds, pub Option<std::sync::Arc<dyn crate::objectid::Numbers>>);
+
+impl IdFloor {
+    /// The counter `n` of `client`, or the next one after it that no other program of this computer gives.
+    pub fn fit(&self, client: u16, n: u64) -> u64 {
+        self.2.as_ref().map_or(n, |reserved| reserved.fit(client, n))
+    }
+
+    /// The same for a project edited beside this one (a branch, a program of an agent): counters of its own.
+    pub fn apart(&self) -> Option<std::sync::Arc<dyn crate::objectid::Numbers>> {
+        self.2.as_ref().map(|reserved| reserved.apart())
+    }
+}
 
 impl PartialEq for IdFloor {
     fn eq(&self, _: &IdFloor) -> bool {
@@ -331,7 +352,8 @@ pub struct Project {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub collected_files: Vec<document::Document>,
     /// The macros with parameters the project uses (roadmap 2.49, library kind `component_class`), as the library they
-    /// were inserted from had them: a placed one can be updated without that library.
+    /// were inserted from had them: a placed one can be updated without that library. Also every macro a configuration
+    /// can contain ([`config::ConfigInstance`]), with parameters or not.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub component_classes: Vec<openecraft_parts::Shared<macros::Macro>>,
     /// The kinds of the records of plugins (roadmap 2.47), by their key `<plugin>.<name>`.
@@ -1134,9 +1156,12 @@ pub struct Page {
     /// Released page: no changes until it is unlocked.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub locked: bool,
-    /// Inserted by the configurator: replaced when it generates again.
+    /// Inserted by the configurator: replaced when it generates again and the rule gives something else.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub generated: bool,
+    /// The rule that generated the page; none on one generated by an older version.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub made_by: Option<macro_box::MadeBy>,
     /// On a page of a project template: `OPTION=value` (as in the configurator); a
     /// project started from the template leaves the page out when it does not hold.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -1686,6 +1711,7 @@ impl Page {
             designation: BTreeMap::new(),
             locked: false,
             generated: false,
+            made_by: None,
             condition: String::new(),
             title_block: String::new(),
             frame: String::new(),
@@ -1792,7 +1818,10 @@ pub struct SymbolInst {
     /// Logic attributes set on connection points, by point number (`points::ATTRIBUTES`).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub point_values: BTreeMap<u32, properties::Values>,
-    /// Tag block placed by hand: position of its top-left corner relative to `pos`.
+    /// Tag block placed by hand: position of its top-left corner relative to `pos`. A symbol that
+    /// writes its tag in a field (a terminal, a PLC point) writes it there instead, unless its tag
+    /// block shows a function text: then the block alone is placed. A place of the field in
+    /// `user_defined` goes before it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_offset: Option<P>,
     /// Place of the contact image of a coil or another main function; None: the one
@@ -1810,7 +1839,8 @@ pub struct SymbolInst {
     /// Interruption points: side of the name and the cross reference.
     #[serde(skip_serializing_if = "TextSide::is_auto")]
     pub text_side: TextSide,
-    /// Interruption points: name placed by hand.
+    /// Name of an interruption point placed by hand, or the text of the label field of another
+    /// symbol (terminal number, PLC address); a place of the field in `user_defined` goes before it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label_place: Option<TextPlace>,
     /// Interruption points: cross reference placed by hand.
@@ -3358,6 +3388,9 @@ pub struct TextItem {
     /// have none of their own.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub path_function: bool,
+    /// Which languages of the project the text shows.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub languages: PropLanguages,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3384,6 +3417,7 @@ impl Default for TextItem {
             background: false,
             link: String::new(),
             path_function: false,
+            languages: PropLanguages::Source,
             extra: Default::default(),
         }
     }
@@ -3670,12 +3704,18 @@ pub struct Shape {
     /// Line width in mm; 0 = the normal symbol line.
     #[serde(skip_serializing_if = "is_zero")]
     pub width: f32,
-    /// Line (and fill) colour; none = the normal line colour.
+    /// Colour of the line, and of the fill without one of its own; none = the normal line colour.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<[u8; 3]>,
     /// Closed shapes are filled.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub fill: bool,
+    /// The colour of the fill; none: that of the line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fill_color: Option<[u8; 3]>,
+    /// Only the fill is drawn. A shape without a fill keeps its outline.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub no_stroke: bool,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub layer: String,
     /// Fields this version does not know, kept as they were read ([`extra::Extra`]).
@@ -4315,6 +4355,7 @@ impl Project {
     /// builds its ops from the project without changing it.
     pub fn peek_id(&self) -> (u64, u64) {
         let n = self.next_id.max(self.id_floor.0).max(self.id_floor.1.floor(self.client)).max(u64::from(self.client == 0));
+        let n = self.id_floor.fit(self.client, n);
         (crate::objectid::make(self.client, n), n + 1)
     }
 
@@ -4415,6 +4456,7 @@ impl Project {
         crate::phases::time("normalise", || {
             self.take_baselines();
             self.standards.normalize_names();
+            self.repair_dxf_keys();
             crate::phases::time("ids", || {
                 self.fix_next_id();
                 self.settle_options();

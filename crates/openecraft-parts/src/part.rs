@@ -454,6 +454,12 @@ pub struct Part {
     pub subgroup: String,
     /// Identifying letter of devices using this part (device selection).
     pub identifier: String,
+    /// The number of the part in the ERP system (roadmap F13.9); one number belongs to one part.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub erp_number: String,
+    /// The number of the part in the PDM system; one number belongs to one part.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub pdm_number: String,
     // Commercial
     pub price: f32,
     pub currency: String,
@@ -504,6 +510,11 @@ pub struct Part {
     /// Portable EPLAN representations including the native graphics and conversion diagnostics.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub eplan_variants: Vec<Shared<serde_json::Value>>,
+    /// The maker's macro of the part (roadmap 4.5), a macro of this program (`openecraft_design::macros`)
+    /// as JSON: what is drawn when the part is placed on a page and, as its panel layout
+    /// representation, its 3D macro: the items that come with the part in an enclosure.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub native_macro: Option<Shared<serde_json::Value>>,
     /// Product picture: a small JPEG in base64 ([`crate::base64`]), shown with the
     /// part's data (imported from the picture of an EDZ file).
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -652,6 +663,8 @@ impl Default for Part {
             group: String::new(),
             subgroup: String::new(),
             identifier: String::new(),
+            erp_number: String::new(),
+            pdm_number: String::new(),
             price: 0.0,
             currency: "EUR".into(),
             price_unit: 1,
@@ -677,6 +690,7 @@ impl Default for Part {
             source_data: None,
             eplan_macro: String::new(),
             eplan_variants: Vec::new(),
+            native_macro: None,
             picture: String::new(),
             accessories: Vec::new(),
             required_accessories: Vec::new(),
@@ -853,6 +867,29 @@ pub struct PartRef {
     /// counted once for each. Empty for a part of the whole device.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pins: Vec<String>,
+    /// The side of the pins it is on, of pins that have both (F08.17); `None`: what its `Gender` says.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub side: Option<PinSide>,
+}
+
+/// One side of a plug pin.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PinSide {
+    Male,
+    Female,
+}
+
+impl PinSide {
+    pub const ALL: [PinSide; 2] = [PinSide::Male, PinSide::Female];
+
+    /// The name of the side in files, commands and views.
+    pub fn name(self) -> &'static str {
+        match self {
+            PinSide::Male => "male",
+            PinSide::Female => "female",
+        }
+    }
 }
 
 fn is_no_id(id: &u64) -> bool {
@@ -889,7 +926,7 @@ impl PartRole {
 
 impl Default for PartRef {
     fn default() -> Self {
-        PartRef { number: String::new(), count: 1, total: false, id: 0, role: PartRole::Main, accessory_of: 0, pins: Vec::new() }
+        PartRef { number: String::new(), count: 1, total: false, id: 0, role: PartRole::Main, accessory_of: 0, pins: Vec::new(), side: None }
     }
 }
 
