@@ -214,7 +214,8 @@ pub fn actions(ui: &Ui, group: &str) -> Row {
 }
 
 fn group_id(group: &str) -> Id {
-    Id::unique(("row_menu_actions", group))
+    // An entry chosen waits under this name: not for the project shown after it.
+    Id::unique(("row_menu_actions", CLOSED.get(), group))
 }
 
 impl Row {

@@ -501,3 +501,33 @@ fn the_menu_of_a_row_inside_another_closes_when_the_outer_row_changes() {
     click(&ctx, pos, PointerButton::Primary, &mut |ui| draw(ui, "Rule 2"));
     assert!(gone.is_empty(), "{gone:?}");
 }
+
+/// Actions drawn before the rows press their button one frame after the entry was chosen: not when another project came in
+/// between.
+#[test]
+fn an_entry_chosen_is_not_pressed_in_the_project_that_comes_next() {
+    for (replaced, expected) in [(false, 1), (true, 0)] {
+        let ctx = Context::default();
+        let mut pressed = 0;
+        let mut draw = |ui: &mut Ui| {
+            let part = actions(ui, "before");
+            pressed += usize::from(ui.button("…").offered("Delete").clicked());
+            part.end_actions(ui.ctx());
+            _ = ui.selectable_label(true, "One").opens("before", "One", true);
+        };
+        let texts = frame(&ctx, Vec::new(), &mut draw);
+        let shown = click(&ctx, at(&texts, "One"), PointerButton::Secondary, &mut draw);
+        let pos = at(&shown, "Delete");
+        let event = |pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
+        for events in [vec![Event::PointerMoved(pos)], vec![event(true)], vec![event(false)]] {
+            frame(&ctx, events, &mut draw);
+        }
+        if replaced {
+            close_all();
+        }
+        for _ in 0..5 {
+            frame(&ctx, Vec::new(), &mut draw);
+        }
+        assert_eq!(pressed, expected, "another project: {replaced}");
+    }
+}
