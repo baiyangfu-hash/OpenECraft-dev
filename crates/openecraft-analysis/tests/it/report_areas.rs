@@ -159,8 +159,11 @@ const CONTENTS: [Edit; 15] = [
     }),
 ];
 
+/// A way to move a symbol; true: with its wires.
+type Move = (&'static str, P, bool);
+
 /// The moves of a symbol, with its wires or alone, near and far.
-const MOVES: [(&str, P, bool); 6] = [
+const MOVES: [Move; 6] = [
     ("down with its wires", P { x: 0.0, y: 2.0 }, true),
     ("right with its wires", P { x: 2.0, y: 0.0 }, true),
     ("far with its wires", P { x: 50.0, y: 0.0 }, true),
@@ -169,63 +172,79 @@ const MOVES: [(&str, P, bool); 6] = [
     ("far without its wires", P { x: -45.0, y: 30.0 }, false),
 ];
 
-/// Every edit on its own on the examples `part` of four, each taken back before the next: kept as in a session, the four
-/// tables are those from nothing after the edit and after the undo.
-fn sweep(part: usize) {
-    let (mut moved, mut kept_all) = (0, 0);
-    for e in openecraft_core::sample::EXAMPLES.iter().skip(part).step_by(4) {
-        let base = (e.build)();
-        let places = wired(&base);
-        let Some(&first) = places.first() else { continue };
-        let mut kept = Kept::new();
-        let before = from_nothing(&base, &kept.reports);
-        assert_eq!(kept.compared(&base, e.key), 4, "{}", e.key);
-        let undone = |kept: &mut Kept, what: &str| {
-            let (tables, made) = kept.tables(&base, &REPORTS);
-            same(&tables, &before, &format!("{} after the undo of: {what}", e.key));
-            made
-        };
-        for (what, edit) in CONTENTS {
-            let mut prj = base.clone();
-            if !edit(&mut prj, first) {
-                continue;
-            }
-            assert_eq!(kept.compared(&prj, &format!("{}: {what}", e.key)), 4, "{}: {what}", e.key);
-            assert_eq!(undone(&mut kept, what), 4, "{}: undo of {what}", e.key);
+/// `edits` on the example `key`, then `symbols` symbols spread over it moved in each way of `moves`. Each is made on its
+/// own and taken back before the next: kept as in a session, the four tables are those from nothing after the edit and
+/// after the undo.
+fn sweep(key: &str, edits: &[Edit], symbols: usize, moves: &[Move]) {
+    let begun = std::time::Instant::now();
+    let base = openecraft_core::sample::example(key).unwrap();
+    let places = wired(&base);
+    let Some(&first) = places.first() else { return };
+    let mut kept = Kept::new();
+    let before = from_nothing(&base, &kept.reports);
+    assert_eq!(kept.compared(&base, key), 4, "{key}");
+    let undone = |kept: &mut Kept, what: &str| {
+        let (tables, made) = kept.tables(&base, &REPORTS);
+        same(&tables, &before, &format!("{key} after the undo of: {what}"));
+        made
+    };
+    for (what, edit) in edits {
+        let mut prj = base.clone();
+        if !edit(&mut prj, first) {
+            continue;
         }
-        // Three symbols spread over the project, each moved in every way.
-        for &(page, id) in places.iter().step_by(places.len().div_ceil(3)) {
-            for (what, d, with_wires) in MOVES {
-                let mut prj = base.clone();
-                shift(&mut prj, page, id, d, with_wires);
-                let what = format!("symbol {id} {what}");
-                let made = kept.compared(&prj, &format!("{}: {what}", e.key));
-                undone(&mut kept, &what);
-                (moved, kept_all) = (moved + 1, kept_all + usize::from(made == 0));
-            }
+        assert_eq!(kept.compared(&prj, &format!("{key}: {what}")), 4, "{key}: {what}");
+        assert_eq!(undone(&mut kept, what), 4, "{key}: undo of {what}");
+    }
+    let (mut moved, mut none) = (0, 0);
+    for &(page, id) in places.iter().step_by(places.len().div_ceil(symbols)) {
+        for &(what, d, with_wires) in moves {
+            let mut prj = base.clone();
+            shift(&mut prj, page, id, d, with_wires);
+            let what = format!("symbol {id} {what}");
+            let made = kept.compared(&prj, &format!("{key}: {what}"));
+            undone(&mut kept, &what);
+            (moved, none) = (moved + 1, none + usize::from(made == 0));
         }
     }
-    println!("examples {part} of 4: {kept_all} of {moved} moves made none of the four reports again");
+    println!("{key}: {none} of {moved} moves made none of the four reports again, {:.1} s", begun.elapsed().as_secs_f32());
+}
+
+/// The examples every edit is made on: small, without a mounting layout, which every analysis would route in 3D.
+/// Terminals, coil and contacts, junctions and potentials.
+#[test]
+fn no_report_is_old_after_any_edit_of_the_relay() {
+    sweep("self_holding_relay", &CONTENTS, 3, &MOVES);
+}
+
+/// Several circuit pages, a cable, interruption points and a property of the devices.
+#[test]
+fn no_report_is_old_after_any_edit_of_the_star_delta_starter() {
+    sweep("star_delta_starter", &CONTENTS, 3, &MOVES);
+}
+
+/// Functions, locations and page sections, PLC cards, a plug and a single-line diagram.
+#[test]
+fn no_report_is_old_after_any_edit_of_the_pump_station() {
+    sweep("pump_station", &CONTENTS, 3, &MOVES);
+}
+
+/// What other examples add: hoses, plugs with terminals of several levels, and a mounting layout, which the bill of
+/// materials reads. The other examples are only in the ignored test below: most build on these or are slow to route.
+#[test]
+fn no_report_is_old_after_the_edits_other_examples_add_something_for() {
+    for (key, what) in [("pneumatic_press", "a wire is deleted"), ("connector_handling", "a device is retagged"), ("mounting_planes", "a part of a device")] {
+        let edit = CONTENTS.into_iter().find(|(name, _)| *name == what).unwrap();
+        sweep(key, &[edit], 1, &MOVES[..1]);
+    }
 }
 
 #[test]
-fn no_report_is_old_after_any_edit_of_the_examples_1() {
-    sweep(0);
-}
-
-#[test]
-fn no_report_is_old_after_any_edit_of_the_examples_2() {
-    sweep(1);
-}
-
-#[test]
-fn no_report_is_old_after_any_edit_of_the_examples_3() {
-    sweep(2);
-}
-
-#[test]
-fn no_report_is_old_after_any_edit_of_the_examples_4() {
-    sweep(3);
+#[ignore = "every edit on every example takes minutes, run by hand"]
+fn no_report_is_old_after_any_edit_of_any_example() {
+    for e in &openecraft_core::sample::EXAMPLES {
+        sweep(e.key, &CONTENTS, 3, &MOVES);
+    }
 }
 
 /// Edits one after the other, only one report asked for after each: what changed and changed back between two times a
@@ -257,13 +276,14 @@ fn a_report_not_asked_for_at_every_edit_is_not_old() {
         };
         let i = (n * 7 + n / 6) % 4;
         let (table, _) = kept.tables(&prj, &[REPORTS[i]]);
-        assert!(table[0] == from_nothing(&prj, &kept.reports)[i], "{:?} is old after edit {n}: {what}", REPORTS[i]);
+        let fresh = analysis(&prj, &mut QueryDb::default(), &kept.reports).report(&prj, REPORTS[i]).unwrap();
+        assert!(table[0] == fresh, "{:?} is old after edit {n}: {what}", REPORTS[i]);
     }
     kept.compared(&prj, "the end");
 }
 
 fn relay() -> Project {
-    (openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "self_holding_relay").unwrap().build)()
+    openecraft_core::sample::example("self_holding_relay").unwrap()
 }
 
 /// The page and the id of the first symbol of the kind `sym` with the tag `tag`.
