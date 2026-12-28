@@ -431,7 +431,8 @@ fn the_last_look_comes_after_the_fold_a_save_as_waits_for() {
             let old = String::from_utf8(files.read(&theirs).unwrap()).unwrap();
             files.write(&theirs, old.replace(&format!("\"{own}\""), "\"Theirs\"").as_bytes()).unwrap();
         }
-        s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+        // The fold keeps the page the other program changed: it stops at the gate for the second one.
+        s.edit(Origin::Editor, "describe_page", |p| p.pages[..2].iter_mut().for_each(|p| p.description = "Ours".into()));
         s.commit(true);
         gated.set(|g| g.pass = Some(0));
         let (seen, there) = (files.clone(), target().parent().unwrap().join(&page));
