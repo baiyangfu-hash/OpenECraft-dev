@@ -1022,6 +1022,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	修复所更改的每个文件都会先复制到项目文件夹旁边。所有其他文件保持不变。
 Every item of the scope that meets the conditions must meet the requirement.	范围内满足条件的每个元素都必须满足要求。
 Every library item that can be judged is used.	所有可判断的库项目都在使用。
+Every mounting surface	所有安装面
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	列的每个新值作为标题显示在其行的上方，第一列在最外层；行按其排序
 Every project without a value of its own takes this one	每个没有自己值的项目都采用此值
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	每次启动时不打开项目：最近的项目、演示和示例项目以及教程
@@ -1591,7 +1592,6 @@ Macro boxes	宏边框
 Macro boxes ({})	宏边框 ({})
 Macro saved to the library	宏已保存到库
 Macro {} saved	已保存宏 {}
-Macros	宏
 Macros ({})	宏 ({})
 Macro…	宏…
 Main earthing busbar	总接地母线
@@ -2779,6 +2779,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	在单独的窗口中显示项目的第二页，可移到另一台显示器
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	在页的右侧显示项目的第二页，具有自己的缩放；功能区作用于最后单击的页
 Shows all rooms of the level in the lighting view	在照明视图中显示该楼层的所有房间
+Shows everything	显示全部
 Shows it in the other view: the panel layout or the schematic	在另一个视图中显示：安装板布局或原理图
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	在单独的窗口中显示机柜布置的 3D 视图，可移到另一台显示器并最大化
 Shows the differences of your version to the open project; selected ones can be taken over	显示你的版本与打开的项目之间的差异；可以接受所选的差异
@@ -2818,6 +2819,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	仿真控制
 Simulation speed	仿真速度
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	仿真：单击按钮或开关以操作它；按住 Shift 时按钮保持按下
+Single items	单个项目
 Single step	单步
 Single-line	单线
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	为原理图中尚无单线符号的动力设备生成单线符号，放在新概览页上
@@ -3524,6 +3526,7 @@ With daylight	含日光
 With everything below it	包括其下的所有内容
 With its middle where the roof was clicked in the 3D view	中心位于在 3D 视图中单击屋顶的位置
 With the current pages; the approvals so far become void	使用当前页；之前的审批将失效
+With the enclosure	含机柜
 With values only	仅显示有值的
 Withdraw	撤回
 Without a reference point the plant is measured from its origin, north towards the rear.	没有参考点时，设施从其原点测量，北向后方。
@@ -3813,6 +3816,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} 不适合墙面安装：请将其放在安装导轨上
 {} is set off by hand; the next click lets it go	{} 已手动设为关；下次单击将释放它
 {} is set on by hand; the next click lets it go	{} 已手动设为开；下次单击将释放它
+{} items	{} 个项目
 {} items copied	已复制 {} 个元素
 {} items deleted	已删除 {} 个项目
 {} items selected	已选择 {} 个元素

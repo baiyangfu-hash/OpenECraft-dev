@@ -1346,14 +1346,14 @@ impl DerivedKind {
                 "number", "potential", "from", "to", "page", "color", "cross_section", "cable", "core", "wire_type", "key", "from_device", "to_device", "to_page",
                 "harness", "route_traced", "kind", "administration", "part", "length", "signal", "signal_potential", "color_name",
             ],
-            DerivedKind::Terminal => &["strip", "terminal", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address"],
+            DerivedKind::Terminal => &["strip", "terminal", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address", "listed"],
             DerivedKind::PlugPin => &["plug", "pin", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address"],
             DerivedKind::ConnectionPoint => &["device", "point", "function", "symbol", "target", "number", "cable", "core", "color", "cross_section", "page"],
             DerivedKind::CableCore => &[
                 "cable", "type", "length", "length_text", "source", "core", "target", "number", "potential", "cross_section", "reserve",
             ],
-            DerivedKind::TerminalStrip => &["strip", "description", "enclosure", "terminals", "spares", "connected", "jumpers", "length", "length_text", "parts", "pages"],
-            DerivedKind::StripElement => &["strip", "number", "element", "kind", "designation", "jumper", "part", "width", "width_text", "start", "end", "place"],
+            DerivedKind::TerminalStrip => &["strip", "description", "enclosure", "terminals", "spares", "connected", "jumpers", "length", "length_text", "parts", "pages", "listed"],
+            DerivedKind::StripElement => &["strip", "number", "element", "kind", "designation", "jumper", "part", "width", "width_text", "start", "end", "place", "listed"],
             DerivedKind::Safety => &["function", "subsystem", "kind", "category", "dc", "dc_text", "mttfd", "mttfd_text", "pfh", "pfh_text", "pl", "required", "result", "met", "missing", "verdict"],
             DerivedKind::RuleCheck => &["set", "rule", "checked", "violations", "items"],
             // The cells of the report in its order (the tests by the keys of their fields), then the data behind them.
@@ -2619,9 +2619,10 @@ pub fn part_value(prj: &Project, obj: &Object, key: &str) -> String {
         Object::Function(id) => find_symbol(prj, *id).and_then(|(_, s)| selected_part_number(prj, s)).and_then(|number| project_part(prj, number)).into_iter().collect(),
         _ => Vec::new(),
     };
+    let own = matches!(key, "part.description" | "part.note" | "part.price" | "part.currency" | "part.price_unit");
     // An accessory list is shown by its name, not by its key (roadmap F13.4).
-    let shown = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
-    let values: Vec<String> = parts.iter().map(|p| if key == "part.accessories" { p.accessories.iter().map(shown).collect::<Vec<_>>().join(", ") } else { part_field(p, key) }).collect();
+    let listed = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
+    let values: Vec<String> = parts.into_iter().map(|p| if own { crate::parts::shown(prj, p) } else { p }).map(|p| if key == "part.accessories" { p.accessories.iter().map(listed).collect::<Vec<_>>().join(", ") } else { part_field(&p, key) }).collect();
     join(values.iter().map(String::as_str).collect())
 }
 
@@ -2663,6 +2664,69 @@ pub fn part_field(p: &Part, key: &str) -> String {
     }
 }
 
+/// The price of the parts of a device in the currency of the project; none when one of them has no
+/// price in the chosen currency: a sum without it would be a wrong price.
+fn device_price(prj: &Project, parts: Vec<(std::borrow::Cow<crate::parts::Part>, u32)>) -> Option<f64> {
+    let price = |(p, n)| Some(crate::parts::shown(prj, p)).filter(|p| !crate::parts::price_missing(prj, p)).map(|p| p.total_price(n as f32) as f64);
+    parts.into_iter().map(price).sum()
+}
+
+/// The key of the property whose value [`pages_alike`] compares.
+pub const PAGES_ALIKE_BY: &str = "project.pages_alike_by";
+
+thread_local! {
+    /// Whether [`pages_alike`] reads the pages: a property that asks for them again finds none.
+    static COMPARING_PAGES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// The pages with the value the page has of the property [`PAGES_ALIKE_BY`] names, in the order of the project, the
+/// page itself included; none while the project names no property or the page has no value of it.
+pub fn pages_alike(prj: &Project, page: usize) -> Vec<usize> {
+    let key = get(prj, &Object::Project, PAGES_ALIKE_BY);
+    let key = key.trim();
+    if key.is_empty() || COMPARING_PAGES.replace(true) {
+        return Vec::new();
+    }
+    let value = |i: usize| get(prj, &Object::Page(prj.pages[i].id), key);
+    let own = value(page);
+    let alike = if own.is_empty() { Vec::new() } else { (0..prj.pages.len()).filter(|&i| i == page || value(i) == own).collect() };
+    COMPARING_PAGES.set(false);
+    alike
+}
+
+/// What the property `key` of a page says about the pages of its section.
+fn section_text(prj: &Project, page_i: usize, key: &str) -> String {
+    match key {
+        "page.section_pages" => {
+            let section=crate::sections::of_page(prj,page_i);
+            prj.pages.iter().enumerate().filter(|(i,_)|crate::sections::of_page(prj,*i)==section).count().to_string()
+        }
+        "page.section_last_number" => {
+            let section=crate::sections::of_page(prj,page_i);
+            (0..prj.pages.len()).filter(|&i|crate::sections::of_page(prj,i)==section)
+                .map(|i|crate::sections::local_name(prj,i)).max_by(|a,b|crate::model::natural_cmp(a,b))
+                .unwrap_or_default().to_owned()
+        }
+        _ => {
+            let section=crate::sections::of_page(prj,page_i);
+            let same=|i:&usize|crate::sections::of_page(prj,*i)==section;
+            let other=if key=="page.previous_local_name" {(0..page_i).rev().find(same)} else {(page_i+1..prj.pages.len()).find(same)};
+            other.map(|i|crate::sections::local_name(prj,i).to_owned()).unwrap_or_default()
+        }
+    }
+}
+
+/// What the property `key` of a page says about the [`pages_alike`].
+fn alike_text(prj: &Project, page: usize, key: &str) -> String {
+    let alike = pages_alike(prj, page);
+    match key {
+        "page.alike_names" => alike.iter().map(|&i| prj.printed_page_name(i, &prj.page_full_name(&prj.pages[i]))).collect::<Vec<_>>().join(", "),
+        _ if alike.is_empty() => String::new(),
+        "page.alike_count" => alike.len().to_string(),
+        _ => alike.iter().position(|&i| i == page).map_or_else(String::new, |n| (n + 1).to_string()),
+    }
+}
+
 pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
     let yes_no = |b: bool| if b { "true".to_string() } else { "false".to_string() };
     match obj {
@@ -2694,22 +2758,8 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "page.document" => pg.designation.get("document").cloned().unwrap_or_default(),
                 "page.document.description" => prj.structures.code_description("document", pg.designation.get("document").map_or("", String::as_str)).to_string(),
                 "page.local_name" => crate::sections::local_name(prj,page_i).to_owned(),
-                "page.section_pages" => {
-                    let section=crate::sections::of_page(prj,page_i);
-                    prj.pages.iter().enumerate().filter(|(i,_)|crate::sections::of_page(prj,*i)==section).count().to_string()
-                }
-                "page.section_last_number" => {
-                    let section=crate::sections::of_page(prj,page_i);
-                    (0..prj.pages.len()).filter(|&i|crate::sections::of_page(prj,i)==section)
-                        .map(|i|crate::sections::local_name(prj,i)).max_by(|a,b|crate::model::natural_cmp(a,b))
-                        .unwrap_or_default().to_owned()
-                }
-                "page.previous_local_name"|"page.next_local_name" => {
-                    let section=crate::sections::of_page(prj,page_i);
-                    let same=|i:&usize|crate::sections::of_page(prj,*i)==section;
-                    let other=if key=="page.previous_local_name" {(0..page_i).rev().find(same)} else {(page_i+1..prj.pages.len()).find(same)};
-                    other.map(|i|crate::sections::local_name(prj,i).to_owned()).unwrap_or_default()
-                }
+                "page.alike_count" | "page.alike_names" | "page.alike_counter" => alike_text(prj, page_i, key),
+                "page.section_pages" | "page.section_last_number" | "page.previous_local_name" | "page.next_local_name" => section_text(prj, page_i, key),
                 "page.function_designation"=>format!("={}",pg.function.trim_start_matches('=')),
                 "page.location_designation"=>format!("+{}",pg.location.trim_start_matches('+')),
                 "page.type" => pg.kind.label(),
@@ -2763,7 +2813,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "device.manufacturers" => join(parts.iter().map(|(p, _)| p.manufacturer.as_str()).collect()),
                 "device.suppliers" => join(parts.iter().map(|(p, _)| p.supplier.as_str()).collect()),
                 "device.part_count" => dev.map(|d| d.parts.iter().map(|r| r.count).sum::<u32>().to_string()).unwrap_or_else(|| "0".into()),
-                "device.price" => num(parts.iter().map(|(p, n)| p.total_price(*n as f32) as f64).sum()),
+                "device.price" => device_price(prj, parts).map(num).unwrap_or_default(),
                 "device.total_weight" => num(parts.iter().map(|(p, n)| (p.weight * *n as f32) as f64).sum()),
                 _ => return None,
             })

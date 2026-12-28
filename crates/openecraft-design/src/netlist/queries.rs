@@ -92,6 +92,7 @@ pub fn rest(prj: &Project) -> Project {
     r.scripts.clear();
     r.numbering_schemes.clear();
     r.comparison_schemes.clear();
+    r.component_classes.clear();
     r.panel_label_schemes.clear();
     r.collected_files.clear();
     r.bill_numbers = Default::default();
@@ -507,10 +508,11 @@ impl NetQueries {
         if changes.is_none_or(ChangeSet::beyond_devices) {
             let mut rest = rest(prj);
             // The spare terminals and accessories of a strip and the thickness of a cable take room in the panel only,
-            // and which side of a terminal is external is a matter of the reports.
+            // and which side of a terminal is external and which reports show the strip are matters of the reports.
             rest.strips.values_mut().for_each(|d| {
                 (d.spares, d.manual_accessories, d.external_below) = (0, false, false);
                 d.accessories.clear();
+                d.left_out.clear();
             });
             rest.cables.iter_mut().for_each(|c| c.diameter = 0.0);
             self.db.set_input("rest", &(), rest, Durability::High);
