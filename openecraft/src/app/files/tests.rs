@@ -2237,14 +2237,14 @@ fn the_variants_of_a_window_macro_are_one_macro_of_the_library() {
     assert_eq!(drive, [("drive (1)", vec!["A".to_string(), "B".to_string()])]);
 }
 
-/// An editor with the project file `file` open, as its dialog opens it.
-fn editor_on(file: &std::path::Path) -> (App, egui::Context) {
+/// An editor with the project file `file` open, as its dialog opens it; boxed, as two of them fill the stack of a test.
+fn editor_on(file: &std::path::Path) -> (Box<App>, egui::Context) {
     let (mut app, ctx) = app();
     let (name, bytes) = (file.display().to_string(), std::fs::read(file).unwrap());
     let opened = io::open_project(&name, &bytes);
     app.opened_project(&ctx, name, AfterReading::Loaded { handle: None, bytes, new_window: false, target: None }, opened);
     assert_eq!(app.session.file_name.as_deref(), Some(file.to_str().unwrap()));
-    (app, ctx)
+    (Box::new(app), ctx)
 }
 
 fn rename_project(app: &mut App, name: &str) {
@@ -2265,7 +2265,7 @@ fn a_file_changed_between_two_runs_of_the_editor_is_asked_about() {
     rename_project(&mut app, "First run");
     app.save(&ctx, false);
     let mut kept = crate::app::tests::Memory::default();
-    eframe::App::save(&mut app, &mut kept);
+    eframe::App::save(&mut *app, &mut kept);
     // The copy of the project, which the editor keeps in a store of its own.
     eframe::Storage::set_string(&mut kept, "project_packed", openecraft_core::archive::pack(&app.session.prj));
     let mut theirs = openecraft_core::sample::demo_project();

@@ -2240,6 +2240,7 @@ Hinge	Scharnier	Charnière	Bisagra
 Holder distance	Halterabstand	Distance des supports	Distancia de soportes
 Holders on the roof	Halter auf dem Dach	Supports sur le toit	Soportes en el tejado
 Holders on the walls	Halter an den Wänden	Supports sur les murs	Soportes en los muros
+Holding tabs	Haltestege	Attaches	Puentes de sujeción
 Holds the program at its next step until you resume it	Hält das Programm beim nächsten Schritt an, bis Sie es fortsetzen	Suspend le programme à sa prochaine étape jusqu'à ce que vous le repreniez	Detiene el programa en su siguiente paso hasta que lo reanude
 Holds the time of the simulation; devices can still be operated	Hält die Zeit der Simulation an; Betriebsmittel lassen sich weiter betätigen	Arrête le temps de la simulation ; les appareils peuvent toujours être actionnés	Detiene el tiempo de la simulación; los dispositivos se pueden seguir accionando
 Hole to sheet edge	Bohrung zum Blechrand	Perçage au bord de la tôle	Taladro al borde de la chapa
@@ -3379,6 +3380,7 @@ One line is enough	Eine Zeile genügt	Une ligne suffit	Basta una línea
 One pattern in mm: above 0 a stroke, below 0 a gap, 0 a dot	Ein Muster in mm: über 0 ein Strich, unter 0 eine Lücke, 0 ein Punkt	Un motif en mm : au-dessus de 0 un trait, en dessous de 0 un espace, 0 un point	Un patrón en mm: por encima de 0 un trazo, por debajo de 0 un hueco, 0 un punto
 One row per label	Eine Zeile je Schild	Une ligne par repère	Una fila por etiqueta
 One step on every cable of the list below, as filtered; one undo step	Ein Schritt für jedes Kabel der Liste unten, wie gefiltert; ein Schritt für Rückgängig	Une étape sur chaque câble de la liste ci-dessous, selon le filtre ; une seule étape d'annulation	Un paso en cada cable de la lista de abajo, según el filtro; un solo paso de deshacer
+One, two and three per edge from	Einer, zwei und drei je Kante ab	Une, deux et trois par bord à partir de	Uno, dos y tres por borde a partir de
 Only a join has separators	Nur ein join hat Trenntexte	Seul un join a des séparateurs	Solo un join tiene separadores
 Only a project folder (.oecproj) has a project ID	Nur ein Projektordner (.oecproj) hat eine Projekt-ID	Seul un dossier de projet (.oecproj) a un ID de projet	Solo una carpeta de proyecto (.oecproj) tiene un ID de proyecto
 Only a project folder keeps a history of its changes	Nur ein Projektordner führt einen Verlauf seiner Änderungen	Seul un dossier de projet garde un historique de ses modifications	Solo una carpeta de proyecto guarda un historial de sus cambios
@@ -6801,6 +6803,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}: {} changes saved	{}: {} Änderungen gespeichert	{} : {} modifications enregistrées	{}: {} cambios guardados
 {}: {} circuits behind {} residual current devices	{}: {} Stromkreise hinter {} Fehlerstromschutzschaltern	{} : {} circuits derrière {} interrupteurs différentiels	{}: {} circuitos tras {} interruptores diferenciales
 {}: {} fields differ	{}: {} Felder unterscheiden sich	{} : {} champs diffèrent	{}: {} campos difieren
+{}: {} holding tabs are left in the cutouts, to be removed by hand	{}: {} Haltestege bleiben in den Ausschnitten und sind von Hand zu entfernen	{} : {} attaches restent dans les découpes, à enlever à la main	{}: quedan {} puentes en los recortes, que se quitan a mano
 {}: {} holes, {} cutouts	{}: {} Bohrungen, {} Ausschnitte	{} : {} perçages, {} découpes	{}: {} taladros, {} recortes
 {}: {} is on	{}: {} ist an	{} : {} est actif	{}: {} está activo
 {}: {} jumpers renumbered	{}: {} Brücken neu nummeriert	{} : {} ponts renumérotés	{}: {} puentes renumerados

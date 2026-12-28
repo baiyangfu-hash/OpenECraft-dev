@@ -198,3 +198,23 @@ fn exceptions_are_read_and_checked() {
         assert!(check_exceptions(&m).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn milled_cutouts_keep_their_holding_tabs() {
+    let (prj, mill) = (project(), machine("drill_mill_iso"));
+    let off = plan(&prj, 0, Face::Door, &mill, &Strategy::default());
+    assert_eq!(off.tabs(), 0);
+    let s = Strategy { tab_width: 2.0, tabs_from: [80.0, 400.0, 800.0], ..Default::default() };
+    let p = plan(&prj, 0, Face::Door, &mill, &s);
+    // Only the 92 x 92 cutout has edges of that length.
+    assert_eq!((p.tabs(), p.ops.iter().find(|o| o.item == 3).unwrap().tabs.len()), (4, 4));
+    assert!(p.problems.is_empty() && p.milled < off.milled && p.travel > off.travel, "{:?}", p.problems);
+    // Every edge is to have one, but one of 20 mm fits none of the smaller cutouts.
+    let s = Strategy { tab_width: 20.0, tabs_from: [1.0; 3], ..Default::default() };
+    let p = plan(&prj, 0, Face::Door, &mill, &s);
+    assert!(!p.problems.is_empty() && p.problems.iter().all(|t| t.contains("no room for a holding tab of 20 mm")), "{:?}", p.problems);
+    let bare = p.ops.iter().filter(|o| o.kind.key().starts_with("mill") && o.tabs.is_empty()).count();
+    assert_eq!(p.problems.len(), bare);
+    // A punching machine mills nothing.
+    assert_eq!(plan(&prj, 0, Face::Door, &machine("punch_turret"), &s).tabs(), 0);
+}

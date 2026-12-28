@@ -149,6 +149,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("optimize", Kind::Bool, tr_const!("Shortest path between the hits of a tool")),
             optional("next_tool", Kind::Str, tr_const!("Holes without a tool of their size: none (milled, nibbled or left to the hand), smaller or bigger (the next drill or punch; not for threads)")),
             optional("next_limit", Kind::Num, tr_const!("Largest difference of the next tool from the hole, mm")),
+            optional("tab_width", Kind::Num, tr_const!("Width of the holding tabs that keep the piece of a milled cutout in the sheet, mm; 0: none")),
+            optional("one_tab_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets one holding tab, mm")),
+            optional("two_tabs_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets two holding tabs, mm")),
+            optional("three_tabs_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets three holding tabs, mm")),
             optional("reset", Kind::Bool, tr_const!("Back to the default strategy first")),
         ],
         run: set_strategy,
@@ -481,6 +485,10 @@ fn strategy_json(prj: &Project) -> Value {
         "optimize": s.optimize,
         "next_tool": s.next_tool.key(),
         "next_limit": s.next_limit,
+        "tab_width": s.tab_width,
+        "one_tab_from": s.tabs_from[0],
+        "two_tabs_from": s.tabs_from[1],
+        "three_tabs_from": s.tabs_from[2],
     })
 }
 
@@ -530,6 +538,17 @@ fn set_strategy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(v) = num_in(a, "next_limit", 0.0, 5.0)? {
             s.next_limit = v;
+        }
+        if let Some(v) = num_in(a, "tab_width", 0.0, 20.0)? {
+            s.tab_width = v;
+        }
+        for (key, from) in ["one_tab_from", "two_tabs_from", "three_tabs_from"].into_iter().zip(&mut s.tabs_from) {
+            if let Some(v) = num_in(a, key, 0.0, NO_MAX)? {
+                *from = v;
+            }
+        }
+        if !s.tabs_from.is_sorted() {
+            return Err(tr("The lengths for one, two and three holding tabs must not fall").to_string());
         }
         if let Some(v) = num_in(a, "drill_max", 0.0, NO_MAX)? {
             s.drill_max = v;
@@ -621,6 +640,7 @@ fn plan_json(prj: &Project, a: &Args, with_program: bool) -> Result<Value, Strin
         "assumed": plan.assumed,
         "left_out": plan.left_out,
         "other_size": plan.other_size,
+        "tabs": plan.tabs(),
     });
     if with_program {
         v["file"] = post::file_name(&plan, &m).into();
