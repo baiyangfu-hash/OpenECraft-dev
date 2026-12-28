@@ -11,7 +11,7 @@ const AGREE: f32 = 1.1;
 const CONTROL: f32 = 60.0;
 
 /// Below it a phase states its voltage to the neutral or that of a control circuit, V: networks begin at 200 V.
-const LOWEST_LINE: f32 = 130.0;
+const LOWEST_LINE: f32 = 190.0;
 
 /// Up to this line voltage, V, a supply may have two phases with the neutral between them (120/240 V).
 const SPLIT: f32 = 264.0;
@@ -249,12 +249,19 @@ impl<'a> Sources<'a> {
         Some(match () {
             () if near(u, supply) || neutral.is_some_and(|n| fraction(n, u)) => Between::Volts(u),
             // 240 V on the preset 400 V and no neutral that tells: without a third phase the reading with more current.
-            () if near(u, supply / 3f32.sqrt()) && self.phases == 2 && neutral.is_none() && !half => Between::Volts(u),
+            () if near(u, supply / 3f32.sqrt()) && self.phases == 2 && neutral.is_none() && (LOWEST_LINE..=SPLIT).contains(&u) && !half => Between::Volts(u),
             () if near(u, supply / 3f32.sqrt()) || half => Between::Volts(supply),
             // A control circuit of its own.
             () if u < CONTROL => Between::Volts(u),
             () => Between::Against(u),
         })
+    }
+
+    /// Only one phase states the voltage `l`, while others fit the supply of the project.
+    fn own_circuit(&self, l: f32) -> bool {
+        let supply = self.prj.electrical.supply.voltage;
+        let phases = || self.prj.potentials.iter().filter(|d| d.kind == PotentialKind::L).filter_map(|d| self.stated_at(&d.name));
+        phases().filter(|u| near(*u, l)).count() == 1 && phases().any(|u| near(u, supply) || near(u, supply / 3f32.sqrt()))
     }
 
     /// Between a phase and the neutral. `stated`: the voltage the load states.
@@ -263,15 +270,16 @@ impl<'a> Sources<'a> {
         let n = self.stated_at(neutral);
         let Some(l) = self.stated_at(phase) else { return n.filter(|n| fraction(*n, supply)).map(Between::Volts) };
         // The part of a line voltage: the half on two phases, where it is lower than that of three.
-        let part = l / if self.phases == 2 || (self.phases == 1 && l <= SPLIT) { 2.0 } else { 3f32.sqrt() };
+        let part = l / if self.phases <= 2 && l <= SPLIT { 2.0 } else { 3f32.sqrt() };
         Some(match n {
             // The neutral states the part of a line voltage, or the same as the only phase.
             Some(n) if fraction(n, l) || (n == l && self.phases == 1) => Between::Volts(n),
             _ if near(l, supply) => Between::Volts(n.map_or(part, |n| n.min(part))),
-            None if near(l, supply / 3f32.sqrt()) && self.phases == 2 => Between::Volts(if stated.is_some_and(|s| near(s.highest(), l)) { l } else { part }),
+            // A load for this one voltage tells which it is, a range does not.
+            None if near(l, supply / 3f32.sqrt()) && self.phases == 2 && (LOWEST_LINE..=SPLIT).contains(&l) => Between::Volts(if matches!(stated, Some(Stated::One(s)) if near(s, l)) { l } else { part }),
             _ if near(l, supply / 3f32.sqrt()) || (self.phases == 2 && near(l, supply / 2.0) && supply != crate::electrical::Supply::default().voltage) => Between::Volts(n.map_or(l, |n| n.min(l))),
-            // No network has a line voltage as low: a control circuit of its own.
-            _ if l < LOWEST_LINE => Between::Volts(n.map_or(l, |n| n.min(l))),
+            // No network has a line voltage as low, or the only phase that differs: a control circuit of its own.
+            _ if l < LOWEST_LINE || self.own_circuit(l) => Between::Volts(n.map_or(l, |n| n.min(l))),
             _ => Between::Against(l),
         })
     }

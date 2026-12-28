@@ -356,6 +356,27 @@ fn voltages() -> Vec<Circuit> {
         vec!["L1 -F0:1", "-F0:2 -F1:1", "-F0:2 -F2:1", "-F0:2 -F3:1", "-F1:2 -X1/L", "-F2:2 -X1/L#2", "-F3:2 -X1/L#3", "-X1/L:~ -E1:1 -W1.1", "-X1/L#2:~ -E2:1 -W2.1", "-X1/L#3:~ -E3:1 -W3.1"],
         vec![("-W1", Amps(8.0)), ("-W2", Amps(8.0)), ("-W3", Amps(8.0))],
     );
+    // 3 x 20 = 60 A would be too much for 10 mm² (44 A): whether the three are one terminal nobody can tell.
+    let of = |tag| (tag, "heater", load(Heater, "20 A", "230 V AC"));
+    add(
+        "one terminal label in three circuits, too much together",
+        vec![],
+        vec![
+            ("L1", "pot_l1", None), ("-F0", "cb1", breaker("40 A")),
+            ("-F1", "cb1", breaker("25 A")), ("-F2", "cb1", breaker("25 A")), ("-F3", "cb1", breaker("25 A")),
+            ("-X1/L", "term", None), ("-X1/L#2", "term", None), ("-X1/L#3", "term", None), of("-E1"), of("-E2"), of("-E3"),
+        ],
+        vec!["L1 -F0:1", "-F0:2 -F1:1", "-F0:2 -F2:1", "-F0:2 -F3:1", "-F1:2 -X1/L -W1.1", "-F2:2 -X1/L#2", "-F3:2 -X1/L#3", "-X1/L:~ -E1:1", "-X1/L#2:~ -E2:1", "-X1/L#3:~ -E3:1"],
+        vec![("-W1", NotVerified("-X1 has a terminal drawn several times"))],
+    );
+    // 5 A of its own, 45 A at the other drawing: 50 A are more than 44 A.
+    add(
+        "a small load here, a large one at the other drawing of the terminal",
+        vec![],
+        vec![("+24V", "pot_24", None), ("-F1", "cb1", breaker("50 A")), ("-F2", "cb1", breaker("50 A")), ("-X1/1", "term", None), ("-X1/1#2", "term", None), ("-E1", "box1", load(Generic, "5 A", "24 V DC")), ("-E2", "box1", load(Generic, "45 A", "24 V DC"))],
+        vec!["+24V -F1:1", "+24V -F2:1", "-F1:2 -X1/1 -W1.1", "-X1/1:~ -E1:1", "-F2:2 -X1/1#2", "-X1/1#2:~ -E2:1"],
+        vec![("-W1", NotVerified("-X1 has a terminal drawn several times"))],
+    );
     // The supply is left at 400 V. 120 V is neither its line voltage nor 400 / 1.73 or / 2: which one is wrong is not known.
     add("phases that do not fit the supply of the project", vec![("L1", "120 V AC"), ("L2", "120 V AC"), ("N", "120 V AC")], two(heater("4800 W", "")), between(), vec![("-W1", NotVerified("its phases state 120 V, the supply of the project is set to 400 V"))]);
     // 240 V may be 400 / 1.73 too; without a third phase it is the line voltage: 4800 / 240 = 20, 1200 / 120 = 10.
@@ -364,6 +385,12 @@ fn voltages() -> Vec<Circuit> {
     // The supply set right, N left at its preset 230 V: between the phases the line voltage. 2300 / 230 = 10; 2080 / 208 = 10.
     add("two phases of a supply of 230 V", vec![("supply", "230"), ("L1", "230 V AC"), ("L2", "230 V AC")], two(heater("2300 W", "")), between(), vec![("-W1", Amps(10.0))]);
     add("two phases of a supply of 208 V", vec![("supply", "208"), ("L1", "208 V AC"), ("L2", "208 V AC"), ("N", "208 V AC")], two(heater("2080 W", "")), between(), vec![("-W1", Amps(10.0))]);
+    // A load for a range does not tell which voltage it is: 1200 / 120 = 10, not 1200 / 240 = 5.
+    for (name, own) in [("one of two phases of 240 V, a load for 100 - 240 V", "100 - 240 V AC"), ("one of two phases of 240 V, a load for 120/240 V", "120/240 V AC")] {
+        add(name, vec![("L1", "240 V AC"), ("L2", "240 V AC"), ("N", "")], [one(("-E1", "box1", power(Generic, "1200 W", own))), vec![("L2", "pot_l2", None)]].concat(), to_n(), vec![("-W1", Amps(10.0))]);
+    }
+    // A control circuit of 230 V in a project of 480 V, whose other phases state 480 V: 46 / 230 = 0.2.
+    add("control circuit of 230 V on a supply of 480 V", vec![("supply", "480"), ("L1", "230 V AC"), ("L2", "480 V AC"), ("L3", "480 V AC"), ("N", "")], one(("-E1", "box1", power(Generic, "46 W", ""))), to_n(), vec![("-W1", Amps(0.2))]);
     // Control circuits of their own: 24 / 24 = 1; 120 / 120 = 1.
     let control = |u: &'static str| vec![("L1", u), ("N", "0 V")];
     let small = |p| ("-E1", "box1", power(Generic, p, ""));
@@ -575,20 +602,32 @@ fn the_voltage_drop_of_a_device_with_an_input_of_24_v_is_a_part_of_230_v() {
 #[test]
 fn no_setting_of_the_supply_gives_too_little_current_without_a_word() {
     // 1000 W, no resistor, on every combination of the supply, what the phases and the neutral state, and the load.
-    let mut wrong = Vec::new();
+    let (mut wrong, mut demanded) = (Vec::new(), 0);
     for supply in [400.0f32, 230.0, 208.0, 240.0, 480.0] {
         for phases in [2, 3] {
             // Two phases of 240 V have the neutral between them, all else is a part of three phases.
             let to_neutral = if supply == 240.0 && phases == 2 { 120.0 } else { supply / 3f32.sqrt() };
-            for at_phase in [None, Some(supply), Some(to_neutral), Some(24.0), Some(120.0)] {
+            for at_phase in [None, Some(supply), Some(to_neutral), Some(24.0), Some(120.0), Some(208.0), Some(240.0)] {
                 for at_neutral in [None, Some(0.0), Some(230.0), Some(to_neutral)] {
-                    // What is really there: a control circuit where the phases state a voltage the supply does not have.
                     let near = |a: f32, b: f32| (a / b).max(b / a) <= 1.1;
-                    // Two phases of half the line voltage have the neutral between them: 120 V on 230 V too.
-                    let halves = |u: f32| phases == 2 && near(u, supply / 2.0) && supply != 400.0;
-                    let control = at_phase.is_some_and(|u| !near(u, supply) && !near(u, to_neutral) && !halves(u));
-                    for (between, is) in [(false, if control { at_phase.unwrap() } else { to_neutral }), (true, if control { at_phase.unwrap() } else { supply })] {
-                        for own in [false, true] {
+                    // What is really there, to the neutral and between the phases.
+                    let real = match at_phase {
+                        Some(u) if near(u, supply) || near(u, to_neutral) => match u {
+                            // 240 V on the preset 400 V: two phases with the neutral between them, if N does not tell.
+                            240.0 if supply == 400.0 && phases == 2 && !at_neutral.is_some_and(|n| near(n, 240.0)) => (120.0, 240.0),
+                            _ => (to_neutral, supply),
+                        },
+                        // Two phases of half the line voltage have the neutral between them, 120 V on 230 V too.
+                        Some(u) if phases == 2 && near(u, supply / 2.0) && supply != 400.0 => (u, supply),
+                        // A network of 208 V or 240 V the supply was not set to.
+                        Some(208.0) => (120.0, 208.0),
+                        Some(240.0) => (if phases == 2 { 120.0 } else { 240.0 / 3f32.sqrt() }, 240.0),
+                        // A control circuit.
+                        Some(u) => (u, u),
+                        None => (to_neutral, supply),
+                    };
+                    for (between, is) in [(false, real.0), (true, real.1)] {
+                        for own in ["none", "one", "range"] {
                             let text = |u: Option<f32>| u.map_or(String::new(), |u| format!("{u:.1} V"));
                             let mut k = Kit::new();
                             k.prj.electrical.supply.voltage = supply;
@@ -604,7 +643,11 @@ fn no_setting_of_the_supply_gives_too_little_current_without_a_word() {
                             let f = k.sym("cb1", 40.0, 60.0, "-F1", "");
                             let e = k.sym("box1", 40.0, 140.0, "-E1", "");
                             k.part("-F1", Breaker1, "1 2", |p| p.current = "63 A".into());
-                            k.part("-E1", Generic, "", |p| (p.power, p.voltage) = ("1000 W".into(), if own { format!("{is:.1} V") } else { String::new() }));
+                            k.part("-E1", Generic, "", |p| (p.power, p.voltage) = ("1000 W".into(), match own {
+                                "one" => format!("{is:.1} V"),
+                                "range" => format!("{:.1} - {:.1} V", 0.8 * is, 1.2 * is),
+                                _ => String::new(),
+                            }));
                             k.wire((l[0], ""), (f, "1"));
                             k.core((f, "2"), (e, "1"), "-W1", "1");
                             k.wire((e, "2"), (if between { l[1] } else { n }, ""));
@@ -614,7 +657,11 @@ fn no_setting_of_the_supply_gives_too_little_current_without_a_word() {
                             let missing: Vec<String> = d.missing().iter().map(|t| t.text()).collect();
                             // Within the 10 % voltages may differ by; more current is on the safe side.
                             let safe = d.current.map_or(!missing.is_empty(), |i| i >= right / 1.1 - 0.01);
-                            let agree = at_neutral == Some(to_neutral) && (at_phase == Some(supply) || at_phase == Some(to_neutral));
+                            // Setting and drawing agree and leave one reading only, also with N empty or left at 230 V.
+                            let (line, pn) = (at_phase == Some(supply), at_phase == Some(to_neutral));
+                            let sure = phases == 3 || at_neutral == Some(to_neutral) || (line && (between || ![208.0, 230.0].contains(&supply))) || (pn && (supply != 400.0 || at_neutral == Some(230.0)));
+                            let agree = (line || pn) && sure && (between || at_neutral != Some(230.0) || supply != 480.0);
+                            demanded += usize::from(agree);
                             let exact = d.current.is_some_and(|i| (i / right - 1.0).abs() < 0.01) && missing.is_empty();
                             if !safe || (agree && !exact) {
                                 wrong.push(format!("supply {supply}, {phases} phases of {at_phase:?}, N {at_neutral:?}, between phases {between}, own {own}: {:?} A, right {right:.2}, {missing:?}", d.current));
@@ -625,5 +672,5 @@ fn no_setting_of_the_supply_gives_too_little_current_without_a_word() {
             }
         }
     }
-    assert!(wrong.is_empty(), "{} {wrong:#?}", wrong.len());
+    assert!(wrong.is_empty() && demanded > 300, "{demanded} exact, {} wrong {wrong:#?}", wrong.len());
 }

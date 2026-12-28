@@ -8,7 +8,7 @@
 use super::*;
 use super::joined::{neutral_pole, Joined};
 use super::voltage::{Sources, Stated};
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 
 /// A load behind a cable.
 #[derive(Clone, Debug)]
@@ -117,6 +117,11 @@ pub(super) struct Found<'a> {
     pub returning: bool,
     /// Nothing but protective conductors is connected.
     pub protective: bool,
+    /// The terminals drawn several times that are fed apart, with the loads at their other drawings; `unclear`: not all
+    /// of those are judged.
+    pub apart: BTreeSet<&'a str>,
+    pub elsewhere: Vec<Draw<'a>>,
+    pub unclear: bool,
 }
 
 impl<'a> Found<'a> {
@@ -180,6 +185,9 @@ impl<'a> Found<'a> {
         self.undirected |= other.undirected;
         self.assumed |= other.assumed;
         self.signals |= other.signals;
+        self.unclear |= other.unclear;
+        self.apart.extend(other.apart);
+        add(&mut self.elsewhere, other.elsewhere);
         self.ahead.extend(other.ahead);
         add(&mut self.draws, other.draws);
         add(&mut self.against, other.against);
@@ -281,7 +289,9 @@ pub(super) struct Search<'a> {
     /// The points drawn several times, each with its other drawings.
     again: OnceCell<HashMap<PinRef, Vec<PinRef>>>,
     /// The drawings of a terminal that are fed apart and so not joined.
-    apart: OnceCell<HashSet<PinRef>>,
+    apart: OnceCell<HashMap<PinRef, Vec<PinRef>>>,
+    /// The loads at the other drawings of a terminal are looked for right now.
+    aside: Cell<bool>,
     sources: OnceCell<Sources<'a>>,
     /// The symbols of each device.
     places: OnceCell<HashMap<&'a str, Vec<(usize, usize)>>>,
@@ -370,7 +380,7 @@ impl<'a> Search<'a> {
         prj.cables.iter().for_each(|c| _ = defined.entry(&c.tag).or_insert(c));
         let of_supplies = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).flat_map(|s| (0..s.pins.len()).filter(|&i| supply_minus(prj, s, i)).map(|i| (s.id, i)));
         let minus = of_supplies.filter_map(|at| nl.pin_net.get(&at).copied()).collect();
-        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), again: OnceCell::new(), apart: OnceCell::new(), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
+        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), again: OnceCell::new(), apart: OnceCell::new(), aside: Cell::new(false), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
         out.supplied = open.nets.iter().enumerate().filter(|(_, n)| n.pins.iter().any(|p| out.feeds(*p))).map(|x| x.0).collect();
         out
     }
@@ -651,7 +661,7 @@ impl<'a> Search<'a> {
             let one = |on: &Vec<PinRef>, plug: bool| plug || !self.sources().fed_apart(on, &behind);
             // Drawings of a terminal that are each fed by themselves are terminals of separate circuits with one label.
             let (kept, apart): (Vec<_>, Vec<_>) = all.into_iter().filter(|(_, on)| on.len() > 1).partition(|((_, _, pin), on)| one(on, *pin == usize::MAX));
-            _ = self.apart.set(apart.into_iter().flat_map(|x| x.1).collect());
+            _ = self.apart.set(apart.into_iter().flat_map(|(_, on)| on.clone().into_iter().map(move |p| (p, on.iter().copied().filter(|q| *q != p).collect::<Vec<_>>()))).collect());
             let kept = kept.into_iter().map(|x| x.1);
             kept.flat_map(|on| on.clone().into_iter().map(move |p| (p, on.iter().copied().filter(|q| *q != p).collect()))).collect()
         });
@@ -705,6 +715,7 @@ impl<'a> Search<'a> {
         let (mut out, mut neutral) = (Found::default(), false);
         // The terminals another drawing of which is fed apart: what hangs there is not followed.
         let mut apart: BTreeSet<&'a str> = BTreeSet::new();
+        let mut others: Vec<PinRef> = Vec::new();
         let mut todo: Vec<(PinRef, &'a str)> = first.into_iter().map(|p| (p, from.tag)).collect();
         let (mut cables, mut boxes, mut next): (Vec<&str>, Vec<&str>, Vec<PinRef>) = (vec![from.tag], Vec::new(), Vec::new());
         // What the other end of the cable is joined with: a device no potential feeds with an end there is another
@@ -725,8 +736,9 @@ impl<'a> Search<'a> {
                 continue;
             }
             self.joints(p, from.cut, &mut next);
-            if self.apart.get().is_some_and(|a| a.contains(&p)) {
+            if let Some(on) = self.apart.get().and_then(|a| a.get(&p)).filter(|_| !self.aside.get()) {
                 apart.insert(&s.tag);
+                others.extend(on);
             }
             let end = self.judge(s, p, by, &from, &|q| before.get_or_init(|| self.flood(from.other, from.cut)).contains(&q), &mut next);
             todo.extend(next.drain(..).map(|q| (q, by)));
@@ -750,6 +762,16 @@ impl<'a> Search<'a> {
         }
         if out.is_empty() {
             out.open.extend(apart.into_iter().map(|tag| (Open::Behind, tag)));
+        } else if !apart.is_empty() {
+            // The label does not tell whether they are one terminal: the cable has to be enough for both.
+            self.aside.set(true);
+            let there = self.walk_on(Start { cut: from.cut, ..from }, others, seen).0;
+            self.aside.set(false);
+            if !there.is_empty() {
+                out.unclear |= !there.open.is_empty();
+                add(&mut out.elsewhere, there.draws);
+                out.apart.extend(apart);
+            }
         }
         (out, neutral)
     }

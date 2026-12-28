@@ -713,6 +713,8 @@ pub struct CableDrop {
     pub against_supply: Vec<(String, u16)>,
     /// The voltage of the supply of the project, V.
     pub supply: f32,
+    /// Terminals drawn several times and fed apart: with the loads at their other drawings it would be too much.
+    pub apart: Option<String>,
     /// The drawing does not tell what it connects ([`joined::Joined::untraced`]).
     pub untraced: bool,
     pub current: Option<f32>,
@@ -765,6 +767,9 @@ impl CableDrop {
         for (tag, stated) in &self.against_supply {
             out.push(IssueText::new(tr_const!("{}: not verified, the voltage of {} is not known: its phases state {} V, the supply of the project is set to {} V"), &[&self.cable, tag, stated, &self.supply]));
         }
+        if let Some(terminal) = &self.apart {
+            out.push(IssueText::new(tr_const!("{}: not verified, {} has a terminal drawn several times, each fed by itself: if they are one, the loads at the others count too"), &[&self.cable, terminal]));
+        }
         if let Some(source) = &self.source {
             out.push(IssueText::new(tr_const!("{}: not verified, what {} feeds over it is not known"), &[&self.cable, source]));
         }
@@ -794,7 +799,7 @@ impl CableDrop {
 
     /// The result with the voltage drop limit `limit` (%); `None` without a load.
     pub fn verdict(&self, limit: f32) -> Option<Verdict> {
-        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && self.above.is_empty() && self.against_supply.is_empty() && !self.returning && !self.untraced {
+        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && self.above.is_empty() && self.against_supply.is_empty() && self.apart.is_none() && !self.returning && !self.untraced {
             return None;
         }
         let failed = self.carries == Some(false) || self.drop.is_some_and(|d| d.1 > limit);
@@ -876,6 +881,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
                 no_voltage: found.named(Open::Voltage),
                 above: found.above(),
                 against_supply: found.against_supply(),
+                apart: None,
                 supply: prj.electrical.supply.voltage,
                 current,
                 voltage,
@@ -914,9 +920,15 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
             bound.into_iter().filter(|(tag, _)| !told.contains(tag)).for_each(|(tag, feeds)| _ = if feeds { &mut source } else { &mut unstated }.insert(tag));
             found.draws.retain(|d| !d.bound);
         };
+        // A terminal drawn several times and fed apart: enough for the loads at its other drawings too?
+        let mut both = found.draws.clone();
+        both.extend(found.elsewhere.iter().filter(|d| !found.draws.iter().any(|x| x.tag == d.tag)).cloned());
+        let all = draws::Found { draws: both, ahead: found.ahead.clone(), ..Default::default() };
+        let too_much = !found.apart.is_empty() && !fails(&checked) && (found.unclear || fails(&evaluate(&all).0));
+        let apart = too_much.then(|| shortened(&found.apart.iter().copied().collect::<Vec<_>>()));
         let named = |tags: BTreeSet<String>| (!tags.is_empty()).then(|| shortened(&tags.iter().map(String::as_str).collect::<Vec<_>>()));
         let (unstated, source) = (named(unstated), named(source));
-        out.push(CableDrop { unstated, source, undirected, idle, returning: found.returning, ..checked });
+        out.push(CableDrop { unstated, source, undirected, apart, idle, returning: found.returning, ..checked });
     }
     out
 }
