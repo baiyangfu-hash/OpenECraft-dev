@@ -1809,6 +1809,10 @@ fn a_guest_hears_why_its_step_was_left_out_and_the_host_keeps_it_with_its_name()
     let mut first = open_folder(&manifest);
     let mut second = open_folder(&manifest);
     second.writer.author = "Ben".into();
+    // The guest has read the files once: the fold it asks for then is over, so its step waits for the next one.
+    first.edit(Origin::Editor, "rename", |p| p.info.name = "First".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.info.name == "First");
+    first.fold_now();
     let before = first.prj.pages[0].name.clone();
     second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
     serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "From the second" && !s[1].dirty());

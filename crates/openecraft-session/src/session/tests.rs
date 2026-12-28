@@ -7695,3 +7695,20 @@ fn a_split_project_leaves_a_page_released_by_a_merge_or_a_switch_as_it_is() {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+/// The files have the value from before the line, as after a merge that took the other side: a replay would put the line's.
+#[test]
+fn an_undecided_line_of_an_earlier_version_is_asked_and_never_applied() {
+    let (_dir, manifest) = project_folder("undecided-line");
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    let before = s.prj.pages[0].name.clone();
+    let op = TypedOp::set(&s.prj, s.prj.pages[0].id, openecraft_core::engine::PropRef::PageName, openecraft_core::engine::Value::Text("Ours".into())).unwrap();
+    let txn = openecraft_core::engine::Txn::new(s.history.client, openecraft_core::engine::Origin::Editor, openecraft_core::store::replay::UNDECIDED, 0, vec![Op::Typed(op)]);
+    s.journal.as_mut().unwrap().record(&txn).unwrap();
+    kill(s);
+    let mut s = open_folder_timed(&manifest);
+    assert_eq!((s.prj.pages[0].name.as_str(), s.replay_conflicts().len()), (before.as_str(), 1));
+    s.take_replayed(&[0]).unwrap();
+    assert_eq!(s.prj.pages[0].name, "Ours");
+}
