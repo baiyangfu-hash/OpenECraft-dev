@@ -47,7 +47,7 @@ pub fn refused(prj: &Project) -> Option<String> {
 /// Why the project is not written, for the number at `path` of it ([`first_not_finite`]).
 pub fn not_written(prj: &Project, path: &str) -> String {
     let value = serde_json::to_value(prj).unwrap_or_default();
-    tr_fmt!("Not saved: {} is not a finite number, and a file with it could not be opened again. Correct the value; the file is as it was before.", place(&value, path))
+    tr_fmt!("Not saved: {} is not a finite number, and a file with it could not be opened again. Correct the value, or save a copy without it (Rescue copy, rescue_project). The file is as it was before.", place(&value, path))
 }
 
 /// What the user is to know of the number at `path` of `prj` that a file holds too large for its field.
@@ -68,6 +68,10 @@ impl NotRead {
         let NotRead { path, error } = self;
         let Some(path) = path else { return tr_fmt!("Not a valid project file: {}", error) };
         let place = project.map_or_else(|| path.clone(), |project| place(project, &path));
+        let missing = project.is_some_and(|project| steps(&path).iter().try_fold(project, |v, step| step.of(v)).is_some_and(holds_odd));
+        if missing {
+            return tr_fmt!("Not a valid project file: {}. A copy without the missing number can be saved (Rescue copy, rescue_project)", format!("{place}: {error}"));
+        }
         tr_fmt!("Not a valid project file: {}", format!("{place}: {error}"))
     }
 }

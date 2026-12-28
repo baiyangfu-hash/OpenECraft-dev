@@ -1185,3 +1185,39 @@ fn compress_project_is_limited_to_a_structure() {
     assert_eq!((listed["removed"]["structure"].clone(), listed["dry_run"].clone()), (json!(["=Z9.OLD"]), json!(true)));
     assert!(run(&mut s, "compress_project", json!({ "within": "Z9" })).is_err());
 }
+
+/// A project file that cannot be opened is copied, and one already open that cannot be saved; nothing is made up, and the
+/// copy names who entered a value.
+#[test]
+fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
+    let dir = temp_dir("rescue");
+    let file = |name: &str| dir.join(name).display().to_string();
+    let mut json: Value = serde_json::from_str(&openecraft_core::sample::demo_project().to_json()).unwrap();
+    json["electrical"]["supply"]["voltage"] = Value::Null;
+    json["pages"][1]["symbols"][0]["pos"]["x"] = Value::Null;
+    std::fs::write(dir.join("Plant.oec"), json.to_string()).unwrap();
+    let mut s = Session::default();
+    let e = run(&mut s, "open_project", json!({ "path": file("Plant.oec") })).unwrap_err();
+    assert!(e.contains("pages[1].symbols[0].pos.x") || e.contains("electrical.supply.voltage"), "{e}");
+    let listed = run(&mut s, "rescue_project", json!({ "path": file("Plant.oec") })).unwrap();
+    let needs: Vec<&str> = listed["numbers"].as_array().unwrap().iter().filter(|n| n["needs_value"] == true).map(|n| n["field"].as_str().unwrap()).collect();
+    assert!(needs == ["electrical.supply.voltage"] && listed["numbers"].as_array().unwrap().len() == 2, "{listed}");
+    let e = run(&mut s, "rescue_project", json!({ "path": file("Plant.oec"), "output": file("Copy.oec") })).unwrap_err();
+    assert!(e.contains("electrical.supply.voltage") && !dir.join("Copy.oec").exists(), "{e}");
+    let e = run(&mut s, "rescue_project", json!({ "path": file("Plant.oec"), "output": file("Copy.oec"), "values": { "electrical.supply.voltage": "much" } })).unwrap_err();
+    assert!(e.contains("is no number") && !dir.join("Copy.oec").exists(), "{e}");
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    let done = run(&mut s, "rescue_project", json!({ "path": file("Plant.oec"), "output": file("Copy.oec"), "values": { "electrical.supply.voltage": 400 } })).unwrap();
+    assert!(done["replaced"].as_array().unwrap().iter().any(|line| line.as_str().unwrap().contains("400, entered by MCP")), "{done}");
+    run(&mut s, "open_project", json!({ "path": file("Copy.oec") })).unwrap();
+    assert!(s.project().unwrap().info.properties["Replaced values"].contains("entered by MCP"));
+    assert!(run(&mut s, "rescue_project", json!({})).is_err(), "nothing to rescue");
+    // The open project, whose save is refused.
+    s.project.as_mut().unwrap().cables[0].length = f32::INFINITY;
+    let e = run(&mut s, "save_project", json!({ "path": file("Other.oec") })).unwrap_err();
+    assert!(e.contains("cables[0].length") && e.contains("rescue_project") && !dir.join("Other.oec").exists(), "{e}");
+    let args = json!({ "output": file("Second.oec"), "values": { "cables[0].length": 12.5 } });
+    run(&mut s, "rescue_project", args.clone()).unwrap();
+    assert!(run(&mut s, "rescue_project", args).is_err(), "never over a file");
+    assert_eq!(openecraft_core::projects::peek_path(&dir.join("Second.oec")).unwrap().0.cables[0].length, 12.5);
+}
