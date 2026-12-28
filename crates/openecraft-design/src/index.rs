@@ -167,16 +167,41 @@ impl PartialEq for TagPages {
     }
 }
 
+/// A map of the index, shared by its clones and copied by the first write while another one holds it: an [`IndexDb`]
+/// keeps the index it hands out, and a drag has one built in every frame.
+#[derive(Clone, Default, PartialEq)]
+pub struct Shared<T>(std::sync::Arc<T>);
+
+impl<T> std::ops::Deref for Shared<T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<T: Clone> std::ops::DerefMut for Shared<T> {
+    fn deref_mut(&mut self) -> &mut T {
+        std::sync::Arc::make_mut(&mut self.0)
+    }
+}
+
+impl<T: std::fmt::Debug> std::fmt::Debug for Shared<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Index {
-    pub devices: BTreeMap<String, DeviceEntry>,
-    pub interruptions: BTreeMap<String, Vec<Loc>>,
+    pub devices: Shared<BTreeMap<String, DeviceEntry>>,
+    pub interruptions: Shared<BTreeMap<String, Vec<Loc>>>,
     /// Those of the interruption points that were given a place among the points of their name
     /// ([`crate::references::set_order`]): the names not in here are in schematic order.
-    pub by_hand: BTreeMap<String, Vec<Loc>>,
+    pub by_hand: Shared<BTreeMap<String, Vec<Loc>>>,
     /// The definition lines of each cable by its tag, in the order of the pages: `sym_id` is the
     /// line, `pos` its left end (see [`crate::references::cable_lines`]).
-    pub cable_lines: BTreeMap<String, Vec<Loc>>,
+    pub cable_lines: Shared<BTreeMap<String, Vec<Loc>>>,
     /// Where the conductors of the interruption points of a page land, filled when a
     /// cross reference text asks for it: page -> symbol id -> (symbol index, pin)
     /// (see [`crate::references::landing`]).
