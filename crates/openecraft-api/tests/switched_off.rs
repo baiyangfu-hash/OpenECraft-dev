@@ -54,7 +54,10 @@ fn exports(p: &Plugins, prj: &Project, page: &str, which: &[String]) -> Vec<Resu
     let mut an = Analysis::build(prj);
     an.set_reports(p.reports_of(prj));
     let run = |e: &Exporter| {
-        let args = e.params.iter().filter(|a| a.name == "page").map(|a| (a.name.to_string(), page.into())).collect();
+        // The exports of one harness are of the first one.
+        let harness = prj.harnesses.first().map(|h| h.tag.to_string()).unwrap_or_default();
+        let of = |name: &str| match name { "page" => page.to_string(), _ => harness.clone() };
+        let args = e.params.iter().filter(|a| a.name == "page" || (a.name == "harness" && a.required)).map(|a| (a.name.to_string(), of(&a.name).into())).collect();
         (e.run)(prj, &an, &Args(&args)).map(|x| x.into_bytes())
     };
     which.iter().map(|name| run(p.exporter(name).unwrap())).collect()
