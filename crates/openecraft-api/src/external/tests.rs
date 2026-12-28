@@ -92,7 +92,7 @@ fn fake(log: Arc<Mutex<Vec<Value>>>) -> External {
                 }
                 ("check", _) => json!({ "issues": [
                     { "severity": "error", "message": "no title", "page": 0, "item": 7 },
-                    { "message": "hint" },
+                    { "message": "hint", "parts": ["ACME.1"] },
                     { "message": "page only", "page": 1 },
                     { "message": "no such page", "page": 999 },
                     { "message": "pair 12", "page": 0, "item": 7, "objects": [3], "discriminator": "pair", "fix": { "title": "Name it", "command": "set_title", "args": { "title": "T" } } },
@@ -144,6 +144,7 @@ fn external_plugins_answer_json_requests() {
     assert_eq!(issues[0].severity, Severity::Error);
     assert_eq!(issues[0].target, Some((0, 7)));
     assert_eq!((issues[1].severity, issues[1].target), (Severity::Warning, None));
+    assert_eq!(issues[1].parts, ["ACME.1"]);
     // A page without item points at the page; a page the project lacks at nothing.
     assert_eq!(issues[2].target, Some((1, 0)));
     assert_eq!(issues[3].target, None);
@@ -1671,6 +1672,12 @@ fn a_numbering_scheme_of_a_plugin_is_offered_and_copied_into_the_project() {
     let listed = run(&p, &mut prj, "list_numbering_schemes", json!({})).unwrap();
     assert_eq!(listed["offered"], json!([]));
     assert_eq!(listed["schemes"].as_array().unwrap().iter().find(|s| s["kind"] == "symbol").unwrap()["segments"], segments);
+    // Blanks around the kind are no part of it, and segments given as null are none.
+    let mut blanks = good.clone();
+    blanks["kind"] = json!(" symbol ");
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&plugin(blanks), Origin::External("shop".into())).unwrap();
+    run(&p, &mut demo_project(), "set_numbering_scheme", json!({ "kind": "symbol", "scheme": "shop_symbols", "segments": null })).unwrap();
     // A kind that keeps no numbers, segments that number nothing and a bad name refuse the plugin.
     for (field, value) in [("kind", json!("part")), ("segments", json!([])), ("name", json!("Shop symbols"))] {
         let mut bad = good.clone();

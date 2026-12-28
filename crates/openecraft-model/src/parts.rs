@@ -44,6 +44,8 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     text(&mut old.picture, &new.picture);
     text(&mut old.eplan_macro, &new.eplan_macro);
     text(&mut old.licence, &new.licence);
+    text(&mut old.erp_number, &new.erp_number);
+    text(&mut old.pdm_number, &new.pdm_number);
     if new.width > 0.0 && new.height > 0.0 {
         (old.width, old.height, old.depth) = (new.width, new.height, new.depth);
     }
@@ -70,6 +72,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     }
     if !new.components.is_empty() {
         old.components.clone_from(&new.components);
+    }
+    if new.native_macro.is_some() {
+        old.native_macro.clone_from(&new.native_macro);
     }
     if new.has_eplan_representations() {
         old.eplan_variants.clone_from(&new.eplan_variants);
@@ -147,9 +152,11 @@ fn has_rule(part: &Part) -> bool {
 pub fn add_to_device(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, count: u32) {
     ensure_in_project(prj, db, number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
-    match dev.parts.iter_mut().find(|r| r.number == number && !r.total) {
+    match dev.parts.iter_mut().find(|r| r.number == number && !r.total && r.of_device()) {
         Some(r) => r.count += count,
-        None => dev.parts.push(PartRef { number: number.into(), count, total:false, ..Default::default() }),
+        None => {
+            dev.add_part(PartRef { number: number.into(), count, total:false, ..Default::default() });
+        }
     }
     // The new row gets its id and role now (roadmap 2.22).
     prj.settle_part_refs();
@@ -222,7 +229,7 @@ fn replace_rows(prj: &mut Project, db: &PartsDb, tag: &str, old: &str, part: &Pa
                 (r.role, r.accessory_of) = (PartRole::Further, 0);
             }
         }
-        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total) {
+        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total && x.of_device() && r.of_device()) {
             Some(x) => {
                 x.count += r.count;
                 if r.id != 0 {
@@ -642,7 +649,7 @@ type PlacedRow<'a> = (&'a str, FnKind, Vec<String>, u64, Option<usize>);
 fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usize]>)->Vec<PlacedRow<'a>> {
     let mut v=Vec::new();
     for pi in prj.device_pages(tag,on) {
-        for s in prj.pages[pi].symbols.iter().filter(|s|!s.is_placement() && tag.is_none_or(|tag|s.tag==tag)) {
+        for (_,s) in crate::model::lookup::tagged(prj,pi,tag).into_iter().filter(|(_,s)|!s.is_placement()) {
             if prj.symbol(&s.sym).is_some_and(|d|!d.plc_channels.is_empty()) {continue;}
             if let Some(k) = placed_kind(prj, &s.sym) {
                 v.push((s.tag.as_str(),k, s.pins.clone(), s.id, None));
@@ -662,11 +669,12 @@ fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usiz
     v
 }
 
-/// Functions available from the parts of a device (templates × count).
+/// Functions available from the parts of a device (templates × count); contacts on pins of a plug
+/// bring none.
 pub fn available_functions(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<FunctionTemplate> {
     let Some(dev) = prj.devices.get(tag) else { return Vec::new() };
     let mut v = Vec::new();
-    for r in &dev.parts {
+    for r in dev.parts.iter().filter(|r| r.of_device()) {
         // A variant fills the functions of its base (roadmap 2.22); the parts read stay those of
         // the project and the database, so the numbers of kept templates do not shift.
         if let Some(p) = lookup(prj, db, &r.number).map(|p| variant::resolve(p, &|n| stored_part(prj, db, n))) {
@@ -749,7 +757,7 @@ fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>, on: Option<&'a [us
     WALKS.with(|n| n.set(n.get() + 1));
     let mut at: HashMap<(&str, u64), SymbolPlace> = HashMap::new();
     for pi in prj.device_pages(only, on) {
-        for s in prj.pages[pi].symbols.iter().filter(|s| only.is_none_or(|t| s.tag == t) && !s.is_placement()) {
+        for (_, s) in crate::model::lookup::tagged(prj, pi, only).into_iter().filter(|(_, s)| !s.is_placement()) {
             // A PLC channel of a card counts its own connection points, not the card's.
             let points = kind_of_symbol(&s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
             at.entry((s.tag.as_str(), s.id)).or_insert((pi, s.pos.x, s.pos.y, points, s.template));
@@ -944,10 +952,16 @@ pub struct Selection {
     pub replaced: Vec<(u64, Vec<String>)>,
 }
 
-/// The main part of device `tag`: its first part that is not an accessory or counted in total.
+/// Whether the row can be the main part of its device: not an accessory, counted in total or on
+/// pins of a plug.
+fn is_main_row(prj: &Project, db: Option<&PartsDb>, r: &PartRef) -> bool {
+    !r.total && r.of_device() && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)
+}
+
+/// The main part of device `tag`: its first part that is not an accessory, counted in total or on pins.
 pub fn main_part<'a>(prj: &'a Project, db: Option<&PartsDb>, tag: &str) -> Option<&'a str> {
     let refs = prj.devices.get(tag)?.parts.as_slice();
-    refs.iter().find(|r| !r.total && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)).map(|r| r.number.as_str())
+    refs.iter().find(|r| is_main_row(prj, db, r)).map(|r| r.number.as_str())
 }
 
 /// Device selection: makes `number` the main part of device `tag` (in place of its first
@@ -963,8 +977,8 @@ pub fn select_part(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, req
     ensure_in_project(prj, db, number);
     // Accessories of the device, wherever their part data is (project, database, catalog).
     let refs = prj.devices.get(tag).map(|d| d.parts.as_slice()).unwrap_or_default();
-    let main = refs.iter().position(|r| !r.total && !find_part(prj, Some(db), &r.number).is_some_and(|p| p.accessory));
-    let again = refs.iter().position(|r| !r.total && r.number == number);
+    let main = refs.iter().position(|r| is_main_row(prj, Some(db), r));
+    let again = refs.iter().position(|r| !r.total && r.of_device() && r.number == number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
     // The replaced part keeps its place and quantity; a part assigned already is not
     // assigned twice.

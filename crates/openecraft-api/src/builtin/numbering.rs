@@ -161,10 +161,10 @@ pub fn check(scheme: &ItemScheme) -> Result<(), String> {
 /// The segments `set_numbering_scheme` is given, or those of the scheme of a plugin it names.
 fn given_segments(a: &Args, kind: &str, offered: &[NumberingScheme]) -> Result<Vec<Segment>, String> {
     if let Some(name) = a.str("scheme").map(str::trim).filter(|n| !n.is_empty()) {
-        if a.value("segments").is_some() {
+        if a.value("segments").is_some_and(|v| !v.is_null()) {
             return Err(tr("Give the segments or the scheme of a plugin, not both").to_string());
         }
-        let found = offered.iter().find(|s| s.name == name && s.scheme.kind == kind);
+        let found = offered.iter().find(|s| s.name == name && s.scheme.kind.trim() == kind);
         return found.map(|s| s.scheme.segments.clone()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No plugin offers a numbering scheme {} for the kind {}", name, kind)));
     }
     serde_json::from_value(a.value("segments").cloned().unwrap_or_else(|| json!([]))).map_err(|e| tr_fmt!("Segments of the scheme: {}", e))
