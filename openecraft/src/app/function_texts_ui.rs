@@ -13,7 +13,7 @@ impl App {
         let (window, esc) = self.dialogs.window(ctx, &title, "function_texts", None);
         let mut open = !esc;
         let mut answer = None;
-        window.open(&mut open).resizable(true).show(ctx, |ui| answer = function_texts_form(ui, &mut draft));
+        window.open(&mut open).resizable(true).default_width(920.0).show(ctx, |ui| answer = function_texts_form(ui, &mut draft));
         match answer {
             Some(Answer::Cancel) => open = false,
             Some(Answer::Apply) => match draft.apply(&mut self.session, &self.plugins) {

@@ -101,7 +101,8 @@ fn faults(ui: &mut egui::Ui, faults: &[Fault]) {
 }
 
 fn field(ui: &mut egui::Ui, text: &mut String, width: f32) -> bool {
-    ui.add(egui::TextEdit::singleline(text).desired_width(width).font(egui::TextStyle::Monospace)).changed()
+    // The cell of a grid gives a field no more than the width it had, so the width is its least too.
+    ui.add(egui::TextEdit::singleline(text).desired_width(width).min_size(egui::vec2(width, 0.0)).font(egui::TextStyle::Monospace)).changed()
 }
 
 /// The contents of the dialog. `tags`: whether a device has the tag.

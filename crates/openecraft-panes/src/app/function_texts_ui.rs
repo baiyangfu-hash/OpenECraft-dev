@@ -92,7 +92,11 @@ pub fn function_texts_form(ui: &mut egui::Ui, draft: &mut Draft) -> Option<Answe
                 ui.monospace(std::iter::once(f.label.as_str()).filter(|l| !l.is_empty()).chain(f.pins.iter().map(String::as_str)).collect::<Vec<_>>().join(" "));
                 ui.label(&f.position);
                 let field = egui::TextEdit::multiline(&mut row.text).desired_rows(1).desired_width(260.0).hint_text(f.inherited.as_str());
-                ui.add_enabled(!f.released, field).on_disabled_hover_text(tr("The function is on a released page and keeps its text"));
+                ui.vertical(|ui| {
+                    // A grid gives a cell the width it had, a field no more than that.
+                    ui.set_min_width(260.0);
+                    ui.add_enabled(!f.released, field).on_disabled_hover_text(tr("The function is on a released page and keeps its text"));
+                });
                 if ui.add_enabled(can_transfer, egui::Button::new(tr("Use for all"))).on_hover_text(tr("Carries this function text over to all other functions of the device")).clicked() {
                     transfer = Some(i);
                 }

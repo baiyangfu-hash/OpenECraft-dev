@@ -937,6 +937,13 @@ impl PropertiesState<'_> {
                                 } else {
                                     ui.data_mut(|d| d.remove::<String>(key));
                                 }
+                                let known = self.plugins.command("change_tag_parts").is_some();
+                                // The tag of a cable symbol is the cable's.
+                                let button = |ui: &mut egui::Ui| ui.add_enabled_ui(known, |ui| icons::button(ui, Icon::Table, tr("Parts of the tag…"))).inner;
+                                // An icon: a text would push the list beside it out of a panel of the default width.
+                                if !s.is_cable_symbol() && button(ui).on_hover_text(tr("The structure identifiers, letters and counters of the tag, each in a field of its own")).on_disabled_hover_text(tr("The plugin of this command is switched off")).clicked() {
+                                    self.asked.tag_parts = Some(s.id);
+                                }
                                 // Assign to an existing device (e.g. contact → coil)
                                 egui::ComboBox::from_id_salt("assign").selected_text("…").width(30.0).show_ui(ui, |ui| {
                                     for tag in idx.sorted_tags() {
@@ -953,11 +960,6 @@ impl PropertiesState<'_> {
                                 })
                                 .response
                                 .on_hover_text(tr("Assign to existing device"));
-                                let known = self.plugins.command("change_tag_parts").is_some();
-                                // The tag of a cable symbol is the cable's.
-                                if !s.is_cable_symbol() && ui.add_enabled(known, egui::Button::new(tr("Parts of the tag…"))).on_hover_text(tr("The structure identifiers, letters and counters of the tag, each in a field of its own")).on_disabled_hover_text(tr("The plugin of this command is switched off")).clicked() {
-                                    self.asked.tag_parts = Some(s.id);
-                                }
                             });
                         });
                         ui.end_row();
