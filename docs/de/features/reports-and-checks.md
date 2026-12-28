@@ -56,6 +56,12 @@ ihren Artikelnummern; Artikel ohne Firma stehen zuletzt mit leerem Namen.
 *Plotrahmendokumentation* (`frame_overview`) und *Projektoptionenübersicht*
 (`options_overview`) listen, womit das Projekt gezeichnet ist und auf welchen Seiten.
 
+**Klemmenplan nach Anschlüssen**: *Klemmenplan nach Anschlüssen* (`terminal_points`) hat eine Zeile für jedes Paar aus
+einem externen und einem internen Anschluss einer Klemme, eine Klemme mit vier Anschlüssen also zwei. Jede Zeile nennt beide
+Anschlüsse, was dort angeschlossen ist, und das Kabel mit der Ader. Ein Anschluss ohne Bezeichnung heißt nach seiner Nummer,
+einer ohne Verbindung hat kein Ziel. Eine Brücke ist kein Ziel: Ihre Nummer steht in der ersten Zeile der Klemme. Eine
+Leiste, die aus dem Klemmenplan herausgelassen ist, fehlt auch hier.
+
 **Verbindungsverfolgung**: *Verbindungsverfolgung* (`connection_tracking`) listet die Verbindungen in der Reihenfolge,
 in der man sie von Betriebsmittel zu Betriebsmittel verfolgt, durch Klemmen, gekoppelte Stecker, Pole und Kontakte
 (offen oder geschlossen): Weg, Schritt, beide Anschlusspunkte, Potential, Drahtnummer, Kabel, Ader und Seite. Jede
