@@ -4096,12 +4096,12 @@ fn redundant_definition_points_are_merged() {
         a.as_object_mut().unwrap().extend(args.as_object().unwrap().clone());
         run(s, "place_definition_point", a).unwrap()["id"].as_u64().unwrap()
     };
-    let first = place(&mut s, 0.2, json!({ "color": "BU", "description": "A" }));
-    let (second, third) = (place(&mut s, 0.5, json!({ "color": "BK", "cross_section": "2.5 mm²", "part": "P-1" })), place(&mut s, 0.8, json!({ "description": "B" })));
+    let first = place(&mut s, 0.2, json!({ "color": "BU" }));
+    let (second, third) = (place(&mut s, 0.5, json!({ "color": "BK", "cross_section": "2.5 mm²", "part": "P-1" })), place(&mut s, 0.8, json!({})));
     // What a placed point takes over from the wire is its own value: only the given ones are left here.
     for c in &mut s.project_mut().unwrap().pages[0].conn_defs {
-        if c.id == first { (c.cross_section, c.part) = Default::default(); }
-        if c.id == third { (c.color, c.cross_section, c.part) = Default::default(); }
+        if c.id == first { (c.cross_section, c.part, c.description) = (String::new(), String::new(), "A".into()); }
+        if c.id == third { (c.color, c.cross_section, c.part, c.description) = (String::new(), String::new(), String::new(), "B".into()); }
     }
     let listed = |s: &mut Session| {
         let r = run(s, "list_connections", json!({})).unwrap();
