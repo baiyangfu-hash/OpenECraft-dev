@@ -276,6 +276,7 @@ impl App {
             Cmd::ConnectionPoints => self.editor.show_pins,
             Cmd::RevisionMarks => self.editor.show_revision_marks,
             Cmd::MacroBoxes => self.editor.show_macro_boxes,
+            Cmd::MessageTexts => self.editor.show_message_texts,
             Cmd::SwitchedOffOptions => !self.shell.hide_switched_off,
             Cmd::WireColours => self.session.prj.wire_colors,
             Cmd::HighlightDevice => self.shell.highlight_device,
@@ -314,6 +315,7 @@ impl App {
             Cmd::CrossingTool => *tool == Tool::Junction(JunctionKind::Crossing),
             Cmd::BridgeTool => *tool == Tool::Junction(JunctionKind::Bridge),
             Cmd::BreakPointTool => *tool == Tool::Junction(JunctionKind::Break),
+            Cmd::DiagonalTool => *tool == Tool::Diagonal,
             Cmd::LineTool => *tool == Tool::Line,
             Cmd::RectTool => *tool == Tool::Rect,
             Cmd::DeviceBoxTool => *tool == Tool::DeviceBox,
@@ -910,6 +912,7 @@ impl App {
             Cmd::CrossingTool => self.set_tool(Tool::Junction(JunctionKind::Crossing)),
             Cmd::BridgeTool => self.set_tool(Tool::Junction(JunctionKind::Bridge)),
             Cmd::BreakPointTool => self.set_tool(Tool::Junction(JunctionKind::Break)),
+            Cmd::DiagonalTool => self.set_tool(Tool::Diagonal),
             Cmd::InterruptionPoint => self.set_tool(Tool::Place("intr")),
             Cmd::PotentialPoint => self.set_tool(Tool::Place("pot")),
             Cmd::PotentialDefPoint => self.set_tool(Tool::Place(openecraft_core::symbols::POTENTIAL_POINT)),
@@ -1104,6 +1107,7 @@ impl App {
             Cmd::ConnectionPoints => self.editor.show_pins = !self.editor.show_pins,
             Cmd::RevisionMarks => self.editor.show_revision_marks = !self.editor.show_revision_marks,
             Cmd::MacroBoxes => self.editor.show_macro_boxes = !self.editor.show_macro_boxes,
+            Cmd::MessageTexts => self.editor.show_message_texts = !self.editor.show_message_texts,
             Cmd::SwitchedOffOptions => self.shell.hide_switched_off = !self.shell.hide_switched_off,
             Cmd::WireColours => {
                 let args = json!({ "enabled": !self.session.prj.wire_colors });

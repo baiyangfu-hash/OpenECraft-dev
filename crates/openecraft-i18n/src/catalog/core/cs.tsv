@@ -135,6 +135,7 @@ Analog input module	Modul analogových vstupů
 Analog output module	Modul analogových výstupů
 Analysis	Analýza
 Another program changed library items of the master library during the send: the contents before that are in {}	Jiný program během odesílání změnil položky hlavní knihovny: předchozí obsah je v {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Jiný program zapisuje složku projektu {} a nekončí: nic nebylo zapsáno. Zkuste to znovu
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Jiný program, který má projekt otevřený, má v deníku operací změny, které ještě nejsou v souborech: jsou ponechány jemu
 Another section here has this number	Jiný oddíl zde už má toto číslo
 Antenna outlet	Anténní zásuvka
@@ -451,7 +452,6 @@ Counter contact NO	Kontakt čítače, spínací
 Counter contact NO, cam operated	Kontakt čítače, spínací, ovládaný vačkou
 Counter switch NC	Čítací spínač, rozpínací
 Counter switch NO	Čítací spínač, spínací
-Counterpart	Protikus
 Country of origin	Země původu
 Cover	Titulní list
 Cover and front matter	Titulní list a úvodní část
@@ -626,7 +626,6 @@ EMC cable gland	Kabelová vývodka EMC
 EMC environment	Prostředí EMC
 ERP	ERP
 ERP item master and bill of materials (CSV)	Kmenová data položek ERP a kusovník (CSV)
-ERP number	Číslo ERP
 ETIM class	Třída ETIM
 Earth electrode	Zemnič
 Earth rod	Tyčový zemnič
@@ -1943,6 +1942,9 @@ Rooms without a level	Místnosti bez podlaží
 Route {}	Trasa {}
 Route {} has no control point {}	Trasa {} nemá průchozí bod {}
 Routing list (3D)	Seznam vedení (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Pravidlo vedení {}: nic, pro co platí, nevede přes závěs, u kterého je: {}. Krok {} se přeskočí
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Pravidlo vedení {}: kabelový kanál, trasa vedení nebo přechod dveří kroku {} už neexistuje, krok se přeskočí
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Pravidlo vedení {}: vodič {} nevede přes závěs, u kterého je: {}. Krok {} se přeskočí
 Row by row	Řada po řadě
 Row {} not found	Řádek {} nenalezen
 Row {}: no job	Řádek {}: žádná zakázka
@@ -2740,6 +2742,7 @@ direct (no ducts)	přímo (bez kanálů)
 disturbing	rušivé
 does not contain	neobsahuje
 does not equal	nerovná se
+door crossing {} ({})	přechod dveří {} ({})
 draft	koncept
 enclosures not bayed	skříně nejsou spojeny do řady
 equals	rovná se
@@ -2902,6 +2905,7 @@ yellow	žlutá
 {} is no ID: an ID is a whole number of a client and a counter	{} není ID: ID je celé číslo z klienta a čítače
 {} is no cabinet: only cabinets have mounting planes	{} není rozváděč: montážní roviny mají jen rozváděče
 {} is no input of the symbol	{} není vstup symbolu
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} už neexistuje, jiný program jej přejmenoval, přesunul nebo odstranil: nic nebylo zapsáno
 {} is no luminaire for the ceiling	{} není stropní svítidlo
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} není název vstupu: malá písmena, číslice a _, ne slovo jazyka formátů
 {} is no valid library item of the kind {}: it was not applied	{} není platná položka knihovny druhu {}: nebyla použita
