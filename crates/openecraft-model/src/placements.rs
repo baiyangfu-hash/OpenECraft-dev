@@ -47,6 +47,11 @@ impl SymbolInst {
         !self.is_placement() && self.values.conductor_passes() == "true" && self.pins.len() > 1 && transformer()
     }
 
+    /// Whether [`SymbolInst::passages`] can have pairs, told without the definition of the symbol.
+    pub fn may_let_through(&self) -> bool {
+        self.conductor_passes() || !self.is_placement() && !self.values.continuous_points().is_empty()
+    }
+
     /// The pairs of connection points a conductor runs through in one piece: P1 and P2 of a current transformer
     /// ([`SymbolInst::conductor_passes`]) and those of a splice its `function.continuous_points` name by designation. A pair
     /// with a designation the symbol lacks, and one with a point of a pair before it, is none.

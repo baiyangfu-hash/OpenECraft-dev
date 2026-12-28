@@ -226,7 +226,7 @@ pub(crate) fn passages(prj: &Project, page: &Page) -> Vec<(P, P)> {
 
 /// [`passages`] with the tag of each device.
 pub(crate) fn passed_devices<'a>(prj: &Project, page: &'a Page) -> Vec<(&'a str, P, P)> {
-    let through = page.symbols.iter().filter(|s| s.conductor_passes() || !s.values.continuous_points().is_empty());
+    let through = page.symbols.iter().filter(|s| s.may_let_through());
     let of = |s: &'a crate::model::SymbolInst| {
         let d = prj.symbol(&s.sym)?;
         let at = |pin| d.pin_world(pin, s.pos, s.rot, s.mirror);
