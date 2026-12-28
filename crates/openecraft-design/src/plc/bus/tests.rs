@@ -88,7 +88,7 @@ fn a_full_port_gives_up_what_is_not_drawn_and_keeps_what_is() {
     assert_eq!(prj.plc.connections.len(), 1, "the connection that is not drawn made room");
     assert!(prj.plc.connections.iter().any(|x| same_ends(x, &drawn[0])));
     // More lines than the port takes: the one entered stays.
-    let extra = DrawnLink { a, b: d, cable: String::new(), at: drawn[0].at };
+    let extra = DrawnLink { a, b: d, cable_tag: String::new(), at: drawn[0].at };
     let (made, refused) = connect_drawn(&mut prj, &[extra, drawn[0].clone()]).unwrap();
     assert_eq!((made.len(), refused.len(), prj.plc.connections.len()), (0, 1, 1));
     assert!([&prj.plc.connections[0].a, &prj.plc.connections[0].b].contains(&&b));
@@ -96,7 +96,7 @@ fn a_full_port_gives_up_what_is_not_drawn_and_keeps_what_is() {
     for p in &mut prj.plc.ports {
         p.kind = BusKind::ProfibusDp;
     }
-    let both = [drawn[0].clone(), DrawnLink { a: b, b: c, cable: String::new(), at: drawn[0].at }];
+    let both = [drawn[0].clone(), DrawnLink { a: b, b: c, cable_tag: String::new(), at: drawn[0].at }];
     assert_eq!(connect_drawn(&mut prj, &both).unwrap().1.len(), 0);
     assert_eq!(prj.plc.connections.len(), 2);
 }
@@ -108,10 +108,10 @@ fn the_connection_takes_the_cable_its_line_is_a_core_of() {
     let mut drawn = links(&prj);
     connect_drawn(&mut prj, &drawn).unwrap();
     let tag = crate::ops::add_cable(&mut prj, "");
-    drawn[0].cable = tag.to_string();
+    drawn[0].cable_tag = tag.to_string();
     let (made, _) = connect_drawn(&mut prj, &drawn).unwrap();
     assert_eq!((made.len(), prj.plc.connections.len()), (1, 1));
     assert!(prj.plc.connections[0].cable == tag);
-    drawn[0].cable.clear();
+    drawn[0].cable_tag.clear();
     assert!(connect_drawn(&mut prj, &drawn).unwrap().0.is_empty(), "a line without cable leaves the one entered by hand");
 }

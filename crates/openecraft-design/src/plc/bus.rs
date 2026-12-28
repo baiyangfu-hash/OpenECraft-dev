@@ -1,7 +1,7 @@
 //! Bus connections drawn in the schematic (roadmap F10.3): a connection point of a device whose designation is a bus
 //! port of the device is that port, and a line between two of them is a bus connection of the PLC hardware.
 use crate::issue::{Issue, Severity};
-use crate::devdesc::BusKind;
+use crate::plc_hw::BusKind;
 use crate::model::plc_hw::{BusConnection, PortRef};
 use crate::model::*;
 use crate::netlist::{Connection, PinRef};
@@ -14,7 +14,7 @@ pub struct DrawnLink {
     pub a: PortRef,
     pub b: PortRef,
     /// Tag of the cable the line is a core of; empty: none, or one the project does not have.
-    pub cable: String,
+    pub cable_tag: String,
     /// Page and symbol of the first port.
     pub at: (usize, u64),
 }
@@ -64,9 +64,9 @@ pub fn drawn_links(prj: &Project, connections: &[Connection]) -> Vec<DrawnLink> 
         let key = if a <= b { (a.clone(), b.clone()) } else { (b.clone(), a.clone()) };
         let cable = prj.cable(&c.cable).map(|x| x.tag.to_string()).unwrap_or_default();
         let at = (c.a.page, prj.pages[c.a.page].symbols[c.a.sym].id);
-        let link = found.entry(key).or_insert_with(|| DrawnLink { a, b, cable: String::new(), at });
-        if link.cable.is_empty() {
-            link.cable = cable;
+        let link = found.entry(key).or_insert_with(|| DrawnLink { a, b, cable_tag: String::new(), at });
+        if link.cable_tag.is_empty() {
+            link.cable_tag = cable;
         }
     }
     found.into_values().collect()
@@ -128,7 +128,7 @@ pub fn compare(prj: &Project, links: &[DrawnLink]) -> (Vec<DrawnLink>, Vec<Issue
         for p in [&l.a, &l.b] {
             *on_port.entry(p).or_default() += 1;
         }
-        if recorded(l).is_none_or(|c| !l.cable.is_empty() && c.cable != l.cable) {
+        if recorded(l).is_none_or(|c| !l.cable_tag.is_empty() && c.cable != l.cable_tag) {
             missing.push(l.clone());
         }
     }
@@ -147,7 +147,7 @@ pub fn connect_drawn(prj: &mut Project, links: &[DrawnLink]) -> Result<(Vec<Draw
             id => id,
         };
         let limit = limit_of(prj, l);
-        prj.plc.connect_on(l.a.clone(), l.b.clone(), &l.cable, bus, limit)?;
+        prj.plc.connect_on(l.a.clone(), l.b.clone(), &l.cable_tag, bus, limit)?;
     }
     Ok((missing, refused))
 }
@@ -158,7 +158,7 @@ pub fn problems(prj: &Project, connections: &[Connection]) -> Vec<Issue> {
     for l in &missing {
         let (a, b) = (crate::plc_hw::port_label(prj, &l.a), crate::plc_hw::port_label(prj, &l.b));
         v.push(match prj.plc.connections.iter().any(|c| same_ends(c, l)) {
-            true => crate::issue!(Severity::Warning, Some(l.at), "The line between the bus ports {} and {} is on cable {}, their bus connection is not", a, b, l.cable),
+            true => crate::issue!(Severity::Warning, Some(l.at), "The line between the bus ports {} and {} is on cable {}, their bus connection is not", a, b, l.cable_tag),
             false => crate::issue!(Severity::Warning, Some(l.at), "A line connects the bus ports {} and {}, the PLC hardware has no such bus connection", a, b),
         });
     }
