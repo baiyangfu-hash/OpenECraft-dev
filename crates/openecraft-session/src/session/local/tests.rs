@@ -2213,10 +2213,13 @@ fn a_save_as_during_a_takeover_holds_up_nobody_who_waits_for_the_folds() {
             assert_eq!((second.taking.is_none(), second.save_as_due.is_none()), (waited, waited), "{name}");
             assert!(waited || second.needs_copy() && second.prj.pages[0].name == "Kept" && second.follows_host());
             taking.into_iter().for_each(|job| job.join().unwrap());
-            serve_until(&mut [&mut second], |s| {
-                s[0].flush_store();
-                s[0].saving_to().is_none()
-            });
+            let start = std::time::Instant::now();
+            while second.saving_to().is_some() {
+                assert!(start.elapsed() < std::time::Duration::from_secs(30), "{name}: the copy is not written");
+                second.serve_clients(true);
+                second.flush_store();
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
             assert_eq!((second.take_saved(), second.take_saved_as()), (Some(true), Some(Ok(copy.display().to_string()))), "{name}");
             second.fold_now();
             for file in [&copy, &manifest] {
