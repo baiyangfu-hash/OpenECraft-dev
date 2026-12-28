@@ -253,15 +253,15 @@ struct PageScan {
 }
 
 /// The connection points a symbol joins inside: the bridges of its definition, those of a terminal or plug pin only with
-/// `bridge_terminals`, and the two of a conductor that runs through it ([`crate::functions::conductor_passes`]).
+/// `bridge_terminals`, and the two of a conductor that runs through it ([`crate::model::SymbolInst::conductor_passes`]).
 pub(crate) fn inner_links<'a>(def: &'a crate::symbols::SymbolDef, s: &crate::model::SymbolInst, bridge_terminals: bool) -> impl Iterator<Item = (usize, usize)> + 'a {
     let bridges = if bridge_terminals || !def.func.is_feedthrough() { def.bridges.as_slice() } else { &[] };
-    bridges.iter().copied().chain((crate::functions::conductor_passes(s) && def.pins.len() > 1).then_some((0, 1)))
+    bridges.iter().copied().chain((s.conductor_passes() && def.pins.len() > 1).then_some((0, 1)))
 }
 
 /// The connection point `pin` only shows where a conductor runs through `s`: no wire ends at it.
 fn passed(s: &crate::model::SymbolInst, pin: usize) -> bool {
-    pin < 2 && crate::functions::conductor_passes(s)
+    pin < 2 && s.conductor_passes()
 }
 
 impl PageScan {
@@ -799,7 +799,7 @@ pub struct Connection {
     pub length: f32,
     /// Remark on it, set on a definition point.
     pub description: String,
-    /// The devices its conductor runs through in one piece ([`crate::functions::conductor_passes`]), by tag; none where
+    /// The devices its conductor runs through in one piece ([`crate::model::SymbolInst::conductor_passes`]), by tag; none where
     /// several connections share the wires.
     pub feedthroughs: Vec<String>,
     pub number: String,

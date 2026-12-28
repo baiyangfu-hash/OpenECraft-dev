@@ -97,7 +97,7 @@ pub fn landings(prj: &Project, page_i: usize) -> HashMap<u64, PinRef> {
                 }
             }
             f if f.has_tag() => {
-                let passes = crate::functions::conductor_passes(s) && nodes.len() > 1;
+                let passes = s.conductor_passes() && nodes.len() > 1;
                 if passes {
                     g.link(nodes[0], nodes[1], 0.0);
                 }
