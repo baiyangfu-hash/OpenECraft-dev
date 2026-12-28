@@ -51,6 +51,7 @@ también sin definición: las referencias cruzadas de sus símbolos de potencial
 La tarjeta es un árbol: las señales de un potencial están debajo de él, y *Redes* abre las redes que alcanza cada nombre, también a través de
 fusibles y contactos principales, con sus números de hilo y puntos de conexión; un clic muestra una red, el botón delante de ella la sigue.
 El comando `list_potential_nets` (`name` opcional) da el árbol. Las redes sin potencial no figuran en él.
+*Colocar símbolo* pone un símbolo de potencial con ese nombre en la página con el próximo clic.
 
 Un nombre puede ser una **señal** de un potencial: `1L1` tras el interruptor automático de `L1`, elegido en *Señal de* del panel
 Potenciales o con `signal_of` de `set_potential`. La señal toma de su potencial el tipo, la tensión, el color, la sección, el tipo de
@@ -62,6 +63,18 @@ Un potencial y un punto de definición de conexión pueden nombrar una **capa** 
 punto, `line_layer` de `set_potential` y de los comandos de los puntos de definición): las conexiones se dibujan con el tipo y el grosor de
 línea de la capa, y con su color donde no muestran un color de hilo, en pantalla, al imprimir y en las exportaciones. El punto va antes que el
 potencial, una señal toma la capa de su potencial. Ocultar la capa, o no imprimirla, no oculta las conexiones.
+Una capa para todo un **tipo de potencial** (*Capa por tipo de potencial* bajo las definiciones, `set_potential_type_layer`) vale donde ni el
+potencial ni un punto nombra una: todas las fases gruesas, el conductor de protección a trazos.
+
+Un potencial indica su **frecuencia** y sus **contrapotenciales**: aquellos a los que también puede conectarse un consumidor de él (`N`, `L2` y
+`L3` para `L1`). La comprobación de las definiciones de potencial notifica un motor, un calefactor, una bobina, una válvula, un freno, una lámpara o un
+enchufe entre dos potenciales de los que uno indica sus contrapotenciales y ninguno nombra al otro; un conductor de protección va con todo
+potencial. Solo conoce los potenciales que llegan al consumidor por su nombre, a través de fusibles o de contactos principales: una bobina tras un
+contacto de mando no se comprueba, y un potencial sin contrapotenciales tampoco. `set_potential` toma `frequency` y `counter_potentials`.
+
+El tipo de conductor, el artículo, la longitud y la capa se definen para varios puntos de definición de conexión a la vez en sus propiedades, y para
+las conexiones elegidas en el panel Conexiones; *(varios)* figura donde difieren. El panel muestra el tipo de conductor y el artículo con los que se
+realiza una conexión, también los de su clase, su potencial o el proyecto.
 
 ## Clases de conexión
 
@@ -155,6 +168,15 @@ conexión que pide una. Las conexiones que sirven se quedan; *Reasignar todos lo
 toma de nuevo en el orden del dibujo. Lo que no encaja en ninguno queda donde está y se indica. Los
 conductores de reserva quedan libres.
 
+**Conectar los conductores libres a bornes de reserva** en el mismo menú sirve para un cable entre dos regletas
+de bornes del que no todos los conductores están dibujados. Cada conductor libre recibe un nuevo borne de reserva
+al final de ambas regletas, numerado a partir del número más alto, y queda conectado entre ellos; un conductor de
+protección recibe bornes de tierra. Una conexión del cable tiene que estar dibujada de regleta a regleta: indica
+qué regletas y qué lado de los bornes. Los nuevos bornes no están todavía en ninguna página. Las regletas de bornes
+y el diagrama de cables los muestran, y un borne colocado más tarde conserva su conductor. Un conductor de pantalla
+libre queda libre y se indica, porque no hay borne de pantalla. Al borrar uno de los bornes, su conductor queda
+libre.
+
 ## Definiciones de conexión y de cable
 
 Los textos de los conductores de cable se mantienen automáticamente separados de la
@@ -192,6 +214,11 @@ asignaciones de cable/conductor y las demás páginas no cambian. Si no se encue
 colocación libre, cambie las opciones o coloque los textos uno a uno. Las posiciones
 guardadas sobreviven a guardar/reabrir y usan la misma ruta de dibujo para la
 exportación SVG/PDF.
+
+Un cable dibujado en varias páginas indica debajo del texto de cada una de sus líneas de definición
+dónde están sus líneas en las otras páginas, por ejemplo `/2.4`. Las referencias tienen el formato de
+las referencias cruzadas del proyecto (con *Mostrar solo la primera referencia cruzada de cada tipo de representación*: la primera de ellas) y llevan a la otra
+línea con Ctrl + clic y como enlaces del PDF. Un cable dibujado en una sola página no muestra ninguna.
 
 Para renombrar un cable, haga clic derecho en su línea de definición o en su texto y
 elija **Renombrar cable…**. La misma acción está en el navegador de cables y en las

@@ -49,6 +49,8 @@ pub struct Copied {
     pub layers: Vec<String>,
     /// Names of the line types that came along with shapes and layers that use them.
     pub line_types: Vec<String>,
+    /// Names of the macros with parameters that came along with their macro boxes.
+    pub macros: Vec<String>,
     /// Names of the connection classes that came along with wires of the class.
     pub connection_classes: Vec<String>,
     /// Names of the project options that came along with content of the pages.
@@ -73,7 +75,7 @@ pub struct Copied {
 impl Copied {
     /// How many definitions were copied because the target lacked them.
     pub fn definitions(&self) -> usize {
-        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.report_defs.len() + self.page_types.len() + self.layers.len() + self.line_types.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
+        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.report_defs.len() + self.page_types.len() + self.layers.len() + self.line_types.len() + self.macros.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
     }
 }
 
@@ -130,6 +132,18 @@ fn copy_classes<'a>(from: &Project, to: &mut Project, used: impl Iterator<Item =
         if let Some(class) = from.connection_class(name) {
             to.connection_classes.push(class.clone());
             copied.connection_classes.push(name.clone());
+        }
+    }
+}
+
+/// Copies the macros with parameters of `from` placed on `page` that `to` lacks.
+fn copy_macros(from: &Project, to: &mut Project, page: &Page, copied: &mut Copied) {
+    for b in &page.macro_boxes {
+        if !to.component_classes.iter().any(|m| m.name == b.name) {
+            if let Some(m) = from.component_classes.iter().find(|m| m.name == b.name) {
+                to.component_classes.push(m.clone());
+                copied.macros.push(b.name.clone());
+            }
         }
     }
 }
@@ -566,6 +580,7 @@ pub fn copy_pages_adapted(from: &Project, chosen: &[usize], to: &mut Project, at
         copy_page_type(&stage, to, pg, &mut copied);
         copy_layers(&stage, to, page_layers(pg), &mut copied);
         copy_line_types(&stage, to, pg.graphics().shapes().iter().map(|s| &s.line_type), &mut copied);
+        copy_macros(&stage, to, pg, &mut copied);
         copy_classes(&stage, to, pg.wires.iter().map(|w| &w.class).chain(pg.conn_defs.iter().map(|c| &c.class)), &mut copied);
         let mut page = pg.clone();
         new.clear();
@@ -663,11 +678,15 @@ pub fn copy_pages_adapted(from: &Project, chosen: &[usize], to: &mut Project, at
     }
     // The jumpers of the copied strips join the copies of their terminals; a terminal not copied is left out of its chain.
     let old: BTreeSet<u64> = pages_new.iter().flat_map(|(_, m)| m.keys().copied()).collect();
+    let copy_of = |id: u64| pages_new.iter().find_map(|(_, m)| m.get(&id)).copied();
     for t in &tags {
+        if let (Some(data), Some(strip)) = (stage.strips.get(t).filter(|d| !d.accessories.is_empty()), to.strips.get_mut(t)) {
+            strip.accessories = crate::model::strip_accessories::remapped(&data.accessories, copy_of);
+        }
         if let (Some(data), Some(strip)) = (stage.strips.get(t).filter(|d| !d.links.is_empty()), to.strips.get_mut(t)) {
             let symbols: Vec<&crate::model::SymbolInst> = stage.pages.iter().flat_map(|p| &p.symbols).filter(|s| &s.tag == t).collect();
             let kept = crate::model::jumper_links::copied(&data.links, &old, &symbols, t);
-            strip.links = crate::model::jumper_links::remapped(&kept, |id| pages_new.iter().find_map(|(_, m)| m.get(&id)).copied());
+            strip.links = crate::model::jumper_links::remapped(&kept, copy_of);
         }
     }
     // The cores of the copied cables carry the connections between the copies; one to a symbol not copied is freed.

@@ -419,6 +419,26 @@ fn a_file_read_into_a_table_leaves_out_the_kept_cells_after_asking() {
 }
 
 #[test]
+fn the_answer_reads_the_file_into_the_project_it_was_asked_for() {
+    use openecraft_core::tables::TableKind;
+    let mut prj = listed();
+    prj.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    let (mut app, ctx) = app(prj);
+    let first = app.current;
+    app.import_table(&ctx, TableKind::Devices, b"Key;Description\n-K1;Pump\n-K9;Fan\n");
+    assert!(app.import_kept.is_some());
+    app.open_project_window(listed(), None);
+    let second = *app.projects.ids().last().unwrap();
+    app.activate(second);
+    crate::app::test_steps::click(&ctx, "Import the other cells", |ui| app.import_kept_window(ui.ctx()));
+    assert!(app.import_kept.is_none() && app.current == second);
+    let description = |app: &App| app.session.prj.devices.get("-K1").map_or(String::new(), |d| d.description.clone());
+    assert_eq!(description(&app), "");
+    app.activate(first);
+    assert_eq!(description(&app), "Pump");
+}
+
+#[test]
 fn copying_a_symbol_for_all_placements_leaves_out_the_held_pages() {
     let mut prj = plant();
     let limit = held::take(&prj, "sub", "Cabinet A").unwrap();
@@ -460,6 +480,68 @@ fn a_station_with_a_held_card_is_neither_removed_nor_silently_kept() {
                 assert!(matches!(&out.told[..], [Err(why)] if why.contains("Card (sub)")), "{:?}", out.told);
             }
             assert_eq!(app.session.prj.plc.stations[0].racks.len(), 1);
+        }
+    }
+}
+
+/// The exchange of the equipment of two mounting surfaces and of the part of an enclosure in the panel layout: a branch
+/// limited to a section makes no such step, however the change came about.
+#[test]
+fn a_branch_exchanges_no_surfaces_and_no_enclosure_part() {
+    use openecraft_core::panel::{enclosure_part, surfaces, Face};
+    let open = listed();
+    let mut kept = open.clone();
+    kept.subprojects.limit = Some(held::take(&open, "sub", "Cabinet A").unwrap());
+    let part = openecraft_core::parts::catalog().iter().find(|p| openecraft_core::parts::is_enclosure(p) && p.depth > 100.0).unwrap().number.clone();
+    for (prj, may) in [(open, true), (kept, false)] {
+        for exchange_part in [false, true] {
+            let (mut app, _) = app(prj.clone());
+            let before = app.session.prj.layout.clone();
+            app.layout_view_as(true, |_, p, _, _| match exchange_part {
+                true => _ = enclosure_part::exchange(p, 0, &part).unwrap(),
+                false => _ = surfaces::exchange(p, 0, Face::Plate, Face::Left, false).unwrap(),
+            });
+            app.session.commit(true);
+            assert_eq!(app.session.prj.layout != before, may, "part: {exchange_part}");
+        }
+    }
+}
+
+/// The accessories of a terminal strip: added, moved and removed neither with the controls of the strip nor by their steps.
+#[test]
+fn a_kept_strip_keeps_its_accessories() {
+    use openecraft_panes::app::engineering::{steps::engineering_step, steps::Step, strips_pane};
+    use openecraft_core::model::strip_accessories::StripAccessory;
+    let mut open = engineered();
+    let part = openecraft_core::parts::group_choices(&open.parts, None, "Terminals").into_iter().find(|p| !openecraft_core::strips::is_terminal_part(p)).unwrap().number.clone();
+    open.strips.entry("-X1".into()).or_default().accessories.push(StripAccessory { part: part.clone(), ..Default::default() });
+    open.forms.view_defs.push(ViewDef { name: "Strip".into(), root: ReportRoot::Device, filter: "device.tag = \"-X1\"".into(), working_section: true, ..Default::default() });
+    let limit = held::take(&open, "sub", "Strip").unwrap();
+    // Held by a branch in the project, and outside the section of a branch.
+    let (mut main, mut branch) = (open.clone(), open.clone());
+    held::hold(&mut main.subprojects, limit);
+    branch.forms.view_defs.push(ViewDef { name: "Other".into(), root: ReportRoot::Device, filter: "device.tag = \"-K1\"".into(), working_section: true, ..Default::default() });
+    branch.subprojects.limit = Some(held::take(&branch, "sub", "Other").unwrap());
+    for (prj, kept) in [(open, ""), (main, "Strip (sub)"), (branch, "Other")] {
+        let (mut app, ctx) = app(prj);
+        app.session.analysis_now(&app.plugins);
+        app.eng.strip = "-X1".into();
+        let sections = app.sections();
+        // The menus of the controls do not open; that of the place is in one row with Remove.
+        for (control, choice) in [("at the end of the strip", "at the start of the strip"), ("Add accessory…", part.as_str())] {
+            crate::app::test_steps::click(&ctx, control, |ui| _ = strips_pane(&mut app.session, &app.plugins, &mut app.eng, true, &sections, ui));
+            let shown = texts(&ctx, |ui| _ = strips_pane(&mut app.session, &app.plugins, &mut app.eng, true, &sections, ui));
+            assert_eq!(shown.iter().any(|t| t.starts_with(choice) && (control != "Add accessory…" || t.len() > choice.len())), kept.is_empty(), "{control} {kept}: {shown:?}");
+        }
+        let strip = || "-X1".to_string();
+        let steps = [Step::AddAccessory { strip: strip(), part: part.clone() }, Step::MoveAccessory { strip: strip(), index: 0, terminal: None, before: true }, Step::RemoveAccessory { strip: strip(), index: 0 }];
+        for step in steps {
+            let before = app.session.prj.strips.clone();
+            let done = engineering_step(&mut app.session, &app.plugins, &app.parts_db, &mut app.macro_lib, step);
+            match kept {
+                "" => assert!(done.is_ok() && app.session.prj.strips != before, "{done:?}"),
+                _ => assert!(done.unwrap_err().contains(kept) && app.session.prj.strips == before),
+            }
         }
     }
 }

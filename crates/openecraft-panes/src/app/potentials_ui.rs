@@ -140,6 +140,20 @@ pub fn line_layer_row(ui: &mut egui::Ui, layer: &mut String, prj: &openecraft_co
     ui.end_row();
 }
 
+/// A length of a connection as its field shows it; empty: not set.
+pub fn length_text(length: f32) -> String {
+    if length > 0.0 { format!("{length}") } else { String::new() }
+}
+
+/// The length typed in metres, 0 for an empty field; none for a text that is no length a connection can have.
+pub fn length_of(text: &str) -> Option<f32> {
+    let text = text.trim().trim_end_matches('m').trim_end().replace(',', ".");
+    if text.is_empty() {
+        return Some(0.0);
+    }
+    text.parse().ok().filter(|l| (0.0..=conndef::MAX_LENGTH).contains(l))
+}
+
 /// The values of a class as one line: `BU  0.75 mm²  H07V-K`.
 fn class_values(c: &ConnectionClass) -> String {
     [&c.color, &c.cross_section, &c.wire_type, &c.part].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
@@ -176,7 +190,7 @@ pub enum Step {
 pub const NEW_CODE_RGB: [u8; 3] = [90, 170, 230];
 
 /// What the window is to do for the pane.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Asked {
     /// Show the potential overview report.
     pub overview: bool,
@@ -184,6 +198,8 @@ pub struct Asked {
     pub jump: Option<(usize, u64)>,
     /// Track the potential, signal or net from this wire over the pages.
     pub track: Option<(u64, Extent)>,
+    /// Place a potential symbol of this name with the next click on the page.
+    pub place: Option<String>,
 }
 
 /// Draws the pane and gives what is asked of the window. The fields edit a copy that
@@ -236,42 +252,21 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
         egui::ScrollArea::vertical().id_salt("potentials_pane").auto_shrink([false, false]).show(ui, |ui| {
             open_card(ui, shut.is_none(), |ui| {
                 egui::ScrollArea::horizontal().id_salt("potentials_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("potentials").striped(true).num_columns(12).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Potential"), tr("Signal of"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Part"), tr("Layer"), tr("Description"), tr("Wires"), ""] {
+                    egui::Grid::new("potentials").striped(true).num_columns(14).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("Potential"), tr("Signal of"), tr("Type"), tr("Voltage"), tr("Frequency"), tr("Counter potentials"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Part"), tr("Layer"), tr("Description"), tr("Wires"), ""] {
                             ui.label(RichText::new(h).strong());
                         }
                         ui.end_row();
                         let roots: Vec<String> = prj.potentials.iter().filter(|d| d.signal_of.is_empty()).map(|d| d.name.clone()).collect();
                         let holds: Vec<String> = prj.potentials.iter().map(|d| d.signal_of.clone()).filter(|n| !n.is_empty()).collect();
+                        let all: Vec<String> = prj.potentials.iter().map(|d| d.name.clone()).collect();
                         for (i, d) in prj.potentials.iter_mut().enumerate() {
                             let name = d.name.clone();
                             ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(70.0));
                             if d.name != name {
                                 renamed = Some((name.clone(), d.name.clone()));
                             }
-                            // A potential with signals is no signal itself.
-                            ui.add_enabled_ui(!holds.contains(&name), |ui| {
-                                egui::ComboBox::from_id_salt(("potsignal", i)).selected_text(d.signal_of.as_str()).width(60.0).show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut d.signal_of, String::new(), tr("(none)"));
-                                    for of in roots.iter().filter(|r| **r != name) {
-                                        ui.selectable_value(&mut d.signal_of, of.clone(), of);
-                                    }
-                                })
-                                .response
-                                .on_hover_text(tr("A signal takes the values it does not set from its potential; tracking the potential runs through its signals"));
-                            });
-                            egui::ComboBox::from_id_salt(("potkind", i)).selected_text(d.kind.title()).show_ui(ui, |ui| {
-                                for k in PotentialKind::ALL {
-                                    ui.selectable_value(&mut d.kind, k, k.title());
-                                }
-                            });
-                            ui.add(egui::TextEdit::singleline(&mut d.voltage).hint_text(tr("e.g. 400 V AC")).desired_width(110.0));
-                            ui.horizontal(|ui| color_field(ui, palette, &mut d.color, "", "", 60.0));
-                            ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
-                            ui.add(egui::TextEdit::singleline(&mut d.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
-                            ui.add(egui::TextEdit::singleline(&mut d.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
-                            line_layer_menu(ui, ("potlayer", i), &mut d.layer, &session.prj);
-                            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 180.0));
+                            definition_fields(ui, (i, &name), d, &Known { roots: &roots, holds: &holds, all: &all, palette, prj: &session.prj });
                             ui.label(wires.get(d.name.as_str()).copied().unwrap_or(0).to_string());
                             if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
                                 steps.push(Step::Remove(i, d.name.clone()));
@@ -286,19 +281,11 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
             ui.add_space(6.0);
             open_card(ui, shut.is_none(), |ui| {
                 openecraft_ui::ui_kit::card_header(ui, tr(if prj.wire_defaults.through_potentials { "Defaults of the project" } else { "Connections without a defined potential" }));
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(tr("Colour"));
-                    color_field(ui, palette, &mut prj.wire_defaults.color, "", "", 60.0);
-                    ui.label(tr("Cross-section"));
-                    ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
-                    ui.label(tr("Wire type"));
-                    ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
-                    ui.label(tr("Part"));
-                    ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
-                });
+                default_fields(ui, palette, &mut prj.wire_defaults);
                 if let Some(on) = through_potentials(ui, session) {
                     steps.push(Step::ThroughPotentials(on));
                 }
+                type_layers(ui, &mut prj.wire_defaults, &session.prj);
             });
             ui.add_space(6.0);
             open_card(ui, shut.is_none(), |ui| {
@@ -397,6 +384,92 @@ fn through_potentials(ui: &mut egui::Ui, session: &Session) -> Option<bool> {
     chosen
 }
 
+/// What the fields of a definition offer: the potentials that are no signals, those that have signals, all names, the
+/// wire colours and the layers.
+struct Known<'a> {
+    roots: &'a [String],
+    holds: &'a [String],
+    all: &'a [String],
+    palette: Palette<'a>,
+    prj: &'a openecraft_core::model::Project,
+}
+
+/// The fields of the definition `d` of the row `i` after its name, which was `name` when the row began.
+fn definition_fields(ui: &mut egui::Ui, (i, name): (usize, &String), d: &mut PotentialDef, known: &Known) {
+    // A potential with signals is no signal itself.
+    ui.add_enabled_ui(!known.holds.contains(name), |ui| {
+        egui::ComboBox::from_id_salt(("potsignal", i)).selected_text(d.signal_of.as_str()).width(60.0).show_ui(ui, |ui| {
+            ui.selectable_value(&mut d.signal_of, String::new(), tr("(none)"));
+            for of in known.roots.iter().filter(|r| *r != name) {
+                ui.selectable_value(&mut d.signal_of, of.clone(), of);
+            }
+        })
+        .response
+        .on_hover_text(tr("A signal takes the values it does not set from its potential; tracking the potential runs through its signals"));
+    });
+    egui::ComboBox::from_id_salt(("potkind", i)).selected_text(d.kind.title()).show_ui(ui, |ui| {
+        for k in PotentialKind::ALL {
+            ui.selectable_value(&mut d.kind, k, k.title());
+        }
+    });
+    ui.add(egui::TextEdit::singleline(&mut d.voltage).hint_text(tr("e.g. 400 V AC")).desired_width(110.0));
+    ui.add(egui::DragValue::new(&mut d.frequency).speed(1.0).range(0.0..=potentials::MAX_FREQUENCY).clamp_existing_to_range(false).suffix(" Hz")).on_hover_text(tr("Frequency in Hz (0: not set)"));
+    counter_menu(ui, i, name, &mut d.counters, known.all);
+    ui.horizontal(|ui| color_field(ui, known.palette, &mut d.color, "", "", 60.0));
+    ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
+    ui.add(egui::TextEdit::singleline(&mut d.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
+    ui.add(egui::TextEdit::singleline(&mut d.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
+    line_layer_menu(ui, ("potlayer", i), &mut d.layer, known.prj);
+    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 180.0));
+}
+
+/// The potentials a consumer may be connected to beside the potential `name`, each to tick.
+fn counter_menu(ui: &mut egui::Ui, i: usize, name: &String, counters: &mut Vec<String>, all: &[String]) {
+    let shown = if counters.is_empty() { tr("(not stated)").to_string() } else { counters.join(", ") };
+    egui::ComboBox::from_id_salt(("potcounter", i)).selected_text(shown).width(90.0).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show_ui(ui, |ui| {
+        // One that is no longer defined can be taken off too.
+        let gone: Vec<String> = counters.iter().filter(|c| !all.contains(c)).cloned().collect();
+        for n in all.iter().filter(|n| *n != name && !n.is_empty()).chain(&gone) {
+            let mut on = counters.contains(n);
+            if ui.checkbox(&mut on, n).changed() {
+                if on { counters.push(n.clone()) } else { counters.retain(|c| c != n) }
+            }
+        }
+    })
+    .response
+    .on_hover_text(tr("Potentials a consumer on this one may also be connected to; the check reports a consumer between two that do not go together"));
+}
+
+/// The values of the project defaults in one line.
+fn default_fields(ui: &mut egui::Ui, palette: Palette, defaults: &mut potentials::WireDefaults) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Colour"));
+        color_field(ui, palette, &mut defaults.color, "", "", 60.0);
+        ui.label(tr("Cross-section"));
+        ui.add(egui::TextEdit::singleline(&mut defaults.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
+        ui.label(tr("Wire type"));
+        ui.add(egui::TextEdit::singleline(&mut defaults.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
+        ui.label(tr("Part"));
+        ui.add(egui::TextEdit::singleline(&mut defaults.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
+    });
+}
+
+/// The layer of each type of potential.
+fn type_layers(ui: &mut egui::Ui, defaults: &mut potentials::WireDefaults, prj: &openecraft_core::model::Project) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Layer by type of potential:"));
+        for kind in PotentialKind::ALL.into_iter().filter(|k| *k != PotentialKind::Other) {
+            ui.label(kind.title());
+            let was = defaults.type_layer(kind).to_string();
+            let mut layer = was.clone();
+            line_layer_menu(ui, ("typelayer", kind.title()), &mut layer, prj);
+            if layer != was {
+                defaults.set_type_layer(kind, &layer);
+            }
+        }
+    });
+}
+
 /// The tree of the potentials with the netlist it was made of.
 #[derive(Clone)]
 struct Tree {
@@ -422,14 +495,13 @@ fn places_card(ui: &mut egui::Ui, session: &Session, asked: &mut Asked) {
     let prj = &session.prj;
     openecraft_ui::ui_kit::card_header(ui, tr("Places in the drawing"));
     let all = tree_of(ui, session);
-    let drawn = |s: &potentials::SignalNode| !s.at.symbols.is_empty() || !s.nets.is_empty();
-    if !all.iter().any(|p| p.signals.iter().any(drawn)) {
+    if all.iter().flat_map(|p| &p.signals).all(|s| s.at.symbols.is_empty() && s.nets.is_empty()) {
         ui.weak(tr("No potential symbol is placed yet"));
     }
-    for p in all.iter().filter(|p| p.signals.iter().any(drawn)) {
+    for p in all.iter() {
         let title = if prj.potential(&p.name).is_some() { p.name.clone() } else { tr_fmt!("{} (not defined)", p.name) };
         egui::CollapsingHeader::new(title).id_salt(("potential_places", &p.name)).show(ui, |ui| {
-            for s in p.signals.iter().filter(|s| drawn(s)) {
+            for s in &p.signals {
                 if s.at.name == p.name {
                     signal_rows(ui, session, s, Extent::Potential, asked);
                 } else {
@@ -462,6 +534,9 @@ fn signal_rows(ui: &mut egui::Ui, session: &Session, s: &potentials::SignalNode,
         if icons::text_button(ui, Icon::Potential, text).clicked() {
             asked.track = Some((w.1, extent));
         }
+    }
+    if icons::text_button(ui, Icon::Plus, tr("Place symbol")).on_hover_text(tr("Place a potential symbol of this name with the next click on the page")).clicked() {
+        asked.place = Some(s.at.name.clone());
     }
     if nets.is_empty() {
         return;

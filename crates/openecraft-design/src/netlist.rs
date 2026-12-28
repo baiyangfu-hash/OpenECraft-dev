@@ -456,22 +456,32 @@ fn end_counts(prj: &Project, page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     let mut count: HashMap<(i64, i64), (P, usize)> = ends.clone();
     // Ends by their x and y key: a horizontal or vertical wire (the usual case) only
     // passes through ends in its own row or column (±1 key for the 0.01 mm tolerance
-    // of `on_segment_interior`), so only those are tested against it.
-    let mut by_x: HashMap<i64, Vec<(i64, i64)>> = HashMap::new();
-    let mut by_y: HashMap<i64, Vec<(i64, i64)>> = HashMap::new();
+    // of `on_segment_interior`) and between its own ends, so only those are tested against it.
+    // Each list is in the order of the other key.
+    let mut by_x: HashMap<i64, Vec<i64>> = HashMap::new();
+    let mut by_y: HashMap<i64, Vec<i64>> = HashMap::new();
     for k in ends.keys() {
-        by_x.entry(k.0).or_default().push(*k);
-        by_y.entry(k.1).or_default().push(*k);
+        by_x.entry(k.0).or_default().push(k.1);
+        by_y.entry(k.1).or_default().push(k.0);
     }
+    by_x.values_mut().chain(by_y.values_mut()).for_each(|line| line.sort_unstable());
     let all: Vec<(i64, i64)> = ends.keys().copied().collect();
     let pins_only = device_points(prj, page);
-    let near =|by: &HashMap<i64, Vec<(i64, i64)>>, c: i64| (c - 1..=c + 1).flat_map(|c| by.get(&c).into_iter().flatten().copied()).collect::<Vec<_>>();
+    let near = |by: &HashMap<i64, Vec<i64>>, c: i64, from: i64, to: i64| {
+        let (from, to) = (from.min(to) - 2, from.max(to) + 2);
+        let mut out = Vec::new();
+        for c in c - 1..=c + 1 {
+            let line = by.get(&c).map_or(&[][..], Vec::as_slice);
+            out.extend(line[line.partition_point(|o| *o < from)..].iter().take_while(|o| **o <= to).map(|o| (c, *o)));
+        }
+        out
+    };
     for w in &page.wires {
         let (a, b) = (w.a.key(), w.b.key());
         let candidates = if a.0 == b.0 {
-            near(&by_x, a.0)
+            near(&by_x, a.0, a.1, b.1)
         } else if a.1 == b.1 {
-            near(&by_y, a.1)
+            near(&by_y, a.1, a.0, b.0).into_iter().map(|(y, x)| (x, y)).collect()
         } else {
             all.clone()
         };
@@ -1544,19 +1554,23 @@ fn authored_targets(prj: &Project, page: &Page) -> bool {
 /// Human readable designation of a pin: `-K1:A1`, `=L1`, `-X1:3`; a terminal's connection
 /// point with a designation of its own adds it (`-X1:3:a`).
 pub fn pin_designation(prj: &Project, pin: PinRef) -> String {
-    let s = &prj.pages[pin.page].symbols[pin.sym];
+    point_designation(prj, &prj.pages[pin.page].symbols[pin.sym], pin.pin)
+}
+
+/// [`pin_designation`] of the connection point `pin` of `s`, which need not be on a page.
+pub fn point_designation(prj: &Project, s: &SymbolInst, pin: usize) -> String {
     let Some(def) = prj.symbol(&s.sym) else { return "?".into() };
     match def.func {
         Func::Potential => format!("={}", s.label),
         Func::Interruption => format!("»{}", s.label),
-        Func::Terminal => match s.pins.get(pin.pin).filter(|d| !d.is_empty()) {
+        Func::Terminal => match s.pins.get(pin).filter(|d| !d.is_empty()) {
             Some(d) => format!("{}:{}:{}", s.tag, prj.terminal_key(s), d),
             None => format!("{}:{}", s.tag, prj.terminal_key(s)),
         },
         Func::Plug(_) => format!("{}:{}", s.tag, s.label),
         Func::Plc if def.plc_channel.is_none() && def.plc_channels.is_empty() => format!("{}:{}", s.tag, s.label),
         _ => {
-            let pl = s.pins.get(pin.pin).map(String::as_str).unwrap_or("");
+            let pl = s.pins.get(pin).map(String::as_str).unwrap_or("");
             if pl.is_empty() {
                 s.tag.clone()
             } else {

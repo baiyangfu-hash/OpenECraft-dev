@@ -10,8 +10,9 @@ use openecraft_core::analysis::Analysis;
 use openecraft_core::drawn_jumpers;
 use openecraft_core::member_numbers::{self, Change, Conductor, Letters, Levels, Numbering, Sequence, MAX_NUMBER};
 use openecraft_core::member_order::{self, Move, SortBy};
-use openecraft_core::model::{JumperKind, Project};
+use openecraft_core::model::{JumperKind, Project, StripReport};
 use openecraft_core::panel;
+use openecraft_core::strip_accessories::{self, Place};
 use openecraft_core::strips::{self, ElementKind};
 use openecraft_core::terminal_gen::{self, Pattern};
 use openecraft_core::terminal_join;
@@ -80,6 +81,10 @@ pub(super) fn target(a: &Args) -> Result<Move, String> {
         (before, None) => Ok(Move::Before(before.map(|id| id as u64))),
     }
 }
+
+const ACCESSORY: crate::params::Param = param("accessory", Kind::Int, tr_const!("Number of the entered accessory, as get_strip lists it")).range(1, u32::MAX as i64);
+const ACCESSORY_TERMINAL: crate::params::Param = optional("terminal", Kind::Str, tr_const!("Designation or key of the terminal it stands beside; without it at the end of the strip"));
+const ACCESSORY_BEFORE: crate::params::Param = optional("before", Kind::Bool, tr_const!("Before the terminal instead of after it; without a terminal at the start of the strip"));
 
 /// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
 /// others change the project as typed ops.
@@ -155,6 +160,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("pe_rail", Kind::Bool, tr_const!("The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board")),
             optional("same_number", Kind::Bool, tr_const!("Feed-through terminals: the wires on both sides of a terminal get the same wire number when the connections are numbered")),
             optional_values("external_side", tr_const!("Side of the terminals that is external in the terminal diagram and the terminal connections: top (as without a setting) or bottom"), &["top", "bottom"]),
+            optional("left_out_of", Kind::Str, tr_const!("Reports that do not show the strip, separated by commas (empty: all show it): terminal_diagram, terminal_connections, terminal_strip_overview, terminal_lineup")),
         ],
         run: set_strip,
     },
@@ -196,6 +202,24 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Splits multi-level terminals of a strip into single terminals side by side"),
         params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of terminals of the blocks to split (see get_strip)"))],
         run: split_terminals,
+    },
+    CtxSpec {
+        name: "add_strip_accessory",
+        help: tr_const!("Enters an accessory part (partition, end plate, label holder) on the rail of a strip beside a terminal, with which it moves; it takes the place of an automatic one of the same part next to it and is in the bill of materials, the terminal diagram and the length of the strip"),
+        params: &[STRIP, param("part", Kind::Str, tr_const!("Part number of the accessory, a part of the project or the built-in catalog")), ACCESSORY_TERMINAL, ACCESSORY_BEFORE],
+        run: |c, a| change_accessories(c, a, |prj, strip, place| strip_accessories::add(prj, strip, a.req("part").trim(), place)),
+    },
+    CtxSpec {
+        name: "move_strip_accessory",
+        help: tr_const!("Moves an accessory entered on a strip beside another terminal"),
+        params: &[STRIP, ACCESSORY, ACCESSORY_TERMINAL, ACCESSORY_BEFORE],
+        run: |c, a| change_accessories(c, a, |prj, strip, place| strip_accessories::move_to(prj, strip, accessory_index(a), place)),
+    },
+    CtxSpec {
+        name: "remove_strip_accessory",
+        help: tr_const!("Takes an accessory entered on a strip off it"),
+        params: &[STRIP, ACCESSORY],
+        run: |c, a| change_accessories(c, a, |prj, strip, _| strip_accessories::remove(prj, strip, accessory_index(a)).map(|_| ())),
     },
     CtxSpec {
         name: "renumber_strip",
@@ -322,6 +346,7 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
                 ElementKind::Spare(_) => "spare",
                 ElementKind::EndBracket => "end_bracket",
                 ElementKind::EndPlate => "end_plate",
+                ElementKind::Accessory(_) => "accessory",
             };
             let block = matches!(e.kind, ElementKind::Terminal(_) | ElementKind::Spare(_)).then(|| e.kind.title());
             json!({ "kind": kind, "block": block, "terminals": e.designations(), "part": e.part, "width_mm": e.width })
@@ -340,11 +365,15 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
     let list = strips::terminals(prj, strip);
     let key = |id: u64| list.iter().find(|t| t.id == id).map(|t| t.key.as_str());
     let links: Vec<Value> = prj.strips.get(strip).map(|d| d.links.iter().map(|l| json!({ "a": key(l.a.symbol), "b": key(l.b.symbol), "kind": kind_code(l.kind) })).collect()).unwrap_or_default();
+    let left_out: Vec<&str> = prj.strips.get(strip).into_iter().flat_map(|d| &d.left_out).map(|r| r.report().name()).collect();
+    // The entered accessories, numbered as the commands for them take them.
+    let entered = prj.strips.get(strip).map(|d| d.accessories.as_slice()).unwrap_or_default();
+    let accessories: Vec<Value> = entered.iter().enumerate().map(|(i, a)| json!({ "accessory": i + 1, "part": a.part, "terminal": key(a.terminal), "before": a.before })).collect();
     let problems = strips::level_problems(prj, strip);
     let pe_rail = prj.strips.get(strip).is_some_and(|d| d.pe_rail);
     let same_number = prj.strips.get(strip).is_some_and(|d| d.same_number);
     let external_below = prj.strips.get(strip).is_some_and(|d| d.external_below);
-    Ok(json!({ "strip": strip, "terminals": terminals, "rail": rail, "blocks": blocks, "jumpers": jumpers, "jumper_links": links, "level_problems": problems, "pe_rail": pe_rail, "same_number": same_number, "external_side": if external_below { "bottom" } else { "top" } }))
+    Ok(json!({ "strip": strip, "terminals": terminals, "rail": rail, "blocks": blocks, "jumpers": jumpers, "jumper_links": links, "accessories": accessories, "level_problems": problems, "pe_rail": pe_rail, "same_number": same_number, "left_out_of": left_out, "external_side": if external_below { "bottom" } else { "top" } }))
 }
 
 fn set_terminal(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -417,12 +446,19 @@ fn jumpers_from_drawing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+/// The reports a list of their names gives.
+fn strip_reports(names: &str) -> Result<std::collections::BTreeSet<StripReport>, String> {
+    let one = |name: &str| StripReport::ALL.into_iter().find(|r| r.report().name() == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report: {}", name)));
+    names.split(',').map(str::trim).filter(|n| !n.is_empty()).map(one).collect()
+}
+
 fn set_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let strip = strip_tag(prj, a);
         existing(prj, &strip)?;
         let labels: Vec<String> = strips::terminals(prj, &strip).into_iter().map(|t| t.label).collect();
         let spares = int_in(a, "spares", 0, i64::from(strips::MAX_SPARES))?;
+        let left_out = a.str("left_out_of").map(strip_reports).transpose()?;
         let order: Option<Vec<String>> = a.str("order").map(|o| o.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect());
         if let Some(unknown) = order.iter().flatten().find(|o| !labels.contains(o)) {
             return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No terminal {} on strip {}", unknown, a.req("strip"))));
@@ -444,6 +480,9 @@ fn set_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(side) = a.str("external_side") {
             data.external_below = side == "bottom";
+        }
+        if let Some(reports) = left_out {
+            data.left_out = reports;
         }
         if let Some(order) = order {
             panel::refitting(prj, &strip, |prj| strips::set_order(prj, &strip, &order));
@@ -504,6 +543,21 @@ fn split_terminals(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let mut out = get_strip(prj, a)?;
         out["split"] = json!(n);
         Ok(out)
+    })
+}
+
+fn accessory_index(a: &Args) -> usize {
+    a.int("accessory").and_then(|n| usize::try_from(n).ok()).unwrap_or_default().wrapping_sub(1)
+}
+
+/// Runs `change` on the strip with the place the parameters name; a placed strip takes its new length.
+fn change_accessories(ctx: &mut Ctx, a: &Args, change: impl FnOnce(&mut Project, &str, Place) -> Result<(), String>) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        let place = Place { terminal: a.str("terminal").map(str::trim), before: a.flag("before") };
+        panel::refitting(prj, &strip, |prj| change(prj, &strip, place)).map_err(|e| crate::coded(crate::ErrorKind::NotFound, e))?;
+        get_strip(prj, a)
     })
 }
 

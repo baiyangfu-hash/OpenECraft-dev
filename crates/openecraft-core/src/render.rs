@@ -323,11 +323,12 @@ fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): 
     let style = &prj.wire_settings;
     // A directed T-junction replaces the dot where it fits its wires.
     let directed: Vec<P> = page.junctions.iter().filter(|j| !j.dot && !j.is_corner() && netlist::junctions::fits(prj, page, j)).map(|j| j.pos).collect();
-    for j in dots {
+    let arms = netlist::junctions::arms_at(page, &dots);
+    for (j, arms) in dots.into_iter().zip(arms) {
         if directed.iter().any(|q| q.same(j)) {
             continue;
         }
-        if let Some(r) = jumps::dot_radius(page, j, style.tee) {
+        if let Some(r) = jumps::dot_radius(arms.as_deref(), style.tee) {
             d.circle(j, r, 0.0, Ink::Wire, true);
         }
     }
@@ -360,6 +361,9 @@ fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): 
         d.item(Some(cd.id));
         let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
         draw_cable_def(d, prj, page, cd, ink);
+        if !opts.hide_cross_references {
+            draw_cable_references(d, prj, idx, page_i, cd);
+        }
     }
     // A point placed for a number shows as the number of its wire.
     for cd in page.conn_defs.iter().filter(|c| !c.hidden && c.planned().is_none()) {
@@ -801,6 +805,38 @@ fn cable_def_texts(prj: &Project, page: &Page, cd: &CableDef) -> Vec<(String, P,
     }).collect()
 }
 
+/// The cross references of a cable definition line to the other lines of its cable, beyond its label
+/// ([`references::cable_lines`]): below it, above it for a line drawn upwards. The label keeps its place.
+fn cable_references(prj: &Project, idx: &Index, page_i: usize, cd: &CableDef) -> Vec<(references::Reference, P, Anchor)> {
+    let refs = references::cable_lines(prj, idx, page_i, cd);
+    if refs.is_empty() {
+        return Vec::new();
+    }
+    let texts = cable_def_texts(prj, &prj.pages[page_i], cd);
+    let v = cd.b - cd.a;
+    let up = v.y < 0.0 && v.x.abs() < v.y.abs();
+    let Some((_, q, _, anchor)) = (if up { texts.first() } else { texts.last() }) else { return Vec::new() };
+    let step = if up { -3.0 } else { 3.0 };
+    refs.into_iter().enumerate().map(|(i, r)| (r, *q + p(0.0, step * (i + 1) as f32), *anchor)).collect()
+}
+
+fn draw_cable_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, cd: &CableDef) {
+    for (r, q, anchor) in cable_references(prj, idx, page_i, cd) {
+        d.text(q, &r.text, SMALL_SIZE, anchor, VAnchor::Middle, Ink::CrossRef);
+        if let Some(page) = r.page {
+            d.link_symbol(r.sym_id);
+            link_text(d, q, &r.text, SMALL_SIZE, anchor, page);
+        }
+    }
+}
+
+/// The cross references the cable definition line `cd` draws: their areas, the pages and the lines they lead to.
+pub fn cable_reference_targets(prj: &Project, idx: &Index, page_i: usize, cd: &CableDef) -> Vec<(R, usize, u64)> {
+    let mut links = Links::default();
+    draw_cable_references(&mut links, prj, idx, page_i, cd);
+    links.found
+}
+
 /// The same label positions used by the canvas and exports, for picking a cable.
 pub fn cable_def_text_bounds(prj: &Project, page: &Page, cd: &CableDef) -> Vec<R> {
     cable_def_texts(prj, page, cd).into_iter().map(|(text, q, size, anchor)| {
@@ -851,6 +887,25 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     d.end_symbol();
 }
 
+/// Keeps the links of a drawing with the object each leads to, nothing else.
+#[derive(Default)]
+struct Links {
+    found: Vec<(R, usize, u64)>,
+    next: u64,
+}
+impl Draw for Links {
+    fn line(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+    fn poly(&mut self, _: &[P], _: bool, _: f32, _: Ink, _: bool) {}
+    fn circle(&mut self, _: P, _: f32, _: f32, _: Ink, _: bool) {}
+    fn text(&mut self, _: P, _: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {}
+    fn link(&mut self, min: P, max: P, page: usize) {
+        self.found.push((R::from_points(min, max), page, std::mem::take(&mut self.next)));
+    }
+    fn link_symbol(&mut self, id: u64) {
+        self.next = id;
+    }
+}
+
 /// The cross references a symbol of a page draws: their areas and the pages they lead to.
 pub fn symbol_links(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<(R, usize)> {
     symbol_targets(prj, idx, page_i, def, s).into_iter().map(|(area, page, _)| (area, page)).collect()
@@ -858,23 +913,6 @@ pub fn symbol_links(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
 
 /// [`symbol_links`] with the symbol each leads to (0: only the page is known).
 pub fn symbol_targets(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<(R, usize, u64)> {
-    #[derive(Default)]
-    struct Links {
-        found: Vec<(R, usize, u64)>,
-        next: u64,
-    }
-    impl Draw for Links {
-        fn line(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
-        fn poly(&mut self, _: &[P], _: bool, _: f32, _: Ink, _: bool) {}
-        fn circle(&mut self, _: P, _: f32, _: f32, _: Ink, _: bool) {}
-        fn text(&mut self, _: P, _: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {}
-        fn link(&mut self, min: P, max: P, page: usize) {
-            self.found.push((R::from_points(min, max), page, std::mem::take(&mut self.next)));
-        }
-        fn link_symbol(&mut self, id: u64) {
-            self.next = id;
-        }
-    }
     let page = &prj.pages[page_i];
     let structured = !structure::page_structure(page).is_empty() || structure::has_givers(page);
     let mut links = Links::default();
@@ -1531,8 +1569,9 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
             &own
         }
     };
+    let on = crate::model::lookup::of(prj, page_i);
     for (id, number) in numbers {
-        let Some(w) = page.wires.iter().find(|w| w.id == *id) else { continue };
+        let Some(w) = on.wire(*id) else { continue };
         d.item(Some(w.id));
         if !number.is_empty() {
             // The number goes into the middle of the longer part of the wire beside
@@ -1768,19 +1807,10 @@ fn lines_box(x: f32, y: f32, anchor: Anchor, lines: &[TagLine]) -> R {
     R::from_points(p(x0, y), p(x0 + w, y + h))
 }
 
-/// The other symbols near `s` on its page with their definitions and areas.
-fn neighbours<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst) -> Vec<(&'a SymbolInst, crate::symbols::SymbolRef, R)> {
-    let symbols = prj.symbol_table();
-    prj.pages[page_i]
-        .symbols
-        .iter()
-        .filter(|o| o.id != s.id && (o.pos.x - s.pos.x).abs() < 60.0 && (o.pos.y - s.pos.y).abs() < 60.0)
-        .filter_map(|o| {
-            let d = symbols.get(&o.sym)?;
-            let r = o.bounds(&d);
-            Some((o, d, r))
-        })
-        .collect()
+/// The other symbols near `s` on its page whose area overlaps `r`.
+fn neighbours<'a>(page: &crate::model::lookup::Lookup<'a>, s: &SymbolInst, r: &R) -> impl Iterator<Item = &'a SymbolInst> {
+    let (id, pos) = (s.id, s.pos);
+    page.symbols_in(r).map(|(o, _)| o).filter(move |o| o.id != id && (o.pos.x - pos.x).abs() < 60.0 && (o.pos.y - pos.y).abs() < 60.0)
 }
 
 /// Areas of the device tag written by the fields of the symbol (outside its bounds,
@@ -1828,7 +1858,7 @@ fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s
         lines.splice(0..0, tag);
         return (lines, usual);
     }
-    let near = neighbours(prj, page_i, s);
+    let page = crate::model::lookup::of(prj, page_i);
     let place = |lines: &[TagLine], side: TagSide| {
         let (x, y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
         lines_box(x, y, anchor, lines)
@@ -1838,15 +1868,18 @@ fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s
         let r = place(&lines, usual);
         let is_terminal = |d: &SymbolDef| matches!(d.func, Func::Terminal);
         let before = (s.rot.is_multiple_of(2) && !is_terminal(def))
-            .then(|| near.iter().find(|(o, od, ob)| o.tag == s.tag && o.rot == s.rot && (o.pos.y - s.pos.y).abs() < 0.1 && o.pos.x < s.pos.x && od.show_tag && !is_terminal(od) && r.overlaps(ob)))
+            .then(|| {
+                let same = neighbours(&page, s, &r).filter(|o| o.tag == s.tag && o.rot == s.rot && (o.pos.y - s.pos.y).abs() < 0.1 && o.pos.x < s.pos.x);
+                same.filter_map(|o| Some((o, prj.symbol(&o.sym)?))).find(|(_, od)| od.show_tag && !is_terminal(od))
+            })
             .flatten();
-        if let Some((o, od, _)) = before {
+        if let Some((o, od)) = before {
             lines.remove(0);
             // The cross references that function shows too; another kind of function
             // (a main contact beside an auxiliary one) keeps its own, so does one set
             // to show them always.
             if references::display(prj, s) != references::Display::Always {
-                let shown = references::in_tag_block(prj, idx, page_i, od, o);
+                let shown = references::in_tag_block(prj, idx, page_i, &od, o);
                 // Two placements may stand in the same column: only the same one is shown already.
                 let own = |l: &TagLine| l.target.filter(|&(page, id)| references::joins_placement(prj, s, page, id));
                 lines.retain(|l| !l.reference || !shown.iter().any(|r| r.text == l.text && own(l).is_none_or(|(_, id)| id == r.sym_id)));
@@ -1854,17 +1887,16 @@ fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s
         }
     }
     let fields = tag_field_boxes(def, s);
-    let hits_symbol = |r: &R| near.iter().any(|(_, _, ob)| r.overlaps(ob)) || fields.iter().any(|f| r.overlaps(f));
+    let hits_symbol = |r: &R| neighbours(&page, s, r).next().is_some() || fields.iter().any(|f| r.overlaps(f));
     if lines.is_empty() || !hits_symbol(&place(&lines, usual)) {
         return (lines, usual);
     }
-    let wires = &prj.pages[page_i].wires;
     let side = TagSide::order(s)[1..]
         .iter()
         .copied()
         .find(|side| {
             let r = place(&lines, *side);
-            !hits_symbol(&r) && !wires.iter().any(|w| w.sheet_segments().any(|(a,b)| r.crosses(a,b)))
+            !hits_symbol(&r) && !page.wires_near(&r).any(|w| w.sheet_segments().any(|(a,b)| r.crosses(a,b)))
         })
         .unwrap_or(usual);
     (lines, side)
