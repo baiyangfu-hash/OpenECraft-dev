@@ -31,7 +31,7 @@ fn presets_and_defaults() {
     assert_eq!(s.project().unwrap().potential("L1").unwrap().color, "BN");
     assert!(run(&mut s, "load_potential_preset", json!({ "preset": "nec" })).is_err());
     let v = run(&mut s, "set_wire_defaults", json!({ "color": "", "cross_section": "1 mm²" })).unwrap();
-    assert_eq!(v["wire_defaults"], json!({ "color": "", "cross_section": "1 mm²", "wire_type": "", "part": "", "through_potentials": false }));
+    assert_eq!(v["wire_defaults"], json!({ "color": "", "cross_section": "1 mm²", "wire_type": "", "part": "", "through_potentials": false, "termination": "auto", "stripping_length": 0.0 }));
 }
 
 #[test]
