@@ -1369,10 +1369,13 @@ impl Session {
         let new = self.folded_rev != Some(self.history.rev);
         let Some(foreign) = self.foreign.as_mut().filter(|foreign| foreign.met && new) else { return false };
         foreign.unread = false;
+        // A Save that waits for the files goes on waiting: this fold is not the one it asked for.
+        let due = std::mem::take(&mut self.save_due);
         let (waited, error, met, writes) = (self.fold_retry, self.save_error.clone(), self.met, self.store_writes);
         self.unreadable = true;
         self.fold();
         self.unreadable = false;
+        self.save_due |= due;
         let written = self.store_writes != writes;
         if let Some(foreign) = &mut self.foreign {
             foreign.unread = true;

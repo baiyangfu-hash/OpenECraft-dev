@@ -5,7 +5,8 @@
 //! - Nothing is written into the folder from the start of the read until its result is in place (`Foreign::unread`): a read
 //!   makes the files known to the program, and a fold in between would take those of the other program for its own and
 //!   write over them.
-//! - A fold writes all files but those it keeps: every file is compared with what the last fold that wrote it left there
+//! - A fold that finds such files writes nothing: the steps are judged first. Only while they cannot be read does one write
+//!   what touches none of them, so every file is compared with what the last fold that wrote it left there
 //!   ([`super::Foreign::held`]).
 //! - A step made meanwhile is not in the result: a further job makes the changes again on the files read. After
 //!   [`REDONE`] of them the window does it, so that a user who does not pause is not kept from the files.
