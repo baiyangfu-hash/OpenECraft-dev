@@ -1617,6 +1617,7 @@ impl App {
         self.working_sections_ui.forget_project(self.current);
         self.structure_ui.forget_project(self.current);
         self.review_ui.forget_project();
+        self.languages_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
         self.object_table.clear();
@@ -1654,6 +1655,7 @@ impl App {
         self.working_sections_ui.forget_project(self.current);
         self.structure_ui.forget_project(self.current);
         self.review_ui.forget_project();
+        self.languages_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
         // The server, the vault and the reconnect offer belong to the main project.
