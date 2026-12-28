@@ -306,7 +306,7 @@ pub fn next_address(prj: &Project, card: &str, input: bool, analog: bool) -> Str
         let width = word_width(&prefix);
         // From the first word on, where digital points have no bytes before it.
         let first = labels.iter().filter_map(|l| parse_word_address(l)).map(|(_, b)| b).min().unwrap_or(start);
-        let from = if digital_end(prj, &symbols, card, input).is_none() && start % width == first % width { start.min(first) } else { first };
+        let from = if crate::plc::digital_end(prj, &symbols, card, input).is_none() && start % width == first % width { start.min(first) } else { first };
         let free = |of| (space::first_free(prj, card, of, u64::from(from) * 8, u64::from(width) * 8) / 8) as u32;
         let next = space::region(&prefix).filter(|_| reuse).map_or(byte + width, free);
         return if own_prefix(&prefix) || address_schemes::of_card(prj, card).is_none() { format!("{prefix}{next}") } else { word_at(prj, card, input, next) };
@@ -314,16 +314,8 @@ pub fn next_address(prj: &Project, card: &str, input: bool, analog: bool) -> Str
     if let Some(n) = labels.iter().filter_map(|l| crate::plc::rockwell_channel(l)).max() {
         return card_word_address(prj, card, input, n + 1, None);
     }
-    let n = digital_end(prj, &symbols, card, input).map_or(0, |end| end.saturating_sub(start).div_ceil(2));
+    let n = crate::plc::digital_end(prj, &symbols, card, input).map_or(0, |end| end.saturating_sub(start).div_ceil(2));
     card_word_address(prj, card, input, n, None)
-}
-
-/// The first byte after the digital points of a card in one direction; none without any.
-fn digital_end(prj: &Project, symbols: &crate::symlib::Symbols, card: &str, input: bool) -> Option<u32> {
-    crate::plc::single_points(prj, symbols, card, input, false).iter()
-        .filter_map(|&(pi, si)| parse_address(&standard(prj, card, &prj.pages[pi].symbols[si].label)).filter(|a| a.slot.is_none()))
-        .map(|a| a.byte + 1)
-        .max()
 }
 
 /// First bytes after the inputs and the outputs of all PLC points.
