@@ -70,8 +70,9 @@ impl Lines {
         area
     }
 
-    pub(super) fn draw(&self, d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&ArrangedText>, image: R, size: f32, ink: Ink) {
-        for (q, line) in self.placed(image, size) {
+    pub(super) fn draw(&self, d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&ArrangedText>, image: &ContactImage, ink: Ink) {
+        let size = image.size;
+        for (q, line) in self.placed(image.area(), size) {
             match line.target {
                 Some((page, id)) => contact_rows::draw_reference(d, prj, export, at, q, &(line.text.clone(), page, id), size, Anchor::Center),
                 None => arranged_text(d, prj, export, at, q, &line.text, size, Anchor::Center, VAnchor::Middle, ink),
