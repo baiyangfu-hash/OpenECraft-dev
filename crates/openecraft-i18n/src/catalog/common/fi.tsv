@@ -380,6 +380,7 @@ Inch	Tuuma
 Incomplete	Keskeneräinen
 Infer panel rotation from part dimensions	Päättele keskuksen kiertokulma osan mitoista
 Input	Tulo
+Input bytes	Tulotavut
 Insert after this page (default: at the end)	Lisää tämän sivun jälkeen (oletus: loppuun)
 Inspection and test report	Tarkastus- ja testauspöytäkirja
 Inspector	Tarkastaja
@@ -682,6 +683,7 @@ Other aspect (#)	Muu aspekti (#)
 Outer diameter	Ulkohalkaisija
 Outline	Ääriviiva
 Output	Lähtö
+Output bytes	Lähtötavut
 Output file; without it the content is returned	Tulostiedosto; ilman sitä sisältö palautetaan
 Output voltage (V)	Lähtöjännite (V)
 Overview	Yleiskatsaus
@@ -1081,6 +1083,7 @@ To check	Tarkistettava
 Tools	Työkalut
 Top	Ylhäällä
 Total	Yhteensä
+Total quantity	Kokonaismäärä
 Total weight	Kokonaispaino
 Trade	Ala
 Transformer	Muuntaja

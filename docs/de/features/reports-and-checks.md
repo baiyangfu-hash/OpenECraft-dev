@@ -55,6 +55,10 @@ ihren Artikelnummern; Artikel ohne Firma stehen zuletzt mit leerem Namen.
 *Symbolübersicht* (`symbol_overview`), *Formulardokumentation* (`forms_overview`),
 *Plotrahmendokumentation* (`frame_overview`) und *Projektoptionenübersicht*
 (`options_overview`) listen, womit das Projekt gezeichnet ist und auf welchen Seiten.
+Die *Baugruppenübersicht* (`assembly_overview`) listet die verwendeten Baugruppen mit ihren Bestandteilen in jeder Tiefe:
+wie viele eine Baugruppe hat und wie viele das Projekt braucht. Die *SPS-Kartenübersicht* (`plc_card_overview`) listet die
+Karten nach Station, Baugruppenträger und Steckplatz mit Artikel, gezeichneten Ein- und Ausgängen und den Bytes, die sie im
+Prozessabbild belegen.
 
 **Klemmenplan nach Anschlüssen**: *Klemmenplan nach Anschlüssen* (`terminal_points`) hat eine Zeile für jedes Paar aus
 einem externen und einem internen Anschluss einer Klemme, eine Klemme mit vier Anschlüssen also zwei. Jede Zeile nennt beide

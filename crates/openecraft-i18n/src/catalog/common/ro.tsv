@@ -344,6 +344,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Țol
 Incomplete	Incomplet
 Input	Intrare
+Input bytes	Octeți de intrare
 Insert after this page (default: at the end)	Inserare după această pagină (implicit: la sfârșit)
 Inspection and test report	Raport de verificare
 Inspector	Verificator
@@ -612,6 +613,7 @@ Other aspect (#)	Alt aspect (#)
 Outer diameter	Diametru exterior
 Outline	Contur
 Output	Ieșire
+Output bytes	Octeți de ieșire
 Output file; without it the content is returned	Fișier de ieșire; fără el, conținutul este returnat
 Output voltage (V)	Tensiune de ieșire (V)
 Overview	Prezentare generală

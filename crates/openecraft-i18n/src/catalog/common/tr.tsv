@@ -344,6 +344,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	İnç
 Incomplete	Eksik
 Input	Giriş
+Input bytes	Giriş baytları
 Insert after this page (default: at the end)	Bu sayfadan sonra ekle (varsayılan: sona)
 Inspection and test report	Muayene ve test raporu
 Inspector	Muayene eden
@@ -612,6 +613,7 @@ Other aspect (#)	Diğer yön (#)
 Outer diameter	Dış çap
 Outline	Dış hat
 Output	Çıkış
+Output bytes	Çıkış baytları
 Output file; without it the content is returned	Çıktı dosyası; verilmezse içerik döndürülür
 Output voltage (V)	Çıkış gerilimi (V)
 Overview	Genel bakış

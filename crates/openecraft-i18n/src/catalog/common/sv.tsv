@@ -344,6 +344,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Tum
 Incomplete	Ofullständig
 Input	Ingång
+Input bytes	Ingångsbyte
 Insert after this page (default: at the end)	Infoga efter den här sidan (standard: i slutet)
 Inspection and test report	Besiktnings- och provningsprotokoll
 Inspector	Besiktningsman
@@ -612,6 +613,7 @@ Other aspect (#)	Annan aspekt (#)
 Outer diameter	Ytterdiameter
 Outline	Kontur
 Output	Utgång
+Output bytes	Utgångsbyte
 Output file; without it the content is returned	Utdatafil; utan den returneras innehållet
 Output voltage (V)	Utspänning (V)
 Overview	Översikt

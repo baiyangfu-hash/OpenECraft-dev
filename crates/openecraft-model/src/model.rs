@@ -905,10 +905,14 @@ pub enum ReportKind {
     FrameOverview,
     OptionsOverview,
     ConnectionTracking,
+    /// The assemblies the project uses with their components.
+    AssemblyOverview,
+    /// The PLC cards with their place, the points used and the addresses they take.
+    PlcCardOverview,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 66] = [
+    pub const ALL: [ReportKind; 68] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -975,6 +979,8 @@ impl ReportKind {
         ReportKind::FrameOverview,
         ReportKind::OptionsOverview,
         ReportKind::ConnectionTracking,
+        ReportKind::AssemblyOverview,
+        ReportKind::PlcCardOverview,
     ];
 
     /// English catalog key of the title.
@@ -1046,6 +1052,8 @@ impl ReportKind {
             ReportKind::FrameOverview => tr_const!("Plot frame documentation"),
             ReportKind::OptionsOverview => tr_const!("Project options overview"),
             ReportKind::ConnectionTracking => tr_const!("Connection tracking"),
+            ReportKind::AssemblyOverview => tr_const!("Assembly overview"),
+            ReportKind::PlcCardOverview => tr_const!("PLC card overview"),
         }
     }
 
@@ -1123,6 +1131,8 @@ impl ReportKind {
             ReportKind::FrameOverview => "frame_overview",
             ReportKind::OptionsOverview => "options_overview",
             ReportKind::ConnectionTracking => "connection_tracking",
+            ReportKind::AssemblyOverview => "assembly_overview",
+            ReportKind::PlcCardOverview => "plc_card_overview",
         }
     }
 
