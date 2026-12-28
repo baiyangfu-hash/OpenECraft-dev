@@ -173,7 +173,7 @@ fn a_cable_shows_the_devices_behind_its_plug_when_it_asks_for_them() {
 
 #[test]
 fn a_plug_with_nothing_known_behind_it_stays_the_end() {
-    assert_eq!(both(to_a_plug(|_, _| {})), [from_to("-X1", "-XP1"); 2], "nothing connected");
+    assert_eq!(both(to_a_plug(|_, _| {})), [from_to("-X1", "-XP1"), from_to("-X1", "-XP1")], "nothing connected");
     // Another cable is a cable of its own, not the way to the device at its far end.
     let another = to_a_plug(|k, plug| {
         k.cable("-W2", "1 2", "1.5 mm²", 5.0);
@@ -181,5 +181,5 @@ fn a_plug_with_nothing_known_behind_it_stays_the_end() {
         let w = k.wire_at((plug, 1), (coil, 0));
         k.prj.pages[0].wires.iter_mut().find(|v| v.id == w).unwrap().set_cable("-W2");
     });
-    assert_eq!(both(another), [from_to("-X1", "-XP1"); 2]);
+    assert_eq!(both(another), [from_to("-X1", "-XP1"), from_to("-X1", "-XP1")]);
 }
