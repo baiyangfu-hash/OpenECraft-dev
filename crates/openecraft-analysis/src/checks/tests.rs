@@ -744,6 +744,16 @@ fn classes_page() -> Project {
         prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), pos: p(x, y), pins, ..Default::default() });
     }
     prj.pages[0].frame = "ZZ frame".into();
+    // A line between two bus ports the PLC hardware does not connect.
+    for (tag, x) in [("-T1", 240.0), ("-T2", 260.0)] {
+        let (id, port) = (prj.new_id(), prj.new_id());
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plug_f".into(), tag: tag.into(), label: "X1".into(), pos: p(x, 80.0), ..Default::default() });
+        prj.plc.ports.push(openecraft_core::plc_hw::BusPort { id: port, device: tag.into(), name: "X1".into(), ..Default::default() });
+    }
+    let n = prj.pages[0].symbols.len();
+    let [a, b] = [n - 2, n - 1].map(|sym| openecraft_core::netlist::PinRef { page: 0, sym, pin: 0 }.world(&prj).unwrap());
+    let id = prj.new_id();
+    prj.pages[0].wires.push(openecraft_core::model::Wire { id, a, b, ..Default::default() });
     prj
 }
 
