@@ -625,6 +625,8 @@ impl App {
                 }
             }
             T::Branches => {
+                let open: Vec<_> = self.parked.iter().map(|p| &p.session).chain([&self.session]).filter_map(|s| s.branches_manifest()).collect();
+                self.branches_ui.keep_only(|of| open.iter().any(|open| open == of));
                 self.branches_ui.waits = self.waits_for_files(Need::Branches);
                 let out = super::branches_ui::branches_pane(&mut self.session, &mut self.branches_ui, ui);
                 self.branches_asked(ui.ctx(), out);

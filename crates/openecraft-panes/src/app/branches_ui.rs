@@ -7,7 +7,7 @@ use egui::RichText;
 use openecraft_core::branch::{Conflict, Side};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Seconds the list of the branches is kept: it is read from the folder.
 const LISTED: f64 = 2.0;
@@ -37,16 +37,36 @@ pub struct BranchesUi {
     of: Option<PathBuf>,
     /// The branches of the folder and when they were read.
     listed: Option<(f64, Vec<String>)>,
+    /// What was asked about the branches of the other open projects, by their manifest.
+    away: BTreeMap<PathBuf, BranchesUi>,
     /// What the user asked for waits in the editor until the files have the last edits (given by the editor).
     pub waits: bool,
 }
 
 impl BranchesUi {
-    /// Another project is shown: what was asked about the branches of the one before is dropped.
+    /// Another project is shown: what was asked about the branches of the one before is kept until it is shown again.
     fn follow(&mut self, of: Option<PathBuf>) {
-        if self.of != of {
-            *self = BranchesUi { open: self.open, of, ..Default::default() };
+        if self.of == of {
+            return;
         }
+        let mut away = std::mem::take(&mut self.away);
+        let next = of.as_ref().and_then(|of| away.remove(of)).unwrap_or_default();
+        let before = std::mem::replace(self, next);
+        (self.open, self.of) = (before.open, of);
+        if let Some(of) = before.of.clone() {
+            away.insert(of, before);
+        }
+        self.away = away;
+    }
+
+    /// Forgets the projects that are not `open` any more.
+    pub fn keep_only(&mut self, open: impl Fn(&Path) -> bool) {
+        self.away.retain(|of, _| open(of));
+    }
+
+    /// Whether a merge or an update waits for an answer.
+    pub fn asks(&self) -> bool {
+        self.conflicts.is_some() || self.again.is_some() || self.brings.is_some()
     }
 
     /// The branches of the folder at the time `now`, read again after [`LISTED`].
@@ -75,8 +95,8 @@ pub struct BranchesOut {
 
 /// A click that reads or writes the branches in the folder.
 pub enum Act {
-    /// Makes the branch named in the pane.
-    Create,
+    /// Makes the branch of the name, limited to the working section.
+    Create(String, Option<String>),
     Update(String),
     Merge(String),
     /// The releases and sign-offs it brings were seen.
@@ -94,7 +114,7 @@ pub fn go_on(session: &mut Session, st: &mut BranchesUi, act: Act) -> BranchesOu
     st.follow(session.branches_manifest());
     st.waits = false;
     match act {
-        Act::Create => create(session, st, &mut out),
+        Act::Create(name, section) => create(session, st, &name, section.as_deref(), &mut out),
         Act::Update(name) => update(session, st, &name, BTreeMap::new(), &mut out),
         Act::Merge(name) => ask_merge(session, st, &name, &mut out),
         Act::MergeSeen(name, take) => {
@@ -118,14 +138,16 @@ pub fn go_on(session: &mut Session, st: &mut BranchesUi, act: Act) -> BranchesOu
     out
 }
 
-fn create(session: &mut Session, st: &mut BranchesUi, out: &mut BranchesOut) {
+fn create(session: &mut Session, st: &mut BranchesUi, name: &str, section: Option<&str>, out: &mut BranchesOut) {
     st.listed = None;
-    let made = match &st.new_section {
-        Some(section) => session.create_subproject(st.new_name.trim(), section),
-        None => session.create_branch(st.new_name.trim()),
+    let made = match section {
+        Some(section) => session.create_subproject(name, section),
+        None => session.create_branch(name),
     };
     match made {
-        Ok(()) => (st.new_name, st.new_section) = Default::default(),
+        // Not a name typed since.
+        Ok(()) if st.new_name.trim() == name => (st.new_name, st.new_section) = Default::default(),
+        Ok(()) => {}
         Err(e) => out.errors.push(e),
     }
 }
@@ -162,7 +184,7 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
                 section_box(session, st, ui);
                 let valid = openecraft_core::branch::valid_name(st.new_name.trim());
                 if ui.add_enabled(valid, egui::Button::new(tr("New branch"))).on_disabled_hover_text(tr("Letters, digits, - and _")).clicked() {
-                    out.act = Some(Act::Create);
+                    out.act = Some(Act::Create(st.new_name.trim().to_string(), st.new_section.clone()));
                 }
             });
         }

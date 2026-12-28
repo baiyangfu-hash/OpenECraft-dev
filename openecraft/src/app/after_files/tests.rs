@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-const ALL: [Need; 9] = [Need::Reorganize, Need::Git, Need::Branches, Need::Library, Need::Import, Need::SaveAs, Need::Copy, Need::Read, Need::Open];
+const ALL: [Need; 11] = [Need::Reorganize, Need::Git, Need::Branches, Need::Library, Need::Import, Need::SaveAs, Need::Copy, Need::Copies, Need::Archive, Need::Read, Need::Open];
 
 /// The app with a project folder on the disk, written by jobs on threads that start late.
 fn app(tag: &str) -> (App, egui::Context, PathBuf, PathBuf) {
@@ -113,7 +113,7 @@ fn an_edit_made_meanwhile_is_written_first() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// In the order it was asked for, and what leaves the project after all of it; closing does not wait for it.
+/// In the order it was asked for, and what leaves the project after all of it; closing waits for no action of git.
 #[test]
 fn it_goes_in_order_and_before_the_project_is_left() {
     let (mut app, ctx, dir, file) = app("order");
@@ -139,9 +139,92 @@ fn it_goes_in_order_and_before_the_project_is_left() {
     app.request_replace(&ctx, Replace::Close { restart: false });
     app.go_on_leaving(&ctx);
     assert!(app.after_files.is_empty());
+    assert_eq!(told(&app, tr("What waited for the files of the project was not done: the window closes")), 1);
     drop(held);
     until_done(&mut app, &ctx);
     assert!(order.borrow().is_empty() && app.shutdown.is_some());
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A copy asked for before the window closes is made; one that cannot be made keeps the window, which tells why.
+#[test]
+fn closing_waits_for_the_copies_and_stays_when_one_fails() {
+    let (mut app, ctx, dir, file) = app("close-copy");
+    std::fs::write(dir.join("blocked"), b"").unwrap();
+    let c = crate::app::files::CopyProject { name: "Copy".into(), scope: openecraft_core::project_copy::Scope::Full };
+    let copied = |dir: &Path| std::fs::read_dir(dir).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("Copy"));
+    for fails in [true, false] {
+        let held = turn(&file);
+        rename_page(&mut app, &format!("Edited {fails}"));
+        let place = if fails { dir.join("blocked") } else { dir.clone() };
+        app.write_copy(&ctx, &c, Some(place.join("Copy.oecproj").display().to_string()));
+        app.request_replace(&ctx, Replace::Close { restart: false });
+        app.go_on_leaving(&ctx);
+        assert!(app.waits_for_files(Need::Copy) && app.shutdown.is_none(), "the window waits");
+        app.messages.clear();
+        drop(held);
+        until_done(&mut app, &ctx);
+        assert_eq!((app.shutdown.is_none(), copied(&dir)), (fails, !fails));
+        assert_eq!(app.messages.iter().any(|m| m.level == crate::style::Level::Error), fails, "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
+    }
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The project is the same one in its new file: what was asked for after the Save as is done there.
+#[test]
+fn what_waits_behind_a_save_as_is_done_in_the_new_file() {
+    let (mut app, ctx, dir, file) = app("behind-save-as");
+    let copy = dir.join("moved").join("moved.oecproj");
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let held = turn(&file);
+    rename_page(&mut app, "Edited");
+    let path = copy.display().to_string();
+    app.after_files(&ctx, Need::SaveAs, move |app, _| {
+        assert!(app.write_beside(&path, None));
+        assert!(app.session.finish_save_as());
+    });
+    note(&mut app, &ctx, Need::Import, &seen, &copy);
+    note(&mut app, &ctx, Need::Copy, &seen, &copy);
+    // A second Save as meanwhile is refused, without a dialog.
+    app.save(&ctx, true);
+    assert_eq!((app.after_files.len(), told(&app, tr("The project is being saved."))), (3, 1));
+    drop(held);
+    until_done(&mut app, &ctx);
+    assert_eq!(app.session.file_name.as_deref(), copy.to_str());
+    assert_eq!(seen.take(), ["Edited", "Edited"]);
+    assert_eq!(told(&app, tr("What waited for the files of the project was not done: another project or branch is shown there now")), 0);
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The one Branches pane shows another project by the time the merge stops on conflicts, and the new branch is made.
+#[test]
+fn a_merge_that_waited_asks_in_the_project_it_was_asked_for() {
+    use crate::app::branches_ui::{Act, BranchesOut};
+    let (mut app, ctx, dir, file) = app("merge-behind");
+    app.session.create_branch("b").unwrap();
+    app.switch_branch(&ctx, Some("b")).unwrap();
+    rename_page(&mut app, "Branch");
+    app.switch_branch(&ctx, None).unwrap();
+    app.open_project_window(Project::new_with_id(), None);
+    let (main, other) = (crate::projects::MAIN, *app.projects.ids().last().unwrap());
+    app.bring_to_front(main);
+    let held = turn(&file);
+    rename_page(&mut app, "Main");
+    for act in [Act::Create("c".into(), None), Act::Merge("b".into())] {
+        app.branches_asked(&ctx, BranchesOut { act: Some(act), ..Default::default() });
+    }
+    assert!(app.waits_for_files(Need::Branches));
+    app.bring_to_front(other);
+    drop(held);
+    until_done(&mut app, &ctx);
+    assert_eq!(app.current, other);
+    let session = app.session_of(main).unwrap();
+    assert!(session.branch_names().contains(&"c".to_string()) && session.prj.pages[0].name == "Main");
+    assert!(app.branches_ui.conflicts.is_some(), "kept for the pane of that project");
+    assert!(app.messages.iter().any(|m| m.level == crate::style::Level::Warning && m.text.contains("Project branches")), "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
     drop(app);
     let _ = std::fs::remove_dir_all(&dir);
 }

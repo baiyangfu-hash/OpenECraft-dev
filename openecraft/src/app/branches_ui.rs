@@ -17,6 +17,10 @@ impl App {
             self.after_files(ctx, Need::Branches, |app, ctx| {
                 let out = go_on(&mut app.session, &mut app.branches_ui, act);
                 app.branches_asked(ctx, out);
+                if app.branches_ui.asks() && app.projects.front != app.current {
+                    let name = app.project_label(app.current);
+                    app.notify_warning(ctx, tr_fmt!("The merge or update of a branch of {} needs your answer in the Project branches pane", name));
+                }
             });
         }
         if let Some(target) = out.switch {

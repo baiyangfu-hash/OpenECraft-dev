@@ -1,11 +1,12 @@
 //! What needs the files of a project with its last edits waits for them in the frames (roadmap 3.14): git, the library sync,
 //! branches, a copy, a folder to reorganise. The folder is written beside the window meanwhile
 //! ([`crate::session::Session::settle`]), and what waits runs once that is over, in the order it was asked for. After a fold
-//! that failed it runs too, and tells what it cannot do. Leaving a project comes after all of it, closing drops it
-//! ([`App::go_on_leaving`]).
+//! that failed it runs too, and tells what it cannot do. Leaving a project comes after all of it; closing waits for the saves
+//! and copies and drops the rest ([`App::go_on_leaving`]).
 
 use super::App;
 use crate::session::Session;
+use super::Replace;
 use openecraft_i18n::tr;
 
 /// What waits for the files of a project.
@@ -16,6 +17,8 @@ pub(super) struct AfterFiles {
     need: Need,
     /// How often steps made meanwhile were waited for too.
     again: u32,
+    /// The project it opens over this one, whose window shows only that meanwhile.
+    opens: Option<String>,
     run: Box<dyn FnOnce(&mut App, &egui::Context)>,
 }
 
@@ -23,8 +26,8 @@ pub(super) struct AfterFiles {
 /// who goes on editing holds it up.
 const AGAIN: u32 = 3;
 
-/// The file and the branch of a project.
-type Shown = (Option<String>, Option<String>);
+/// The file and the branch of a project, and how often another one took its place.
+type Shown = (Option<String>, Option<String>, u64);
 
 /// What it is, for the views that offer it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -39,6 +42,10 @@ pub(super) enum Need {
     SaveAs,
     /// The files of the project are copied.
     Copy,
+    /// Those of projects of the database, which may be open.
+    Copies,
+    /// They are packed by a job, which ends with the program.
+    Archive,
     /// Files are read that may be those of any open project.
     Read,
     /// Another project takes the place of this one.
@@ -48,23 +55,43 @@ pub(super) enum Need {
 impl Need {
     /// The files of all open projects are waited for.
     fn of_all(self) -> bool {
-        matches!(self, Need::Library | Need::Read | Need::Open)
+        matches!(self, Need::Library | Need::Copies | Need::Read | Need::Open)
     }
 
     /// An edit still open is to be in the files: it ends. Else it goes on.
     fn ends_edit(self) -> bool {
-        !matches!(self, Need::Copy | Need::Read)
+        !matches!(self, Need::Copy | Need::Copies | Need::Archive | Need::Read)
+    }
+
+    /// Closing the program waits for it: the user counts on the files it writes.
+    fn before_closing(self) -> bool {
+        matches!(self, Need::SaveAs | Need::Copy | Need::Copies)
     }
 }
 
 fn shown(session: &Session) -> Shown {
-    (session.file_name.clone(), session.branch_name().map(str::to_string))
+    (session.file_name.clone(), session.branch_name().map(str::to_string), session.times_replaced())
+}
+
+/// Whether the session still shows `before`; one saved as another file since does.
+fn still_shows(session: &Session, before: &Shown) -> bool {
+    let now = shown(session);
+    now.2 == before.2 || (&now.0, &now.1) == (&before.0, &before.1)
 }
 
 impl App {
     /// Runs `run` on the project in front once the files have its last edits: now, where nothing is left to write or nothing
     /// can be done beside the window.
     pub(super) fn after_files(&mut self, ctx: &egui::Context, need: Need, run: impl FnOnce(&mut App, &egui::Context) + 'static) {
+        self.queue(ctx, need, None, run);
+    }
+
+    /// [`App::after_files`] for the project `name`, read already, that takes the place of the one in front.
+    pub(super) fn open_after_files(&mut self, ctx: &egui::Context, name: String, run: impl FnOnce(&mut App, &egui::Context) + 'static) {
+        self.queue(ctx, Need::Open, Some(name), run);
+    }
+
+    fn queue(&mut self, ctx: &egui::Context, need: Need, opens: Option<String>, run: impl FnOnce(&mut App, &egui::Context) + 'static) {
         if need.ends_edit() && self.session.commit(true) {
             self.editor.cancel();
         }
@@ -73,7 +100,7 @@ impl App {
         if ready && !self.after_files.iter().any(|a| a.project == self.current) {
             return run(self, ctx);
         }
-        self.after_files.push(AfterFiles { project: self.current, shown: shown(&self.session), need, again: 0, run: Box::new(run) });
+        self.after_files.push(AfterFiles { project: self.current, shown: shown(&self.session), need, again: 0, opens, run: Box::new(run) });
         ctx.request_repaint();
     }
 
@@ -82,11 +109,58 @@ impl App {
         self.after_files.iter().any(|a| a.project == self.current && a.need == need)
     }
 
+    /// The project that waits to be opened ([`App::open_after_files`]): nothing is edited until it is.
+    pub(super) fn opens_after_files(&self) -> Option<&str> {
+        self.after_files.iter().find_map(|a| a.opens.as_deref())
+    }
+
+    pub(super) fn cancel_open_after_files(&mut self) {
+        let waited = self.after_files.len();
+        self.after_files.retain(|a| a.opens.is_none());
+        if self.after_files.len() < waited {
+            self.stop_settling();
+        }
+    }
+
+    /// A Save as of the project in front waits already: a second one is refused with a message.
+    pub(super) fn save_as_waits(&mut self, ctx: &egui::Context) -> bool {
+        let waits = self.waits_for_files(Need::SaveAs);
+        if waits {
+            self.notify_warning(ctx, tr("The project is being saved."));
+        }
+        waits
+    }
+
+    /// The program closes: what it does not wait for is dropped, and told, as the window may stay.
+    fn drop_for_closing(&mut self, ctx: &egui::Context) {
+        let waited = self.after_files.len();
+        self.after_files.retain(|a| a.need.before_closing());
+        if self.after_files.len() < waited {
+            self.notify_warning(ctx, tr("What waited for the files of the project was not done: the window closes"));
+        }
+    }
+
+    /// What was not done so far, and whether the user is asked something: closing stops when a save or copy adds to that.
+    fn trouble(&self) -> (u64, bool) {
+        (self.failures, self.project_asked() || !self.changed_files.is_empty())
+    }
+
+    /// [`App::go_on_after_files`] while the program closes: the window stays when a save or copy fails or asks.
+    pub(super) fn go_on_closing(&mut self, ctx: &egui::Context) {
+        self.drop_for_closing(ctx);
+        let before = self.trouble();
+        self.go_on_after_files(ctx);
+        let after = self.trouble();
+        if (after.0 != before.0 || after.1 && !before.1) && matches!(self.leaving, Some((_, Replace::Close { .. }))) {
+            self.leaving = None;
+        }
+    }
+
     /// Goes on with the first of what waits ([`App::after_files`]).
     pub(super) fn go_on_after_files(&mut self, ctx: &egui::Context) {
         let Some(AfterFiles { project, need, .. }) = self.after_files.first() else { return };
         let (project, need) = (*project, *need);
-        if self.session_of(project).is_none_or(|session| shown(session) != self.after_files[0].shown) {
+        if self.session_of(project).is_none_or(|session| !still_shows(session, &self.after_files[0].shown)) {
             self.after_files.remove(0);
             self.stop_settling();
             ctx.request_repaint();
@@ -113,11 +187,17 @@ impl App {
         let AfterFiles { run, .. } = self.after_files.remove(0);
         // What it asks for itself waits for what it changes.
         self.stop_settling();
+        if need == Need::Open {
+            // It stays in front with the project opened.
+            self.bring_to_front(project);
+            return run(self, ctx);
+        }
         self.with_project(project, |app| run(app, ctx));
     }
 
     /// What waited cannot be done any more.
     pub(super) fn tell_dropped(&mut self, ctx: &egui::Context) {
+        self.failures += 1;
         self.notify_warning(ctx, tr("What waited for the files of the project was not done: another project or branch is shown there now"));
     }
 

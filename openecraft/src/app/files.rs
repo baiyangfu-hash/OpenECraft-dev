@@ -21,9 +21,17 @@ pub(super) struct Upgrade {
     /// Opens the project (Upgrade).
     pub(super) open: OpenUpgraded,
     /// It takes the place of an open project, whose last edits are written first.
-    pub(super) leaves: bool,
+    pub(super) leaves: Option<Leaves>,
     /// Leaves it unopened (Cancel).
     pub(super) decline: fn(&mut App),
+}
+
+/// The project another one takes the place of, as it was when that was read: until then the user agreed to leave it.
+#[derive(Clone, Copy)]
+pub(super) struct Leaves {
+    project: u32,
+    /// How often it was replaced, and the state of its history; none: the one agreed to is gone.
+    at: Option<(u64, u64)>,
 }
 
 /// A project folder being read beside the window ([`App::read_folder`]).
@@ -150,6 +158,9 @@ impl App {
         if !save_as {
             return self.save_ready(ctx, false);
         }
+        if self.save_as_waits(ctx) {
+            return;
+        }
         self.after_files(ctx, Need::SaveAs, |app, ctx| {
             // The file changes: a Save of the one before is told first.
             app.finish_saves(ctx);
@@ -261,6 +272,8 @@ impl App {
             done &= p.session.finish_save_as();
             failed |= p.session.save_as_failed();
         }
+        // Files of others read in up to here: the project may go now.
+        self.tell_notes(ctx);
         self.tell_saves(ctx, true);
         self.finish_again(ctx);
         if !done {
@@ -369,9 +382,13 @@ impl App {
     pub(super) fn go_on_leaving(&mut self, ctx: &egui::Context) {
         let closes = matches!(self.leaving, Some((_, Replace::Close { .. })));
         if closes {
-            self.after_files.clear();
+            self.go_on_closing(ctx);
+            if self.leaving.is_none() {
+                return self.show_unless_closing(ctx);
+            }
+        } else {
+            self.go_on_after_files(ctx);
         }
-        self.go_on_after_files(ctx);
         let Some(left) = self.leaving.as_ref().map(|(project, _)| *project).filter(|_| self.after_files.is_empty()) else { return };
         if !self.settle_folders(ctx, |_| true, |project| closes || left == project) {
             return;
@@ -532,6 +549,9 @@ impl App {
     /// its own ([`App::ask_changed`]).
     pub(super) fn agree_replaces(&mut self, ctx: &egui::Context, r: Replaces) {
         self.with_project(r.project, |app| {
+            if app.save_as_waits(ctx) {
+                return;
+            }
             app.after_files(ctx, Need::SaveAs, move |app, ctx| {
                 // One started meanwhile may have changed the place of the project.
                 app.finish_saves(ctx);
@@ -699,14 +719,23 @@ impl App {
             // Told first: what opening warns of comes after it.
             Ok(note) => {
                 let (name, note, open) = (up.name, note.or(up.note), up.open);
-                if !up.leaves {
-                    return self.open_upgraded(ctx, &name, note, open);
-                }
+                let Some(leaves) = up.leaves else { return self.open_upgraded(ctx, &name, note, open) };
                 // The project it takes the place of may have been edited while the file was read.
-                self.after_files(ctx, Need::Open, move |app, ctx| app.open_upgraded(ctx, &name, note, open));
+                self.bring_to_front(leaves.project);
+                self.open_after_files(ctx, name.clone(), move |app, ctx| app.open_over(ctx, leaves, Box::new(move |app, ctx| app.open_upgraded(ctx, &name, note, open))));
             }
             Err(e) => self.not_kept(ctx, up, e),
         }
+    }
+
+    /// Opens over the project in front; one with unsaved changes the user did not agree to drop (`leaves`) is asked about first.
+    fn open_over(&mut self, ctx: &egui::Context, leaves: Leaves, open: OpenUpgraded) {
+        let agreed = self.current == leaves.project && leaves.at == Some((self.session.times_replaced(), self.session.history.state()));
+        if agreed || !self.session.leaves_unsaved() {
+            return open(self, ctx);
+        }
+        self.opening = Some(open);
+        self.discard.request(true, Replace::Opened);
     }
 
     fn open_upgraded(&mut self, ctx: &egui::Context, name: &str, note: Option<String>, open: OpenUpgraded) {
@@ -725,6 +754,9 @@ impl App {
     /// Saves the project as a split project: a folder of small files for version
     /// control (desktop only).
     pub(super) fn save_split(&mut self, ctx: &egui::Context) {
+        if self.save_as_waits(ctx) {
+            return;
+        }
         let Some(path) = self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(io::INDEX_EXT), (tr("OpenECraft split project"), io::INDEX_EXT)) else { return };
         self.after_files(ctx, Need::SaveAs, move |app, ctx| {
             app.finish_saves(ctx);
@@ -2060,7 +2092,7 @@ impl App {
                         app.web_target = target;
                     });
                     let note = Some(tr_fmt!("Opened {}", io::short_name(&loaded.name)));
-                    self.ask_upgrade(ctx, Upgrade { name: loaded.name.clone(), conv, keep, question: String::new(), note, handle: loaded.handle, open, leaves: false, decline: |_| {} });
+                    self.ask_upgrade(ctx, Upgrade { name: loaded.name.clone(), conv, keep, question: String::new(), note, handle: loaded.handle, open, leaves: None, decline: |_| {} });
                 }
                 Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e),
             };
@@ -2186,6 +2218,7 @@ impl App {
             self.notify_warning(ctx, tr_fmt!("{} was not read again; Save asks where to keep the project.", io::short_name(&path)));
         }
         self.reading = None;
+        self.cancel_open_after_files();
     }
 
     /// As [`App::read_folder`], the read held until the sender returned sends (tests).
@@ -2259,7 +2292,16 @@ impl App {
                 });
                 let note = Some(tr_fmt!("Opened {}", io::short_name(&loaded_name)));
                 // A file the browser opened is kept only until then.
-                let leaves = !new_window && handle.is_none();
+                let leaves = (!new_window && handle.is_none()).then(|| {
+                    let at = |s: &crate::session::Session| (s.times_replaced(), s.history.state());
+                    match target {
+                        Some(p) if self.session_of(p).is_none() => Leaves { project: self.current, at: None },
+                        _ => {
+                            let project = target.unwrap_or(self.current);
+                            Leaves { project, at: self.session_of(project).map(at) }
+                        }
+                    }
+                });
                 self.ask_upgrade(ctx, Upgrade { name: loaded_name.clone(), conv, keep, question: String::new(), note, handle, open, leaves, decline: |_| {} });
             }
             Err(e) => {

@@ -1833,6 +1833,76 @@ fn another_project_opened_tells_the_files_of_others_the_one_before_read_in() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A Save as that waits for the files of others reads them in as the project is left.
+#[test]
+fn leaving_during_a_save_as_tells_the_files_of_others_it_read_in() {
+    let (mut app, ctx, dir, file) = app_with_folder("leave-save-as-foreign");
+    rename_theirs(&app, &file, 0);
+    app.session.prj.test_edit().pages[0].description = "Ours".into();
+    app.session.commit(true);
+    let copy = dir.join("copy").join("copy.oecproj");
+    assert!(app.write_beside(&copy.display().to_string(), None));
+    let told = app.messages.len();
+    assert!(app.copies_done(&ctx, false));
+    let texts: Vec<_> = app.messages[told..].iter().map(|m| m.text.as_str()).collect();
+    let (read, saved) = (texts.iter().position(|t| t.contains("Another program changed files")), texts.iter().position(|t| t.contains("copy.oecproj")));
+    assert!(read.is_some() && read < saved, "{texts:?}");
+    assert!(app.session.take_notes().is_empty(), "nothing is left for the next project");
+    assert_eq!(page_on_disk(&copy), "Theirs");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A project is opened over one without a file while the folder of a third is busy: only the open is shown, for the project
+/// it was asked for, and what was drawn there since is asked about.
+#[test]
+fn an_open_that_waits_drops_no_edit_made_since_unasked() {
+    let (mut app, ctx, dir, file) = app_with_folder("open-waits");
+    let main = app.current;
+    let next = dir.join("next").join("next.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&next, &openecraft_core::sample::demo_project()).unwrap();
+    app.open_project_window(openecraft_core::model::Project::new_with_id(), None);
+    let front = *app.projects.ids().last().unwrap();
+    app.bring_to_front(front);
+    let name = |app: &mut App, name: &str| {
+        app.session.prj.test_edit().info.name = name.into();
+        app.session.commit(true);
+    };
+    name(&mut app, "Given up");
+    for edited in [true, false] {
+        app.bring_to_front(front);
+        let then = AfterReading::Loaded { handle: None, bytes: Vec::new(), new_window: false, target: Some(front) };
+        let release = app.read_folder_held(&ctx, next.display().to_string(), then);
+        let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
+        app.with_project(main, |app| rename_page(app, &format!("Edited {edited}")));
+        app.bring_to_front(main);
+        release.send(()).unwrap();
+        app.finish_reading(&ctx);
+        assert!(app.opens_after_files().is_some() && app.current == front, "the window shows the open");
+        if edited {
+            name(&mut app, "Drawn since");
+        }
+        app.bring_to_front(main);
+        drop(held);
+        let start = std::time::Instant::now();
+        while app.is_leaving() {
+            assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+            app.go_on_leaving(&ctx);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert_eq!((app.current, matches!(app.discard.pending(), Some(crate::app::Replace::Opened))), (front, edited));
+        if edited {
+            assert_eq!((app.session.prj.info.name.as_str(), app.session.file_name.as_deref()), ("Drawn since", None));
+            app.discard_cancelled(&ctx);
+            assert!(app.opening.is_none() && app.session.prj.info.name == "Drawn since");
+        }
+    }
+    assert_eq!(app.session.file_name.as_deref(), next.to_str());
+    assert_eq!(app.session_of(main).unwrap().file_name.as_deref(), file.to_str());
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The state of the app stored while a fold is written waits for nothing and keeps no unsaved copy.
 #[test]
 fn storing_the_state_of_the_app_waits_for_no_fold() {

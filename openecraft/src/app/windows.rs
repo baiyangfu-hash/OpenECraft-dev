@@ -354,6 +354,7 @@ impl App {
     /// Cancel in the question about unsaved changes.
     pub(super) fn discard_cancelled(&mut self, ctx: &egui::Context) {
         self.discard.cancel();
+        self.opening = None;
         // What was read for the cancelled open belongs to no project.
         (self.opened, self.opened_file) = (None, None);
         // The start's project is not opened: its page waits no more.

@@ -1643,9 +1643,12 @@ it runs at once on the calling thread; the command line and the servers do not u
   same way: the commit, pull, merge and switch of the Git pane, creating, updating, merging, showing and discarding a branch,
   the library sync and sending items back, the import of forms and property definitions, Save as, a copy, an archive, a file
   read to compare or insert, the project database, and opening another project over this one. One waits after the other, in the
-  order asked for, each for the project it was asked for; leaving the project comes after all of them, closing the program
-  drops them, and Cancel in the status bar takes them back. What the user edits meanwhile is written first, three times at most;
-  then the function folds itself. Where another project, file or branch is shown by then it is not done, and that is told. After
+  order asked for, each for the project it was asked for; leaving the project comes after all of them. Closing the program
+  waits for the saves and copies among them, stays when one fails, and drops the rest, which is told. Cancel in the status bar
+  takes them back. While another project waits to be opened the window shows only that, and changes made since the user agreed
+  to leave the one before are asked about (`App::open_over`). What the user edits meanwhile is written first, three times at most;
+  then the function folds itself. Where another project or branch is shown by then it is not done, and that is told; a project saved as another file meanwhile
+  is the same one. After
   a fold that failed it runs and refuses with the reason (`Session::fold_settled`). The panes grey out what waits. The state of
   the repository is read once the last edits are in the files. A Save while the files of a split project are read is
   made after the read (`Session::save_after_read`), or not at all when they cannot be read.

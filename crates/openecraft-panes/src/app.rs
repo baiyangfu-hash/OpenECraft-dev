@@ -418,6 +418,8 @@ pub enum Replace {
     Shared(String),
     /// The copy of a project of the project server (`Remote::draft`), created and opened.
     Copy,
+    /// A project read already, over one edited since the user agreed to leave it.
+    Opened,
     /// A project file of the vault.
     Vault(Box<openecraft_client::vault::FileVersion>),
     /// The window closes; with `restart` the editor starts again, updated.
