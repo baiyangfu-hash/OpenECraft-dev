@@ -194,6 +194,5 @@ fn a_structure_file_brings_the_schemes_of_the_device_tags() {
     let mut other = structured_session();
     run(&mut other, "place_symbol", json!({ "page": "2", "symbol": "lamp", "x": 40, "y": 40, "tag": "+FIELD-H77" })).unwrap();
     let r = one_step(&mut other, "apply_structure_template", json!({ "path": file.to_str().unwrap() }), "apply_structure_template");
-    let renamed = r["renamed"].as_array().unwrap();
-    assert!(renamed.iter().any(|d| d["to"].as_str().unwrap().ends_with("-H77") && !d["to"].as_str().unwrap().contains('+')), "{r}");
+    assert_eq!(r["renamed"], json!([{ "from": "=A2++HALL1+FIELD-U1-H77", "to": "=A2++HALL1-U1-H77" }]));
 }
