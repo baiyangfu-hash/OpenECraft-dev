@@ -850,7 +850,8 @@ hilo. La comprobación `symbol_inputs` notifica valores ausentes o erróneos y c
 funcionan.
 Las variantes dibujadas son la entrada de texto `variant` con las letras `A` a `H`; sus elementos
 tienen la condición `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
-`mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una;
+`mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una, `set_default_symbol_variant`
+(`symbol`, `variant`) hace de una la predeterminada, y los símbolos colocados conservan la suya;
 `user:lamp?variant=B` la coloca.
 
 Un símbolo de usuario con `retired` (omitido cuando es false) ya no se ofrece: `retire_symbol_definition` (`symbol`,
@@ -1080,6 +1081,7 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `cable_end_rules` muestra y establece las reglas que dicen qué extremo de un cable es su origen (`rules`: objetos con
 `by`, uno de `terminal`, `structure`, `letters` y `tag`, `letters` y `end`; `default`); `set_cable` con
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
+Con `connected_devices` (`set_cable`) son, ahí y en los informes de cables, los aparatos detrás de los conectores de sus extremos.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
 indica en `not_fitting` aquellas para las que no sirve ninguno.
 `run_on_cables` (`step`, `cables`, `dry_run`) realiza uno de ellos en varios cables en un paso de deshacer: `reassign`,
@@ -1184,6 +1186,10 @@ Las áreas de direcciones (`areas` de un módulo en `get_plc_hardware`, como `I0
 Un accionamiento, una isla de válvulas o un convertidor en un bus que no es una estación tiene puertos de bus propios (`bus_ports` en `get_plc_hardware`: dispositivo, puerto, tipo, sistema de bus, dirección). `set_bus_port` crea o modifica uno, `remove_bus_port` lo elimina con sus conexiones. `connect_ports` y `disconnect_port` toman un puerto como `station:port` o `device:port`; un puerto sin sistema de bus se une al de su conexión. `plc_hardware` comprueba estos dispositivos como estaciones: una dirección usada dos veces, un dispositivo sin conectar, un puerto de otro tipo de bus. Los archivos AutomationML solo contienen estaciones.
 
 `list_bus_kinds` lista los tipos de sistemas de bus (F10.3) con su clave, su nombre, si sus dispositivos tienen dirección IP (`ip`), si un puerto admite los dos cables de una línea (`line`) y los puertos habituales de un dispositivo. `set_station` y `set_bus_port` también toman los datos de red: `subnet_mask`, `interface` (los puertos de una misma comparten una dirección), `logical_network` y `master`; `get_plc_hardware` da los que están definidos. `plc_hardware` notifica una máscara de subred que no lo es y dos maestros de una misma red lógica.
+
+Las conexiones de bus se pueden dibujar (F10.3): un punto de conexión cuya designación es un puerto de bus de su dispositivo es ese puerto (`X1`, o uno de sus pines, `X1:3`), y una línea entre dos de ellos es una conexión de bus. `connect_drawn_ports` introduce las dibujadas en el hardware del PLC, con el cable del que la línea es un hilo; `connected` indica las introducidas, `not_connected` por qué no se conectaron las demás (puertos de sistemas de bus distintos, más líneas de las que admite un puerto). La comprobación `drawn_bus_ports` notifica las líneas que el hardware no tiene.
+
+El intercambio AutomationML (`import_automationml` y la exportación) contiene toda la red: además de las estaciones, los dispositivos con puertos de bus, su sistema de bus y su dirección, los datos de red de las estaciones y los puertos, y las conexiones entre todos. Los datos de red y estos dispositivos están en atributos propios de OpenECraft. Lo que un archivo de otro programa no indica queda como está en el proyecto: los datos de red y el esquema de direcciones de una estación, los puertos de bus y sus conexiones.
 
 La conversión del esquema de estación incluye los canales digitales de los módulos completos y sus representaciones vinculadas. Conserva cada desplazamiento de dirección configurado y cada nombre de señal. El texto de dirección personalizado que no es una dirección digital admitida no cambia.
 

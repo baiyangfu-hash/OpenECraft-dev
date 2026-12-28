@@ -77,7 +77,7 @@ carril de montaje ya están unidos; una línea entre dos de ellos figura por eso
 de conexiones como ese puente y no se cablea, corta ni marca, y una cadena de dispositivos
 no recibe un segundo cable hacia ellos; un conductor de cable sigue siendo un conductor. Un cable entre dos bornas de una misma regleta (un puente de cable, o una línea sin puente) se cablea: figura con su longitud en la lista de control del cableado, como unión dentro de la regleta que no se tiende por los canales. Comandos:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `list_member_numberings`, `set_member_numbering`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_main_terminals`, `set_area_part`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `list_member_numberings`, `set_member_numbering`, `renumber_strip`, `renumber_jumpers`.
 
 **Plano de bornes: cableado, barras, colores.** Junto a todos los dispositivos de su
 potencial, el plano de bornes nombra los dispositivos cableados directamente a cada
@@ -132,10 +132,13 @@ columna *Tipo*, el plano de bornes en *Tipo de borne* cuando el formulario de in
 `Terminal type` del artículo, y si no es un borne de paso. La comprobación de la regleta nombra también un borne cuyos puntos están unidos por dentro
 pero tienen tipos de potencial distintos (atributo `potential_type` de los puntos).
 
+**Bornes principales y zonas** (ventana de regletas, *Convertir en bornes principales* para las filas marcadas; `set_main_terminals`): un borne principal empieza una zona de la regleta que llega hasta el siguiente borne principal, un aparato en el carril que puede tener su propio artículo (*Regleta en el carril*, la lista de zonas; `set_area_part`). El artículo cuenta una vez en la lista de materiales, y los bornes de la zona llenan sus plantillas de función en el orden de la regleta: una por función de borne, o una por nivel de un artículo con una sola. Un borne más allá de la última plantilla no tiene artículo, lo nombra la comprobación y nunca toma una de la zona siguiente; `get_strip` lista las zonas con lo que queda libre. Lo que está antes del primer borne principal, y una zona sin artículo, tiene los artículos de la regleta. Un bloque está en una sola zona, por eso solo su primer borne puede ser un borne principal. Sin *Usar bornes principales* (`set_strip` con `main_terminals`), la regleta es un solo aparato con sus propios artículos.
+
 **Bornes abiertos y cerrados** (ventana de regletas, *Abrir los bornes* / *Cerrar los bornes* para las filas marcadas; `set_terminals_open`): un borne de
-seccionamiento, de conmutación o con fusible puede estar abierto. Sus dos lados son entonces redes separadas: al resaltar un hilo, en los potenciales de la
-ventana de regletas, en los informes de potenciales, conexiones y conectores y en las definiciones de informe sobre redes, conexiones, bornes y puntos de PLC, y los
-números de hilo no lo atraviesan. El dibujo lo marca con una cruz, el plano de bornes con *(abierto)* tras el texto de función.
+seccionamiento, de conmutación o con fusible puede estar abierto. Sus dos lados son entonces redes separadas: al resaltar un hilo, al seguir una
+conexión por las páginas, en las ventanas de regletas, conectores, PLC y conexiones, las tablas, los pinouts de los conectores y los informes y definiciones de
+informe sobre lo mismo. **Lo que nombra algo se conserva**: los números de hilo, los colores y las secciones, el potencial escrito junto a un hilo en la hoja y las
+variables de una exportación de PLC no cambian. La ventana de potenciales, la simulación, la inspección y los archivos de intercambio ven el borne cerrado. El dibujo lo marca con una cruz, el plano de bornes con *(abierto)* tras el texto de función.
 **Los cálculos lo toman como cerrado**, como en servicio: protección, dimensionado de cables, cargas, cortocircuito, selectividad y los circuitos de
 la instalación. Sus informes nombran los bornes abiertos en una fila propia, y la comprobación del proyecto lista cada uno.
 

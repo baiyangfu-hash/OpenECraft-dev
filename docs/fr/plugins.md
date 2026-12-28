@@ -857,7 +857,8 @@ La vérification `symbol_inputs` signale les valeurs manquantes ou fausses et le
 fonctionnent pas.
 Les variantes dessinées sont l'entrée de texte `variant` avec les lettres `A` à `H` ; leurs éléments
 ont la condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
-`mirror`) en copie une, `remove_symbol_variant` (`symbol`, `variant`) en supprime une ;
+`mirror`) en copie une, `remove_symbol_variant` (`symbol`, `variant`) en supprime une, `set_default_symbol_variant`
+(`symbol`, `variant`) en fait la variante par défaut, et les symboles placés gardent la leur ;
 `user:lamp?variant=B` la place.
 
 Un symbole utilisateur avec `retired` (omis lorsqu'il est false) n'est plus proposé : `retire_symbol_definition` (`symbol`,
@@ -1082,7 +1083,9 @@ et `max_voltage`, `spares`, `spares_from`), que `select_line` prend aussi ; `sel
 des câbles générés (`cables`, `manual` : aussi ceux créés à la main, `dry_run`) et nomme dans `not_verified` ce qui n'a
 pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `cable_end_rules` montre et définit les règles qui disent quelle
 extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `terminal`, `structure`, `letters` et `tag`, `letters` et
-`end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`. `reassign_cores` place les liaisons d'un câble sur
+`end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`.
+Avec `connected_devices` (`set_cable`), ce sont, là et dans les rapports de câbles, les appareils derrière les connecteurs à ses extrémités.
+`reassign_cores` place les liaisons d'un câble sur
 des conducteurs de leur type, couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun
 ne convient.
 `run_on_cables` (`step`, `cables`, `dry_run`) effectue l'une d'elles sur plusieurs câbles en une étape d'annulation :
@@ -1189,6 +1192,10 @@ Les plages d'adresses (`areas` d'un module dans `get_plc_hardware`, sous la form
 Un variateur, un îlot de distributeurs ou un convertisseur sur un bus qui n'est pas une station a ses propres ports de bus (`bus_ports` dans `get_plc_hardware` : appareil, port, type, système de bus, adresse). `set_bus_port` en crée ou en modifie un, `remove_bus_port` le supprime avec ses liaisons. `connect_ports` et `disconnect_port` prennent un port sous la forme `station:port` ou `device:port` ; un port sans système de bus rejoint celui de sa liaison. `plc_hardware` contrôle ces appareils comme des stations : une adresse utilisée deux fois, un appareil non relié, un port d'un autre type de bus. Les fichiers AutomationML ne contiennent que des stations.
 
 `list_bus_kinds` liste les types de systèmes de bus (F10.3) avec leur clé, leur nom, si leurs appareils ont une adresse IP (`ip`), si un port reçoit les deux câbles d'une ligne (`line`) et les ports habituels d'un appareil. `set_station` et `set_bus_port` prennent aussi les données du réseau : `subnet_mask`, `interface` (les ports d'une même interface partagent une adresse), `logical_network` et `master` ; `get_plc_hardware` donne celles qui sont définies. `plc_hardware` signale un masque de sous-réseau qui n'en est pas un et deux maîtres d'un même réseau logique.
+
+Les liaisons de bus peuvent se dessiner (F10.3) : un point de connexion dont la désignation est un port de bus de son appareil est ce port (`X1`, ou une de ses broches, `X1:3`), et une ligne entre deux d'entre eux est une liaison de bus. `connect_drawn_ports` reprend celles qui sont dessinées dans le matériel API, avec le câble dont la ligne est un conducteur ; `connected` donne celles qui ont été reprises, `not_connected` pourquoi les autres ne l'ont pas été (ports de systèmes de bus différents, plus de lignes qu'un port n'en accepte). Le contrôle `drawn_bus_ports` signale les lignes que le matériel n'a pas.
+
+L'échange AutomationML (`import_automationml` et l'export) contient tout le réseau : outre les stations, les appareils avec des ports de bus, leur système de bus et leur adresse, les données du réseau des stations et des ports, et les liaisons entre tous. Les données du réseau et ces appareils sont dans des attributs propres à OpenECraft. Ce qu'un fichier d'un autre programme ne nomme pas reste tel quel dans le projet : les données du réseau et le schéma d'adresses d'une station, les ports de bus et leurs liaisons.
 
 La conversion du schéma de station comprend les voies numériques des modules complets et leurs représentations liées. Elle conserve chaque décalage d'adresse configuré et chaque nom de signal. Un texte d'adresse personnalisé qui n'est pas une adresse numérique prise en charge reste inchangé.
 

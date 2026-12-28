@@ -213,3 +213,48 @@ fn the_own_export_of_a_project_finds_its_renamed_cards_without_stored_keys() {
     assert!(prj.plc_cards.contains_key("-A9") && !prj.plc_cards.contains_key("-A1"));
     assert_eq!(prj.foreign_keys, keys, "its own IDs are no keys to store");
 }
+
+/// Roadmap F10.3: drives and valve terminals on a bus, the network data and every bus connection are in the file.
+#[test]
+fn the_network_goes_out_with_its_bus_ports_and_comes_back() {
+    let mut prj = configured();
+    let bus = prj.plc.networks[0].id;
+    let (cpu, tag) = (prj.plc.stations[0].id, prj.all_tags().into_iter().find(|t| !["-A0", "-A1", "-A2"].contains(&t.as_str())).unwrap().to_string());
+    prj.plc.stations[0].net = PortNet { subnet_mask: "255.255.255.0".into(), logical_network: "IO system 1".into(), master: true, ..Default::default() };
+    for (name, address) in [("P1", "192.168.0.70"), ("P2", "")] {
+        let id = prj.new_id();
+        let net = PortNet { interface: "X1".into(), ..Default::default() };
+        prj.plc.ports.push(BusPort { id, device: tag.as_str().into(), name: name.into(), bus, address: address.into(), net, ..Default::default() });
+    }
+    let first = prj.plc.port_of(&tag, "P1").unwrap().id;
+    prj.plc.connect(PortRef::new(cpu, "X1 P1"), PortRef::of_device(first), "").unwrap();
+    let text = export(&prj, &Netlist::build(&prj, true));
+    let mut copy = demo_project();
+    let proposal = propose(&copy, &text).unwrap();
+    assert_eq!(proposal.rows.iter().filter(|r| r.kind == Kind::PlcBusPort && r.action == Action::Add).count(), 2);
+    let res = import(&mut copy, &text).unwrap();
+    assert_eq!((res.stations, res.ports, res.connections), (2, 2, 2));
+    let plain = |hw: &plc_hw::Hardware| hw.ports.iter().map(|p| (p.text(), p.kind, hw.bus_name(p.bus).to_string(), p.address.clone(), p.net.clone())).collect::<Vec<_>>();
+    assert_eq!(plain(&copy.plc), plain(&prj.plc));
+    assert_eq!(copy.plc.stations[0].net, prj.plc.stations[0].net);
+    let ends = |hw: &plc_hw::Hardware| hw.connections.iter().map(|c| (hw.port_text(&c.a), hw.port_text(&c.b), c.cable.to_string())).collect::<BTreeSet<_>>();
+    assert_eq!(ends(&copy.plc), ends(&prj.plc));
+    // Again into the same project: nothing doubled, nothing to change.
+    import(&mut copy, &text).unwrap();
+    assert_eq!((copy.plc.ports.len(), ends(&copy.plc)), (2, ends(&prj.plc)));
+    assert!(propose(&copy, &text).unwrap().rows.iter().all(|r| r.kind != Kind::PlcBusPort));
+}
+
+#[test]
+fn a_file_without_network_data_leaves_that_of_the_station_and_the_bus_ports() {
+    let mut prj = Project::default();
+    import(&mut prj, TIA_EXPORT).unwrap();
+    let net = PortNet { subnet_mask: "255.255.0.0".into(), master: true, ..Default::default() };
+    (prj.plc.stations[0].net, prj.plc.stations[0].address_scheme) = (net.clone(), "Mine".into());
+    let (id, bus, station) = (prj.new_id(), prj.plc.networks[0].id, prj.plc.stations[0].id);
+    prj.plc.ports.push(BusPort { id, device: "-T1".into(), name: "X1".into(), bus, ..Default::default() });
+    prj.plc.connect(PortRef::new(station, "Port_1"), PortRef::of_device(id), "").unwrap();
+    import(&mut prj, TIA_EXPORT).unwrap();
+    assert_eq!((&prj.plc.stations[0].net, prj.plc.stations[0].address_scheme.as_str()), (&net, "Mine"));
+    assert_eq!((prj.plc.ports.len(), prj.plc.connections.len()), (1, 1));
+}

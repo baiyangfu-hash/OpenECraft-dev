@@ -6,7 +6,7 @@
 
 use crate::model::*;
 use crate::netlist::Netlist;
-use crate::plc_hw::{self, BusConnection, BusKind, BusSystem, DescPort, DeviceDescription, ModuleKind, PortRef, Scheme, Station, StationKind};
+use crate::plc_hw::{self, BusKind, BusPort, BusSystem, DescPort, DeviceDescription, ModuleKind, PortNet, PortRef, Scheme, Station, StationKind};
 use crate::xml::{self, Element, Writer};
 use openecraft_core::interchange::{Action, FieldChange, Kind, Matched, Proposal, Row};
 use std::collections::{BTreeSet, HashMap};
@@ -16,6 +16,11 @@ pub const SYSTEM: &str = "automationml";
 
 const ROLES: &str = "AutomationProjectConfigurationRoleClassLib";
 const INTERFACES: &str = "AutomationProjectConfigurationInterfaceClassLib";
+
+/// The `DeviceKind` of a device that has bus ports and is no station.
+const BUS_DEVICE: &str = "BusDevice";
+/// The name of the port interface in the element of such a bus port.
+const PORT: &str = "Port";
 
 /// The object an ID of this project's own export names ([`Project::guid`]).
 fn own(prj: &Project, id: &str) -> Option<u64> {
@@ -69,7 +74,81 @@ fn subnet_type(kind: BusKind) -> &'static str {
     }
 }
 
-/// Exports stations, modules, bus systems and the PLC tags.
+/// The network data of a station or bus port, what is set of it; the attributes are OpenECraft's own.
+fn net_attributes(w: &mut Writer, net: &PortNet) {
+    for (name, text) in [("SubnetMask", &net.subnet_mask), ("InterfaceName", &net.interface), ("LogicalNetwork", &net.logical_network)] {
+        if !text.is_empty() {
+            attribute(w, name, "xs:string", text);
+        }
+    }
+    if !net.is_empty() {
+        attribute(w, "Master", "xs:boolean", if net.master { "true" } else { "false" });
+    }
+}
+
+/// The ID of the element of a bus port of the device `tag`, which is no station.
+fn bus_port_id(tag: &str, port: &str) -> String {
+    guid(&format!("device/{tag}/{port}"))
+}
+
+/// The devices on a bus that are no stations, with their bus ports.
+fn export_bus_devices(w: &mut Writer, ports: &[BusPort]) {
+    let devices: BTreeSet<&str> = ports.iter().map(|p| p.device.as_str()).collect();
+    for tag in devices {
+        w.open("InternalElement", &[("ID", &guid(&format!("device/{tag}"))), ("Name", tag)]);
+        attribute(w, "DeviceKind", "xs:string", BUS_DEVICE);
+        attribute(w, "DeviceTag", "xs:string", tag);
+        for p in ports.iter().filter(|p| p.device == tag) {
+            let id = bus_port_id(tag, &p.name);
+            w.open("InternalElement", &[("ID", &id), ("Name", &p.name)]);
+            attribute(w, "BusSystem", "xs:string", p.kind.key());
+            if !p.address.is_empty() {
+                attribute(w, "NetworkAddress", "xs:string", &p.address);
+            }
+            net_attributes(w, &p.net);
+            w.empty("ExternalInterface", &[("ID", &guid(&format!("{id}/node"))), ("Name", "Node"), ("RefBaseClassPath", &format!("{INTERFACES}/LogicalEndPoint"))]);
+            w.empty("ExternalInterface", &[("ID", &guid(&format!("{id}/port"))), ("Name", PORT), ("RefBaseClassPath", &format!("{INTERFACES}/CommunicationPortInterface"))]);
+            role(w, "DeviceItem");
+            w.close("InternalElement");
+        }
+        role(w, "Device");
+        w.close("InternalElement");
+    }
+}
+
+/// Exports a bus system: the nodes on it and the connections between their ports.
+fn export_subnet(w: &mut Writer, hw: &plc_hw::Hardware, net: &BusSystem) {
+    w.open("InternalElement", &[("ID", &guid(&format!("subnet/{}", net.name))), ("Name", &net.name)]);
+    attribute(w, "Type", "xs:string", subnet_type(net.kind));
+    attribute(w, "BusSystem", "xs:string", net.kind.key());
+    if !net.subnet.is_empty() {
+        attribute(w, "SubnetAddress", "xs:string", &net.subnet);
+    }
+    w.empty("ExternalInterface", &[("ID", &guid(&format!("subnet/{}/node", net.name))), ("Name", "Node"), ("RefBaseClassPath", &format!("{INTERFACES}/LogicalEndPoint"))]);
+    let subnet_node = format!("{}:Node", guid(&format!("subnet/{}", net.name)));
+    let stations = hw.stations.iter().filter(|s| s.bus == net.id).map(|s| (s.name.clone(), interface_id(s)));
+    let ports = hw.ports.iter().filter(|p| p.bus == net.id).map(|p| (p.text(), bus_port_id(&p.device, &p.name)));
+    for (name, id) in stations.chain(ports) {
+        w.empty("InternalLink", &[("Name", &format!("{} - {}", name, net.name)), ("RefPartnerSideA", &format!("{id}:Node")), ("RefPartnerSideB", &subnet_node)]);
+    }
+    let side = |p: &PortRef| match hw.device_port(p) {
+        Some(d) => format!("{}:{PORT}", bus_port_id(&d.device, &d.name)),
+        None => hw.station_by_id(p.station).map(|s| format!("{}:{}", interface_id(s), p.port)).unwrap_or_default(),
+    };
+    for (i, c) in hw.connections.iter().filter(|c| c.bus == net.id).enumerate() {
+        let name = if c.cable.is_empty() { format!("Link_{}", i + 1) } else { c.cable.to_string() };
+        w.empty("InternalLink", &[("Name", &name), ("RefPartnerSideA", &side(&c.a)), ("RefPartnerSideB", &side(&c.b))]);
+    }
+    role(w, "Subnet");
+    w.close("InternalElement");
+}
+
+/// The ID of the element of the bus interface of a station.
+fn interface_id(st: &Station) -> String {
+    guid(&format!("{}/interface", st.name))
+}
+
+/// Exports stations, modules, bus systems, the bus ports of other devices and the PLC tags.
 pub fn export(prj: &Project, nl: &Netlist) -> String {
     let mut w = Writer::new();
     let file = format!("{}.aml", prj.info.name);
@@ -93,7 +172,6 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
 
     let hw = &prj.plc;
     let tags = crate::plc::tags(prj, nl);
-    let iface_id = |st: &Station| guid(&format!("{}/interface", st.name));
     w.open("InstanceHierarchy", &[("Name", &prj.info.name)]);
     for st in &hw.stations {
         let desc = plc_hw::station_description(prj, st);
@@ -125,10 +203,11 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
                     attribute(&mut w, "DeviceTag", "xs:string", &st.tag);
                 }
                 let bus = hw.bus(st.bus).map(|n| n.kind).or(desc.as_ref().and_then(|d| d.bus())).unwrap_or_default();
-                w.open("InternalElement", &[("ID", &iface_id(st)), ("Name", &format!("{} interface", bus.title()))]);
+                w.open("InternalElement", &[("ID", &interface_id(st)), ("Name", &format!("{} interface", bus.title()))]);
                 if !st.address.is_empty() {
                     attribute(&mut w, "NetworkAddress", "xs:string", &st.address);
                 }
+                net_attributes(&mut w, &st.net);
                 if st.device_number > 0 {
                     attribute(&mut w, "DeviceNumber", "xs:int", &st.device_number.to_string());
                 }
@@ -186,28 +265,9 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
         role(&mut w, "Device");
         w.close("InternalElement");
     }
+    export_bus_devices(&mut w, &hw.ports);
     for net in &hw.networks {
-        w.open("InternalElement", &[("ID", &guid(&format!("subnet/{}", net.name))), ("Name", &net.name)]);
-        attribute(&mut w, "Type", "xs:string", subnet_type(net.kind));
-        attribute(&mut w, "BusSystem", "xs:string", net.kind.key());
-        if !net.subnet.is_empty() {
-            attribute(&mut w, "SubnetAddress", "xs:string", &net.subnet);
-        }
-        w.empty("ExternalInterface", &[("ID", &guid(&format!("subnet/{}/node", net.name))), ("Name", "Node"), ("RefBaseClassPath", &format!("{INTERFACES}/LogicalEndPoint"))]);
-        let subnet_node = format!("{}:Node", guid(&format!("subnet/{}", net.name)));
-        for st in hw.stations.iter().filter(|s| s.bus == net.id) {
-            let a = format!("{}:Node", iface_id(st));
-            w.empty("InternalLink", &[("Name", &format!("{} - {}", st.name, net.name)), ("RefPartnerSideA", &a), ("RefPartnerSideB", &subnet_node)]);
-        }
-        // The file has stations only: a connection to a bus port of another device is left out.
-        let stations_only = |c: &&BusConnection| c.a.device_port == 0 && c.b.device_port == 0;
-        for (i, c) in hw.connections.iter().filter(|c| c.bus == net.id).filter(stations_only).enumerate() {
-            let side = |p: &PortRef| hw.station_by_id(p.station).map(|s| format!("{}:{}", iface_id(s), p.port)).unwrap_or_default();
-            let name = if c.cable.is_empty() { format!("Link_{}", i + 1) } else { c.cable.to_string() };
-            w.empty("InternalLink", &[("Name", &name), ("RefPartnerSideA", &side(&c.a)), ("RefPartnerSideB", &side(&c.b))]);
-        }
-        role(&mut w, "Subnet");
-        w.close("InternalElement");
+        export_subnet(&mut w, hw, net);
     }
     w.close("InstanceHierarchy");
     w.open("InterfaceClassLib", &[("Name", INTERFACES)]);
@@ -231,6 +291,8 @@ pub struct ImportResult {
     pub stations: usize,
     pub modules: usize,
     pub networks: usize,
+    /// Bus ports of devices that are no stations.
+    pub ports: usize,
     pub connections: usize,
     /// Changed point addresses.
     pub addresses: usize,
@@ -251,6 +313,12 @@ fn role_of(el: &Element) -> String {
 
 fn value(el: &Element, name: &str) -> Option<String> {
     el.children("Attribute").find(|a| a.attr("Name") == Some(name)).and_then(|a| a.child("Value")).map(|v| v.text.trim().to_string()).filter(|v| !v.is_empty())
+}
+
+/// The network data an element gives.
+fn net_of(el: &Element) -> PortNet {
+    let text = |name| value(el, name).unwrap_or_default();
+    PortNet { subnet_mask: text("SubnetMask"), interface: text("InterfaceName"), logical_network: text("LogicalNetwork"), master: matches!(text("Master").as_str(), "true" | "1") }
 }
 
 fn number(el: &Element, name: &str) -> Option<u32> {
@@ -289,6 +357,9 @@ fn elements(el: &Element) -> impl Iterator<Item = &Element> {
 enum End {
     Port(String, String),
     Node(String),
+    /// A bus port of a device that is no station, by its place in [`Parsed::ports`], and its node.
+    DevicePort(usize),
+    DeviceNode(usize),
     Subnet(String),
 }
 
@@ -311,6 +382,10 @@ struct Parsed {
     /// station -> head order number, port names
     heads: HashMap<String, (Option<String>, Vec<String>)>,
     networks: Vec<BusSystem>,
+    /// The bus ports of devices that are no stations.
+    ports: Vec<BusPort>,
+    /// station -> whether it is the master, where the file says
+    masters: HashMap<String, bool>,
     ends: HashMap<String, End>,
     links: Vec<(String, String, String)>,
     /// station -> address key -> text
@@ -342,6 +417,29 @@ impl Parsed {
         }
     }
 
+    /// A device that is no station, as [`export_bus_devices`] writes it.
+    fn bus_device(&mut self, el: &Element) {
+        let tag = value(el, "DeviceTag").unwrap_or_else(|| el.attr("Name").unwrap_or("").to_string());
+        for item in elements(el) {
+            let n = self.ports.len();
+            let id = item.attr("ID").unwrap_or("");
+            for (name, end) in [("Node", End::DeviceNode(n)), (PORT, End::DevicePort(n))] {
+                if let Some(iid) = item.children("ExternalInterface").find(|i| i.attr("Name") == Some(name)).and_then(|i| i.attr("ID")) {
+                    self.ends.insert(iid.to_string(), end.clone());
+                }
+                self.ends.insert(format!("{id}:{name}"), end);
+            }
+            self.ports.push(BusPort {
+                device: tag.as_str().into(),
+                name: item.attr("Name").unwrap_or("").to_string(),
+                kind: value(item, "BusSystem").and_then(|k| BusKind::parse(&k)).unwrap_or_default(),
+                address: value(item, "NetworkAddress").unwrap_or_default(),
+                net: net_of(item),
+                ..Default::default()
+            });
+        }
+    }
+
     fn device_items(&mut self, el: &Element, st: &mut Station, rack: Option<u32>, ports: &mut Vec<String>) {
         for item in elements(el) {
             self.interfaces(item, &st.name.clone(), ports);
@@ -350,6 +448,16 @@ impl Parsed {
             }
             if let Some(n) = number(item, "DeviceNumber") {
                 st.device_number = n;
+            }
+            let net = net_of(item);
+            for (to, from) in [(&mut st.net.subnet_mask, net.subnet_mask), (&mut st.net.interface, net.interface), (&mut st.net.logical_network, net.logical_network)] {
+                if !from.is_empty() {
+                    *to = from;
+                }
+            }
+            if value(item, "Master").is_some() {
+                st.net.master = net.master;
+                self.masters.insert(st.name.clone(), net.master);
             }
             if role_of(item) == "TagTable" {
                 let texts = self.texts.entry(st.name.clone()).or_default();
@@ -393,6 +501,7 @@ impl Parsed {
     fn walk(&mut self, el: &Element) {
         for item in elements(el) {
             match role_of(item).as_str() {
+                "Device" if value(item, "DeviceKind").as_deref() == Some(BUS_DEVICE) => self.bus_device(item),
                 "Device" => {
                     let name = item.attr("Name").unwrap_or("").to_string();
                     let mut st = Station {
@@ -440,8 +549,28 @@ impl Parsed {
         }
     }
 
+    /// The port an end is, by the names of its station or device.
+    fn port_ref(&self, end: &End) -> Option<PortRef> {
+        match end {
+            End::Port(station, port) => Some(PortRef::named(station, port)),
+            End::DevicePort(i) => self.ports.get(*i).map(|p| PortRef { device_name: p.device.to_string(), port: p.name.clone(), ..Default::default() }),
+            _ => None,
+        }
+    }
+
     fn resolve(&self, r: &str) -> Option<End> {
         self.ends.get(r).cloned().or_else(|| self.ends.get(r.rsplit_once(':')?.0).cloned())
+    }
+}
+
+/// The network data of a station after an import: what the file gives, otherwise what the station has.
+fn kept_net(own: &PortNet, file: &PortNet, master: Option<bool>) -> PortNet {
+    let text = |file: &String, own: &String| if file.is_empty() { own.clone() } else { file.clone() };
+    PortNet {
+        subnet_mask: text(&file.subnet_mask, &own.subnet_mask),
+        interface: text(&file.interface, &own.interface),
+        logical_network: text(&file.logical_network, &own.logical_network),
+        master: master.unwrap_or(own.master),
     }
 }
 
@@ -474,22 +603,25 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     if p.stations.is_empty() && p.networks.is_empty() {
         return Err("no devices or subnets found".into());
     }
-    let mut res = ImportResult { stations: p.stations.len(), networks: p.networks.len(), modules: p.modules.len(), ..Default::default() };
+    let mut res = ImportResult { stations: p.stations.len(), networks: p.networks.len(), modules: p.modules.len(), ports: p.ports.len(), ..Default::default() };
     let mut new_desc = Vec::new();
 
     // Links: node links give the bus system, port links the connections.
     let mut stations = p.stations.clone();
     let mut connections = Vec::new();
+    let mut ports = p.ports.clone();
     for (name, a, b) in &p.links {
-        match (p.resolve(a), p.resolve(b)) {
+        let (a, b) = (p.resolve(a), p.resolve(b));
+        if let (Some(a), Some(b)) = (a.as_ref().and_then(|e| p.port_ref(e)), b.as_ref().and_then(|e| p.port_ref(e))) {
+            connections.push((a, b, if name.starts_with("Link") { String::new() } else { name.clone() }));
+            continue;
+        }
+        match (a, b) {
+            (Some(End::DeviceNode(i)), Some(End::Subnet(net))) | (Some(End::Subnet(net)), Some(End::DeviceNode(i))) => ports[i].network_name = net,
             (Some(End::Node(st)), Some(End::Subnet(net))) | (Some(End::Subnet(net)), Some(End::Node(st))) => {
                 if let Some(s) = stations.iter_mut().find(|s| s.name == st) {
                     s.network_name = net;
                 }
-            }
-            (Some(End::Port(sa, pa)), Some(End::Port(sb, pb))) => {
-                let cable = if name.starts_with("Link") { String::new() } else { name.clone() };
-                connections.push((PortRef::named(&sa, &pa), PortRef::named(&sb, &pb), cable));
             }
             _ => {}
         }
@@ -519,8 +651,9 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     // A station of the project keeps its ID, a new one gets one.
     for st in stations {
         match prj.plc.stations.iter_mut().find(|s| s.name == st.name) {
-            // The file has no rack rows: the station keeps its own.
-            Some(s) => *s = Station { id: s.id, racks: std::mem::take(&mut s.racks), configuration: s.configuration, configuration_name: std::mem::take(&mut s.configuration_name), ..st },
+            // The file has no rack rows and no address scheme of the library, and may lack network data: the
+            // station keeps its own.
+            Some(s) => *s = Station { id: s.id, address_scheme: std::mem::take(&mut s.address_scheme), net: kept_net(&s.net, &st.net, p.masters.get(&st.name).copied()), racks: std::mem::take(&mut s.racks), configuration: s.configuration, configuration_name: std::mem::take(&mut s.configuration_name), ..st },
             None => {
                 let id = prj.new_id();
                 prj.plc.stations.push(Station { id, ..st });
@@ -530,8 +663,10 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     // A bus system of the project keeps its ID, a new one gets one; the stations take them by name.
     for net in p.networks.clone() {
         let id = prj.plc.bus_id(&net.name);
-        // The connections to bus ports of other devices are not in the file: they stay.
-        prj.plc.connections.retain(|c| id == 0 || c.bus != id || c.a.device_port != 0 || c.b.device_port != 0);
+        // The connections to bus ports of devices that are not in the file stay.
+        let hw = &mut prj.plc;
+        let missing: BTreeSet<u64> = hw.ports.iter().filter(|q| !p.ports.iter().any(|f| f.device == q.device)).map(|q| q.id).collect();
+        hw.connections.retain(|c| id == 0 || c.bus != id || missing.contains(&c.a.device_port) || missing.contains(&c.b.device_port));
         match prj.plc.networks.iter_mut().find(|n| n.name == net.name) {
             Some(n) => *n = BusSystem { id, ..net },
             None => {
@@ -540,11 +675,30 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
             }
         }
     }
+    // A bus port of the project keeps its ID; one the file does not have stays.
+    for port in ports {
+        let here = prj.plc.ports.iter().position(|q| q.device == port.device && q.name == port.name);
+        match here.map(|i| &mut prj.plc.ports[i]) {
+            Some(q) => {
+                // The device stays bound as it is here.
+                let device = q.device.clone();
+                *q = BusPort { id: q.id, device, ..port };
+            }
+            None => {
+                let id = prj.new_id();
+                prj.plc.ports.push(BusPort { id, ..port });
+            }
+        }
+    }
     prj.plc.resolve_own_names();
     let ids = prj.plc.station_ids();
     for (a, b, cable) in connections {
-        let by_id = |p: PortRef| PortRef::new(ids.get(&p.station_name).copied().unwrap_or(0), &p.port);
-        if plc_hw::connect(prj, by_id(a), by_id(b), &cable).is_ok() {
+        let by_id = |p: PortRef| match p.device_name.is_empty() {
+            true => PortRef::new(ids.get(&p.station_name).copied().unwrap_or(0), &p.port),
+            false => PortRef::of_device(prj.plc.port_of(&p.device_name, &p.port).map_or(0, |d| d.id)),
+        };
+        let (a, b) = (by_id(a), by_id(b));
+        if plc_hw::connect(prj, a, b, &cable).is_ok() {
             res.connections += 1;
         }
     }
@@ -669,6 +823,15 @@ pub fn propose(prj: &Project, text: &str) -> Result<Proposal, String> {
     for net in &after.plc.networks {
         let old = prj.plc.networks.iter().find(|n| n.name == net.name);
         out.rows.push(row(Kind::PlcNetwork, &net.name, "", old.map(unnumbered), unnumbered(net)));
+    }
+    let port_json = |hw: &plc_hw::Hardware, q: &BusPort| {
+        let mut v = json(&BusPort { id: 0, bus: 0, network_name: if q.bus == 0 { q.network_name.clone() } else { hw.bus_name(q.bus).to_string() }, ..q.clone() });
+        v["device"] = q.device.as_str().into();
+        v
+    };
+    for q in &after.plc.ports {
+        let old = prj.plc.port_of(&q.device, &q.name).map(|q| port_json(&prj.plc, q));
+        out.rows.push(row(Kind::PlcBusPort, &q.text(), "", old, port_json(&after.plc, q)));
     }
     for (tag, card) in after.plc_cards.iter() {
         let old = prj.plc_cards.get(tag.as_str()).map(|c| json(&prj.plc.card_named(c)));

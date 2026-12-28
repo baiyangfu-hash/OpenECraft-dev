@@ -87,6 +87,12 @@ pub enum Step {
     Join { strip: String, ids: Vec<u64>, levels: Option<u8>, falling: bool },
     /// The blocks of these terminals split into single terminals.
     Split { strip: String, ids: Vec<u64> },
+    /// These terminals made main terminals, or ordinary ones again.
+    SetMain { strip: String, ids: Vec<u64>, main: bool },
+    /// The part of the area that begins at terminal `id`; empty: none.
+    AreaPart { strip: String, id: u64, part: String },
+    /// The main terminals divide the strip into areas, or not.
+    MainTerminals { strip: String, on: bool },
     /// These terminals opened or closed.
     SetOpen { strip: String, ids: Vec<u64>, open: bool },
     /// The external and internal side of these terminals swapped.
@@ -130,7 +136,7 @@ pub enum Open {
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
 pub fn terminals_on(plugins: &Plugins) -> bool {
-    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "set_terminals_open", "swap_terminal_sides", "terminal_sides_by_location", "number_terminals", "add_strip_accessory", "move_strip_accessory", "remove_strip_accessory", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
+    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "set_main_terminals", "set_area_part", "set_terminals_open", "swap_terminal_sides", "terminal_sides_by_location", "number_terminals", "add_strip_accessory", "move_strip_accessory", "remove_strip_accessory", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks of the strip pane that run its commands are unavailable.
@@ -365,6 +371,18 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         Step::Split { strip, ids } => {
             terminals(plugins)?;
             run_named(session, plugins, "split_terminals", json!({ "strip": strip, "ids": ids })).map(|_| None)
+        }
+        Step::SetMain { strip, ids, main } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_main_terminals", json!({ "strip": strip, "ids": ids, "main": main })).map(|_| None)
+        }
+        Step::AreaPart { strip, id, part } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_area_part", json!({ "strip": strip, "id": id, "part": part })).map(|_| None)
+        }
+        Step::MainTerminals { strip, on } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_strip", json!({ "strip": strip, "main_terminals": on })).map(|_| None)
         }
         Step::SetOpen { strip, ids, open } => {
             terminals(plugins)?;

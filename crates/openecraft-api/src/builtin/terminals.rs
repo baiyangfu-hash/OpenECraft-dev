@@ -212,6 +212,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("pe_rail", Kind::Bool, tr_const!("The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board")),
             optional("same_number", Kind::Bool, tr_const!("Feed-through terminals: the wires on both sides of a terminal get the same wire number when the connections are numbered")),
             optional_values("external_side", tr_const!("Side of the terminals that is external in the terminal diagram and the terminal connections: top (as without a setting) or bottom"), &["top", "bottom"]),
+            optional("main_terminals", Kind::Bool, tr_const!("The main terminals divide the strip into areas with parts of their own (default); false: the strip is one device with its own parts")),
             optional("left_out_of", Kind::Str, tr_const!("Reports that do not show the strip, separated by commas (empty: all show it): terminal_diagram, terminal_connections, terminal_strip_overview, terminal_lineup")),
         ],
         run: set_strip,
@@ -272,6 +273,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Takes an accessory entered on a strip off it"),
         params: &[STRIP, ACCESSORY],
         run: |c, a| change_accessories(c, a, |prj, strip, _| strip_accessories::remove(prj, strip, accessory_index(a)).map(|_| ())),
+    },
+    CtxSpec {
+        name: "set_main_terminals",
+        help: tr_const!("Makes terminals of a strip main terminals, or ordinary ones again. A main terminal begins an area that reaches to the next main terminal: a device on the rail that can have a part of its own (set_area_part); an ordinary terminal gives up the part of its area. In a block only the first terminal can be one"),
+        params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of the terminals (see get_strip)")), optional("main", Kind::Bool, tr_const!("Main terminals (default); false: ordinary ones"))],
+        run: set_main_terminals,
+    },
+    CtxSpec {
+        name: "set_area_part",
+        help: tr_const!("Gives the area that begins at a terminal a terminal part, which counts once and whose function templates the terminals of the area fill in strip order, never one of the next area; the terminal becomes a main terminal. get_strip lists the areas with the templates still open and the terminals without one"),
+        params: &[STRIP, param("id", Kind::Int, tr_const!("Id of the main terminal (see get_strip)")).range(1, i64::MAX), param("part", Kind::Str, tr_const!("Part number of a terminal part; empty: the area has the parts of the strip"))],
+        run: set_area_part,
     },
     CtxSpec {
         name: "set_terminals_open",
@@ -479,11 +492,19 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
     // The entered accessories, numbered as the commands for them take them.
     let entered = prj.strips.get(strip).map(|d| d.accessories.as_slice()).unwrap_or_default();
     let accessories: Vec<Value> = entered.iter().enumerate().map(|(i, a)| json!({ "accessory": i + 1, "part": a.part, "terminal": key(a.terminal), "before": a.before })).collect();
+    let areas: Vec<Value> = strips::areas::areas(prj, strip)
+        .iter()
+        .map(|x| {
+            let keys = |list: &[strips::Terminal]| list.iter().map(|t| t.key.clone()).collect::<Vec<_>>();
+            json!({ "main": x.main, "part": x.part, "terminals": keys(&x.terminals), "templates": x.templates, "open": x.open(), "without_template": keys(x.beyond()) })
+        })
+        .collect();
     let problems = strips::level_problems(prj, strip);
+    let main_terminals = !prj.strips.get(strip).is_some_and(|d| d.no_main_terminals);
     let pe_rail = prj.strips.get(strip).is_some_and(|d| d.pe_rail);
     let same_number = prj.strips.get(strip).is_some_and(|d| d.same_number);
     let external_below = prj.strips.get(strip).is_some_and(|d| d.external_below);
-    Ok(json!({ "strip": strip, "terminals": terminals, "rail": rail, "blocks": blocks, "jumpers": jumpers, "jumper_links": links, "accessories": accessories, "level_problems": problems, "pe_rail": pe_rail, "same_number": same_number, "left_out_of": left_out, "external_side": if external_below { "bottom" } else { "top" } }))
+    Ok(json!({ "strip": strip, "terminals": terminals, "rail": rail, "blocks": blocks, "jumpers": jumpers, "jumper_links": links, "accessories": accessories, "main_terminals": main_terminals, "areas": areas, "level_problems": problems, "pe_rail": pe_rail, "same_number": same_number, "left_out_of": left_out, "external_side": if external_below { "bottom" } else { "top" } }))
 }
 
 fn set_terminal(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -591,6 +612,10 @@ fn set_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(side) = a.str("external_side") {
             data.external_below = side == "bottom";
         }
+        if let Some(main) = a.value("main_terminals").and_then(Value::as_bool) {
+            panel::refitting(prj, &strip, |prj| prj.strips.entry(strip.clone()).or_default().no_main_terminals = !main);
+        }
+        let data = prj.strips.entry(strip.clone()).or_default();
         if let Some(reports) = left_out {
             data.left_out = reports;
         }
@@ -667,6 +692,26 @@ fn change_accessories(ctx: &mut Ctx, a: &Args, change: impl FnOnce(&mut Project,
         existing(prj, &strip)?;
         let place = Place { terminal: a.str("terminal").map(str::trim), before: a.flag("before") };
         panel::refitting(prj, &strip, |prj| change(prj, &strip, place)).map_err(|e| crate::coded(crate::ErrorKind::NotFound, e))?;
+        get_strip(prj, a)
+    })
+}
+
+fn set_main_terminals(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        let main = a.value("main").and_then(Value::as_bool).unwrap_or(true);
+        panel::refitting(prj, &strip, |prj| strips::areas::set_main(prj, &strip, &a.ids("ids"), main))?;
+        get_strip(prj, a)
+    })
+}
+
+fn set_area_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        let id = a.int("id").unwrap_or_default() as u64;
+        panel::refitting(prj, &strip, |prj| strips::areas::set_part(prj, &strip, id, a.req("part")))?;
         get_strip(prj, a)
     })
 }

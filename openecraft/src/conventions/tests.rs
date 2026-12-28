@@ -574,7 +574,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("draw", &["geom", "model", "symbols", "text", "text_height"]),
     ("dxf_header", &[]),
     ("text", &["frame", "geom", "model", "symbols", "text_height"]),
-    ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure", "subpages"]),
+    ("numbering", &["allocation", "device_kinds", "frame", "geom", "index", "letter_codes", "model", "ops", "placements", "sections", "structure", "subpages"]),
     ("arrange", &["adoption", "geom", "model", "ops", "routing", "symlib"]),
     // the patterns of a query are those of the format language, its scope a node of the structure
     ("search", &["format_lang", "model", "properties", "schema", "structure", "symbols"]),
@@ -652,7 +652,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("references", &["frame", "functions", "index", "model", "netlist", "properties", "representation", "structure", "symbols"]),
     ("electrofluid", &["fluid", "index", "issue", "model", "references", "structure", "symbols"]),
     ("process", &["index", "model", "symbols"]),
-    ("plc", &["charset", "frame", "model", "netlist", "parts", "plc_hw", "symbols", "symlib", "text"]),
+    ("plc", &["charset", "frame", "issue", "model", "netlist", "parts", "plc_hw", "symbols", "symlib", "text"]),
     ("plc_hw", &["devdesc", "issue", "model", "ops", "parts", "plc", "properties"]),
     ("devdesc", &["model", "parts", "xml"]),
     ("lighting", &["installation", "issue", "loads", "model", "panel", "parallel", "parts", "table"]),

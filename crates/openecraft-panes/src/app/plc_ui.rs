@@ -86,6 +86,7 @@ pub enum Action {
     Connect,
     Disconnect(usize),
     CreateCables,
+    ConnectDrawn,
     /// The arguments of `move_plc_card` ([`move_args`]).
     MoveCard(Value),
     /// The station, the rack number, the first slot and the step of `number_rack`.
@@ -652,6 +653,9 @@ fn plc_bus(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions:
             if ui.add_enabled_ui(open > 0, |ui| icons::text_button(ui, Icon::Plus, tr("Create bus cables"))).inner.on_hover_text(tr("A cable of the bus type for every connection without cable")).clicked() {
                 actions.push(Action::CreateCables);
             }
+            if icons::text_button(ui, Icon::Plug, tr("Connect as drawn")).on_hover_text(tr("Enters the lines drawn between two bus ports in the schematic as bus connections")).clicked() {
+                actions.push(Action::ConnectDrawn);
+            }
         });
         let mut stations: Vec<String> = session.prj.plc.stations.iter().map(|s| s.name.clone()).collect();
         for p in &session.prj.plc.ports {
@@ -1066,6 +1070,13 @@ pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a
         Action::CreateCables => {
             if let Some(v) = plc_run(session, plugins, out, "create_bus_cables", json!({})) {
                 out.told.push(Ok(tr_fmt!("{} bus cables created", count(&v, "created"))));
+            }
+        }
+        Action::ConnectDrawn => {
+            if let Some(v) = plc_run(session, plugins, out, "connect_drawn_ports", json!({})) {
+                let list = |key: &str| v[key].as_array().cloned().unwrap_or_default();
+                out.told.push(Ok(tr_fmt!("{} drawn bus connections entered", list("connected").len())));
+                out.told.extend(list("not_connected").iter().filter_map(|m| m.as_str()).map(|m| Err(m.to_string())));
             }
         }
         Action::Disconnect(i) => {

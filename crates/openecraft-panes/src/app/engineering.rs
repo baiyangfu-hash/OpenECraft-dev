@@ -902,6 +902,39 @@ fn entered_accessories(ui: &mut egui::Ui, session: &Session, strip: &str, can: (
     });
 }
 
+/// The areas of `strip` with their parts and the menu that chooses one. `can`: whether the commands are there, else why not.
+fn strip_areas(ui: &mut egui::Ui, session: &Session, strip: &str, can: (bool, &str), sections: &[Arc<ReadOnly>], steps: &mut Vec<Step>) {
+    let prj = &session.prj;
+    for a in strips::areas::areas(prj, strip) {
+        let (Some(id), [first, ..], Some(last)) = (a.main, a.terminals.as_slice(), a.terminals.last()) else { continue };
+        ui.horizontal_wrapped(|ui| {
+            ui.label(if first.id == last.id { tr_fmt!("Area {}", first.key) } else { tr_fmt!("Area {} to {}", first.key, last.key) });
+            let shut = kept(sections, |l| l.opening(prj, first));
+            let shown = if a.part.is_empty() { tr("Part of the strip") } else { &a.part };
+            let menu = ui.add_enabled_ui(can.0 && shut.is_none(), |ui| {
+                ui.menu_button(shown, |ui| {
+                    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                        let mut choose = |ui: &mut egui::Ui, text: &str, part: &str| {
+                            if ui.button(text).clicked() {
+                                steps.push(Step::AreaPart { strip: strip.to_string(), id, part: part.to_string() });
+                                ui.close();
+                            }
+                        };
+                        choose(ui, tr("Part of the strip"), "");
+                        for p in openecraft_core::parts::group_choices(&prj.parts, None, "Terminals").into_iter().filter(|p| strips::is_terminal_part(p)) {
+                            choose(ui, &format!("{}  {}", p.number, p.description), &p.number);
+                        }
+                    });
+                });
+            });
+            menu.response.on_disabled_hover_text(shut.unwrap_or(can.1));
+            if a.open() > 0 {
+                ui.weak(tr_fmt!("{} open templates", a.open()));
+            }
+        });
+    }
+}
+
 /// The Terminal strips pane: what was typed or dragged becomes an open edit, the clicks are given back.
 /// `can_add`: a new terminal strip may be made now. `sections`: what working sections keep off the project, with the reason.
 #[allow(clippy::too_many_lines)]
@@ -995,8 +1028,16 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     });
                     levels.response.on_disabled_hover_text(marked.unwrap_or(&off));
                     let chosen: Vec<&strips::Terminal> = rows.iter().filter_map(|r| r.terminal.as_ref()).filter(|t| st.numbering.marked.contains(&t.id)).collect();
-                    let open = !chosen.iter().any(|t| strips::symbol_of(&session.prj, t).opened);
                     let kept_state = chosen.iter().find_map(|t| kept(sections, |l| l.opening(&session.prj, t)));
+                    if !data.no_main_terminals {
+                        let main = !chosen.iter().all(|t| strips::symbol_of(&session.prj, t).area_start);
+                        let button = ui.add_enabled(commands && kept_state.is_none(), egui::Button::new(if main { tr("Make main terminals") } else { tr("Make ordinary terminals") }));
+                        let hint = tr("A main terminal begins an area of the strip that reaches to the next one: a device on the rail that can have a part of its own");
+                        if button.on_hover_text(hint).on_disabled_hover_text(kept_state.unwrap_or(&off)).clicked() {
+                            out.steps.push(Step::SetMain { strip: strip.clone(), ids: st.numbering.ids(), main });
+                        }
+                    }
+                    let open = !chosen.iter().any(|t| strips::symbol_of(&session.prj, t).opened);
                     let button = ui.add_enabled(commands && kept_state.is_none(), egui::Button::new(if open { tr("Open terminals") } else { tr("Close terminals") }));
                     let hint = tr("The sides of an open terminal are separate nets in the drawing and the lists; protection, cable sizing, loads and short circuit are calculated with it closed");
                     if button.on_hover_text(hint).on_disabled_hover_text(kept_state.unwrap_or(&off)).clicked() {
@@ -1017,6 +1058,15 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     .changed()
                 {
                     out.steps.push(Step::Accessories { strip: strip.clone(), automatic: auto });
+                }
+                let mut main = !data.no_main_terminals;
+                if ui
+                    .add_enabled(settings, egui::Checkbox::new(&mut main, tr("Use main terminals")))
+                    .on_hover_text(tr("The main terminals divide the strip into areas with parts of their own; without it the strip is one device with its own parts"))
+                    .on_disabled_hover_text(why(&shut.data))
+                    .changed()
+                {
+                    out.steps.push(Step::MainTerminals { strip: strip.clone(), on: main });
                 }
                 let mut rail = data.pe_rail;
                 if ui
@@ -1089,6 +1139,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 if !data.manual_accessories && !accessories && !layout.is_empty() {
                     ui.weak(tr("The terminal parts name no end brackets or end plates (tech data End bracket, End plate)."));
                 }
+                strip_areas(ui, session, &strip, (commands, &off), sections, &mut out.steps);
                 entered_accessories(ui, session, &strip, (commands && shut.spares.is_none(), &why(&shut.spares)), &mut out.steps);
                 for j in &jumpers {
                     ui.horizontal_wrapped(|ui| {
@@ -1314,7 +1365,7 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
     }
     let card = st.card.clone();
     let points: Vec<plc::Point> =
-        plc::points(&session.prj, &session.analysis.netlist).into_iter().filter(|p| card.is_empty() || p.card == card).collect();
+        plc::points(&session.prj, session.analysis.drawn(&session.prj)).into_iter().filter(|p| card.is_empty() || p.card == card).collect();
     // Addresses used more than once, with the message of the check.
     let mut duplicates = std::collections::HashMap::new();
     for (addr, list) in plc::duplicate_addresses(&session.prj, &session.analysis.netlist) {

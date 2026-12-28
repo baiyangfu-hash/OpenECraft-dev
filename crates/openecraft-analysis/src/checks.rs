@@ -63,6 +63,7 @@ pub fn builtin() -> Vec<Check> {
         reading("plugs", tr_const!("Plugs"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::plugs::problems(prj).into_iter().map(|(message, target)| Issue::plain(Severity::Warning, message, target)).collect()).explained(tr_const!("A pin of a plug is placed more than once, the plug has more pins than its parts, or its counterpart is no plug, does not exist, is of the same side (both male or both female) or is not coupled back to it. Fix: give the pin another designation, choose a part with enough pins, correct the side in the definition, or couple the two plugs with each other.")),
         reading("connectors", tr_const!("Connector pin-outs and flat cables"), &[Area::Pages, Area::Rest, Area::Connections], |prj, rd| openecraft_core::pinout::problems(prj, rd.connections())).explained(tr_const!("A connector uses a pin its part does not have, or a flat cable does not fit its connector: another number of cores, or a core on another pin than its own. Fix: correct the pin designation, choose a fitting part, or connect the cores in the order of the pins.")),
         reading("terminal_strips_and_plc", tr_const!("Terminal strips and PLC addresses"), &[Area::Pages, Area::Rest, Area::Layout, Area::Netlist], |prj, rd| check_strips_and_plc(prj, rd.netlist())).explained(tr_const!("A jumper of a terminal strip joins no terminals, ends at one that is not on the strip or does not fit the terminal, or a PLC address or symbolic address is used more than once. Fix: set the jumper again in the strip window, and give each PLC point an address of its own.")),
+        reading("drawn_bus_ports", tr_const!("Drawn bus connections"), &[Area::Pages, Area::Rest, Area::Connections], |prj, rd| openecraft_core::plc::bus::problems(prj, rd.connections())).explained(tr_const!("A line of the schematic joins two bus ports, but the PLC hardware has no such bus connection or has it on another cable, the ports are of different bus systems, or more lines are drawn to a port than it takes. Fix: enter the drawn connections with Connect as drawn in the PLC hardware pane, or correct the line or the bus system of the port.")),
         reading("plc_hardware", tr_const!("PLC hardware"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::plc_hw::problems(prj)).explained(tr_const!("The hardware of the PLC does not add up: a card, station, rack, port or bus connection names something that does not exist, a slot or address is taken twice, or a card has more points than its module. Fix: correct the station, rack, slot, address or bus connection of the card or station named.")),
         reading("duct_fill", tr_const!("Duct fill levels"), &[Area::Layout, Area::DuctFill], |prj, rd| check_duct_fill(prj, rd.duct_fill())).explained(tr_const!("The wires laid through a cable duct take more of its cross-section than its limit allows. Fix: choose a larger duct, lead wires through another duct, or change the limit of the duct.")),
         reading("climate", tr_const!("Enclosure climate"), &[Area::Pages, Area::Rest], |prj, _| check_climate(prj)).explained(tr_const!("The power loss of the devices heats the enclosure above the highest temperature set for it. Fix: add the ventilation or cooling the message names, choose a larger enclosure, or correct the power loss of the parts and the ambient temperature.")).local(),
@@ -125,7 +126,7 @@ pub fn builtin() -> Vec<Check> {
             v
         }).explained(tr_const!("A structure identifier is not defined or contains a sign with a meaning of its own, a structure box or region is not valid, or a device inside one has another structure than it. Fix: define the identifier in the structure management or correct it, correct the box or region, or move the device or give it the structure of the box.")),
         reading("device_schemes", tr_const!("Aspects of device tags"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::device_schemes::problems(prj)).explained(tr_const!("The structure management says which structure aspects identify the devices of a kind, and a tag has another one, for example after an import. Such a device is not found by the tag its kind should have. Fix: rename the device without the aspect, or let the aspect identify the kind.")),
-        reading("open_tags", tr_const!("Tags still to be numbered"), &[Area::Pages, Area::Rest], |prj, _| check_open_tags(prj)).explained(tr_const!("A device or a cable has a tag with a question mark: it was pasted to be numbered later. Fix: run the device numbering or the cable numbering for the tags with a question mark, or give it a tag by hand.")),
+        reading("open_tags", tr_const!("Tags still to be numbered"), &[Area::Pages, Area::Rest], |prj, _| check_open_tags(prj)).explained(tr_const!("A device or a cable has a tag with a question mark, or a device has no tag: it was placed or pasted to be numbered later, and no report lists a device without a tag. Fix: run the device numbering or the cable numbering for them, or give it a tag by hand.")),
         Check::declared(
             "irregular_tags",
             tr_const!("Irregular tags of devices, cables and harnesses"),
@@ -797,7 +798,9 @@ fn check_function_parts(prj: &Project) -> Vec<Issue> {
 /// Accessories (auxiliary and signal contacts, …) only work attached to a part they
 /// fit: one on a device without such a part is a mistake.
 fn check_open_tags(prj: &Project) -> Vec<Issue> {
-    openecraft_core::numbering::open_tags(prj).into_iter().map(|(tag, at)| openecraft_core::issue!(Severity::Warning, at, "{} is still to be numbered", tag)).collect()
+    let name = |id: u64| openecraft_core::properties::find_symbol(prj, id).and_then(|(_, s)| prj.symbol(&s.sym)).map(|d| tr(d.name)).unwrap_or_default();
+    let untagged = openecraft_core::numbering::untagged(prj).into_iter().map(|at| openecraft_core::issue!(Severity::Warning, Some(at), "{} has no device tag", name(at.1)));
+    openecraft_core::numbering::open_tags(prj).into_iter().map(|(tag, at)| openecraft_core::issue!(Severity::Warning, at, "{} is still to be numbered", tag)).chain(untagged).collect()
 }
 
 fn check_bill_numbers(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[openecraft_core::netlist::Connection]) -> Vec<Issue> {
@@ -1641,7 +1644,7 @@ fn clamp_at(prj: &Project, end: PinRef) -> Option<(String, openecraft_parts::Con
         Func::Potential | Func::Interruption => return None,
         Func::Terminal => {
             let side = terminal_side(&def, end.pin).to_string();
-            let part = openecraft_core::strips::terminal_part(prj, &s.tag, openecraft_core::strips::is_pe_symbol(&s.sym))?;
+            let part = openecraft_core::strips::part_of(prj, s, openecraft_core::strips::is_pe_symbol(&s.sym))?;
             let at = format!("{}:{} ({})", s.tag, prj.terminal_key(s), clamp_name(&def, end.pin));
             (vec![part], side, at)
         }
