@@ -56,6 +56,11 @@ bei einer Zwillingshülse steht der Artikel bei der ersten ihrer beiden Leitunge
 Verbindungen, die der Schaltschrankaufbau nicht verlegen konnte, haben keine Länge und
 fehlen: zuerst die offenen Leitungen prüfen.
 
+**Texte auf den Leitungen:** Ein Automat, der auf die Leitungen druckt, bekommt je einen Text für Anfang, Ende und Mitte
+jeder Leitung (`text_from`, `text_to`, `text_middle` der Listen für Komax, Schleuniger und Rittal). `{wire}`, `{from}`,
+`{to}`, `{harness}`, `{color}` und `{section}` stehen für die Werte der Leitung: `{wire} {to}` druckt ihre Nummer und ihr
+Ziel. Die Liste hat dann die Spalten `TextFrom`, `TextTo` und `TextMiddle`; ein Exportprofil behält die Texte je Automat.
+
 **Nur Neues:** Das Projekt kann festhalten, welche Leitungen der Automat bekam. *Neue
 Leitungen speichern…* unter *Layoutbereich › Bearbeitung* speichert die Leitungen, die seit
 der letzten Liste neu oder geändert sind, und hält sie fest (Parameter `scope=new` der vier
