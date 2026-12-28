@@ -408,6 +408,7 @@ Machine	Macchina
 Macro	Macro
 Macro name	Nome macro
 Macro of the library (default: its only macro)	Macro della libreria (predefinito: la sua unica macro)
+Macros	Macro
 Main	Princ.
 Main earthing busbar (device) it is connected to; empty: none	Collettore principale di terra (apparecchio) a cui è collegato; vuoto: nessuno
 Main earthing terminal	Collettore principale di terra
@@ -903,6 +904,7 @@ The part number must not be empty	Il codice articolo non può essere vuoto
 The plugin Project management is switched off	Il plugin Gestione progetti è disattivato
 The plugin Sheets is switched off	Il plugin Fogli è disattivato
 The plugin of the lighting calculation is switched off	Il plugin del calcolo dell'illuminazione è disattivato
+The price refers to this many units	Il prezzo si riferisce a questo numero di unità
 The project changed: the simulation starts at rest again	Il progetto è cambiato: la simulazione riparte a riposo
 The project has no circuits fed from the mains	Il progetto non ha circuiti alimentati dalla rete
 The project has no collected file {}	Il progetto non ha alcun file raccolto {}

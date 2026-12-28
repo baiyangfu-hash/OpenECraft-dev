@@ -401,6 +401,7 @@ Machine	기계
 Macro	매크로
 Macro name	매크로 이름
 Macro of the library (default: its only macro)	라이브러리의 매크로(기본값: 유일한 매크로)
+Macros	매크로
 Main	주
 Main earthing busbar (device) it is connected to; empty: none	연결된 주 접지 부스바 (장치); 비어 있음: 없음
 Main earthing terminal	주 접지 단자
@@ -892,6 +893,7 @@ The part number must not be empty	부품 번호는 비워 둘 수 없습니다
 The plugin Project management is switched off	플러그인 프로젝트 관리가 꺼져 있습니다
 The plugin Sheets is switched off	플러그인 시트가 꺼져 있습니다
 The plugin of the lighting calculation is switched off	조명 계산 플러그인이 꺼져 있습니다
+The price refers to this many units	가격 기준 단위 수량
 The project changed: the simulation starts at rest again	프로젝트가 변경되었습니다: 시뮬레이션이 초기 상태에서 다시 시작됩니다
 The project has no circuits fed from the mains	프로젝트에 전원에서 공급되는 회로가 없습니다
 The project has no collected file {}	프로젝트에 수집된 파일 {}이(가) 없습니다
