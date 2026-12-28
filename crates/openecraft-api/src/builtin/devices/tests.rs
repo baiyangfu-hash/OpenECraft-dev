@@ -1294,7 +1294,7 @@ fn a_part_of_a_tag_is_set_for_several_objects_in_one_step() {
     let id = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == "-K1").unwrap().id;
     let cable = prj.cables[0].tag.clone();
     let objects = format!("function:{id}, device:-K1, cable:{cable}");
-    let pages: Vec<u64> = prj.pages.iter().map(|p| p.id).collect();
+    let pages: Vec<u64> = prj.pages.iter().filter(|p| p.symbols.iter().any(|s| s.tag == "-K1")).map(|p| p.id).collect();
     let done = step(&p, &prj, "set_tag_part", json!({ "objects": objects, "part": "subcounter", "value": "3" }), true, &pages);
     assert!(done.devices.contains_key("-K1.3") && !done.devices.contains_key("-K1") && done.cable(&format!("{cable}.3")).is_some());
     let read = p.command("list_property_table").unwrap().clone();
