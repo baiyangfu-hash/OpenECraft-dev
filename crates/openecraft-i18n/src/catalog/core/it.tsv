@@ -404,6 +404,7 @@ Contactor coil KM (GOST)	Bobina contattore KM (GOST)
 Contactor main contacts KM (GB)	Contatti principali contattore KM (GB)
 Contactor main contacts KM (GOST)	Contatti principali contattore KM (GOST)
 Contactor main contacts MC (JIS)	Contatti principali contattore MC (JIS)
+Contacts	Contatti
 Contacts of relays, contactors and timers	Contatti di relè, contattori e temporizzatori
 Contents	Contenuto
 Continued on the next page	Continua alla pagina successiva
@@ -744,6 +745,7 @@ File name written into the file header	Nome del file scritto nell'intestazione d
 Fill level (%)	Livello di riempimento (%)
 Filled area	Area riempita
 Filter fan with outlet filter	Ventilatore con filtro e filtro di uscita
+Filter pins…	Filtra pin…
 Filter rating	Grado di filtrazione
 Fire barriers and protection against thermal effects	Barriere tagliafuoco e protezione contro gli effetti termici
 Firmware version	Versione firmware
@@ -942,6 +944,7 @@ Hour meter	Contaore
 House connection box	Cassetta di allacciamento
 Housing colour	Colore della custodia
 Housing material	Materiale della custodia
+Housing part	Articolo della custodia
 Hydraulic motor	Motore idraulico
 Hydraulic oil	Olio idraulico
 Hydraulic power unit	Centralina idraulica
@@ -1638,8 +1641,10 @@ Pilot lamp PL (JIS)	Lampada spia PL (JIS)
 Pilot light (NFPA)	Spia luminosa (NFPA)
 Pilot line	Linea di pilotaggio
 Pin connection diagram	Schema di collegamento pin
+Pin side	Lato maschio
 Pin side (male)	Lato pin (maschio)
 Pin terminal	Capocorda a puntale
+Pin {} of plug {} has only the other side	Il pin {} del connettore {} ha solo l'altro lato
 Pins	Pin
 Pipe	Tubazione
 Piston diameter	Diametro del pistone
@@ -1665,6 +1670,7 @@ Plug overview	Panoramica connettori
 Plug pin and socket	Pin connettore maschio e femmina
 Plug pin {}	Pin del connettore {}
 Plug pins	Pin dei connettori
+Plug sides	Lati dei connettori
 Plug tag, e.g. -X10 (default: all plugs)	Sigla del connettore, ad es. -X10 (predefinito: tutti i connettori)
 Plug, socket outlet	Spina, presa
 Plug-in jumper	Ponticello a innesto
@@ -2033,6 +2039,7 @@ Semiconductor contactor 3-pole	Contattore statico tripolare
 Sending stopped and the master library was changed: {} cannot be written ({})	L'invio si è interrotto e la libreria master è stata modificata: impossibile scrivere {} ({})
 Sensing distance	Distanza di commutazione
 Sensing principle	Principio di rilevamento
+Sensor	Sensore
 Sensor and measurement	Sensori e misura
 Sensor, measuring transducer	Sensore, trasduttore di misura
 Sensors	Sensori
@@ -2112,6 +2119,7 @@ Socket outlet	Presa
 Socket outlet three-phase	Presa trifase
 Socket outlet, 1 to 4 outlets	Presa, da 1 a 4 posti
 Socket outlets and power	Prese e forza motrice
+Socket side	Lato femmina
 Socket side (female)	Lato prese (femmina)
 Soft starter	Avviatore statico
 Solar charge controller	Regolatore di carica solare
