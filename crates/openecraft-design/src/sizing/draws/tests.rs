@@ -73,3 +73,21 @@ fn the_work_grows_with_the_project_not_with_its_square() {
         assert!(few > 0 && many <= 9 * few, "{direct}: {few} steps for 10 circuits, {many} for 80");
     }
 }
+
+#[test]
+fn the_fed_side_is_looked_for_on_the_page_not_on_the_net_of_all_pages() {
+    let steps = |n: usize| {
+        let prj = circuits(n, true);
+        let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+        let conns = crate::netlist::connections(&prj, &nl, &open);
+        let (joined, turned) = (Joined::new(&prj, &conns), fed_at_even(&prj, &nl));
+        let search = Search::new(&prj, &conns, &joined, &turned, &nl, &open);
+        STEPS.with(|s| s.set(0));
+        let on: Vec<&Connection> = conns.iter().filter(|c| !c.cable.is_empty()).collect();
+        on.iter().for_each(|c| _ = search.drawn_side(c));
+        (on.len(), STEPS.with(Cell::get))
+    };
+    let ((a, few), (b, many)) = (steps(10), steps(80));
+    // As much for each cable, however many pages have the potential.
+    assert!(a > 0 && few > 0 && many * a <= few * b, "{few} steps for {a} cables, {many} for {b}");
+}
