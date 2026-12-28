@@ -581,6 +581,9 @@ nombre del parámetro (`path`, `output`, `folder`, `target`, `base`, `template`,
 declare por tanto `"file": true` para un archivo con otro nombre y `"file": false` para
 un texto que solo se llama así. Un anfitrión anterior ignora `file`.
 
+Un número fuera del rango de un número de coma flotante de 32 bits (unos ±3.4e38) se rechaza, a cualquier
+profundidad de un parámetro: la mayoría de los campos de un proyecto no podrían contenerlo.
+
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
 representa, el `kind` de la función como en las piezas (`Coil`, `Signal`, `No`, …), el
 `drive` (`none`, `hand`, `sensor`, `overload`, `protection` o `coil`: sus cargas son la
@@ -1694,7 +1697,7 @@ El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`
 proyecto (artículos, símbolos, cajetines, marcos, macros, esquemas de informes y los demás
 tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con
 `standard` (`general`, o la norma del proyecto que lo contiene), `kind`,
-`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; otro
+`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`; otro
 nombre es un error que los enumera.
 
 `pin_library_revision` (`kind`, `key`; `unpin` lo quita) fija un elemento de biblioteca en la

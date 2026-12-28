@@ -402,6 +402,7 @@ Machine	機械
 Macro	マクロ
 Macro name	マクロ名
 Macro of the library (default: its only macro)	ライブラリのマクロ (既定: ライブラリ内の 1 つだけのマクロ)
+Macros	マクロ
 Main	メイン
 Main earthing busbar (device) it is connected to; empty: none	接続先の主接地ブスバー (デバイス)。空欄: なし
 Main earthing terminal	主接地端子
@@ -1054,4 +1055,5 @@ yes	はい
 {}, together with the wire to {}	{}、{} への電線と共用
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} は床置きではありません。床置き部品を選択してください
+{}: {} is too large	{}: {} は大きすぎます
 ➕ Add accessory	➕ 付属品を追加

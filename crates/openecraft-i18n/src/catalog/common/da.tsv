@@ -408,6 +408,7 @@ Machine	Maskine
 Macro	Makro
 Macro name	Makronavn
 Macro of the library (default: its only macro)	Bibliotekets makro (standard: dets eneste makro)
+Macros	Makroer
 Main	Hoved
 Main earthing busbar (device) it is connected to; empty: none	Hovedjordskinne (apparat), som den er tilsluttet; tom: ingen
 Main earthing terminal	Hovedjordskinne
@@ -1071,4 +1072,5 @@ yes	ja
 {}, together with the wire to {}	{}, sammen med lederen til {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står ikke på gulvet, vælg en gulvstående artikel
+{}: {} is too large	{}: {} er for stort
 ➕ Add accessory	➕ Tilføj tilbehør

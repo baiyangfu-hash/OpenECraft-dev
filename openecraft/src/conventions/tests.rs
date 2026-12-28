@@ -559,7 +559,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("representation", &["model", "settings", "symbols"]),
     ("symbol_inputs", &["geom", "issue", "model", "netlist", "ops", "symbols", "symlib"]),
     ("placement_ops", &["device_boxes", "geom", "model", "ops", "panel", "placements", "properties", "representation", "routing", "symbols", "symlib"]),
-    ("engine", &["geom", "model", "objectid", "options"]),
+    ("engine", &["finite", "geom", "model", "objectid", "options"]),
     ("page_tree", &["model", "sections", "structure"]),
     ("allocation", &["frame", "geom", "model"]),
     ("frame", &["geom", "model"]),
@@ -702,9 +702,9 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("page_select", &["model", "structure"]),
     ("working_sections", &["analysis", "block_format", "ext", "format_lang", "forms", "model", "netlist", "properties", "table"]),
     ("settings_scheme", &["graphics", "model", "settings"]),
-    ("macro_boxes", &["geom", "line", "macro_class", "macros", "model", "ops", "placements", "properties", "routing", "symlib"]),
+    ("macro_boxes", &["engine", "geom", "line", "macro_class", "macros", "model", "ops", "placements", "properties", "routing", "symlib"]),
     ("device_boxes", &["geom", "model", "ops", "structure", "symbols"]),
-    ("preplanning", &["index", "issue", "macros", "model", "structure"]),
+    ("preplanning", &["index", "issue", "macro_class", "macros", "model", "structure"]),
     ("dxf", &["analysis", "dxf_geometry", "dxf_header", "frame", "geom", "graphics", "model", "ref_drawing", "render", "symbols", "text", "text_height"]),
     ("dxf_import", &["dxf", "dxf_geometry", "frame", "geom", "interchange", "model", "ops", "settings", "structure", "symbols", "text"]),
     ("ref_drawing", &["document", "dxf_geometry", "frame", "geom", "model", "symbols", "zip"]),
@@ -2176,15 +2176,16 @@ fn the_guard_of_switched_off_content_finds_every_way_to_it() {
 /// calls there are and how it asks the gate or why it need not.
 #[test]
 fn every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs() {
-    const WAYS: [(&str, usize, &str); 9] = [
+    const WAYS: [(&str, usize, &str); 10] = [
         ("cli/src/session.rs", 5, "edit_typed asks `settle_step`; the others take what the files or the journal of the project say, its working copy or its ID"),
         ("cli/src/session/hosting.rs", 2, "a step of another program of this computer, which asked the gate before it sent it; what the journal and the files hold"),
         ("crates/openecraft-api/src/host.rs", 2, "a command and a batch ask `settle_step`"),
         ("crates/openecraft-model/src/engine.rs", 1, "the engine itself"),
-        ("crates/openecraft-model/src/history.rs", 3, "the undo history itself"),
+        ("crates/openecraft-model/src/history.rs", 4, "the undo history itself"),
         ("crates/openecraft-remote/src/remote.rs", 3, "states of the project server, whose steps asked the gate where they were made"),
         ("crates/openecraft-session/src/session.rs", 8, "commit_checked asks `settle_step`; the pages of report blocks follow a step; the others take what the files or a server say, the working copy or the ID"),
-        ("crates/openecraft-session/src/session/local.rs", 3, "states of the program that has the project open, whose steps asked the gate where they were made"),
+        ("crates/openecraft-session/src/session/local.rs", 3, "states of the program that has the project open, whose steps asked the gate where they were made; the files another program changed"),
+        ("openecraft/src/app/files.rs", 1, "the files of the project another program changed"),
         ("openecraft/src/app/remote_ui.rs", 1, "the next object ID of the project server"),
     ];
     let mut found: std::collections::BTreeMap<String, usize> = Default::default();
@@ -2200,13 +2201,13 @@ fn every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs() {
 
 /// Whether a line of code puts a step or a state into a project and its undo history.
 fn changes_a_project(code: &str) -> bool {
-    const CALLS: [&str; 8] = [".track_ops(", ".try_track_ops(", "history.rebase(", "h.rebase(", "self.rebase(", ".rebase_over(", "ession.sync(", ".sync_others("];
+    const CALLS: [&str; 10] = [".track_ops(", ".try_track_ops(", ".track_told(", "history.rebase(", "h.rebase(", "self.rebase(", ".rebase_over(", "ession.sync(", ".sync_others(", "ession.take_in_kept("];
     CALLS.iter().any(|c| code.contains(c)) || code.contains("self.sync(all)") || code.contains("self.sync(|_|")
 }
 
 #[test]
 fn the_guard_of_the_sign_offs_finds_the_calls() {
-    for code in ["h.track_ops(&next, ops, command)", "self.history.try_track_ops(&self.prj, ops, command)", "session.sync(|p| p.clone());", "history.rebase_over(prj, &after, &after, None);"] {
+    for code in ["h.track_ops(&next, ops, command)", "self.history.try_track_ops(&self.prj, ops, command)", "h.track_told(&next, ops, command)", "session.sync(|p| p.clone());", "history.rebase_over(prj, &after, &after, None);"] {
         assert!(changes_a_project(code), "{code}");
     }
     for code in ["label.rebase(&w, target.a, target.b);", "nets.sync(&prj);", "pub fn track_ops(&mut self)"] {

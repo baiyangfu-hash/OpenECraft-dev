@@ -408,6 +408,7 @@ Machine	Máquina
 Macro	Macro
 Macro name	Nome da macro
 Macro of the library (default: its only macro)	Macro da biblioteca (padrão: sua única macro)
+Macros	Macros
 Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Barramento de equipotencialização principal (dispositivo) ao qual está ligado; vazio: nenhum
 Main earthing terminal	Barramento de aterramento principal
@@ -1072,4 +1073,5 @@ yes	sim
 {}, together with the wire to {}	{}, junto com o fio para {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} não fica no piso, escolha uma peça apoiada no piso
+{}: {} is too large	{}: {} é grande demais
 ➕ Add accessory	➕ Adicionar acessório

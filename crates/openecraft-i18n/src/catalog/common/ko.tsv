@@ -401,6 +401,7 @@ Machine	기계
 Macro	매크로
 Macro name	매크로 이름
 Macro of the library (default: its only macro)	라이브러리의 매크로(기본값: 유일한 매크로)
+Macros	매크로
 Main	주
 Main earthing busbar (device) it is connected to; empty: none	연결된 주 접지 부스바 (장치); 비어 있음: 없음
 Main earthing terminal	주 접지 단자
@@ -1054,4 +1055,5 @@ yes	예
 {}, together with the wire to {}	{}, {}(으)로 가는 전선과 함께
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {}은(는) 바닥 설치형이 아닙니다. 바닥 설치형 부품을 선택하십시오
+{}: {} is too large	{}: {}이(가) 너무 큽니다
 ➕ Add accessory	➕ 부속품 추가
