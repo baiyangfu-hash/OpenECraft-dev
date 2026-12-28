@@ -13,6 +13,7 @@ pub use queries::NetQueries;
 pub mod shorts;
 pub mod landing;
 pub use landing::landings;
+pub mod order;
 mod page_edit;
 mod supply;
 pub(crate) use supply::{name_given, on_definition_point, on_potential_symbol};
@@ -23,6 +24,7 @@ use crate::geom::P;
 use crate::device_boxes;
 use crate::model::{ConnDef, MovedLine, Page, Project, SymbolInst};
 pub use crate::model::connection::ConnectionKey;
+pub use crate::potentials::WireEnds;
 use crate::model::connection::KeptPages;
 use crate::symbols::{Func, SymbolDef};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -794,6 +796,8 @@ pub struct Connection {
     /// What joins its ends instead of a wire: the code of the jumper between two terminals
     /// ([`crate::model::JumperKind::code`], [`crate::model::JumperKind::RAIL`]); empty: a wire.
     pub joint: &'static str,
+    /// How its ends are terminated where nothing is chosen at them ([`crate::production::Ends`]).
+    pub ends: WireEnds,
     /// Native wire segments on this physical route (page index, wire ID).
     /// Shared by the connections of a net without traced routes.
     pub wires: Arc<[(usize,u64)]>,
@@ -1040,6 +1044,7 @@ struct Reader<'a> {
     items: crate::panel::DeviceItems<'a>,
     points: crate::model::connection::Index<'a>,
     joints: crate::strips::Joints,
+    orders: bool,
 }
 
 impl<'a> Reader<'a> {
@@ -1057,6 +1062,7 @@ impl<'a> Reader<'a> {
             items: crate::panel::DeviceItems::new(&prj.layout),
             points: crate::model::connection::Index::all(prj),
             joints: crate::strips::Joints::new(prj),
+            orders: prj.pages.iter().any(|p| p.conn_defs.iter().any(|c| !c.order.is_empty())),
         }
     }
 
@@ -1065,7 +1071,7 @@ impl<'a> Reader<'a> {
         let (prj, nl, open) = (self.prj, self.nl, self.open);
         let rows = if self.read { &self.paths.rows } else { &self.unread };
         let place = |p: PinRef| place_of(prj, &self.pos, &self.items, &prj.pages[p.page].symbols[p.sym]);
-        let cx = Ctx { prj, nl, open, assigned: &self.assigned, tees: &self.tees, paths: &self.paths, points: &self.points, joints: &self.joints, place: &place, rows };
+        let cx = Ctx { prj, nl, open, assigned: &self.assigned, tees: &self.tees, paths: &self.paths, points: &self.points, joints: &self.joints, orders: self.orders, place: &place, rows };
         let (mut out, mut passed) = (Vec::new(), HashMap::new());
         for (_, net) in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)) {
             net_connections(&cx, net, &mut passed, &mut out);
@@ -1119,6 +1125,8 @@ struct Ctx<'a> {
     points: &'a crate::model::connection::Index<'a>,
     /// The jumpers, busbars and mounting rails that join terminals.
     joints: &'a crate::strips::Joints,
+    /// Some definition point has a wiring order ([`order`]).
+    orders: bool,
     place: &'a dyn Fn(PinRef) -> Place,
     /// The core rows the pairs read ([`connections_with`]); none for the wires' reading.
     rows: &'a Rows,
@@ -1130,7 +1138,11 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
     let on = cx.tees.on_net(prj, net);
     let traced = cx.paths.trace(prj, open, net, &on);
     let sourced = if traced.is_none() && on.is_empty() { sourced_pairs(prj, net) } else { None };
-    let pairs: Vec<[PinRef; 2]> = if let Some(traced) = &traced {
+    // Drawn targets win ([`order::drawn`]).
+    let by_hand = if cx.orders && traced.is_none() && on.is_empty() && sourced.is_none() { order::point_of(prj, points, net) } else { None };
+    let pairs: Vec<[PinRef; 2]> = if let Some(point) = by_hand {
+        order::pairs(&order::ordered(prj, point, chained_pins(prj, net)), point.star)
+    } else if let Some(traced) = &traced {
         traced.pairs.clone()
     } else if let Some((pairs, _)) = &sourced {
         pairs.clone()
@@ -1145,7 +1157,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
     let values: HashMap<u64, crate::potentials::WireProps> = crate::potentials::net_values(prj, nl, net, passed).into_iter().collect();
     // Traced routes, directed T-junctions and the cables of a page with a cable per
     // connection state the source of their pairs.
-    let stated = traced.is_some() || sourced.is_some() || !on.is_empty();
+    let stated = by_hand.is_some() || traced.is_some() || sourced.is_some() || !on.is_empty();
     let first = pairs[0][0];
     let potential = nl
         .pin_net
@@ -1255,6 +1267,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
         } else {
             data = data.or_defaults(prj, &named);
         }
+        let wire_ends = if joint.is_empty() { WireEnds::of(prj, wires.iter().map(|w| w.class.as_str()), &named) } else { WireEnds::default() };
         let [a, b] = ends::orient(prj, *pair, stated);
         out.push(Connection {
             key: connection_key(prj, a, b),
@@ -1272,6 +1285,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             core,
             harness,
             joint,
+            ends: wire_ends,
             wires: route.or_else(|| ways.as_ref().map(|w| &w[i])).map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
             route_traced: traced.is_some(),
             planned: false,
@@ -1295,6 +1309,7 @@ fn planned(prj: &Project, nl: &Netlist, joints: &crate::strips::Joints, assigned
         let net = nl.pin_net.get(&(from.0, from.1)).map(|&n| nl.nets[n].name.clone()).unwrap_or_default();
         out.push(Connection {
             key,
+            ends: WireEnds::of(prj, [cd.class.as_str()], &net),
             potential: net.clone(),
             net,
             a,

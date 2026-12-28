@@ -21,7 +21,7 @@ use std::borrow::Cow;
 /// version that knows no variants in a file refuses 2 in a project folder instead of losing them.
 pub const FILE_FORMAT: u32 = 2;
 /// The fields a variant never takes from its base: absent in its entry they are at their default.
-pub const OWN: &[&str] = &["revision", "modified", "portal_id", "variant_rule"];
+pub const OWN: &[&str] = &["revision", "modified", "portal_id", "variant_rule", "erp_number", "pdm_number"];
 /// The fields that are files beside the part file of a parts folder; an entry names one only to say
 /// that the variant has none (`null`).
 pub const BESIDE: &[&str] = &["picture", "model_3d"];
@@ -296,6 +296,8 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         group,
         subgroup,
         identifier,
+        erp_number,
+        pdm_number,
         price,
         currency,
         price_unit,
@@ -321,6 +323,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         source_data,
         eplan_macro,
         eplan_variants,
+        native_macro,
         picture,
         accessories,
         required_accessories,
@@ -360,6 +363,8 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         group: pick(group, &base.group, &d.group),
         subgroup: pick(subgroup, &base.subgroup, &d.subgroup),
         identifier: pick(identifier, &base.identifier, &d.identifier),
+        erp_number: erp_number.clone(),
+        pdm_number: pdm_number.clone(),
         price: pick(price, &base.price, &d.price),
         currency: pick(currency, &base.currency, &d.currency),
         price_unit: pick(price_unit, &base.price_unit, &d.price_unit),
@@ -385,6 +390,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         source_data: pick(source_data, &base.source_data, &d.source_data),
         eplan_macro: pick(eplan_macro, &base.eplan_macro, &d.eplan_macro),
         eplan_variants: pick(eplan_variants, &base.eplan_variants, &d.eplan_variants),
+        native_macro: pick(native_macro, &base.native_macro, &d.native_macro),
         picture: pick(picture, &base.picture, &d.picture),
         accessories: pick(accessories, &base.accessories, &d.accessories),
         required_accessories: pick(required_accessories, &base.required_accessories, &d.required_accessories),

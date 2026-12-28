@@ -463,6 +463,8 @@ fn definition_fields(ui: &mut egui::Ui, (i, name): (usize, &String), d: &mut Pot
     ui.add(egui::TextEdit::singleline(&mut d.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
     title(ui, tr("Part"));
     ui.add(egui::TextEdit::singleline(&mut d.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
+    title(ui, tr("Wire ends"));
+    ui.horizontal(|ui| end_default_field(ui, ("potential", i), &mut d.ends));
     title(ui, tr("Layer"));
     line_layer_menu(ui, ("potlayer", i), &mut d.layer, known.prj);
     title(ui, tr("Description"));
@@ -529,7 +531,28 @@ fn default_fields(ui: &mut egui::Ui, prj: &openecraft_core::model::Project, pale
         ui.add(egui::TextEdit::singleline(&mut defaults.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
         ui.label(tr("Part"));
         ui.add(egui::TextEdit::singleline(&mut defaults.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
+        ui.label(tr("Wire ends"));
+        end_default_field(ui, "project", &mut defaults.ends);
     });
+}
+
+/// The termination and the stripping length a level of the defaults gives to the wire ends nothing is chosen at.
+pub fn end_default_field(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, ends: &mut potentials::EndDefault) {
+    use openecraft_core::production::{Termination, LONGEST_STRIP, SHORTEST_STRIP};
+    egui::ComboBox::from_id_salt(("end_default", id)).selected_text(ends.kind.map_or(tr("(none)"), |k| k.title())).width(110.0).show_ui(ui, |ui| {
+        ui.selectable_value(&mut ends.kind, None, tr("(none)"));
+        for k in Termination::ALL.into_iter().filter(|k| *k != Termination::TwinFerrule) {
+            ui.selectable_value(&mut ends.kind, Some(k), k.title());
+        }
+    })
+    .response
+    .on_hover_text(tr("How the wires are terminated where nothing is chosen at their end: first the connection class, then the potential, then the project, at last as the layout sets ferrules"));
+    let r = ui.add(egui::DragValue::new(&mut ends.strip).speed(0.2).range(0.0..=LONGEST_STRIP).clamp_existing_to_range(false).max_decimals(0).suffix(" mm"));
+    if r.changed() {
+        // Between none and the shortest there is no length.
+        ends.strip = if ends.strip.round() < 1.0 { 0.0 } else { ends.strip.round().max(SHORTEST_STRIP) };
+    }
+    r.on_hover_text(tr("Stripping length of the wire ends in mm where nothing is chosen at them (0: that of the termination)"));
 }
 
 /// The cross-sections to choose from as one line of text, taken when the field is left.
