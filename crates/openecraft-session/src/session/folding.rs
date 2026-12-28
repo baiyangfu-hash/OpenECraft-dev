@@ -198,7 +198,8 @@ impl Fold {
         let saved = store.commit_folded(&changes, seq, &retry, Some(&mut self.writer))?;
         if saved.foreign > 0 || self.held.is_some() {
             let held = self.held.as_ref().unwrap_or(&self.base);
-            self.held = Some(Arc::new(replay::as_written(held, &self.committed, &changes, store.kept())));
+            let present = |path: &str| store.read_file(path).is_ok_and(|file| file.is_some());
+            self.held = Some(Arc::new(replay::as_written(held, &self.base, &self.committed, &changes, store.kept(), &present)));
         }
         Ok((store, saved))
     }

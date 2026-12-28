@@ -1569,11 +1569,12 @@ it runs at once on the calling thread; the command line and the servers do not u
   | Changed by others | Deleted | Stays as in the files, a conflict |
   | Another object under the ID | New | As in the files, a conflict |
   | The page is gone | Object moved to it | Stays on the page the files have it on, a conflict |
-  | On the page it came from, a file the fold kept | Moved to a page the fold wrote | On the new page; on the old one, a conflict, where others changed it |
+  | On no page: the fold wrote the page it came from and kept the new one, which is gone | Object moved to it | Lost, a conflict: no page is left to put it on |
+  | On the page it came from, a file the fold kept, and on the new one | Moved to a page the fold wrote, perhaps deleted or moved on since | As here; on the old page, a conflict, where others changed it there |
 
-  The data of a field in several files (`data/cables/…`, the parts) counts as one: where a fold kept one of them, all of
-  them count as before that fold. A value of ours others put back in another file of the field is then made again, and a
-  change of a value that such a fold wrote is a conflict.
+  A field in several files (`data/devices/…`, `data/cables/…`, the parts) counts file by file: where a fold kept some of them, the
+  field is put together from the files last written, those kept as they were before that fold. The pages are not split for it:
+  a drawing on disk would be read from a file others may have changed.
 
 - **Save of a guest** (`Session::save_beside` of a session that follows a host) writes no file: it asks the host to fold,
   after the steps sent to it before (`Guest::fold`, the request `Fold` of the protocol, so an older host answers it too),

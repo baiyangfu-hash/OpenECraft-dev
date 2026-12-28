@@ -19,6 +19,7 @@ use crate::engine::replay::{self, Report};
 use crate::engine::{self, ClientId, Object, Origin, Place, Txn, TypedOp};
 use crate::fsys::FileSystem;
 use crate::model::Project;
+use crate::storage::{self, library};
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
@@ -220,9 +221,9 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64) -> (Proj
         next.clients.add(own.clone());
     }
     let mut before = std::borrow::Cow::Borrowed(before);
-    let mut told = one_copy(&mut next, &mut before, now, seq);
+    let (mut told, settled) = one_copy(&mut next, &mut before, now, seq);
     // The ops themselves, also those of whole fields, which a line of the journal only names.
-    let ops: Vec<TypedOp> = engine::diff(&before, now).into_iter().filter(|op| !counts(op)).collect();
+    let ops: Vec<TypedOp> = engine::diff(&before, now).into_iter().filter(|op| !counts(op) && !object_of(op).is_some_and(|id| settled.contains(&id))).collect();
     // An object moved to another page is taken from the one and made on the other.
     let taken: BTreeMap<u64, &Object> = ops.iter().filter_map(|op| match op { TypedOp::Delete { object, .. } => Some((object.id(), object)), _ => None }).collect();
     let mut moved = Vec::new();
@@ -253,40 +254,54 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64) -> (Proj
     (next, report)
 }
 
-/// An object moved from a page whose file the fold kept to one it wrote is on both in the files: it stays on the one `now` has
-/// it on. Where the other program changed it on the page it came from, theirs stays, a conflict.
-fn one_copy(files: &mut Project, before: &mut std::borrow::Cow<Project>, now: &Project, seq: u64) -> Vec<replay::Conflict> {
+/// An object moved from a page whose file the fold kept to one it wrote is on both in the files, wherever `now` has it: one copy
+/// stays there and in `before`. Where the other program changed one, that is the one that stays, a conflict if it is not where
+/// `now` has the object. Gives the conflicts and the objects they settle.
+fn one_copy(files: &mut Project, before: &mut std::borrow::Cow<Project>, now: &Project, seq: u64) -> (Vec<replay::Conflict>, BTreeSet<u64>) {
     let on = |prj: &Project, page: u64, id: u64| {
         let page = prj.pages.iter().find(|pg| pg.id == page)?.clone();
         engine::object::find(&Project { pages: vec![page].into(), ..Project::default() }, id)
     };
-    let drop = |prj: &mut Project, page: u64, id: u64| {
+    let take = |prj: &mut Project, page: u64, id: u64| {
         if let Some((at, object)) = on(prj, page, id) {
             _ = TypedOp::Delete { at, object }.apply(prj);
         }
     };
     let (in_files, in_before) = (on_pages(files), on_pages(before));
-    let ids: BTreeSet<u64> = in_files.keys().chain(in_before.keys()).copied().filter(|id| engine::id_count(now, *id) == 1).collect();
-    let mut told = Vec::new();
+    // An id `now` has twice too was so before.
+    let ids: BTreeSet<u64> = in_files.keys().chain(in_before.keys()).copied().filter(|id| engine::id_count(now, *id) < 2).collect();
+    let (mut told, mut settled) = (Vec::new(), BTreeSet::new());
     for id in ids {
-        let Some((at, object)) = engine::object::find(now, id) else { continue };
-        let here = at.parent;
-        let others = |pages: Option<&BTreeSet<u64>>| pages.filter(|pages| pages.contains(&here)).map(|pages| pages.iter().copied().filter(|page| *page != here).collect::<Vec<_>>()).unwrap_or_default();
-        for page in others(in_files.get(&id)) {
-            let theirs = on(files, page, id).map(|(_, object)| object);
-            if theirs == on(before, page, id).map(|(_, object)| object) {
-                drop(files, page, id);
-            } else {
-                drop(files, here, id);
-                told.push(replay::Conflict { seq, target: id.to_string(), property: "place".into(), ours: None, line: TypedOp::Create { at, object } });
-                break;
-            }
+        let pages = |several: &BTreeMap<u64, BTreeSet<u64>>, prj: &Project| -> Vec<u64> {
+            several.get(&id).map_or_else(|| engine::object::find(prj, id).map(|(at, _)| at.parent).into_iter().collect(), |pages| pages.iter().copied().collect())
+        };
+        let (theirs, ours) = (pages(&in_files, files), pages(&in_before, before));
+        let place = engine::object::find(now, id);
+        let here = place.as_ref().map(|(at, _)| at.parent);
+        let is_here = |page: &u64| Some(*page) == here;
+        let changed: Vec<u64> = theirs.iter().copied().filter(|page| on(files, *page, id).map(|(_, object)| object) != on(before, *page, id).map(|(_, object)| object)).collect();
+        let stays = changed.iter().chain(&theirs).copied().find(is_here).filter(|page| changed.is_empty() || changed.contains(page)).or(changed.first().copied()).or(theirs.first().copied());
+        let conflict = changed.iter().any(|page| !is_here(page));
+        if conflict {
+            let line = place.map(|(at, object)| TypedOp::Create { at, object }).or_else(|| engine::object::find(before, id).map(|(at, object)| TypedOp::Delete { at, object }));
+            told.extend(line.map(|line| replay::Conflict { seq, target: id.to_string(), property: "place".into(), ours: None, line }));
+            settled.insert(id);
         }
-        for page in others(in_before.get(&id)) {
-            drop(before.to_mut(), page, id);
-        }
+        theirs.iter().filter(|page| Some(**page) != stays).for_each(|page| take(files, *page, id));
+        // The one `now` has, else the one that stays in the files: what differs from it was made since.
+        let held = ours.iter().copied().find(is_here).or(ours.iter().copied().find(|page| Some(*page) == stays)).or(ours.first().copied());
+        ours.iter().filter(|page| conflict || Some(**page) != held).for_each(|page| take(before.to_mut(), *page, id));
     }
-    told
+    (told, settled)
+}
+
+/// The object an op changes.
+fn object_of(op: &TypedOp) -> Option<u64> {
+    match op {
+        TypedOp::Create { object, .. } | TypedOp::Delete { object, .. } => Some(object.id()),
+        TypedOp::SetProp { object, .. } | TypedOp::Update { object, .. } | TypedOp::Move { object, .. } | TypedOp::Reorder { object, .. } => Some(*object),
+        _ => None,
+    }
 }
 
 /// The ids that are on more than one page, with these pages.
@@ -304,21 +319,58 @@ fn on_pages(prj: &Project) -> BTreeMap<u64, BTreeSet<u64>> {
 }
 
 /// What the folds of a session last wrote into each file: `held`, what the files had of it before a fold, with the files of
-/// its `changes` as `folded` has them, but for those it `kept` as another program's. The data of a field is taken whole: where
-/// one file of it was kept, all of it stays as in `held`.
-pub fn as_written(held: &Project, folded: &Project, changes: &Changeset, kept: &BTreeSet<String>) -> Project {
-    // The record of a library file; a field in files of its own by its name.
+/// its `changes` of `stored` as `folded` has them, but for those it `kept` as another program's. `present` as for
+/// [`crate::storage::split_in`].
+///
+/// The pages and the data in one file, or in files that are all of one side, are those of the projects, not copied. Only a field
+/// with files of both sides is put together from its files (`storage::split_only_in`); the pages never are, as that would
+/// read the drawings that are on disk from files others may have changed.
+pub fn as_written(held: &Project, stored: &Project, folded: &Project, changes: &Changeset, kept: &BTreeSet<String>, present: storage::Present) -> Project {
+    // The field of a file in `data/`, also of a library file whose item is taken out of one.
     let field = |name: &str| {
-        let record = crate::storage::library::record_of(name).unwrap_or_else(|| name.to_string());
-        match record.strip_prefix("data/") {
-            Some(data) => data.split(['/', '.']).next().unwrap_or_default().to_string(),
-            None if record == "project.json" => crate::storage::INDEX.to_string(),
-            None => record,
-        }
+        let record = library::record_of(name).unwrap_or_else(|| name.to_string());
+        Some(record.strip_prefix("data/")?.split(['/', '.']).next().unwrap_or_default().to_string())
     };
-    let stays: BTreeSet<String> = kept.iter().map(|name| field(name)).collect();
-    let names: BTreeSet<String> = changes.pages.keys().chain(changes.records.keys()).chain(&changes.removed).filter(|name| !stays.contains(&field(name))).cloned().collect();
-    let mut out = crate::storage::take_over(held, folded, &names);
+    let is_page = |name: &str| name.starts_with("pages/");
+    let before = storage::other_fields(held, stored);
+    let written = || changes.records.keys().chain(&changes.removed);
+    let mut mixed: BTreeSet<String> = kept.iter().filter_map(|name| field(name)).collect();
+    mixed.extend(written().filter_map(|name| field(name)).filter(|field| before.contains(&field.as_str())));
+    // The library items of the index are files of their own.
+    let mut kinds: BTreeSet<String> = kept.iter().filter(|name| library::record_of(name).as_deref() == Some(storage::INDEX)).filter_map(|name| library::kind_of_file(name)).collect();
+    let mut names: BTreeSet<String> = changes.pages.keys().chain(written()).filter(|name| !kept.contains(*name) && !field(name).is_some_and(|field| mixed.contains(&field))).cloned().collect();
+    let index_kept = kept.iter().any(|name| name == storage::INDEX || name == "project.json");
+    if index_kept {
+        names.remove(storage::INDEX);
+        kinds.clear();
+    }
+    let joined = (!mixed.is_empty() || !kinds.is_empty()).then(|| joined([held, stored, folded], &mixed, kept, present));
+    let joined = match joined {
+        Some(Ok((joined, files))) => {
+            // A file kept under a name the project does not write: its field stays as it was held.
+            let unknown: Vec<&String> = kept.iter().filter(|name| !is_page(name) && !files.contains(*name)).collect();
+            mixed.retain(|mixed| !unknown.iter().any(|name| field(name).as_ref() == Some(mixed)));
+            if unknown.iter().any(|name| library::record_of(name).as_deref() == Some(storage::INDEX)) {
+                names.remove(storage::INDEX);
+                kinds.clear();
+            }
+            Some(joined)
+        }
+        Some(Err(_)) => {
+            // As held: a change made here may be told as a conflict, none is lost.
+            mixed.clear();
+            if !kinds.is_empty() {
+                names.remove(storage::INDEX);
+            }
+            None
+        }
+        None => None,
+    };
+    let mut out = storage::take_over(held, folded, &names);
+    if let Some(joined) = joined {
+        out = storage::take_over(&out, &joined, &mixed.iter().map(|field| format!("data/{field}.json")).collect());
+        kinds.iter().for_each(|kind| library::take_kind(&mut out, &joined, kind));
+    }
     // A new page whose file is another program's.
     let had: BTreeSet<u64> = held.pages.iter().map(|pg| pg.id).collect();
     let theirs = |id: u64| !had.contains(&id) && !names.contains(&format!("pages/{id}.json"));
@@ -326,6 +378,32 @@ pub fn as_written(held: &Project, folded: &Project, changes: &Changeset, kept: &
         out.pages = out.pages.iter().filter(|pg| !theirs(pg.id)).cloned().collect::<Vec<_>>().into();
     }
     out
+}
+
+/// The `fields` of the project of the files of `held`, over them those in which `folded` differs from `stored` but for the
+/// `kept` ones, and the names of all these files.
+fn joined([held, stored, folded]: [&Project; 3], fields: &BTreeSet<String>, kept: &BTreeSet<String>, present: storage::Present) -> Result<(Project, BTreeSet<String>), String> {
+    // The rows of the structures are what other data names by id.
+    let fields: Vec<&str> = fields.iter().map(String::as_str).chain(["structures"]).collect();
+    let files = |prj: &Project| {
+        let mut files = storage::split_only_in(prj, &fields, present)?;
+        library::extract(&mut files)?;
+        Ok::<_, String>(files)
+    };
+    let (mut out, was, is) = (files(held)?, files(stored)?, files(folded)?);
+    let names: BTreeSet<String> = [&out, &was, &is].into_iter().flat_map(|files| files.keys().cloned()).collect();
+    for name in names.iter().filter(|name| was.get(*name) != is.get(*name) && !kept.contains(*name)) {
+        match is.get(name) {
+            Some(content) => _ = out.insert(name.clone(), content.clone()),
+            // A file kept may name an embedded one.
+            None if name.starts_with(storage::EMBEDDED) => {}
+            None => _ = out.remove(name),
+        }
+    }
+    let items: Vec<String> = out.keys().filter(|name| library::standard_of(name).is_some()).cloned().collect();
+    let items = items.iter().filter_map(|name| out.remove_entry(name)).collect();
+    library::restore(&mut out, &items)?;
+    Ok((storage::join_stored(&out)?, names))
 }
 
 /// The note that the project was read again with `files` files of another program ([`redo`]).
