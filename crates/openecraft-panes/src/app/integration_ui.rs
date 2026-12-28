@@ -353,10 +353,8 @@ fn profiles(session: &mut Session, plugins: &Plugins, st: &mut IntegrationUi, ui
                 }
             });
             // The entry of the button in the body, which is not drawn while the profile is closed.
-            if shown.body_returned.is_none() {
-                if shown.header_response.chosen(tr("Remove profile")) {
-                    actions.push(Action::RemoveProfile(pi, p.name.clone()));
-                }
+            if shown.body_returned.is_none() && shown.header_response.chosen(tr("Remove profile")) {
+                actions.push(Action::RemoveProfile(pi, p.name.clone()));
             }
             menu.end(ui);
         }
