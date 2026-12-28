@@ -781,7 +781,8 @@ impl Project {
             return self.symbol_standard(key);
         }
         if self.general_only(kind) {
-            return self.general_shelf().has(kind, key).then_some(Resolved { standard: GENERAL, pinned: false });
+            let pinned = self.standards.pin(kind, key) == Some(GENERAL);
+            return self.general_shelf().has(kind, key).then_some(Resolved { standard: GENERAL, pinned });
         }
         let has = |s: &str| self.shelf(s).is_some_and(|shelf| shelf.has(kind, key));
         let list = self.standards.list(kind);

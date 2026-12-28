@@ -1574,6 +1574,7 @@ Luminance of the background	背景の輝度
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	この照明器具が独自の非常用ユニットで非常時に与える光束(部品の値に関わらず)。0: 部品の値による
 Macro boxes	マクロボックス
 Macro boxes ({})	マクロボックス ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	マクロはプロジェクトにのみ保存されました。General に固定されており、マクロライブラリには同じ名前の別のマクロがあります
 Macro saved to the library	マクロをライブラリに保存しました
 Macro {} inserted as page {}	マクロ {} をページ {} として挿入しました
 Macro {} saved	マクロ {} を保存しました

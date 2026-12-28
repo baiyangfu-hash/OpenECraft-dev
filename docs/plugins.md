@@ -1136,7 +1136,8 @@ again for one `tag` or every device and lists `changed` (`tag`, `old`, `part`) a
 `set_part_macro` gives a part of the project the macros of its maker (`native_macro` of the part data): `macro` is a
 window macro as JSON, `panel_macro` the name of a 3D macro of the project with an item of the part; without either
 the part has none. `place_part` without `variant` and `tag` then draws the window macro, and the answer has its `ids`,
-`macro_box` and the `tag` of the device. `place_cabinet_device` and `place_accessory` bring the other items of the 3D
+`macro_box` and the `tag` of the device, and a `note` when a standard of the project has another macro of its name:
+`update_macro` would draw that one in its place. `place_cabinet_device` and `place_accessory` bring the other items of the 3D
 macro, in one group with the item placed, and list them in `macro_items`; a device that is placed again only
 moves, on the same face with what is mounted on it.
 
@@ -1269,8 +1270,9 @@ available through the shared registry in every frontend.
 `macro` may be left out: `insert_macro` and `update_macro` then take the macro `name` the
 project has, that of the first of its standards that holds one, else the copy General
 keeps (kind `component_class`). A macro of that name in a standard in front of General, or
-one pinned, also comes before the one given in `macro`; the answer of `insert_macro` names
-the `standard` the macro came from, `null` for the one given.
+one pinned, also comes before the one given in `macro`; the answers of both name
+the `standard` the macro came from, `null` for the one given (`update_macro` also gives `null`
+for the copy of a project without a standard or pin for it).
 
 `macro` may also be a macro library (the editor's JSON export): `name` picks the
 macro, which may be left out when the library holds only one, and `variant` one of its

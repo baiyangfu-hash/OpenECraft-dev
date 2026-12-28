@@ -1189,7 +1189,9 @@ Exporte zeigen.
 `set_part_macro` gibt einem Artikel des Projekts die Makros seines Herstellers (`native_macro` der
 Artikeldaten): `macro` ist ein Fenstermakro als JSON, `panel_macro` der Name eines 3D-Makros des Projekts mit
 einem Element des Artikels; ohne beide hat der Artikel keines. `place_part` ohne `variant` und `tag` zeichnet
-dann das Fenstermakro, und die Antwort enthält seine `ids`, `macro_box` und das `tag` des Geräts.
+dann das Fenstermakro, und die Antwort enthält seine `ids`, `macro_box` und das `tag` des Geräts, dazu
+`note`, wenn eine Norm des Projekts ein anderes Makro dieses Namens hat: `update_macro` würde jenes
+an seiner Stelle zeichnen.
 `place_cabinet_device` und `place_accessory` bringen die übrigen Elemente des 3D-Makros mit, in einer Gruppe mit dem
 platzierten Element, und geben sie als `macro_items` aus; ein erneut platziertes Gerät wird nur
 verschoben, auf derselben Fläche mit dem, was darauf montiert ist.
@@ -1343,8 +1345,9 @@ ist über die gemeinsame Registry in jedem Frontend verfügbar.
 `macro` kann entfallen: `insert_macro` und `update_macro` nehmen dann das Makro `name`, das
 das Projekt hat, das der ersten seiner Normen, die eines enthält, sonst die Kopie, die
 General behält (Art `component_class`). Ein Makro dieses Namens in einer Norm vor General
-oder ein angeheftetes kommt auch vor dem in `macro` angegebenen; die Antwort von
-`insert_macro` nennt die Norm (`standard`), aus der das Makro kam, `null` beim angegebenen.
+oder ein angeheftetes kommt auch vor dem in `macro` angegebenen; die Antworten beider
+nennen die Norm (`standard`), aus der das Makro kam, `null` beim angegebenen (`update_macro`
+auch bei der Kopie eines Projekts, für die es weder Norm noch Anheftung gibt).
 
 `macro` kann auch eine Makrobibliothek sein (der JSON-Export des Editors): `name` wählt
 das Makro, das entfallen kann, wenn die Bibliothek nur eines enthält, und `variant` eine

@@ -179,11 +179,13 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 }
                                 ui.label(tr_fmt!("Page {}: {}", page, name));
                                 let label = ui.colored_label(color, state);
-                                let kept = macros::kept(&session.prj, name).zip(macros::find(&session.prj, lib, name)).filter(|(kept, m)| *st == macro_boxes::State::Outdated && kept != m);
-                                if let Some((kept, m)) = kept {
+                                // What the box was placed from, looked up only while the text is shown.
+                                let b = session.prj.pages[*pi].macro_boxes.iter().find(|b| b.id == *id).filter(|_| *st == macro_boxes::State::Outdated && label.hovered());
+                                let had = b.and_then(|b| macro_boxes::origin(&session.prj, b)).zip(macros::find(&session.prj, lib, name)).filter(|(had, m)| had != m);
+                                if let Some((had, m)) = had {
                                     label.on_hover_ui(|ui| {
                                         // A tooltip does not scroll.
-                                        let fields = library_sync::macro_diff(kept, m);
+                                        let fields = library_sync::macro_diff(had, m);
                                         super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)], [tr("Project"), tr("Source")]);
                                     });
                                 }

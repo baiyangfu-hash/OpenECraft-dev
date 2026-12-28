@@ -2039,12 +2039,19 @@ fn set_macro_values(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let (m, lib) = macro_asked(prj, a)?;
     let whole = macros::as_kept(&m);
-    let differences = macros::kept(prj, &m.name).map(|kept| macro_diff(kept, &whole)).unwrap_or_default();
+    // The standard that decides on the macro, whatever was given; null: none.
+    let standard = macros::of_standards(prj, &m.name).and_then(|_| prj.resolve(macros::LIBRARY_KIND, &m.name)).map(|r| r.standard.to_string());
+    // With one, the project's copy is not what the boxes were placed from.
+    let had = match standard {
+        Some(_) => macro_boxes::all(prj).into_iter().filter(|(_, b)| b.name == m.name).filter_map(|(_, b)| macro_boxes::origin(prj, b)).map(macros::as_kept).find(|had| *had != whole),
+        None => macros::kept(prj, &m.name).cloned(),
+    };
+    let differences = had.map(|had| macro_diff(&had, &whole)).unwrap_or_default();
     let name = m.name;
     let limits = openecraft_core::collab::held::read_only(prj);
     let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, Some(&name), &[&limits]);
     let done = macro_boxes::update_except(prj, &lib, Some(&name), &kept);
-    let mut told = json!({ "macro": name, "differences": differences, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
+    let mut told = json!({ "macro": name, "standard": standard, "differences": differences, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
     if let Some((_, why)) = left {
         told["kept_because"] = why.into();
     }
@@ -2172,7 +2179,11 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     // The maker's macro has its own tags: with a tag the function of that device is placed.
     if let Some(m) = (key.is_none() && tag.is_none()).then(|| openecraft_core::part_macros::schematic(prj, &db, &number)).flatten() {
         openecraft_core::macros::import_properties(prj, &m, false);
+        let note = macro_boxes::other_in_standard(prj, &m);
         let mut out = place_window(prj, i, &m, &Default::default(), pos, |clip| clip.transform(rot, a.flag("mirror")))?;
+        if let Some(note) = note {
+            out["note"] = json!(note);
+        }
         out["part"] = json!(number);
         out["macro"] = json!(m.name);
         let device = prj.pages[i].symbols.iter().filter(|s| out["ids"].as_array().is_some_and(|ids| ids.contains(&json!(s.id)))).find(|s| parts::main_row(prj, &s.tag, &number).is_some()).map(|s| s.tag.clone());

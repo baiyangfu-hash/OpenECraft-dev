@@ -858,3 +858,39 @@ fn a_change_to_a_dxf_symbol_of_an_older_macro_draws_the_repaired_one() {
     repaired.variants[0].clip.symbols[0].sym = "user:dxf:demo".into();
     assert_eq!(source(&m), source(&repaired));
 }
+
+#[test]
+fn values_change_by_the_macro_the_box_was_placed_from_not_by_that_of_a_new_standard() {
+    let (mut prj, id) = placed(&outlet(), &[]);
+    let mut acme = outlet();
+    acme.combinations[1].part = "SO-A".into();
+    prj.standards.libraries.entry("acme".into()).or_default().component_class.push(acme.into());
+    prj.standards.order = vec!["acme".into()];
+    let tag = prj.pages[0].symbols[0].tag.clone();
+    let state = |prj: &Project| macro_boxes::state(prj, &MacroLibrary::default(), &prj.pages[0].macro_boxes[0]);
+    macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "3")])).unwrap();
+    assert_eq!((part(&prj, &tag).as_str(), state(&prj)), ("SO-3U", State::Outdated));
+    assert_eq!(macro_boxes::problems(&prj), vec![]);
+
+    // The project has the macro of the box no more: another one would change the drawing unasked.
+    prj.component_classes.clear();
+    let before = prj.clone();
+    let refused = macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "1")])).unwrap_err();
+    assert!(refused.contains("Update the box first"), "{refused}");
+    assert_eq!(prj, before);
+
+    // Where the update refuses the values of the box, only other values help.
+    let mut fits = prj.clone();
+    let mut single = outlet();
+    single.parameters[0].values = vec!["1".into()];
+    single.combinations.truncate(1);
+    fits.standards.libraries.get_mut("acme").unwrap().component_class = vec![single.into()];
+    assert_eq!(macro_boxes::update(&mut fits, &MacroLibrary::default()).refused.len(), 1);
+    macro_boxes::set_values(&mut fits, 0, id, &set(&[("outlets", "1")])).unwrap();
+    assert_eq!(state(&fits), State::Current);
+
+    assert_eq!(macro_boxes::update(&mut prj, &MacroLibrary::default()).updated, 1);
+    assert_eq!(part(&prj, &tag), "SO-A");
+    macro_boxes::set_values(&mut prj, 0, id, &set(&[("outlets", "1")])).unwrap();
+    assert_eq!((part(&prj, &tag).as_str(), state(&prj)), ("SO-1", State::Current));
+}

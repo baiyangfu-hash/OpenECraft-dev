@@ -156,7 +156,9 @@ de inserción, el configurador, la planificación previa y los comandos la inser
 figuran como cambiadas en la biblioteca, y la actualización les da la macro de la norma. Una
 caja de una macro así no se guarda de vuelta en la biblioteca. `copy_library_item` (`kind`
 `component_class`) copia en una norma una macro con parámetros que conserva el proyecto; la
-sincronización con la biblioteca maestra de la norma trae las suyas. Una macro sin parámetros
+sincronización con la biblioteca maestra de la norma trae las suyas. Se copia la copia del proyecto,
+no la macro de la biblioteca de macros: si esta es más reciente, actualice primero las cajas, o
+volverán a la anterior. Una macro sin parámetros
 solo se conserva en un proyecto para una configuración (abajo); cualquier otra solo entra en
 una norma como archivo en `library/<norma>/component_class/`. Las macros que contiene una
 configuración se encuentran en el mismo orden, y la de una norma no se copia al lado.
@@ -166,7 +168,9 @@ sitio, también la variante: una toma simple pasa a ser triple con USB y conserv
 sus hilos y los textos editados a mano. Una página insertada desde una macro con
 parámetros también tiene una caja de macro. Solo se escribe lo que los valores cambian, también
 sobre un cambio hecho a mano, que la respuesta nombra. El cambio se rechaza cuando un hilo ajeno
-a la macro perdería su punto de conexión, y el mensaje nombra el hilo. La actualización funciona
+a la macro perdería su punto de conexión, y el mensaje nombra el hilo. Los valores cambian según la
+macro con la que se colocó la caja, aunque una norma tenga ya otra con ese nombre; si el proyecto ya
+no tiene esa macro, el cambio se rechaza hasta que se actualice la caja. La actualización funciona
 igual cuando la macro cambia; una caja cuyos valores la macro ya no acepta, o cuyos hilos lo
 impiden, queda como está y se nombra. Una entrada que la macro da a un símbolo se cambia en la
 macro, no en el símbolo. La comprobación *Valores de macros colocadas* (`macro_values`) lista las

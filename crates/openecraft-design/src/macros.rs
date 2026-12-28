@@ -693,9 +693,9 @@ pub fn available<'a>(prj: &'a Project, lib: &'a MacroLibrary) -> Vec<&'a Macro> 
 }
 
 /// Keeps the macro `m` in the project that uses it if it has parameters, in place of the one of its name. One of
-/// another standard stays there alone.
+/// another standard stays there alone, and a copy the project is pinned to is not replaced.
 pub fn keep(prj: &mut Project, m: &Macro) {
-    if m.is_class() {
+    if m.is_class() && of_standards(prj, &m.name).is_none() {
         put(prj, m);
     }
 }

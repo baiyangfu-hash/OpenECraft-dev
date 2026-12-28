@@ -2361,6 +2361,7 @@ Machine translation: editing it marks it reviewed	Maschinelle Übersetzung: Bear
 Macro box	Makrokasten	Boîte de macro	Caja de macro
 Macro boxes	Makrokästen	Boîtes de macro	Cajas de macro
 Macro boxes ({})	Makrokästen ({})	Boîtes de macro ({})	Cajas de macro ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Makro nur im Projekt gespeichert: Es ist an General angeheftet, und die Makrobibliothek hat ein anderes dieses Namens	Macro enregistrée dans le projet seulement : elle est épinglée à General, et la bibliothèque de macros en a une autre de ce nom	Macro guardada solo en el proyecto: está fijada a General y la biblioteca de macros tiene otra con este nombre
 Macro saved to the library	Makro in der Bibliothek gespeichert	Macro enregistrée dans la bibliothèque	Macro guardada en la biblioteca
 Macro {} inserted as page {}	Makro {} als Seite {} eingefügt	Macro {} insérée comme page {}	Macro {} insertada como página {}
 Macro {} saved	Makro {} gespeichert	Macro {} enregistrée	Macro {} guardada

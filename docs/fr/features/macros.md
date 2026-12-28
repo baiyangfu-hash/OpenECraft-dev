@@ -158,7 +158,9 @@ liste, les boîtes sont signalées comme modifiées dans la bibliothèque et la 
 donne la macro de la norme. Une boîte d'une telle macro n'est pas réenregistrée dans la
 bibliothèque. `copy_library_item` (`kind` `component_class`) copie dans une norme une macro à
 paramètres que le projet garde ; la synchronisation avec la bibliothèque maître de la norme
-apporte les siennes. Une macro sans paramètres n'est gardée dans un projet que pour une
+apporte les siennes. C'est la copie du projet qui est copiée, pas la macro de la bibliothèque de
+macros : si celle-ci est plus récente, mettez d'abord les boîtes à jour, sinon elles reviennent à
+l'ancienne. Une macro sans paramètres n'est gardée dans un projet que pour une
 configuration (ci-dessous) ; toute autre n'entre dans une norme que comme fichier dans
 `library/<norme>/component_class/`. Les macros qu'une configuration contient sont trouvées dans
 le même ordre, et celle d'une norme n'est pas copiée à côté.
@@ -168,7 +170,10 @@ la variante aussi : une prise simple devient triple avec USB et garde son repèr
 fils et les textes modifiés à la main. Une page insérée depuis une macro avec des
 paramètres a aussi une boîte de macro. Seul ce que les valeurs changent est écrit, aussi par-dessus
 une modification manuelle, que la réponse nomme. La modification est refusée quand un fil qui
-n'est pas de la macro perdrait son point de connexion, et le message nomme le fil. La mise à jour
+n'est pas de la macro perdrait son point de connexion, et le message nomme le fil. Les valeurs
+changent selon la macro à partir de laquelle la boîte a été placée, même si une norme en a
+entre-temps une autre de ce nom ; si le projet n'a plus cette macro, la modification est refusée
+jusqu'à la mise à jour de la boîte. La mise à jour
 procède de même quand la macro change ; une boîte dont la macro n'accepte plus les valeurs, ou
 que ses fils empêchent de changer, reste telle quelle et est nommée. Une entrée que la macro donne
 à un symbole se modifie dans la macro, pas dans le symbole. La vérification *Valeurs des macros

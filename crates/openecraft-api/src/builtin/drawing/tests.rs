@@ -3532,8 +3532,11 @@ fn a_macro_is_inserted_by_its_name_from_the_first_standard_that_has_it() {
     // The boxes of before follow by an update by name; it tells the difference and leaves General's copy.
     let done = run(&mut s, "update_macro", json!({"name": "installation/socket"})).unwrap();
     assert_eq!((done["updated"].clone(), done["differences"][0]["path"].clone()), (json!(2), json!("combinations[0].part")), "{done}");
-    assert_eq!(part(&s, &given_again(&s, &given)), "SO-A");
+    assert_eq!((&done["standard"], part(&s, &given_again(&s, &given))), (&json!("acme"), "SO-A".to_string()));
     assert_eq!(s.project().unwrap().component_classes, general);
+    // Neither the one given nor General's copy says what a further update does.
+    let again = run(&mut s, "update_macro", json!({"macro": socket("SO-9"), "name": "installation/socket"})).unwrap();
+    assert_eq!((&again["standard"], &again["updated"], &again["differences"]), (&json!("acme"), &json!(0), &json!([])));
     // Pinned to General, its copy comes before acme's.
     run(&mut s, "pin_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "general"})).unwrap();
     let pinned = run(&mut s, "insert_macro", by_name).unwrap();

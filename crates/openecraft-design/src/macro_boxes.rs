@@ -374,23 +374,74 @@ fn replace(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro) {
     if let Some(x) = prj.pages[pi].macro_boxes.iter_mut().find(|x| x.id == b.id) {
         x.items = ids.into_iter().chain(wires).collect();
         x.source = source(m);
+        // Those of a macro with parameters it had before.
+        x.children = Children::new();
     }
 }
 
-/// The macro `name` whose placed boxes can be given other values: one with parameters, or one the project keeps.
-pub fn changeable<'a>(prj: &'a Project, name: &str) -> Option<&'a Macro> {
-    crate::macros::of_project(prj, name).filter(|m| m.is_class() || crate::macros::kept(prj, name).is_some())
+/// The macros the project has under `name`, in its standards and in General: the one the name stands for now first.
+fn versions<'a>(prj: &'a Project, name: &str) -> Vec<&'a Macro> {
+    let standards = prj.standards.libraries.values().flat_map(|l| &l.component_class);
+    let all = prj.component_classes.iter().chain(standards).map(|m| &**m).filter(|m| m.name == name);
+    crate::macros::of_project(prj, name).into_iter().chain(all).collect()
+}
+
+/// The macro the box `b` was placed from, with all its variants, while the project has it, in whatever standard.
+pub fn origin<'a>(prj: &'a Project, b: &MacroBox) -> Option<&'a Macro> {
+    versions(prj, &b.name).into_iter().find(|m| of_box(m, &b.variant, b).is_some_and(|m| source(&m) == b.source))
+}
+
+/// The macro of the project that says what the box `b` is: the one it was placed from ([`origin`]), which a change of
+/// the standards does not replace, else the one its name stands for.
+pub fn macro_of<'a>(prj: &'a Project, b: &MacroBox) -> Option<&'a Macro> {
+    let now = crate::macros::of_project(prj, &b.name);
+    // Mostly there is one alone.
+    if versions(prj, &b.name).iter().all(|m| now.is_some_and(|n| std::ptr::eq(n, *m))) {
+        return now;
+    }
+    origin(prj, b).or(now)
+}
+
+/// The macro of the box `b` ([`macro_of`]) if the box can be given other values: one with parameters, or one the
+/// project has for a configuration.
+pub fn changeable<'a>(prj: &'a Project, b: &MacroBox) -> Option<&'a Macro> {
+    let m = macro_of(prj, b)?;
+    let kept = || crate::macros::kept(prj, &b.name).is_some_and(|k| std::ptr::eq(k, m));
+    let contained = || prj.configuration.instances.iter().any(|i| crate::macro_class::instances::contained(prj, i).iter().any(|c| c.name == b.name));
+    (m.is_class() || kept() || contained()).then_some(m)
+}
+
+/// Why the box `b` has to be updated before it is given other values: the project does not have the macro it was placed
+/// from any more, and another one would change its drawing unasked. None when the update would refuse the values of the
+/// box, which only other values can end.
+pub fn update_first(prj: &Project, b: &MacroBox) -> Option<String> {
+    if origin(prj, b).is_some() {
+        return None;
+    }
+    let m = of_box(crate::macros::of_project(prj, &b.name)?, &b.variant, b)?;
+    m.placed(prj, &b.values).is_ok().then(|| tr_fmt!("Macro {}: the project no longer has the macro this box was placed from. Update the box first", b.name))
+}
+
+/// What to tell when the macro `m` a part brings is placed and a standard of the project decides on another one of its
+/// name: the box does not say that its macro is that of a part.
+pub fn other_in_standard(prj: &Project, m: &Macro) -> Option<String> {
+    let found = crate::macros::of_standards(prj, &m.name).filter(|found| source(found) != source(m))?;
+    let standard = prj.resolve(crate::macros::LIBRARY_KIND, &found.name)?.standard;
+    Some(tr_fmt!("The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing", m.name, standard))
 }
 
 /// Gives the box `id` of page `page_i` other values: `set` on top of those it has, `None` for one that is not given
-/// any more. Its items change in place, as [`change::apply`] says. Refused for a box whose macro the project does not
-/// keep and for one of a generated page.
+/// any more. Its items change in place, as [`change::apply`] says, by the macro it was placed from. Refused for a box whose
+/// macro the project does not keep, for one to update first ([`update_first`]) and for one of a generated page.
 pub fn set_values(prj: &mut Project, page_i: usize, id: u64, set: &BTreeMap<String, Option<String>>) -> Result<Changed, String> {
     let b = prj.pages[page_i].macro_boxes.iter().find(|b| b.id == id).cloned().ok_or_else(|| tr("Unknown macro box").to_string())?;
     if b.made_by.is_some() {
         return Err(tr_fmt!("Page {} is generated and cannot be edited", prj.pages[page_i].name));
     }
-    let m = changeable(prj, &b.name).cloned().ok_or_else(|| tr_fmt!("The macro {} has no parameters", b.name))?;
+    let m = changeable(prj, &b).cloned().ok_or_else(|| tr_fmt!("The macro {} has no parameters", b.name))?;
+    if let Some(why) = update_first(prj, &b) {
+        return Err(why);
+    }
     let known = |name: &String| m.parameter_list().iter().any(|p| p.name == *name) || m.variant_names().iter().any(|v| m.drawn(v).is_some_and(|m| m.placeholders().contains(name)));
     if let Some(name) = set.keys().find(|name| !known(name) && !b.values.contains_key(*name)) {
         return Err(tr_fmt!("{} is no parameter of the macro", name));
@@ -435,7 +486,7 @@ pub fn change(prj: &mut Project, page_i: usize, id: u64, had: Option<&Macro>, m:
 pub fn feeding(prj: &Project, page_i: usize, id: u64, input: &str) -> Option<String> {
     prj.pages[page_i].macro_boxes.iter().find_map(|b| {
         let key = b.children.iter().find(|(_, c)| c.kind == ChildKind::Symbol && c.item == id)?.0;
-        let m = of_box(crate::macros::of_project(prj, &b.name)?, &b.variant, b)?;
+        let m = of_box(macro_of(prj, b)?, &b.variant, b)?;
         let placed = m.placed(prj, &b.values).ok()?;
         let item = placed.children.get(key)?.item;
         crate::macro_class::fed_inputs(&m, &placed.variant, item).contains(input).then(|| b.name.clone())
@@ -447,7 +498,7 @@ pub fn feeding(prj: &Project, page_i: usize, id: u64, input: &str) -> Option<Str
 pub fn problems(prj: &Project) -> Vec<Issue> {
     let mut out = Vec::new();
     for (page, b) in all(prj) {
-        let kept = crate::macros::of_project(prj, &b.name);
+        let kept = macro_of(prj, b);
         if b.children.is_empty() && kept.is_none_or(|m| !m.is_class()) {
             continue; // A macro without parameters.
         }
@@ -485,8 +536,9 @@ pub fn problems(prj: &Project) -> Vec<Issue> {
 /// with parameters the one its values choose, or its further representation type, if it has one);
 /// the other variants and types and the parameters stay. Placeholder values of the box are not
 /// turned back into placeholders. Refused for a macro of another standard than General, which the library would not
-/// reach.
-pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut MacroLibrary) -> Result<(), String> {
+/// reach. One the project is pinned to is changed in the project, and in the library unless that has another one of its
+/// name: gives whether the library took it.
+pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut MacroLibrary) -> Result<bool, String> {
     let b = prj.pages[page_i].macro_boxes.iter().find(|b| b.id == id && b.made_by.is_none()).cloned().ok_or_else(|| tr("Unknown macro box").to_string())?;
     prj.refuse_shadowed(crate::macros::LIBRARY_KIND, &b.name)?;
     let items = live_items(&prj.pages[page_i], &b);
@@ -497,6 +549,11 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     crate::placements::detach_lone(&mut m.clip.symbols.iter_mut().collect::<Vec<_>>(), prj, crate::properties::row_texts);
     crate::line::give_shown(prj, &mut m.clip.wires);
     m.include_properties(prj);
+    // General's, as another standard was refused.
+    let pinned = crate::macros::of_standards(prj, &b.name).cloned();
+    let other = pinned.as_ref().is_some_and(|k| lib.get(&b.name).is_some_and(|l| crate::macros::as_kept(l) != crate::macros::as_kept(k)));
+    let mut own_copy = MacroLibrary { macros: pinned.iter().filter(|_| other).cloned().collect() };
+    let lib = if other { &mut own_copy } else { lib };
     // The parameters of a macro this library does not have are those of the one the project keeps.
     if let Some(kept) = crate::macros::kept(prj, &b.name).filter(|_| lib.get(&b.name).is_none()) {
         lib.upsert(kept.clone());
@@ -538,7 +595,9 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     let saved = lib.get(&b.name).and_then(|m| of_box(m, &b.variant, &b));
     let source = saved.as_ref().map_or(0, source);
     let children = saved.as_ref().filter(|m| m.is_class()).and_then(|m| m.placed(prj, &b.values).ok()).map(|p| p.children).unwrap_or_default();
-    if let Some(m) = saved {
+    if let Some(m) = lib.get(&b.name).filter(|_| pinned.is_some()) {
+        crate::macros::put(prj, m);
+    } else if let Some(m) = saved {
         crate::macros::keep(prj, &m);
     }
     if let Some(x) = prj.pages[page_i].macro_boxes.iter_mut().find(|x| x.id == id) {
@@ -546,7 +605,7 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
         // The items of the box are the drawing now.
         x.children = children;
     }
-    Ok(())
+    Ok(!other)
 }
 
 /// Removes a box; its items stay on the page. That of a generated page stays too.

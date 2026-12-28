@@ -430,3 +430,24 @@ fn the_socket_outlet_with_its_parameters_is_made_in_the_pane() {
     p.click("☐ Other");
     assert_eq!((bindings(&p), p.app.eng.macro_sel.as_deref()), (vec!["\"Socket\"".to_string()], Some("Other")));
 }
+
+#[test]
+fn a_listed_variant_the_macro_of_the_standard_lacks_is_not_replaced_by_another_drawing() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let drawn = |sym: &str| serde_json::json!({"symbols": [{"id": 1, "sym": sym, "tag": "-K90"}]});
+    let m: Macro = serde_json::from_value(serde_json::json!({"name": "Motor", "variant": "DOL", "clip": drawn("coil"), "variants": [{"name": "SD", "clip": drawn("lamp")}]})).unwrap();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.standards.libraries.entry("acme".into()).or_default().component_class.push(Macro { variants: vec![], ..m.clone() }.into());
+    app.replace_project(prj.clone(), None);
+    app.macro_lib.macros = vec![m];
+    app.eng.macro_variant = "SD".into();
+    app.insert_listed_macro(&ctx, 0);
+    assert_eq!(app.editor.insert.take().unwrap().symbols[0].sym, "lamp", "acme is not in the list");
+    prj.standards.order = vec!["acme".into()];
+    app.replace_project(prj, None);
+    app.eng.macro_variant = "SD".into();
+    let told = app.messages.len();
+    app.insert_listed_macro(&ctx, 0);
+    assert_eq!((app.editor.insert.is_none(), app.messages.len()), (true, told + 1));
+}

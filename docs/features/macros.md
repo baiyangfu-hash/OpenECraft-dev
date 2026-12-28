@@ -141,7 +141,9 @@ configurator, pre-planning and the commands all insert it that way, and `insert_
 library*, and *Update changed macros* gives them the macro of the standard. A box of such a
 macro is not saved back into the library. `copy_library_item` (`kind` `component_class`)
 copies a macro with parameters the project keeps into a standard, *Synchronize library*
-brings those of the master library of the standard. A macro without parameters is kept in a
+brings those of the master library of the standard. It copies the project's copy, not the macro of
+the macro library: when that is newer, update the boxes first, or they go back to the older one. A
+macro without parameters is kept in a
 project only for a configuration (below); any other gets into a standard only as a file in
 `library/<standard>/component_class/`.
 The macros a configuration contains are found in the same order, and one of a standard is not
@@ -152,7 +154,9 @@ place, also the variant: a single socket outlet becomes a triple one with USB an
 device tag, its wires and the texts edited by hand. A page inserted from a macro with
 parameters has a macro box too. Only what the values change is written, over a change made
 by hand as well, which the answer lists. The change is refused when a wire that is not the
-macro's would lose its connection point, and the message names the wire. *Update changed macros*
+macro's would lose its connection point, and the message names the wire. The values change by the
+macro the box was placed from, also when a standard has another one of its name by now; when the
+project no longer has that macro, the change is refused until the box is updated. *Update changed macros*
 works the same way when the macro changes; a box whose values the macro no longer takes, or
 whose wires stand in the way, is left as it is and named. An input that the macro gives a
 symbol is changed at the macro, not at the symbol. The check *Values of placed macros*

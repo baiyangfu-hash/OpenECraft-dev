@@ -2101,6 +2101,7 @@ Machine translation: editing it marks it reviewed	Konekäännös: muokkaaminen m
 Macro box	Makrolaatikko
 Macro boxes	Makrolaatikot
 Macro boxes ({})	Makrolaatikot ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Makro tallennettiin vain projektiin: se on kiinnitetty kohteeseen General, ja makrokirjastossa on toinen samanniminen
 Macro saved to the library	Makro tallennettiin kirjastoon
 Macro {} inserted as page {}	Makro {} lisätty sivuksi {}
 Macro {} saved	Makro {} tallennettu

@@ -194,3 +194,15 @@ fn the_standards_of_the_project_decide_on_the_macros_of_a_configuration() {
     assert_eq!(macros::kept(&prj, "Drive").unwrap().description, "Newer");
     assert_eq!(on(&prj, id).last().unwrap(), "pump[2]/starter");
 }
+
+#[test]
+fn a_box_of_a_macro_without_parameters_can_be_changed_when_a_configuration_has_it() {
+    let lib = library();
+    let mut prj = Project::default();
+    prj.standards.libraries.entry("acme".into()).or_default().component_class.push(lib.macros[2].clone().into());
+    prj.standards.order = vec!["acme".into()];
+    let b = macro_boxes::MacroBox { name: "Pump".into(), ..Default::default() };
+    assert!(macro_boxes::changeable(&prj, &b).is_none());
+    create(&mut prj, &lib, "North", "Station").unwrap();
+    assert!(macros::kept(&prj, "Pump").is_none() && macro_boxes::changeable(&prj, &b).is_some());
+}

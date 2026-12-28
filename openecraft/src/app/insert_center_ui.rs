@@ -125,7 +125,11 @@ impl App {
     pub(super) fn arm_part(&mut self, ctx: &egui::Context, number: &str, key: Option<&str>) {
         let own = if key.is_none() { part_macros::schematic(&self.session.prj, &self.parts_db, number) } else { None };
         if let Some(m) = own {
-            self.arm_macro(ctx, m, BTreeMap::new());
+            let note = openecraft_core::macro_boxes::other_in_standard(&self.session.prj, &m);
+            let armed = self.arm_macro(ctx, m, BTreeMap::new());
+            if let Some(note) = note.filter(|_| armed) {
+                self.notify_warning(ctx, note);
+            }
             return;
         }
         let Some(p) = parts::lookup(&self.session.prj, Some(&self.parts_db), number).cloned() else { return };

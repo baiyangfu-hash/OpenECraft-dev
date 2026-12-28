@@ -1192,7 +1192,9 @@ nouveau les règles pour un `tag` ou tous les appareils et liste `changed` (`tag
 `set_part_macro` donne à un article du projet les macros de son fabricant (`native_macro` des données de
 l'article) : `macro` est une macro de fenêtre en JSON, `panel_macro` le nom d'une macro 3D du projet avec un
 élément de l'article ; sans l'une ni l'autre, l'article n'en a pas. `place_part` sans `variant` ni `tag` dessine
-alors la macro de fenêtre, et la réponse a ses `ids`, `macro_box` et le `tag` de l'appareil.
+alors la macro de fenêtre, et la réponse a ses `ids`, `macro_box` et le `tag` de l'appareil, ainsi que
+`note` quand une norme du projet a une autre macro de ce nom : `update_macro` dessinerait celle-là
+à sa place.
 `place_cabinet_device` et `place_accessory` apportent les autres éléments de la macro 3D, dans un groupe avec
 l'élément placé, et les listent dans `macro_items` ; un appareil placé de nouveau est seulement déplacé,
 sur la même face avec ce qui est monté dessus.
@@ -1342,8 +1344,9 @@ registre commun dans chaque interface.
 `macro` peut être omis : `insert_macro` et `update_macro` prennent alors la macro `name` du
 projet, celle de la première de ses normes qui en contient une, sinon la copie que General
 garde (type `component_class`). Une macro de ce nom dans une norme placée avant General, ou
-une macro épinglée, passe aussi avant celle donnée dans `macro` ; la réponse d'`insert_macro`
-nomme la norme (`standard`) d'où vient la macro, `null` pour celle donnée.
+une macro épinglée, passe aussi avant celle donnée dans `macro` ; les réponses des deux
+nomment la norme (`standard`) d'où vient la macro, `null` pour celle donnée (`update_macro`
+aussi pour la copie d'un projet qui n'a ni norme ni épinglage pour elle).
 
 `macro` peut aussi être une bibliothèque de macros (l'export JSON de l'éditeur) : `name`
 choisit la macro, qui peut être omise quand la bibliothèque n'en contient qu'une, et

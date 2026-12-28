@@ -1187,7 +1187,9 @@ el ajuste `project.part_currency` elige la moneda que muestran los informes y la
 `set_part_macro` da a un artículo del proyecto las macros de su fabricante (`native_macro` de los datos del
 artículo): `macro` es una macro de ventana en JSON, `panel_macro` el nombre de una macro 3D del proyecto con un
 elemento del artículo; sin ninguna de las dos, el artículo no tiene. `place_part` sin `variant` ni `tag` dibuja
-entonces la macro de ventana, y la respuesta tiene sus `ids`, `macro_box` y el `tag` del dispositivo.
+entonces la macro de ventana, y la respuesta tiene sus `ids`, `macro_box` y el `tag` del dispositivo, y
+`note` cuando una norma del proyecto tiene otra macro con ese nombre: `update_macro` dibujaría esa
+en su lugar.
 `place_cabinet_device` y `place_accessory` traen los demás elementos de la macro 3D, en un grupo con el elemento
 colocado, y los listan en `macro_items`; un dispositivo colocado de nuevo solo se mueve,
 en la misma cara con lo que está montado en él.
@@ -1342,8 +1344,9 @@ disponible mediante el registro compartido en todas las interfaces.
 `macro` puede omitirse: `insert_macro` y `update_macro` toman entonces la macro `name` del
 proyecto, la de la primera de sus normas que tenga una, y si no la copia que guarda General
 (tipo `component_class`). Una macro con ese nombre en una norma situada delante de General, o
-una fijada, también va antes que la indicada en `macro`; la respuesta de `insert_macro`
-nombra la norma (`standard`) de la que vino la macro, `null` para la indicada.
+una fijada, también va antes que la indicada en `macro`; las respuestas de ambos
+nombran la norma (`standard`) de la que vino la macro, `null` para la indicada (`update_macro`
+también para la copia de un proyecto que no tiene norma ni fijación para ella).
 
 `macro` también puede ser una biblioteca de macros (la exportación JSON del editor):
 `name` elige la macro, que puede omitirse cuando la biblioteca solo contiene una, y
