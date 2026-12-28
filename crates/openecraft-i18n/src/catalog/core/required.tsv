@@ -4240,6 +4240,8 @@ is none of	ist keines von	n'est aucun de	no es ninguno de
 is not	ist nicht	n'est pas	no es
 is not empty	ist nicht leer	n'est pas vide	no está vacío
 is one of	ist eines von	est l'un de	es uno de
+it has a wiring order	es hat eine Verdrahtungsreihenfolge	il a un ordre de câblage	tiene un orden de cableado
+its targets are drawn	seine Ziele sind gezeichnet	ses cibles sont dessinées	sus destinos están dibujados
 its terminal is gone: at the end of the strip	seine Klemme ist weg: am Ende der Leiste	sa borne n’existe plus : à la fin du bornier	su borne ya no existe: al final de la regleta
 ivory	elfenbein	ivoire	marfil
 jumpers join its terminals	Brücken verbinden seine Klemmen	des ponts joignent ses bornes	unos puentes unen sus bornes
@@ -4339,7 +4341,6 @@ via cable ducts	über Kabelkanäle	par les goulottes	por las canaletas
 violet	violett	violet	violeta
 white	weiß	blanc	blanco
 wire {} on page {}	Leitung {} auf Seite {}	fil {} sur la page {}	hilo {} en la página {}
-wired by its connection symbols or its wiring order	verdrahtet nach seinen Verbindungssymbolen oder seiner Verdrahtungsreihenfolge	câblé selon ses symboles de liaison ou son ordre de câblage	cableada según sus símbolos de conexión o su orden de cableado
 working	Arbeit	travail	trabajo
 yellow	gelb	jaune	amarillo
 {} % of the module spaces of the distribution are free, {} % are to be kept free	{} % der Teilungseinheiten der Verteilung sind frei, {} % sollen frei bleiben	{} % des modules de la distribution sont libres, {} % doivent rester libres	El {} % de los módulos de la distribución están libres, el {} % debe quedar libre

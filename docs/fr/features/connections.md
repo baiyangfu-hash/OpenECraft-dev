@@ -107,8 +107,8 @@ ou sur une page qui utilise ses cibles de fil dessinées est câblé comme il es
 arrivent plus tard suivent à la fin. Il reste avec ses appareils quand ils sont renommés, déplacés ou copiés ; la vérification des points de définition
 contradictoires signale celui qui nomme un point de raccordement qui n'est plus sur le réseau. Commande : `set_wiring_order`.
 *Le plus court dans l'implantation* met les points de raccordement dans la chaîne aux fils les plus courts entre les appareils tels qu'ils sont placés, menés
-par les goulottes. `shorten_wiring` le fait pour chaque réseau (`dry_run` : liste seulement ce qu'il économiserait) ; un réseau avec une pièce en T ou un
-ordre de câblage reste tel quel sauf si un de ses fils est nommé, et un réseau avec des ponts, des câbles ou des appareils non placés toujours.
+par les goulottes. `shorten_wiring` le fait pour chaque réseau (`dry_run` : liste seulement ce qu'il économiserait) ; un réseau avec un ordre de câblage
+reste tel quel sauf si un de ses fils est nommé, et un réseau avec des cibles dessinées, des ponts, des câbles ou des appareils non placés toujours.
 
 ## Classes de liaison
 
