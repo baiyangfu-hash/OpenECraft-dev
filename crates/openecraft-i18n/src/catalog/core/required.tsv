@@ -1913,6 +1913,7 @@ Neutral (N)	Neutralleiter (N)	Neutre (N)	Neutro (N)
 Neutral and other return conductors are not checked against the protective devices	Neutral- und andere Rückleiter werden nicht gegen die Schutzeinrichtungen geprüft	Le neutre et les autres conducteurs de retour ne sont pas contrôlés par rapport aux dispositifs de protection	El neutro y otros conductores de retorno no se comprueban frente a los dispositivos de protección
 Neutral and protective conductors identified	Neutral- und Schutzleiter gekennzeichnet	Conducteurs neutre et de protection repérés	Conductores neutro y de protección identificados
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Neutralleiter müssen hellblau sein (IEC 60204-1, 13.2.3)	Les conducteurs neutres doivent être bleu clair (IEC 60204-1, 13.2.3)	Los conductores neutros deben ser azul claro (IEC 60204-1, 13.2.3)
+New T-junctions, crossings and bridges are drawn as a dot	Neue T-Stücke, Kreuzungen und Brücken werden als Punkt gezeichnet	Les nouvelles pièces en T, croisements et ponts sont dessinés comme un point	Las nuevas piezas en T, cruces y puentes se dibujan como un punto
 New layers: {}	Neue Ebenen: {}	Nouveaux calques : {}	Capas nuevas: {}
 New own item of the visual inspection	Neuer eigener Punkt der Besichtigung	Nouveau point propre de l'examen visuel	Nuevo punto propio de la inspección visual
 Next page number in section	Nächste Seitennummer im Abschnitt	Numéro de page suivant dans la section	Número de página siguiente en la sección

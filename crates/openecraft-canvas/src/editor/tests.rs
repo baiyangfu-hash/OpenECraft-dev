@@ -1384,6 +1384,24 @@ fn the_corner_tool_wires_facing_pins_in_with_autoconnect() {
     assert_eq!(ed.tool, Tool::Junction(JunctionKind::Corner));
 }
 
+/// F06.9: the tools begin with the dot where the user's settings say so; what is chosen since counts for all of them.
+#[test]
+fn new_connection_symbols_are_dots_where_the_user_says_so() {
+    use openecraft_core::settings::{with_levels, Levels, JUNCTIONS_AS_DOTS};
+    let dot = |ed: &mut Editor, kind| {
+        ed.set_tool(Tool::Junction(kind));
+        ed.symbol_proto.dot
+    };
+    let mut ed = Editor::default();
+    assert!(!dot(&mut ed, JunctionKind::Tee));
+    let user = Levels { user: [(JUNCTIONS_AS_DOTS.to_string(), "true".to_string())].into(), ..Levels::default() };
+    with_levels(user, || {
+        assert!(dot(&mut ed, JunctionKind::Tee) && dot(&mut ed, JunctionKind::Bridge) && !dot(&mut ed, JunctionKind::Corner));
+        ed.dots = Some(false);
+        assert!(!dot(&mut ed, JunctionKind::Crossing));
+    });
+}
+
 /// F06.9: the T-junction tool on a corner replaces it, with the wire to the connection point its new arm faces.
 #[test]
 fn the_tee_tool_replaces_a_corner() {

@@ -410,7 +410,8 @@ transmite los dispositivos de los brazos vinculados con aquel por el que entra e
 
 Un símbolo de conexión colocado sobre otro **ocupa su lugar**: una pieza en T sobre una esquina conserva los dos hilos, se gira hacia ellos y, con
 *Autoconexión*, se une al punto de conexión frente a su nuevo brazo. Se rechaza un símbolo sin brazo para uno de los hilos, y un punto de corte no
-sustituye nada. Comandos: `replace` de `add_t_junction`, `add_corner`, `add_crossing` y `add_bridge`.
+sustituye nada. Mientras una herramienta de símbolo está activa, *Punto* en el panel Propiedades dibuja los siguientes símbolos como un punto, para todas las
+herramientas hasta que se desactive; *Ajustes › Entorno 2D y 3D* dice con qué empiezan las herramientas. Comandos: `replace` de `add_t_junction`, `add_corner`, `add_crossing` y `add_bridge`.
 
 Un **punto de corte** (*Insertar › Conexiones › Punto de corte*) mantiene separados dos puntos de conexión
 enfrentados: las conexiones automáticas no lo atraviesan. Colocado sobre un hilo, elimina la conexión hasta el siguiente
