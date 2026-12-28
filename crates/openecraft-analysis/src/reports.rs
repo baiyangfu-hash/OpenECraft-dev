@@ -1310,6 +1310,7 @@ fn cable_overview(prj: &Project, conns: &[Connection]) -> Table {
         (tr_const!("Part number"), 1.4),
         (tr_const!("Description"), 2.0),
     ]);
+    let unplaced = openecraft_core::line::unplaced(prj);
     for cable in sorted_cables(prj) {
         let used = connections_of(prj, conns, &cable.tag);
         let ends = |f: fn(&Connection) -> PinRef| {
@@ -1327,6 +1328,9 @@ fn cable_overview(prj: &Project, conns: &[Connection]) -> Table {
         };
         let (from, to, cores_used) = if used.is_empty() && !links.is_empty() {
             (port_ends(|c| &c.a), port_ends(|c| &c.b), cable.core_list().len())
+        } else if used.is_empty() {
+            let [from, to] = openecraft_core::spare_ends::devices(prj, &unplaced, &cable.tag);
+            (from.join(", "), to.join(", "), 0)
         } else {
             (ends(|c| c.a), ends(|c| c.b), cores.len())
         };
