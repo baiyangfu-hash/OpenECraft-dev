@@ -233,9 +233,13 @@ libre sur les deux borniers sont nommés.
 Un câble prédéfini, avec un repère et des conducteurs mais sans liaison dessinée, se pose avec **Poser depuis le
 bornier** : choisissez le bornier d'où il vient, celui où il va, et si ses conducteurs reçoivent de nouvelles bornes de
 réserve ou des bornes libres. Il quitte le premier bornier en bas des bornes et arrive en haut sur l'autre. La vue
-d'ensemble des câbles nomme alors les deux borniers ; les conducteurs comptent comme réserve tant qu'ils ne sont pas
+d'ensemble des câbles nomme alors les deux borniers, source et cible selon les règles du projet ; les conducteurs comptent comme réserve tant qu'ils ne sont pas
 dessinés, et le dimensionnement du câble est signalé comme non vérifié. Un câble dont les conducteurs relient déjà plusieurs paires de borniers met ses conducteurs libres sur la
 paire choisie ici.
+L'appareil sélectionné sur la page est aussi proposé comme cible : le câble va du bornier à ses points de
+connexion libres, un câble moteur par exemple à U1, V1, W1 et PE. Les conducteurs les prennent dans l'ordre du symbole,
+un conducteur de protection seulement le point nommé PE ; un point avec un fil ou un conducteur n'est pas libre. Les
+conducteurs restants sont nommés.
 
 ## Définitions de liaison et de câble
 

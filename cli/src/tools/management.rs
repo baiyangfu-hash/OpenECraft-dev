@@ -513,6 +513,7 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
         if !run.dry_run && run.unsaved() {
             run.write_back()?;
             log.push("written".into());
+            log.extend(run.take_warnings());
         }
         Ok(())
     };
@@ -672,6 +673,8 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         (None, None) if is_archive => path.with_extension("oec"),
         (None, None) => path.to_path_buf(),
     };
+    // What is open here is what the output will hold, but for its format: only when the open file, unchanged, is written again.
+    let known = crate::session::same_file(&output, path) && s.knows_file(path);
     // In place the same project is written again; another file is never written over by an agent.
     if !crate::session::same_file(&output, path) {
         s.may_replace_other(&output)?;
@@ -720,7 +723,7 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         _ => write(&output, prj.checked_json()?.as_bytes())?,
     }
     // The open project read from that file no longer writes over an older format.
-    s.converted_on_disk(&output);
+    s.converted_on_disk(&output, known);
     Ok(with_left_out(json!({ "from": conv.from.shown(), "to": prj.format.shown(), "steps": conv.steps, "output": output.display().to_string() }), &left_out))
 }
 

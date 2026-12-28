@@ -13,6 +13,7 @@ use crate::charset::{Changed, Charset};
 use crate::interchange::Proposal;
 use crate::issue::Issue;
 use crate::model::forms::ViewDef;
+use crate::model::numbering_schemes::ItemScheme;
 use crate::report_queries::{Area, Reader};
 use crate::simulation::plc::{PlcError, PlcLink, PlcProgram, PlcSetup};
 use crate::simulation::Model;
@@ -503,6 +504,9 @@ pub struct Exporter {
     /// The export translates by itself when its argument [`LANGUAGES`] names languages: the host then
     /// hands it the project as it is written ([`Exporter::text_language`]).
     pub own_languages: bool,
+    /// The export reads the project texts in their source language: a host gives it the project untranslated whatever
+    /// language is asked for.
+    pub source_texts: bool,
     pub run: Arc<ExportFn>,
 }
 
@@ -510,11 +514,16 @@ pub struct Exporter {
 pub const LANGUAGES: &str = "languages";
 
 impl Exporter {
+    /// Does a run with `args` read the project texts in their source language: the export always does, or it makes
+    /// the languages its arguments name?
+    pub fn reads_source_texts(&self, args: &serde_json::Map<String, serde_json::Value>) -> bool {
+        self.source_texts || (self.own_languages && args.get(LANGUAGES).and_then(|v| v.as_str()).is_some_and(|l| !l.trim().is_empty()))
+    }
+
     /// The language the host translates the project into for a run with `args`: `lang`, or that of the project
-    /// itself when the export makes the languages its arguments name.
+    /// itself when the export reads its source texts.
     pub fn text_language<'a>(&self, prj: &'a Project, args: &serde_json::Map<String, serde_json::Value>, lang: &'a str) -> &'a str {
-        let named = args.get(LANGUAGES).and_then(|v| v.as_str()).is_some_and(|l| !l.trim().is_empty());
-        if self.own_languages && named { &prj.languages.source } else { lang }
+        if self.reads_source_texts(args) { &prj.languages.source } else { lang }
     }
 }
 
@@ -828,6 +837,18 @@ impl PlcBackend {
     }
 }
 
+/// A numbering scheme of the item numbers of a kind that a project can take
+/// (`set_numbering_scheme`): the project keeps a copy, so it needs the plugin no longer.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NumberingScheme {
+    pub name: String,
+    pub title: String,
+    pub description: String,
+    #[serde(flatten)]
+    pub scheme: ItemScheme,
+}
+
 /// What one plugin adds. Names are snake_case and unique among all plugins (commands
 /// also among the built-in commands of the front ends), see `openecraft_api::Plugins::add`.
 #[derive(Clone, Default)]
@@ -846,6 +867,8 @@ pub struct Registry {
     pub mergers: Vec<Merger>,
     /// Letter codes of device tags a project can choose (`crate::letter_codes`).
     pub letter_schemes: Vec<LetterScheme>,
+    /// Numbering schemes of item numbers a project can take (roadmap 3.7).
+    pub numbering_schemes: Vec<NumberingScheme>,
     /// Navigators and lists of objects, listed before those of the project by
     /// `openecraft_api::Plugins::views_of`.
     pub views: Vec<ViewDef>,
@@ -1069,7 +1092,7 @@ impl Registry {
         run: impl Fn(&Project, &Analysis, &Args) -> Result<R, String> + Send + Sync + 'static,
     ) -> &mut Self {
         let run = move |prj: &Project, an: &Analysis, args: &Args| run(prj, an, args).map(Into::into);
-        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, own_languages: false, run: Arc::new(run) });
+        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, own_languages: false, source_texts: false, run: Arc::new(run) });
         self
     }
 
@@ -1085,6 +1108,14 @@ impl Registry {
     pub fn own_languages(&mut self) -> &mut Self {
         if let Some(e) = self.exporters.last_mut() {
             e.own_languages = true;
+        }
+        self
+    }
+
+    /// Makes the exporter added last read the project texts in their source language ([`Exporter::source_texts`]).
+    pub fn source_texts(&mut self) -> &mut Self {
+        if let Some(e) = self.exporters.last_mut() {
+            e.source_texts = true;
         }
         self
     }
@@ -1121,6 +1152,13 @@ impl Registry {
     /// (`crate::letter_codes::CLASSES`), alternatives after `|`.
     pub fn letter_scheme(&mut self, scheme: LetterScheme) -> &mut Self {
         self.letter_schemes.push(scheme);
+        self
+    }
+
+    /// A numbering scheme of item numbers a project can take ([`NumberingScheme`]); `Plugins::add`
+    /// refuses one of a kind that keeps no numbers or without valid segments.
+    pub fn numbering_scheme(&mut self, scheme: NumberingScheme) -> &mut Self {
+        self.numbering_schemes.push(scheme);
         self
     }
 
@@ -1269,7 +1307,7 @@ impl Registry {
         let r = self.reports.iter().map(|x| ("report", x.name.as_str()));
         let e = self.exporters.iter().map(|x| ("exporter", x.name.as_str()));
         let i = self.importers.iter().map(|x| ("importer", x.name.as_str())).chain(self.mergers.iter().map(|x| ("merger", x.name.as_str())));
-        let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str()));
+        let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str())).chain(self.numbering_schemes.iter().map(|x| ("numbering_scheme", x.name.as_str())));
         let w = self.views.iter().map(|x| ("view", x.name.as_str()));
         let p = self.prompts.iter().map(|x| ("prompt", x.name.as_str()));
         let m = self.device_models.iter().map(|x| ("device_model", x.name.as_str()));
