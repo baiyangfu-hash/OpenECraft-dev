@@ -214,6 +214,12 @@ pub fn station_of<'a>(prj: &'a Project, card: &str) -> Option<&'a Station> {
     prj.plc_cards.get(card).and_then(|c| prj.plc.station_by_id(c.station))
 }
 
+/// Whether `card` is on the station `station` or on a remote station it controls; without a station every card is.
+pub fn on_station(prj: &Project, card: &str, station: Option<u64>) -> bool {
+    let Some(id) = station else { return true };
+    station_of(prj, card).is_some_and(|s| s.id == id || s.kind != StationKind::Controller && s.controller == id)
+}
+
 /// Name of the address space a station's addresses are in: its controller's.
 pub fn domain(prj: &Project, st: &Station) -> String {
     if let Some(c) = prj.plc.station_by_id(st.controller).filter(|_| st.kind != StationKind::Controller) {

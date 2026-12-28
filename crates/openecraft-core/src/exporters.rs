@@ -11,6 +11,7 @@ use crate::ext::{Export, Exported, Exporter, Registry};
 use crate::netlist::Netlist;
 use crate::model::Project;
 use crate::params::{optional, param, Args, Kind, Param};
+use crate::plc::Selection;
 use crate::render::lighting_report;
 use crate::analysis::Analysis;
 use crate::tables::scheme;
@@ -24,6 +25,7 @@ pub const WORKING_SECTION: Param = optional("working_section", Kind::Str, tr_con
 pub const OUTPUT: Param = optional("output", Kind::Str, tr_const!("Output mode: colour (default), grey or bw (black and white); the plot style table of the project applies"));
 /// For an exporter that translates by itself ([`crate::ext::Registry::own_languages`]); read by [`languages`].
 pub const LANGUAGES: Param = optional(crate::ext::LANGUAGES, Kind::Str, tr_const!("Languages of the project in the file, in this order, e.g. de, en: all pages once per language, each language with its bookmarks (default: the language of the export)"));
+const STATION: Param = optional("station", Kind::Str, tr_const!("Only the points of this PLC station and its remote stations (default: all)"));
 const HARNESS: Param = param("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1"));
 const SYSTEM: Param = optional("system", Kind::Str, tr_const!("System whose IDs the file gets, e.g. erp (default: openecraft, the IDs of this project, to import the file again after it was edited elsewhere)"));
 pub const HARNESSES: Param = optional("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: all harnesses)"));
@@ -148,13 +150,19 @@ pub fn text(f: impl Fn(&Project, &Analysis, &Args) -> Result<String, String> + S
     move |prj, an, a| f(prj, an, a).map(Export::Text)
 }
 
-/// A text export of the PLC points with the tag names in the characters of the argument
-/// `charset` (an export profile), else in `charset`: the content of `f`, which names them
-/// in the same characters, and the symbolic names that changed.
-fn plc(charset: Charset, f: fn(&Project, &Netlist, &Charset) -> String) -> impl Fn(&Project, &Analysis, &Args) -> Result<Exported, String> + Send + Sync + 'static {
+/// The names in the characters of the argument `charset` (an export profile), else in `charset`, and the points of the
+/// argument `station`.
+fn selection(prj: &Project, a: &Args, charset: Charset) -> Result<Selection, String> {
+    let name = a.str("station").map(str::trim).filter(|n| !n.is_empty());
+    let station = name.map(|n| prj.plc.station(n).map(|s| s.id).ok_or_else(|| tr_fmt!("No station {}", n))).transpose()?;
+    Ok(Selection { charset: crate::interchange::charset_of(a, charset), station })
+}
+
+/// A text export of the PLC points ([`selection`]): the content of `f` and the symbolic names that changed.
+fn plc(charset: Charset, f: fn(&Project, &Netlist, &Selection) -> String) -> impl Fn(&Project, &Analysis, &Args) -> Result<Exported, String> + Send + Sync + 'static {
     move |prj, an, a| {
-        let charset = crate::interchange::charset_of(a, charset.clone());
-        Ok(Exported { content: Export::Text(f(prj, &an.netlist, &charset)), changed: crate::plc::changed_tags(prj, &an.netlist, &charset) })
+        let what = selection(prj, a, charset.clone())?;
+        Ok(Exported { content: Export::Text(f(prj, &an.netlist, &what)), changed: crate::plc::changed_tags(prj, &an.netlist, &what) })
     }
 }
 
@@ -170,26 +178,26 @@ pub fn builtin() -> Vec<Exporter> {
         marked(prj, an, a, |prj, an| Ok(crate::svg::print_document_pages(prj, an, &pages, output(a)?)))
     }))
     .exporter_with("wire_list", tr_const!("Production wire list (CSV)"), "csv", false, vec![], text(|prj, an, _| Ok(wire_list::production_wire_list(prj, an).to_csv_bom())))
-    .exporter_with("plc_table", tr_const!("PLC symbol table (CSV)"), "csv", false, vec![], plc(crate::plc::identifier(), crate::plc::symbol_table_in))
+    .exporter_with("plc_table", tr_const!("PLC symbol table (CSV)"), "csv", false, vec![STATION], plc(crate::plc::identifier(), crate::plc::symbol_table_in))
     .accepts(crate::plc::identifier())
-    .exporter_with("plc_variables", tr_const!("PLC global variables (IEC 61131-3)"), "st", false, vec![], plc(crate::plc::identifier(), crate::plc::global_variables_in))
+    .exporter_with("plc_variables", tr_const!("PLC global variables (IEC 61131-3)"), "st", false, vec![STATION], plc(crate::plc::identifier(), crate::plc::global_variables_in))
     .accepts(crate::plc::identifier())
-    .exporter_with("plc_tia", tr_const!("PLC tag table for Siemens TIA Portal (Excel)"), "xlsx", true, vec![], |prj, an, a| {
-        let charset = crate::interchange::charset_of(a, crate::plc::tia_charset());
-        let content = Export::Binary(crate::xlsx::write(&[("PLC Tags".into(), crate::plc::tia_tags_in(prj, &an.netlist, &charset))]));
-        Ok(Exported { content, changed: crate::plc::changed_tags(prj, &an.netlist, &charset) })
+    .exporter_with("plc_tia", tr_const!("PLC tag table for Siemens TIA Portal (Excel)"), "xlsx", true, vec![STATION], |prj, an, a| {
+        let what = selection(prj, a, crate::plc::tia_charset())?;
+        let content = Export::Binary(crate::xlsx::write(&[("PLC Tags".into(), crate::plc::tia_tags_in(prj, &an.netlist, &what))]));
+        Ok(Exported { content, changed: crate::plc::changed_tags(prj, &an.netlist, &what) })
     })
     .accepts(crate::plc::tia_charset())
-    .exporter_with("plc_rockwell", tr_const!("PLC tags for Rockwell Studio 5000 (CSV)"), "csv", false, vec![], plc(crate::plc::rockwell_charset(), crate::plc::rockwell_tags_in))
+    .exporter_with("plc_rockwell", tr_const!("PLC tags for Rockwell Studio 5000 (CSV)"), "csv", false, vec![STATION], plc(crate::plc::rockwell_charset(), crate::plc::rockwell_tags_in))
     .accepts(crate::plc::rockwell_charset())
-    .exporter_with("plc_step7", tr_const!("PLC symbol table for Siemens STEP 7 classic (SDF)"), "sdf", false, vec![], plc(crate::plc::step7_charset(), crate::plc::step7_sdf_in))
+    .exporter_with("plc_step7", tr_const!("PLC symbol table for Siemens STEP 7 classic (SDF)"), "sdf", false, vec![STATION], plc(crate::plc::step7_charset(), crate::plc::step7_sdf_in))
     .accepts(crate::plc::step7_charset())
-    .exporter_with("plc_twincat", tr_const!("PLC global variable list for Beckhoff TwinCAT 3 (TcGVL)"), "TcGVL", false, vec![], plc(crate::plc::identifier(), crate::plc::twincat_gvl_in))
+    .exporter_with("plc_twincat", tr_const!("PLC global variable list for Beckhoff TwinCAT 3 (TcGVL)"), "TcGVL", false, vec![STATION], plc(crate::plc::identifier(), crate::plc::twincat_gvl_in))
     .accepts(crate::plc::identifier())
-    .exporter_with("plc_mitsubishi", tr_const!("PLC device comments for Mitsubishi GX Works (CSV)"), "csv", false, vec![], text(|prj, an, _| Ok(crate::plc::mitsubishi_comments(prj, &an.netlist))))
-    .exporter_with("plc_schneider", tr_const!("PLC variables for Schneider Control Expert (XSY)"), "xsy", false, vec![], plc(crate::plc::schneider_charset(), crate::plc::schneider_xsy_in))
+    .exporter_with("plc_mitsubishi", tr_const!("PLC device comments for Mitsubishi GX Works (CSV)"), "csv", false, vec![STATION], text(|prj, an, a| Ok(crate::plc::mitsubishi_comments_in(prj, &an.netlist, &selection(prj, a, crate::plc::identifier())?))))
+    .exporter_with("plc_schneider", tr_const!("PLC variables for Schneider Control Expert (XSY)"), "xsy", false, vec![STATION], plc(crate::plc::schneider_charset(), crate::plc::schneider_xsy_in))
     .accepts(crate::plc::schneider_charset())
-    .exporter_with("plc_plcnext", tr_const!("PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)"), "xml", false, vec![], plc(crate::plc::identifier(), crate::plc::plcnext_xml_in))
+    .exporter_with("plc_plcnext", tr_const!("PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)"), "xml", false, vec![STATION], plc(crate::plc::identifier(), crate::plc::plcnext_xml_in))
     .accepts(crate::plc::identifier())
     .exporter_with("nailboard", tr_const!("Harness nailboard drawing to scale (SVG)"), "svg", false, vec![HARNESS], text(|prj, an, a| {
         let tag = a.req("harness");

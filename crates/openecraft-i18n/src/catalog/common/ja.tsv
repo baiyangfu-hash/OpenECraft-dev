@@ -141,7 +141,6 @@ Connector	コネクター
 Contact image	接点イメージ
 Contact voltage UB (V)	接触電圧 UB (V)
 Contactor	電磁接触器
-Contacts	接点
 Contacts bounce when they close	接点は閉じるときにバウンスする
 Content	内容
 Control	制御
@@ -153,6 +152,7 @@ Copper bars	銅バー
 Core	心線
 Cores	心線
 Corner	コーナー
+Corner radius	角の半径
 Cost of running closer than the segregation distance	離隔距離より近くを通る場合のコスト
 Count	個数
 Counterpart	相手側
@@ -660,8 +660,8 @@ Picture	画像
 Pieces	個数
 Pin	ピン
 Pin layout: {}	ピン配置: {}
-Pin side	ピン側
 Place	位置
+Placed	配置済み
 Placement	配置
 Placement scheme	配置スキーム
 Plate on stand-offs	スペーサー上の板
@@ -829,13 +829,13 @@ Segment {} already exists	セグメント {} はすでに存在します
 Select	選択
 Select a part in the tree or create a new one.	ツリーで部品を選択するか、新しい部品を作成してください。
 Selection list	選択リスト
-Sensor	センサー
 Sensors, switches, pushbuttons	センサー、スイッチ、押しボタン
 Server	サーバー
 Service space	サービススペース
 Settings	設定
 Shape	形状
 Sheets	シート
+Shield	シールド
 Short-circuit current	短絡電流
 Short-circuit voltage	短絡インピーダンス電圧
 Shortest path between the hits of a tool	工具のヒット間の最短経路
@@ -868,7 +868,6 @@ Site plan	敷地図
 Size	サイズ
 Slot	長穴
 Smallest illuminance	最小照度
-Socket side	ソケット側
 Solenoid not linked	ソレノイド未リンク
 Sort by	並べ替え
 Source	ソース
@@ -927,6 +926,8 @@ Text height in mm	テキストの高さ (mm)
 Text to find	検索するテキスト
 Texts	テキスト
 The PLC plugin is switched off	PLCのプラグインがオフになっています
+The cable definition line crosses no wire	ケーブル定義線がどの電線とも交差していません
+The cable definition line has no length	ケーブル定義線に長さがありません
 The change could not be made an undo step and was not made	この変更は元に戻すステップにできなかったため、実行されませんでした
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	順番に並べたコマンド: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	扉を閉じた状態で表示（そうでない場合は省略され内部が見えます）
@@ -1066,9 +1067,11 @@ Zs max (Ω)	Zs 最大 (Ω)
 access denied	アクセスが拒否されました
 approved	承認済み
 bonded	ボンディング済み
+female	メス
 file or folder not found	ファイルまたはフォルダーが見つかりません
 landscape	横
 left	左
+male	オス
 missing	なし
 mm	mm
 not bonded	未ボンディング

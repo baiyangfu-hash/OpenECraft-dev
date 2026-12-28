@@ -71,10 +71,11 @@ fn the_number_button_of_the_plug_pane_numbers_both_sides_of_a_coupled_plug() {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut session = Session::new(openecraft_core::sample::example("connector_handling").unwrap(), None);
     session.refresh(&plugins, false);
-    let mut st = PlugsUi { plug: "-X2".into(), ..Default::default() };
+    let mut st = PlugsUi::default();
+    st.plug = "-X2".into();
     st.numbering.open = true;
     st.numbering.rule = Numbering { start: 11, letters: Letters::Replace, ..Default::default() };
-    let out = crate::app::testkit::click(&ctx, tr("Assign numbers"), Default::default(), &mut |ui| plugs_pane(&mut session, &plugins, &mut st, &[], ui));
+    let out = crate::app::testkit::click(&ctx, tr("Assign numbers"), Default::default(), &mut |ui| plugs_pane(&mut session, &plugins, &mut Default::default(), &mut st, &[], ui));
     assert_eq!(out.error, None);
     let pins = plugs::designations(&session.prj, "-X2");
     assert!(!pins.is_empty() && pins.iter().enumerate().all(|(n, l)| *l == (n + 11).to_string()), "{pins:?}");
