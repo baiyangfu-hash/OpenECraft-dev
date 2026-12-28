@@ -74,6 +74,7 @@ fn harnesses(n: u64) -> (Project, Conns) {
         joint: "",
         wires: Arc::new([]),
         route_traced: false,
+        ends: Default::default(),
     });
     let an = Conns(conns.collect(), Netlist::default(), Routing::default());
     (prj, an)
