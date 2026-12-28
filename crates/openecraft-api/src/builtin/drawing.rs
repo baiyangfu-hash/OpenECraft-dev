@@ -439,6 +439,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| make_symbol_variant(p, a)),
     },
     CtxSpec {
+        name: "set_default_symbol_variant",
+        help: tr_const!("Makes a drawn variant of a user symbol its default, the one a new placement starts with; the symbols placed keep the variant they are drawn with"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key")), param("variant", Kind::Str, tr_const!("Letter of the variant"))],
+        run: |c, a| c.edit(|p| set_default_symbol_variant(p, a)),
+    },
+    CtxSpec {
         name: "remove_symbol_variant",
         help: tr_const!("Removes a drawn variant of a user symbol; the symbols placed with it are drawn with the default variant, their wires follow. The default variant stays"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key")), param("variant", Kind::Str, tr_const!("Letter of the variant"))],
@@ -2141,6 +2147,12 @@ fn make_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
     out["key"] = inputs::with_values(key, &[(variants::INPUT.to_string(), letter.clone())].into()).into();
     out["variant"] = letter.into();
     Ok(out)
+}
+
+fn set_default_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    symbol_inputs::set_default_symbol_variant(prj, key, a.req("variant"))?;
+    Ok(variants_json(prj, key))
 }
 
 fn remove_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {

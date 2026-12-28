@@ -850,7 +850,8 @@ hilo. La comprobación `symbol_inputs` notifica valores ausentes o erróneos y c
 funcionan.
 Las variantes dibujadas son la entrada de texto `variant` con las letras `A` a `H`; sus elementos
 tienen la condición `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
-`mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una;
+`mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una, `set_default_symbol_variant`
+(`symbol`, `variant`) hace de una la predeterminada, y los símbolos colocados conservan la suya;
 `user:lamp?variant=B` la coloca.
 
 Un símbolo de usuario con `retired` (omitido cuando es false) ya no se ofrece: `retire_symbol_definition` (`symbol`,

@@ -826,7 +826,8 @@ symbol; both refuse to take a connection point away that has a wire. The check `
 reports missing and wrong values and conditions that do not work.
 Drawn variants are the text input `variant` with the letters `A` to `H`; their elements have the
 condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`, `mirror`)
-copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one; `user:lamp?variant=B` places it.
+copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one, `set_default_symbol_variant`
+(`symbol`, `variant`) makes one the default, and the symbols placed keep theirs; `user:lamp?variant=B` places it.
 
 A user symbol with `retired` (left out when false) is no longer offered: `retire_symbol_definition` (`symbol`, `retired`,
 default true) sets it, `list_symbols` leaves it out unless `query` is its exact key or name and then marks it `retired`, and
