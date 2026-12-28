@@ -350,6 +350,20 @@ fn core_steps(ui: &mut egui::Ui, c: &Cable, strips: &[String], device: Option<&s
         out.place_cores = Some(c.tag.clone());
         ui.close();
     }
+    ui.add_enabled_ui(enabled, |ui| {
+        ui.menu_button(tr("Core pairs"), |ui| {
+            for (args, text) in [
+                (json!({ "cable": c.tag, "size": 2 }), tr("In pairs, in the order of the cores")),
+                (json!({ "cable": c.tag, "size": 4 }), tr("In star quads, in the order of the cores")),
+                (json!({ "cable": c.tag, "pairs": "" }), tr("No pairs")),
+            ] {
+                if ui.button(text).clicked() {
+                    out.command = Some(("set_core_pairs", args));
+                    ui.close();
+                }
+            }
+        });
+    });
     let hint = tr("Wires on no cable between the same devices as this cable get its free cores, each one that fits");
     if ui.add_enabled(enabled, egui::Button::new(tr("Collect connections"))).on_hover_text(hint).clicked() {
         out.command = Some(("collect_cable_connections", json!({ "cable": c.tag })));
@@ -423,6 +437,10 @@ fn core_row(
     let mut spare = row.is_some_and(|r| r.spare);
     if ui.checkbox(&mut spare, tr("Spare")).on_hover_text(tr("Reserved, not used")).changed() {
         *command = Some(("set_core_spare", json!({ "cable": c.tag, "core": core, "spare": spare })));
+    }
+    let pair = c.pair_of(core);
+    if !pair.is_empty() {
+        ui.weak(tr_fmt!("Pair {}", pair)).on_hover_text(tr("Twisted with the other cores of this pair"));
     }
     if drawn.named.contains(&(c.tag.clone(), core.to_string())) {
         if let Some(text) = connections.iter().find(|k| k.cable == c.tag && k.core == core).and_then(|k| ends(prj, k)) {

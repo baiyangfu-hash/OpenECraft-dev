@@ -162,7 +162,7 @@ used twice or not in the cable.
 
 The cores of a cable are typed as designations separated by blanks (`BN BK GY GNYE`) or as a
 notation: `4x1.5` gives the cores 1 to 4 of 1.5 mm², `4G1.5` three cores and the protective conductor
-GNYE, `2x2x0.5` two pairs, `3x14 AWG` a size in AWG, and `4G` the cores alone. The wires stay on the
+GNYE, `2x2x0.5` two twisted pairs, `3x14 AWG` a size in AWG, and `4G` the cores alone. The wires stay on the
 cores at their place. Enter or leaving the field takes the cores; a notation that gives no cable
 (`3x120+70`, `0x1.5`) is refused with the reason. `add_cable` and `set_cable` take the same in `cores`.
 
@@ -211,6 +211,11 @@ after the last core.
 A cable part chosen in the insert center starts with its definition line: draw it across the wires. A new cable of
 that part is made, the connections the line crosses get the cores that fit, and the cores left are placed one by one
 as above. The line shows the shield when the cable has one. The line with its cores is one undo step.
+
+**Core pairs** in the same menu says which cores are twisted with each other: in pairs or in star quads, in the order of the
+cores, without the protective conductor. Entering the cores as `2x2x0.5` does it too, and so does a cable part whose data names them
+(`Core pairs: 1 1 2 2`). The property *Core pairs* of the cable takes any other division. Each core shows its pair in the
+navigator, and the check `cable_cores` reports a pair with a single core.
 
 **Collect connections** in the same menu finds the wires beside a cable: connections on no cable, in no
 harness and no jumper, that run between the same two devices as a drawn connection of the cable. Each gets

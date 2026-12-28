@@ -174,7 +174,7 @@ cables desconocidos y de conductores usados dos veces o que no están en el cabl
 
 Los conductores de un cable se introducen como designaciones separadas por espacios (`BN BK GY GNYE`) o en
 notación abreviada: `4x1.5` da los conductores 1 a 4 de 1,5 mm², `4G1.5` tres conductores y el conductor de
-protección GNYE, `2x2x0.5` dos pares, `3x14 AWG` un tamaño en AWG y `4G` solo los conductores. Los hilos
+protección GNYE, `2x2x0.5` dos pares trenzados, `3x14 AWG` un tamaño en AWG y `4G` solo los conductores. Los hilos
 siguen en los conductores de su lugar. Intro o salir del campo toma los conductores; una notación que no da
 un cable (`3x120+70`, `0x1.5`) se rechaza con el motivo. `add_cable` y `set_cable` toman lo mismo en `cores`.
 
@@ -227,6 +227,11 @@ Un artículo de cable elegido en el centro de inserción empieza con su línea d
 hilos. Se crea un cable nuevo de ese artículo, las conexiones cruzadas reciben los conductores que sirven y los
 conductores restantes se colocan uno a uno como arriba. La línea muestra la pantalla si el cable la tiene. La línea con
 sus conductores es un solo paso de deshacer.
+
+**Pares de conductores** en el mismo menú dice qué conductores están trenzados entre sí: por pares o en cuadretes en estrella, en el
+orden de los conductores, sin el conductor de protección. Escribir los conductores como `2x2x0.5` también lo hace, igual que un
+artículo de cable cuyos datos los nombran (`Core pairs: 1 1 2 2`). La propiedad *Pares de conductores* del cable admite cualquier otra
+división. Cada conductor muestra su par en el navegador, y la comprobación `cable_cores` notifica un par de un solo conductor.
 
 **Recopilar conexiones** en el mismo menú encuentra los hilos junto a un cable: conexiones que no están en ningún
 cable ni mazo, que no son puentes y que unen los mismos dos aparatos que una conexión dibujada del cable. Cada
