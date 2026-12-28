@@ -294,6 +294,22 @@ fn a_project_is_saved_over_another_one_beside_the_window() {
     assert_eq!(names(&opened(&gated.fs, &manifest()).prj), ["First", "Second"]);
 }
 
+/// The user gave up the project as it was: the job looks at it once more, however late it starts.
+#[test]
+fn a_project_the_last_look_refuses_is_not_written_over() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    occupied(&gated);
+    let path = target().display().to_string();
+    assert!(s.save_as_beside_if(&path, Some(Box::new(|| Err("changed".into())))));
+    s.finish_save_as();
+    assert_eq!(s.take_saved_as(), Some(Err("changed".into())));
+    assert_eq!((load(&gated.fs, &target()).pages[0].name.as_str(), s.file_name.as_deref()), ("Other", manifest().to_str()));
+    assert!(s.save_as_beside_if(&path, Some(Box::new(|| Ok(())))));
+    s.finish_save_as();
+    assert_eq!(s.take_saved_as(), Some(Ok(path)));
+}
+
 /// The program ends at every change the job makes: the folder has the one project or the other.
 #[test]
 fn a_kill_at_any_change_of_a_save_over_a_project_leaves_one_of_them_whole() {
