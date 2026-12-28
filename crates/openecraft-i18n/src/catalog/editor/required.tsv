@@ -999,6 +999,7 @@ Context	Kontext	Contexte	Contexto
 Continue on following pages	Auf Folgeseiten fortsetzen	Continuer sur les pages suivantes	Continuar en las páginas siguientes
 Continuous	Durchlaufend	En continu	Seguido
 Control point grid	Raster der Stützpunkte	Grille des points de passage	Cuadrícula de los puntos de paso
+Control point {}	Stützpunkt {}	Point de passage {}	Punto de paso {}
 Control point {} added to {}: routing again…	Stützpunkt {} zu {} hinzugefügt: wird neu verlegt…	Point de passage {} ajouté à {} : nouveau routage…	Punto de paso {} añadido a {}: tendiendo de nuevo…
 Control point {} of {} moved: routing again…	Stützpunkt {} von {} verschoben: wird neu verlegt…	Point de passage {} de {} déplacé : nouveau routage…	Punto de paso {} de {} movido: tendiendo de nuevo…
 Control point {}: the arrow keys move it, Del removes it	Stützpunkt {}: Die Pfeiltasten verschieben ihn, Entf entfernt ihn	Point de passage {} : les flèches le déplacent, Suppr le supprime	Punto de paso {}: las flechas lo mueven, Supr lo elimina
@@ -1063,7 +1064,6 @@ Could not save the sign-in preference on this device.	Anmeldeeinstellung konnte 
 Counted as 0 kg, no part: {}	Mit 0 kg gezählt, ohne Artikel: {}	Comptés pour 0 kg, sans article : {}	Contados como 0 kg, sin artículo: {}
 Counted as 0 kg, no weight: {}	Mit 0 kg gezählt, ohne Gewicht: {}	Comptées pour 0 kg, sans poids : {}	Contadas como 0 kg, sin peso: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
-Counterpart	Gegenstecker	Contre-connecteur	Conector complementario
 Counting the findings of the safety checks	Meldungen der Sicherheitsprüfungen werden gezählt	Comptage des messages des vérifications de sécurité	Recuento de los mensajes de las comprobaciones de seguridad
 Country	Land	Pays	País
 Cover sheet, overview, graphics, report, mounting layout or a page template	Deckblatt, Übersicht, Grafik, Bericht, Montageaufbau oder eine Seitenvorlage	Page de garde, vue d'ensemble, graphique, rapport, implantation ou modèle de page	Portada, vista general, gráficos, informe, montaje o una plantilla de página
@@ -3187,7 +3187,6 @@ Place text	Text platzieren	Placer un texte	Colocar texto
 Place the georeferenced point everything is measured from	Den georeferenzierten Punkt setzen, von dem aus alles gemessen wird	Placer le point géoréférencé à partir duquel tout est mesuré	Colocar el punto georreferenciado desde el que se mide todo
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Den georeferenzierten Punkt der Anlage im Lageplan setzen; seine Koordinaten kommen in den Bereich Gebäude, jeder Punkt wird dann von ihm aus gemessen	Placer le point géoréférencé de l'installation sur le plan de masse ; ses coordonnées se saisissent dans le volet Bâtiments, chaque point est alors mesuré depuis lui	Colocar el punto georreferenciado de la instalación en el plano de situación; sus coordenadas se introducen en el panel Edificios y cada punto se mide desde él
 Place the part	Artikel platzieren	Placer l'article	Colocar el artículo
-Placed	Platziert	Placé	Colocado
 Placed by hand	Von Hand platziert	Placé à la main	Colocado a mano
 Placed by hand; choosing a side places them anew.	Von Hand platziert; die Wahl einer Lage platziert sie neu.	Placés manuellement ; choisir un côté les replace.	Colocados a mano; elegir un lado los vuelve a colocar.
 Placed here: {}	Hier platziert: {}	Placé ici : {}	Colocado aquí: {}
@@ -3638,6 +3637,7 @@ Reset base point	Basispunkt zurücksetzen	Réinitialiser le point de base	Restab
 Reset database	Datenbank zurücksetzen	Réinitialiser la base	Restablecer la base
 Reset pane layout	Anordnung der Fenster zurücksetzen	Réinitialiser la disposition des panneaux	Restablecer la disposición de los paneles
 Reset parts database…	Artikeldatenbank zurücksetzen…	Réinitialiser la base d'articles…	Restablecer la base de datos de artículos…
+Reset text position	Textposition zurücksetzen	Réinitialiser la position du texte	Restablecer la posición del texto
 Reset the parts database? Its {} parts are dropped and the example catalog is restored.	Artikeldatenbank zurücksetzen? Ihre {} Artikel werden verworfen und der Beispielkatalog wiederhergestellt.	Réinitialiser la base d'articles ? Ses {} articles sont supprimés et le catalogue d'exemple est restauré.	¿Restablecer la base de datos de artículos? Se descartan sus {} artículos y se restaura el catálogo de ejemplo.
 Reset the ribbon	Menüband zurücksetzen	Réinitialiser le ruban	Restablecer la cinta de opciones
 Reset to automatic placement	Auf automatische Platzierung zurücksetzen	Revenir au placement automatique	Volver a la colocación automática
@@ -4192,6 +4192,7 @@ Start of the branch {}	Beginn des Zweigs {}	Début de la branche {}	Inicio de la
 Start point	Startpunkt	Point de départ	Punto inicial
 Start revision {}	Revision {} starten	Démarrer la révision {}	Iniciar la revisión {}
 Start the program	Programm starten	Lancer le programme	Iniciar el programa
+Start: {}, target: {}	Start: {}, Ziel: {}	Départ : {}, arrivée : {}	Inicio: {}, destino: {}
 Starts a new empty parts database in a parts folder of its own, e.g. after importing a huge database; the current one stays in its folder	Beginnt eine neue leere Artikeldatenbank in einem eigenen Artikelordner, z. B. nach dem Import einer riesigen Datenbank; die bisherige bleibt in ihrem Ordner	Commence une nouvelle base d'articles vide dans un dossier d'articles à elle, p. ex. après l'import d'une base énorme ; la base actuelle reste dans son dossier	Empieza una base de datos de artículos nueva y vacía en una carpeta de artículos propia, p. ej. tras importar una base enorme; la actual se queda en su carpeta
 Starts a project in a window of its own beside the open ones; the panes follow the window in front	Beginnt ein Projekt in einem eigenen Fenster neben den offenen; die Bereiche folgen dem vorderen Fenster	Démarre un projet dans sa propre fenêtre à côté de ceux qui sont ouverts ; les volets suivent la fenêtre au premier plan	Inicia un proyecto en una ventana propia junto a los abiertos; los paneles siguen a la ventana en primer plano
 Starts the program to see that it is installed	Startet das Programm, um zu prüfen, ob es installiert ist	Lance le programme pour vérifier qu'il est installé	Inicia el programa para comprobar que está instalado
@@ -4353,6 +4354,7 @@ Takes the journal's value wherever it can be taken	Übernimmt den Wert des Journ
 Takes the journal's values chosen as one step that can be undone and keeps the files' values of the others	Übernimmt die gewählten Werte des Journals als ein Schritt, der rückgängig gemacht werden kann, und behält bei den anderen die Werte der Dateien	Reprend les valeurs du journal choisies en une étape qui peut être annulée et garde les valeurs des fichiers pour les autres	Toma los valores del diario elegidos como un paso que se puede deshacer y conserva los valores de los archivos en los demás
 Takes the point out of the route	Entfernt den Punkt aus dem Weg	Retire le point du chemin	Quita el punto de la ruta
 Takes the rights of the role away, whatever other grants give	Entzieht die Rechte der Rolle, unabhängig davon, was andere Freigaben geben	Retire les droits du rôle, quoi que donnent les autres attributions	Retira los derechos del rol, den lo que den otras asignaciones
+Takes the tag, the terminal number, address or name and the cross reference of the selected symbols back from where they were dragged to their automatic place; their height and style stay	Bringt das Kennzeichen, die Klemmennummer, die Adresse oder den Namen und den Querverweis der gewählten Symbole von dort, wohin sie gezogen wurden, an ihren automatischen Platz zurück; Höhe und Stil bleiben	Remet le repère, le numéro de borne, l'adresse ou le nom et la référence croisée des symboles sélectionnés de l'endroit où ils ont été glissés à leur place automatique ; leur hauteur et leur style restent	Devuelve el identificador, el número de borne, la dirección o el nombre y la referencia cruzada de los símbolos seleccionados desde donde se arrastraron a su posición automática; su altura y su estilo se conservan
 Takes the translations into the dictionary as one step that can be undone	Übernimmt die Übersetzungen als einen Schritt ins Wörterbuch, der rückgängig gemacht werden kann	Reprend les traductions dans le dictionnaire en une étape annulable	Toma las traducciones en el diccionario como un paso que se puede deshacer
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Nimmt den Weg mit dem geringsten Gewicht: seine Länge in Rasterschritten, 1,2 je Knick und 1,5 je gekreuzter Leitung. Aus: Die Leitungen werden gedehnt und behalten ihre Ecken.	Prend le chemin du plus faible poids : sa longueur en pas de grille, 1,2 par coude et 1,5 par fil croisé. Désactivé : les fils s'étirent et gardent leurs angles.	Toma el camino de menor peso: su longitud en pasos de cuadrícula, 1,2 por codo y 1,5 por cable cruzado. Desactivado: los cables se estiran y conservan sus esquinas.
 Takes the year of weather out of the project	Nimmt das Wetterjahr aus dem Projekt	Retire l'année météorologique du projet	Quita el año meteorológico del proyecto
@@ -5342,7 +5344,6 @@ e.g. wire too short, terminal missing	z. B. Draht zu kurz, Klemme fehlt	p. ex. f
 e.g. {}	z. B. {}	p. ex. {}	p. ej. {}
 empty	leer	vide	vacía
 failed	fehlgeschlagen	échoué	fallida
-female	Buchse	femelle	hembra
 follow	folgen	suivre	seguir
 for	für	pendant	durante
 found on the search path	im Suchpfad gefunden	trouvé dans le chemin de recherche	encontrado en la ruta de búsqueda
@@ -5369,7 +5370,6 @@ laid by hand beside {}	von Hand verlegt neben {}	posé à la main à côté de {
 laid by hand, control points: {}	von Hand verlegt, Stützpunkte: {}	posé à la main, points de passage : {}	tendido a mano, puntos de paso: {}
 low side at the rear	niedrige Seite hinten	côté bas à l'arrière	lado bajo detrás
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS lässt OpenECraft {} nicht ersetzen: OpenECraft unter Systemeinstellungen › Datenschutz & Sicherheit › App-Verwaltung erlauben oder die heruntergeladene Version von Hand installieren	macOS ne permet pas à OpenECraft de remplacer {} : autorisez OpenECraft dans Réglages Système › Confidentialité et sécurité › Gestion des apps, ou installez la version téléchargée à la main	macOS no permite a OpenECraft sustituir {}: permita OpenECraft en Ajustes del Sistema › Privacidad y seguridad › Gestión de apps, o instale la versión descargada a mano
-male	Stift	mâle	macho
 manual	manuell	manuel	manual
 max. {} °C	max. {} °C	max. {} °C	máx. {} °C
 may overlap	dürfen überlappen	chevauchement admis	pueden solaparse

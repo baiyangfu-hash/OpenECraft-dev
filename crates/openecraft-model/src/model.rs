@@ -168,7 +168,11 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// refer to their station by its ID (roadmap 2.30 PR 2), which 0.1.7 would read as unassigned;
 /// opening an older file gives its stations IDs ([`Project::upgrade_plc_ids`]).
 pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
-/// The newest file format this version reads and writes. 2026.12.22 names the device or cable of a
+/// The newest file format this version reads and writes. 2026.12.28 holds what came after 0.1.8, which writes
+/// 2026.12.27 (the format 2026.12.24 of its development builds named after the release): line types of symbol graphics
+/// by name ([`crate::symbols::Dash`]), which 0.1.8 cannot read, and the outlines of device boxes
+/// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, which it
+/// would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -194,7 +198,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// release renames it after the release's date (`docs/releasing.md`). Development builds thus
 /// write a format every later release reads (as older, upgraded with a backup) and no earlier
 /// one does.
-pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 24);
+pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 28);
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
 /// counter, the drawn IDs the source of the pages on disk read after the open, and the counters this program has for itself
 /// ([`crate::objectid::Numbers`]).
@@ -1809,7 +1813,10 @@ pub struct SymbolInst {
     /// Logic attributes set on connection points, by point number (`points::ATTRIBUTES`).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub point_values: BTreeMap<u32, properties::Values>,
-    /// Tag block placed by hand: position of its top-left corner relative to `pos`.
+    /// Tag block placed by hand: position of its top-left corner relative to `pos`. A symbol that
+    /// writes its tag in a field (a terminal, a PLC point) writes it there instead, unless its tag
+    /// block shows a function text: then the block alone is placed. A place of the field in
+    /// `user_defined` goes before it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_offset: Option<P>,
     /// Place of the contact image of a coil or another main function; None: the one
@@ -1827,7 +1834,8 @@ pub struct SymbolInst {
     /// Interruption points: side of the name and the cross reference.
     #[serde(skip_serializing_if = "TextSide::is_auto")]
     pub text_side: TextSide,
-    /// Interruption points: name placed by hand.
+    /// Name of an interruption point placed by hand, or the text of the label field of another
+    /// symbol (terminal number, PLC address); a place of the field in `user_defined` goes before it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label_place: Option<TextPlace>,
     /// Interruption points: cross reference placed by hand.
@@ -4437,6 +4445,7 @@ impl Project {
         crate::phases::time("normalise", || {
             self.take_baselines();
             self.standards.normalize_names();
+            self.repair_dxf_keys();
             crate::phases::time("ids", || {
                 self.fix_next_id();
                 self.settle_options();
