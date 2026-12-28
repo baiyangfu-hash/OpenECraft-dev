@@ -251,6 +251,7 @@ project_fields!(
     collected_files: Vec<Document>,
     component_classes: Vec<openecraft_parts::Shared<crate::model::macros::Macro>>,
     bill_numbers: crate::model::bill_numbers::BillNumbers,
+    monitored_parts: Vec<crate::model::monitored::MonitoredPart>,
     record_kinds: BTreeMap<String, crate::model::records::RecordKind>,
     records: BTreeMap<u64, crate::model::records::Record>,
     layers: Vec<graphics::Layer>,

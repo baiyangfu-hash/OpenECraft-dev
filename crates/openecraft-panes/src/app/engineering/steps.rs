@@ -87,6 +87,8 @@ pub enum Step {
     Join { strip: String, ids: Vec<u64>, levels: Option<u8>, falling: bool },
     /// The blocks of these terminals split into single terminals.
     Split { strip: String, ids: Vec<u64> },
+    /// These terminals opened or closed.
+    SetOpen { strip: String, ids: Vec<u64>, open: bool },
     /// The external and internal side of these terminals swapped.
     SwapSides { strip: String, ids: Vec<u64> },
     /// The external side of the terminals by the locations of the devices.
@@ -128,7 +130,7 @@ pub enum Open {
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
 pub fn terminals_on(plugins: &Plugins) -> bool {
-    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "swap_terminal_sides", "terminal_sides_by_location", "number_terminals", "add_strip_accessory", "move_strip_accessory", "remove_strip_accessory", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
+    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "set_terminals_open", "swap_terminal_sides", "terminal_sides_by_location", "number_terminals", "add_strip_accessory", "move_strip_accessory", "remove_strip_accessory", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks of the strip pane that run its commands are unavailable.
@@ -363,6 +365,10 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         Step::Split { strip, ids } => {
             terminals(plugins)?;
             run_named(session, plugins, "split_terminals", json!({ "strip": strip, "ids": ids })).map(|_| None)
+        }
+        Step::SetOpen { strip, ids, open } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_terminals_open", json!({ "strip": strip, "ids": ids, "open": open })).map(|_| None)
         }
         Step::SwapSides { strip, ids } => {
             terminals(plugins)?;

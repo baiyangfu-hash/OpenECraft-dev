@@ -572,6 +572,18 @@ fn the_rack_report_lists_the_cards_in_table_order() {
     ]);
 }
 
+/// The address space lists the areas of the cards, what is taken in them and the free areas between.
+#[test]
+fn the_address_space_report_shows_the_cards_and_the_gaps() {
+    let mut s = with_supply_and_drives();
+    run(&mut s, "set_station", json!({ "name": "PLC1" })).unwrap();
+    run(&mut s, "set_plc_card", json!({ "card": "-A1", "station": "PLC1", "slot": 2, "areas": "I4:16" })).unwrap();
+    let prj = s.project().unwrap();
+    let table = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || (s.plugins.report("plc_address_space").unwrap().run)(prj, &openecraft_core::analysis::Analysis::build(prj)).unwrap());
+    assert_eq!(table.rows[0], ["PLC1", "Input", "0", "3", "Free", "0", "32"]);
+    assert_eq!(table.rows[1][..5], ["PLC1", "Input", "4", "5", "-A1"]);
+}
+
 /// A card -A3 whose part has function templates with channels and signal ranges, two of its points placed:
 /// analog input 1 (symbol 30) and the multi-function point 3 (symbol 31).
 fn card_with_templates() -> Session {

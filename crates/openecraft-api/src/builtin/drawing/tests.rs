@@ -2357,6 +2357,9 @@ fn shapes_are_updated_by_typed_steps() {
     prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "polygon", "points": [[20, 200], [60, 200], [40, 240]] }), true, &[page]);
     let poly = prj.pages[0].graphics().shapes()[2].id;
     prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "points": [[20, 200], [60, 200], [60, 240], [20, 240]], "fill": true }), true, &[page]);
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "fill_color": "#0000FF", "outline": false }), true, &[page]);
+    let filled = prj.pages.iter().find(|pg| pg.id == page).unwrap().graphics_ready().unwrap().shapes().iter().find(|s| json!(s.id) == json!(poly)).unwrap();
+    assert_eq!((filled.fill, filled.fill_color, filled.no_stroke), (true, Some([0, 0, 255]), true));
     let s = &prj.pages[0].graphics().shapes()[2];
     assert_eq!((s.pts.len(), s.fill), (4, true));
     // A shape of no size (read from an old or imported file) still takes a new pen.
@@ -4214,6 +4217,11 @@ fn the_lines_of_a_contact_image_are_set_for_the_project_or_a_device() {
     let project = run(&mut s, "set_contact_image", json!({})).unwrap();
     assert_eq!(project["first_part"], "above");
     assert!(run(&mut s, "set_contact_image", json!({ "second_type": "beside" })).is_err());
+    let turned = run(&mut s, "set_contact_image", json!({ "form": "table", "rotation": 90, "table_width": 40, "table_height": 25.5 })).unwrap();
+    assert_eq!((turned["rotation"].as_i64(), turned["table_width"].as_f64(), turned["table_height"].as_f64()), (Some(90), Some(40.0), Some(25.5)));
+    for bad in [json!({ "rotation": 45 }), json!({ "table_width": -1 }), json!({ "table_height": 501 })] {
+        assert!(run(&mut s, "set_contact_image", bad).is_err());
+    }
 }
 
 /// F06.13: a net is wired in the order given, one after the other or all from the first, but for a T-junction, which wins;
@@ -4279,4 +4287,45 @@ fn the_wiring_order_goes_with_a_copy_of_its_devices() {
     let orders: Vec<Vec<u64>> = prj.pages[0].conn_defs.iter().map(|c| c.order.iter().map(|k| k.0).collect()).collect();
     assert_eq!((orders.len(), orders[0].len(), orders[1].len()), (2, 2, 2));
     assert!(orders[1].iter().all(|id| !orders[0].contains(id) && prj.pages[0].symbols.iter().any(|s| s.id == *id)), "{orders:?}");
+}
+
+/// F06.13: the points of a connection are joined in the one that counts first, which takes what only the others say; the
+/// connection keeps its values, and a point with a cable core of its own wire stays.
+#[test]
+fn redundant_definition_points_are_merged() {
+    let mut s = new_session();
+    for (i, x) in [60, 140].iter().enumerate() {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": x, "y": 80, "tag": format!("-K{}", i + 1) })).unwrap();
+    }
+    let wire = run(&mut s, "add_wire", json!({ "page": "1", "points": [[60, 76], [60, 60], [140, 60], [140, 76]] })).unwrap()["ids"][0].as_u64().unwrap();
+    let place = |s: &mut Session, t: f64, args: Value| {
+        let mut a = json!({ "page": "1", "line": wire, "t": t });
+        a.as_object_mut().unwrap().extend(args.as_object().unwrap().clone());
+        run(s, "place_definition_point", a).unwrap()["id"].as_u64().unwrap()
+    };
+    let first = place(&mut s, 0.2, json!({ "color": "BU" }));
+    let (second, third) = (place(&mut s, 0.5, json!({ "color": "BK", "cross_section": "2.5 mm²", "part": "P-1" })), place(&mut s, 0.8, json!({})));
+    // What a placed point takes over from the wire is its own value: only the given ones are left here.
+    for c in &mut s.project_mut().unwrap().pages[0].conn_defs {
+        if c.id == first { (c.cross_section, c.part, c.description) = (String::new(), String::new(), "A".into()); }
+        if c.id == third { (c.color, c.cross_section, c.part, c.description) = (String::new(), String::new(), String::new(), "B".into()); }
+    }
+    let listed = |s: &mut Session| {
+        let r = run(s, "list_connections", json!({})).unwrap();
+        ["number", "color", "cross_section", "part"].map(|k| r[0][k].clone())
+    };
+    let before = listed(&mut s);
+    let dry = run(&mut s, "merge_definition_points", json!({ "dry_run": true })).unwrap();
+    assert_eq!((&dry["points"][0]["id"], s.project().unwrap().pages[0].conn_defs.len()), (&json!(first), 3), "{dry}");
+    assert_eq!(run(&mut s, "merge_definition_points", json!({ "wires": [wire] })).unwrap()["points"], json!([{ "id": first, "page": "1", "merged": [second, third] }]));
+    let left = &s.project().unwrap().pages[0].conn_defs;
+    assert_eq!(left.iter().map(|c| (c.id, c.color.as_str(), c.cross_section.as_str(), c.part.as_str(), c.description.as_str())).collect::<Vec<_>>(), [(first, "BU", "2.5 mm²", "P-1", "A; B")]);
+    assert_eq!(listed(&mut s), before);
+    assert_eq!(run(&mut s, "merge_definition_points", json!({})).unwrap()["points"], json!([]));
+
+    // On a released page nothing goes.
+    place(&mut s, 0.6, json!({}));
+    s.project_mut().unwrap().pages[0].locked = true;
+    assert_eq!(run(&mut s, "merge_definition_points", json!({})).unwrap()["points"], json!([]));
+    assert!(run(&mut s, "merge_definition_points", json!({ "wires": [wire] })).is_err());
 }

@@ -560,3 +560,5 @@
 560	page.alike_counter
 561	plc.not_addressed
 562	project.junctions_as_dots
+563	project.plc_reuse_addresses
+564	project.plc_manual_addresses

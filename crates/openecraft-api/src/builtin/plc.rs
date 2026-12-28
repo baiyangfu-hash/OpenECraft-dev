@@ -27,6 +27,10 @@ impl Plugin for Plc {
         // The descriptions of the cards come from the parts.
         reg.report("plc_racks", tr_const!("PLC racks"), |prj, _| Ok(rack_report(prj)))
             .reads(&[Area::Rest, Area::Parts], None, |rd| Ok(rack_report(&rd.view(&[Area::Rest, Area::Parts]))));
+        // Which bytes a card has follows from its points, its description and its part.
+        const READS: [Area; 3] = [Area::Pages, Area::Rest, Area::Parts];
+        reg.report("plc_address_space", tr_const!("PLC address space"), |prj, _| Ok(space_report(prj)))
+            .reads(&READS, None, |rd| Ok(space_report(&rd.view(&READS))));
         Ok(())
     }
 }
@@ -44,6 +48,17 @@ fn rack_report(prj: &Project) -> Table {
                 table.push(vec![st.name.clone(), r.number.clone(), row.slot, row.card, row.type_designation, row.name, roles.join(", ")], None);
             }
         }
+    }
+    table
+}
+
+/// The areas of every address space with their free bits, and the free areas between them (F10.5).
+fn space_report(prj: &Project) -> Table {
+    let mut table = Table::new([tr_const!("Address space"), tr_const!("Direction"), tr_const!("First byte"), tr_const!("Last byte"), tr_const!("Card"), tr_const!("Bits used"), tr_const!("Bits free")]);
+    for s in plc_hw::space::spans(prj) {
+        let card = if s.card.is_empty() { tr("Free").to_string() } else { s.card.clone() };
+        let direction = if s.input { tr("Input") } else { tr("Output") };
+        table.push(vec![s.space.clone(), direction.into(), s.bytes.start.to_string(), (s.bytes.end - 1).to_string(), card, s.taken.to_string(), s.free().to_string()], None);
     }
     table
 }

@@ -1241,6 +1241,7 @@ fn with_data(out: &mut Project, src: &Project) {
         collected_files,
         component_classes,
         bill_numbers,
+        monitored_parts,
         record_kinds,
         records,
         layers,
@@ -1325,6 +1326,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.collected_files = collected_files.clone();
     out.component_classes = component_classes.clone();
     out.bill_numbers = bill_numbers.clone();
+    out.monitored_parts = monitored_parts.clone();
     out.record_kinds = record_kinds.clone();
     out.records = records.clone();
     out.layers = layers.clone();
@@ -1407,6 +1409,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         collected_files,
         component_classes,
         bill_numbers,
+        monitored_parts,
         record_kinds,
         records,
         layers,
@@ -1484,11 +1487,9 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *scripts == b.scripts
         && (numbering_schemes, comparison_schemes) == (&b.numbering_schemes, &b.comparison_schemes)
         && (panel_label_schemes, address_schemes, member_numberings) == (&b.panel_label_schemes, &b.address_schemes, &b.member_numberings)
-        && *collected_files == b.collected_files
-        && *component_classes == b.component_classes
-        && *bill_numbers == b.bill_numbers
-        && *record_kinds == b.record_kinds
-        && *records == b.records
+        && (collected_files, component_classes) == (&b.collected_files, &b.component_classes)
+        && (bill_numbers, monitored_parts) == (&b.bill_numbers, &b.monitored_parts)
+        && (record_kinds, records) == (&b.record_kinds, &b.records)
         && *layers == b.layers
         && *line_types == b.line_types
         && *default_layers == b.default_layers

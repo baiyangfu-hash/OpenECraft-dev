@@ -8,10 +8,11 @@ use openecraft_api::Plugins;
 use openecraft_core::model::properties::ObjectClass;
 use openecraft_core::model::Project;
 use openecraft_core::properties::{self, Object, TableCell};
+use openecraft_core::tag_form::{self, Part};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use serde_json::json;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// An object of the table by its hidden id, which a rename keeps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -49,6 +50,10 @@ type Made = (u64, Vec<(RowOf, Object)>, Vec<String>, Vec<Vec<Option<TableCell>>>
 pub struct ObjectTableUi {
     pub rows: Vec<RowOf>,
     pub columns: Vec<String>,
+    /// The names the user gave columns, by their keys.
+    names: BTreeMap<String, String>,
+    /// The column being named and the text typed.
+    naming: Option<(String, String)>,
     made: Option<Made>,
     /// The cell being typed in: its row, and its key and text.
     editing: Option<(RowOf, (String, String))>,
@@ -56,7 +61,7 @@ pub struct ObjectTableUi {
 
 impl Default for ObjectTableUi {
     fn default() -> Self {
-        ObjectTableUi { rows: Vec::new(), columns: vec!["function.function_text".into(), "device.description".into()], made: None, editing: None }
+        ObjectTableUi { rows: Vec::new(), columns: vec!["function.function_text".into(), "device.description".into()], names: BTreeMap::new(), naming: None, made: None, editing: None }
     }
 }
 
@@ -95,15 +100,18 @@ impl ObjectTableUi {
         }
         let objects: Vec<(RowOf, Object)> = self.rows.iter().filter_map(|r| Some((*r, r.object(prj)?))).collect();
         self.rows = objects.iter().map(|o| o.0).collect();
-        let cells = properties::table(prj, &objects.iter().map(|o| o.1.clone()).collect::<Vec<_>>(), &self.columns);
+        let cells = tag_form::table(prj, &objects.iter().map(|o| o.1.clone()).collect::<Vec<_>>(), &self.columns);
         self.made = Some((now, objects, self.columns.clone(), cells));
     }
 }
 
-/// Writes `value` to the property `key` of `objects` by the command `set_properties`: one undo step, or nothing when
-/// one of them refuses it.
+/// Writes `value` to the property `key` of `objects` by the command `set_properties`, to a part of their tags by
+/// `set_tag_part`: one undo step, or nothing when one of them refuses it.
 pub fn set_cells(session: &mut Session, plugins: &Plugins, objects: &[Object], key: &str, value: &str) -> Result<(), String> {
     let objects: Vec<String> = objects.iter().map(key_of).collect();
+    if let Some(part) = Part::of_column(key) {
+        return super::plugins_ui::run_named(session, plugins, "set_tag_part", json!({ "objects": objects.join(","), "part": part.key(), "value": value })).map(|_| ());
+    }
     super::plugins_ui::run_named(session, plugins, "set_properties", json!({ "objects": objects.join(","), "values": { key: value } })).map(|_| ())
 }
 
@@ -129,6 +137,13 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
                     st.columns.push(key);
                 }
             }
+            ui.menu_button(tr("Add tag column"), |ui| {
+                for part in Part::ALL {
+                    if !st.columns.contains(&part.column()) && ui.button(part.title()).clicked() {
+                        st.columns.push(part.column());
+                    }
+                }
+            });
             if ui.add_enabled(!st.rows.is_empty(), egui::Button::new(tr("Empty the table"))).clicked() {
                 st.clear();
             }
@@ -142,6 +157,7 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
     }
     let (mut gone, mut dropped) = (None, None);
     let editing = &mut st.editing;
+    let (names, naming) = (&mut st.names, &mut st.naming);
     let prj = &session.prj;
     egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
         egui::Grid::new("object_table").striped(true).num_columns(columns.len() + 2).spacing([10.0, 4.0]).show(ui, |ui| {
@@ -150,8 +166,7 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
             for (c, key) in columns.iter().enumerate() {
                 ui.push_id(c, |ui| {
                     ui.horizontal(|ui| {
-                        let title = properties::valid_key(prj, key).map_or_else(|| key.clone(), |d| d.title_of(key));
-                        ui.label(RichText::new(title).strong()).on_hover_text(key);
+                        heading(ui, prj, key, names, naming);
                         let fill = filling(objects, cells, c);
                         let b = ui.add_enabled_ui(fill.is_some(), |ui| icons::button(ui, Icon::ChevronDown, tr("Write the first value of the column to all rows that have the property"))).inner;
                         if let (true, Some((value, to))) = (b.clicked(), fill) {
@@ -174,6 +189,18 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
                         ui.weak("–");
                         continue;
                     };
+                    if Part::of_column(key).is_some() {
+                        let mut typed = editing.take_if(|e| e.0 == *row && e.1 .0 == *key).map(|e| e.1);
+                        ui.push_id((row_salt(*row), key), |ui| {
+                            if let Some(value) = tag_field(ui, key, &cell.value, &mut typed) {
+                                write = Some((vec![object.clone()], key.clone(), value));
+                            }
+                        });
+                        if let Some(typed) = typed {
+                            *editing = Some((*row, typed));
+                        }
+                        continue;
+                    }
                     let Some(def) = properties::valid_key(prj, key).filter(|_| cell.editable) else {
                         ui.label(&cell.value);
                         continue;
@@ -200,6 +227,53 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
         st.columns.remove(c);
     }
     write.and_then(|(objects, key, value)| set_cells(session, plugins, &objects, &key, &value).err())
+}
+
+/// The title of the column `key` without a name of the user's.
+fn title_of(prj: &Project, key: &str) -> String {
+    match Part::of_column(key) {
+        Some(part) => tr_fmt!("Tag: {}", part.title()),
+        None => properties::valid_key(prj, key).map_or_else(|| key.to_string(), |d| d.title_of(key)),
+    }
+}
+
+/// The heading of a column; a double click names it, an empty name gives its title back.
+fn heading(ui: &mut egui::Ui, prj: &Project, key: &str, names: &mut BTreeMap<String, String>, naming: &mut Option<(String, String)>) {
+    let title = title_of(prj, key);
+    if let Some((_, text)) = naming.as_mut().filter(|n| n.0 == key) {
+        let r = ui.add(egui::TextEdit::singleline(text).hint_text(title).desired_width(100.0));
+        if !r.lost_focus() {
+            r.request_focus();
+            return;
+        }
+        let name = text.trim().to_string();
+        *naming = None;
+        if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            return;
+        }
+        if name.is_empty() {
+            names.remove(key);
+        } else {
+            names.insert(key.to_string(), name);
+        }
+        return;
+    }
+    let shown = names.get(key).unwrap_or(&title);
+    let r = ui.add(egui::Label::new(RichText::new(shown).strong()).sense(egui::Sense::click())).on_hover_text(format!("{title}\n{key}\n{}", tr("Double-click to name the column")));
+    if r.double_clicked() {
+        *naming = Some((key.to_string(), names.get(key).cloned().unwrap_or_default()));
+    }
+}
+
+/// The field of a part of a tag; gives the value typed when the field is left.
+fn tag_field(ui: &mut egui::Ui, key: &str, value: &str, typed: &mut Option<(String, String)>) -> Option<String> {
+    let mut text = typed.take().map_or_else(|| value.to_string(), |t| t.1);
+    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(60.0));
+    if r.has_focus() {
+        *typed = Some((key.to_string(), text));
+        return None;
+    }
+    (r.lost_focus() && !ui.input(|i| i.key_pressed(egui::Key::Escape)) && text.trim() != value).then(|| text.trim().to_string())
 }
 
 fn row_salt(row: RowOf) -> (u8, u64) {
