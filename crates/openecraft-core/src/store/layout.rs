@@ -296,10 +296,14 @@ pub fn project_key(path: &Path) -> Option<String> {
     project_key_in(&fsys::native(), path)
 }
 
+/// The project ID of the folder of the manifest `path` on the file system `fs`.
+pub fn project_id_in(fs: &Fs, path: &Path) -> Option<String> {
+    is_manifest(path).then(|| ProjectFolder::open_in(fs, path).ok().map(|f| f.manifest.id)).flatten().filter(|id| !id.is_empty())
+}
+
 /// [`project_key`] of a folder on the file system `fs` (the browser's private one).
 pub fn project_key_in(fs: &Fs, path: &Path) -> Option<String> {
-    let id = is_manifest(path).then(|| ProjectFolder::open_in(fs, path).ok().map(|f| f.manifest.id)).flatten().filter(|id| !id.is_empty());
-    id.or_else(|| (is_manifest(path) || split_folder::is_index(path)).then(|| SHARED_KEY.to_string()))
+    project_id_in(fs, path).or_else(|| (is_manifest(path) || split_folder::is_index(path)).then(|| SHARED_KEY.to_string()))
 }
 
 /// What the computer's record counts the ids of the project at `path` under: its [`project_key`], and in a linked work tree
@@ -484,8 +488,20 @@ pub fn format_on_disk(fs: &dyn FileSystem, manifest: &Path) -> Option<crate::mod
 /// reads the project and writes every file again in the current layout and format, so
 /// files of pages and records the project no longer has are removed. Returns the copy,
 /// what the save did and the project as read again from the files written.
+///
+/// Refused while the operation journal holds changes the files lack: they were made on the files as they are, and would be
+/// a conflict with the rewritten ones. Also while a file of the journal cannot be read: what it holds is not known then.
 pub fn reorganize(manifest: &Path) -> Result<(PathBuf, Saved, Loaded), String> {
-    reorganize_folder(manifest, |_| Ok(()))
+    reorganize_folder(manifest, |folder| {
+        let mut pending = super::replay::pending(&*folder.fs, folder.dir()).map_err(|e| cannot_read(manifest, &e))?;
+        if let Some(e) = pending.take_unread() {
+            return Err(cannot_read(manifest, &e));
+        }
+        match pending.waiting() {
+            Some(why) => Err(tr_fmt!("{}: open the project and save it before the folder is reorganised", why)),
+            None => Ok(()),
+        }
+    })
 }
 
 /// [`reorganize`] of the folder a session of this process has open and does not write meanwhile, under its lease
@@ -2956,7 +2972,7 @@ pub fn gone_folder(manifest: &Path) -> String {
 }
 
 /// Why no project folder is made in `dir`, which holds `found`.
-fn not_empty(dir: &Path, found: &[fsys::Entry]) -> String {
+pub fn not_empty(dir: &Path, found: &[fsys::Entry]) -> String {
     if found.iter().any(|entry| entry.name.ends_with(SAVING)) {
         return tr_fmt!("The folder {} holds the files of a Save as that did not finish: empty it or choose another folder", dir.display());
     }
