@@ -216,8 +216,19 @@ impl Session {
     /// (files another program changed, a newer file format), and while a job or a merge of git
     /// changes the folder. An edit still open ends here, as it does for a Save on the window's thread that reads files
     /// another program changed: what is shown is saved, and what the user goes on typing is the next step.
+    ///
+    /// A session that follows a host writes nothing: the host folds, after the steps sent to it before. When it goes
+    /// meanwhile, this session saves as the next host, or asks that one.
     pub fn save_beside(&mut self) -> bool {
         self.take_merged();
+        if self.guest.is_some() && self.on_branch.is_none() && !self.files_held() && !self.lost {
+            self.commit(true);
+            self.feed_journal();
+            if let Some(joined) = &mut self.guest {
+                joined.ask_fold();
+            }
+            return true;
+        }
         let here = self.runner.is_some() && self.stored.is_some() && self.on_branch.is_none() && self.guest.is_none();
         let own = self.stored_at.as_deref() == self.file_name.as_deref().map(std::path::Path::new);
         if !here || !own || self.files_held() || self.lost || self.foreign.is_some() {
@@ -253,6 +264,12 @@ impl Session {
 
     /// A save asked for with [`Session::save_beside`] is not over, or the caller has yet to make it again.
     pub fn is_saving(&self) -> bool {
+        self.saves_here() || self.guest.as_ref().is_some_and(local::Joined::is_saving)
+    }
+
+    /// [`Session::is_saving`] without a save the host this session follows makes: nothing here waits for that one, as the
+    /// host may be a window of this program, and it has the steps.
+    pub fn saves_here(&self) -> bool {
         self.save_due || self.save_unmade() || self.saving_to().is_some() || self.folding.as_ref().is_some_and(Folding::is_save)
     }
 
@@ -276,6 +293,20 @@ impl Session {
     /// itself, which settles such files and tells the error.
     pub fn take_saved(&mut self) -> Option<bool> {
         self.saved_beside.take()
+    }
+
+    /// Waits up to `limit` until the host this session follows answered its Save: for an agent that reads the files next.
+    /// Not for a host of this program, which answers on this thread.
+    pub fn wait_for_host(&mut self, limit: std::time::Duration) {
+        if let Some(joined) = &mut self.guest {
+            joined.wait_folded(limit);
+        }
+    }
+
+    /// After a false of [`Session::take_saved`]: why the host this session follows did not save. It has the steps and
+    /// tries again itself, so the caller tells it and saves nothing.
+    pub fn take_save_refused(&mut self) -> Option<String> {
+        self.save_refused.take()
     }
 
     fn start_fold(&mut self, runner: &Runner, save: bool) {
@@ -435,7 +466,7 @@ impl Session {
         if let Some((_, registered)) = &mut self.working {
             *registered = false;
         }
-        self.fold_retry = None;
+        (self.fold_retry, self.fold_error) = (None, None);
         if saved.foreign > 0 || self.foreign.is_some() {
             let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), files: 0, unread: false });
             self.foreign = Some(Foreign { files: kept.files.max(saved.foreign), ..kept });
