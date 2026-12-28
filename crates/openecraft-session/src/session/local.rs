@@ -54,6 +54,8 @@ pub(crate) struct Joined {
     not_admitted: bool,
     /// The transactions the host refused, until the files read again take them back.
     refused: Vec<Txn>,
+    /// The names and commands of the last steps sent, to tell which of them the host left out later.
+    names: VecDeque<(String, String)>,
 }
 
 impl Joined {
@@ -95,7 +97,7 @@ impl Joined {
                     self.held.push_back((seq, txn));
                 }
                 Event::Reload { seq, .. } => self.seen = self.seen.max(seq),
-                Event::Gone(_) | Event::Waiting { .. } | Event::HostKey(_) | Event::Denied(_) => {}
+                Event::LeftOut(_) | Event::Gone(_) | Event::Waiting { .. } | Event::HostKey(_) | Event::Denied(_) => {}
             }
         }
     }
@@ -344,11 +346,12 @@ impl Session {
     fn follow_client(&mut self, mut client: local::Client, manifest: &Path, dir: &Path, resend: Vec<(u64, Txn)>) -> std::io::Result<Box<Joined>> {
         client.author.clone_from(&self.writer.author);
         let after = journal::folded_seq(&openecraft_core::fsys::Native, dir).unwrap_or(0);
+        let names = resend.iter().map(|(_, txn)| (txn.sent.clone(), txn.command.clone())).collect();
         let guest = Guest::start(client.asking_to_confirm(), manifest, resend.clone(), self.wake_fn())?;
         // The same stay while the hosts of the folder change: this program is asked for once.
         self.stay.take_if(|stay| !stay.is_in(dir));
         self.stay.get_or_insert_with(|| share::Stay::new(dir)).keep_file = guest.is_in_process();
-        Ok(Box::new(Joined { guest, unconfirmed: resend, received: 0, seen: 0, after, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new(), not_admitted: false, refused: Vec::new() }))
+        Ok(Box::new(Joined { guest, unconfirmed: resend, received: 0, seen: 0, after, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new(), not_admitted: false, refused: Vec::new(), names }))
     }
 
     /// This session could neither host its folder on a share nor join its host, for `why`: it
@@ -436,6 +439,10 @@ impl Session {
                 joined.after = joined.after.max(joined.received);
             }
             let txn = named(txn.clone());
+            joined.names.push_back((txn.sent.clone(), txn.command.clone()));
+            if joined.names.len() > RECENT {
+                joined.names.pop_front();
+            }
             joined.guest.send(*step, txn.clone());
             joined.unconfirmed.push((*step, txn));
         }
@@ -452,7 +459,7 @@ impl Session {
         let (Some(host), Some(journal)) = (&self.host, &mut self.journal) else { return };
         if refused {
             let seq = journal.seq();
-            return self.tell(Word::Reset(seq));
+            return self.tell(Word::Reset(seq, Vec::new()));
         }
         // Nobody follows and nobody waits for an answer: the next guest reads them from the disk.
         if !host.has_guests() && self.to_guests.is_over() {
@@ -506,6 +513,13 @@ impl Session {
                         joined.mine.insert(seq, txn.unwrap_or_default());
                     }
                     joined.sort_published(&mut lines);
+                }
+                Event::LeftOut(steps) => {
+                    for step in steps {
+                        if let Some((_, command)) = joined.names.iter().find(|(sent, _)| *sent == step.sent) {
+                            self.refused.push(tr_fmt!("{} was left out by the program that has the project open: {}", command, step.reason));
+                        }
+                    }
                 }
                 Event::Refused { ids, why } => {
                     joined.refuse(&ids);
@@ -1178,11 +1192,11 @@ impl Session {
         files.normalize();
         openecraft_core::line::migrate(&mut files);
         let seq = self.journal.as_ref().map_or(0, |j| j.seq());
-        let (project, report, refused) = self.redo_on(&files, &foreign.base, seq);
+        let (project, report, left) = self.redo_on(&files, &foreign.base, seq);
         if foreign.files > 0 {
             self.replay_notes.push(replay::redone_note(foreign.files));
         }
-        let notes = redo::notes(&report.conflicts, &refused);
+        let notes = redo::notes(&report.conflicts, &left.refused);
         let (found, waiting) = (report.conflicts.len(), std::mem::take(&mut self.replay_conflicts));
         let listed = waiting.len();
         let list = crate::conflicts::join(waiting, report.conflicts, &self.prj.project, &project);
@@ -1195,7 +1209,7 @@ impl Session {
         let now = (self.clock)();
         (self.unfolded_since, self.last_edit) = (Some(now), now);
         if let Some(seq) = self.journal.as_ref().map(journal::Journal::seq) {
-            self.tell(Word::Reset(seq));
+            self.tell(Word::Reset(seq, left.told));
         }
         if found > 0 || list.len() != listed {
             self.replay_list = super::next_list();
@@ -1207,7 +1221,7 @@ impl Session {
     }
 
     /// The changes made here since `base` made again on `files`, those of the steps that may go in now ([`redo::redo`]).
-    pub(super) fn redo_on(&self, files: &Project, base: &Project, seq: u64) -> (Project, engine_replay::Report, Vec<String>) {
+    pub(super) fn redo_on(&self, files: &Project, base: &Project, seq: u64) -> (Project, engine_replay::Report, redo::Left) {
         redo::redo(files, base, self.history.committed(), seq, self.history.log().entries(), &|a, b, command| super::rights_refuse(&self.rights, a, b, command))
     }
 
@@ -1223,10 +1237,10 @@ impl Session {
         };
         files.normalize();
         openecraft_core::line::migrate(&mut files);
-        let (project, report, refused) = self.redo_on(&files, &foreign.base, 0);
+        let (project, report, left) = self.redo_on(&files, &foreign.base, 0);
         let same = project == files;
         (self.foreign, self.fold_retry, self.tracked) = (None, None, Some(tracked));
-        self.replay_notes.extend(redo::notes(&report.conflicts, &refused));
+        self.replay_notes.extend(redo::notes(&report.conflicts, &left.refused));
         if !report.conflicts.is_empty() {
             self.replay_conflicts = crate::conflicts::join(std::mem::take(&mut self.replay_conflicts), report.conflicts, &self.prj.project, &project);
             self.replay_list = super::next_list();

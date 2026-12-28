@@ -7558,3 +7558,138 @@ fn a_conflict_not_decided_survives_a_crash() {
     kill(s);
     assert_eq!(open_folder_timed(&manifest).replay_conflicts().len(), 1);
 }
+
+/// The conflicts of the session as rows.
+fn rows(s: &Session) -> Vec<crate::conflicts::ConflictRow> {
+    crate::conflicts::rows(&s.prj, s.replay_conflicts())
+}
+
+#[test]
+fn a_change_left_out_waits_over_a_crash_until_the_page_may_be_changed() {
+    let (_dir, manifest) = project_folder("released-waits");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    let before = s.prj.pages[0].name.clone();
+    rename_page(&mut s, 0, "Ours");
+    released_elsewhere(&manifest, 0);
+    elsewhere(&manifest, |p| p.pages[1].name = "Theirs".into());
+    rename_page(&mut s, 1, "Ours too");
+    frame(&mut s, &clock, 2_000);
+    assert_eq!(s.replay_conflicts().len(), 2);
+    kill(s);
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    let found = rows(&s);
+    let step = found.iter().position(|r| r.held.is_some()).unwrap();
+    assert!(found.len() == 2 && !found[step].takes && found[1 - step].takes, "{found:?}");
+    assert!(found[step].files.as_ref().unwrap().contains(&before), "the reason names the page");
+    assert_eq!(found[step].journal.as_deref(), Some("Ours"));
+    // It cannot be taken yet, and taking the other leaves it.
+    assert!(s.take_replayed(&[step]).is_err());
+    assert_eq!((s.replay_conflicts().len(), s.prj.pages[0].name.as_str()), (2, before.as_str()));
+    s.take_replayed(&[1 - step]).unwrap();
+    assert_eq!((s.replay_conflicts().len(), s.prj.pages[1].name.as_str()), (1, "Ours too"));
+    // The next revision is started.
+    s.edit(openecraft_core::engine::Origin::Editor, "start_revision", |p| p.pages[0].locked = false);
+    assert!(rows(&s)[0].takes);
+    s.take_replayed(&[0]).unwrap();
+    assert_eq!(s.prj.pages[0].name, "Ours");
+    s.undo();
+    assert_eq!(s.prj.pages[0].name, before, "taken as a step");
+    s.redo();
+    frame(&mut s, &clock, 2_000);
+    assert!(!manifest.parent().unwrap().join(openecraft_core::store::undecided::FILE).exists());
+    drop(s);
+    let s = open_folder_timed(&manifest);
+    assert!(s.replay_conflicts().is_empty() && s.prj.pages[0].name == "Ours");
+}
+
+#[test]
+fn a_decision_for_the_files_is_not_asked_again() {
+    let (_dir, manifest) = project_folder("released-kept");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    rename_page(&mut s, 0, "Ours");
+    released_elsewhere(&manifest, 0);
+    frame(&mut s, &clock, 2_000);
+    assert_eq!(s.replay_conflicts().len(), 1);
+    s.take_replayed(&[]).unwrap();
+    kill(s);
+    assert!(open_folder_timed(&manifest).replay_conflicts().is_empty());
+}
+
+#[test]
+fn the_step_of_an_agent_on_a_page_released_meanwhile_is_refused_and_named() {
+    let (_dir, manifest) = project_folder("released-agent");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    let before = s.prj.pages[0].name.clone();
+    let op = TypedOp::set(&s.prj, s.prj.pages[0].id, openecraft_core::engine::PropRef::PageName, openecraft_core::engine::Value::Text("Agent".into())).unwrap();
+    s.edit_ops(openecraft_core::engine::Origin::Mcp, "rename_page", vec![Op::Typed(op)]).unwrap();
+    rename_page(&mut s, 1, "Ours");
+    released_elsewhere(&manifest, 0);
+    frame(&mut s, &clock, 2_000);
+    assert_eq!((s.prj.pages[0].name.as_str(), s.prj.pages[1].name.as_str()), (before.as_str(), "Ours"));
+    assert!(s.replay_conflicts().is_empty());
+    let notes = s.take_notes();
+    assert!(notes.iter().any(|n| n.starts_with("rename_page was not made again")), "{notes:?}");
+}
+
+#[test]
+fn a_redo_does_not_change_a_page_released_elsewhere_since() {
+    let (_dir, manifest) = project_folder("released-redo");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    let before = s.prj.pages[0].name.clone();
+    rename_page(&mut s, 0, "Ours");
+    s.undo();
+    released_elsewhere(&manifest, 0);
+    frame(&mut s, &clock, 2_000);
+    assert!(s.prj.pages[0].locked && s.history.can_redo());
+    s.redo();
+    assert_eq!(s.prj.pages[0].name, before);
+    assert!(s.refused.last().is_some_and(|r| r.contains("released meanwhile")), "{:?}", s.refused);
+}
+
+#[test]
+fn an_own_release_is_undone_before_the_steps_under_it() {
+    let mut s = Session::new(demo_project(), None);
+    let before = s.prj.pages[0].name.clone();
+    rename_page(&mut s, 0, "Ours");
+    s.edit(openecraft_core::engine::Origin::Editor, "release_revision", |p| p.pages[0].locked = true);
+    s.undo();
+    s.undo();
+    assert!(s.refused.is_empty() && !s.prj.pages[0].locked && s.prj.pages[0].name == before);
+    s.redo();
+    s.redo();
+    assert!(s.refused.is_empty() && s.prj.pages[0].locked && s.prj.pages[0].name == "Ours");
+}
+
+#[test]
+fn a_split_project_leaves_a_page_released_by_a_merge_or_a_switch_as_it_is() {
+    use openecraft_core::store::FolderStore;
+    for switch in [false, true] {
+        let dir = std::env::temp_dir().join(format!("openecraft-session-released-split-{switch}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let index = dir.join("p.oecp");
+        FolderStore::create(&index, &demo_project()).unwrap();
+        let (loaded, read) = FolderStore::read(&index).unwrap();
+        let mut s = Session::new(Project::default(), None);
+        s.replace(loaded.project, Some(index.display().to_string()), Some(read));
+        let before = s.prj.pages[0].name.clone();
+        let hold = if switch { s.hold_for_switch() } else { s.hold_for_merge() }.unwrap();
+        rename_page(&mut s, 0, "During");
+        rename_page(&mut s, 1, "Free");
+        let mut theirs = FolderStore::read(&index).unwrap().0.project;
+        theirs.pages[0].locked = true;
+        FolderStore::save_to(&index, &theirs, &mut None).unwrap();
+        if switch {
+            hold.switched();
+        }
+        drop(hold);
+        s.serve_clients(true);
+        assert_eq!((s.prj.pages[0].name.as_str(), s.prj.pages[0].locked, s.prj.pages[1].name.as_str()), (before.as_str(), true, "Free"), "switch: {switch}");
+        assert!(rows(&s).len() == 1 && rows(&s)[0].held.is_some());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

@@ -423,16 +423,16 @@ impl Session {
         if let Some(h) = &mut self.hosting {
             // The project read is no step of the journal: the files hold it.
             h.journaled = last;
-            h.host.reset(h.journal.seq());
             (h.retry, h.urgent) = (None, false);
         }
         let seq = self.hosting.as_ref().map_or(0, |h| h.journal.seq());
-        let (mut found, mut left) = (0, Vec::new());
+        let (mut found, mut left, mut told) = (0, Vec::new(), Vec::new());
         if let (Some(h), Some(prj), Some((before, now))) = (&mut self.history, &mut self.project, mine) {
-            let (next, report, refused) = redo::redo(prj, &before, &now, seq, &steps, &|a, b, _| self.plugins.rights().refused(a, b));
+            let (next, report, out) = redo::redo(prj, &before, &now, seq, &steps, &|a, b, _| self.plugins.rights().refused(a, b));
             let changed = report.changed();
             found = report.conflicts.iter().filter(|c| c.step.is_none()).count();
-            left = redo::notes(&report.conflicts.iter().filter(|c| c.step.is_some()).cloned().collect::<Vec<_>>(), &refused);
+            left = redo::notes(&report.conflicts.iter().filter(|c| c.step.is_some()).cloned().collect::<Vec<_>>(), &out.refused);
+            told = out.told;
             self.replay_conflicts = openecraft_session::conflicts::join(waiting, report.conflicts, &now, &next);
             h.told_only = true;
             let ops: Vec<Op> = if changed { engine::diff(prj, &next).into_iter().map(Op::Typed).collect() } else { Vec::new() };
@@ -447,6 +447,10 @@ impl Session {
             self.replay_conflicts = waiting;
         }
         self.undecided = true;
+        // The guests read the files again, without what was left out.
+        if let Some(h) = &self.hosting {
+            h.host.teller().reset_without(h.journal.seq(), told);
+        }
         self.journal_steps();
         self.warnings.push(replay::redone_note(foreign));
         if found > 0 {

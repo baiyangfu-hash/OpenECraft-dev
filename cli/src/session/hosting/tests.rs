@@ -1090,3 +1090,68 @@ fn a_step_made_again_after_the_project_was_opened_again_has_a_name_of_its_own() 
     assert!(asked.len() == 2 && asked[0].ops == asked[1].ops, "the same step: {asked:?}");
     assert_ne!(asked[0].sent, asked[1].sent);
 }
+
+/// Another program releases page `index` in the files.
+fn released_in_the_files(manifest: &Path, index: usize) {
+    let mut theirs = stored(manifest);
+    theirs.pages[index].locked = true;
+    let name = format!("pages/{}.json", theirs.pages[index].id);
+    std::fs::write(manifest.parent().unwrap().join(&name), &openecraft_core::storage::split(&theirs).unwrap()[&name]).unwrap();
+}
+
+fn rename_page_in_run(s: &mut Session, index: usize, name: &str) {
+    s.edit("rename_page", |p| p.pages[index].name = name.into()).unwrap();
+    s.commit();
+}
+
+#[test]
+fn a_step_of_the_server_on_a_page_released_meanwhile_is_refused_with_the_reason() {
+    let dir = temp_dir("hosting-released");
+    let file = demo_folder(&dir);
+    let mut s = mcp_on(&file);
+    let before = s.project().unwrap().pages[0].name.clone();
+    rename_page_in_run(&mut s, 0, "Agent");
+    rename_page_in_run(&mut s, 1, "Free");
+    released_in_the_files(&file, 0);
+    s.fold_now().unwrap();
+    let files = stored(&file);
+    assert_eq!((files.pages[0].name.as_str(), files.pages[0].locked, files.pages[1].name.as_str()), (before.as_str(), true, "Free"));
+    assert_eq!(s.project().unwrap().pages[0].name, before);
+    let warnings = s.take_warnings();
+    assert!(warnings.iter().any(|w| w.starts_with("rename_page was not made again") && w.contains(&before)), "{warnings:?}");
+    assert!(s.replay_conflicts().is_empty() && !s.unsaved());
+}
+
+#[test]
+fn changes_that_cannot_be_a_step_are_told_when_they_are_left_out() {
+    let dir = temp_dir("hosting-not-finite");
+    let file = demo_folder(&dir);
+    let mut s = mcp_on(&file);
+    rename_in_run(&mut s, "Ours").unwrap();
+    // A number no file can hold, there without a step.
+    s.project.as_mut().unwrap().pages[1].symbols[0].pos.x = f64::INFINITY;
+    released_in_the_files(&file, 0);
+    s.fold_now().ok();
+    let warnings = s.take_warnings();
+    assert!(warnings.iter().any(|w| w.contains("could not be made again")), "{warnings:?}");
+    assert!(s.project().unwrap().pages[1].symbols[0].pos.x.is_finite());
+}
+
+#[test]
+fn a_conflict_waits_for_the_next_run_after_the_files_were_written() {
+    let dir = temp_dir("hosting-conflict-waits");
+    let file = demo_folder(&dir);
+    conflicting_rename(&file);
+    let mut s = mcp_on(&file);
+    assert_eq!(s.replay_conflicts().len(), 1);
+    rename_in_run(&mut s, "Written").unwrap();
+    s.fold_now().unwrap();
+    s.kill_host();
+    drop(s);
+    let mut s = mcp_on(&file);
+    assert_eq!((s.project().unwrap().info.name.as_str(), s.replay_conflicts().len()), ("Written", 1));
+    s.take_replayed(&[0]).unwrap();
+    s.close_folder();
+    assert_eq!(stored(&file).pages[0].name, "Ours");
+    assert!(mcp_on(&file).replay_conflicts().is_empty());
+}

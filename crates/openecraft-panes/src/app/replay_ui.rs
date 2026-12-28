@@ -16,7 +16,7 @@ pub const MAX_CHARS: usize = 80;
 /// The most characters of the whole value on hover.
 pub const MAX_HOVER: usize = 2000;
 /// The hover of Later.
-pub const LATER: &str = tr_const!("Closes the dialog; the command Conflicts of the operation journal opens it again while the project stays open. Once it is closed, the files' values stay");
+pub const LATER: &str = tr_const!("Closes the dialog; the command Conflicts of the operation journal opens it again. The conflicts wait until they are decided, also after the project is closed");
 
 type Key = (u64, u64, u64, openecraft_i18n::Lang);
 

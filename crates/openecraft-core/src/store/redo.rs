@@ -9,6 +9,7 @@ use crate::engine::replay::{self, Conflict, LeftOut, Report};
 use crate::engine::{self, log, meet, Op, Origin, PropRef, TypedOp, Value};
 use crate::model::protection::{self, SET_PROTECTION};
 use crate::model::{released, Project};
+use super::local::LeftOutStep;
 use crate::signoff::{self, Maker, Way};
 use openecraft_i18n::{tr, tr_fmt};
 
@@ -22,6 +23,8 @@ pub struct Left {
     pub conflicts: Vec<Conflict>,
     /// The steps of programs, each with its command and the reason.
     pub refused: Vec<String>,
+    /// Those of both that a guest sent, which is told ([`super::local::Answer::Gap`]).
+    pub told: Vec<LeftOutStep>,
 }
 
 impl Left {
@@ -92,6 +95,9 @@ pub fn judged(p: &Project, lines: &mut Vec<Line>, rights: &Rights) -> Left {
         };
         let ops: Vec<TypedOp> = line.ops.iter().filter_map(|op| if let LineOp::Typed(op) = op { Some(op.clone()) } else { None }).collect();
         out.extend(ops.iter().cloned());
+        if !line.sent.is_empty() {
+            left.told.push(LeftOutStep { sent: line.sent.clone(), reason: reason.clone() });
+        }
         if !by_person(line) {
             left.refused.push(tr_fmt!("{} was not made again on the files another program changed: {}", line.command, reason));
         } else if let Some(first) = ops.first().cloned() {
@@ -175,8 +181,8 @@ fn counted_out(ops: Vec<TypedOp>) -> Vec<TypedOp> {
 
 /// [`super::replay::redo`] of what may still go in: `log` is the log of the session, whose last steps made `now` of
 /// `before`. Gives the project, what the replay did with the steps of persons left out among its conflicts, and the
-/// steps of programs refused.
-pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[log::Entry], rights: &Rights) -> (Project, Report, Vec<String>) {
+/// steps of programs refused with what guests are told.
+pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[log::Entry], rights: &Rights) -> (Project, Report, Left) {
     let whole = super::replay::redo(files, before, now, seq);
     let program = log.iter().rev().take(STEPS).map(|e| line_of(e, seq)).find(|l| !by_person(l));
     // Judged at once first: nearly always all of it may go in.
@@ -184,12 +190,12 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[l
     let mut after = whole.0.clone();
     let named = Line { command: String::new(), ..all.clone() };
     if !whole.1.changed() || (refused(files, &mut after, &named, rights).is_none() && same_acceptances(&after, &whole.0)) {
-        return (whole.0, whole.1, Vec::new());
+        return (whole.0, whole.1, Left::default());
     }
     // One step that cannot be told apart counts as a program's when one of the steps is.
     let mut lines = steps(log, before, now, seq).unwrap_or_else(|| vec![Line { ops: counted_out(engine::diff(before, now)).into_iter().map(LineOp::Typed).collect(), ..all }]);
     let mut next = super::replay::carried_on(files, now);
-    let left = judged(&next, &mut lines, rights);
+    let mut left = judged(&next, &mut lines, rights);
     let taken = super::replay::taken(files, &lines, seq);
     let mut report = Report::default();
     for line in &lines {
@@ -197,8 +203,8 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[l
     }
     report.settle(&next);
     report.conflicts.extend(taken);
-    report.conflicts.extend(left.conflicts);
-    (next, report, left.refused)
+    report.conflicts.append(&mut left.conflicts);
+    (next, report, left)
 }
 
 /// Whether the sign-off rules took no acceptance away.

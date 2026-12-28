@@ -74,13 +74,13 @@ impl Session {
         let (mut files, tracked) = open_split(Path::new(file))?;
         files.normalize();
         openecraft_core::line::migrate(&mut files);
-        let (project, report, refused) = self.redo_on(&files, &base, 0);
+        let (project, report, left) = self.redo_on(&files, &base, 0);
         let same = *base == *self.history.committed();
         self.replace_in(None, if same { files } else { project }, Some(file.to_string()), Some(tracked));
         if !same {
             self.mark_unsaved();
         }
-        self.replay_notes.extend(redo::notes(&report.conflicts, &refused));
+        self.replay_notes.extend(redo::notes(&report.conflicts, &left.refused));
         if !report.conflicts.is_empty() {
             self.replay_conflicts = report.conflicts;
         }
