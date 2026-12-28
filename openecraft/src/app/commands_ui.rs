@@ -154,6 +154,7 @@ impl App {
             Cmd::LayoutBusbar | Cmd::LayoutCutout | Cmd::LayoutRoutingPath | Cmd::LayoutReservation | Cmd::LayoutHeat | Cmd::LayoutNcData => !self.panel_ui.in_room,
             Cmd::LayoutPlatePlane | Cmd::LayoutPartition | Cmd::LayoutBarrier | Cmd::LayoutSwingFrame => !self.panel_ui.in_room,
             Cmd::LayoutRouteAutomatically => self.panel_ui.route_selected() && self.panel_ui.view != crate::panel_ui::View::Plan,
+            Cmd::LayoutRouteByHand | Cmd::LayoutFollowRoute => self.panel_ui.can_lay(),
             Cmd::LayoutSlantRoute => self.panel_ui.view != crate::panel_ui::View::Plan,
             Cmd::LayoutWallPart | Cmd::LayoutInstallation | Cmd::LayoutFloorPart | Cmd::LayoutPipeRun | Cmd::LayoutDrawWalls | Cmd::LayoutInnerWalls | Cmd::LayoutRoomDoor | Cmd::LayoutRoomWindow | Cmd::LayoutRoomPenetration | Cmd::LayoutRoomEntry => self.panel_ui.in_room,
             Cmd::LayoutFloorPlan => self.panel_ui.in_room || self.panel_ui.site,
@@ -177,6 +178,7 @@ impl App {
                 let view = self.panel_ui.view;
                 ((view == crate::panel_ui::View::Front && !self.panel_ui.in_room) || (view == crate::panel_ui::View::Plan && self.panel_ui.in_room)) && !self.closed
             }
+            Cmd::ResetTextPosition => self.active_doc.is_page() && self.session.prj.pages.get(page).is_some_and(|pg| pg.symbols.iter().any(|s| self.editor.selection.contains(&s.id) && openecraft_core::text_fields::has_places(s))),
             Cmd::TextMode => pages > 0 && self.active_doc.is_page() && !self.closed,
             _ => true,
         }
@@ -839,6 +841,12 @@ impl App {
             }
             Cmd::TextMode => {
                 self.editor.set_text_mode(!self.editor.text_mode);
+            }
+            Cmd::ResetTextPosition => {
+                let ids = self.editor.selection.clone();
+                if let Err(e) = step(&mut self.session, "reset_text", |prj| Ok(openecraft_core::text_fields::reset_places(prj, page, &ids))) {
+                    self.notify_error(ctx, e);
+                }
             }
             Cmd::KeepConnections => self.editor.keep_connections = !self.editor.keep_connections,
             Cmd::Route => {
