@@ -8485,6 +8485,27 @@
           "description": "EMC environment",
           "title": "project.emc"
         },
+        "0.543": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Active channel of a safety pair",
+          "title": "plc.active_channel"
+        },
         "0.76": {
           "anyOf": [
             {
