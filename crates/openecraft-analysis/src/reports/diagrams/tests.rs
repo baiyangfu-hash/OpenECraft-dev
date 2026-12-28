@@ -446,8 +446,11 @@ mod before {
         [kind, conductor, side(below), side(!below)]
     }
 
+    /// The cells of a row and where it leads (page, symbol).
+    type LedRow = (Vec<String>, Option<(usize, u64)>);
+
     /// The rows and where each leads.
-    pub fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Vec<(Vec<String>, Option<(usize, u64)>)> {
+    pub fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Vec<LedRow> {
         let mut out = Vec::new();
         let phases = phases_by_net(prj, nl);
         for strip in strips::strip_tags(prj) {

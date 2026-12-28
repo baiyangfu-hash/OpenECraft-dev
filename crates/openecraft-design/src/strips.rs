@@ -743,13 +743,16 @@ pub struct Row {
     pub function_text: String,
 }
 
+/// The designation of a connection point and the symbol (page, index) it is of.
+type Named = (String, (usize, usize));
+
 /// The connection points on the nets of a netlist with the terminal sides apart, as [`rows_of`] names them: those of a net
 /// are named and sorted once, however many terminals are on it (a potential runs over the whole project).
 pub struct NetTargets<'a> {
     prj: &'a Project,
     open: &'a Netlist,
-    /// By net: the designations in order, each with the symbol (page, index) it is of.
-    nets: std::collections::HashMap<usize, Vec<(String, (usize, usize))>>,
+    /// By net: the designations in order.
+    nets: std::collections::HashMap<usize, Vec<Named>>,
 }
 
 impl<'a> NetTargets<'a> {
@@ -762,7 +765,7 @@ impl<'a> NetTargets<'a> {
         let Some(ni) = net else { return String::new() };
         let (prj, open) = (self.prj, self.open);
         let named = self.nets.entry(ni).or_insert_with(|| {
-            let mut v: Vec<(String, (usize, usize))> = open.nets[ni].pins.iter().map(|p| (pin_designation(prj, *p), (p.page, p.sym))).collect();
+            let mut v: Vec<Named> = open.nets[ni].pins.iter().map(|p| (pin_designation(prj, *p), (p.page, p.sym))).collect();
             v.sort_by(|a, b| natural_cmp(&a.0, &b.0));
             v
         });
