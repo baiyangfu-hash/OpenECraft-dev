@@ -1500,6 +1500,25 @@ dépasse et un accessoire prévu pour l'article précédent mais pas pour celui-
 convenait déjà pas avant l'échange n'y est pas répété. Un article sans largeur, hauteur et
 profondeur est refusé. Commande : `exchange_enclosure_part`.
 
+## Reprendre d'une enveloppe semblable
+
+*Enveloppes semblables* dans les propriétés d'une armoire la compare aux autres armoires du projet et
+énumère les dix plus semblables, la meilleure d'abord, avec un pourcentage. Un quart en est la taille
+de l'armoire, le reste ses éléments : un élément compte avec sa taille, sa place sur sa surface et son
+article, ou les mots de la description de l'article quand c'en est un autre. Un élément sans
+équivalent ne compte pas.
+
+*Reprendre* donne à l'armoire ce que l'autre a et qui lui manque : plans de montage, surface de la
+plaque de montage, côtés d'éléments qui portent des éléments, ainsi que la fixation, le plan de
+perçage, la classe de collision et les réglages de goulotte des éléments qui ont un équivalent. Les
+plans gardent leurs distances aux bords quand les armoires n'ont pas la même taille ; une tôle qui
+change de taille perd son article. Ce que l'armoire indique elle-même reste, aucun élément n'est
+ajouté ni déplacé, et la porte reste telle quelle. Un élément que la machine laisse de côté dans
+l'autre armoire ne l'est pas dans celle-ci.
+
+Les éléments sans équivalent sont énumérés sous *À régler à la main*, un clic les sélectionne. C'est
+une seule étape d'annulation. Commandes : `similar_enclosures`, `take_over_enclosure`.
+
 ## Séparation interne (IEC 61439-2)
 
 Les séparations et les barrières d'une armoire divisent son intérieur en

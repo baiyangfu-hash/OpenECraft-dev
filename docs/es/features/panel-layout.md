@@ -1474,6 +1474,24 @@ accesorio hecho para el artículo anterior pero no para este. Lo que ya no cabí
 intercambio no se repite allí. Un artículo sin anchura, altura y profundidad se rechaza.
 Comando: `exchange_enclosure_part`.
 
+## Adoptar de una envolvente parecida
+
+*Envolventes parecidas* en las propiedades de un armario lo compara con los demás armarios del
+proyecto y enumera los diez más parecidos, el mejor primero, con un porcentaje. Una cuarta parte es el
+tamaño del armario, el resto sus elementos: un elemento cuenta con su tamaño, su lugar en la
+superficie y su artículo, o las palabras de la descripción del artículo cuando es otro. Un elemento
+sin equivalente no cuenta nada.
+
+*Adoptar* da al armario lo que el otro tiene y a él le falta: planos de montaje, el área de la placa
+de montaje, lados de elementos que llevan elementos, y la fijación, el patrón de taladrado, la
+clase de colisión y los ajustes de canaleta de los elementos con equivalente. Los planos conservan sus
+distancias a los bordes cuando los armarios tienen distinto tamaño; una chapa que cambia de tamaño
+pierde su artículo. Lo que el propio armario indica se queda, no se añade ni se mueve ningún elemento
+y la puerta queda como está. Un elemento que la máquina omite en el otro armario no se omite en este.
+
+Los elementos sin equivalente se enumeran en *Por ajustar a mano*, un clic los selecciona. Es un solo
+paso de deshacer. Comandos: `similar_enclosures`, `take_over_enclosure`.
+
 ## Separación interna (IEC 61439-2)
 
 Las paredes de separación y las barreras de un armario dividen su interior en

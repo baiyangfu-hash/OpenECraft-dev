@@ -52,6 +52,7 @@ mod rules_ui;
 mod surfaces_ui;
 mod group_ui;
 mod item_surfaces_ui;
+mod similar_ui;
 mod scene3d;
 pub mod site_plan;
 mod site_tools;
@@ -717,6 +718,8 @@ pub struct PanelUi {
     frame_angle: f32,
     /// The exchange of the equipment of two surfaces.
     exchange: surfaces_ui::Exchange,
+    /// The cabinets found as templates of the one shown.
+    templates: similar_ui::Templates,
     /// The user's settings of the 3D view (stored by the application).
     pub prefs_3d: Prefs3d,
     /// Cable ducts coloured by their fill level.
@@ -1054,6 +1057,7 @@ impl Default for PanelUi {
             frames_open: false,
             frame_angle: 0.0,
             exchange: surfaces_ui::Exchange::default(),
+            templates: similar_ui::Templates::default(),
             prefs_3d: Prefs3d::default(),
             show_fill: true,
             show_network: false,
@@ -2753,6 +2757,7 @@ impl PanelUi {
         self.planes_section(ui, prj, ei);
         self.surfaces_section(ui, prj, ei);
         self.misfits_list(ui, prj, ei);
+        self.similar_section(ui, prj, ei);
         self.lineup_section(ui, prj, ei);
         self.routing_section(ui, prj, an, ei);
         self.rules_section(ui, prj, an, ei);

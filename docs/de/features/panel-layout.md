@@ -1470,6 +1470,25 @@ hinausragt, und ein Zubehör, das für den bisherigen Artikel gemacht ist, aber 
 diesen. Was schon vor dem Tausch nicht passte, wird dort nicht wiederholt. Ein Artikel
 ohne Breite, Höhe und Tiefe wird abgelehnt. Befehl: `exchange_enclosure_part`.
 
+## Von einem ähnlichen Gehäuse übernehmen
+
+*Ähnliche Gehäuse* in den Eigenschaften eines Schranks vergleicht ihn mit den anderen Schränken des
+Projekts und listet die zehn ähnlichsten, den besten zuerst, mit einem Prozentwert. Ein Viertel davon
+ist die Größe des Schranks, der Rest seine Elemente: Ein Element zählt mit seiner Größe, seiner Lage
+auf der Fläche und seinem Artikel oder, wenn der ein anderer ist, den Wörtern der
+Artikelbeschreibung. Ein Element ohne Gegenstück zählt nichts.
+
+*Übernehmen* gibt dem Schrank, was der andere hat und ihm fehlt: Montageebenen, die Fläche der
+Montageplatte, Seiten von Elementen, die Elemente tragen, sowie Befestigung, Bohrbild,
+Kollisionsklasse und Kanaleinstellungen der Elemente mit Gegenstück. Ebenen behalten ihre Abstände zu
+den Kanten, wenn die Schränke verschieden groß sind; ein Blech, das seine Größe ändert, verliert
+seinen Artikel. Was der Schrank selbst angibt, bleibt, kein Element wird hinzugefügt oder verschoben,
+und die Tür bleibt, wie sie ist. Ein Element, das die Maschine im anderen Schrank auslässt, wird in
+diesem nicht ausgelassen.
+
+Die Elemente ohne Gegenstück stehen unter *Von Hand einzustellen*, ein Klick wählt sie aus. Das ist
+ein Rückgängig-Schritt. Befehle: `similar_enclosures`, `take_over_enclosure`.
+
 ## Innere Unterteilung (IEC 61439-2)
 
 Die Trennwände und Abdeckungen eines Schaltschranks unterteilen sein Inneres in

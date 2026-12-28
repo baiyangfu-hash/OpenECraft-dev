@@ -5,7 +5,7 @@ use crate::params::Args;
 use crate::Ctx;
 use openecraft_core::model::Project;
 use openecraft_core::panel::surfaces::{self, Misfit, Of, Side, Surface, SurfaceRef};
-use openecraft_core::panel::{enclosure_part, item_surfaces, types, Enclosure, EnclosureExt};
+use openecraft_core::panel::{enclosure_part, item_surfaces, similar, types, Enclosure, EnclosureExt};
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_i18n::tr_fmt;
 use serde_json::{json, Value};
@@ -106,5 +106,25 @@ pub(super) fn remove_item_surface(ctx: &mut Ctx, a: &Args) -> Result<Value, Stri
         let face = item_surfaces::of(e, item, side).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No surface {}", SurfaceRef { owner: item, surface: side.key().into() })))?;
         item_surfaces::remove_surface(e, face);
         Ok(json!({ "items_removed": before - e.items.len() }))
+    })
+}
+
+pub(super) fn similar(prj: &Project, a: &Args) -> Result<Value, String> {
+    let ei = enclosure_index(prj, a.req("enclosure"))?;
+    Ok(similar::rank(prj, ei).iter().map(|s| json!({ "enclosure": prj.layout.enclosures[s.enclosure].name, "percent": s.percent, "pairs": s.pairs, "items": s.items })).collect())
+}
+
+pub(super) fn take_over(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let (ei, from) = (enclosure_index(prj, a.req("enclosure"))?, enclosure_index(prj, a.req("template"))?);
+        let done = similar::take_over(prj, ei, from)?;
+        let e = &prj.layout.enclosures[ei];
+        Ok(json!({
+            "planes": done.planes,
+            "plate": done.plate,
+            "surfaces": done.surfaces.iter().map(|f| e.face_key(*f)).collect::<Vec<_>>(),
+            "items_changed": done.items,
+            "open": misfits_json(&done.open),
+        }))
     })
 }

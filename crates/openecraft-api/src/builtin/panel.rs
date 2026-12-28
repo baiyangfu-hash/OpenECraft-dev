@@ -90,6 +90,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| surfaces::list(c.project(), a),
     },
     CtxSpec {
+        name: "similar_enclosures",
+        help: tr_const!("Lists the cabinets most similar to one, with a percentage from the size of the cabinet and the number, size, place and part of its items: templates for take_over_enclosure"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE)],
+        run: |c, a| surfaces::similar(c.project(), a),
+    },
+    CtxSpec {
         name: "list_mounting_planes",
         help: tr_const!("Lists the mounting planes of the cabinets with their faces, sheets and stand-offs"),
         params: &[optional("enclosure", Kind::Str, ENCLOSURE)],
@@ -399,6 +405,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("part", Kind::Str, tr_const!("Number of an enclosure part of the project or the built-in catalogs")),
         ],
         run: surfaces::exchange_part,
+    },
+    CtxSpec {
+        name: "take_over_enclosure",
+        help: tr_const!("Gives a cabinet the mounting planes, the area of the mounting plate, the sides of items that carry items and the fastening of items that another cabinet has and it lacks; items without a counterpart there are listed"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("template", Kind::Str, tr_const!("The cabinet to take over from (see similar_enclosures)")),
+        ],
+        run: surfaces::take_over,
     },
     CtxSpec {
         name: "set_panel_item",

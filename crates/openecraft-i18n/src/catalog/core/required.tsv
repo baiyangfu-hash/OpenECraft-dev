@@ -262,6 +262,7 @@ Ampere-hour meter	Amperestundenzähler	Compteur d'ampères-heures	Contador de am
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Eine ID des Clients {}, der keine Datei {} hat ({} IDs dieses Clients in den Dateien)	Un ID du client {}, qui n'a pas de fichier {} ({} ID de ce client dans les fichiers)	Un ID del cliente {}, que no tiene archivo {} ({} ID de este cliente en los archivos)
 An accessory list needs a name	Eine Zubehörliste braucht einen Namen	Une liste d'accessoires doit avoir un nom	Una lista de accesorios necesita un nombre
 An address expected instead of {}	Statt {} wird eine Adresse erwartet	Une adresse est attendue à la place de {}	Se espera una dirección en lugar de {}
+An enclosure is no template of itself	Ein Gehäuse ist keine Vorlage für sich selbst	Une enveloppe n'est pas un modèle pour elle-même	Una envolvente no es plantilla de sí misma
 An enclosure needs a name	Ein Schaltschrank braucht einen Namen	Une armoire a besoin d'un nom	Un armario necesita un nombre
 An enclosure or panel item shows a tag other than the name of its device	Ein Gehäuse oder Aufbauelement zeigt ein anderes Kennzeichen als der Name seines Betriebsmittels	Une enveloppe ou un élément d'implantation affiche un repère autre que le nom de son appareil	Una envolvente o un elemento de montaje muestra una designación distinta del nombre de su aparato
 An escape route has at least two points	Ein Rettungsweg hat mindestens zwei Punkte	Un chemin d'évacuation a au moins deux points	Una ruta de evacuación tiene al menos dos puntos
@@ -4346,6 +4347,7 @@ yellow	gelb	jaune	amarillo
 {} has no MTTFd, B10d, PL or PFHd	{} hat weder MTTFd, B10d, PL noch PFHd	{} n'a ni MTTFd, ni B10d, ni PL, ni PFHd	{} no tiene MTTFd, B10d, PL ni PFHd
 {} has no accessory {}	{} hat kein Zubehör {}	{} n'a pas d'accessoire {}	{} no tiene el accesorio {}
 {} has no copper bars	{} hat keine Kupferschienen	{} n'a pas de barres de cuivre	{} no tiene pletinas de cobre
+{} has no counterpart in {}	{} hat kein Gegenstück in {}	{} n'a pas d'équivalent dans {}	{} no tiene equivalente en {}
 {} has no door or window {}	{} hat keine Tür und kein Fenster {}	{} n'a pas de porte ni de fenêtre {}	{} no tiene puerta ni ventana {}
 {} has no expression	{} hat keinen Ausdruck	{} n'a pas d'expression	{} no tiene ninguna expresión
 {} has no ferrule	{} hat keine Aderendhülse	{} n'a pas d'embout	{} no tiene puntera

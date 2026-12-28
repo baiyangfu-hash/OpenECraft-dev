@@ -500,6 +500,8 @@ fn the_panel_commands_make_typed_steps_that_undo() {
     c.step("delete_panel_items", json!({ "enclosure": "+CAB1", "ids": [profile] }));
     c.step("rename_enclosure", json!({ "enclosure": "+CAB2", "new_name": "+CAB9" }));
     c.step("exchange_enclosure_part", json!({ "enclosure": "+CAB9", "part": other_part("") }));
+    c.step("add_mounting_plane", json!({ "enclosure": "+CAB1", "name": "Template sheet" }));
+    c.step("take_over_enclosure", json!({ "enclosure": "+CAB9", "template": "+CAB1" }));
     let reads = [
         ("get_panel_points", json!({ "enclosure": "+CAB1" })),
         ("list_enclosures", json!({})),
@@ -508,6 +510,7 @@ fn the_panel_commands_make_typed_steps_that_undo() {
         ("fitting_places", json!({ "enclosure": "+CAB1", "part": "GEN.GLAND-M25" })),
         ("list_panel_macros", json!({})),
         ("list_surfaces", json!({ "enclosure": "+CAB1", "items": true })),
+        ("similar_enclosures", json!({ "enclosure": "+CAB1" })),
         ("list_mounting_planes", json!({})),
         ("list_mounting_points", json!({ "enclosure": "+CAB1" })),
         ("list_constraints", json!({ "enclosure": "+CAB1" })),
@@ -1008,4 +1011,20 @@ fn an_item_is_put_on_the_side_of_another_one() {
     assert!(run(&mut s, "add_item_surface", json!({ "enclosure": "+C1", "item": 901, "side": "back" })).is_err());
     assert_eq!(run(&mut s, "remove_item_surface", json!({ "enclosure": "+C1", "item": 901, "side": "right" })).unwrap()["items_removed"], 1);
     assert!(run(&mut s, "remove_item_surface", json!({ "enclosure": "+C1", "item": 901, "side": "right" })).is_err());
+}
+
+#[test]
+fn a_cabinet_takes_over_from_the_most_similar_one() {
+    let mut prj = Project::default();
+    let item = |id: u64, x: f32| PanelItem { id, kind: panel::ItemKind::Accessory, x, y: 100.0, w: 60.0, h: 80.0, d: 70.0, ..Default::default() };
+    let cabinet = |id: u64, name: &str, items| Enclosure { id, name: name.into(), width: 600.0, height: 800.0, depth: 300.0, items, ..Default::default() };
+    prj.layout.enclosures = vec![cabinet(900, "+C1", vec![item(901, 100.0), item(902, 300.0)]), cabinet(910, "+C2", vec![]), cabinet(920, "+C3", vec![item(921, 100.0)])].into();
+    let mut s = with_project(prj);
+    run(&mut s, "add_item_surface", json!({ "enclosure": "+C3", "item": 921, "side": "right" })).unwrap();
+    let list = run(&mut s, "similar_enclosures", json!({ "enclosure": "+C1" })).unwrap();
+    assert_eq!((&list[0]["enclosure"], &list[0]["pairs"], &list[1]["enclosure"], &list[1]["percent"]), (&json!("+C3"), &json!(1), &json!("+C2"), &json!(25)));
+    let done = run(&mut s, "take_over_enclosure", json!({ "enclosure": "+C1", "template": "+C3" })).unwrap();
+    assert_eq!((&done["surfaces"], &done["open"][0]["items"]), (&json!(["item901_right"]), &json!([902])));
+    assert!(run(&mut s, "take_over_enclosure", json!({ "enclosure": "+C1", "template": "+C1" })).is_err());
+    assert!(run(&mut s, "take_over_enclosure", json!({ "enclosure": "+C1", "template": "+C7" })).is_err());
 }

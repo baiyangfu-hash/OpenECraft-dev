@@ -1306,6 +1306,24 @@ outside and an accessory made for the part before but not for this one. What did
 before the exchange either is not repeated there. A part without a width, height and depth
 is refused. Command: `exchange_enclosure_part`.
 
+## Take over from a similar enclosure
+
+*Similar enclosures* in the properties of a cabinet compares it with the other cabinets of the
+project and lists the ten most similar, best first, with a percentage. A quarter of it is the size
+of the cabinet, the rest its items: an item counts with its size, its place on its surface and its
+part, or the words of the part's description where that is another one. An item without a
+counterpart counts nothing.
+
+*Take over* gives the cabinet what the other one has and it lacks: mounting planes, the area of the
+mounting plate, sides of items that carry items, and the fastening, drilling pattern, collision class
+and duct settings of the items with a counterpart. Planes keep their distances to the edges when
+the cabinets differ in size; a sheet that changes its size loses its part. What the cabinet states
+itself stays, no item is added or moved, and the door stays as it is. An item the machine leaves out
+in the other cabinet is not left out in this one.
+
+The items without a counterpart are listed under *To be set by hand*, a click selects them. It is
+one undo step. Commands: `similar_enclosures`, `take_over_enclosure`.
+
 ## Internal separation (IEC 61439-2)
 
 The partitions and barriers of a cabinet divide its inside into **compartments**: the
