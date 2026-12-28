@@ -453,3 +453,51 @@ fn all_menus_are_closed_when_the_project_is_replaced() {
     }
     assert!(gone.is_empty(), "{gone:?}");
 }
+
+/// The list of a selected parent, whose objects have the same names in each parent, and its actions.
+#[test]
+fn the_menu_of_a_selected_row_is_not_for_the_same_name_in_another_parent() {
+    let ctx = Context::default();
+    let (mut selected, mut gone) = (None, Vec::new());
+    let mut draw = |ui: &mut Ui, parent: &str| {
+        let _parent = within(parent);
+        by_place(&["One", "Two"], &mut selected, &mut gone, ui);
+    };
+    let texts = frame(&ctx, Vec::new(), &mut |ui| draw(ui, "Form 2"));
+    let shown = click(&ctx, at(&texts, "Two"), PointerButton::Secondary, &mut |ui| draw(ui, "Form 2"));
+    let pos = at(&shown, "Delete");
+    let shown = frame(&ctx, Vec::new(), &mut |ui| draw(ui, "Form 2"));
+    assert!(has(&shown, "Delete"), "it stays open for the same parent: {shown:?}");
+    let shown = frame(&ctx, Vec::new(), &mut |ui| draw(ui, "Form 1"));
+    assert!(!has(&shown, "Delete"), "{shown:?}");
+    click(&ctx, pos, PointerButton::Primary, &mut |ui| draw(ui, "Form 1"));
+    assert!(gone.is_empty(), "{gone:?}");
+}
+
+/// A row named by its content with a part inside, whose name is the same in each row: another row takes the place of the
+/// outer one while the menu of the part is open.
+#[test]
+fn the_menu_of_a_row_inside_another_closes_when_the_outer_row_changes() {
+    let ctx = Context::default();
+    let mut gone = Vec::new();
+    let mut draw = |ui: &mut Ui, outer: &'static str| {
+        let row = begin(ui, content(&outer));
+        ui.label("Outer");
+        let part = begin(ui, "part");
+        ui.horizontal(|ui| {
+            ui.label("Part");
+            if icons::button(ui, Icon::Delete, "Delete").clicked() {
+                gone.push(outer);
+            }
+        });
+        part.end(ui);
+        row.end(ui);
+    };
+    let texts = frame(&ctx, Vec::new(), &mut |ui| draw(ui, "Rule 1"));
+    let shown = click(&ctx, at(&texts, "Part"), PointerButton::Secondary, &mut |ui| draw(ui, "Rule 1"));
+    let pos = at(&shown, "Delete");
+    let shown = frame(&ctx, Vec::new(), &mut |ui| draw(ui, "Rule 2"));
+    assert!(!has(&shown, "Delete"), "{shown:?}");
+    click(&ctx, pos, PointerButton::Primary, &mut |ui| draw(ui, "Rule 2"));
+    assert!(gone.is_empty(), "{gone:?}");
+}
