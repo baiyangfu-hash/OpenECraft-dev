@@ -19,7 +19,7 @@ use openecraft_core::symlib::Symbols;
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::store::library_sync::macro_diff;
-use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, render, representation, routing, symbol_inputs};
+use openecraft_core::{cabledef, conndef, flow, graphics, macro_boxes, placement_ops, placing, render, representation, routing, symbol_inputs, translation};
 use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -226,7 +226,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_symbols",
-        help: tr_const!("Lists the symbols that can be placed, with their connection points relative to the insertion point"),
+        help: tr_const!("Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name"),
         params: &[
             optional("query", Kind::Str, tr_const!("Text in the key or name")),
             optional("category", Kind::Str, tr_const!("Category, e.g. coils, contacts, terminals, plc")),
@@ -241,15 +241,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")),
             param("x", Kind::Num, tr_const!("X position in mm")),
             param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
-            ROTATION,
+            optional("rotation", Kind::Int, tr_const!("Rotation in degrees clockwise: 0, 90, 180 or 270; without it a pump or valve on a pipe turns to its flow")),
             MIRROR,
             TAG,
             optional("untagged", Kind::Bool, tr_const!("Places the symbol without a tag, e.g. on a single-line or overview page: it makes no device")),
             LABEL,
             FUNCTION_TEXT,
             PINS,
+            optional("count", Kind::Int, tr_const!("Places a row of so many symbols, each with the next tag, terminal or contact number; a tag names the strip or the device of contacts. The answer lists them as symbols. Not with label or pins; autoconnect joins them")),
+            optional("pitch", Kind::Num, tr_const!("Spacing of the row in mm, in steps of 4 mm; without it the width of the symbol in steps of 8 mm")),
+            optional("down", Kind::Bool, tr_const!("The row runs down the page instead of to the right")),
         ],
-        run: |c, a| c.edit(|p| place_symbol(p, a)),
+        run: |c, a| c.edit(|p| place_symbols(p, a)),
     },
     CtxSpec {
         name: "place_function",
@@ -305,7 +308,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_symbol_replacements",
-        help: tr_const!("Lists the symbols every one of the given symbols of a page can be exchanged for with update_symbol, with their connection points"),
+        help: tr_const!("Lists the symbols offered to exchange every one of the given symbols of a page for with update_symbol, with their connection points: none that is retired or has more points than one of them; same_category tells those of the same function category"),
         params: &[PAGE, param("ids", Kind::Ids, tr_const!("Item ids"))],
         run: |c, a| list_symbol_replacements(c.project(), a),
     },
@@ -332,6 +335,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Changes the name of a symbol of the project; its key and its placements stay"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), param("name", Kind::Str, tr_const!("New name of the symbol"))],
         run: |c, a| c.edit(|p| rename_symbol_definition(p, a)),
+    },
+    CtxSpec {
+        name: "retire_symbol_definition",
+        help: tr_const!("Retires a symbol of the project: the Insert center, the replacements and list_symbols no longer offer it, while its placements stay and a command that names it still places it"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), optional("retired", Kind::Bool, tr_const!("false offers it again (default: true)"))],
+        run: |c, a| c.edit(|p| retire_symbol_definition(p, a)),
     },
     CtxSpec {
         name: "copy_symbol_for_all",
@@ -503,6 +512,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("background", Kind::Bool, tr_const!("Opaque background in the paper colour")),
             optional("link", Kind::Str, tr_const!("Hyperlink (URL)")),
             optional("path_function", Kind::Bool, tr_const!("Path function text: function text of the functions in its column that have none")),
+            optional("languages", Kind::Str, crate::builtin::languages::TEXT_LANGUAGES),
         ],
         run: |c, a| c.edit(|p| add_text(p, a)),
     },
@@ -528,6 +538,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("background", Kind::Bool, tr_const!("Opaque background in the paper colour")),
             optional("link", Kind::Str, tr_const!("Hyperlink (URL)")),
             optional("path_function", Kind::Bool, tr_const!("Path function text: function text of the functions in its column that have none")),
+            optional("languages", Kind::Str, crate::builtin::languages::TEXT_LANGUAGES),
         ],
         run: |c, a| c.edit(|p| update_text(p, a)),
     },
@@ -905,8 +916,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "reset_text",
-        help: tr_const!("Takes a text of a symbol or wire back to its automatic place and settings"),
-        params: &[PAGE, TEXT_OWNER, TEXT_FIELD],
+        help: tr_const!("Takes a text of a symbol or wire back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol"),
+        params: &[PAGE, TEXT_OWNER, optional("field", Kind::Str, tr_const!("Text field as list_text_fields names it; without it the places of the tag, label and cross reference of the symbol"))],
         run: |c, a| on_its_page!(c, a, reset_text),
     },
     CtxSpec {
@@ -1312,6 +1323,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let function_texts: std::collections::HashMap<&str, &str> = own.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
     let defaults: std::collections::HashMap<_, _> = own.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
     let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(own.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
+    let retired = openecraft_core::symlib::retired_keys(prj);
     // One in place of a shipped symbol is listed at that one's key.
     let user: Vec<SymbolRef> = own.iter().filter(|u| u.key.starts_with(openecraft_core::symlib::PREFIX)).filter_map(|u| prj.symbol(&u.key)).collect();
     // Each shipped key as the project's standards draw it.
@@ -1321,6 +1333,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
         .chain(user)
         .filter(|d| query.is_empty() || d.key.to_lowercase().contains(&query) || d.name.to_lowercase().contains(&query))
         .filter(|d| category.as_ref().is_none_or(|c| snake(d.category) == *c))
+        .filter(|d| !retired.contains(d.key) || query == d.key.to_lowercase() || query == d.name.to_lowercase())
         .map(|d| {
             let pins: Vec<Value> = d.pins.iter().map(|pd| json!({ "pin": pd.label, "x": pd.pos.x, "y": pd.pos.y })).collect();
             let mut v = json!({
@@ -1350,6 +1363,9 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
             if let Some(inputs) = inputs.get(d.key) {
                 v["inputs"] = json!(inputs);
             }
+            if retired.contains(d.key) {
+                v["retired"] = true.into();
+            }
             v
         });
     Ok(Value::Array(list.collect()))
@@ -1364,20 +1380,82 @@ fn entered_tag(prj: &Project, page: usize, pos: P, a: &Args) -> Result<Option<St
     Ok(Some(openecraft_core::structure::complete_at(&prj.pages[page], pos, tag.trim())))
 }
 
+/// `place_symbol` with its row: one symbol, or `count` of them, all or none.
+fn place_symbols(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let Some(count) = a.int("count") else {
+        if a.value("pitch").is_some() || a.flag("down") {
+            return Err(tr("pitch and down are for a row: give count too").to_string());
+        }
+        return place_symbol(prj, a);
+    };
+    if count < 1 || a.str("label").is_some() || a.str("pins").is_some() {
+        return Err(tr("A row needs a count of at least 1 and takes no label or pins: they are of one symbol").to_string());
+    }
+    let page = editable(prj, a.req("page"))?;
+    let def = symbol_def(prj, a.req("symbol"))?;
+    let first = placed_as(prj, page, &def, a, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
+    let down = a.flag("down");
+    let pitch = match num(a, "pitch") {
+        Some(v) if v >= f64::from(GRID) && (v / f64::from(GRID)).fract() == 0.0 => v,
+        Some(_) => return Err(tr("The pitch of a row is a multiple of 4 mm").to_string()),
+        None => f64::from(placing::pitch(&def, &first, down)),
+    };
+    let mut row = Vec::new();
+    // The page ends a row that is too long: `placed_as` refuses the first point outside it.
+    for i in 0..count {
+        let (x, y) = (f64::from(first.pos.x), f64::from(first.pos.y));
+        let d = i as f64 * pitch;
+        row.push(placed_as(prj, page, &def, a, if down { x } else { x + d }, if down { y + d } else { y })?);
+    }
+    if let Some(why) = placing::overlap(prj, page, &row) {
+        return Err(why);
+    }
+    let (mut key, mut symbols) = (def.key, Vec::<Value>::new());
+    for inst in &row {
+        let mut args = a.0.clone();
+        args.extend([("symbol", json!(key)), ("x", json!(inst.pos.x)), ("y", json!(inst.pos.y))].map(|(k, v)| (k.to_string(), v)));
+        if let Some(first) = symbols.first().filter(|_| !a.flag("untagged")) {
+            let given = a.str("tag").is_some_and(|t| !t.trim().is_empty());
+            let tag = placing::next_tag(prj, page, &def, inst.pos, first["tag"].as_str().unwrap_or_default(), given);
+            args.insert("tag".into(), json!(tag));
+        }
+        symbols.push(place_symbol(prj, &Args(&args))?);
+        if def.plc_channel.is_some() {
+            key = prj.next_picker_symbol(key).unwrap_or(key);
+        }
+    }
+    Ok(json!({ "symbols": symbols }))
+}
+
+/// The symbol `def` as `place_symbol` lays it at `x` / `y`: a pump or valve without a rotation
+/// given follows the pipe there.
+fn placed_as(prj: &Project, page: usize, def: &symbols::SymbolDef, a: &Args, x: f64, y: f64) -> Result<SymbolInst, String> {
+    let mut s = SymbolInst { pos: on_page(prj, page, x, y)?, mirror: a.flag("mirror"), ..ops::symbol_preview(prj, def) };
+    s.rot = match rotation(a)? {
+        Some(rot) => rot,
+        None => flow::rotation(&prj.symbol_table(), &prj.pages[page], def, &s, 0.01).unwrap_or(0),
+    };
+    Ok(s)
+}
+
 pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let def = symbol_def(prj, a.req("symbol"))?;
-    let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
+    let new = placed_as(prj, i, &def, a, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
+    let pos = new.pos;
     // An empty tag means the next free one, as without the parameter.
     let tag = entered_tag(prj, i, pos, a)?;
     let untagged = a.flag("untagged");
     if untagged && tag.is_some() {
         return Err(tr("Give a tag or untagged, not both").to_string());
     }
+    if let Some(why) = placing::overlap(prj, i, std::slice::from_ref(&new)) {
+        return Err(why);
+    }
     let tag = tag.as_deref();
     let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
-    let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
+    let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, new.rot, new.mirror);
     if let Some(tag) = tag.filter(|_| def.func.has_tag()) {
         if def.func == Func::Connection && sym.tag != tag {
             sym.pins = vec![openecraft_core::device_boxes::next_designation(prj, tag)];
@@ -1539,7 +1617,7 @@ fn list_symbol_replacements(prj: &Project, a: &Args) -> Result<Value, String> {
     let i = page_index(prj, a.req("page"))?;
     let list: Vec<Value> = ops::replacements(prj, i, &a.ids("ids"))
         .into_iter()
-        .filter_map(|r| prj.symbol(&r.key).map(|d| json!({ "key": r.key, "name": d.name, "category": snake(d.category), "pins": r.pins })))
+        .filter_map(|r| prj.symbol(&r.key).map(|d| json!({ "key": r.key, "name": d.name, "category": snake(d.category), "pins": r.pins, "same_category": r.same_category })))
         .collect();
     Ok(Value::Array(list))
 }
@@ -1597,6 +1675,12 @@ fn rename_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String
     }
     prj.symbols[i].name = name.into();
     Ok(json!({ "symbol": prj.symbols[i].key, "name": name }))
+}
+
+fn retire_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = own_symbol(prj, a.req("symbol"))?;
+    prj.symbols[i].retired = a.value("retired").and_then(Value::as_bool).unwrap_or(true);
+    Ok(json!({ "symbol": prj.symbols[i].key, "retired": prj.symbols[i].retired, "placements": openecraft_core::symlib::usage(prj, &prj.symbols[i].key) }))
 }
 
 fn copy_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1745,7 +1829,7 @@ fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String
 fn import_ema(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let variants = openecraft_core::symlib::ema::decode_with_library(a.req("xml"), &prj.symbols)?;
     let added = openecraft_core::symlib::ema::import_project(prj, &variants);
-    let windows: Vec<_> = variants.iter().filter_map(openecraft_core::macros::eplan_window).collect();
+    let windows = openecraft_core::macros::eplan_macros(&variants);
     Ok(json!({"added":added,"variants":variants,"macros":windows}))
 }
 
@@ -2559,6 +2643,14 @@ fn text_style_args(t: &mut TextItem, a: &Args) -> Result<(), String> {
     if let Some(l) = a.str("link") {
         t.link = l.trim().to_string();
     }
+    if let Some(l) = a.str("languages") {
+        t.languages = match crate::builtin::languages::text_languages(l) {
+            PropLanguages::One(l) if l != translation::DIALOG && !translation::DISPLAY.contains(&l.as_str()) => {
+                PropLanguages::One(translation::normalize_code(&l).ok_or_else(|| tr_fmt!("Not a language code: {}", l))?)
+            }
+            l => l,
+        };
+    }
     Ok(())
 }
 
@@ -2580,7 +2672,7 @@ fn text_json(t: &TextItem) -> Value {
     json!({
         "id": t.id, "x": t.pos.x, "y": t.pos.y, "text": t.text, "size": t.size, "angle": t.angle, "align": align, "valign": valign,
         "width": t.width, "width_factor": t.factor(), "bold": t.bold, "italic": t.italic, "underline": t.underline, "frame": t.frame, "background": t.background,
-        "link": t.link, "path_function": t.path_function
+        "link": t.link, "path_function": t.path_function, "languages": crate::builtin::languages::text_languages_name(&t.languages)
     })
 }
 

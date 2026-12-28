@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	En sidetypenøgle bestå
 A page type that connects automatically must be analysed	En sidetype, der forbinder automatisk, skal analyseres
 A pipe run keeps its corners: remove it and add it anew	Et rørtracé beholder sine hjørner: fjern det, og tilføj det igen
 A report definition named {} exists already	Der findes allerede en rapportdefinition med navnet {}
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	En føringsregel kræver en kabelkanal, føringsvej eller dørovergang, der skal bruges eller undgås
 A segment cannot be moved below itself	Et segment kan ikke flyttes ind under sig selv
 A segment needs two different nodes	Et afsnit skal have to forskellige knuder
 A standard cannot hold {} yet: only {}	En standard kan endnu ikke indeholde {}: kun {}
@@ -462,6 +463,7 @@ Give the latitude and the longitude together	Angiv breddegrad og længdegrad sam
 Give the latitude and the longitude: the reference point of the plot has none	Angiv breddegrad og længdegrad: grundens referencepunkt har ingen
 Give the month and the day together	Angiv måned og dag sammen
 Give the name and the text of the file, or remove	Angiv filens navn og tekst, eller remove
+Give the segments or the scheme of a plugin, not both	Angiv segmenterne eller skemaet fra et plugin, ikke begge
 Give the text of a weather file (epw), synthetic or remove	Angiv teksten i en vejrfil (epw), synthetic eller remove
 Give the window (id) or the room	Angiv vinduet (id) eller rummet
 Give x and y or a symbol	Angiv x og y eller et symbol
@@ -531,6 +533,8 @@ Identifier, e.g. A1 or CAB1	Betegnelse, f.eks. A1 eller CAB1
 Ids of interruption points	Id'er for afbrydelsespunkter
 Ids of page items	Id'er for sideelementer
 Ids of symbols and connection symbols (default: all symbols of the page)	Id'er for symboler og forbindelsessymboler (standard: alle symboler på siden)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID'er på kabelkanaler og føringsveje, der skal gennemløbes i rækkefølge, og på dørovergange, der skal bruges, kommasepareret
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID'er på kabelkanaler, føringsveje og dørovergange, der skal undgås, kommasepareret
 Ids of the kept content (default: all of it)	Id'er for det bevarede indhold (standard: det hele)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Belysningsstyrke på arbejdsplanet, som feltet skal nå, i lx; uden: det, rummet kræver
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Belysningsstyrke udenfor, som halvdelen af et års dagslystimer når, i lx; 0: ikke kendt
@@ -698,7 +702,7 @@ Lists the simulation scenarios of the project with their steps	Viser projektets 
 Lists the source and target languages of the project texts with the number of untranslated lines	Viser projektteksternes kilde- og målsprog med antallet af ikke-oversatte linjer
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Viser strukturstyringen: sidernes aspekter, definerede og brugte betegnelser, arbejdsområder
 Lists the subprojects taken out of the project, or the project it was taken from	Viser de delprojekter, der er udtaget fra projektet, eller det projekt, det er udtaget fra
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Viser de symboler, der kan placeres, med deres tilslutningspunkter i forhold til indsættelsespunktet
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Viser de symboler, der tilbydes til placering, med deres tilslutningspunkter i forhold til indsættelsespunktet; et udgået kun, når søgningen er dets nøgle eller navn
 Lists the terminal strips with their number of terminals and length on the rail	Viser klemrækkerne med deres antal klemmer og længde på skinnen
 Lists the terminations chosen for wire ends and the kinds there are	Viser de valgte afslutninger af lederender og de typer, der findes
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Viser tegningshovederne (indbyggede og projektets egne) med deres elementer, projektets standard og pladsholderne
@@ -797,6 +801,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Angi
 Name in the list of templates	Navn på listen over skabeloner
 Name of a revision or checkpoint of the project to compare with instead	Navn på en revision eller et kontrolpunkt i projektet, der i stedet skal sammenlignes med
 Name of a scenario of the project to play	Navnet på et scenarie i projektet, der skal afspilles
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Navn på et skema, som et plugin tilbyder for typen (offered i list_numbering_schemes), kopieres til projektet i stedet for segments
 Name of the assembly	Samlingens navn
 Name of the bar, e.g. L1 -Q1	Skinnens navn, f.eks. L1 -Q1
 Name of the block	Blokkens navn
@@ -851,6 +856,7 @@ No air-termination rod {} on building {}	Ingen fangstang {} på bygning {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Ingen indbygget kontrol hedder {}: indstillingen gælder en kontrol i et plugin med det navn (list_checks)
 No built-in page type {}	Ingen indbygget sidetype {}
 No bus system {}	Intet bussystem {}
+No cable duct, routing path or door crossing {}	Ingen kabelkanal, føringsvej eller dørovergang {}
 No checkpoint {}	Intet kontrolpunkt {}
 No comparison scheme {}	Intet sammenligningsskema {}
 No connection class {}	Ingen forbindelsesklasse {}
@@ -876,6 +882,7 @@ No page template named {}	Ingen sideskabelon med navnet {}
 No page type {}	Ingen sidetype {}
 No panel item with id {}	Intet layoutelement med id {}
 No plot frame named {}	Ingen plotramme med navnet {}
+No plugin offers a numbering scheme {} for the kind {}	Intet plugin tilbyder nummereringsskemaet {} for typen {}
 No potential definition {}	Ingen potentialedefinition {}
 No project function definition {}	Ingen funktionsdefinition {} i projektet
 No reference drawing {}	Ingen referencetegning {}
@@ -1457,7 +1464,7 @@ The counters this computer kept for the project, by client number	Tællerne, som
 The counting step must be at least 1	Tællesteget skal være mindst 1
 The cross references (default: shown)	Krydsreferencerne (standard: vist)
 The cycle time has to be between 1 and 10000 ms	Cyklustiden skal være mellem 1 og 10000 ms
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definitionen som JSON med navn (snake_case) og titel: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout eller {\"format\": \"…\"}), leaf (et objekts titel som format), sorts (format, descending), columns (header, format, width) og inputs (name, label, of: de formater, der søges i)
+The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definitionen som JSON med navn (snake_case) og titel: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout eller {\"format\": \"…\"}), leaf (et objekts titel som format), sorts (format, descending), columns (header, format, width) og inputs (name, label, of: de formater, der søges i)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Definitionen som JSON med dens navn (snake_case) og titel: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load eller assembly), filter, each, sorts (format, descending) og columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (et trin fra list_report_steps)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Definitionen som JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load eller assembly), filter, each, sorts (format, descending) og columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Enhederne passer ikke på skinnen {}

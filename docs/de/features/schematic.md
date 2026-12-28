@@ -622,6 +622,20 @@ Symbole und andere Leitungen herum verlegen
 (A); Leitungsstücke in einer Linie lassen sich zusammenfassen. Auch als Befehle `route` /
 `autoconnect`.
 
+Ziehen mit einem Symbol am Cursor platziert eine Reihe: Kopien folgen dem Zeiger quer oder
+längs über die Seite, im Abstand der Breite des Symbols in Schritten von 8 mm (Klemmen 8 mm
+auseinander wie die Pole eines Betriebsmittels), und beim Loslassen werden alle in einem
+Rückgängig-Schritt platziert und verbunden. Klemmen zählen in ihrer Leiste weiter, Kontakte
+in ihrem Betriebsmittel, Betriebsmittel erhalten das nächste Kennzeichen. Die Reihe endet am
+Rand der Seite; Esc bricht sie ab und behält das Werkzeug. Ein Symbol wird nicht auf dem
+Einfügepunkt eines anderen Symbols platziert, auch nicht, wo ein Anschlusspunkt auf einem
+in dieselbe Richtung läge: Eine Meldung nennt das Symbol dort, und von einer Reihe wird
+nichts platziert. Einander zugewandte Anschlusspunkte dürfen sich berühren und verbinden
+ihre Symbole. Eine Pumpe, ein Ventil oder ein anderes Symbol mit zwei Anschlüssen dreht sich
+auf einem Rohr in dessen Flussrichtung, von einer Pumpe oder Versorgung zu einem
+Sauganschluss hin; sagt die Seite nichts über den Fluss, dreht es sich nur in die Linie.
+Befehl: `place_symbol` (`count`, `pitch`, `down`).
+
 ## Eigenschaftsplatzierung
 
 Den Kennzeichenblock eines ausgewählten Symbols ziehen; weitere
@@ -682,6 +696,16 @@ SPS-Ein- und -Ausgänge schreiben ihr Kartenkennzeichen und ihre Adresse in eige
 Felder; ihr Kennzeichenblock enthält ihren Funktionstext und wird wie der der anderen
 Symbole platziert, gezogen und in *Eigenschaftsplatzierung* (*Darstellung* in den
 Eigenschaften) eingestellt.
+
+Leistenkennzeichen und Nummer einer Klemme sowie Kartenkennzeichen und Adresse eines
+SPS-Punkts werden wie das Kennzeichen einer Spule gezogen: das Symbol wählen, dann den Text
+ziehen. *Bearbeiten › Textposition zurücksetzen* (auch im Kontextmenü) bringt das
+Kennzeichen, die Bezeichnung oder den Namen und den Querverweis der gewählten Symbole an
+ihren automatischen Platz zurück, einen Text des Symbols in sein Feld; Befehle: `move_text`,
+`reset_text`. In der Seitendatei platzieren `tag_offset` und `label_place` auch diese Texte.
+Zeigt der Kennzeichenblock eines SPS-Punkts einen Funktionstext, platziert `tag_offset`
+diesen Block, und das Kartenkennzeichen bleibt in seinem Feld; es wird dann durch Ziehen oder
+mit `move_text` verschoben.
 
 ## Textmodus
 
@@ -800,6 +824,20 @@ Projekttexte aus dem Wörterbuch, Berichte und Schriftfelder in dieser Sprache (
 Deutsch, Französisch, Spanisch; andere Sprachen erhalten englische
 Berichtsüberschriften).
 
+**Anzeigesprachen** zeigen ein Projekt in mehreren Sprachen zugleich: Man wählt sie in *Projektdaten ›
+Projektsprachen…* in der Reihenfolge der Seiten (Befehlszeile: `set_project_languages` mit `display`).
+Funktionstexte, freie Texte, Seiten- und Projektbeschreibungen, die Felder des Schriftfelds und die Überschriften der
+Berichte stehen dann in der ersten Sprache mit den anderen darunter oder in einer Zeile mit einem Trenntext. Ein Text
+ohne Übersetzung erscheint in der Quellsprache, gleiche Texte einmal; Betriebsmittelkennzeichen und andere
+Bezeichnungen bleiben, wie sie sind. Ein Feld des Schriftfelds behält seinen Platz: Seine Sprachen stehen kleiner um
+die bisherige Zeile herum. Ein freier Text oder eine platzierte Eigenschaft kann nur eine Sprache zeigen (*Sprachen*
+in seinen Eigenschaften): eine des Projekts, die Sprache der Bedienoberfläche oder Anzeigesprache 1 bis 5, die der
+gewählten Reihenfolge folgt. Ein Export in einer Sprache lässt die anderen weg, außer in Texten, die auf
+eine andere Sprache beschränkt sind, und auf eingefrorenen Berichtsseiten, die behalten, was sie zeigen. Die Wörter,
+die ein Bericht in seine Zeilen schreibt (Arten, Zustände), bleiben in der Sprache der Bedienoberfläche, in einem
+Export in dessen Sprache. Ohne Anzeigesprachen zeigen die
+Seiten wie bisher die Quellsprache.
+
 Ein Eintrag deckt alle Texte ab, die sich nur in ihren Zahlen unterscheiden: In der
 Quellzeile und ihrer Übersetzung stehen `%0` bis `%99` für je eine Ziffernfolge. `Motor %0`
 übersetzt „Motor 1“ und „Motor 40“, und „1.3kw“ ist `%0.%1kw`, denn eine Dezimalzahl sind
@@ -816,6 +854,15 @@ die nicht übersetzt werden* desselben Fensters (oder Rechtsklick auf eine Zeile
 Wörterbuchs und *Nicht übersetzen*); `OEC-%0` steht für jede Nummer einer Reihe. Ein Text der
 Liste bleibt in jeder Sprache unverändert, auch wenn das Wörterbuch eine Übersetzung hat,
 wird nicht als fehlend gemeldet und geht an keine maschinelle Übersetzung.
+
+Ein Teil des Projekts wird über seine Seiten (oder einen Arbeitsabschnitt) im selben Fenster
+übersetzt: *Übersetzung ansehen* schlägt die offenen Texte im Systemwörterbuch nach, fragt den
+Übersetzer eines Plugins nach dem Rest und zeigt das Ergebnis; *Übernehmen* übernimmt es als
+einen Rückgängig-Schritt. Ein Text, der auch auf anderen Seiten steht, wird dort ebenfalls
+übersetzt, und die Vorschau sagt es. Für einen Übersetzer außer Haus gehen die fehlenden Wörter
+dieser Seiten als CSV oder Excel mit einer Spalte je Sprache hinaus, und *Liste importieren…*
+zeigt, was die ausgefüllte Liste ändern würde. Der Papierkorb neben einer Zielsprache entfernt
+sie mit allen ihren Übersetzungen.
 
 ## Projektvorlagen
 
