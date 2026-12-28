@@ -157,14 +157,21 @@ impl Builder<'_> {
         let short = w.min(h);
         // As far as a corner can be rounded.
         let radius = o.radius.clamp(0.0, short / 2.0);
-        let tool = if punching { self.round_tool(ToolKind::PunchRound, short * 0.5, radius) } else { self.round_tool(ToolKind::Mill, short - 0.5, radius) };
-        let Some(t) = tool else {
+        let (kind, most) = if punching { (ToolKind::PunchRound, short * 0.5) } else { (ToolKind::Mill, short - 0.5) };
+        let found = if o.shape == CutoutShape::Free {
+            // The thickest that gets along all of the outline.
+            let mut tools: Vec<&Tool> = self.m.tools.iter().filter(|t| t.kind == kind && t.diameter <= most + 1e-4).collect();
+            tools.sort_by(|a, b| b.diameter.total_cmp(&a.diameter));
+            tools.into_iter().find_map(|t| Some((t.clone(), contour::path(o, t.diameter)?)))
+        } else {
+            self.round_tool(kind, most, radius).and_then(|t| contour::path(o, t.diameter).map(|path| (t, path)))
+        };
+        let Some((t, path)) = found else {
             return self.manual(o.item, o.center, o.size_text(), name);
         };
         if radius > 0.0 && t.diameter / 2.0 > radius + 0.01 {
             self.problems.push(tr_fmt!("{}: the corners of the cutout get a radius of {} mm instead of {} mm, {} has no thinner tool", name, super::num(t.diameter / 2.0), super::num(radius), self.m.name));
         }
-        let path = contour::path(o, t.diameter);
         let kind = if punching { OpKind::Nibble { hits: contour::hits(&path, self.pitch(t.diameter)) } } else { OpKind::MillContour { shape: o.shape, w, h, angle: o.angle, radius, path } };
         self.push(o.item, Some(&t), o.center, kind);
     }
@@ -255,7 +262,7 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
         }
         if o.round {
             b.round(o.item, o.center, o.w, &n, true);
-        } else if o.angle != 0.0 || o.radius > 0.0 || o.shape.is_regular() {
+        } else if o.angle != 0.0 || o.radius > 0.0 || !o.is_rect() {
             b.shaped(&o, &n);
         } else {
             b.rect(o.item, o.center, o.w, o.h, &n);

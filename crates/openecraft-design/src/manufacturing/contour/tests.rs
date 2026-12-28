@@ -2,7 +2,7 @@ use super::*;
 use std::f32::consts::TAU;
 
 fn opening(w: f32, h: f32, angle: f32, radius: f32) -> Opening {
-    Opening { item: 1, center: p(200.0, 300.0), w, h, round: false, shape: Default::default(), angle, radius }
+    Opening { item: 1, center: p(200.0, 300.0), w, h, round: false, shape: Default::default(), angle, radius, points: Vec::new() }
 }
 
 /// How far a point is from the outline of the opening: the sides and the arcs of its corners, inside positive.
@@ -18,7 +18,7 @@ fn inset(o: &Opening, q: P) -> f32 {
 fn the_tool_touches_the_whole_outline_of_a_turned_rounded_cutout() {
     for angle in [0.0, 30.0, -47.0] {
         let o = opening(80.0, 40.0, angle, 10.0);
-        let path = path(&o, 6.0);
+        let path = path(&o, 6.0).unwrap();
         // Four straight runs and four arcs, and back to the start.
         assert_eq!((path.len(), path.iter().filter(|m| m.centre.is_some()).count()), (9, 4));
         assert!(path[0].to.dist(path[8].to) < 1e-3 && path[0].centre.is_none());
@@ -32,7 +32,7 @@ fn the_tool_touches_the_whole_outline_of_a_turned_rounded_cutout() {
 
 #[test]
 fn a_sharp_corner_keeps_the_radius_of_the_tool() {
-    let path = path(&opening(80.0, 40.0, 90.0, 0.0), 10.0);
+    let path = path(&opening(80.0, 40.0, 90.0, 0.0), 10.0).unwrap();
     assert!(path.len() == 5 && path.iter().all(|m| m.centre.is_none()));
     assert!((length(&path) - 2.0 * (70.0 + 30.0)).abs() < 0.01);
     // Turned by 90 degrees it is 40 wide and 80 high.
@@ -43,7 +43,7 @@ fn a_sharp_corner_keeps_the_radius_of_the_tool() {
 #[test]
 fn round_ends_leave_two_runs_and_the_arcs() {
     // The radius is half the height: no straight run at the ends.
-    let path = path(&opening(60.0, 20.0, 0.0, 10.0), 6.0);
+    let path = path(&opening(60.0, 20.0, 0.0, 10.0), 6.0).unwrap();
     assert!((length(&path) - (2.0 * 40.0 + TAU * 7.0)).abs() < 0.01, "{}", length(&path));
     assert_eq!(path.iter().filter(|m| m.centre.is_none()).count(), 3);
 }
@@ -51,7 +51,7 @@ fn round_ends_leave_two_runs_and_the_arcs() {
 #[test]
 fn it_runs_counter_clockwise() {
     // From the lower left to the right: y points down on a sheet.
-    let path = path(&opening(80.0, 40.0, 0.0, 10.0), 6.0);
+    let path = path(&opening(80.0, 40.0, 0.0, 10.0), 6.0).unwrap();
     assert!((path[0].to.x - 170.0).abs() < 1e-3 && (path[0].to.y - 317.0).abs() < 1e-3, "{:?}", path[0]);
     assert!((path[1].to.x - 230.0).abs() < 1e-3 && (path[1].to.y - 317.0).abs() < 1e-3, "{:?}", path[1]);
     assert!((path[2].to.x - 237.0).abs() < 1e-3 && (path[2].to.y - 310.0).abs() < 1e-3, "{:?}", path[2]);
@@ -65,7 +65,7 @@ fn a_hexagon_and_an_octagon_are_followed_side_by_side() {
         let (w, h) = shape.size(40.0);
         for angle in [0.0, 20.0] {
             let o = Opening { shape, ..opening(w, h, angle, 0.0) };
-            let path = path(&o, 6.0);
+            let path = path(&o, 6.0).unwrap();
             assert_eq!(path.len(), sides + 1);
             // The perimeter of the same shape 6 mm smaller across its flats.
             let side = 34.0 * (std::f32::consts::PI / sides as f32).tan();
@@ -74,4 +74,35 @@ fn a_hexagon_and_an_octagon_are_followed_side_by_side() {
             assert!(path.iter().all(|m| m.to.dist(o.center) < off - 3.0));
         }
     }
+}
+
+/// An L with one corner that points inwards, 80 x 60 mm with arms 30 mm wide.
+fn angle_piece(angle: f32) -> Opening {
+    let points = vec![[-40.0, -30.0], [40.0, -30.0], [40.0, 0.0], [-10.0, 0.0], [-10.0, 30.0], [-40.0, 30.0]];
+    Opening { shape: crate::production::CutoutShape::Free, points, ..opening(80.0, 60.0, angle, 0.0) }
+}
+
+#[test]
+fn the_tool_rolls_round_a_corner_that_points_inwards() {
+    for angle in [0.0, 25.0] {
+        let o = angle_piece(angle);
+        let path = path(&o, 10.0).unwrap();
+        // Six sides, and a quarter circle the other way round.
+        assert_eq!((path.len(), path.iter().filter(|m| m.clockwise).count()), (8, 1));
+        let expected = (70.0 + 20.0 + 45.0 + 25.0 + 20.0 + 50.0) + TAU / 4.0 * 5.0;
+        assert!((length(&path) - expected).abs() < 0.01, "{} instead of {expected}", length(&path));
+        let corners = o.outline();
+        let off = |q: P| (0..6).map(|i| crate::geom::dist_to_segment(q, corners[i], corners[(i + 1) % 6])).fold(f32::MAX, f32::min);
+        assert!(hits(&path, 1.0).into_iter().all(|q| (off(q) - 5.0).abs() < 1e-2 && crate::geom::inside_polygon(&corners, q)));
+    }
+}
+
+#[test]
+fn a_tool_too_thick_for_a_narrow_place_gets_no_path() {
+    assert!(path(&angle_piece(0.0), 28.0).is_some());
+    assert!(path(&angle_piece(0.0), 32.0).is_none());
+    // Two rooms joined by a neck 8 mm wide.
+    let points = vec![[-40.0, -20.0], [-10.0, -20.0], [-10.0, -4.0], [10.0, -4.0], [10.0, -20.0], [40.0, -20.0], [40.0, 20.0], [10.0, 20.0], [10.0, 4.0], [-10.0, 4.0], [-10.0, 20.0], [-40.0, 20.0]];
+    let o = Opening { shape: crate::production::CutoutShape::Free, points, ..opening(80.0, 40.0, 0.0, 0.0) };
+    assert!(path(&o, 6.0).is_some() && path(&o, 10.0).is_none());
 }
