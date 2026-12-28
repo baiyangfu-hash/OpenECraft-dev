@@ -1724,6 +1724,7 @@ fn pin_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s:
         return Vec::new();
     }
     const SIZE: f32 = 2.0;
+    let s = &*symbol_fields::with_places(def, s, &prj.function_of(s).function_text);
     let tag = def.prims.iter().find_map(|prim| match prim.plain() {
         Prim::Field { kind: FieldKind::Tag, pos, size, anchor, angle } => {
             let (at, style) = symbol_fields::from_symbol(s, FieldKind::Tag, *pos, *size, *anchor, *angle, &|| def.bounds);
@@ -1736,7 +1737,7 @@ fn pin_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s:
     });
     let above = tag.is_some_and(|(at, _)| !s.rot.is_multiple_of(2) && at.y < s.pos.y);
     let (from, tag) = tag.unwrap_or_else(|| {
-        let (x, top, anchor) = tag_block_origin(def, s, &vec![SIZE; refs.len()], TagSide::order(s)[0]);
+        let (x, top, anchor) = tag_block_origin(prj, def, s, &vec![SIZE; refs.len()], TagSide::order(s)[0]);
         (p(x, top - SIZE * 0.675), TextStyle::plain(SIZE, anchor, VAnchor::Middle))
     });
     let style = TextStyle { angle: tag.angle, ..TextStyle::plain(SIZE, tag.h, VAnchor::Middle) };
