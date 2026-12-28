@@ -1237,6 +1237,7 @@ fn with_data(out: &mut Project, src: &Project) {
         comparison_schemes,
         panel_label_schemes,
         collected_files,
+        component_classes,
         bill_numbers,
         record_kinds,
         records,
@@ -1318,6 +1319,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.comparison_schemes = comparison_schemes.clone();
     out.panel_label_schemes = panel_label_schemes.clone();
     out.collected_files = collected_files.clone();
+    out.component_classes = component_classes.clone();
     out.bill_numbers = bill_numbers.clone();
     out.record_kinds = record_kinds.clone();
     out.records = records.clone();
@@ -1397,6 +1399,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         comparison_schemes,
         panel_label_schemes,
         collected_files,
+        component_classes,
         bill_numbers,
         record_kinds,
         records,
@@ -1468,7 +1471,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *fluid == b.fluid
         && *pct_loops == b.pct_loops
         && *languages == b.languages
-        && *wiring_marks == b.wiring_marks
+        && *wiring_marks == b.wiring_marks && *mounting_marks == b.mounting_marks
         && structures.same_content(&b.structures)
         && *page_templates == b.page_templates
         && *page_types == b.page_types
@@ -1477,6 +1480,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *comparison_schemes == b.comparison_schemes
         && *panel_label_schemes == b.panel_label_schemes
         && *collected_files == b.collected_files
+        && *component_classes == b.component_classes
         && *bill_numbers == b.bill_numbers
         && *record_kinds == b.record_kinds
         && *records == b.records
@@ -1498,11 +1502,9 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *extra == b.extra
         && *standards == b.standards
         && *check_settings == b.check_settings
-        && *revision_marking == b.revision_marking
-        && *protection == b.protection
+        && *revision_marking == b.revision_marking && *protection == b.protection
         && *simulation == b.simulation
         && *xref == b.xref
-        && *mounting_marks == b.mounting_marks
         && *preplanning == b.preplanning
         && (a.property_rows == b.property_rows || project_rows(a) == project_rows(b))
 }
