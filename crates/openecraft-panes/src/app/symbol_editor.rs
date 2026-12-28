@@ -599,6 +599,7 @@ pub enum Step {
     MakeVariant { key: String, from: Option<String>, rot: u8, mirror: bool },
     /// Removes a drawn variant of the symbol.
     RemoveVariant { key: String, letter: String },
+    DefaultVariant { key: String, letter: String },
     /// Copies the built-in symbol `key` into the project, named `name`, and draws every placement of it with the copy,
     /// so that a change of the copy shows on all of them (`edit_builtin_symbol`, `ops::copy_symbol_for_all`).
     /// Placements on the pages `held` (ids: locked by other users of a shared project, or kept by working sections:
@@ -668,6 +669,7 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
         })?,
         Step::Inputs { key, change } => super::edit_copy(session, "define_symbol_inputs", |prj| openecraft_core::symbol_inputs::define_symbol_inputs(prj, &key, &change))?,
         Step::MakeVariant { key, from, rot, mirror } => super::edit_copy(session, "make_symbol_variant", |prj| openecraft_core::symbol_inputs::make_symbol_variant(prj, &key, None, from.as_deref(), rot, mirror).map(|_| ()))?,
+        Step::DefaultVariant { key, letter } => super::edit_copy(session, "set_default_symbol_variant", |prj| openecraft_core::symbol_inputs::set_default_symbol_variant(prj, &key, &letter))?,
         Step::RemoveVariant { key, letter } => super::edit_copy(session, "remove_symbol_variant", |prj| openecraft_core::symbol_inputs::remove_symbol_variant(prj, &key, &letter))?,
         Step::EditBuiltin { key, name, held, outside } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
             let done = openecraft_core::ops::copy_symbol_for_all(prj, &key, &name, &held)?;
@@ -781,6 +783,7 @@ pub enum Action {
     MakeVariant(u8, bool),
     /// Delete the variant of the selected symbol.
     RemoveVariant(String),
+    DefaultVariant(String),
 }
 
 /// Whether another symbol of the library of `u` has the name `name` (its key tells them apart, the lists show the
@@ -950,7 +953,9 @@ pub fn variant_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymb
             });
         }
         if let Some(letter) = shown.filter(|l| variants::default_letter(u) != Some(l.as_str())) {
-            if icons::button(ui, Icon::Delete, &tr_fmt!("Delete variant {}", letter)).clicked() {
+            if ui.button(tr("Make default")).on_hover_text(tr("New placements start with this variant; the symbols placed keep the one they have")).clicked() {
+                action = Some(Action::DefaultVariant(letter));
+            } else if icons::button(ui, Icon::Delete, &tr_fmt!("Delete variant {}", letter)).clicked() {
                 action = Some(Action::RemoveVariant(letter));
             }
         }
@@ -2376,6 +2381,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
             let from = u.and_then(|u| variants::letter_of(u, &se.preview)).map(str::to_string);
             step = se.sel.clone().map(|key| Step::MakeVariant { key, from, rot, mirror });
         }
+        Some(Action::DefaultVariant(letter)) => step = se.sel.clone().map(|key| Step::DefaultVariant { key, letter }),
         Some(Action::RemoveVariant(letter)) => step = se.sel.clone().map(|key| Step::RemoveVariant { key, letter }),
         None => {}
     }
@@ -2400,7 +2406,7 @@ fn symbol_export_ask(prj: &Project, se: &mut SymbolEditor, choice: &mut DrawingE
 pub fn symbol_step(session: &mut Session, se: &mut SymbolEditor, step: Step) -> Option<Result<String, String>> {
     let removing = matches!(step, Step::Remove { .. });
     let variant = match &step {
-        Step::MakeVariant { key, .. } | Step::RemoveVariant { key, .. } => Some(key.clone()),
+        Step::MakeVariant { key, .. } | Step::RemoveVariant { key, .. } | Step::DefaultVariant { key, .. } => Some(key.clone()),
         _ => None,
     };
     let letters = |session: &Session| variant.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key)).map(|u| variants::letters(u).to_vec()).unwrap_or_default();

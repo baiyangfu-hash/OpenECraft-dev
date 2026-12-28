@@ -58,15 +58,33 @@ pub(super) fn settled(u: &UserSymbol, values: &Values) -> Option<Values> {
 pub fn next_key(prj: &crate::model::Project, key: &str) -> Option<String> {
     let u = super::library_symbol(prj, key)?;
     let all = letters(u);
-    let mut values = inputs::values_of(key);
-    let now = letter_of(u, &values)?;
+    let now = letter_of(u, &inputs::values_of(key))?;
     let next = &all[(all.iter().position(|l| l == now)? + 1) % all.len()];
-    if Some(next.as_str()) == default_letter(u) {
+    Some(key_of(u, key, next))
+}
+
+/// The placed key with the variant `letter` of its symbol `u`; the default one is not named.
+pub fn key_of(u: &UserSymbol, key: &str, letter: &str) -> String {
+    let mut values = inputs::values_of(key);
+    if Some(letter) == default_letter(u) {
         values.remove(INPUT);
     } else {
-        values.insert(INPUT.into(), next.clone());
+        values.insert(INPUT.into(), letter.to_string());
     }
-    Some(inputs::with_values(key, &values))
+    inputs::with_values(key, &values)
+}
+
+/// Makes `letter` the variant a placement without a letter draws. Gives the one before.
+pub fn set_default(u: &mut UserSymbol, letter: &str) -> Result<String, String> {
+    let letter = letter.trim().to_uppercase();
+    if !letters(u).contains(&letter) {
+        return Err(tr_fmt!("The symbol has no variant {}", letter));
+    }
+    let before = default_letter(u).unwrap_or(LETTERS[0]).to_string();
+    if let Some(input) = u.inputs.iter_mut().find(|i| is_variants(i)) {
+        input.default = Some(letter);
+    }
+    Ok(before)
 }
 
 /// The condition of an element without the variant it is bound to, and the letter of that one.

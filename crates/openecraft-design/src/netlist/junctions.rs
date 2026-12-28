@@ -219,6 +219,22 @@ pub fn fits(prj: &Project, page: &Page, j: &Junction) -> bool {
     arms == want && !pin_at(prj, page, j.pos)
 }
 
+/// Where conductors run through the devices of `page` ([`crate::model::SymbolInst::passages`]): the place on either side.
+pub(crate) fn passages(prj: &Project, page: &Page) -> Vec<(P, P)> {
+    passed_devices(prj, page).into_iter().map(|(_, a, b)| (a, b)).collect()
+}
+
+/// [`passages`] with the tag of each device.
+pub(crate) fn passed_devices<'a>(prj: &Project, page: &'a Page) -> Vec<(&'a str, P, P)> {
+    let through = page.symbols.iter().filter(|s| s.may_let_through());
+    let of = |s: &'a crate::model::SymbolInst| {
+        let d = prj.symbol(&s.sym)?;
+        let at = |pin| d.pin_world(pin, s.pos, s.rot, s.mirror);
+        Some(s.passages(&d).into_iter().map(|(a, b)| (s.tag.as_str(), at(a), at(b))).collect::<Vec<_>>())
+    };
+    through.filter_map(of).flatten().collect()
+}
+
 /// The connection symbols of the project that route a connection (T-junctions,
 /// crossings, bridges) and fit their wires, by page.
 pub struct Tees<'a> {
@@ -337,6 +353,13 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
                 let m = node(&mut uf, Key::Point(pin.page, other.key()));
                 uf.union(n, m);
             }
+        }
+    }
+    // A conductor that runs through a device goes on behind it.
+    for &pi in &net.wires.iter().map(|w| w.0).collect::<std::collections::BTreeSet<_>>() {
+        for (a, b) in passages(prj, &prj.pages[pi]) {
+            let (na, nb) = (node(&mut uf, Key::Point(pi, a.key())), node(&mut uf, Key::Point(pi, b.key())));
+            uf.union(na, nb);
         }
     }
     // Components: their device pins in schematic order and the arms leading into them.

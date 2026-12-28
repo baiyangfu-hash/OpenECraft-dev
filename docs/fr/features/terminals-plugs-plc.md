@@ -79,7 +79,7 @@ d'entre elles figure donc dans la liste des connexions comme ce pont et n'est ni
 ni coupée, ni repérée, et une chaîne d'appareils ne reçoit pas de second fil vers elles ;
 un conducteur de câble reste un conducteur. Un fil entre deux bornes d'un même bornier (un pont filaire, ou une ligne sans pont) est câblé : il figure avec sa longueur dans la liste de contrôle du câblage, comme liaison interne au bornier qui ne passe pas par les goulottes. Commandes :
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_main_terminals`, `set_area_part`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plan de bornes : câblage, barres, couleurs.** À côté de tous les appareils de son
 potentiel, le plan de bornes nomme les appareils câblés directement à chaque côté avec
@@ -131,10 +131,13 @@ la colonne *Type*, le plan de bornes dans *Type de borne* quand le formulaire de
 `Terminal type` de l'article, sinon c'est une borne de traversée. Le contrôle du bornier nomme aussi une borne dont les points sont reliés à l'intérieur
 mais ont des types de potentiel différents (attribut `potential_type` des points).
 
+**Bornes principales et zones** (fenêtre des borniers, *En faire des bornes principales* pour les lignes marquées ; `set_main_terminals`) : une borne principale commence une zone du bornier qui va jusqu'à la borne principale suivante, un appareil sur le rail qui peut avoir son propre article (*Bornier sur le rail*, la liste des zones ; `set_area_part`). L'article compte une fois dans la nomenclature, et les bornes de la zone remplissent ses modèles de fonction dans l'ordre du bornier : un par fonction de borne, ou un par étage d'un article qui n'en a qu'une. Une borne au-delà du dernier modèle n'a pas d'article, est nommée par la vérification et n'en prend jamais un de la zone suivante ; `get_strip` liste les zones avec ce qui est libre. Ce qui précède la première borne principale, et une zone sans article, a les articles du bornier. Un bloc est dans une seule zone, donc seule sa première borne peut être une borne principale. Sans *Utiliser les bornes principales* (`set_strip` avec `main_terminals`), le bornier est un seul appareil avec ses propres articles.
+
 **Bornes ouvertes et fermées** (fenêtre des borniers, *Ouvrir les bornes* / *Fermer les bornes* pour les lignes marquées ; `set_terminals_open`) : une borne de
-sectionnement, de commutation ou à fusible peut être ouverte. Ses deux côtés sont alors des réseaux séparés : quand un fil est mis en évidence, dans les
-potentiels de la fenêtre des borniers, dans les rapports de potentiels, de connexions et de connecteurs et dans les définitions de rapport sur les réseaux, connexions,
-bornes et points API, et les numéros de fil ne la traversent pas. Le dessin la marque d'une croix, le plan de bornes de *(ouvert)* après le texte de fonction.
+sectionnement, de commutation ou à fusible peut être ouverte. Ses deux côtés sont alors des réseaux séparés : quand un fil est mis en évidence, quand une
+connexion est suivie sur les pages, dans les fenêtres des borniers, des connecteurs, de l'API et des connexions, les tables, les brochages des connecteurs et les rapports et
+définitions de rapport sur les mêmes objets. **Ce qui nomme quelque chose reste** : les numéros de fil, les couleurs et les sections, le potentiel écrit à un fil sur la
+feuille et les variables d'un export API ne changent pas. La fenêtre des potentiels, la simulation, l'inspection et les fichiers d'échange voient la borne fermée. Le dessin la marque d'une croix, le plan de bornes de *(ouvert)* après le texte de fonction.
 **Les calculs la considèrent fermée**, comme en service : protection, dimensionnement des câbles, charges, court-circuit, sélectivité et circuits de
 l'installation. Leurs rapports nomment les bornes ouvertes dans une ligne à part, et le contrôle du projet liste chacune d'elles.
 

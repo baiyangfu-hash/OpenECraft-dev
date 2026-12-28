@@ -641,6 +641,9 @@ fn variants_are_made_shown_drawn_in_and_deleted() {
         assert!(app.symed.props.max.x <= width + 0.5, "{width}: {:?}", app.symed.props);
         assert_eq!(app.session.prj.writes(), writes, "showing a variant writes nothing");
     }
+    one_step(&mut app, "set_default_symbol_variant", |app| app.symbol_step(&ctx, Step::DefaultVariant { key: key.clone(), letter: "B".into() }));
+    assert_eq!(variants::default_letter(&app.session.prj.symbols[0]), Some("B"));
+    app.session.undo();
     one_step(&mut app, "remove_symbol_variant", |app| app.symbol_step(&ctx, Step::RemoveVariant { key: key.clone(), letter: "B".into() }));
     assert!(!app.symed.preview.contains_key(variants::INPUT));
     assert_eq!(app.session.prj.symbols[0], u);

@@ -364,6 +364,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: create_bus_cables,
     },
     CtxSpec {
+        name: "connect_drawn_ports",
+        help: tr_const!("Enters the bus connections drawn in the schematic into the PLC hardware: a line between two connection points that are bus ports of their devices. A port that is full gives up a connection that is not drawn; the answer names what was not connected and why"),
+        params: &[],
+        run: connect_drawn_ports,
+    },
+    CtxSpec {
         name: "import_automationml",
         help: tr_const!("Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments"),
         params: &[param("text", Kind::Str, tr_const!("AutomationML content")), optional("dry_run", Kind::Bool, tr_const!("Only shows what would change"))],
@@ -518,7 +524,8 @@ fn get_plc_hardware(prj: &Project, _: &Args) -> Result<Value, String> {
 }
 
 fn get_plc_points(prj:&Project,a:&Args)->Result<Value,String> {
-    let nl=openecraft_core::netlist::Netlist::build(prj,true);
+    let closed=openecraft_core::netlist::Netlist::build(prj,true);
+    let nl=openecraft_core::netlist::as_drawn(prj,&closed);
     let points=if a.flag("representations") {openecraft_core::plc::representations(prj,&nl)} else {openecraft_core::plc::points(prj,&nl)};
     Ok(json!(points.iter().map(|p| {
         let channels=openecraft_core::plc::channels::definitions(prj,p.id);
@@ -1248,6 +1255,20 @@ fn create_bus_cables(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
     })
 }
 
+/// The bus connections the lines between ports draw (F10.3).
+fn connect_drawn_ports(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let (nl, open) = (openecraft_core::netlist::Netlist::build(prj, true), openecraft_core::netlist::Netlist::build(prj, false));
+    let links = openecraft_core::plc::bus::drawn_links(prj, &openecraft_core::netlist::connections(prj, &nl, &open));
+    ctx.edit(|prj| {
+        let (made, refused) = openecraft_core::plc::bus::connect_drawn(prj, &links)?;
+        let mut v = hardware_json(prj);
+        v["connected"] = made.iter().map(|l| json!({ "a": prj.plc.port_text(&l.a), "b": prj.plc.port_text(&l.b), "cable": l.cable_tag })).collect();
+        v["not_connected"] = refused.iter().map(|i| i.message()).collect();
+        Ok(v)
+    })
+}
+
 fn disconnect_port(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let p = port(prj, a.req("port"))?;
@@ -1270,7 +1291,7 @@ fn import_automationml(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let r = openecraft_aml::aml::import(prj, a.req("text"))?;
         let mut v = hardware_json(prj);
-        v["imported"] = json!({ "stations": r.stations, "modules": r.modules, "bus_systems": r.networks, "connections": r.connections, "addresses_changed": r.addresses, "texts_changed": r.texts, "recognized_by_id": r.recognized });
+        v["imported"] = json!({ "stations": r.stations, "modules": r.modules, "bus_systems": r.networks, "bus_ports": r.ports, "connections": r.connections, "addresses_changed": r.addresses, "texts_changed": r.texts, "recognized_by_id": r.recognized });
         Ok(v)
     })
 }
