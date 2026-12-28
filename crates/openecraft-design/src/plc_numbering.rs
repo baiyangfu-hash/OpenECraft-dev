@@ -5,7 +5,7 @@
 
 use crate::functions;
 use crate::member_numbers::{self, Change};
-use crate::model::plc_hw::numbering::{components, Beyond, Extent, Format, Group, Numbered, PointNumbering};
+use crate::model::plc_hw::numbering::{components, Beyond, Extent, Format, Group, Numbered, PointNumbering, KIND};
 use crate::model::*;
 use crate::netlist::{Connection, Netlist, PinRef};
 use crate::parts::FnKind;
@@ -57,6 +57,44 @@ pub struct Row {
     pub address: String,
     /// Why it stays as it is; empty: it changes.
     pub refused: String,
+}
+
+/// The schemes of the project and its standards, by name.
+pub fn schemes(prj: &Project) -> Vec<&PointNumbering> {
+    let mut all = prj.resolved_items(KIND, |s| s.plc_numbering_scheme);
+    all.sort_by(|a, b| a.name.cmp(&b.name));
+    all
+}
+
+/// Puts `scheme` in the place of the project's own scheme `name`, or adds it where there is none.
+pub fn set_scheme(prj: &mut Project, name: &str, scheme: PointNumbering) -> Result<(), String> {
+    if let Some(problem) = scheme.problem() {
+        return Err(problem);
+    }
+    prj.refuse_shadowed(KIND, name)?;
+    prj.refuse_shadowed(KIND, &scheme.name)?;
+    let own = &mut prj.plc_numbering_schemes;
+    if scheme.name != name && own.iter().any(|s| s.name == scheme.name) {
+        return Err(openecraft_base::error_kind::coded(openecraft_base::error_kind::ErrorKind::NameConflict, tr_fmt!("Numbering scheme {} exists already", scheme.name)));
+    }
+    let renamed = scheme.name != name;
+    match own.iter_mut().find(|s| s.name == name) {
+        Some(s) => *s = scheme,
+        None => own.push(scheme),
+    }
+    if renamed {
+        prj.drop_general_pin(KIND, name);
+    }
+    Ok(())
+}
+
+/// Removes the project's own scheme `name`.
+pub fn remove_scheme(prj: &mut Project, name: &str) -> Result<(), String> {
+    prj.refuse_shadowed(KIND, name)?;
+    let at = prj.plc_numbering_schemes.iter().position(|s| s.name == name).ok_or_else(|| openecraft_base::error_kind::coded(openecraft_base::error_kind::ErrorKind::NotFound, tr_fmt!("No numbering scheme {}", name)))?;
+    prj.plc_numbering_schemes.remove(at);
+    prj.drop_general_pin(KIND, name);
+    Ok(())
 }
 
 fn on(prj: &Project, s: &SymbolInst, key: &str) -> bool {

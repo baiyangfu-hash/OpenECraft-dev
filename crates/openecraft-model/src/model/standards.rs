@@ -1,7 +1,7 @@
 //! The standards of a project (roadmap 3.6, ADR 0006): an ordered list, first match wins
 //! down to General. The project's own fields (`forms.frames`, `forms.title_blocks`, `forms.reports`,
 //! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`, `property_db.replacements`,
-//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`, `comparison_schemes`, `panel_label_schemes`, `address_schemes`) are the items of General;
+//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`, `comparison_schemes`, `panel_label_schemes`, `address_schemes`, `plc_numbering_schemes`) are the items of General;
 //! [`Standards::libraries`] holds
 //! those of the other standards. Every lookup of an item of a kind a standard can hold
 //! ([`HELD`]) walks the list ([`Project::resolve_with`]): the kind's own list if it has one,
@@ -22,6 +22,7 @@ use super::graphics::PlotTable;
 use super::integration::{ExportProfile, ImportScheme};
 use super::comparison::ComparisonScheme;
 use super::address_schemes::AddressScheme;
+use super::plc_hw::numbering::PointNumbering;
 use super::panel_labels::PanelLabelScheme;
 use super::numbering_schemes::ItemScheme;
 use super::marking;
@@ -49,7 +50,7 @@ pub const GENERAL: &str = "general";
 pub const ONE: &str = "project";
 
 /// The kinds of library items, as `Project::library_keys` and the library files name them.
-pub const KINDS: [&str; 32] = [
+pub const KINDS: [&str; 33] = [
     "part",
     "symbol",
     "title_block",
@@ -82,6 +83,7 @@ pub const KINDS: [&str; 32] = [
     "component_class",
     "panel_label_scheme",
     "address_scheme",
+    "plc_numbering_scheme",
 ];
 
 /// The kinds that stay General's alone (plan 3.6, "Which kinds belong to a standard"): the plant and
@@ -386,6 +388,12 @@ impl Item for ItemScheme {
 impl Item for UserSymbol {
     fn key(&self) -> Cow<'_, str> {
         Cow::Borrowed(&self.key)
+    }
+}
+
+impl Item for PointNumbering {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
     }
 }
 
@@ -704,6 +712,7 @@ held_kinds! {
     "comparison_scheme" comparison_scheme: Vec<ComparisonScheme> = |p| &p.comparison_schemes;
     "panel_label_scheme" panel_label_scheme: Vec<PanelLabelScheme> = |p| &p.panel_label_schemes;
     "address_scheme" address_scheme: Vec<AddressScheme> = |p| &p.address_schemes;
+    "plc_numbering_scheme" plc_numbering_scheme: Vec<PointNumbering> = |p| &p.plc_numbering_schemes;
     "property_scheme" property_scheme: Vec<PropertyScheme> = |p| &p.property_db.schemes;
     "check_scheme" check_scheme: Vec<CheckScheme> = |p| &p.check_settings.schemes;
     "revision_style" revision_style: Vec<RevisionStyle> = |p| &p.revision_marking.styles;
@@ -827,6 +836,7 @@ impl Project {
             "comparison_scheme" => tr_fmt!("The comparison scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "panel_label_scheme" => tr_fmt!("The label scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "address_scheme" => tr_fmt!("The address scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "plc_numbering_scheme" => tr_fmt!("The scheme {} of the numbering with PLC data comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "property_scheme" => tr_fmt!("The property arrangement {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "check_scheme" => tr_fmt!("The check scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "symbol" => tr_fmt!("The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
@@ -1108,6 +1118,11 @@ impl Project {
     /// The comparison scheme `name` of the project's standards.
     pub fn library_comparison_scheme(&self, name: &str) -> Option<&ComparisonScheme> {
         self.resolve_with("comparison_scheme", name, |s| s.comparison_scheme.iter().find(|x| x.name == name))
+    }
+
+    /// The scheme `name` of the numbering with PLC data of the project's standards.
+    pub fn library_plc_numbering_scheme(&self, name: &str) -> Option<&PointNumbering> {
+        self.resolve_with("plc_numbering_scheme", name, |s| s.plc_numbering_scheme.iter().find(|x| x.name == name))
     }
 
     /// The PLC address scheme `name` of the project's standards.

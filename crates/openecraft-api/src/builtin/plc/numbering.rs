@@ -2,7 +2,7 @@
 
 use crate::params::Args;
 use crate::Ctx;
-use openecraft_core::model::plc_hw::numbering::{Beyond, Extent, Group, Numbered, PointNumbering, FIELDS};
+use openecraft_core::model::plc_hw::numbering::{Beyond, Extent, Group, Numbered, PointNumbering, FIELDS, KIND};
 use openecraft_core::model::Project;
 use openecraft_core::netlist::{connections, Netlist};
 use openecraft_core::plc_numbering::{self, Overwrite};
@@ -12,26 +12,23 @@ use serde_json::{json, Value};
 pub(super) const GROUPS: &[&str] = Numbered::KEYS;
 pub(super) const EXTENTS: &[&str] = Extent::KEYS;
 
-fn scheme_json(s: &PointNumbering) -> Value {
+fn scheme_json(prj: &Project, s: &PointNumbering) -> Value {
     json!({
         "name": s.name,
         "groups": s.groups.iter().map(|g| json!({ "group": g.of.key(), "extent": g.extent.key(), "format": g.format })).collect::<Vec<_>>(),
         "beyond": s.beyond.iter().map(|b| b.key()).collect::<Vec<_>>(),
         "problem": s.problem(),
+        "standard": prj.resolve(KIND, &s.name).map(|r| r.standard),
     })
 }
 
 pub(super) fn list(prj: &Project) -> Value {
     json!({
-        "schemes": prj.plc.numbering.iter().map(scheme_json).collect::<Vec<_>>(),
+        "schemes": plc_numbering::schemes(prj).into_iter().map(|s| scheme_json(prj, s)).collect::<Vec<_>>(),
         "placeholders": FIELDS.iter().map(|(name, title)| json!({ "name": name, "title": tr(title) })).collect::<Vec<_>>(),
         "extents": Extent::ALL.iter().map(|e| json!({ "key": e.key(), "title": e.title() })).collect::<Vec<_>>(),
         "beyond": Beyond::ALL.iter().map(|b| json!({ "key": b.key(), "title": b.title() })).collect::<Vec<_>>(),
     })
-}
-
-fn not_found(name: &str) -> String {
-    crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No numbering scheme {}", name))
 }
 
 pub(super) fn set(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -40,12 +37,11 @@ pub(super) fn set(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if name.is_empty() {
             return Err(tr_fmt!("Missing parameter: {}", "name"));
         }
-        let at = prj.plc.numbering.iter().position(|s| s.name == name);
         if a.flag("remove") {
-            prj.plc.numbering.remove(at.ok_or_else(|| not_found(name))?);
+            plc_numbering::remove_scheme(prj, name)?;
             return Ok(list(prj));
         }
-        let mut scheme = at.map_or_else(|| PointNumbering { name: name.into(), ..Default::default() }, |i| prj.plc.numbering[i].clone());
+        let mut scheme = prj.library_plc_numbering_scheme(name).cloned().unwrap_or_else(|| PointNumbering { name: name.into(), ..Default::default() });
         let of = a.str("group").and_then(Numbered::parse).unwrap_or_default();
         let (format, extent) = (a.str("format").map(str::trim), a.str("extent").and_then(Extent::parse));
         if format == Some("") {
@@ -66,28 +62,20 @@ pub(super) fn set(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             scheme.beyond.sort_unstable();
             scheme.beyond.dedup();
         }
-        if let Some(problem) = scheme.problem() {
-            return Err(problem);
-        }
-        if let Some(new) = a.str("new_name").map(str::trim).filter(|n| !n.is_empty() && *n != name) {
-            if prj.plc.numbering.iter().any(|s| s.name == new) {
-                return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Numbering scheme {} exists already", new)));
-            }
+        if let Some(new) = a.str("new_name").map(str::trim).filter(|n| !n.is_empty()) {
             scheme.name = new.into();
         }
-        match at {
-            Some(i) => prj.plc.numbering[i] = scheme,
-            None => prj.plc.numbering.push(scheme),
-        }
+        plc_numbering::set_scheme(prj, name, scheme)?;
         Ok(list(prj))
     })
 }
 
 pub(super) fn run(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let prj = ctx.project();
+    let schemes = plc_numbering::schemes(prj);
     let scheme = match a.str("scheme").map(str::trim).filter(|s| !s.is_empty()) {
-        Some(name) => prj.plc.numbering.iter().find(|s| s.name == name).ok_or_else(|| not_found(name))?,
-        None => match prj.plc.numbering.as_slice() {
+        Some(name) => prj.library_plc_numbering_scheme(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No numbering scheme {}", name)))?,
+        None => match schemes.as_slice() {
             [one] => one,
             [] => return Err(tr("The project has no scheme for the numbering with PLC data").into()),
             _ => return Err(tr("The project has several numbering schemes: name one").into()),

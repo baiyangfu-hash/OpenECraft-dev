@@ -42,9 +42,6 @@ pub struct Hardware {
     /// Imported device descriptions (GSDML, ESI, AutomationML).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub descriptions: Vec<DeviceDescription>,
-    /// Schemes that number what is connected to PLC points with their data (F10.11).
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub numbering: Vec<numbering::PointNumbering>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

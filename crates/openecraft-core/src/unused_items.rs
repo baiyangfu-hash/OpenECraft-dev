@@ -18,7 +18,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 
 /// The kinds whose use the project records: a page, an object, a format or a setting names the item.
-pub const JUDGED: [&str; 17] = [
+pub const JUDGED: [&str; 18] = [
     "symbol",
     "title_block",
     "plot_frame",
@@ -31,6 +31,7 @@ pub const JUDGED: [&str; 17] = [
     "labeling_scheme",
     "panel_label_scheme",
     "address_scheme",
+    "plc_numbering_scheme",
     "page_type",
     "check_scheme",
     "revision_style",
@@ -100,6 +101,7 @@ pub fn title(kind: &str) -> &'static str {
         "labeling_scheme" => tr("Labeling schemes"),
         "panel_label_scheme" => tr("Label schemes of the mounting layouts"),
         "address_scheme" => tr("PLC address schemes"),
+        "plc_numbering_scheme" => tr("Schemes of the numbering with PLC data"),
         "page_type" => tr("Page types"),
         "check_scheme" => tr("Check schemes"),
         "revision_style" => tr("Revision styles"),
@@ -179,6 +181,7 @@ fn items(prj: &Project) -> Result<Vec<Item>, String> {
     prj.marking.schemes.iter().try_for_each(|x| l.add("labeling_scheme", &x.name, &[], marking::is_builtin(&x.name), x))?;
     prj.panel_label_schemes.iter().try_for_each(|x| l.add("panel_label_scheme", &x.name, &[], false, x))?;
     prj.address_schemes.iter().try_for_each(|x| l.add("address_scheme", &x.name, &[], false, x))?;
+    prj.plc_numbering_schemes.iter().try_for_each(|x| l.add("plc_numbering_scheme", &x.name, &[], false, x))?;
     prj.page_types.iter().try_for_each(|x| l.add("page_type", &x.key, &[], page_types::builtin(&x.key).is_some(), x))?;
     prj.check_settings.schemes.iter().try_for_each(|x| l.add("check_scheme", &x.name, &[&x.id], false, x))?;
     prj.revision_marking.styles.iter().try_for_each(|x| l.add("revision_style", &x.name, &[], false, x))?;
@@ -229,6 +232,7 @@ fn without_items(prj: &mut Project) {
     prj.comparison_schemes.clear();
     prj.panel_label_schemes.clear();
     prj.address_schemes.clear();
+    prj.plc_numbering_schemes.clear();
 }
 
 /// Texts of a project, in lower case, that may name items.
@@ -399,6 +403,7 @@ pub fn remove(prj: &mut Project, wanted: &dyn Fn(&str) -> bool) -> Result<Plan, 
             "labeling_scheme" => prj.marking.schemes.retain(|x| !gone(&x.name)),
             "panel_label_scheme" => prj.panel_label_schemes.retain(|x| !gone(&x.name)),
             "address_scheme" => prj.address_schemes.retain(|x| !gone(&x.name)),
+            "plc_numbering_scheme" => prj.plc_numbering_schemes.retain(|x| !gone(&x.name)),
             "page_type" => prj.page_types.retain(|x| !gone(&x.key)),
             "check_scheme" => prj.check_settings.schemes.retain(|x| !gone(&x.name)),
             "revision_style" => prj.revision_marking.styles.retain(|x| !gone(&x.name)),

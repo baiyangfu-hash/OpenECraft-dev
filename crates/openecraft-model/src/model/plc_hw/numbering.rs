@@ -4,10 +4,14 @@
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde::{Deserialize, Serialize};
 
+/// The library kind.
+pub const KIND: &str = "plc_numbering_scheme";
+
 /// What a numbering with PLC data changes and how.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PointNumbering {
+    /// Its key as a library item ([`KIND`]).
     pub name: String,
     /// At most one of each kind; a kind without one keeps its designations.
     pub groups: Vec<Group>,

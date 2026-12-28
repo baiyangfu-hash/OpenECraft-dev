@@ -835,7 +835,7 @@ fn a_scheme_numbers_what_is_connected_to_the_plc_points() {
     let plugins = crate::Plugins::new(Vec::<String>::new());
     let prj = step(&plugins, &prj, "set_plc_numbering", json!({ "name": "GOST", "format": "{address}" }), true, &[]);
     let prj = step(&plugins, &prj, "set_plc_numbering", json!({ "name": "GOST", "group": "devices", "format": "{letter}{byte}.{bit}", "extent": "first_sensor", "beyond": "terminals" }), true, &[]);
-    assert_eq!(prj.plc.numbering[0].groups.len(), 2);
+    assert_eq!(prj.library_plc_numbering_scheme("GOST").unwrap().groups.len(), 2);
     let mut s = with_project(prj.clone());
     assert!(run(&mut s, "set_plc_numbering", json!({ "name": "GOST", "format": "{letter}" })).is_err(), "no data of the point");
     assert!(run(&mut s, "set_plc_numbering", json!({ "name": "GOST", "beyond": "coils" })).is_err());

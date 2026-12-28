@@ -136,7 +136,7 @@ const PROPERTY_DB: &str = "data/property_db.json";
 const ONE: &str = "project";
 
 /// The kinds, with the names of `Project::library_keys`.
-const KINDS: [Kind; 32] = [
+const KINDS: [Kind; 33] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number", nested: true }, read: None, traced: false },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key", nested: false }, read: None, traced: false },
     Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks", key: "name" }, read: Some(read::<crate::model::forms::Form> as Read), traced: false },
@@ -169,6 +169,7 @@ const KINDS: [Kind; 32] = [
     Kind { name: "component_class", source: Source::Whole { file: INDEX, field: "component_classes", key: "name" }, read: Some(read::<crate::model::macros::Macro> as Read), traced: false },
     Kind { name: "panel_label_scheme", source: Source::Whole { file: INDEX, field: "panel_label_schemes", key: "name" }, read: Some(read::<crate::model::panel_labels::PanelLabelScheme> as Read), traced: false },
     Kind { name: "address_scheme", source: Source::Whole { file: INDEX, field: "address_schemes", key: "name" }, read: Some(read::<crate::model::address_schemes::AddressScheme> as Read), traced: false },
+    Kind { name: "plc_numbering_scheme", source: Source::Whole { file: INDEX, field: "plc_numbering_schemes", key: "name" }, read: Some(read::<crate::model::plc_hw::numbering::PointNumbering> as Read), traced: false },
 ];
 
 /// The kinds of a folder of layout 9 and before (the first slice of 3.4).
@@ -1203,6 +1204,7 @@ fn take_kind(out: &mut Project, from: &Project, kind: &str) {
         "component_class" => out.component_classes = from.component_classes.clone(),
         "panel_label_scheme" => out.panel_label_schemes = from.panel_label_schemes.clone(),
         "address_scheme" => out.address_schemes = from.address_schemes.clone(),
+        "plc_numbering_scheme" => out.plc_numbering_schemes = from.plc_numbering_schemes.clone(),
         _ => {
             debug_assert!(false, "a library sync does not take the kind {kind}");
             return;
