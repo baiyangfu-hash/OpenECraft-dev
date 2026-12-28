@@ -202,7 +202,7 @@ impl App {
             ui.horizontal(|ui| {
                 let label = ui.label(tr("Only within the structure"));
                 let hint = tr("Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.");
-                filtered = ui.add(egui::TextEdit::singleline(&mut m.within).hint_text("=A1+CAB1").desired_width(160.0)).labelled_by(label.id).on_hover_text(hint).changed();
+                filtered = ui.add(egui::TextEdit::singleline(&mut m.within).hint_text("=A1+C1").desired_width(160.0)).labelled_by(label.id).on_hover_text(hint).changed();
             });
             if let Some(e) = &m.refused {
                 ui.colored_label(crate::style::error(), e);
