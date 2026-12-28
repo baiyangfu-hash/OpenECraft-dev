@@ -61,10 +61,13 @@ fn copies(file: &Path) -> Vec<String> {
     fsys::replaced_copies(file).iter().map(|copy| std::fs::read_to_string(copy).unwrap()).collect()
 }
 
+/// What the other program does, what the copies hold then, and whether the file was gone.
+type Case<'a> = (&'a dyn Fn(&Path), &'a [&'a str], bool);
+
 #[test]
 fn a_version_written_while_the_one_before_is_kept_is_kept_in_its_place() {
     // What the other program does right after its version `theirs` was kept, then what the copies hold.
-    let cases: [(&dyn Fn(&Path), &[&str], bool); 4] = [
+    let cases: [Case; 4] = [
         (&|_| (), &["{\"theirs\":1}"], false),
         (&|file| std::fs::write(file, "{\"theirs\":2}").unwrap(), &["{\"theirs\":2}"], false),
         (&|file| std::fs::write(file, "{\"a\":1}").unwrap(), &[], false),
