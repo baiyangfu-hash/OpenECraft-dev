@@ -1901,6 +1901,7 @@ No stations: add one or use the automatic configuration.	Brak stacji: dodaj stac
 No string yet: the modules are not connected.	Brak stringu: moduły nie są połączone.
 No subprojects were taken out of this project.	Z tego projektu nie wydzielono żadnych podprojektów.
 No symbol found	Nie znaleziono symbolu
+No symbol found. Change the search or switch a filter off.	Nie znaleziono symbolu. Zmień wyszukiwanie lub wyłącz filtr.
 No symbol that can be replaced is placed in the project.	W projekcie nie umieszczono żadnego symbolu, który można zastąpić.
 No terminal strips: place terminals in a schematic first.	Brak listew zaciskowych: najpierw umieść zaciski na schemacie.
 No user symbols yet. Create one or copy a built-in symbol.	Brak symboli użytkownika. Utwórz nowy lub skopiuj symbol wbudowany.
@@ -1986,6 +1987,7 @@ Only devices on the current page	Tylko urządzenia na bieżącej stronie
 Only frames no page uses can be deleted	Można usuwać tylko ramki, których nie używa żadna strona
 Only in the project	Tylko w projekcie
 Only messages of the current page	Tylko komunikaty bieżącej strony
+Only of the same function category	Tylko z tej samej kategorii funkcji
 Only on pages of these types (none ticked: on all)	Tylko na stronach tych typów (żaden nie zaznaczony: na wszystkich)
 Only parts whose function template provides the device's main function	Tylko artykuły, których szablon funkcji zapewnia funkcję główną urządzenia
 Only rows that pass all filters are shown	Wyświetlane są tylko wiersze spełniające wszystkie filtry
@@ -2222,7 +2224,6 @@ Place in the site plan	Umieść na planie sytuacyjnym
 Place text	Umieść tekst
 Place the georeferenced point everything is measured from	Umieść punkt georeferencyjny, od którego wszystko jest mierzone
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Umieść punkt georeferencyjny instalacji na planie sytuacyjnym; jego współrzędne wpisz w panelu Budynki, każdy punkt jest od niego mierzony
-Placed	Umieszczone
 Placed by hand	Umieszczone ręcznie
 Placed by hand; choosing a side places them anew.	Umieszczone ręcznie; wybór strony umieszcza je na nowo.
 Placed here: {}	Umieszczone tutaj: {}
@@ -2534,6 +2535,7 @@ Restored; whether later changes are missing is not known	Przywrócono; nie wiado
 Resulting: {} · {} · {} · {} m	Wynik: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Wyniki wcześniejszego stanu: projekt zmienił się od ostatniego sprawdzenia
 Results of the project check	Wyniki kontroli projektu
+Retired: not offered for new placements	Wycofany: nieoferowany do nowych umieszczeń
 Retry connection	Ponów połączenie
 Return path	Przewód powrotny
 Reverse	Obroty w lewo
@@ -3675,7 +3677,6 @@ e.g. light blue	np. jasnoniebieski
 e.g. round(POWER_KW * 2, 1)	np. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	np. przewód za krótki, brak zacisku
 empty	pusta
-female	żeński
 from the definition point on page {}	z punktu definicji na stronie {}
 from the parts	z artykułów
 from the wire	z przewodu
@@ -3692,7 +3693,6 @@ kW	kW
 known	znana
 low side at the rear	niska strona z tyłu
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS nie pozwala OpenECraft zastąpić {}: zezwól OpenECraft w Ustawieniach systemowych › Prywatność i ochrona › Zarządzanie aplikacjami albo zainstaluj pobraną wersję ręcznie
-male	męski
 manual	ręcznie
 max. {} °C	maks. {} °C
 may overlap	mogą się nakładać
@@ -3773,6 +3773,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (przypięty)
 {} (profile of the standard {})	{} (profil normy {})
 {} (project server, revision {})	{} (serwer projektów, rewizja {})
+{} (retired)	{} (wycofany)
 {} (revision {})	{} (rewizja {})
 {} (several pages)	{} (kilka stron)
 {} (standard {})	{} (norma {})

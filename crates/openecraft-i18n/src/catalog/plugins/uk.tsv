@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Ключ типу сто
 A page type that connects automatically must be analysed	Тип сторінки з автоматичним з'єднанням має аналізуватися
 A pipe run keeps its corners: remove it and add it anew	Траса трубопроводу зберігає свої кути: видаліть її та додайте знову
 A report definition named {} exists already	Визначення звіту з назвою {} уже існує
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Правилу прокладання потрібен кабельний канал, траса прокладання або дверний перехід, через який іти або який обминати
 A segment cannot be moved below itself	Сегмент не можна перемістити під самого себе
 A segment needs two different nodes	Ділянці потрібні два різні вузли
 A standard cannot hold {} yet: only {}	Стандарт поки не може містити {}: лише {}
@@ -531,6 +532,8 @@ Identifier, e.g. A1 or CAB1	Позначення, напр. A1 або CAB1
 Ids of interruption points	ID точок розриву
 Ids of page items	Ідентифікатори елементів сторінок
 Ids of symbols and connection symbols (default: all symbols of the page)	Id символів і символів з'єднань (типово: усі символи сторінки)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID кабельних каналів і трас прокладання, які проходять по порядку, та дверних переходів, які використовують, через кому
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID кабельних каналів, трас прокладання та дверних переходів, яких слід уникати, через кому
 Ids of the kept content (default: all of it)	Id збереженого вмісту (типово: увесь)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Освітленість на робочій площині, яку має досягати поле, в lx; без: що вимагає приміщення
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Зовнішня освітленість, яку досягає половина світлових годин року, в lx; 0: невідомо
@@ -698,7 +701,7 @@ Lists the simulation scenarios of the project with their steps	Перелічу�
 Lists the source and target languages of the project texts with the number of untranslated lines	Перелічує мову оригіналу та цільові мови текстів проєкту з кількістю неперекладених рядків
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Показує керування структурою: аспекти сторінок, визначені та використані позначення, робочі області
 Lists the subprojects taken out of the project, or the project it was taken from	Перелічує підпроєкти, винесені з проєкту, або проєкт, з якого його винесено
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Перелічує символи, які можна розмістити, з їхніми точками підключення відносно точки вставлення
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Перелічує символи, запропоновані для розміщення, з їхніми точками підключення відносно точки вставлення; виведений з ужитку лише тоді, коли запит є його ключем або назвою
 Lists the terminal strips with their number of terminals and length on the rail	Перелічує клемні колодки з кількістю клем і довжиною на рейці
 Lists the terminations chosen for wire ends and the kinds there are	Перелічує вибрані оконцювання кінців проводів і наявні види
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Перелічує основні написи (вбудовані та власні проєкту) з їхніми елементами, типовий напис і заповнювачі
@@ -852,6 +855,7 @@ No air-termination rod {} on building {}	Немає блискавкоприйм
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Вбудованої перевірки з назвою {} немає: налаштування стосується перевірки плагіна з цією назвою (list_checks)
 No built-in page type {}	Немає вбудованого типу сторінки {}
 No bus system {}	Немає шинної системи {}
+No cable duct, routing path or door crossing {}	Немає кабельного каналу, траси прокладання або дверного переходу {}
 No checkpoint {}	Немає контрольної точки {}
 No comparison scheme {}	Немає схеми порівняння {}
 No connection class {}	Немає класу з’єднання {}
@@ -1459,7 +1463,7 @@ The counters this computer kept for the project, by client number	Лічильн
 The counting step must be at least 1	Крок лічби має бути щонайменше 1
 The cross references (default: shown)	Перехресні посилання (типово: показані)
 The cycle time has to be between 1 and 10000 ms	Час циклу має бути від 1 до 10000 ms
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Визначення у форматі JSON з назвою (snake_case) і заголовком: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout або {\"format\": \"…\"}), leaf (заголовок об'єкта як формат), sorts (format, descending), columns (header, format, width) та inputs (name, label, of: формати, у яких ведеться пошук)
+The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Визначення у форматі JSON з назвою (snake_case) і заголовком: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout або {\"format\": \"…\"}), leaf (заголовок об'єкта як формат), sorts (format, descending), columns (header, format, width) та inputs (name, label, of: формати, у яких ведеться пошук)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Визначення у форматі JSON з назвою (snake_case) і заголовком: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load або assembly), filter, each, sorts (format, descending) і columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (крок із list_report_steps)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Визначення у форматі JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load або assembly), filter, each, sorts (format, descending) і columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Пристрої не вміщуються на рейці {}

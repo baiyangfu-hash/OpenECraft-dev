@@ -154,6 +154,15 @@ signale les broches placées deux fois et plus de broches que les articles du co
 n'en ont ; l'export KBL nomme l'article de boîtier des connecteurs avec toutes les
 alvéoles de l'article.
 
+**Contre-connecteur d'un autre repère.** Choisissez-le sous *Contre-connecteur* dans la fenêtre des connecteurs (*aucun*
+le découple) ou avec `couple_plugs`. Le connecteur d'un appareil porte le repère de l'appareil devant le sien
+(`-A1-X1`) et s'accouple de la même façon à un connecteur tel que `-X5`. Chaque broche montre le repère du
+contre-connecteur et l'emplacement de la broche avec laquelle elle est accouplée (`-X5 /2.4`), un lien dans l'éditeur et
+dans le PDF. Une broche que la définition du contre-connecteur possède et qu'aucune page ne montre est nommée par le
+seul repère ; une broche sans partenaire ne montre rien. Dans une rangée de broches, la
+première nomme le contre-connecteur, comme le repère, et les autres montrent le seul emplacement (`/2.4`). L'affichage et l'aspect du renvoi suivent les réglages des autres références croisées. Les
+broches mâles et femelles d'un même repère n'en montrent pas.
+
 **Définition d'un connecteur.** Un connecteur peut être défini avant qu'une broche soit placée : saisissez son repère sous
 *Nouveau connecteur* dans la fenêtre des connecteurs (`define_plug`), ou appuyez sur *Définir* pour un connecteur qui a des
 broches placées, que la définition reprend. La définition dit s'il s'agit d'un connecteur, d'un prolongateur ou d'une
@@ -171,6 +180,15 @@ placées ou non. Des connecteurs définis avec des broches du même côté, tous
 pas être couplés, et la vérification signale plus de broches définies que le boîtier n'en a. Les connecteurs sans
 définition fonctionnent comme avant. *Supprimer* dans la fenêtre des connecteurs (`delete_device`) supprime le connecteur
 avec ses symboles et ses articles.
+
+**Une ligne par côté.** La fenêtre des connecteurs liste chaque côté d'une broche sur sa propre ligne, mâle et femelle,
+avec le boîtier, les contacts, la cible, le potentiel, le conducteur de câble et le texte de fonction de ce côté ; les
+broches d'un connecteur couplé se trouvent à côté de celles du connecteur. *Contacts* dans une ligne définit les contacts
+de son côté (`set_plug_contacts` avec `side`) ; ceux de l'autre côté restent. Un contact défini pour les deux côtés est
+listé du côté que nomme son `Gender`, sans indication du côté mâle, et compté une fois. *Colonnes* choisit les colonnes,
+et *Ajouter une propriété* en ajoute une avec une propriété de la broche ou du connecteur. Le choix est enregistré avec
+une vue du projet (`plug_sides`), en une seule étape d'annulation : une vue intégrée est d'abord copiée dans le projet.
+Une propriété de la broche est vide pour un côté sans symbole.
 
 ## Brochages des connecteurs et câbles plats
 
@@ -228,6 +246,11 @@ réserves et les broches inutilisées se glissent dans la page. Le bouton à cô
 borniers de la fenêtre des borniers) crée un bornier sans bornes ; **Ajouter une borne
 de réserve** dans le menu d'un bornier en ajoute une à sa fin, prête à être glissée
 dans la page.
+
+*Afficher en liste* à côté de *Connecteurs* liste les côtés des broches de tous les connecteurs au lieu de l'arborescence :
+le champ au-dessus les filtre, un clic sur un en-tête trie, *Colonnes* choisit les colonnes et *Choisir la vue* prend une
+autre vue de la racine `plug_side`, avec son filtre, son tri et ses groupes. La liste et la fenêtre des connecteurs
+montrent les mêmes colonnes.
 
 ## Navigateur API
 

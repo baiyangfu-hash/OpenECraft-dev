@@ -1641,6 +1641,14 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
         }
     }
 
+    for (q, style, r) in if xrefs { pin_references(prj, idx, page_i, def, s) } else { Vec::new() } {
+        d.styled_text(q, &r.text, &style, Ink::CrossRef);
+        if let (Some(page), 0.0) = (r.page, style.angle) {
+            d.link_symbol(r.sym_id);
+            link_text(d, q, &r.text, style.size, style.h, page);
+        }
+    }
+
     let placed = crate::props::layout::layout(prj, page_i, s, Some(def));
     for (pp, pl) in s.props.iter().zip(&placed) {
         match pl {
@@ -1689,13 +1697,45 @@ pub fn hides_tag(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) 
 /// (same row, at most 20 mm apart): the tag is shown once, at the first of the row, or
 /// it would run into the terminal and pin numbers.
 pub fn continues_strip(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> bool {
-    def.func.is_feedthrough()
-        && s.tag_offset.is_none()
-        && s.rot.is_multiple_of(2)
-        && prj.pages[page_i].symbols.iter().any(|o| {
-            let dx = s.pos.x - o.pos.x;
-            o.id != s.id && o.tag == s.tag && (o.pos.y - s.pos.y).abs() < 0.1 && dx > 0.0 && dx <= 20.0 && o.rot == s.rot && prj.symbol(&o.sym).is_some_and(|d| o.func(&d).is_feedthrough())
-        })
+    before_in_strip(prj, page_i, def, s).next().is_some()
+}
+
+/// The terminals or plug pins [`continues_strip`] looks for.
+fn before_in_strip<'a>(prj: &'a Project, page_i: usize, def: &SymbolDef, s: &'a SymbolInst) -> impl Iterator<Item = &'a SymbolInst> {
+    let continues = def.func.is_feedthrough() && s.tag_offset.is_none() && s.rot.is_multiple_of(2);
+    prj.pages[page_i].symbols.iter().filter(move |o| {
+        let dx = s.pos.x - o.pos.x;
+        continues && o.id != s.id && o.tag == s.tag && (o.pos.y - s.pos.y).abs() < 0.1 && dx > 0.0 && dx <= 20.0 && o.rot == s.rot && prj.symbol(&o.sym).is_some_and(|d| o.func(&d).is_feedthrough())
+    })
+}
+
+/// The cross references of a plug pin whose symbol has no tag block, with the place of each: in lines under the tag the
+/// symbol writes, where and as turned as the placed symbol has it, over it where a turned symbol has it above its
+/// conductor.
+fn pin_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<(P, TextStyle, references::Reference)> {
+    let refs = references::at_pin(prj, idx, page_i, def, s, || before_in_strip(prj, page_i, def, s).max_by(|a, b| a.pos.x.total_cmp(&b.pos.x)));
+    if refs.is_empty() {
+        return Vec::new();
+    }
+    const SIZE: f32 = 2.0;
+    let tag = def.prims.iter().find_map(|prim| match prim.plain() {
+        Prim::Field { kind: FieldKind::Tag, pos, size, anchor, angle } => {
+            let (at, style) = symbol_fields::from_symbol(s, FieldKind::Tag, *pos, *size, *anchor, *angle, &|| def.bounds);
+            Some(match s.user_defined.texts.get(&symbol_fields::key(FieldKind::Tag, 0)) {
+                Some(set) => symbol_fields::user_defined(s, set, at, style),
+                None => (at, style),
+            })
+        }
+        _ => None,
+    });
+    let above = tag.is_some_and(|(at, _)| !s.rot.is_multiple_of(2) && at.y < s.pos.y);
+    let (from, tag) = tag.unwrap_or_else(|| {
+        let (x, top, anchor) = tag_block_origin(def, s, &vec![SIZE; refs.len()], TagSide::order(s)[0]);
+        (p(x, top - SIZE * 0.675), TextStyle::plain(SIZE, anchor, VAnchor::Middle))
+    });
+    let style = TextStyle { angle: tag.angle, ..TextStyle::plain(SIZE, tag.h, VAnchor::Middle) };
+    let line = |i: usize| (tag.size + SIZE) * 0.675 + i as f32 * SIZE * 1.35;
+    refs.into_iter().enumerate().map(|(i, r)| (from + text::rotate(p(0.0, if above { -line(i) } else { line(i) }), tag.angle), style, r)).collect()
 }
 
 /// Side of its symbol a tag block is placed on automatically.
@@ -3110,6 +3150,23 @@ fn draw_tag_legend(d: &mut dyn Draw, list: &[String], at: P, rows: usize, column
     }
 }
 
+/// The crossings at the hinges of the door ([`panel::crossings`]) with their names: hatched areas at the hinge edge, from
+/// the front dashed like the cable ducts behind the door. `tf`: the page position of a point of the door.
+fn draw_door_crossings(d: &mut dyn Draw, e: &Enclosure, inside: bool, tf: &dyn Fn(f32, f32) -> P, k: f32, marked: &dyn Fn(u64) -> Ink) {
+    for c in &e.door_crossings {
+        let Some((lo, hi)) = panel::crossings::place(e, c) else { continue };
+        let (a, b, ink) = (tf(lo[0], lo[1]), tf(hi[0], hi[1]), marked(c.id));
+        hatch(d, R::from_points(a, b), 6.0 * k, false);
+        for (s, t) in [(a, p(b.x, a.y)), (p(b.x, a.y), b), (b, p(a.x, b.y)), (p(a.x, b.y), a)] {
+            d.line(s, t, 0.25, ink, !inside);
+        }
+        // Beside it, towards the middle of the leaf.
+        let right = panel::doors::leaves(e)[c.leaf].hinge == panel::DoorHinge::Right;
+        let (x, anchor) = if right { (lo[0] - 4.0, Anchor::Right) } else { (hi[0] + 4.0, Anchor::Left) };
+        d.text(tf(x, (lo[1] + hi[1]) / 2.0), &c.name, 8.0 * k, anchor, VAnchor::Middle, Ink::Text);
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 #[allow(clippy::too_many_lines)]
 fn draw_enclosure_tagged(
@@ -3289,17 +3346,23 @@ fn draw_enclosure_tagged(
             }
         }
     }
+    let marked = |id: u64| {
+        if selected.contains(&id) {
+            Ink::Selected
+        } else if problems.contains(&id) {
+            Ink::Error
+        } else {
+            Ink::Line
+        }
+    };
+    if face == Face::Door {
+        draw_door_crossings(d, e, inside, &tf, k, &marked);
+    }
     // Cutouts first, then rails, ducts, busbars, devices on top.
     let mut items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == face).collect();
     items.sort_by_key(|i| i.kind.layer());
     for it in items {
-        let ink = if selected.contains(&it.id) {
-            Ink::Selected
-        } else if problems.contains(&it.id) {
-            Ink::Error
-        } else {
-            Ink::Line
-        };
+        let ink = marked(it.id);
         let (a, b) = (tf(it.x, it.y), tf(it.x + it.w, it.y + it.h));
         let horizontal = it.horizontal();
         let len = it.length();

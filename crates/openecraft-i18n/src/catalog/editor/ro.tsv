@@ -1900,6 +1900,7 @@ No stations: add one or use the automatic configuration.	Nu există stații: ad�
 No string yet: the modules are not connected.	Încă niciun șir: modulele nu sunt conectate.
 No subprojects were taken out of this project.	Din acest proiect nu a fost extras niciun subproiect.
 No symbol found	Nu a fost găsit niciun simbol
+No symbol found. Change the search or switch a filter off.	Nu s-a găsit niciun simbol. Modificați căutarea sau dezactivați un filtru.
 No symbol that can be replaced is placed in the project.	În proiect nu este amplasat niciun simbol care poate fi înlocuit.
 No terminal strips: place terminals in a schematic first.	Fără șiruri de borne: plasați mai întâi borne într-o schemă.
 No user symbols yet. Create one or copy a built-in symbol.	Încă nu există simboluri ale utilizatorului. Creați unul sau copiați un simbol integrat.
@@ -1985,6 +1986,7 @@ Only devices on the current page	Numai dispozitivele de pe pagina curentă
 Only frames no page uses can be deleted	Pot fi șterse doar chenarele pe care nu le folosește nicio pagină
 Only in the project	Numai în proiect
 Only messages of the current page	Numai mesajele paginii curente
+Only of the same function category	Doar din aceeași categorie de funcții
 Only on pages of these types (none ticked: on all)	Doar pe paginile acestor tipuri (niciunul bifat: pe toate)
 Only parts whose function template provides the device's main function	Doar articolele al căror șablon de funcție oferă funcția principală a dispozitivului
 Only rows that pass all filters are shown	Se afișează doar rândurile care trec de toate filtrele
@@ -2221,7 +2223,6 @@ Place in the site plan	Plasați în planul de situație
 Place text	Plasare text
 Place the georeferenced point everything is measured from	Plasați punctul georeferențiat de la care se măsoară totul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Plasați punctul georeferențiat al instalației în planul de situație; coordonatele lui se introduc în panoul Clădiri, fiecare punct se măsoară de la el
-Placed	Plasat
 Placed by hand	Plasat manual
 Placed by hand; choosing a side places them anew.	Plasate manual; alegerea unei laturi le plasează din nou.
 Placed here: {}	Plasat aici: {}
@@ -2533,6 +2534,7 @@ Restored; whether later changes are missing is not known	Restaurat; nu se știe 
 Resulting: {} · {} · {} · {} m	Rezultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Rezultatele unei stări anterioare: proiectul s-a schimbat de la ultima verificare
 Results of the project check	Rezultatele verificării proiectului
+Retired: not offered for new placements	Retras: nu este oferit pentru plasări noi
 Retry connection	Reîncearcă conexiunea
 Return path	Conductor de întoarcere
 Reverse	Sens invers
@@ -3672,7 +3674,6 @@ e.g. light blue	de ex. albastru deschis
 e.g. round(POWER_KW * 2, 1)	de ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	de ex. conductor prea scurt, bornă lipsă
 empty	goală
-female	mamă
 from the definition point on page {}	de la punctul de definire de pe pagina {}
 from the parts	din articole
 from the wire	de la conductor
@@ -3689,7 +3690,6 @@ kW	kW
 known	cunoscută
 low side at the rear	latura joasă în spate
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS nu permite OpenECraft să înlocuiască {}: permiteți OpenECraft în Configurări sistem › Confidențialitate și securitate › Gestionare aplicații sau instalați manual versiunea descărcată
-male	tată
 manual	manual
 max. {} °C	max. {} °C
 may overlap	se pot suprapune
@@ -3768,6 +3768,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fixat)
 {} (profile of the standard {})	{} (profil al standardului {})
 {} (project server, revision {})	{} (server de proiecte, revizia {})
+{} (retired)	{} (retras)
 {} (revision {})	{} (revizia {})
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (subproiect al {})
