@@ -1303,7 +1303,7 @@ fn page_on_disk(file: &std::path::Path) -> String {
 /// Frames until what waits for the project folders went on.
 fn until_left(app: &mut App, ctx: &egui::Context) {
     let start = std::time::Instant::now();
-    while app.leaving.is_some() || app.reorganizing.is_some() {
+    while app.is_leaving() {
         assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
         app.go_on_leaving(ctx);
         std::thread::sleep(std::time::Duration::from_millis(5));
@@ -1318,9 +1318,9 @@ fn leaving_and_reorganising_wait_for_the_folder_beside_the_window() {
     let held = turn();
     rename_page(&mut app, "Reorganised");
     app.start_reorganize(&ctx);
-    assert!(app.jobs.is_empty() && app.reorganizing.is_some());
+    assert!(app.jobs.is_empty() && app.waits_for_files(Need::Reorganize));
     app.go_on_leaving(&ctx);
-    assert!(app.jobs.is_empty() && app.reorganizing.is_some());
+    assert!(app.jobs.is_empty() && app.waits_for_files(Need::Reorganize));
     drop(held);
     until_left(&mut app, &ctx);
     assert_eq!(app.jobs.len(), 1);
@@ -2383,4 +2383,37 @@ fn a_project_changed_while_its_question_was_open_is_asked_about_again() {
     assert_eq!(openecraft_core::projects::read_path(&own).unwrap().0.info.name, "Theirs");
     drop(app);
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Save again while the files the last one kept are read: it is made after the read, with what was edited since.
+#[test]
+fn a_save_while_the_files_of_others_are_read_follows_the_read() {
+    let (mut app, ctx, dir, file) = split_project("save-split-twice");
+    split_theirs(&file, 0, |p| p.name = "Theirs".into());
+    edit_page(&mut app, 1, |p| p.name = "Ours".into());
+    app.save(&ctx, false);
+    app.session.wait_folded();
+    app.tell_saves(&ctx, false);
+    edit_page(&mut app, 2, |p| p.name = "Since".into());
+    app.save(&ctx, false);
+    assert!(app.session.is_saving() && app.session.prj.pages[0].name != "Theirs", "it does not wait for the read");
+    app.finish_saves(&ctx);
+    assert!(!app.session.dirty() && !app.session.is_saving());
+    let names = |p: &openecraft_core::model::Project| p.pages[..3].iter().map(|p| p.name.clone()).collect::<Vec<_>>();
+    assert_eq!(names(&app.session.prj), ["Theirs", "Ours", "Since"]);
+    assert_eq!(names(&openecraft_core::projects::read_path(&file).unwrap().0), ["Theirs", "Ours", "Since"]);
+    // Files that cannot be read: told, and nothing is written over them.
+    let page = file.with_file_name("pages").join(format!("{}.json", app.session.prj.pages[0].id));
+    split_theirs(&file, 0, |p| p.name = "Broken".into());
+    edit_page(&mut app, 1, |p| p.name = "Kept".into());
+    app.save(&ctx, false);
+    app.session.wait_folded();
+    std::fs::write(&page, b"{").unwrap();
+    app.tell_saves(&ctx, false);
+    app.save(&ctx, false);
+    app.finish_saves(&ctx);
+    assert_eq!(std::fs::read(&page).unwrap(), b"{");
+    assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
 }

@@ -1,4 +1,5 @@
 use openecraft_i18n::{tr, tr_fmt};
+use super::after_files::Need;
 use super::App;
 use openecraft_core::archive::{self, ArchiveOptions};
 use crate::io::{self, Purpose};
@@ -24,13 +25,14 @@ impl App {
             Some(Action::Archive) => {
                 let st = &self.projects_ui;
                 let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf.then_some(openecraft_pdf::pdf::document_with), compact: st.compact, no_history: st.no_history };
-                self.start_archive(ctx, opts);
+                self.after_files(ctx, Need::Copy, move |app, ctx| app.start_archive(ctx, opts));
             }
-            Some(Action::Scan(folders)) => self.scan_folders(&folders),
+            // The projects read and copied may be open here.
+            Some(Action::Scan(folders)) => self.after_files(ctx, Need::Read, move |app, _| app.scan_folders(&folders)),
             Some(Action::Batch(paths)) => self.run_batch(ctx, paths),
             Some(Action::Copy(paths)) => {
                 if let Some(folder) = fs::pick_folder() {
-                    self.copy_projects(&paths, &folder);
+                    self.after_files(ctx, Need::Read, move |app, _| app.copy_projects(&paths, &folder));
                 }
             }
             None => {}

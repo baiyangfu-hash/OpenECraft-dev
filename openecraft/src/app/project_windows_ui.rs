@@ -1,4 +1,5 @@
 use super::*;
+use super::after_files::Need;
 use super::pane_windows_ui::viewport_id;
 use crate::projects::MAIN;
 pub(crate) use openecraft_panes::app::project_windows_ui::*;
@@ -204,8 +205,10 @@ impl App {
     pub(super) fn project_in_new_window(&mut self, ctx: &egui::Context, open: bool) {
         if open {
             // The folder chosen may be open here: it is read with the last edits.
-            self.fold_projects();
-            self.io.open(ctx, Purpose::ProjectInWindow);
+            self.after_files(ctx, Need::Read, |app, ctx| {
+                app.fold_projects();
+                app.io.open(ctx, Purpose::ProjectInWindow);
+            });
         } else {
             self.open_project_window(self.signed(Project::new_with_id()), None);
         }

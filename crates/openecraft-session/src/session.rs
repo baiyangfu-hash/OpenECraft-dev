@@ -2030,7 +2030,7 @@ impl Session {
         }
         if !self.files_held() {
             self.commit(true);
-            self.fold_now();
+            self.fold_settled();
             if self.file_name.is_none() || self.dirty() || self.unfolded_since.is_some() || self.foreign.is_some() {
                 return Err(self.why_unsaved());
             }
@@ -4457,6 +4457,7 @@ pub mod branches;
 mod library_files;
 mod switching;
 pub use library_files::{LibraryFiles, LIBRARY_FILES};
+pub use reading::KeptRead;
 pub use saving_as::{Known, LastLook, WriteFile};
 
 #[cfg(any(test, feature = "test-support"))]

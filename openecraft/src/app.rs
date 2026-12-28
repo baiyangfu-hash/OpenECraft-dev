@@ -91,6 +91,7 @@ mod plugs_ui;
 mod tables_ui;
 mod pages_ui;
 mod page_dnd;
+mod after_files;
 mod part_drop;
 mod sections_ui;
 mod potentials_ui;
@@ -253,8 +254,8 @@ pub struct App {
     discard: crate::session::Guard<Replace>,
     /// What leaves a project and waits for its folder, with the project it was asked for ([`App::go_on_leaving`]).
     leaving: Option<(u32, Replace)>,
-    /// The project whose folder is reorganised once its files are written.
-    reorganizing: Option<u32>,
+    /// What waits for the files of a project with its last edits ([`App::go_on_after_files`]).
+    after_files: Vec<after_files::AfterFiles>,
     /// A project of an older file format that waits for the user to agree to upgrade it.
     upgrade: crate::session::Guard<files::Upgrade>,
     /// Projects whose save waits for the user to agree to the newest file format.
@@ -777,7 +778,7 @@ impl App {
             manage_layouts: None,
             discard: Default::default(),
             leaving: None,
-            reorganizing: None,
+            after_files: Vec::new(),
             upgrade: Default::default(),
             raised: Vec::new(),
             replaces: Vec::new(),
@@ -948,7 +949,7 @@ impl App {
                         app.check_last_merge(ctx, &path);
                         app.session.replace(prj, Some(path), Some(read));
                     });
-                    app.ask_upgrade(&cc.egui_ctx, files::Upgrade { name, conv, keep, question: String::new(), note: None, handle: None, open, decline: App::detach });
+                    app.ask_upgrade(&cc.egui_ctx, files::Upgrade { name, conv, keep, question: String::new(), note: None, handle: None, open, leaves: false, decline: App::detach });
                 }
                 // A newer format, say: the copy of the last session is not attached to it.
                 Err(e) => {
@@ -967,7 +968,7 @@ impl App {
             match older_file(&path) {
                 Ok(Some((conv, read))) => {
                     let keep = files::Keep::Backup(path.clone(), read);
-                    let up = files::Upgrade { name: path, conv, keep, question: String::new(), note: None, handle: None, open: Box::new(|_, _| {}), decline: App::detach };
+                    let up = files::Upgrade { name: path, conv, keep, question: String::new(), note: None, handle: None, open: Box::new(|_, _| {}), leaves: false, decline: App::detach };
                     app.ask_upgrade(&cc.egui_ctx, up);
                 }
                 Ok(None) => {}
@@ -1304,7 +1305,7 @@ impl App {
                         app.notify_warning(ctx, merged);
                     }
                 });
-                self.ask_upgrade(ctx, files::Upgrade { name, conv, keep, question: String::new(), note: None, handle: None, open, decline: App::detach });
+                self.ask_upgrade(ctx, files::Upgrade { name, conv, keep, question: String::new(), note: None, handle: None, open, leaves: false, decline: App::detach });
             }
             Err(e) => {
                 // The copy may be the only one of what the folder lost: nothing replaces it unasked.
@@ -1421,17 +1422,14 @@ impl App {
             self.activate(crate::projects::MAIN);
         }
         let close = matches!(r, Replace::Close { .. });
-        if !self.folders_settled() {
+        if !self.folders_settled() || (!close && !self.after_files.is_empty()) {
             if close || !matches!(self.leaving, Some((_, Replace::Close { .. }))) {
                 self.leaving = Some((self.current, r));
             }
             ctx.request_repaint();
             return;
         }
-        // A folder to reorganise waits on.
-        let reorganizing = self.reorganizing;
         self.stay();
-        self.reorganizing = reorganizing;
         self.fold_projects();
         self.tell_notes(ctx);
         if !self.copies_done(ctx, close) {

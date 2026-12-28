@@ -37,6 +37,8 @@ pub struct BranchesUi {
     of: Option<PathBuf>,
     /// The branches of the folder and when they were read.
     listed: Option<(f64, Vec<String>)>,
+    /// What the user asked for waits in the editor until the files have the last edits (given by the editor).
+    pub waits: bool,
 }
 
 impl BranchesUi {
@@ -65,8 +67,67 @@ pub struct BranchesOut {
     pub switch: Option<Option<String>>,
     /// Review the branch of the name in the Compare pane.
     pub review: Option<String>,
+    /// To be done once the files of the project or branch have the last edits: [`go_on`].
+    pub act: Option<Act>,
     pub notes: Vec<String>,
     pub errors: Vec<String>,
+}
+
+/// A click that reads or writes the branches in the folder.
+pub enum Act {
+    /// Makes the branch named in the pane.
+    Create,
+    Update(String),
+    Merge(String),
+    /// The releases and sign-offs it brings were seen.
+    MergeSeen(String, BTreeMap<String, Side>),
+    /// It was merged before.
+    MergeAgain(String),
+    /// With a side for each of the conflicts listed: a merge, or an update.
+    Listed(String, Vec<Conflict>, BTreeMap<String, Side>, bool),
+    Discard(String),
+}
+
+/// Does `act`, once the files have the last edits: on the project it was asked for ([`BranchesOut::act`]).
+pub fn go_on(session: &mut Session, st: &mut BranchesUi, act: Act) -> BranchesOut {
+    let mut out = BranchesOut::default();
+    st.follow(session.branches_manifest());
+    st.waits = false;
+    match act {
+        Act::Create => create(session, st, &mut out),
+        Act::Update(name) => update(session, st, &name, BTreeMap::new(), &mut out),
+        Act::Merge(name) => ask_merge(session, st, &name, &mut out),
+        Act::MergeSeen(name, take) => {
+            (st.brings, st.seen) = (None, true);
+            merge(session, st, &name, take, &mut out);
+        }
+        Act::MergeAgain(name) => {
+            (st.again, st.confirmed) = (None, true);
+            merge(session, st, &name, BTreeMap::new(), &mut out);
+        }
+        Act::Listed(name, list, take, true) => update_listed(session, st, &name, &list, take, &mut out),
+        Act::Listed(name, list, take, false) => merge_listed(session, st, &name, &list, take, &mut out),
+        Act::Discard(name) => {
+            (st.listed, st.discard) = (None, None);
+            match session.discard_branch(&name) {
+                Ok(()) => out.notes.push(tr_fmt!("The branch {} was discarded", name)),
+                Err(e) => out.errors.push(e),
+            }
+        }
+    }
+    out
+}
+
+fn create(session: &mut Session, st: &mut BranchesUi, out: &mut BranchesOut) {
+    st.listed = None;
+    let made = match &st.new_section {
+        Some(section) => session.create_subproject(st.new_name.trim(), section),
+        None => session.create_branch(st.new_name.trim()),
+    };
+    match made {
+        Ok(()) => (st.new_name, st.new_section) = Default::default(),
+        Err(e) => out.errors.push(e),
+    }
 }
 
 pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui) -> BranchesOut {
@@ -75,6 +136,9 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
     if !session.has_branches() {
         ui.label(tr("Branches need a project folder"));
         return out;
+    }
+    if st.waits {
+        ui.disable();
     }
     let shown = session.branch_name().map(str::to_string);
     match &shown {
@@ -88,7 +152,7 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
                     out.review = Some(name.clone());
                 }
                 if ui.button(tr("Take project changes")).on_hover_text(tr("Take what the project changed since into the branch as one undo step; the branch then goes on from the project as it is")).clicked() {
-                    update(session, st, name, BTreeMap::new(), &mut out);
+                    out.act = Some(Act::Update(name.clone()));
                 }
             });
         }
@@ -98,15 +162,7 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
                 section_box(session, st, ui);
                 let valid = openecraft_core::branch::valid_name(st.new_name.trim());
                 if ui.add_enabled(valid, egui::Button::new(tr("New branch"))).on_disabled_hover_text(tr("Letters, digits, - and _")).clicked() {
-                    st.listed = None;
-                    let made = match &st.new_section {
-                        Some(section) => session.create_subproject(st.new_name.trim(), section),
-                        None => session.create_branch(st.new_name.trim()),
-                    };
-                    match made {
-                        Ok(()) => (st.new_name, st.new_section) = Default::default(),
-                        Err(e) => out.errors.push(e),
-                    }
+                    out.act = Some(Act::Create);
                 }
             });
         }
@@ -130,7 +186,7 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
             }
             ui.add_enabled_ui(shown.is_none(), |ui| {
                 if ui.button(tr("Merge")).on_hover_text(tr("Take the branch's changes into the project as one undo step")).clicked() {
-                    ask_merge(session, st, name, &mut out);
+                    out.act = Some(Act::Merge(name.clone()));
                 }
             });
             ui.add_enabled_ui(!current, |ui| {
@@ -142,10 +198,18 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
         }
     });
     held(session, shown.is_none(), ui, &mut out);
-    discard(session, st, ui, &mut out);
-    again(session, st, ui, &mut out);
-    seen(session, st, ui, &mut out);
+    discard(st, ui, &mut out);
+    again(st, ui, &mut out);
+    seen(st, ui, &mut out);
     conflicts(session, st, ui, &mut out);
+    if out.act.is_some() {
+        session.commit(true);
+    }
+    if let Some(act) = out.act.take_if(|_| session.is_settled() || session.files_held()) {
+        let BranchesOut { notes, errors, .. } = go_on(session, st, act);
+        out.notes.extend(notes);
+        out.errors.extend(errors);
+    }
     out
 }
 
@@ -214,7 +278,7 @@ fn brings(session: &Session, st: &mut BranchesUi, name: &str, take: &BTreeMap<St
 }
 
 /// Asks before a merge that brings releases or sign-offs, and names them.
-fn seen(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
+fn seen(st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
     let Some((name, take, list)) = st.brings.clone() else { return };
     ui.separator();
     ui.label(RichText::new(tr_fmt!("The branch {} brings releases or sign-offs. Another program may have written its files: check who made them", name)).strong().color(crate::style::error()));
@@ -223,8 +287,7 @@ fn seen(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut
     }
     ui.horizontal(|ui| {
         if ui.button(tr("Merge with these sign-offs")).clicked() {
-            (st.brings, st.seen) = (None, true);
-            merge(session, st, &name, take, out);
+            out.act = Some(Act::MergeSeen(name, take));
         }
         if ui.button(tr("Cancel")).clicked() {
             (st.brings, st.confirmed) = (None, false);
@@ -297,18 +360,13 @@ fn show_stopped(list: Vec<Conflict>, st: &mut BranchesUi, name: &str, take: BTre
 }
 
 /// Asks before a branch goes: nothing brings it back.
-fn discard(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
+fn discard(st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
     let Some(name) = st.discard.clone() else { return };
     ui.separator();
     ui.label(RichText::new(tr_fmt!("Discard the branch {} with its changes? This cannot be undone.", name)).strong());
     ui.horizontal(|ui| {
         if ui.button(tr("Discard")).clicked() {
-            st.listed = None;
-            match session.discard_branch(&name) {
-                Ok(()) => out.notes.push(tr_fmt!("The branch {} was discarded", name)),
-                Err(e) => out.errors.push(e),
-            }
-            st.discard = None;
+            out.act = Some(Act::Discard(name));
         }
         if ui.button(tr("Cancel")).clicked() {
             st.discard = None;
@@ -317,14 +375,13 @@ fn discard(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &
 }
 
 /// Asks before a branch is merged a second time: it brings back what the project took back since.
-fn again(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
+fn again(st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
     let Some(name) = st.again.clone() else { return };
     ui.separator();
     ui.label(RichText::new(openecraft_core::branch::merged_before(&name)).strong());
     ui.horizontal(|ui| {
         if ui.button(tr("Merge again")).clicked() {
-            (st.again, st.confirmed) = (None, true);
-            merge(session, st, &name, BTreeMap::new(), out);
+            out.act = Some(Act::MergeAgain(name));
         }
         if ui.button(tr("Cancel")).clicked() {
             st.again = None;
@@ -333,7 +390,7 @@ fn again(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mu
 }
 
 /// The conflicts of a merge or an update, a side to take per file.
-fn conflicts(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
+fn conflicts(session: &Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
     let Some((name, list, take)) = &mut st.conflicts else { return };
     // Those of an update wait while another branch or the project is shown.
     if st.updating && session.branch_name() != Some(name.as_str()) {
@@ -356,10 +413,10 @@ fn conflicts(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out:
     ui.horizontal(|ui| {
         if st.updating {
             if ui.button(tr("Take with these sides")).clicked() {
-                update_listed(session, st, &name, &list, take, out);
+                out.act = Some(Act::Listed(name, list, take, true));
             }
         } else if ui.button(tr("Merge")).clicked() {
-            merge_listed(session, st, &name, &list, take, out);
+            out.act = Some(Act::Listed(name, list, take, false));
         }
         if ui.button(tr("Cancel")).clicked() {
             st.conflicts = None;
