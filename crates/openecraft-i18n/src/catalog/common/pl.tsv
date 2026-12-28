@@ -140,6 +140,7 @@ Connector	Złącze
 Contact image	Obraz styków
 Contact voltage UB (V)	Napięcie dotykowe UB (V)
 Contactor	Stycznik
+Contacts	Styki
 Contacts bounce when they close	Styki drgają przy zamykaniu
 Content	Zawartość
 Control	Sterowanie
@@ -177,6 +178,7 @@ Date	Data
 Daylight factor	Współczynnik światła dziennego
 Default	Domyślne
 Default value	Wartość domyślna
+Definition	Definicja
 Degree of protection	Stopień ochrony
 Delete	Usuń
 Density	Gęstość
@@ -224,6 +226,7 @@ Drive	Napęd
 Drives	Napędy
 EMC clearance	Odstęp EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal i inne nazwy są znakami towarowymi ich właścicieli. OpenECraft jest niezależnym projektem.
+ERP number	Numer ERP
 Earth electrode resistance RA (Ω)	Rezystancja uziemienia RA (Ω)
 Edit	Edycja
 Editor	Redaktor
@@ -542,6 +545,7 @@ Not a valid rule set file: {}	To nie jest prawidłowy plik zestawu reguł: {}
 Not applicable	Nie dotyczy
 Not in the schematic	Nie na schemacie
 Not passed	Negatywny
+Not placed	Nie umieszczono
 Not rated	Nieoceniane
 Not signed	Niepodpisany
 Not tested	Nie badano
@@ -565,7 +569,6 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft jest dostarczany bez gwarancji. Jego obliczenia i kontrole wspomagają projektowanie; wykwalifikowana osoba musi sprawdzić wyniki pod kątem obowiązujących norm i przepisów.
 Opening	Otwór
 Operating pressure	Ciśnienie robocze
-Operations	Operacje
 Option {}: {} is not one of its choices	Opcja {}: {} nie jest jedną z jej wartości do wyboru
 Order number	Numer zamówieniowy
 Orientation	Orientacja
@@ -580,6 +583,7 @@ Overview	Przegląd
 Own item of the visual inspection	Własny punkt oględzin
 PCT loop	Pętla AKPiA
 PCT loop overview	Przegląd pętli AKPiA
+PDM number	Numer PDM
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -1078,4 +1082,5 @@ yes	tak
 {}, together with the wire to {}	{}, razem z przewodem do {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nie stoi na podłodze, wybierz artykuł stojący na podłodze
+{}: {} is too large	{}: {} jest za duże
 ➕ Add accessory	➕ Dodaj akcesorium

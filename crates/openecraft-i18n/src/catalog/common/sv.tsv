@@ -140,6 +140,7 @@ Connector	Kontaktdon
 Contact image	Kontaktavbildning
 Contact voltage UB (V)	Beröringsspänning UB (V)
 Contactor	Kontaktor
+Contacts	Kontakter
 Contacts bounce when they close	Kontakterna studsar när de sluter
 Content	Innehåll
 Control	Styrning
@@ -176,6 +177,7 @@ Date	Datum
 Daylight factor	Dagsljusfaktor
 Default	Standard
 Default value	Standardvärde
+Definition	Definition
 Degree of protection	Kapslingsklass
 Delete	Ta bort
 Density	Densitet
@@ -221,6 +223,7 @@ Drive	Drivenhet
 Drives	Drivsystem
 EMC clearance	EMC-avstånd
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal och andra namn är varumärken som tillhör sina ägare. OpenECraft är ett fristående projekt.
+ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Jordtagsresistans RA (Ω)
 Edit	Redigera
 Editor	Redigerare
@@ -538,6 +541,7 @@ Not a valid rule set file: {}	Inte en giltig regelverksfil: {}
 Not applicable	Ej tillämplig
 Not in the schematic	Inte i schemat
 Not passed	Underkänd
+Not placed	Inte placerad
 Not rated	Ej värderad
 Not signed	Inte signerad
 Not tested	Inte provad
@@ -561,7 +565,6 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft levereras utan garanti. Dess beräkningar och kontroller stöder projekteringen; en kvalificerad person måste kontrollera resultaten mot gällande standarder och föreskrifter.
 Opening	Öppning
 Operating pressure	Drifttryck
-Operations	Operationer
 Option {}: {} is not one of its choices	Alternativ {}: {} är inte ett av dess val
 Order number	Beställningsnummer
 Orientation	Orientering
@@ -576,6 +579,7 @@ Overview	Översikt
 Own item of the visual inspection	Egen punkt i den okulära besiktningen
 PCT loop	Instrumentslinga
 PCT loop overview	Översikt över instrumentslingor
+PDM number	PDM-nummer
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -1074,4 +1078,5 @@ yes	ja
 {}, together with the wire to {}	{}, tillsammans med ledaren till {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står inte på golvet, välj en golvstående artikel
+{}: {} is too large	{}: {} är för stort
 ➕ Add accessory	➕ Lägg till tillbehör
