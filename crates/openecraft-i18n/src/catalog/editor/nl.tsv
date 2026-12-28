@@ -3044,7 +3044,6 @@ Switches to this workspace with its panes at their default places	Schakelt naar 
 Switches, push buttons and room thermostats	Schakelaars, drukknoppen en ruimtethermostaten
 Symbol editor	Symbooleditor
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symboolbibliotheek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Symbooltabel importeren mislukt: {}
 Symbol to replace	Te vervangen symbool
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbolen en draden op deze pagina worden getekend maar niet geëvalueerd (geen apparaten, verbindingen of rapporten).
 Symbols placed next get this device tag (contacts are numbered on)	Symbolen die hierna worden geplaatst, krijgen deze apparaataanduiding (contacten worden doorgenummerd)
@@ -3079,7 +3078,6 @@ Take the panel layout from the open mounting layout	De kastindeling overnemen va
 Take the room out of the building; it stays where it stands	De ruimte uit het gebouw halen; ze blijft staan waar ze staat
 Taken into the drawing: drawn faded	Overgenomen in de tekening: vervaagd weergegeven
 Takes over the layers of a settings scheme, e.g. exported from another project	Neemt de lagen van een instellingenschema over, bijv. geëxporteerd uit een ander project
-Takes the comments as function texts (matched by address)	Neemt de commentaren over als functieteksten (gekoppeld via het adres)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Neemt de aansluitbenamingen van alle functies van dit apparaat over uit de functiesjablonen van de artikelen ervan
 Takes the point out of the route	Haalt het punt uit de route
 Takes the rights of the role away, whatever other grants give	Ontneemt de rechten van de rol, ongeacht wat andere toekenningen geven
@@ -3833,7 +3831,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (template of the user)	{} (sjabloon van de gebruiker)
 {} ({} open)	{} ({} open)
 {} / {} mm  (column {})	{} / {} mm  (kolom {})
-{} PLC function texts updated	{} PLC-functieteksten bijgewerkt
 {} Vault items found for the project parts	{} Vault-items gevonden voor de projectartikelen
 {} Vault items found: review the changes in the integration window	{} Vault-items gevonden: beoordeel de wijzigingen in het integratievenster
 {} added	{} toegevoegd

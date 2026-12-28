@@ -3044,7 +3044,6 @@ Switches to this workspace with its panes at their default places	Skifter til de
 Switches, push buttons and room thermostats	Afbrydere, trykknapper og rumtermostater
 Symbol editor	Symboleditor
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symbolbibliotek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Importen af symboltabellen mislykkedes: {}
 Symbol to replace	Symbol, der erstattes
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboler og ledninger på denne side tegnes, men evalueres ikke (ingen enheder, forbindelser eller rapporter).
 Symbols placed next get this device tag (contacts are numbered on)	Symboler, der placeres som de næste, får denne enhedsmærkning (kontakter nummereres videre)
@@ -3079,7 +3078,6 @@ Take the panel layout from the open mounting layout	Tag tavlelayoutet fra den å
 Take the room out of the building; it stays where it stands	Tag rummet ud af bygningen; det bliver stående, hvor det står
 Taken into the drawing: drawn faded	Overtaget i tegningen: tegnes nedtonet
 Takes over the layers of a settings scheme, e.g. exported from another project	Overtager lagene fra et indstillingsskema, f.eks. eksporteret fra et andet projekt
-Takes the comments as function texts (matched by address)	Overtager kommentarerne som funktionstekster (tilknyttet via adressen)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Overtager tilslutningsbetegnelserne for alle funktioner i denne enhed fra funktionsskabelonerne for dens artikler
 Takes the point out of the route	Fjerner punktet fra vejen
 Takes the rights of the role away, whatever other grants give	Fratager rollens rettigheder, uanset hvad andre tildelinger giver
@@ -3833,7 +3831,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (template of the user)	{} (brugerens skabelon)
 {} ({} open)	{} ({} åbne)
 {} / {} mm  (column {})	{} / {} mm  (kolonne {})
-{} PLC function texts updated	{} PLC-funktionstekster opdateret
 {} Vault items found for the project parts	{} Vault-elementer fundet for projektartiklerne
 {} Vault items found: review the changes in the integration window	{} Vault-elementer fundet: gennemgå ændringerne i integrationsvinduet
 {} added	{} tilføjet

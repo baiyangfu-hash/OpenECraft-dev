@@ -145,7 +145,7 @@ impl FileKind for Purpose {
             Purpose::Parts => (tr("Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)"), &["csv", "json", "xml", "txt", "edz", "zip"]),
             Purpose::Model(kind) => kind.filter(),
             Purpose::Macros => (tr("Window macros (JSON, EMA, EDZ)"), &["json", "ema", "ems", "edz"]),
-            Purpose::PlcTable => ("PLC symbol table (CSV)", &["csv", "txt"]),
+            Purpose::PlcTable => ("PLC assignment list (CSV, SDF)", &["csv", "txt", "sdf"]),
             Purpose::Symbols => (tr("Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)"), &["json", "ema", "ems", "edz", "kicad_sym", "esl", "epj", "dxf", "dwg"]),
             Purpose::Forms => (tr("Title blocks and report schemes (JSON, DXF, DWG)"), &["json", "dxf", "dwg"]),
             Purpose::StructureTemplate => (tr("OpenECraft structure template (JSON)"), &["json"]),

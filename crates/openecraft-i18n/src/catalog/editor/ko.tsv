@@ -2950,7 +2950,6 @@ Switches the options with a condition by the configurator options	조건이 있�
 Switches to this workspace with its panes at their default places	이 작업 공간으로 전환하고 창을 기본 위치로 되돌립니다
 Switches, push buttons and room thermostats	스위치, 푸시 버튼 및 실내 온도 조절기
 Symbol editor	심볼 편집기
-Symbol table import failed: {}	심볼 테이블 가져오기 실패: {}
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	이 페이지의 심볼과 전선은 그려지지만 평가되지 않습니다(장치, 연결 또는 보고서 없음).
 Symbols placed next get this device tag (contacts are numbered on)	다음에 배치하는 심볼은 이 장치 태그를 받습니다(접점은 이어서 번호가 매겨짐)
 Symbols using it go back to their built-in definition	이를 사용하는 심볼은 기본 제공 정의로 되돌아갑니다
@@ -2984,7 +2983,6 @@ Take the panel layout from the open mounting layout	열린 설치 레이아웃�
 Take the room out of the building; it stays where it stands	방을 건물에서 제외합니다. 위치는 그대로입니다
 Taken into the drawing: drawn faded	도면에 반영됨: 흐리게 표시
 Takes over the layers of a settings scheme, e.g. exported from another project	설정 스키마의 레이어를 가져옵니다(예: 다른 프로젝트에서 내보낸 스키마)
-Takes the comments as function texts (matched by address)	주석을 기능 텍스트로 가져옵니다(주소로 매칭)
 Takes the connection point designations of all functions of this device from the function templates of its parts	이 장치의 모든 기능의 연결 지점 명칭을 부품의 기능 템플릿에서 가져옵니다
 Takes the point out of the route	경로에서 점을 제거합니다
 Takes the rights of the role away, whatever other grants give	다른 권한 부여와 관계없이 역할의 권한을 박탈합니다
@@ -3712,7 +3710,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (template of the user)	{}(사용자 템플릿)
 {} ({} open)	{}(미번역 {}개)
 {} / {} mm  (column {})	{} / {} mm  (열 {})
-{} PLC function texts updated	PLC 기능 텍스트 {}개 업데이트됨
 {} Vault items found for the project parts	프로젝트 부품에 대한 Vault 항목 {}개를 찾았습니다
 {} Vault items found: review the changes in the integration window	Vault 항목 {}개를 찾았습니다. 통합 창에서 변경 내용을 검토하세요
 {} added	{} 추가됨

@@ -259,6 +259,15 @@ Elemento existente* la toma sin cambios, y como es `qualified_only`, el programa
 variables con el nombre de la lista, `GVL_IO.Start`. La simulación puede funcionar con el
 propio TwinCAT ([Un PLC externo](simulation.md#un-plc-externo)).
 
+*Importar tabla de símbolos…* toma una lista cambiada en la herramienta de PLC: un archivo
+CSV con encabezado o la tabla de símbolos de STEP 7 (SDF). Una vista previa muestra cada
+punto con sus valores antiguos y nuevos, para marcarlos uno a uno. Las filas encuentran sus
+puntos por la dirección y traen nombres y comentarios, o por el nombre y traen direcciones y
+comentarios, para todas las estaciones o una. Una celda vacía no cambia nada. Un punto que
+falta en la lista aparece como *No está en el archivo* y se queda; una fila sin punto, con una
+dirección que su punto no puede tener o que vale para varios puntos aparece con el motivo.
+Las filas marcadas son un solo paso para deshacer.
+
 ## Marcado
 
 **Marcado** (*Conexiones › Marcado…*: texto del marcador de hilo, material por tipo con

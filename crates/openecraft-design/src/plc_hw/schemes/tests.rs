@@ -89,8 +89,9 @@ fn exports_and_an_import_take_the_address_the_plc_tool_knows() {
     let table = crate::plc::symbol_table(&prj, &nl);
     assert!(table.contains(";Bool;X20;") && table.contains(";Int;D32;"), "{table}");
     let list = "Name;Logical Address;Comment\na;X20;Start\nb;%I2.1;Stop\n";
-    assert_eq!(crate::plc::import_symbol_table(&mut prj, list).unwrap(), 2);
-    let texts: Vec<&str> = prj.pages[0].symbols[..2].iter().map(|s| s.function_text.as_str()).collect();
+    let list = crate::plc::lists::read(list).unwrap();
+    let texts: Vec<String> = crate::plc::lists::plan(&prj, &nl, &list, Default::default(), None).entries.into_iter()
+        .filter_map(|e| match e.outcome { crate::plc::lists::Outcome::Change { after, .. } => Some(after[2].clone()), _ => None }).collect();
     assert_eq!(texts, ["Start", "Stop"]);
     assert!(crate::plc::duplicate_addresses(&prj, &nl).is_empty());
 }

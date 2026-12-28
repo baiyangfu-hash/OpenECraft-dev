@@ -3044,7 +3044,6 @@ Switches to this workspace with its panes at their default places	Muda para este
 Switches, push buttons and room thermostats	Interruptores, pulsadores e termostatos de ambiente
 Symbol editor	Editor de símbolos
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Falha na importação da tabela de símbolos: {}
 Symbol to replace	Símbolo a substituir
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Os símbolos e fios desta página são desenhados, mas não avaliados (sem dispositivos, conexões ou relatórios).
 Symbols placed next get this device tag (contacts are numbered on)	Os próximos símbolos posicionados recebem este identificador de dispositivo (os contatos continuam a numeração)
@@ -3079,7 +3078,6 @@ Take the panel layout from the open mounting layout	Usar o layout do painel do l
 Take the room out of the building; it stays where it stands	Retirar a sala do edifício; ela fica onde está
 Taken into the drawing: drawn faded	Aplicado no desenho: exibido esmaecido
 Takes over the layers of a settings scheme, e.g. exported from another project	Adota as camadas de um esquema de configurações, por exemplo, exportado de outro projeto
-Takes the comments as function texts (matched by address)	Aplica os comentários como textos de função (associados pelo endereço)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Aplica as designações dos pontos de conexão de todas as funções deste dispositivo a partir dos modelos de função de suas peças
 Takes the point out of the route	Remove o ponto da rota
 Takes the rights of the role away, whatever other grants give	Retira os direitos da função, independentemente do que outras concessões deem
@@ -3833,7 +3831,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (template of the user)	{} (modelo do usuário)
 {} ({} open)	{} ({} abertos)
 {} / {} mm  (column {})	{} / {} mm  (coluna {})
-{} PLC function texts updated	{} textos de função de CLP atualizados
 {} Vault items found for the project parts	{} itens do Vault encontrados para as peças do projeto
 {} Vault items found: review the changes in the integration window	{} itens do Vault encontrados: revise as alterações na janela de integração
 {} added	{} adicionado

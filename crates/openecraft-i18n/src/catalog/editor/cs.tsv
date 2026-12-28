@@ -3044,7 +3044,6 @@ Switches to this workspace with its panes at their default places	Přepne do toh
 Switches, push buttons and room thermostats	Spínače, tlačítka a prostorové termostaty
 Symbol editor	Editor symbolů
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Knihovna symbolů (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Import tabulky symbolů se nezdařil: {}
 Symbol to replace	Nahrazovaný symbol
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboly a vodiče na této stránce se kreslí, ale nevyhodnocují (žádné přístroje, spojení ani výkazy).
 Symbols placed next get this device tag (contacts are numbered on)	Symboly umístěné jako další dostanou toto označení přístroje (kontakty se číslují dál)
@@ -3079,7 +3078,6 @@ Take the panel layout from the open mounting layout	Převzít rozvržení rozvad
 Take the room out of the building; it stays where it stands	Vyjmout místnost z budovy; zůstane, kde stojí
 Taken into the drawing: drawn faded	Převzato do výkresu: zobrazeno vybledle
 Takes over the layers of a settings scheme, e.g. exported from another project	Převezme vrstvy ze schématu nastavení, např. exportovaného z jiného projektu
-Takes the comments as function texts (matched by address)	Převezme komentáře jako texty funkcí (přiřazené podle adresy)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Převezme označení přípojných bodů všech funkcí tohoto přístroje ze šablon funkcí jeho artiklů
 Takes the point out of the route	Odebere bod z cesty
 Takes the rights of the role away, whatever other grants give	Odebere práva role bez ohledu na to, co dávají jiná přidělení
@@ -3833,7 +3831,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (template of the user)	{} (šablona uživatele)
 {} ({} open)	{} ({} otevřených)
 {} / {} mm  (column {})	{} / {} mm  (sloupec {})
-{} PLC function texts updated	Aktualizováno textů funkcí PLC: {}
 {} Vault items found for the project parts	Nalezené položky Vault pro artikly projektu: {}
 {} Vault items found: review the changes in the integration window	Nalezené položky Vault: {}; zkontrolujte změny v okně integrace
 {} added	Přidáno: {}

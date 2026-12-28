@@ -3881,7 +3881,6 @@ Switches, push buttons and room thermostats	Kytkimet, painikkeet ja huonetermost
 Symbol editor	Symbolieditori
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symbolikirjasto (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol sizes	Symbolikoot
-Symbol table import failed: {}	Symbolitaulukon tuonti epäonnistui: {}
 Symbol to replace	Korvattava symboli
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Tämän sivun symbolit ja johdot piirretään, mutta niitä ei arvioida (ei laitteita, yhteyksiä tai raportteja).
 Symbols placed next get this device tag (contacts are numbered on)	Seuraavaksi sijoitettavat symbolit saavat tämän laitetunnuksen (koskettimien numerointi jatkuu)
@@ -3928,7 +3927,6 @@ Take the panel layout from the open mounting layout	Ota kaappiasettelu avoimesta
 Take the room out of the building; it stays where it stands	Poista tila rakennuksesta; se jää paikalleen
 Taken into the drawing: drawn faded	Viety piirustukseen: piirretään haaleana
 Takes over the layers of a settings scheme, e.g. exported from another project	Ottaa käyttöön asetusskeeman tasot, esim. toisesta projektista viedyn
-Takes the comments as function texts (matched by address)	Ottaa kommentit toimintoteksteiksi (kohdistetaan osoitteen mukaan)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Ottaa tämän laitteen kaikkien toimintojen liitäntäpisteiden merkinnät sen osien toimintomalleista
 Takes the point out of the route	Poistaa pisteen reitiltä
 Takes the rights of the role away, whatever other grants give	Poistaa roolin oikeudet riippumatta siitä, mitä muut myönnöt antavat
@@ -4888,7 +4886,6 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} / {} mm  (column {})	{} / {} mm  (sarake {})
 {} EPLAN symbol definitions read, {} not in the file. Import the parts again to use them.	{} EPLAN-symbolimääritystä luettu, {} puuttuu tiedostosta. Tuo osat uudelleen käyttääksesi niitä.
 {} K at mid-height, {} K at the top	{} K keskikorkeudella, {} K yläosassa
-{} PLC function texts updated	{} PLC-toimintotekstiä päivitetty
 {} UTC	{} UTC
 {} Vault items found for the project parts	Projektin osille löytyi {} Vault-nimikettä
 {} Vault items found: review the changes in the integration window	{} Vault-nimikettä löytyi: tarkista muutokset integraatioikkunassa

@@ -3364,6 +3364,7 @@ PLC box	SPS-Kasten	Boîte API	Caja PLC
 PLC hardware and bus topology	SPS-Hardware und Bustopologie	Matériel automate et topologie de bus	Hardware PLC y topología de bus
 PLC hardware of {} imported	SPS-Hardware aus {} importiert	Matériel API de {} importé	Hardware del PLC de {} importado
 PLC overview	SPS-Übersicht	Vue d'ensemble API	Resumen PLC
+PLC point	SPS-Anschluss	Point d'automate	Punto de PLC
 PLC program	SPS-Programm	Programme d'automate	Programa de PLC
 PNG or JPEG bitmap, e.g. a logo or a photo	PNG- oder JPEG-Bitmap, z. B. ein Logo oder ein Foto	Image PNG ou JPEG, p. ex. un logo ou une photo	Mapa de bits PNG o JPEG, p. ej. un logotipo o una foto
 PV array {}	PV-Anlage {}	Champ photovoltaïque {}	Campo fotovoltaico {}
@@ -4731,7 +4732,6 @@ Switching the branch	Der Zweig wird gewechselt	Changement de branche	Cambiando d
 Symbol editor	Symboleditor	Éditeur de symboles	Editor de símbolos
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symbolbibliothek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Bibliothèque de symboles (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol sizes	Symbolgrößen	Tailles des symboles	Tamaños de los símbolos
-Symbol table import failed: {}	Import der Symboltabelle fehlgeschlagen: {}	Échec de l'import de la table de symboles : {}	Error al importar la tabla de símbolos: {}
 Symbol to replace	Zu ersetzendes Symbol	Symbole à remplacer	Símbolo que se reemplaza
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbole und Verbindungen dieser Seite werden gezeichnet, aber nicht ausgewertet (keine Betriebsmittel, Verbindungen oder Auswertungen).	Les symboles et liaisons de cette page sont dessinés mais non évalués (ni appareils, ni connexions, ni rapports).	Los símbolos y conexiones de esta página se dibujan pero no se evalúan (sin dispositivos, conexiones ni informes).
 Symbols placed next get this device tag (contacts are numbered on)	Als Nächstes platzierte Symbole erhalten dieses Betriebsmittelkennzeichen (Kontakte werden weiternummeriert)	Les symboles placés ensuite reçoivent ce repère d'appareil (les contacts sont numérotés à la suite)	Los símbolos colocados a continuación reciben esta identificación de equipo (los contactos se numeran a continuación)
@@ -4796,8 +4796,8 @@ Take with these sides	Mit diesen Seiten übernehmen	Reprendre avec ces côtés	T
 Take {} files into the project ({})	{} Dateien ins Projekt übernehmen ({})	Reprendre {} fichiers dans le projet ({})	Incorporar {} archivos al proyecto ({})
 Taken into the drawing: drawn faded	In die Zeichnung übernommen: blass dargestellt	Reprise dans le dessin : affichée en pâle	Adoptada en el dibujo: se muestra atenuada
 Taken out	Ausgebaut	Retirés	Retirados
+Takes over names and comments, or addresses, from a list changed in the PLC tool: the preview shows the changes first	Übernimmt Namen und Kommentare oder Adressen aus einer im SPS-Werkzeug geänderten Liste: Die Vorschau zeigt die Änderungen zuerst	Reprend les noms et les commentaires, ou les adresses, d'une liste modifiée dans l'outil d'automate : l'aperçu montre d'abord les modifications	Toma los nombres y comentarios, o las direcciones, de una lista cambiada en la herramienta de PLC: la vista previa muestra antes los cambios
 Takes over the layers of a settings scheme, e.g. exported from another project	Übernimmt die Ebenen eines Einstellungsschemas, z. B. aus einem anderen Projekt exportiert	Reprend les calques d'un schéma de paramètres, p. ex. exporté d'un autre projet	Adopta las capas de un esquema de ajustes, p. ej. exportado de otro proyecto
-Takes the comments as function texts (matched by address)	Übernimmt die Kommentare als Funktionstexte (zugeordnet über die Adresse)	Reprend les commentaires comme textes de fonction (associés par l'adresse)	Toma los comentarios como textos de función (asignados por la dirección)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Übernimmt die Anschlussbezeichnungen aller Funktionen dieses Betriebsmittels aus den Funktionsvorlagen seiner Artikel	Reprend les désignations de connexion de toutes les fonctions de cet appareil à partir des modèles de fonction de ses articles	Toma las designaciones de conexión de todas las funciones de este dispositivo de las plantillas de función de sus artículos
 Takes the journal's value wherever it can be taken	Übernimmt den Wert des Journals überall, wo er übernommen werden kann	Reprend la valeur du journal partout où elle peut être reprise	Toma el valor del diario dondequiera que se pueda tomar
 Takes the journal's values chosen as one step that can be undone and keeps the files' values of the others	Übernimmt die gewählten Werte des Journals als ein Schritt, der rückgängig gemacht werden kann, und behält bei den anderen die Werte der Dateien	Reprend les valeurs du journal choisies en une étape qui peut être annulée et garde les valeurs des fichiers pour les autres	Toma los valores del diario elegidos como un paso que se puede deshacer y conserva los valores de los archivos en los demás
@@ -6064,7 +6064,6 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} / {} mm  (column {})	{} / {} mm  (Spalte {})	{} / {} mm  (colonne {})	{} / {} mm  (columna {})
 {} EPLAN symbol definitions read, {} not in the file. Import the parts again to use them.	{} EPLAN-Symboldefinitionen gelesen, {} nicht in der Datei. Importieren Sie die Artikel erneut, um sie zu verwenden.	{} définitions de symboles EPLAN lues, {} absentes du fichier. Importez à nouveau les articles pour les utiliser.	{} definiciones de símbolos EPLAN leídas, {} no están en el archivo. Importe de nuevo los artículos para usarlas.
 {} K at mid-height, {} K at the top	{} K auf halber Höhe, {} K oben	{} K à mi-hauteur, {} K en haut	{} K a media altura, {} K arriba
-{} PLC function texts updated	{} SPS-Funktionstexte aktualisiert	{} textes de fonction API mis à jour	{} textos de función PLC actualizados
 {} UTC	{} UTC	{} UTC	{} UTC
 {} Vault items found for the project parts	{} Vault-Elemente zu den Projektartikeln gefunden	{} éléments Vault trouvés pour les articles du projet	{} elementos de Vault encontrados para los artículos del proyecto
 {} Vault items found: review the changes in the integration window	{} Vault-Elemente gefunden: Änderungen im Integrationsfenster prüfen	{} éléments Vault trouvés : vérifiez les modifications dans la fenêtre d'intégration	{} elementos de Vault encontrados: revise los cambios en la ventana de integración

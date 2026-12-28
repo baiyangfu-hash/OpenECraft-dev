@@ -76,6 +76,8 @@ pub enum Kind {
     PlcNetwork,
     /// A PLC card, by device tag.
     PlcModule,
+    /// An input or output of a PLC, by card and address.
+    PlcPoint,
 }
 
 /// What an import would do with one record.

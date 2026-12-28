@@ -1272,10 +1272,7 @@ impl App {
                     Done::Model { name, model }
                 }));
             }
-            Purpose::PlcTable => match step(&mut self.session, "import_plc_symbol_table", |prj| openecraft_core::plc::import_symbol_table(prj, &loaded.text())) {
-                Ok(n) => self.notify(ctx, tr_fmt!("{} PLC function texts updated", n)),
-                Err(e) => self.notify_error(ctx, tr_fmt!("Symbol table import failed: {}", e)),
-            },
+            Purpose::PlcTable => self.import_plc_list(ctx, &loaded),
             Purpose::Symbols | Purpose::Macros if openecraft_edz::is_edz(&loaded.bytes) => {
                 self.import_parts(ctx, &loaded.name, &loaded.bytes);
             }
@@ -1451,6 +1448,15 @@ impl App {
         } else {
             return self.notify_error(ctx, tr_fmt!("No import reads {}", name));
         }
+        self.show_pane(Pane::Tool(ToolPane::ImportPreview));
+    }
+
+    /// An assignment list chosen in the PLC pane: compared by its own import, whatever else reads the extension.
+    fn import_plc_list(&mut self, ctx: &egui::Context, loaded: &Loaded) {
+        let Some(merger) = self.plugins.merger("plc_list").cloned() else {
+            return self.notify_error(ctx, tr_fmt!("The plugin {} is switched off", tr("PLC")));
+        };
+        self.import_preview.set_file(merger, io::short_name(&loaded.name), loaded.bytes.clone());
         self.show_pane(Pane::Tool(ToolPane::ImportPreview));
     }
 

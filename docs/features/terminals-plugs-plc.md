@@ -240,6 +240,14 @@ symbolic name it changed after the export. The TwinCAT 3 list was tested with Tw
 its variables with the list's name, `GVL_IO.Start`. The simulation can run with TwinCAT
 itself ([An external PLC](simulation.md#an-external-plc)).
 
+*Import symbol table…* takes over a list changed in the PLC tool: a CSV file with a header
+or the symbol table of STEP 7 (SDF). A preview shows every point with its old and new
+values, to tick one by one. The rows find their points by the address and bring names and
+comments, or by the name and bring addresses and comments, for all stations or one. A blank
+cell changes nothing. A point the list lacks is listed as *Not in the file* and stays; a row
+without a point, with an address its point cannot have or one that fits several points is
+listed with the reason. The ticked rows are one undo step.
+
 ## Marking
 
 **Marking** (*Connections › Marking…*: wire marker text, material per kind with piece

@@ -646,8 +646,6 @@ fn every_file_import_is_one_named_step_with_exact_undo_and_redo() {
     let mut other = prj.clone();
     other.check_settings.disabled.push("imported_check".into());
     let settings = openecraft_core::settings_scheme::export(&other);
-    let point = openecraft_core::plc::points(&prj, &app.session.analysis.netlist).into_iter().find(|p| !p.address.is_empty()).expect("the demo has PLC points");
-    let plc = format!("Address;Comment\n{};Imported comment\n", point.address);
     let dxf = openecraft_dwg::dwg::sheets_dxf(&prj, &app.session.analysis, &[1], false, Default::default()).unwrap();
     let styles = "PIAFILEVERSION_2.0,STBVER1\nlineweight_table{\n 0=0.0\n}\nplot_style{\n 0{\n  name=\"Normal\"\n  color=-1006632961\n  screen=100\n  lineweight=0\n }\n}\n";
     let imports = [
@@ -658,7 +656,6 @@ fn every_file_import_is_one_named_step_with_exact_undo_and_redo() {
         (file(Purpose::ChangeRequests, "requests.json", requests), "import_change_requests"),
         (file(Purpose::PdfComments, "project.pdf", commented_pdf()), "import_pdf_comments"),
         (file(Purpose::SettingsScheme, "scheme.json", settings), "import_settings"),
-        (file(Purpose::PlcTable, "symbols.csv", plc), "import_plc_symbol_table"),
         (file(Purpose::PlotStyles, "styles.stb", styles), "import_plot_styles"),
         (file(Purpose::Logo, "logo.png", png()), "set_logo"),
         (file(Purpose::Drawing, "drawing.dxf", dxf), "import_dxf"),
@@ -691,7 +688,6 @@ fn file_imports_that_fail_change_nothing() {
         file(Purpose::ChangeRequests, "requests.json", requests),
         file(Purpose::PdfComments, "project.pdf", "no pdf"),
         file(Purpose::SettingsScheme, "scheme.json", "[1]"),
-        file(Purpose::PlcTable, "symbols.csv", ""),
         file(Purpose::PlotStyles, "styles.ctb", "no table"),
         file(Purpose::Drawing, "drawing.dxf", "no drawing"),
         file(Purpose::KicadBoard, "board.net", "(export)"),
@@ -1105,6 +1101,21 @@ fn a_dropped_device_list_opens_the_import_preview_of_the_open_project() {
     assert!(app.import_preview.source.is_none());
     assert!(app.messages.last().unwrap().text.contains("open or start a project first"));
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// An assignment list opened in the PLC pane is compared first, also beside imports that read the extension too.
+#[test]
+fn a_plc_list_opens_the_import_preview() {
+    let (mut app, ctx) = app();
+    let before = app.session.prj.clone();
+    let point = openecraft_core::plc::points(&before, &app.session.analysis.netlist).into_iter().find(|p| !p.address.is_empty()).expect("the demo has PLC points");
+    app.file_loaded(&ctx, file(Purpose::PlcTable, "symbols.csv", format!("Address;Comment\n{};Imported comment\n", point.address)));
+    assert_eq!(app.import_preview.merger_name(), Some("plc_list"));
+    assert_eq!(app.session.prj, before, "nothing is imported before the preview is applied");
+    app.import_preview.refresh(&app.session);
+    one_named_step(&mut app, "import_into", |app| _ = app.import_preview.apply(&mut app.session).unwrap());
+    let after = openecraft_core::plc::points(&app.session.prj, &openecraft_core::netlist::Netlist::build(&app.session.prj, true));
+    assert_eq!(after.into_iter().find(|p| p.id == point.id).unwrap().function_text, "Imported comment");
 }
 
 #[test]

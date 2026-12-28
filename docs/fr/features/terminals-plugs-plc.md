@@ -266,6 +266,16 @@ quelle, et comme elle est `qualified_only`, le programme nomme ses variables ave
 liste, `GVL_IO.Start`. La simulation peut tourner avec TwinCAT lui-même ([Un automate
 externe](simulation.md#un-automate-externe)).
 
+*Importer la table de symboles…* reprend une liste modifiée dans l'outil d'automate : un
+fichier CSV avec un en-tête ou la table de symboles de STEP 7 (SDF). Un aperçu montre chaque
+point avec ses anciennes et nouvelles valeurs, à cocher une par une. Les lignes trouvent
+leurs points par l'adresse et apportent les noms et les commentaires, ou par le nom et
+apportent les adresses et les commentaires, pour toutes les stations ou une seule. Une
+cellule vide ne change rien. Un point absent de la liste est indiqué *Absent du fichier* et
+reste ; une ligne sans point, avec une adresse que son point ne peut pas avoir ou qui
+convient à plusieurs points est indiquée avec la raison. Les lignes cochées forment une
+seule étape à annuler.
+
 ## Marquage
 
 **Marquage** (*Liaisons › Marquage…* : texte des repères de fil, matériel par type avec

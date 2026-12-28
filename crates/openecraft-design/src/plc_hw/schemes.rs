@@ -116,7 +116,7 @@ fn write(prj: &mut Project, addresses: &[(String, Place, String)]) {
 }
 
 /// An address in the built-in format as the scheme of the station of `card` writes it.
-fn shown(prj: &Project, card: &str, text: &str) -> String {
+pub(crate) fn shown(prj: &Project, card: &str, text: &str) -> String {
     let scheme = scheme_of(prj, card);
     if scheme == Scheme::Rockwell {
         return text.into();

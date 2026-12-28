@@ -193,10 +193,10 @@ fn analog_pair_is_one_symbolic_channel_even_when_the_reference_comes_first() {
         let net = Netlist::build(&prj, true);
         let table = plc::symbol_table(&prj, &net);
         for s in &mut prj.pages[0].symbols { s.function_text.clear(); }
-        assert_eq!(plc::import_symbol_table(&mut prj, &table).unwrap(), 2);
+        assert_eq!(crate::design_crate::plc::take_over(&mut prj, &table), 2);
         assert_eq!(prj.pages[0].symbols[0].function_text, "Temperature");
         assert_eq!(prj.pages[0].symbols[1].function_text, "Pressure");
-        assert_eq!(plc::import_symbol_table(&mut prj, "Address;Comment\nU1;Unqualified").unwrap(), 0);
+        assert_eq!(crate::design_crate::plc::take_over(&mut prj, "Address;Comment\nU1;Unqualified"), 0);
     }
     let different = source.replacen("Channel 1.Value", "Channel 2.Value", 1);
     assert!(decode(&different).unwrap()[0].symbol.plc_channel.is_none());

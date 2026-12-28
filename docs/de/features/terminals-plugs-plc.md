@@ -277,6 +277,15 @@ erprobt: *Hinzufügen › Vorhandenes Element* übernimmt sie unverändert, und 
 `GVL_IO.Start`. Die Simulation kann mit TwinCAT selbst laufen ([Eine externe
 SPS](simulation.md#eine-externe-sps)).
 
+*Symboltabelle importieren…* übernimmt eine im SPS-Werkzeug geänderte Liste: eine CSV-Datei
+mit Kopfzeile oder die Symboltabelle von STEP 7 (SDF). Eine Vorschau zeigt jeden Anschluss
+mit alten und neuen Werten, einzeln anzukreuzen. Die Zeilen finden ihre Anschlüsse über die
+Adresse und bringen Namen und Kommentare, oder über den Namen und bringen Adressen und
+Kommentare, für alle Stationen oder eine. Eine leere Zelle ändert nichts. Ein Anschluss, der
+in der Liste fehlt, steht als *Nicht in der Datei* da und bleibt; eine Zeile ohne Anschluss,
+mit einer Adresse, die ihr Anschluss nicht haben kann, oder einer, die zu mehreren passt,
+steht mit dem Grund da. Die angekreuzten Zeilen sind ein Schritt zum Rückgängigmachen.
+
 ## Beschriftung
 
 **Beschriftung** (*Verbindungen › Beschriftung…*: Text der Leitungsmarkierer, Material je
