@@ -276,6 +276,7 @@ impl App {
             Cmd::ConnectionPoints => self.editor.show_pins,
             Cmd::RevisionMarks => self.editor.show_revision_marks,
             Cmd::MacroBoxes => self.editor.show_macro_boxes,
+            Cmd::MessageTexts => self.editor.show_message_texts,
             Cmd::SwitchedOffOptions => !self.shell.hide_switched_off,
             Cmd::WireColours => self.session.prj.wire_colors,
             Cmd::HighlightDevice => self.shell.highlight_device,
@@ -1106,6 +1107,7 @@ impl App {
             Cmd::ConnectionPoints => self.editor.show_pins = !self.editor.show_pins,
             Cmd::RevisionMarks => self.editor.show_revision_marks = !self.editor.show_revision_marks,
             Cmd::MacroBoxes => self.editor.show_macro_boxes = !self.editor.show_macro_boxes,
+            Cmd::MessageTexts => self.editor.show_message_texts = !self.editor.show_message_texts,
             Cmd::SwitchedOffOptions => self.shell.hide_switched_off = !self.shell.hide_switched_off,
             Cmd::WireColours => {
                 let args = json!({ "enabled": !self.session.prj.wire_colors });
