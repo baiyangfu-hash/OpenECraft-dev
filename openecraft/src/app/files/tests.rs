@@ -803,11 +803,11 @@ fn a_save_to_the_own_folder_keeps_the_steps_left_in_its_journal() {
             assert_eq!(app.place_for(other_case).unwrap(), path, "the own place, a Save");
         }
         assert!(!app.session.has_folder_of(&manifest) && app.session.is_own_folder(&manifest) == own);
-        let foreign = app.write_with_id(&path).unwrap();
+        let written = app.write_with_id(&path, false).unwrap();
         let left = || replay::pending(&openecraft_core::fsys::Native, &dir).unwrap().seqs().count();
         assert_eq!(left(), usize::from(own), "own folder: {own}");
         // The session writes the folder from now on: its first fold holds the step, not only its number.
-        app.saved(&ctx, Ok(Some((path.clone(), foreign))));
+        app.saved(&ctx, Ok(Some((path.clone(), written))));
         let kept = if own { "Left" } else { prj.pages[0].name.as_str() };
         assert_eq!(app.session.prj.pages[0].name, kept);
         app.session.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Edited".into());
