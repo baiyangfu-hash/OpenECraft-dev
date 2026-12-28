@@ -7,6 +7,7 @@
 
 use super::*;
 use super::joined::{neutral_pole, Joined};
+use super::voltage::{Sources, Stated};
 use std::cell::{OnceCell, RefCell};
 
 /// A load behind a cable.
@@ -16,6 +17,8 @@ pub(super) struct Draw<'a> {
     /// A.
     pub current: f32,
     pub voltage: Option<f32>,
+    /// It is at a higher voltage than its rated one ([`Open::Above`]).
+    pub above: Option<Open>,
     /// A socket outlet: the current is what it can carry, the largest of them counts, at most with what the
     /// protective device in front leaves beside the others. Everything else is added.
     pub outlet: bool,
@@ -46,6 +49,8 @@ pub(super) enum Open {
     Unstated,
     /// The power of its coil is stated, but no voltage of the coil or of its circuit.
     Voltage,
+    /// It is connected to a voltage above its rated one, V.
+    Above { at: u16, rated: u16 },
     /// What is behind it is not followed: a protective device, a device whose other end is not known.
     Behind,
 }
@@ -132,6 +137,12 @@ impl<'a> Found<'a> {
             }
         }
         out
+    }
+
+    /// The devices at a voltage above their rated one: name, rated and connected voltage.
+    pub fn above(&self) -> Vec<(String, u16, u16)> {
+        let of = |o: &(Open, &str)| if let Open::Above { at, rated } = o.0 { Some((o.1.to_string(), rated, at)) } else { None };
+        self.open.iter().filter_map(of).collect()
     }
 
     /// The devices not judged for a reason, by name.
@@ -258,11 +269,25 @@ pub(super) struct Search<'a> {
     minus: HashSet<usize>,
     /// The nets of `nl` with their phase.
     mains: OnceCell<BTreeMap<usize, String>>,
+    /// The nets with a potential by page.
+    by_page: OnceCell<ByPage<'a>>,
+    sources: OnceCell<Sources<'a>>,
     /// The symbols of each device.
     places: OnceCell<HashMap<&'a str, Vec<(usize, usize)>>>,
     /// The devices whose outputs are followed right now, so that two that feed each other end.
     within: RefCell<Vec<&'a str>>,
 }
+
+/// What [`Search::drawn_side`] reads of the nets with a potential.
+struct ByPage<'a> {
+    /// By net and page.
+    nets: HashMap<(usize, usize), Net>,
+    /// The pages a point or an interruption point is drawn on, where there are several.
+    links: HashMap<Link<'a>, BTreeSet<usize>>,
+}
+
+/// A terminal, plug pin or device connection point (tag, designation, side), an interruption point (`""`, name, 0).
+type Link<'a> = (&'a str, &'a str, usize);
 
 /// Where the current of a load goes on to.
 enum Onward {
@@ -310,8 +335,6 @@ enum Joint {
 struct OfCable<'a> {
     conns: Vec<&'a Connection>,
     potential: OnceCell<Option<f32>>,
-    /// That of the circuit in front of it.
-    circuit: OnceCell<Option<f32>>,
     cores: OnceCell<usize>,
 }
 
@@ -339,7 +362,7 @@ impl<'a> Search<'a> {
         prj.cables.iter().for_each(|c| _ = defined.entry(&c.tag).or_insert(c));
         let of_supplies = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).flat_map(|s| (0..s.pins.len()).filter(|&i| supply_minus(prj, s, i)).map(|i| (s.id, i)));
         let minus = of_supplies.filter_map(|at| nl.pin_net.get(&at).copied()).collect();
-        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
+        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
         out.supplied = open.nets.iter().enumerate().filter(|(_, n)| n.pins.iter().any(|p| out.feeds(*p))).map(|x| x.0).collect();
         out
     }
@@ -348,11 +371,13 @@ impl<'a> Search<'a> {
     pub fn behind(&self, tag: &'a str, on: &[&'a Connection]) -> Found<'a> {
         let prj = self.prj;
         // What only the protective conductor reaches (a residual current device on the PE rail) draws no current.
-        let live: Vec<&'a Connection> = on.iter().copied().filter(|c| !crate::potentials::is_protective(prj, &c.net)).collect();
+        // A PEN conductor carries the current of the neutral too: it is a return.
+        let pen = |c: &Connection| c.net.contains("PEN");
+        let live: Vec<&'a Connection> = on.iter().copied().filter(|c| pen(c) || !crate::potentials::is_protective(prj, &c.net)).collect();
         // The return conductors join the loads of every circuit; the others lead to the same ones.
         let returns = |c: &Connection| {
             use crate::model::potentials::PotentialKind::{DcMinus, N};
-            self.on_minus(c.a) || [&c.net, &c.potential].iter().any(|n| matches!(crate::potentials::net_kind(prj, n), N | DcMinus))
+            pen(c) || self.on_minus(c.a) || [&c.net, &c.potential].iter().any(|n| matches!(crate::potentials::net_kind(prj, n), N | DcMinus))
         };
         let mut starts: Vec<&'a Connection> = live.iter().copied().filter(|c| !returns(c)).collect();
         let (protective, returning) = (live.is_empty(), !live.is_empty() && starts.is_empty());
@@ -510,14 +535,18 @@ impl<'a> Search<'a> {
     /// The end of the connection on whose side of its wires the potential that feeds it is drawn.
     fn drawn_side(&self, c: &Connection) -> Option<PinRef> {
         let net = *self.open.wire_net.get(&c.wires.first()?.1).filter(|n| self.supplied.contains(n))?;
-        let net = &self.open.nets[net];
         let wire = c.wires.iter().find(|w| self.prj.pages[w.0].wires.iter().any(|x| x.id == w.1 && x.cable == c.cable)).or(c.wires.first())?;
-        // The other pages are joined with this one by the names of potentials, which are on it too, or at interruption
-        // points of another name: only for those the whole net counts.
-        let on_page = |p: &PinRef| p.page == wire.0;
-        let elsewhere = |p: &PinRef| on_page(p) && !self.feeds(*p) && self.prj.symbol(&self.symbol(*p).sym).is_some_and(|d| self.symbol(*p).func(&d).is_interruption());
-        let of_page = (!net.pins.iter().any(elsewhere)).then(|| Net { pins: net.pins.iter().copied().filter(on_page).collect(), wires: net.wires.iter().copied().filter(|w| w.0 == wire.0).collect(), ..Default::default() });
-        let net = of_page.as_ref().unwrap_or(net);
+        // The other pages are joined with this one by the names of potentials, which are on it too; at a point drawn on
+        // several pages or an interruption point of another name the net goes on there, and only there.
+        let by_page = self.by_page.get_or_init(|| self.nets_by_page());
+        let (mut pages, mut todo, mut net_here) = (BTreeSet::new(), vec![wire.0], Net::default());
+        while let Some(page) = todo.pop() {
+            let Some(part) = by_page.nets.get(&(net, page)).filter(|_| pages.insert(page)) else { continue };
+            net_here.pins.extend(&part.pins);
+            net_here.wires.extend(&part.wires);
+            todo.extend(part.pins.iter().filter_map(|p| by_page.links.get(&self.link(*p)?)).flatten());
+        }
+        let net = &net_here;
         #[cfg(test)]
         tests::step(net.pins.len() * net.wires.len());
         crate::wirenum::cut(self.prj, net, *wire)?.into_iter().flat_map(|(a, b)| [(a.clone(), b.clone()), (b, a)]).find_map(|(feeding, fed)| {
@@ -529,6 +558,30 @@ impl<'a> Search<'a> {
     /// The point is on the minus of a power supply, which joins the loads of all its circuits.
     fn on_minus(&self, p: PinRef) -> bool {
         self.nl.pin_net.get(&(self.symbol(p).id, p.pin)).is_some_and(|n| self.minus.contains(n))
+    }
+
+    /// The part of each net with a potential on each page, and what else joins the pages.
+    fn nets_by_page(&self) -> ByPage<'a> {
+        let mut nets: HashMap<(usize, usize), Net> = HashMap::new();
+        for &n in &self.supplied {
+            self.open.nets[n].pins.iter().for_each(|p| nets.entry((n, p.page)).or_default().pins.push(*p));
+            self.open.nets[n].wires.iter().for_each(|w| nets.entry((n, w.0)).or_default().wires.push(*w));
+        }
+        let mut links: HashMap<Link<'a>, BTreeSet<usize>> = HashMap::new();
+        for p in self.supplied.iter().flat_map(|&n| &self.open.nets[n].pins) {
+            if let Some(link) = self.link(*p) {
+                links.entry(link).or_default().insert(p.page);
+            }
+        }
+        links.retain(|_, pages| pages.len() > 1);
+        ByPage { nets, links }
+    }
+
+    /// What joins a connection point with others on other pages, but for a potential.
+    fn link(&self, p: PinRef) -> Option<Link<'a>> {
+        let s = self.symbol(p);
+        let interruption = || !self.feeds(p) && self.prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_interruption());
+        crate::wirenum::shared_point(self.prj, p).or_else(|| interruption().then(|| ("", s.label.trim(), 0)))
     }
 
     /// The points joined with `p` by connections not in `cut` and in a terminal.
@@ -606,6 +659,7 @@ impl<'a> Search<'a> {
                 End::Nothing => out.signals = true,
                 End::Load(d) => {
                     neutral |= neutral_pin(s, p.pin);
+                    out.open.extend(d.above.map(|why| (why, d.tag)));
                     out.take(self.with_onward(s, p, d, &from));
                 }
                 End::Open(why) => {
@@ -671,39 +725,6 @@ impl<'a> Search<'a> {
         let behind = self.behind_point(PinRef { pin, ..p }, p, from);
         self.within.borrow_mut().pop();
         (!behind.draws.is_empty() && behind.open.is_empty()).then_some(behind)
-    }
-
-    /// The voltage of the circuit the cable is part of, V: of the first potential or power supply on the way back to
-    /// its source, over protective devices and contacts, as [`Self::fed_from`] goes.
-    fn circuit_voltage(&self, from: &Start<'a, '_>) -> Option<f32> {
-        let of = self.cables.get(from.tag)?;
-        *of.circuit.get_or_init(|| self.voltage_ahead(from.other, from.cut).or_else(|| self.voltage_ahead(from.at, from.cut)))
-    }
-
-    fn voltage_ahead(&self, from: PinRef, cut: &Cut) -> Option<f32> {
-        use crate::model::potentials::PotentialKind::{DcPlus, L};
-        let (mut seen, mut todo) = (HashSet::new(), VecDeque::from([from]));
-        let mut next = Vec::new();
-        while let Some(p) = todo.pop_front() {
-            if !seen.insert(p) {
-                continue;
-            }
-            #[cfg(test)]
-            tests::step(1);
-            let s = self.symbol(p);
-            if supply_output(self.prj, s, p.pin) {
-                let part = crate::ratings::rated_part(self.prj, &s.tag, FnKind::PowerSupply);
-                return part.and_then(|p| crate::loads::output_voltage(&p.voltage).or_else(|| parse_voltage(&p.voltage)));
-            }
-            let net = self.open.pin_net.get(&(s.id, p.pin)).map(|&n| &self.open.nets[n]);
-            let name = net.map(|n| crate::potentials::common_name(self.prj, n).unwrap_or(&n.name));
-            if let Some(d) = name.and_then(|n| self.prj.potential(n)).filter(|d| matches!(d.kind, L | DcPlus)) {
-                return parse_voltage(&d.voltage);
-            }
-            self.onward_points(s, p, cut, &mut next);
-            todo.extend(next.drain(..));
-        }
-        None
     }
 
     /// The symbol is that of a PLC card or a point of one.
@@ -816,7 +837,8 @@ impl<'a> Search<'a> {
                         (true, _) => self.load(s, kind, by, from),
                         // Another point of it that the supply reaches: an input or an auxiliary supply.
                         (false, true) => End::Open(Open::Unstated),
-                        // No supply reaches it: the devices at both ends exchange signals or data.
+                        // Not known which side feeds: a number does not tell what the point is for, `VE.Bus` or `PE` does.
+                        (false, false) if name.chars().all(|c| c.is_ascii_digit()) && self.states_a_draw(&s.tag) => self.load(s, kind, by, from),
                         (false, false) => End::Nothing,
                     };
                 }
@@ -854,11 +876,13 @@ impl<'a> Search<'a> {
             next.extend(beyond(prj, s, p));
             // An electronic sensor takes its supply over the same conductors: three of them, or stated.
             let sensor = matches!(kind, FnKind::Sensor | FnKind::SensorNc) && s.pins.len() > 2;
-            return match crate::ratings::consumption_at(prj, &s.tag, self.potential(from.tag)).filter(|_| sensor) {
+            let stated = || device_parts(prj, &s.tag).iter().find_map(|p| Stated::parse(&p.voltage));
+            let volts = if sensor { self.sources().of_load(s, kind, stated(), false) } else { Err(Open::Voltage) };
+            let current = crate::ratings::consumption_at(prj, &s.tag, None).or_else(|| volts.ok().and_then(|v| v.current(|u| crate::ratings::consumption_at(prj, &s.tag, Some(u)))));
+            return match current.filter(|_| sensor) {
                 Some(i) => {
-                    let draw = self.draw(s, by, from, i, false);
-                    let own = || device_parts(prj, &s.tag).iter().find_map(|p| parse_voltage(&p.voltage).or_else(|| lowest_voltage(&p.voltage)));
-                    End::Load(Draw { voltage: draw.voltage.or_else(|| self.circuit_voltage(from)).or_else(own), ..draw })
+                    let above = volts.err().filter(|why| matches!(why, Open::Above { .. }));
+                    End::Load(Draw { voltage: volts.ok().map(|v| v.at), above, ..self.draw(s, by, from, i, false) })
                 }
                 None if sensor => End::Open(Open::Unstated),
                 None if s.pins.len() < 2 => End::Open(Open::Behind),
@@ -905,6 +929,11 @@ impl<'a> Search<'a> {
         }
     }
 
+    /// A part of the device states a current, a power or a consumption.
+    fn states_a_draw(&self, tag: &str) -> bool {
+        device_parts(self.prj, tag).iter().any(|p| crate::ratings::stated_current(p).is_some() || !p.power.trim().is_empty() || p.tech_value("Current consumption").is_some())
+    }
+
     /// The kind of load a device is that is drawn as its terminals, plug pins or connection points (`own`: as the
     /// latter, which are no connector). None for a connector, a terminal strip and what only switches or protects.
     fn inlet(&self, s: &SymbolInst, own: bool) -> Option<FnKind> {
@@ -947,7 +976,7 @@ impl<'a> Search<'a> {
     }
 
     fn draw(&self, s: &'a SymbolInst, by: &'a str, from: &Start<'a, '_>, current: f32, bound: bool) -> Draw<'a> {
-        Draw { tag: &s.tag, current, voltage: self.potential(from.tag), outlet: false, bound, source: false, by, cores: BTreeSet::from([from.core]) }
+        Draw { tag: &s.tag, current, voltage: None, above: None, outlet: false, bound, source: false, by, cores: BTreeSet::from([from.core]) }
     }
 
     /// What the device of the symbol `s` draws: as its data state it, else what it can carry at most.
@@ -966,40 +995,48 @@ impl<'a> Search<'a> {
         // A device without parts by the ratings set for it.
         let bare = own.on(None).filter(|_| parts.is_empty());
         let chosen: Vec<Cow<Part>> = parts.into_iter().filter(|p| !any || provides(p)).filter_map(|p| own.on(Some(p))).chain(bare).collect();
-        let potential = self.potential(from.tag);
         let phases = if crate::ratings::draws_control(kind) { 0 } else { self.phases(&s.tag) };
-        let volts = |p: &Part| parse_voltage(&p.voltage).or_else(|| lowest_voltage(&p.voltage));
-        // By the power set for the device; a heater draws its power at its voltage, on three phases it is less.
-        let by_power = |p: &Part| own.power.is_some() || (kind == FnKind::Heater && parse_voltage(&p.voltage).is_some()) || (kind == FnKind::Generic && potential.is_some());
-        let rated = |p: &Part| crate::ratings::stated_current(p).or_else(|| crate::ratings::current_of(prj, p, kind, potential, phases >= 3).filter(|_| by_power(p)));
-        let highest = chosen.iter().filter_map(|p| Some((rated(p)?, volts(p)))).reduce(|a, b| if b.0 > a.0 { b } else { a });
-        // A converter or a store on a side that is not known to be fed may be the source: it gives no more than its rating.
-        let source = !from.fed && matches!(kind, FnKind::PowerSupply | FnKind::Transformer | FnKind::FrequencyConverter | FnKind::SoftStarter);
-        // The rated current of a power supply is that of its output: at its input the one of its power.
-        let supply = matches!(kind, FnKind::PowerSupply | FnKind::Transformer);
-        let u = potential.unwrap_or_else(|| prj.electrical.supply.u0());
-        let line = if phases >= 2 { prj.electrical.supply.voltage } else { u };
-        // An inverter with the connection points of one side only: its rating is that of this side.
-        let one_sided = |p: &Part| p.functions.iter().any(|f| f.kind == kind && !f.pins.is_empty() && f.pins.split_whitespace().all(|x| ["L", "L1", "L2", "L3", "N", "PE"].contains(&x)));
-        let input = chosen.iter().filter(|p| supply && !source && u > 60.0 && !one_sided(p)).filter_map(|p| crate::ratings::input_current(p, kind, line, phases >= 3)).reduce(f32::max);
-        // What a device of the control voltage draws, not what its contacts carry.
+        let three = phases >= 3;
         // The voltage of a part with a coil may be that of its contacts.
         let contacts = kind == FnKind::Coil || chosen.iter().any(|p| p.functions.iter().any(|f| f.kind == FnKind::Coil));
         let coil = contacts || matches!(kind, FnKind::Valve | FnKind::Brake);
-        let own_voltage = crate::ratings::coil_voltage(prj, &s.tag).filter(|_| coil).or(potential).or_else(|| if mains { None } else { self.circuit_voltage(from) }).or_else(|| chosen.iter().filter(|p| !contacts || of_coil_alone(p)).find_map(|p| volts(p)));
-        let drawn = if mains { None } else { crate::ratings::draws_at(prj, &s.tag, kind, own_voltage).or_else(|| crate::ratings::consumption_at(prj, &s.tag, own_voltage)) };
-        if !mains && drawn.is_none() && own_voltage.is_none() && crate::ratings::draws_at(prj, &s.tag, kind, Some(1.0)).is_some() {
-            return End::Open(Open::Voltage);
-        }
+        // The rated current and the second voltage of a power supply are those of its output.
+        let supply = matches!(kind, FnKind::PowerSupply | FnKind::Transformer);
+        let of_part = |p: &Part| Stated::parse(if supply { p.voltage.split(" / ").next().unwrap_or("") } else { &p.voltage });
+        let stated = crate::ratings::coil_voltage(prj, &s.tag).filter(|_| coil).and_then(|v| Stated::parse(&v)).or_else(|| chosen.iter().filter(|p| !contacts || of_coil_alone(p)).find_map(|p| of_part(p)));
+        let volts = self.sources().of_load(s, kind, stated, three);
+        // By the power set for the device; of a load that is a resistor or not known more closely also by that of its part.
+        let by_power = own.power.is_some() || matches!(kind, FnKind::Heater | FnKind::Generic);
+        let at = |f: &dyn Fn(f32) -> Option<f32>| volts.ok().and_then(|v| v.current(f));
+        let of_power = |p: &Part| at(&|u| crate::ratings::current_of(p, kind, u, three)).filter(|_| by_power);
+        let highest = chosen.iter().filter_map(|p| crate::ratings::stated_current(p).or_else(|| of_power(p))).reduce(f32::max);
+        // A converter or a store on a side that is not known to be fed may be the source: it gives no more than its rating.
+        let source = !from.fed && matches!(kind, FnKind::PowerSupply | FnKind::Transformer | FnKind::FrequencyConverter | FnKind::SoftStarter);
+        // An inverter with the connection points of one side only: its rating is that of this side.
+        let one_sided = |p: &Part| p.functions.iter().any(|f| f.kind == kind && !f.pins.is_empty() && f.pins.split_whitespace().all(|x| ["L", "L1", "L2", "L3", "N", "PE"].contains(&x)));
+        let input = chosen.iter().filter(|p| supply && !source && !one_sided(p)).filter_map(|p| at(&|u| crate::ratings::input_current(p, kind, u, three).filter(|_| u > 60.0))).reduce(f32::max);
+        // What a device of the control voltage draws, not what its contacts carry: a stated current, else by its power.
+        let consumption = |u: Option<f32>| if mains { None } else { crate::ratings::draws_at(prj, &s.tag, kind, u).or_else(|| crate::ratings::consumption_at(prj, &s.tag, u)) };
+        let drawn = consumption(None).or_else(|| at(&|u| consumption(Some(u))));
         let outlet = kind == FnKind::SocketOutlet;
-        let (current, voltage, bound) = match (highest, drawn.or(input)) {
-            (_, Some(i)) => (i, if mains { Some(line) } else { own_voltage }, false),
-            (Some((i, own)), None) => (i, if supply { Some(u) } else { own }, !outlet && (supply || source || !mains)),
+        let (current, bound) = match (highest, drawn.or(input)) {
+            (_, Some(i)) => (i, false),
+            // A power is stated, but not the voltage it is at.
+            (highest, None) if volts.is_err() && (consumption(Some(1.0)).is_some() || (highest.is_none() && by_power && chosen.iter().any(|p| crate::ratings::current_of(p, kind, 1.0, three).is_some()))) => {
+                return End::Open(volts.err().unwrap_or(Open::Voltage));
+            }
+            (Some(i), None) => (i, !outlet && (supply || source || !mains)),
             (None, None) => return End::Open(if mains { Open::Unrated } else { Open::Unstated }),
         };
-        // A part for several voltages (`3 x 230/400 V`): that of the phases it is connected to.
-        let voltage = voltage.or((phases > 0 && chosen.iter().any(|p| !p.voltage.trim().is_empty())).then_some(line));
-        End::Load(Draw { voltage, outlet, bound, source, ..self.draw(s, by, from, current, bound) })
+        // The rated current of a power supply is at its output, that at its input follows its voltage there.
+        let above = volts.err().filter(|why| matches!(why, Open::Above { .. }));
+        let voltage = volts.ok().map(|v| v.at);
+        End::Load(Draw { voltage, above, outlet, bound, source, ..self.draw(s, by, from, current, bound) })
+    }
+
+    /// Where the nets get their voltage from.
+    fn sources(&self) -> &Sources<'a> {
+        self.sources.get_or_init(|| Sources::new(self.prj, self.nl))
     }
 
     /// The voltage of the first potential on the cable `tag` that states one.
@@ -1026,7 +1063,7 @@ impl<'a> Search<'a> {
 /// The connection points the current goes on to in a contact: the numbered partner of a pole (1 → 2, 3 → 4), so that
 /// the poles of a switch stay apart. All others for a changeover contact, a sensor (its numbers name no poles) and
 /// where the designations tell none.
-fn beyond(prj: &Project, s: &SymbolInst, p: PinRef) -> Vec<PinRef> {
+pub(super) fn beyond(prj: &Project, s: &SymbolInst, p: PinRef) -> Vec<PinRef> {
     let changeover = prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Aux(ContactKind::Changeover));
     let joined = changeover || matches!(kind_of(prj, s), Some(FnKind::Changeover | FnKind::Sensor | FnKind::SensorNc));
     match partner_pin(s, p.pin).filter(|_| !joined && s.pins.len() > 2) {
@@ -1047,4 +1084,4 @@ fn others(s: &SymbolInst, p: PinRef) -> impl Iterator<Item = PinRef> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

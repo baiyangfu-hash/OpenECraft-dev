@@ -30,6 +30,7 @@ mod draws;
 mod joined;
 mod motors;
 mod parallel;
+mod voltage;
 
 /// Current-carrying capacity (A) per cross-section (mm²), IEC 60204-1 table 6, B2.
 const AMPACITY: [(f32, f32); 14] = [
@@ -394,13 +395,6 @@ pub(crate) fn supply_output(prj: &Project, s: &SymbolInst, pin: usize) -> bool {
     }
 }
 
-/// The lower end of a voltage range (`10 - 30 V DC`, `24...60 V`): there a load takes most and a voltage drop counts most.
-pub(crate) fn lowest_voltage(text: &str) -> Option<f32> {
-    let (low, high) = [" - ", "...", "…", " to ", "–"].iter().find_map(|sep| text.split_once(sep))?;
-    let low: f32 = low.trim().trim_end_matches('V').trim().replace(',', ".").parse().ok()?;
-    parse_voltage(high.trim()).filter(|high| low > 0.0 && low <= *high).map(|_| low)
-}
-
 /// The connection point is the minus of a power supply: the return of what it feeds.
 pub(crate) fn supply_minus(prj: &Project, s: &SymbolInst, pin: usize) -> bool {
     s.pins.get(pin).is_some_and(|p| matches!(p.trim(), "M" | "M'" | "-")) && kind_of(prj, s) == Some(FnKind::PowerSupply)
@@ -713,6 +707,8 @@ pub struct CableDrop {
     pub behind: Option<String>,
     /// Loads of a stated coil power without the voltage of the coil or its circuit.
     pub no_voltage: Option<String>,
+    /// Loads at a higher voltage than their rated one: name, rated and connected voltage, V.
+    pub above: Vec<(String, u16, u16)>,
     /// The drawing does not tell what it connects ([`joined::Joined::untraced`]).
     pub untraced: bool,
     pub current: Option<f32>,
@@ -757,7 +753,10 @@ impl CableDrop {
             out.push(IssueText::new(tr_const!("{}: not verified, only return conductors run in it: the currents that come back over them are not added"), &[&self.cable]));
         }
         if let Some(coil) = &self.no_voltage {
-            out.push(IssueText::new(tr_const!("{}: not verified, the voltage of {} is missing: its coil power alone gives no current"), &[&self.cable, coil]));
+            out.push(IssueText::new(tr_const!("{}: not verified, the voltage of {} is missing: its power alone gives no current"), &[&self.cable, coil]));
+        }
+        for (tag, rated, at) in &self.above {
+            out.push(IssueText::new(tr_const!("{}: not verified, {} is rated for {} V, but connected to {} V"), &[&self.cable, tag, rated, at]));
         }
         if let Some(source) = &self.source {
             out.push(IssueText::new(tr_const!("{}: not verified, what {} feeds over it is not known"), &[&self.cable, source]));
@@ -788,7 +787,7 @@ impl CableDrop {
 
     /// The result with the voltage drop limit `limit` (%); `None` without a load.
     pub fn verdict(&self, limit: f32) -> Option<Verdict> {
-        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && !self.returning && !self.untraced {
+        if self.current.is_none() && self.unrated.is_none() && self.unstated.is_none() && self.source.is_none() && !self.undirected && self.behind.is_none() && self.no_voltage.is_none() && self.above.is_empty() && !self.returning && !self.untraced {
             return None;
         }
         let failed = self.carries == Some(false) || self.drop.is_some_and(|d| d.1 > limit);
@@ -839,7 +838,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
             // Three-phase where the cable and the cable at its load are (a single-phase load
             // behind a junction box on a five-core feeder draws on one phase).
             let on_three = |d: &Draw| of_cable && if d.by == cable.tag { d.cores.len() >= 3 } else { search.live_cores(d.by) >= 3 };
-            let voltage_of = |d: &Draw| d.voltage.or(potential).filter(|u| *u > 0.0);
+            let voltage_of = |d: &Draw| d.voltage;
             let largest = counted.iter().copied().reduce(|a, b| if b.1 > a.1 { b } else { a }).map(|x| x.0);
             let voltage = if counted.iter().all(|(d, _)| voltage_of(d).is_some()) { largest.map_or(potential, voltage_of) } else { None };
             let current = (!counted.is_empty()).then_some(sum);
@@ -868,6 +867,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
                 assumed: found.assumed && !counted.is_empty(),
                 behind: found.named(Open::Behind),
                 no_voltage: found.named(Open::Voltage),
+                above: found.above(),
                 current,
                 voltage,
                 three_phase: of_cable && counted.iter().all(|(d, _)| on_three(d)),

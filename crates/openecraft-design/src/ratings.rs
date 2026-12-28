@@ -10,7 +10,7 @@ use crate::loads::{demand, output_voltage, parse_apparent, parse_power, MAINS_LO
 use crate::model::*;
 use crate::parts::{FnKind, Part};
 use crate::properties::{self, Object, Origin};
-use crate::sizing::{device_parts, parse_current, parse_voltage, part, PROTECTIVE};
+use crate::sizing::{device_parts, parse_current, part, PROTECTIVE};
 use openecraft_i18n::tr_const;
 use std::borrow::Cow;
 
@@ -275,10 +275,10 @@ pub(crate) fn consumption_at(prj: &Project, tag: &str, u: Option<f32>) -> Option
     }
 }
 
-/// The voltage of the coil of a device, V: the one set for it, else the one its parts state for the coil.
-pub(crate) fn coil_voltage(prj: &Project, tag: &str) -> Option<f32> {
-    let set = properties::number_in_unit(prj, &Object::Device(tag.into()), "device.coil_voltage").map(|u| u as f32);
-    set.or_else(|| device_parts(prj, tag).iter().find_map(|p| p.tech_value("Coil voltage").and_then(|v| crate::sizing::lowest_voltage(v).or_else(|| parse_voltage(v))))).filter(|u| *u > 0.0)
+/// The voltage of the coil of a device: the one set for it, else as its parts state it for the coil.
+pub(crate) fn coil_voltage(prj: &Project, tag: &str) -> Option<String> {
+    let set = properties::number_in_unit(prj, &Object::Device(tag.into()), "device.coil_voltage").filter(|u| *u > 0.0).map(|u| format!("{u} V"));
+    set.or_else(|| device_parts(prj, tag).iter().find_map(|p| p.tech_value("Coil voltage").map(String::from)))
 }
 
 /// A function that draws from the control voltage.
@@ -301,15 +301,10 @@ pub(crate) fn draws_at(prj: &Project, tag: &str, kind: FnKind, u: Option<f32>) -
     consumption_at(prj, tag, u).or_else(|| by_power(u?))
 }
 
-/// Current of a load given by its power, A, at the voltage of its part, else that of the supply (`potential`, the
-/// one of its conductor, for a load that is not three-phase). `on_three`: it is connected to three phases.
-pub(crate) fn current_of(prj: &Project, p: &Part, kind: FnKind, potential: Option<f32>, on_three: bool) -> Option<f32> {
-    let supply = &prj.electrical.supply;
+/// Current of a load given by its power, A, at the voltage `u`. `on_three`: it is connected to three phases.
+pub(crate) fn current_of(p: &Part, kind: FnKind, u: f32, on_three: bool) -> Option<f32> {
     let three_phase = on_three || matches!(kind, FnKind::Motor3 | FnKind::FrequencyConverter | FnKind::SoftStarter);
-    // Three elements in star state the voltage of one of them: 230 V on 400 V.
-    let star = |u: f32| if on_three && (u - supply.u0()).abs() <= 0.1 * supply.u0() { supply.voltage } else { u };
-    let u = parse_voltage(&p.voltage).map(star).or(if three_phase { Some(supply.voltage) } else { potential }).unwrap_or_else(|| supply.u0()).max(1.0);
-    demand(p, kind, u, three_phase).map(|(_, va)| va / (if three_phase { 3f32.sqrt() } else { 1.0 } * u))
+    demand(p, kind, u.max(1.0), three_phase).map(|(_, va)| va / (if three_phase { 3f32.sqrt() } else { 1.0 } * u.max(1.0)))
 }
 
 /// The main part of the device `tag`: the one with the role, whatever its place in the

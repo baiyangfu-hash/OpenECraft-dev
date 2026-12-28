@@ -8,7 +8,7 @@ thread_local! {
     static STEPS: Cell<usize> = const { Cell::new(0) };
 }
 
-pub(super) fn step(n: usize) {
+pub(in crate::sizing) fn step(n: usize) {
     STEPS.with(|s| s.set(s.get() + n));
 }
 

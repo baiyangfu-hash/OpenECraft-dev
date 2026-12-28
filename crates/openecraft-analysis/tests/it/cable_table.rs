@@ -2,7 +2,10 @@
 //! verified, or why nothing flows. The ordinary ones have to stay without a message.
 
 use openecraft_core::issue::Verdict;
+use openecraft_core::model::potentials::{PotentialDef, PotentialKind};
 use openecraft_core::model::Project;
+use openecraft_core::netlist::Netlist;
+use openecraft_core::symbols::Func;
 use openecraft_core::parts::{FnKind, Part};
 use openecraft_core::sizing::{cable_drops, CableDrop, Idle};
 use openecraft_core::testkit::Kit;
@@ -26,6 +29,8 @@ struct Circuit {
     /// `-F1:2 -M1:U1 -W1.1`: from, to and the core of a cable, if it is one; `~` is the second side of a terminal.
     wires: Vec<&'static str>,
     want: Vec<(&'static str, Want)>,
+    /// What differs from the preset project: the voltages of its potentials, a rating of a device.
+    set: Vec<(&'static str, &'static str)>,
 }
 
 fn drawn(c: &Circuit) -> Project {
@@ -42,7 +47,13 @@ fn placed(c: &Circuit, seed: usize) -> Option<Project> {
         let (tag, label) = if name.starts_with('-') { name.split_once('/').unwrap_or((name, "")) } else { ("", name.split('#').next().unwrap()) };
         ids.push(k.sym(sym, x, y, tag, label));
         if let Some((kind, current, voltage, data)) = part {
-            k.part(tag, *kind, "", |p: &mut Part| (p.current, p.voltage, p.tech_data) = (current.to_string(), voltage.to_string(), data.to_string()));
+            k.part(tag, *kind, "", |p: &mut Part| {
+                if *data == "power" {
+                    (p.power, p.voltage) = (current.to_string(), voltage.to_string());
+                } else {
+                    (p.current, p.voltage, p.tech_data) = (current.to_string(), voltage.to_string(), data.to_string());
+                }
+            });
         }
     }
     let end = |text: &str| {
@@ -65,6 +76,15 @@ fn placed(c: &Circuit, seed: usize) -> Option<Project> {
         k.cable(cable, "1 2 3 4 5", "10 mm²", 5.0);
     }
     terminals.iter().for_each(|&i| k.prj.pages[0].symbols[i].pins[1] = String::new());
+    for (name, value) in &c.set {
+        if name.starts_with('-') {
+            openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device(name.to_string()), "device.rated_power", value).unwrap();
+        } else if let Some(d) = k.prj.potentials.iter_mut().find(|d| d.name == *name) {
+            d.voltage = value.to_string();
+        } else {
+            k.prj.potentials.push(PotentialDef { name: name.to_string(), kind: PotentialKind::DcPlus, voltage: value.to_string(), ..Default::default() });
+        }
+    }
     let page = &k.prj.pages[0];
     let points: Vec<_> = page.symbols.iter().flat_map(|s| (0..s.pins.len()).map(|i| k.prj.symbol(&s.sym).unwrap().pin_world(i, s.pos, s.rot, s.mirror))).collect();
     let touches = page.wires.iter().any(|w| points.iter().any(|&q| !w.a.same(q) && !w.b.same(q) && w.contact_inside(q)));
@@ -91,7 +111,7 @@ fn load(kind: FnKind, a: &'static str, v: &'static str) -> Option<(FnKind, &'sta
 
 fn table() -> Vec<Circuit> {
     let mut all = Vec::new();
-    let mut add = |name, devices: Vec<Device>, wires: Vec<&'static str>, want: Vec<(&'static str, Want)>| all.push(Circuit { name, devices, wires, want });
+    let mut add = |name, devices: Vec<Device>, wires: Vec<&'static str>, want: Vec<(&'static str, Want)>| all.push(Circuit { name, devices, wires, want, set: Vec::new() });
     let phases = || vec![("L1", "pot_l1", None), ("L2", "pot_l2", None), ("L3", "pot_l3", None), ("-F1", "cb3", Some((Breaker3, "32 A", "", "")))];
     let infeed = ["L1 -F1:1", "L2 -F1:3", "L3 -F1:5"];
     let motor = |a| load(Motor3, a, "400 V AC");
@@ -228,6 +248,124 @@ fn table() -> Vec<Circuit> {
         vec!["L1 -F1:1", "-F1:2 -E1:1 -W1.1"],
         vec![("-W1", NotVerified("rated current of the load -E1 missing"))],
     );
+    all.extend(voltages());
+    all
+}
+
+/// The rows for the voltage a load is at; the calculation of each stands beside it.
+fn voltages() -> Vec<Circuit> {
+    let mut all = Vec::new();
+    let mut add = |name, set: Vec<(&'static str, &'static str)>, devices: Vec<Device>, wires: Vec<&'static str>, want: Vec<(&'static str, Want)>| all.push(Circuit { name, devices, wires, want, set });
+    // A power alone, in W.
+    let power = |kind: FnKind, p: &'static str, v: &'static str| Some((kind, p, v, "power"));
+    let heater = |p, v| ("-E1", "heater", power(Heater, p, v));
+    let one = |e: Device| vec![("L1", "pot_l1", None), ("N", "pot_n", None), ("-F1", "cb1", breaker("16 A")), e];
+    let to_n = || vec!["L1 -F1:1", "-F1:2 -E1:1 -W1.1", "-E1:2 N"];
+    // B2: the voltage stated at N. 1200 / 230 = 5.217; 1200 / 120 = 10; 1200 / 277 = 4.332.
+    add("only a power on L1-N, 400/230 V", vec![], one(heater("1200 W", "")), to_n(), vec![("-W1", Amps(5.217))]);
+    add("only a power on L1-N, 120/240 V", vec![("L1", "240 V AC"), ("L2", "240 V AC"), ("N", "120 V AC")], one(heater("1200 W", "")), to_n(), vec![("-W1", Amps(10.0))]);
+    add("only a power on L1-N, 480Y/277 V", vec![("L1", "480 V AC"), ("L2", "480 V AC"), ("L3", "480 V AC"), ("N", "277 V AC")], one(heater("1200 W", "")), to_n(), vec![("-W1", Amps(4.332))]);
+    // N states none: 400 / 1.732 = 230.9; 1200 / 230.9 = 5.196.
+    add("only a power on L1-N, N without a voltage", vec![("N", "")], one(heater("1200 W", "")), to_n(), vec![("-W1", Amps(5.196))]);
+    // 0 V is a reference, not a voltage: the same.
+    add("only a power on L1-N, N of 0 V", vec![("N", "0 V")], one(heater("1200 W", "")), to_n(), vec![("-W1", Amps(5.196))]);
+    // B1: the line voltage. 2400 / 400 = 6; 2400 / 240 = 10. L1 stating 230 V of a supply of 400 V: 400 V again.
+    let two = |e: Device| vec![("L1", "pot_l1", None), ("L2", "pot_l2", None), ("-F1", "cb2", Some((Breaker2, "16 A", "", ""))), e];
+    let between = || vec!["L1 -F1:1", "L2 -F1:3", "-F1:2 -E1:1 -W1.1", "-F1:4 -E1:2 -W1.2"];
+    add("only a power on two phases, 400 V", vec![], two(heater("2400 W", "")), between(), vec![("-W1", Amps(6.0))]);
+    add("only a power on two phases, 120/240 V", vec![("L1", "240 V AC"), ("L2", "240 V AC"), ("N", "120 V AC")], two(heater("2400 W", "")), between(), vec![("-W1", Amps(10.0))]);
+    add("two phases that state their voltage to the neutral", vec![("L1", "230 V AC"), ("L2", "230 V AC")], two(heater("2400 W", "")), between(), vec![("-W1", Amps(6.0))]);
+    // B3: 48 / 24 = 2.
+    let dc = |e: Device| vec![("+24V", "pot_24", None), ("0V", "pot_0v", None), ("-F1", "cb1", breaker("6 A")), e];
+    let to_0v = || vec!["+24V -F1:1", "-F1:2 -Y1:A1 -W1.1", "-Y1:A2 0V"];
+    add("only a power between plus and minus", vec![], dc(("-Y1", "valve", power(Valve, "48 W", ""))), to_0v(), vec![("-W1", Amps(2.0))]);
+    // (a) The plus alone: 48 / 24 = 2.
+    add("only a power, the minus not drawn", vec![], dc(("-Y1", "valve", power(Valve, "48 W", ""))), vec!["+24V -F1:1", "-F1:2 -Y1:A1 -W1.1"], vec![("-W1", Amps(2.0))]);
+    // B4: from +24V or +48V, the lower: 48 / 24 = 2, not 1.
+    add(
+        "a changeover contact between two voltages",
+        vec![("+48V", "48 V DC")],
+        vec![("+24V", "pot_24", None), ("+48V", "pot_24", None), ("0V", "pot_0v", None), ("-S1", "co", None), ("-Y1", "valve", power(Valve, "48 W", ""))],
+        vec!["+24V -S1:12", "+48V -S1:14", "-S1:11 -Y1:A1 -W1.1", "-Y1:A2 0V"],
+        vec![("-W1", Amps(2.0))],
+    );
+    // C2, traced lower: 24 / 24 = 1, not 24 / 48 = 0.5. A resistor never takes more than its power: 2000 / 400 = 5.
+    add("a valve of 48 V on 24 V", vec![], dc(("-Y1", "valve", power(Valve, "24 W", "48 V DC"))), to_0v(), vec![("-W1", Amps(1.0))]);
+    add("a heater of 400 V on 230 V", vec![], one(heater("2000 W", "400 V AC")), to_n(), vec![("-W1", Amps(5.0))]);
+    // C2, traced higher: a silent pass otherwise.
+    add("a heater of 230 V between two phases", vec![], two(heater("2300 W", "230 V AC")), between(), vec![("-W1", NotVerified("-E1 is rated for 230 V, but connected to 400 V"))]);
+    // C1, a resistor of 220 V on 230 V: 2200 / 220 x 230 / 220 = 10.455. A valve takes the lower: 23 / 23 = 1 on 24 V.
+    add("a heater of 220 V on 230 V", vec![], one(heater("2200 W", "220 V AC")), to_n(), vec![("-W1", Amps(10.455))]);
+    add("a valve of 23 V on 24 V", vec![], dc(("-Y1", "valve", power(Valve, "23 W", "23 V DC"))), to_0v(), vec![("-W1", Amps(1.0))]);
+    // A range holds the traced one: 24 / 24 = 1.
+    add("a valve for a range of voltages", vec![], dc(("-Y1", "valve", power(Valve, "24 W", "12 - 48 V DC"))), to_0v(), vec![("-W1", Amps(1.0))]);
+    // D: a phase alone tells nothing, nor do potentials without a voltage.
+    add("only a power, only the phase drawn", vec![], one(heater("1200 W", "")), vec!["L1 -F1:1", "-F1:2 -E1:1 -W1.1"], vec![("-W1", NotVerified("the voltage of -E1 is missing"))]);
+    add("only a power, potentials without a voltage", vec![("L1", ""), ("N", "")], one(heater("1200 W", "")), to_n(), vec![("-W1", NotVerified("the voltage of -E1 is missing"))]);
+    // Four lamps of 230 W: 4 x 230 / 230 = 4, not 4 x 230 / 400 = 2.3.
+    let lamp = |tag| (tag, "lamp", power(Signal, "230 W", "230 V AC"));
+    add(
+        "lamps on L1-N behind a breaker",
+        vec![],
+        vec![("L1", "pot_l1", None), ("N", "pot_n", None), ("-F1", "cb1", breaker("16 A")), ("-X1/1", "term", None), lamp("-E1"), lamp("-E2"), lamp("-E3"), lamp("-E4")],
+        vec!["L1 -F1:1", "-F1:2 -X1/1 -W1.1", "-X1/1:~ -E1:X1", "-X1/1:~ -E2:X1", "-X1/1:~ -E3:X1", "-X1/1:~ -E4:X1", "-E1:X2 N", "-E2:X2 N", "-E3:X2 N", "-E4:X2 N"],
+        vec![("-W1", Amps(4.0))],
+    );
+    // 23 / 230 = 0.1, not 23 / 400 = 0.0575.
+    add(
+        "coil of a contactor on L1-N behind a breaker",
+        vec![],
+        vec![("L1", "pot_l1", None), ("N", "pot_n", None), ("-F1", "cb1", breaker("6 A")), ("-K1", "coil", Some((Coil, "", "230 V AC", "Coil power: 23 W")))],
+        vec!["L1 -F1:1", "-F1:2 -K1:A1 -W1.1", "-K1:A2 N"],
+        vec![("-W1", Amps(0.1))],
+    );
+    // Core 1: 230 / 230 = 1. Core 2: 72 / 24 = 3, not 72 / 400 = 0.18.
+    add(
+        "two voltages in one cable",
+        vec![],
+        vec![("L1", "pot_l1", None), ("N", "pot_n", None), ("+24V", "pot_24", None), ("0V", "pot_0v", None), ("-F1", "cb1", breaker("6 A")), ("-F2", "cb1", breaker("6 A")), lamp("-E1"), ("-Y1", "valve", power(Valve, "72 W", ""))],
+        vec!["L1 -F1:1", "+24V -F2:1", "-F1:2 -E1:X1 -W1.1", "-F2:2 -Y1:A1 -W1.2", "-E1:X2 N", "-Y1:A2 0V"],
+        vec![("-W1", Amps(3.0))],
+    );
+    // Reversing: each point of the motor is on L1 or L3. A power set for it: 1500 / 0.85 / 0.8 = 2206 VA; 2206 / (1.732 x 400) = 3.184.
+    let motor = || ("-M1", "motor3", Some((Motor3, "", "230/400 V AC", "")));
+    add(
+        "motor with a reversing contactor",
+        vec![("-M1", "1500")],
+        vec![("L1", "pot_l1", None), ("L2", "pot_l2", None), ("L3", "pot_l3", None), ("-Q1", "main3", None), ("-Q2", "main3", None), motor()],
+        vec!["L1 -Q1:1", "L2 -Q1:3", "L3 -Q1:5", "L1 -Q2:1", "L2 -Q2:3", "L3 -Q2:5", "-Q1:2 -M1:U1 -W1.1", "-Q1:4 -M1:V1 -W1.2", "-Q1:6 -M1:W1 -W1.3", "-Q2:6 -Q1:2", "-Q2:4 -Q1:4", "-Q2:2 -Q1:6"],
+        vec![("-W1", Amps(3.184))],
+    );
+    let direct = || vec![("L1", "pot_l1", None), ("L2", "pot_l2", None), ("L3", "pot_l3", None), ("-F1", "cb3", Some((Breaker3, "16 A", "", ""))), motor()];
+    let three = || vec!["L1 -F1:1", "L2 -F1:3", "L3 -F1:5", "-F1:2 -M1:U1 -W1.1", "-F1:4 -M1:V1 -W1.2", "-F1:6 -M1:W1 -W1.3"];
+    add("230/400 V motor with a power set for it", vec![("-M1", "1500")], direct(), three(), vec![("-W1", Amps(3.184))]);
+    // The power of a part gives no nameplate current.
+    add("230/400 V motor with nothing but its voltage", vec![], direct(), three(), vec![("-W1", NotVerified("rated current of the load -M1 missing"))]);
+    // The secondary is the source: 46 / 230 = 0.2.
+    add(
+        "control transformer without potentials at its secondary",
+        vec![],
+        vec![("-T1", "trafo", Some((Transformer, "", "400 V AC / 230 V AC", ""))), ("-F1", "cb1", breaker("2 A")), ("-Y1", "valve", power(Valve, "46 W", ""))],
+        vec!["-T1:2.1 -F1:1", "-F1:2 -Y1:A1 -W1.1", "-Y1:A2 -T1:2.2"],
+        vec![("-W1", Amps(0.2))],
+    );
+    // 1150 / 230 = 5 at the end of the neutral conductor too.
+    add("phase and neutral in two cables", vec![], one(heater("1150 W", "")), vec!["L1 -F1:1", "-F1:2 -E1:1 -W1.1", "-E1:2 N -W2.1"], vec![("-W1", Amps(5.0))]);
+    add(
+        "PEN in a cable of its own",
+        vec![],
+        vec![("PEN", "pot_pe", None), ("-X1/1", "term", None), ("-X2/1", "term", None), ("-E1", "box1", Some((Generic, "10 A", "230 V AC", "")))],
+        vec!["PEN -X1/1", "-X1/1:~ -X2/1 -W1.1", "-X2/1:~ -E1:2"],
+        // The 10 A of the box come back over it.
+        vec![("-W1", Amps(10.0))],
+    );
+    add(
+        "device drawn as a connection point, without a potential",
+        vec![],
+        vec![("-X1/1", "term", None), ("-A1/3", "devconn", Some((Generic, "15 A", "230 V AC", "")))],
+        vec!["-X1/1 -A1/3:1 -W1.1"],
+        vec![("-W1", Amps(15.0))],
+    );
     all
 }
 
@@ -253,13 +391,18 @@ fn every_circuit_of_the_table_gives_what_it_says() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// The circuits of the table, the demo and the examples.
+fn projects() -> Vec<(String, Project)> {
+    let mut all: Vec<(String, Project)> = table().iter().map(|c| (c.name.to_string(), drawn(c))).collect();
+    all.push(("demo".into(), openecraft_core::sample::demo_project()));
+    all.extend(openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key.to_string(), (e.build)())));
+    all
+}
+
 #[test]
 fn no_connected_cable_is_left_without_a_word() {
-    let mut projects: Vec<(String, Project)> = table().iter().map(|c| (c.name.to_string(), drawn(c))).collect();
-    projects.push(("demo".into(), openecraft_core::sample::demo_project()));
-    projects.extend(openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key.to_string(), (e.build)())));
     let mut silent = Vec::new();
-    for (name, prj) in &projects {
+    for (name, prj) in &projects() {
         let conns = openecraft_core::analysis::Analysis::build(prj).connections;
         for d in cable_drops(prj, &conns).iter().filter(|d| conns.iter().any(|c| c.cable == d.cable)) {
             // One of the three: a current, a message or why nothing flows, and that never beside one of the others.
@@ -270,4 +413,85 @@ fn no_connected_cable_is_left_without_a_word() {
         }
     }
     assert!(silent.is_empty(), "{silent:#?}");
+}
+
+/// The kinds whose figure does not flow over a conductor that only touches them, with the reason.
+const ELSEWHERE: [(&[FnKind], &str); 8] = [
+    (&[PlcInput, PlcAnalogInput, PlcOutput, PlcAnalogOutput], "its consumption flows over the supply of the card"),
+    (&[SurgeProtection], "its rating is that of an overvoltage"),
+    (&[Thermistor, CurrentTransformer, Meter], "the device that measures feeds it, or it measures"),
+    (&[Terminal, PlugPin], "its rating is what it can carry"),
+    (&[MainContact, MainContacts3, MainContacts4, Overload, Disconnector3, Disconnector4, ResidualCurrent], "its rating is what its contacts can carry"),
+    (&[Breaker1, Breaker2, Breaker3, Breaker4, MotorProtection, Fuse, Fuse3], "its rating is what it lets through"),
+    (&[No, Nc, Changeover, NoOnDelay, NcOnDelay, NoOffDelay, NcOffDelay, PushbuttonNo, PushbuttonNc, SwitchNo, SwitchNc, Sensor, SensorNc], "a contact: its rating is what it can carry"),
+    (&[PowerSupply, Transformer, FrequencyConverter, SoftStarter, Battery, PvGenerator], "a source at its output"),
+];
+
+/// The devices with a figure of their own on the nets of the connected cores, found without the walk.
+fn figures_at(prj: &Project, nl: &Netlist, cable: &str) -> Vec<String> {
+    let conns = openecraft_core::analysis::Analysis::build(prj).connections;
+    let mut out = Vec::new();
+    for c in conns.iter().filter(|c| c.cable == cable && (c.net.contains("PEN") || !openecraft_core::potentials::is_protective(prj, &c.net))) {
+        for end in [c.a, c.b] {
+            let net = &nl.nets[nl.pin_net[&(prj.pages[end.page].symbols[end.sym].id, end.pin)]];
+            // What hangs on the net of a potential is fed there, not over the cable.
+            for p in net.pins.iter().filter(|_| !net.named) {
+                let s = &prj.pages[p.page].symbols[p.sym];
+                let kind = openecraft_core::functions::kind_of(prj, s).unwrap_or(Generic);
+                // The numbered points of a card are its signals.
+                let signal = s.sym.starts_with("plcbox") && s.pins[p.pin].trim().parse::<u32>().is_ok();
+                let drawn = prj.symbol(&s.sym).is_some_and(|d| !matches!(s.func(&d), Func::Potential | Func::Interruption | Func::Junction | Func::Terminal | Func::Plug(_)));
+                let states = openecraft_core::sizing::device_parts(prj, &s.tag).iter().any(|x| !x.current.trim().is_empty() || !x.power.trim().is_empty() || x.tech_value("Current consumption").is_some());
+                if drawn && states && !signal && !ELSEWHERE.iter().any(|(kinds, _)| kinds.contains(&kind)) {
+                    out.push(format!("{}:{} ({kind:?})", s.tag, s.pins[p.pin]));
+                }
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn no_reason_for_none_hides_a_device_with_a_figure() {
+    let mut hidden = Vec::new();
+    for (name, prj) in projects() {
+        let nl = Netlist::build(&prj, true);
+        for d in drops(&prj).iter().filter(|d| d.idle.is_some()) {
+            let at = figures_at(&prj, &nl, &d.cable);
+            if !at.is_empty() {
+                hidden.push(format!("{name} {}: {:?} beside {at:?}", d.cable, d.idle));
+            }
+        }
+    }
+    assert!(hidden.is_empty(), "{hidden:#?}");
+}
+
+#[test]
+fn a_terminal_drawn_on_two_pages_does_not_turn_the_feed_side() {
+    // -X1:1 at +24V on page 1 and again on page 2, there -W1 to -X2:1 with a load of 15 A and +24V behind it.
+    let c = Circuit {
+        name: "terminal on two pages",
+        devices: vec![("+24V", "pot_24", None), ("-X1/1", "term", None), ("-X2/1", "term", None), ("+24V#2", "pot_24", None), ("-E1", "box1", load(Generic, "15 A", "24 V DC"))],
+        wires: vec!["+24V -X1/1", "-X1/1 -X2/1 -W1.1", "+24V#2 -X2/1:~", "-X2/1:~ -E1:1"],
+        want: vec![("-W1", Amps(15.0))],
+        set: Vec::new(),
+    };
+    let mut prj = drawn(&c);
+    // The first potential with its terminal goes to a page of its own.
+    let mut page = prj.pages[0].clone();
+    page.id = prj.new_id();
+    page.name = "2".into();
+    let up = prj.pages[0].symbols[1].clone();
+    page.symbols.retain(|s| s.id == prj.pages[0].symbols[0].id || s.id == up.id);
+    page.wires.truncate(1);
+    prj.pages[0].symbols.remove(0);
+    prj.pages[0].wires.remove(0);
+    for i in 0..page.symbols.len() {
+        page.symbols[i].id = prj.new_id();
+    }
+    page.wires[0].id = prj.new_id();
+    prj.pages.push(page);
+    let d = drops(&prj).remove(0);
+    eprintln!("{:#?}", openecraft_core::analysis::Analysis::build(&prj).connections);
+    assert!(d.idle.is_none() && (d.current == Some(15.0) || !d.missing().is_empty()), "{d:?}");
 }

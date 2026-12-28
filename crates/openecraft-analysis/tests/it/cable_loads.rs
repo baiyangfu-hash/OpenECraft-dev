@@ -495,11 +495,11 @@ fn card(points: bool, second: Option<&str>) -> CableDrop {
 fn what_a_card_switches_is_added_to_what_it_takes_itself() {
     for points in [false, true] {
         let d = card(points, None);
-        assert!((d.current.unwrap() - 16.05).abs() < 0.01 && d.loads.len() == 9, "{points}: {d:?}");
+        assert!(d.current.is_some_and(|i| (i - 16.05).abs() < 0.01) && d.loads.len() == 9, "{points}: {d:?}");
         assert_eq!(d.verdict(4.0), Some(Verdict::Fail));
         // Its two supplies over the same core.
         let d = card(points, Some("same"));
-        assert!((d.current.unwrap() - 16.05).abs() < 0.01, "{points}: {d:?}");
+        assert!(d.current.is_some_and(|i| (i - 16.05).abs() < 0.01), "{points}: {:?} {d:?}", missing(&d));
         // The outputs may be supplied elsewhere: one message.
         let d = card(points, Some("else"));
         assert_eq!((d.current, missing(&d).len()), (Some(0.05), 1), "{points}: {:?} {d:?}", missing(&d));
