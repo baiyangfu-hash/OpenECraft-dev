@@ -586,6 +586,9 @@ nombre del parámetro (`path`, `output`, `folder`, `target`, `base`, `template`,
 declare por tanto `"file": true` para un archivo con otro nombre y `"file": false` para
 un texto que solo se llama así. Un anfitrión anterior ignora `file`.
 
+Un número fuera del rango de un número de coma flotante de 32 bits (unos ±3.4e38) se rechaza, a cualquier
+profundidad de un parámetro: la mayoría de los campos de un proyecto no podrían contenerlo.
+
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
 representa, el `kind` de la función como en las piezas (`Coil`, `Signal`, `No`, …), el
 `drive` (`none`, `hand`, `sensor`, `overload`, `protection` o `coil`: sus cargas son la
@@ -1045,9 +1048,17 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `by`, uno de `terminal`, `structure`, `letters` y `tag`, `letters` y `end`; `default`); `set_cable` con
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
-indica en `not_fitting` aquellas para las que no sirve ninguno. `connect_spare_cores` (`cable`, `dry_run`) da a cada conductor
+indica en `not_fitting` aquellas para las que no sirve ninguno.
+`collect_cable_connections` (`cable`, `connections`, `dry_run`) pone las conexiones sin cable entre los mismos aparatos que
+las dibujadas del cable en sus conductores libres según las mismas reglas: `collected` con el conductor de cada una,
+`not_fitting` como arriba.
+`connect_spare_cores` (`cable`, `dry_run`) da a cada conductor
 libre de un cable entre dos regletas de bornes un nuevo borne de reserva en ambas, aún en ninguna página; los lista en `connected` y los
-conductores de pantalla libres en `shields_left`, y `list_cable_cores` nombra los bornes en `spare_terminals`. `generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
+conductores de pantalla libres en `shields_left`, y `list_cable_cores` nombra los bornes en `spare_terminals`.
+`from` y `to` indican las dos regletas para un cable
+sin conexión dibujada o en varios pares de regletas. Con `free_terminals` pone los conductores en bornes de las regletas que no están en ninguna página y a los que no hay
+nada conectado en lugar de crear nuevos; `without_terminal` indica los conductores que quedan.
+`generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
 que nombra su artículo.
 Una línea agrupa un medio (`media` de `add_cable` y `set_cable`: `cable`, `conduit`, `pipe`, `hose` o
 `busbar`). Los conductores de una tubería o línea de mangueras llevan mangueras, por la `key` de `list_hoses`,
@@ -1131,7 +1142,7 @@ Use `add_enclosure` / `set_enclosure` con `assembly:true`, `place_mounting_plate
 
 `add_constraint` indica cómo están situados entre sí puntos de dos elementos de un armario: `coincide`, `align`, `distance`, `offset`, `angle`, o `fix` para un elemento que se queda donde está. Un `point` es `origin` (la esquina superior izquierda en la superficie de montaje), `start`, `center` o `end` de un carril o de un clip de carril, o uno de los nueve puntos o un taladro del dorso del elemento; un `axis` es una dirección en el armario. Sin `value` se toma el valor actual. `list_constraints` da el valor medido y el estado `state` (`satisfied`, `broken`). Ningún elemento sigue una restricción: la comprobación `layout_constraints` avisa de una que no se cumple, salvo que `driving` sea false, y de una cuyo elemento se eliminó. `edit_constraint` y `delete_constraint` la cambian y la eliminan.
 
-`list_surfaces` enumera las superficies de las envolventes y, con `items`, el frente y los lados de sus elementos. Cada una tiene una clave `key` formada por el ID de aquello a lo que pertenece y su nombre allí (`12/plate`, `31/a` para un lado de un plano de montaje, `47/front` para un elemento), su esquina superior izquierda `origin`, las direcciones `right` y `down`, la `normal` que se aleja de ella (coordenadas de la envolvente, y hacia abajo) y su tamaño `size`. La clave se mantiene cuando algo se renombra, se mueve o se reordena; las paredes de una sala se cuentan a lo largo de su contorno, así que una esquina añadida antes de una pared cambia su clave. Con `key` el comando da solo esa superficie, y un error si ya no existe. `exchange_mounting_surfaces` intercambia lo montado en dos caras de una envolvente, o con `one_way` solo lo traslada, y da los elementos `moved` y los `misfits` con sus motivos. `exchange_enclosure_part` da a una envolvente otro artículo `part` con su tamaño, puerta y placa de montaje, deja todo lo que contiene en su sitio y da los `misfits` que no había antes.
+`list_surfaces` enumera las superficies de las envolventes y, con `items`, el frente y los lados de sus elementos. Cada una tiene una clave `key` formada por el ID de aquello a lo que pertenece y su nombre allí (`12/plate`, `31/a` para un lado de un plano de montaje, `47/front` para un elemento), su esquina superior izquierda `origin`, las direcciones `right` y `down`, la `normal` que se aleja de ella (coordenadas de la envolvente, y hacia abajo) y su tamaño `size`. La clave se mantiene cuando algo se renombra, se mueve o se reordena; las paredes de una sala se cuentan a lo largo de su contorno, así que una esquina añadida antes de una pared cambia su clave. Con `key` el comando da solo esa superficie, y un error si ya no existe. `exchange_mounting_surfaces` intercambia lo montado en dos caras de una envolvente, o con `one_way` solo lo traslada, y da los elementos `moved` y los `misfits` con sus motivos. `exchange_enclosure_part` da a una envolvente otro artículo `part` con su tamaño, puerta y placa de montaje, deja todo lo que contiene en su sitio y da los `misfits` que no había antes. `add_item_surface` convierte un lado así de un elemento `item` en una cara que recibe elementos (`item12_left`), y `remove_item_surface` la quita con lo que hay en ella.
 
 Un elemento de un dispositivo en el diseño del armario aparece dos veces en `list_placements` (hoja de ruta 2.26), como `panel_2d` y como `layout_3d`, ambos con el mismo `id`: es un solo elemento, y un cambio se ve en los dos. La fila `layout_3d` tiene además su posición `pose` en el armario, su tamaño `size` a lo largo de sus propios ejes, `support` con el `id` del carril, la placa o el dispositivo sobre el que está montado y su posición respecto a él, y `room` con el nombre `name` de la sala donde está el armario y su posición en ella; si no, `support` y `room` son `null`. Una posición es un lugar `at` en mm y un giro `rotation` como cuaternión `[x, y, z, w]`, en las coordenadas de la vista 3D: x hacia la derecha, y hacia arriba desde el fondo del armario, z hacia el frente. Los ejes propios parten de la esquina trasera inferior izquierda; en un carril, x va a lo largo de él. Un cliente que cuenta elementos cuenta cada `id` una vez.
 
@@ -1362,6 +1373,15 @@ que la macro tiene.
 Otro tipo de representación de una macro con parámetros toma sus valores en sus marcadores
 de posición y en las entradas de sus símbolos; sus enlaces solo llegan a sus propios
 dibujos.
+
+`set_macro_values` (`macro_box`: el identificador de `insert_macro` o `list_macro_boxes`,
+`values`: `{"outlets": 3, "usb": null}`) cambia en su sitio los valores de una macro colocada con
+parámetros, en un paso; null retira un valor, los no nombrados se conservan. Devuelve los
+identificadores `added` y `removed`, `removed_devices`, `overwritten` (valores puestos a mano que
+la macro sobrescribió, con `id` o `device`, `property` y el `value` anterior) y `left` (hilos y
+gráficos cambiados a mano que quedan como están; bornes, pines de conector y puntos de PLC que
+conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
+una macro.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
@@ -1718,6 +1738,8 @@ Operaciones de colocaciones (hoja de ruta 2.19): el plugin integrado `drawing` t
 Colocaciones en el diseño del armario (hoja de ruta 2.19): un elemento de un dispositivo entero es la colocación `panel_2d` de la función principal de su dispositivo. `list_placements` da también `function` y `main` para él; `function` es `null` para un borne o un artículo colocados por separado y para un dispositivo sin función principal. No se guarda nada para ello: después de `set_main_function` el elemento pertenece a la nueva función principal, y `rename_device` cambia el nombre del elemento junto con el dispositivo. `place_function` con `enclosure` (`face` opcional) en lugar de `page` y `symbol` coloca allí el dispositivo de la función principal `id` (`id` también puede ser el elemento de un dispositivo entero en el diseño del armario: representa su función), con el artículo y el tamaño de sus artículos, y responde con el elemento, su `enclosure`, `type` y `function`. Rechaza una función que no es la principal, un dispositivo que ya está en el diseño del armario (también con su grupo de dispositivos o su válvula), una sala, y `page`, `symbol`, `rotation`, `mirror` o `exact` junto a `enclosure`. `remove_placement` quita el elemento `id` de un dispositivo del diseño del armario; lo que está montado encima se queda. Su `function` es la función que mostraba el elemento y que permanece en el esquema, o `null` donde `list_placements` da `null`. `move_placement`, `set_main_function` y `replace_symbol` rechazan un elemento del diseño del armario: `set_panel_item` lo mueve. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
 Conectores complementarios (hoja de ruta 2.21): una fila de `project.plugs` puede tener `mate`, el id oculto del dispositivo de su conector complementario (su identificación es la clave de ese id en `device_ids`); los pines de un conector y de su complementario con la misma designación se acoplan cuando ambas filas se nombran mutuamente. El plugin integrado `plugs` tiene los comandos `couple_plugs` (`plug`, `counterpart`; un conector acoplado antes se desacopla de su complementario anterior, una identificación que no es un conector se rechaza) y `uncouple_plugs` (`plug`), cada uno un paso de deshacer para ambos conectores, y `get_plug` muestra `counterpart` (`id` y `plug`, `null` sin complementario). Las filas de los conectores cambiaron, así que `API_VERSION` es 2; un plugin escrito para 1 sigue funcionando, y un proyecto con el que responde conserva `mate` tal como lo recibió.
+
+Definiciones de conectores (hoja de ruta F08.15): una fila de `project.plugs` puede tener `definition` con `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` y `pins`, las designaciones con el lado de cada una; el conector existe entonces sin un pin colocado. Una fila de los artículos de un dispositivo puede tener `pins`, las designaciones de los pines que la llevan: cuenta una vez por cada uno. El plugin `plugs` tiene los comandos `define_plug` (`plug`, opcionales `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, opcionales `pins`, `side`; sin `pins`, los de las carcasas), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) y `set_plug_contacts` (`plug`, `pins`, opcional `parts`). De un conector definido `get_plug` muestra también `definition` y, en sus pines, `defined`, `not_placed` y `contacts`; `list_plugs` muestra `definition` y `pins_defined`, `list_devices` los `pins` de un artículo. Las adiciones son compatibles hacia atrás; `API_VERSION` no cambia.
 
 ### Normas ordenadas
 

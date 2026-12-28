@@ -146,6 +146,7 @@ Connector	Stikforbinder
 Contact image	Kontaktspejl
 Contact voltage UB (V)	Berøringsspænding UB (V)
 Contactor	Kontaktor
+Contacts	Kontakter
 Contacts bounce when they close	Kontakterne preller, når de slutter
 Content	Indhold
 Control	Styring
@@ -184,6 +185,7 @@ Date	Dato
 Daylight factor	Dagslysfaktor
 Default	Standard
 Default value	Standardværdi
+Definition	Definition
 Degree of protection	Kapslingsklasse
 Delete	Slet
 Density	Densitet
@@ -297,6 +299,7 @@ Function definitions	Funktionsdefinitioner
 Function template	Funktionsskabelon
 Function test	Funktionsafprøvning
 Function text	Funktionstekst
+Functional assignment (==)	Funktionel tilordning (==)
 Functional safety	Funktionel sikkerhed
 Functions	Funktioner
 Fuse	Sikring
@@ -343,6 +346,7 @@ Inspector	Kontrollant
 Install	Installér
 Installation	Opstilling
 Installation site	Opstillingssted
+Installation site (++)	Anlæg (++)
 Installer	Installatør
 Insulating floors and walls (kΩ)	Isolerende gulve og vægge (kΩ)
 Insulation	Isolering
@@ -553,6 +557,7 @@ Nominal size	Nominel størrelse
 None	Ingen
 Not OK	Ikke OK
 Not a check scheme: {}	Ikke et kontrolskema: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Ikke et tværsnit: {} (f.eks. 1.5 mm²)
 Not a language code: {}	Ikke en sprogkode: {}
 Not a macro file: {}	Ikke en makrofil: {}
 Not a settings file: {}	Ikke en indstillingsfil: {}
@@ -564,6 +569,7 @@ Not applicable	Ikke relevant
 Not imported	Ikke importeret
 Not in the schematic	Ikke i diagrammet
 Not passed	Ikke godkendt
+Not placed	Ikke placeret
 Not rated	Ikke vurderet
 Not signed	Ikke underskrevet
 Not tested	Ikke afprøvet
@@ -598,6 +604,7 @@ Order number	Bestillingsnummer
 Orientation	Retning
 Other	Andet
 Other aspect	Andet aspekt
+Other aspect (#)	Andet aspekt (#)
 Outer diameter	Udvendig diameter
 Outline	Omrids
 Output	Udgang
@@ -975,6 +982,7 @@ Tools	Værktøjer
 Top	Øverst
 Total	I alt
 Total weight	Samlet vægt
+Trade	Fagområde
 Transformer	Transformer
 Tutorial	Selvstudium
 Type	Type
@@ -1122,4 +1130,5 @@ yes	ja
 {}, together with the wire to {}	{}, sammen med lederen til {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står ikke på gulvet, vælg en gulvstående artikel
+{}: {} is too large	{}: {} er for stort
 ➕ Add accessory	➕ Tilføj tilbehør

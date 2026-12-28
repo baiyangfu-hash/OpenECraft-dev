@@ -166,6 +166,22 @@ como reserva). La comprobación notifica los pines colocados dos veces y más pi
 que tienen los artículos del conector; la exportación KBL nombra el artículo de carcasa
 de los conectores con todas las cavidades del artículo.
 
+**Definición de un conector.** Un conector se puede definir antes de colocar un pin: escriba su identificador en
+*Nuevo conector* en la ventana de conectores (`define_plug`), o pulse *Definir* en un conector con pines colocados, que la
+definición recoge. La definición dice si es un conector, un acoplador o una base, y si sus pines son macho, hembra o
+ambos, y contiene un texto de función y los pines (`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). Una carcasa
+añadida aporta los pines de sus definiciones de función; su `Gender` da el lado. Los pines sin símbolo aparecen como no
+colocados en la ventana de conectores, en el navegador de regletas y conectores y en *No colocados*: haga clic en uno o
+arrástrelo a la página. Un pin colocado con el identificador del conector toma el primero que encaja; si no hay ninguno,
+es un pin más del conector. Al borrar el último pin colocado el conector se queda; al borrar el dispositivo desaparece.
+La copia de un pin es un conector nuevo con toda la definición; un pin cortado vuelve a ocupar su lugar.
+
+Los contactos son artículos en pines sueltos (`set_plug_contacts`, o la columna *Contactos* de la ventana de conectores).
+La lista de artículos cuenta la carcasa una vez y cada contacto una vez por pin, estén o no colocados los pines. Los
+conectores definidos con pines del mismo lado, los dos macho o los dos hembra, no se pueden acoplar, y la comprobación
+notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes. *Eliminar* en la
+ventana de conectores (`delete_device`) elimina el conector con sus símbolos y artículos.
+
 ## Asignación de pines de conectores y cables planos
 
 **Asignación de pines** (ventana de conectores, exportación *Asignación de pines de
@@ -221,7 +237,7 @@ pines no usados se arrastran a la página. El botón junto a *Regletas de bornes
 ventana de regletas) crea una regleta sin bornes; **Añadir un borne de reserva** en el
 menú de una regleta añade uno al final, listo para arrastrarlo a la página.
 
-**Bornes según un patrón** (**Generar bornes…** en el menú de una regleta del navegador y en la ventana de regletas; `generate_terminals`): las designaciones del primer borne, separadas por comas y con el nivel inferior primero, y el número de bornes. El primer número de cada designación se incrementa: 1, 1+, 1-, 1PE para cinco bornes da 20 designaciones en cinco bornes de cuatro niveles. Un rango al final dice lo mismo en una línea (`1,1+,1-,1PE,2-5PE`, o `1-10` para diez bornes). Con *Cada designación es un borne propio* quedan uno junto a otro. Una designación con PE es un borne de tierra. El diálogo lista lo que se crea, y se rechaza una designación que la regleta ya tiene. Los bornes están enseguida en su regleta, en el carril, en la lista de materiales y como bornes de reserva en el plano de bornes, pero todavía en ninguna página. El navegador lista cada uno como *sin colocar*: arrastrado a una página o colocado con `place_unplaced_function` sigue siendo el mismo borne en su bloque, y **Eliminar borne** en su menú lo quita. Los puentes y niveles se ajustan una vez colocado el borne.
+**Bornes según un patrón** (**Generar bornes…** en el menú de una regleta del navegador y en la ventana de regletas; `generate_terminals`): las designaciones del primer borne, separadas por comas y con el nivel inferior primero, y el número de bornes. El primer número de cada designación se incrementa: 1, 1+, 1-, 1PE para cinco bornes da 20 designaciones en cinco bornes de cuatro niveles. Un rango al final dice lo mismo en una línea (`1,1+,1-,1PE,2-5PE`, o `1-10` para diez bornes). Con *Cada designación es un borne propio* quedan uno junto a otro. Una designación con PE es un borne de tierra. El diálogo lista lo que se crea, y se rechaza una designación que la regleta ya tiene. Los bornes están enseguida en su regleta, en el carril, en la lista de materiales y como bornes de reserva en el plano de bornes, pero todavía en ninguna página. El navegador lista cada uno como *sin colocar*: arrastrado a una página o colocado con `place_unplaced_function` sigue siendo el mismo borne en su bloque, y **Eliminar borne** en su menú lo quita. La numeración, el desplazamiento, la ordenación y la unión de los bornes de una regleta incluyen los que aún no están colocados, y la ventana de regletas los lista donde están en el carril; página por página van al final. Los puentes y niveles se ajustan una vez colocado el borne.
 
 ## Navegador de PLC
 
@@ -287,11 +303,12 @@ separador, el encabezado y una fila por etiqueta impresa, para la exportación C
 texto y Excel; tablas de importación integradas para Phoenix Contact CLIP PROJECT,
 Weidmüller M-Print PRO, Brady, Murrplastik y Partex (puntos de partida – cópielos y
 ajústelos a la versión del programa), los esquemas propios se guardan en el proyecto; el de una norma del proyecto tiene prioridad y se copia para cambiarlo (comandos `marking_schemes`, `set_marking_scheme`, `move_marking_column`,
-exportadores `marking` / `marking_xlsx` con `scheme`).
+exportadores `marking` / `marking_xlsx` con `scheme`). Un esquema también puede mostrar el artículo de lo rotulado – el artículo principal del
+dispositivo, el artículo del borne, del hilo o del cable: `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Archivos de rotulación**: un esquema también puede escribir un archivo con textos propios
 (*Archivo de rotulación* en el panel de rotulación, exportación `labeling`,
 `set_marking_scheme` con `file`): una cabecera, una etiqueta y un pie con marcadores para las
-columnas (`{Text}`, `{Enclosure}` …), el proyecto (`{project}`, `{date}`), el número de
+columnas (`{Text}`, `{Enclosure}`, `{PartNumber}` …), el proyecto (`{project}`, `{date}`), el número de
 etiquetas (`{labels}`) y la página del archivo (`{file.page}`, `{file.pages}`). Las etiquetas
 son los rótulos o las filas de cualquier informe, filtradas y ordenadas por un esquema de
 informe (`{Device tag}`, `{Function text}` …); van una debajo de otra o una junto a otra, en

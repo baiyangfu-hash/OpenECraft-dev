@@ -591,6 +591,9 @@ er sich nach dem Namen des Parameters (`path`, `output`, `folder`, `target`, `ba
 `template`, …); geben Sie also `"file": true` für eine Datei unter einem anderen Namen an
 und `"file": false` für einen Text, der nur so heißt. Ein Host davor ignoriert `file`.
 
+Eine Zahl außerhalb des Bereichs einer 32-Bit-Gleitkommazahl (etwa ±3.4e38) wird in jeder Tiefe
+eines Parameters abgelehnt: Die meisten Felder eines Projekts könnten sie nicht aufnehmen.
+
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),
 dem `drive` (`none`, `hand`, `sensor`, `overload`, `protection` oder `coil`: seine
@@ -1048,9 +1051,17 @@ fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`
 Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
 `set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
-`dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt. `connect_spare_cores` (`cable`, `dry_run`) gibt jeder
+`dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt.
+`collect_cable_connections` (`cable`, `connections`, `dry_run`) legt die Verbindungen ohne Kabel, die zwischen denselben
+Geräten verlaufen wie die gezeichneten des Kabels, nach denselben Regeln auf seine freien Adern: `collected` mit der Ader
+jeder Verbindung, `not_fitting` wie oben.
+`connect_spare_cores` (`cable`, `dry_run`) gibt jeder
 freien Ader eines Kabels zwischen zwei Klemmenleisten auf beiden eine neue Reserveklemme, noch auf keiner Seite; der Befehl listet
-sie in `connected` und die freien Schirmadern in `shields_left`, und `list_cable_cores` nennt die Klemmen in `spare_terminals`. `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
+sie in `connected` und die freien Schirmadern in `shields_left`, und `list_cable_cores` nennt die Klemmen in `spare_terminals`.
+`from` und `to` nennen die beiden Leisten für ein Kabel
+ohne gezeichnete Verbindung oder eines auf mehreren Paaren von Leisten. Mit `free_terminals` legt der Befehl die Adern auf Klemmen der Leisten, die auf keiner Seite sind und an denen nichts
+angeschlossen ist, statt neue anzulegen; `without_terminal` nennt die übrigen Adern.
+`generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
 Eine Leitung bündelt ein Medium (`media` von `add_cable` und `set_cable`: `cable`, `conduit`, `pipe`, `hose`
 oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, über den `key` von `list_hoses`,
@@ -1135,7 +1146,7 @@ Verwenden Sie `add_enclosure` / `set_enclosure` mit `assembly:true`, `place_moun
 
 `add_constraint` legt fest, wie Punkte zweier Elemente eines Gehäuses zueinander liegen: `coincide`, `align`, `distance`, `offset`, `angle` oder `fix` für ein Element, das bleibt, wo es ist. Ein `point` ist `origin` (die linke obere Ecke auf der Montagefläche), `start`, `center` oder `end` einer Schiene oder einer Schienenrastung oder einer der neun Punkte oder eine Bohrung der Rückseite des Elements; eine `axis` ist eine Richtung im Gehäuse. Ohne `value` gilt der jetzige Wert. `list_constraints` gibt den gemessenen Wert und den Zustand `state` (`satisfied`, `broken`). Kein Element folgt einer Bedingung: Die Prüfung `layout_constraints` warnt vor einer nicht erfüllten, außer `driving` ist false, und vor einer, deren Element gelöscht wurde. `edit_constraint` und `delete_constraint` ändern und entfernen sie.
 
-`list_surfaces` führt die Flächen der Gehäuse auf und mit `items` auch die Vorderseite und die Seiten der Elemente darin. Jede hat einen Schlüssel `key` aus der ID dessen, wozu sie gehört, und ihrem Namen dort (`12/plate`, `31/a` für eine Seite einer Montageebene, `47/front` für ein Element), ihre linke obere Ecke `origin`, die Richtungen `right` und `down`, die `normal` von ihr weg (Gehäusekoordinaten, y nach unten) und ihre Größe `size`. Der Schlüssel bleibt, wenn etwas umbenannt, verschoben oder umgeordnet wird; die Wände eines Raums werden entlang seines Umrisses gezählt, daher ändert eine Ecke vor einer Wand deren Schlüssel. Mit `key` gibt der Befehl nur diese Fläche und einen Fehler, wenn es sie nicht mehr gibt. `exchange_mounting_surfaces` tauscht, was auf zwei Flächen eines Gehäuses montiert ist, oder bringt es mit `one_way` nur hinüber, und gibt die Elemente `moved` und die `misfits` mit ihren Gründen. `exchange_enclosure_part` gibt einem Gehäuse einen anderen Artikel `part` mit dessen Größe, Tür und Montageplatte, lässt alles darin an seinem Platz und gibt die `misfits`, die es vorher nicht gab.
+`list_surfaces` führt die Flächen der Gehäuse auf und mit `items` auch die Vorderseite und die Seiten der Elemente darin. Jede hat einen Schlüssel `key` aus der ID dessen, wozu sie gehört, und ihrem Namen dort (`12/plate`, `31/a` für eine Seite einer Montageebene, `47/front` für ein Element), ihre linke obere Ecke `origin`, die Richtungen `right` und `down`, die `normal` von ihr weg (Gehäusekoordinaten, y nach unten) und ihre Größe `size`. Der Schlüssel bleibt, wenn etwas umbenannt, verschoben oder umgeordnet wird; die Wände eines Raums werden entlang seines Umrisses gezählt, daher ändert eine Ecke vor einer Wand deren Schlüssel. Mit `key` gibt der Befehl nur diese Fläche und einen Fehler, wenn es sie nicht mehr gibt. `exchange_mounting_surfaces` tauscht, was auf zwei Flächen eines Gehäuses montiert ist, oder bringt es mit `one_way` nur hinüber, und gibt die Elemente `moved` und die `misfits` mit ihren Gründen. `exchange_enclosure_part` gibt einem Gehäuse einen anderen Artikel `part` mit dessen Größe, Tür und Montageplatte, lässt alles darin an seinem Platz und gibt die `misfits`, die es vorher nicht gab. `add_item_surface` macht eine solche Seite eines Elements `item` zu einer Fläche, die Elemente aufnimmt (`item12_left`), und `remove_item_surface` entfernt sie mit allem darauf.
 
 Ein Element eines Betriebsmittels im Schaltschrankaufbau steht in `list_placements` zweimal (Roadmap 2.26), als `panel_2d` und als `layout_3d`, beide mit derselben `id`: Es ist ein Element, und eine Änderung daran zeigt sich in beiden. Die Zeile `layout_3d` hat zusätzlich seine Lage `pose` im Gehäuse, seine Größe `size` entlang der eigenen Achsen, `support` mit der `id` der Schiene, der Platte oder des Betriebsmittels, worauf es montiert ist, und der Lage dazu, und `room` mit dem Namen `name` des Raums, in dem das Gehäuse steht, und der Lage darin; `support` und `room` sind sonst `null`. Eine Lage ist ein Ort `at` in mm und eine Drehung `rotation` als Quaternion `[x, y, z, w]`, in den Koordinaten der 3D-Ansicht: x nach rechts, y vom Boden des Gehäuses nach oben, z nach vorne. Die eigenen Achsen beginnen an der linken unteren hinteren Ecke; bei einer Schiene läuft x an ihr entlang. Ein Client, der Elemente zählt, zählt jede `id` einmal.
 
@@ -1365,6 +1376,15 @@ listet es auf, was das Makro hat.
 Eine weitere Darstellungsart eines Makros mit Parametern nimmt deren Werte in ihre
 Platzhalter und in die Eingänge ihrer Symbole; seine Bindungen erreichen nur seine eigenen
 Zeichnungen.
+
+`set_macro_values` (`macro_box`: die Kennung aus `insert_macro` oder `list_macro_boxes`,
+`values`: `{"outlets": 3, "usb": null}`) ändert die Werte eines platzierten Makros mit
+Parametern an Ort und Stelle, in einem Schritt; null nimmt einen Wert zurück, nicht genannte
+bleiben. Die Antwort enthält die Kennungen `added` und `removed`, `removed_devices`,
+`overwritten` (von Hand gesetzte Werte, die das Makro überschrieb, mit `id` oder `device`,
+`property` und dem früheren `value`) und `left` (von Hand geänderte Drähte und Grafiken, die
+bleiben, wie sie sind; Klemmen, Steckerstifte und SPS-Punkte, die ihre Nummer oder Adresse
+behalten, wo das Makro nun eine andere hat). `set_symbol_inputs` lehnt eine Eingabe ab, die ein Makro vorgibt.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
@@ -1714,6 +1734,8 @@ Operationen für Platzierungen (Roadmap 2.19): Das eingebaute Plugin `drawing` h
 Platzierungen im Schaltschrankaufbau (Roadmap 2.19): ein Element eines ganzen Betriebsmittels ist die Platzierung `panel_2d` der Hauptfunktion seines Betriebsmittels. `list_placements` gibt auch dafür `function` und `main` an; `function` ist `null` bei einer einzeln platzierten Klemme oder einem einzeln platzierten Artikel und bei einem Betriebsmittel ohne Hauptfunktion. Gespeichert wird dafür nichts: nach `set_main_function` gehört das Element zur neuen Hauptfunktion, und `rename_device` benennt das Element mit dem Betriebsmittel um. `place_function` mit `enclosure` (optional `face`) statt `page` und `symbol` platziert dort das Betriebsmittel der Hauptfunktion `id` (`id` darf auch das Element eines ganzen Betriebsmittels im Schaltschrankaufbau sein: es steht für seine Funktion), mit Artikel und Größe aus seinen Artikeln, und antwortet mit dem Element, seinem `enclosure`, `type` und `function`. Es lehnt eine Funktion ab, die nicht die Hauptfunktion ist, ein Betriebsmittel, das schon im Schaltschrankaufbau steht (auch mit seiner Gerätegruppe oder seinem Ventil), einen Raum sowie `page`, `symbol`, `rotation`, `mirror` oder `exact` neben `enclosure`. `remove_placement` nimmt das Element `id` eines Betriebsmittels aus dem Schaltschrankaufbau; was darauf montiert ist, bleibt. Sein `function` ist die Funktion, die das Element gezeigt hat und die im Stromlaufplan bleibt, oder `null`, wo `list_placements` `null` angibt. `move_placement`, `set_main_function` und `replace_symbol` lehnen ein Element des Schaltschrankaufbaus ab: `set_panel_item` verschiebt es. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 Gegenstecker (Roadmap 2.21): eine Zeile von `project.plugs` kann `mate` haben, die verborgene ID des Betriebsmittels ihres Gegensteckers (sein Kennzeichen ist der Schlüssel dieser ID in `device_ids`); die Pins eines Steckers und seines Gegensteckers mit derselben Bezeichnung sind gesteckt, wenn beide Zeilen einander nennen. Das eingebaute Plugin `plugs` hat die Befehle `couple_plugs` (`plug`, `counterpart`; ein zuvor gekoppelter Stecker wird von seinem bisherigen Gegenstecker gelöst, ein Kennzeichen, das kein Stecker ist, wird abgelehnt) und `uncouple_plugs` (`plug`), jeder ein Rückgängig-Schritt für beide Stecker, und `get_plug` zeigt `counterpart` (`id` und `plug`, `null` ohne Gegenstecker). Die Steckerzeilen haben sich geändert, daher ist `API_VERSION` 2; ein für 1 geschriebenes Plugin läuft weiter, und ein Projekt, mit dem es antwortet, behält `mate`, wie es es bekam.
+
+Steckerdefinitionen (Roadmap F08.15): eine Zeile von `project.plugs` kann `definition` haben mit `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` und `pins`, den Bezeichnungen mit der Seite jedes Pins; der Stecker besteht dann ohne platzierten Pin. Eine Zeile der Artikel eines Betriebsmittels kann `pins` haben, die Bezeichnungen der Steckerpins, an denen sie sitzt: Sie zählt für jeden einmal. Das Plugin `plugs` hat die Befehle `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; ohne `pins` die der Gehäuse), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) und `set_plug_contacts` (`plug`, `pins`, optional `parts`). Für einen definierten Stecker zeigt `get_plug` auch `definition` und an seinen Pins `defined`, `not_placed` und `contacts`; `list_plugs` zeigt `definition` und `pins_defined`, `list_devices` die `pins` eines Artikels. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt gleich.
 
 ### Geordnete Normen
 

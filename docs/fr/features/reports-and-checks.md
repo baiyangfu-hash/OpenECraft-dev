@@ -483,6 +483,9 @@ ouverts ; le pointeur dessus en montre le nombre. Les remarques et les messages 
 précédent* parcourent les messages affichés l'un après l'autre et montrent l'objet de chacun. Si un message
 porte sur plusieurs objets, par exemple deux pages du même nom, *Aller aux autres objets* dans son menu
 contextuel y mène. Les niveaux, la page et le corps de métier choisis sont conservés après un redémarrage.
+*Colonnes* choisit ce que le tableau montre et dans quel ordre : aussi le code du message, sa catégorie et son corps de
+métier, la position de l'objet sur sa page, les deux bornes qu'un fil relie et qui a généré le message (OpenECraft ou un
+plugin). Un clic sur un en-tête trie selon lui, un autre clic inverse l'ordre. Les colonnes et l'ordre sont conservés aussi.
 
 **Dans l'éditeur web**, la vérification s'exécute dans un worker à côté de la page, qui reste ainsi
 utilisable pendant ce temps ; *Annuler* à côté de *Vérification du projet* dans la barre d'état
@@ -527,6 +530,9 @@ les autres caractères autorisés (`project.tag_identifier_characters`, `project
 `project.tag_prefix_digits`, `project.tag_special_characters`).
 Un repère saisi qui ne les respecte pas est signalé partie par partie sous son champ et repris quand même ; la
 vérification liste ceux qui existent. Sans paramètre, rien n'est vérifié.
+*Parties du repère…* à côté du champ ouvre une boîte de dialogue avec un champ par partie : les identifiants de
+structure et, pour l'appareil et les appareils supérieurs, les chiffres, les lettres, le compteur et le sous-compteur. Ce qui ne
+respecte pas les règles est indiqué sur la ligne de sa partie. Les scripts changent des parties avec `change_tag_parts`.
 
 **Boîtes, symboles superposés et formulaires.** *Points d'interruption* (`interruption_points`) avertit d'un
 point sans nom et nomme ceux d'un même nom qui sont tous sur une page. *Boîtes d'appareil* (`device_boxes`)

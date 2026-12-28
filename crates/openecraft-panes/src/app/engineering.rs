@@ -789,7 +789,7 @@ impl StripKept {
         if sections.is_empty() || strip.is_empty() {
             return StripKept::default();
         }
-        let list = strips::terminals(prj, strip);
+        let list = strips::all_terminals(prj, strip);
         let mut moves = vec![None; list.len()];
         for l in sections {
             for (to, why) in moves.iter_mut().zip(l.moves_terminals(prj, strip, &list)) {
@@ -801,7 +801,7 @@ impl StripKept {
             data: text(kept(sections, |l| l.device(strip))),
             spares: text(kept(sections, |l| l.spares(prj, strip))),
             sort: text(kept(sections, |l| l.sorts_strip(prj, strip, &list))),
-            renumber: text(kept(sections, |l| l.renumbers(prj, &strips::all_terminals(prj, strip)))),
+            renumber: text(kept(sections, |l| l.renumbers(prj, &list))),
             unplaced: text(kept(sections, ReadOnly::unplaced)),
             list,
             moves,
@@ -826,7 +826,7 @@ impl StripKept {
 fn entered_accessories(ui: &mut egui::Ui, session: &Session, strip: &str, can: (bool, &str), steps: &mut Vec<Step>) {
     let prj = &session.prj;
     let entered = prj.strips.get(strip).map(|d| d.accessories.as_slice()).unwrap_or_default();
-    let terminals = strips::terminals(prj, strip);
+    let terminals = strips::all_terminals(prj, strip);
     for (index, a) in entered.iter().enumerate() {
         let response = ui.add_enabled_ui(can.0, |ui| {
             ui.horizontal_wrapped(|ui| {
@@ -1136,7 +1136,8 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
-                let placed = rows.iter().filter(|r| r.terminal.is_some()).count();
+                // Those on no page yet stand among the others; the spare ones come last.
+                let movable = rows.len() - session.prj.strips.get(&strip).map_or(0, |d| d.spares as usize);
                 for (i, r) in rows.iter().enumerate() {
                     let Some(t) = &r.terminal else {
                         ui.label("");
@@ -1158,7 +1159,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                         if ui.add_enabled_ui(commands && i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.on_disabled_hover_text(&off).clicked() {
                             moved = Some(true);
                         }
-                        if ui.add_enabled_ui(commands && i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.on_disabled_hover_text(&off).clicked() {
+                        if ui.add_enabled_ui(commands && i + 1 < movable, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.on_disabled_hover_text(&off).clicked() {
                             moved = Some(false);
                         }
                     });

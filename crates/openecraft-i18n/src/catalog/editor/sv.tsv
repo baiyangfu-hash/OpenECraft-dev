@@ -765,6 +765,7 @@ Default label	Standardetikett
 Default medium	Standardmedium
 Default of the definition	Definitionens standard
 Default rules	Standardregler
+Default settings	Standardinställningar
 Default values	Standardvärden
 Define	Definiera
 Define all used	Definiera alla använda
@@ -1490,7 +1491,6 @@ K, Q, MM …	K, Q, MM …
 Keep	Behåll
 Keep connections	Behåll anslutningar
 Keep on this page	Behåll på den här sidan
-Keep sub-pages (3.a, 3.1) with the page before	Behåll undersidor (3.a, 3.1) med föregående sida
 Keep the degree of protection	Behåll kapslingsklassen
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Behåll nyckeln i systemets autentiseringsarkiv; annars gäller den tills redigeraren stängs
 Keep the luminaires on the ceiling	Behåll armaturerna i taket
@@ -1585,6 +1585,7 @@ Lighting view	Belysningsvy
 Lightning protection	Åskskydd
 Lightning protection of building {}	Åskskydd för byggnad {}
 Like two fingers	Som två fingrar
+Limit diameter	Gränsdiameter
 Limits in effect	Gällande gränsvärden
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fas mot PE vid matningspunkten; 0 = från den högsta kortslutningsströmmen
 Line up on the rail	Rada upp på skenan
@@ -1770,6 +1771,7 @@ My page	Min sida
 NC data	NC-data
 NC data (DWG)	NC-data (DWG)
 NC data (DXF)	NC-data (DXF)
+NC data as DXF and DWG	NC-data som DXF och DWG
 NC data of this face (DWG)	NC-data för den här ytan (DWG)
 NC data of this face (DXF)	NC-data för den här ytan (DXF)
 Nailboard (SVG)…	Spikbräde (SVG)…
@@ -1914,7 +1916,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Ingen stiftlayout i artikelns tekniska data: stiften visas på en rad (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Ingen placering att ersätta är markerad
 No plugin adds a pane.	Inget plugin lägger till en panel.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Inga kontaktdon: placera först kontaktdonsstift (symbolgruppen Kontaktdon) i ett schema.
 No problems found	Inga problem hittades
 No program: the outputs are what is set by hand.	Inget program: utgångarna är det som sätts manuellt.
 No projects. Add a folder with project files.	Inga projekt. Lägg till en mapp med projektfiler.
@@ -1937,6 +1938,7 @@ No terminal strips: place terminals in a schematic first.	Inga plintrader: place
 No user symbols yet. Create one or copy a built-in symbol.	Inga användarsymboler ännu. Skapa en eller kopiera en inbyggd symbol.
 No voltage: no source reaches this wire	Ingen spänning: ingen källa når den här ledningen
 Node	Nod
+Nominal diameter only	Endast nominell diameter
 None – draw it with the redline / greenline tools of the toolbar.	Inga – rita dem med redline- / greenline-verktygen i verktygsfältet.
 None – editing a page or the project data locks it.	Inga – när du redigerar en sida eller projektdata låses den.
 None: it stays dark	Ingen: den förblir mörk
@@ -1962,7 +1964,6 @@ Not known until the project is checked again	Okänt tills projektet kontrolleras
 Not led through its control points: see the messages	Inte dragen genom sina stödpunkter: se meddelandena
 Not on a wire	Inte på en ledning
 Not paired, the matching key is not unique ({})	Inte ihopparade, nyckeln är inte entydig ({})
-Not placed	Inte placerad
 Not saved yet	Inte sparat ännu
 Not saved, locked or changed by another user	Inte sparat, låst eller ändrat av en annan användare
 Not set	Inte angivet
@@ -3086,6 +3087,8 @@ Takes the point out of the route	Tar bort punkten från vägen
 Takes the rights of the role away, whatever other grants give	Tar bort rollens behörigheter, oavsett vad andra tilldelningar ger
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Tar vägen med lägst vikt: dess längd i rastersteg, 1,2 per böj och 1,5 per korsad ledning. Av: ledningarna sträcks och behåller sina hörn.
 Takes the year of weather out of the project	Tar bort väderåret från projektet
+Tap drill only	Endast gänghål
+Tapped holes	Gängade hål
 Target folder	Målmapp
 Target languages	Målspråk
 Target: {}	Mål: {}

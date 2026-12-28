@@ -585,6 +585,9 @@ parameter (`path`, `output`, `folder`, `target`, `base`, `template`, …), so de
 `"file": true` for a file under another name and `"file": false` for a text that is
 only called like one. A host before it ignores `file`.
 
+A number beyond the range of a 32-bit float (about ±3.4e38) is refused, at any depth of a
+parameter: most fields of a project could not hold it.
+
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
 `hand`, `sensor`, `overload`, `protection` or `coil`: its loads are the coil that moves
@@ -1004,9 +1007,17 @@ parts of the generated cables from it (`cables`, `manual`: those made by hand to
 `by`, one of `terminal`, `structure`, `letters` and `tag`, `letters` and `end`; `default`); `set_cable` with
 `exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
-`dry_run`) and names in `not_fitting` those no core fits. `connect_spare_cores` (`cable`, `dry_run`) gives every free
+`dry_run`) and names in `not_fitting` those no core fits.
+`collect_cable_connections` (`cable`, `connections`, `dry_run`) puts the connections on no cable that run between the
+same devices as the drawn ones of the cable on its free cores by the same rules: `collected` with the core of each,
+`not_fitting` as above.
+`connect_spare_cores` (`cable`, `dry_run`) gives every free
 core of a cable between two terminal strips a new spare terminal on both, on no page yet; it lists them in `connected`
-and the free shield cores in `shields_left`, and `list_cable_cores` names the terminals in `spare_terminals`. `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
+and the free shield cores in `shields_left`, and `list_cable_cores` names the terminals in `spare_terminals`.
+`from` and `to` name the two strips for a cable
+without a drawn connection, or one on several pairs of strips. With `free_terminals` it puts the cores on terminals of the strips that are on no page and that nothing connects
+instead of making new ones; `without_terminal` names the cores left.
+`generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
 A line bundles one medium (`media` of `add_cable` and `set_cable`: `cable`, `conduit`, `pipe`, `hose` or
 `busbar`). The cores of a pipe or hose line carry hoses, by the `key` of `list_hoses`, and refuse an electrical
@@ -1085,7 +1096,7 @@ Use `add_enclosure` / `set_enclosure` with `assembly:true`, `place_mounting_plat
 
 `add_constraint` states how points of two items of an enclosure lie to each other: `coincide`, `align`, `distance`, `offset`, `angle`, or `fix` for one item that stays where it is. A `point` is `origin` (the left top corner on the mounting surface), `start`, `center` or `end` of a rail or a rail clip, or one of the nine points or a drill hole of the item's back; an `axis` is a direction in the enclosure. Without a `value` the present one is taken. `list_constraints` gives what is measured now and the `state` (`satisfied`, `broken`). No item follows a constraint: the check `layout_constraints` warns of a broken one unless `driving` is false, and of one whose item was deleted. `edit_constraint` and `delete_constraint` change and remove it.
 
-`list_surfaces` lists the surfaces of the enclosures and, with `items`, the front and the sides of the items in them. Each has a `key` made of the ID of what it belongs to and its name there (`12/plate`, `31/a` for a side of a mounting plane, `47/front` for an item), its left top corner `origin`, the directions `right` and `down`, the `normal` away from it (enclosure coordinates, y down) and its `size`. The key stays when something is renamed, moved or put in another order; the walls of a room are counted along its outline, so a corner added before a wall changes its key. With `key` the command gives that surface alone, and an error where it is no longer there. `exchange_mounting_surfaces` swaps what is mounted on two faces of an enclosure, or with `one_way` only moves it, and gives the items `moved` and the `misfits` with their reasons. `exchange_enclosure_part` gives an enclosure another `part` with its size, door and mounting plate, leaves everything in it at its place and gives the `misfits` that were not there before.
+`list_surfaces` lists the surfaces of the enclosures and, with `items`, the front and the sides of the items in them. Each has a `key` made of the ID of what it belongs to and its name there (`12/plate`, `31/a` for a side of a mounting plane, `47/front` for an item), its left top corner `origin`, the directions `right` and `down`, the `normal` away from it (enclosure coordinates, y down) and its `size`. The key stays when something is renamed, moved or put in another order; the walls of a room are counted along its outline, so a corner added before a wall changes its key. With `key` the command gives that surface alone, and an error where it is no longer there. `exchange_mounting_surfaces` swaps what is mounted on two faces of an enclosure, or with `one_way` only moves it, and gives the items `moved` and the `misfits` with their reasons. `exchange_enclosure_part` gives an enclosure another `part` with its size, door and mounting plate, leaves everything in it at its place and gives the `misfits` that were not there before. `add_item_surface` makes such a side of an `item` a face that takes items (`item12_left`), and `remove_item_surface` takes it away with what is on it.
 
 A panel item of a device comes twice in `list_placements` (roadmap 2.26), as `panel_2d` and as `layout_3d`, both with the same `id`: it is one item, and an edit of it shows in both. The row `layout_3d` also has its `pose` in the enclosure, its `size` along its own axes, `support` with the `id` of the rail, plate or device it is mounted on and its pose against that, and `room` with the `name` of the room the enclosure stands in and its pose there; `support` and `room` are `null` without one. A pose is a place `at` in mm and a `rotation` as a quaternion `[x, y, z, w]`, in the coordinates of the 3D view: x to the right, y up from the bottom of the enclosure, z to the front. The item's own axes start at its left bottom rear corner; a rail has x along it. A client that counts items counts each `id` once.
 
@@ -1287,6 +1298,14 @@ before any edit, as do names it does not know. `define_macro` gives a macro its
 them and returns the macro; without any of them it lists what the macro has.
 A further representation type of a macro with parameters takes their values in its
 placeholders and in the inputs of its symbols; its bindings reach only its own drawings.
+
+`set_macro_values` (`macro_box`: the id from `insert_macro` or `list_macro_boxes`, `values`:
+`{"outlets": 3, "usb": null}`) changes the values of a placed macro with parameters in place, in
+one step; null takes a value back, those not named stay. It returns the ids `added` and
+`removed`, `removed_devices`, `overwritten` (values set by hand that the macro wrote over, with
+`id` or `device`, `property` and the former `value`) and `left` (wires and graphics changed by
+hand that stay as they are; terminals, plug pins and PLC points that keep their number or
+address where the macro has another one now). `set_symbol_inputs` refuses an input that a macro gives.
 
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
@@ -1605,6 +1624,8 @@ Placement operations (roadmap 2.19): the built-in plugin `drawing` has five comm
 Placements in the panel layout (roadmap 2.19): a panel item of a whole device is the placement `panel_2d` of the main function of its device. `list_placements` gives `function` and `main` for it too; `function` is `null` for one terminal or one article placed by itself and for a device without a main function. Nothing is stored for this: after `set_main_function` the item belongs to the new main function, and `rename_device` renames the item with the device. `place_function` with `enclosure` (optional `face`) instead of `page` and `symbol` places the device of the main function `id` there (`id` may also be a panel item of a whole device: it stands for its function), with the article and the size from its parts, and answers with the item, its `enclosure`, `type` and `function`. It refuses a function that is not the main one, a device already in the panel layout (also with its device group or its valve), a room, and `page`, `symbol`, `rotation`, `mirror` or `exact` beside `enclosure`. `remove_placement` takes the item `id` of a device out of the panel layout; what is mounted on it stays. Its `function` is the function the item showed, which stays in the schematic, or `null` where `list_placements` gives `null`. `move_placement`, `set_main_function` and `replace_symbol` refuse a panel item: `set_panel_item` moves it. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 Plug counterparts (roadmap 2.21): a row of `project.plugs` may have `mate`, the hidden id of the device of its counterpart plug (its tag is the key of that id in `device_ids`); the pins of a plug and its counterpart of the same designation mate when both rows name each other. The built-in plugin `plugs` has the commands `couple_plugs` (`plug`, `counterpart`; a plug coupled before is uncoupled from its former counterpart, a tag that is no plug is refused) and `uncouple_plugs` (`plug`), each one undo step for both plugs, and `get_plug` shows `counterpart` (`id` and `plug`, `null` without one). The plug rows changed, so `API_VERSION` is 2; a plugin written for 1 still runs, and a project it answers with keeps `mate` as it got it.
+
+Plug definitions (roadmap F08.15): a row of `project.plugs` may have `definition` with `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` and `pins`, a map of the designations with the side of each; the plug then exists without a placed pin. A row of the parts of a device may have `pins`, the designations of the plug pins it is on: it is counted once for each. The plugin `plugs` has the commands `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; without `pins` those of the housings), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) and `set_plug_contacts` (`plug`, `pins`, optional `parts`). For a defined plug `get_plug` also shows `definition` and for its pins `defined`, `not_placed` and `contacts`; `list_plugs` shows `definition` and `pins_defined`, `list_devices` the `pins` of a part. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 ### Ordered standards
 

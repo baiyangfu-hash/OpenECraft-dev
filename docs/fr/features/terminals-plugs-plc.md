@@ -170,6 +170,24 @@ signale les broches placées deux fois et plus de broches que les articles du co
 n'en ont ; l'export KBL nomme l'article de boîtier des connecteurs avec toutes les
 alvéoles de l'article.
 
+**Définition d'un connecteur.** Un connecteur peut être défini avant qu'une broche soit placée : saisissez son repère sous
+*Nouveau connecteur* dans la fenêtre des connecteurs (`define_plug`), ou appuyez sur *Définir* pour un connecteur qui a des
+broches placées, que la définition reprend. La définition dit s'il s'agit d'un connecteur, d'un prolongateur ou d'une
+embase et si ses broches sont mâles, femelles ou les deux, et contient un texte de fonction et les broches
+(`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). Un boîtier ajouté apporte les broches de ses définitions de
+fonction ; son `Gender` donne leur côté. Les broches sans symbole sont listées comme non placées dans la fenêtre des
+connecteurs, dans le navigateur de borniers et de connecteurs et sous *Non placés* : cliquez sur l'une d'elles ou
+faites-la glisser dans la page. Une broche placée avec le repère du connecteur prend la première qui convient, sinon elle
+est une broche de plus du connecteur. Supprimer la dernière broche placée laisse le connecteur ; supprimer l'appareil
+le retire. La copie d'une broche est un nouveau connecteur avec toute la définition ; une broche coupée reprend sa place.
+
+Les contacts sont des articles sur des broches (`set_plug_contacts`, ou la colonne *Contacts* de la fenêtre des
+connecteurs). La nomenclature compte le boîtier une fois et chaque contact une fois par broche, que les broches soient
+placées ou non. Des connecteurs définis avec des broches du même côté, tous deux mâles ou tous deux femelles, ne peuvent
+pas être couplés, et la vérification signale plus de broches définies que le boîtier n'en a. Les connecteurs sans
+définition fonctionnent comme avant. *Supprimer* dans la fenêtre des connecteurs (`delete_device`) supprime le connecteur
+avec ses symboles et ses articles.
+
 ## Brochages des connecteurs et câbles plats
 
 **Brochage** (fenêtre des connecteurs, export *Brochages des connecteurs (SVG)*
@@ -227,7 +245,7 @@ borniers de la fenêtre des borniers) crée un bornier sans bornes ; **Ajouter u
 de réserve** dans le menu d'un bornier en ajoute une à sa fin, prête à être glissée
 dans la page.
 
-**Bornes selon un modèle** (**Générer des bornes…** dans le menu d'un bornier du navigateur et dans la fenêtre des borniers ; `generate_terminals`) : les désignations de la première borne, séparées par des virgules et avec l'étage du bas en premier, et le nombre de bornes. Le premier nombre de chaque désignation est incrémenté : 1, 1+, 1-, 1PE pour cinq bornes donne 20 désignations sur cinq bornes à quatre étages. Une plage à la fin dit la même chose en une ligne (`1,1+,1-,1PE,2-5PE`, ou `1-10` pour dix bornes). Avec *Chaque désignation est une borne à part* elles se trouvent côte à côte. Une désignation avec PE est une borne de terre. Le dialogue liste ce qui est créé, et une désignation que le bornier a déjà est refusée. Les bornes sont aussitôt sur leur bornier, sur le rail, dans la nomenclature et comme bornes de réserve dans le plan de bornes, mais encore sur aucune page. Le navigateur liste chacune comme *non placée* : glissée dans une page ou placée avec `place_unplaced_function`, elle reste la même borne sur son bloc, et **Supprimer la borne** dans son menu l'enlève. Les ponts et les étages se règlent une fois la borne placée.
+**Bornes selon un modèle** (**Générer des bornes…** dans le menu d'un bornier du navigateur et dans la fenêtre des borniers ; `generate_terminals`) : les désignations de la première borne, séparées par des virgules et avec l'étage du bas en premier, et le nombre de bornes. Le premier nombre de chaque désignation est incrémenté : 1, 1+, 1-, 1PE pour cinq bornes donne 20 désignations sur cinq bornes à quatre étages. Une plage à la fin dit la même chose en une ligne (`1,1+,1-,1PE,2-5PE`, ou `1-10` pour dix bornes). Avec *Chaque désignation est une borne à part* elles se trouvent côte à côte. Une désignation avec PE est une borne de terre. Le dialogue liste ce qui est créé, et une désignation que le bornier a déjà est refusée. Les bornes sont aussitôt sur leur bornier, sur le rail, dans la nomenclature et comme bornes de réserve dans le plan de bornes, mais encore sur aucune page. Le navigateur liste chacune comme *non placée* : glissée dans une page ou placée avec `place_unplaced_function`, elle reste la même borne sur son bloc, et **Supprimer la borne** dans son menu l'enlève. La numérotation, le déplacement, le tri et le regroupement des bornes d'un bornier comprennent celles qui ne sont pas encore placées, et la fenêtre des borniers les liste là où elles se trouvent sur le rail ; page par page, elles viennent en dernier. Les ponts et les étages se règlent une fois la borne placée.
 
 ## Navigateur API
 
@@ -297,11 +315,12 @@ PRO, Brady, Murrplastik et Partex (points de départ – à copier et à adapter
 du programme), les schémas personnels sont enregistrés dans le projet ; celui d'une norme du projet passe avant et se copie pour être modifié (commandes
 `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, exporteurs `marking` / `marking_xlsx` avec
-`scheme`).
+`scheme`). Un schéma peut aussi montrer l'article de ce qui est repéré – l'article principal de l'appareil, l'article
+de la borne, du fil ou du câble : `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Fichiers d'étiquetage** : un schéma peut aussi écrire un fichier d'après ses propres textes
 (*Fichier d'étiquetage* dans le volet de repérage, export `labeling`, `set_marking_scheme`
 avec `file`) : un en-tête, une étiquette et un pied avec des paramètres pour les colonnes
-(`{Text}`, `{Enclosure}` …), le projet (`{project}`, `{date}`), le nombre d'étiquettes
+(`{Text}`, `{Enclosure}`, `{PartNumber}` …), le projet (`{project}`, `{date}`), le nombre d'étiquettes
 (`{labels}`) et la page du fichier (`{file.page}`, `{file.pages}`). Les étiquettes sont les
 repères ou les lignes d'un rapport quelconque, filtrées et triées par un schéma de rapport
 (`{Device tag}`, `{Function text}` …) ; elles se suivent l'une sous l'autre ou côte à côte,

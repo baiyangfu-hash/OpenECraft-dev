@@ -480,6 +480,10 @@ puntero encima muestra cuántos son. Las notas y los mensajes aceptados no dan m
 recorren los mensajes mostrados uno tras otro y muestran el objeto de cada uno. Si un mensaje trata de varios
 objetos, como dos páginas con el mismo nombre, *Ir a los otros objetos* en su menú contextual lleva a ellos.
 Los niveles, la página y el oficio elegidos se conservan tras reiniciar.
+*Columnas* elige qué muestra la tabla y en qué orden: también el código del mensaje, su categoría y su disciplina, la
+posición del objeto en su página, los dos puntos de conexión que une un hilo y quién generó el mensaje (OpenECraft o un
+complemento). Un clic en un encabezado ordena por él, otro clic invierte el orden. Las columnas y el orden también se
+conservan.
 
 **En el editor web** la comprobación se ejecuta en un worker junto a la página, que así sigue
 respondiendo mientras tanto; *Cancelar* junto a *Comprobando el proyecto* en la barra de estado
@@ -524,6 +528,9 @@ cifras antes de las letras y qué otros caracteres se permiten (`project.tag_ide
 `project.tag_prefix_digits`, `project.tag_special_characters`).
 Un identificador escrito que los incumple se señala parte por parte bajo su campo y se acepta igualmente; la
 comprobación enumera los existentes. Sin ajustes no se comprueba nada.
+*Partes del identificador…* junto al campo abre un diálogo con un campo para cada parte: los identificadores de
+estructura y, para el dispositivo y los dispositivos superiores, las cifras, las letras, el contador y el subcontador. Lo que
+incumple las reglas se indica en la fila de su parte. Los scripts cambian partes con `change_tag_parts`.
 
 **Cajas, símbolos superpuestos y formularios.** *Puntos de interrupción* (`interruption_points`) avisa de un
 punto sin nombre y nombra los de un mismo nombre que están todos en una página. *Cajas de dispositivo*
