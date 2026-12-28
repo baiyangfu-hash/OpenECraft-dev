@@ -114,7 +114,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("name", Kind::Str, tr_const!("Name of the scheme")),
             optional("input", Kind::Str, tr_const!("Digital inputs, e.g. X{point:03o}")),
-            optional("output", Kind::Str, tr_const!("Digital outputs, e.g. Y{point:03o}")),
+            optional("output", Kind::Str, tr_const!("Digital outputs, e.g. Y{point:03o}")).no_file(),
             optional("analog_input", Kind::Str, tr_const!("Analog inputs, e.g. D{word} (empty: IW{byte})")),
             optional("analog_output", Kind::Str, tr_const!("Analog outputs, e.g. R{word} (empty: QW{byte})")),
             optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
