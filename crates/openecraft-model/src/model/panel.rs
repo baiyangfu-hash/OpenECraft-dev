@@ -1139,6 +1139,9 @@ pub struct PanelItem {
     /// Round cutout (diameter = width).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub round: bool,
+    /// The shape of a cutout that is not round.
+    #[serde(skip_serializing_if = "CutoutForm::is_upright")]
+    pub cutout: CutoutForm,
     #[serde(skip_serializing_if = "is_plate")]
     pub face: Face,
     #[serde(skip_serializing_if = "Fastening::is_auto")]
@@ -2067,7 +2070,94 @@ impl PanelRules {
     }
 }
 
+/// The shape of a cutout within its width and height, and how it is turned about its middle.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CutoutForm {
+    pub shape: CutoutShape,
+    /// Degrees counter-clockwise, seen from the front.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub angle: f32,
+    /// Radius of the corners of a rectangle, mm.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub radius: f32,
+}
+
+impl CutoutForm {
+    /// A rectangle along the axes with sharp corners, as every cutout was before.
+    pub fn is_upright(&self) -> bool {
+        *self == CutoutForm::default()
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CutoutShape {
+    #[default]
+    Rect,
+    /// Both short ends are half circles.
+    Slot,
+    /// Flat sides at the top and the bottom: the height is the size across the flats.
+    Hexagon,
+    /// Flat sides at the top, the bottom, the left and the right.
+    Octagon,
+}
+
+impl CutoutShape {
+    pub const ALL: [CutoutShape; 4] = [CutoutShape::Rect, CutoutShape::Slot, CutoutShape::Hexagon, CutoutShape::Octagon];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            CutoutShape::Rect => "rect",
+            CutoutShape::Slot => "slot",
+            CutoutShape::Hexagon => "hexagon",
+            CutoutShape::Octagon => "octagon",
+        }
+    }
+
+    pub fn from_key(s: &str) -> Option<CutoutShape> {
+        CutoutShape::ALL.into_iter().find(|c| c.key() == s.trim())
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            CutoutShape::Rect => tr("Rectangular"),
+            CutoutShape::Slot => tr("Slot"),
+            CutoutShape::Hexagon => tr("Hexagon"),
+            CutoutShape::Octagon => tr("Octagon"),
+        }
+    }
+
+    /// A regular shape, given by one size: that across its flats.
+    pub fn is_regular(self) -> bool {
+        matches!(self, CutoutShape::Hexagon | CutoutShape::Octagon)
+    }
+
+    /// The width and height of a regular shape of the size `across` its flats.
+    pub fn size(self, across: f32) -> (f32, f32) {
+        if self == CutoutShape::Hexagon { (across * 2.0 / 3.0_f32.sqrt(), across) } else { (across, across) }
+    }
+}
+
 impl PanelItem {
+    /// Gives a cutout another shape (`None`: round) about the same middle, a regular one the size of its height.
+    pub fn set_cutout_shape(&mut self, shape: Option<CutoutShape>) {
+        self.round = shape.is_none();
+        let shape = shape.unwrap_or_default();
+        let radius = if shape == CutoutShape::Rect && !self.round { self.cutout.radius } else { 0.0 };
+        self.cutout = CutoutForm { shape, angle: if self.round { 0.0 } else { self.cutout.angle }, radius };
+        if self.round || shape.is_regular() {
+            self.set_across_flats(self.h);
+        }
+    }
+
+    /// The size of a round or regular cutout, about the same middle.
+    pub fn set_across_flats(&mut self, across: f32) {
+        let c = self.center();
+        (self.w, self.h) = self.cutout.shape.size(across);
+        (self.x, self.y) = (c.x - self.w / 2.0, c.y - self.h / 2.0);
+    }
+
     pub fn rect(&self) -> R {
         R::from_points(p(self.x, self.y), p(self.x + self.w, self.y + self.h))
     }
