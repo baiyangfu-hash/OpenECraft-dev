@@ -36,6 +36,13 @@ fn socket() -> Macro {
 }
 
 #[test]
+fn every_kind_of_parameter_has_a_title() {
+    for kind in [ParameterKind::Bool, ParameterKind::Number, ParameterKind::Text, ParameterKind::Part, ParameterKind::Macro] {
+        assert!(KINDS.iter().any(|(k, title)| *k == kind && !title.is_empty()), "{kind:?}");
+    }
+}
+
+#[test]
 fn a_renamed_parameter_takes_what_reads_it_along() {
     let mut m = socket();
     assert_eq!(m.problems(&Project::default()), [""; 0]);
