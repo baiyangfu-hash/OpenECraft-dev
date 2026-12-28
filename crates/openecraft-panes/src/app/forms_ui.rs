@@ -664,7 +664,7 @@ pub fn item_list(ui: &mut egui::Ui, id: &str, items: &[FormItem], selected: Opti
             };
             // What the element holds, without the bytes of a picture.
             let object = match it {
-                FormItem::Image { picture, .. } => row_menu::content(&(&summary, picture.as_ref().map(|p| (&p.name, p.data.len())))),
+                FormItem::Image { picture, .. } => row_menu::content(&(&summary, picture.as_ref().map(|p| (&p.file.name, p.file.data.len())))),
                 _ => row_menu::content(it),
             };
             if ui.selectable_label(selected == Some(i), summary).opens("form_item", object, selected == Some(i)).clicked() {

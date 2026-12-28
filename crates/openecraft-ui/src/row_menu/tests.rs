@@ -416,7 +416,7 @@ fn the_menu_of_a_part_is_not_for_the_same_number_in_another_parent() {
 #[test]
 fn a_part_with_actions_that_is_not_drawn_any_more_has_no_menu() {
     let ctx = Context::default();
-    let mut draw = |ui: &mut Ui, actions_too: bool| {
+    let draw = |ui: &mut Ui, actions_too: bool| {
         _ = ui.selectable_label(true, "One").opens("tabs", "One", true);
         if actions_too {
             let part = actions(ui, "tabs");
