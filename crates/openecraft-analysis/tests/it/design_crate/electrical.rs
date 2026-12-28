@@ -284,3 +284,116 @@ fn a_meter_with_renamed_designations_still_passes() {
     s.pins = s.pins.iter().map(|d| format!("X{d}")).collect();
     assert_eq!(devices(&k.prj), ["-F0", "-F1"]);
 }
+
+/// The feeds as they were found before issue #2342, which went through all pages for each device and compared the nets of
+/// every two of them: what [`feeds`] and [`circuits`] have to go on giving.
+mod before {
+    use super::*;
+    use openecraft_core::functions::residual_release;
+    use openecraft_core::sizing::{fed_at_even, is_protective, on_line_side, protected_nets};
+    use std::collections::BTreeSet;
+
+    pub fn gather(prj: &Project, nl: &Netlist) -> Vec<Feed> {
+        let mains = mains(prj, nl);
+        let turned = fed_at_even(prj, nl);
+        let mut out: Vec<Feed> = Vec::new();
+        for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
+            for (si, s) in pg.symbols.iter().enumerate() {
+                if !is_protective(prj, s) || s.tag.is_empty() {
+                    continue;
+                }
+                let line: BTreeSet<usize> = (0..s.pins.len()).filter(|&i| on_line_side(s, i, &turned) == Some(true)).filter_map(|i| nl.pin_net.get(&(s.id, i)).copied()).collect();
+                let phases: BTreeSet<String> = line.iter().filter_map(|n| mains.get(n).cloned()).collect();
+                if phases.is_empty() {
+                    continue;
+                }
+                let nets = protected_nets(prj, nl, pi, si, &turned);
+                if let Some(c) = out.iter_mut().find(|c| c.device == s.tag) {
+                    c.line.extend(line);
+                    c.nets.extend(nets);
+                    c.phases.extend(phases);
+                    continue;
+                }
+                out.push(Feed { device: s.tag.clone(), page: pi, symbol: s.id, line, nets, phases, parent: None, rcd: None });
+            }
+        }
+        out
+    }
+
+    fn sides(prj: &Project, nl: &Netlist, tag: &str, turned: &BTreeSet<u64>) -> (BTreeSet<usize>, BTreeSet<usize>) {
+        let (mut line, mut load) = (BTreeSet::new(), BTreeSet::new());
+        for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == tag) {
+            for i in 0..s.pins.len() {
+                let (Some(line_side), Some(&n)) = (on_line_side(s, i, turned), nl.pin_net.get(&(s.id, i))) else { continue };
+                if line_side { line.insert(n) } else { load.insert(n) };
+            }
+        }
+        (line, load)
+    }
+
+    pub fn link(prj: &Project, nl: &Netlist, feeds: &mut [Feed]) {
+        let mut tags: Vec<String> =
+            prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| p.symbols.iter()).filter(|s| residual_release(prj, s) && !s.tag.is_empty()).map(|s| s.tag.clone()).collect();
+        tags.dedup();
+        let turned = fed_at_even(prj, nl);
+        let rcds: Vec<(String, BTreeSet<usize>, BTreeSet<usize>)> = tags
+            .into_iter()
+            .map(|t| {
+                let (line, load) = sides(prj, nl, &t, &turned);
+                (t, line, load)
+            })
+            .collect();
+        let alone = |nets: &BTreeSet<usize>, own: &str, rcd: &str| {
+            nets.iter().filter_map(|&n| nl.nets.get(n)).flat_map(|net| net.pins.iter()).all(|p| {
+                let s = &prj.pages[p.page].symbols[p.sym];
+                s.tag.is_empty() || s.tag == own || s.tag == rcd
+            })
+        };
+        for i in 0..feeds.len() {
+            feeds[i].parent = (0..feeds.len()).find(|&j| j != i && !feeds[j].nets.is_disjoint(&feeds[i].line));
+            let c = &feeds[i];
+            let out = sides(prj, nl, &c.device, &turned).1;
+            let before = rcds.iter().find(|(_, _, load)| !load.is_disjoint(&c.line));
+            let after = || rcds.iter().find(|(tag, line, _)| !line.is_disjoint(&out) && alone(&out, &c.device, tag));
+            let own = rcds.iter().find(|(tag, _, _)| *tag == c.device);
+            feeds[i].rcd = own.or(before).or_else(after).map(|r| r.0.clone());
+        }
+        for i in 0..feeds.len() {
+            let mut p = feeds[i].parent;
+            let mut depth = 0;
+            while let (Some(j), None, true) = (p, &feeds[i].rcd, depth < feeds.len()) {
+                feeds[i].rcd = feeds[j].rcd.clone();
+                p = feeds[j].parent;
+                depth += 1;
+            }
+        }
+    }
+}
+
+/// Issue #2342: the devices upstream and the residual current devices found by their nets are those found before.
+#[test]
+fn the_feeds_are_those_before_on_the_examples() {
+    let examples = openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key, (e.build)()));
+    let (mut parents, mut rcds) = (0, 0);
+    for (name, prj) in examples.chain([("scale", openecraft_core::sample::scale_project(40))]) {
+        let nl = Netlist::build(&prj, true);
+        let mut then = before::gather(&prj, &nl);
+        let mut protected: Vec<Feed> = then.iter().filter(|f| openecraft_core::protection::of_device(&prj, &f.device).is_some()).cloned().collect();
+        before::link(&prj, &nl, &mut then);
+        let now = feeds(&prj, &nl);
+        assert_eq!(now.len(), then.len(), "{name}: feeds");
+        for (n, t) in now.iter().zip(&then) {
+            assert_eq!(format!("{n:?}"), format!("{t:?}"), "{name}");
+        }
+        before::link(&prj, &nl, &mut protected);
+        let now = circuits(&prj, &nl);
+        assert_eq!(now.len(), protected.len(), "{name}: circuits");
+        for (n, t) in now.iter().zip(&protected) {
+            assert_eq!((&n.device, n.symbol, &n.line, &n.nets), (&t.device, t.symbol, &t.line, &t.nets), "{name}");
+            assert_eq!((n.parent, n.residual.is_some()), (t.parent, t.rcd.is_some()), "{name}: {}", n.device);
+        }
+        parents += then.iter().filter(|f| f.parent.is_some()).count();
+        rcds += then.iter().filter(|f| f.rcd.is_some()).count();
+    }
+    assert!(parents > 0 && rcds > 0, "{parents} feeds below another, {rcds} with a residual current device");
+}
