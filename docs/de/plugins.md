@@ -586,6 +586,9 @@ er sich nach dem Namen des Parameters (`path`, `output`, `folder`, `target`, `ba
 `template`, …); geben Sie also `"file": true` für eine Datei unter einem anderen Namen an
 und `"file": false` für einen Text, der nur so heißt. Ein Host davor ignoriert `file`.
 
+Eine Zahl außerhalb des Bereichs einer 32-Bit-Gleitkommazahl (etwa ±3.4e38) wird in jeder Tiefe
+eines Parameters abgelehnt: Die meisten Felder eines Projekts könnten sie nicht aufnehmen.
+
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),
 dem `drive` (`none`, `hand`, `sensor`, `overload`, `protection` oder `coil`: seine
@@ -1138,6 +1141,15 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
 
+`select_part` und `assign_part` eines Basisartikels nehmen seine Variante, deren `variant_rule` am
+Gerät zutrifft (Roadmap 4.4); `part` der Antwort von `select_part` ist der genommene Artikel. `select_variants`
+folgt den Regeln erneut für ein `tag` oder jedes Gerät und listet `changed` (`tag`, `old`, `part`) und
+`problems`. `set_part_data` setzt `description` und `note` eines Projektartikels je `language`, seinen
+`price` und `price_unit` je `currency` und seine `variant_rule`. Die Artikeldaten haben sie als
+`descriptions`, `notes` (nach Sprachcode) und `prices` (nach Währung, je `price` und `price_unit`) neben
+`description`, `note` und `price`; die Einstellung `project.part_currency` wählt die Währung, die Auswertungen und
+Exporte zeigen.
+
 `place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
 noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
 `offered_accessories` aus (ebenso `select_part`). Eine gemeinsame Zubehörliste ist ein
@@ -1680,7 +1692,7 @@ Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
 übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit
 `standard` (`general` oder die Norm des Projekts, die es enthält), `kind`,
-`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; ein
+`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
 `pin_library_revision` (`kind`, `key`; `unpin` nimmt es zurück) heftet ein Bibliothekselement
@@ -1691,8 +1703,35 @@ die IDs der Elemente, sodass eine Anheftung einer Umbenennung folgt); `list_libr
 sie als `revision_pins` aus. `unpin` nimmt eine solche ID auch als `key`: die Anheftung eines
 Elements, das es nicht mehr gibt, findet kein Schlüssel.
 
+Eine Synchronisierung übernimmt ein in der Quelle neueres Element nur dann ungefragt, wenn die Historien zeigen, dass der Stand der
+Quelle aus dem des Projekts entstanden ist. Kehrte das Projekt von einem Stand, von dem die Quelle weiterging, zu seinem zurück (eine
+rückgängig gemachte Synchronisierung, eine Änderung zurück), ist das Element `both_changed`, und das Projekt wird vorgeschlagen, auch mit
+älterem Datum. Ist der Stand des Projekts nicht der seiner letzten Revision oder ging die Quelle über ihn hinaus und zurück, bleibt es
+`source_newer`, wird aber nicht übernommen. Beide Zeilen haben `uncertain` (Datum und Autor des Stands im Projekt), ein Hinweis
+sagt es, und `take` mit dem Namen übernimmt das Element. Eine eigene Änderung, die das Projekt zurücknahm, zählt nicht, ebenso wenig ein
+Element ohne Revisionen. Solange die Historie des Projekts nicht vollständig lesbar ist, wird jedes Element nur mit seinem Namen übernommen; die Hinweise sagen, was fehlt.
+Beschädigte Zeilen repariert kein Befehl: Stellen Sie die Dateien in `history/` aus git oder einer Sicherung wieder her.
+
+`publish_library` (Kommandozeile, MCP und der Assistent des Editors) sendet Elemente in die andere Richtung, an die
+Stammbibliothek oder den Ordner `target`. Es listet auf, was gesendet würde, außer `dry_run` ist `false`, denn Rückgängig
+reicht nicht bis in diesen Ordner. Gesendet werden die im Projekt neueren Elemente (`newer`); eines, das die Stammbibliothek nicht
+hat (`new`), nur mit `items` (`<kind>:<key>`, durch Kommas getrennt: nur diese) oder `new`. Eines mit `uncertain` (Datum und Autor des Stands der
+Stammbibliothek) geht nur, wenn es genannt ist: Die Historien zeigen nicht, dass der Stand des Projekts aus dem jetzigen der Stammbibliothek
+entstanden ist, etwa nach einer rückgängig gemachten Synchronisierung, auch mit einer Änderung danach, oder wenn die Stammbibliothek
+keine Historie des Elements hat. Das Senden überschreibt diesen Stand für alle, und die Antwort warnt davor. Die anderen werden mit ihrem
+Fall aufgelistet und nie geschrieben, auch wenn sie genannt werden: `newer_in_master`, `both_changed`, `no_history`,
+`removed_in_master` und `removed_in_project`. Um ein auf beiden Seiten geändertes Element zu senden, übernehmen Sie das der
+Stammbibliothek mit `sync_library` und ändern das Element dann erneut, oder machen den Schritt rückgängig und nennen das Element: Das Element des Projekts folgt dann auf
+das der Stammbibliothek. Die Revisionen kommen in `history/` der Stammbibliothek, mit einem Eintrag `publish_library` im
+Namen des Absenders. Das Senden hält die Sperrdatei `journal/library.lock` im Ordner der Stammbibliothek und vergleicht unter ihr
+noch einmal: Senden zwei zugleich, wird der zweite an dem gemessen, was der erste gesendet hat. Nichts wird gesendet, solange die Historie oder die Bibliothek nicht vollständig lesbar ist oder wenn die Stammbibliothek ein
+Projekt eines anderen Dateiformats ist: Öffnen und speichern Sie sie zuerst mit dieser Version. Ein Element, das dort keinen Platz hat, wird mit dem Grund
+aufgelistet und hält die anderen nicht auf. Ein gesperrter Ordner, einer, der
+nicht geschrieben werden kann, und eine inzwischen geänderte Datei sind Fehler, und nichts wird geschrieben. Im Editor sendet ein
+Agent nur an die Stammbibliothek, die das Projekt nennt.
+
 Eine andere Norm als General hat eine eigene Stammbibliothek: `set_library_master`, `set_library_follow`,
-`sync_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
+`sync_library`, `publish_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
 fehlt). Ein Abgleich gilt für eine Norm: Er liest die Dateien in `library/<Norm>/` ihrer Stammbibliothek, kennt
 dieselben Fälle wie der von General und ändert weder die Liste noch die Anheftungen noch die Elemente einer
 anderen Norm. Seine Zeilen tragen `standard` und heißen `<Norm>:<Art>:<Schlüssel>` (`acme:title_block:Client`),
