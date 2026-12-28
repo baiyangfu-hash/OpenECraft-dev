@@ -370,3 +370,17 @@ fn symbols_of_a_drawing_are_known_after_the_project_is_opened_again() {
         assert!(release.pages.0.iter().flat_map(|p| &p.symbols).all(|s| release.project.0.symbol(&s.sym).is_some()));
     }
 }
+
+/// Numbers that are finite in the drawing and no longer once they are placed: no file holds them.
+#[test]
+fn a_drawing_whose_places_are_not_finite_is_refused() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let file = temp_dir("dxf-not-finite").join("far.dxf");
+    let line = "0\nLINE\n8\n0\n10\n3.3e38\n20\n5\n11\n-3.3e38\n21\n60\n";
+    std::fs::write(&file, format!("0\nSECTION\n2\nENTITIES\n{line}0\nENDSEC\n0\nEOF\n")).unwrap();
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "import_dxf", json!({ "path": file.to_str().unwrap() })).unwrap_err();
+    assert!(e.contains("not a finite number"), "{e}");
+    assert!(*s.project().unwrap() == before && !s.can_undo());
+}
