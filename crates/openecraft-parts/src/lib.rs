@@ -38,6 +38,7 @@ pub mod connector;
 mod csv;
 pub mod dashboard;
 mod eplan;
+pub mod eplan_variants;
 mod filter;
 mod graphics;
 pub mod mechanics;
