@@ -1490,3 +1490,15 @@ fn a_journal_that_cannot_be_written_shows_in_the_status_bar() {
     assert_eq!(told, 1, "{:?}", app.session.journal_error());
     assert!(shown(&mut app));
 }
+
+#[test]
+fn the_variants_of_a_window_macro_are_one_macro_of_the_library() {
+    let (mut app, ctx) = app();
+    let xml = ema();
+    let at = xml.find("<MacroVariant").unwrap();
+    let end = xml.find("</EplanPxfRoot>").unwrap();
+    let two = format!("{}{}", &xml[..end], xml[at..].replace("VariantId=\"0\"", "VariantId=\"1\""));
+    app.file_loaded(&ctx, file(Purpose::Symbols, "drive.ema", two));
+    let drive: Vec<_> = app.macro_lib.macros.iter().filter(|m| m.name.starts_with("drive")).map(|m| (m.name.as_str(), m.variant_names())).collect();
+    assert_eq!(drive, [("drive (1)", vec!["A".to_string(), "B".to_string()])]);
+}
