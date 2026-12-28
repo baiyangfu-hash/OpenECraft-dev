@@ -316,7 +316,9 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   (`component_classes`). They are written as the macro library has them, tags as text, so their hash is that of the same
   macro in any other project. The first save or commit of a folder of layout 30 only raises its layout; a project
   without such a macro gets no other file or key. Older builds refuse a folder of layout 31 by its layout and an archive
-  of it by the archive version 22.
+  of it by the archive version 22. Those of the other standards (plan 3.6 PR 9) are the files
+  `library/<standard>/component_class/<stem>.json` of the same layout and archive version: no release and no build of
+  layout 31 wrote any before, and one that finds them leaves them alone.
 - Fourteenth slice (folder layout 32): the label schemes of the mounting layout pages (`Project::panel_label_schemes`,
   roadmap F16.9) are the kind `panel_label_scheme`, keyed by their names, taken out of the index (`panel_label_schemes`).
   No earlier version knew them: the first save or commit of an older folder only raises its layout. Older builds refuse a

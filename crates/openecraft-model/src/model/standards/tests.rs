@@ -40,6 +40,7 @@ fn library(text: &str) -> Library {
         "revision_style": [{ "name": "user:k" }],
         "revision_index_scheme": [{ "name": "user:k" }],
         "symbol": [{ "key": "user:k", "name": text }],
+        "component_class": [{ "name": "user:k", "description": text }],
     });
     serde_json::from_value(value).unwrap()
 }
@@ -66,6 +67,7 @@ fn with_general(lib: Library) -> Project {
     prj.revision_marking.styles = lib.revision_style;
     prj.revision_marking.index_schemes = lib.revision_index_scheme;
     prj.symbols = lib.symbol;
+    prj.component_classes = lib.component_class;
     prj
 }
 
@@ -86,6 +88,7 @@ fn lookups_from(prj: &Project, standard: &str) {
     assert!(std::ptr::eq(prj.library_comparison_scheme("user:k").unwrap(), &s.comparison_scheme[0]));
     assert!(std::ptr::eq(prj.library_panel_label_scheme("user:k").unwrap(), &s.panel_label_scheme[0]));
     assert!(std::ptr::eq(prj.library_address_scheme("user:k").unwrap(), &s.address_scheme[0]));
+    assert!(std::ptr::eq(prj.library_component_class("user:k").unwrap(), &*s.component_class[0]));
     assert!(std::ptr::eq(prj.resolved_items("labeling_scheme", |s| s.labeling_scheme)[0], &s.labeling_scheme[0]));
     assert!(std::ptr::eq(prj.resolved_items("macro", |s| s.macros)[0], &s.macros[0]));
     assert!(std::ptr::eq(prj.resolved_items("page_template", |s| s.page_template)[0], &s.page_template[0]));
