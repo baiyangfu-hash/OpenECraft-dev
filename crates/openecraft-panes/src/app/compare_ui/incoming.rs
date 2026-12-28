@@ -36,7 +36,7 @@ pub struct Report {
 /// Checks `incoming` with `reference` as the reference; none when `go_on` ended it.
 pub fn check(incoming: &Project, reference: &Project, go_on: &dyn Fn() -> bool) -> Option<Report> {
     let compared = share_ids(incoming, reference);
-    let found = verify_incoming_by_steps(incoming, Some(reference).filter(|_| compared), Vec::new(), go_on)?;
+    let found = verify_incoming_by_steps(incoming, compared.then_some(reference), Vec::new(), go_on)?;
     let line = |severity, target: Option<(usize, u64)>, message: String| {
         let page = target.and_then(|(page, _)| incoming.pages.get(page));
         Line { severity, text: page.map_or_else(|| message.clone(), |p| format!("{}: {message}", p.name)) }
