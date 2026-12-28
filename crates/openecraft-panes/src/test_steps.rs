@@ -123,12 +123,20 @@ pub fn texts_seen(ctx: &egui::Context, mut f: impl FnMut(&mut egui::Ui)) -> Vec<
     seen
 }
 
+/// Where a text is clicked: its first line. A text that goes on in the next line of `ui.horizontal_wrapped` begins at the
+/// right and ends at the left: the middle of the rectangle around it is beside both.
+fn click_area(t: &egui::epaint::TextShape) -> egui::Rect {
+    let mut lines = t.galley.rows.iter().map(|row| row.rect_without_leading_space().translate(t.pos.to_vec2()));
+    let first = lines.find(|line| line.width() > 0.0);
+    first.filter(|_| t.galley.rows.len() > 1).unwrap_or_else(|| t.visual_bounding_rect())
+}
+
 /// One frame of `pane`, 0.4 s after the last, so that two clicks are no double click: its answer and the texts drawn.
 fn menu_frame<T>(ctx: &egui::Context, events: Vec<egui::Event>, pane: &mut impl FnMut(&mut egui::Ui) -> T) -> (T, Vec<(String, egui::Rect)>) {
     fn walk(shape: &egui::Shape, texts: &mut Vec<(String, egui::Rect)>) {
         match shape {
             egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| walk(s, texts)),
-            egui::Shape::Text(t) => texts.push((t.galley.text().to_string(), t.visual_bounding_rect())),
+            egui::Shape::Text(t) => texts.push((t.galley.text().to_string(), click_area(t))),
             _ => {}
         }
     }
