@@ -514,6 +514,55 @@ fn the_rights_of_a_shared_project_are_those_of_its_window_only() {
     assert!(!app.cmd_enabled(Cmd::PrintAll) && !app.cmd_enabled(Cmd::SaveAs));
 }
 
+/// Roadmap 2.25: what the Compare pane compares with belongs to a project, not to the pane.
+#[test]
+fn each_project_is_compared_with_its_own_source() {
+    let (mut app, _ctx) = app();
+    let n = second(&mut app, "Second");
+    app.compare_ui.open = true;
+    let revision = (*app.session.prj).clone();
+    app.compare_ui.set_state("Revision A".into(), revision);
+    app.activate(n);
+    assert!(app.compare_ui.source.is_none() && app.compare_ui.open, "the pane stays open and has nothing of the first project");
+    app.activate(MAIN);
+    assert_eq!(app.compare_ui.source.as_ref().map(|s| s.0.as_str()), Some("Revision A"));
+    // Another project in place of it.
+    let mut other = Project::new_with_id();
+    other.info.name = "Third".into();
+    app.replace_project(other, None);
+    assert_eq!(app.session.prj.info.name, "Third");
+    assert!(app.compare_ui.source.is_none());
+}
+
+/// A translation run shown for one project is never applied to another, and waits for its own.
+#[test]
+fn a_translation_run_stays_with_its_project() {
+    let (mut app, ctx) = app();
+    let n = second(&mut app, "Second");
+    app.activate(MAIN);
+    let mut prj = Project::new_default();
+    prj.languages.source = "en".into();
+    prj.languages.targets = vec!["de".into()];
+    prj.pages[0].description = "Motor".into();
+    app.session = Session::new(prj, None);
+    let run = |app: &App| {
+        let mut run = crate::app::languages_ui::start_run(&app.session, &Default::default(), None, &ctx).unwrap();
+        run.plan.add_machine(&app.session.prj, "de", [("Motor".to_string(), "Antrieb".to_string())].into());
+        run
+    };
+    app.languages_ui.run = Some(run(&app));
+    app.languages_ui.open = true;
+    app.activate(n);
+    assert!(app.languages_ui.run.is_none(), "not shown over the other project");
+    assert!(app.languages_ui.open, "the pane asked for still opens");
+    app.activate(MAIN);
+    crate::app::languages_ui::apply_run(&mut app.session, &mut app.languages_ui).unwrap();
+    assert_eq!(app.session.prj.languages.lookup("Motor", "de").as_deref(), Some("Antrieb"));
+    app.languages_ui.run = Some(run(&app));
+    app.replace_project(Project::new_default(), None);
+    assert!(app.languages_ui.run.is_none(), "another project took its place");
+}
+
 #[test]
 fn a_project_opened_beside_draws_with_the_graphics_card_from_its_first_frame() {
     let (mut app, _ctx) = app();
