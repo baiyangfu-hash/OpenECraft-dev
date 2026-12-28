@@ -480,6 +480,9 @@ pub fn primary_partner(s: &SymbolInst, pin: usize) -> Option<usize> {
     (pin < 2 && s.pins.len() >= 2 && crate::parts::kind_of_symbol(&s.sym) == Some(FnKind::CurrentTransformer)).then(|| 1 - pin)
 }
 
+/// Property of a function: the conductor runs through the device in one piece ([`SymbolInst::conductor_passes`]).
+pub const CONDUCTOR_PASSES: &str = "function.conductor_passes";
+
 /// The other connection point of a pair the current passes through as the function
 /// definition of the symbol declares them ([`FunctionDef::through`]:
 /// a direct energy meter 1 ↔ 2 … N ↔ N'). A pair of its own names connection points by the
