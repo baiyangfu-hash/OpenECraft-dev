@@ -1592,8 +1592,9 @@ it runs at once on the calling thread; the command line and the servers do not u
   The job makes the comparison of `seen_file` with what the session knew at its start (`Known`) and hands back what it
   wrote. For a file another program changed the window asks in the next frame, and a close with Save waits for the answer;
   Overwrite is the same job again.
-- **The lock of the folder** (`fold::turn`) is taken by the jobs that write it, so the window waits for no other program
-  that writes. When a Save got no turn, or files kept changing under it, its reason is told and the window does not try
+- **The lock of the folder** (`fold::turn`) is taken by the jobs that write it, those of a host for its guests too, so
+  the window does not wait for another program that writes. It still may, up to 10 s, where it folds itself: with files another
+  program changed (`Session::settle_foreign`), before a job that rewrites the folder, and when the project is left. When a Save got no turn, or files kept changing under it, its reason is told and the window does not try
   itself (`Session::take_save_refused`); the changes stay in the journal and the next fold writes them.
 - **Save as of a branch** takes any of these ways. The branch is written as ever while the job runs, has every step made
   meanwhile, and is left when the project moves.

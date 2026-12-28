@@ -1443,6 +1443,7 @@ fn a_save_of_a_guest_tells_what_came_of_it_at_the_program_that_hosts_the_folder(
         app.messages.clear();
         app.save(&ctx, false);
         assert!(app.session.is_saving() && app.messages.is_empty(), "{:?}", app.messages.last().map(|m| &m.text));
+        assert!(app.saves_under_way(), "a close with Save waits for the host");
         let start = std::time::Instant::now();
         while app.session.is_saving() && !app.session.save_unmade() || app.messages.is_empty() {
             assert!(start.elapsed() < std::time::Duration::from_secs(30), "never told");
