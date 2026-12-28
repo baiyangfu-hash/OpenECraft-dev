@@ -76,6 +76,21 @@ El tipo de conductor, el artículo, la longitud y la capa se definen para varios
 las conexiones elegidas en el panel Conexiones; *(varios)* figura donde difieren. El panel muestra el tipo de conductor y el artículo con los que se
 realiza una conexión, también los de su clase, su potencial o el proyecto.
 
+Un **punto de definición de potencial** (*Insertar › Punto de definición de potencial*, símbolo `pot_def`) está sobre un hilo y nombra el
+potencial de su red, también donde no hay ningún símbolo de potencial en un extremo. Un clic coloca uno con el nombre que la red ya tiene, o uno libre
+(`P1`); arrastrar sobre varios hilos coloca uno en cada uno. La conexión entre los aparatos sigue siendo una. Las propiedades del punto, y de todo
+símbolo de potencial, definen el potencial: señal, tipo, tensión, frecuencia, contrapotenciales, color, sección, tipo de conductor, artículo y
+capa, para todo el potencial.
+
+**Extremos del cable** en las propiedades de un hilo y de un punto de definición de conexión eligen, para los dos extremos de la conexión, la
+terminación (desnudo, puntera, terminal), la longitud de la puntera y la longitud de pelado, como la disposición del armario; la lista de
+cableado, los archivos de las máquinas de hilos y la lista de materiales las toman. Una longitud de pelado fijada a mano, en milímetros enteros,
+queda hasta *Restablecer* u otra terminación. Comandos: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
+
+La flecha junto a un campo de **sección** ofrece los tamaños para elegir: los métricos, AWG y kcmil habituales, o la lista del proyecto (*Secciones
+del proyecto* en el panel Potenciales, `set_cross_sections`). Aún se puede escribir cualquier otro tamaño. La ayuda del campo muestra el tamaño en
+la otra medida: `14 AWG` son unos 2.08 mm², 2.5 mm² unos `14 AWG`. `list_cross_sections` da la lista con ambos.
+
 ## Clases de conexión
 
 Las **clases de conexión** (*Conexiones › Clases de conexión*) dan a los cables que
@@ -531,6 +546,8 @@ hilos recibe un esquema de *Formato* con marcadores de posición (`{page}`, `{co
 contado por cada valor del resto), dígitos y paso del contador, y tipos de potencial que
 no reciben número (p. ej. PE). Comandos: `renumber_devices`, `renumber_pages`,
 `set_wire_numbering`.
+
+La numeración de páginas puede tomar solo las páginas elegidas en el navegador. *Conservar las distancias entre los números* las desplaza tal como están: las páginas 1, 2, 3 y 8 desde 2 pasan a ser 2, 3, 4 y 9, y el paso no cuenta. *Conservar el texto alrededor de los números* convierte `E12b` en `E5b` y deja su nombre a una página sin número; si no, el texto desaparece. Las subpáginas se quedan con la página anterior, se cuentan desde 1 en cada página o se convierten en páginas. `renumber_pages` admite `keep_interval`, `keep_text`, `count_subpages` y `subpages`; con `dry_run` solo lista los nombres nuevos y los conflictos.
 
 La numeración de páginas lista los nombres antiguos y nuevos; un nombre que entonces también tiene otra página de la misma designación, como una liberada o una no elegida, aparece en rojo, y la numeración se rechaza mientras quede alguno.
 

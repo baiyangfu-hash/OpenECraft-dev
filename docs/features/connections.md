@@ -74,6 +74,20 @@ Wire type, part, length and layer are set for several connection definition poin
 the Connections pane; *(several)* stands where they differ. The pane shows the wire type and the part a connection is made with, also those it
 takes from its class, its potential or the project.
 
+A **potential definition point** (*Insert › Potential definition point*, symbol `pot_def`) sits on a wire and names the potential of its net,
+also where no potential symbol stands at an end. A click places one with the name the net has already, or a free one (`P1`); a drag across several
+wires places one on each. The connection between the devices stays one. The properties of the point, and of every potential symbol, define
+the potential: signal, type, voltage, frequency, counter potentials, colour, cross-section, wire type, part and layer, for the whole potential.
+
+**Wire ends** in the properties of a wire and of a connection definition point choose, for both ends of its connection, the termination (bare,
+ferrule, crimped terminal), the length of the ferrule and the stripping length, as the panel layout does; the wiring list, the wire machine
+files and the bill of materials take them. A stripping length set by hand, in whole millimetres, stays until *Reset* or another termination.
+Commands: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
+
+The arrow beside a **cross-section** field offers the sizes to choose from: the usual metric, AWG and kcmil ones, or the list of the project
+(*Cross-sections of the project* in the Potentials pane, `set_cross_sections`). Any other size can still be typed. The hint of the field shows the
+size in the other measure: `14 AWG` is about 2.08 mm², 2.5 mm² about `14 AWG`. `list_cross_sections` gives the list with both.
+
 ## Connection classes
 
 **Connection classes** (*Connections › Connection classes*) give wires that are
@@ -490,6 +504,8 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 `{potential}`, `{kind}`, `{color}`, `{cross_section}`, counter `{n}` counted per
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+The page numbering can take only the pages chosen in the navigator. *Keep the distances between the numbers* moves them as they are: pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9, and the step does not count. *Keep the text around the numbers* turns `E12b` into `E5b` and leaves a page without a number its name; otherwise the text goes. Sub-pages stay with the page before, are counted from 1 for every page, or become pages. `renumber_pages` takes `keep_interval`, `keep_text`, `count_subpages` and `subpages`; with `dry_run` it only lists the new names and the clashes.
 
 The page numbering lists the old and new names; a name another page of the same designation has then too, such as one of a released page or of a page not chosen, is red, and the numbering is refused until none is left.
 

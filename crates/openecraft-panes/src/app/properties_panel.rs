@@ -72,6 +72,8 @@ pub struct PropertiesOut {
     pub rename_cable: Option<u64>,
     /// The dialog to rename a device opens with the new tag.
     pub rename_device: Option<(String, String)>,
+    /// The dialog with the parts of the tag of the symbol with the id opens.
+    pub tag_parts: Option<u64>,
     /// The picker of Replace symbol opens.
     pub replace_symbol: Option<super::replace_symbol::Picker>,
     /// The device is shown in the panel layout.
@@ -324,7 +326,7 @@ impl PropertiesState<'_> {
                 let (mut color, mut cs) = (color_was.clone(), cs_was.clone());
                 let several = |differs: bool| if differs { tr("(several)").to_string() } else { String::new() };
                 let auto = potentials::WireProps { color: several(color_differs), cross_section: several(cs_differs), ..Default::default() };
-                potentials_ui::wire_fields(ui, potentials::Palette::of(prj), &mut color, &mut cs, &auto);
+                potentials_ui::wire_fields(ui, prj, &mut color, &mut cs, &auto);
                 let (class_was, class_differs) = common(|c| &c.class);
                 let shown = if class_differs { tr("(several)").to_string() } else { class_was };
                 let mut class = shown.clone();
@@ -499,7 +501,7 @@ impl PropertiesState<'_> {
                     let auto = potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
                     let data = potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
                     egui::Grid::new("wprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                        potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut color, &mut cs, &auto);
+                        potentials_ui::wire_fields(ui, &self.session.prj, &mut color, &mut cs, &auto);
                         ui.label(tr("Wire type"));
                         ui.add(egui::TextEdit::singleline(&mut wire_type).hint_text(potentials::WireProps::hint(&data.wire_type, &data.wire_type_source)));
                         ui.end_row();
@@ -951,6 +953,11 @@ impl PropertiesState<'_> {
                                 })
                                 .response
                                 .on_hover_text(tr("Assign to existing device"));
+                                let known = self.plugins.command("change_tag_parts").is_some();
+                                // The tag of a cable symbol is the cable's.
+                                if !s.is_cable_symbol() && ui.add_enabled(known, egui::Button::new(tr("Parts of the tag…"))).on_hover_text(tr("The structure identifiers, letters and counters of the tag, each in a field of its own")).on_disabled_hover_text(tr("The plugin of this command is switched off")).clicked() {
+                                    self.asked.tag_parts = Some(s.id);
+                                }
                             });
                         });
                         ui.end_row();
@@ -1127,6 +1134,13 @@ impl PropertiesState<'_> {
                     self.device_box_fields(ui, pi, &edited, box_points.len(), out);
                 } else if def.func == Func::Connection {
                     self.device_point_fields(ui, pi, &mut edited, out);
+                } else if def.func == Func::Potential && edited.label == s.label {
+                    ui_kit::hairline(ui);
+                    match potentials_ui::definition_at_symbol(ui, &self.session.prj, &s.label) {
+                        Some(potentials_ui::AtSymbol::Define(name)) => out.steps.push(Step::Command { name: "set_potential", args: serde_json::json!({ "name": name }) }),
+                        Some(potentials_ui::AtSymbol::Change(before, after)) => out.opens.push(Open::Potential { before, after }),
+                        None => {}
+                    }
                 }
             });
         }
@@ -1251,7 +1265,9 @@ impl PropertiesState<'_> {
                             let known = self.session.prj.parts.iter().find(|p| p.number == r.number).map(|p| parts::shown(&self.session.prj, std::borrow::Cow::Borrowed(p)));
                             // Accessories show the part they are attached to.
                             let on = known.as_deref().filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
+                            // A contact is on pins of the plug, which are counted.
                             let link = match &on {
+                                None if !r.of_device() => ui.link(RichText::new(format!("{}  [{}]", r.number, r.pins.join(", "))).monospace()),
                                 Some(Some(main)) => ui.link(RichText::new(format!("{}  ({})", r.number, main)).monospace()),
                                 Some(None) => ui.link(RichText::new(&r.number).monospace().color(crate::style::warning())),
                                 None => ui.link(RichText::new(&r.number).monospace()),
@@ -1539,7 +1555,7 @@ impl PropertiesState<'_> {
                     });
                     ui.end_row();
                 }
-                potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut w.color, &mut w.cross_section, &auto);
+                potentials_ui::wire_fields(ui, &self.session.prj, &mut w.color, &mut w.cross_section, &auto);
                 ui.label(tr("Wire type"));
                 let data = potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, id);
                 ui.add(egui::TextEdit::singleline(&mut w.wire_type).hint_text(potentials::WireProps::hint(&data.wire_type, &data.wire_type_source)));
@@ -1585,6 +1601,10 @@ impl PropertiesState<'_> {
                 let wires = net.wires.iter().filter_map(|&(page, wire)| self.session.prj.pages.get(page).map(|_| (PageRef::of(&self.session.prj, page), wire))).collect();
                 out.opens.push(Open::WireNumber { wires, number: number.trim().to_string() });
             }
+        }
+        for change in super::drawing_ui::wire_ends(ui, self.session, id) {
+            let (name, args) = change.as_command();
+            out.steps.push(Step::Command { name, args });
         }
         if !conns.is_empty() {
             ui.add_space(6.0);

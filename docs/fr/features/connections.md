@@ -75,6 +75,21 @@ Le type de conducteur, l'article, la longueur et le calque se définissent pour 
 propriétés, et pour les liaisons choisies dans le volet Liaisons ; *(plusieurs)* figure là où ils diffèrent. Le volet montre le type de conducteur et
 l'article avec lesquels une liaison est réalisée, aussi ceux de sa classe, de son potentiel ou du projet.
 
+Un **point de définition de potentiel** (*Insertion › Point de définition de potentiel*, symbole `pot_def`) se trouve sur un fil et nomme le
+potentiel de son réseau, aussi là où aucun symbole de potentiel n'est à une extrémité. Un clic en place un avec le nom que le réseau a déjà, ou un nom
+libre (`P1`) ; un glissement sur plusieurs fils en place un sur chacun. La liaison entre les appareils reste une seule. Les propriétés du point,
+et de tout symbole de potentiel, définissent le potentiel : signal, type, tension, fréquence, contre-potentiels, couleur, section, type de
+conducteur, article et calque, pour tout le potentiel.
+
+**Extrémités du fil** dans les propriétés d'un fil et d'un point de définition de liaison choisissent, pour les deux extrémités de la liaison, la
+terminaison (nue, embout, cosse), la longueur de l'embout et la longueur de dénudage, comme l'implantation d'armoire ; la liste de câblage, les
+fichiers des machines à fils et la nomenclature les reprennent. Une longueur de dénudage fixée à la main, en millimètres entiers, reste jusqu'à
+*Réinitialiser* ou une autre terminaison. Commandes : `set_termination`, `set_ferrule_length`, `set_stripping_length`.
+
+La flèche à côté d'un champ de **section** propose les tailles au choix : les tailles métriques, AWG et kcmil habituelles, ou la liste du projet
+(*Sections du projet* dans le volet Potentiels, `set_cross_sections`). Toute autre taille peut toujours être saisie. L'info-bulle du champ montre la
+taille dans l'autre mesure : `14 AWG` fait environ 2.08 mm², 2.5 mm² environ `14 AWG`. `list_cross_sections` donne la liste avec les deux.
+
 ## Classes de liaison
 
 Les **classes de liaison** (*Liaisons › Classes de liaison*) donnent aux fils
@@ -534,6 +549,8 @@ fils reçoit un schéma *Format* avec des espaces réservés (`{page}`, `{column
 valeur du reste), le nombre de chiffres du compteur et le pas, et les types de potentiel
 qui ne reçoivent pas de numéro (par exemple PE). Commandes : `renumber_devices`,
 `renumber_pages`, `set_wire_numbering`.
+
+La numérotation des pages peut ne prendre que les pages choisies dans le navigateur. *Garder les écarts entre les numéros* les déplace telles quelles : les pages 1, 2, 3 et 8 à partir de 2 deviennent 2, 3, 4 et 9, et le pas ne compte pas. *Garder le texte autour des numéros* change `E12b` en `E5b` et laisse son nom à une page sans numéro ; sinon le texte disparaît. Les sous-pages restent avec la page précédente, sont comptées à partir de 1 pour chaque page ou deviennent des pages. `renumber_pages` prend `keep_interval`, `keep_text`, `count_subpages` et `subpages` ; avec `dry_run`, elle liste seulement les nouveaux noms et les conflits.
 
 La numérotation des pages liste les anciens et les nouveaux noms ; un nom qu'une autre page de la même désignation a alors aussi, par exemple une page validée ou non choisie, est en rouge, et la numérotation est refusée tant qu'il en reste.
 

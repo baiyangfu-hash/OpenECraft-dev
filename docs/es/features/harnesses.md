@@ -53,6 +53,11 @@ del enrutado, las longitudes de pelado y las punteras las de los extremos; de un
 doble la lista nombra el artículo en el primero de sus dos hilos. Las conexiones que el
 diseño no pudo enrutar no tienen longitud y no figuran: revise antes los hilos abiertos.
 
+**Textos en los hilos:** una máquina que imprime en los hilos recibe un texto para el principio, el final y el centro de
+cada hilo (`text_from`, `text_to`, `text_middle` de las listas para Komax, Schleuniger y Rittal). `{wire}`, `{from}`,
+`{to}`, `{harness}`, `{color}` y `{section}` representan los valores del hilo: `{wire} {to}` imprime su número y su destino.
+La lista tiene entonces las columnas `TextFrom`, `TextTo` y `TextMiddle`; un perfil de exportación guarda los textos de una máquina.
+
 **Solo lo nuevo:** el proyecto puede guardar qué hilos recibió la máquina. *Guardar hilos
 nuevos…* en *Espacio de montaje › Mecanizado* guarda los hilos nuevos o modificados desde la
 última lista y los registra (parámetro `scope=new` de las cuatro listas, después

@@ -76,6 +76,21 @@ Leitertyp, Artikel, Länge und Ebene lassen sich für mehrere Verbindungsdefinit
 gewählten Verbindungen im Bereich Verbindungen; *(mehrere)* steht, wo sie sich unterscheiden. Der Bereich zeigt den Leitertyp und den Artikel, mit
 denen eine Verbindung ausgeführt ist, auch die aus ihrer Klasse, ihrem Potenzial oder dem Projekt.
 
+Ein **Potenzialdefinitionspunkt** (*Einfügen › Potenzialdefinitionspunkt*, Symbol `pot_def`) sitzt auf einer Leitung und benennt das Potenzial
+ihres Netzes, auch wo an keinem Ende ein Potenzialsymbol steht. Ein Klick setzt einen mit dem Namen, den das Netz schon hat, oder einem freien (`P1`);
+Ziehen über mehrere Leitungen setzt auf jede einen. Die Verbindung zwischen den Geräten bleibt eine. Die Eigenschaften des Punkts, und jedes
+Potenzialsymbols, definieren das Potenzial: Signal, Typ, Spannung, Frequenz, Gegenpotenziale, Farbe, Querschnitt, Leitertyp, Artikel und Ebene, für
+das ganze Potenzial.
+
+**Verbindungsenden** in den Eigenschaften einer Leitung und eines Verbindungsdefinitionspunkts wählen für beide Enden der Verbindung die
+Endenbehandlung (blank, Aderendhülse, Kabelschuh), die Länge der Aderendhülse und die Abisolierlänge, wie der Schaltschrankaufbau; die
+Verdrahtungsliste, die Dateien der Konfektioniermaschinen und die Stückliste übernehmen sie. Eine von Hand gesetzte Abisolierlänge, in ganzen Millimetern,
+bleibt bis *Zurücksetzen* oder bis zu einer anderen Endenbehandlung. Befehle: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
+
+Der Pfeil neben einem Feld für den **Querschnitt** bietet die Größen zur Auswahl an: die üblichen metrischen, AWG- und kcmil-Größen oder die Liste des
+Projekts (*Querschnitte des Projekts* im Bereich Potenziale, `set_cross_sections`). Jede andere Größe kann weiter eingetippt werden. Der Hinweis
+des Felds zeigt die Größe im anderen Maß: `14 AWG` sind etwa 2.08 mm², 2.5 mm² etwa `14 AWG`. `list_cross_sections` gibt die Liste mit beiden aus.
+
 ## Verbindungsklassen
 
 **Verbindungsklassen** (*Verbindungen › Verbindungsklassen*) geben Verbindungen, die
@@ -565,6 +580,8 @@ erhält ein Schema *Format* mit Platzhaltern (`{page}`, `{column}`, `{row}`,
 Wert des Rests), Zählerstellen und Schrittweite sowie Potenzialarten, die keine Nummer
 erhalten
 (z. B. PE). Befehle: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+Die Seitennummerierung kann nur die im Navigator gewählten Seiten nehmen. *Abstände zwischen den Nummern beibehalten* verschiebt sie, wie sie sind: Aus den Seiten 1, 2, 3 und 8 werden ab 2 die Seiten 2, 3, 4 und 9, und die Schrittweite zählt nicht. *Text um die Nummern beibehalten* macht aus `E12b` `E5b` und lässt einer Seite ohne Nummer ihren Namen; sonst fällt der Text weg. Unterseiten bleiben bei der vorherigen Seite, werden für jede Seite ab 1 gezählt oder werden Seiten. `renumber_pages` nimmt `keep_interval`, `keep_text`, `count_subpages` und `subpages`; mit `dry_run` listet es nur die neuen Namen und die Konflikte auf.
 
 Die Seitennummerierung führt die alten und neuen Namen auf; ein Name, den dann auch eine andere Seite derselben Kennzeichnung hat, etwa eine freigegebene oder eine nicht gewählte Seite, ist rot, und die Nummerierung wird abgelehnt, bis keiner übrig ist.
 
