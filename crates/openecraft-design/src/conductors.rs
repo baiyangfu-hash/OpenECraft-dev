@@ -91,7 +91,7 @@ pub fn in_other_unit(text: &str) -> Option<String> {
 pub fn set_sizes(prj: &mut Project, sizes: &[String]) -> Result<(), String> {
     let mut out: Vec<String> = Vec::new();
     for s in sizes.iter().map(|s| s.trim()).filter(|s| !s.is_empty()) {
-        // As it is written at a wire: `2,5` is `2.5 mm²`; a size the text says more about (`3x2.5 mm²`) stays as typed.
+        // As it is written at a wire: `2,5` is `2.5 mm²`.
         let size = Size::parse(s).ok_or_else(|| tr_fmt!("Not a cross-section: {} (e.g. 1.5 mm²)", s))?;
         let text = size.label();
         if !out.contains(&text) {
