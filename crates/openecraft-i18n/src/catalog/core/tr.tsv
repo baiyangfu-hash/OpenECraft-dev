@@ -404,6 +404,7 @@ Contactor coil KM (GOST)	Kontaktör bobini KM (GOST)
 Contactor main contacts KM (GB)	Kontaktör ana kontakları KM (GB)
 Contactor main contacts KM (GOST)	Kontaktör ana kontakları KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktör ana kontakları MC (JIS)
+Contacts	Kontaklar
 Contacts of relays, contactors and timers	Rölelerin, kontaktörlerin ve zaman rölelerinin kontakları
 Contents	İçerik
 Continued on the next page	Sonraki sayfada devam ediyor
@@ -747,6 +748,7 @@ File name written into the file header	Dosya başlığına yazılan dosya adı
 Fill level (%)	Doluluk oranı (%)
 Filled area	Dolu alan
 Filter fan with outlet filter	Çıkış filtreli filtreli fan
+Filter pins…	Pimleri filtrele…
 Filter rating	Filtre inceliği
 Fire barriers and protection against thermal effects	Yangın bariyerleri ve termal etkilere karşı koruma
 Firmware version	Donanım yazılımı sürümü
@@ -905,6 +907,7 @@ Heating element three-phase	Üç fazlı ısıtıcı eleman
 Heating, ventilation and air conditioning	Isıtma, havalandırma ve iklimlendirme
 Height of the room	Odanın yüksekliği
 Hertz	Hertz
+Hexagon	Altıgen
 Hide the axis triad of the 3D view	3B görünümün eksen üçlüsünü gizle
 High-risk task area	Yüksek riskli görev alanı
 Higher-level product (-)	Üst düzey ürün (-)
@@ -944,6 +947,7 @@ Hour meter	Çalışma saati sayacı
 House connection box	Bina bağlantı kutusu
 Housing colour	Gövde rengi
 Housing material	Gövde malzemesi
+Housing part	Gövde parçası
 Hydraulic motor	Hidrolik motor
 Hydraulic oil	Hidrolik yağ
 Hydraulic power unit	Hidrolik güç ünitesi
@@ -1443,6 +1447,7 @@ Numbers (1, 2, 3)	Sayılar (1, 2, 3)
 OK, Not OK or Not applicable	OK, Not OK veya Uygulanamaz
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Nesneler yalnızca şema, genel bakış veya grafik sayfasına kopyalanır; {} sayfası bunlardan hiçbiri değil
 Observer {}	Gözlemci {}
+Octagon	Sekizgen
 Office	Ofis
 Ohm	Ohm
 Ohmmeter	Ohmmetre
@@ -1638,8 +1643,10 @@ Pilot lamp PL (JIS)	Sinyal lambası PL (JIS)
 Pilot light (NFPA)	Sinyal lambası (NFPA)
 Pilot line	Pilot hattı
 Pin connection diagram	Pin bağlantı şeması
+Pin side	Pin tarafı
 Pin side (male)	Pin tarafı (erkek)
 Pin terminal	Pin kablo pabucu
+Pin {} of plug {} has only the other side	{1} fişinin {0} pininin yalnızca diğer tarafı var
 Pins	Pinler
 Pipe	Boru
 Piston diameter	Piston çapı
@@ -1665,6 +1672,7 @@ Plug overview	Fiş genel bakışı
 Plug pin and socket	Fiş pini ve soketi
 Plug pin {}	Fiş pini {}
 Plug pins	Fiş pinleri
+Plug sides	Fiş tarafları
 Plug tag, e.g. -X10 (default: all plugs)	Konnektör etiketi, ör. -X10 (varsayılan: tüm konnektörler)
 Plug, socket outlet	Fiş, priz
 Plug-in jumper	Geçme köprü
@@ -2033,6 +2041,7 @@ Semiconductor contactor 3-pole	Yarı iletken kontaktör 3 kutuplu
 Sending stopped and the master library was changed: {} cannot be written ({})	Gönderim durdu ve ana kitaplık değişti: {} yazılamıyor ({})
 Sensing distance	Algılama mesafesi
 Sensing principle	Algılama prensibi
+Sensor	Sensör
 Sensor and measurement	Sensör ve ölçüm
 Sensor, measuring transducer	Sensör, ölçüm transdüseri
 Sensors	Sensörler
@@ -2112,6 +2121,7 @@ Socket outlet	Priz
 Socket outlet three-phase	Üç fazlı priz
 Socket outlet, 1 to 4 outlets	Priz, 1 ila 4 çıkışlı
 Socket outlets and power	Prizler ve güç
+Socket side	Soket tarafı
 Socket side (female)	Soket tarafı (dişi)
 Soft starter	Yumuşak yolverici
 Solar charge controller	Güneş şarj kontrol cihazı

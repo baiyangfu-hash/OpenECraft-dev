@@ -147,7 +147,6 @@ Connector	Stikforbinder
 Contact image	Kontaktspejl
 Contact voltage UB (V)	Berøringsspænding UB (V)
 Contactor	Kontaktor
-Contacts	Kontakter
 Contacts bounce when they close	Kontakterne preller, når de slutter
 Content	Indhold
 Control	Styring
@@ -159,6 +158,7 @@ Copper bars	Kobberskinner
 Core	Leder
 Cores	Ledere
 Corner	Hjørne
+Corner radius	Hjørneradius
 Cost of running closer than the segregation distance	Omkostning ved at løbe tættere end adskillelsesafstanden
 Count	Antal
 Counterpart	Modstykke
@@ -669,8 +669,8 @@ Picture	Billede
 Pieces	Stk.
 Pin	Ben
 Pin layout: {}	Benplacering: {}
-Pin side	Benside
 Place	Plads
+Placed	Placeret
 Placement	Placering
 Placement scheme	Placeringsskema
 Plate on stand-offs	Plade på afstandsbolte
@@ -840,13 +840,13 @@ Segment {} already exists	Segment {} findes allerede
 Select	Vælg
 Select a part in the tree or create a new one.	Vælg en artikel i træet, eller opret en ny.
 Selection list	Valgliste
-Sensor	Sensor
 Sensors, switches, pushbuttons	Sensorer, afbrydere, trykknapper
 Server	Server
 Service space	Serviceområde
 Settings	Indstillinger
 Shape	Form
 Sheets	Ark
+Shield	Skærm
 Short-circuit current	Kortslutningsstrøm
 Short-circuit voltage	Kortslutningsspænding
 Shortest path between the hits of a tool	Korteste vej mellem et værktøjs slag
@@ -879,7 +879,6 @@ Site plan	Situationsplan
 Size	Størrelse
 Slot	Slot
 Smallest illuminance	Mindste belysningsstyrke
-Socket side	Bøsningsside
 Solenoid not linked	Magnetspole ikke tilknyttet
 Sort by	Sortér efter
 Source	Kilde
@@ -938,6 +937,8 @@ Text height in mm	Teksthøjde i mm
 Text to find	Tekst, der skal søges efter
 Texts	Tekster
 The PLC plugin is switched off	PLC-pluginet er slået fra
+The cable definition line crosses no wire	Kabeldefinitionslinjen krydser ingen ledning
+The cable definition line has no length	Kabeldefinitionslinjen har ingen længde
 The change could not be made an undo step and was not made	Ændringen kunne ikke blive et fortryd-trin og blev ikke foretaget
 The changes are listed as files only: {}	Ændringerne vises kun som filer: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Kommandoerne i deres rækkefølge: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
@@ -1082,10 +1083,12 @@ Zs max (Ω)	Zs maks. (Ω)
 access denied	adgang nægtet
 approved	godkendt
 bonded	tilsluttet
+female	hun
 file or folder not found	filen eller mappen blev ikke fundet
 git {} failed: {}	git {} mislykkedes: {}
 landscape	liggende
 left	venstre
+male	han
 missing	mangler
 mm	mm
 none	ingen

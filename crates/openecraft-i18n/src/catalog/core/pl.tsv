@@ -407,6 +407,7 @@ Contactor coil KM (GOST)	Cewka stycznika KM (GOST)
 Contactor main contacts KM (GB)	Styki główne stycznika KM (GB)
 Contactor main contacts KM (GOST)	Styki główne stycznika KM (GOST)
 Contactor main contacts MC (JIS)	Styki główne stycznika MC (JIS)
+Contacts	Styki
 Contacts of relays, contactors and timers	Styki przekaźników, styczników i przekaźników czasowych
 Contents	Zawartość
 Continued on the next page	Ciąg dalszy na następnej stronie
@@ -751,6 +752,7 @@ File name written into the file header	Nazwa pliku zapisywana w nagłówku pliku
 Fill level (%)	Stopień wypełnienia (%)
 Filled area	Wypełniony obszar
 Filter fan with outlet filter	Wentylator z filtrem i filtrem wylotowym
+Filter pins…	Filtruj piny…
 Filter rating	Dokładność filtracji
 Fire barriers and protection against thermal effects	Przegrody ogniowe i ochrona przed skutkami cieplnymi
 Firmware version	Wersja oprogramowania układowego
@@ -910,6 +912,7 @@ Heating element three-phase	Element grzejny trójfazowy
 Heating, ventilation and air conditioning	Ogrzewanie, wentylacja i klimatyzacja
 Height of the room	Wysokość pomieszczenia
 Hertz	Herc
+Hexagon	Sześciokąt
 Hide the axis triad of the 3D view	Ukryj trójścian osi widoku 3D
 High-risk task area	Stanowisko pracy o szczególnym zagrożeniu
 Higher-level product (-)	Produkt nadrzędny (-)
@@ -951,6 +954,7 @@ Hour meter	Licznik godzin pracy
 House connection box	Złącze kablowe
 Housing colour	Kolor obudowy
 Housing material	Materiał obudowy
+Housing part	Artykuł obudowy
 Hydraulic motor	Silnik hydrauliczny
 Hydraulic oil	Olej hydrauliczny
 Hydraulic power unit	Zasilacz hydrauliczny
@@ -1453,6 +1457,7 @@ Numbers (1, 2, 3)	Liczby (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nie OK lub Nie dotyczy
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Obiekty są kopiowane tylko na stronę schematu, przeglądu lub grafiki; strona {} nie jest żadną z nich
 Observer {}	Obserwator {}
+Octagon	Ośmiokąt
 Office	Biuro
 Ohm	Om
 Ohmmeter	Omomierz
@@ -1647,8 +1652,10 @@ Pilot lamp PL (JIS)	Lampka sygnalizacyjna PL (JIS)
 Pilot light (NFPA)	Lampka sygnalizacyjna (NFPA)
 Pilot line	Przewód sterujący
 Pin connection diagram	Schemat podłączeń pinów
+Pin side	Strona pinu
 Pin side (male)	Strona pinów (męska)
 Pin terminal	Końcówka sztyftowa
+Pin {} of plug {} has only the other side	Pin {} wtyku {} ma tylko drugą stronę
 Pins	Piny
 Pipe	Rurociąg
 Piston diameter	Średnica tłoka
@@ -1674,6 +1681,7 @@ Plug overview	Przegląd wtyków
 Plug pin and socket	Pin i gniazdo wtyku
 Plug pin {}	Pin wtyku {}
 Plug pins	Piny wtyków
+Plug sides	Strony wtyków
 Plug tag, e.g. -X10 (default: all plugs)	Oznaczenie złącza, np. -X10 (domyślnie: wszystkie złącza)
 Plug, socket outlet	Wtyczka, gniazdo wtyczkowe
 Plug-in jumper	Mostek wtykowy
@@ -2042,6 +2050,7 @@ Semiconductor contactor 3-pole	Stycznik półprzewodnikowy 3-biegunowy
 Sending stopped and the master library was changed: {} cannot be written ({})	Wysyłanie zostało przerwane, a biblioteka główna została zmieniona: nie można zapisać {} ({})
 Sensing distance	Zasięg działania
 Sensing principle	Zasada detekcji
+Sensor	Czujnik
 Sensor and measurement	Czujniki i pomiary
 Sensor, measuring transducer	Czujnik, przetwornik pomiarowy
 Sensors	Czujniki
@@ -2124,6 +2133,7 @@ Socket outlet	Gniazdo wtyczkowe
 Socket outlet three-phase	Gniazdo wtyczkowe trójfazowe
 Socket outlet, 1 to 4 outlets	Gniazdo, 1- do 4-krotne
 Socket outlets and power	Gniazda wtyczkowe i zasilanie
+Socket side	Strona gniazda
 Socket side (female)	Strona gniazd (żeńska)
 Soft starter	Układ łagodnego rozruchu
 Solar charge controller	Regulator ładowania solarnego

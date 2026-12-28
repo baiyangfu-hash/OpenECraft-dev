@@ -144,6 +144,7 @@ Above the project name	Над названием проекта
 Accept as checked	Принять как проверенное
 Accepted messages ({})	Принятые сообщения ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Принятые сообщения, которые больше не найдены, исчезают; остальные сообщения остаются как есть
+Across flats	Размер под ключ
 Actuators on the door	Органы управления на двери
 Add I/O point texts	Добавить тексты точки ввода-вывода
 Add a command	Добавить команду
@@ -299,7 +300,6 @@ Ask the AI assistant	Спросить ИИ-помощника
 Ask the AI assistant about the selection	Спросить ИИ-помощника о выделенном
 Asks before the two devices are joined	Спрашивает перед объединением двух устройств
 Aspects of the pages	Аспекты листов
-Aspects, identifiers and work areas as a file for other projects	Аспекты, идентификаторы и рабочие области в виде файла для других проектов
 Assembly {}	Сборка {}
 Assembly: {}	Сборка: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Назначение соединений: выберите на схеме провода между двумя устройствами › Назначить жгуту.
@@ -2261,7 +2261,6 @@ Place text	Разместить текст
 Place the georeferenced point everything is measured from	Разместить геопривязанную точку, от которой всё измеряется
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Разместить геопривязанную точку установки на генплане; её координаты вводятся на панели Здания, каждая точка измеряется от неё
 Place {} devices in a row	Разместить {} устройств в ряд
-Placed	Размещено
 Placed by hand	Размещено вручную
 Placed by hand; choosing a side places them anew.	Размещены вручную; выбор стороны размещает их заново.
 Placed here: {}	Размещено здесь: {}
@@ -2565,6 +2564,7 @@ Reset	Сбросить
 Reset all to the defaults	Сбросить все к значениям по умолчанию
 Reset base point	Сбросить базовую точку
 Reset pane layout	Сбросить расположение панелей
+Reset text position	Сбросить положение текста
 Reset the ribbon	Сбросить ленту
 Reset to automatic placement	Вернуть автоматическое размещение
 Reset to level above	Сбросить к уровню выше
@@ -2818,7 +2818,6 @@ Shafts	Шахты
 Share of the capacity kept free for later additions	Доля ёмкости, оставляемая свободной для последующих дополнений
 Share of the working plane that has it	Доля рабочей плоскости, которая его имеет
 Shared project {} – revision {}, user {}	Общий проект {} – ревизия {}, пользователь {}
-Shield	Экран
 Shield pigtail	Косичка экрана
 Shielded	Экранированный
 Shielded analogue cables	Экранированные аналоговые кабели
@@ -2940,7 +2939,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	У некоторых проводов нет длины: разместите их устройства в компоновке шкафа или задайте длину поля.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Кто-то в некотором месте смотрит в одну сторону: блескость светильников оценивается там, а не на предполагаемых местах
 Sort	Сортировка
-Sort by designation	Сортировать по обозначению
 Sort order	Порядок сортировки
 Sort pages by designation	Сортировать листы по обозначению
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Сортирует листы внутри их разделов по обозначению: уровни дерева листов и порядок видов документов (управление структурой)
@@ -3735,7 +3733,6 @@ e.g. light blue	например голубой
 e.g. round(POWER_KW * 2, 1)	например round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	например, провод слишком короткий, нет клеммы
 empty	пусто
-female	гнездо
 from the definition point on page {}	из точки определения на странице {}
 from the parts	из изделий
 from the wire	из провода
@@ -3752,7 +3749,6 @@ kW	kW
 known	известна
 low side at the rear	низкая сторона сзади
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS не позволяет OpenECraft заменить {}: разрешите OpenECraft в Системных настройках › Конфиденциальность и безопасность › Управление приложениями или установите загруженную версию вручную
-male	штырь
 manual	вручную
 max. {} °C	макс. {} °C
 may overlap	могут перекрываться

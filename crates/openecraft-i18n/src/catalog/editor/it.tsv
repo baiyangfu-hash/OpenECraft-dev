@@ -144,6 +144,7 @@ Above the project name	Sopra il nome del progetto
 Accept as checked	Accetta come verificato
 Accepted messages ({})	Messaggi accettati ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	I messaggi accettati che non vengono più trovati scompaiono; gli altri messaggi restano come sono
+Across flats	Larghezza chiave
 Actuators on the door	Attuatori sulla porta
 Add I/O point texts	Aggiungi i testi di un punto I/O
 Add a command	Aggiungi un comando
@@ -299,7 +300,6 @@ Ask the AI assistant	Chiedi all'assistente IA
 Ask the AI assistant about the selection	Chiedi all'assistente IA sulla selezione
 Asks before the two devices are joined	Chiede conferma prima di unire i due dispositivi
 Aspects of the pages	Aspetti delle pagine
-Aspects, identifiers and work areas as a file for other projects	Aspetti, identificatori e aree di lavoro come file per altri progetti
 Assembly {}	Assieme {}
 Assembly: {}	Assieme: {}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	Assegna collegamenti: seleziona nello schema i conduttori tra due dispositivi › Assegna a cablaggio.
@@ -2262,7 +2262,6 @@ Place text	Posiziona testo
 Place the georeferenced point everything is measured from	Posiziona il punto georeferenziato da cui si misura tutto
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Posiziona il punto georeferenziato dell'impianto nella planimetria; le sue coordinate vanno nel riquadro Edifici, ogni punto si misura da esso
 Place {} devices in a row	Posiziona {} apparecchi in fila
-Placed	Posizionato
 Placed by hand	Posizionato a mano
 Placed by hand; choosing a side places them anew.	Posizionati manualmente; scegliere un lato li posiziona di nuovo.
 Placed here: {}	Posizionato qui: {}
@@ -2566,6 +2565,7 @@ Reset	Reimposta
 Reset all to the defaults	Ripristina tutto ai valori predefiniti
 Reset base point	Reimposta punto base
 Reset pane layout	Reimposta disposizione dei riquadri
+Reset text position	Reimposta posizione del testo
 Reset the ribbon	Ripristina la barra multifunzione
 Reset to automatic placement	Ripristina il posizionamento automatico
 Reset to level above	Ripristina dal livello superiore
@@ -2819,7 +2819,6 @@ Shafts	Cavedi
 Share of the capacity kept free for later additions	Quota della capacità lasciata libera per future aggiunte
 Share of the working plane that has it	Quota del piano di lavoro che lo raggiunge
 Shared project {} – revision {}, user {}	Progetto condiviso {} – revisione {}, utente {}
-Shield	Schermo
 Shield pigtail	Pigtail schermo
 Shielded	Schermato
 Shielded analogue cables	Cavi analogici schermati
@@ -2941,7 +2940,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Alcuni conduttori non hanno una lunghezza: posiziona i relativi dispositivi nel layout quadro o imposta la lunghezza campo.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Una persona in un punto che guarda in una direzione: l'abbagliamento degli apparecchi di illuminazione viene valutato lì e non più in posti a sedere ipotizzati
 Sort	Ordinamento
-Sort by designation	Ordina per designazione
 Sort order	Ordinamento
 Sort pages by designation	Ordina pagine per designazione
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Ordina le pagine all'interno delle loro sezioni per designazione: i livelli dell'albero delle pagine e l'ordine dei tipi di documento (gestione strutture)
@@ -3736,7 +3734,6 @@ e.g. light blue	ad es. azzurro
 e.g. round(POWER_KW * 2, 1)	ad es. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ad es. conduttore troppo corto, morsetto mancante
 empty	vuota
-female	femmina
 from the definition point on page {}	dal punto di definizione a pagina {}
 from the parts	dagli articoli
 from the wire	dal conduttore
@@ -3753,7 +3750,6 @@ kW	kW
 known	nota
 low side at the rear	lato basso dietro
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS non consente a OpenECraft di sostituire {}: consenti OpenECraft in Impostazioni di Sistema › Privacy e sicurezza › Gestione app oppure installa a mano la versione scaricata
-male	maschio
 manual	manuale
 max. {} °C	max. {} °C
 may overlap	possono sovrapporsi

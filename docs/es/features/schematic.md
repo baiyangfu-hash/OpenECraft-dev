@@ -186,6 +186,15 @@ códigos de letras se escriben en el formato de archivo 3. Las plantillas empiez
 una línea de fabricación, un sistema de suministro eléctrico o un edificio con
 identificadores de ejemplo.
 
+**Estructura para otro proyecto.** *Gestión de identificadores de estructura › Guardar como plantilla…* escribe
+la estructura en un archivo: aspectos, prefijos y separadores, los esquemas de los
+identificadores de los equipos, letras de identificación, identificadores, códigos de los tipos de
+documento y áreas de trabajo. *Cargar plantilla…* la toma en otro proyecto en un solo paso
+que deshacer revierte: las páginas y los equipos que dependen de ella cambian de nombre, los
+identificadores que ya existen conservan su descripción y lo que el archivo no fija se
+queda. El archivo se rechaza, nombrándolos, si dos páginas o dos equipos recibieran el
+mismo nombre. Línea de comandos: `export_structure_template`, `apply_structure_template`.
+
 **Códigos de letras.** *Gestión de identificadores de estructura › Códigos de letras*
 elige cómo se escriben las letras de los identificadores de dispositivo: IEC
 81346-2:2009 con una letra (`-K1` relé, `-Q1` contactor) o dos letras (`-KF1`, `-QA1`),
@@ -805,6 +814,16 @@ Las entradas y salidas del PLC escriben el identificador de su tarjeta y su dire
 campos propios; su bloque de identificador contiene su texto de función y se coloca, se
 arrastra y se ajusta en *Colocación de propiedades* (*Presentación* en las propiedades)
 como el de los demás símbolos.
+
+El identificador de regleta y el número de un borne, y el identificador de tarjeta y la
+dirección de un punto de PLC, se arrastran como el identificador de una bobina: seleccione el
+símbolo y arrastre el texto. *Edición › Restablecer la posición del texto* (también en el menú
+contextual) devuelve el identificador, la designación o el nombre y la referencia cruzada de los
+símbolos seleccionados a su posición automática, y un texto del símbolo a su campo; comandos:
+`move_text`, `reset_text`. En el archivo de página, `tag_offset` y `label_place` colocan también
+estos textos. Si el bloque de identificador de un punto de PLC muestra un texto de función,
+`tag_offset` coloca ese bloque y el identificador de tarjeta queda en su campo; entonces se mueve
+arrastrándolo o con `move_text`.
 
 ## Modo de texto
 

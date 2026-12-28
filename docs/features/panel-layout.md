@@ -392,6 +392,13 @@ enclosure into one ZIP file, a click on a program only that one; *Hand off as a 
 them, and the check names programs that change afterwards. The commands are
 `machining_strategy`, `set_cnc_machine` and `manufacturing_handoff`.
 
+A cutout in the panel layout is a rectangle, round, a slot, a hexagon or an octagon (*Shape*
+in its properties). A rectangle may have a *Corner radius*, and every cutout but a round one a
+*Turn* about its middle; a hexagon and an octagon take their size *Across flats*. The mounting
+layout page, the drilling pattern, the NC data and the programs show the shape; the 3D view
+shows the width and height only. The commands are `place_cutout` (by its middle) and
+`set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
+
 Turned cutouts and those with rounded corners are milled along their contour, with the
 thickest tool that gets into the corners; a punching machine nibbles them with a round
 punch, or takes the rectangular punch of the size. Where every tool is too thick for the

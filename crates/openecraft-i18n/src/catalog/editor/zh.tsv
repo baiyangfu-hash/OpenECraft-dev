@@ -143,6 +143,7 @@ Above the project name	项目名称上方
 Accept as checked	接受为已检查
 Accepted messages ({})	已接受的消息 ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	不再找到的已接受消息会消失；其他消息保持不变
+Across flats	对边宽度
 Actuators on the door	柜门上的操作元件
 Add I/O point texts	添加 I/O 点文本
 Add a command	添加命令
@@ -289,7 +290,6 @@ Ask the AI assistant	询问 AI 助手
 Ask the AI assistant about the selection	就所选内容询问 AI 助手
 Asks before the two devices are joined	合并两个设备前先询问
 Aspects of the pages	页的方面
-Aspects, identifiers and work areas as a file for other projects	方面、标识符和工作区，作为文件供其他项目使用
 Assembly {}	组件 {}
 Assembly: {}	组件：{}
 Assign connections: select the wires between two devices in the schematic › Assign to harness.	分配连接：在原理图中选择两个设备之间的导线 › 分配给线束。
@@ -2191,7 +2191,6 @@ Place text	放置文本
 Place the georeferenced point everything is measured from	放置用于测量一切的地理参考点
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	在总平面图中放置设施的地理参考点；其坐标在建筑窗格中输入，所有点都从它测量
 Place {} devices in a row	成排放置 {} 个设备
-Placed	已放置
 Placed by hand	手动放置
 Placed by hand; choosing a side places them anew.	已手动放置；选择一侧会重新放置它们。
 Placed here: {}	放置在此处：{}
@@ -2480,6 +2479,7 @@ Reset	重置
 Reset all to the defaults	全部恢复为默认值
 Reset base point	重置基点
 Reset pane layout	重置窗口布局
+Reset text position	重置文本位置
 Reset the ribbon	重置功能区
 Reset to automatic placement	恢复自动放置
 Reset to level above	重置为上一级别
@@ -2725,7 +2725,6 @@ Shade every second row	隔行加底色
 Share of the capacity kept free for later additions	为日后扩展保留的容量比例
 Share of the working plane that has it	具备该值的工作面占比
 Shared project {} – revision {}, user {}	共享项目 {} – 修订 {}，用户 {}
-Shield	屏蔽
 Shield pigtail	屏蔽辫线
 Shielded	带屏蔽
 Shielded analogue cables	屏蔽的模拟量电缆
@@ -2844,7 +2843,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	部分导线没有长度：请在安装板布局中放置其设备或设置字段长度。
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	在某处朝一个方向看的人：在此评定灯具眩光，不再在假定座位处评定
 Sort	排序
-Sort by designation	按标识排序
 Sort order	排序顺序
 Sort pages by designation	按标识对页排序
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	在各分节内按标识对页排序：页树的层级和文档类型的顺序（结构标识符管理）
@@ -3613,7 +3611,6 @@ e.g. light blue	例如 浅蓝色
 e.g. round(POWER_KW * 2, 1)	例如 round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例如导线太短、缺少端子
 empty	空
-female	插孔
 from the definition point on page {}	来自第 {} 页的定义点
 from the parts	取自部件
 from the wire	来自导线
@@ -3629,7 +3626,6 @@ kW	kW
 known	已知
 low side at the rear	低侧在后
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS 不允许 OpenECraft 替换 {}：请在“系统设置 › 隐私与安全性 › App 管理”中允许 OpenECraft，或手动安装已下载的版本
-male	插针
 manual	手动
 max. {} °C	最高 {} °C
 may overlap	允许重叠

@@ -164,6 +164,14 @@ nothing is renumbered, and an identifier added later to a reordered level goes t
 use these aspects or letter codes are written in the file format 3. Templates start the structure of a machine, a process plant,
 a manufacturing line, a power supply system or a building with example identifiers.
 
+**Structure for another project.** *Structure management › Save as template…* writes the
+structure as a file: aspects, prefixes and separators, the schemes of the device tags,
+letter codes, identifiers, codes of the document kinds and work areas. *Load template…*
+takes it into another project in one undo step: the pages and devices that follow from it
+are renamed, identifiers the project has already keep their descriptions, and what the file
+does not set stays. The file is refused, naming them, when two pages or two devices would
+get one name. Command line: `export_structure_template`, `apply_structure_template`.
+
 **Letter codes.** *Structure management › Letter codes* chooses how the letters of
 the device tags are written: IEC 81346-2:2009 with one letter (`-K1` relay, `-Q1`
 contactor) or two letters (`-KF1`, `-QA1`), IEC 81346-2:2019 (`-SJ1` push button) or
@@ -726,6 +734,14 @@ keeps its own). A tag block placed by hand stays where it is.
 PLC inputs and outputs write their card tag and their address in fields of their own;
 their tag block holds their function text and is placed, dragged and set in *Property
 placement* (*Display* in the properties) like that of the other symbols.
+
+The strip tag and number of a terminal and the card tag and address of a PLC point are dragged
+like the tag of a coil: select the symbol, then drag the text. *Edit › Reset text position*
+(also in the context menu) takes the tag, the label or name and the cross reference of the
+selected symbols back to their automatic place, a text of the symbol to its field; commands:
+`move_text`, `reset_text`. In the page file `tag_offset` and `label_place` place these texts too.
+Where the tag block of a PLC point shows a function text, `tag_offset` places that block and the
+card tag stays in its field; it is then moved by dragging it or with `move_text`.
 
 ## Text mode
 
