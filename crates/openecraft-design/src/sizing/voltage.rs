@@ -7,6 +7,24 @@ use crate::model::potentials::PotentialKind;
 /// Traced and stated voltage agree where they differ by no more.
 const AGREE: f32 = 1.1;
 
+/// Below it a voltage is that of a control circuit, V: it says nothing about the supply of the project.
+const CONTROL: f32 = 60.0;
+
+/// Below it a phase states its voltage to the neutral or that of a control circuit, V: networks begin at 200 V.
+const LOWEST_LINE: f32 = 130.0;
+
+/// Up to this line voltage, V, a supply may have two phases with the neutral between them (120/240 V).
+const SPLIT: f32 = 264.0;
+
+fn near(a: f32, b: f32) -> bool {
+    (a / b).max(b / a) <= AGREE
+}
+
+/// `n` is the voltage to the neutral of the line voltage `line`, on three phases or on two.
+fn fraction(n: f32, line: f32) -> bool {
+    near(n, line / 3f32.sqrt()) || near(n, line / 2.0)
+}
+
 /// Where a net gets its voltage from.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 enum Feeder<'a> {
@@ -48,15 +66,6 @@ enum Between {
     Volts(f32),
     /// [`Traced::Against`].
     Against(f32),
-}
-
-/// What the voltage stated at a phase is.
-enum Meant {
-    /// Between two phases.
-    Line,
-    ToNeutral,
-    /// Neither, by the supply of the project.
-    Against,
 }
 
 /// What the data of a load state of its voltage.
@@ -230,60 +239,50 @@ impl<'a> Sources<'a> {
         self.prj.potentials.iter().filter(|d| d.kind == PotentialKind::N).find_map(|d| self.stated_at(&d.name))
     }
 
-    /// How the voltage `u` a phase states is meant, where no neutral conductor tells it: by the supply of the project.
-    fn meant(&self, u: f32) -> Meant {
-        let supply = &self.prj.electrical.supply;
-        let near = |to: f32| (u / to).max(to / u) <= AGREE;
-        // On a supply of two phases against a neutral between them; the preset one says nothing about that.
-        let half = self.phases <= 2 && near(supply.voltage / 2.0) && supply.voltage != crate::electrical::Supply::default().voltage;
-        match () {
-            () if near(supply.voltage) => Meant::Line,
-            () if half => Meant::ToNeutral,
-            // 240 V on the preset 400 V: without a third phase the reading with more current.
-            () if near(supply.u0()) && self.phases == 2 => Meant::Line,
-            () if near(supply.u0()) => Meant::ToNeutral,
-            () => Meant::Against,
-        }
-    }
-
-    /// Between two phases: as they state it; where that is the voltage to the neutral, the line voltage of the supply.
+    /// Between two phases that state the voltage `u`: by the supply of the project, by the neutral conductor.
     fn line(&self, a: &str, b: &str) -> Option<Between> {
         let u = self.stated_at(a)?.min(self.stated_at(b)?);
         let supply = self.prj.electrical.supply.voltage;
-        let meant = match self.at_neutral() {
-            // A neutral conductor that states less than the phases tells that they state the line voltage.
-            Some(n) if u > n * AGREE => Meant::Line,
-            Some(_) if [3f32.sqrt(), 2.0].iter().any(|k| (u * k / supply).max(supply / (u * k)) <= AGREE) => Meant::ToNeutral,
-            Some(_) => Meant::Against,
-            None => self.meant(u),
-        };
-        Some(match meant {
-            Meant::Line => Between::Volts(u),
-            Meant::ToNeutral => Between::Volts(supply),
-            Meant::Against => Between::Against(u),
+        let neutral = self.at_neutral();
+        // Half the line voltage on a supply of two phases; of the preset supply it says nothing.
+        let half = self.phases <= 2 && near(u, supply / 2.0) && supply != crate::electrical::Supply::default().voltage;
+        Some(match () {
+            () if near(u, supply) || neutral.is_some_and(|n| fraction(n, u)) => Between::Volts(u),
+            // 240 V on the preset 400 V and no neutral that tells: without a third phase the reading with more current.
+            () if near(u, supply / 3f32.sqrt()) && self.phases == 2 && neutral.is_none() && !half => Between::Volts(u),
+            () if near(u, supply / 3f32.sqrt()) || half => Between::Volts(supply),
+            // A control circuit of its own.
+            () if u < CONTROL => Between::Volts(u),
+            () => Between::Against(u),
         })
     }
 
-    fn to_neutral(&self, phase: &str, neutral: &str) -> Option<Between> {
-        let l = match (self.stated_at(phase), self.stated_at(neutral)) {
-            (Some(l), Some(n)) => return Some(Between::Volts(l.min(n))),
-            (None, n) => return n.map(Between::Volts),
-            (Some(l), None) => l,
-        };
-        Some(match self.meant(l) {
-            Meant::Line => Between::Volts(if self.phases == 2 { l / 2.0 } else { l / 3f32.sqrt() }),
-            Meant::ToNeutral => Between::Volts(l),
-            Meant::Against => Between::Against(l),
+    /// Between a phase and the neutral. `stated`: the voltage the load states.
+    fn to_neutral(&self, phase: &str, neutral: &str, stated: Option<Stated>) -> Option<Between> {
+        let supply = self.prj.electrical.supply.voltage;
+        let n = self.stated_at(neutral);
+        let Some(l) = self.stated_at(phase) else { return n.filter(|n| fraction(*n, supply)).map(Between::Volts) };
+        // The part of a line voltage: the half on two phases, where it is lower than that of three.
+        let part = l / if self.phases == 2 || (self.phases == 1 && l <= SPLIT) { 2.0 } else { 3f32.sqrt() };
+        Some(match n {
+            // The neutral states the part of a line voltage, or the same as the only phase.
+            Some(n) if fraction(n, l) || (n == l && self.phases == 1) => Between::Volts(n),
+            _ if near(l, supply) => Between::Volts(n.map_or(part, |n| n.min(part))),
+            None if near(l, supply / 3f32.sqrt()) && self.phases == 2 => Between::Volts(if stated.is_some_and(|s| near(s.highest(), l)) { l } else { part }),
+            _ if near(l, supply / 3f32.sqrt()) || (self.phases == 2 && near(l, supply / 2.0) && supply != crate::electrical::Supply::default().voltage) => Between::Volts(n.map_or(l, |n| n.min(l))),
+            // No network has a line voltage as low: a control circuit of its own.
+            _ if l < LOWEST_LINE => Between::Volts(n.map_or(l, |n| n.min(l))),
+            _ => Between::Against(l),
         })
     }
 
     /// The voltage between two sources, `None` where they do not belong together.
-    fn between(&self, a: &Feeder, b: &Feeder) -> Option<Between> {
+    fn between(&self, a: &Feeder, b: &Feeder, stated: Option<Stated>) -> Option<Between> {
         use Feeder::*;
         let supply = self.prj.electrical.supply.voltage;
         let volts = match (a, b) {
             (Phase(x), Phase(y)) if x != y => return self.line(x, y),
-            (Phase(l), Neutral(n)) | (Neutral(n), Phase(l)) => return self.to_neutral(l, n),
+            (Phase(l), Neutral(n)) | (Neutral(n), Phase(l)) => return self.to_neutral(l, n, stated),
             // A control circuit of alternating voltage with `0V`, not the mains.
             (Phase(l), Minus(_)) | (Minus(_), Phase(l)) => self.stated_at(l).filter(|u| (u / supply).max(supply / u) > AGREE),
             (Plus(x), Minus(_) | OutputMinus(_)) | (Minus(_) | OutputMinus(_), Plus(x)) => self.stated_at(x),
@@ -298,7 +297,7 @@ impl<'a> Sources<'a> {
 
     /// What lies between the point `at` of the device `tag`, where the current enters it, and its other points: another
     /// supply of the device (`+24V` at a start input) tells nothing about this one.
-    fn traced(&self, tag: &str, at: (u64, usize), points: &[(u64, usize)]) -> Traced {
+    fn traced(&self, tag: &str, at: (u64, usize), points: &[(u64, usize)], stated: Option<Stated>) -> Traced {
         let own = |s: &Feeder| matches!(s, Feeder::Output(t) | Feeder::OutputMinus(t) | Feeder::End(t, _) if *t == tag);
         let feeders = |p: &(u64, usize)| -> Vec<&Feeder<'a>> { self.nl.pin_net.get(p).and_then(|n| self.of.get(n)).into_iter().flatten().map(|&i| &self.all[i]).filter(|s| !own(s)).collect() };
         let here = feeders(&at);
@@ -309,7 +308,7 @@ impl<'a> Sources<'a> {
         let on_phases = others.iter().any(several);
         let mut found: Vec<Between> = Vec::new();
         for other in others.iter().filter(|o| !on_phases || several(o)) {
-            found.extend(here.iter().flat_map(|x| other.iter().map(move |y| (x, y))).filter_map(|(x, y)| self.between(x, y)));
+            found.extend(here.iter().flat_map(|x| other.iter().map(move |y| (x, y))).filter_map(|(x, y)| self.between(x, y, stated)));
         }
         if let Some(Between::Against(stated)) = found.iter().find(|b| matches!(b, Between::Against(_))) {
             return Traced::Against(*stated);
@@ -336,7 +335,7 @@ impl<'a> Sources<'a> {
         let alike = |o: &&SymbolInst| if drawn_as_points(s) { drawn_as_points(o) } else { kind_of(prj, o) == kind_of(prj, s) };
         // What a power supply gives at its output is not what it is fed with.
         let points: Vec<(u64, usize)> = crate::ratings::placed_symbols(prj, &s.tag).into_iter().filter(alike).flat_map(|o| (0..o.pins.len()).filter(|&i| self.at_output(o, i).is_none()).map(|i| (o.id, i))).collect();
-        let traced = self.traced(&s.tag, (s.id, pin), &points);
+        let traced = self.traced(&s.tag, (s.id, pin), &points, stated);
         // Three elements in star state the voltage of one of them: 230 V on 400 V, its nominal voltage.
         let stated = match (traced, stated) {
             (Traced::Volts(t), Some(Stated::One(u))) if kind == FnKind::Heater && three && (u * 3f32.sqrt() / t - 1.0).abs() <= 0.1 => Some(Stated::One(t)),

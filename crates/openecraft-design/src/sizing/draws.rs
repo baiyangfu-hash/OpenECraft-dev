@@ -280,6 +280,8 @@ pub(super) struct Search<'a> {
     by_page: OnceCell<ByPage<'a>>,
     /// The points drawn several times, each with its other drawings.
     again: OnceCell<HashMap<PinRef, Vec<PinRef>>>,
+    /// The drawings of a terminal that are fed apart and so not joined.
+    apart: OnceCell<HashSet<PinRef>>,
     sources: OnceCell<Sources<'a>>,
     /// The symbols of each device.
     places: OnceCell<HashMap<&'a str, Vec<(usize, usize)>>>,
@@ -368,7 +370,7 @@ impl<'a> Search<'a> {
         prj.cables.iter().for_each(|c| _ = defined.entry(&c.tag).or_insert(c));
         let of_supplies = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).flat_map(|s| (0..s.pins.len()).filter(|&i| supply_minus(prj, s, i)).map(|i| (s.id, i)));
         let minus = of_supplies.filter_map(|at| nl.pin_net.get(&at).copied()).collect();
-        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), again: OnceCell::new(), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
+        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), again: OnceCell::new(), apart: OnceCell::new(), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
         out.supplied = open.nets.iter().enumerate().filter(|(_, n)| n.pins.iter().any(|p| out.feeds(*p))).map(|x| x.0).collect();
         out
     }
@@ -646,9 +648,11 @@ impl<'a> Search<'a> {
                     protected_nets(self.prj, self.nl, page, sym, self.turned).into_iter().for_each(|n| _ = behind.entry(n).or_default().insert(s.id));
                 }
             }
-            let one = |on: &Vec<PinRef>, plug: bool| on.len() > 1 && (plug || !self.sources().fed_apart(on, &behind));
+            let one = |on: &Vec<PinRef>, plug: bool| plug || !self.sources().fed_apart(on, &behind);
             // Drawings of a terminal that are each fed by themselves are terminals of separate circuits with one label.
-            let kept = all.into_iter().filter(|((_, _, pin), on)| one(on, *pin == usize::MAX)).map(|x| x.1);
+            let (kept, apart): (Vec<_>, Vec<_>) = all.into_iter().filter(|(_, on)| on.len() > 1).partition(|((_, _, pin), on)| one(on, *pin == usize::MAX));
+            _ = self.apart.set(apart.into_iter().flat_map(|x| x.1).collect());
+            let kept = kept.into_iter().map(|x| x.1);
             kept.flat_map(|on| on.clone().into_iter().map(move |p| (p, on.iter().copied().filter(|q| *q != p).collect()))).collect()
         });
         again.get(&p).map_or(&[], |on: &Vec<PinRef>| on)
@@ -699,6 +703,8 @@ impl<'a> Search<'a> {
     /// The walk from the points `first` without those `seen`.
     fn walk_on(&self, from: Start<'a, '_>, first: Vec<PinRef>, mut seen: HashSet<PinRef>) -> (Found<'a>, bool) {
         let (mut out, mut neutral) = (Found::default(), false);
+        // The terminals another drawing of which is fed apart: what hangs there is not followed.
+        let mut apart: BTreeSet<&'a str> = BTreeSet::new();
         let mut todo: Vec<(PinRef, &'a str)> = first.into_iter().map(|p| (p, from.tag)).collect();
         let (mut cables, mut boxes, mut next): (Vec<&str>, Vec<&str>, Vec<PinRef>) = (vec![from.tag], Vec::new(), Vec::new());
         // What the other end of the cable is joined with: a device no potential feeds with an end there is another
@@ -719,6 +725,9 @@ impl<'a> Search<'a> {
                 continue;
             }
             self.joints(p, from.cut, &mut next);
+            if self.apart.get().is_some_and(|a| a.contains(&p)) {
+                apart.insert(&s.tag);
+            }
             let end = self.judge(s, p, by, &from, &|q| before.get_or_init(|| self.flood(from.other, from.cut)).contains(&q), &mut next);
             todo.extend(next.drain(..).map(|q| (q, by)));
             if let Some(motor) = self.behind_starter(s, p, &from).filter(|_| !matches!(end, End::Passed | End::Nothing)) {
@@ -738,6 +747,9 @@ impl<'a> Search<'a> {
                     out.open.insert((if s.tag.is_empty() { Open::Unrated } else { why }, &s.tag));
                 }
             }
+        }
+        if out.is_empty() {
+            out.open.extend(apart.into_iter().map(|tag| (Open::Behind, tag)));
         }
         (out, neutral)
     }
