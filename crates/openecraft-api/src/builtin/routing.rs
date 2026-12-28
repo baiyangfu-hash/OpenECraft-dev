@@ -39,13 +39,13 @@ impl Plugin for Routing {
 /// others change the project as typed ops.
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
-        name: "shorten_wiring",
+        name: "order_wiring",
         help: tr_const!("Sets the wiring order of nets to the chain with the shortest wires in the panel layout; nets with a wiring order only where wires names them, those with drawn targets, jumpers, cables or devices not placed never"),
         params: &[
             optional("wires", Kind::Ids, tr_const!("Ids of wires, one of each net (default: every net)")),
             optional("dry_run", Kind::Bool, tr_const!("Only list the shorter orders, change nothing")),
         ],
-        run: shorten_wiring,
+        run: order_wiring,
     },
     CtxSpec {
         name: "list_cable_parts",
@@ -2442,7 +2442,7 @@ fn keep_generated_cables(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| Ok(json!({ "kept": cablegen::keep(prj, tags.as_ref()) })))
 }
 
-fn shorten_wiring(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+fn order_wiring(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_core::netlist::{connections, pin_designation, Netlist};
     let prj = ctx.project();
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));

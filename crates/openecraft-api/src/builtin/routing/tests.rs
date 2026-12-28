@@ -257,7 +257,7 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("collect_cable_connections", json!({ "cable": "-W1" }));
     c.step("connect_spare_cores", json!({ "cable": "-W1" }));
     c.prj = coils_out_of_order().0;
-    c.step("shorten_wiring", json!({}));
+    c.step("order_wiring", json!({}));
     c.covers(CTX_COMMANDS);
 }
 
@@ -1581,16 +1581,16 @@ fn a_net_is_wired_the_shortest_way_through_the_layout() {
     let (prj, rail) = coils_out_of_order();
     let mut unplaced = prj.clone();
     unplaced.layout.enclosures.clear();
-    let unplaced = run(&mut crate::builtin::testing::with_project(unplaced), "shorten_wiring", json!({})).unwrap();
+    let unplaced = run(&mut crate::builtin::testing::with_project(unplaced), "order_wiring", json!({})).unwrap();
     assert_eq!((unplaced["nets"].as_array().unwrap().len(), unplaced["left"].as_array().unwrap().len()), (0, 1), "{unplaced}");
     let mut s = crate::builtin::testing::with_project(prj);
-    let dry = run(&mut s, "shorten_wiring", json!({ "dry_run": true })).unwrap();
+    let dry = run(&mut s, "order_wiring", json!({ "dry_run": true })).unwrap();
     let points: Vec<&str> = dry["nets"][0]["points"].as_array().unwrap().iter().map(|p| p.as_str().unwrap()).collect();
     assert!([["-K1:A1", "-K3:A1", "-K2:A1", "-K4:A1"], ["-K4:A1", "-K2:A1", "-K3:A1", "-K1:A1"]].iter().any(|o| points == o), "{dry}");
     assert!(dry["saved_mm"].as_f64().unwrap() > 100.0 && dry["nets"][0]["after_mm"].as_f64() < dry["nets"][0]["before_mm"].as_f64());
     assert!(s.project().unwrap().pages[0].conn_defs.is_empty(), "nothing changed");
     let left = |s: &mut crate::builtin::testing::Session, args: Value| {
-        let r = run(s, "shorten_wiring", args).unwrap();
+        let r = run(s, "order_wiring", args).unwrap();
         (r["nets"].as_array().unwrap().len(), r["left"][0]["reason"].clone())
     };
     let tee = run(&mut s, "add_t_junction", json!({ "page": "1", "x": 80, "y": 60 })).unwrap()["id"].clone();
@@ -1598,13 +1598,13 @@ fn a_net_is_wired_the_shortest_way_through_the_layout() {
     run(&mut s, "delete_items", json!({ "page": "1", "ids": [tee] })).unwrap();
     run(&mut s, "set_wiring_order", json!({ "wire": rail, "points": ["-K1:A1", "-K2:A1", "-K3:A1", "-K4:A1"] })).unwrap();
     assert_eq!(left(&mut s, json!({})), (0, json!("it has a wiring order")));
-    run(&mut s, "shorten_wiring", json!({ "wires": [rail] })).unwrap();
+    run(&mut s, "order_wiring", json!({ "wires": [rail] })).unwrap();
     let an = Analysis::build(s.project().unwrap());
     let prj = s.project().unwrap();
     let joined: Vec<String> = an.connections.iter().flat_map(|c| [c.a, c.b]).map(|p| openecraft_core::netlist::pin_designation(prj, p)).collect();
     assert_eq!((joined.len(), joined.iter().filter(|t| *t == "-K3:A1").count(), joined.iter().filter(|t| *t == "-K1:A1").count()), (6, 2, 1), "{joined:?}");
-    assert!(run(&mut s, "shorten_wiring", json!({ "wires": [rail] })).unwrap()["nets"].as_array().unwrap().is_empty(), "it is the shortest now");
-    assert!(run(&mut s, "shorten_wiring", json!({ "wires": [999_999] })).is_err());
+    assert!(run(&mut s, "order_wiring", json!({ "wires": [rail] })).unwrap()["nets"].as_array().unwrap().is_empty(), "it is the shortest now");
+    assert!(run(&mut s, "order_wiring", json!({ "wires": [999_999] })).is_err());
 }
 
 /// [`two_strips`] with a third wire between the strips that is on no cable.
