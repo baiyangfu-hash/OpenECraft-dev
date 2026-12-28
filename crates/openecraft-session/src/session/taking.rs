@@ -23,6 +23,11 @@ const ANNOUNCE_WAIT: std::time::Duration = std::time::Duration::from_millis(20);
 /// How long a guest waits before it asks again for a folder it could not take over (milliseconds).
 pub(super) const RETAKE: u64 = 500;
 
+/// When the next try is due that was set to `at`, `wait` after the time then: now, where the clock was set back since.
+pub(super) fn due_at(at: u64, now: u64, wait: u64) -> u64 {
+    if at > now.saturating_add(wait) { now } else { at }
+}
+
 /// What asks for the folder.
 pub(super) struct Ask {
     manifest: PathBuf,
@@ -228,7 +233,8 @@ impl Session {
     /// Starts the job, unless it runs or it is not time for it yet; once it is over what it brought (none: it ended in a panic).
     fn take_step(&mut self, asks: bool) -> Option<Option<Taken>> {
         if self.taking.is_none() {
-            if self.retake_at.is_some_and(|at| (self.clock)() < at) {
+            let now = (self.clock)();
+            if self.retake_at.is_some_and(|at| now < due_at(at, now, RETAKE)) {
                 return None;
             }
             self.start_taking(asks);
@@ -306,7 +312,7 @@ impl Session {
             return false;
         }
         // A takeover would end a Save as in its midst.
-        let due = self.saving_to().is_none() && self.unhosted.as_ref().is_some_and(|u| (self.clock)() >= u.retry_at());
+        let due = self.saving_to().is_none() && self.unhosted.as_ref().is_some_and(|u| u.is_due((self.clock)()));
         if self.taking.is_none() && !due {
             return false;
         }
@@ -322,8 +328,8 @@ impl Session {
         true
     }
 
-    /// The takeover under way is waited for, as the project is left: a guest takes its result, which has its steps then; that of
-    /// a session without a host is dropped, and the folder with it.
+    /// The takeover under way is waited for, as the project is left or saved as another: a guest takes its result, which has its
+    /// steps then; that of a session without a host is dropped, and the folder with it. No edit is open.
     pub(super) fn finish_taking(&mut self) {
         let Some(taking) = self.taking.take() else { return };
         taking.job.wait();
@@ -332,8 +338,6 @@ impl Session {
         }
         let Some(mut joined) = self.guest.take() else { return };
         joined.settle();
-        // A Save that waited is one with the fold on leaving.
-        joined.folds = 0;
         match self.taken_of(taking) {
             Some(taken) => self.guest_taken(joined, taken),
             None => self.wait_for_host(joined),
@@ -346,8 +350,8 @@ impl Session {
     }
 
     /// When a folder that could not be taken over is asked for again.
-    pub(super) fn retake_at(&self) -> Option<u64> {
-        self.retake_at.filter(|_| self.taking.is_none() && self.guest.is_some())
+    pub(super) fn retake_at(&self, now: u64) -> Option<u64> {
+        self.retake_at.filter(|_| self.taking.is_none() && self.guest.is_some()).map(|at| due_at(at, now, RETAKE))
     }
 
     /// Whether the job is over and its result waits for the end of an edit.

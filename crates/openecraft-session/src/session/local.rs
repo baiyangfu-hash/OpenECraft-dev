@@ -12,7 +12,7 @@
 //! journals what the old host never confirmed; or it follows the program that took over first.
 
 use super::reading::{Files, Read};
-use super::taking::{Claim, Old};
+use super::taking::{due_at, Claim, Old};
 use super::telling::Word;
 use super::Session;
 use openecraft_core::engine::journal::{Line, LineOp};
@@ -233,8 +233,12 @@ pub(crate) struct Unhosted {
 }
 
 impl Unhosted {
-    pub(crate) fn retry_at(&self) -> u64 {
-        self.at
+    pub(crate) fn retry_at(&self, now: u64) -> u64 {
+        due_at(self.at, now, UNHOSTED_RETRY)
+    }
+
+    pub(super) fn is_due(&self, now: u64) -> bool {
+        now >= self.retry_at(now)
     }
 
     /// The transactions no host confirmed, the number seen, and the last step of the log then.
@@ -316,9 +320,7 @@ impl Session {
             }
             Claim::Client { client, folded, share } => match self.follow_client(client, manifest, &ask.dir, folded, resend.clone()) {
                 Ok(joined) => {
-                    if share {
-                        self.unhosted = None;
-                    }
+                    self.unhosted = None;
                     Found::Joined(joined)
                 }
                 Err(e) if share => self.unhost(resend, openecraft_i18n::io_error(&e)),
@@ -378,8 +380,7 @@ impl Session {
             return self.retry_beside(can_commit);
         }
         let now = (self.clock)();
-        let Some(u) = self.unhosted.as_mut().filter(|u| now >= u.at) else { return false };
-        u.at = u64::MAX;
+        let Some(u) = self.unhosted.as_ref().filter(|u| u.is_due(now)) else { return false };
         let held = u.held();
         let left = self.unhosted_left(held);
         self.host_or_follow_after(left, 1);
@@ -901,7 +902,7 @@ impl Session {
 
     /// Whether requests of other programs wait for the end of an edit ([`Session::serve_clients`]).
     pub fn has_requests(&self) -> bool {
-        !self.requests.is_empty() || !self.folds_asked.is_empty() || self.has_taken() || self.taking.is_none() && self.retake_at().is_none() && self.guest.as_ref().is_some_and(|j| !j.waiting.is_empty())
+        !self.requests.is_empty() || !self.folds_asked.is_empty() || self.has_taken() || self.taking.is_none() && self.retake_at.is_none() && self.guest.as_ref().is_some_and(|j| !j.waiting.is_empty())
     }
 
     /// The requests to join that wait for this program's user ([`share::peer::Approvals`]);
@@ -1142,6 +1143,10 @@ impl Session {
     /// say where it listens, or takes nothing), it leaves its steps in a journal of its own for
     /// the next open.
     fn leave_guest(&mut self) {
+        if let Some(joined) = &mut self.guest {
+            // The host folds what it has, and a host after it does on closing.
+            joined.folds = 0;
+        }
         self.finish_taking();
         if self.guest.is_some() {
             // What waited for a fold when this session opened the folder is the host's to fold;
@@ -1153,10 +1158,10 @@ impl Session {
                 self.feed_journal();
             }
             let Some(mut joined) = self.guest.take() else { return };
-            // The host folds what it has, and a host after it does on closing.
             joined.folds = 0;
-            // A host of this program answers what was sent before it closes ([`local::Awaited`]).
-            if joined.guest.is_in_process() {
+            joined.waiting.extend(joined.guest.events());
+            // A host of this program answers what was sent before it closes ([`local::Awaited`]), unless it closed already.
+            if joined.guest.is_in_process() && !joined.is_orphan() {
                 return;
             }
             joined.settle();

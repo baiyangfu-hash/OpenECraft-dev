@@ -2141,6 +2141,111 @@ fn a_takeover_beside_the_window_that_fails_is_tried_again_later() {
     second.set_runner(None);
 }
 
+/// A Save as asked for during the takeover: what waits for the folds on the window's thread ends the takeover too, whose job is
+/// over or not, and a Save that waited for the old host is made.
+#[test]
+fn a_save_as_during_a_takeover_holds_up_nobody_who_waits_for_the_folds() {
+    type Wait = fn(&mut Session);
+    let waits: [(&str, Wait); 3] = [("fold", Session::finish_fold), ("keep", Session::keep_committed), ("save-as", |s| _ = s.finish_save_as())];
+    for (name, wait) in waits {
+        for over in [true, false] {
+            let (manifest, mut second, jobs) = takeover_asked_for(&format!("take-save-as-{name}-{over}"), false);
+            let copy = manifest.parent().unwrap().parent().unwrap().join("copy").join("copy.oecproj");
+            second.set_runner(Some(crate::session::folding::threads()));
+            second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Kept".into());
+            assert!(second.save_beside() && second.save_as_beside(copy.to_str().unwrap()));
+            assert!(second.is_taking() && second.saving_to().is_some());
+            let taking = if over {
+                run(&jobs);
+                None
+            } else {
+                let jobs = jobs.clone();
+                Some(std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                    run(&jobs);
+                }))
+            };
+            wait(&mut second);
+            assert!(second.taking.is_none() && second.save_as_due.is_none(), "{name}");
+            taking.into_iter().for_each(|job| job.join().unwrap());
+            serve_until(&mut [&mut second], |s| {
+                s[0].flush_store();
+                s[0].saving_to().is_none()
+            });
+            assert_eq!((second.take_saved(), second.take_saved_as()), (Some(true), Some(Ok(copy.display().to_string()))), "{name}");
+            second.fold_now();
+            for file in [&copy, &manifest] {
+                assert_eq!(stored_names(file), ["Kept", "Of the host"], "{name}");
+            }
+            second.set_runner(None);
+        }
+    }
+}
+
+/// The time to ask again is one of the clock before: it is due at once, not once that time comes again.
+#[test]
+fn a_clock_set_back_does_not_put_off_the_next_try_for_the_folder() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    let time = Arc::new(AtomicU64::new(openecraft_core::uuid::now_ms()));
+    let clock = |time: &Arc<AtomicU64>| {
+        let time = Arc::clone(time);
+        move || time.load(Ordering::SeqCst)
+    };
+    let soon = Some(std::time::Duration::from_millis(100));
+    // A guest whose takeover failed.
+    let (manifest, mut second, jobs) = takeover_asked_for("take-clock", false);
+    second.set_clock(clock(&time));
+    let lock = openecraft_core::fsys::native().try_hold(&manifest.parent().unwrap().join(local::LOCK_FILE)).unwrap().unwrap();
+    run(&jobs);
+    second.serve_clients(true);
+    second.serve_clients(true);
+    assert!(second.follows_host() && jobs.lock().unwrap().is_empty());
+    drop(lock);
+    time.fetch_sub(600_000, Ordering::SeqCst);
+    assert_eq!(second.fold_due_in(), soon);
+    second.serve_clients(true);
+    run(&jobs);
+    second.serve_clients(true);
+    assert!(second.is_host());
+    second.set_runner(None);
+    // A session that could neither host nor join a share, with jobs and without.
+    for beside in [true, false] {
+        let (_dir, manifest) = project_folder(&format!("take-clock-share-{beside}"));
+        let sessions = manifest.parent().unwrap().join(local::SESSION_DIR);
+        _ = std::fs::remove_dir_all(&sessions);
+        std::fs::write(&sessions, b"").unwrap();
+        let mut s = open_on_share_with(&manifest, clock(&time));
+        let (runner, jobs) = held();
+        s.set_runner(beside.then_some(runner));
+        std::fs::remove_file(&sessions).unwrap();
+        s.serve_clients(true);
+        assert!(!s.is_host() && jobs.lock().unwrap().is_empty(), "not due yet");
+        time.fetch_sub(600_000, Ordering::SeqCst);
+        s.serve_clients(true);
+        run(&jobs);
+        s.serve_clients(true);
+        assert!(s.is_host() && s.unhosted.is_none(), "beside: {beside}");
+        s.set_runner(None);
+    }
+}
+
+/// The host was a window of this program: it answers what was sent before it closed, not a step made after.
+#[test]
+fn a_step_made_after_the_host_of_this_program_closed_is_kept_when_the_guest_closes_too() {
+    let (manifest, mut second, jobs) = takeover_asked_for("take-in-process", false);
+    second.set_clock(|| 1);
+    assert!(second.guest.as_ref().unwrap().guest.is_in_process());
+    let lock = openecraft_core::fsys::native().try_hold(&manifest.parent().unwrap().join(local::LOCK_FILE)).unwrap().unwrap();
+    run(&jobs);
+    second.serve_clients(true);
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "After it closed".into());
+    assert!(second.follows_host() && !second.is_taking() && second.dirty());
+    second.set_runner(None);
+    drop(lock);
+    drop(second);
+    assert_eq!(stored_names(&manifest), ["After it closed", "Of the host"]);
+}
+
 #[test]
 fn a_share_that_fails_is_asked_again_beside_the_window() {
     use std::sync::atomic::{AtomicU64, Ordering};

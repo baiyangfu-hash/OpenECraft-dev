@@ -1853,7 +1853,7 @@ impl Session {
     pub fn fold_due_in(&self) -> Option<std::time::Duration> {
         let now = (self.clock)();
         // The job of a retry wakes the front end. One that is due waits for the end of an edit or a Save: no frame after frame.
-        let retry = self.unhosted.as_ref().filter(|_| self.taking.is_none()).map(local::Unhosted::retry_at).or(self.retake_at());
+        let retry = self.unhosted.as_ref().filter(|_| self.taking.is_none()).map(|unhosted| unhosted.retry_at(now)).or(self.retake_at(now));
         let retry = retry.map(|at| if self.runner.is_some() { at.max(now + 100) } else { at });
         if self.folding.is_some() || !self.unfolded() {
             return retry.map(|at| std::time::Duration::from_millis(at.saturating_sub(now)));

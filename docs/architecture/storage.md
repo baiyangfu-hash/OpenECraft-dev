@@ -1661,7 +1661,8 @@ it runs at once on the calling thread; the command line and the servers do not u
   the new host waits in its listener. The window puts the result in place once no edit is open, with the steps made since, whose
   numbers come after all it saw. Where the folder cannot be had it asks again after half a second (`RETAKE`). A session that could
   neither host nor join a share tries again the same way (`Session::retry_beside`). Leaving the project waits for the job in the
-  frames. A program that ends in between has changed no file: the lines of the old host are replayed at the next open. A session
+  frames. A Save as asked for meanwhile starts after it; what waits for the folds on the window's thread (`Session::finish_fold`)
+  then waits for the job too. A program that ends in between has changed no file: the lines of the old host are replayed at the next open. A session
   without a runner does all of it at once (`Session::take_over`).
 - **The lease of a share** is read by a job before the steps of guests are taken (`Session::lease_read`); they wait for it. It is
   a second old at most, else it is read again: what fences a confirmation is the check after the flush, as before.
