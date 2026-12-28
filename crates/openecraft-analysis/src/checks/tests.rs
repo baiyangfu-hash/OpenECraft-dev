@@ -585,6 +585,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "wires" => check_wires(prj, &an.netlist, &an.open, &an.connections),
         "terminal_strips_and_plc" => check_strips_and_plc(prj, &an.netlist),
         "letter_codes" => openecraft_core::letter_codes::problems(prj),
+        "drawn_bus_ports" => openecraft_core::plc::bus::problems(prj, &an.connections),
         "plc_hardware" => openecraft_core::plc_hw::problems(prj),
         "knx" => openecraft_core::knx::problems(prj),
         "page_numbers" => check_page_numbers(prj),
@@ -947,7 +948,7 @@ fn the_samples_load_the_same_with_the_shields_of_their_cables_on_the_rows() {
 fn the_checks_that_declare_their_areas_find_what_they_found_on_the_whole_project() {
     let declared: Vec<Check> = builtin().into_iter().filter(|c| matches!(&c.reads, openecraft_core::ext::Reads::Declared(d) if !d.areas.is_empty())).collect();
     let names: Vec<&str> = declared.iter().map(|c| c.name.as_str()).collect();
-    for name in ["cable_sizing", "short_circuit", "terminal_clamps", "installation", "assembly_ratings", "busbar_ratings", "emc", "rule_sets", "clamp_wires", "twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "plc_hardware", "accessories", "required_accessories", "main_functions", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "bill_numbers", "open_tags", "interruption_directions", "readability", "orphan_definition_point", "conflicting_definition_points", "cable_cores", "core_count_mismatch", "symbol_inputs", "mounting_pages", "duct_fill", "climate", "connection_symbols", "cable_definitions", "safety", "wiring_marks", "ferrule_sizes", "preplanning", "field_wiring", "buildings", "grid_operator", "routing_3d", "harnesses", "moved_lines"] {
+    for name in ["cable_sizing", "short_circuit", "terminal_clamps", "installation", "assembly_ratings", "busbar_ratings", "emc", "rule_sets", "clamp_wires", "twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "drawn_bus_ports", "plc_hardware", "accessories", "required_accessories", "main_functions", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "bill_numbers", "open_tags", "interruption_directions", "readability", "orphan_definition_point", "conflicting_definition_points", "cable_cores", "core_count_mismatch", "symbol_inputs", "mounting_pages", "duct_fill", "climate", "connection_symbols", "cable_definitions", "safety", "wiring_marks", "ferrule_sizes", "preplanning", "field_wiring", "buildings", "grid_operator", "routing_3d", "harnesses", "moved_lines"] {
         assert!(names.contains(&name), "{name} declares its areas");
     }
     let mut found: BTreeMap<String, usize> = BTreeMap::new();

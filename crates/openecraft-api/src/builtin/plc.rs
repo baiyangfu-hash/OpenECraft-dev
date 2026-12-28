@@ -364,6 +364,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: create_bus_cables,
     },
     CtxSpec {
+        name: "connect_drawn_ports",
+        help: tr_const!("Enters the bus connections drawn in the schematic into the PLC hardware: a line between two connection points that are bus ports of their devices. A port that is full gives up a connection that is not drawn; the answer names what was not connected and why"),
+        params: &[],
+        run: connect_drawn_ports,
+    },
+    CtxSpec {
         name: "import_automationml",
         help: tr_const!("Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments"),
         params: &[param("text", Kind::Str, tr_const!("AutomationML content")), optional("dry_run", Kind::Bool, tr_const!("Only shows what would change"))],
@@ -1244,6 +1250,20 @@ fn create_bus_cables(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
         let n = plc_hw::create_cables(prj);
         let mut v = hardware_json(prj);
         v["created"] = n.into();
+        Ok(v)
+    })
+}
+
+/// The bus connections the lines between ports draw (F10.3).
+fn connect_drawn_ports(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let links = plc::bus::drawn_links(prj, &openecraft_core::netlist::connections(prj, &nl, &open));
+    ctx.edit(|prj| {
+        let (made, refused) = plc::bus::connect_drawn(prj, &links)?;
+        let mut v = hardware_json(prj);
+        v["connected"] = made.iter().map(|l| json!({ "a": prj.plc.port_text(&l.a), "b": prj.plc.port_text(&l.b), "cable": l.cable })).collect();
+        v["not_connected"] = refused.iter().map(|i| i.message()).collect();
         Ok(v)
     })
 }
