@@ -890,6 +890,7 @@ Room	Tila
 Room (location, e.g. +ROOM1); without: every room	Tila (sijainti, esim. +ROOM1); ilman: jokainen tila
 Room for so many rows; more of them are counted below the table	Tila näin monelle riville; loput lasketaan taulukon alla
 Rooms	Tilat
+Rotation	Kierto
 Round	Pyöreä
 Round punch	Pyöreä lävistin
 Route	Reititä

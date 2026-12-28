@@ -601,14 +601,9 @@ fn value(ui: &mut egui::Ui, attr: &mut Attr, varies: bool, dir: Option<TeeDir>, 
         Attr::Radius(r) if env.page.is_some() => number(ui, r, varies, 0.01..=1_000_000.0, |d| d.speed(0.1).suffix(" mm")),
         Attr::Radius(r) => number(ui, r, varies, 0.1..=100.0, |d| d.speed(0.1)),
         Attr::Text(text) | Attr::Description(text) => typed(ui, text, varies, "", 160.0).changed(),
-        Attr::WireLength(length) => {
-            let part = ui.scope(|ui| number(ui, length, varies, 0.0..=conndef::MAX_LENGTH, |d| d.speed(0.1).max_decimals(3).suffix(" m")));
-            part.response.on_hover_text(tr("Length of the connection in metres (0: not set)"));
-            part.inner
-        }
         Attr::Unit(unit) => typed(ui, unit, varies, "mm", 60.0).changed(),
         Attr::DimText(text) => typed(ui, text, varies, tr("Measured"), 120.0).on_hover_text(tr("Shown instead of the measured value")).changed(),
-        Attr::FunctionText(_) | Attr::WireColor(_) | Attr::CrossSection(_) | Attr::WireType(_) | Attr::WirePart(_) | Attr::Class(_) | Attr::LineLayer(_) => wire_value(ui, attr, varies, env),
+        Attr::FunctionText(_) | Attr::WireColor(_) | Attr::CrossSection(_) | Attr::WireType(_) | Attr::WirePart(_) | Attr::WireLength(_) | Attr::Class(_) | Attr::LineLayer(_) => wire_value(ui, attr, varies, env),
         Attr::DimDirection(kind) => choice(ui, "dimkind", kind, varies, [DimKind::Aligned, DimKind::Horizontal, DimKind::Vertical], |k| dim_title(*k).to_string()),
         Attr::Scale(scale) => {
             let part = ui.scope(|ui| number(ui, scale, varies, 0.001..=10000.0, |d| d.speed(0.1).prefix("× ")));
@@ -835,6 +830,11 @@ fn wire_value(ui: &mut egui::Ui, attr: &mut Attr, varies: bool, env: &Env<'_>) -
         Attr::WirePart(text) => {
             let hint = env.page.as_ref().map(|page| automatic(&page.data.part, &page.data.part_source, "", varies)).unwrap_or_default();
             typed(ui, text, varies, &hint, 160.0).on_hover_text(tr("Part number of the wire")).changed()
+        }
+        Attr::WireLength(length) => {
+            let part = ui.scope(|ui| number(ui, length, varies, 0.0..=conndef::MAX_LENGTH, |d| d.speed(0.1).max_decimals(3).suffix(" m")));
+            part.response.on_hover_text(tr("Length of the connection in metres (0: not set)"));
+            part.inner
         }
         Attr::LineLayer(layer) => {
             let Some(page) = &env.page else { return false };

@@ -1843,7 +1843,6 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	用于 DIALux 和 Relux 的房间和灯具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	用于 DIALux 和 Relux 的房间和灯具 (STF)
 Rooms without a level	没有楼层的房间
-Rotation	旋转
 Route {}	布线 {}
 Route {} has no control point {}	布线 {} 没有控制点 {}
 Routing list (3D)	布线列表 (3D)

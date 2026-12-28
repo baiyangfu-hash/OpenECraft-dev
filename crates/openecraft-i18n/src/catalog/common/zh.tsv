@@ -801,6 +801,7 @@ Room	房间
 Room (location, e.g. +ROOM1); without: every room	房间（位置，如 +ROOM1）；不给出：每个房间
 Room for so many rows; more of them are counted below the table	可容纳的行数；其余行在表格下方计数
 Rooms	房间
+Rotation	旋转
 Round	圆形
 Round punch	圆形冲头
 Route	布线

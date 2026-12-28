@@ -812,6 +812,7 @@ Room	Помещение
 Room (location, e.g. +ROOM1); without: every room	Помещение (место установки, напр. +ROOM1); без указания: каждое помещение
 Room for so many rows; more of them are counted below the table	Место для стольких строк; остальные подсчитываются под таблицей
 Rooms	Помещения
+Rotation	Поворот
 Round	Круглый
 Round punch	Круглый пуансон
 Route	Обход

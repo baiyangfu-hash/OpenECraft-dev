@@ -224,7 +224,8 @@ pub struct App {
     /// An edit of released pages waits for the answer whether to start the next revision.
     released: Option<released_ui::Prompt>,
     /// The content of switched-off options: the item clicked, the page shown, their rows in the page list.
-    switched_off_ui: switched_off_ui::SwitchedOffUi,
+    /// On the heap as the other states that hold a project: an `App` is moved over the stack.
+    switched_off_ui: Box<switched_off_ui::SwitchedOffUi>,
     /// Report a bug: the form and its screenshot.
     bug_report: openecraft_ui::bug_report::Report,
     /// Report a bug was chosen: the form opens when the frame's windows are drawn.
@@ -256,7 +257,7 @@ pub struct App {
     workspace: Workspace,
     panel_ui: PanelUi,
     /// The copy of the project the panel layout views and the parts management draw on.
-    view_copy: openecraft_panes::app::ViewCopy,
+    view_copy: Box<openecraft_panes::app::ViewCopy>,
     wiring_ui: WiringUi,
     mounting_ui: MountingUi,
     /// The running simulation and the form of its pane.
@@ -380,7 +381,7 @@ pub struct App {
     view_filter: Option<openecraft_panes::app::view_filter_ui::ViewFilter>,
     programs_ui: openecraft_panes::app::programs_ui::ProgramsUi,
     config_ui: config_ui::ConfigUi,
-    templates_ui: templates_ui::TemplatesUi,
+    templates_ui: Box<templates_ui::TemplatesUi>,
     wizard_ui: wizard_ui::WizardUi,
     /// Wire numbering: also renumber / remove manually set numbers.
     wire_run: cables_ui::WireRun,
@@ -884,7 +885,7 @@ impl App {
             view_filter: None,
             programs_ui: openecraft_panes::app::programs_ui::ProgramsUi::new(programs),
             config_ui: Default::default(),
-            templates_ui: templates_ui::TemplatesUi { recent: recent_templates, ..templates_ui::TemplatesUi::new(stored_templates) },
+            templates_ui: Box::new(templates_ui::TemplatesUi { recent: recent_templates, ..templates_ui::TemplatesUi::new(stored_templates) }),
             wizard_ui: Default::default(),
             wire_run: Default::default(),
             page_props: None,

@@ -814,6 +814,7 @@ Room	Helyiség
 Room (location, e.g. +ROOM1); without: every room	Helyiség (hely, pl. +ROOM1); megadás nélkül: minden helyiség
 Room for so many rows; more of them are counted below the table	Ennyi sornak van hely; a többit a táblázat alatt számolja
 Rooms	Helyiségek
+Rotation	Elforgatás
 Round	Kerek
 Round punch	Kerek lyukasztó
 Route	Elvezetés

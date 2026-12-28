@@ -407,8 +407,8 @@ Inch	Zoll	Pouce	Pulgada
 Incomplete	Unvollständig	Incomplet	Incompleto
 Infer panel rotation from part dimensions	Drehung aus Artikelabmessungen ableiten	Déduire la rotation des dimensions de l’article	Deducir la rotación de las dimensiones del artículo
 Input	Eingang	Entrée	Entrada
-Input {} is given by the macro {}. Change the values of the macro	Die Eingabe {} gibt das Makro {} vor. Die Werte des Makros ändern	L'entrée {} est donnée par la macro {}. Modifier les valeurs de la macro	La entrada {} la da la macro {}. Cambie los valores de la macro
 Input bytes	Eingangsbytes	Octets d'entrée	Bytes de entrada
+Input {} is given by the macro {}. Change the values of the macro	Die Eingabe {} gibt das Makro {} vor. Die Werte des Makros ändern	L'entrée {} est donnée par la macro {}. Modifier les valeurs de la macro	La entrada {} la da la macro {}. Cambie los valores de la macro
 Insert after this page (default: at the end)	Nach dieser Seite einfügen (Standard: am Ende)	Insérer après cette page (par défaut : à la fin)	Insertar después de esta página (por defecto: al final)
 Inspection and test report	Prüfprotokoll	Rapport de vérification	Informe de inspección y ensayo
 Inspector	Prüfer	Vérificateur	Inspector
@@ -954,6 +954,7 @@ Room	Raum	Salle	Sala
 Room (location, e.g. +ROOM1); without: every room	Raum (Ort, z. B. +ROOM1); ohne: jeder Raum	Salle (emplacement, p. ex. +ROOM1) ; sans : toutes les salles	Sala (ubicación, p. ej. +ROOM1); sin ella: todas las salas
 Room for so many rows; more of them are counted below the table	Platz für so viele Zeilen; weitere werden unter der Tabelle gezählt	Place pour ce nombre de lignes ; les suivantes sont comptées sous le tableau	Espacio para tantas filas; las demás se cuentan debajo de la tabla
 Rooms	Räume	Salles	Salas
+Rotation	Drehung	Rotation	Rotación
 Round	Rund	Rond	Redondo
 Round punch	Rundstempel	Poinçon rond	Punzón redondo
 Route	Führen	Router	Trazar

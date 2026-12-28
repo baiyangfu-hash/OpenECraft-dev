@@ -812,6 +812,7 @@ Room	Místnost
 Room (location, e.g. +ROOM1); without: every room	Místnost (umístění, např. +ROOM1); bez zadání: každá místnost
 Room for so many rows; more of them are counted below the table	Místo pro tolik řádků; další se počítají pod tabulkou
 Rooms	Místnosti
+Rotation	Otočení
 Round	Kruhový
 Round punch	Kruhový razník
 Route	Vést

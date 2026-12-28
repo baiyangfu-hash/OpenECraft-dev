@@ -802,6 +802,7 @@ Room	部屋
 Room (location, e.g. +ROOM1); without: every room	部屋(ロケーション、例: +ROOM1)。省略時: すべての部屋
 Room for so many rows; more of them are counted below the table	この行数分の領域。残りは表の下に件数を表示
 Rooms	部屋
+Rotation	回転
 Round	円形
 Round punch	丸パンチ
 Route	ルート

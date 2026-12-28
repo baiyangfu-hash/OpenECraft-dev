@@ -801,6 +801,7 @@ Room	방
 Room (location, e.g. +ROOM1); without: every room	방 (위치, 예: +ROOM1); 없으면: 모든 방
 Room for so many rows; more of them are counted below the table	이만큼의 행을 위한 공간. 나머지는 표 아래에 개수로 표시
 Rooms	방
+Rotation	회전
 Round	원형
 Round punch	원형 펀치
 Route	경로 설정
