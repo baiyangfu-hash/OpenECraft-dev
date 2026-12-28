@@ -450,7 +450,6 @@ Counter contact NO	Számlálóérintkező, záró
 Counter contact NO, cam operated	Számlálóérintkező, záró, bütyökműködtetésű
 Counter switch NC	Számlálókapcsoló, nyitóérintkező
 Counter switch NO	Számlálókapcsoló, záróérintkező
-Counterpart	Ellendarab
 Country of origin	Származási ország
 Cover	Fedlap
 Cover and front matter	Fedlap és bevezető oldalak
@@ -625,7 +624,6 @@ EMC cable gland	EMC-kábeltömszelence
 EMC environment	EMC-környezet
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-cikktörzs és anyagjegyzék (CSV)
-ERP number	ERP-szám
 ETIM class	ETIM-osztály
 Earth electrode	Földelő
 Earth rod	Rúdföldelő
@@ -1940,6 +1938,9 @@ Rooms without a level	Szint nélküli helyiségek
 Route {}	Nyomvonal {}
 Route {} has no control point {}	A(z) {} nyomvonalnak nincs {}. támpontja
 Routing list (3D)	Nyomvonallista (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	{}. nyomvonalvezetési szabály: semmi, amire vonatkozik, nem halad át azon a zsanéron, ahol ez van: {}. A(z) {}. lépés kimarad
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	{}. nyomvonalvezetési szabály: a(z) {}. lépés kábelcsatornája, fektetési útja vagy ajtóátvezetése már nem létezik, a lépés kimarad
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	{}. nyomvonalvezetési szabály: a(z) {} vezeték nem halad át azon a zsanéron, ahol ez van: {}. A(z) {}. lépés kimarad
 Row by row	Sorról sorra
 Row {} not found	A(z) {} sor nem található
 Row {}: no job	{}. sor: nincs megbízás
@@ -2737,6 +2738,7 @@ direct (no ducts)	közvetlen (csatornák nélkül)
 disturbing	zavaró
 does not contain	nem tartalmazza
 does not equal	nem egyenlő
+door crossing {} ({})	{} ajtóátvezetés ({})
 draft	piszkozat
 enclosures not bayed	a szekrények nincsenek sorolva
 equals	egyenlő

@@ -70,7 +70,7 @@ los muestran.
 - **Punto de agarre y punto de montaje.** Un elemento arrastrado solo o colocado se sujeta por
   uno de sus puntos, el *punto de agarre* (rojo): los bordes y el centro del clip de carril de
   un dispositivo, las esquinas, los centros de los bordes y el centro de su parte trasera, o
-  los taladros de su artículo. `A` toma el siguiente (*Ajustes › Teclas y gestos*). Los puntos
+  los taladros y puntos de agarre de su artículo. `A` toma el siguiente (*Ajustes › Teclas y gestos*). Los puntos
   de montaje al alcance (azules) se marcan: los extremos y el centro de un carril, los puntos
   de una cara, de una placa de montaje o del frente de un elemento, los taladros. Soltado
   sobre uno, el elemento se monta allí; lo que está montado en él se mueve con él. Funciona en
@@ -1500,6 +1500,24 @@ accesorio hecho para el artículo anterior pero no para este. Lo que ya no cabí
 intercambio no se repite allí. Un artículo sin anchura, altura y profundidad se rechaza.
 Comando: `exchange_enclosure_part`.
 
+## Adoptar de una envolvente parecida
+
+*Envolventes parecidas* en las propiedades de un armario lo compara con los demás armarios del
+proyecto y enumera los diez más parecidos, el mejor primero, con un porcentaje. Una cuarta parte es el
+tamaño del armario, el resto sus elementos: un elemento cuenta con su tamaño, su lugar en la
+superficie y su artículo, o las palabras de la descripción del artículo cuando es otro. Un elemento
+sin equivalente no cuenta nada.
+
+*Adoptar* da al armario lo que el otro tiene y a él le falta: planos de montaje, el área de la placa
+de montaje, lados de elementos que llevan elementos, y la fijación, el patrón de taladrado, la
+clase de colisión y los ajustes de canaleta de los elementos con equivalente. Los planos conservan sus
+distancias a los bordes cuando los armarios tienen distinto tamaño; una chapa que cambia de tamaño
+pierde su artículo. Lo que el propio armario indica se queda, no se añade ni se mueve ningún elemento
+y la puerta queda como está. Un elemento que la máquina omite en el otro armario no se omite en este.
+
+Los elementos sin equivalente se enumeran en *Por ajustar a mano*, un clic los selecciona. Es un solo
+paso de deshacer. Comandos: `similar_enclosures`, `take_over_enclosure`.
+
 ## Separación interna (IEC 61439-2)
 
 Las paredes de separación y las barreras de un armario dividen su interior en
@@ -1673,6 +1691,17 @@ como lo permite el ancho, y la longitud fijada para el bucle cuenta en la longit
 llevado a mano por la puerta cruza a la altura de su último punto en ella. Los pasos de los
 tubos cuentan en su longitud calculada; el camino de un tubo en 3D todavía no los sigue (hoja
 de ruta 2.27).
+
+Una regla de tendido puede nombrar un paso como una canaleta: *por* él o *no por* él, para un
+hilo, un potencial, una clase, todos los cables o todos los hilos. Elige entre los pasos de la
+hoja que admiten el hilo o el cable: de varios en una regla se toma el previsto para él o el más
+cercano, y gana la regla más alta. Si una regla evita todos los pasos, el hilo cruza como en una
+puerta sin pasos. Los conductores de un cable siguen las reglas de su cable, y un camino llevado a
+mano por la puerta cruza donde está tendido. La comprobación *Reglas de tendido* nombra un paso de
+la regla que no se pudo seguir. La vista frontal de la puerta muestra cada paso como una zona
+rayada en la bisagra con su nombre, a trazos porque está en el interior; la vista 3D, las páginas
+impresas y las vistas del modelo 3D con puertas también lo muestran. Los modelos 3D exportados (STEP, IFC y
+otros) omiten los pasos.
 
 Los hilos de un armario con canaletas en su placa de montaje discurren por las canaletas
 (el ajuste de diseño *Tender los cables en 3D* los tiende como cables en su lugar). En un
@@ -1884,8 +1913,13 @@ sitio. Esto vale para hilos, cables, mangueras neumáticas y tuberías hidráuli
 armarios y en salas. *Espacio de montaje › Tendido › Enrutar a mano* pone los puntos de
 paso uno tras otro, en la vista frontal y en la vista 3D: seleccione el hilo, cable o
 tubo (o haga clic primero en él) y luego haga clic en las superficies por las que pasa. El
-trazado automático antes del primero y después del último de estos puntos se queda, sujeto
-por puntos en sus esquinas; los que los puntos nuevos dejan a un lado desaparecen. *Enrutar
+recorrido se tiende desde el aparato cuyo camino hasta el primer punto es el más corto, por los
+puntos en su orden y hasta el otro aparato; la línea al pie de la vista nombra los dos (*Inicio*,
+*destino*), y los puntos se numeran desde ese aparato. Entre los puntos y a partir del último,
+el enrutado automático tiende el recorrido de nuevo, por las canaletas donde las toma y recto al
+salir de cada punto, sin volver por el trazado que tenía. Elegida de nuevo, la herramienta deja
+los puntos puestos antes donde están: el siguiente entra en el tramo que le queda más cerca, y
+el inicio y el destino son los puntos o aparatos en los dos extremos de ese tramo. *Enrutar
 automáticamente* los quita todos.
 
 - **Sobre una superficie:** un punto de paso está sobre una cara de la envolvente, sobre
@@ -1896,7 +1930,9 @@ automáticamente* los quita todos.
   la ranura más cercana. La vista 3D dibuja el recorrido donde están sus puntos de paso; los
   recorridos tendidos por el programa le dejan sitio. Al salir por el lado de una canaleta
   sube por encima del borde cerrado de la pared.
-- **Entre dos puntos de paso** el recorrido va en ángulos rectos con dos curvas como
+- **Entre dos puntos de paso** puestos uno tras otro, el enrutado automático tiende el
+  recorrido. Entre puntos dados por un comando o añadidos sobre el recorrido (*Añadir punto de
+  paso*), va en ángulos rectos con dos curvas como
   máximo, mantiene su radio de curvatura y queda libre de los aparatos. Con *Espacio de
   montaje › Tendido › Inclinado* (o *Tramo inclinado* en el menú contextual) un tramo va
   recto en cualquier ángulo. Donde un tramo no encuentra un camino así, el enrutado
@@ -1938,7 +1974,8 @@ cambia un tramo, `follow_route` tiende un recorrido junto a su `leader`, en todo
 camino o de `from` a `to` (sus propios puntos de paso de antes y después se conservan), y sin estos datos lo suelta. `show_route` muestra esquina por esquina cómo pasa un recorrido, con las caras y
 canaletas en las que pueden estar sus puntos; `lay_route` lo tiende en un paso por una
 lista de `points`, con `followers` a su lado, en la cuadrícula de los puntos de paso salvo
-con `exact`. Cada una de estas órdenes responde con la `route` resultante: longitud y
+con `exact`; con `auto` en un punto y `auto_end`, el enrutado automático tiende el tramo
+hasta él y el que va hasta el extremo, como *Enrutar a mano*. Cada una de estas órdenes responde con la `route` resultante: longitud y
 camino, `missed_points`, `automatic_stretches`, `in_front` (puntos en una cara donde hay
 un aparato: el recorrido pasa por delante) y `problem`. `list_routing` con `by_hand`
 lista solo los recorridos tendidos a mano y los que siguen a otro; `ways` añade el camino

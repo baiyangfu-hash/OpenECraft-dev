@@ -135,6 +135,7 @@ Analog input module	Modulo di ingressi analogici
 Analog output module	Modulo di uscite analogiche
 Analysis	Analisi
 Another program changed library items of the master library during the send: the contents before that are in {}	Un altro programma ha modificato elementi della libreria master durante l'invio: i contenuti precedenti sono in {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Un altro programma sta scrivendo la cartella di progetto {} e non termina: non è stato scritto nulla. Riprovare
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Un altro programma che ha aperto il progetto ha modifiche nel giornale delle operazioni che non sono ancora nei file: vengono lasciate a esso
 Another section here has this number	Un'altra sezione qui ha già questo numero
 Antenna outlet	Presa d'antenna
@@ -451,7 +452,6 @@ Counter contact NO	Contatto NA del contatore
 Counter contact NO, cam operated	Contatto NA del contatore, azionato a camma
 Counter switch NC	Interruttore contatore NC
 Counter switch NO	Interruttore contatore NA
-Counterpart	Controparte
 Country of origin	Paese di origine
 Cover	Copertina
 Cover and front matter	Copertina e pagine iniziali
@@ -626,7 +626,6 @@ EMC cable gland	Pressacavo EMC
 EMC environment	Ambiente EMC
 ERP	ERP
 ERP item master and bill of materials (CSV)	Anagrafica articoli ERP e distinta base (CSV)
-ERP number	Numero ERP
 ETIM class	Classe ETIM
 Earth electrode	Dispersore di terra
 Earth rod	Dispersore a picchetto
@@ -1945,6 +1944,9 @@ Rooms without a level	Locali senza livello
 Route {}	Percorso {}
 Route {} has no control point {}	Il percorso {} non ha il punto di passaggio {}
 Routing list (3D)	Lista di instradamento (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Regola di instradamento {}: nulla di ciò a cui si applica passa sulla cerniera di: {}. Il passo {} viene saltato
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Regola di instradamento {}: la canalina, il percorso di instradamento o il passaggio porta del passo {} non esiste più, il passo viene saltato
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Regola di instradamento {}: il filo {} non passa sulla cerniera di: {}. Il passo {} viene saltato
 Row by row	Riga per riga
 Row {} not found	Riga {} non trovata
 Row {}: no job	Riga {}: nessuna commessa
@@ -2745,6 +2747,7 @@ direct (no ducts)	diretto (senza canaline)
 disturbing	fastidioso
 does not contain	non contiene
 does not equal	è diverso da
+door crossing {} ({})	passaggio porta {} ({})
 draft	bozza
 enclosures not bayed	armadi non affiancati
 equals	è uguale a
@@ -2908,6 +2911,7 @@ yellow	giallo
 {} is no ID: an ID is a whole number of a client and a counter	{} non è un ID: un ID è un numero intero formato da un client e un contatore
 {} is no cabinet: only cabinets have mounting planes	{} non è un armadio: solo gli armadi hanno piani di montaggio
 {} is no input of the symbol	{} non è un ingresso del simbolo
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} non c'è più, un altro programma l'ha rinominato, spostato o rimosso: non è stato scritto nulla
 {} is no luminaire for the ceiling	{} non è un apparecchio di illuminazione per soffitto
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} non è un nome di ingresso: lettere minuscole, cifre e _, non una parola del linguaggio di formato
 {} is no valid library item of the kind {}: it was not applied	{} non è un elemento di libreria valido del tipo {}: non è stato applicato
