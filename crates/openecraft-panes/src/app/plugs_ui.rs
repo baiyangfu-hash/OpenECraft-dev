@@ -124,7 +124,7 @@ struct Clicks {
 
 /// The command of a click with its parameters, so that the step is typed; the designations as they
 /// are, no `before` for the end.
-fn command_of(session: &Session, plug: &str, st: &super::member_numbers_ui::NumberingUi, clicks: Clicks) -> Option<(&'static str, serde_json::Value)> {
+fn command_of(session: &Session, plug: &str, st: &super::member_numbers_ui::NumberingUi, clicks: Clicks) -> Option<Command> {
     use super::member_numbers_ui::{args, move_marked_args};
     if let Some(by) = clicks.sort {
         return Some(("sort_plug_pins", serde_json::json!({ "plug": plug, "by": by.key() })));
@@ -324,6 +324,22 @@ fn housings(ui: &mut egui::Ui, po: &Pinout, used: usize, capacity: Option<usize>
     });
 }
 
+/// Runs `command` as a typed step and returns what it refused.
+fn run(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, (name, args): Command) -> Option<String> {
+    match super::plugins_ui::run_named(session, plugins, name, args.clone()) {
+        // What was typed is used up; the plug defined is shown.
+        Ok(_) if name == "define_plug" => {
+            st.plug = args["plug"].as_str().unwrap_or_default().to_string();
+            st.new_plug.clear();
+            st.housing.clear();
+        }
+        Ok(_) if name == "add_plug_pins" => st.new_pins.clear(),
+        Ok(_) => {}
+        Err(e) => return Some(e),
+    }
+    None
+}
+
 /// `sections`: what working sections keep off the project, with the reason.
 pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> PlugsOut {
     let tags = plugs::plug_tags(&session.prj);
@@ -471,20 +487,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, se
         }
     }
     let command = edit.or_else(|| command_of(session, &plug, &st.numbering, Clicks { sort, ends, number, moved }));
-    let mut error = None;
-    if let Some((name, args)) = command {
-        match super::plugins_ui::run_named(session, plugins, name, args.clone()) {
-            // What was typed is used up; the plug defined is shown.
-            Ok(_) if name == "define_plug" => {
-                st.plug = args["plug"].as_str().unwrap_or_default().to_string();
-                st.new_plug.clear();
-                st.housing.clear();
-            }
-            Ok(_) if name == "add_plug_pins" => st.new_pins.clear(),
-            Ok(_) => {}
-            Err(e) => error = Some(e),
-        }
-    }
+    let error = command.and_then(|c| run(session, plugins, st, c));
     PlugsOut { diagram, jump, place, error }
 }
 
