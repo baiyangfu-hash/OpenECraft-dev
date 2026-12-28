@@ -183,6 +183,7 @@ pub fn kind_title(k: Kind) -> &'static str {
         Kind::PlcNetwork => tr("Bus system"),
         Kind::PlcModule => tr("Module"),
         Kind::Text => tr("Text"),
+        Kind::PlcPoint => tr("PLC point"),
     }
 }
 

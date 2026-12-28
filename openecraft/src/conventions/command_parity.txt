@@ -98,7 +98,6 @@ import_integration	command	integration_import
 import_page_templates	gap	page templates of a file	openecraft/src/app/files.rs
 import_parts	gap	parts of a file into the project; parts_import is for the parts server	openecraft/src/app/files.rs
 import_plc_descriptions	command	import_device_descriptions
-import_plc_symbol_table	gap	set_plc_channel sets one channel; no command reads the table	openecraft/src/app/files.rs
 import_symbols	gap	symbol library of a file; import_kicad_symbols and import_eplan_symbols read other formats	openecraft/src/app/files.rs
 import_table	command	table_import
 insert_page_template	command	add_page
