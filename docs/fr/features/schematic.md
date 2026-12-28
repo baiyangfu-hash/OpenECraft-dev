@@ -380,6 +380,8 @@ triés. *Noms* à côté du nom propose les noms utilisés, ceux sans contrepart
 Le volet *Points d'interruption* (*Liaisons › Navigateurs*) liste tous les noms avec leurs points dans l'ordre : ce à quoi chacun renvoie, les
 points sans contrepartie (aussi ces noms seuls), et les mêmes déplacements vers le haut et le bas. Le bouton à côté d'un nom en place un point
 de plus au prochain clic sur la page.
+Avec des points d'interruption sélectionnés sur la page, le bouton fléché à côté d'un nom leur donne ce nom, et le bouton de copie à côté d'un point leur
+donne son nom, son texte de fonction et ses propriétés, mais pas la façon dont il est dessiné ou trié. Commande : `name_interruption_points`.
 
 *Source de l'étoile* au même endroit (propriété `function.interruption_star`, commande `set_properties`) fait d'un nom une étoile
 dans tous les modes : sa source renvoie à tous les autres points du nom et ceux-ci renvoient à elle ; les autres noms suivent
@@ -869,7 +871,7 @@ tracer une définition de câble), calques et le contrôle.
 L'onglet *Non placés* liste ce que les données du projet possèdent mais pas le schéma :
 les canaux des cartes API ayant une description d'appareil qui n'ont pas de symbole
 d'entrée / de sortie (avec leur adresse), les fonctions des articles affectés qu'aucun
-symbole n'utilise (bobines, contacts avec leurs désignations), et les potentiels définis
+symbole n'utilise (bobines, contacts avec leurs désignations), les broches définies des connecteurs sans symbole, et les potentiels définis
 dans le projet qu'aucun point de connexion de potentiel ne porte encore ; faites-en
 glisser un dans la page (ou cliquez dessus, puis dans la page) pour le placer avec
 repère, adresse et désignations. Commande :

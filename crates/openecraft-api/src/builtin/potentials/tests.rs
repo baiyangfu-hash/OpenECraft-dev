@@ -441,3 +441,42 @@ fn a_potential_states_its_frequency_and_counter_potentials() {
     assert_eq!(s.project().unwrap().potential("1L1").unwrap().frequency, 50.0, "taken from its potential");
     assert_eq!(run(&mut s, "set_potential", json!({ "name": "L1", "counter_potentials": [] })).unwrap()["counter_potentials"], json!([]));
 }
+
+/// F06.12: a potential definition point is placed on a wire only, with the name of its net or a free one.
+#[test]
+fn a_potential_definition_point_is_placed_by_command() {
+    let mut s = new_session();
+    let page = s.project().unwrap().pages[0].name.clone();
+    let place = |s: &mut Session, y: f64, label: Option<&str>| {
+        let mut args = json!({ "page": page, "symbol": "pot_def", "x": 80, "y": y });
+        if let Some(l) = label {
+            args["label"] = json!(l);
+        }
+        run(s, "place_symbol", args)
+    };
+    assert!(place(&mut s, 40.0, None).unwrap_err().contains("No wire at"));
+    let prj = s.project_mut().unwrap();
+    for y in [40.0, 60.0] {
+        let id = prj.new_id();
+        prj.pages[0].wires.push(openecraft_core::model::Wire { id, a: openecraft_core::geom::p(40.0, y), b: openecraft_core::geom::p(120.0, y), ..Default::default() });
+    }
+    assert_eq!(place(&mut s, 40.0, None).unwrap()["label"], "P1");
+    assert_eq!(place(&mut s, 60.0, Some("L1")).unwrap()["label"], "L1");
+}
+
+/// F06.4: the cross-sections to choose from with their size in the other measure; an own list is written as at a wire, each
+/// size once, and goes with an empty one; a text that is no size is refused.
+#[test]
+fn the_cross_sections_of_the_project_are_set_by_command() {
+    let mut s = new_session();
+    let usual = run(&mut s, "list_cross_sections", json!({})).unwrap();
+    let row = |v: &serde_json::Value, size: &str| v["cross_sections"].as_array().unwrap().iter().find(|r| r["size"] == size).cloned().unwrap_or_else(|| panic!("{size} in {v}"));
+    assert_eq!(usual["own_list"], false);
+    assert_eq!((&row(&usual, "14 AWG")["other_unit"], &row(&usual, "2.5 mm²")["other_unit"]), (&json!("2.08 mm²"), &json!("14 AWG")));
+    assert!((row(&usual, "250 kcmil")["mm2"].as_f64().unwrap() - 126.7).abs() < 0.1);
+    let own = run(&mut s, "set_cross_sections", json!({ "sizes": ["1,5", "14 AWG", "1.5 mm²"] })).unwrap();
+    assert_eq!(own["cross_sections"].as_array().unwrap().iter().map(|r| r["size"].as_str().unwrap()).collect::<Vec<_>>(), ["1.5 mm²", "14 AWG"]);
+    assert!(run(&mut s, "set_cross_sections", json!({ "sizes": ["thick"] })).is_err());
+    assert_eq!(s.project().unwrap().wire_defaults.cross_sections.len(), 2, "a refused list changes nothing");
+    assert_eq!(run(&mut s, "set_cross_sections", json!({ "sizes": [] })).unwrap(), usual);
+}

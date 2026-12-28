@@ -179,6 +179,23 @@ als die Steckerartikel
 haben; der KBL-Export nennt den Gehäuseartikel von Steckverbindern mit allen
 Kammern des Artikels.
 
+**Definition eines Steckers.** Ein Stecker kann definiert werden, bevor ein Pin platziert ist: sein Kennzeichen unter
+*Neuer Stecker* im Steckerfenster eingeben (`define_plug`) oder bei einem Stecker mit platzierten Pins *Definieren* drücken;
+die Definition übernimmt sie dann. Die Definition sagt, ob es ein Stecker, eine Kupplung oder eine Einbaudose ist und ob
+seine Pins Stifte, Buchsen oder beides sind, und enthält einen Funktionstext und die Pins (`add_plug_pins`,
+`remove_plug_pins`, `rename_plug_pin`). Ein hinzugefügtes Gehäuse bringt die Pins seiner Funktionsdefinitionen mit; sein
+`Gender` gibt ihre Seite vor. Die Pins ohne Symbol stehen als nicht platziert im Steckerfenster, im Navigator für
+Leisten und Stecker und unter *Nicht platziert*: einen anklicken oder in die Seite ziehen. Ein Pin, der mit dem
+Kennzeichen des Steckers platziert wird, nimmt den ersten passenden davon, sonst ist er ein weiterer Pin des Steckers.
+Wird der letzte platzierte Pin gelöscht, bleibt der Stecker; das Löschen des Betriebsmittels entfernt ihn. Eine Kopie
+eines Pins ist ein neuer Stecker mit der ganzen Definition; ein ausgeschnittener Pin füllt seinen Platz wieder.
+
+Kontakte sind Artikel an einzelnen Pins (`set_plug_contacts` oder die Spalte *Kontakte* des Steckerfensters). Die
+Stückliste zählt das Gehäuse einmal und jeden Kontakt einmal je Pin, ob die Pins platziert sind oder nicht. Stecker, die
+mit Pins derselben Seite definiert sind, beide mit Stiften oder beide mit Buchsen, lassen sich nicht koppeln, und die
+Prüfung meldet mehr definierte Pins, als das Gehäuse hat. Stecker ohne Definition arbeiten wie bisher.
+*Löschen* im Steckerfenster (`delete_device`) löscht den Stecker mit seinen Symbolen und Artikeln.
+
 ## Steckerbelegungen und Flachbandkabel
 
 **Pinbelegung** (Steckerfenster, Export *Steckerbelegungen (SVG)* `pinouts`, Befehl
@@ -307,10 +324,11 @@ Importtabellen für Phoenix Contact CLIP PROJECT, Weidmüller M-Print PRO, Brady
 Murrplastik und Partex (Ausgangspunkte – kopieren und an die Programmversion anpassen),
 eigene Schemata werden im Projekt gespeichert; eines aus einer Norm des Projekts hat Vorrang und wird zum Ändern kopiert (Befehle `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, Exporter `marking` / `marking_xlsx` mit
-`scheme`).
+`scheme`). Ein Schema kann auch den Artikel des Beschrifteten zeigen – den Hauptartikel des Betriebsmittels, den Artikel
+der Klemme, der Ader oder des Kabels: `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Beschriftungsdateien**: Ein Schema kann auch eine Datei nach eigenen Texten schreiben
 (*Beschriftungsdatei* im Fenster Beschriftung, Export `labeling`, `set_marking_scheme` mit
-`file`): Kopf, Etikett und Fuß mit Platzhaltern für die Spalten (`{Text}`, `{Enclosure}` …),
+`file`): Kopf, Etikett und Fuß mit Platzhaltern für die Spalten (`{Text}`, `{Enclosure}`, `{PartNumber}` …),
 das Projekt (`{project}`, `{date}`), die Zahl der Etiketten (`{labels}`) und die Seite der
 Datei (`{file.page}`, `{file.pages}`). Die Etiketten sind die Schilder oder die Zeilen
 einer beliebigen Auswertung, gefiltert und sortiert durch ein Auswertungsschema (`{Device

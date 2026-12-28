@@ -147,7 +147,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the scheme")),
-            optional("columns", Kind::Str, tr_const!("Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No")),
+            optional("columns", Kind::Str, tr_const!("Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description")),
             optional("separator", Kind::Str, tr_const!("Separator: semicolon, comma or tab")),
             optional("header", Kind::Bool, tr_const!("First row with the column names")),
             optional("one_row_per_label", Kind::Bool, tr_const!("One row per printed label instead of a count")),
@@ -163,7 +163,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Moves a column of a labeling scheme before another column; the order is the one of the exported marking"),
         params: &[
             optional("name", Kind::Str, tr_const!("Name of the scheme (empty: the selected one)")),
-            param("column", Kind::Str, tr_const!("Column to move: Material, Category, Text, Count, Enclosure, Group, No")),
+            param("column", Kind::Str, tr_const!("Column to move: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description")),
             optional("before", Kind::Str, tr_const!("Column to put it before; without it: at the end")),
         ],
         run: move_marking_column,
@@ -193,6 +193,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("to", Kind::Str, tr_const!("Other end of the wire, e.g. -X1:3: only this wire")),
         ],
         run: set_termination,
+    },
+    CtxSpec {
+        name: "set_stripping_length",
+        help: tr_const!("Sets the stripping length of a wire end by hand; without it the length follows from the termination"),
+        params: &[
+            param("at", Kind::Str, tr_const!("Connection point, e.g. -K1:13")),
+            param("to", Kind::Str, tr_const!("Other end of the wire, e.g. -X1:3")),
+            optional("length", Kind::Num, tr_const!("Stripping length in mm (0 or left out: that of the termination)")),
+        ],
+        run: set_stripping_length,
     },
     CtxSpec {
         name: "set_ferrule_length",
@@ -770,8 +780,18 @@ fn set_ferrule_length(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn set_stripping_length(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let (at, to) = (a.req("at").trim().to_string(), a.req("to").trim().to_string());
+        let ends = Analysis::build(prj).ends;
+        production::set_strip(prj, &ends, &at, &to, a.num("length").unwrap_or(0.0))?;
+        let cs = ends.wires_at(&at).iter().find(|(other, _)| *other == to).map_or(String::new(), |(_, cs)| cs.clone());
+        Ok(end_json(&at, ends.end(prj, &at, &to, &cs), ends.twin(prj, &at, &to).as_ref()))
+    })
+}
+
 fn terminations(prj: &Project, _: &Args) -> Result<Value, String> {
-    let chosen: Vec<Value> = prj.layout.terminations.iter().map(|t| json!({ "at": t.at, "to": t.to, "termination": t.kind.key(), "ferrule_mm": (t.sleeve > 0.0).then_some(t.sleeve), "shortened_to_mm": (t.cut > 0.0).then_some(t.cut) })).collect();
+    let chosen: Vec<Value> = prj.layout.terminations.iter().map(|t| json!({ "at": t.at, "to": t.to, "termination": t.kind.key(), "ferrule_mm": (t.sleeve > 0.0).then_some(t.sleeve), "shortened_to_mm": (t.cut > 0.0).then_some(t.cut), "strip_mm": (t.strip > 0.0).then_some(t.strip) })).collect();
     let kinds: Vec<Value> = Termination::ALL.iter().map(|k| json!({ "key": k.key(), "name": k.title() })).collect();
     let codes: Vec<Value> = FerruleCode::ALL.iter().map(|c| json!({ "key": c.key(), "name": c.title() })).collect();
     Ok(json!({ "ferrules": prj.layout.ferrules, "twin_ferrules": prj.layout.twin_ferrules, "color_code": prj.layout.ferrule_code.key(), "chosen": chosen, "kinds": kinds, "color_codes": codes }))

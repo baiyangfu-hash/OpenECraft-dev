@@ -28,7 +28,6 @@ Accepts a message as checked, so that it is no longer counted until it changes	�
 Accessory part number, e.g. GEN.GLAND-M25	付属品の部品番号 (例: GEN.GLAND-M25)
 Activates (shows) or deactivates (hides) the content of a project option	プロジェクトオプションの内容を有効化 (表示) または無効化 (非表示) します
 Additional power loss in W	追加の損失電力 (W)
-Address scheme: siemens, iec or rockwell	アドレス方式: siemens、iec、または rockwell
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	屋根にPVアレイを追加します。勾配屋根では屋根面に平行にレールと屋根フックの上にモジュールの列を、陸屋根では傾斜または東西向きにバラスト式架台の上に設置します。x と z がなければ前面または右側の屋根面の中央に置きます。建物と屋根がなければ敷地上の野立てアレイになります。打込み杭の上に傾斜した架台を列に並べ、x と z がなければ施設内にあるものの手前に置きます。モジュールと取付材料は部品表に入ります
 Adds a bent and drilled copper bar (or replaces the one of the same name in the enclosure)	曲げと穴あけを施した銅バーを追加します (またはエンクロージャー内の同名の銅バーを置き換えます)
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	盤から出て空いているグランドが見つからないケーブルごとに、そのサイズのケーブルグランドを追加します：室内の機器には天井面、フィールドまたは壁掛けの盤には底面
@@ -186,12 +185,12 @@ Column and row strips	列と行の区域帯
 Column mapping {field code: column name}	列マッピング {フィールドコード: 列名}
 Column name, e.g. Description	列名 (例: Description)
 Column to move (its header)	移動する列 (その見出し)
-Column to move: Material, Category, Text, Count, Enclosure, Group, No	移動する列: Material、Category、Text、Count、Enclosure、Group、No
+Column to move: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	移動する列: Material、Category、Text、Count、Enclosure、Group、No
 Column to put it before; without it: at the end	その前に置く列。省略時: 末尾
 Column {} is listed twice	列 {} が2回指定されています
 Columns of the pattern	パターンの列数
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	ページごとの列 (page)、プロジェクト全体で続く列 (project)、または同じ構造のページにわたって続く列 (アスペクトのキー: function、location …)
-Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	列 (カンマ区切り): Material、Category、Text、Count、Enclosure、Group、No
+Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description	列 (カンマ区切り): Material、Category、Text、Count、Enclosure、Group、No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	共通の履歴がないプロジェクト用の比較スキーム: オブジェクトは ID ではなくその照合キーで対応付けられます (standard: 付属のスキーム)
 Conductive frame that needs equipotential bonding	等電位ボンディングが必要な導電性フレーム
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	エンクロージャーメーカーのコンフィギュレーター用のエンクロージャー構成: システム、サイズ、コンポーネント、付属品、加工
@@ -889,7 +888,6 @@ Nodes to pass in this order, comma separated	この順序で通過するノー�
 Nominal size, e.g. 8 mm or DN25	呼び径 (例: 8 mm または DN25)
 None of the items is an interruption point	中断ポイントである要素がありません
 Not a colour (#RRGGBB): {}	色ではありません（#RRGGBB）: {}
-Not a cross-section: {} (e.g. 1.5 mm²)	断面積ではありません: {} (例: 1.5 mm²)
 Not a name of a standard: {} (letters, digits, _ - . only)	規格の名前ではありません: {} (英字、数字、_ - . のみ)
 Not a valid safety function: {}	有効な安全機能ではありません: {}
 Note, e.g. what the problem is	注記 (例: 問題の内容)
@@ -1780,4 +1778,3 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {}: part {} is discontinued	{}: 部品 {} は生産終了です
 {}: part {} is discontinued, successor {}	{}: 部品 {} は生産終了です。後継品 {}
 {}: the program to run is missing	{}: 実行するプログラムがありません
-{}: {} is too large	{}: {} は大きすぎます

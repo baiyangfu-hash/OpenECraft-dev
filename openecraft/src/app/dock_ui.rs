@@ -471,7 +471,7 @@ impl App {
             }
             T::InterruptionPoints => {
                 let can_sort = self.plugins.command("sort_interruption_points").is_some();
-                let asked = self.interruptions.ui(&self.session, can_sort, ui);
+                let asked = self.interruptions.ui(&self.session, can_sort, &self.editor.selection, ui);
                 if let Some((page, id)) = asked.jump {
                     self.goto(page, id);
                 }
@@ -534,9 +534,7 @@ impl App {
                     self.report_kind = ReportKind::PlugDiagram.into();
                     self.show_reports = true;
                 }
-                if let Some((page, id)) = out.jump {
-                    self.goto(page, id);
-                }
+                self.places_action(ui.ctx(), openecraft_panes::app::plc_pane::PlacesOut { jump: out.jump, place: out.place, ..Default::default() });
                 if let Some(e) = out.error {
                     self.notify_error(ui.ctx(), e);
                 }
