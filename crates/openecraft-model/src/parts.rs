@@ -44,6 +44,8 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     text(&mut old.picture, &new.picture);
     text(&mut old.eplan_macro, &new.eplan_macro);
     text(&mut old.licence, &new.licence);
+    text(&mut old.erp_number, &new.erp_number);
+    text(&mut old.pdm_number, &new.pdm_number);
     if new.width > 0.0 && new.height > 0.0 {
         (old.width, old.height, old.depth) = (new.width, new.height, new.depth);
     }
@@ -70,6 +72,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     }
     if !new.components.is_empty() {
         old.components.clone_from(&new.components);
+    }
+    if new.native_macro.is_some() {
+        old.native_macro.clone_from(&new.native_macro);
     }
     if new.has_eplan_representations() {
         old.eplan_variants.clone_from(&new.eplan_variants);
