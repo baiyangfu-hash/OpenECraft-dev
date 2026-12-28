@@ -494,7 +494,7 @@ fn wire_ends_take_the_default_of_class_potential_and_project() {
     let an = openecraft_core::analysis::Analysis::build(&prj);
     let c = an.connections.iter().find(|c| c.joint.is_empty() && c.cable.is_empty() && !c.wires.is_empty() && prj.potentials.iter().any(|p| p.name == c.potential && p.signal_of.is_empty())).unwrap().clone();
     let [at, to] = [c.a, c.b].map(|p| openecraft_core::netlist::pin_designation(&prj, p));
-    let end = |s: &crate::Session| {
+    let end = |s: &Session| {
         let prj = s.project().unwrap();
         let ends = openecraft_core::analysis::Analysis::build(prj).ends;
         let e = ends.end(prj, &at, &to, "1.5 mm²").unwrap();
@@ -521,7 +521,7 @@ fn wire_ends_take_the_default_of_class_potential_and_project() {
     assert_eq!(class["termination"], "bare");
     let prj = s.project_mut().unwrap();
     for (page, wire) in c.wires.iter() {
-        prj.page_mut(*page).wires.iter_mut().find(|w| w.id == *wire).unwrap().class = "Bare ends".into();
+        prj.pages[*page].wires.iter_mut().find(|w| w.id == *wire).unwrap().class = "Bare ends".into();
     }
     assert_eq!(end(&s), (Termination::Bare, 6.0, Source::Class("Bare ends".into())));
     run(&mut s, "set_termination", json!({ "at": at, "to": to, "kind": "fork" })).unwrap();
