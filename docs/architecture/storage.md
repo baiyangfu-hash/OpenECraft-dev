@@ -961,6 +961,27 @@ The other ways to write a project:
   written in place, one program at a time and read back, while a copy of the new content lies beside it
   (`<file>.unsaved-copy-<n>`) until it is on the disk. A crash then can leave the project file damaged; the message of an
   open that fails names the copy. In a folder that lets the user make no file, it is written in place without a copy.
+  A save compares the hash of the file with the one it had when this program read or last wrote it (`seen_file`, kept
+  between runs of the editor), again just before the new content takes its place. A file another program changed is not
+  written over: the editor asks, the command line and the MCP server end with `changed_elsewhere`. Overwriting on purpose
+  keeps the other content as `<file>.replaced-<n>` first. A change in the instant between the last look and the rename
+  is not noticed.
+- **One program at a time writes a project folder:** a commit, a save, a new project ID, a repair, `fmt`, the end of a git
+  merge and the finish of a stopped step hold the lock `.save/turn` of the operating system (`fold::turn`) from their
+  look at the files to the last rename. Others wait up to 10 s, then end with `locked`; the lock goes with a program
+  that dies. A host of a share takes it too, as programs without a lease write under it, but waits 1 s at most: its
+  lease keeps other hosts out. When that program stands in the middle of its step (`.save/fold.json`), the host writes
+  nothing and tries again with the next fold. The git merge driver writes only the file git gives it. For programs that
+  know nothing of the lock (git, a file service), and on file systems without locks, the hash of every file to be
+  written or removed is compared once more right before the journal (`fold::apply_over`, `apply_staged_over`); a change
+  in the instant after it is not noticed.
+- **A command on a project folder** whose files another program changed meanwhile writes everything or nothing
+  (`ProjectFolderStore::whole`). One that works on the project alone runs again on the folder read anew, also when only
+  files changed that it would not write (`ProjectFolderStore::as_read`): a name another program gave meanwhile is taken.
+  Once something of it is written, as when a script answers its change with another one, it does not run again. The
+  other tools, `run_script` and an MCP session make their changes again on the folder (`replay::redo`); where both
+  changed one value, or the files have a new object under the same ID, they write nothing and end with
+  `changed_elsewhere`. The programs of one computer give no ID twice ([ADR 0001](../adr/0001-object-ids.md)).
 
 Not flushed: the daily backup of a folder on a local disk, the copies made before an upgrade or a reorganize, the
 revision lines of library items in `history/` and `.cache/`; a power cut can cost the last of them, not the project.
@@ -1557,6 +1578,12 @@ it runs at once on the calling thread; the command line and the servers do not u
   then the whole project is read on the window's thread and what was edited since the job started is made on it again, as
   after a merge of git (`Session::take_in_kept`). Where both changed one value, theirs stays and the conflict is listed.
   After an error the session keeps the stamps of the files the job wrote: the next access may finish such a save.
+  The job makes the comparison of `seen_file` with what the session knew at its start (`Known`) and hands back what it
+  wrote. For a file another program changed the window asks in the next frame, and a close with Save waits for the answer;
+  Overwrite is the same job again.
+- **The lock of the folder** (`fold::turn`) is taken by the jobs that write it, so the window waits for no other program
+  that writes. When a Save got no turn, or files kept changing under it, its reason is told and the window does not try
+  itself (`Session::take_save_refused`); the changes stay in the journal and the next fold writes them.
 - **Save as of a branch** takes any of these ways. The branch is written as ever while the job runs, has every step made
   meanwhile, and is left when the project moves.
 - **Telling the guests** (`session/telling.rs`): the lines of the host's steps and the answers to its guests wait in one
@@ -1602,7 +1629,7 @@ What still runs on the window's thread:
   again and folded (`Session::settle_foreign`). The Save itself then runs beside the window once more
   (`Session::save_again_beside`). To move the rest, the read needs a job of its own that Save, Save as, the folds and what
   leaves the project wait for;
-- the second try of a Save whose job failed for another reason, or that met such files where the fold did not look;
+- the second try of a Save whose job failed for another reason than the lock, or that met such files where the fold did not look;
 - for a guest's request, the check of the lease on a share before it is applied, and the fold a guest asks for;
 - Save and Save as of a session that follows a host as its guest: the whole project is compared with the files. To move it,
   the job must not write while the session takes the host's place, or its host changes.

@@ -385,7 +385,7 @@ fn write_to(fs: &Arc<Gated>) -> WriteFile {
     let fs = fs.clone();
     Box::new(move |path, prj, _| {
         let beside = path.with_extension("tmp");
-        fs.write(&beside, prj.checked_json()?.as_bytes()).and_then(|_| fs.rename(&beside, path)).map(|_| 0).map_err(|e| e.to_string())
+        fs.write(&beside, prj.checked_json()?.as_bytes()).and_then(|_| fs.rename(&beside, path)).map(|_| (0, None)).map_err(|e| e.to_string())
     })
 }
 
@@ -442,9 +442,9 @@ fn a_split_project_whose_save_ended_with_an_error_is_saved_the_next_time() {
     s.replace(loaded.project, Some(index.display().to_string()), Some(tracked));
     s.set_runner(Some(threads()));
     let save = |s: &mut Session, fails: bool| {
-        let write: WriteFile = Box::new(move |path, prj, tracked| {
-            let saved = FolderStore::save_to(path, prj, tracked)?;
-            if fails { Err("another program has a file".into()) } else { Ok(saved.foreign) }
+        let write: WriteFile = Box::new(move |path, prj, known| {
+            let saved = FolderStore::save_to(path, prj, &mut known.tracked)?;
+            if fails { Err("another program has a file".into()) } else { Ok((saved.foreign, None)) }
         });
         assert!(s.save_file_beside(index.to_str().unwrap(), write));
         s.finish_save_as();
@@ -841,4 +841,135 @@ fn the_rest_of_a_save_as_is_named_when_its_folder_is_chosen_again() {
     s.finish_save_as();
     let why = s.take_saved_as().unwrap().unwrap_err();
     assert!(why.contains("did not finish"), "{why}");
+}
+
+/// Writes a project file as the editor does: compared with what this program knows of it, `before` between the two looks.
+fn compared(overwrite: bool, before: impl FnOnce() + Send + 'static) -> WriteFile {
+    Box::new(move |path, prj, known| {
+        let before = || {
+            before();
+            Ok(())
+        };
+        let written = openecraft_core::seen_file::write(path, prj.checked_json()?.as_bytes(), known.seen.as_ref(), overwrite, before)?;
+        let note = written.note();
+        known.seen = Some(written.seen);
+        Ok((0, note))
+    })
+}
+
+/// A project in a file on the disk, opened and edited, and what another program writes to the file.
+fn on_disk(name: &str) -> (Session, PathBuf, Vec<u8>) {
+    let dir = std::env::temp_dir().join(format!("openecraft-session-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("plant.oec");
+    let ours = demo_project().checked_json().unwrap();
+    std::fs::write(&file, &ours).unwrap();
+    let mut s = Session::new(demo_project(), Some(file.display().to_string()));
+    s.seen_file = Some(SeenFile::of(&file, ours.as_bytes()));
+    s.set_runner(Some(threads()));
+    rename_page(&mut s, 0, "Ours");
+    let mut theirs = demo_project();
+    theirs.pages[0].name = "Theirs".into();
+    (s, file, theirs.checked_json().unwrap().into_bytes())
+}
+
+/// Changed before the save or while it is written: the job finds it, the window learns of what kind the error is.
+#[test]
+fn a_file_another_program_changed_is_not_written_by_the_job() {
+    for between in [false, true] {
+        let (mut s, file, theirs) = on_disk(&format!("changed-{between}"));
+        let seen = s.seen_file.clone();
+        let change = {
+            let (file, theirs) = (file.clone(), theirs.clone());
+            move || std::fs::write(file, theirs).unwrap()
+        };
+        let write = if between {
+            compared(false, change)
+        } else {
+            change();
+            compared(false, || {})
+        };
+        assert!(s.save_file_beside(file.to_str().unwrap(), write));
+        s.finish_save_as();
+        assert!(s.save_untold() && matches!(s.take_saved_as(), Some(Err(_))));
+        assert!(s.take_file_changed() && !s.take_file_changed() && s.dirty() && s.seen_file == seen);
+        assert_eq!(std::fs::read(&file).unwrap(), theirs);
+        // Another error of the same file is no question.
+        assert!(s.save_file_beside(file.to_str().unwrap(), Box::new(|_, _, _| Err("disk full".into()))));
+        s.finish_save_as();
+        assert!(matches!(s.take_saved_as(), Some(Err(_))) && !s.take_file_changed());
+        // Written over on purpose: the other version is kept and told.
+        assert!(s.save_file_beside(file.to_str().unwrap(), compared(true, || {})));
+        s.finish_save_as();
+        assert!(matches!(s.take_saved_as(), Some(Ok(_))) && !s.dirty());
+        assert!(s.take_saved_note().is_some_and(|note| note.contains("replaced-1")) && s.take_saved_note().is_none());
+        assert_eq!(std::fs::read(file.with_file_name("plant.oec.replaced-1")).unwrap(), theirs);
+        let _ = std::fs::remove_dir_all(file.parent().unwrap());
+    }
+}
+
+/// The window edits while the job writes; what is known of the file afterwards is what the job wrote.
+#[test]
+fn the_file_known_after_a_save_is_the_one_the_job_wrote() {
+    let (mut s, file, _) = on_disk("known");
+    let path = file.to_str().unwrap();
+    let (go, wait) = std::sync::mpsc::channel::<()>();
+    assert!(s.save_file_beside(path, compared(false, move || wait.recv_timeout(Duration::from_secs(20)).unwrap())));
+    rename_page(&mut s, 1, "Meanwhile");
+    s.commit(true);
+    assert!(s.is_saving() && !s.save_untold(), "the window went on");
+    go.send(()).unwrap();
+    s.finish_save_as();
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))) && s.dirty());
+    assert!(s.seen_file.as_ref().unwrap().holds(&file));
+    assert!(s.save_file_beside(path, compared(false, || {})));
+    s.finish_save_as();
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))) && !s.dirty() && !s.take_file_changed());
+    // Saved as another file: known from now on, and the first one no more.
+    let other = file.with_file_name("other.oec");
+    assert!(s.save_file_beside(other.to_str().unwrap(), compared(false, || {})));
+    s.finish_save_as();
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))) && s.seen_file.as_ref().unwrap().holds(&other));
+    let _ = std::fs::remove_dir_all(file.parent().unwrap());
+}
+
+/// Another program writes the folder: the job waits for its turn, the window does not; one that keeps it is told as the
+/// reason, and the window does not try again itself.
+#[test]
+fn a_save_waits_for_the_turn_of_the_folder_beside_the_window() {
+    use openecraft_core::store::fold;
+    let dir = std::env::temp_dir().join(format!("openecraft-session-turn-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let manifest = dir.join("plant.oecproj");
+    ProjectFolderStore::create(&manifest, &demo_project()).unwrap();
+    let mut s = Session::new(Project::default(), None);
+    s.replace(ProjectFolderStore::open(&manifest).unwrap().load().unwrap().project, Some(manifest.display().to_string()), None);
+    s.set_runner(Some(threads()));
+    rarely(&mut s);
+    let turn = || fold::turn(&openecraft_core::fsys::Native, &dir).unwrap();
+    let held = turn();
+    rename_page(&mut s, 0, "First");
+    assert!(s.save_beside());
+    rename_page(&mut s, 1, "Second");
+    s.commit(true);
+    assert!(s.is_saving() && s.take_saved().is_none(), "the job waits, not the window");
+    drop(held);
+    s.finish_fold();
+    assert_eq!((s.take_saved(), s.take_save_refused()), (Some(true), None));
+    // Held longer than the job waits.
+    let held = turn();
+    assert!(s.save_beside());
+    s.wait_folded();
+    s.take_folded();
+    assert_eq!((s.take_saved(), s.take_save_error()), (Some(false), None));
+    assert!(s.take_save_refused().is_some_and(|why| !why.is_empty()) && s.take_save_refused().is_none());
+    drop(held);
+    assert!(s.dirty() && s.save_beside());
+    s.finish_fold();
+    assert_eq!((s.take_saved(), s.dirty()), (Some(true), false));
+    drop(s);
+    let read = ProjectFolderStore::open(&manifest).unwrap().load().unwrap().project;
+    assert_eq!(names(&read), ["First", "Second"]);
+    let _ = std::fs::remove_dir_all(&dir);
 }
