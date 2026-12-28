@@ -473,7 +473,7 @@ project; using a separate updated CLI does not give an older editor these featur
 | --- | --- |
 | `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics", "right"}], "checks": [{"name", "title", "explanation", "scope", "pages", "reads": ["…"], "graphics", "trade"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "views": [{"name", "title", "root": "device", "filter", "levels": [{"by"}], "leaf", "sorts": [{"format", "descending"}], "columns": [{"header", "format", "width"}], "inputs": [{"name", "label", "of": ["…"]}]}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}], "ribbon": [{"command", "title", "group"}], "panes": [{"name", "title", "help"}], "symbols": [<user symbol>], "events": ["changed", {"event": "changed", "areas": ["…"], "kinds": ["…"], "objects": ["…"], "interval", "edits", "own"}], "report_source", "report_steps": [{"name", "title", "reads": ["…"]}], "translators": [{"name", "title", "help"}], "gallery": [{"key", "name", "description", "class", "format"}], "record_kinds": [{"name", "title", "version", "fields": {"<name>": {"title", "type", "merge"}}}], "operations": [{"name", "title", "help", "params", "effect", "graphics", "right", "changes": ["…"]}], "before_removal": [{"name", "title", "kinds": ["…"], "graphics"}], "plc_gateways": [{"name", "title", "run": ["…"], "params"}]}` (`report_source`: the plugin answers `list_reports`; `report_steps`: code steps of report definitions, answered by `report_step`; a host that does not know them ignores them) (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `explanation` of a check says what its messages mean and how to fix them, shown with each message in the Messages pane and given by the tools `check` and `list_checks`; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes and views are data only, no request follows; `graphics` of a command, check, report, exporter or prompt is `false` for one that reads no drawing, see below; a view the host cannot evaluate, such as one with a format that does not parse, refuses the plugin) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` only if the command changed it |
-| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>, "objects": [<id>, …], "discriminator", "fix": {"title", "command", "args"}}]}` – `page` / `item` / `objects` / `discriminator` / `fix` optional; `page` alone points at the page, a page the project does not have at nothing. `objects` names further objects of the message and `discriminator` tells messages about the same objects apart: both make its key, by which an accepted message is found again (without `discriminator` the text tells them apart). `fix` offers a quick fix: the command `command` of the plugins with its `args`, offered as `title` in the Messages pane and given by the tool `check`. A check that declares `"pages": true` in `describe` is local and is asked with `"pages": [<page index>, …]` by a run on some pages, in one request: it answers with the issues on those pages (the host keeps only those) |
+| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>, "objects": [<id>, …], "parts": ["<part number>", …], "discriminator", "fix": {"title", "command", "args"}}]}` – `page` / `item` / `objects` / `parts` / `discriminator` / `fix` optional; `page` alone points at the page, a page the project does not have at nothing. `objects` names further objects of the message and `discriminator` tells messages about the same objects apart: both make its key, by which an accepted message is found again (without `discriminator` the text tells them apart). `parts` gives the numbers of the project's parts the message is about: the part tree marks them and a click on a message without a page opens the first. `fix` offers a quick fix: the command `command` of the plugins with its `args`, offered as `title` in the Messages pane and given by the tool `check`. A check that declares `"pages": true` in `describe` is local and is asked with `"pages": [<page index>, …]` by a run on some pages, in one request: it answers with the issues on those pages (the host keeps only those) |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, one per row (`null`: none): where the row leads, a link on the report page and in the PDF; `item` optional, a page the project does not have leads nowhere |
 | `{"method": "list_reports", "project"}` | `{"reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}]}` – asked only of a plugin with `"report_source": true`: the reports it offers for this project, each run with `report` like a fixed one; a name a fixed report already has, or one that is not snake_case, is left out, and an error lists none |
 | `{"method": "report_step", "name", "headers": ["…"], "rows": [["…"]], "targets": [{"page", "item"}], "widths": [1.0], "sum_rows": 1, "not_summed": [<column>], "tag_columns": [<column>], "device_link_columns": [<column>], "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page", "item"}], "widths", "sum_rows", "not_summed", "tag_columns", "device_link_columns"}` – asked only of a plugin with `report_steps`: the table of a report definition that names the step, translated headers, `targets` one per row (`null`: none); the answer is the table shown, read like the answer to `report`; `widths` (relative column widths), `sum_rows` (how many of the last rows are totals, not data), `not_summed` (columns whose value there is no sum), `tag_columns` (columns of device tags) and `device_link_columns` (columns whose tags link to their devices) are optional: left out, those of the request stay when the headers are the same |
@@ -579,6 +579,9 @@ and reads a relative path from there. Without `file` it goes by the name of the
 parameter (`path`, `output`, `folder`, `target`, `base`, `template`, …), so declare
 `"file": true` for a file under another name and `"file": false` for a text that is
 only called like one. A host before it ignores `file`.
+
+A number beyond the range of a 32-bit float (about ±3.4e38) is refused, at any depth of a
+parameter: most fields of a project could not hold it.
 
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
@@ -1047,6 +1050,8 @@ Use `add_enclosure` / `set_enclosure` with `assembly:true`, `place_mounting_plat
 
 `list_mounting_points` lists the mounting points of an enclosure with their places on the face: those of the rails (`line`, `start`, `center`, `end`) and the nine points (`top_left`, `top`, `top_right`, `left`, `middle`, `right`, `bottom_left`, `bottom`, `bottom_right`) of the mounting plates and, as `id` 0 with their `face`, of the faces, inside their flanges. It also gives the handles of the devices at the rail clip (`start`, `center`, `end`). With an `id` it gives every handle and mounting point of that item: the nine points of its back and of its front, and the drill holes of its part (`hole1`, `hole2`, …). `mount_panel_item` puts a `handle` on a `receiver` of the item `support`, or with `support` 0 of the face. `start`, `center` and `end` clip a device onto a rail (the nearest one by default; `rail` names it too), or onto its `line` at an `offset` in mm. Every other handle goes on a point of a face, a mounting plate, a device or an accessory, where the middle of the item has to be on that support. The item keeps the pair (`handle`, `receiver`) while its support moves and loses it when it is moved off the point itself; `holds` tells whether the two points still lie on each other.
 
+`set_part_mounting` gives a part of the project the mounting points of its maker: `points` is a list such as `handle foot 10/95/0; receiver front 0/0/60 45 x 90`, each `handle` or `receiver` with a name and its place `x/y/z` in mm from the left top edge of the back of the part (`y` down, `z` to the front). One with a size is a placement area. The answer has the keys: `point:foot` for a point, `area:front:top_left` and so on for the nine points of an area. Every item of the part has them beside the built-in points, turned with it. On a point of its part an item may stand where its middle is not on the support. A handle in front of the back of the item lets the item into the support by that depth. The part data has the list as `mounting_data.points`, the CSV column is `Mounting points`.
+
 `add_constraint` states how points of two items of an enclosure lie to each other: `coincide`, `align`, `distance`, `offset`, `angle`, or `fix` for one item that stays where it is. A `point` is `origin` (the left top corner on the mounting surface), `start`, `center` or `end` of a rail or a rail clip, or one of the nine points or a drill hole of the item's back; an `axis` is a direction in the enclosure. Without a `value` the present one is taken. `list_constraints` gives what is measured now and the `state` (`satisfied`, `broken`). No item follows a constraint: the check `layout_constraints` warns of a broken one unless `driving` is false, and of one whose item was deleted. `edit_constraint` and `delete_constraint` change and remove it.
 
 A panel item of a device comes twice in `list_placements` (roadmap 2.26), as `panel_2d` and as `layout_3d`, both with the same `id`: it is one item, and an edit of it shows in both. The row `layout_3d` also has its `pose` in the enclosure, its `size` along its own axes, `support` with the `id` of the rail, plate or device it is mounted on and its pose against that, and `room` with the `name` of the room the enclosure stands in and its pose there; `support` and `room` are `null` without one. A pose is a place `at` in mm and a `rotation` as a quaternion `[x, y, z, w]`, in the coordinates of the 3D view: x to the right, y up from the bottom of the enclosure, z to the front. The item's own axes start at its left bottom rear corner; a rail has x along it. A client that counts items counts each `id` once.
@@ -1086,6 +1091,21 @@ accessory rows of it, unless the setting `project.skip_required_accessories` is 
 lists them as `accessories`; `add_accessories` adds those a device still lacks; the check
 `required_accessories` reports a part without one. `replace_part` and `replace_device_part`
 add those of the new part in the same way.
+
+`select_part` and `assign_part` of a base part take its variant whose `variant_rule` holds at the
+device (roadmap 4.4); `part` of the answer of `select_part` is the part taken. `select_variants` follows the rules
+again for one `tag` or every device and lists `changed` (`tag`, `old`, `part`) and `problems`.
+`set_part_data` sets the `description` and `note` of a part of the project per `language`, its `price` and
+`price_unit` per `currency` and its `variant_rule`. The part data has them as `descriptions`, `notes`
+(by language code) and `prices` (by currency, each `price` and `price_unit`) beside `description`, `note` and
+`price`; the setting `project.part_currency` chooses the currency reports and exports show.
+
+`set_part_macro` gives a part of the project the macros of its maker (`native_macro` of the part data): `macro` is a
+window macro as JSON, `panel_macro` the name of a 3D macro of the project with an item of the part; without either
+the part has none. `place_part` without `variant` and `tag` then draws the window macro, and the answer has its `ids`,
+`macro_box` and the `tag` of the device. `place_cabinet_device` and `place_accessory` bring the other items of the 3D
+macro, in one group with the item placed, and list them in `macro_items`; a device that is placed again only
+moves, on the same face with what is mounted on it.
 
 `place_part` and `assign_part` add the required accessories of a part the device did not have, and
 list the ones added in `accessories` and those still to choose in `offered_accessories` (so does
@@ -1240,6 +1260,14 @@ before any edit, as do names it does not know. `define_macro` gives a macro its
 them and returns the macro; without any of them it lists what the macro has.
 A further representation type of a macro with parameters takes their values in its
 placeholders and in the inputs of its symbols; its bindings reach only its own drawings.
+
+`set_macro_values` (`macro_box`: the id from `insert_macro` or `list_macro_boxes`, `values`:
+`{"outlets": 3, "usb": null}`) changes the values of a placed macro with parameters in place, in
+one step; null takes a value back, those not named stay. It returns the ids `added` and
+`removed`, `removed_devices`, `overwritten` (values set by hand that the macro wrote over, with
+`id` or `device`, `property` and the former `value`) and `left` (wires and graphics changed by
+hand that stay as they are; terminals, plug pins and PLC points that keep their number or
+address where the macro has another one now). `set_symbol_inputs` refuses an input that a macro gives.
 
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
@@ -1545,6 +1573,8 @@ Placements in the panel layout (roadmap 2.19): a panel item of a whole device is
 
 Plug counterparts (roadmap 2.21): a row of `project.plugs` may have `mate`, the hidden id of the device of its counterpart plug (its tag is the key of that id in `device_ids`); the pins of a plug and its counterpart of the same designation mate when both rows name each other. The built-in plugin `plugs` has the commands `couple_plugs` (`plug`, `counterpart`; a plug coupled before is uncoupled from its former counterpart, a tag that is no plug is refused) and `uncouple_plugs` (`plug`), each one undo step for both plugs, and `get_plug` shows `counterpart` (`id` and `plug`, `null` without one). The plug rows changed, so `API_VERSION` is 2; a plugin written for 1 still runs, and a project it answers with keeps `mate` as it got it.
 
+Plug definitions (roadmap F08.15): a row of `project.plugs` may have `definition` with `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` and `pins`, a map of the designations with the side of each; the plug then exists without a placed pin. A row of the parts of a device may have `pins`, the designations of the plug pins it is on: it is counted once for each. The plugin `plugs` has the commands `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; without `pins` those of the housings), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) and `set_plug_contacts` (`plug`, `pins`, optional `parts`). For a defined plug `get_plug` also shows `definition` and for its pins `defined`, `not_placed` and `contacts`; `list_plugs` shows `definition` and `pins_defined`, `list_devices` the `pins` of a part. The additions are backwards compatible; `API_VERSION` is unchanged.
+
 ### Ordered standards
 
 Hosts advertising `library_standards` keep `standards` in the project: `order` (the standards in front of General, the first that has a key wins), `kinds` (lists of single kinds), `pins` (by kind and key, the standard an item stays with) and `libraries` (by standard, its `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (an object by the name of the report), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme` and `symbol`). A plot frame, 3D macro, page template, title block, report form (key: the name of the report), report scheme (key: `<report>/<name>`), report definition, global replacement table (`table`), labeling scheme, import scheme, export profile, numbering scheme (key: the kind it numbers), comparison scheme or the plot style table is looked up by its key in the standards of the list down to General, the project's own items. A project whose standards held items was written in file format 9, one without in format 8; since format 2026.12.22 every project is written in the newest format. A plugin that answers with a project keeps `standards` as it got it; fields and kinds the host does not know are kept too.
@@ -1577,7 +1607,7 @@ The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`,
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
 project folder writes as files of `library/`), each with `standard` (`general`, or the
 standard of the project that holds it), `kind`, `key`, `id` and `hash`.
-`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; another name is an error that
+`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`; another name is an error that
 lists these.
 
 `pin_library_revision` (`kind`, `key`; `unpin` takes it back) pins a library item at the
@@ -1587,8 +1617,33 @@ refused. The pins are kept in `standards.revision_pins` (by kind, the IDs of the
 pin follows a rename); `list_library_items` gives them as `revision_pins`. `unpin` also takes such an ID as `key`: the
 pin of an item that is gone is found by no key.
 
+A sync takes an item newer in the source unasked only when the histories show that the source's state was made from the
+project's. When the project went back to its state from one the source went on to (an undone sync, an edit back), the item is
+`both_changed` and the project's side is proposed, also with an older date. When the project's state is not that of its last
+revision, or the source went past it and back, it stays `source_newer` but is not taken. Both rows have `uncertain` (the date
+and author of the project's state), a note says so, and `take` with the name takes the item. An edit of its own that the
+project took back does not count, nor does an item without revisions. While the history of the project cannot be read whole,
+every item is taken only by its name; the notes say what is wrong. No command repairs damaged lines: restore the files in
+`history/` from git or a backup.
+
+`publish_library` (command line, MCP and the editor's assistant) sends items the other way, to the master library or
+the folder `target`. It lists what would be sent unless `dry_run` is `false`, since undo does not reach that folder.
+Sent are the items newer in the project (`newer`); one the master does not have (`new`) only with `items`
+(`<kind>:<key>`, separated by commas: only these) or `new`. One marked `uncertain` (the date and author of
+the master's state) goes only when named: the histories do not show that the project's state was made from the one the master
+has now, such as after an undone sync, also with an edit after it, or when the master has no history of the item. Sending it
+overwrites that state for everyone, and the answer warns of it. The others are listed with their case and never written, also when named:
+`newer_in_master`, `both_changed`, `no_history`, `removed_in_master` and `removed_in_project`. To send an item
+changed on both sides, take the master's with `sync_library`, then change the item again, or undo that step and name the item: the project's item then
+follows the master's. The revisions go into the master's `history/`, with an entry `publish_library` in the
+name of the sender. The send holds the lock file `journal/library.lock` in the master's folder and compares again under it, so of
+two people who send at once the second is judged by what the first sent. Nothing is sent while the master's history or
+library cannot be read whole, or when the master is a project of another file format: open it with this version and save it
+first. An item with no place in the master is listed with the reason and does not keep the others back. A locked folder, one that cannot be written and a file changed
+meanwhile are errors, and nothing is written. In the editor an agent sends only to the master library the project names.
+
 A standard other than General has a master library of its own: `set_library_master`, `set_library_follow`,
-`sync_library` and `pin_library_revision` take `standard` (one the project names; General when left out). A sync
+`sync_library`, `publish_library` and `pin_library_revision` take `standard` (one the project names; General when left out). A sync
 is of one standard: it reads the files in `library/<standard>/` of its master, takes the same cases as General's,
 and changes neither the list, the pins nor the items of another standard. Its rows carry `standard` and are named
 `<standard>:<kind>:<key>` (`acme:title_block:Client`), also in `take`; General's names stay as they are. A new or

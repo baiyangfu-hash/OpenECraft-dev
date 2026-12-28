@@ -986,7 +986,7 @@ fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
 fn a_folder_kept_in_the_browser_saved_elsewhere_leaves_it() {
     let (mut app, ctx, _fs) = app_on_own_file_system();
     app.browser_read_only = true;
-    app.saved(&ctx, Ok(Some(("plant.oecp".into(), 0))));
+    app.saved(&ctx, Ok(Some(("plant.oecp".into(), Default::default()))));
     assert!(!app.session.on_own_file_system() && !app.session.saves_per_operation());
     assert!(!app.browser_read_only && !app.view_only());
 }
@@ -1635,6 +1635,157 @@ fn save_as_onto_a_folder_another_program_has_open_is_refused() {
     }
     let after = all_files(&dir);
     assert!(before.iter().all(|(path, content)| after.get(path) == Some(content)), "nothing is written beside its host");
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// An editor with the project file `file` open, as its dialog opens it.
+fn editor_on(file: &std::path::Path) -> (App, egui::Context) {
+    let (mut app, ctx) = app();
+    let (name, bytes) = (file.display().to_string(), std::fs::read(file).unwrap());
+    let opened = io::open_project(&name, &bytes);
+    app.opened_project(&ctx, name, AfterReading::Loaded { handle: None, bytes, new_window: false, target: None }, opened);
+    assert_eq!(app.session.file_name.as_deref(), Some(file.to_str().unwrap()));
+    (app, ctx)
+}
+
+fn rename_project(app: &mut App, name: &str) {
+    app.session.prj.test_edit().info.name = name.into();
+    app.session.commit(true);
+}
+
+/// What the editor knew of the project file is kept until its next start: a change made while it was closed is asked about.
+#[test]
+fn a_file_changed_between_two_runs_of_the_editor_is_asked_about() {
+    let dir = std::env::temp_dir().join(format!("openecraft-between-runs-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("plant.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let (mut app, ctx) = editor_on(&file);
+    app.autosave.use_store_for_test(openecraft_ui::io::Store::at(dir.join("copies").display().to_string()));
+    rename_project(&mut app, "First run");
+    app.save(&ctx, false);
+    let mut kept = crate::app::tests::Memory::default();
+    eframe::App::save(&mut app, &mut kept);
+    // The copy of the project, which the editor keeps in a store of its own.
+    eframe::Storage::set_string(&mut kept, "project_packed", openecraft_core::archive::pack(&app.session.prj));
+    let mut theirs = openecraft_core::sample::demo_project();
+    theirs.info.name = "Theirs".into();
+    std::fs::write(&file, theirs.to_json()).unwrap();
+    let ctx = egui::Context::default();
+    let mut cc = eframe::CreationContext::_new_kittest(ctx.clone());
+    cc.storage = Some(&kept);
+    let mut app = App::new(&cc);
+    assert_eq!((app.session.file_name.as_deref(), app.session.prj.info.name.as_str()), (Some(file.to_str().unwrap()), "First run"));
+    rename_project(&mut app, "Second run");
+    app.save(&ctx, false);
+    assert_eq!(app.changed_files.len(), 1);
+    assert_eq!(io::read_project("plant.oec", &std::fs::read(&file).unwrap()).unwrap().0.info.name, "Theirs");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The normal case of a file another program changed: a second window of this one, or a run of the command line.
+#[test]
+fn a_file_the_other_of_two_editors_saved_is_asked_about_before_it_is_written_over() {
+    let dir = std::env::temp_dir().join(format!("openecraft-two-editors-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("plant.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let name = || io::read_project("plant.oec", &std::fs::read(&file).unwrap()).unwrap().0.info.name;
+    let ((mut one, ctx), (mut two, ctx2)) = (editor_on(&file), editor_on(&file));
+    rename_project(&mut one, "One");
+    one.save(&ctx, false);
+    assert!(one.changed_files.is_empty() && !one.session.dirty());
+    // The second closes with Save: the close waits for the answer and nothing is written meanwhile.
+    rename_project(&mut two, "Two");
+    let theirs = std::fs::read(&file).unwrap();
+    let files = || std::fs::read_dir(&dir).unwrap().count();
+    let beside = files();
+    two.request_replace(&ctx2, crate::app::Replace::Project(Box::new(openecraft_core::model::Project::new_default()), None));
+    two.discard.save();
+    two.save(&ctx2, false);
+    let after = |app: &mut App| {
+        let (dirty, busy) = (!app.unsaved_projects(false).is_empty(), app.saves_under_way());
+        app.discard.after_save(dirty, busy)
+    };
+    assert_eq!(two.changed_files.len(), 1);
+    assert!(two.changed_files[0].question.contains("plant.oec"));
+    assert!(after(&mut two).is_none() && two.discard.saving(), "the close waits");
+    two.save(&ctx2, false);
+    assert_eq!(two.changed_files.len(), 1, "asked once");
+    two.answer_changed(&ctx2, ChangedAnswer::Cancel);
+    assert!(after(&mut two).is_none() && two.discard.not_saved && two.session.dirty());
+    assert_eq!((std::fs::read(&file).unwrap() == theirs, files()), (true, beside));
+    two.discard_cancelled(&ctx2);
+    // Overwrite keeps the other version; the next save asks nothing.
+    two.save(&ctx2, false);
+    two.answer_changed(&ctx2, ChangedAnswer::Overwrite);
+    assert!(!two.session.dirty() && two.changed_files.is_empty());
+    assert_eq!((name(), std::fs::read(dir.join("plant.oec.replaced-1")).unwrap() == theirs), ("Two".to_string(), true));
+    rename_project(&mut two, "Two again");
+    two.save(&ctx2, false);
+    assert_eq!((name(), two.changed_files.len()), ("Two again".to_string(), 0));
+    // Saved under another name, the next save goes there.
+    rename_project(&mut one, "One again");
+    let other = dir.join("other.oec").display().to_string();
+    let written = one.write_project_as(other.clone());
+    one.saved(&ctx, written.map(Some));
+    rename_project(&mut one, "One in its own file");
+    one.save(&ctx, false);
+    assert!(one.changed_files.is_empty() && one.session.file_name.as_deref() == Some(other.as_str()));
+    assert_eq!(name(), "Two again");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A yes holds for the project the user was asked about: one another program changed since is asked about again. The other
+/// question about changed files is about the file of the project itself, and only one of them is asked.
+#[test]
+fn a_project_changed_while_its_question_was_open_is_asked_about_again() {
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-again-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("folder")).unwrap();
+    std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+    let demo = openecraft_core::sample::demo_project;
+    let (own, file, folder) = (dir.join("own.oec"), dir.join("plant.oec"), dir.join("folder").join("folder.oecproj"));
+    std::fs::write(&own, demo().to_json()).unwrap();
+    std::fs::write(&file, demo().to_json()).unwrap();
+    openecraft_core::store::ProjectFolderStore::create(&folder, &demo()).unwrap();
+    let (mut app, ctx) = editor_on(&own);
+    let mut theirs = demo();
+    theirs.info.name = "Theirs".into();
+    theirs.pages[0].name = "A longer name of theirs".into();
+    for (there, picked) in [(&file, dir.join("plant")), (&folder, dir.join("folder.oecproj"))] {
+        rename_project(&mut app, "Ours");
+        let ext = there.extension().unwrap().to_str().unwrap();
+        let picked = picked.display().to_string();
+        app.save_picked(&ctx, &picked, io::with_ext(&picked, ext));
+        assert!(app.replaces.len() == 1 && !app.replaces[0].again);
+        // Another program writes there before the yes.
+        if there == &file {
+            std::fs::write(there, theirs.to_json()).unwrap();
+        } else {
+            openecraft_core::store::ProjectFolderStore::save_to(there, &theirs, None).unwrap();
+        }
+        let r = app.replaces.remove(0);
+        app.agree_replaces(&ctx, r);
+        assert_eq!(app.replaces.iter().map(|r| (r.path.as_str(), r.again)).collect::<Vec<_>>(), [(there.to_str().unwrap(), true)]);
+        assert_eq!(openecraft_core::projects::read_path(there).unwrap().0.info.name, "Theirs");
+        // As it is now it may be replaced.
+        let r = app.replaces.remove(0);
+        app.agree_replaces(&ctx, r);
+        app.finish_saves(&ctx);
+        assert!(app.replaces.is_empty() && app.changed_files.is_empty() && errors(&app).is_empty(), "{:?}", errors(&app));
+        assert_eq!((openecraft_core::projects::read_path(there).unwrap().0.info.name.as_str(), app.session.file_name.as_deref()), ("Ours", there.to_str()));
+    }
+    // Its own file, named without the extension: that question alone.
+    let (mut app, ctx) = editor_on(&own);
+    rename_project(&mut app, "Ours");
+    std::fs::write(&own, theirs.to_json()).unwrap();
+    app.save_picked(&ctx, dir.join("own").to_str().unwrap(), own.display().to_string());
+    assert_eq!((app.replaces.len(), app.changed_files.len()), (0, 1));
+    assert_eq!(openecraft_core::projects::read_path(&own).unwrap().0.info.name, "Theirs");
     drop(app);
     let _ = std::fs::remove_dir_all(dir);
 }
