@@ -218,3 +218,12 @@ fn the_filter_box_keeps_the_cables_that_contain_its_text() {
     pane.filter.clear();
     assert_eq!(shown(&mut pane, &mut s, &views).len(), s.prj.cables.len());
 }
+
+#[test]
+fn the_message_of_spare_cores_names_what_stays_free() {
+    openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || {
+        let answer = json!({ "connected": [{ "core": "3" }, { "core": "4" }], "shields_left": ["SH"] });
+        assert_eq!(spares_connected(&answer), "Cores connected: 2, new spare terminals: 4.\nShield cores left free: SH");
+        assert_eq!(spares_connected(&json!({ "connected": [], "shields_left": [] })), "The cable has no free core to connect.");
+    });
+}

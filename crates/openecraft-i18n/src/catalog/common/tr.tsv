@@ -389,6 +389,7 @@ Legal and privacy	Yasal bilgiler ve gizlilik
 Legal notice	Künye
 Legal notice of the operator, disclaimer and privacy notice	İşletmecinin künyesi, sorumluluk reddi ve gizlilik bildirimi
 Length	Uzunluk
+Length (m)	Uzunluk (m)
 Length counted for what runs along it, in mm (0: as drawn)	Üzerinden geçen her şey için sayılan uzunluk, mm (0: çizildiği gibi)
 Letter-code class	Harf kodu sınıfı
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A ile Z arasındaki harfler, kabul edilen diğer kodlar | işaretinden sonra (QA|FC); boş: sembollerin harfleri
@@ -428,6 +429,7 @@ Machine	Makine
 Macro	Makro
 Macro name	Makro adı
 Macro of the library (default: its only macro)	Kütüphanenin makrosu (varsayılan: tek makrosu)
+Macros	Makrolar
 Main	Ana
 Main earthing busbar (device) it is connected to; empty: none	Bağlı olduğu ana topraklama barası (cihaz); boş: yok
 Main earthing terminal	Ana topraklama barası
@@ -944,6 +946,7 @@ The part number must not be empty	Parça numarası boş olamaz
 The plugin Project management is switched off	Proje yönetimi eklentisi kapalı
 The plugin Sheets is switched off	Paftalar eklentisi kapalı
 The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasının eklentisi kapalı
+The price refers to this many units	Fiyat bu sayıda birim için geçerlidir
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
 The project has no collected file {}	Projede toplanan {} dosyası yok

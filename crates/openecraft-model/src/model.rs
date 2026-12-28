@@ -33,6 +33,7 @@ pub mod process;
 pub mod options;
 pub mod page_templates;
 pub mod shared_list;
+pub mod lookup;
 pub mod page_types;
 pub mod records;
 pub mod numbering_schemes;
@@ -47,6 +48,7 @@ pub mod mounting;
 pub mod preplanning;
 pub mod macro_box;
 pub mod macro_class;
+pub mod macros;
 pub mod plugs;
 pub mod terminal_blocks;
 pub mod terminal_order;
@@ -198,6 +200,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// builds before would drop on a save.
 /// Functions can be kept unplaced ([`Project::unplaced_functions`], roadmap F04.12), which the builds before would drop on
 /// a save.
+/// A terminal strip can be left out of reports ([`StripData::left_out`], roadmap F08.1), which the builds before would
+/// drop on a save.
 /// A terminal strip can have entered accessories ([`StripData::accessories`], roadmap F08.4), which the builds before
 /// would drop on a save.
 /// A terminal can have its sides swapped ([`SymbolInst::sides_swapped`], roadmap F08.3), which the builds before would
@@ -358,6 +362,10 @@ pub struct Project {
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub collected_files: Vec<document::Document>,
+    /// The macros with parameters the project uses (roadmap 2.49, library kind `component_class`), as the library they
+    /// were inserted from had them: a placed one can be updated without that library.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub component_classes: Vec<openecraft_parts::Shared<macros::Macro>>,
     /// The position numbers of the bill of materials (roadmap F13.13).
     #[serde(skip_serializing_if = "bill_numbers::BillNumbers::is_empty")]
     pub bill_numbers: bill_numbers::BillNumbers,
@@ -483,7 +491,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, collected_files, bill_numbers, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, collected_files, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -529,6 +537,7 @@ impl Project {
             comparison_schemes: comparison_schemes.clone(),
             panel_label_schemes: panel_label_schemes.clone(),
             collected_files: collected_files.clone(),
+            component_classes: component_classes.clone(),
             bill_numbers: bill_numbers.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
@@ -616,6 +625,7 @@ impl Default for Project {
             comparison_schemes: Vec::new(),
             panel_label_schemes: Vec::new(),
             collected_files: Vec::new(),
+            component_classes: Vec::new(),
             bill_numbers: Default::default(),
             record_kinds: Default::default(),
             records: Default::default(),
@@ -1392,9 +1402,38 @@ impl ViewDir {
     }
 }
 
+/// What of the enclosure a model view shows (roadmap F16.9): everything, or the items that meet every condition set.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ViewContent {
+    /// Only what is on this mounting surface.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub face: Option<panel::Face>,
+    /// Only items of these kinds; empty: every kind.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub kinds: Vec<panel::ItemKind>,
+    /// Only these items with what is mounted on them; empty: every item.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub items: Vec<u64>,
+    /// The enclosure itself (body, plates, doors) around the chosen items too.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub enclosure: bool,
+}
+
+impl ViewContent {
+    /// Nothing is chosen: the view shows everything.
+    pub fn is_all(&self) -> bool {
+        self.face.is_none() && self.kinds.is_empty() && self.items.is_empty()
+    }
+}
+
+fn whole(c: &ViewContent) -> bool {
+    *c == ViewContent::default()
+}
+
 /// One view of a model view page: the direction it looks from, the doors, the overall
-/// dimensions and where it stands on the page.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// dimensions, what it shows and where it stands on the page.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ViewPlace {
     pub dir: ViewDir,
@@ -1409,6 +1448,11 @@ pub struct ViewPlace {
     /// area; `None`: beside the other views.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at: Option<[f32; 2]>,
+    #[serde(skip_serializing_if = "whole")]
+    pub content: ViewContent,
+    /// The picture of a frozen view, which no longer follows the layout (`openecraft_core::modelview::freeze`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frozen: Option<document::Document>,
 }
 
 /// The plane a model view is cut at: what lies beyond `at` (mm, along `axis`) is left
@@ -1455,13 +1499,17 @@ pub struct ModelView {
     pub explode_axis: Axis3,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub dimensions: Vec<HandDim>,
-    /// The first view: doors, overall dimensions and place as in [`ViewPlace`].
+    /// The first view: doors, overall dimensions, place, content and frozen picture as in [`ViewPlace`].
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub doors: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub overall: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at: Option<[f32; 2]>,
+    #[serde(skip_serializing_if = "whole")]
+    pub content: ViewContent,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frozen: Option<document::Document>,
     /// The views after the first one.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub views: Vec<ViewPlace>,
@@ -1494,17 +1542,17 @@ impl ModelView {
 
     /// The views of the page, the first one first.
     pub fn places(&self) -> Vec<ViewPlace> {
-        std::iter::once(self.first()).chain(self.views.iter().copied()).collect()
+        std::iter::once(self.first()).chain(self.views.iter().cloned()).collect()
     }
 
     pub fn first(&self) -> ViewPlace {
-        ViewPlace { dir: self.dir, doors: self.doors, overall: self.overall, at: self.at }
+        ViewPlace { dir: self.dir, doors: self.doors, overall: self.overall, at: self.at, content: self.content.clone(), frozen: self.frozen.clone() }
     }
 
     /// Changes view `i` (0: the first one).
     pub fn set_place(&mut self, i: usize, v: ViewPlace) {
         if i == 0 {
-            (self.dir, self.doors, self.overall, self.at) = (v.dir, v.doors, v.overall, v.at);
+            (self.dir, self.doors, self.overall, self.at, self.content, self.frozen) = (v.dir, v.doors, v.overall, v.at, v.content, v.frozen);
         } else if let Some(x) = self.views.get_mut(i - 1) {
             *x = v;
         }
@@ -2857,6 +2905,40 @@ pub struct StripData {
     /// The lower side of the terminals is the external one in the reports instead of the upper side.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub external_below: bool,
+    /// The reports the strip is left out of.
+    #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub left_out: std::collections::BTreeSet<StripReport>,
+}
+
+/// A report on terminal strips one can be left out of ([`StripData::left_out`], roadmap F08.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StripReport {
+    TerminalDiagram,
+    TerminalConnections,
+    TerminalStripOverview,
+    TerminalLineup,
+}
+
+impl StripReport {
+    pub const ALL: [StripReport; 4] = [StripReport::TerminalDiagram, StripReport::TerminalConnections, StripReport::TerminalStripOverview, StripReport::TerminalLineup];
+
+    /// The built-in report it is; its name is the one of the switch in files and commands.
+    pub fn report(self) -> ReportKind {
+        match self {
+            StripReport::TerminalDiagram => ReportKind::TerminalDiagram,
+            StripReport::TerminalConnections => ReportKind::TerminalConnections,
+            StripReport::TerminalStripOverview => ReportKind::TerminalStripOverview,
+            StripReport::TerminalLineup => ReportKind::TerminalLineup,
+        }
+    }
+}
+
+impl Project {
+    /// Whether the report `report` shows the terminal strip `strip`.
+    pub fn strip_listed(&self, strip: &str, report: StripReport) -> bool {
+        !self.strips.get(strip).is_some_and(|d| d.left_out.contains(&report))
+    }
 }
 
 /// Rank of designation `label` in the manual order `order` of a strip or a plug: a listed
