@@ -22,9 +22,9 @@ pub fn target<'t>(prj: &Project, tag: &'t str) -> &'t str {
     if !prj.wire_settings.superior_ends {
         return tag;
     }
-    let name = Dt::parse(tag).name;
-    let inner = name.char_indices().skip(1).find(|c| c.1 == '-').map_or(0, |(i, _)| name.len() - i);
-    if tag.ends_with(&name) { &tag[..tag.len() - inner] } else { tag }
+    // The levels of a tag start at its first `-` ([`Dt::parse`]).
+    let levels = tag.find('-').map_or(tag.len(), |i| i + 1);
+    tag[levels..].find('-').map_or(tag, |i| &tag[..levels + i])
 }
 
 /// The end of `[a, b]` the rule finds, 0 or 1.
