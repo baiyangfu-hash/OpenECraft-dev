@@ -1581,7 +1581,7 @@ impl PropertiesState<'_> {
             }
         }
         for change in super::drawing_ui::wire_ends(ui, self.session, id) {
-            let (name, args) = change.command();
+            let (name, args) = change.as_command();
             out.steps.push(Step::Command { name, args });
         }
         if !conns.is_empty() {

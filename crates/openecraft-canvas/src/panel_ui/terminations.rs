@@ -132,7 +132,7 @@ impl EndChange {
     }
 
     /// The command that makes the change, with its arguments.
-    pub fn command(&self) -> (&'static str, serde_json::Value) {
+    pub fn as_command(&self) -> (&'static str, serde_json::Value) {
         let (at, to) = (&self.at, &self.to);
         match self.what {
             EndChoice::Termination(kind) => ("set_termination", serde_json::json!({ "at": at, "to": to, "kind": kind.map_or("auto", |k| k.key()) })),

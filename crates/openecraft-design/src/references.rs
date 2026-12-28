@@ -94,8 +94,8 @@ pub fn name_points(prj: &mut Project, ids: &[u64], name: &str) -> Result<(), Str
 /// Gives the interruption points `ids` the name of the point `like` and the data it has: its function text and its
 /// properties but those that say how it is drawn or sorted and that it is the source of a star.
 pub fn take_over_point(prj: &mut Project, ids: &[u64], like: u64) -> Result<(), String> {
-    use crate::properties::{keys_of, put, Object};
-    let found = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.id == like).map(|s| (s.label.clone(), s.function_text.clone()));
+    use crate::properties::{keys_of, put, set, Object};
+    let found = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.id == like).map(|s| (s.label.clone(), prj.function_of(s).function_text.clone()));
     let (name, text) = found.ok_or_else(|| tr_fmt!("No interruption point with id {}", like))?;
     let drawn = [STAR_PROPERTY, DIRECTION_PROPERTY, TEXT_PROPERTY, DISPLAY_PROPERTY];
     let from = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.id == like);
@@ -103,10 +103,8 @@ pub fn take_over_point(prj: &mut Project, ids: &[u64], like: u64) -> Result<(), 
     let values: Vec<(String, String)> = keys.into_iter().filter_map(|k| Some((from?.own(prj, &k)?.into_owned(), k))).map(|(v, k)| (k, v)).collect();
     let ids: Vec<u64> = ids.iter().copied().filter(|id| *id != like).collect();
     name_points(prj, &[ids.as_slice(), &[like]].concat(), &name)?;
-    for s in prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| ids.contains(&s.id)) {
-        s.function_text.clone_from(&text);
-    }
     for id in &ids {
+        set(prj, &Object::Function(*id), "function.function_text", &text)?;
         for (key, value) in &values {
             put(prj, &Object::Function(*id), key, value);
         }
