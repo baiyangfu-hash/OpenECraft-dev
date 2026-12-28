@@ -915,7 +915,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
     if let Some((id, text)) = pending_number(ui, egui::Id::unique("strip_number"), |id| strips::terminals(&session.prj, &strip).iter().any(|t| t.id == id)) {
         out.errors.extend(steps::number_terminal(session, id, &text).err());
     }
-    let rows = strips::rows(&session.prj, &strip, &session.analysis.netlist, &session.analysis.open);
+    let rows = strips::rows(&session.prj, &strip, session.analysis.drawn(&session.prj), &session.analysis.open);
     let ids: Vec<u64> = rows.iter().filter_map(|r| r.terminal.as_ref()).map(|t| t.id).collect();
     st.numbering.keep(&ids);
     let scope = openecraft_api::CheckRun { scope: openecraft_api::RunScope::Items(rows.iter().filter_map(|r| r.terminal.as_ref()).map(|t| (t.page, t.id)).collect()), ..Default::default() };
@@ -993,6 +993,14 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                         });
                     });
                     levels.response.on_disabled_hover_text(marked.unwrap_or(&off));
+                    let chosen: Vec<&strips::Terminal> = rows.iter().filter_map(|r| r.terminal.as_ref()).filter(|t| st.numbering.marked.contains(&t.id)).collect();
+                    let open = !chosen.iter().any(|t| strips::symbol_of(&session.prj, t).opened);
+                    let kept_state = chosen.iter().find_map(|t| kept(sections, |l| l.opening(&session.prj, t)));
+                    let button = ui.add_enabled(commands && kept_state.is_none(), egui::Button::new(if open { tr("Open terminals") } else { tr("Close terminals") }));
+                    let hint = tr("The sides of an open terminal are separate nets in the drawing and the lists; protection, cable sizing, loads and short circuit are calculated with it closed");
+                    if button.on_hover_text(hint).on_disabled_hover_text(kept_state.unwrap_or(&off)).clicked() {
+                        out.steps.push(Step::SetOpen { strip: strip.clone(), ids: st.numbering.ids(), open });
+                    }
                     let kept_sides = shut.list.iter().filter(|t| st.numbering.marked.contains(&t.id)).find_map(|t| kept(sections, |l| l.sides(&session.prj, t)));
                     let swap = ui.add_enabled(commands && kept_sides.is_none(), egui::Button::new(tr("Swap sides")));
                     if swap.on_hover_text(tr("Swaps the external and internal side of the marked terminals")).on_disabled_hover_text(kept_sides.unwrap_or(&off)).clicked() {
@@ -1251,7 +1259,9 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     if ui.link(&r.location).clicked() {
                         out.jump = Some((t.page, t.id));
                     }
-                    ui.label(tr(strips::terminal_type(&session.prj, strips::symbol_of(&session.prj, t))));
+                    let symbol = strips::symbol_of(&session.prj, t);
+                    let kind = tr(strips::terminal_type(&session.prj, symbol));
+                    ui.label(if symbol.opened { tr_fmt!("{} (open)", kind) } else { kind.to_string() });
                     ui.end_row();
                 }
             });

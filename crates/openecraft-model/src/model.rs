@@ -214,6 +214,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// drop on a save.
 /// A terminal strip can have entered accessories ([`StripData::accessories`], roadmap F08.4), which the builds before
 /// would drop on a save.
+/// A terminal can be drawn open ([`SymbolInst::opened`], roadmap F08.8), which the builds before would drop on a save.
 /// A terminal can have its sides swapped ([`SymbolInst::sides_swapped`], roadmap F08.3), which the builds before would
 /// drop on a save.
 /// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
@@ -2018,6 +2019,10 @@ pub struct SymbolInst {
     /// leaves the blocks as they are ([`terminal_blocks`], roadmap 2.21).
     #[serde(skip_serializing_if = "stored_default")]
     pub block: u64,
+    /// Terminals: drawn open, so that its sides are not connected. What
+    /// shows nets sees it open; the calculations reckon with it closed (roadmap F08.8, `netlist::as_drawn`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub opened: bool,
     /// Terminals: external and internal side are the other way round than its strip says
     /// ([`StripData::external_below`], roadmap F08.3).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -2307,6 +2312,7 @@ impl Default for SymbolInst {
             level: None,
             sort_key: String::new(),
             block: 0,
+            opened: false,
             sides_swapped: false,
             template: 0,
             props: Vec::new(),

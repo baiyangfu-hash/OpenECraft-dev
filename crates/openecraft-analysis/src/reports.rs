@@ -137,6 +137,33 @@ pub fn device_list_in(prj: &Project, an: &Analysis, units: &openecraft_core::tab
     device_list(prj, &an.index, units)
 }
 
+/// The reports of calculations that reckon with every terminal closed ([`openecraft_core::netlist::as_drawn`]).
+fn calculates(k: ReportKind) -> bool {
+    use ReportKind as K;
+    matches!(k, K::ShortCircuit | K::Selectivity | K::LoadCalculation | K::PowerSupplyBudget | K::CableSizing | K::InstallationCircuits | K::BoardOverview)
+}
+
+/// `t` of a calculation ([`calculates`]) with a row that names the terminals drawn open, which it takes as closed.
+fn name_closed_terminals(prj: &Project, k: ReportKind, mut t: Table) -> Table {
+    let opened: Vec<String> = openecraft_core::netlist::opened_terminals(prj).map(|(_, s)| format!("{}:{}", s.tag, prj.terminal_key(s))).collect();
+    if !calculates(k) || t.failed || opened.is_empty() || t.headers.is_empty() {
+        return t;
+    }
+    // Before the rows that sum the others, which are the last ones.
+    let at = t.rows.len() - t.sum_rows.min(t.rows.len());
+    let mut row = vec![String::new(); t.headers.len()];
+    row[0] = tr_fmt!("Calculated with these opened terminals closed: {}", opened.join(", "));
+    t.rows.insert(at, row);
+    t.targets.insert(at, openecraft_core::netlist::opened_terminals(prj).next().map(|(page, s)| (page, s.id)));
+    if at < t.parts.len() {
+        t.parts.insert(at, Vec::new());
+    }
+    if at <= t.depth.len() && t.tree_column.is_some() {
+        t.depth.insert(at, 0);
+    }
+    t
+}
+
 /// The built-in reports as registry entries, in the order of the Reports menu.
 pub fn builtin() -> Vec<Report> {
     ReportKind::ALL
@@ -150,8 +177,8 @@ pub fn builtin() -> Vec<Report> {
                 name: k.name().into(),
                 title: Text::Borrowed(k.title_key()),
                 keywords: keywords(k).iter().map(|w| (*w).to_string()).collect(),
-                run: Arc::new(move |prj, an| Ok(table(prj, an, k))),
-                reads: Some(reads),
+                run: Arc::new(move |prj, an| Ok(name_closed_terminals(prj, k, table(prj, an, k)))),
+                reads: Some(if calculates(k) { Arc::new(move |rd: &Reader| Ok(name_closed_terminals(&rd.view(&[Area::Pages, Area::Rest]), k, reads(rd)?))) } else { reads }),
                 // A property a report shows with the project information can show a setting through its format.
                 stamp: areas.contains(&Area::Info).then(|| Arc::new(openecraft_core::settings::stamp) as Arc<StampFn>),
                 areas,
@@ -1103,6 +1130,8 @@ fn panel_wiring(prj: &Project, wiring: &[RoutedWire], open: &[OpenWire]) -> Tabl
 }
 
 fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Table {
+    let drawn = openecraft_core::netlist::as_drawn(prj, nl);
+    let nl = &*drawn;
     let mut t = Table::with_widths(&[
         (tr_const!("Strip"), 0.8),
         (tr_const!("Terminal"), 0.7),
@@ -1148,8 +1177,10 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
                         let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
                         let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, conns, &strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
                         let address = target.map(|(_, id)| address_at(&addresses, nl, id)).unwrap_or_default();
+                        let open_mark = r.terminal.as_ref().is_some_and(|t| prj.pages[t.page].symbols[t.sym].opened).then(|| tr("(open)"));
+                        let function_text = [r.function_text.as_str(), open_mark.unwrap_or_default()].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" ");
                         let terminal_type = r.terminal.as_ref().map(|t| tr(openecraft_core::strips::terminal_type(prj, &prj.pages[t.page].symbols[t.sym])).to_string()).unwrap_or_default();
-                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired, address, terminal_type], target);
+                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, function_text, kind, conductor, ext_wired, int_wired, address, terminal_type], target);
                     }
                 }
                 ElementKind::EndBracket => t.push(accessory(tr("End bracket")), None),
@@ -1198,6 +1229,8 @@ fn address_at(addresses: &std::collections::HashMap<usize, String>, nl: &Netlist
 }
 
 fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
+    let drawn = openecraft_core::netlist::as_drawn(prj, nl);
+    let nl = &*drawn;
     let mut t = Table::with_widths(&[
         (tr_const!("Plug"), 0.8),
         (tr_const!("Pin"), 0.6),
@@ -1222,6 +1255,10 @@ fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
 /// The connections, then the supply connections ([`openecraft_core::netlist::supply_connections`]) with their
 /// potential as the source.
 fn connection_list(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Table {
+    let drawn = openecraft_core::netlist::as_drawn(prj, nl);
+    let nl = &*drawn;
+    let drawn_connections = openecraft_core::netlist::connections_as_drawn(prj, conns);
+    let conns = &*drawn_connections;
     let mut t = Table::with_widths(&[
         (tr_const!("Wire no."), 0.8),
         (tr_const!("Potential"), 1.0),
@@ -1249,6 +1286,10 @@ fn connection_list(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connect
 /// The connections in the order they are followed from device to device ([`openecraft_core::tracking`]), a way after the
 /// other: named by its first and its last connection point, with a number where ways share both.
 fn connection_tracking(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Table {
+    let drawn = openecraft_core::netlist::as_drawn(prj, nl);
+    let nl = &*drawn;
+    let drawn_connections = openecraft_core::netlist::connections_as_drawn(prj, conns);
+    let conns = &*drawn_connections;
     let mut t = Table::with_widths(&[
         (tr_const!("Connection path"), 1.8),
         (tr_const!("Step no."), 0.4),
@@ -1492,6 +1533,8 @@ fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &
 }
 
 fn potential_list(prj: &Project, nl: &Netlist) -> Table {
+    let drawn = openecraft_core::netlist::as_drawn(prj, nl);
+    let nl = &*drawn;
     let mut t = Table::with_widths(&[
         (tr_const!("Potential"), 1.0),
         (tr_const!("Type"), 1.2),
