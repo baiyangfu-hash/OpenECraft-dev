@@ -265,11 +265,11 @@ definición – los dispositivos (seguirán otros tipos de objetos) que un filtr
 por la estructura (`structure`), con un dispositivo también bajo sus otras designaciones, por el tipo (`type`) o por
 el valor de un formato como `{"format": "device.location"}`. Sin niveles, la vista es una lista. `leaf` da el título
 de un objeto, `sorts` el orden y `columns` otros textos, todos como formatos; cada una de las `inputs` es un texto
-que conserva los objetos que lo contienen. Hay doce vistas integradas, `devices_by_structure`, `devices_by_type`,
+que conserva los objetos que lo contienen. Hay trece vistas integradas, `devices_by_structure`, `devices_by_type`,
 `pages`, `pages_by_structure`, `connections` (las unidades de numeración de las conexiones, raíz `wire_unit`, a partir del análisis), `cables`,
 `messages` (los mensajes de la comprobación, raíz `issue`), `comments` (los comentarios de la revisión, raíz
 `comment`), `plc` (los canales de las tarjetas PLC, colocados y libres, raíz `plc_point`), `terminal_strips` (bornes
-y bornes de reserva, raíz `strip_terminal`), `plugs` (pines y pines sin usar, raíz `plug_contact`) y `unplaced` (lo que aún no tiene símbolo,
+y bornes de reserva, raíz `strip_terminal`), `plugs` (pines y pines sin usar, raíz `plug_contact`), `plug_sides` (los lados de los pines, raíz `plug_side`) y `unplaced` (lo que aún no tiene símbolo,
 raíz `unplaced`), y
 los plugins pueden aportar más. `define_view` guarda una vista en el proyecto (la del mismo nombre se sustituye, el
 nombre de una vista integrada se rechaza) y `delete_view` elimina una; la carpeta del proyecto guarda cada una en su
@@ -353,6 +353,9 @@ cambia su texto* en los ajustes vuelve a estar abierto en cuanto dice otra cosa 
 renombrado, un valor cambiado), y su información emergente dice lo que decía. La pestaña filtra
 por nivel, página y texto y
 exporta los mensajes como CSV.
+El texto emergente de un mensaje dice qué significa y cómo corregirlo. Donde solo una corrección es la correcta, su menú
+la ofrece como corrección rápida, y *Corregir los … de este tipo* ejecuta las de todos los mensajes abiertos de ese tipo
+en el proyecto como un solo paso de deshacer; los demás mensajes dicen por qué no la tienen.
 Los ajustes se guardan con el proyecto; las comprobaciones desactivadas y los niveles
 cambiados se intercambian como archivo de **esquema de comprobación** (JSON) entre
 proyectos. Un esquema de comprobación es un elemento de biblioteca del proyecto: por

@@ -237,12 +237,12 @@ below the last row (with the unit of their values) and shaded every second row.
 (other kinds of objects follow) that a filter keeps, grouped level by level: by `structure`, with a device also
 below its further designations, by `type`, or by the value of a format such as `{"format": "device.location"}`.
 Without levels the view is a list. `leaf` gives the title of an object, `sorts` the order and `columns` further
-texts, all as formats; each of the `inputs` is a text that keeps the objects containing it. Twelve views are
+texts, all as formats; each of the `inputs` is a text that keeps the objects containing it. Thirteen views are
 built in, `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (the numbering units of the connections, root
 `wire_unit`, made from the analysis), `cables`, `messages` (the messages of the check, root `issue`), `comments`
 (the comments of the review, root `comment`), `plc` (the channels of the PLC cards, placed and free, root
 `plc_point`), `terminal_strips` (terminals and spare terminals, root `strip_terminal`), `plugs` (pins and unused
-pins, root `plug_contact`) and `unplaced` (what no symbol stands for yet, root `unplaced`), and plugins can bring more. `define_view` stores a view in
+pins, root `plug_contact`), `plug_sides` (the sides of the pins, root `plug_side`) and `unplaced` (what no symbol stands for yet, root `unplaced`), and plugins can bring more. `define_view` stores a view in
 the project (one of the same name is replaced, the name of a built-in view is refused) and `delete_view` deletes
 one; the project folder keeps each in a file of its own. `list_views` lists all views, and `run_view` shows one
 group of a view, also of one given as JSON without storing it: the groups below it with their number of objects and
@@ -319,6 +319,9 @@ check finds it about the same objects, also after a rename; with *Show accepted 
 again when their text changes* in the settings it comes back as open once it says something
 else (a device or pin renamed, a value changed), and its hover tells what it said.
 The tab filters by level, page and text and exports the messages as CSV.
+The hover of a message says what it means and how to fix it. Where one repair is the only right one, its menu offers it
+as a quick fix, and *Fix all … of this kind* runs those of all open messages of the kind in the project as one undo
+step; the other messages say why they have no quick fix.
 The settings are stored with the project; the checks switched off and the changed
 levels are exchanged as a **check scheme** file (JSON) between projects. A check scheme
 is a library item of the project: per check whether it runs, the level of its messages and
