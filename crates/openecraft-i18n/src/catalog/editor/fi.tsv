@@ -738,10 +738,10 @@ Click to insert · Esc cancel	Napsauta lisätäksesi · Esc peruuttaa
 Click to place a comment	Napsauta sijoittaaksesi kommentin
 Click to place a text · Esc or right click to finish	Napsauta sijoittaaksesi tekstin · Esc tai oikea napsautus lopettaa
 Click to place an attribute block with flowing property rows	Napsauta sijoittaaksesi ominaisuuslohkon, jossa on dynaamiset ominaisuusrivit
-Click to place for device {} · {} rotate · {} mirror · Esc or right click to finish	Napsauta sijoittaaksesi laitteelle {} · {} kierrä · {} peilaa · Esc tai oikea napsautus lopettaa
+Click to place for device {}, drag to place a row · {} rotate · {} mirror · Esc or right click to finish	Napsauta sijoittaaksesi laitteelle {}, vedä sijoittaaksesi rivin · {} kierrä · {} peilaa · Esc tai oikea napsautus lopettaa
 Click to place the markup text	Napsauta sijoittaaksesi korjausmerkinnän tekstin
 Click to place the text from the field below	Napsauta sijoittaaksesi alla olevan kentän tekstin
-Click to place · {} rotate · {} mirror · Esc or right click to finish	Napsauta sijoittaaksesi · {} kierrä · {} peilaa · Esc tai oikea napsautus lopettaa
+Click to place, drag to place a row · {} rotate · {} mirror · Esc or right click to finish	Napsauta sijoittaaksesi, vedä sijoittaaksesi rivin · {} kierrä · {} peilaa · Esc tai oikea napsautus lopettaa
 Click to put new rooms on this level; drop rooms onto it to move them here	Napsauta, niin uudet tilat tulevat tähän kerrokseen; pudota tiloja tähän siirtääksesi ne tänne
 Click to select, drag to move, drag on empty space for window selection (from right to left: crossing). Drag the tag or a property text of a selected symbol to place it. Right/middle drag pans, wheel zooms.	Napsauta valitaksesi, vedä siirtääksesi, vedä tyhjällä alueella ikkunavalintaa varten (oikealta vasemmalle: leikkaava). Vedä valitun symbolin laitetunnusta tai ominaisuustekstiä sijoittaaksesi sen. Oikea-/keskiveto panoroi, rulla zoomaa.
 Click to show	Napsauta näyttääksesi
@@ -862,7 +862,6 @@ Connection point designations	Liitäntäpisteiden merkinnät
 Connection points 1 and 2 are connected inside	Liitäntäpisteet 1 ja 2 on yhdistetty sisäisesti
 Connection points not on the new symbol, their wires stay open: {}	Liitäntäpisteet, joita uudessa symbolissa ei ole; niiden johtimet jäävät avoimiksi: {}
 Connection points shown	Näytetyt liitäntäpisteet
-Connection points the new symbol has in addition: {}	Uuden symbolin lisäliitäntäpisteet: {}
 Connection to the project server restored	Yhteys projektipalvelimeen palautui
 Connection to the project server restored. The last save failed: save again.	Yhteys projektipalvelimeen palautui. Viimeisin tallennus epäonnistui: tallenna uudelleen.
 Connection:	Yhteys:
@@ -2457,7 +2456,7 @@ No stations: add one or use the automatic configuration.	Ei asemia: lisää asem
 No string yet: the modules are not connected.	Ei vielä ketjua: moduuleja ei ole kytketty.
 No subprojects were taken out of this project.	Tästä projektista ei ole irrotettu aliprojekteja.
 No symbol found	Symbolia ei löytynyt
-No symbol found. Change the search, or show the symbols with other numbers of connection points.	Symbolia ei löytynyt. Muuta hakua tai näytä symbolit, joilla on eri määrä liitäntäpisteitä.
+No symbol found. Change the search or switch a filter off.	Symbolia ei löytynyt. Muuta hakua tai poista suodatin käytöstä.
 No symbol is placed in the project	Projektiin ei ole sijoitettu yhtään symbolia
 No symbol that can be replaced is placed in the project.	Projektiin ei ole sijoitettu korvattavaa symbolia.
 No terminal strips: place terminals in a schematic first.	Ei riviliitinrimoja: sijoita ensin riviliittimiä piirikaavioon.
@@ -2569,6 +2568,7 @@ Only devices on the current page	Vain nykyisen sivun laitteet
 Only frames no page uses can be deleted	Vain kehykset, joita mikään sivu ei käytä, voi poistaa
 Only in the project	Vain projektissa
 Only messages of the current page	Vain nykyisen sivun ilmoitukset
+Only of the same function category	Vain samasta toimintoluokasta
 Only on pages of these types (none ticked: on all)	Vain näiden tyyppien sivuilla (ei valintaa: kaikilla)
 Only parts whose function template provides the device's main function	Vain osat, joiden toimintomalli tarjoaa laitteen päätoiminnon
 Only rows that pass all filters are shown	Vain rivit, jotka läpäisevät kaikki suodattimet, näytetään
@@ -2974,7 +2974,6 @@ Project file…	Projektitiedosto…
 Project folder	Projektikansio
 Project folders you open in the browser are kept here.	Selaimessa avaamasi projektikansiot säilytetään täällä.
 Project information	Projektin tiedot
-Project language	Projektin kieli
 Project maintenance	Projektin ylläpito
 Project maintenance…	Projektin ylläpito…
 Project margin	Projektin marginaali
@@ -3261,6 +3260,7 @@ Restored; whether later changes are missing is not known	Palautettu; ei tiedetä
 Resulting: {} · {} · {} · {} m	Tulos: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Aiemman tilan tulokset: projekti on muuttunut viimeisen tarkistuksen jälkeen
 Results of the project check	Projektin tarkistuksen tulokset
+Retired: not offered for new placements	Poistettu käytöstä: ei tarjota uusiin sijoituksiin
 Retry connection	Yritä yhteyttä uudelleen
 Return path	Paluujohdin
 Reverse	Taaksepäin
@@ -4249,7 +4249,6 @@ The share of the working plane where the daylight alone is enough in at least ha
 The side of {} is open	Kohteen {} puoli on avoin
 The simulation is to start this program to reach a PLC outside it:	Simulaation tulee käynnistää tämä ohjelma tavoittaakseen ulkopuolisen PLC:n:
 The simulation is {} ms behind the clock	Simulaatio on {} ms jäljessä kelloa
-The source language changed meanwhile	Lähdekieli on muuttunut sillä välin
 The standard {} has a template of this name: choose another name	Standardissa {} on tämänniminen malli: valitse toinen nimi
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Tallennuksen tila näkyy tilarivillä ja Projektipalvelin-ruudussa: tallennettu, ei vielä tallennettu, tallennetaan, odotetaan palvelinta, epäonnistui tai tallennettu osittain. Paikallista palautuskopiota pidetään lisäksi; se ei ole tallennus projektipalvelimelle.
 The states of the devices and the values at the probes over the time of the simulation	Laitteiden tilat ja mittauspisteiden arvot simulaation ajan kuluessa
@@ -4825,6 +4824,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} (profile of the standard {})	{} (standardin {} profiili)
 {} (profile)	{} (profiili)
 {} (project server, revision {})	{} (projektipalvelin, revisio {})
+{} (retired)	{} (poistettu käytöstä)
 {} (revision {})	{} (revisio {})
 {} (several pages)	{} (useita sivuja)
 {} (standard {})	{} (standardi {})
@@ -4956,7 +4956,6 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} ei ole projektitiedosto: avaa projektitiedosto (.oec, .oecz) pudottamalla se; kansio avataan kohdasta Tiedosto › Avaa
 {} is not a project kept in the browser	{} ei ole selaimessa säilytettävä projekti
 {} is not a project: drop a project file or folder to open it	{} ei ole projekti: avaa projekti pudottamalla projektitiedosto tai -kansio
-{} is not a target language of the project	{} ei ole projektin kohdekieli
 {} is not an OpenECraft project template.	{} ei ole OpenECraft-projektimalli.
 {} is not an enclosure: only enclosures can be dropped here	{} ei ole kotelo: tähän voi pudottaa vain koteloita
 {} is not available now	{} ei ole nyt käytettävissä
