@@ -90,7 +90,6 @@ A format that gives true for the objects listed; empty: all of them	Ett format s
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Ram bakom dörren som svängs ut på sina gångjärn: klicka på skåpet i 3D-vyn (eller på den visade ytan) för att sätta in den och dra sedan i greppen för att flytta den
 A further view of the model beside the others, at the same scale	Ytterligare en vy av modellen bredvid de andra, i samma skala
 A grid size the page keeps as its own; (your grid size): the page uses yours	En rutnätsstorlek som sidan behåller som sin egen; (din rutnätsstorlek): sidan använder din
-A heading cannot contain {}: {}	En rubrik får inte innehålla {}: {}
 A large text across every page, e.g. DRAFT while a revision is being prepared; texts take placeholders, empty: no stamp.	En stor text över varje sida, t.ex. UTKAST medan en revision förbereds; texterna tar platshållare, tomt: ingen stämpel.
 A level on top of the highest one	En våning ovanför den högsta
 A local file opens locally, a server project is opened on the project server again	En lokal fil öppnas lokalt, ett serverprojekt öppnas igen på projektservern
@@ -631,6 +630,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Jämförelseschema {}
 Compartments: {}	Fack: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fullständig beteckning: {}\nAspekter som saknas här hämtas från sidan (=funktion +placering) eller från strukturrutan som symbolen ligger i.
+Completed planning data ({})	Avslutade planeringsdata ({})
 Concrete base	Betongfot
 Condition (OPTION=value & …)	Villkor (OPTION=värde & …)
 Conductive frame	Ledande stativ
@@ -2041,6 +2041,7 @@ Only rows that pass all filters are shown	Endast rader som klarar alla filter vi
 Only the largest body	Endast den största kroppen
 Only when filled	Endast om ifylld
 Only while the messages are of an earlier state and the project as it is now is analysed	Endast medan meddelandena hör till ett tidigare tillstånd och projektet som det är nu är analyserat
+Only within the structure	Endast inom strukturen
 Open a specific project	Öppna ett visst projekt
 Open and save shared projects, lock pages	Öppna och spara delade projekt, lås sidor
 Open archive…	Öppna arkiv…
@@ -2291,6 +2292,7 @@ Placing symbols	Placera symboler
 Placing {}	Placerar {}
 Placing {} devices in a row	Placerar {} apparater i rad
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planera apparater i enlinjeschemat, generera kretsschemat och håll båda synkroniserade
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Planerade enheter som har förfinats till en enhet med deras värden, och de behållare och segment som inte innehåller något annat. Enheterna blir kvar; den planerade effekten och spänningen försvinner också.
 Plant layout	Anläggningslayout
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Anläggningslayout, kabelvägsnät, fältkabelplanering, potentialutjämning och kabeltillbehör
 Plant segments with planned devices before the schematic	Anläggningssegment med planerade apparater före kretsschemat
@@ -3028,6 +3030,7 @@ Subproject {} inserted: {} pages replaced by {}	Delprojekt {} infogat: {} sidor 
 Subprojects	Delprojekt
 Subsystem {}	Delsystem {}
 Subtotals	Delsummor
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Till exempel =A1+CAB1 eller =A*, med nivåerna under. Artiklar, översättningar, egenskapsuppställningar och sidkoder har ingen plats i strukturen och blir då kvar.
 Suggested texts	Föreslagna texter
 Sum of the prices	Summa av priserna
 Sums the column in a row below the last row of the report	Summerar kolumnen i en rad under rapportens sista rad
@@ -3346,7 +3349,6 @@ The room or luminaire picked in the lighting view: use, required illuminance, wo
 The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Rummen på en nivå med sina armaturer och den beräknade belysningsstyrkan som karta; armaturer i taket flyttas här
 The rooms of the level side by side; click the level again for all of the plant	Planets rum sida vid sida; klicka på planet igen för hela anläggningen
 The rooms with the illuminance and uniformity asked for and reached; a click shows the room	Rummen med krävd och uppnådd belysningsstyrka och jämnhet; ett klick visar rummet
-The scheme needs a column	Schemat behöver en kolumn
 The second fault is checked at the line-to-earth voltage	Dubbelfelet kontrolleras vid spänningen fas–jord
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Den valda apparaten markeras på alla sidor: en spole med alla dess kontakter, apparatens övriga funktioner
 The selected devices side by side on the selected rail, from its left end	De markerade apparaterna sida vid sida på den markerade skenan, från dess vänstra ände
@@ -3532,9 +3534,7 @@ User / group	Användare / grupp
 User defined property	Användardefinierad egenskap
 User names, separated by commas	Användarnamn, åtskilda med kommatecken
 User setting: the page of the target in projects created with New project	Användarinställning: målets sida i projekt som skapas med Nytt projekt
-Value set	Värdeuppsättning
 Value sets	Värdeuppsättningar
-Values	Värden
 Values (KEY=value; …)	Värden (KEY=värde; …)
 Values separated by commas	Värden åtskilda med kommatecken
 Values without a property definition (free project properties, removed definitions)	Värden utan egenskapsdefinition (fria projektegenskaper, borttagna definitioner)

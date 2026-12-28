@@ -73,7 +73,7 @@ a busbar or on the mounting rail are connected already, so a line drawn between 
 listed in the connection list as that jumper and not wired, cut or marked, and a chain of devices
 takes no second wire to them; a cable core stays a core. A wire between two terminals of one strip (a wire jumper, or a line without a jumper) is wired: it is in the wiring checklist with its length, as a link of the strip that is not laid through the ducts. Commands:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_main_terminals`, `set_area_part`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Terminal diagram: wiring, busbars, colours.** Beside every device of its potential the
 terminal diagram names the devices wired directly to each side with cable and core
@@ -121,10 +121,13 @@ the column *Type*, the terminal diagram in *Terminal type* when the report form 
 `Terminal type` of the part, else it is a feed-through terminal. The strip check also names a terminal whose connection points are connected inside
 it but have different potential types (attribute `potential_type` of the points).
 
+**Main terminals and areas** (strip window, *Make main terminals* for the marked rows; `set_main_terminals`): a main terminal begins an area of the strip that reaches to the next main terminal, a device on the rail that can have a part of its own (*Strip on the rail*, the list of areas; `set_area_part`). The part counts once in the bill of materials, and the terminals of the area fill its function templates in strip order: one per terminal function, or one per level of a part with a single one. A terminal beyond the last template has no part, is named by the check and never takes one of the next area; `get_strip` lists the areas with what is open. What stands before the first main terminal, and an area without a part, has the parts of the strip. A block stands in one area, so only its first terminal can be a main terminal. Without *Use main terminals* (`set_strip` with `main_terminals`) the strip is one device with its own parts.
+
 **Open and closed terminals** (strip window, *Open terminals* / *Close terminals* for the marked rows; `set_terminals_open`): a disconnect,
-switching or fuse terminal can be open. Its two sides are then separate nets: when a wire is highlighted, in the potentials of the strip
-window, in the potential, connection and plug reports and in report definitions over nets, connections, terminals and PLC points, and
-wire numbers do not go through it. The drawing marks it with a cross, the terminal diagram with *(open)* after the function text.
+switching or fuse terminal can be open. Its two sides are then separate nets: when a wire is highlighted, when a connection is
+followed over the pages, in the strip, plug, PLC and connections windows, the tables, the plug pin-outs and the reports and report definitions about
+the same things. **What names something stays**: wire numbers, colours and cross-sections, the potential written at a wire on the sheet and the tags
+of a PLC export do not change. The potentials window, the simulation, the inspection and the exchange files see the terminal closed. The drawing marks it with a cross, the terminal diagram with *(open)* after the function text.
 **The calculations reckon with it closed**, as in operation: protection, cable sizing, loads, short circuit, selectivity and the circuits of
 the installation. Their reports name the opened terminals in a row of their own, and the project check lists each of them.
 

@@ -236,6 +236,10 @@ des Kabels bleiben auf ihren Adern. Eine Verbindung, zu der keine freie Ader pas
 wird genannt. Es ist ein Schritt für Rückgängig, und *Keine Verbindung* an der Ader nimmt eine einzelne wieder
 heraus.
 
+**Alle gezeigten Kabel** über der Liste führt einen dieser Schritte an jedem Kabel der Liste aus, so wie Filter und
+Ansicht sie zeigen: Adern neu zuordnen, Verbindungen einsammeln oder freie Adern an Klemmen anschließen. Es ist ein
+Schritt für Rückgängig. Ein Kabel, an dem der Schritt nicht möglich ist, wird ausgelassen und mit dem Grund genannt.
+
 **Freie Adern an Reserveklemmen anschließen** im selben Menü ist für ein Kabel zwischen zwei
 Klemmenleisten, von dem nicht jede Ader gezeichnet ist. Jede freie Ader erhält am Ende beider Leisten eine
 neue Reserveklemme, ab der höchsten Nummer weitergezählt, und wird dazwischen angeschlossen; eine
@@ -514,6 +518,19 @@ mit `autoconnect`, um die Leitungen zu zugewandten Anschlusspunkten zu zeichnen,
 `autoconnect`
 nimmt auch die IDs von Verbindungssymbolen.
 
+**Leiter durch einen Stromwandler**: Mit *Der Leiter läuft durch* in den Eigenschaften eines Stromwandlers (`function.conductor_passes`) läuft der Leiter
+seiner Primärseite in einem Stück durch ihn, wie bei einem Aufsteck- oder Schienenstromwandler. Die Verbindung geht dann vom Betriebsmittel davor zum
+Betriebsmittel dahinter, mit einer Nummer, einer Länge und zwei Leitungsenden; P1 und P2 zeigen nur, wo sie durchläuft. Potenziale, Strom und Schutz
+gehen durch wie bisher. `list_connections` und Auswertungsformate nennen die Wandler, durch die eine Verbindung läuft (`feedthroughs`), für alle, die nach der
+Liste verdrahten; wo sich mehrere Verbindungen die Leitungen eines Netzes teilen, wird keiner genannt. Ohne die Einstellung enden die Leitungen an P1 und P2.
+
+**Verbindungsverteiler und Leitungsverbinder** (Symbole *Verbindungsverteiler*, *Verbindungsverteiler, vier Anschlüsse* und *Leitungsverbinder* bei den
+Klemmen) sind Betriebsmittel mit Kennzeichen und Artikeln. Jede Leitung endet an ihnen und ist eine eigene Verbindung, während das Potenzial durchgeht,
+anders als bei einem T-Stück, das nur sagt, wie ein Netz verdrahtet ist. *Durchgehende Verbindungen* in den Eigenschaften eines Verteilers
+(`function.continuous_points`, z. B. `1:2`, oder `1:2 3:4` bei vier Anschlüssen) nennt die Anschlüsse, zwischen denen ein Leiter ungeschnitten durchläuft,
+wie bei einer Abzweigklemme auf einer Leitung: Das ist eine Verbindung mit einer Nummer und einer Länge, die Listen nennen den Verteiler als einen, durch den
+sie läuft (`feedthroughs`), und der Abzweig endet weiterhin am Verteiler.
+
 ## Einen Ausschnitt trennen
 
 *Start › Ausschnitt trennen* schneidet die Auswahl aus und behält ihre Verbindungen: Jede Leitung, die den Ausschnitt verlässt, endet an einem
@@ -558,6 +575,10 @@ Quelle der ersten Verbindung. Ein Projekt aus der Zeit vor diesen Regeln hat kei
 bleiben also, wie sie waren; *Standardregeln* (`cable_end_rules --default true`) nimmt die eines neuen Projekts. Die Tabelle gehört zum Projekt und geht mit einem Einstellungsschema mit.
 *Quelle und Ziel vertauschen* im Kontextmenü eines Kabels im Kabel-Navigator
 (`set_cable --exchange_ends true`) dreht ein einzelnes Kabel um. Die Verbindungen selbst behalten ihre Quelle.
+*Angeschlossene Betriebsmittel statt der Steckerstifte zeigen* ebendort (`set_cable --connected_devices true`)
+lässt die Kabelauswertungen die Betriebsmittel hinter den Steckern an den Enden des Kabels nennen, auch über
+weitere Stecker hinweg. Ein Stecker, hinter dem nichts oder nur ein anderes Kabel angeschlossen ist, bleibt
+stehen. Kabel und Verbindungen ändern sich nicht.
 
 ## Verbindungsnummern
 
@@ -667,3 +688,12 @@ Kennzeichen wieder in Einklang mit ihren Plätzen. Einmal vergebene Nummern werd
 wieder vergeben, außer *Lücken gelöschter Betriebsmittel füllen* ist gewählt; jedes
 automatisch vergebene Kennzeichen wird im Verlauf markiert. Befehle: `device_tags`,
 `next_device_tag`.
+
+*Beim Platzieren eines Symbols* wählt zwischen einer Nummer, einem später zu nummerierenden Kennzeichen
+(`-K1?`, es wird keine Nummer verbraucht) und keinem Kennzeichen. Ohne Kennzeichen bleiben ein
+Betriebsmittel und seine Kontakte unbenannt; Klemmen, Stecker, SPS-Karten, Gerätekästen und platzierte
+Artikel erhalten immer eines, ebenso ein Symbol, dessen Kennzeichen eingegeben wurde. *Betriebsmittel
+nummerieren…* mit *Auch Betriebsmittel ohne Kennzeichen* nummeriert die Hauptfunktionen ohne Kennzeichen
+auf den Schaltplanseiten; Kontakte ohne Kennzeichen behalten keines, da ihr Betriebsmittel nicht bekannt
+ist. Bis dahin nennt die Prüfung `open_tags` diese Betriebsmittel. Befehle: `device_tags` mit `insertion`,
+`renumber_devices` mit `untagged`.

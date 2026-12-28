@@ -218,6 +218,10 @@ a free core that fits by the rules above; the connections the cable has stay on 
 that no free core fits stays a single wire and is named. It is one undo step, and one connection is taken
 off again by choosing *No connection* at its core.
 
+**All cables shown** above the list does one of these steps on every cable of the list, as the filter and the view
+show it: reassign the cores, collect connections or connect free cores to terminals. It is one undo step. A cable the
+step cannot be done on is left out and named with the reason.
+
 **Connect free cores to spare terminals** in the same menu is for a cable between two terminal strips
 of which not every core is drawn. Each free core gets a new spare terminal at the end of both strips,
 numbered on from the highest number, and is connected between them; a protective core gets protective
@@ -445,6 +449,18 @@ with `autoconnect` to draw the wires to facing connection points, `add_break_poi
 `list_connection_symbols` (kind, routing, links and the wires of each). `autoconnect`
 takes the ids of connection symbols too.
 
+**Conductor through a current transformer**: with *The conductor passes through* in the properties of a current transformer (`function.conductor_passes`) the
+conductor of its primary runs through it in one piece, as in a ring or bar transformer. The connection then goes from the device before it to the device
+behind it, with one number, one length and two wire ends; P1 and P2 only show where it passes. Potentials, the current and the protection pass as
+before. `list_connections` and report formats name the transformers a connection runs through (`feedthroughs`), for whoever wires by the list; where several
+connections share the wires of a net, none is named. Without the setting the wires end at P1 and P2.
+
+**Splices and line connectors** (symbols *Splice*, *Splice, four connections* and *Line connector* among the terminals) are devices with a tag and parts.
+Every wire ends at them and is a connection of its own, while the potential passes, unlike at a T-junction, which only says how a net is wired. *Continuous
+connections* in the properties of a splice (`function.continuous_points`, e.g. `1:2`, or `1:2 3:4` at four connections) names the connection points
+between which a conductor runs through uncut, as with a tap clamped onto a wire: that is one connection with one number and one length, the lists name the
+splice as one it runs through (`feedthroughs`), and the branch still ends at the splice.
+
 ## Cutting a section
 
 *Home › Cut section* cuts the selection out and keeps its connections: every wire that leaves the section ends at an
@@ -489,6 +505,9 @@ first connection counts. A project from before these rules has none, so its repo
 *Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
 *Exchange source and target* in the context menu of a cable in the cable navigator
 (`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
+*Show connected devices instead of plug pins* there (`set_cable --connected_devices true`) makes the cable
+reports name the devices behind the plugs at the ends of the cable, also through further plugs. A plug with
+nothing connected behind it, or only another cable, is shown as it is. Cable and connections stay unchanged.
 
 ## Wire numbers
 
@@ -581,3 +600,10 @@ numbering…* starts from the same format and brings the tags in line with their
 again. Numbers once given are not given again unless *Fill the gaps of deleted devices*
 is chosen; every tag given automatically is marked in the history. Commands:
 `device_tags`, `next_device_tag`.
+
+*When a symbol is placed* chooses between a number, a tag to be numbered later (`-K1?`, no number is used
+up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, PLC cards, device
+boxes and placed parts always get one, and so does a symbol whose tag was typed. *Device numbering…* with
+*Devices without a tag too* numbers the main functions without a tag on the schematic pages; contacts
+without one keep none, as their device is not known. Until then the check `open_tags` names these
+devices. Commands: `device_tags` with `insertion`, `renumber_devices` with `untagged`.

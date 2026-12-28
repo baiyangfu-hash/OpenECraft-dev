@@ -10,6 +10,7 @@ use crate::analysis::Analysis;
 use crate::ext::{Report, Slice};
 use crate::index::Index;
 use crate::model::forms::Forms;
+use crate::model::macros::Macro;
 use crate::model::project_template::TemplateDefinition;
 use crate::model::standards::Standards;
 use crate::model::graphics::{DefaultLayers, Layer};
@@ -40,7 +41,7 @@ pub enum Area {
     Pages,
     /// The project without its pages and sections, without what only presents it (info, the forms but
     /// the plot frames and the default frame, General's and those of the standards, report blocks, revisions, review, baselines, workflow,
-    /// templates, layers, subprojects, imported sources, check settings) and without the counter of new
+    /// templates, the macros kept, layers, subprojects, imported sources, check settings) and without the counter of new
     /// ids: [`Reader::view`] gives these empty, but for the currency of the part prices. The plot frames stay: they place the cross references.
     Rest,
     /// `Analysis::netlist`.
@@ -82,6 +83,8 @@ pub enum Area {
     SentConnections,
     /// The nets of `Analysis::netlist` with the names of their points, as external plugins get them ([`sent`]).
     SentNets,
+    /// The macros with parameters the project keeps (`Project::component_classes`), not part of [`Area::Rest`].
+    Macros,
 }
 
 /// The pages, the sections and the page types, one input.
@@ -201,7 +204,7 @@ impl<'a> Reader<'a> {
     }
 
     /// A project that has only the project `areas` ([`Area::Layout`], [`Area::Parts`], [`Area::Pages`],
-    /// [`Area::Rest`], [`Area::Forms`], [`Area::Template`], [`Area::Info`] and [`Area::Printing`]): a report or check cannot read more than it
+    /// [`Area::Rest`], [`Area::Forms`], [`Area::Template`], [`Area::Info`], [`Area::Macros`] and [`Area::Printing`]): a report or check cannot read more than it
     /// declared, the rest is empty. [`Area::Rest`] has of the forms only the plot frames and the default frame:
     /// one that reads the title blocks, the report forms or the parameters of the template declares
     /// [`Area::Forms`] or [`Area::Template`], one that reads the project information [`Area::Info`], one that
@@ -225,6 +228,7 @@ impl<'a> Reader<'a> {
                 Area::Template => view.template = self.prj.template.clone(),
                 Area::Info => view.info = self.prj.info.clone(),
                 Area::Sources => view.import_sources = self.prj.import_sources.clone(),
+                Area::Macros => view.component_classes = self.prj.component_classes.clone(),
                 Area::Printing => {
                     (view.layers, view.default_layers, view.revisions) = (self.prj.layers.clone(), self.prj.default_layers.clone(), self.prj.revisions.clone());
                     view.revision_marking = self.prj.revision_marking.clone();
@@ -428,6 +432,7 @@ struct Copies {
     issues: Option<Arc<Vec<crate::issue::Issue>>>,
     sent_connections: Option<Arc<Vec<sent::Connection>>>,
     sent_nets: Option<Arc<Vec<sent::Net>>>,
+    macros: Option<Arc<Vec<crate::parts::Shared<Macro>>>>,
 }
 
 /// What [`Area::Sources`] holds.
@@ -514,6 +519,7 @@ impl Areas {
                 Area::Issues => keep(&mut c.issues, |v| *v == an.issues, || an.issues.clone()),
                 Area::SentConnections => keep_shared(&mut c.sent_connections, an.sent.connections(prj, an)),
                 Area::SentNets => keep_shared(&mut c.sent_nets, an.sent.nets(prj, an)),
+                Area::Macros => keep(&mut c.macros, |v| *v == prj.component_classes, || prj.component_classes.clone()),
             };
             if new {
                 *self.numbers.entry(*area).or_default() += 1;

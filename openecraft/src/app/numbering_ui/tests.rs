@@ -229,6 +229,18 @@ fn a_page_numbering_with_a_clash_is_refused() {
     assert_eq!(Project::clone(&app.session.prj), before);
 }
 
+/// F25.8: the device numbering takes the devices without a tag when the project places symbols so.
+#[test]
+fn the_numbering_opens_with_the_devices_without_a_tag() {
+    let (_, mut app) = opened_demo();
+    app.open_device_numbering();
+    assert!(!app.numbering_ui.devices.untagged);
+    let after = openecraft_core::allocation::DeviceTags { insertion: Insertion::Empty, ..app.session.prj.device_tags.clone() };
+    open_device_tags(&mut app.session, after).unwrap();
+    app.open_device_numbering();
+    assert!(app.numbering_ui.devices.untagged);
+}
+
 /// F02.3: a clash is ended by another name for the page in the preview, which the command then gives it.
 #[test]
 fn a_name_corrected_in_the_preview_ends_the_clash() {

@@ -1659,6 +1659,7 @@ Pins	Piny
 Pipe	Rurociąg
 Piston diameter	Średnica tłoka
 Piston rod diameter	Średnica tłoczyska
+Placed macros	Umieszczone makra
 Placeholders and columns of the forms	Symbole zastępcze i kolumny formularzy
 Planned	Zaplanowana
 Plant	Instalacja
@@ -2204,7 +2205,6 @@ Structure identifiers	Identyfikatory struktury
 Structure overview	Przegląd struktury
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Podklasy wydania z 2009 roku: -KF1 przekaźnik, -QA1 stycznik, -SF1 przycisk
 Subgroup	Podgrupa
-Subnet mask	Maska podsieci
 Subproject {} is already out	Podprojekt {} jest już wydzielony
 Subproject {} is being edited outside (since {})	Podprojekt {} jest edytowany zewnętrznie (od {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Podprojekt {} jest wyjęty z identyfikatorami kolidującego numeru klienta: najpierw go wstaw, potem rozwiąż kolizję
@@ -2765,7 +2765,7 @@ coding key	klucz kodujący
 contains	zawiera
 cooling unit {} W	klimatyzator {} W
 cut from {} to {} poles	skrócony z {} do {} biegunów
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (domyślnie), connections, terminals, cables, plugs, plc, pages, parts, inspection lub inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (domyślnie), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data lub objects
 direct (no ducts)	bezpośrednio (bez kanałów)
 disturbing	przeszkadzające
 does not contain	nie zawiera
@@ -2936,6 +2936,7 @@ yellow	żółty
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} już nie istnieje, inny program zmienił nazwę, przeniósł lub usunął: nic nie zapisano
 {} is no luminaire for the ceiling	{} nie jest oprawą sufitową
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} nie jest nazwą wejścia: małe litery, cyfry i _, nie słowo języka formatów
+{} is no structure: enter it as =A1+CAB1	{} nie jest strukturą: podaj ją w postaci =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} nie jest prawidłowym elementem biblioteki rodzaju {}: nie został zastosowany
 {} is no valid name: letters, digits and _, not starting with a digit	{} nie jest prawidłową nazwą: litery, cyfry i _, bez cyfry na początku
 {} is not a busbar machine	{} nie jest maszyną do obróbki szyn
@@ -3113,6 +3114,7 @@ yellow	żółty
 {}: not placed in the panel layout	{}: nie umieszczono w zabudowie szafy
 {}: only a single-line or overview symbol can be a further placement	{}: dodatkowym umieszczeniem może być tylko symbol jednokreskowy lub przeglądowy
 {}: only terminals on schematic pages have levels ({})	{}: piętra mają tylko zaciski na stronach schematu ({})
+{}: open the project and save it before the folder is reorganised	{}: otwórz projekt i zapisz go przed reorganizacją folderu
 {}: operations per year needed for the B10d of {}	{}: wymagana liczba cykli łączeniowych na rok dla B10d {}
 {}: part {} is not in the project parts	{}: artykułu {} nie ma wśród artykułów projektu
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: artykułu {} nie ma wśród artykułów projektu (Zarządzanie artykułami › synchronizuj)

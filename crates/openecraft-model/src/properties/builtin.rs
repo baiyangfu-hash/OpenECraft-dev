@@ -680,4 +680,8 @@ pub(super) const ROWS: &[Row] = &[
     // New PLC points and cards take addresses freed between the others (F10.5, `plc_hw::space`).
     r("project.plc_reuse_addresses", tr_const!("New PLC points and cards take free addresses between the others"), Project, Plc, Bool, ""),
     r("project.plc_manual_addresses", tr_const!("PLC points are placed without an address"), Project, Plc, Bool, ""),
+    // A current transformer the conductor of its primary runs through in one piece (F06.10).
+    r("function.conductor_passes", tr_const!("The conductor passes through"), Function, Electrical, Bool, ""),
+    // The pairs of connection points of a splice a conductor runs through uncut (F06.10).
+    r("function.continuous_points", tr_const!("Continuous connections"), Function, Electrical, Text, ""),
 ];

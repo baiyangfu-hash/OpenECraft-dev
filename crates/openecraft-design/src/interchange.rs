@@ -74,6 +74,8 @@ pub enum Kind {
     PlcStation,
     /// A bus system of the PLC hardware, by name.
     PlcNetwork,
+    /// A bus port of a device that is no station.
+    PlcBusPort,
     /// A PLC card, by device tag.
     PlcModule,
     /// A line of the project texts with its translations, by the line; the fields are the language codes.

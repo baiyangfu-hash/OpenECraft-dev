@@ -86,6 +86,7 @@ pub enum Action {
     Connect,
     Disconnect(usize),
     CreateCables,
+    ConnectDrawn,
     /// The arguments of `move_plc_card` ([`move_args`]).
     MoveCard(Value),
     /// The station, the rack number, the first slot and the step of `number_rack`.
@@ -401,6 +402,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
                 ui.end_row();
             });
         });
+        ui.horizontal_wrapped(|ui| net_fields(ui, session.prj.plc.bus(st.bus).map(|b| b.kind).unwrap_or_default(), &mut st.net));
         if let Some(d) = plc_hw::station_description(&session.prj, &st) {
             ui.weak(tr_fmt!("{}: {} slots, ports {}", d.title(), d.slots, d.ports.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", ")));
         }
@@ -651,6 +653,9 @@ fn plc_bus(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions:
             if ui.add_enabled_ui(open > 0, |ui| icons::text_button(ui, Icon::Plus, tr("Create bus cables"))).inner.on_hover_text(tr("A cable of the bus type for every connection without cable")).clicked() {
                 actions.push(Action::CreateCables);
             }
+            if icons::text_button(ui, Icon::Plug, tr("Connect as drawn")).on_hover_text(tr("Enters the lines drawn between two bus ports in the schematic as bus connections")).clicked() {
+                actions.push(Action::ConnectDrawn);
+            }
         });
         let mut stations: Vec<String> = session.prj.plc.stations.iter().map(|s| s.name.clone()).collect();
         for p in &session.prj.plc.ports {
@@ -762,6 +767,16 @@ fn plc_kept_points(prj: &Project, ui: &mut egui::Ui) {
     });
 }
 
+/// The data a station or port has in its bus system; a subnet mask only where the devices have IP addresses.
+fn net_fields(ui: &mut egui::Ui, kind: BusKind, net: &mut plc_hw::PortNet) {
+    if kind.ethernet() || !net.subnet_mask.is_empty() {
+        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut net.subnet_mask, 110.0).hint_text("255.255.255.0")).on_hover_text(tr("Subnet mask"));
+    }
+    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut net.interface, 90.0).hint_text(tr("Interface"))).on_hover_text(tr("Name of the bus interface: the ports of one share an address"));
+    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut net.logical_network, 110.0).hint_text(tr("Logical network"))).on_hover_text(tr("Logical network in the bus system, e.g. the master system"));
+    ui.checkbox(&mut net.master, tr("Master")).on_hover_text(tr("Whether it is the master of its logical network"));
+}
+
 /// The bus ports of devices that are no stations, with a line for a new one.
 fn plc_device_ports(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
     openecraft_ui::ui_kit::card(ui, |ui| {
@@ -771,8 +786,8 @@ fn plc_device_ports(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui,
         let mut hw = session.prj.plc.clone();
         let nets: Vec<(u64, String, BusKind)> = hw.networks.iter().map(|n| (n.id, n.name.clone(), n.kind)).collect();
         egui::ScrollArea::horizontal().id_salt("plcports_scroll").auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("plcports").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Device"), tr("Port"), tr("Type"), tr("Bus system"), tr("Address"), ""] {
+            egui::Grid::new("plcports").striped(true).num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
+                for h in [tr("Device"), tr("Port"), tr("Type"), tr("Bus system"), tr("Address"), tr("Network data"), ""] {
                     ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
@@ -797,6 +812,7 @@ fn plc_device_ports(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui,
                         p.kind = nets.iter().find(|n| n.0 == p.bus).map_or(p.kind, |n| n.2);
                     }
                     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut p.address, 120.0));
+                    ui.horizontal(|ui| net_fields(ui, p.kind, &mut p.net));
                     if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                         actions.push(Action::RemovePort(p.id));
                     }
@@ -1054,6 +1070,13 @@ pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a
         Action::CreateCables => {
             if let Some(v) = plc_run(session, plugins, out, "create_bus_cables", json!({})) {
                 out.told.push(Ok(tr_fmt!("{} bus cables created", count(&v, "created"))));
+            }
+        }
+        Action::ConnectDrawn => {
+            if let Some(v) = plc_run(session, plugins, out, "connect_drawn_ports", json!({})) {
+                let list = |key: &str| v[key].as_array().cloned().unwrap_or_default();
+                out.told.push(Ok(tr_fmt!("{} drawn bus connections entered", list("connected").len())));
+                out.told.extend(list("not_connected").iter().filter_map(|m| m.as_str()).map(|m| Err(m.to_string())));
             }
         }
         Action::Disconnect(i) => {

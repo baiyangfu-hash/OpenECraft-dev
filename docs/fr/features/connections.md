@@ -234,6 +234,11 @@ liaison dessinée du câble. Chacune reçoit un conducteur libre qui convient se
 liaisons du câble restent sur leurs conducteurs. Une liaison à laquelle aucun conducteur libre ne convient reste
 un fil simple et est nommée. C'est une seule étape d'annulation, et *Aucune liaison* au conducteur en retire une.
 
+**Tous les câbles affichés** au-dessus de la liste effectue l'une de ces étapes sur chaque câble de la liste, telle que
+le filtre et la vue la montrent : réaffecter les conducteurs, collecter les liaisons ou raccorder les conducteurs libres
+à des bornes. C'est une seule étape d'annulation. Un câble sur lequel l'étape est impossible est laissé de côté et nommé
+avec la raison.
+
 **Raccorder les conducteurs libres à des bornes de réserve** dans le même menu sert à un câble entre deux
 borniers dont tous les conducteurs ne sont pas dessinés. Chaque conducteur libre reçoit une nouvelle borne de
 réserve à la fin des deux borniers, numérotée à la suite du numéro le plus élevé, et est raccordé entre elles ;
@@ -491,6 +496,20 @@ les points de connexion en face, `add_break_point`, `update_connection_symbol`,
 `list_connection_symbols` (type, cheminement, liens et les fils de chacun).
 `autoconnect` prend aussi les identifiants de symboles de liaison.
 
+**Conducteur à travers un transformateur de courant** : avec *Le conducteur passe à travers* dans les propriétés d'un transformateur de courant
+(`function.conductor_passes`), le conducteur de son primaire le traverse d'un seul tenant, comme dans un transformateur torique ou à barre. La liaison va
+alors de l'appareil placé avant à celui placé après, avec un numéro, une longueur et deux extrémités de fil ; P1 et P2 montrent seulement où elle passe.
+Les potentiels, le courant et la protection passent comme avant. `list_connections` et les formats de rapport nomment les transformateurs qu'une liaison
+traverse (`feedthroughs`), pour qui câble d'après la liste ; là où plusieurs liaisons partagent les fils d'un réseau, aucun n'est nommé. Sans ce réglage,
+les fils se terminent en P1 et P2.
+
+**Épissures et raccords de fil** (symboles *Épissure*, *Épissure, quatre raccordements* et *Raccord de fil* parmi les bornes) sont des appareils avec un
+repère et des articles. Chaque fil s'y termine et forme une liaison à lui, tandis que le potentiel passe, contrairement à une pièce en T, qui dit seulement
+comment un réseau est câblé. *Liaisons continues* dans les propriétés d'une épissure (`function.continuous_points`, p. ex. `1:2`, ou `1:2 3:4` pour quatre
+raccordements) nomme les points de raccordement entre lesquels un conducteur passe sans être coupé, comme avec une dérivation serrée sur un fil : c'est une
+seule liaison avec un numéro et une longueur, les listes nomment l'épissure parmi celles qu'elle traverse (`feedthroughs`), et la dérivation se termine
+toujours à l'épissure.
+
 ## Couper une section
 
 *Accueil › Couper la section* coupe la sélection en gardant ses liaisons : chaque fil qui quitte la section se termine à un
@@ -536,6 +555,10 @@ première liaison compte. Un projet antérieur à ces règles n'en a pas, ses ra
 quels ; *Règles par défaut* (`cable_end_rules --default true`) prend celles d'un nouveau projet. Le tableau appartient au projet et suit un schéma de paramètres.
 *Permuter source et cible* dans le menu contextuel d'un câble du navigateur des câbles
 (`set_cable --exchange_ends true`) retourne un seul câble. Les liaisons elles-mêmes gardent leur source.
+*Montrer les appareils raccordés au lieu des broches* au même endroit (`set_cable --connected_devices true`)
+fait nommer aux rapports de câbles les appareils derrière les connecteurs aux extrémités du câble, même à travers
+d'autres connecteurs. Un connecteur derrière lequel rien n'est raccordé, ou seulement un autre câble, reste
+affiché. Le câble et les liaisons ne changent pas.
 
 ## Numéros de fils
 
@@ -636,3 +659,11 @@ fonctions d'un appareil gardent son repère ; déplacer un appareil ne le change
 leurs emplacements. Un numéro attribué une fois n'est plus réattribué, sauf si *Combler
 les trous des appareils supprimés* est choisi ; chaque repère attribué automatiquement
 est marqué dans l'historique. Commandes : `device_tags`, `next_device_tag`.
+
+*Au placement d'un symbole* choisit entre un numéro, un repère à numéroter plus tard (`-K1?`, aucun numéro
+n'est consommé) et aucun repère. Sans repère, un appareil et ses contacts restent sans nom ; bornes,
+connecteurs, cartes API, boîtes d'appareil et articles placés en reçoivent toujours un, comme un symbole
+dont le repère a été saisi. *Numérotation des appareils…* avec *Aussi les appareils sans repère* numérote
+les fonctions principales sans repère sur les pages de schéma ; les contacts sans repère n'en reçoivent
+pas, car leur appareil n'est pas connu. D'ici là, le contrôle `open_tags` nomme ces appareils.
+Commandes : `device_tags` avec `insertion`, `renumber_devices` avec `untagged`.

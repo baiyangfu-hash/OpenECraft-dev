@@ -212,6 +212,8 @@ pub struct Station {
     pub network_name: String,
     /// IP address or bus address.
     pub address: String,
+    #[serde(skip_serializing_if = "PortNet::is_empty")]
+    pub net: PortNet,
     pub device_number: u32,
     /// Remote I/O: hidden ID of the controlling station (0: none).
     #[serde(rename = "controller_id", skip_serializing_if = "is_zero")]
@@ -383,6 +385,38 @@ pub struct BusPort {
     /// IP address or bus address; the ports of a device may share one.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub address: String,
+    #[serde(skip_serializing_if = "PortNet::is_empty")]
+    pub net: PortNet,
+}
+
+/// How a port, or a station with its ports, takes part in the traffic of its bus system (roadmap F10.3).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PortNet {
+    /// Which part of the IP address names the network, e.g. 255.255.255.0; Ethernet based bus systems only.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub subnet_mask: String,
+    /// The interface the port belongs to: ports of a device with the same one share an address.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub interface: String,
+    /// The logical network, e.g. the master system, unique in the bus system.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub logical_network: String,
+    /// Controls its logical network.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub master: bool,
+}
+
+impl PortNet {
+    pub fn is_empty(&self) -> bool {
+        *self == PortNet::default()
+    }
+
+    /// Whether `mask` is a subnet mask: four numbers whose bits are ones followed by zeros.
+    pub fn is_mask(mask: &str) -> bool {
+        let parts: Option<Vec<u8>> = mask.trim().split('.').map(|p| p.parse().ok()).collect();
+        parts.and_then(|p| <[u8; 4]>::try_from(p).ok()).map(u32::from_be_bytes).is_some_and(|m| m.leading_ones() + m.trailing_zeros() == 32 && m != 0)
+    }
 }
 
 /// One end of a bus connection: a port of a station, by its name, or of another device, by the ID of its row.
@@ -852,6 +886,14 @@ impl Hardware {
     /// Connects two ports; replaces connections already on them. The port of a device without bus system
     /// joins the one of the connection and takes its kind, as it does when the bus system is chosen.
     pub fn connect(&mut self, a: PortRef, b: PortRef, cable: &str) -> Result<(), String> {
+        let bus = if self.port_bus(&a) == 0 { self.port_bus(&b) } else { self.port_bus(&a) };
+        let limit = self.bus(bus).map(|n| n.kind.cables_per_port()).unwrap_or(1);
+        self.connect_on(a, b, cable, bus, limit)
+    }
+
+    /// [`Hardware::connect`] on the bus system of ID `bus` (0: none), where a port takes `limit` cables: a station
+    /// can have ports of other kinds than the bus system it is on.
+    pub fn connect_on(&mut self, a: PortRef, b: PortRef, cable: &str, bus: u64, limit: usize) -> Result<(), String> {
         for p in [&a, &b] {
             if !self.has_port(p) {
                 return Err(match p.device_port {
@@ -863,7 +905,6 @@ impl Hardware {
         if a == b {
             return Err(tr("A port cannot be connected to itself").into());
         }
-        let bus = if self.port_bus(&a) == 0 { self.port_bus(&b) } else { self.port_bus(&a) };
         if let Some(kind) = self.bus(bus).map(|n| n.kind) {
             for p in self.ports.iter_mut().filter(|p| p.bus == 0 && [a.device_port, b.device_port].contains(&p.id)) {
                 (p.bus, p.kind) = (bus, kind);
@@ -872,9 +913,8 @@ impl Hardware {
         }
         self.connections.retain(|c| !((c.a == a && c.b == b) || (c.a == b && c.b == a)));
         // A full port gives up its oldest cable.
-        let limit = self.bus(bus).map(|n| n.kind.cables_per_port()).unwrap_or(1);
         for p in [&a, &b] {
-            while self.connections.iter().filter(|c| c.a == *p || c.b == *p).count() >= limit {
+            while self.connections.iter().filter(|c| c.a == *p || c.b == *p).count() >= limit.max(1) {
                 let i = self.connections.iter().position(|c| c.a == *p || c.b == *p).unwrap();
                 self.connections.remove(i);
             }

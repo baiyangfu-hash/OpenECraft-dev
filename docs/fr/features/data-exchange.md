@@ -17,7 +17,8 @@ avec des liens qui s'ouvrent au zoom choisi (`zoom` : `page` ou un pourcentage) 
 pages ou par type de page (`bookmarks`), en plusieurs langues du projet dans un fichier (`languages`, p. ex. `de, en` :
 toutes les pages une fois par langue, chaque langue avec ses propres signets), sur demande avec une page par appareil
 après les dessins (`device_pages` : ses propriétés, ses articles et un lien vers chaque endroit où il est dessiné ; sa
-fonction principale dans le dessin y mène),
+fonction principale dans le dessin y mène ; `device_filter` ne prend que les appareils dont le repère correspond, p. ex.
+`*-K*, =A1*`),
 **DXF** et **DWG** (AutoCAD 2004 en millimètres, le même dessin : calques par type,
 types de ligne continu et tireté, le style de texte `OEC` en Arial) par page ou
 toutes les pages côte à côte, ou en feuilles (option d'export *Sheets*, `sheets`) : une
