@@ -520,6 +520,8 @@ pub enum DeviceAction {
     Place,
     /// Its open functions, one click each.
     PlaceAll,
+    /// New functions from a numbering pattern.
+    Generate,
     StopPlacing,
     Rename,
     SelectPart,
@@ -552,6 +554,9 @@ pub fn device_menu(ui: &mut egui::Ui, placing: bool, placed: bool, keeps: &MenuK
     }
     if item(ui, tr("Place all open functions in sequence"), keeps.place).on_hover_text(tr("Each click into the page places the next one; Esc ends it")).clicked() {
         a = Some(DeviceAction::PlaceAll);
+    }
+    if item(ui, tr("Generate functions…"), keeps.data.or(keeps.place)).on_hover_text(tr("Functions by a numbering pattern, to be placed later")).clicked() {
+        a = Some(DeviceAction::Generate);
     }
     if placing && ui.button(tr("Stop placing for this device")).clicked() {
         a = Some(DeviceAction::StopPlacing);

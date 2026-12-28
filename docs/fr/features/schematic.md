@@ -890,6 +890,13 @@ qu'elle est placée. Supprimer un symbole supprime toujours sa
 fonction. Commandes : `unplace_function`, `place_unplaced_function`, `create_unplaced_function`,
 `delete_unplaced_function`.
 
+*Générer des fonctions…* (menu contextuel d'un appareil dans l'onglet *Appareils*) crée des fonctions d'un
+appareil selon un modèle de numérotation et les énumère avant. Le modèle donne les points de connexion de
+la première fonction, `13, 14`, et une plage à la fin les continue : `13, 14, 23-44` donne quatre
+contacts, `1-6` trois. Un point de connexion que l'appareil a déjà, sur une page ou non placé, est
+refusé, de même que des désignations qui ne se répartissent pas exactement. Les fonctions restent dans
+l'onglet *Non placés* jusqu'à leur placement. Commande : `generate_functions`.
+
 *Placer toutes les fonctions ouvertes à la suite* (menu contextuel d'un appareil) et *Tout placer à la
 suite* (sur un appareil de l'onglet *Non placés*, aussi pour les canaux libres d'une carte API)
 placent une fonction à chaque clic, avec son repère et ses désignations ; Échap y met fin et le reste

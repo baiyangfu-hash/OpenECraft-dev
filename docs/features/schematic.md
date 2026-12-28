@@ -799,6 +799,13 @@ click or a drag places the same function again. Terminals, plug pins and PLC poi
 strip, plug or card. The properties of a kept function are edited once it is placed. Deleting a symbol still deletes its function. Commands: `unplace_function`,
 `place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
 
+*Generate functions…* (context menu of a device in the *Devices* tab) makes functions of a device from
+a numbering pattern and lists them before. The pattern gives the connection points of the first function,
+`13, 14`, and a range at the end goes on with them: `13, 14, 23-44` gives four contacts, `1-6` three.
+A connection point the device has already, on a page or kept unplaced, is refused, as are designations
+that do not divide evenly. The functions are in the *Unplaced* tab until they are placed. Command:
+`generate_functions`.
+
 *Place all open functions in sequence* (context menu of a device) and *Place all in sequence*
 (at a device of the *Unplaced* tab, also for the free channels of a PLC card) place one
 function with every click, each with its tag and designations; Esc ends it and the rest stays

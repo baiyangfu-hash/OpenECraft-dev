@@ -198,6 +198,7 @@ impl App {
                     self.notify(ctx, tr_fmt!("The parts of {} have no open function to place", tag));
                 }
             }
+            DeviceAction::Generate => self.eng.functions = Some(openecraft_panes::app::function_gen_ui::GenerateFunctions::new(tag)),
             DeviceAction::StopPlacing => self.editor.place_tag = None,
             DeviceAction::Rename => self.rename_device = Some((tag.to_string(), tag.to_string())),
             DeviceAction::SelectPart => self.parts_ui.select_for(tag),

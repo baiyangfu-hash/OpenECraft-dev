@@ -57,6 +57,8 @@ pub struct EngineeringUi {
     pub drawn_kind: Option<JumperKind>,
     /// The tag typed for a new terminal strip (New terminal strip dialog).
     pub new_strip: Option<String>,
+    /// The Generate functions dialog.
+    pub functions: Option<super::function_gen_ui::GenerateFunctions>,
     /// The Generate terminals dialog.
     pub generate: Option<super::terminal_gen_ui::GenerateUi>,
     pub show_plc: bool,

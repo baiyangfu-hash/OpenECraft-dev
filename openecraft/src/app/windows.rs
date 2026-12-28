@@ -804,6 +804,7 @@ impl App {
         self.save_macro_dialog(ctx);
         self.new_strip_dialog(ctx);
         self.generate_terminals_dialog(ctx);
+        self.generate_functions_dialog(ctx);
         self.macro_properties_dialog(ctx);
         self.save_template_window(ctx);
         self.plugins_windows(ctx);

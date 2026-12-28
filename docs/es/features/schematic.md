@@ -883,6 +883,13 @@ bornes, los pines de conector y los puntos de PLC quedan con su regletero, conec
 un símbolo sigue eliminando su función. Comandos: `unplace_function`, `place_unplaced_function`,
 `create_unplaced_function`, `delete_unplaced_function`.
 
+*Generar funciones…* (menú contextual de un dispositivo en la pestaña *Dispositivos*) crea funciones de un
+dispositivo según un patrón de numeración y las enumera antes. El patrón da los puntos de conexión de la
+primera función, `13, 14`, y un rango al final los continúa: `13, 14, 23-44` da cuatro contactos, `1-6`
+tres. Un punto de conexión que el dispositivo ya tiene, en una página o sin colocar, se rechaza, igual
+que unas designaciones que no se reparten exactamente. Las funciones están en la pestaña *No colocados*
+hasta que se colocan. Comando: `generate_functions`.
+
 *Colocar todas las funciones abiertas en secuencia* (menú contextual de un dispositivo) y *Colocar todos en
 secuencia* (en un dispositivo de la pestaña *No colocados*, también para los canales libres de una tarjeta
 de PLC) colocan una función con cada clic, con su identificador y sus designaciones; Esc lo termina y el

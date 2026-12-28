@@ -3681,6 +3681,25 @@ fn what_is_no_function_of_a_device_is_not_kept_unplaced() {
 }
 
 #[test]
+fn functions_are_generated_from_a_pattern_and_placed_one_by_one() {
+    use crate::builtin::step_testing::step;
+    let mut s = demo_session();
+    let before = s.project().unwrap().clone();
+    let args = json!({ "tag": "-K77", "symbol": "no", "designations": "13,14,23-44" });
+    let mut dry = args.clone();
+    dry["dry_run"] = json!(true);
+    let planned = run(&mut s, "generate_functions", dry).unwrap();
+    assert_eq!(*s.project().unwrap(), before);
+    let made = run(&mut s, "generate_functions", args.clone()).unwrap();
+    assert_eq!((&made["generated"], &made["generated"][3]), (&planned["generated"], &json!(["43", "44"])));
+    let page = s.project().unwrap().pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.tag == "-K1")).unwrap().name.clone();
+    let id = made["ids"][1].clone();
+    assert_eq!(run(&mut s, "place_unplaced_function", json!({ "id": id, "page": page, "x": 40.0, "y": 280.0 })).unwrap()["id"], id);
+    assert!(run(&mut s, "generate_functions", json!({ "tag": "-K77", "symbol": "no", "designations": "23,24" })).unwrap_err().contains("twice"), "placed ones count too");
+    step(&setup().0, &before, "generate_functions", args, true, &[]);
+}
+
+#[test]
 fn variants_of_a_symbol_are_made_placed_changed_and_removed_by_commands() {
     use crate::builtin::step_testing::{refused, step};
     use openecraft_core::geom::p;

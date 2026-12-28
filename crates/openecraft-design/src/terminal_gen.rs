@@ -51,10 +51,6 @@ impl Pattern {
 /// Takes the range at the end off `list` and gives how many terminals follow the first one.
 fn range(list: &mut Vec<String>) -> Option<u32> {
     let last = list.last()?.clone();
-    let number = |d: &str| {
-        let digits = &d[d.find(|c: char| c.is_ascii_digit())?..];
-        digits[..digits.find(|c: char| !c.is_ascii_digit()).unwrap_or(digits.len())].parse::<u32>().ok()
-    };
     if let [_] = list[..] {
         let (from, to) = last.split_once('-')?;
         let plain = |d: &str| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit());
@@ -72,8 +68,14 @@ fn range(list: &mut Vec<String>) -> Option<u32> {
     Some(more)
 }
 
+/// The first number of a designation.
+pub(crate) fn number(designation: &str) -> Option<u32> {
+    let digits = &designation[designation.find(|c: char| c.is_ascii_digit())?..];
+    digits[..digits.find(|c: char| !c.is_ascii_digit()).unwrap_or(digits.len())].parse().ok()
+}
+
 /// `designation` with its first number counted up by `n`, as many digits as it has at least.
-fn counted(designation: &str, n: u32) -> Result<String, String> {
+pub(crate) fn counted(designation: &str, n: u32) -> Result<String, String> {
     if n == 0 {
         return Ok(designation.to_string());
     }

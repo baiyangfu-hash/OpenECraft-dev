@@ -65,5 +65,6 @@ pub mod structure_edit;
 pub mod symbol_inputs;
 pub mod terminal_join;
 pub mod tracking;
+pub mod function_gen;
 pub mod terminal_gen;
 pub mod wirenum;

@@ -472,9 +472,8 @@ pub fn delete_unplaced(prj: &mut Project, id: u64) -> Result<String, String> {
     Ok(tag)
 }
 
-/// Creates a function of the device `tag` drawn by the symbol `sym` without placing it; the device is made when it is
-/// missing. `pins`: its connection point designations, empty: those of the symbol. Gives its id.
-pub fn create_unplaced(prj: &mut Project, tag: &str, sym: &str, pins: &[String], text: &str) -> Result<u64, String> {
+/// The function [`create_unplaced`] makes, without an id, or why it does not.
+pub(crate) fn unplaced_symbol(prj: &Project, tag: &str, sym: &str, pins: &[String]) -> Result<SymbolInst, String> {
     ops::check_tag_in(&prj.structures.notation, tag)?;
     if prj.cable(tag).is_some() || prj.harnesses.iter().any(|h| h.tag == tag) {
         return Err(tr_fmt!("{} is a cable or a harness and has no functions to place", tag));
@@ -483,12 +482,20 @@ pub fn create_unplaced(prj: &mut Project, tag: &str, sym: &str, pins: &[String],
     if !pins.is_empty() && pins.len() != def.pins.len() {
         return Err(tr_fmt!("The symbol {} has {} connection points, {} designations are given", sym, def.pins.len(), pins.len()));
     }
-    let mut s = SymbolInst { id: prj.new_id(), function_text: text.to_string(), ..ops::symbol_preview(prj, &def) };
+    let mut s = ops::symbol_preview(prj, &def);
     s.set_tag(tag);
     if !pins.is_empty() {
         s.pins = pins.to_vec();
     }
     keepable(&s, &def)?;
+    Ok(s)
+}
+
+/// Creates a function of the device `tag` drawn by the symbol `sym` without placing it; the device is made when it is
+/// missing. `pins`: its connection point designations, empty: those of the symbol. Gives its id.
+pub fn create_unplaced(prj: &mut Project, tag: &str, sym: &str, pins: &[String], text: &str) -> Result<u64, String> {
+    let s = unplaced_symbol(prj, tag, sym, pins)?;
+    let mut s = SymbolInst { id: prj.new_id(), function_text: text.to_string(), ..s };
     properties::apply_default_scheme(prj, &mut s);
     let id = s.id;
     prj.devices.entry(tag.to_string()).or_default();

@@ -897,6 +897,14 @@ wieder. Klemmen, Steckerstifte und SPS-Punkte bleiben bei ihrer Leiste, ihrem St
 Karte. Die Eigenschaften einer aufbewahrten Funktion werden bearbeitet, sobald sie platziert ist. Das Löschen eines Symbols löscht weiterhin seine Funktion. Befehle: `unplace_function`,
 `place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
 
+*Funktionen erzeugen…* (Kontextmenü eines Betriebsmittels in der Registerkarte *Betriebsmittel*) legt
+Funktionen eines Betriebsmittels nach einem Nummernmuster an und listet sie vorher auf. Das Muster gibt
+die Anschlusspunkte der ersten Funktion an, `13, 14`, und ein Bereich am Ende zählt sie weiter:
+`13, 14, 23-44` ergibt vier Kontakte, `1-6` drei. Ein Anschlusspunkt, den das Betriebsmittel schon hat,
+auf einer Seite oder nicht platziert, wird abgelehnt, ebenso Bezeichnungen, die nicht aufgehen. Die
+Funktionen stehen in der Registerkarte *Nicht platziert*, bis sie platziert sind. Befehl:
+`generate_functions`.
+
 *Alle offenen Funktionen nacheinander platzieren* (Kontextmenü eines Betriebsmittels) und *Alle
 nacheinander platzieren* (an einem Betriebsmittel der Registerkarte *Nicht platziert*, auch für die freien
 Kanäle einer SPS-Karte) platzieren mit jedem Klick eine Funktion mit Kennzeichen und Bezeichnungen;
