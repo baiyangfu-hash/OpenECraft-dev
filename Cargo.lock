@@ -4758,6 +4758,7 @@ dependencies = [
 name = "openecraft-session"
 version = "0.1.7"
 dependencies = [
+ "log",
  "openecraft-api",
  "openecraft-base",
  "openecraft-core",
