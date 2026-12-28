@@ -31,5 +31,7 @@ fn the_parts_used_are_compared_with_those_allowed() {
     assert!(!m.unlisted.is_empty() && m.unlisted.iter().all(|(p, _)| *p != part && *p != other));
     let surplus: Vec<_> = issues.iter().filter(|i| i.0 == Severity::Warning).collect();
     assert!(surplus.len() == 1 && surplus[0].1.contains(&other), "{issues:?}");
-    assert!(issues.iter().any(|i| i.0 == Severity::Info && i.1.contains("NOT.USED")));
+    let notes: Vec<_> = issues.iter().filter(|i| i.0 == Severity::Info).collect();
+    assert!(notes.iter().any(|i| i.1.contains("NOT.USED")));
+    assert_eq!(notes.iter().filter(|i| i.1.ends_with(&format!(": {}", m.unlisted.len()))).count(), 1, "one note for all parts not listed: {notes:?}");
 }

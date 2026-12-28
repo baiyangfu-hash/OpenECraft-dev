@@ -2369,16 +2369,16 @@ Part {} has a drilling pattern without a name: no mounted device can choose it	A
 Part {} has no position number in the bill of materials	Artikel {} hat keine Positionsnummer in der Stückliste	L'article {} n'a pas de numéro de position dans la nomenclature	El artículo {} no tiene número de posición en la lista de materiales
 Part {} has several drilling patterns named {}: only the first is used	Artikel {} hat mehrere Bohrbilder namens {}: Nur das erste wird verwendet	L'article {} a plusieurs plans de perçage nommés {} : seul le premier est utilisé	El artículo {} tiene varios patrones de taladrado llamados {}: solo se usa el primero
 Part {} is a variant of itself: {}	Artikel {} ist eine Variante seiner selbst: {}	L'article {} est une variante de lui-même : {}	El artículo {} es una variante de sí mismo: {}
-Part {} is used {} times and is not on the list of monitored parts	Artikel {} wird {}-mal verwendet und steht nicht auf der Liste der überwachten Artikel	L'article {} est utilisé {} fois et ne figure pas sur la liste des articles surveillés	El artículo {} se usa {} veces y no está en la lista de artículos supervisados
-Part {} is used {} times, {} are allowed	Artikel {} wird {}-mal verwendet, erlaubt sind {}	L'article {} est utilisé {} fois, {} sont autorisés	El artículo {} se usa {} veces, se permiten {}
 Part {} is {} in the PLM system (used by {})	Artikel {} ist im PLM-System {} (verwendet von {})	L'article {} est {} dans le système PLM (utilisé par {})	El artículo {} está {} en el sistema PLM (usado por {})
 Part {}: {} of {} are still to be used	Artikel {}: {} von {} sind noch zu verwenden	Article {} : {} sur {} restent à utiliser	Artículo {}: quedan por usar {} de {}
+Part {}: {} used, {} allowed	Artikel {}: {} verwendet, {} erlaubt	Article {} : {} utilisés, {} autorisés	Artículo {}: {} usados, {} permitidos
 Partial	Teilweise	Partielle	Parcial
 Partition {}	Trennwand {}	Séparation {}	Pared de separación {}
 Partly cloudy sky	Teilweise bewölkter Himmel	Ciel partiellement nuageux	Cielo parcialmente nublado
 Parts list (per device)	Artikelstückliste (je Betriebsmittel)	Nomenclature (par appareil)	Lista de artículos (por aparato)
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	Artikel brauchen Verlustleistungsangaben für den Erwärmungsnachweis (IEC 61439-1, 10.10)	Les articles ont besoin de la puissance dissipée pour la vérification de l'échauffement (IEC 61439-1, 10.10)	Los artículos necesitan datos de pérdidas para la verificación del calentamiento (IEC 61439-1, 10.10)
 Parts of the history are missing or damaged ({}): changes only they hold are not recovered	Teile des Verlaufs fehlen oder sind beschädigt ({}): Änderungen, die nur sie enthalten, werden nicht wiederhergestellt	Des parties de l'historique manquent ou sont endommagées ({}) : les modifications qu'elles seules contiennent ne sont pas récupérées	Faltan partes del historial o están dañadas ({}): los cambios que solo ellas contienen no se recuperan
+Parts used that are not on the list of monitored parts: {}	Verwendete Artikel, die nicht auf der Liste der überwachten Artikel stehen: {}	Articles utilisés absents de la liste des articles surveillés : {}	Artículos usados que no están en la lista de artículos supervisados: {}
 Parts, potentials and connection classes	Artikel, Potenziale und Verbindungsklassen	Articles, potentiels et classes de liaison	Artículos, potenciales y clases de conexión
 Pascal	Pascal	Pascal	Pascal
 Passing NO contact, both directions	Wischkontakt Schließer, in beiden Richtungen	Contact NO de passage, dans les deux sens	Contacto NA de paso, en ambos sentidos

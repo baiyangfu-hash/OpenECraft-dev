@@ -59,8 +59,8 @@ pub fn amount(n: f32) -> String {
     if n.fract().abs() < 1e-3 { format!("{n:.0}") } else { format!("{n:.2}") }
 }
 
-/// The findings of the check: parts used more often than allowed, parts still to be placed and parts used that are not
-/// on the list. A project without a list has none.
+/// The findings of the check: parts used more often than allowed, parts still to be placed and how many parts are used
+/// that are not on the list. A project without a list has none.
 pub fn problems(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) -> Vec<Issue> {
     if prj.monitored_parts.is_empty() {
         return Vec::new();
@@ -70,12 +70,15 @@ pub fn problems(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Conn
     for b in &found.parts {
         let spare = b.spare();
         if spare < -1e-3 {
-            out.push(openecraft_core::issue!(Severity::Warning, None, "Part {} is used {} times, {} are allowed", b.part, amount(b.used), b.allowed));
+            out.push(openecraft_core::issue!(Severity::Warning, None, "Part {}: {} used, {} allowed", b.part, amount(b.used), b.allowed));
         } else if spare > 1e-3 {
             out.push(openecraft_core::issue!(Severity::Info, None, "Part {}: {} of {} are still to be used", b.part, amount(spare), b.allowed));
         }
     }
-    out.extend(found.unlisted.iter().map(|(part, n)| openecraft_core::issue!(Severity::Info, None, "Part {} is used {} times and is not on the list of monitored parts", part, amount(*n))));
+    // One note for all: early on a list names few of the parts, and the pane shows each.
+    if !found.unlisted.is_empty() {
+        out.push(openecraft_core::issue!(Severity::Info, None, "Parts used that are not on the list of monitored parts: {}", found.unlisted.len()));
+    }
     out
 }
 

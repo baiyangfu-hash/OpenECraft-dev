@@ -246,7 +246,9 @@ impl ToolPane {
         use ToolPane as T;
         match self {
             T::Reports | T::Tables | T::ObjectTable | T::PlcHardware | T::Harnesses | T::Machining | T::FieldWiring | T::Buildings | T::Compare | T::ImportPreview | T::ReplayConflicts | T::Preplanning | T::SingleLine | T::Process | T::Electrical | T::Inspection | T::Integration | T::Projects | T::SymbolEditor | T::BulkReplace | T::Forms | T::LibraryItems | T::Standards | T::Parts | T::DataPortal => [960.0, 640.0],
-            T::Help | T::BillOfMaterials | T::MonitoredParts | T::Potentials | T::ConnectionClasses | T::InterruptionPoints | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
+            // The table of the entries with its last column.
+            T::MonitoredParts => [880.0, 560.0],
+            T::Help | T::BillOfMaterials | T::Potentials | T::ConnectionClasses | T::InterruptionPoints | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
             T::PageProperties => [480.0, 640.0],
             _ => [720.0, 500.0],
         }
