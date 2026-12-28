@@ -160,7 +160,7 @@ fn a_program_that_computes_too_much_ends_the_scenario_and_the_simulation_goes_on
     let program = "VAR\n    i : INT;\nEND_VAR\nFOR i := 1 TO 30000 DO\n    Valve := NOT Valve;\nEND_FOR;";
     let mut run = Run::new(conveyor(Some(program)));
     let steps = [Step::Wait(MAX_TIME), Step::Wait(0.1)];
-    let mut more = |run: &mut Run, steps: &[Step]| play_within(run, steps, 5_000_000, &mut |_| unreachable!("no PLC outside"), &mut |_| {});
+    let more = |run: &mut Run, steps: &[Step]| play_within(run, steps, 5_000_000, &mut |_| unreachable!("no PLC outside"), &mut |_| {});
     let played = more(&mut run, &steps);
     assert_eq!((played.len(), played[0].failure), (1, Some(Failure::TooMuch)));
     assert!(played[0].time > 0.1 && played[0].time < MAX_TIME, "{played:?}");
