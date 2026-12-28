@@ -9,7 +9,7 @@ use crate::netlist::{pin_designation, Netlist};
 use crate::parts::{self, FnKind, Part, PartRef, PartRole, PartsDb, PinSide};
 use crate::symbols::{Func, PinKind};
 use std::collections::HashMap;
-pub use crate::model::plugs::{counterpart, coupled, definition, rename_defined, Pin, PlugData, PlugDef, PlugKind};
+pub use crate::model::plugs::{counterpart, coupled, definition, mating_plug, rename_defined, Pin, PlugData, PlugDef, PlugKind};
 
 fn pin_kind(prj: &Project, s: &SymbolInst) -> Option<PinKind> {
     match prj.symbol(&s.sym).map(|d| s.func(&d)) {
@@ -223,19 +223,18 @@ fn targets(prj: &Project, open: &Netlist, ends: &[(u64, usize)], own: &[(usize, 
 /// Plug diagram rows: one per pin designation in plug order, those of the definition no symbol
 /// shows among them; for a plug without defined pins then the unused pins of the plug parts. `nl`: potentials, `open`: plug sides apart.
 pub fn rows(prj: &Project, plug: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
-    let mates = mate(&coupled(prj), plug).map(|o| pins(prj, o)).unwrap_or_default();
+    let mates = mating_plug(prj, plug).map(|o| pins(prj, &o)).unwrap_or_default();
     rows_of(prj, plug, &pins(prj, plug), &mates, nl, open)
 }
 
 /// The rows of every plug by tag, each as [`rows`] gives them: the pages are read once for all plugs.
 pub fn all_rows(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<(String, Vec<Row>)> {
     let by_plug = pins_by_plug(prj);
-    let coupled = coupled(prj);
     let of = |plug: &str| by_plug.get(plug).map(Vec::as_slice).unwrap_or_default();
     plug_tags(prj)
         .into_iter()
         .map(|plug| {
-            let rows = rows_of(prj, &plug, of(&plug), mate(&coupled, &plug).map(of).unwrap_or_default(), nl, open);
+            let rows = rows_of(prj, &plug, of(&plug), mating_plug(prj, &plug).as_deref().map(of).unwrap_or_default(), nl, open);
             (plug, rows)
         })
         .collect()
@@ -285,12 +284,11 @@ pub struct SideRow {
 /// first; the unused pins of the plug parts among them. The pages are read once for all plugs.
 pub fn sides(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(&str) -> bool) -> Vec<SideRow> {
     let by_plug = pins_by_plug(prj);
-    let coupled = coupled(prj);
     let of = |plug: &str| by_plug.get(plug).map(Vec::as_slice).unwrap_or_default();
     let mut out = Vec::new();
     for plug in plug_tags(prj).into_iter().filter(|t| keep(t)) {
-        let (all, other) = (of(&plug), mate(&coupled, &plug));
-        let mates = other.map(of).unwrap_or_default();
+        let (all, other) = (of(&plug), mating_plug(prj, &plug));
+        let mates = other.as_deref().map(of).unwrap_or_default();
         let own: Vec<(usize, usize)> = all.iter().chain(mates).map(|p| (p.page, p.sym)).collect();
         let kinds = PinKinds::of(prj, &plug, all);
         let housings = housings(prj, &plug);
@@ -314,7 +312,7 @@ pub fn sides(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(&str) ->
                     potential: ends.first().and_then(|e| nl.pin_net.get(e)).map(|&n| crate::potentials::name_at(prj, nl, n)).unwrap_or_default(),
                     text: first.map(|(page, s)| crate::text::function_text(prj, page, s).replace('\n', " ")).unwrap_or_default(),
                     location: locations.join(", "),
-                    counterpart: other.map(String::from),
+                    counterpart: other.clone(),
                     label: r.label.clone(),
                     pins,
                 });
@@ -327,9 +325,8 @@ pub fn sides(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(&str) ->
 /// The sides of the pins of `plug` and of the plug coupled with it, those of one designation together:
 /// the pins of `plug` in plug order, then those only the other one has.
 pub fn pair_sides(prj: &Project, nl: &Netlist, open: &Netlist, plug: &str) -> Vec<SideRow> {
-    let coupled = coupled(prj);
-    let other = mate(&coupled, plug);
-    let (mut own, others): (Vec<SideRow>, Vec<SideRow>) = sides(prj, nl, open, |t| t == plug || Some(t) == other).into_iter().partition(|s| s.plug == plug);
+    let other = mating_plug(prj, plug);
+    let (mut own, others): (Vec<SideRow>, Vec<SideRow>) = sides(prj, nl, open, |t| t == plug || Some(t) == other.as_deref()).into_iter().partition(|s| s.plug == plug);
     for s in others {
         let at = own.iter().rposition(|o| o.label == s.label).map_or(own.len(), |i| i + 1);
         own.insert(at, s);
@@ -399,11 +396,6 @@ fn contact_side(prj: &Project, r: &PartRef, kind: PinKind) -> PinSide {
         PinKind::Female => PinSide::Female,
         PinKind::Pair => r.side.or_else(|| gender(&*parts::find_part(prj, None, &r.number)?)).unwrap_or(PinSide::Male),
     }
-}
-
-/// The plug coupled with `plug` both ways, of the pairs `coupled`: its pins mate with those of the same designation.
-fn mate<'a>(coupled: &'a [(String, String)], plug: &str) -> Option<&'a str> {
-    coupled.iter().find_map(|(a, b)| if a == plug { Some(b.as_str()) } else if b == plug { Some(a.as_str()) } else { None })
 }
 
 /// [`rows`] of a plug with the pins `all` and those of its counterpart (`mates`), both in plug order.

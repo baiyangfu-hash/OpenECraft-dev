@@ -207,6 +207,35 @@ fn definition_card(ui: &mut egui::Ui, st: &mut PlugsUi, def: Option<&plugs::Plug
     command
 }
 
+/// The plug of another tag `plug` mates with: another choice couples it, *none* uncouples it. Both plugs change, so
+/// one that working sections keep off is not offered.
+fn counterpart_box(ui: &mut egui::Ui, prj: &Project, tags: &[String], plug: &str, sections: &[Arc<ReadOnly>]) -> Option<Command> {
+    let now = plugs::counterpart(prj, plug);
+    let coupled = prj.plugs.get(plug).is_some_and(|d| d.mate.is_some());
+    let why = |tag: &str| kept(sections, |l| l.device(tag));
+    let why_pair = |tag: &str, other: Option<&str>| why(tag).or_else(|| other.and_then(why));
+    let shut = why_pair(plug, now.as_deref());
+    let mut command = None;
+    ui.label(tr("Counterpart"));
+    let shown = now.as_deref().unwrap_or(if coupled { "?" } else { tr("none") });
+    let field = ui.add_enabled_ui(shut.is_none(), |ui| {
+        egui::ComboBox::from_id_salt("plug_counterpart").selected_text(shown).show_ui(ui, |ui| {
+            if ui.selectable_label(!coupled, tr("none")).clicked() && coupled {
+                command = Some(("uncouple_plugs", serde_json::json!({ "plug": plug })));
+            }
+            for t in tags.iter().filter(|t| *t != plug) {
+                let shut = why_pair(t, plugs::counterpart(prj, t).as_deref());
+                let choice = ui.add_enabled(shut.is_none(), egui::Button::selectable(now.as_ref() == Some(t), t)).on_disabled_hover_text(shut.unwrap_or_default());
+                if choice.clicked() {
+                    command = Some(("couple_plugs", serde_json::json!({ "plug": plug, "counterpart": t })));
+                }
+            }
+        });
+    });
+    field.response.on_hover_text(tr("The plug with another tag whose pins of the same designation mate with those of this plug")).on_disabled_hover_text(shut.unwrap_or_default());
+    command
+}
+
 /// The mating faces of the plug: the pin under the pointer and the place of the one clicked.
 fn pinout_card(ui: &mut egui::Ui, po: &pinout::Pinout, highlight: Option<usize>) -> (Option<String>, Option<(usize, u64)>) {
     let (mut hover, mut jump) = (None, None);
@@ -384,9 +413,10 @@ fn order_cell(ui: &mut egui::Ui, shown: &Shown, s: &plugs::SideRow, no_move: &[O
     }
 }
 
-/// The plug shown, sorting its pins and its diagram, and what is used of its parts: whether to sort, whether to show the diagram.
-fn plug_toolbar(ui: &mut egui::Ui, st: &mut PlugsUi, shown: &Shown, no_sort: Option<&str>) -> (bool, bool) {
-    let (mut sort, mut diagram) = (false, false);
+/// The plug shown, its counterpart, sorting its pins and its diagram, and what is used of its parts: whether to sort, whether to show the diagram, the command
+/// of another counterpart.
+fn plug_toolbar(ui: &mut egui::Ui, prj: &Project, st: &mut PlugsUi, shown: &Shown, no_sort: Option<&str>, sections: &[Arc<ReadOnly>]) -> (bool, bool, Option<Command>) {
+    let (mut sort, mut diagram, mut mate) = (false, false, None);
     openecraft_ui::ui_kit::toolbar(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Plug"));
@@ -395,6 +425,8 @@ fn plug_toolbar(ui: &mut egui::Ui, st: &mut PlugsUi, shown: &Shown, no_sort: Opt
                     ui.selectable_value(&mut st.plug, t.clone(), t);
                 }
             });
+            ui.separator();
+            mate = counterpart_box(ui, prj, &shown.tags, &shown.plug, sections);
             ui.separator();
             sort = ui.add_enabled(no_sort.is_none(), egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(no_sort.unwrap_or_default()).clicked();
             diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();
@@ -413,7 +445,7 @@ fn plug_toolbar(ui: &mut egui::Ui, st: &mut PlugsUi, shown: &Shown, no_sort: Opt
             }
         });
     });
-    (sort, diagram)
+    (sort, diagram, mate)
 }
 
 /// `views`: the view chosen for the sides of the plugs, whose columns the pins are listed with; its filter and sorting are for
@@ -439,7 +471,9 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, views: &mut PaneView
             ui.weak(tr("No plugs: define one here or place plug pins (symbol group Plugs) in a schematic."));
             return;
         }
-        (sort, diagram) = plug_toolbar(ui, st, &shown, no_sort);
+        let mate;
+        (sort, diagram, mate) = plug_toolbar(ui, &session.prj, st, &shown, no_sort, sections);
+        edit = edit.take().or(mate);
         egui::ScrollArea::vertical().id_salt("plugs_pane").auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::card(ui, |ui| {
                 let card = ui.add_enabled_ui(shut.is_none(), |ui| definition_card(ui, st, shown.definition.as_ref(), &shown.plug));
