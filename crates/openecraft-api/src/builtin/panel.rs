@@ -411,7 +411,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Gives a cabinet the mounting planes, the area of the mounting plate, the sides of items that carry items and the fastening of items that another cabinet has and it lacks; items without a counterpart there are listed"),
         params: &[
             param("enclosure", Kind::Str, ENCLOSURE),
-            param("template", Kind::Str, tr_const!("The cabinet to take over from (see similar_enclosures)")),
+            param("template", Kind::Str, tr_const!("The cabinet to take over from (see similar_enclosures)")).no_file(),
         ],
         run: surfaces::take_over,
     },
