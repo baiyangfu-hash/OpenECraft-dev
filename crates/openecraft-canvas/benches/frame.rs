@@ -44,8 +44,8 @@ const SCENARIOS: [&str; 5] = ["pan", "zoom", "scale", "drag", "pages"];
 /// `target`: the budget (60 fps: 16 ms per frame), only reported. `limit`: what CI enforces per
 /// size (1,000 pages, 5,000 pages, the big page), with the retained scene: a few times what a
 /// desktop measured, as CI runs on slower machines, and in milliseconds a page that is recorded in
-/// a pan or a zoom again still exceeds. The drag records the page in every frame, and its limits are
-/// still those of the painter.
+/// a pan or a zoom again still exceeds. The drag records an ordinary page in every frame, and its limits
+/// are still those of the painter; on the big page it shows a preview.
 struct Budget {
     name: &'static str,
     unit: &'static str,
@@ -56,7 +56,7 @@ struct Budget {
 /// The 95th percentile of the processor time of a frame of the canvas.
 const PAN: Budget = Budget { name: "pan, canvas", unit: "ms", target: Some(16.0), limit: [5.0, 5.0, 16.0] };
 const ZOOM: Budget = Budget { name: "zoom, canvas", unit: "ms", target: Some(16.0), limit: [5.0, 5.0, 30.0] };
-const DRAG: Budget = Budget { name: "drag, canvas", unit: "ms", target: Some(16.0), limit: [35.0, 35.0, 5_000.0] };
+const DRAG: Budget = Budget { name: "drag, canvas", unit: "ms", target: Some(16.0), limit: [35.0, 35.0, 120.0] };
 /// The session's commit and refresh of a drag frame; on 5,000 pages its history and analysis
 /// grow with the project (plan question 1), so that limit stays wide until measured nightly.
 const DRAG_SESSION: Budget = Budget { name: "drag, session", unit: "ms", target: None, limit: [60.0, 10_000.0, 100.0] };
@@ -260,15 +260,18 @@ fn drag(h: &mut Harness, n: usize) -> Frames {
     h.frame(vec![Event::PointerMoved(from)], 1.0, Some(false), None);
     h.frame(vec![button(from, true)], 1.0, Some(true), None);
     let step = h.ed.grid * h.ed.zoom;
+    let at_another_place = |h: &Harness| h.session.prj.pages[h.page].symbols.iter().any(|s| s.id == sym.id && s.pos != sym.pos);
     let (mut f, mut x, mut moved) = (Frames::default(), 0.0, false);
     for k in 0..n {
         x += if k / 30 % 2 == 0 { step } else { -step };
         h.frame(vec![Event::PointerMoved(from + vec2(x, 0.0))], 1.0, Some(true), Some(&mut f));
-        moved |= h.session.prj.pages[h.page].symbols.iter().any(|s| s.id == sym.id && s.pos != sym.pos);
+        moved |= at_another_place(h);
     }
     // The release commits the drag as one undo step and the analysis follows: part of the
     // scenario's session time.
     h.frame(vec![button(from + vec2(x, 0.0), false)], 1.0, Some(false), Some(&mut f));
+    // On the big page the move is written at the drop.
+    moved |= at_another_place(h);
     assert!(moved, "the drag did not move symbol {} at {:?} (zoom {}, grid {}, selection {:?})", sym.id, sym.pos, h.ed.zoom, h.ed.grid, h.ed.selection);
     f
 }

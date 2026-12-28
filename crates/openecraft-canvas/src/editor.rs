@@ -37,6 +37,7 @@ use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
+mod preview;
 mod views;
 mod dynamic_input;
 mod text_frame;
@@ -163,8 +164,9 @@ enum Drag {
     None,
     /// The selection with the connection points of its device boxes (`items`) moves;
     /// its connection points and wire ends (`points`) snap to the invisible grid lines
-    /// of what stays (`lines`).
-    Move { start: P, applied: P, moving: Box<routing::Moving>, items: BTreeSet<u64>, points: Vec<P>, lines: snap_lines::SnapLines },
+    /// of what stays (`lines`). With a `preview` the page is not written before the drop ([`Editor::settle`]);
+    /// none is made once something `else_wrote` the page: the steps go on from what `moving` knows.
+    Move { start: P, applied: P, moving: Box<routing::Moving>, items: BTreeSet<u64>, points: Vec<P>, lines: snap_lines::SnapLines, preview: Option<Box<preview::Preview>>, else_wrote: bool },
     /// One end of a selected wire moves alone, from `from`, snapping like a moved
     /// connection point.
     End { start: P, from: P, applied: P, moving: Box<routing::Moving>, lines: snap_lines::SnapLines },
@@ -588,6 +590,11 @@ pub(crate) fn skewed(painter: &Painter, shape: &TextShape, k: f32, wide: f32, te
         v.pos = shape.pos + rot * vec2((v.pos.x + (h - v.pos.y) * k) * wide, v.pos.y);
     }
     mesh
+}
+
+/// Input of the keyboard that may change the page.
+fn edits_page(event: &egui::Event) -> bool {
+    matches!(event, egui::Event::Key { pressed: true, key, .. } if *key != Key::Escape) || matches!(event, egui::Event::Cut | egui::Event::Paste(_))
 }
 
 /// Faint dotted lines where auto-connect would draw wires.
@@ -2031,6 +2038,10 @@ impl Editor {
         let cores = OnceCell::new();
         let cores = || cores.get_or_init(|| an.wire_cores(page_i));
         // What this frame wrote has no number yet.
+        if matches!(&self.drag, Drag::Move { preview: Some(p), .. } if !p.is_of(prj, page_i)) {
+            self.settle_for_another(prj, page_i);
+        }
+        let small = self.small();
         let state = shown.filter(|_| self.gpu_pages && !prj.written()).map(|shown| State::of(shown, prj, an, page_i));
         if state.is_some() && self.core_labels_from == state {
             debug_assert_eq!(self.core_labels, render::core_labels_with_index(prj, idx, cores(), page_i), "{STALE}");
@@ -2039,7 +2050,8 @@ impl Editor {
         }
         self.core_labels_from = state.clone();
         self.core_label_page = Some(prj.pages[page_i].id);
-        self.core_label_hits = self.core_labels.iter().map(|l| {
+        let on_small = self.preview_shown();
+        self.core_label_hits = on_small.as_ref().map_or(&self.core_labels, |s| &s.core_labels).iter().map(|l| {
             let galley = ui.painter().layout_no_wrap(l.text.clone(), FontId::proportional(openecraft_core::text_height::em(render::SMALL_SIZE, openecraft_core::text_height::UBUNTU_LIGHT_CAP) * self.zoom), Color32::WHITE);
             let size = galley.size() / self.zoom;
             let dx = match l.anchor { Anchor::Left => 0., Anchor::Center => -size.x / 2., Anchor::Right => -size.x };
@@ -2047,7 +2059,8 @@ impl Editor {
             let min = l.pos + p(dx, dy);
             (l.wire, l.which, R::from_points(min, min + p(size.x, size.y)))
         }).collect();
-        self.wire_labels = render::placed_wire_labels(prj, (&an.netlist, &an.open), page_i);
+        self.wire_labels = render::placed_wire_labels(small.as_deref().unwrap_or(prj), (&an.netlist, &an.open), page_i);
+        drop(small);
         if self.text_mode {
             self.update_text_fields(prj, idx, an, page_i);
         } else {
@@ -2091,6 +2104,9 @@ impl Editor {
 
         // ------------------------------------------------------------ keyboard
         if kb {
+            if ui.input(|i| i.events.iter().any(edits_page)) {
+                self.settle_for_another(prj, page_i);
+            }
             self.keyboard(ui, prj, page_i, &mut out);
             if self.text_mode && editable && self.text_frame.is_none() {
                 self.text_arrows(ui, prj, idx, page_i);
@@ -2108,6 +2124,10 @@ impl Editor {
         self.follow_switched_off(ui.ctx(), prj, page_i, an.id);
 
         // ------------------------------------------------------------ mouse
+        // After Escape egui tells of no end of the drag.
+        if self.tool != Tool::Select || !ui.input(|i| i.pointer.button_down(PointerButton::Primary)) {
+            self.settle(prj, page_i);
+        }
         if self.tool == Tool::Select && pointer_tools && !self.coords.picking_base && resp.clicked_by(PointerButton::Primary) {
             out.clicked = world;
             out.faint_item = world.filter(|w| !self.text_mode && self.live.is_none() && self.hit_for_action(prj, page_i, *w).is_none()).and_then(|w| self.switched_off_at(w));
@@ -2160,15 +2180,22 @@ impl Editor {
         } else if self.typed.take().is_some() {
             out.message = Some(tr("The page is read only").to_string());
         }
-        let pointer_hit = world.and_then(|w| self.hit(prj, page_i, w));
+        if !ui.input(|i| i.pointer.button_down(PointerButton::Primary)) {
+            // Not ended above: Escape took the drag from egui. The next press must not go on with it.
+            self.drag = Drag::None;
+        }
+        // What moves is where the preview shows it, not where the page has it.
+        let small = self.small();
+        let seen: &Project = small.as_deref().unwrap_or(prj);
+        let pointer_hit = world.and_then(|w| self.hit(seen, page_i, w));
         let pointer_prop = if self.tool == Tool::Select {
-            world.and_then(|w| self.prop_hit(prj, idx, page_i, w))
+            world.and_then(|w| self.prop_hit(seen, idx, page_i, w))
         } else {
             None
         };
-        let pointer_end = world.and_then(|w| self.wire_end_hit(prj, page_i, w)).is_some();
-        let pointer_turn = ptr.is_some_and(|s| self.turn_handle(prj, page_i, rect).is_some_and(|(_, h, _)| h.distance(s) <= TURN_HANDLE_HIT));
-        let pointer_grip = world.filter(|_| !pointer_turn).and_then(|w| self.grip_hit(prj, page_i, w)).map(|(id, g)| (g, grips::frame_angle(&prj.pages[page_i], id)));
+        let pointer_end = world.and_then(|w| self.wire_end_hit(seen, page_i, w)).is_some();
+        let pointer_turn = ptr.is_some_and(|s| self.turn_handle(seen, page_i, rect).is_some_and(|(_, h, _)| h.distance(s) <= TURN_HANDLE_HIT));
+        let pointer_grip = world.filter(|_| !pointer_turn).and_then(|w| self.grip_hit(seen, page_i, w)).map(|(id, g)| (g, grips::frame_angle(&seen.pages[page_i], id)));
         self.cursor(ui, prj.pages[page_i].id, mouse_at, editable, pointer_hit, (pointer_prop.is_some(), pointer_end, pointer_grip, pointer_turn));
 
         // ------------------------------------------------------------ drawing
@@ -2217,6 +2244,10 @@ impl Editor {
             off.draw(&mut EguiDraw { painter: &faint, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() });
         }
         let mut drawn = None;
+        let moved = match &mut self.drag {
+            Drag::Move { preview: Some(p), .. } => Some(p.shown(prj, idx, an, page_i, &opts, cores())),
+            _ => None,
+        };
         if self.gpu_pages && !self.page_gpu.failed() {
             let page = prj.pages[page_i].id;
             let from = state.filter(|_| !prj.written()).map(|state| (state, opts.clone()));
@@ -2226,7 +2257,7 @@ impl Editor {
                 b.finish(prev)
             };
             let kept = self.scenes.iter().position(|k| k.page == page).map(|i| self.scenes.remove(i));
-            let (kept, recorded) = match kept {
+            let (mut kept, recorded) = match kept {
                 Some(kept) if from.is_some() && kept.from == from => {
                     debug_assert!(kept.scene.same(&record(Some(&kept.scene))), "{STALE}");
                     (kept, false)
@@ -2234,6 +2265,7 @@ impl Editor {
                 Some(kept) => (KeptScene { page, from, scene: record(Some(&kept.scene)), card: kept.card }, true),
                 None => (KeptScene { page, from, scene: record(None), card: Default::default() }, true),
             };
+            kept.scene.leave_out(moved.as_ref().map(|m| &m.change));
             drawn = self.paint_scene(&painter, rect, origin, &pal, kept, recorded);
         }
         let by_painter = drawn.is_none();
@@ -2243,6 +2275,8 @@ impl Editor {
         let mut d = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() };
         if by_painter {
             render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
+        } else if let Some(m) = &moved {
+            m.change.draw(&mut d);
         }
         if let Some(live) = &self.live {
             openecraft_core::simulation::live::draw(&mut d, live, self.live_phase);
@@ -2280,8 +2314,9 @@ impl Editor {
             painter.rect_filled(Rect::from_min_size(at, text.size()).expand(3.0), 3.0, pal.ghost.gamma_multiply(0.18));
             painter.galley(at, text, pal.ghost);
         }
-        if let (Drag::Move { applied, .. }, true) = (&self.drag, self.autoconnect) {
-            let pg = &prj.pages[page_i];
+        if let (Drag::Move { applied, preview, .. }, true) = (&self.drag, self.autoconnect) {
+            let facing = preview.as_ref().map(|p| p.facing(prj, page_i, &self.selection));
+            let pg = facing.as_ref().unwrap_or(&prj.pages[page_i]);
             let moves_symbols = pg.symbols.iter().any(|s| self.selection.contains(&s.id)) || pg.junctions.iter().any(|j| self.selection.contains(&j.id));
             if moves_symbols && (applied.x != 0.0 || applied.y != 0.0) {
                 let g = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: Some(Ink::Ghost), mirror: None, textures: None, links: Vec::new() };
@@ -2360,7 +2395,7 @@ impl Editor {
             Drag::None => pointer_grip.map(|(g, _)| g),
             _ => None,
         };
-        if let Some((base, handle, pivot)) = self.turn_handle(prj, page_i, rect) {
+        if let Some((base, handle, pivot)) = self.turn_handle(seen, page_i, rect) {
             let on = pointer_turn || matches!(self.drag, Drag::Turn { .. });
             painter.line_segment([base, handle], Stroke::new(1.0, pal.selected));
             painter.circle(handle, if on { 6.5 } else { 5.0 }, if on { pal.selected } else { pal.canvas }, Stroke::new(1.5, pal.selected));
@@ -2373,7 +2408,7 @@ impl Editor {
             }
         }
         let grip = crate::env::grip_size();
-        for (g, q) in self.selected_grips(prj, page_i).1 {
+        for (g, q) in self.selected_grips(seen, page_i).1 {
             let on = active == Some(g);
             let r = Rect::from_center_size(self.w2s(rect, q), vec2(grip, grip) * if on { 1.4 } else { 1.0 });
             painter.rect_filled(r, 0.0, if on { pal.selected } else { pal.canvas });
@@ -2381,7 +2416,7 @@ impl Editor {
         }
         // Handles of the ends of the selected wires, dragged alone.
         if self.tool == Tool::Select && editable {
-            for w in prj.pages[page_i].wires.iter().filter(|w| self.selection.contains(&w.id)) {
+            for w in seen.pages[page_i].wires.iter().filter(|w| self.selection.contains(&w.id)) {
                 if w.bend.is_some() { painter.circle_stroke(self.w2s(rect, w.point_at(0.5)), 4.0, Stroke::new(1.5, pal.selected)); }
                 for q in [w.a, w.b] {
                     let r = Rect::from_center_size(self.w2s(rect, q), vec2(grip, grip));
@@ -2392,26 +2427,26 @@ impl Editor {
         }
         // Handles of the movable texts of a single selected symbol or wire.
         if self.tool == Tool::Select && !self.text_mode && self.selection.len() == 1 && editable {
-            let page = &prj.pages[page_i];
+            let page = &seen.pages[page_i];
             let mut boxes: Vec<R> = Vec::new();
             if let Some(s) = page.symbols.iter().find(|s| self.selection.contains(&s.id)) {
-                let props = render::props_bounds(prj, page_i, s, prj.symbol(&s.sym).as_deref());
-                boxes.extend(props.into_iter().enumerate().filter(|(i, _)| symbol_text_usable(prj, s, FieldKey::Prop(*i))).map(|(_, r)| r));
-                if let Some(def) = prj.symbol(&s.sym) {
-                    if symbol_text_usable(prj, s, FieldKey::Tag) {
-                        boxes.extend(render::tag_block_bounds(prj, idx, page_i, &def, s));
+                let props = render::props_bounds(seen, page_i, s, seen.symbol(&s.sym).as_deref());
+                boxes.extend(props.into_iter().enumerate().filter(|(i, _)| symbol_text_usable(seen, s, FieldKey::Prop(*i))).map(|(_, r)| r));
+                if let Some(def) = seen.symbol(&s.sym) {
+                    if symbol_text_usable(seen, s, FieldKey::Tag) {
+                        boxes.extend(render::tag_block_bounds(seen, idx, page_i, &def, s));
                     }
-                    if symbol_text_usable(prj, s, FieldKey::OnlyPin) {
-                        boxes.extend(render::pin_label_places(prj, idx, page_i, &def, s).into_iter().map(|l| l.bounds));
+                    if symbol_text_usable(seen, s, FieldKey::OnlyPin) {
+                        boxes.extend(render::pin_label_places(seen, idx, page_i, &def, s).into_iter().map(|l| l.bounds));
                     }
-                    if symbol_text_usable(prj, s, FieldKey::ContactImage) {
-                        boxes.extend(render::contact_image(prj, idx, page_i, &def, s).map(|c| c.bounds()));
+                    if symbol_text_usable(seen, s, FieldKey::ContactImage) {
+                        boxes.extend(render::contact_image(seen, idx, page_i, &def, s).map(|c| c.bounds()));
                     }
                 }
             }
             if let Some(w) = page.wires.iter().find(|w| self.selection.contains(&w.id)) {
                 boxes.extend(self.core_label_hits.iter().filter(|(id,_,_)| *id == w.id).map(|(_,_,r)| *r));
-                boxes.extend(self.wire_labels.iter().filter(|l| l.wire == w.id && layer_usable(prj, &l.layer)).map(render::PlacedWireLabel::bounds));
+                boxes.extend(self.wire_labels.iter().filter(|l| l.wire == w.id && layer_usable(seen, &l.layer)).map(render::PlacedWireLabel::bounds));
             }
             for r in boxes {
                 let sr = Rect::from_min_max(self.w2s(rect, r.min), self.w2s(rect, r.max)).expand(1.0);
@@ -2424,7 +2459,8 @@ impl Editor {
                 painter.add(EShape::closed_line(c.to_vec(), Stroke::new(1., pal.selected)));
                 ui.ctx().set_cursor_icon(if matches!(self.drag, Drag::Prop { .. }) { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
             }
-            for label in &self.core_labels {
+            let labels = moved.as_ref().map_or(&self.core_labels, |m| &m.core_labels);
+            for label in labels {
                 let target = self.core_label_hits.iter().find(|(id,which,_)| *id == label.wire && *which == label.which).map(|(_,_,r)| *r).unwrap_or(label.bounds);
                 let hover = world.is_some_and(|q| target.expand((2. / self.zoom).max(0.3)).contains(q));
                 if hover || label.conflict {
@@ -2475,10 +2511,10 @@ impl Editor {
                     None => tr_fmt!("Column {}  Row {}", self.frame.column_label(self.frame.column_index(w), openecraft_core::frame::column_offset(prj, page_i, self.frame.column_numbering)), self.frame.row_of(w)),
                 };
                 if let Some(id) = pointer_hit {
-                    let page = &prj.pages[page_i];
+                    let page = &seen.pages[page_i];
                     if let Some(sym) = page.symbols.iter().find(|s| s.id == id) {
                         let name = prj.symbol(&sym.sym).map(|d| tr(d.name)).unwrap_or("?");
-                        s += &format!("   |  {} {} {}", sym.tag, name, prj.function_of(sym).label);
+                        s += &format!("   |  {} {} {}", sym.tag, name, seen.function_of(sym).label);
                     } else if let Some(&net) = an.netlist.wire_net.get(&id) {
                         s += &tr_fmt!("   |  Potential {}", openecraft_core::potentials::name_at(prj, &an.netlist, net));
                     } else if let Some(dm) = page.graphics_ready().and_then(|g| g.dimensions().iter().find(|d| d.id == id)) {
@@ -3355,8 +3391,11 @@ impl Editor {
         }
         let presses = ui.input(|i| self.gestures.presses(MouseAction::RotateWhileMoving, &i.events));
         let rotations: Vec<bool> = presses.into_iter().map(|m| self.gestures.held(Role::RotateBack, m)).collect();
+        if !rotations.is_empty() {
+            self.settle(prj, page_i);
+        }
         for counter_clockwise in rotations {
-            if let Drag::Move { start, applied, moving, items, points, lines } = &mut self.drag {
+            if let Drag::Move { start, applied, moving, items, points, lines, .. } = &mut self.drag {
                 if counter_clockwise {
                     routing::rotate_back(prj.write(), page_i, items);
                 } else {
@@ -3533,9 +3572,55 @@ impl Editor {
         }
     }
 
+    /// Whether a move of `items` is shown by a preview: few items of a page of very many that the graphics card
+    /// draws. The painter would draw all of the page in every frame anyway.
+    fn moves_by_preview(&self, prj: &Project, page_i: usize, items: &BTreeSet<u64>) -> bool {
+        let page = &prj.pages[page_i];
+        let many = page.symbols.len() + page.wires.len() + page.texts.len() >= preview::MANY;
+        many && items.len() <= preview::FEW && self.gpu_pages && !self.page_gpu.failed() && page.graphics_ready().is_some_and(|g| !g.ref_drawings().iter().any(|r| items.contains(&r.id)))
+    }
+
+    /// The project with the small page of a preview.
+    fn small(&self) -> Option<Arc<Project>> {
+        match &self.drag {
+            Drag::Move { preview: Some(p), .. } => Some(p.small()),
+            _ => None,
+        }
+    }
+
+    /// What the preview showed last.
+    fn preview_shown(&self) -> Option<Arc<preview::Shown>> {
+        match &self.drag {
+            Drag::Move { preview: Some(p), .. } => p.last(),
+            _ => None,
+        }
+    }
+
+    /// [`Editor::settle`] where something else than the move writes the page.
+    fn settle_for_another(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize) {
+        self.settle(prj, page_i);
+        if let Drag::Move { else_wrote, .. } = &mut self.drag {
+            *else_wrote = true;
+        }
+    }
+
+    /// Writes a move shown by a preview to the page, as one step: it depends on where the items are, not on the
+    /// way they took.
+    fn settle(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize) {
+        if let Drag::Move { applied, moving, items, preview, .. } = &mut self.drag {
+            if let Some(p) = preview.take() {
+                moving.step(prj.write_page(page_i), page_i, items, *applied - p.written);
+            }
+        }
+    }
+
     /// A frame of the drag under way: what is dragged follows the pointer. It writes the page alone, so
     /// that its ops are found by comparing that page.
     fn drag_step(&mut self, ui: &egui::Ui, prj: &mut CopyOnWrite<'_>, idx: &Index, page_i: usize, world: Option<P>) {
+        let by_preview = matches!(&self.drag, Drag::Move { items, else_wrote: false, .. } if self.moves_by_preview(prj, page_i, items));
+        if !by_preview {
+            self.settle(prj, page_i);
+        }
         match (&mut self.drag, world) {
             // A pointer held still writes nothing: the project is copied only when the drag changes it.
             (Drag::Bend { id, start, controls, t, last }, Some(q)) if *last != Some(q) => {
@@ -3544,11 +3629,15 @@ impl Editor {
                     bend_wire(w, q, *start, *controls, *t, self.grid);
                 }
             }
-            (Drag::Move { start, applied, moving, items, points, lines }, Some(w)) => {
+            (Drag::Move { start, applied, moving, items, points, lines, preview, .. }, Some(w)) => {
                 let total = lines.snap_from(w - *start, points, self.grid);
                 let delta = total - *applied;
                 if delta.x != 0.0 || delta.y != 0.0 {
-                    moving.step(prj.write_page(page_i), page_i, items, delta);
+                    if by_preview {
+                        preview.get_or_insert_with(|| Box::new(preview::Preview::new(prj, idx, page_i, items, moving.keeps(), *applied))).step(prj, idx, page_i, items, total);
+                    } else {
+                        moving.step(prj.write_page(page_i), page_i, items, delta);
+                    }
                     *applied = total;
                 }
             }
@@ -3660,7 +3749,7 @@ impl Editor {
                 let page = &prj.pages[page_i];
                 let points = snap_lines::points_of(prj, page, &items);
                 let lines = snap_lines::SnapLines::without(prj, page, self.grid, &points);
-                self.drag = Drag::Move { start: ow, applied: p(0.0, 0.0), moving, items, points, lines };
+                self.drag = Drag::Move { start: ow, applied: p(0.0, 0.0), moving, items, points, lines, preview: None, else_wrote: false };
             } else if self.plan_drag.is_none() {
                 self.drag = Drag::Box { start: origin };
             }

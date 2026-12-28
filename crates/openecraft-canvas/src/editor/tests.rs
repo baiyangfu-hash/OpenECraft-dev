@@ -3781,6 +3781,139 @@ fn escape_in_a_drag_is_drawn_as_by_the_painter() {
     d.drop_and_undo("a coil after escape", from + p(20., 12.));
 }
 
+/// [`dragged_page`] among so many items that a move is previewed, without its macro box, whose frame follows at the
+/// drop.
+fn crowded_page() -> Project {
+    let mut prj = dragged_page();
+    let from = prj.next_id;
+    let pg = &mut prj.pages[0];
+    pg.macro_boxes.clear();
+    pg.texts.extend((0..preview::MANY as u64).map(|i| TextItem { id: from + i, pos: p(3000. + (i % 100) as f32 * 5., 5. + (i / 100) as f32 * 5.), text: "x".into(), ..Default::default() }));
+    prj.fix_next_id();
+    prj
+}
+
+impl Dragged {
+    /// Whether the window of the scene shows the move without its page written, as the window of the painter, which
+    /// writes it in every step, has it: the picture is compared by [`Dragged::frame`].
+    fn previewed(&self, page: &std::sync::Weak<Page>) -> bool {
+        let (w, session, _) = &self.windows[0];
+        matches!(w.ed.drag, Drag::Move { preview: Some(_), .. }) && std::ptr::eq(page.as_ptr(), Arc::as_ptr(&session.prj.pages.as_arcs()[0]))
+    }
+
+    /// Lets go: the page previewed is the one moved in every step, taken back by one undo.
+    fn drop_previewed(&mut self, what: &str, at: P, before: &Page) {
+        self.frame(&format!("{what}, the drop"), false, &[Self::button(at, false)]);
+        self.frame(&format!("{what}, after the drop"), false, &[]);
+        let [previewed, stepped] = self.windows.each_ref().map(|(_, session, _)| &session.prj.pages[0]);
+        assert!(previewed == stepped, "{what}: another page than by the steps");
+        self.windows.iter_mut().for_each(|(_, session, _)| {
+            if session.can_undo() {
+                session.undo();
+                session.refresh(&self.plugins, false);
+            }
+            assert!(session.prj.pages[0] == *before && !session.can_undo(), "{what}: one step");
+        });
+        self.frame(&format!("{what}, after undo"), false, &[]);
+    }
+}
+
+#[test]
+fn a_move_on_a_crowded_page_is_previewed_and_written_at_the_drop() {
+    let prj = crowded_page();
+    let y = prj.pages[0].wires[0].a.y;
+    let mut d = Dragged::new(&prj);
+    let steps = [p(4., 0.), p(12., 8.), p(32., 8.), p(40., 40.), p(32., 0.), p(0., -4.), p(0., 0.)];
+    for (what, from, select) in [
+        ("a coil with its wires and contacts", p(60., 100.), vec![]),
+        ("a contact", p(80., 130.), vec![]),
+        ("both coils", p(60., 100.), vec![10, 11]),
+        ("a coil with a wire and the cable", p(60., 100.), vec![10, 20, 60]),
+        ("a cable definition", p(80., y - 7.), vec![60]),
+        ("the crossing wire", p(90., y - 20.), vec![22]),
+        ("everything", p(60., 100.), vec![10, 11, 12, 14, 20, 21, 22, 23, 30, 40, 60, 61]),
+    ] {
+        for steps in [&steps[..5], &steps[..]] {
+            d.windows.iter_mut().for_each(|(w, ..)| w.ed.selection = select.iter().copied().collect());
+            let before = d.windows[0].1.prj.pages[0].clone();
+            d.frame(what, false, &[Dragged::moved(from)]);
+            d.frame(what, true, &[Dragged::button(from, true)]);
+            let page = Arc::downgrade(&d.windows[0].1.prj.pages.as_arcs()[0]);
+            for (i, step) in steps.iter().enumerate() {
+                assert!(d.frame(&format!("{what}, step {i}"), true, &[Dragged::moved(from + *step)]), "{what}, step {i}: nothing moved");
+                assert!(d.previewed(&page), "{what}, step {i}");
+                d.frame(&format!("{what}, after step {i}"), true, &[]);
+            }
+            d.drop_previewed(what, from + steps[steps.len() - 1], &before);
+        }
+    }
+}
+
+#[test]
+fn a_previewed_move_survives_escape_and_is_written_for_a_rotation() {
+    let mut d = Dragged::new(&crowded_page());
+    let from = p(60., 100.);
+    let key = |key| (None, Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() });
+    let right = |pressed| (Some(from + p(8., 12.)), Event::PointerButton { pos: Pos2::ZERO, button: PointerButton::Secondary, pressed, modifiers: Default::default() });
+    // What a key does to the page the move knows nothing of: it goes on by steps on the page.
+    for (what, events, written, again) in [("escape", vec![key(Key::Escape)], false, true), ("a rotation by the mouse", vec![right(true), right(false)], true, true), ("a rotation by a key", vec![key(Key::R)], true, false)] {
+        d.windows.iter_mut().for_each(|(w, ..)| w.ed.selection.clear());
+        let before = d.windows[0].1.prj.pages[0].clone();
+        d.frame(what, false, &[Dragged::moved(from)]);
+        d.frame(what, true, &[Dragged::button(from, true)]);
+        let page = Arc::downgrade(&d.windows[0].1.prj.pages.as_arcs()[0]);
+        d.frame(what, true, &[Dragged::moved(from + p(8., 0.))]);
+        d.frame(what, true, &[Dragged::moved(from + p(8., 12.))]);
+        assert!(d.previewed(&page), "{what}: before it");
+        d.frame(what, true, &events);
+        assert_eq!(d.previewed(&page), !written, "{what}");
+        d.frame(&format!("{what}, after it"), true, &[]);
+        d.frame(&format!("{what}, moved on"), true, &[Dragged::moved(from + p(20., 12.))]);
+        assert_eq!(matches!(d.windows[0].0.ed.drag, Drag::Move { preview: Some(_), .. }), again, "{what}: previewed again");
+        d.frame(&format!("{what}, after moving on"), true, &[]);
+        d.drop_previewed(what, from + p(20., 12.), &before);
+    }
+}
+
+#[test]
+fn a_previewed_move_cut_off_leaves_the_page_and_a_failed_card_writes_it() {
+    let mut d = Dragged::new(&crowded_page());
+    let from = p(60., 100.);
+    let before = d.windows[0].1.prj.pages[0].clone();
+    let start = |d: &mut Dragged| {
+        d.frame("a coil", false, &[Dragged::moved(from)]);
+        d.frame("a coil", true, &[Dragged::button(from, true)]);
+        d.frame("a coil", true, &[Dragged::moved(from + p(8., 0.))]);
+    };
+    start(&mut d);
+    // Both let go, the painter's window goes back to the page before.
+    d.windows.iter_mut().for_each(|(w, session, _)| {
+        w.ed.cancel();
+        session.give_up_gesture();
+    });
+    assert!(d.windows[0].1.prj.pages[0] == before);
+    d.frame("cut off", false, &[Dragged::button(from + p(8., 0.), false)]);
+    d.frame("after it", false, &[]);
+
+    start(&mut d);
+    d.windows[0].0.ed.page_gpu.fail();
+    let (w, session, _) = &mut d.windows[0];
+    // The frame in which the card fails shows the page as it is; the next writes the move.
+    for _ in 0..2 {
+        let idx = std::mem::take(&mut session.index);
+        w.frame(true, vec![Event::PointerMoved(w.ed.w2s(w.ed.screen, from + p(8., 0.)))], |ed, ui| {
+            let mut prj = CopyOnWrite::new(&session.prj);
+            ed.ui(ui, &mut prj, 0, &idx, &session.analysis);
+            let ops = prj.ops();
+            session.apply_typed(ops).unwrap();
+        });
+        session.index = idx;
+    }
+    assert!(matches!(w.ed.drag, Drag::Move { preview: None, .. }));
+    let [failed, stepped] = d.windows.each_ref().map(|(_, session, _)| &session.prj.pages[0]);
+    assert!(failed == stepped);
+}
+
 // ------------------------------------------------------------ text fields and text mode
 
 /// A coil -K1 (id 7) at (100, 100) with a placed device description without a value, and a
