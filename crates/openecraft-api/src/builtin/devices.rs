@@ -206,6 +206,24 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: adopt_device_tag,
     },
     CtxSpec {
+        name: "change_tag_parts",
+        help: tr_const!("Changes single parts of the tag of a placed function and moves it to the device of the new tag; parts not given stay, an empty structure identifier is taken from where the function lies"),
+        params: &[
+            param("id", Kind::Int, tr_const!("Symbol id")),
+            optional("assignment", Kind::Str, tr_const!("Functional assignment (==)")),
+            optional("function", Kind::Str, tr_const!("Function (=)")),
+            optional("installation", Kind::Str, tr_const!("Installation site (++)")),
+            optional("location", Kind::Str, tr_const!("Location (+)")),
+            optional("other", Kind::Str, tr_const!("Other aspect (#)")),
+            optional("above", Kind::Str, tr_const!("Devices above it, e.g. U1 or U1-A2; empty: none")),
+            optional("digits", Kind::Str, tr_const!("Digits before the letters")),
+            optional("letters", Kind::Str, tr_const!("Letters of the tag, e.g. K")),
+            optional("counter", Kind::Str, tr_const!("Counter of the tag, e.g. 15")),
+            optional("subcounter", Kind::Str, tr_const!("Subcounter, the part after the point")),
+        ],
+        run: change_tag_parts,
+    },
+    CtxSpec {
         name: "add_accessory",
         help: tr_const!("Adds an accessory to a device, or all accessories of an accessory list; it must fit one of the device's parts"),
         params: &[
@@ -448,7 +466,7 @@ fn next_device_tag(prj: &Project, a: &Args) -> Result<Value, String> {
 
 /// The parts accessories are looked up in: the generic catalog and the manufacturer
 /// catalogs shipped with OpenECraft.
-fn accessory_db() -> PartsDb {
+pub(super) fn accessory_db() -> PartsDb {
     PartsDb::new(parts::bundled::default_parts())
 }
 
@@ -462,9 +480,9 @@ fn add_device_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if count==0 && !total {return Err(tr("Zero quantity requires total counting mode").into());}
     if !prj.parts.iter().any(|p|p.number==number) {prj.parts.push(part);}
     let data=prj.devices.entry(tag.into()).or_default();
-    let index=if let Some(index)=data.parts.iter().position(|p|p.number==number && p.total==total) {
+    let index=if let Some(index)=data.parts.iter().position(|p|p.number==number && p.total==total && p.of_device()) {
         data.parts[index].count=data.parts[index].count.checked_add(count).ok_or_else(||tr("Part quantity exceeds the supported range").to_string())?;index
-    } else {data.parts.push(parts::PartRef {number:number.into(),count,total, ..Default::default()});data.parts.len()-1};
+    } else {data.add_part(parts::PartRef {number:number.into(),count,total, ..Default::default()})};
     // The new row gets its id and role now, so that the answer names them.
     prj.settle_part_refs();
     let mut answer=json!({"tag":tag,"index":index+1,"part":prj.devices[tag].parts[index]});
@@ -969,6 +987,7 @@ fn list_unplaced(prj: &Project, _: &Args) -> Result<Value, String> {
         v
     }));
     v.extend(openecraft_core::unplaced::device_functions(prj, None).into_iter().map(|u| item("function", u)));
+    v.extend(openecraft_core::unplaced::plug_pins(prj).into_iter().map(|u| item("function", u)));
     v.extend(openecraft_core::unplaced::potentials(prj).into_iter().map(|u| item("potential", u)));
     Ok(Value::Array(v))
 }
@@ -1124,6 +1143,9 @@ fn list_devices(prj: &Project, _: &Args) -> Result<Value, String> {
                     .iter()
                     .map(|r| {
                         let mut v = json!({ "id": r.id, "number": r.number, "count": r.count, "total": r.total, "role": r.role.name() });
+                        if !r.of_device() {
+                            v["pins"] = json!(r.pins);
+                        }
                         if let Some(main) = d.parts.iter().find(|m| r.role == parts::PartRole::Accessory && m.id == r.accessory_of) {
                             v["accessory_of"] = main.number.clone().into();
                         }
@@ -1225,6 +1247,34 @@ fn adopt_device_tag(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let mut out = super::common::symbol_json(prj, &symbols, s);
         out["changed"] = changed.into();
         Ok(out)
+    })
+}
+
+fn change_tag_parts(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::structure::Aspect;
+    use openecraft_core::tag_parts::{Level, TagForm};
+    ctx.edit(|prj| {
+        let id = a.int("id").unwrap_or_default() as u64;
+        let missing = || crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id));
+        let mut form = TagForm::of(&openecraft_core::properties::find_symbol(prj, id).ok_or_else(missing)?.1.tag);
+        for (name, aspect) in [("assignment", Aspect::Assignment), ("function", Aspect::Function), ("installation", Aspect::Installation), ("location", Aspect::Location), ("other", Aspect::Other)] {
+            if let Some(v) = a.str(name) {
+                *form.structure.get_mut(aspect) = v.trim().to_string();
+            }
+        }
+        if let Some(above) = a.str("above") {
+            let device = form.device_mut().clone();
+            form.levels = above.split('-').map(str::trim).filter(|d| !d.is_empty()).map(Level::parse).chain([device]).collect();
+        }
+        let device = form.device_mut();
+        for (name, part) in [("digits", &mut device.digits), ("letters", &mut device.letters), ("counter", &mut device.counter), ("subcounter", &mut device.subcounter)] {
+            if let Some(v) = a.str(name) {
+                *part = v.trim().to_string();
+            }
+        }
+        let changed = openecraft_core::tag_form::set(prj, id, &form)?;
+        let tag = openecraft_core::properties::find_symbol(prj, id).ok_or_else(missing)?.1.tag.clone();
+        Ok(json!({ "id": id, "tag": tag, "changed": changed }))
     })
 }
 

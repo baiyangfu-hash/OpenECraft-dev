@@ -765,6 +765,7 @@ Default label	Rótulo padrão
 Default medium	Meio padrão
 Default of the definition	Padrão da definição
 Default rules	Regras padrão
+Default settings	Configurações padrão
 Default values	Valores padrão
 Define	Definir
 Define all used	Definir todos os usados
@@ -1490,7 +1491,6 @@ K, Q, MM …	K, Q, MM …
 Keep	Manter
 Keep connections	Manter conexões
 Keep on this page	Manter nesta página
-Keep sub-pages (3.a, 3.1) with the page before	Manter subpáginas (3.a, 3.1) com a página anterior
 Keep the degree of protection	Manter o grau de proteção
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Manter a chave no armazenamento de credenciais do sistema; caso contrário, ela vale até o editor fechar
 Keep the luminaires on the ceiling	Manter as luminárias no teto
@@ -1585,6 +1585,7 @@ Lighting view	Vista de iluminação
 Lightning protection	Proteção contra descargas atmosféricas
 Lightning protection of building {}	Proteção contra descargas atmosféricas do edifício {}
 Like two fingers	Como dois dedos
+Limit diameter	Diâmetro limite
 Limits in effect	Limites em vigor
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fase-PE no ponto de alimentação; 0 = a partir da maior corrente de curto-circuito
 Line up on the rail	Alinhar no trilho
@@ -1770,6 +1771,7 @@ My page	Minha página
 NC data	Dados CN
 NC data (DWG)	Dados CN (DWG)
 NC data (DXF)	Dados CN (DXF)
+NC data as DXF and DWG	Dados NC em DXF e DWG
 NC data of this face (DWG)	Dados CN desta face (DWG)
 NC data of this face (DXF)	Dados CN desta face (DXF)
 Nailboard (SVG)…	Gabarito de montagem (SVG)…
@@ -1914,7 +1916,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Sem disposição dos pinos nos dados técnicos da peça: os pinos são mostrados em uma linha (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Nenhuma colocação a substituir está marcada
 No plugin adds a pane.	Nenhum plug-in adiciona um painel.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Nenhum plugue: posicione primeiro pinos de plugue (grupo de símbolos Plugues) em um esquema elétrico.
 No problems found	Nenhum problema encontrado
 No program: the outputs are what is set by hand.	Sem programa: as saídas são o que for definido manualmente.
 No projects. Add a folder with project files.	Nenhum projeto. Adicione uma pasta com arquivos de projeto.
@@ -1937,6 +1938,7 @@ No terminal strips: place terminals in a schematic first.	Nenhuma régua de born
 No user symbols yet. Create one or copy a built-in symbol.	Ainda não há símbolos do usuário. Crie um ou copie um símbolo integrado.
 No voltage: no source reaches this wire	Sem tensão: nenhuma fonte chega a este fio
 Node	Nó
+Nominal diameter only	Somente diâmetro nominal
 None – draw it with the redline / greenline tools of the toolbar.	Nenhuma – desenhe-as com as ferramentas redline / greenline da barra de ferramentas.
 None – editing a page or the project data locks it.	Nenhum – editar uma página ou os dados do projeto os bloqueia.
 None: it stays dark	Nenhuma: permanece apagada
@@ -1962,7 +1964,6 @@ Not known until the project is checked again	Desconhecido até o projeto ser ver
 Not led through its control points: see the messages	Não passa pelos seus pontos de passagem: veja as mensagens
 Not on a wire	Não está em um fio
 Not paired, the matching key is not unique ({})	Não associados, a chave não é única ({})
-Not placed	Não posicionado
 Not saved yet	Ainda não salvo
 Not saved, locked or changed by another user	Não salvo, bloqueado ou alterado por outro usuário
 Not set	Não definido
@@ -3088,6 +3089,8 @@ Takes the point out of the route	Remove o ponto da rota
 Takes the rights of the role away, whatever other grants give	Retira os direitos da função, independentemente do que outras concessões deem
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Usa o caminho de menor peso: seu comprimento em passos de grade, 1,2 por curva e 1,5 por fio cruzado. Desligado: os fios se esticam e mantêm seus cantos.
 Takes the year of weather out of the project	Remove o ano de clima do projeto
+Tap drill only	Somente furo para rosca
+Tapped holes	Furos roscados
 Target folder	Pasta de destino
 Target languages	Idiomas de destino
 Target: {}	Destino: {}

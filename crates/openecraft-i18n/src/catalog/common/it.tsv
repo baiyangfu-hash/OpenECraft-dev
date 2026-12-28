@@ -146,6 +146,7 @@ Connector	Connettore
 Contact image	Immagine dei contatti
 Contact voltage UB (V)	Tensione di contatto UB (V)
 Contactor	Contattore
+Contacts	Contatti
 Contacts bounce when they close	I contatti rimbalzano alla chiusura
 Content	Contenuto
 Control	Comando
@@ -184,6 +185,7 @@ Date	Data
 Daylight factor	Fattore di luce diurna
 Default	Predefinito
 Default value	Valore predefinito
+Definition	Definizione
 Degree of protection	Grado di protezione
 Delete	Elimina
 Density	Densità
@@ -297,6 +299,7 @@ Function definitions	Definizioni di funzione
 Function template	Modello di funzione
 Function test	Prova di funzionamento
 Function text	Testo funzione
+Functional assignment (==)	Assegnazione funzionale (==)
 Functional safety	Sicurezza funzionale
 Functions	Funzioni
 Fuse	Fusibile
@@ -343,6 +346,7 @@ Inspector	Verificatore
 Install	Installa
 Installation	Installazione
 Installation site	Sito di installazione
+Installation site (++)	Sito di installazione (++)
 Installer	Installatore
 Insulating floors and walls (kΩ)	Pavimenti e pareti isolanti (kΩ)
 Insulation	Isolamento
@@ -553,6 +557,7 @@ Nominal size	Diametro nominale
 None	Nessuno
 Not OK	Non OK
 Not a check scheme: {}	Non è uno schema di verifica: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Non è una sezione: {} (ad es. 1.5 mm²)
 Not a language code: {}	Non è un codice lingua: {}
 Not a macro file: {}	Non è un file di macro: {}
 Not a settings file: {}	Non è un file di impostazioni: {}
@@ -564,6 +569,7 @@ Not applicable	Non applicabile
 Not imported	Non importato
 Not in the schematic	Non nello schema
 Not passed	Non superato
+Not placed	Non posizionato
 Not rated	Non valutato
 Not signed	Non firmato
 Not tested	Non verificato
@@ -598,6 +604,7 @@ Order number	Codice d'ordine
 Orientation	Orientamento
 Other	Altro
 Other aspect	Altro aspetto
+Other aspect (#)	Altro aspetto (#)
 Outer diameter	Diametro esterno
 Outline	Contorno
 Output	Uscita
@@ -976,6 +983,7 @@ Tools	Utensili
 Top	In alto
 Total	Totale
 Total weight	Peso totale
+Trade	Disciplina
 Transformer	Trasformatore
 Tutorial	Tutorial
 Type	Tipo
@@ -1123,4 +1131,5 @@ yes	sì
 {}, together with the wire to {}	{}, insieme al conduttore verso {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} non poggia sul pavimento, scegli un articolo a pavimento
+{}: {} is too large	{}: {} è troppo grande
 ➕ Add accessory	➕ Aggiungi accessorio

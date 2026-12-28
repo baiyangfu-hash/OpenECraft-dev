@@ -43,6 +43,7 @@ fn stocked() -> Project {
     prj.integration.export_profiles.push(crate::model::integration::ExportProfile { name: "Own export".into(), ..Default::default() });
     prj.scripts.push(crate::model::scripts::Script { name: "own_script".into(), ..Default::default() });
     prj.panel_label_schemes.push(crate::model::panel_labels::PanelLabelScheme { name: "Own page labels".into(), ..Default::default() });
+    prj.address_schemes.push(crate::model::address_schemes::AddressScheme { name: "Own addresses".into(), ..Default::default() });
     prj.comparison_schemes.push(crate::model::comparison::ComparisonScheme { name: "Own comparison".into(), ..Default::default() });
     prj
 }
@@ -115,6 +116,7 @@ fn what_the_project_chooses_or_places_stays() {
     prj.revision_marking.index_scheme = prj.library_id("revision_index_scheme", "Own index");
     prj.electrical.rule_sets[0].active = true;
     prj.default_layers.text = "Own layer".into();
+    prj.plc.stations.push(crate::model::plc_hw::Station { address_scheme: "Own addresses".into(), ..Default::default() });
     prj.property_rows.set(0, prj.property_db.properties[0].id, 0, Some(crate::model::prop_value::PropValue::Text("x".into())));
     prj.report_blocks.push(crate::model::report_blocks::ReportBlock { scheme: "Own rows".into(), ..Default::default() });
     let p = plan(&prj, &all).unwrap();

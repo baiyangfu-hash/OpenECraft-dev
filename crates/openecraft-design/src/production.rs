@@ -16,6 +16,9 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt::Write;
 
+pub mod nc_dxf;
+pub use nc_dxf::nc_dxf;
+
 /// Rails: M5 holes 12.5 mm from the ends, at most every 200 mm.
 pub const RAIL_HOLES: (f32, f32, &str) = (12.5, 200.0, "M5");
 /// Cable ducts: M4 holes 20 mm from the ends, at most every 300 mm.
@@ -754,82 +757,6 @@ pub fn nc_csv(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
     out
 }
 
-/// A sheet (face or leaf of the door) as DXF for NC machines: outline, holes on one
-/// layer per diameter (`HOLE_D4.2`), thread marks, weld studs (`STUD_M5`), cutouts;
-/// millimetres, origin bottom left.
-pub fn nc_dxf(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
-    let sheet = sheet.into();
-    let e = &prj.layout.enclosures[enc];
-    let (fw, fh) = sheet.size(e);
-    let all = sheet_holes(e, &prj.parts, sheet);
-    let (studs, hs): (Vec<Hole>, Vec<Hole>) = all.into_iter().partition(|h| h.fastening == Fastening::Stud);
-    let mut diameters: Vec<f32> = Vec::new();
-    for h in &hs {
-        if !diameters.iter().any(|d| (d - h.diameter).abs() < 0.01) {
-            diameters.push(h.diameter);
-        }
-    }
-    let hole_layer = |d: f32| format!("HOLE_D{d:.1}");
-    let stud_layer = |h: &Hole| format!("STUD_{}", h.thread_size);
-    let outline = sheet.key(e).to_uppercase();
-    let outline = outline.as_str();
-    let mut layers: Vec<(String, u8)> = vec![(outline.into(), 7), ("CUTOUT".into(), 1), ("THREAD".into(), 3)];
-    layers.extend(diameters.iter().map(|d| (hole_layer(*d), 5)));
-    for h in &studs {
-        if !layers.iter().any(|l| l.0 == stud_layer(h)) {
-            layers.push((stud_layer(h), 6));
-        }
-    }
-    let mut out = String::new();
-    crate::dxf_header::header(&mut out, &layers);
-    out.push_str("0\nSECTION\n2\nENTITIES\n");
-    let pt = |out: &mut String, code: u16, q: P| {
-        let _ = write!(out, "{}\n{:.3}\n{}\n{:.3}\n{}\n0.0\n", code, q.x, code + 10, fh - q.y, code + 20);
-    };
-    let rect = |out: &mut String, layer: &str, r: R| {
-        let _ = write!(out, "0\nPOLYLINE\n8\n{layer}\n66\n1\n70\n1\n10\n0.0\n20\n0.0\n30\n0.0\n");
-        for q in [r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)] {
-            let _ = write!(out, "0\nVERTEX\n8\n{layer}\n");
-            pt(out, 10, q);
-        }
-        let _ = write!(out, "0\nSEQEND\n8\n{layer}\n");
-    };
-    let circle = |out: &mut String, layer: &str, c: P, r: f32| {
-        let _ = write!(out, "0\nCIRCLE\n8\n{layer}\n");
-        pt(out, 10, c);
-        let _ = write!(out, "40\n{r:.3}\n");
-    };
-    rect(&mut out, outline, R::from_points(p(0.0, 0.0), p(fw, fh)));
-    for h in &hs {
-        circle(&mut out, &hole_layer(h.diameter), h.pos, h.diameter / 2.0);
-        if !h.thread.is_empty() {
-            // Thread marking: the nominal diameter on its own layer.
-            let nominal: f32 = h.thread.trim_start_matches('M').parse().unwrap_or(h.diameter);
-            circle(&mut out, "THREAD", h.pos, nominal / 2.0);
-        }
-    }
-    for h in &studs {
-        circle(&mut out, &stud_layer(h), h.pos, h.diameter / 2.0);
-    }
-    for o in sheet_openings(e, &prj.parts, sheet) {
-        if o.round {
-            circle(&mut out, "CUTOUT", o.center, o.w / 2.0);
-        } else if o.angle == 0.0 && o.radius == 0.0 {
-            let half = p(o.w / 2.0, o.h / 2.0);
-            rect(&mut out, "CUTOUT", R::from_points(o.center - half, o.center + half));
-        } else {
-            let _ = write!(out, "0\nPOLYLINE\n8\nCUTOUT\n66\n1\n70\n1\n10\n0.0\n20\n0.0\n30\n0.0\n");
-            for q in o.outline() {
-                let _ = write!(out, "0\nVERTEX\n8\nCUTOUT\n");
-                pt(&mut out, 10, q);
-            }
-            let _ = write!(out, "0\nSEQEND\n8\nCUTOUT\n");
-        }
-    }
-    out.push_str("0\nENDSEC\n0\nEOF\n");
-    out
-}
-
 // ---------------------------------------------------------------------- wire ends
 
 /// Cross-section in mm² from texts like "1.5 mm²", "2,5" or "0.75mm2", of American
@@ -1166,6 +1093,11 @@ impl EndTreatment {
     /// With the ferrule for an opening `depth` mm deep (0: not known), or the length `chosen`
     /// for this end, shortened where that says so. The wire is stripped as long.
     fn for_opening(self, depth: f32, chosen: Option<&WireTermination>) -> EndTreatment {
+        let fitted = self.sleeve_for(depth, chosen);
+        chosen.filter(|t| t.strip > 0.0).map_or(fitted, |t| EndTreatment { strip: t.strip, ..fitted })
+    }
+
+    fn sleeve_for(self, depth: f32, chosen: Option<&WireTermination>) -> EndTreatment {
         let Some(f) = self.ferrule else { return self };
         let twin = self.kind == Termination::TwinFerrule;
         let (sleeve, cut) = chosen.map_or((0.0, 0.0), |t| (t.sleeve, t.cut));
@@ -1367,7 +1299,7 @@ pub fn set_termination(prj: &mut Project, at: &str, to: &str, kind: Option<Termi
     let (at, to) = (at.trim(), to.trim());
     prj.layout.terminations.retain(|t| !(t.at == at && t.to == to));
     if let Some(kind) = kind {
-        prj.layout.terminations.push(WireTermination { at: at.into(), to: to.into(), kind, sleeve: 0.0, cut: 0.0 });
+        prj.layout.terminations.push(WireTermination { at: at.into(), to: to.into(), kind, sleeve: 0.0, cut: 0.0, strip: 0.0 });
     }
 }
 
@@ -1394,13 +1326,43 @@ pub fn set_sleeve(prj: &mut Project, ends: &Ends, at: &str, to: &str, cross_sect
     let sleeve = if cut > 0.0 { whole } else { sleeve };
     let other = ends.twin(prj, at, to).filter(|_| twin);
     for to in [Some(to.to_string()), other.map(|t| t.with)].into_iter().flatten() {
+        let strip = chosen_for(prj, at, &to).map_or(0.0, |t| t.strip);
         set_termination(prj, at, &to, None);
-        if sleeve > 0.0 || ends.kind(prj, at, &to) != kind {
-            prj.layout.terminations.push(WireTermination { at: at.into(), to: to.into(), kind, sleeve, cut });
+        if sleeve > 0.0 || strip > 0.0 || ends.kind(prj, at, &to) != kind {
+            prj.layout.terminations.push(WireTermination { at: at.into(), to: to.into(), kind, sleeve, cut, strip });
         }
     }
     Ok(())
 }
+
+/// Sets the stripping length of the end `at` of the wire to `to`, for both wires of a twin ferrule: `strip` mm (0: that of
+/// the termination again), in whole millimetres as the wire lists have it. The termination the end has now becomes its own
+/// choice.
+pub fn set_strip(prj: &mut Project, ends: &Ends, at: &str, to: &str, strip: f32) -> Result<(), String> {
+    let strip = strip.round();
+    if !strip.is_finite() || (strip != 0.0 && !(SHORTEST_STRIP..=LONGEST_STRIP).contains(&strip)) {
+        return Err(tr_fmt!("A wire end is stripped {} to {} mm", SHORTEST_STRIP, LONGEST_STRIP));
+    }
+    if !ends.wires_at(at).iter().any(|(o, _)| o == to) {
+        return Err(tr_fmt!("No wire from {} to {}", at, to));
+    }
+    let kind = ends.kind(prj, at, to);
+    let other = ends.twin(prj, at, to).filter(|_| kind == Termination::TwinFerrule);
+    for to in [Some(to.to_string()), other.map(|t| t.with)].into_iter().flatten() {
+        let (sleeve, cut) = chosen_for(prj, at, &to).filter(|t| t.kind == kind).map_or((0.0, 0.0), |t| (t.sleeve, t.cut));
+        let wider = chosen_for(prj, at, &to).is_some_and(|t| t.strip > 0.0);
+        match prj.layout.terminations.iter_mut().find(|t| t.at == at && t.to == to.as_str()) {
+            Some(t) => t.strip = strip,
+            None if strip > 0.0 || wider => prj.layout.terminations.push(WireTermination { at: at.into(), to: to.as_str().into(), kind, sleeve, cut, strip }),
+            None => {}
+        }
+    }
+    Ok(())
+}
+
+/// The bounds of a stripping length set by hand, mm.
+pub const SHORTEST_STRIP: f32 = 2.0;
+pub const LONGEST_STRIP: f32 = 100.0;
 
 /// The least of its metal sleeve a shortened ferrule keeps, mm.
 pub const SHORTEST_SLEEVE: f32 = 3.0;

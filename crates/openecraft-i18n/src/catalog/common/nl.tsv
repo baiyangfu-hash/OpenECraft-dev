@@ -146,6 +146,7 @@ Connector	Connector
 Contact image	Contactspiegel
 Contact voltage UB (V)	Aanraakspanning UB (V)
 Contactor	Magneetschakelaar
+Contacts	Contacten
 Contacts bounce when they close	Contacten denderen bij het sluiten
 Content	Inhoud
 Control	Besturing
@@ -184,6 +185,7 @@ Date	Datum
 Daylight factor	Daglichtfactor
 Default	Standaard
 Default value	Standaardwaarde
+Definition	Definitie
 Degree of protection	Beschermingsgraad
 Delete	Verwijderen
 Density	Dichtheid
@@ -297,6 +299,7 @@ Function definitions	Functiedefinities
 Function template	Functiesjabloon
 Function test	Functietest
 Function text	Functietekst
+Functional assignment (==)	Functionele toewijzing (==)
 Functional safety	Functionele veiligheid
 Functions	Functies
 Fuse	Zekering
@@ -343,6 +346,7 @@ Inspector	Inspecteur
 Install	Installeren
 Installation	Opstelling
 Installation site	Installatieplaats
+Installation site (++)	Installatie (++)
 Installer	Installateur
 Insulating floors and walls (kΩ)	Isolerende vloeren en wanden (kΩ)
 Insulation	Isolatie
@@ -553,6 +557,7 @@ Nominal size	Nominale diameter
 None	Geen
 Not OK	Niet OK
 Not a check scheme: {}	Geen controleschema: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Geen doorsnede: {} (bijv. 1.5 mm²)
 Not a language code: {}	Geen taalcode: {}
 Not a macro file: {}	Geen macrobestand: {}
 Not a settings file: {}	Geen instellingenbestand: {}
@@ -564,6 +569,7 @@ Not applicable	Niet van toepassing
 Not imported	Niet geïmporteerd
 Not in the schematic	Niet in het schema
 Not passed	Afgekeurd
+Not placed	Niet geplaatst
 Not rated	Niet beoordeeld
 Not signed	Niet ondertekend
 Not tested	Niet getest
@@ -598,6 +604,7 @@ Order number	Bestelnummer
 Orientation	Oriëntatie
 Other	Overig
 Other aspect	Ander aspect
+Other aspect (#)	Ander aspect (#)
 Outer diameter	Buitendiameter
 Outline	Contour
 Output	Uitgang
@@ -975,6 +982,7 @@ Tools	Gereedschappen
 Top	Boven
 Total	Totaal
 Total weight	Totaal gewicht
+Trade	Vakgebied
 Transformer	Transformator
 Tutorial	Tutorial
 Type	Type
@@ -1122,4 +1130,5 @@ yes	ja
 {}, together with the wire to {}	{}, samen met de draad naar {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} staat niet op de vloer, kies een vloerstaand artikel
+{}: {} is too large	{}: {} is te groot
 ➕ Add accessory	➕ Toebehoren toevoegen
