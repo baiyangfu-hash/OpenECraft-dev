@@ -8721,7 +8721,7 @@
           "description": "PLC points are placed without an address",
           "title": "project.plc_manual_addresses"
         },
-        "0.565": {
+        "0.567": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8742,7 +8742,7 @@
           "description": "Numbered with PLC data",
           "title": "function.plc_numbered"
         },
-        "0.566": {
+        "0.568": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8763,7 +8763,7 @@
           "description": "Number with PLC data beyond this function",
           "title": "function.plc_numbering_beyond"
         },
-        "0.567": {
+        "0.569": {
           "anyOf": [
             {
               "additionalProperties": false,
