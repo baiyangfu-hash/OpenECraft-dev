@@ -3810,3 +3810,10 @@ z of the foot of the rod in the floor plan of the building, mm	z des Fußes der 
 {}: part {} is discontinued, successor {}	{}: Artikel {} ist abgekündigt, Nachfolger {}	{} : l'article {} est arrêté, successeur {}	{}: el artículo {} está descatalogado, sucesor {}
 {}: the program to run is missing	{}: das auszuführende Programm fehlt	{} : le programme à exécuter manque	{}: falta el programa que se ejecuta
 {}: {} is none of 60, 75 and 90 °C	{}: {} ist keiner der Werte 60, 75 und 90 °C	{} : {} n'est aucune des valeurs 60, 75 et 90 °C	{}: {} no es ninguno de los valores 60, 75 y 90 °C
+PLC address space	SPS-Adressraum	Espace d'adressage API	Espacio de direcciones PLC
+Address space	Adressraum	Espace d'adressage	Espacio de direcciones
+First byte	Erstes Byte	Premier octet	Primer byte
+Last byte	Letztes Byte	Dernier octet	Último byte
+Bits used	Belegte Bits	Bits occupés	Bits ocupados
+Bits free	Freie Bits	Bits libres	Bits libres
+New PLC points and cards take free addresses between the others	Neue SPS-Anschlüsse und -Karten nehmen freie Adressen zwischen den anderen	Les nouveaux points et cartes d'automate prennent les adresses libres entre les autres	Los puntos y tarjetas de PLC nuevos toman direcciones libres entre las demás

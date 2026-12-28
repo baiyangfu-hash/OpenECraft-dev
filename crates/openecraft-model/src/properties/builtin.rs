@@ -674,4 +674,6 @@ pub(super) const ROWS: &[Row] = &[
     r("page.alike_counter", tr_const!("Counter among the pages with the same value"), Page, General, Integer, "").ro(),
     // A point that keeps the address typed for it when its card or station is addressed (F10.4).
     r("plc.not_addressed", tr_const!("Leave out of addressing"), PlcPoint, Plc, Bool, ""),
+    // New PLC points and cards take addresses freed between the others (F10.5, `plc_hw::space`).
+    r("project.plc_reuse_addresses", tr_const!("New PLC points and cards take free addresses between the others"), Project, Plc, Bool, ""),
 ];
