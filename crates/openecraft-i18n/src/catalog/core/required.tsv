@@ -4114,6 +4114,7 @@ Timer relay coil, on-delay	Spule Zeitrelais, anzugsverzögert	Bobine de relais t
 Title block {} comes from standard {}, further down the list than {}	Schriftfeld {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le cartouche {} vient de la norme {}, plus bas dans la liste que {}	El cajetín {} viene de la norma {}, más abajo en la lista que {}
 Title block {}: nothing fills in the placeholder {}	Schriftfeld {}: Der Platzhalter {} wird durch nichts gefüllt	Cartouche {} : rien ne remplit l'espace réservé {}	Cajetín {}: nada rellena el marcador {}
 Title blocks and report forms	Schriftfelder und Auswertungsformulare	Cartouches et formulaires de rapports	Cajetines y formularios de informes
+Title page	Titelblatt	Page de titre	Página de título
 To be checked	Zu prüfen	À vérifier	Por comprobar
 To order	Zu bestellen	À commander	A pedir
 To the left	Nach links	Vers la gauche	Hacia la izquierda

@@ -60,7 +60,9 @@ wie viele eine Baugruppe hat und wie viele das Projekt braucht. Die *SPS-Karten�
 Karten nach Station, Baugruppenträger und Steckplatz mit Artikel, gezeichneten Ein- und Ausgängen und den Bytes, die sie im
 Prozessabbild belegen. *Platzierte Makros* (`placed_macros`) listet die Fenstermakros auf den Seiten mit ihrer Variante und
 den Werten ihrer Platzhalter. Beschreibung und Wertesatz stehen nur bei Makros mit Parametern, die das Projekt aufbewahrt;
-bei den anderen bleiben beide leer.
+bei den anderen bleiben beide leer. *Titelblatt* (`title_page`) listet die Daten des Projekts selbst: seine Eigenschaften mit
+einem Wert (Name, Kunde, Anlage, Netz, Seitenzahl …) und die eigenen, keine Einstellungen. Das gezeichnete Deckblatt bleibt
+ein eigener Seitentyp.
 
 **Klemmenplan nach Anschlüssen**: *Klemmenplan nach Anschlüssen* (`terminal_points`) hat eine Zeile für jedes Paar aus
 einem externen und einem internen Anschluss einer Klemme, eine Klemme mit vier Anschlüssen also zwei. Jede Zeile nennt beide
