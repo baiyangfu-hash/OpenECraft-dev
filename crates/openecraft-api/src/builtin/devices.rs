@@ -1284,7 +1284,12 @@ fn set_tag_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let part = Part::from_key(a.req("part").trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part of a tag: {}", a.req("part"))))?;
         let objects = a.req("objects").split(',').map(str::trim).filter(|o| !o.is_empty()).map(|o| Object::parse(prj, o)).collect::<Result<Vec<_>, _>>()?;
-        Ok(json!({ "changed": tag_form::set_part(prj, &objects, part, a.str("value").unwrap_or_default())? }))
+        let changed = tag_form::set_part(prj, &objects, part, a.str("value").unwrap_or_default())?;
+        if changed > 0 {
+            // By tag order a renamed end may come first now: its route turns round with it.
+            openecraft_core::netlist::ends::align_routes(prj);
+        }
+        Ok(json!({ "changed": changed }))
     })
 }
 

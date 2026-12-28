@@ -131,7 +131,8 @@ pub fn table(prj: &Project, objects: &[Object], keys: &[String]) -> Vec<Vec<Opti
 }
 
 /// Gives the tag of each of `objects` the part `value`, all or none: a device and a cable are renamed, a function moves
-/// to the device of its new tag. A device never joins another one by it. Gives how many tags changed.
+/// to the device of its new tag. A device never joins another one by it. Gives how many tags changed; the caller
+/// aligns the routes then (`netlist::ends::align_routes`).
 pub fn set_part(prj: &mut Project, objects: &[Object], part: Part, value: &str) -> Result<usize, String> {
     let value = value.trim();
     // A function whose device is renamed here has the new tag then.
@@ -166,10 +167,6 @@ pub fn set_part(prj: &mut Project, objects: &[Object], part: Part, value: &str) 
                 changed += 1;
             }
         }
-    }
-    if changed > 0 {
-        // By tag order a renamed end may come first now: its route turns round with it.
-        crate::netlist::ends::align_routes(prj);
     }
     Ok(changed)
 }
