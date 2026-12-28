@@ -71,6 +71,8 @@ pub struct CablesOut {
     pub jump: Option<(usize, u64)>,
     /// The cable whose definition is drawn next.
     pub draw: Option<String>,
+    /// The cable whose free cores are placed on the wires clicked next.
+    pub place_cores: Option<String>,
     /// The id of the cable to rename.
     pub rename: Option<u64>,
     /// A core moved: the cable, the index of the core and whether up.
@@ -243,7 +245,7 @@ impl CablesPane {
                                 ui.close();
                             }
                             if !c.media.is_fluid() {
-                                core_steps(ui, c, &drawn.strips, can.device, can.cores, &mut out.command);
+                                core_steps(ui, c, &drawn.strips, can.device, can.cores, &mut out);
                             }
                             let mut by_hand = c.manual_part;
                             if ui.add_enabled(can.cores, egui::Checkbox::new(&mut by_hand, tr("Choose the part by hand only"))).on_hover_text(tr("Select cable parts leaves this cable alone")).clicked() {
@@ -277,19 +279,23 @@ impl CablesPane {
 }
 
 /// The steps of the context menu that put connections on the cores of the cable `c`; `strips`: those of the project.
-fn core_steps(ui: &mut egui::Ui, c: &Cable, strips: &[String], device: Option<&str>, enabled: bool, command: &mut Option<(&'static str, Value)>) {
+fn core_steps(ui: &mut egui::Ui, c: &Cable, strips: &[String], device: Option<&str>, enabled: bool, out: &mut CablesOut) {
     for (all, text, hint) in [
         (false, tr("Reassign cores"), tr("Protective conductors on protective cores, shields on shields, colour and cross-section as the wires ask; cores that fit stay")),
         (true, tr("Reassign all cores"), tr("The same rules, all cores anew in the order of the drawing")),
     ] {
         if ui.add_enabled(enabled, egui::Button::new(text)).on_hover_text(hint).clicked() {
-            *command = Some(("reassign_cores", json!({ "cable": c.tag, "all": all })));
+            out.command = Some(("reassign_cores", json!({ "cable": c.tag, "all": all })));
             ui.close();
         }
     }
+    if ui.add_enabled(enabled, egui::Button::new(tr("Place cores one by one"))).on_hover_text(tr("Click the wires one after the other: each takes the next free core of the cable")).clicked() {
+        out.place_cores = Some(c.tag.clone());
+        ui.close();
+    }
     let hint = tr("Wires on no cable between the same devices as this cable get its free cores, each one that fits");
     if ui.add_enabled(enabled, egui::Button::new(tr("Collect connections"))).on_hover_text(hint).clicked() {
-        *command = Some(("collect_cable_connections", json!({ "cable": c.tag })));
+        out.command = Some(("collect_cable_connections", json!({ "cable": c.tag })));
         ui.close();
     }
     for (free, text, hint) in [
@@ -297,12 +303,12 @@ fn core_steps(ui: &mut egui::Ui, c: &Cable, strips: &[String], device: Option<&s
         (true, tr("Connect free cores to free terminals"), tr("Each free core goes on a terminal of both strips that is on no page yet and that nothing connects")),
     ] {
         if ui.add_enabled(enabled, egui::Button::new(text)).on_hover_text(hint).clicked() {
-            *command = Some(("connect_spare_cores", json!({ "cable": c.tag, "free_terminals": free })));
+            out.command = Some(("connect_spare_cores", json!({ "cable": c.tag, "free_terminals": free })));
             ui.close();
         }
     }
     let device = device.filter(|d| !strips.iter().any(|s| s == d));
-    ui.add_enabled_ui(enabled && strips.len() + usize::from(device.is_some()) > 1 && !strips.is_empty(), |ui| lay_menu(ui, &c.tag, strips, device, command));
+    ui.add_enabled_ui(enabled && strips.len() + usize::from(device.is_some()) > 1 && !strips.is_empty(), |ui| lay_menu(ui, &c.tag, strips, device, &mut out.command));
 }
 
 /// The two strips to lay the cable `tag` between, one after the other, and which of their terminals it takes; it

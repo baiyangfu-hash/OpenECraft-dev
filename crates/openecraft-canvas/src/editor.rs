@@ -72,6 +72,8 @@ pub enum Tool {
     ConnDef,
     /// Cable definition line across wires.
     CableDef,
+    /// The free cores of a cable, one after the other on the connection clicked ([`Editor::cores`]).
+    CableCores,
     /// Structure box: a rectangle whose devices take other structure identifiers.
     StructureBox,
     /// Region: the corners of an outline of any shape whose devices take its structure
@@ -839,6 +841,8 @@ pub struct Editor {
     pub autoroute: bool,
     /// Cable of new cable definition lines; empty = a new cable.
     pub cable_target: String,
+    /// The cores of [`Editor::cable_target`] still to place with [`Tool::CableCores`]; the first is at the cursor.
+    pub cores: Vec<String>,
     pub core_label_preview: Vec<render::CoreLabel>,
     pub core_label_preview_page: Option<u64>,
     core_label_hits: Vec<(u64, render::CoreText, R)>,
@@ -1073,6 +1077,7 @@ impl Default for Editor {
             shortcuts: Default::default(),
             gestures: Default::default(),
             cable_target: String::new(),
+            cores: Vec::new(),
             core_label_preview: Vec::new(),
             core_label_preview_page: None,
             core_label_hits: Vec::new(),
@@ -1190,12 +1195,24 @@ pub struct CanvasOutput {
     /// A function to draw once more (Place in another representation): the application runs
     /// the command `place_function`.
     pub place_function: Option<PlaceFunction>,
+    /// A core to put on the wire at a point: the application runs the command `place_cable_core`.
+    pub place_core: Option<PlaceCore>,
     /// An unplaced function to place with its data: the application runs the command `place_unplaced_function`.
     pub place_stored: Option<PlaceFunction>,
     /// What was picked on a mounting layout page, when it changed or was double-clicked.
     pub layout_items: Option<LayoutItems>,
     /// The canvas with the select tool, for the context menu.
     pub response: Option<egui::Response>,
+}
+
+/// A click of [`Tool::CableCores`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlaceCore {
+    pub cable: String,
+    pub core: String,
+    pub at: P,
+    /// Shift was held: also when the connection is on another core.
+    pub replace: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1435,6 +1452,10 @@ impl Editor {
             Tool::Junction(JunctionKind::Break) => tr("Click between two connection points: no automatic connection runs across the break point, one drawn there is removed · Esc or right click to finish").to_string(),
             Tool::CableDef if self.cable_target.is_empty() => tr("Draw a line across the wires that are cores of a new cable · Esc or right click to finish").to_string(),
             Tool::CableDef => tr_fmt!("Draw a line across the wires that are cores of cable {} · Esc or right click to finish", self.cable_target),
+            Tool::CableCores => tr_fmt!(
+                "Click on the wire for core {} of cable {} · {} next core · Shift takes the wire off another core · Esc or right click to finish",
+                self.cores.first().map_or("", String::as_str), self.cable_target, self.key(Action::NextRouting.id())
+            ),
             Tool::StructureBox => tr("Click two corners of the structure box, then set its identifiers in the properties · Esc or right click to finish").to_string(),
             Tool::Region => tr_fmt!("Click the corners of the region · double click, {} or right click ends the outline, then set its identifiers in the properties · Esc to finish", self.key(finish)),
             Tool::Insert => match &self.insert_macro {
@@ -2035,6 +2056,26 @@ impl Editor {
         vec![a, corner, b]
     }
 
+    /// The core at the cursor and the wire it would go on.
+    fn core_preview(&self, g: &mut EguiDraw<'_>, page: &Page, world: P, sn: P) {
+        if let Some(core) = self.cores.first() {
+            g.text(sn + p(2.0, 3.0), core, render::SMALL_SIZE, Anchor::Left, VAnchor::Top, Ink::Ghost);
+        }
+        if let Some(w) = self.wire_point(page, world, sn).and_then(|q| conndef::wire_at(page, q)) {
+            g.poly(&w.drawn_points(), false, render::WIRE_W * 2.0, Ink::Ghost, false);
+        }
+    }
+
+    /// Asks for the core at the cursor on the wire clicked at `at` (the pointer and where it snapped); with Shift
+    /// also when that is on another core.
+    fn core_clicked(&self, ui: &egui::Ui, page: &Page, at: Option<(P, P)>, out: &mut CanvasOutput) {
+        let (Some((world, sn)), Some(core)) = (at, self.cores.first()) else { return };
+        match self.wire_point(page, world, sn) {
+            Some(at) => out.place_core = Some(PlaceCore { cable: self.cable_target.clone(), core: core.clone(), at, replace: ui.input(|i| i.modifiers.shift) }),
+            None => out.message = Some(tr("Click on a wire to place the core").to_string()),
+        }
+    }
+
     /// Point on a wire for a connection definition: the grid point if it is on a
     /// wire, otherwise the nearest point of a wire close to the pointer.
     fn wire_point(&self, page: &Page, world: P, snapped: P) -> Option<P> {
@@ -2055,7 +2096,7 @@ impl Editor {
     fn crosshair_point(&self, page: &Page, world: P, snapped: P) -> P {
         match self.tool {
             Tool::Select | Tool::Comment | Tool::Markup(..) => world,
-            Tool::ConnDef | Tool::Place(openecraft_core::symbols::POTENTIAL_POINT) => self.wire_point(page, world, snapped).unwrap_or(snapped),
+            Tool::ConnDef | Tool::CableCores | Tool::Place(openecraft_core::symbols::POTENTIAL_POINT) => self.wire_point(page, world, snapped).unwrap_or(snapped),
             _ => snapped,
         }
     }
@@ -2805,6 +2846,7 @@ impl Editor {
                     }
                 }
             }
+            Tool::CableCores => self.core_preview(g, page, world, sn),
             Tool::ConnDef => self.definition_point_previews(g, page, an, world, sn),
             Tool::Junction(kind) => {
                 let j = self.junction_at(prj, page, sn, kind);
@@ -3051,6 +3093,9 @@ impl Editor {
         if next {
             self.next_routing(prj);
             self.next_variant(prj, page_i);
+            if self.tool == Tool::CableCores && !self.cores.is_empty() {
+                self.cores.rotate_left(1);
+            }
         }
         if r {
             if matches!(self.tool, Tool::Place(_)) {
@@ -3904,6 +3949,7 @@ impl Editor {
                     out.open_properties = true;
                 }
             }
+            Tool::CableCores => self.core_clicked(ui, &prj.pages[page_i], world.zip(snapped).filter(|_| resp.clicked_by(PointerButton::Primary)).or(click.map(|q| (q, q))), out),
             Tool::ConnDef => {
                 if resp.drag_started_by(PointerButton::Primary) {
                     let pressed = ui.input(|i| i.pointer.press_origin()).map(|s| self.s2w(rect, s).snap(self.grid));
