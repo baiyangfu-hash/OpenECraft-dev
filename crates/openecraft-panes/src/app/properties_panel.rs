@@ -879,6 +879,7 @@ impl PropertiesState<'_> {
                 (a.format(&v), from)
             })
             .collect();
+        let mut tag_typed: Option<String> = None;
         let mut tag_note: Option<(String, bool)> = None;
         // A device box takes its connection points to another device.
         let box_points = if device_boxes::is_box(&s) { device_boxes::points_of(&self.session.prj, &self.session.prj.pages[pi], s.id) } else { Vec::new() };
@@ -925,6 +926,9 @@ impl PropertiesState<'_> {
                                         edited.pins[0] = designation;
                                     }
                                 }
+                                if let (true, TagEdit::Move(tag)) = (r.has_focus(), typed_tag_edit(&notation, &entered(&typed).0, &edited.tag, &here, false)) {
+                                    tag_typed = Some(tag);
+                                }
                                 tag_note = if r.has_focus() { tag_note_of(&notation, &entered(&typed).0, &edited.tag, &here, idx) } else { None };
                                 if r.has_focus() {
                                     ui.data_mut(|d| d.insert_temp(key, typed));
@@ -959,9 +963,18 @@ impl PropertiesState<'_> {
                             }
                             ui.end_row();
                         }
-                        if ops::search_direction(&self.session.prj, pi).is_some() && !linked && openecraft_core::adoption::can_adopt(&self.session.prj, pi, &s) {
+                        // The syntax rules of the project, part by part: the typed tag is taken all the same.
+                        let faults = openecraft_core::tag_syntax::Rules::of(&self.session.prj).faults(tag_typed.as_deref().unwrap_or(&edited.tag));
+                        for fault in faults {
                             ui.label("");
-                            if s.adopted {
+                            ui.colored_label(crate::style::warning(), fault.reason);
+                            ui.end_row();
+                        }
+                        if (ops::search_direction(&self.session.prj, pi).is_some() || ops::SearchMode::of(&self.session.prj, &s) == ops::SearchMode::BoxesOnly) && !linked && openecraft_core::adoption::can_adopt(&self.session.prj, pi, &s) {
+                            ui.label("");
+                            if openecraft_core::adoption::finds_none(&self.session.prj, pi, &s) {
+                                ui.colored_label(crate::style::warning(), tr("No neighbour to adopt the tag from; it keeps the one it had"));
+                            } else if s.adopted {
                                 ui.weak(tr("Adopted from the neighbour")).on_hover_text(tr("The tag of the nearest function in the search direction; moved, it adopts again. A typed tag is its own and stays."));
                             } else if ui.small_button(tr("Adopt tag")).on_hover_text(tr("Takes the tag of the nearest function in the search direction, now and whenever it is moved")).clicked() {
                                 out.steps.push(Step::AdoptTag { symbol: s.id });
@@ -1242,15 +1255,15 @@ impl PropertiesState<'_> {
                     ui_kit::card_header(ui, &tr_fmt!("Parts of {}", edited.tag));
                     egui::Grid::new("devparts").num_columns(2).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
                         for (i, r) in data.parts.iter_mut().enumerate() {
-                            let known = self.session.prj.parts.iter().find(|p| p.number == r.number);
+                            let known = self.session.prj.parts.iter().find(|p| p.number == r.number).map(|p| parts::shown(&self.session.prj, std::borrow::Cow::Borrowed(p)));
                             // Accessories show the part they are attached to.
-                            let on = known.filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
+                            let on = known.as_deref().filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
                             let link = match &on {
                                 Some(Some(main)) => ui.link(RichText::new(format!("{}  ({})", r.number, main)).monospace()),
                                 Some(None) => ui.link(RichText::new(&r.number).monospace().color(crate::style::warning())),
                                 None => ui.link(RichText::new(&r.number).monospace()),
                             };
-                            let link = match (known, &on) {
+                            let link = match (known.as_deref(), &on) {
                                 (Some(p), Some(None)) => link.on_hover_text(format!("{}\n{}", p.description, tr("The accessory fits none of the device's parts"))),
                                 (Some(p), Some(Some(main))) => link.on_hover_text(format!("{}\n{}", p.description, tr_fmt!("Fits {}", main))),
                                 (Some(p), None) => link.on_hover_text(format!("{}\n{}", p.description, p.template_summary())),
