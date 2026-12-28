@@ -146,6 +146,7 @@ Connector	Kontaktdon
 Contact image	Kontaktavbildning
 Contact voltage UB (V)	Beröringsspänning UB (V)
 Contactor	Kontaktor
+Contacts	Kontakter
 Contacts bounce when they close	Kontakterna studsar när de sluter
 Content	Innehåll
 Control	Styrning
@@ -184,6 +185,7 @@ Date	Datum
 Daylight factor	Dagsljusfaktor
 Default	Standard
 Default value	Standardvärde
+Definition	Definition
 Degree of protection	Kapslingsklass
 Delete	Ta bort
 Density	Densitet
@@ -555,6 +557,7 @@ Nominal size	Nominell storlek
 None	Inga
 Not OK	Inte OK
 Not a check scheme: {}	Inte ett kontrollschema: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Inget tvärsnitt: {} (t.ex. 1.5 mm²)
 Not a language code: {}	Inte en språkkod: {}
 Not a macro file: {}	Inte en makrofil: {}
 Not a settings file: {}	Ingen inställningsfil: {}
@@ -566,6 +569,7 @@ Not applicable	Ej tillämplig
 Not imported	Inte importerat
 Not in the schematic	Inte i schemat
 Not passed	Underkänd
+Not placed	Inte placerad
 Not rated	Ej värderad
 Not signed	Inte signerad
 Not tested	Inte provad
@@ -979,6 +983,7 @@ Tools	Verktyg
 Top	Överkant
 Total	Totalt
 Total weight	Total vikt
+Trade	Fackområde
 Transformer	Transformator
 Tutorial	Handledning
 Type	Typ
@@ -1126,4 +1131,5 @@ yes	ja
 {}, together with the wire to {}	{}, tillsammans med ledaren till {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står inte på golvet, välj en golvstående artikel
+{}: {} is too large	{}: {} är för stort
 ➕ Add accessory	➕ Lägg till tillbehör

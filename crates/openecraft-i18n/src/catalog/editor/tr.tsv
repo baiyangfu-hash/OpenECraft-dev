@@ -773,6 +773,7 @@ Default label	Varsayılan yazı
 Default medium	Varsayılan ortam
 Default of the definition	Tanımın varsayılanı
 Default rules	Varsayılan kurallar
+Default settings	Varsayılan ayarlar
 Default values	Varsayılan değerler
 Define	Tanımla
 Define all used	Kullanılanların tümünü tanımla
@@ -1500,7 +1501,6 @@ K, Q, MM …	K, Q, MM …
 Keep	Koru
 Keep connections	Bağlantıları koru
 Keep on this page	Bu sayfada tut
-Keep sub-pages (3.a, 3.1) with the page before	Alt sayfaları (3.a, 3.1) önceki sayfayla birlikte tut
 Keep the degree of protection	Koruma derecesini koru
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Anahtarı sistemin kimlik bilgisi deposunda sakla; aksi halde düzenleyici kapanana kadar geçerlidir
 Keep the luminaires on the ceiling	Armatürleri tavanda tut
@@ -1596,6 +1596,7 @@ Lighting view	Aydınlatma görünümü
 Lightning protection	Yıldırımdan korunma
 Lightning protection of building {}	{} binasının yıldırımdan korunması
 Like two fingers	İki parmak gibi
+Limit diameter	Sınır çapı
 Limits in effect	Geçerli sınırlar
 Line to PE at the supply point; 0 = from the highest short-circuit current	Besleme noktasında faz-PE; 0 = en yüksek kısa devre akımından
 Line up on the rail	Ray üzerinde sırala
@@ -1781,6 +1782,7 @@ My page	Sayfam
 NC data	NC verileri
 NC data (DWG)	NC verileri (DWG)
 NC data (DXF)	NC verileri (DXF)
+NC data as DXF and DWG	DXF ve DWG olarak NC verileri
 NC data of this face (DWG)	Bu yüzeyin NC verileri (DWG)
 NC data of this face (DXF)	Bu yüzeyin NC verileri (DXF)
 Nailboard (SVG)…	Çivili tahta (SVG)…
@@ -1925,7 +1927,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Parçanın teknik verilerinde pin düzeni yok: pinler bir sırada gösterilir (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Değiştirilecek yerleşim işaretlenmedi
 No plugin adds a pane.	Hiçbir eklenti panel eklemiyor.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Fiş yok: önce bir şemaya fiş pinleri (Fişler sembol grubu) yerleştirin.
 No problems found	Sorun bulunamadı
 No program: the outputs are what is set by hand.	Program yok: çıkışlar elle ayarlanan değerleri alır.
 No projects. Add a folder with project files.	Proje yok. Proje dosyalarını içeren bir klasör ekleyin.
@@ -1949,6 +1950,7 @@ No terminal strips: place terminals in a schematic first.	Klemens şeridi yok: �
 No user symbols yet. Create one or copy a built-in symbol.	Henüz kullanıcı sembolü yok. Bir tane oluşturun veya yerleşik bir sembolü kopyalayın.
 No voltage: no source reaches this wire	Gerilim yok: bu tele hiçbir kaynak ulaşmıyor
 Node	Düğüm
+Nominal diameter only	Yalnızca anma çapı
 None – draw it with the redline / greenline tools of the toolbar.	Yok – araç çubuğunun redline / greenline araçlarıyla çizin.
 None – editing a page or the project data locks it.	Yok – bir sayfayı veya proje verilerini düzenlemek onu kilitler.
 None: it stays dark	Yok: karanlık kalır
@@ -1973,7 +1975,6 @@ Not known until the project is checked again	Proje yeniden kontrol edilene kadar
 Not led through its control points: see the messages	Ara noktalarından geçmiyor: mesajlara bakın
 Not on a wire	Bir tel üzerinde değil
 Not paired, the matching key is not unique ({})	Eşleştirilmedi, anahtar benzersiz değil ({})
-Not placed	Yerleştirilmedi
 Not saved yet	Henüz kaydedilmedi
 Not saved, locked or changed by another user	Kaydedilmedi, başka bir kullanıcı tarafından kilitlendi veya değiştirildi
 Not set	Ayarlanmadı
@@ -3102,6 +3103,8 @@ Takes the point out of the route	Noktayı yoldan çıkarır
 Takes the rights of the role away, whatever other grants give	Diğer atamalar ne verirse versin rolün haklarını geri alır
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	En düşük ağırlıklı yolu seçer: ızgara adımı cinsinden uzunluğu, büküm başına 1,2 ve kesişilen tel başına 1,5. Kapalı: teller uzar ve köşelerini korur.
 Takes the year of weather out of the project	Hava durumu yılını projeden çıkarır
+Tap drill only	Yalnızca diş deliği
+Tapped holes	Dişli delikler
 Target folder	Hedef klasör
 Target languages	Hedef diller
 Target: {}	Hedef: {}

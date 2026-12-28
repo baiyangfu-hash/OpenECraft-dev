@@ -146,6 +146,7 @@ Connector	Роз’єм
 Contact image	Відображення контактів
 Contact voltage UB (V)	Напруга дотику UB (В)
 Contactor	Контактор
+Contacts	Контакти
 Contacts bounce when they close	Контакти брязкотять під час замикання
 Content	Вміст
 Control	Керування
@@ -184,6 +185,7 @@ Date	Дата
 Daylight factor	Коефіцієнт денного світла
 Default	За замовчуванням
 Default value	Значення за замовчуванням
+Definition	Визначення
 Degree of protection	Ступінь захисту
 Delete	Видалити
 Density	Густина
@@ -555,6 +557,7 @@ Nominal size	Номінальний розмір
 None	Немає
 Not OK	Не OK
 Not a check scheme: {}	Не є схемою перевірки: {}
+Not a cross-section: {} (e.g. 1.5 mm²)	Не є перерізом: {} (напр. 1.5 mm²)
 Not a language code: {}	Не код мови: {}
 Not a macro file: {}	Не файл макросів: {}
 Not a settings file: {}	Не файл налаштувань: {}
@@ -566,6 +569,7 @@ Not applicable	Не застосовується
 Not imported	Не імпортовано
 Not in the schematic	Немає на схемі
 Not passed	Не пройдено
+Not placed	Не розміщено
 Not rated	Не оцінено
 Not signed	Не підписано
 Not tested	Не перевірено
@@ -979,6 +983,7 @@ Tools	Інструменти
 Top	Угорі
 Total	Усього
 Total weight	Загальна маса
+Trade	Розділ
 Transformer	Трансформатор
 Tutorial	Навчальний посібник
 Type	Тип
@@ -1126,4 +1131,5 @@ yes	так
 {}, together with the wire to {}	{}, разом із проводом до {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} не встановлюється на підлогу, виберіть виріб, що стоїть на підлозі
+{}: {} is too large	{}: {} завелике
 ➕ Add accessory	➕ Додати аксесуар

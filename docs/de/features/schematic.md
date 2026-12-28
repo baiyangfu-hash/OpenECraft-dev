@@ -378,6 +378,8 @@ gesetzter Punkt kommt nach den sortierten. *Namen* neben dem Namen bietet die ve
 Der Bereich *Unterbrechungspunkte* (*Verbindungen › Navigatoren*) listet alle Namen mit ihren Punkten in der Reihenfolge: worauf jeder verweist,
 die Punkte ohne Gegenstück (auch nur diese Namen), und dasselbe Verschieben nach oben und unten. Der Knopf neben einem Namen platziert mit
 dem nächsten Klick auf die Seite einen weiteren Punkt mit ihm.
+Sind auf der Seite Unterbrechungspunkte ausgewählt, gibt ihnen der Pfeilknopf neben einem Namen diesen Namen, und der Kopierknopf neben einem Punkt
+dessen Namen, Funktionstext und Eigenschaften, nicht aber wie er gezeichnet oder sortiert ist. Befehl: `name_interruption_points`.
 
 *Quelle des Sterns* an derselben Stelle (Eigenschaft `function.interruption_star`, Befehl `set_properties`) macht einen Namen in
 jeder Einstellung zum Stern: Seine Quelle verweist auf alle anderen Punkte des Namens und diese auf sie; die übrigen Namen folgen
@@ -885,7 +887,7 @@ Kabeldefinitionen, eine Kabeldefinition zeichnen), Ebenen und die Prüfung.
 Die Registerkarte *Nicht platziert* listet, was die Projektdaten haben, der Schaltplan
 aber nicht: die Kanäle von SPS-Karten mit einer Gerätebeschreibung, die kein Ein- /
 Ausgangssymbol haben (mit ihrer Adresse), die Funktionen der zugewiesenen Artikel, die
-kein Symbol verwendet (Spulen, Kontakte mit ihren Bezeichnungen), und die im Projekt
+kein Symbol verwendet (Spulen, Kontakte mit ihren Bezeichnungen), die definierten Pins der Stecker ohne Symbol und die im Projekt
 definierten Potenziale, die noch kein Potenzialanschlusspunkt trägt; eines davon in die
 Seite ziehen (oder anklicken, dann in die Seite klicken), um es mit Kennzeichen, Adresse
 und Bezeichnungen zu platzieren. Befehl:

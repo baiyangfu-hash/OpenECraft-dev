@@ -121,7 +121,7 @@ pub fn ends_buttons(ui: &mut egui::Ui, st: &NumberingUi, rows: &[u64], off: Opti
 
 /// The `changes` of a rule, or why working sections keep one of the designations.
 pub fn open_changes(prj: &Project, changes: Vec<Change>, sections: &[Arc<ReadOnly>]) -> Result<Vec<Change>, String> {
-    let texts = |l: &'_ ReadOnly, (page, sym, _): &(usize, usize, u64)| l.texts(prj.pages[*page].id, &prj.pages[*page].symbols[*sym]).map(str::to_string);
+    let texts = |l: &'_ ReadOnly, (page, sym, _): &(usize, usize, u64)| l.texts_at(prj, (*page, *sym)).map(str::to_string);
     match changes.iter().flat_map(|c| &c.symbols).find_map(|s| sections.iter().find_map(|l| texts(l, s))) {
         Some(why) => Err(why),
         None => Ok(changes),
