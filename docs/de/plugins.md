@@ -586,6 +586,9 @@ er sich nach dem Namen des Parameters (`path`, `output`, `folder`, `target`, `ba
 `template`, …); geben Sie also `"file": true` für eine Datei unter einem anderen Namen an
 und `"file": false` für einen Text, der nur so heißt. Ein Host davor ignoriert `file`.
 
+Eine Zahl außerhalb des Bereichs einer 32-Bit-Gleitkommazahl (etwa ±3.4e38) wird in jeder Tiefe
+eines Parameters abgelehnt: Die meisten Felder eines Projekts könnten sie nicht aufnehmen.
+
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),
 dem `drive` (`none`, `hand`, `sensor`, `overload`, `protection` oder `coil`: seine
@@ -1324,6 +1327,15 @@ listet es auf, was das Makro hat.
 Eine weitere Darstellungsart eines Makros mit Parametern nimmt deren Werte in ihre
 Platzhalter und in die Eingänge ihrer Symbole; seine Bindungen erreichen nur seine eigenen
 Zeichnungen.
+
+`set_macro_values` (`macro_box`: die Kennung aus `insert_macro` oder `list_macro_boxes`,
+`values`: `{"outlets": 3, "usb": null}`) ändert die Werte eines platzierten Makros mit
+Parametern an Ort und Stelle, in einem Schritt; null nimmt einen Wert zurück, nicht genannte
+bleiben. Die Antwort enthält die Kennungen `added` und `removed`, `removed_devices`,
+`overwritten` (von Hand gesetzte Werte, die das Makro überschrieb, mit `id` oder `device`,
+`property` und dem früheren `value`) und `left` (von Hand geänderte Drähte und Grafiken, die
+bleiben, wie sie sind; Klemmen, Steckerstifte und SPS-Punkte, die ihre Nummer oder Adresse
+behalten, wo das Makro nun eine andere hat). `set_symbol_inputs` lehnt eine Eingabe ab, die ein Makro vorgibt.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den

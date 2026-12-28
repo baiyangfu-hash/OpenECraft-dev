@@ -587,6 +587,9 @@ partir de là. Sans `file`, il se fie au nom du paramètre (`path`, `output`, `f
 autre nom et `"file": false` pour un texte qui en porte seulement le nom. Un hôte
 antérieur ignore `file`.
 
+Un nombre hors de la plage d'un flottant de 32 bits (environ ±3.4e38) est refusé, à toute profondeur
+d'un paramètre : la plupart des champs d'un projet ne pourraient pas le contenir.
+
 Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
 représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),
 le `drive` (`none`, `hand`, `sensor`, `overload`, `protection` ou `coil` : ses charges
@@ -1323,6 +1326,16 @@ la macro ; sans aucun d'eux, elle liste ce que la macro a.
 Un autre type de représentation d'une macro avec des paramètres prend leurs valeurs dans ses
 espaces réservés et dans les entrées de ses symboles ; ses liaisons n'atteignent que ses
 propres dessins.
+
+`set_macro_values` (`macro_box` : l'identifiant donné par `insert_macro` ou `list_macro_boxes`,
+`values` : `{"outlets": 3, "usb": null}`) modifie sur place les valeurs d'une macro placée avec
+des paramètres, en une étape ; null retire une valeur, celles qui ne sont pas nommées restent.
+Elle renvoie les identifiants `added` et `removed`, `removed_devices`, `overwritten` (valeurs
+saisies à la main que la macro a remplacées, avec `id` ou `device`, `property` et l'ancienne
+`value`) et `left` (fils et graphiques modifiés à la main qui restent tels quels ;
+bornes, broches de connecteur et points d'API qui gardent leur numéro ou adresse là où la macro
+en a maintenant un autre).
+`set_symbol_inputs` refuse une entrée donnée par une macro.
 
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été

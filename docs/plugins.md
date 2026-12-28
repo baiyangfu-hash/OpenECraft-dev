@@ -580,6 +580,9 @@ parameter (`path`, `output`, `folder`, `target`, `base`, `template`, …), so de
 `"file": true` for a file under another name and `"file": false` for a text that is
 only called like one. A host before it ignores `file`.
 
+A number beyond the range of a 32-bit float (about ±3.4e38) is refused, at any depth of a
+parameter: most fields of a project could not hold it.
+
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
 `hand`, `sensor`, `overload`, `protection` or `coil`: its loads are the coil that moves
@@ -1248,6 +1251,14 @@ before any edit, as do names it does not know. `define_macro` gives a macro its
 them and returns the macro; without any of them it lists what the macro has.
 A further representation type of a macro with parameters takes their values in its
 placeholders and in the inputs of its symbols; its bindings reach only its own drawings.
+
+`set_macro_values` (`macro_box`: the id from `insert_macro` or `list_macro_boxes`, `values`:
+`{"outlets": 3, "usb": null}`) changes the values of a placed macro with parameters in place, in
+one step; null takes a value back, those not named stay. It returns the ids `added` and
+`removed`, `removed_devices`, `overwritten` (values set by hand that the macro wrote over, with
+`id` or `device`, `property` and the former `value`) and `left` (wires and graphics changed by
+hand that stay as they are; terminals, plug pins and PLC points that keep their number or
+address where the macro has another one now). `set_symbol_inputs` refuses an input that a macro gives.
 
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running

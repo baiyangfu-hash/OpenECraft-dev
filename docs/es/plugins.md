@@ -581,6 +581,9 @@ nombre del parámetro (`path`, `output`, `folder`, `target`, `base`, `template`,
 declare por tanto `"file": true` para un archivo con otro nombre y `"file": false` para
 un texto que solo se llama así. Un anfitrión anterior ignora `file`.
 
+Un número fuera del rango de un número de coma flotante de 32 bits (unos ±3.4e38) se rechaza, a cualquier
+profundidad de un parámetro: la mayoría de los campos de un proyecto no podrían contenerlo.
+
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
 representa, el `kind` de la función como en las piezas (`Coil`, `Signal`, `No`, …), el
 `drive` (`none`, `hand`, `sensor`, `overload`, `protection` o `coil`: sus cargas son la
@@ -1322,6 +1325,15 @@ que la macro tiene.
 Otro tipo de representación de una macro con parámetros toma sus valores en sus marcadores
 de posición y en las entradas de sus símbolos; sus enlaces solo llegan a sus propios
 dibujos.
+
+`set_macro_values` (`macro_box`: el identificador de `insert_macro` o `list_macro_boxes`,
+`values`: `{"outlets": 3, "usb": null}`) cambia en su sitio los valores de una macro colocada con
+parámetros, en un paso; null retira un valor, los no nombrados se conservan. Devuelve los
+identificadores `added` y `removed`, `removed_devices`, `overwritten` (valores puestos a mano que
+la macro sobrescribió, con `id` o `device`, `property` y el `value` anterior) y `left` (hilos y
+gráficos cambiados a mano que quedan como están; bornes, pines de conector y puntos de PLC que
+conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
+una macro.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
