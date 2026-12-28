@@ -213,6 +213,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// roadmap F06.12). A potential and a definition point also name the layer their connections are drawn as
 /// (roadmap F06.6), and the project one per type of potential (F06.12). A potential has a frequency and counter
 /// potentials.
+/// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
+/// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
 /// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
@@ -3605,6 +3607,9 @@ pub struct TextItem {
     /// [`report_blocks::PlacedReport::WIDTH`]) and `size` the text height of its rows.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub table: Option<Box<report_blocks::PlacedReport>>,
+    /// Which languages of the project the text shows.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub languages: PropLanguages,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3632,6 +3637,7 @@ impl Default for TextItem {
             link: String::new(),
             path_function: false,
             table: None,
+            languages: PropLanguages::Source,
             extra: Default::default(),
         }
     }

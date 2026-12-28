@@ -514,11 +514,16 @@ pub struct Exporter {
 pub const LANGUAGES: &str = "languages";
 
 impl Exporter {
+    /// Does a run with `args` read the project texts in their source language: the export always does, or it makes
+    /// the languages its arguments name?
+    pub fn reads_source_texts(&self, args: &serde_json::Map<String, serde_json::Value>) -> bool {
+        self.source_texts || (self.own_languages && args.get(LANGUAGES).and_then(|v| v.as_str()).is_some_and(|l| !l.trim().is_empty()))
+    }
+
     /// The language the host translates the project into for a run with `args`: `lang`, or that of the project
-    /// itself when the export reads its source texts or makes the languages its arguments name.
+    /// itself when the export reads its source texts.
     pub fn text_language<'a>(&self, prj: &'a Project, args: &serde_json::Map<String, serde_json::Value>, lang: &'a str) -> &'a str {
-        let named = args.get(LANGUAGES).and_then(|v| v.as_str()).is_some_and(|l| !l.trim().is_empty());
-        if self.source_texts || (self.own_languages && named) { &prj.languages.source } else { lang }
+        if self.reads_source_texts(args) { &prj.languages.source } else { lang }
     }
 }
 
