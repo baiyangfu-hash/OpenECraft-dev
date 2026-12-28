@@ -1093,7 +1093,7 @@ impl ProjectFolder {
         // Handed to the writer (none: written at once, with this result).
         let written = match (clock, encoded) {
             // Sections of the files as they stand, which need not be normalised: no index.
-            (Some((_, made)), Some(encoded)) if !loaded.conversion.converted() && loaded.conversion.steps.is_empty() => self.write_cache(ctx, encoded, Vec::new(), loaded.project.clone(), &seen, made),
+            (Some((_, made)), Some(encoded)) if !loaded.conversion.converted() && loaded.conversion.steps.is_empty() && loaded.conversion.notes.is_empty() => self.write_cache(ctx, encoded, Vec::new(), loaded.project.clone(), &seen, made),
             _ => {
                 unmake();
                 Some(Ok(false))
@@ -1154,7 +1154,7 @@ impl ProjectFolder {
         let changed = integrity::changed(recorded.as_ref(), &seen.folded());
         // The format of the files the cache was written from (`normalize` stamps it: 9 with standards).
         let from = project.format;
-        Ok(((Loaded { project, conversion: Conversion { from, steps: Vec::new() }, changed }, seen), Opened::Cache))
+        Ok(((Loaded { project, conversion: Conversion { from, ..Default::default() }, changed }, seen), Opened::Cache))
     }
 
     /// The project from the open cache `cached` with the files `changed` since it was written
@@ -1273,7 +1273,7 @@ impl ProjectFolder {
         }
         let changed = integrity::changed(recorded.as_ref(), &seen.folded());
         let from = project.format;
-        Ok((Loaded { project, conversion: Conversion { from, steps: Vec::new() }, changed }, seen))
+        Ok((Loaded { project, conversion: Conversion { from, ..Default::default() }, changed }, seen))
     }
 
     /// Hands the write `work` of the open cache to the writer (`cache::submit`); best effort:
@@ -1418,7 +1418,14 @@ impl ProjectFolder {
         if let Some(path) = named_by_drawings.iter().find(|path| !storage::has_embedded(fs, &dir.join(DOCUMENTS).join(&path[EMBEDDED.len()..]))) {
             return Err(name_damaged(storage::missing_file(path)));
         }
-        let (mut project, mut conversion) = storage::join(&files).map_err(name_damaged)?;
+        // A number the files lack is told with the file it is missing in, which can be put back alone.
+        let not_joined = |not: storage::NotJoined| {
+            let Some(place) = not.place else { return name_damaged(not.error) };
+            let file = json.iter().find(|rel| fs.read(&dir.join(rel)).is_ok_and(|content| place.is_in(&content)));
+            let error = file.map_or(not.error.clone(), |rel| tr_fmt!("{}. It is in the file {}: correct the number there or put back an older version of the file.", not.error, rel));
+            integrity::with_backup(fs, dir, error)
+        };
+        let (mut project, mut conversion) = storage::join_placed(&files).map_err(not_joined)?;
         // A project converted on reading takes its drawings in: the conversion may change them.
         if !drawn.is_empty() && (conversion.converted() || !conversion.steps.is_empty()) {
             for (id, content) in std::mem::take(&mut drawn) {

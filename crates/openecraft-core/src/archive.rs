@@ -95,6 +95,8 @@ pub struct Conversion {
     /// Format of the file.
     pub from: FileFormat,
     pub steps: Vec<String>,
+    /// Numbers the file holds that no project can, for the user ([`Project::read_json_told`]).
+    pub notes: Vec<String>,
 }
 
 impl Conversion {
@@ -104,11 +106,9 @@ impl Conversion {
 
     /// Note for the user, if there is something to say.
     pub fn message(&self) -> Option<String> {
-        if self.converted() {
-            Some(tr_fmt!("Converted from file format {} to {}: {}", self.from, FORMAT, self.steps.join("; ")))
-        } else {
-            None
-        }
+        let converted = self.converted().then(|| tr_fmt!("Converted from file format {} to {}: {}", self.from, FORMAT, self.steps.join("; ")));
+        let lines: Vec<String> = converted.into_iter().chain(self.notes.iter().cloned()).collect();
+        (!lines.is_empty()).then(|| lines.join("\n"))
     }
 }
 
@@ -260,7 +260,7 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
             steps.push(tr_fmt!("{} report references converted to report names", kinds));
         }
     }
-    let prj = Project::from_json(text)?;
+    let (prj, notes) = Project::from_json_told(text)?;
     if from < 3 {
         // Format 3 gives every device a hidden id; the other
         // objects of older files have ids already.
@@ -320,7 +320,7 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
             steps.push(tr_fmt!("{} device and cable references saved as ids", held));
         }
     }
-    Ok((prj, Conversion { from, steps }))
+    Ok((prj, Conversion { from, steps, notes }))
 }
 
 pub fn is_archive(bytes: &[u8]) -> bool {

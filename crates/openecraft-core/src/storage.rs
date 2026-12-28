@@ -45,10 +45,11 @@ pub use canonical::canonical;
 
 use crate::archive::{self, Conversion};
 use crate::document::{base64_encode, Document};
+use crate::finite::first_not_finite;
 use crate::fsys::{self, FileSystem};
 use crate::model::document::{with_reader, with_writer};
 use crate::model::structure_refs::{self, Rows};
-use crate::model::{FileFormat, Page, Project};
+use crate::model::{unreadable, FileFormat, Page, Project};
 use crate::objectid;
 use graphics::Graphics;
 use openecraft_i18n::{tr, tr_fmt};
@@ -856,7 +857,8 @@ pub(crate) fn layout_3_files(prj: &Project) -> Files {
 /// device rows `scope` names ([`split_scope`]); with `scope` and no `last` the index is left out.
 fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Option<&[&str]>, scope: Option<&Scope>) -> Result<(Files, Kept), String> {
     let completed = prj.complete();
-    let prj = &*completed;
+    let written = unreadable::written(&completed);
+    let prj = &*written;
     let device_rows = scope.and_then(|scope| scope.devices.as_ref());
     let fields = match only {
         Some(only) => RULES.iter().map(|(field, _)| *field).filter(|field| !only.contains(field) && !(device_rows.is_some() && *field == "devices")).collect(),
@@ -898,7 +900,9 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
     let mut project = structure_refs::store_form(&rows, || {
         with_writer(Box::new(move |doc| take_out(doc, &mut sink.borrow_mut())), || {
             if own_pages && (only.is_none() || scope.is_some()) {
-                for pg in &prj.pages {
+                for (at, pg) in prj.pages.iter().enumerate() {
+                    // No file is written with a number it cannot hold: the project could not be opened again.
+                    let sound = |odd: Option<String>| odd.map_or(Ok(()), |path| Err(unreadable::not_written(prj, &format!("{PAGES}[{at}].{path}"))));
                     let (name, drawn) = (format!("{PAGES}/{}.json", pg.id), graphics::path(pg.id));
                     let was = before.get(&pg.id);
                     // A page the operations did not touch is as the store has it.
@@ -909,6 +913,7 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
                         if was.is_some_and(|was| graphics::engineering_eq(pg, was) && !moved.on(pg) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg))) {
                             kept.pages.insert(name);
                         } else {
+                            sound(crate::model::graphics_apart(|| first_not_finite(pg)))?;
                             files.insert(name, structure_refs::pages_scope(|| graphics::engineering_file(pg))?);
                         }
                         // Graphics on disk stay as their file is, as do unchanged ones; a drawing on
@@ -916,6 +921,7 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
                         if pg.graphics_stay() || was.is_some_and(|was| graphics::same_drawing(pg, was).unwrap_or(false)) {
                             kept.pages.insert(drawn);
                         } else if pg.has_graphics() || was.is_some() {
+                            sound(graphics::not_finite(pg)?)?;
                             // A page that had drawn content keeps its file ([`graphics::stay`]).
                             if let Some(gfx) = graphics::file_of(pg)? {
                                 files.insert(drawn, gfx);
@@ -931,7 +937,12 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
                 device_table = Some(raw(&ids.iter().filter_map(row).collect::<BTreeMap<_, _>>()));
             }
             let skip = |field: &str| ((own_pages || only.is_some()) && field == PAGES) || kept.fields.contains(&field) || (device_rows.is_some() && field == "devices") || (!with_index && !RULES.iter().any(|(rule, _)| *rule == field));
-            prj.serialize(Capture { skip: &skip }).map_err(unwritable)
+            let odd = RefCell::new(None);
+            let fields = prj.serialize(Capture { skip: &skip, odd: &odd }).map_err(unwritable);
+            match odd.take() {
+                Some(path) => Err(unreadable::not_written(prj, &path)),
+                None => fields,
+            }
         })
     })?;
     project.insert("format".into(), raw(&prj.file_format()));
@@ -1006,13 +1017,25 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
 /// those to skip (pages and data that did not change).
 struct Capture<'a> {
     skip: &'a dyn Fn(&str) -> bool,
+    /// The first number no file can hold, by its path in the project.
+    odd: &'a RefCell<Option<String>>,
 }
 
 struct Captured<'a> {
     skip: &'a dyn Fn(&str) -> bool,
+    odd: &'a RefCell<Option<String>>,
     fields: Fields,
     /// Key of the entry whose value is next (a map).
     key: String,
+}
+
+impl Captured<'_> {
+    fn look<T: ?Sized + Serialize>(&self, key: &str, value: &T) {
+        if self.odd.borrow().is_none() {
+            let join = |path: String| if path.starts_with('[') || path.is_empty() { format!("{key}{path}") } else { format!("{key}.{path}") };
+            *self.odd.borrow_mut() = first_not_finite(value).map(join);
+        }
+    }
 }
 
 impl SerializeStruct for Captured<'_> {
@@ -1021,6 +1044,7 @@ impl SerializeStruct for Captured<'_> {
 
     fn serialize_field<T: ?Sized + Serialize>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error> {
         if !(self.skip)(key) {
+            self.look(key, value);
             self.fields.insert(key.into(), serde_json::value::to_raw_value(value)?);
         }
         Ok(())
@@ -1052,6 +1076,7 @@ impl SerializeMap for Captured<'_> {
 
     fn serialize_value<T: ?Sized + Serialize>(&mut self, value: &T) -> Result<(), Self::Error> {
         if !(self.skip)(&self.key) {
+            self.look(&self.key, value);
             self.fields.insert(std::mem::take(&mut self.key), serde_json::value::to_raw_value(value)?);
         }
         Ok(())
@@ -1145,7 +1170,7 @@ impl<'a> Serializer for Capture<'a> {
     type SerializeStructVariant = Impossible<Fields, Self::Error>;
 
     fn serialize_struct(self, _: &'static str, _: usize) -> Result<Captured<'a>, Self::Error> {
-        Ok(Captured { skip: self.skip, fields: Fields::new(), key: String::new() })
+        Ok(Captured { skip: self.skip, odd: self.odd, fields: Fields::new(), key: String::new() })
     }
 
     no_value! {
@@ -1177,15 +1202,32 @@ impl<'a> Serializer for Capture<'a> {
         not_a_project()
     }
     fn serialize_map(self, _: Option<usize>) -> Result<Self::SerializeMap, Self::Error> {
-        Ok(Captured { skip: self.skip, fields: Fields::new(), key: String::new() })
+        Ok(Captured { skip: self.skip, odd: self.odd, fields: Fields::new(), key: String::new() })
     }
     fn serialize_struct_variant(self, _: &'static str, _: u32, _: &'static str, _: usize) -> Result<Self::SerializeStructVariant, Self::Error> {
         not_a_project()
     }
 }
 
+/// Why the files of a project are not read, and the place of the number they lack, if that is why.
+pub(crate) struct NotJoined {
+    pub error: String,
+    pub place: Option<unreadable::Place>,
+}
+
+impl From<String> for NotJoined {
+    fn from(error: String) -> NotJoined {
+        NotJoined { error, place: None }
+    }
+}
+
 /// The project of the files written by [`split`].
 pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
+    join_placed(files).map_err(|not| not.error)
+}
+
+/// [`join`] with the place in the project it could not read.
+pub(crate) fn join_placed(files: &Files) -> Result<(Project, Conversion), NotJoined> {
     let (text, embedded) = crate::phases::time("join", || join_text(files))?;
     let missing = Rc::new(RefCell::new(None::<String>));
     let (content, noted) = (embedded.clone(), missing.clone());
@@ -1197,10 +1239,10 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
         }
         data
     };
-    let (prj, conv) = crate::phases::time("convert", || with_reader(Box::new(reader), || archive::convert(&text)))?;
+    let (prj, conv) = crate::phases::time("convert", || with_reader(Box::new(reader), || archive::convert(&text))).map_err(|error| NotJoined { place: unreadable::Place::not_read(&text), error })?;
     let missing = missing.borrow_mut().take();
     match missing {
-        Some(path) => Err(missing_file(&path)),
+        Some(path) => Err(missing_file(&path).into()),
         None => Ok((prj, conv)),
     }
 }
