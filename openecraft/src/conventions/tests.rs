@@ -670,7 +670,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("review", &["geom", "model", "render", "structure", "symbols", "text"]),
     ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "props", "storage", "structure"]),
     ("compare", &["block_format", "format_lang", "line", "model", "objectid", "options", "panel", "placements", "properties", "revision", "settings", "structure"]),
-    ("config", &["macros", "model"]),
+    ("config", &["macro_boxes", "macro_class", "macros", "model", "ops", "sections"]),
     ("macro_class", &["geom", "macros", "model", "ops", "placements", "properties", "schema", "symbol_inputs", "symlib"]),
     ("part_macros", &["macros", "model", "ops", "panel", "parts"]),
     // macros: the baseline of a text of an EPLAN symbol that becomes a text of the page (2.49)
@@ -732,7 +732,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "cross_select", "freecad", "interchange", "issue", "kicad", "model", "netlist", "objectid", "panel", "parts", "structure", "wiring"]),
     // 8 project files, sharing, verification
     // the terminal strips, plugs, PLC cards, connections and macro boxes a working section keeps (roadmap 2.39 PR 8)
-    ("collab", &["checks", "engine", "error_kind", "inspection", "macro_boxes", "macros", "model", "netlist", "ops", "options", "panel", "placements", "plc", "properties", "report_blocks", "review", "routing3d", "sort_key", "strips", "structure", "symlib", "tables", "wirenum", "working_sections"]),
+    ("collab", &["checks", "engine", "error_kind", "inspection", "macro_boxes", "macro_class", "macros", "model", "netlist", "ops", "options", "panel", "placements", "plc", "properties", "report_blocks", "review", "routing3d", "sort_key", "strips", "structure", "symlib", "tables", "wirenum", "working_sections"]),
     ("archive", &["analysis", "document", "error_kind", "ext", "fsys", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "error_kind", "format_lang", "fsys", "model", "objectid", "options", "parallel", "phases", "properties", "schema"]),
     ("store", &["archive", "changes", "engine", "error_kind", "fsys", "model", "parallel", "phases", "storage", "uuid", "working_copy", "zip"]),
@@ -745,7 +745,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
     ("design_spec", &["geom", "model", "ops", "parts", "potentials", "project_templates", "sample", "structure", "symbols", "transfer", "xlsx"]),
     ("project_templates", &["archive", "config", "formula", "geom", "model", "panel", "parts", "potentials", "sample", "simulation", "structure", "uuid"]),
-    ("verify", &["analysis", "issue", "model", "objectid", "options", "placements", "properties", "structure", "symbols"]),
+    ("verify", &["analysis", "issue", "macro_class", "model", "objectid", "options", "placements", "properties", "structure", "symbols"]),
     ("working_copy", &["fsys", "issue", "model", "objectid"]),
     ("sample", &["checks", "electrofluid", "geom", "harness", "installation", "issue", "lighting", "line", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "ref_drawing", "review", "revision", "sections", "simulation", "sizing", "structure", "symbols", "wirenum"]),
 ];
@@ -2094,7 +2094,9 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/identity.rs", "ids in use"),
         ("crates/openecraft-model/src/maintenance.rs", "what only switched-off content uses is in use"),
         ("crates/openecraft-model/src/model.rs", "the field of a page"),
+        ("crates/openecraft-model/src/model/config.rs", "the key of a rule is not given again while a switched-off page has it"),
         ("crates/openecraft-model/src/model/jumper_links.rs", "the upgrade of older files"),
+        ("crates/openecraft-model/src/model/macro_box.rs", "the box of a generated page is switched off with its items"),
         ("crates/openecraft-model/src/model/options.rs", "the lists themselves"),
         ("crates/openecraft-model/src/model/page_graphics.rs", "the drawings of all pages"),
         ("crates/openecraft-model/src/model/potentials.rs", "connection classes follow a rename"),

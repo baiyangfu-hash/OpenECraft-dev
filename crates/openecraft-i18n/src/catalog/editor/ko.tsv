@@ -13,7 +13,6 @@
 (project default)	(프로젝트 기본값)
 (repairable)	(복구 가능)
 (set, type to replace)	(설정됨, 입력하여 바꾸기)
-(several)	(여러 개)
 (standard columns)	(표준 열)
 (top level)	(최상위)
 (whole project)	(전체 프로젝트)
@@ -117,7 +116,7 @@ A row for	다음을 위한 행
 A row per element of	다음의 요소마다 한 행
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	시나리오는 장치를 조작하고, 시간을 경과시키며, 예상 결과를 지정합니다. 프로젝트 검사는 모든 시나리오를 실행합니다.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	현재 페이지 다음의 회로도 페이지 3.1, 3.2, …(번호를 다시 매길 때 하위 페이지로 유지됨)
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	페이지 매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지 한 개(선택한 세그먼트, 없으면 모두)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지 한 개(선택한 세그먼트, 없으면 모두)
 A set of each object, such as connection_points or device_parts; empty: a row per object	각 객체의 집합(예: connection_points 또는 device_parts). 비어 있음: 객체마다 한 행
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	캐비닛을 나누는 판: 3D 보기에서 벽, 지붕 또는 바닥(또는 표시된 면)을 클릭하여 평행하게 배치한 다음 그립을 끌어 이동하십시오
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	분할 프로젝트(.oecp)는 페이지, 장치, 부품 및 포함된 파일마다 작은 파일이 하나 있는 폴더로, git과 같은 버전 관리용입니다: 파일 › 분할 프로젝트로 저장.
@@ -268,7 +267,6 @@ Approving needs an approver; you are \"{}\".	승인자만 승인할 수 있습�
 Arc	호
 Archive and version	아카이브 및 버전
 Archive project…	프로젝트 아카이브…
-Arms	가지
 Arrange	배치
 Array	어레이
 Arrow at the end	끝 화살표
@@ -1188,7 +1186,7 @@ Gap between devices	장치 간 간격
 Gather windows	창 모으기
 Generate all	모두 생성
 Generate pages	페이지 생성
-Generate pages from page macros by options and rules	옵션과 규칙에 따라 페이지 매크로에서 페이지 생성
+Generate pages from macros by options and rules	옵션과 규칙에 따라 매크로에서 페이지 생성
 Generate report pages per strip, plug, cable or device	단자대, 플러그, 케이블 또는 장치별로 보고서 페이지 생성
 Generate schematic from this page	이 페이지에서 회로도 생성
 Generate single-line diagram	단선도 생성
@@ -1248,7 +1246,6 @@ Header row	머리글 행
 Heat map	열 지도
 Heated to {} % of what trips it	트립 수준의 {} %까지 가열됨
 Heating elements, heating circuit manifolds and control boxes	발열체, 난방 분배기 및 제어 박스
-Height (mm)	높이(mm)
 Height above sea level	해발 고도
 Height above the floor	바닥으로부터의 높이
 Height above the plate	플레이트 위 높이
@@ -1576,8 +1573,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	매크로 박스
 Macro boxes ({})	매크로 박스({})
 Macro saved to the library	매크로를 라이브러리에 저장했습니다
+Macro {} inserted as page {}	매크로 {0}이(가) 페이지 {1}(으)로 삽입됨
 Macro {} saved	매크로 {} 저장됨
 Macros ({})	매크로 ({})
+Macros inserted from now on are recorded as macro boxes.	지금부터 삽입되는 매크로는 매크로 박스로 기록됩니다.
+Macros placed on the pages (not printed)	페이지에 배치된 매크로(인쇄되지 않음)
 Macro…	매크로…
 Main earthing busbar	주 접지 부스바
 Main part of the device	장치의 주 부품
@@ -2064,9 +2064,6 @@ Page graphics	페이지 그래픽
 Page heading	페이지 제목
 Page in new window	새 창에서 페이지
 Page list, devices, parts, panel layout and settings	페이지 목록, 장치, 부품, 패널 레이아웃 및 설정
-Page macro	페이지 매크로
-Page macro {} inserted as page {}	페이지 매크로 {0}이(가) 페이지 {1}(으)로 삽입됨
-Page macro: {}	페이지 매크로: {}
 Page name / number	페이지 이름 / 번호
 Page numbers count	페이지 번호 매기기
 Page properties…	페이지 속성…
@@ -2412,7 +2409,7 @@ Replace text	텍스트 바꾸기
 Replace with	바꿀 텍스트
 Replace {}	{} 바꾸기
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	프로젝트 서버의 버전으로 교체됨: {}. 내 버전은 프로젝트 서버 창에 보관됩니다.
-Replaced when the configurator generates again; switch off to keep the page	컨피규레이터가 다시 생성하면 교체됩니다. 페이지를 유지하려면 끄세요
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	컨피규레이터가 다시 생성할 때 규칙의 결과가 달라지면 교체됩니다. 페이지를 유지하려면 끄세요
 Replaced while you held no lock	잠금이 없는 동안 교체됨
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	자유 텍스트, 기능 텍스트, 페이지, 장치 및 케이블 설명에서 바꿉니다. 릴리스된 페이지는 그대로 유지됩니다
 Replaces the GEN.* parts in the database with the current example catalog (including models)	데이터베이스의 GEN.* 부품을 현재 예제 카탈로그로 교체합니다(모델 포함)
@@ -2530,7 +2527,7 @@ Rule libraries	규칙 라이브러리
 Rule set {}	규칙 세트 {}
 Rule sets and verification	규칙 세트 및 검증
 Rules	규칙
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	규칙은 조건이 충족되면 페이지 매크로를 삽입합니다. 생성하면 이전에 생성된 페이지가 교체되며, 옵션 값이 {OPTION} 자리 표시자를 채웁니다.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	규칙은 조건이 충족되면 매크로를 삽입합니다. 생성하면 규칙의 결과가 달라진 생성 페이지가 교체되며, 옵션 값이 {OPTION} 자리 표시자를 채웁니다.
 Run	실행
 Run every change of the assistant without asking	어시스턴트의 모든 변경을 묻지 않고 실행
 Run the simulation first	먼저 시뮬레이션을 시작하세요
@@ -2659,6 +2656,7 @@ Select on this page	이 페이지에서 선택
 Select wire	전선 선택
 Select wires on this page	이 페이지에서 전선 선택
 Selection ({})	선택({})
+Selection: {}	선택: {}
 Selective up to (kA)	선택 차단 한계(kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	제조업체가 시험한 장치 쌍의 선택 차단 및 백업 보호(부품 번호별). 시간-전류 곡선에 따른 추정을 대체합니다.
 Semicircle	반원
@@ -3078,8 +3076,9 @@ The lock was refused	잠금이 거부됨
 The logo is fitted into this area keeping its aspect ratio	로고는 가로세로 비율을 유지하며 이 영역에 맞춰집니다
 The logo of the project properties, e.g. the customer's	프로젝트 속성의 로고(예: 고객의 로고)
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	부품 서버에 있는 제조업체 카탈로그의 로고를 부품 세부 정보 옆에 표시
-The macro library has no page macros (Macros › Save page as macro…).	매크로 라이브러리에 페이지 매크로가 없습니다(매크로 › 페이지를 매크로로 저장…).
-The macro {} is not a page macro	매크로 {}은(는) 페이지 매크로가 아닙니다
+The macro library has no macro of a whole page (Macros › Save page as macro…).	매크로 라이브러리에 페이지 전체의 매크로가 없습니다(매크로 › 페이지를 매크로로 저장…).
+The macro wrote over values changed by hand: {}	매크로가 직접 변경한 값을 덮어씁니다: {}
+The macro {} does not hold a whole page	매크로 {}에는 페이지 전체가 없습니다
 The main project is closed: nothing can be copied into it.	기본 프로젝트가 닫힘 상태입니다. 아무것도 복사할 수 없습니다.
 The messages are those of an earlier state: check the project again before exporting them	메시지는 이전 상태의 것입니다. 내보내기 전에 프로젝트를 다시 검사하십시오
 The messages of the project check go along with the request	프로젝트 검사 메시지를 요청과 함께 보냅니다
@@ -3448,6 +3447,8 @@ Who created the project on the project server and when; not the drawing author b
 Who deleted an object is shown once the changes are saved	변경 사항을 저장하면 개체를 삭제한 사람이 표시됩니다
 Whole building	건물 전체
 Whole line-up	전체 열
+Whole page	페이지 전체
+Whole page: {}	페이지 전체: {}
 Whole words	단어 단위로
 Width / going	폭 / 발판
 Width / height (mm)	너비 / 높이(mm)
@@ -3458,9 +3459,6 @@ Width × depth	너비 × 깊이
 Width × height	너비 × 높이
 Width × height (mm)	폭 × 높이(mm)
 Width × height × depth	너비 × 높이 × 깊이
-Window macro: {}	창 매크로: {}
-Window macros inserted from now on are recorded as macro boxes.	지금부터 삽입되는 창 매크로는 매크로 박스로 기록됩니다.
-Window macros placed on the pages (not printed)	페이지에 배치된 창 매크로(인쇄되지 않음)
 Window {}	창 {}
 Windows	창
 Windows of the room	방의 창문
@@ -3751,7 +3749,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{}개 찾음
 {} from {} to {} o'clock: {} lx	{} {}시부터 {}시까지: {} lx
 {} function texts copied	기능 텍스트 {}개를 복사했습니다
-{} generated pages in the project (changes on them are replaced)	프로젝트에 생성된 페이지 {}개(해당 페이지의 변경 내용은 교체됨)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	프로젝트에 생성된 페이지 {}개(규칙의 결과가 달라진 페이지는 변경 내용과 함께 교체됨)
 {} grants on the project	프로젝트에 대한 권한 부여 {}개
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	일조 {} h, 지상 {} kWh/m² 연간
@@ -3830,7 +3828,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	페이지 {}개를 {}에 복사하고 누락된 정의 1개를 추가했습니다
 {} pages copied to {}, with {} definitions it lacked	페이지 {}개를 {}에 복사하고 누락된 정의 {}개를 추가했습니다
 {} pages generated	페이지 {}개를 생성했습니다
-{} pages generated; page macros not found: {}	페이지 {}개를 생성했습니다. 찾을 수 없는 페이지 매크로: {}
+{} pages generated; macros not found: {}	페이지 {}개를 생성했습니다. 찾을 수 없는 매크로: {}
 {} pages get a new name	페이지 {}개에 새 이름이 지정됩니다
 {} pages removed, {} pages generated	페이지 {}개 제거됨, 페이지 {}개 생성됨
 {} pages renamed	페이지 {}개의 이름을 바꿨습니다
