@@ -746,9 +746,7 @@ fn a_terminal_says_its_type() {
     assert_eq!(types(&mut s), ["Feed-through", "PE", "Fuse", "Disconnect"]);
     // The part of the strip counts where the symbol says nothing.
     let mut prj = s.project().unwrap().clone();
-    let part = openecraft_core::parts::Part { number: "T.N".into(), tech_data: "Terminal type: n".into(), group: "Terminals".into(), ..Default::default() };
-    prj.parts.push(part);
-    prj.devices.entry("-X5".into()).or_default().parts.push(openecraft_core::parts::PartRef { number: "T.N".into(), ..Default::default() });
+    prj.devices.entry("-X5".into()).or_default().parts.push(openecraft_core::parts::PartRef { number: "GEN.TB-N-2.5".into(), ..Default::default() });
     let of = |prj: &Project, id: u64| strips::terminal_type(prj, prj.pages[0].symbols.iter().find(|x| x.id == id).unwrap());
     assert_eq!([of(&prj, ids[0]), of(&prj, ids[1])], ["N", "PE"]);
     run(&mut s, "set_properties", json!({ "object": format!("function:{}", ids[0]), "values": { "terminal.type": "Diode" } })).unwrap();
