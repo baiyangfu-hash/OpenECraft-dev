@@ -622,6 +622,20 @@ Symbole und andere Leitungen herum verlegen
 (A); Leitungsstücke in einer Linie lassen sich zusammenfassen. Auch als Befehle `route` /
 `autoconnect`.
 
+Ziehen mit einem Symbol am Cursor platziert eine Reihe: Kopien folgen dem Zeiger quer oder
+längs über die Seite, im Abstand der Breite des Symbols in Schritten von 8 mm (Klemmen 8 mm
+auseinander wie die Pole eines Betriebsmittels), und beim Loslassen werden alle in einem
+Rückgängig-Schritt platziert und verbunden. Klemmen zählen in ihrer Leiste weiter, Kontakte
+in ihrem Betriebsmittel, Betriebsmittel erhalten das nächste Kennzeichen. Die Reihe endet am
+Rand der Seite; Esc bricht sie ab und behält das Werkzeug. Ein Symbol wird nicht auf dem
+Einfügepunkt eines anderen Symbols platziert, auch nicht, wo ein Anschlusspunkt auf einem
+in dieselbe Richtung läge: Eine Meldung nennt das Symbol dort, und von einer Reihe wird
+nichts platziert. Einander zugewandte Anschlusspunkte dürfen sich berühren und verbinden
+ihre Symbole. Eine Pumpe, ein Ventil oder ein anderes Symbol mit zwei Anschlüssen dreht sich
+auf einem Rohr in dessen Flussrichtung, von einer Pumpe oder Versorgung zu einem
+Sauganschluss hin; sagt die Seite nichts über den Fluss, dreht es sich nur in die Linie.
+Befehl: `place_symbol` (`count`, `pitch`, `down`).
+
 ## Eigenschaftsplatzierung
 
 Den Kennzeichenblock eines ausgewählten Symbols ziehen; weitere
@@ -830,6 +844,15 @@ die nicht übersetzt werden* desselben Fensters (oder Rechtsklick auf eine Zeile
 Wörterbuchs und *Nicht übersetzen*); `OEC-%0` steht für jede Nummer einer Reihe. Ein Text der
 Liste bleibt in jeder Sprache unverändert, auch wenn das Wörterbuch eine Übersetzung hat,
 wird nicht als fehlend gemeldet und geht an keine maschinelle Übersetzung.
+
+Ein Teil des Projekts wird über seine Seiten (oder einen Arbeitsabschnitt) im selben Fenster
+übersetzt: *Übersetzung ansehen* schlägt die offenen Texte im Systemwörterbuch nach, fragt den
+Übersetzer eines Plugins nach dem Rest und zeigt das Ergebnis; *Übernehmen* übernimmt es als
+einen Rückgängig-Schritt. Ein Text, der auch auf anderen Seiten steht, wird dort ebenfalls
+übersetzt, und die Vorschau sagt es. Für einen Übersetzer außer Haus gehen die fehlenden Wörter
+dieser Seiten als CSV oder Excel mit einer Spalte je Sprache hinaus, und *Liste importieren…*
+zeigt, was die ausgefüllte Liste ändern würde. Der Papierkorb neben einer Zielsprache entfernt
+sie mit allen ihren Übersetzungen.
 
 ## Projektvorlagen
 

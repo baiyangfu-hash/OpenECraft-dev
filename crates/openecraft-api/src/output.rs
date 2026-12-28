@@ -1014,6 +1014,8 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
     if let Some(c) = charset.filter(|_| e.accepts.is_some()) {
         args.insert(interchange::CHARSET.into(), c);
     }
+    // Such an exporter reads the source texts, not those of the display languages.
+    let lang = if e.source_texts { Some(prj.languages.source.clone()) } else { lang };
     let run = |prj: &Project| {
         let mut an = Analysis::build(prj);
         an.set_reports(plugins.reports_of(prj));

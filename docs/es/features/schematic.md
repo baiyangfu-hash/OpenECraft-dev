@@ -610,6 +610,20 @@ puede trazar rodeando símbolos y otros hilos
 (A); los tramos de hilo colineales se pueden unir. También como comandos `route` /
 `autoconnect`.
 
+Arrastrar con un símbolo en el cursor coloca una fila: las copias siguen al puntero a lo
+ancho o a lo largo de la página, separadas por el ancho del símbolo en pasos de 8 mm (los
+bornes a 8 mm, como los polos de un equipo), y al soltar se colocan y se unen todas en un
+solo paso de deshacer. Los bornes siguen la numeración de su regletero, los contactos la de
+su equipo, y los equipos toman el siguiente identificador. La fila termina en el borde de la
+página; Esc la abandona y conserva la herramienta. Un símbolo no se coloca sobre el punto de
+inserción de otro símbolo ni donde un punto de conexión quedaría sobre otro de la misma
+dirección: un mensaje nombra el símbolo que hay allí, y de una fila no se coloca nada. Los
+puntos de conexión enfrentados pueden tocarse y conectan sus símbolos. Una bomba, una válvula
+u otro símbolo con dos conexiones puesto sobre una tubería se gira según el sentido del
+flujo, de una bomba o una alimentación hacia una conexión de aspiración; si la página no
+indica el flujo, solo se gira para quedar en la línea. Comando: `place_symbol` (`count`,
+`pitch`, `down`).
+
 ## Colocación de propiedades
 
 Arrastre el bloque de identificador de un símbolo seleccionado; coloque junto a él otras
@@ -817,6 +831,14 @@ Los nombres de productos, las referencias y similares que quedan tal cual van a 
 y *No traducir*); `OEC-%0` representa cada número de una serie. Un texto de la lista queda sin
 cambios en todos los idiomas, aunque el diccionario tenga una traducción, no se señala como
 pendiente y no se envía a una traducción automática.
+
+Una parte del proyecto se traduce por sus páginas (o una sección de trabajo) en la misma ventana:
+*Vista previa de la traducción* busca los textos pendientes en el diccionario del sistema, pide el
+resto al traductor de un plugin y muestra el resultado; *Aplicar* lo toma como un paso de
+deshacer. Un texto usado también en otras páginas se traduce allí también, y la vista previa lo
+dice. Para un traductor externo, las palabras que faltan en estas páginas salen como CSV o Excel
+con una columna por idioma, e *Importar lista…* muestra lo que cambiaría la lista rellenada. La
+papelera junto a un idioma de destino lo quita con todas sus traducciones.
 
 ## Plantillas de proyecto
 
