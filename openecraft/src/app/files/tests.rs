@@ -1787,14 +1787,22 @@ fn storing_the_state_of_the_app_waits_for_no_fold() {
         fn flush(&mut self) {}
     }
     let (mut app, _ctx, dir, file) = app_with_folder("store-beside-fold");
+    let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
     rename_page(&mut app, "Beside");
     app.session.suspend();
     assert!(app.session.is_folding());
+    app.session.keep_committed();
+    let start = std::time::Instant::now();
+    while app.session.journal_status().is_none_or(|status| status.unwritten > 0 || status.synced < status.written) {
+        assert!(start.elapsed() < std::time::Duration::from_secs(5), "the lines are not flushed");
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
     let mut kept = Kept(Default::default());
     eframe::App::save(&mut app, &mut kept);
     assert!(app.session.is_folding() && app.session.dirty(), "the fold goes on");
     let shell: ShellState = stored::get(&kept, UI_KEY).unwrap();
     assert!(!shell.dirty, "the journal has the edit");
+    drop(held);
     app.session.finish_fold();
     assert_eq!(page_on_disk(&file), "Beside");
     drop(app);
