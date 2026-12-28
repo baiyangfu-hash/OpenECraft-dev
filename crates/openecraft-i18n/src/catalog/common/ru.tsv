@@ -146,7 +146,6 @@ Connector	Разъём
 Contact image	Зеркало контактов
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
 Contactor	Контактор
-Contacts	Контакты
 Contacts bounce when they close	Контакты дребезжат при замыкании
 Content	Содержимое
 Control	Управление
@@ -158,6 +157,7 @@ Copper bars	Медные шины
 Core	Жила
 Cores	Жилы
 Corner	Угол
+Corner radius	Радиус угла
 Cost of running closer than the segregation distance	Штраф за прохождение ближе расстояния разделения
 Count	Количество
 Counterpart	Ответная часть
@@ -669,8 +669,8 @@ Picture	Изображение
 Pieces	Штук
 Pin	Контакт разъёма
 Pin layout: {}	Расположение контактов: {}
-Pin side	Сторона штырей
 Place	Место
+Placed	Размещено
 Placement	Размещение
 Placement scheme	Схема размещения
 Plate on stand-offs	Панель на стойках
@@ -840,13 +840,13 @@ Segment {} already exists	Сегмент {} уже существует
 Select	Выбрать
 Select a part in the tree or create a new one.	Выберите изделие в дереве или создайте новое.
 Selection list	Список выбора
-Sensor	Датчик
 Sensors, switches, pushbuttons	Датчики, выключатели, кнопки
 Server	Сервер
 Service space	Зона обслуживания
 Settings	Настройки
 Shape	Форма
 Sheets	Оформление листов
+Shield	Экран
 Short-circuit current	Ток короткого замыкания
 Short-circuit voltage	Напряжение короткого замыкания
 Shortest path between the hits of a tool	Кратчайший путь между ударами инструмента
@@ -879,7 +879,6 @@ Site plan	Генплан
 Size	Размер
 Slot	Паз
 Smallest illuminance	Наименьшая освещённость
-Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
 Sort by	Сортировать по
 Source	Источник
@@ -939,6 +938,8 @@ Text height in mm	Высота текста в мм
 Text to find	Искомый текст
 Texts	Тексты
 The PLC plugin is switched off	Плагин ПЛК отключён
+The cable definition line crosses no wire	Линия определения кабеля не пересекает ни одного провода
+The cable definition line has no length	Линия определения кабеля не имеет длины
 The change could not be made an undo step and was not made	Изменение не удалось сделать шагом отмены, и оно не выполнено
 The changes are listed as files only: {}	Изменения показаны только как файлы: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Команды по порядку: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
@@ -1083,10 +1084,12 @@ Zs max (Ω)	Zs макс. (Ом)
 access denied	доступ запрещён
 approved	утверждено
 bonded	подключён
+female	гнездо
 file or folder not found	файл или папка не найдены
 git {} failed: {}	git {} завершился с ошибкой: {}
 landscape	альбомная
 left	влево
+male	штырь
 missing	отсутствует
 mm	мм
 none	нет
