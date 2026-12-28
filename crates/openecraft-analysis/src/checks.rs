@@ -20,6 +20,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 mod classes;
 mod form_contents;
+mod parts;
 
 /// A check that reads the `areas` of its reader and nothing else: `run` gets the project with only the project
 /// areas among them ([`Reader::view`]) and the reader for the rest.
@@ -31,7 +32,7 @@ fn reading(name: &'static str, title: &'static str, areas: &'static [Area], run:
 /// languages, settings), else the trade of what it checks.
 pub fn trade_of(check: &str) -> &'static str {
     match check {
-        "assembly_cycle" | "variant_cycle" | "part_number_case" | "accessories" | "required_accessories" | "main_functions" | "integration" | "foreign_keys" | "record_references" | "structure" | "irregular_tags" | "tag_adoption" | "tag_syntax"
+        "assembly_cycle" | "variant_cycle" | "part_number_case" | "part_number_twice" | "part_properties" | "part_system_numbers" | "accessories" | "required_accessories" | "main_functions" | "integration" | "foreign_keys" | "record_references" | "structure" | "irregular_tags" | "tag_adoption" | "tag_syntax"
         | "representation_types" | "page_numbers" | "letter_codes" | "translations" | "readability" | "moved_lines" | "expensive_formats" | "standards"
         | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "open_tags" | "bill_numbers" | "symbol_inputs" | "macro_values" | "stacked_symbols" | "beside_the_frame" | "missing_forms" | "form_contents" => "",
         "mounting_pages" | "duct_fill" | "climate" | "temperature_rise" | "enclosure_models" | "separation" | "mounting_marks" | "routing_3d" | "route_rules" | "door_crossings" | "drilling_patterns" | "drilling_data" => "mechanical",
@@ -52,6 +53,9 @@ pub fn builtin() -> Vec<Check> {
         Check::declared("assembly_cycle", tr_const!("Assemblies that contain themselves"), |prj| prj.parts.iter().map(|p| (p.number.clone(), assembly_components(prj, p))).collect::<Vec<_>>(), |parts| check_assembly_cycles(parts)).explained(tr_const!("A part is an assembly that contains itself, directly or through one of its components, so its components cannot be counted. Fix: remove the part from the components that lead back to it.")),
         Check::declared("variant_cycle", tr_const!("Part variants that are their own base"), |prj| prj.parts.iter().map(|p| (p.number.clone(), if p.inherits() { p.variant_of.clone() } else { String::new() })).collect::<Vec<_>>(), |parts| check_variant_cycles(parts)).explained(tr_const!("A part is a variant of a part that is, in the end, a variant of it, so there is no base whose data the variants take. Fix: clear the base of one of the parts named.")),
         Check::declared("part_number_case", tr_const!("Part numbers that differ only in case"), |prj| prj.parts.iter().map(|p| p.number.clone()).collect::<Vec<_>>(), |numbers| check_part_number_case(numbers)).explained(tr_const!("Two part numbers differ only in upper and lower case. Most parts databases and ERP systems take them for one part, the project for two. Fix: write the part number the same way everywhere.")),
+        Check::declared("part_number_twice", tr_const!("Part numbers given twice"), parts::given_twice, |found| parts::check_twice(found)).explained(tr_const!("Two parts of the project have the same part number, so a device that names it finds only the first. Fix: delete one of the parts or give it a number of its own.")),
+        reading("part_properties", tr_const!("Faulty part properties"), &[Area::Rest], |prj, _| parts::check_properties(prj)).explained(tr_const!("A property of the part is missing or cannot be right, such as a negative size, a voltage without its unit or a datasheet that is no address. Reports and calculations take it as it is. Fix: correct the property in the parts management.")),
+        Check::declared("part_system_numbers", tr_const!("ERP and PDM numbers of several parts"), parts::system_numbers, |found| parts::check_system_numbers(found)).explained(tr_const!("Several parts have the same number in the ERP or the PDM system, so an exchange with that system takes them for one part. Fix: correct the number of the part that does not belong to it.")),
         reading("mounting_pages", tr_const!("Mounting layout pages"), &[Area::Pages, Area::Rest], |prj, _| check_layout(prj)).explained(tr_const!("A mounting layout page shows an enclosure that was deleted or renamed, a frozen model view shows an older state of the layout, or a device of the schematic is not placed in the panel layout yet. Fix: give the page an existing enclosure or delete it; refresh or release the view if it is to show the present layout; place the device in the panel layout if it belongs there.")),
         reading("busbars", tr_const!("Busbar systems"), &[Area::Pages, Area::Rest, Area::Netlist], |prj, rd| openecraft_core::panel::busbars::problems(prj, rd.netlist())).explained(tr_const!("A device sits on a busbar system it is not made for (another centre distance of the bars, or it does not reach all bars), or the bars join more conductors than they are and make a short circuit. Fix: choose a part or an adapter for the system, move the device, or correct the connections to the bars.")),
         reading("wires", tr_const!("Cables and wire numbers"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Open, Area::Connections], |prj, rd| check_wires(prj, rd.netlist(), rd.open(), rd.connections())).explained(tr_const!("The data of cables and wires contradicts itself: a cable without a tag or length, defined twice or unknown, a core that the cable does not have or that several connections use, or wire numbers that differ within a connection or repeat over several potentials. Fix: correct the cable or core at the wire named, enter the length of the cable, or number the connections again.")),
@@ -67,8 +71,9 @@ pub fn builtin() -> Vec<Check> {
         reading("conflicting_definition_points", tr_const!("Definition points that contradict each other"), &[Area::Pages, Area::Rest, Area::Open, Area::Connections], |prj, rd| {
             let mut v = openecraft_core::conndef::conflicts(prj, rd.open());
             v.extend(openecraft_core::conndef::drawn_plans(prj, rd.connections()));
+            v.extend(openecraft_core::conndef::lost_orders(prj, rd.open()));
             v
-        }).explained(tr_const!("Two definition points on one connection give it different values, or a point plans a connection that is drawn by now, so its values are not read. Fix: delete one of the points, or give both the same values.")),
+        }).explained(tr_const!("Two definition points on one connection give it different values, or a point plans a connection that is drawn by now, so its values are not read, or the wiring order of a net names a connection point that left it. Fix: delete one of the points, give both the same values, or set the wiring order again.")),
         reading("cable_cores", tr_const!("Cable cores and shields"), &[Area::Pages, Area::Rest, Area::Open, Area::Connections], |prj, rd| check_cable_cores(prj, rd.open(), rd.connections())).explained(tr_const!("The core table of a cable does not fit the cable or the schematic: data for a core the cable does not have, a core that carries a connection no longer drawn, or a connection carried by several cores. Fix: assign the cores of the cable again, or remove the core or shield that is left over.")),
         reading("core_count_mismatch", tr_const!("Cores against the cable part"), &[Area::Rest], |prj, _| check_core_count(prj)).explained(tr_const!("The cable has another number of cores than its part names: a core was added or removed by hand, or the part was changed in the parts database. Fix: select the part again (select_line or apply_cable_part), or correct the cores of the cable.")),
         reading("orphan_definition_point", tr_const!("Definition points on no line"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::conndef::orphans(prj)).explained(tr_const!("A connection definition point gives a wire its data (cross-section, colour, number) only where it sits on the wire. This one sits on no wire, so its data is not used. Fix: move it onto its wire, or delete it.")),
@@ -570,7 +575,7 @@ fn check_part_number_case(numbers: &[String]) -> Vec<Issue> {
     }
     let mut groups: Vec<Vec<&str>> = groups.into_values().filter(|g| g.len() > 1).collect();
     groups.sort_by_key(|g| numbers.iter().position(|n| n == g[0]));
-    groups.into_iter().map(|g| openecraft_core::issue!(Severity::Warning, None, "The part numbers {} differ only in case", g.join(", "))).collect()
+    groups.into_iter().map(|g| openecraft_core::issue!(Severity::Warning, None, "The part numbers {} differ only in case", g.join(", ")).of_parts(g.iter().map(|n| n.to_string()))).collect()
 }
 
 /// The foreign keys whose object is gone, as (system, foreign ID, object); nothing is
@@ -917,7 +922,7 @@ fn check_assembly_cycles(parts: &[(String, Vec<String>)]) -> Vec<Issue> {
         .filter_map(|(number, _)| {
             let mut way = openecraft_core::parts::assembly_cycle(number, &components)?;
             way.push(number.clone());
-            Some(openecraft_core::issue!(Severity::Warning, None, "Part {} contains itself: {}", number, way.join(" > ")).discriminated(number.clone()))
+            Some(openecraft_core::issue!(Severity::Warning, None, "Part {} contains itself: {}", number, way.join(" > ")).discriminated(number.clone()).of_parts([number.clone()]))
         })
         .collect()
 }
@@ -934,7 +939,7 @@ fn check_variant_cycles(parts: &[(String, String)]) -> Vec<Issue> {
         .filter_map(|p| {
             let mut way = variant::cycle(&p.number, &find)?;
             way.push(p.number.clone());
-            Some(openecraft_core::issue!(Severity::Warning, None, "Part {} is a variant of itself: {}", p.number, way.join(" > ")).discriminated(p.number.clone()))
+            Some(openecraft_core::issue!(Severity::Warning, None, "Part {} is a variant of itself: {}", p.number, way.join(" > ")).discriminated(p.number.clone()).of_parts([p.number.clone()]))
         })
         .collect()
 }

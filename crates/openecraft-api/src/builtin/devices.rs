@@ -175,8 +175,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("tag", Kind::Str, tr_const!("Current device tag")),
             param("new_tag", Kind::Str, tr_const!("New device tag")),
             optional("merge", Kind::Bool, tr_const!("Join the device of the new tag when it exists: functions, parts and data go to it (default off)")),
+            optional("take", Kind::List, tr_const!("With merge: the keys of the properties (list_merge_conflicts) whose values are taken from the device that joins, in place of those of the existing one")),
         ],
         run: rename_device,
+    },
+    CtxSpec {
+        name: "list_merge_conflicts",
+        help: tr_const!("Lists what does not go together when a device joins another one (rename_device with merge): different values of a property, two main parts or main functions, connection point designations both have. Changes nothing"),
+        params: &[param("tag", Kind::Str, tr_const!("Tag of the device that joins")), param("into", Kind::Str, tr_const!("Tag of the device it joins"))],
+        run: |c, a| list_merge_conflicts(c.project(), a),
     },
     CtxSpec {
         name: "exchange_device_tags",
@@ -234,6 +241,22 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_tag_part,
     },
     CtxSpec {
+        name: "list_function_texts",
+        help: tr_const!("Lists the functions of a device, placed or not, with their function texts: definition, representation type, designation, connection points and position; inherited is the path function text shown without one, released tells that a released page keeps the text"),
+        params: &[param("tag", Kind::Str, tr_const!("Device tag"))],
+        run: |c, a| list_function_texts(c.project(), a),
+    },
+    CtxSpec {
+        name: "set_function_texts",
+        help: tr_const!("Brings the function texts of a device into line: gives all its functions, placed or not, one text, or single functions one each. The translations follow the text"),
+        params: &[
+            param("tag", Kind::Str, tr_const!("Device tag")),
+            optional("text", Kind::Str, tr_const!("The function text of all functions of the device; those on released pages keep theirs")),
+            optional("texts", Kind::List, tr_const!("The function texts of single functions: objects with id (list_function_texts) and text")),
+        ],
+        run: set_function_texts,
+    },
+    CtxSpec {
         name: "add_accessory",
         help: tr_const!("Adds an accessory to a device, or all accessories of an accessory list; it must fit one of the device's parts"),
         params: &[
@@ -272,6 +295,25 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("variant_rule", Kind::Str, tr_const!("When the variant is the one to take: an expression of the format language read at the device (e.g. device.location = \"A1\"); empty: only when it is chosen itself")),
         ],
         run: set_part_data,
+    },
+    CtxSpec {
+        name: "set_part_mounting",
+        help: tr_const!("Gives a part of the project the mounting points and placement areas of its maker, which its items are mounted by (mount_panel_item), and shows them with their keys"),
+        params: &[
+            param("part", Kind::Str, tr_const!("Part number")),
+            optional("points", Kind::Str, tr_const!("All of them, separated by semicolons: handle or receiver, a name and the place x/y/z in mm from the left top edge of the back of the part (y down, z to the front), a placement area with its size, e.g. handle foot 10/95/0; receiver front 0/0/60 45 x 90; empty: none")),
+        ],
+        run: set_part_mounting,
+    },
+    CtxSpec {
+        name: "set_part_macro",
+        help: tr_const!("Gives a part of the project the macros of its maker: place_part draws its schematic macro, and the items of its 3D macro come with it into an enclosure; without either it takes them away"),
+        params: &[
+            param("part", Kind::Str, tr_const!("Part number")),
+            optional("macro", Kind::Str, tr_const!("Window macro (native macro JSON, make_macro), with its panel layout as the 3D macro when it has one")),
+            optional("panel_macro", Kind::Str, tr_const!("3D macro of the project (list_panel_macros) with an item of the part")),
+        ],
+        run: set_part_macro,
     },
     CtxSpec {
         name: "add_accessories",
@@ -826,6 +868,65 @@ fn set_part_data(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn set_part_mounting(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::panel::{part_points, PanelItem};
+    let number = a.req("part").trim();
+    ctx.edit(|prj| {
+        let resolved = |prj: &Project| parts::project_part(prj, number).map(|p| p.into_owned()).ok_or_else(|| unknown_part(Some(prj), number, None));
+        if let Some(points) = a.str("points") {
+            // A variant takes its mounting data as a whole from its base: with other points it has its own.
+            let mut data = resolved(prj)?.mounting_data;
+            if !data.set("Mounting points", points) {
+                return Err(tr_fmt!("Mounting points that cannot be read or have the same name: {}", points));
+            }
+            prj.parts.iter_mut().find(|p| p.number == number).expect("found above").mounting_data = data;
+        }
+        let p = resolved(prj)?;
+        // The keys as an item of the part has them.
+        let item = PanelItem { part: number.into(), w: p.width, h: p.height, d: p.depth, ..Default::default() };
+        let keys = |role| part_points::of(&item, std::slice::from_ref(&p), role).into_iter().map(|m| json!({ "key": m.key, "at": m.at })).collect::<Vec<_>>();
+        Ok(json!({
+            "part": number, "points": p.mounting_data.get("Mounting points").unwrap_or_default(),
+            "handles": keys(part_points::PointRole::Handle), "receivers": keys(part_points::PointRole::Receiver),
+        }))
+    })
+}
+
+fn set_part_macro(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::macros::{Macro, MacroExt, MacroLibrary, MacroRepresentation, PANEL_2D};
+    let number = a.req("part").trim();
+    let given = |name: &str| a.str(name).map(str::trim).filter(|t| !t.is_empty());
+    ctx.edit(|prj| {
+        let mut m = match given("macro") {
+            Some(text) => {
+                let lib = MacroLibrary::from_json(text)?;
+                let name = lib.pick(None, "")?.name;
+                // With its variants, which `pick` leaves out.
+                lib.get(&name).cloned()
+            }
+            None => None,
+        };
+        if let Some(name) = given("panel_macro") {
+            let panel = prj.resolved_items("macro", |s| s.macros).into_iter().find(|m| m.name == name).cloned();
+            let panel = panel.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No macro named {}", name)))?;
+            m.get_or_insert_with(Macro::default).set_representation(MacroRepresentation { kind: PANEL_2D.into(), panel: Some(panel), ..Default::default() })?;
+        }
+        if let Some(m) = &mut m {
+            // The parts of the 3D macro come with it into other projects.
+            let items: BTreeSet<String> = m.panel(&Default::default()).into_iter().flat_map(|p| p.items).map(|i| i.part).collect();
+            let missing = prj.parts.iter().filter(|p| items.contains(&p.number) && !m.clip.parts.iter().any(|q| q.number == p.number)).cloned().collect::<Vec<_>>();
+            m.clip.parts.extend(missing);
+        }
+        let p = prj.parts.iter_mut().find(|p| p.number == number);
+        let Some(p) = p else { return Err(unknown_part(Some(prj), number, None)) };
+        openecraft_core::part_macros::set(p, m)?;
+        // Without one of its own a variant has that of its base.
+        let m = parts::project_part(prj, number).and_then(|p| openecraft_core::part_macros::of_part(&p));
+        let items = m.as_ref().and_then(|m| m.panel(&Default::default())).map_or(0, |p| p.items.len());
+        Ok(json!({ "part": number, "macro": m.as_ref().map(|m| &m.name), "symbols": m.as_ref().map_or(0, |m| m.clip.symbols.len()), "panel_items": items }))
+    })
+}
+
 fn select_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let (tag, number) = (a.req("tag").trim(), a.req("part").trim());
@@ -1179,7 +1280,32 @@ fn list_devices(prj: &Project, _: &Args) -> Result<Value, String> {
     Ok(Value::Array(list.collect()))
 }
 
+fn list_merge_conflicts(prj: &Project, a: &Args) -> Result<Value, String> {
+    use openecraft_core::device_merge::{conflicts, Conflict};
+    let (tag, into) = (a.req("tag").trim(), a.req("into").trim());
+    if let Some(missing) = [tag, into].into_iter().find(|&t| !prj.all_tags().iter().any(|x| x == t) && !prj.unplaced_tags().any(|x| x == t)) {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", missing)));
+    }
+    if tag == into {
+        return Err(tr("A device cannot join itself").to_string());
+    }
+    let row = |c: Conflict| match c {
+        Conflict::Value { key, title, kept, dropped } => json!({ "kind": "value", "key": key, "title": title, "kept": kept, "dropped": dropped }),
+        Conflict::MainPart { kept, added } => json!({ "kind": "main_part", "kept": kept, "added": added }),
+        Conflict::MainFunctions { count } => json!({ "kind": "main_functions", "count": count }),
+        Conflict::ConnectionPoints { designations } => json!({ "kind": "connection_points", "designations": designations }),
+    };
+    // What stops the merge altogether comes first.
+    let problem = openecraft_core::placement_ops::merge_problem(prj, tag, into);
+    Ok(json!({ "problem": problem, "conflicts": conflicts(prj, tag, into).into_iter().map(row).collect::<Vec<_>>() }))
+}
+
 fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let malformed = || tr("take is a list of property keys").to_string();
+    let take: Vec<String> = a.value("take").map(|v| v.as_array().and_then(|l| l.iter().map(|k| k.as_str().map(String::from)).collect::<Option<_>>()).ok_or_else(malformed)).transpose()?.unwrap_or_default();
+    if !take.is_empty() && !a.flag("merge") {
+        return Err(tr("take needs merge").to_string());
+    }
     ctx.edit(|prj| {
     let (old, new) = (a.req("tag").trim(), a.req("new_tag").trim());
     if !prj.all_tags().iter().any(|t| t == old) && !prj.unplaced_tags().any(|t|t==old) {
@@ -1195,7 +1321,7 @@ fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if !released.is_empty() {
             return Err(released.refuse());
         }
-        openecraft_core::placement_ops::merge_device(prj, old, new);
+        openecraft_core::device_merge::merge(prj, old, new, &take)?;
         openecraft_core::netlist::ends::align_routes(prj);
         return Ok(json!({ "old": old, "new": new, "merged": true }));
     }
@@ -1226,6 +1352,39 @@ fn exchange_device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         exchange_tags(prj, tag, other);
         openecraft_core::netlist::ends::align_routes(prj);
         Ok(json!({ "exchanged": [tag, other] }))
+    })
+}
+
+fn function_text_rows(prj: &Project, tag: &str) -> Result<Vec<openecraft_core::function_texts::FunctionText>, String> {
+    let rows = openecraft_core::function_texts::of_device(prj, tag);
+    if rows.is_empty() && !prj.all_tags().iter().any(|t| t == tag) && !prj.unplaced_tags().any(|t| t == tag) {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", tag)));
+    }
+    Ok(rows)
+}
+
+fn list_function_texts(prj: &Project, a: &Args) -> Result<Value, String> {
+    let rows = function_text_rows(prj, a.req("tag").trim())?;
+    let row = |r: &openecraft_core::function_texts::FunctionText| {
+        json!({ "id": r.id, "definition": r.definition, "representation": r.representation, "label": r.label, "pins": r.pins, "position": r.position, "text": r.text, "inherited": r.inherited, "released": r.released })
+    };
+    Ok(rows.iter().map(row).collect())
+}
+
+fn set_function_texts(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::function_texts::{set, set_all};
+    let malformed = || tr("The function texts are objects with id and text").to_string();
+    let one = |v: &Value| Some((v["id"].as_u64()?, v["text"].as_str()?.to_string()));
+    let texts = a.value("texts").map(|v| v.as_array().and_then(|l| l.iter().map(one).collect::<Option<Vec<_>>>()).ok_or_else(malformed)).transpose()?;
+    ctx.edit(|prj| {
+        let tag = a.req("tag").trim();
+        function_text_rows(prj, tag)?;
+        let (changed, kept) = match (a.str("text"), &texts) {
+            (Some(text), None) => set_all(prj, tag, text.trim_end())?,
+            (None, Some(texts)) => (set(prj, tag, texts)?, Vec::new()),
+            _ => return Err(tr("Give either text or texts").to_string()),
+        };
+        Ok(json!({ "tag": tag, "changed": changed, "released": kept }))
     })
 }
 

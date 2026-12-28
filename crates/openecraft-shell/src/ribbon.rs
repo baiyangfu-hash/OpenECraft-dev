@@ -113,7 +113,7 @@ pub static TABS: &[Tab] = &[
             g(
                 "connections",
                 tr_const!("Connections"),
-                &[L(C::WireTool), S(C::JunctionTool), S(C::CornerTool), S(C::CrossingTool), S(C::BridgeTool), S(C::BreakPointTool), S(C::ConnDefTool), S(C::CableDefTool), S(C::InterruptionPoint), S(C::PotentialPoint), S(C::PotentialDefPoint)],
+                &[L(C::WireTool), S(C::JunctionTool), S(C::CornerTool), S(C::CrossingTool), S(C::BridgeTool), S(C::BreakPointTool), S(C::DiagonalTool), S(C::ConnDefTool), S(C::CableDefTool), S(C::InterruptionPoint), S(C::PotentialPoint), S(C::PotentialDefPoint)],
             ),
             g("structure", tr_const!("Structure"), &[L(C::StructureBoxTool), S(C::RegionTool)]),
             g("macros", tr_const!("Macros"), &[L(C::InsertMacro), S(C::SaveSelectionAsMacro), S(C::SavePageAsMacro)]),
@@ -174,7 +174,7 @@ pub static TABS: &[Tab] = &[
                     S(C::SaveWorkspace),
                 ],
             ),
-            g("appearance", tr_const!("Appearance"), &[S(C::Theme), S(C::UiScale), S(C::Language), S(C::MinimizeRibbon), S(C::TextContrast), S(C::SwitchedOffOptions)]),
+            g("appearance", tr_const!("Appearance"), &[S(C::Theme), S(C::UiScale), S(C::Language), S(C::MinimizeRibbon), S(C::TextContrast), S(C::SwitchedOffOptions), S(C::MessageTexts)]),
             // Last, so that the key tips of the groups before stay as they were.
             g("history", tr_const!("History"), &[S(C::ViewBack), S(C::ViewForward)]),
         ],
@@ -188,7 +188,7 @@ pub static TABS: &[Tab] = &[
         groups: &[
             g("navigators", tr_const!("Navigators"), &[S(C::DevicesPane), S(C::StripsPane), S(C::PlcPane)]),
             g("devices", tr_const!("Devices"), &[L(C::NewDevice)]),
-            g("numbering", tr_const!("Numbering"), &[L(C::DeviceNumbering), S(C::DeviceTags), S(C::RenameDevice), S(C::ExchangeDeviceTags)]),
+            g("numbering", tr_const!("Numbering"), &[L(C::DeviceNumbering), S(C::DeviceTags), S(C::RenameDevice), S(C::ExchangeDeviceTags), S(C::FunctionTexts)]),
             g("terminals", tr_const!("Terminals"), &[L(C::TerminalStrips), S(C::NewTerminalStrip)]),
             g("plugs", tr_const!("Plugs"), &[L(C::Plugs)]),
             g("plc", tr_const!("PLC"), &[L(C::PlcOverview), S(C::PlcHardware)]),

@@ -1353,7 +1353,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Milyen szél
 How fast the time of the simulation runs: slower to watch relays and timers	Milyen gyorsan telik a szimuláció ideje: lassabban a relék és időrelék megfigyeléséhez
 How often every label is written	Hányszor íródik ki minden címke
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Hogyan nyílik a szárny: a bal vagy jobb élén zsanérral (a helyiség belsejéből nézve), a helyiség felé vagy kifelé, vagy a fal mentén tolva
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hogyan van a vezeték ezen a végén lezárva; alapértelmezés szerint a csatlakozási ponthoz vagy eszközéhez választott módon, egyébként az elrendezés érvéghüvely-beállítása szerint
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Milyen vastagok a helyiség külső falai: ablakainak nyílásai ilyen mélyek, és eltakarják az ég egy részét
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hogyan ugorják át a vezetékek az általuk keresztezett vezetékeket, hogyan jelölik a T-csatlakozásokat, a kapcsolat melyik vége a forrása, és újravezetik-e az áthelyezett elemek a kapcsolataikat
 I/O points	I/O pontok
@@ -1937,6 +1936,7 @@ No stations: add one or use the automatic configuration.	Nincsenek állomások: 
 No string yet: the modules are not connected.	Még nincs string: a modulok nincsenek bekötve.
 No subprojects were taken out of this project.	Ebből a projektből nem emeltek ki alprojektet.
 No symbol found	Nem található szimbólum
+No symbol found. Change the search or switch a filter off.	Nem található szimbólum. Módosítsa a keresést, vagy kapcsoljon ki egy szűrőt.
 No symbol that can be replaced is placed in the project.	A projektben nincs elhelyezve cserélhető szimbólum.
 No terminal strips: place terminals in a schematic first.	Nincsenek sorkapocslécek: először helyezzen el sorkapcsokat egy kapcsolási rajzon.
 No user symbols yet. Create one or copy a built-in symbol.	Még nincsenek felhasználói szimbólumok. Hozzon létre egyet, vagy másoljon egy beépített szimbólumot.
@@ -2027,6 +2027,7 @@ Only frames no page uses can be deleted	Csak az egyetlen oldal által sem haszn�
 Only in the project	Csak a projektben
 Only informs	Csak tájékoztató
 Only messages of the current page	Csak az aktuális oldal üzenetei
+Only of the same function category	Csak ugyanabból a funkciókategóriából
 Only of this page	Csak erről az oldalról
 Only on pages of these types (none ticked: on all)	Csak ilyen típusú oldalakon (nincs bejelölve: mindegyiken)
 Only parts whose function template provides the device's main function	Csak olyan alkatrészek, amelyek funkciósablonja biztosítja a készülék főfunkcióját
@@ -2585,6 +2586,7 @@ Restored; whether later changes are missing is not known	Helyreállítva; nem is
 Resulting: {} · {} · {} · {} m	Eredmény: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Egy korábbi állapot eredményei: a projekt az utolsó ellenőrzés óta megváltozott
 Results of the project check	A projekt ellenőrzésének eredményei
+Retired: not offered for new placements	Kivont: új elhelyezéshez nem kínálja fel
 Retry connection	Kapcsolódás újra
 Return path	Visszavezető
 Reverse	Hátra
@@ -3053,7 +3055,6 @@ Switches to this workspace with its panes at their default places	Átvált erre 
 Switches, push buttons and room thermostats	Kapcsolók, nyomógombok és szobatermosztátok
 Symbol editor	Szimbólumszerkesztő
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Szimbólumkönyvtár (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Sikertelen szimbólumtábla-importálás: {}
 Symbol to replace	Cserélendő szimbólum
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Az oldal szimbólumai és vezetékei megjelennek, de nincsenek kiértékelve (nincsenek készülékek, összeköttetések vagy kimutatások).
 Symbols placed next get this device tag (contacts are numbered on)	A következőként elhelyezett szimbólumok ezt a készülékazonosítót kapják (az érintkezők számozása folytatódik)
@@ -3088,7 +3089,6 @@ Take the panel layout from the open mounting layout	Szekrényelrendezés átvét
 Take the room out of the building; it stays where it stands	A helyiség kivétele az épületből; ott marad, ahol áll
 Taken into the drawing: drawn faded	Átvéve a rajzba: halványan megjelenítve
 Takes over the layers of a settings scheme, e.g. exported from another project	Átveszi egy beállításséma rétegeit, pl. egy másik projektből exportáltét
-Takes the comments as function texts (matched by address)	A megjegyzéseket funkciószövegként veszi át (cím alapján párosítva)
 Takes the connection point designations of all functions of this device from the function templates of its parts	A készülék összes funkciójának csatlakozásmegnevezéseit az alkatrészei funkciósablonjaiból veszi át
 Takes the point out of the route	Kiveszi a pontot az útvonalból
 Takes the rights of the role away, whatever other grants give	Visszavonja a szerepkör jogosultságait, függetlenül attól, hogy más hozzárendelések mit adnak
@@ -3839,6 +3839,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (rögzítve)
 {} (profile of the standard {})	{} (a(z) {} szabvány profilja)
 {} (project server, revision {})	{} (projektszerver, {}. revízió)
+{} (retired)	{} (kivont)
 {} (revision {})	{} ({}. revízió)
 {} (standard {})	{} ({} szabvány)
 {} (subproject of {})	{} ({} alprojektje)
@@ -3846,7 +3847,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} ({} open)	{} ({} nyitott)
 {} / {} mm  (column {})	{} / {} mm  ({}. oszlop)
 {} EPLAN symbol definitions read, {} not in the file. Import the parts again to use them.	{} EPLAN-szimbólumdefiníció beolvasva, {} nincs a fájlban. Importáld újra az alkatrészeket, hogy használják őket.
-{} PLC function texts updated	{} PLC-funkciószöveg frissítve
 {} Vault items found for the project parts	{} Vault-elem található a projektalkatrészekhez
 {} Vault items found: review the changes in the integration window	{} Vault-elem található: tekintse át a változásokat az integrációs ablakban
 {} added	{} hozzáadva

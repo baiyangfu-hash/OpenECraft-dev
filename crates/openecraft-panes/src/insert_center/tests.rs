@@ -474,11 +474,11 @@ fn builtin_tree_has_the_paths_of_the_insert_center() {
     let center = InsertCenter::default();
     let heater = Entry::Symbol("heater".into());
     let all = symbol_tree(&Project::default(), &no_parts(), &center);
-    let builtin = builtin_symbol_tree(&center, &[]);
+    let builtin = builtin_symbol_tree(&center, &[], &Default::default());
     assert_eq!(path_of(&builtin, &heater), path_of(&all, &heater));
     assert!(path_of(&builtin, &heater).is_some_and(|p| p.iter().any(|s| s == "1.180.10")));
     let center = InsertCenter { query: "heating".into(), ..Default::default() };
-    let found: Vec<Entry> = builtin_symbol_tree(&center, &[]).iter().flat_map(entries).collect();
+    let found: Vec<Entry> = builtin_symbol_tree(&center, &[], &Default::default()).iter().flat_map(entries).collect();
     assert!(found.contains(&heater) && found.iter().all(|e| matches!(e, Entry::Symbol(_))));
 }
 
@@ -489,11 +489,11 @@ fn the_copy_of_a_built_in_symbol_is_listed_beside_it() {
     copy.name = "Heater 1 kW".into();
     let key = copy.key.clone();
     prj.symbols.push(copy);
-    let tree = builtin_symbol_tree(&InsertCenter::default(), &prj.symbols);
+    let tree = builtin_symbol_tree(&InsertCenter::default(), &prj.symbols, &Default::default());
     let heater = Entry::Symbol("heater".into());
     assert_eq!(path_of(&tree, &Entry::Symbol(key.clone())), path_of(&tree, &heater));
     let center = InsertCenter { query: "1 kW".into(), ..Default::default() };
-    let found: Vec<Entry> = builtin_symbol_tree(&center, &prj.symbols).iter().flat_map(entries).collect();
+    let found: Vec<Entry> = builtin_symbol_tree(&center, &prj.symbols, &Default::default()).iter().flat_map(entries).collect();
     assert!(found.contains(&Entry::Symbol(key)));
 }
 
@@ -521,4 +521,25 @@ fn search_takes_operators_quotes_and_item_numbers_together() {
     assert!(!found("\"re*y\"", &["Relay coil"], None) && found("re*y", &["Relay coil"], None), "no placeholders in quotes");
     assert!(found("RCD NOT 2-pole", &["Residual current device 4-pole"], None), "synonyms");
     assert!(found("1.10 NOT nc", &["Contact NO"], Some("1.10.20")) && !found("NOT 1.10", &["Contact NO"], Some("1.10.20")));
+}
+
+#[test]
+fn a_retired_symbol_is_not_offered_also_by_its_exact_name() {
+    let mut prj = user_project();
+    let mut copy = openecraft_core::symlib::from_def(openecraft_core::symbols::builtin("heater").unwrap(), &prj.symbols);
+    copy.name = "Heater 1 kW".into();
+    prj.symbols.push(copy);
+    let mut cache = CatalogCache::default();
+    let mut shown = |prj: &Project, query: &str| -> Vec<Entry> { cache.get(prj, &no_parts(), &InsertCenter { query: query.into(), ..Default::default() }).iter().flat_map(entries).collect() };
+    let keys: Vec<Entry> = prj.symbols.iter().map(|u| Entry::Symbol(u.key.clone())).collect();
+    assert!(keys.iter().all(|k| shown(&prj, "").contains(k)));
+    for u in prj.symbols.iter_mut() {
+        u.retired = true;
+    }
+    for query in ["", "Valve block", "Heater 1 kW"] {
+        assert!(!shown(&prj, query).iter().any(|e| keys.contains(e)), "{query}");
+    }
+    assert!(shown(&prj, "").contains(&Entry::Symbol("heater".into())), "the built-in symbol stays");
+    prj.symbols[0].retired = false;
+    assert!(shown(&prj, "Valve block").contains(&keys[0]), "offered again");
 }
