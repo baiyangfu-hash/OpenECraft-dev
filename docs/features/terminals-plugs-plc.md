@@ -115,6 +115,12 @@ each, the terminal diagram names both wires of a side.
 
 **Jumpers from the drawing** (strip window, *Lines drawn between terminals*): a line drawn between two terminals of one strip that stand side by side on one level and have the same part becomes a saddle jumper, a plug-in jumper or a busbar with *Make jumpers of the lines* (`jumpers_from_drawing`). The window names every line that stays a wire and why: other terminals or an end plate between the two, different levels, different parts, or a terminal that does not take this kind of jumper. The lines stay in the drawing and are then listed as that jumper.
 
+**Type of a terminal** (property *Terminal type*: feed-through, disconnect, fuse, switching, diode, PE, N …): the strip window has it in
+the column *Type*, the terminal diagram in *Terminal type* when the report form names it, report definitions over terminals as `type` and
+`get_strip` as `type`. Where none is entered it comes from the symbol (PE, N, disconnect and fuse terminals), else from the tech data
+`Terminal type` of the part, else it is a feed-through terminal. The strip check also names a terminal whose connection points are connected inside
+it but have different potential types (attribute `potential_type` of the points).
+
 **PLC address behind a terminal or pin**: the terminal diagram and the plug diagram have the column *PLC address* with the addresses of the PLC points a terminal or pin leads to, also through further terminals, jumpers and plugs. The table form shows it when the report form names it; report definitions over terminals and plug pins have it as `plc_address`. Supply potentials name no address.
 
 **Accessories entered on a strip** (strip window, *Add accessory…*; `add_strip_accessory`, `move_strip_accessory`, `remove_strip_accessory`): a part on the rail beside a terminal, such as a partition, an end plate or a label holder, after it or before it, or at an end of the strip. It goes with its terminal when that is moved, sorted or renumbered, and stays at the end of the strip when the terminal is deleted. It is on the rail, in the bill of materials, in the terminal diagram with a line of its own, in the panel layout and in the length of the strip. Next to an automatic end plate or end bracket of the same part it takes the place of that one, so the part is there once. A plug-in or saddle jumper that would cross it is reported. The menu offers the parts of the project and of the built-in catalog of the group *Terminals* that are no terminals.

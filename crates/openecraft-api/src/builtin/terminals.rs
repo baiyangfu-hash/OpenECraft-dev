@@ -326,11 +326,16 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
     // The terminals on no page yet by their keys: the id to place each with.
     let unplaced = strips::unplaced_terminals(prj, strip);
     let unplaced_id = |r: &strips::Row| unplaced.iter().find(|t| r.terminal.is_none() && t.key == r.label).map(|t| t.id);
+    let all = strips::all_terminals(prj, strip);
+    let kind = |r: &strips::Row| {
+        let id = r.terminal.as_ref().map(|t| t.id).or_else(|| unplaced_id(r));
+        all.iter().find(|t| Some(t.id) == id).map(|t| strips::terminal_type(prj, strips::symbol_of(prj, t)))
+    };
     let terminals: Vec<Value> = strips::rows(prj, strip, &an.netlist, &an.open)
         .into_iter()
         .map(|r| {
             json!({
-                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "external": r.external,
+                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "type": kind(&r), "external": r.external,
                 "internal": r.internal, "potential": r.potential, "location": r.location, "function_text": r.function_text
             })
         })

@@ -836,13 +836,13 @@ Segment {} already exists	O segmento {} já existe
 Select	Selecionar
 Select a part in the tree or create a new one.	Selecione uma peça na árvore ou crie uma nova.
 Selection list	Lista de seleção
-Sensor	Sensor
 Sensors, switches, pushbuttons	Sensores, chaves, botões
 Server	Servidor
 Service space	Espaço de serviço
 Settings	Configurações
 Shape	Forma
 Sheets	Folhas
+Shield	Blindagem
 Short-circuit current	Corrente de curto-circuito
 Short-circuit voltage	Tensão de curto-circuito
 Shortest path between the hits of a tool	Caminho mais curto entre os golpes de uma ferramenta

@@ -95,7 +95,7 @@ pub(super) fn terminals(prj: &Project, conns: &[Connection], nl: &Netlist) -> De
                 pins.into_iter().map(move |pin| (PinRef { page: term.page, sym: term.sym, pin }, Some(side)))
             };
             let sides: Vec<_> = side(below, (tr("External"), "external")).chain(side(!below, (tr("Internal"), "internal"))).collect();
-            points.push(&[text_value(&strip), text_value(&term.key)], &sides, &[address(term.id), Value::Bool(listed)]);
+            points.push(&[text_value(&strip), text_value(&term.key)], &sides, &[address(term.id), Value::Bool(listed), text_value(tr(openecraft_core::strips::terminal_type(prj, &prj.pages[term.page].symbols[term.sym])))]);
         }
     }
     points.rows()

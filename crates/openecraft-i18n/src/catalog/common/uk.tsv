@@ -836,13 +836,13 @@ Segment {} already exists	Сегмент {} уже існує
 Select	Вибрати
 Select a part in the tree or create a new one.	Виберіть виріб у дереві або створіть новий.
 Selection list	Список вибору
-Sensor	Датчик
 Sensors, switches, pushbuttons	Датчики, перемикачі, кнопки
 Server	Сервер
 Service space	Простір для обслуговування
 Settings	Параметри
 Shape	Форма
 Sheets	Аркуші
+Shield	Екран
 Short-circuit current	Струм короткого замикання
 Short-circuit voltage	Напруга короткого замикання
 Shortest path between the hits of a tool	Найкоротший шлях між ударами інструмента
