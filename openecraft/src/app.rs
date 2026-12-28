@@ -1348,12 +1348,17 @@ impl App {
         self.post(ctx, Message { text: msg.into(), detail: String::new(), level: crate::style::Level::Error });
     }
 
-    /// Tells the notes, the failed save and the files changed by another program of the
-    /// last commit.
-    fn tell_session_notes(&mut self, ctx: &egui::Context) {
+    /// Tells the notes of the project shown, also before it is left: files of another program it read in.
+    pub(super) fn tell_notes(&mut self, ctx: &egui::Context) {
         for note in self.session.take_notes() {
             self.notify_warning(ctx, note);
         }
+    }
+
+    /// Tells the notes, the failed save and the files changed by another program of the
+    /// last commit.
+    fn tell_session_notes(&mut self, ctx: &egui::Context) {
+        self.tell_notes(ctx);
         // An opening that replayed the journal with conflicts asks which values win.
         if self.replay_ui.notice(&self.session) {
             self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
@@ -1394,6 +1399,7 @@ impl App {
             self.activate(crate::projects::MAIN);
         }
         self.fold_projects();
+        self.tell_notes(ctx);
         let close = matches!(r, Replace::Close { .. });
         if !self.copies_done(ctx, close) {
             return;
