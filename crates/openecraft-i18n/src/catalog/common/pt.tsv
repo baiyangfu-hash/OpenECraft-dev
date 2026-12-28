@@ -4,6 +4,7 @@
 (no structure)	(sem estrutura)
 (none)	(nenhum)
 (optional)	(opcional)
+(several)	(vários)
 --json needs a JSON object	--json requer um objeto JSON
 3D	3D
 3D model	Modelo 3D
@@ -146,7 +147,6 @@ Connector	Conector
 Contact image	Espelho de contatos
 Contact voltage UB (V)	Tensão de contato UB (V)
 Contactor	Contator
-Contacts	Contatos
 Contacts bounce when they close	Os contatos repicam ao fechar
 Content	Conteúdo
 Control	Comando
@@ -158,6 +158,7 @@ Copper bars	Barras de cobre
 Core	Veia
 Cores	Veias
 Corner	Canto
+Corner radius	Raio do canto
 Cost of running closer than the segregation distance	Custo de passar mais perto que a distância de segregação
 Count	Quantidade
 Counterpart	Contraparte
@@ -194,7 +195,7 @@ Deny	Negar
 Depth	Profundidade
 Descending	Decrescente
 Description	Descrição
-Description (page macros: default the page description)	Descrição (macros de página: padrão é a descrição da página)
+Description (for a whole page: default the page description)	Descrição (para uma página inteira: padrão é a descrição da página)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Descrição das páginas geradas; {report}, {group}, {from}, {to}, {page}, {pages} e os nomes de colunas entre chaves são substituídos; vazio: o título do relatório com o grupo
 Designation	Designação
 Device	Dispositivo
@@ -290,6 +291,7 @@ Fluid power	Tecnologia de fluidos
 Format	Formato
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formato do projeto que diz se o bloco se aplica, p. ex. project.name = \"Line 1\"; um bloco que não se aplica não tem páginas; vazio: aplica-se
 Frame	Moldura
+Free	Livre
 Frequency	Frequência
 Frequency converter	Inversor de frequência
 From	De
@@ -342,6 +344,7 @@ Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA P
 Inch	Polegada
 Incomplete	Incompleto
 Input	Entrada
+Input bytes	Bytes de entrada
 Insert after this page (default: at the end)	Inserir após esta página (padrão: no final)
 Inspection and test report	Relatório de inspeção e ensaio
 Inspector	Inspetor
@@ -366,7 +369,7 @@ Invalid item number: {}	Número de item inválido: {}
 Invalid segment name: {}	Nome de segmento inválido: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Ele não é afiliado, endossado nem patrocinado pelos proprietários desses nomes.
 Italic	Itálico
-Item ids (default: the whole page as a page macro)	IDs dos itens (padrão: a página inteira como macro de página)
+Item ids (default: the whole page)	IDs dos itens (padrão: a página inteira)
 Items	Itens
 Its MPP tracker (input), from 1	O seu rastreador MPP (entrada), a partir de 1
 Job	Ordem de serviço
@@ -610,6 +613,7 @@ Other aspect (#)	Outro aspecto (#)
 Outer diameter	Diâmetro externo
 Outline	Contorno
 Output	Saída
+Output bytes	Bytes de saída
 Output file; without it the content is returned	Arquivo de saída; sem ele, o conteúdo é retornado
 Output voltage (V)	Tensão de saída (V)
 Overview	Visão geral
@@ -639,6 +643,7 @@ Page templates	Modelos de página
 Page to put it under	Página sob a qual posicioná-lo
 Page type	Tipo de página
 Page {}	Página {}
+Page {} is generated and cannot be edited	A página {} é gerada e não pode ser editada
 Page {} of {}	Página {} de {}
 Page {}: {}	Página {}: {}
 Pages	Páginas
@@ -668,8 +673,8 @@ Picture	Imagem
 Pieces	Unidades
 Pin	Pino
 Pin layout: {}	Disposição dos pinos: {}
-Pin side	Lado do pino
 Place	Posição
+Placed	Posicionado
 Placement	Posicionamento
 Placement scheme	Esquema de posicionamento
 Plate on stand-offs	Placa sobre espaçadores
@@ -839,13 +844,13 @@ Segment {} already exists	O segmento {} já existe
 Select	Selecionar
 Select a part in the tree or create a new one.	Selecione uma peça na árvore ou crie uma nova.
 Selection list	Lista de seleção
-Sensor	Sensor
 Sensors, switches, pushbuttons	Sensores, chaves, botões
 Server	Servidor
 Service space	Espaço de serviço
 Settings	Configurações
 Shape	Forma
 Sheets	Folhas
+Shield	Blindagem
 Short-circuit current	Corrente de curto-circuito
 Short-circuit voltage	Tensão de curto-circuito
 Shortest path between the hits of a tool	Caminho mais curto entre os golpes de uma ferramenta
@@ -878,7 +883,6 @@ Site plan	Planta de situação
 Size	Tamanho
 Slot	Ranhura
 Smallest illuminance	Menor iluminância
-Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
 Sort by	Classificar por
 Source	Origem
@@ -937,6 +941,8 @@ Text height in mm	Altura do texto em mm
 Text to find	Texto a localizar
 Texts	Textos
 The PLC plugin is switched off	O plug-in CLP está desativado
+The cable definition line crosses no wire	A linha de definição de cabo não cruza nenhum fio
+The cable definition line has no length	A linha de definição de cabo não tem comprimento
 The change could not be made an undo step and was not made	A alteração não pôde virar uma etapa de desfazer e não foi feita
 The changes are listed as files only: {}	As alterações são listadas apenas como arquivos: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Os comandos na sua ordem: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
@@ -1073,18 +1079,20 @@ Wires	Fios
 Wiring	Fiação
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Ali se faz um trabalho que é perigoso no escuro: a área mantém um décimo de sua iluminância, pelo menos 15 lx, em operação de emergência
 Working plane	Plano de trabalho
-X position in mm (window macros)	Posição X em mm (macros de janela)
-Y position in mm, downwards (window macros)	Posição Y em mm, para baixo (macros de janela)
+X position in mm (not for a whole page)	Posição X em mm (não para uma página inteira)
+Y position in mm, downwards (not for a whole page)	Posição Y em mm, para baixo (não para uma página inteira)
 Yes	Sim
 Yes / no	Sim / não
 Zs max (Ω)	Zs máx (Ω)
 access denied	acesso negado
 approved	aprovado
 bonded	equipotencializado
+female	fêmea
 file or folder not found	arquivo ou pasta não encontrado
 git {} failed: {}	git {} falhou: {}
 landscape	paisagem
 left	para a esquerda
+male	macho
 missing	ausente
 mm	mm
 none	nenhum
@@ -1127,9 +1135,7 @@ yes	sim
 {} on page {}	{} na página {}
 {} parts	{} peças
 {} projects	{} projetos
-{} symbols	{} símbolos
 {} users	{} usuários
-{} wires	{} fios
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, junto com o fio para {}
 {}: {}	{}: {}

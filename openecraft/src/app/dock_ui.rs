@@ -446,6 +446,11 @@ impl App {
                     self.notify_error(&ui.ctx().clone(), e);
                 }
             }
+            T::MonitoredParts => {
+                if let Some(e) = openecraft_panes::app::monitored_ui::monitored_pane(&mut self.session, &self.plugins, &mut self.monitored_ui, ui) {
+                    self.notify_error(&ui.ctx().clone(), e);
+                }
+            }
             T::BillOfMaterials => {
                 let out = openecraft_panes::app::bill_ui::bill_pane(&mut self.session, &self.plugins, &mut self.bill_ui, ui);
                 if let Some(e) = out.error {
@@ -529,7 +534,7 @@ impl App {
             }
             T::Plugs => {
                 let sections = self.sections();
-                let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.plugs_ui, &sections, ui);
+                let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.shell.pane_views, &mut self.plugs_ui, &sections, ui);
                 if out.diagram {
                     self.report_kind = ReportKind::PlugDiagram.into();
                     self.show_reports = true;
@@ -1163,6 +1168,12 @@ impl App {
         if let Some(req) = out.place_function {
             self.place_function(&ctx, req);
         }
+        if let Some(req) = out.insert_cable {
+            self.insert_cable(&ctx, page, req);
+        }
+        if let Some(req) = out.place_core {
+            self.place_core(&ctx, page, req);
+        }
         if let Some(req) = out.place_stored {
             self.place_stored(&ctx, req);
         }
@@ -1348,6 +1359,9 @@ impl App {
             }
             if editable && self.cmd_enabled(Cmd::TextMode) {
                 self.cmd_button(ui, Cmd::TextMode);
+                if self.cmd_enabled(Cmd::ResetTextPosition) {
+                    self.cmd_button(ui, Cmd::ResetTextPosition);
+                }
                 ui.separator();
             }
             if self.cmd_enabled(Cmd::ExchangeConnectionEnds) {

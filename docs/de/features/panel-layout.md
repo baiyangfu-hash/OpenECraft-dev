@@ -453,6 +453,20 @@ ein Klick auf ein Programm nur dieses; *Als Auftrag übergeben* hält sie fest, 
 Prüfung nennt Programme, die sich danach ändern. Die Befehle sind `machining_strategy`,
 `set_cnc_machine` und `manufacturing_handoff`.
 
+Ein Ausschnitt im Schaltschrankaufbau ist rechteckig, rund, ein Schlitz, ein Sechseck oder ein
+Achteck (*Form* in seinen Eigenschaften). Ein Rechteck kann einen *Eckenradius* haben und jeder
+Ausschnitt außer einem runden eine *Drehung* um seine Mitte; Sechseck und Achteck erhalten ihre
+Größe als *Schlüsselweite*. Die Seite des Montageaufbaus, das Bohrbild, die NC-Daten und die
+Programme zeigen die Form; die 3D-Ansicht zeigt nur Breite und Höhe. Die Befehle sind
+`place_cutout` (nach der Mitte) und `set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
+
+*Aus einer Zeichnung…* nimmt die größte geschlossene Kontur einer DXF- oder DWG-Zeichnung als
+Form: eine geschlossene Polylinie, einen Kreis oder Linien und Bögen, die sich treffen. Die
+Befehle nehmen sie als `dxf` oder die Ecken als `outline` (`0,0; 60,0; 60,40; 20,40`, y nach
+unten). Die Kontur wird mit dem dicksten Werkzeug gefräst, das ganz an ihr entlangkommt. Wo
+jedes Werkzeug in einer spitzen Ecke oder engen Stelle etwas stehen lässt, sagt der Plan, wie
+viel; ein Ausschnitt, um den kein Werkzeug herumkommt, bleibt Handarbeit.
+
 Gedrehte Ausschnitte und solche mit runden Ecken werden entlang ihrer Kontur gefräst, mit dem
 dicksten Werkzeug, das in die Ecken passt; eine Stanzmaschine nibbelt sie mit einem runden
 Stempel oder nimmt den rechteckigen Stempel der Größe. Ist jedes Werkzeug für den Eckenradius

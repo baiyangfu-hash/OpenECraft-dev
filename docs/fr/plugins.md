@@ -273,7 +273,8 @@ sans symbole ; noms `channel.card`, `channel.address`, `channel.name`, `channel.
 `channel.text`, `channel.connected`, `channel.location`, `channel.placed`), `terminal_strips` (racine
 `strip_terminal` : bornes et bornes de réserve ; `strip.tag`, `strip.terminal`, `strip.spare`) et `plugs` (racine
 `plug_contact` : broches et broches inutilisées des articles de connecteur ; `plug.tag`, `plug.pin`,
-`plug.connected`, `plug.placed`) sont celles des volets API et Borniers / connecteurs, et `unplaced` (racine
+`plug.connected`, `plug.placed`) sont celles des volets API et Borniers / connecteurs, `plug_sides` (racine `plug_side` : une ligne par côté d'une broche ; `plug.tag`, `plug.pin`, `plug.side`, `plug.housing`, `plug.contacts`, `plug.connected`,
+`plug.potential`, `plug.core`, `plug.function_text`, `plug.location`, `plug.counterpart`, `plug.placed`) est la liste de ce volet et donne ses colonnes à la fenêtre des connecteurs, des formules comme un `filter` pouvant lire ces noms d'un objet (`plug.side = "female" and plug.placed`), et `unplaced` (racine
 `unplaced` : canaux libres, fonctions des articles et potentiels définis sans symbole ; `unplaced.kind`,
 `unplaced.device`, `unplaced.title`, `unplaced.label`, `unplaced.symbol`) celle du volet Non placés et du centre
 d'insertion ; chacune de leurs lignes est
@@ -1084,6 +1085,11 @@ extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `term
 `end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`. `reassign_cores` place les liaisons d'un câble sur
 des conducteurs de leur type, couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun
 ne convient.
+`insert_cable_part` (`page`, `points`, `part`, `cable`) crée un nouveau câble d'un article avec sa ligne de définition :
+`cores` liste les liaisons avec leur conducteur, `not_fitting` celles sans, `free` les conducteurs restants.
+`place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) met un conducteur libre, le premier ou celui nommé, sur
+la liaison du fil en un point et répond avec les conducteurs encore libres (`free`) ; `from` est le conducteur que la
+liaison a quitté.
 `collect_cable_connections` (`cable`, `connections`, `dry_run`) met les liaisons sans câble entre les mêmes appareils que
 les liaisons dessinées du câble sur ses conducteurs libres selon les mêmes règles : `collected` avec le conducteur de
 chacune, `not_fitting` comme ci-dessus.
@@ -1168,6 +1174,12 @@ Adresses API (F10.4) : `address_station` adresse les cartes d'une station (`stat
 Un schéma de la bibliothèque (F10.4) écrit les adresses des stations qui l'utilisent : `set_address_scheme` en enregistre un sous son nom (`name`) avec les formats `input`, `output`, `analog_input` et `analog_output`, ou le retire (`remove`, pas tant qu'une station l'utilise), `list_address_schemes` les liste avec un exemple de chacun, et `set_station` prend le nom comme `scheme`. Un format est un texte avec des compteurs entre accolades : `{byte}`, `{bit}`, `{word}`, `{bit16}` (le bit d'un mot) et `{point}` (tous les bits). `{point+1}` compte à partir de 1, `{bit:02}` complète par des zéros, `{point:o}` est octal et `{byte:x}` hexadécimal : `X{point:03o}` écrit `X021` pour l'octet 2, bit 1. Un format qui ne peut pas nommer chaque point, ou deux qui écrivent la même adresse, sont refusés. Quand les formats ou le schéma d'une station changent, les adresses suivent (`addresses_changed`) ; les exports pour un outil d'automate qui a son propre format d'adresse gardent celui-ci.
 
 L'import `plc_list` du plugin `plc` (F10.7, `import_into` avec `merger` `plc_list`) compare une liste d'affectation d'un outil d'automate (CSV ou SDF : nom, adresse, commentaire) avec les points du projet. `match` dit ce qui trouve un point : `address` (par défaut) reprend les noms et les commentaires, `name` les adresses et les commentaires ; `station` le limite à une seule. Chaque ligne est un enregistrement du type `plc_point` avec les modifications de `plc.address`, `plc.symbolic` et `function.function_text` ; un point absent de la liste est `missing` et reste, une ligne qui ne convient à aucun point ou à plusieurs est `ambiguous` avec la raison, et `notes` nomme les adresses qui seraient utilisées deux fois.
+
+Les exports des points d'automate (`plc_table`, `plc_variables`, `plc_tia`, `plc_rockwell`, `plc_step7`, `plc_twincat`, `plc_mitsubishi`, `plc_schneider`, `plc_plcnext`) prennent aussi une `station` : la liste contient alors les points de cette station et des stations décentralisées qu'elle commande. Un point a le même nom dans chaque liste. `plc_list` compte les points d'une `station` de la même façon.
+
+Le rapport `plc_address_space` (F10.5) liste l'espace d'adressage de chaque automate avec ses stations décentralisées, entrées et sorties séparément : la zone de chaque carte avec les bits que ses points occupent, et les zones libres avant et entre les cartes. Les stations aux adresses Rockwell n'en ont pas. Avec la propriété de projet `project.plc_reuse_addresses`, un nouveau point prend la première adresse libre de sa carte et une nouvelle carte dont l'article ou la description donne la taille prend le premier intervalle où elle tient ; sans elle, les deux viennent après le dernier.
+
+Avec la propriété de projet `project.plc_manual_addresses`, les points sont placés, et collés sur une carte existante, sans adresse. Ils reçoivent la leur quand la carte est réadressée ou avec `address_station`.
 
 Les plages d'adresses (`areas` d'un module dans `get_plc_hardware`, sous la forme `I0:16` : entrées ou sorties, octet de début, taille en bits) sont dérivées des octets de début et de la description d'une carte. `set_plc_card` prend `areas` pour les enregistrer, ce qui fixe aussi les octets de début ; un nouvel octet de début déplace avec lui les plages enregistrées, et un texte vide revient aux plages dérivées. `plc_hardware` signale deux cartes d'un même espace d'adressage dont les plages partagent un bit. `terminal_strips_and_plc` signale une adresse symbolique utilisée par plus d'un point d'un espace d'adressage, sans tenir compte de la casse.
 
@@ -1390,9 +1402,8 @@ registre commun dans chaque interface.
 
 `macro` peut aussi être une bibliothèque de macros (l'export JSON de l'éditeur) : `name`
 choisit la macro, qui peut être omise quand la bibliothèque n'en contient qu'une, et
-`variant` l'une de ses variantes (par défaut la première). Une macro de fenêtre est
-collée en `x` / `y` et enregistrée comme boîte de macro (`macro_box` de la réponse),
-comme lors de son placement dans l'éditeur ; une macro de page est insérée comme nouvelle
+`variant` l'une de ses variantes (par défaut la première). Elle est collée en `x` / `y` et enregistrée comme boîte de macro (`macro_box` de la réponse),
+comme lors de son placement dans l'éditeur ; une macro d'une page entière est insérée comme nouvelle
 page après `page` (`page` de la réponse). `make_macro` renvoie la macro d'éléments d'une
 page (`ids`) ou de la page entière avec les définitions de symboles, appareils, câbles et
 articles qu'elle utilise, sans modifier le projet.
@@ -1429,6 +1440,23 @@ saisies à la main que la macro a remplacées, avec `id` ou `device`, `property`
 bornes, broches de connecteur et points d'API qui gardent leur numéro ou adresse là où la macro
 en a maintenant un autre).
 `set_symbol_inputs` refuse une entrée donnée par une macro.
+
+`define_macro` prend aussi `components`, les macros qu'une macro contient, dans un tableau
+`items` avec `key`, `macro`, `count`, `enable`, `values` et `structure` ; `macro` doit alors
+être la bibliothèque avec leurs macros, sauf si le projet les garde. `show_component_tree`
+les résout pour les `values` données et renvoie `components`, une liste depuis le haut avec
+`path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` ou `error`), `error` et
+`pin`. Elle ne change rien.
+
+`create_config_instance` (`name`, `macro` : le nom d'une macro, `library` : la bibliothèque de
+macros qui la contient avec celles qu'elle contient, facultative quand le projet les garde,
+`values`, `structure`, `section`) crée une configuration. `set_config_values` (`instance` : nom ou
+identifiant, `values`, `structure`, `section`) la modifie ; null retire une valeur, celles qui ne
+sont pas nommées restent. `pin_component` (`instance`, `path`, `pin` : `on`, `off`, `detached` ou
+`none`) décide pour un composant. Ces commandes et `list_config_instances` répondent avec `id`,
+`name`, `macro`, `values`, `structure`, `section`, `pins`, `components` (combien sont actifs) et
+`errors` (`path` et `error`) ; `show_component_tree` avec `instance` à la place de la macro donne
+l'arbre entier. `delete_config_instance` supprime la configuration. Chacune est une étape.
 
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été
@@ -1797,7 +1825,7 @@ Placements dans l'implantation d'armoire (feuille de route 2.19) : un élément 
 
 Contre-connecteurs (feuille de route 2.21) : une ligne de `project.plugs` peut avoir `mate`, l'id cachée de l'appareil de son contre-connecteur (son repère est la clé de cette id dans `device_ids`) ; les broches d'un connecteur et de son contre-connecteur de même désignation sont accouplées quand les deux lignes se nomment l'une l'autre. Le plugin intégré `plugs` a les commandes `couple_plugs` (`plug`, `counterpart` ; un connecteur couplé auparavant est découplé de son ancien contre-connecteur, un repère qui n'est pas un connecteur est refusé) et `uncouple_plugs` (`plug`), chacune une étape d'annulation pour les deux connecteurs, et `get_plug` montre `counterpart` (`id` et `plug`, `null` sans contre-connecteur). Les lignes des connecteurs ont changé, donc `API_VERSION` vaut 2 ; un plugin écrit pour 1 fonctionne toujours, et un projet par lequel il répond garde `mate` tel qu'il l'a reçu.
 
-Définitions de connecteurs (feuille de route F08.15) : une ligne de `project.plugs` peut avoir `definition` avec `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` et `pins`, les désignations avec le côté de chacune ; le connecteur existe alors sans broche placée. Une ligne des articles d'un appareil peut avoir `pins`, les désignations des broches qui la portent : elle compte une fois pour chacune. Le plugin `plugs` a les commandes `define_plug` (`plug`, en option `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, en option `pins`, `side` ; sans `pins` celles des boîtiers), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) et `set_plug_contacts` (`plug`, `pins`, en option `parts`). Pour un connecteur défini, `get_plug` montre aussi `definition` et, pour ses broches, `defined`, `not_placed` et `contacts` ; `list_plugs` montre `definition` et `pins_defined`, `list_devices` les `pins` d'un article. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
+Définitions de connecteurs (feuille de route F08.15) : une ligne de `project.plugs` peut avoir `definition` avec `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` et `pins`, les désignations avec le côté de chacune ; le connecteur existe alors sans broche placée. Une ligne des articles d'un appareil peut avoir `pins`, les désignations des broches qui la portent : elle compte une fois pour chacune. Le plugin `plugs` a les commandes `define_plug` (`plug`, en option `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, en option `pins`, `side` ; sans `pins` celles des boîtiers), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) et `set_plug_contacts` (`plug`, `pins`, en option `parts`, en option `side` : `male` ou `female`, dont les contacts sont remplacés tandis que ceux de l'autre côté restent ; `list_devices` le montre comme `side` de l'article). Pour un connecteur défini, `get_plug` montre aussi `definition` et, pour ses broches, `defined`, `not_placed` et `contacts` ; `list_plugs` montre `definition` et `pins_defined`, `list_devices` les `pins` d'un article. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
 ### Normes ordonnées
 

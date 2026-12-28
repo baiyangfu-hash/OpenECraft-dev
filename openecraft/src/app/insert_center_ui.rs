@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::macro_class::MacroClassExt;
 use crate::insert_center::Entry;
 use openecraft_core::macros::Macro;
 use openecraft_core::part_macros;
@@ -25,6 +26,11 @@ impl App {
         }
     }
 
+    /// The values of a preset of the macro library.
+    fn preset(&self, name: &str, preset: &str) -> Option<&BTreeMap<String, String>> {
+        self.macro_lib.get(name)?.value_sets.iter().find(|v| v.name == preset).map(|v| &v.values)
+    }
+
     /// Starts placing an entry.
     fn insert_entry(&mut self, ctx: &egui::Context, e: Entry) {
         match &e {
@@ -35,9 +41,28 @@ impl App {
                 self.editor.place_rot = 0;
                 self.editor.place_mirror = false;
             }
-            Entry::Macro(n) => {
-                let Some(m) = self.macro_lib.get(n).cloned() else { return };
-                if !self.arm_macro(ctx, m) {
+            Entry::Macro(n) | Entry::Preset(n, _) => {
+                let Some(mut m) = self.macro_lib.get(n).cloned() else { return };
+                let mut values = match &e {
+                    Entry::Preset(_, preset) => match self.preset(n, preset) {
+                        Some(values) => values.clone(),
+                        None => return,
+                    },
+                    _ => BTreeMap::new(),
+                };
+                // The choice of the variant, the only parameter of a macro that has none of its own.
+                if !m.is_class() && m.parameter_list().iter().any(|p| p.name == "variant") {
+                    if let Some(variant) = values.remove("variant") {
+                        m = match self.macro_lib.pick(Some(n), &variant) {
+                            Ok(m) => m,
+                            Err(e) => {
+                                self.notify_warning(ctx, e);
+                                return;
+                            }
+                        };
+                    }
+                }
+                if !self.arm_macro(ctx, m, values) {
                     return;
                 }
             }
@@ -66,16 +91,15 @@ impl App {
     }
 
     /// Puts a macro into the project or gets its window ready to be placed; `false` when it cannot be.
-    fn arm_macro(&mut self, ctx: &egui::Context, m: Macro) -> bool {
-        let values = Default::default();
+    fn arm_macro(&mut self, ctx: &egui::Context, m: Macro, values: BTreeMap<String, String>) -> bool {
         let page = self.session.page;
-        match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values), Default::default())) {
+        match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), values.clone(), Default::default())) {
             Err(e) => {
                 self.notify_warning(ctx, e);
                 return false;
             }
             // The dialog asks, then inserts the macro like the macro list does.
-            Ok(Done::Missing(missing)) => self.ask_macro_properties(m, missing),
+            Ok(Done::Missing(missing)) => self.ask_macro_properties(m, missing, values),
             Ok(Done::Page(at)) => self.goto_page(at, 0),
             Ok(_) if self.place_on_mounting(ctx, &m, &values) => {}
             Ok(_) => {
@@ -92,10 +116,17 @@ impl App {
     pub(super) fn arm_part(&mut self, ctx: &egui::Context, number: &str, key: Option<&str>) {
         let own = if key.is_none() { part_macros::schematic(&self.session.prj, &self.parts_db, number) } else { None };
         if let Some(m) = own {
-            self.arm_macro(ctx, m);
+            self.arm_macro(ctx, m, BTreeMap::new());
             return;
         }
         let Some(p) = parts::lookup(&self.session.prj, Some(&self.parts_db), number).cloned() else { return };
+        // A cable starts with its definition line.
+        if key.is_none() && p.group == "Cables" && p.tech_value("Cores").is_some() {
+            self.set_tool(Tool::CableDef);
+            self.editor.cable_target.clear();
+            self.editor.cable_part = Some(number.into());
+            return;
+        }
         let window = p.eplan_variants.iter().find(|v| key.is_some() && v["symbol"]["key"].as_str() == key).and_then(|v| openecraft_core::macros::eplan_window_of(v.as_ref()));
         if let Some((variant, m)) = window {
             // The device symbols too, and an older unedited definition is refreshed, as `install` does.

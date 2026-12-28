@@ -55,6 +55,10 @@ ihren Artikelnummern; Artikel ohne Firma stehen zuletzt mit leerem Namen.
 *Symbolübersicht* (`symbol_overview`), *Formulardokumentation* (`forms_overview`),
 *Plotrahmendokumentation* (`frame_overview`) und *Projektoptionenübersicht*
 (`options_overview`) listen, womit das Projekt gezeichnet ist und auf welchen Seiten.
+Die *Baugruppenübersicht* (`assembly_overview`) listet die verwendeten Baugruppen mit ihren Bestandteilen in jeder Tiefe:
+wie viele eine Baugruppe hat und wie viele das Projekt braucht. Die *SPS-Kartenübersicht* (`plc_card_overview`) listet die
+Karten nach Station, Baugruppenträger und Steckplatz mit Artikel, gezeichneten Ein- und Ausgängen und den Bytes, die sie im
+Prozessabbild belegen.
 
 **Klemmenplan nach Anschlüssen**: *Klemmenplan nach Anschlüssen* (`terminal_points`) hat eine Zeile für jedes Paar aus
 einem externen und einem internen Anschluss einer Klemme, eine Klemme mit vier Anschlüssen also zwei. Jede Zeile nennt beide
@@ -365,12 +369,12 @@ Definition – die Betriebsmittel (weitere Arten von Objekten folgen), die ein F
 gruppiert: nach der Struktur (`structure`), ein Betriebsmittel auch unter seinen weiteren Kennzeichen, nach dem Typ
 (`type`) oder nach dem Wert eines Formats wie `{"format": "device.location"}`. Ohne Ebenen ist die Ansicht eine
 Liste. `leaf` gibt den Titel eines Objekts an, `sorts` die Reihenfolge und `columns` weitere Texte, alle als
-Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Zwanzig Ansichten sind
+Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Einundzwanzig Ansichten sind
 eingebaut, `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (die Nummerierungseinheiten der Verbindungen,
 Wurzel `wire_unit`, aus der Analyse) und dieselben gruppiert, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `cables_by_structure`, `cables_by_type`, `cables_by_part`, `messages` (die Meldungen der Prüfung, Wurzel `issue`),
 `comments` (die Kommentare des Reviews, Wurzel `comment`), `plc` (die Kanäle der SPS-Karten, platziert und frei,
 Wurzel `plc_point`), `terminal_strips` (Klemmen und Reserveklemmen, Wurzel `strip_terminal`), `plugs` (Stifte und
-unbenutzte Stifte, Wurzel `plug_contact`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
+unbenutzte Stifte, Wurzel `plug_contact`), `plug_sides` (die Seiten der Stifte, Wurzel `plug_side`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
 speichert eine Ansicht im Projekt (eine gleichen Namens wird ersetzt, der Name einer eingebauten Ansicht wird
 abgelehnt), und `delete_view` löscht eine; der Projektordner hält jede in einer eigenen Datei. `list_views` listet
 alle Ansichten auf, und `run_view` zeigt eine Gruppe einer Ansicht, auch einer als JSON angegebenen, ohne sie zu

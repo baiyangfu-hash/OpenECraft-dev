@@ -2357,6 +2357,9 @@ fn shapes_are_updated_by_typed_steps() {
     prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "polygon", "points": [[20, 200], [60, 200], [40, 240]] }), true, &[page]);
     let poly = prj.pages[0].graphics().shapes()[2].id;
     prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "points": [[20, 200], [60, 200], [60, 240], [20, 240]], "fill": true }), true, &[page]);
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "fill_color": "#0000FF", "outline": false }), true, &[page]);
+    let filled = prj.pages.iter().find(|pg| pg.id == page).unwrap().graphics_ready().unwrap().shapes().iter().find(|s| json!(s.id) == json!(poly)).unwrap();
+    assert_eq!((filled.fill, filled.fill_color, filled.no_stroke), (true, Some([0, 0, 255]), true));
     let s = &prj.pages[0].graphics().shapes()[2];
     assert_eq!((s.pts.len(), s.fill), (4, true));
     // A shape of no size (read from an old or imported file) still takes a new pen.
@@ -3705,6 +3708,25 @@ fn what_is_no_function_of_a_device_is_not_kept_unplaced() {
 }
 
 #[test]
+fn functions_are_generated_from_a_pattern_and_placed_one_by_one() {
+    use crate::builtin::step_testing::step;
+    let mut s = demo_session();
+    let before = s.project().unwrap().clone();
+    let args = json!({ "tag": "-K77", "symbol": "no", "designations": "13,14,23-44" });
+    let mut dry = args.clone();
+    dry["dry_run"] = json!(true);
+    let planned = run(&mut s, "generate_functions", dry).unwrap();
+    assert_eq!(*s.project().unwrap(), before);
+    let made = run(&mut s, "generate_functions", args.clone()).unwrap();
+    assert_eq!((&made["generated"], &made["generated"][3]), (&planned["generated"], &json!(["43", "44"])));
+    let page = s.project().unwrap().pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.tag == "-K1")).unwrap().name.clone();
+    let id = made["ids"][1].clone();
+    assert_eq!(run(&mut s, "place_unplaced_function", json!({ "id": id, "page": page, "x": 40.0, "y": 280.0 })).unwrap()["id"], id);
+    assert!(run(&mut s, "generate_functions", json!({ "tag": "-K77", "symbol": "no", "designations": "23,24" })).unwrap_err().contains("twice"), "placed ones count too");
+    step(&setup().0, &before, "generate_functions", args, true, &[]);
+}
+
+#[test]
 fn variants_of_a_symbol_are_made_placed_changed_and_removed_by_commands() {
     use crate::builtin::step_testing::{refused, step};
     use openecraft_core::geom::p;
@@ -4195,6 +4217,11 @@ fn the_lines_of_a_contact_image_are_set_for_the_project_or_a_device() {
     let project = run(&mut s, "set_contact_image", json!({})).unwrap();
     assert_eq!(project["first_part"], "above");
     assert!(run(&mut s, "set_contact_image", json!({ "second_type": "beside" })).is_err());
+    let turned = run(&mut s, "set_contact_image", json!({ "form": "table", "rotation": 90, "table_width": 40, "table_height": 25.5 })).unwrap();
+    assert_eq!((turned["rotation"].as_i64(), turned["table_width"].as_f64(), turned["table_height"].as_f64()), (Some(90), Some(40.0), Some(25.5)));
+    for bad in [json!({ "rotation": 45 }), json!({ "table_width": -1 }), json!({ "table_height": 501 })] {
+        assert!(run(&mut s, "set_contact_image", bad).is_err());
+    }
 }
 
 /// F06.13: a net is wired in the order given, one after the other or all from the first, but for a T-junction, which wins;

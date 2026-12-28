@@ -610,6 +610,7 @@ pub fn copy_pages_adapted(from: &Project, chosen: &[usize], to: &mut Project, at
                 given
             }
         };
+        page.drop_provenance();
         // The boxes of window macros and the open line ends name the items by their ids.
         for b in &mut page.macro_boxes {
             b.id = to.new_id();
@@ -623,7 +624,6 @@ pub fn copy_pages_adapted(from: &Project, chosen: &[usize], to: &mut Project, at
             (l.symbol, l.point) = (0, 0);
         }
         page.locked = false;
-        page.generated = false;
         // A fixed number the target uses already (a copy within the project) would name two
         // potentials: it goes, as with pasted objects; an automatic one goes anyway.
         page.conn_defs.retain(|c| !c.hidden || (c.fixes_number() && !numbers.contains(&c.number)));

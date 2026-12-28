@@ -144,7 +144,7 @@ pub static TABS: &[Tab] = &[
             g("coordinates", tr_const!("Coordinates"), &[L(C::EnterCoordinates), S(C::SetBasePoint), S(C::ResetBasePoint), S(C::Increment), S(C::GridUnits), S(C::DynamicInput), S(C::KeyboardCursor)]),
             g("layer", tr_const!("Layer"), &[L(C::ActiveLayer), S(C::LayersPane)]),
             g("properties", tr_const!("Properties"), &[L(C::Properties), S(C::PropertiesPane)]),
-            g("texts", tr_const!("Texts"), &[L(C::TextMode)]),
+            g("texts", tr_const!("Texts"), &[L(C::TextMode), S(C::ResetTextPosition)]),
         ],
     },
     Tab {
@@ -187,7 +187,7 @@ pub static TABS: &[Tab] = &[
         context: false,
         groups: &[
             g("navigators", tr_const!("Navigators"), &[S(C::DevicesPane), S(C::StripsPane), S(C::PlcPane)]),
-            g("devices", tr_const!("Devices"), &[L(C::NewDevice)]),
+            g("devices", tr_const!("Devices"), &[L(C::NewDevice), S(C::MonitoredParts)]),
             g("numbering", tr_const!("Numbering"), &[L(C::DeviceNumbering), S(C::DeviceTags), S(C::RenameDevice), S(C::ExchangeDeviceTags), S(C::FunctionTexts)]),
             g("terminals", tr_const!("Terminals"), &[L(C::TerminalStrips), S(C::NewTerminalStrip)]),
             g("plugs", tr_const!("Plugs"), &[L(C::Plugs)]),
