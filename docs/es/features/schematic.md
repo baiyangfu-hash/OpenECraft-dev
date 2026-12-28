@@ -611,6 +611,12 @@ dispositivos que ya tiene: identificadores nuevos (predeterminado), conservar lo
 numerar después. *Pegar con identificadores nuevos* y los dos comandos anteriores tienen prioridad. Comandos:
 `device_tags` con `paste`; `copy_items` e `insert_macro` sin `tags` lo siguen.
 
+El mismo diálogo desactiva la numeración automática de grupos de dispositivos: dispositivos generales, dispositivos de
+fluidos, cajas de dispositivo, regletas de bornes, conectores y tarjetas PLC. Un dispositivo de un grupo así conserva
+su identificador al pegarlo y recibe uno para numerar después (`-K1?`) al colocarlo. *Pegar con identificadores
+nuevos* y los identificadores elegidos junto a una macro o en un comando tienen prioridad. Comando: `device_tags` con
+`not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
 ## Textos
 
 Textos libres con giro (0 … 359°, p. ej. para leer hacia arriba a lo largo de una

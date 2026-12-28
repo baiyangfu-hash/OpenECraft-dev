@@ -10,7 +10,7 @@ use crate::insert_center::{CatalogCache, CatalogNode, Entry, InsertCenter};
 use openecraft_core::item_number::ItemNumber;
 use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
-use openecraft_core::ops::PasteTags;
+use openecraft_core::ops::PasteRule;
 use openecraft_core::parts::PartsDb;
 use openecraft_core::properties::PropDef;
 use openecraft_core::symlib::ema;
@@ -42,10 +42,10 @@ pub enum Pick {
 pub enum Step {
     /// A macro entry: the property definitions it brings along are taken over as the project setting says; a page macro
     /// is inserted after page `after` (the values fill its placeholders; the tags of the devices there already).
-    Macro(usize, Macro, BTreeMap<String, String>, PasteTags),
+    Macro(usize, Macro, BTreeMap<String, String>, PasteRule),
     /// A page macro as a new page after page `after`, when the question about its definitions is answered: with `true` they
     /// are taken over in the same step.
-    InsertPage(usize, Macro, BTreeMap<String, String>, PasteTags, bool),
+    InsertPage(usize, Macro, BTreeMap<String, String>, PasteRule, bool),
     /// The property definitions of a window macro, after the question about them was answered with yes.
     TakeProperties(Macro),
     /// The symbols of the representations of a part, put in the project for the previews or the window macro.
