@@ -63,7 +63,8 @@ fn only_devices_of_the_chosen_pages_have_one_and_link_only_to_them() {
     let some = pages(&prj, &an, &[home]);
     assert!(some.iter().any(|p| p.tag == "-K1") && some.len() < pages(&prj, &an, &all(&prj)).len());
     assert!(some.iter().flat_map(|p| drawn(&prj, p).links).all(|(_, page, _)| page == home));
-    let links = links(&prj, &an, home, &some);
+    let links = links(&prj, &an, &some);
+    let links = &links[&home];
     let k1 = some.iter().position(|p| p.tag == "-K1").unwrap();
     let main = an.index.devices["-K1"].mains[0].pos;
     assert!(links.iter().any(|(r, k)| *k == k1 && r.min.x <= main.x && main.x <= r.max.x && r.min.y <= main.y && main.y <= r.max.y));

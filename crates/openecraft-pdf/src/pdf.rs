@@ -1099,6 +1099,7 @@ fn part_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, title:
     let Options { pdfa, layers, output, bookmarks, .. } = options;
     let idx = &an.index;
     let devices = if options.devices { device_pages::pages(prj, an, sel) } else { Vec::new() };
+    let areas = device_pages::links(prj, an, &devices);
     let mut pages: Vec<PdfDraw> = sel
         .iter()
         .map(|&i| {
@@ -1114,7 +1115,7 @@ fn part_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, title:
             d.leave();
             // Below the links of the drawing, which a large symbol (a card) surrounds.
             let drawn = std::mem::take(&mut d.links);
-            for (r, k) in device_pages::links(prj, an, i, &devices) {
+            for (r, k) in areas.get(&i).into_iter().flatten() {
                 d.link(r.min, r.max, prj.pages.len() + k);
             }
             d.links.extend(drawn);

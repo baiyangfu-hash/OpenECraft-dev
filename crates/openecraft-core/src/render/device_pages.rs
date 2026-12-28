@@ -4,6 +4,7 @@
 use super::*;
 use crate::index::Loc;
 use crate::properties::{self, Object, Origin};
+use std::collections::HashMap;
 
 /// Width and height of a page, mm.
 pub const SHEET: (f32, f32) = (210.0, 297.0);
@@ -175,18 +176,26 @@ pub fn draw(d: &mut dyn Draw, prj: &Project, page: &DevicePage) {
     }
 }
 
-/// The areas on page `page_i` that lead to the page of a device, with its place in `pages`: its main functions, of a
-/// device without one all it is drawn with.
-pub fn links(prj: &Project, an: &Analysis, page_i: usize, pages: &[DevicePage]) -> Vec<(R, usize)> {
-    let mut out = Vec::new();
+/// The areas that lead to the page of a device, with its place in `pages`, by the page they are on: its main functions,
+/// of a device without one all it is drawn with.
+pub fn links(prj: &Project, an: &Analysis, pages: &[DevicePage]) -> HashMap<usize, Vec<(R, usize)>> {
+    // Once for all pages of the project: asked page by page, each would go through all devices.
+    let mut at: HashMap<(usize, u64), usize> = HashMap::new();
     for (k, page) in pages.iter().enumerate().filter(|(_, page)| page.nth == 0) {
         let Some(e) = an.index.devices.get(&page.tag) else { continue };
         let all = places(e);
         let shown = if e.mains.is_empty() { &all[..] } else { &all[..1] };
-        for l in shown.iter().flat_map(|(_, locs)| locs.iter()).filter(|l| l.page == page_i) {
-            let symbol = prj.pages[page_i].symbols.iter().find(|s| s.id == l.sym_id);
-            if let Some(b) = symbol.and_then(|s| Some(s.bounds(&*prj.symbol(&s.sym)?))) {
-                out.push((b, k));
+        at.extend(shown.iter().flat_map(|(_, locs)| locs.iter()).map(|l| ((l.page, l.sym_id), k)));
+    }
+    let mut out: HashMap<usize, Vec<(R, usize)>> = HashMap::new();
+    if at.is_empty() {
+        return out;
+    }
+    let symbols = prj.symbol_table();
+    for (pi, page) in prj.pages.iter().enumerate() {
+        for s in &page.symbols {
+            if let Some((k, def)) = at.get(&(pi, s.id)).zip(symbols.get(&s.sym)) {
+                out.entry(pi).or_default().push((s.bounds(&def), *k));
             }
         }
     }
