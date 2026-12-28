@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Ett numrerat avsnitt som innehåller sidor som en mapp; sidnamnen börjar med dess nummer (2.3.1)
 A page for every level that has none yet	En sida för varje våning som ännu inte har någon
 A page without rows while no group has any	En sida utan rader så länge ingen grupp har några
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	En del av historiken är skadad eller kan inte läsas, så det är osäkert vem som tog bort ett objekt
 A picture kept in the form, e.g. the company logo	En bild som sparas i formuläret, t.ex. företagets logotyp
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	En profil mappar de neutrala fälten till kolumnnamnen i ett visst system (t.ex. MATNR för ERP-numret i SAP). Utan mappning identifieras vanliga engelska och tyska namn.
 A profile needs a name that no other profile has	En profil behöver ett namn som ingen annan profil har
@@ -444,6 +445,7 @@ Changes	Ändringar
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Ändringarna är inte sparade på projektservern ännu: avslutade ändringar sparas automatiskt inom {} s
 Changes not saved on the project server: save them when the server answers again.	Ändringarna är inte sparade på projektservern: spara dem när servern svarar igen.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Ändringarna är inte sparade på projektservern: de sparas så snart servern svarar igen.
+Changes not written	Ändringar inte skrivna
 Changes of agents run without asking	Utför agenternas ändringar utan att fråga
 Changes since revision {}	Ändringar sedan revision {}
 Changes the page order; the name stays	Ändrar sidordningen; namnet består
@@ -454,6 +456,8 @@ Check ({} errors)	Kontroll ({} fel)
 Check again	Kontrollera igen
 Check all	Markera alla
 Check cancelled: the results shown are those of an earlier state	Kontrollen avbröts: resultaten som visas gäller ett tidigare tillstånd
+Check findings that this project does not have: {}	Kontrollmeddelanden som det här projektet inte har: {}
+Check findings: {}	Kontrollmeddelanden: {}
 Check for updates	Sök efter uppdateringar
 Check in project as new version of {}	Checka in projektet som ny version av {}
 Check in to Vault	Checka in i Vault
@@ -467,6 +471,7 @@ Check settings: checks, message levels, accepted messages	Kontrollinställningar
 Check settings…	Kontrollinställningar…
 Check the entire project	Kontrollera hela projektet
 Check the project as it is now	Kontrollera projektet som det är nu
+Check the project of the file	Kontrollera filens projekt
 Check the selection	Kontrollera markeringen
 Check this page	Kontrollera denna sida
 Checked in {} as version {}	{} incheckad som version {}
@@ -475,6 +480,7 @@ Checklist	Checklista
 Checklist with the mounting state	Checklista med monteringsstatus
 Checklist with the wiring state	Checklista med inkopplingsstatus
 Checks switched off and message levels as a file for other projects	Avstängda kontroller och meddelandenivåer som en fil för andra projekt
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Kontrollerar data i filens projekt och listar de kontrollmeddelanden som det här projektet inte har och de konstruktionsregler som det bryter mot. Inget av projekten ändras.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Kontrollerar projektdata (ID:n, referenser, apparatdata, alternativ, delprojekt) tillsammans med de tekniska kontrollerna.
 Choices	Val
 Choices (separated by commas)	Val (åtskilda med kommatecken)
@@ -746,6 +752,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importerad som sida {
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
 Dash-dot	Streckprickad
 Dashed	Streckad
+Data of the project: {}	Projektets data: {}
 Day	Dag
 Daylight	Dagsljus
 Daylight at the moment	Dagsljus vid tidpunkten
@@ -798,8 +805,10 @@ Delete this workspace	Ta bort den här arbetsytan
 Delete variant	Ta bort variant
 Delete zone	Ta bort zon
 Deleted	Borttagen
+Deleted by {} on {}	Borttaget av {} {}
 Deleted completely: {} items of the layout, {} functions on the pages	Helt borttaget: {} element i layouten, {} funktioner på sidorna
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Helt borttaget: {} element i layouten, {} funktioner på sidorna; {} funktioner stannar på sidor som inte kan redigeras
+Deleted on {}	Borttaget {}
 Deletes the report blocks at and below this level with the pages they generated	Tar bort rapportblocken på och under den här nivån med sidorna de genererade
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Tar bort de markerade enheterna från hela projektet: deras funktioner på alla sidor, deras platser i skåplayouten och i 3D-vyn, deras enhetsdata; en markerad plint tas bort ensam
 Deletes this copy of your changes for good	Tar bort den här kopian av dina ändringar för gott
@@ -1937,6 +1946,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Inte det delade projektet: ändringar sparas lokalt tills det öppnas på projektservern igen
 Not this time	Inte den här gången
 Not working	Inte i drift
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	Inget kan skrivas i projektmappen: ändringarna finns bara i det här programmets minne. Låt det vara öppet och frigör utrymme på enheten, tillåt skrivning i mappen eller återställ anslutningen till den: programmet försöker igen av sig självt. Eller spara projektet på en annan plats med Spara som; om en ritning inte kan läsas för det, låt programmet vara öppet tills mappen är tillbaka.
 Nothing exchanged yet.	Inget har utbytts ännu.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Ingenting har ändrats ännu. Manövrera en apparat, eller Alt+klicka på en ledning eller en symbol på sidan för att följa dess spänning eller ström.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Inget i projektet hänvisar till dessa objekt, men de används för hand eller ersätter ett inbyggt objekt.
@@ -2222,7 +2232,6 @@ Place in the site plan	Placera i situationsplanen
 Place text	Placera text
 Place the georeferenced point everything is measured from	Placera den georefererade punkten som allt mäts från
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Placera anläggningens georefererade punkt i situationsplanen; dess koordinater anges i panelen Byggnader, varje punkt mäts sedan från den
-Placed	Placerad
 Placed by hand	Placerad manuellt
 Placed by hand; choosing a side places them anew.	Placerade manuellt; att välja en sida placerar dem på nytt.
 Placed here: {}	Placerat här: {}
@@ -2520,6 +2529,7 @@ Reset	Återställ
 Reset all to the defaults	Återställ alla till standardvärdena
 Reset base point	Återställ baspunkt
 Reset pane layout	Återställ panellayout
+Reset text position	Återställ textposition
 Reset the ribbon	Återställ menyfliksområdet
 Reset to automatic placement	Återställ automatisk placering
 Reset to level above	Återställ till nivån ovanför
@@ -3079,11 +3089,16 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Assistenten använder den AI-tjänst du ansluter, med din egen nyckel. Nycklar sparas i systemets autentiseringsarkiv (Windows) eller bara för den här sessionen; aldrig i inställningarna eller projektet.
 The assistant wants to change the project: {}	Assistenten vill ändra projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Bandet på 500 mm runt synuppgiftsområdet, så långt det ligger i rummet
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Webbläsaren kan inte längre spara projektet och inget nytt försök görs: ändringarna finns bara i den här sidans minne. Låt den vara öppen och använd Spara, som laddar ned projektet som en fil.
 The browser keeps no settings file: the environment keeps the program default.	Webbläsaren har ingen inställningsfil: miljön behåller programmets standard.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Webbläsaren har ingen inställningsfil: namnet och de senaste projekten behåller programmets standard; antalet ångra-steg kommer från projektet eller programmets standard.
 The browser's file system cannot be used	Webbläsarens filsystem kan inte användas
 The change request is gone	Ändringsbegäran finns inte längre
 The changes are written in English.	Ändringarna är skrivna på engelska.
+The check failed: {}	Kontrollen misslyckades: {}
+The check found errors in the project of the file	Kontrollen hittade fel i filens projekt
+The check found no errors in the project of the file	Kontrollen hittade inga fel i filens projekt
+The check found no new errors in the project of the file	Kontrollen hittade inga nya fel i filens projekt
 The check warns about cable ducts filled above this level	Kontrollen varnar för kabelkanaler som är fyllda över den här nivån
 The checkpoints changed meanwhile	Kontrollpunkterna har ändrats under tiden
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontrollerna håller avstånden mellan klasser och låter klasser överlappa enligt inställningarna i Layoutkontroller
@@ -3132,6 +3147,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Formul
 The format changed while this dialog was open. Reopen it to edit the format.	Formatet ändrades medan dialogrutan var öppen. Öppna den igen för att redigera formatet.
 The format is empty: add its first part.	Formatet är tomt: lägg till dess första del.
 The glare rating of the luminaires at the seat where they glare most	Armaturernas bländningsvärdering vid den plats där de bländar mest
+The history could not be read: {}	Historiken kunde inte läsas: {}
 The horizontal wire	Den vågräta ledningen
 The hours of a year the room is in use, by its use	De timmar under ett år som rummet används, efter dess användning
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	De timmar under ett år som solen lyser på arbetsplanet genom de bara fönstren: som medelvärde över dess punkter, och i den punkt som har flest
@@ -3192,6 +3208,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Det öppna projektet är en lokal återställningskopia. Dess ändringar är inte sparade på projektservern; innan det delade projektet öppnas bestämmer du om de ska sparas lokalt eller förkastas.
 The open project keeps its own number of undo steps: {}	Det öppna projektet har ett eget antal ångra-steg: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Den öppna symbolen innehåller objekt: importera ritningen som en ny symbol eller lägg till den i den öppna symbolen?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Projektets operationsjournal kan inte skrivas och projektets filer väntar: på ditt svar om det nyaste filformatet, eller på att ett jobb eller en sammanslagning i mappen blir klar. Till dess finns ändringarna bara i det här programmets minne. Låt det vara öppet; Spara säger vad filerna väntar på.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	De ordnade standarder som projektets biblioteksobjekt söks i, listorna för enskilda slag och varje objekt med sin standard och fästning
 The page belongs to a switched-off option – read only	Sidan hör till ett avstängt alternativ – skrivskyddad
 The page has changed	Sidan har ändrats
@@ -3318,6 +3335,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Texten h
 The time on the clocks of the place: drag it through the day	Tiden enligt platsens klockor: dra den genom dagen
 The timing diagram follows this value now	Tidsdiagrammet följer nu det här värdet
 The title block comes from the standard {}: copy it to change it	Namnrutan kommer från standarden {}: kopiera den för att ändra den
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	De två projekten har inga gemensamma ID:n, så kontrollmeddelandena jämförs inte: alla från filens projekt listas
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armaturernas enhetliga bländningsvärdering (UGR) vid den plats där de bländar mest
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Enhetlig bländningsvärdering (UGR) för de armaturer observatören ser, som nya
 The update failed	Uppdateringen misslyckades
@@ -3352,6 +3370,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Den här sidan i simulerat tillstånd (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Detta plugin startas inte förrän du tillåter det. Det som det säger om sig självt är inte bevisat.
 This project folder looks like a copy of {}. Give it a new project ID?	Den här projektmappen ser ut som en kopia av {}. Ge den ett nytt projekt-ID?
+This project has changed since the check	Det här projektet har ändrats sedan kontrollen
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Det här projektet är delprojekt {} av {} (utlyft {}). Spara det och infoga det i huvudprojektet när arbetet är klart.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Det här projektet gjordes innan textstorlekar var versalhöjder (ISO 3098): dess texter skrivs nu ut cirka 11 % större. Vad ska hända med dess textstorlekar?
 This value is no longer followed	Det här värdet följs inte längre
@@ -3491,6 +3510,7 @@ View back	Föregående vy
 View buttons	Visningsknappar
 View forward	Nästa vy
 View {}	Vy {}
+Violated planning rules: {}	Överträdda konstruktionsregler: {}
 Visible	Synligt
 Voltage (line to line)	Spänning (huvudspänning)
 Voltage at maximum power	Spänning vid maximal effekt
@@ -3540,6 +3560,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Om kolumnerna börjar om på varje sida eller fortsätter över projektets sidor eller sidorna i samma struktur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Medan ett verktyg väntar på en punkt: skriv den i mm som x y från baspunkten, @dx dy eller @längd<vinkel från senaste punkten, eller !x y på sidan; fungerar som ett klick
 Who created the project on the project server and when; not the drawing author below	Vem som skapade projektet på projektservern och när; inte ritningens författare nedan
+Who deleted an object is shown once the changes are saved	Vem som tog bort ett objekt visas när ändringarna har sparats
 Whole accessory list: {}	Hela tillbehörslistan: {}
 Whole building	Hela byggnaden
 Whole line-up	Hela raden
@@ -3677,7 +3698,6 @@ e.g. light blue	t.ex. ljusblå
 e.g. round(POWER_KW * 2, 1)	t.ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	t.ex. ledningen för kort, plint saknas
 empty	tom
-female	hona
 from the definition point on page {}	från definitionspunkten på sidan {}
 from the parts	från artiklarna
 from the wire	från ledningen
@@ -3694,7 +3714,6 @@ kW	kW
 known	känd
 low side at the rear	låg sida bak
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS låter inte OpenECraft ersätta {}: tillåt OpenECraft i Systeminställningar › Integritet och säkerhet › Apphantering eller installera den hämtade versionen för hand
-male	hane
 manual	manuell
 max. {} °C	max. {} °C
 may overlap	får överlappa
@@ -3778,6 +3797,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (delprojekt av {})
 {} (template of the user)	{} (användarens mall)
+{} (uncertain)	{} (osäkert)
 {} ({} open)	{} ({} öppna)
 {} / {} mm  (column {})	{} / {} mm  (kolumn {})
 {} PLC function texts updated	{} PLC-funktionstexter uppdaterade

@@ -1361,10 +1361,19 @@ impl App {
         if self.replay_ui.notice(&self.session) {
             self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
         }
-        if let Some(e) = self.session.take_journal_error() {
-            self.notify_failure(ctx, status_bar::journal_lost(), e);
+        let (journal, save) = (self.session.take_journal_error(), self.session.take_save_error());
+        let outage = status_bar::Outage::of(&self.session);
+        if self.session.folder_lost() || (self.session.folder_failed() && self.session.journal_error().is_some()) {
+            // Neither the journal nor the files take the changes: one message says so.
+            if let Some(e) = save.or(journal) {
+                self.notify_failure(ctx, outage.text(), e);
+            }
+            return;
         }
-        if let Some(e) = self.session.take_save_error() {
+        if let Some(e) = journal {
+            self.notify_failure(ctx, outage.text(), e);
+        }
+        if let Some(e) = save {
             self.notify_error(ctx, tr_fmt!("The changes could not be saved: {}", e));
         }
     }
@@ -1643,7 +1652,10 @@ impl App {
         if self.current == crate::projects::MAIN {
             self.browser_read_only = read_only;
         }
+        // The files of the project shown, read again.
+        let same = file_name.is_some() && self.session.file_name == file_name && self.session.prj.info.id == prj.info.id;
         self.session.replace_in(fs, prj, file_name, tracked);
+        self.compare_ui.project_replaced(same);
         self.session.seen_file = seen_file;
         self.library_master_due = !own && !read_only;
         if read_only {
