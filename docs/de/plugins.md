@@ -1054,7 +1054,10 @@ Geräten verlaufen wie die gezeichneten des Kabels, nach denselben Regeln auf se
 jeder Verbindung, `not_fitting` wie oben.
 `connect_spare_cores` (`cable`, `dry_run`) gibt jeder
 freien Ader eines Kabels zwischen zwei Klemmenleisten auf beiden eine neue Reserveklemme, noch auf keiner Seite; der Befehl listet
-sie in `connected` und die freien Schirmadern in `shields_left`, und `list_cable_cores` nennt die Klemmen in `spare_terminals`. `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
+sie in `connected` und die freien Schirmadern in `shields_left`, und `list_cable_cores` nennt die Klemmen in `spare_terminals`.
+Mit `free_terminals` legt der Befehl die Adern auf Klemmen der Leisten, die auf keiner Seite sind und an denen nichts
+angeschlossen ist, statt neue anzulegen; `without_terminal` nennt die übrigen Adern.
+`generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
 Eine Leitung bündelt ein Medium (`media` von `add_cable` und `set_cable`: `cable`, `conduit`, `pipe`, `hose`
 oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, über den `key` von `list_hoses`,

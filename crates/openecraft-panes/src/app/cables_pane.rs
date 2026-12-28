@@ -251,10 +251,14 @@ impl CablesPane {
                                 out.command = Some(("collect_cable_connections", json!({ "cable": c.tag })));
                                 ui.close();
                             }
-                            let hint = tr("Each free core gets a new spare terminal on both terminal strips of the cable, to be placed later");
-                            if !c.media.is_fluid() && ui.add_enabled(can.cores, egui::Button::new(tr("Connect free cores to spare terminals"))).on_hover_text(hint).clicked() {
-                                out.command = Some(("connect_spare_cores", json!({ "cable": c.tag })));
-                                ui.close();
+                            for (free, text, hint) in [
+                                (false, tr("Connect free cores to spare terminals"), tr("Each free core gets a new spare terminal on both terminal strips of the cable, to be placed later")),
+                                (true, tr("Connect free cores to free terminals"), tr("Each free core goes on a terminal of both strips that is on no page yet and that nothing connects")),
+                            ] {
+                                if !c.media.is_fluid() && ui.add_enabled(can.cores, egui::Button::new(text)).on_hover_text(hint).clicked() {
+                                    out.command = Some(("connect_spare_cores", json!({ "cable": c.tag, "free_terminals": free })));
+                                    ui.close();
+                                }
                             }
                             let mut by_hand = c.manual_part;
                             if ui.add_enabled(can.cores, egui::Checkbox::new(&mut by_hand, tr("Choose the part by hand only"))).on_hover_text(tr("Select cable parts leaves this cable alone")).clicked() {
@@ -385,15 +389,23 @@ fn with_misfits(mut text: String, prj: &Project, connections: &[Connection], ans
     text
 }
 
-/// What `connect_spare_cores` answered, as the editor tells it.
-pub fn spares_connected(answer: &Value) -> String {
+/// What `connect_spare_cores` answered, as the editor tells it; `free`: asked for terminals there are.
+pub fn spares_connected(answer: &Value, free: bool) -> String {
     let list = |key: &str| answer[key].as_array().cloned().unwrap_or_default();
-    let (cores, shields) = (list("connected").len(), list("shields_left"));
-    let mut text = if cores == 0 { tr("The cable has no free core to connect.").to_string() } else { tr_fmt!("Cores connected: {}, new spare terminals: {}.", cores, 2 * cores) };
-    if !shields.is_empty() {
-        let names: Vec<&str> = shields.iter().filter_map(Value::as_str).collect();
+    let names = |list: &[Value]| list.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" ");
+    let (cores, shields, without) = (list("connected").len(), list("shields_left"), list("without_terminal"));
+    let mut text = match (cores, free, without.is_empty()) {
+        (0, _, true) => tr("The cable has no free core to connect.").to_string(),
+        (_, true, _) => tr_fmt!("Cores connected to free terminals: {}.", cores),
+        _ => tr_fmt!("Cores connected: {}, new spare terminals: {}.", cores, 2 * cores),
+    };
+    if !without.is_empty() {
         text.push('\n');
-        text.push_str(&tr_fmt!("Shield cores left free: {}", names.join(" ")));
+        text.push_str(&tr_fmt!("No free terminal of their kind on both strips for the cores {}", names(&without)));
+    }
+    if !shields.is_empty() {
+        text.push('\n');
+        text.push_str(&tr_fmt!("Shield cores left free: {}", names(&shields)));
     }
     text
 }

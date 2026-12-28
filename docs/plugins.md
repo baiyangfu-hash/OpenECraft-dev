@@ -1010,7 +1010,10 @@ same devices as the drawn ones of the cable on its free cores by the same rules:
 `not_fitting` as above.
 `connect_spare_cores` (`cable`, `dry_run`) gives every free
 core of a cable between two terminal strips a new spare terminal on both, on no page yet; it lists them in `connected`
-and the free shield cores in `shields_left`, and `list_cable_cores` names the terminals in `spare_terminals`. `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
+and the free shield cores in `shields_left`, and `list_cable_cores` names the terminals in `spare_terminals`.
+With `free_terminals` it puts the cores on terminals of the strips that are on no page and that nothing connects
+instead of making new ones; `without_terminal` names the cores left.
+`generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
 A line bundles one medium (`media` of `add_cable` and `set_cable`: `cable`, `conduit`, `pipe`, `hose` or
 `busbar`). The cores of a pipe or hose line carry hoses, by the `key` of `list_hoses`, and refuse an electrical
