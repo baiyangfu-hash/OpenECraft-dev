@@ -792,7 +792,6 @@ Format (placeholders)	Formato (segnaposto)
 Forms documentation	Documentazione dei moduli
 Foundation earth electrode	Dispersore di fondazione
 Frame size	Grandezza costruttiva
-Free	Libero
 Free air (mm)	Aria libera (mm)
 Free run	Posa libera
 FreeCAD panel layout (macro, .FCStd)	Layout del quadro per FreeCAD (macro, .FCStd)
@@ -1964,9 +1963,9 @@ Rule checks	Controlli delle regole
 Rule set verification	Verifica rispetto ai set di regole
 Rule sets	Insiemi di regole
 Rule {}: no macro {}	Regola {}: nessuna macro {}
+Rule {}: the macro {} does not hold a whole page	Regola {}: la macro {} non contiene una pagina intera
 Rule {}: {}	Regola {}: {}
 Rule {}: {} has no variant {}	Regola {}: {} non ha la variante {}
-Rule {}: {} is no page macro	Regola {}: {} non è una macro di pagina
 Run-up time	Tempo di avviamento
 SELV, PELV, Electrical separation or none	SELV, PELV, Separazione elettrica o nessuna
 SVG image (one page)	Immagine SVG (una pagina)
@@ -2989,6 +2988,7 @@ yellow	giallo
 {} was changed by another program since it was read: open it again and repeat the changes	{} è stato modificato da un altro programma dopo la lettura: aprirlo di nuovo e ripetere le modifiche
 {} was not applied: {}	{} non è stato applicato: {}
 {} was not sent: the master library has another state of it now	{} non è stato inviato: la libreria principale ne ha ora un altro stato
+{} wires	{} conduttori
 {} wiring marks belong to wires that no longer exist	{} contrassegni di cablatura appartengono a conduttori che non esistono più
 {} without device tag on page {}	{} senza sigla dispositivo a pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} non può essere instradato attraverso il suo punto di passaggio {}: nessun percorso che tenga metà del suo spessore libero da tutto e curvi con il suo raggio di {} mm. Viene posato senza i suoi punti di passaggio; spostare il punto di passaggio.

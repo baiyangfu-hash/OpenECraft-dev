@@ -365,7 +365,9 @@ renvois à gauche, disposent les contacts verticalement côte à côte, souligne
 des contacts qui s'ouvrent, réduisent les textes, masquent la première ou la seconde
 désignation et omettent les contacts non placés. *Renvoi propre* écrit la place du symbole
 lui-même au-dessus de l'image ; les numéros et les types des deux premiers articles de l'appareil
-peuvent figurer au-dessus ou au-dessous, et l'image leur fait de la place. *Image de contacts avec ses propres
+peuvent figurer au-dessus ou au-dessous, et l'image leur fait de la place. L'image peut être tournée de 90, 180 ou 270 degrés ; ses textes
+restent lisibles d'en bas ou de la droite. Une croix ou un tableau peut avoir une largeur et une
+hauteur minimales ; 0 les adapte à leurs entrées. *Image de contacts avec ses propres
 réglages* dans *Placement des propriétés* donne à un appareil sa propre forme et ses propres
 options, qui l'emportent sur celles du projet ; *Pas d'image de contacts* comme emplacement
 liste ses contacts comme renvois près de son repère, et tout autre emplacement en dessine
@@ -582,6 +584,14 @@ câbles des fils sélectionnés, page après page. *Ajouter une colonne* choisit
 tiret indique qu'un objet n'a pas la propriété. La flèche d'une colonne écrit sa première valeur
 dans toutes les lignes qui ont la propriété, en une étape d'annulation. Commandes :
 `list_property_table`, `set_properties` avec `objects`.
+
+*Ajouter une colonne du repère* divise le repère d'appareil : la fonction, l'emplacement et les autres
+identifiants, l'appareil supérieur, les chiffres, les lettres, le compteur et le sous-compteur ont
+chacun leur colonne. Une cellule renomme l'appareil ou le câble ; pour une fonction, elle seule passe à
+l'appareil de son nouveau repère, comme avec *Parties du repère…*. La flèche donne la partie à toutes
+les lignes, ou à aucune si l'une ne peut pas l'avoir : un appareil ne se fond jamais ainsi dans un
+autre. Un double clic sur un en-tête nomme la colonne ; noms et colonnes ne sont pas enregistrés. Commande :
+`set_tag_part` ; `list_property_table` accepte `tag.letters` et les autres.
 
 *Coller* fait des appareils copiés de nouveaux appareils avec les prochains repères libres.
 *Coller en gardant les repères* (`Shift+V`) laisse les repères tels quels : les fonctions

@@ -194,7 +194,7 @@ fn put_ends(row: &mut Value, ends: EndDefault) {
     row["stripping_length"] = json!(ends.strip);
 }
 
-const KINDS: [(&str, PotentialKind); 7] = [
+pub(super) const KINDS: [(&str, PotentialKind); 7] = [
     ("l", PotentialKind::L),
     ("n", PotentialKind::N),
     ("pe", PotentialKind::Pe),
@@ -220,7 +220,7 @@ fn counters(prj: &Project, name: &str, v: &Value) -> Result<Vec<String>, String>
 }
 
 /// The type of potential of the name `k`.
-fn kind_of(k: &str) -> Result<PotentialKind, String> {
+pub(super) fn kind_of(k: &str) -> Result<PotentialKind, String> {
     KINDS.iter().find(|x| x.0 == k.trim().to_ascii_lowercase()).map(|x| x.1).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown potential kind: {}", k)))
 }
 

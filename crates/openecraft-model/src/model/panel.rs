@@ -1148,6 +1148,9 @@ pub struct PanelItem {
     /// The shape of a cutout that is not round.
     #[serde(skip_serializing_if = "CutoutForm::is_upright")]
     pub cutout: CutoutForm,
+    /// The corners of a cutout of the shape [`CutoutShape::Free`], as parts of its width and height from the top left.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub outline: Vec<[f32; 2]>,
     #[serde(skip_serializing_if = "is_plate")]
     pub face: Face,
     #[serde(skip_serializing_if = "Fastening::is_auto")]
@@ -2149,10 +2152,13 @@ pub enum CutoutShape {
     Hexagon,
     /// Flat sides at the top, the bottom, the left and the right.
     Octagon,
+    /// Its own outline ([`PanelItem::outline`]).
+    #[serde(rename = "outline")]
+    Free,
 }
 
 impl CutoutShape {
-    pub const ALL: [CutoutShape; 4] = [CutoutShape::Rect, CutoutShape::Slot, CutoutShape::Hexagon, CutoutShape::Octagon];
+    pub const ALL: [CutoutShape; 5] = [CutoutShape::Rect, CutoutShape::Slot, CutoutShape::Hexagon, CutoutShape::Octagon, CutoutShape::Free];
 
     pub fn key(self) -> &'static str {
         match self {
@@ -2160,6 +2166,7 @@ impl CutoutShape {
             CutoutShape::Slot => "slot",
             CutoutShape::Hexagon => "hexagon",
             CutoutShape::Octagon => "octagon",
+            CutoutShape::Free => "outline",
         }
     }
 
@@ -2173,6 +2180,7 @@ impl CutoutShape {
             CutoutShape::Slot => tr("Slot"),
             CutoutShape::Hexagon => tr("Hexagon"),
             CutoutShape::Octagon => tr("Octagon"),
+            CutoutShape::Free => tr("Free outline"),
         }
     }
 
@@ -2194,9 +2202,26 @@ impl PanelItem {
         let shape = shape.unwrap_or_default();
         let radius = if shape == CutoutShape::Rect && !self.round { self.cutout.radius } else { 0.0 };
         self.cutout = CutoutForm { shape, angle: if self.round { 0.0 } else { self.cutout.angle }, radius };
+        if shape != CutoutShape::Free {
+            self.outline.clear();
+        }
         if self.round || shape.is_regular() {
             self.set_across_flats(self.h);
         }
+    }
+
+    /// Gives a cutout its own outline through `corners` (mm, y down) and the size of it, about the same middle.
+    pub fn set_cutout_outline(&mut self, corners: &[P]) {
+        let c = self.center();
+        let r = corners.iter().fold(R::nothing(), |mut r, q| {
+            r.extend(*q);
+            r
+        });
+        self.set_cutout_shape(Some(CutoutShape::Free));
+        (self.w, self.h) = (r.width().max(0.0), r.height().max(0.0));
+        (self.x, self.y) = (c.x - self.w / 2.0, c.y - self.h / 2.0);
+        let part = |v: f32, size: f32| if size > 0.0 { v / size } else { 0.0 };
+        self.outline = corners.iter().map(|q| [part(q.x - r.min.x, self.w), part(q.y - r.min.y, self.h)]).collect();
     }
 
     /// The size of a round or regular cutout, about the same middle.

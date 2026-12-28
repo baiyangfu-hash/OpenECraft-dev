@@ -405,6 +405,14 @@ pub(crate) fn single_points(prj: &Project, symbols: &crate::symlib::Symbols, car
     list
 }
 
+/// The first byte after the digital points of a card in one direction; none without any.
+pub(crate) fn digital_end(prj: &Project, symbols: &crate::symlib::Symbols, card: &str, input: bool) -> Option<u32> {
+    single_points(prj, symbols, card, input, false).iter()
+        .filter_map(|&(pi, si)| crate::plc_hw::parse_address(&crate::plc_hw::standard(prj, card, &prj.pages[pi].symbols[si].label)).filter(|a| a.slot.is_none()))
+        .map(|a| a.byte + 1)
+        .max()
+}
+
 /// Stores the settings of a card; a new start byte (or slot, for Rockwell addresses
 /// that name it) readdresses it. Returns the number of changed addresses.
 pub fn set_card(prj: &mut Project, card: &str, data: PlcCard) -> usize {
