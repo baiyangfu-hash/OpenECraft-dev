@@ -24,6 +24,7 @@ pub const ISO_TEXT_HEIGHTS: &str = "project.iso_text_heights";
 /// Version of the project file format written by this program (see
 /// [`crate::archive::convert`]).
 pub mod address_schemes;
+pub mod member_numbering;
 pub mod allocation;
 mod station_cards;
 pub mod translation;
@@ -393,6 +394,9 @@ pub struct Project {
     /// The PLC address schemes of the project (roadmap F10.4), named by [`plc_hw::Station::address_scheme`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub address_schemes: Vec<address_schemes::AddressScheme>,
+    /// The numbering rules of terminals and plug pins kept by a name (roadmap F08.13).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub member_numberings: Vec<member_numbering::MemberNumbering>,
     /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -530,7 +534,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, address_schemes, collected_files, monitored_parts, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, address_schemes, member_numberings, collected_files, monitored_parts, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -576,6 +580,7 @@ impl Project {
             comparison_schemes: comparison_schemes.clone(),
             panel_label_schemes: panel_label_schemes.clone(),
             address_schemes: address_schemes.clone(),
+            member_numberings: member_numberings.clone(),
             collected_files: collected_files.clone(),
             component_classes: component_classes.clone(),
             bill_numbers: bill_numbers.clone(),
@@ -666,6 +671,7 @@ impl Default for Project {
             comparison_schemes: Vec::new(),
             panel_label_schemes: Vec::new(),
             address_schemes: Vec::new(),
+            member_numberings: Vec::new(),
             collected_files: Vec::new(),
             component_classes: Vec::new(),
             bill_numbers: Default::default(),

@@ -2,7 +2,7 @@
 //! down to General. The project's own fields (`forms.frames`, `forms.title_blocks`, `forms.reports`,
 //! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`, `property_db.replacements`,
 //! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`, `comparison_schemes`,
-//! `component_classes`, `panel_label_schemes`, `address_schemes`) are the items of General;
+//! `component_classes`, `panel_label_schemes`, `address_schemes`, `member_numberings`) are the items of General;
 //! [`Standards::libraries`] holds
 //! those of the other standards. Every lookup of an item of a kind a standard can hold
 //! ([`HELD`]) walks the list ([`Project::resolve_with`]): the kind's own list if it has one,
@@ -23,6 +23,7 @@ use super::graphics::PlotTable;
 use super::integration::{ExportProfile, ImportScheme};
 use super::comparison::ComparisonScheme;
 use super::address_schemes::AddressScheme;
+use super::member_numbering::MemberNumbering;
 use super::panel_labels::PanelLabelScheme;
 use super::numbering_schemes::ItemScheme;
 use super::macros::Macro;
@@ -52,7 +53,7 @@ pub const GENERAL: &str = "general";
 pub const ONE: &str = "project";
 
 /// The kinds of library items, as `Project::library_keys` and the library files name them.
-pub const KINDS: [&str; 32] = [
+pub const KINDS: [&str; 33] = [
     "part",
     "symbol",
     "title_block",
@@ -85,6 +86,7 @@ pub const KINDS: [&str; 32] = [
     "component_class",
     "panel_label_scheme",
     "address_scheme",
+    "member_numbering",
 ];
 
 /// The kinds that stay General's alone (plan 3.6, "Which kinds belong to a standard"): the plant and
@@ -393,6 +395,12 @@ impl Item for UserSymbol {
 }
 
 impl Item for AddressScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for MemberNumbering {
     fn key(&self) -> Cow<'_, str> {
         Cow::Borrowed(&self.name)
     }
@@ -713,6 +721,7 @@ held_kinds! {
     "comparison_scheme" comparison_scheme: Vec<ComparisonScheme> = |p| &p.comparison_schemes;
     "panel_label_scheme" panel_label_scheme: Vec<PanelLabelScheme> = |p| &p.panel_label_schemes;
     "address_scheme" address_scheme: Vec<AddressScheme> = |p| &p.address_schemes;
+    "member_numbering" member_numbering: Vec<MemberNumbering> = |p| &p.member_numberings;
     "property_scheme" property_scheme: Vec<PropertyScheme> = |p| &p.property_db.schemes;
     "check_scheme" check_scheme: Vec<CheckScheme> = |p| &p.check_settings.schemes;
     "revision_style" revision_style: Vec<RevisionStyle> = |p| &p.revision_marking.styles;
@@ -838,6 +847,7 @@ impl Project {
             "comparison_scheme" => tr_fmt!("The comparison scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "panel_label_scheme" => tr_fmt!("The label scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "address_scheme" => tr_fmt!("The address scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "member_numbering" => tr_fmt!("The numbering scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "property_scheme" => tr_fmt!("The property arrangement {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "check_scheme" => tr_fmt!("The check scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "symbol" => tr_fmt!("The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
@@ -1125,6 +1135,11 @@ impl Project {
     /// The PLC address scheme `name` of the project's standards.
     pub fn library_address_scheme(&self, name: &str) -> Option<&AddressScheme> {
         self.resolve_with("address_scheme", name, |s| s.address_scheme.iter().find(|x| x.name == name))
+    }
+
+    /// The numbering rule `name` of terminals and pins of the project's standards.
+    pub fn library_member_numbering(&self, name: &str) -> Option<&MemberNumbering> {
+        self.resolve_with("member_numbering", name, |s| s.member_numbering.iter().find(|x| x.name == name))
     }
 
     /// The labelling scheme `name` of the panel pages of the project's standards.
