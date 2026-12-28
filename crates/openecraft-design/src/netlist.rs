@@ -1178,12 +1178,12 @@ fn passed_on(prj: &Project, pages: impl Iterator<Item = usize>) -> Passed<'_> {
     pages.map(|pi| (pi, junctions::passed_devices(prj, &prj.pages[pi]))).filter(|(_, v)| !v.is_empty()).collect()
 }
 
-/// The devices of `passed` the wires `wires` run through, by tag.
-fn feedthroughs(prj: &Project, passed: &Passed, wires: &[(usize, u64)]) -> Vec<String> {
+/// The devices the wires `wires` run through, by tag; none without wires of its own.
+fn feedthroughs(cx: &Ctx, wires: Option<&Vec<(usize, u64)>>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for (pi, id) in wires {
-        let Some(devices) = passed.get(pi) else { continue };
-        let Some(w) = prj.pages[*pi].wires.iter().find(|w| w.id == *id) else { continue };
+    for (pi, id) in wires.into_iter().flatten() {
+        let Some(devices) = cx.passed.get(pi) else { continue };
+        let Some(w) = cx.prj.pages[*pi].wires.iter().find(|w| w.id == *id) else { continue };
         let on = |q: P| w.a.same(q) || w.b.same(q) || w.contact_inside(q);
         out.extend(devices.iter().filter(|(_, a, b)| on(*a) || on(*b)).map(|d| d.0.to_string()));
     }
@@ -1344,13 +1344,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             wire_type: data.wire_type,
             part: data.part,
             length,
-            feedthroughs: match (route, &ways) {
-                _ if cx.passed.is_empty() || !joint.is_empty() => Vec::new(),
-                (Some(r), _) => feedthroughs(prj, cx.passed, r),
-                (None, Some(w)) => feedthroughs(prj, cx.passed, &w[i]),
-                (None, None) if pairs.len() == 1 => feedthroughs(prj, cx.passed, &net.wires),
-                _ => Vec::new(),
-            },
+            feedthroughs: feedthroughs(cx, route.or_else(|| ways.as_ref().map(|w| &w[i])).or((pairs.len() == 1).then_some(&net.wires)).filter(|_| joint.is_empty())),
             description: given.iter().find(|c| !c.description.is_empty()).map(|c| c.description.clone()).unwrap_or_default(),
             number,
             cable,
