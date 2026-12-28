@@ -274,7 +274,9 @@ fn the_menu_of_a_part_of_the_data_portal_selects_it_and_goes_to_its_successor() 
     use crate::test_steps::{choose, row_menu};
     use openecraft_parts::portal::SearchResult;
     let part = |number: &str, successor: &str| Part { number: number.into(), description: "Relay".into(), successor: successor.into(), ..Default::default() };
-    let mut b = portal::Browser { result: Some(SearchResult { total: 2, parts: vec![part("A.1", "B.1"), part("A.2", "B.2")], ..Default::default() }), detail: Some(("A.2".into(), None)), ..Default::default() };
+    let mut b = portal::Browser::default();
+    b.result = Some(SearchResult { total: 2, parts: vec![part("A.1", "B.1"), part("A.2", "B.2")], ..Default::default() });
+    b.detail = Some(("A.2".into(), None));
     let (mut client, ctx) = (ServerClient::default(), egui::Context::default());
     let mut pane = |ui: &mut egui::Ui| _ = portal::browser(ui, &mut b, &mut client, &[]);
     let menu = row_menu(&ctx, "A.2  Relay", 0, &mut pane);
