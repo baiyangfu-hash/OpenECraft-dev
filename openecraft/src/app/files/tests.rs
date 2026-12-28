@@ -1993,7 +1993,8 @@ fn the_question_before_an_open_is_about_the_project_it_replaces() {
         while app.discard.pending().is_some() {
             assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
             app.bring_to_front(main);
-            app.tell_saves(&ctx, true);
+            // As a frame does, which takes what came of the save.
+            app.commit_frame(&ctx);
             app.go_on_after_save(&ctx);
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
@@ -2658,19 +2659,26 @@ fn a_project_changed_before_a_save_without_a_job_is_not_written_over() {
 #[test]
 fn a_save_while_the_files_of_others_are_read_follows_the_read() {
     let (mut app, ctx, dir, file) = split_project("save-split-twice");
-    split_theirs(&file, 0, |p| p.name = "Theirs".into());
-    edit_page(&mut app, 1, |p| p.name = "Ours".into());
-    app.save(&ctx, false);
-    app.session.wait_folded();
-    app.tell_saves(&ctx, false);
-    edit_page(&mut app, 2, |p| p.name = "Since".into());
-    app.save(&ctx, false);
-    assert!(app.session.is_saving() && app.session.prj.pages[0].name != "Theirs", "it does not wait for the read");
-    app.finish_saves(&ctx);
-    assert!(!app.session.dirty() && !app.session.is_saving());
-    let names = |p: &openecraft_core::model::Project| p.pages[..3].iter().map(|p| p.name.clone()).collect::<Vec<_>>();
-    assert_eq!(names(&app.session.prj), ["Theirs", "Ours", "Since"]);
-    assert_eq!(names(&openecraft_core::projects::read_path(&file).unwrap().0), ["Theirs", "Ours", "Since"]);
+    // Told by a frame, which starts the read; or the next Save comes before that frame.
+    for (told, theirs, since) in [(true, "Theirs", "Since"), (false, "Theirs again", "Since then")] {
+        split_theirs(&file, 0, |p| p.name = theirs.into());
+        edit_page(&mut app, 1, |p| p.name = format!("Ours {told}"));
+        app.save(&ctx, false);
+        app.session.wait_folded();
+        app.session.commit(true);
+        if told {
+            app.tell_saves(&ctx, true);
+        }
+        edit_page(&mut app, 2, |p| p.name = since.into());
+        app.save(&ctx, false);
+        assert!(app.session.is_saving() && app.session.prj.pages[0].name != theirs, "it does not wait for the read");
+        app.finish_saves(&ctx);
+        assert!(!app.session.dirty() && !app.session.is_saving());
+        let names = |p: &openecraft_core::model::Project| p.pages[..3].iter().map(|p| p.name.clone()).collect::<Vec<_>>();
+        let all = [theirs.to_string(), format!("Ours {told}"), since.to_string()];
+        assert_eq!(names(&app.session.prj), all);
+        assert_eq!(names(&openecraft_core::projects::read_path(&file).unwrap().0), all);
+    }
     // Files that cannot be read: told, and nothing is written over them.
     let page = file.with_file_name("pages").join(format!("{}.json", app.session.prj.pages[0].id));
     split_theirs(&file, 0, |p| p.name = "Broken".into());
@@ -2678,7 +2686,8 @@ fn a_save_while_the_files_of_others_are_read_follows_the_read() {
     app.save(&ctx, false);
     app.session.wait_folded();
     std::fs::write(&page, b"{").unwrap();
-    app.tell_saves(&ctx, false);
+    app.session.commit(true);
+    app.tell_saves(&ctx, true);
     app.save(&ctx, false);
     app.finish_saves(&ctx);
     assert_eq!(std::fs::read(&page).unwrap(), b"{");

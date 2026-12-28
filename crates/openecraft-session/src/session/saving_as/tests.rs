@@ -461,18 +461,18 @@ fn the_last_look_comes_after_the_fold_a_save_as_waits_for() {
 /// A frame told why the files of others cannot be read, and took it: a Save as that fails for them later says so too.
 #[test]
 fn a_save_as_gives_the_reason_the_files_of_others_were_not_read_for() {
-    let (gated, mut s) = gated();
-    rarely(&mut s);
-    gated.fs.write(&manifest().parent().unwrap().join(format!("pages/{}.json", s.prj.pages[0].id)), b"{").unwrap();
+    let (gated, mut s) = unnamed(LONG, |g| g.frozen = true);
+    let theirs = manifest().parent().unwrap().join(format!("pages/{}.json", s.prj.pages[0].id));
+    gated.fs.write(&theirs, b"{").unwrap();
     s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
     s.commit(true);
     s.fold_now();
-    s.settle_foreign();
-    let told = s.take_save_error();
-    assert!(told.is_some() && s.foreign.is_some());
-    assert!(save_as(&mut s));
-    s.finish_save_as();
-    assert_eq!(s.take_saved_as().and_then(Result::err), told);
+    let told = s.take_save_error().expect("the files cannot be read");
+    assert!(s.foreign.is_some() && s.is_saving() && !told.is_empty());
+    gated.set(|g| g.frozen = false);
+    assert!(s.finish_save_as());
+    let why = s.take_saved_as().unwrap().unwrap_err();
+    assert!(why.ends_with(&told), "{why}, told before: {told}");
 }
 
 /// The program ends at every change the job makes: the folder has the one project or the other.

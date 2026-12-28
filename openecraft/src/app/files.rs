@@ -175,6 +175,10 @@ impl App {
         if let Some(name) = self.session.branch_name().filter(|_| !save_as) {
             return self.notify_warning(ctx, tr_fmt!("The branch {} is written as you edit; go back to the project to save it", name));
         }
+        // One over since the last frame is told first, which starts the read of the files it kept.
+        if !save_as && self.session.saved_as_kept() > 0 {
+            self.tell_saves(ctx, true);
+        }
         // The files the last Save kept are being read: this one follows ([`App::tell_kept`]).
         if !save_as && self.session.save_after_read() {
             return;
