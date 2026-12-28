@@ -607,6 +607,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "harnesses" => check_harnesses(prj, an),
         "moved_lines" => check_moved_lines(prj),
         "part_properties" => super::parts::check_properties(prj),
+        "numbers_not_finite" => check_numbers(prj),
         _ => unreachable!("{name}"),
     }
 }
