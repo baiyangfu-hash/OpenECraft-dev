@@ -11,6 +11,7 @@ use crate::ext::{Export, Exported, Exporter, Registry};
 use crate::netlist::Netlist;
 use crate::model::Project;
 use crate::params::{optional, param, Args, Kind, Param};
+use crate::plc::Selection;
 use crate::render::lighting_report;
 use crate::analysis::Analysis;
 use crate::tables::scheme;
