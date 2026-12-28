@@ -1776,7 +1776,7 @@ fn values_mut<'a>(prj: &'a mut Project, obj: &Object) -> Option<&'a mut dyn Valu
 /// cable of a symbol, the scope of an interruption point, the pins left free on purpose)
 /// and the values the views of a PLC channel share (`plc_hw::bindings`): fields of the values
 /// of a page or a symbol ([`PageValues`], [`SymbolValues`]), written under `values` as before.
-pub const MODEL_KEYS: [&str; 11] = [
+pub const MODEL_KEYS: [&str; 12] = [
     "page.explicit_wire_junctions",
     "page.use_drawn_wire_targets",
     "page.cable_per_connection",
@@ -1784,6 +1784,7 @@ pub const MODEL_KEYS: [&str; 11] = [
     "function.connection_scope",
     "function.unused_pins",
     "function.conductor_passes",
+    "function.continuous_points",
     "function.plc_address",
     "function.plc_symbol",
     "function.plc_comment",
@@ -2914,7 +2915,7 @@ pub fn device_role(scope: DeviceScope, def: &SymbolDef, s: &SymbolInst) -> Optio
         Func::Main { .. } => DeviceRole::Main,
         Func::Aux(_) | Func::Auxiliary => DeviceRole::Aux,
         Func::Plc => DeviceRole::Plc,
-        Func::Terminal | Func::Plug(_) | Func::Connection => DeviceRole::Other,
+        Func::Terminal | Func::Plug(_) | Func::Connection | Func::Splice => DeviceRole::Other,
         Func::Overview => DeviceRole::Overview,
         Func::Interruption | Func::Potential | Func::Junction | Func::Graphic => return None,
     })
