@@ -80,7 +80,7 @@ von ihnen steht daher in der Verbindungsliste als diese Brücke und wird nicht v
 abgelängt oder beschriftet, und eine Kette von Betriebsmitteln bekommt keinen zweiten
 Draht zu ihnen; eine Kabelader bleibt eine Ader. Ein Draht zwischen zwei Klemmen einer Leiste (eine Drahtbrücke oder eine Linie ohne Brücke) wird verdrahtet: Er steht mit seiner Länge in der Verdrahtungs-Checkliste, als Verbindung innerhalb der Leiste, die nicht durch die Kanäle gelegt wird. Befehle:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Klemmenplan: Verdrahtung, Sammelschienen, Farben.** Neben allen Betriebsmitteln seines
 Potentials nennt der Klemmenplan die direkt an jede Seite verdrahteten Betriebsmittel mit
@@ -153,6 +153,10 @@ untere.
 Leiste es sagt, z. B. bei einer Klemme, deren Feldkabel von der anderen Seite kommt. Der
 Klemmenplan, der Klemmenanschlussplan und die Reihenfolge nach externen Kabeln folgen, und das
 Fenster kennzeichnet eine solche Klemme. Ein zweites Mal macht es rückgängig; die Zeichnung bleibt.
+*Externe Seite nach Einbauort* (`terminal_sides_by_location`) macht es einmalig für die ganze Leiste: Extern wird die Seite, deren
+direkt angeschlossene Betriebsmittel an einem anderen Einbauort als die Leiste sind. Der Einbauort ist der des Kennzeichens, sonst der
+der Seite. Klemmen, bei denen die Einbauorte nichts entscheiden (keiner angegeben oder ein anderer an keiner oder beiden Seiten),
+bleiben; der Befehl listet sie als `undecided`.
 
 **Anschlussbezeichnungen** einer Klemme (z. B. `a` / `b`, `a` … `d` an der Klemme mit
 vier Anschlusspunkten) werden in *Eigenschaften › Anschlusspunkte* eingetragen und an den

@@ -70,6 +70,7 @@ pub mod structure_edit;
 pub mod symbol_inputs;
 pub mod tag_form;
 pub mod terminal_join;
+pub mod terminal_sides;
 pub mod tracking;
 pub mod terminal_gen;
 pub mod wirenum;

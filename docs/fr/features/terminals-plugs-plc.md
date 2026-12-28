@@ -79,7 +79,7 @@ d'entre elles figure donc dans la liste des connexions comme ce pont et n'est ni
 ni coupée, ni repérée, et une chaîne d'appareils ne reçoit pas de second fil vers elles ;
 un conducteur de câble reste un conducteur. Un fil entre deux bornes d'un même bornier (un pont filaire, ou une ligne sans pont) est câblé : il figure avec sa longueur dans la liste de contrôle du câblage, comme liaison interne au bornier qui ne passe pas par les goulottes. Commandes :
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plan de bornes : câblage, barres, couleurs.** À côté de tous les appareils de son
 potentiel, le plan de bornes nomme les appareils câblés directement à chaque côté avec
@@ -152,6 +152,10 @@ marquées ; `swap_terminal_sides`) : le côté externe et le côté interne de c
 l'inverse de ce que dit leur bornier, p. ex. pour une borne dont le câble de terrain arrive de
 l'autre côté. Le plan de bornes, le plan de raccordement des bornes et l'ordre par câbles externes
 suivent, et la fenêtre signale une telle borne. Une seconde fois l'annule ; le dessin ne change pas.
+*Côté externe selon l'emplacement* (`terminal_sides_by_location`) le fait une fois pour tout le bornier : le côté dont les appareils
+raccordés directement se trouvent à un autre emplacement que le bornier devient le côté externe. L'emplacement est celui du repère,
+sinon celui de la page. Les bornes où les emplacements ne décident pas (aucun indiqué, ou un autre d'aucun côté ou des deux)
+restent telles quelles ; la commande les liste comme `undecided`.
 
 Les **désignations des points de connexion** d'une borne (p. ex. `a` / `b`, `a` … `d` sur la
 borne à quatre points de connexion) se saisissent dans *Propriétés › Points de connexion*
