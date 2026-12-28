@@ -1764,6 +1764,28 @@ fn closing_stays_open_with_the_error_of_a_save_as() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The error came in another part of the frame, while the window still waited: it stays all the same.
+#[test]
+fn closing_stays_for_an_error_of_a_save_as_told_while_it_waited() {
+    let (mut app, ctx, dir, _) = app_with_folder("save-as-close-told");
+    let copy = dir.join("copy").join("copy.oecproj");
+    assert!(app.session.save_as_beside(&copy.display().to_string()));
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::write(copy.with_file_name("notes.txt"), b"theirs").unwrap();
+    app.request_replace(&ctx, Replace::Close { restart: false });
+    assert!(app.is_leaving());
+    app.session.finish_save_as();
+    app.tell_saves(&ctx, true);
+    assert!(!app.session.save_as_failed() && app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error));
+    until_left(&mut app, &ctx);
+    assert!(app.shutdown.is_none());
+    app.request_replace(&ctx, Replace::Close { restart: false });
+    until_left(&mut app, &ctx);
+    assert!(app.shutdown.is_some(), "once");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Such a Save is not made again over an edit in progress: that would write the half-made edit and
 /// count the committed one, which the files lack, as saved.
 #[test]
@@ -1890,7 +1912,7 @@ fn an_open_that_waits_drops_no_edit_made_since_unasked() {
             app.go_on_leaving(&ctx);
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
-        assert_eq!((app.current, matches!(app.discard.pending(), Some(crate::app::Replace::Opened))), (front, edited));
+        assert_eq!((app.current, matches!(app.discard.pending(), Some(crate::app::Replace::Opened(_)))), (front, edited));
         if edited {
             assert_eq!((app.session.prj.info.name.as_str(), app.session.file_name.as_deref()), ("Drawn since", None));
             app.discard_cancelled(&ctx);
@@ -1901,6 +1923,45 @@ fn an_open_that_waits_drops_no_edit_made_since_unasked() {
     assert_eq!(app.session_of(main).unwrap().file_name.as_deref(), file.to_str());
     drop(app);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The question before an open in a project window is answered in the main window, which gets the focus: Save and Discard are
+/// of the project that is replaced, not of the main one.
+#[test]
+fn the_question_before_an_open_is_about_the_project_it_replaces() {
+    for saves in [true, false] {
+        let (mut app, ctx, dir, file) = app_with_folder(if saves { "open-asked-save" } else { "open-asked-discard" });
+        let (main, two) = (app.current, dir.join("two.oec"));
+        app.open_project_window(openecraft_core::sample::demo_project(), None);
+        let window = *app.projects.ids().last().unwrap();
+        app.bring_to_front(window);
+        app.session.set_runner(Some(late()));
+        assert!(app.write_beside(&two.display().to_string(), None) && app.copies_done(&ctx, false));
+        rename_page(&mut app, "Drawn since");
+        app.with_project(main, |app| rename_page(app, "Kept"));
+        app.open_over(&ctx, Leaves { project: window, at: None }, Box::new(|app, _| app.replace_project(openecraft_core::model::Project::new_default(), None)));
+        assert!(matches!(app.discard.pending(), Some(Replace::Opened(p)) if *p == window));
+        app.bring_to_front(main);
+        if saves {
+            app.save_asked(&ctx, false);
+        } else {
+            app.discard_changes(&ctx, false);
+        }
+        let start = std::time::Instant::now();
+        while app.discard.pending().is_some() {
+            assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+            app.bring_to_front(main);
+            app.tell_saves(&ctx, true);
+            app.go_on_after_save(&ctx);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert_eq!(page_on_disk(&two) == "Drawn since", saves);
+        assert_eq!(app.session_of(window).unwrap().file_name, None, "opened there");
+        assert_eq!(app.session_of(main).unwrap().file_name.as_deref(), file.to_str());
+        drop(app);
+        assert_eq!(page_on_disk(&file), "Kept", "the changes of the main project are not discarded");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
 
 /// The state of the app stored while a fold is written waits for nothing and keeps no unsaved copy.
@@ -2453,6 +2514,58 @@ fn a_project_changed_while_its_question_was_open_is_asked_about_again() {
     assert_eq!(openecraft_core::projects::read_path(&own).unwrap().0.info.name, "Theirs");
     drop(app);
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The yes waits for the files of the project shown: what is there by then is compared with what the user agreed to give up,
+/// in the question or in the dialog of a split project, and one changed meanwhile is asked about again.
+#[test]
+fn a_project_changed_while_the_yes_waits_for_the_files_is_not_written_over() {
+    use openecraft_core::store::{fold, FolderStore, ProjectFolderStore};
+    let (mut app, ctx, dir, own) = app_with_folder("replace-waits");
+    let demo = openecraft_core::sample::demo_project;
+    let mut theirs = demo();
+    theirs.info.name = "A longer name of theirs".into();
+    for kind in ["file.oec", "folder.oecproj", "split.oecp"] {
+        let there = dir.join("there").join(kind.replace('.', "-")).join(kind);
+        std::fs::create_dir_all(there.parent().unwrap()).unwrap();
+        let write = |prj: &openecraft_core::model::Project| match kind {
+            "file.oec" => std::fs::write(&there, prj.to_json()).unwrap(),
+            "folder.oecproj" => ProjectFolderStore::save_to(&there, prj, None).map(|_| ()).unwrap(),
+            _ => FolderStore::save_to(&there, prj, &mut None).map(|_| ()).unwrap(),
+        };
+        write(&demo());
+        let path = there.display().to_string();
+        let name = || openecraft_core::projects::read_path(&there).unwrap().0.info.name;
+        app.replace_project(openecraft_core::projects::read_path(&own).unwrap().0, Some(own.display().to_string()));
+        app.session.set_runner(Some(late()));
+        app.messages.clear();
+        let held = fold::turn(&openecraft_core::fsys::Native, own.parent().unwrap()).unwrap();
+        rename_project(&mut app, &format!("Ours in {kind}"));
+        if kind == "split.oecp" {
+            app.save_split_picked(&ctx, path.clone());
+        } else {
+            app.ask_replaces(path.clone(), false);
+            let r = app.replaces.remove(0);
+            app.agree_replaces(&ctx, r);
+        }
+        app.go_on_leaving(&ctx);
+        assert!(app.waits_for_files(Need::SaveAs) && app.replaces.is_empty(), "{kind}");
+        write(&theirs);
+        drop(held);
+        until_left(&mut app, &ctx);
+        app.finish_saves(&ctx);
+        assert_eq!(app.replaces.iter().map(|r| (r.path.as_str(), r.again)).collect::<Vec<_>>(), [(path.as_str(), true)]);
+        assert_eq!((name(), app.session.file_name.as_deref()), (theirs.info.name.clone(), own.to_str()), "{kind}");
+        // As it is now it may be replaced.
+        let r = app.replaces.remove(0);
+        app.agree_replaces(&ctx, r);
+        until_left(&mut app, &ctx);
+        app.finish_saves(&ctx);
+        assert!(app.replaces.is_empty() && errors(&app).is_empty(), "{kind}: {:?}", errors(&app));
+        assert_eq!((name(), app.session.file_name.as_deref()), (format!("Ours in {kind}"), Some(path.as_str())));
+    }
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// Save again while the files the last one kept are read: it is made after the read, with what was edited since.

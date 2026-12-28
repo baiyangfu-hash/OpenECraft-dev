@@ -7,6 +7,7 @@
 use super::App;
 use crate::session::Session;
 use super::Replace;
+use crate::dock::Pane;
 use openecraft_i18n::tr;
 
 /// What waits for the files of a project.
@@ -26,7 +27,7 @@ pub(super) struct AfterFiles {
 /// who goes on editing holds it up.
 const AGAIN: u32 = 3;
 
-/// The file and the branch of a project, and how often another one took its place.
+/// The file and the branch of a project, and its number ([`Session::shown_number`]).
 type Shown = (Option<String>, Option<String>, u64);
 
 /// What it is, for the views that offer it.
@@ -70,7 +71,7 @@ impl Need {
 }
 
 fn shown(session: &Session) -> Shown {
-    (session.file_name.clone(), session.branch_name().map(str::to_string), session.times_replaced())
+    (session.file_name.clone(), session.branch_name().map(str::to_string), session.shown_number())
 }
 
 /// Whether the session still shows `before`; one saved as another file since does.
@@ -131,27 +132,28 @@ impl App {
         waits
     }
 
-    /// The program closes: what it does not wait for is dropped, and told, as the window may stay.
-    fn drop_for_closing(&mut self, ctx: &egui::Context) {
+    /// The projects that `goes` names close: what that does not wait for is dropped, and told, as the window may stay. Whether
+    /// saves and copies of them still wait.
+    pub(super) fn drop_for_closing(&mut self, ctx: &egui::Context, goes: impl Fn(u32) -> bool) -> bool {
         let waited = self.after_files.len();
-        self.after_files.retain(|a| a.need.before_closing());
+        self.after_files.retain(|a| a.need.before_closing() || !goes(a.project));
         if self.after_files.len() < waited {
             self.notify_warning(ctx, tr("What waited for the files of the project was not done: the window closes"));
         }
+        self.after_files.iter().any(|a| goes(a.project))
     }
 
-    /// What was not done so far, and whether the user is asked something: closing stops when a save or copy adds to that.
+    /// What was not done so far, and whether the user is asked something: a save or copy that adds to that was not made.
     fn trouble(&self) -> (u64, bool) {
         (self.failures, self.project_asked() || !self.changed_files.is_empty())
     }
 
-    /// [`App::go_on_after_files`] while the program closes: the window stays when a save or copy fails or asks.
+    /// [`App::go_on_after_files`] while the program closes: the window stays when a save or copy was not made since that was
+    /// asked for, whichever part of a frame told it.
     pub(super) fn go_on_closing(&mut self, ctx: &egui::Context) {
-        self.drop_for_closing(ctx);
-        let before = self.trouble();
+        self.drop_for_closing(ctx, |_| true);
         self.go_on_after_files(ctx);
-        let after = self.trouble();
-        if (after.0 != before.0 || after.1 && !before.1) && matches!(self.leaving, Some((_, Replace::Close { .. }))) {
+        if self.unmade != self.unmade_before && matches!(self.leaving, Some((_, Replace::Close { .. }))) {
             self.leaving = None;
         }
     }
@@ -162,6 +164,7 @@ impl App {
         let (project, need) = (*project, *need);
         if self.session_of(project).is_none_or(|session| !still_shows(session, &self.after_files[0].shown)) {
             self.after_files.remove(0);
+            self.unmade += u64::from(need.before_closing());
             self.stop_settling();
             ctx.request_repaint();
             return self.tell_dropped(ctx);
@@ -192,7 +195,16 @@ impl App {
             self.bring_to_front(project);
             return run(self, ctx);
         }
+        let before = self.trouble();
         self.with_project(project, |app| run(app, ctx));
+        let after = self.trouble();
+        if need.before_closing() && (after.0 != before.0 || after.1 && !before.1) {
+            self.unmade += 1;
+            // The window of the project was closed: it comes back.
+            if self.projects.orphans(&self.shell.windows).contains(&project) {
+                self.shell.windows.open(&mut self.dock, Pane::Project(project));
+            }
+        }
     }
 
     /// What waited cannot be done any more.

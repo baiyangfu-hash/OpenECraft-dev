@@ -30,7 +30,7 @@ pub(super) struct Upgrade {
 #[derive(Clone, Copy)]
 pub(super) struct Leaves {
     project: u32,
-    /// How often it was replaced, and the state of its history; none: the one agreed to is gone.
+    /// Its number ([`crate::session::Session::shown_number`]), and the state of its history; none: the one agreed to is gone.
     at: Option<(u64, u64)>,
 }
 
@@ -237,8 +237,12 @@ impl App {
                     }
                     app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
                 }
-                Err(e) if app.session.take_file_changed() => app.ask_changed(e),
+                Err(e) if app.session.take_file_changed() => {
+                    app.unmade += 1;
+                    app.ask_changed(e);
+                }
                 Err(e) => {
+                    app.unmade += 1;
                     app.tell_file_notes(ctx);
                     app.notify_error(ctx, tr_fmt!("Saving failed: {}", e));
                 }
@@ -730,12 +734,12 @@ impl App {
 
     /// Opens over the project in front; one with unsaved changes the user did not agree to drop (`leaves`) is asked about first.
     fn open_over(&mut self, ctx: &egui::Context, leaves: Leaves, open: OpenUpgraded) {
-        let agreed = self.current == leaves.project && leaves.at == Some((self.session.times_replaced(), self.session.history.state()));
+        let agreed = self.current == leaves.project && leaves.at == Some((self.session.shown_number(), self.session.history.state()));
         if agreed || !self.session.leaves_unsaved() {
             return open(self, ctx);
         }
         self.opening = Some(open);
-        self.discard.request(true, Replace::Opened);
+        self.discard.request(true, Replace::Opened(self.current));
     }
 
     fn open_upgraded(&mut self, ctx: &egui::Context, name: &str, note: Option<String>, open: OpenUpgraded) {
@@ -757,10 +761,21 @@ impl App {
         if self.save_as_waits(ctx) {
             return;
         }
-        let Some(path) = self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(io::INDEX_EXT), (tr("OpenECraft split project"), io::INDEX_EXT)) else { return };
+        let Some(picked) = self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(io::INDEX_EXT), (tr("OpenECraft split project"), io::INDEX_EXT)) else { return };
+        self.save_split_picked(ctx, picked);
+    }
+
+    fn save_split_picked(&mut self, ctx: &egui::Context, picked: String) {
+        let path = format!("{}.{}", openecraft_core::projects::without_ext(&picked), io::INDEX_EXT);
+        let place = std::path::Path::new(&path);
+        // The dialog asked about the project there as it is now, not as it is once the files are written.
+        if path == picked && place.is_file() {
+            let r = Replaces { project: self.current, seen: files_there(place), path, again: false };
+            return self.agree_replaces(ctx, r);
+        }
         self.after_files(ctx, Need::SaveAs, move |app, ctx| {
             app.finish_saves(ctx);
-            app.save_picked(ctx, &path, format!("{}.{}", openecraft_core::projects::without_ext(&path), io::INDEX_EXT));
+            app.save_picked(ctx, &picked, path);
         });
     }
 
@@ -2293,7 +2308,7 @@ impl App {
                 let note = Some(tr_fmt!("Opened {}", io::short_name(&loaded_name)));
                 // A file the browser opened is kept only until then.
                 let leaves = (!new_window && handle.is_none()).then(|| {
-                    let at = |s: &crate::session::Session| (s.times_replaced(), s.history.state());
+                    let at = |s: &crate::session::Session| (s.shown_number(), s.history.state());
                     match target {
                         Some(p) if self.session_of(p).is_none() => Leaves { project: self.current, at: None },
                         _ => {

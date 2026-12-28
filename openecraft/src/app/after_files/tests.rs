@@ -172,6 +172,47 @@ fn closing_waits_for_the_copies_and_stays_when_one_fails() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A project window is closed while its actions wait: a copy is made first, the rest is dropped and told, and none of it goes
+/// to the next project, which gets the same number.
+#[test]
+fn what_waits_for_a_closed_window_never_goes_to_the_next_one() {
+    use crate::dock::Pane;
+    let (mut app, ctx, dir, file) = app("closed-window");
+    let open = |app: &mut App| {
+        app.open_project_window(Project::new_with_id(), None);
+        *app.projects.ids().last().unwrap()
+    };
+    let window = open(&mut app);
+    app.bring_to_front(window);
+    app.session.mark_saved();
+    let before = shown(&app.session);
+    let held = turn(&file);
+    app.with_project(crate::projects::MAIN, |app| rename_page(app, "Edited"));
+    let ran = Rc::new(RefCell::new(Vec::new()));
+    for need in [Need::Read, Need::Copies] {
+        let ran = ran.clone();
+        app.after_files(&ctx, need, move |app, _| ran.borrow_mut().push((need, app.current)));
+    }
+    app.bring_to_front(crate::projects::MAIN);
+    app.shell.windows.remove(Pane::Project(window));
+    app.close_orphans(&ctx);
+    assert!(app.projects.ids().contains(&window) && ran.borrow().is_empty(), "the copy comes first");
+    assert_eq!(told(&app, tr("What waited for the files of the project was not done: the window closes")), 1);
+    drop(held);
+    let start = Instant::now();
+    while app.projects.ids().contains(&window) {
+        assert!(start.elapsed() < Duration::from_secs(30), "waited in vain");
+        app.go_on_leaving(&ctx);
+        app.close_orphans(&ctx);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!((ran.take(), app.after_files.len()), (vec![(Need::Copies, window)], 0));
+    assert_eq!(open(&mut app), window, "the number is given again");
+    assert!(!still_shows(app.session_of(window).unwrap(), &(Some("gone".into()), before.1, before.2)));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The project is the same one in its new file: what was asked for after the Save as is done there.
 #[test]
 fn what_waits_behind_a_save_as_is_done_in_the_new_file() {

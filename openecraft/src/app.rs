@@ -260,6 +260,9 @@ pub struct App {
     opening: Option<files::OpenUpgraded>,
     /// How many failures were told.
     failures: u64,
+    /// How many saves to another file and copies were not made, and how many when closing was asked for.
+    unmade: u64,
+    unmade_before: u64,
     /// A project of an older file format that waits for the user to agree to upgrade it.
     upgrade: crate::session::Guard<files::Upgrade>,
     /// Projects whose save waits for the user to agree to the newest file format.
@@ -785,6 +788,8 @@ impl App {
             after_files: Vec::new(),
             opening: None,
             failures: 0,
+            unmade: 0,
+            unmade_before: 0,
             upgrade: Default::default(),
             raised: Vec::new(),
             replaces: Vec::new(),
@@ -1432,6 +1437,7 @@ impl App {
         if !self.folders_settled() || !self.after_files.is_empty() {
             if close || !matches!(self.leaving, Some((_, Replace::Close { .. }))) {
                 self.leaving = Some((self.current, r));
+                self.unmade_before = self.unmade;
             }
             ctx.request_repaint();
             return;
@@ -1479,10 +1485,13 @@ impl App {
             }
             Replace::Shared(name) => self.remote.open(&name),
             Replace::Copy => self.remote.copy(),
-            Replace::Opened => {
-                if let Some(open) = self.opening.take() {
-                    open(self, ctx);
+            Replace::Opened(project) => {
+                let Some(open) = self.opening.take() else { return };
+                if self.session_of(project).is_none() {
+                    return self.tell_dropped(ctx);
                 }
+                self.bring_to_front(project);
+                open(self, ctx);
             }
             Replace::Vault(file) => self.vault.download(*file, crate::vault::Use::Project),
             Replace::Close { restart } => {
@@ -2506,10 +2515,7 @@ impl eframe::App for App {
         self.probe_repaint(&ctx);
 
         let can_commit = self.commit_frame(&ctx);
-        let close = matches!(self.discard.pending(), Some(Replace::Close { .. }));
-        if let Some(r) = self.discard.after_save(!self.unsaved_projects(close).is_empty(), self.saves_under_way()) {
-            self.perform(&ctx, r);
-        }
+        self.go_on_after_save(&ctx);
         if self.save_untold() {
             ctx.request_repaint();
         }

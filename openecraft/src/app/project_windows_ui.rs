@@ -106,10 +106,14 @@ impl App {
 
     /// A project whose window was closed is closed; with unsaved changes its window
     /// comes back instead, with a note.
-    fn close_orphans(&mut self, ctx: &egui::Context) {
+    pub(super) fn close_orphans(&mut self, ctx: &egui::Context) {
         let orphans = self.projects.orphans(&self.shell.windows);
         // Its folder is written beside the other windows first, which go on as ever: it is closed in a later frame.
         let goes = |project: u32| orphans.contains(&project);
+        if !orphans.is_empty() && self.drop_for_closing(ctx, goes) {
+            // Its saves and copies come first ([`App::go_on_leaving`]).
+            return ctx.request_repaint();
+        }
         if !orphans.is_empty() && !self.settle_folders(ctx, goes, goes) {
             return;
         }

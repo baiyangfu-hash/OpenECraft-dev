@@ -1616,6 +1616,8 @@ it runs at once on the calling thread; the command line and the servers do not u
   writes or opens a folder (the manifest, the index, the hashes, the list of the journal) is looked at when the job ends
   and at the move; after a change the files are read before the next fold. Where the editor asked whether the project there
   may be replaced, the job looks at it once more before it writes (`LastLook`): one changed since stays as it is.
+  A Save as that waits for the files of the project (`App::after_files`) looks when it runs, and compares
+  with the project as it was when the user agreed.
 - **Save as a file,** and Save of a project in one (`Session::save_file_beside`, `Kind::File`): the front end gives the
   function that writes it (backup, check for a newer format, a file beside it renamed over; a split project only its
   changed files), the job runs it. The record of the counter is kept before the file is written. The edits made meanwhile
@@ -1644,7 +1646,8 @@ it runs at once on the calling thread; the command line and the servers do not u
   the library sync and sending items back, the import of forms and property definitions, Save as, a copy, an archive, a file
   read to compare or insert, the project database, and opening another project over this one. One waits after the other, in the
   order asked for, each for the project it was asked for; leaving the project comes after all of them. Closing the program
-  waits for the saves and copies among them, stays when one fails, and drops the rest, which is told. Cancel in the status bar
+  waits for the saves and copies among them, stays when one fails, and drops the rest, which is told; closing the window of a
+  project does the same for that project. Cancel in the status bar
   takes them back. While another project waits to be opened the window shows only that, and changes made since the user agreed
   to leave the one before are asked about (`App::open_over`). What the user edits meanwhile is written first, three times at most;
   then the function folds itself. Where another project or branch is shown by then it is not done, and that is told; a project saved as another file meanwhile
