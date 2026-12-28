@@ -135,6 +135,7 @@ Analog input module	Analog ingångsmodul
 Analog output module	Analog utgångsmodul
 Analysis	Analys
 Another program changed library items of the master library during the send: the contents before that are in {}	Ett annat program ändrade objekt i huvudbiblioteket under sändningen: innehållet före det finns i {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Ett annat program skriver projektmappen {} och blir inte klart: inget skrevs. Försök igen
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Ett annat program som har projektet öppet har ändringar i operationsjournalen som ännu inte finns i filerna: de lämnas åt det
 Another section here has this number	Ett annat avsnitt här har redan detta nummer
 Antenna outlet	Antennuttag
@@ -451,7 +452,6 @@ Counter contact NO	Räknarkontakt, slutande
 Counter contact NO, cam operated	Räknarkontakt, slutande, kammanövrerad
 Counter switch NC	Räknarbrytare, brytande
 Counter switch NO	Räknarbrytare, slutande
-Counterpart	Motstycke
 Country of origin	Ursprungsland
 Cover	Försättsblad
 Cover and front matter	Försättsblad och inledande sidor
@@ -626,7 +626,6 @@ EMC cable gland	EMC-kabelförskruvning
 EMC environment	EMC-miljö
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-artikelregister och stycklista (CSV)
-ERP number	ERP-nummer
 ETIM class	ETIM-klass
 Earth electrode	Jordelektrod
 Earth rod	Jordspett
@@ -1946,6 +1945,9 @@ Rooms without a level	Rum utan nivå
 Route {}	Dragning {}
 Route {} has no control point {}	Dragningen {} har ingen stödpunkt {}
 Routing list (3D)	Dragningslista (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Dragningsregel {}: inget som den gäller för går över gångjärnet vid: {}. Steg {} hoppas över
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Dragningsregel {}: kabelkanalen, dragningsvägen eller dörrövergången i steg {} finns inte längre, steget hoppas över
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Dragningsregel {}: ledaren {} går inte över gångjärnet vid: {}. Steg {} hoppas över
 Row by row	Rad för rad
 Row {} not found	Raden {} hittades inte
 Row {}: no job	Rad {}: ingen order
@@ -2743,6 +2745,7 @@ direct (no ducts)	direkt (inga kanaler)
 disturbing	störande
 does not contain	innehåller inte
 does not equal	är inte lika med
+door crossing {} ({})	dörrövergång {} ({})
 draft	utkast
 enclosures not bayed	kapslingar inte sammanbyggda
 equals	är lika med
@@ -2906,6 +2909,7 @@ yellow	gul
 {} is no ID: an ID is a whole number of a client and a counter	{} är inget ID: ett ID är ett heltal av en klient och en räknare
 {} is no cabinet: only cabinets have mounting planes	{} är inget skåp: bara skåp har monteringsplan
 {} is no input of the symbol	{} är ingen ingång i symbolen
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} finns inte längre, ett annat program har bytt namn på, flyttat eller tagit bort det: inget skrevs
 {} is no luminaire for the ceiling	{} är ingen takarmatur
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} är inget namn på en ingång: små bokstäver, siffror och _, inte ett ord i formatspråket
 {} is no valid library item of the kind {}: it was not applied	{} är inget giltigt biblioteksobjekt av typen {}: det tillämpades inte

@@ -1350,7 +1350,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Наскол
 How fast the time of the simulation runs: slower to watch relays and timers	Скорость хода времени симуляции: медленнее, чтобы наблюдать за реле и реле времени
 How often every label is written	Сколько раз записывается каждая этикетка
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Как открывается створка: петли у левого или правого края (вид изнутри помещения), внутрь или наружу помещения, или сдвигается вдоль стены
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Как провод оконцован на этом конце; по умолчанию как выбрано для точки подключения или её устройства, иначе по настройке наконечников компоновки
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Какой толщины наружные стены помещения: проёмы его окон так же глубоки и скрывают часть неба
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Как провода перескакивают через пересекаемые провода, как обозначаются T-соединения, какой конец соединения является его источником и прокладываются ли соединения перемещённых элементов заново
 I/O points	Точки ввода-вывода
@@ -1933,6 +1932,7 @@ No stations: add one or use the automatic configuration.	Станций нет: 
 No string yet: the modules are not connected.	Строк ещё нет: модули не соединены.
 No subprojects were taken out of this project.	Из этого проекта не выносилось подпроектов.
 No symbol found	Символ не найден
+No symbol found. Change the search or switch a filter off.	Символ не найден. Измените поиск или отключите фильтр.
 No symbol that can be replaced is placed in the project.	В проекте не размещено ни одного заменяемого символа.
 No terminal strips: place terminals in a schematic first.	Нет клеммных колодок: сначала разместите клеммы на схеме.
 No user symbols yet. Create one or copy a built-in symbol.	Пользовательских символов пока нет. Создайте символ или скопируйте встроенный.
@@ -2022,6 +2022,7 @@ Only frames no page uses can be deleted	Удалять можно только �
 Only in the project	Только в проекте
 Only informs	Только для сведения
 Only messages of the current page	Только сообщения текущего листа
+Only of the same function category	Только той же категории функций
 Only of this page	Только с этой страницы
 Only on pages of these types (none ticked: on all)	Только на листах этих типов (ничего не отмечено: на всех)
 Only parts whose function template provides the device's main function	Только изделия, шаблон функций которых предоставляет главную функцию устройства
@@ -2580,6 +2581,7 @@ Restored; whether later changes are missing is not known	Восстановле�
 Resulting: {} · {} · {} · {} m	Итог: {} · {} · {} · {} м
 Results of an earlier state: the project changed since it was last checked	Результаты более раннего состояния: проект изменился после последней проверки
 Results of the project check	Результаты проверки проекта
+Retired: not offered for new placements	Выведен из употребления: не предлагается для новых размещений
 Retry connection	Повторить подключение
 Return path	Обратный проводник
 Reverse	Обратное вращение
@@ -3048,7 +3050,6 @@ Switches to this workspace with its panes at their default places	Переклю
 Switches, push buttons and room thermostats	Выключатели, кнопки и комнатные термостаты
 Symbol editor	Редактор символов
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Библиотека символов (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Ошибка импорта таблицы символов: {}
 Symbol to replace	Заменяемый символ
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Символы и провода на этом листе рисуются, но не обрабатываются (нет устройств, соединений и отчётов).
 Symbols placed next get this device tag (contacts are numbered on)	Следующие размещаемые символы получают это обозначение устройства (контакты нумеруются далее)
@@ -3083,7 +3084,6 @@ Take the panel layout from the open mounting layout	Взять компонов�
 Take the room out of the building; it stays where it stands	Вывести помещение из здания; оно остаётся на своём месте
 Taken into the drawing: drawn faded	Перенесено в чертёж: отображается бледно
 Takes over the layers of a settings scheme, e.g. exported from another project	Принимает слои из схемы настроек, например экспортированной из другого проекта
-Takes the comments as function texts (matched by address)	Принимает комментарии как тексты функций (сопоставление по адресу)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Принимает обозначения точек подключения всех функций этого устройства из шаблонов функций его изделий
 Takes the point out of the route	Убирает точку из пути
 Takes the rights of the role away, whatever other grants give	Отнимает права роли независимо от того, что дают другие назначения
@@ -3834,13 +3834,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (закреплён)
 {} (profile of the standard {})	{} (профиль стандарта {})
 {} (project server, revision {})	{} (сервер проектов, ревизия {})
+{} (retired)	{} (выведен из употребления)
 {} (revision {})	{} (ревизия {})
 {} (standard {})	{} (стандарт {})
 {} (subproject of {})	{} (подпроект {})
 {} (template of the user)	{} (пользовательский шаблон)
 {} ({} open)	{} (открыто: {})
 {} / {} mm  (column {})	{} / {} мм  (столбец {})
-{} PLC function texts updated	Обновлено текстов функций ПЛК: {}
 {} Vault items found for the project parts	Найдено элементов Vault для изделий проекта: {}
 {} Vault items found: review the changes in the integration window	Найдено элементов Vault: {}; проверьте изменения в окне интеграции
 {} added	Добавлено: {}

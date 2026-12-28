@@ -1351,7 +1351,6 @@ How far the enclosure door opens in the 3D view of the panel layout	Hur långt k
 How fast the time of the simulation runs: slower to watch relays and timers	Hur fort simuleringens tid går: långsammare för att följa reläer och tidreläer
 How often every label is written	Hur ofta varje etikett skrivs
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Hur bladet öppnas: gångjärn i vänster eller höger kant (sett inifrån rummet), in i eller ut ur rummet, eller skjutbart längs väggen
-How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hur ledaren avslutas i denna ände; som standard som valt för anslutningspunkten eller dess enhet, annars enligt layoutens inställning för ändhylsor
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hur tjocka rummets ytterväggar är: fönstrens öppningar är lika djupa och skymmer en del av himlen
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hur ledningar hoppar över ledningarna de korsar, hur T-förbindelser markeras, vilken ände av en förbindelse som är dess källa och om flyttade objekt får sina förbindelser dragna på nytt
 I/O points	I/O-punkter
@@ -1934,6 +1933,7 @@ No stations: add one or use the automatic configuration.	Inga stationer: lägg t
 No string yet: the modules are not connected.	Ingen sträng ännu: modulerna är inte anslutna.
 No subprojects were taken out of this project.	Inga delprojekt har lyfts ut ur det här projektet.
 No symbol found	Ingen symbol hittades
+No symbol found. Change the search or switch a filter off.	Ingen symbol hittades. Ändra sökningen eller stäng av ett filter.
 No symbol that can be replaced is placed in the project.	Ingen symbol som kan ersättas är placerad i projektet.
 No terminal strips: place terminals in a schematic first.	Inga plintrader: placera först plintar i ett schema.
 No user symbols yet. Create one or copy a built-in symbol.	Inga användarsymboler ännu. Skapa en eller kopiera en inbyggd symbol.
@@ -2023,6 +2023,7 @@ Only frames no page uses can be deleted	Endast ramar som ingen sida använder ka
 Only in the project	Endast i projektet
 Only informs	Endast information
 Only messages of the current page	Endast meddelanden för den aktuella sidan
+Only of the same function category	Endast av samma funktionskategori
 Only of this page	Endast från denna sida
 Only on pages of these types (none ticked: on all)	Endast på sidor av dessa typer (ingen markerad: på alla)
 Only parts whose function template provides the device's main function	Endast artiklar vars funktionsmall tillhandahåller apparatens huvudfunktion
@@ -2581,6 +2582,7 @@ Restored; whether later changes are missing is not known	Återställd; det är i
 Resulting: {} · {} · {} · {} m	Resultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultat från ett tidigare tillstånd: projektet har ändrats sedan den senaste kontrollen
 Results of the project check	Resultat av projektkontrollen
+Retired: not offered for new placements	Utgången: erbjuds inte för nya placeringar
 Retry connection	Försök ansluta igen
 Return path	Återledare
 Reverse	Bakåt
@@ -3049,7 +3051,6 @@ Switches to this workspace with its panes at their default places	Växlar till d
 Switches, push buttons and room thermostats	Brytare, tryckknappar och rumstermostater
 Symbol editor	Symbolredigerare
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symbolbibliotek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
-Symbol table import failed: {}	Symboltabellimporten misslyckades: {}
 Symbol to replace	Symbol som ersätts
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboler och ledningar på den här sidan ritas men utvärderas inte (inga apparater, förbindelser eller rapporter).
 Symbols placed next get this device tag (contacts are numbered on)	Symboler som placeras härnäst får den här apparatbeteckningen (kontakter numreras vidare)
@@ -3084,7 +3085,6 @@ Take the panel layout from the open mounting layout	Ta skåplayouten från den �
 Take the room out of the building; it stays where it stands	Ta ut rummet ur byggnaden; det står kvar där det står
 Taken into the drawing: drawn faded	Överförd till ritningen: ritas blekt
 Takes over the layers of a settings scheme, e.g. exported from another project	Tar över lagren från ett inställningsschema, t.ex. exporterat från ett annat projekt
-Takes the comments as function texts (matched by address)	Hämtar kommentarerna som funktionstexter (matchas via adress)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Hämtar anslutningspunktsbeteckningarna för alla funktioner i den här apparaten från dess artiklars funktionsmallar
 Takes the point out of the route	Tar bort punkten från vägen
 Takes the rights of the role away, whatever other grants give	Tar bort rollens behörigheter, oavsett vad andra tilldelningar ger
@@ -3835,13 +3835,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fäst)
 {} (profile of the standard {})	{} (profil i standarden {})
 {} (project server, revision {})	{} (projektserver, revision {})
+{} (retired)	{} (utgången)
 {} (revision {})	{} (revision {})
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (delprojekt av {})
 {} (template of the user)	{} (användarens mall)
 {} ({} open)	{} ({} öppna)
 {} / {} mm  (column {})	{} / {} mm  (kolumn {})
-{} PLC function texts updated	{} PLC-funktionstexter uppdaterade
 {} Vault items found for the project parts	{} Vault-objekt hittades för projektartiklarna
 {} Vault items found: review the changes in the integration window	{} Vault-objekt hittades: granska ändringarna i integrationsfönstret
 {} added	{} tillagd

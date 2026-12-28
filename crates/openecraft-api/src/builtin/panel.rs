@@ -91,6 +91,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| surfaces::list(c.project(), a),
     },
     CtxSpec {
+        name: "similar_enclosures",
+        help: tr_const!("Lists the cabinets most similar to one, with a percentage from the size of the cabinet and the number, size, place and part of its items: templates for take_over_enclosure"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE)],
+        run: |c, a| surfaces::similar(c.project(), a),
+    },
+    CtxSpec {
         name: "list_mounting_planes",
         help: tr_const!("Lists the mounting planes of the cabinets with their faces, sheets and stand-offs"),
         params: &[optional("enclosure", Kind::Str, ENCLOSURE)],
@@ -417,6 +423,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("part", Kind::Str, tr_const!("Number of an enclosure part of the project or the built-in catalogs")),
         ],
         run: surfaces::exchange_part,
+    },
+    CtxSpec {
+        name: "take_over_enclosure",
+        help: tr_const!("Gives a cabinet the mounting planes, the area of the mounting plate, the sides of items that carry items and the fastening of items that another cabinet has and it lacks; items without a counterpart there are listed"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("template", Kind::Str, tr_const!("The cabinet to take over from (see similar_enclosures)")).no_file(),
+        ],
+        run: surfaces::take_over,
     },
     CtxSpec {
         name: "set_panel_item",
@@ -1246,7 +1261,8 @@ fn place_accessory(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         // A frame that joins two enclosures goes into the nearest opening made for it.
         panel::fit::into_opening(prj, ei, &mut it);
         let id = panel::fit::add_panel(prj, ei, it);
-        Ok(item_json(prj, prj.layout.enclosures[ei].item(id).unwrap()))
+        let around = openecraft_core::part_macros::place_panel_items(prj, ei, id);
+        Ok(with_macro_items(item_json(prj, prj.layout.enclosures[ei].item(id).unwrap()), &around))
     })
 }
 
@@ -1470,6 +1486,14 @@ pub fn unplaced_json(list: &[openecraft_core::routing3d::glands::Unplaced]) -> V
     Value::from(list.iter().map(|u| json!({ "cable": u.cable, "enclosure": u.enclosure, "reason": reason })).collect::<Vec<_>>())
 }
 
+/// The answer for a placed item with the ids of the items the 3D macro of its part brought.
+fn with_macro_items(mut item: Value, ids: &[u64]) -> Value {
+    if !ids.is_empty() {
+        item["macro_items"] = json!(ids);
+    }
+    item
+}
+
 fn place_cabinet_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei=enclosure_index(prj,a.req("enclosure"))?;
@@ -1479,15 +1503,31 @@ fn place_cabinet_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if !known {return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown device or part: {}",tag)));}
         let face=face_arg(&prj.layout.enclosures[ei],a,"face")?.unwrap_or_default();
         if !prj.layout.enclosures[ei].faces().contains(&face) {return Err(tr("Open assemblies support only the mounting face").into());}
-        let old=prj.layout.find_device(&tag).map(|(e,it)|(e,it.id));
+        let old=prj.layout.find_device(&tag).map(|(e,it)|(e,it.clone()));
         let at=openecraft_core::geom::p(a.num("x").unwrap_or(0.),a.num("y").unwrap_or(0.));
         let id=panel::place_device_on(prj,ei,&tag,at,face).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}",a.req("enclosure"))))?;
-        if let Some((oe,oid))=old {
-            prj.layout.enclosures[oe].items.retain(|i|i.id!=oid);
-            if oe==ei {panel::constraints::replace_item(&mut prj.layout.enclosures[ei],oid,id);}
+        let moved=old.is_some();
+        if let Some((oe,was))=old {
+            let was_id=was.id;
+            prj.layout.enclosures[oe].items.retain(|i|i.id!=was.id);
+            if oe==ei {
+                let e=&mut prj.layout.enclosures[ei];
+                panel::constraints::replace_item(e,was.id,id);
+                // On the same face what is mounted on it goes along, as when it is dragged.
+                for it in &mut e.items {
+                    if it.id==id {it.group=was.group;}
+                    if it.mounted_on==was.id && was.face==face {it.mounted_on=id;}
+                }
+                let mut before=e.items.clone();
+                if let Some(it)=before.iter_mut().find(|it|it.id==id) {*it=PanelItem {id,..was};}
+                panel::carry_mounts(e,&before,&[id]);
+            }
+            // What stays behind is on nothing now.
+            panel::remove_items(&mut prj.layout.enclosures[oe],&[was_id]);
         }
+        let around=if !moved {openecraft_core::part_macros::place_panel_items(prj,ei,id)} else {Vec::new()};
         let it=prj.layout.enclosures[ei].item(id).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}",a.req("enclosure"))))?;
-        Ok(item_json(prj,it))
+        Ok(with_macro_items(item_json(prj,it),&around))
     })
 }
 

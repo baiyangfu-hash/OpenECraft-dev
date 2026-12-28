@@ -29,6 +29,11 @@ impl ReadOnly {
         self.texts_at(prj, (t.page, t.sym))
     }
 
+    /// Why the sides of the terminal `t` may not be swapped.
+    pub fn sides(&self, prj: &Project, t: &Terminal) -> Option<&str> {
+        self.shut(prj, (t.page, t.sym))
+    }
+
     /// Why the level of the terminal `t` of the strip `list` may not change, which others drawn as the same terminal get too.
     pub fn level(&self, prj: &Project, list: &[Terminal], t: &Terminal) -> Option<&str> {
         strips::level_symbols(list, t).into_iter().filter(|at| at.0 != strips::OFF_PAGE).find_map(|at| self.shut(prj, at))
