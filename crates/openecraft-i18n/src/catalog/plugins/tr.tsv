@@ -1465,8 +1465,6 @@ Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Metin;
 The ID this computer has in the project, as its entry in the client table holds it	Bu bilgisayarın projedeki kimliği, istemci tablosundaki kaydında olduğu gibi
 The archive has no {}	Arşivde {} yok
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Bir köşenin kolları bir dikey ve bir yatay yöndür, örn. down left, {} değil
-The cable definition line crosses no wire	Kablo tanımlama çizgisi hiçbir teli kesmiyor
-The cable definition line has no length	Kablo tanımlama çizgisinin uzunluğu yok
 The cable has an overall shield	Kablonun genel ekranı var
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Devrelerin simülasyonu: gerilim ve akımlarıyla butonlar, röleler, lambalar ve motorlar, beklentili senaryolar
 The classes may overlap (no collision)	Sınıflar üst üste binebilir (çakışma yok)

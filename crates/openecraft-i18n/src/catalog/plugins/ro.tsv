@@ -1440,8 +1440,6 @@ Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Text; 
 The ID this computer has in the project, as its entry in the client table holds it	ID-ul acestui calculator în proiect, așa cum îl conține intrarea sa din tabelul de clienți
 The archive has no {}	Arhiva nu conține {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Brațele unui colț sunt o direcție verticală și una orizontală, de ex. down left, nu {}
-The cable definition line crosses no wire	Linia de definire a cablului nu intersectează niciun conductor
-The cable definition line has no length	Linia de definire a cablului nu are lungime
 The cable has an overall shield	Cablul are un ecran general
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Circuitele simulate: butoane, relee, lămpi și motoare cu tensiunile și curenții lor, scenarii cu așteptări
 The classes may overlap (no collision)	Clasele se pot suprapune (fără coliziune)

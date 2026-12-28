@@ -1022,6 +1022,8 @@ Text to find	Etsittävä teksti
 Texts	Tekstit
 The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board	PE-riviliittimet kytkeytyvät asennuskiskoon: yhdistettyinä toisiinsa ja keskuksen muihin vastaaviin riviliitinrimoihin
 The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
+The cable definition line crosses no wire	Kaapelimäärittelyviiva ei leikkaa yhtään johdinta
+The cable definition line has no length	Kaapelimäärittelyviivalla ei ole pituutta
 The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The change gives objects ids that repeat	Muutos antaa objekteille päällekkäisiä tunnisteita
 The changes are listed as files only: {}	Muutokset luetellaan vain tiedostoina: {}

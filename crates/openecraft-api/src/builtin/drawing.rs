@@ -3635,7 +3635,7 @@ fn align_core_labels(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({"applied":applied, "preview":core_label_json(&preview)}))
 }
 
-fn cable_definition_input(prj: &Project, a: &Args) -> Result<(usize, P, P), String> {
+pub(super) fn cable_definition_input(prj: &Project, a: &Args) -> Result<(usize, P, P), String> {
     let i = page_index(prj, a.req("page"))?;
     let pts = raw_points(a, "points");
     let [[x0, y0], [x1, y1]] = pts.as_slice() else {

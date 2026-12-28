@@ -1441,8 +1441,6 @@ Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst;
 The ID this computer has in the project, as its entry in the client table holds it	Det ID, denne computer har i projektet, som dens post i klienttabellen angiver det
 The archive has no {}	Arkivet har ingen {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Et hjørnes arme er en lodret og en vandret retning, f.eks. down left, ikke {}
-The cable definition line crosses no wire	Kabeldefinitionslinjen krydser ingen ledning
-The cable definition line has no length	Kabeldefinitionslinjen har ingen længde
 The cable has an overall shield	Kablet har en samlet skærm
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Kredsløbene simuleret: trykknapper, relæer, lamper og motorer med deres spændinger og strømme, scenarier med forventninger
 The classes may overlap (no collision)	Klasserne må overlappe (ingen kollision)

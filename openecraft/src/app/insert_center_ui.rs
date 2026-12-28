@@ -81,6 +81,13 @@ impl App {
 
     pub(super) fn arm_part(&mut self, ctx: &egui::Context, number: &str, key: Option<&str>) {
         let Some(p) = parts::lookup(&self.session.prj, Some(&self.parts_db), number).cloned() else { return };
+        // A cable starts with its definition line.
+        if key.is_none() && p.group == "Cables" && p.tech_value("Cores").is_some() {
+            self.set_tool(Tool::CableDef);
+            self.editor.cable_target.clear();
+            self.editor.cable_part = Some(number.into());
+            return;
+        }
         let window = p.eplan_variants.iter().find(|v| key.is_some() && v["symbol"]["key"].as_str() == key).and_then(|v| openecraft_core::macros::eplan_window_of(v.as_ref()));
         if let Some((variant, m)) = window {
             // The device symbols too, and an older unedited definition is refreshed, as `install` does.

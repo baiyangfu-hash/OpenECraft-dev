@@ -1441,8 +1441,6 @@ Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst;
 The ID this computer has in the project, as its entry in the client table holds it	De ID die deze computer in het project heeft, zoals zijn regel in de clienttabel die bevat
 The archive has no {}	Het archief bevat geen {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	De armen van een hoek zijn een verticale en een horizontale richting, bv. down left, niet {}
-The cable definition line crosses no wire	De kabeldefinitielijn kruist geen draad
-The cable definition line has no length	De kabeldefinitielijn heeft geen lengte
 The cable has an overall shield	De kabel heeft een totale afscherming
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	De schakelingen gesimuleerd: drukknoppen, relais, lampen en motoren met hun spanningen en stromen, scenario's met verwachtingen
 The classes may overlap (no collision)	De klassen mogen overlappen (geen botsing)

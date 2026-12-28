@@ -2307,8 +2307,6 @@ The PLC {} is outside the simulation: it runs from the Simulation control of the
 The archive has no {}	Arkistossa ei ole tiedostoa {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Kulman haarat ovat yksi pysty- ja yksi vaakasuunta, esim. down left, ei {}
 The bars of a count need a pitch	Virtakiskoryhmä tarvitsee kiskovälin
-The cable definition line crosses no wire	Kaapelimäärittelyviiva ei leikkaa yhtään johdinta
-The cable definition line has no length	Kaapelimäärittelyviivalla ei ole pituutta
 The cable has an overall shield	Kaapelissa on kokonaissuojavaippa
 The check found {} errors and {} warnings	Tarkistus löysi {} virhettä ja {} varoitusta
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Virtapiirit simuloituina: painikkeet, releet, merkkivalot ja moottorit jännitteineen ja virtoineen, skenaariot odotuksineen
