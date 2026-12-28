@@ -102,7 +102,7 @@ taille dans l'autre mesure : `14 AWG` fait environ 2.08 mm², 2.5 mm² environ `
 **Ordre de câblage** : dans les propriétés d'un fil ou d'un point de définition de liaison sur un réseau de trois points de raccordement ou plus, *Ordre de
 câblage* les liste dans l'ordre où ils sont câblés. Les flèches en déplacent un, *L'un après l'autre* câble chacun au suivant, *Tous depuis le premier*
 câble chaque autre au premier. L'ordre est gardé à un point de définition de liaison sur le réseau et compte avant le dessin, ses pièces en T et les cibles
-de fil dessinées, dans la liste des liaisons, les listes de câblage et l'implantation d'armoire ; *Comme dessiné* l'enlève. Les points de raccordement qui
+de fil dessinées, dans la liste des liaisons, les listes de câblage et l'implantation d'armoire ; *Tel que dessiné* l'enlève. Les points de raccordement qui
 arrivent plus tard suivent à la fin. Il reste avec ses appareils quand ils sont renommés, déplacés ou copiés ; la vérification des points de définition
 contradictoires signale celui qui nomme un point de raccordement qui n'est plus sur le réseau. Commande : `set_wiring_order`.
 
