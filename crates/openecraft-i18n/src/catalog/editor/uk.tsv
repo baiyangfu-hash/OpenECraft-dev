@@ -1052,6 +1052,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Кожен файл, який змінює виправлення, спочатку копіюється поруч із папкою проєкту. Усі інші файли залишаються без змін.
 Every item of the scope that meets the conditions must meet the requirement.	Кожен елемент області, що відповідає умовам, має відповідати вимозі.
 Every library item that can be judged is used.	Усі елементи бібліотеки, які можна оцінити, використовуються.
+Every mounting surface	Усі монтажні поверхні
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Кожне нове значення стовпця стоїть у заголовку над своїми рядками, перший стовпець зовнішній; рядки сортуються за ними
 Every project without a value of its own takes this one	Кожен проєкт без власного значення бере це
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Кожен запуск починається без проєкту: останні проєкти, демонстраційний проєкт і приклади та навчальний посібник
@@ -1640,7 +1641,6 @@ Macro boxes	Рамки макросів
 Macro boxes ({})	Рамки макросів ({})
 Macro saved to the library	Макрос збережено в бібліотеці
 Macro {} saved	Макрос {} збережено
-Macros	Макроси
 Macros ({})	Макроси ({})
 Macro…	Макрос…
 Main earthing busbar	Головна заземлювальна шина
@@ -2198,6 +2198,7 @@ Part of the device by position	Виріб пристрою за позицією
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Лише частина позначення сторінки (=A1+CAB1&EFS/3): пристрої його не успадковують. Вимкнення видаляє його коди
 Part of the profile: generic types or parts from the parts store	Вироби профілю: загальні типи або вироби з довідника виробів
 Part of this function	Виріб цієї функції
+Part prices	Ціни виробів
 Part selection from the parts database	Вибір виробу з бази даних виробів
 Part selection – {}	Вибір виробу – {}
 Part selection…	Вибір виробу…
@@ -2869,6 +2870,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Показує другу сторінку проєкту в окремому вікні, яке можна перенести на інший монітор
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Показує другу сторінку проєкту праворуч від сторінки, з власним масштабом; стрічка працює зі сторінкою, на якій клацнули останньою
 Shows all rooms of the level in the lighting view	Показує всі приміщення рівня у вигляді освітлення
+Shows everything	Показує все
 Shows it in the other view: the panel layout or the schematic	Показує його в іншому виді: у компонуванні шафи або на схемі
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Показує 3D-вигляд компонування шафи в окремому вікні, яке можна перенести на інший монітор і розгорнути
 Shows the differences of your version to the open project; selected ones can be taken over	Показує відмінності вашої версії від відкритого проєкту; вибрані можна перейняти
@@ -2911,6 +2913,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Керування симуляцією
 Simulation speed	Швидкість симуляції
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Симуляція: клацніть кнопку або вимикач, щоб привести в дію; із Shift кнопка залишається натиснутою
+Single items	Окремі елементи
 Single step	Один крок
 Single-line	Однолінійна
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Однолінійні символи для силових пристроїв схеми, які їх ще не мають, на новій оглядовій сторінці
@@ -3639,6 +3642,7 @@ With daylight	З денним світлом
 With everything below it	З усім, що під ним
 With its middle where the roof was clicked in the 3D view	Серединою там, де у 3D-вигляді клацнули по даху
 With the current pages; the approvals so far become void	З поточними сторінками; наявні погодження втрачають чинність
+With the enclosure	З корпусом
 With values only	Лише зі значеннями
 Withdraw	Відкликати
 Without a reference point the plant is measured from its origin, north towards the rear.	Без опорної точки установка вимірюється від початку координат, північ — назад.
@@ -3943,6 +3947,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} не призначений для настінного монтажу: встановіть його на рейку
 {} is set off by hand; the next click lets it go	{} вимкнено вручну; наступне клацання звільнить його
 {} is set on by hand; the next click lets it go	{} увімкнено вручну; наступне клацання звільнить його
+{} items	Елементів: {}
 {} items copied	Скопійовано елементів: {}
 {} items deleted	Видалено елементів: {}
 {} items selected	Вибрано елементів: {}
