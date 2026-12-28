@@ -75,7 +75,8 @@ contacto de mando no se comprueba, y un potencial sin contrapotenciales tampoco.
 
 El tipo de conductor, el artículo, la longitud y la capa se definen para varios puntos de definición de conexión a la vez en sus propiedades, y para
 las conexiones elegidas en el panel Conexiones; *(varios)* figura donde difieren. El panel muestra el tipo de conductor y el artículo con los que se
-realiza una conexión, también los de su clase, su potencial o el proyecto.
+realiza una conexión, también los de su clase, su potencial o el proyecto. La *Descripción* allí es una observación sobre la conexión, que los
+formatos de informe pueden mostrar.
 
 Un **punto de definición de potencial** (*Insertar › Punto de definición de potencial*, símbolo `pot_def`) está sobre un hilo y nombra el
 potencial de su red, también donde no hay ningún símbolo de potencial en un extremo. Un clic coloca uno con el nombre que la red ya tiene, o uno libre
@@ -107,8 +108,22 @@ o en una página que usa sus destinos de hilo dibujados se cablea como está dib
 llegan más tarde siguen al final. Se queda con sus aparatos cuando se renombran, mueven o copian; la comprobación de los puntos de definición
 contradictorios notifica el que nombra un punto de conexión que ya no está en la red. Comando: `set_wiring_order`.
 *El más corto en la disposición del armario* pone los puntos de conexión en la cadena con los cables más cortos entre los aparatos tal como están colocados,
-llevados por las canaletas. `order_wiring` lo hace para cada red (`dry_run`: solo lista lo que ahorraría); una red con un orden de cableado se deja
-como está salvo que se nombre uno de sus hilos, y una con destinos dibujados, puentes, cables o aparatos sin colocar siempre.
+llevados por las canaletas. `order_wiring` lo hace para cada red (`dry_run`: solo lista lo que ahorraría); una red con un orden de cableado fijado a mano se deja
+como está salvo que se nombre uno de sus hilos, y una con destinos dibujados, puentes, cables o aparatos sin colocar siempre. Un orden que
+determinó lo determina de nuevo.
+
+**Reglas para el orden de cableado**: *Orden de cableado de las redes* en *Conexiones › Cruces de cables…* (`wiring_rules`) dice cómo se cablea una red sin
+destinos dibujados. Cuenta la primera regla para el tipo y el nombre de su potencial: *Uno tras otro* con los hilos más cortos, *Todos desde el primero* o
+*Como está dibujada*, que deja la red como está, por ejemplo un circuito de seguridad cuyo orden forma parte del diseño. *Primer aparato* nombra el aparato
+del que parte, como la barra de la tierra de protección `-XPE*`; *Por armario* mantiene juntos los aparatos de un armario, para que salgan pocos hilos de
+él. *Según las reglas* en *Orden de cableado* las aplica a una red, `order_wiring` a todas. La comprobación *Orden de cableado de las redes* notifica una red
+cuyo orden no se puede determinar, por ejemplo porque un aparato no está colocado. Un orden una vez determinado se mantiene cuando se mueven aparatos, hasta
+que se determina de nuevo.
+
+**Liberación**: una revisión liberada conserva el orden de cada red, también de aquellas para las que nadie fijó uno. Mientras las páginas de una red están
+liberadas, se cablea en ese orden en los informes, los datos de fabricación y la disposición del armario, aunque un aparato pase a otro armario; en cuanto una
+de sus páginas se cambia en la revisión siguiente, vuelven a valer las reglas de arriba. La comprobación *Orden de cableado de las redes* nombra una red que
+tiene otros puntos de conexión que en su liberación.
 
 ## Clases de conexión
 
@@ -218,6 +233,10 @@ cable ni mazo, que no son puentes y que unen los mismos dos aparatos que una con
 una recibe un conductor libre que sirva según las reglas anteriores; las conexiones del cable siguen en sus
 conductores. Una conexión para la que no sirve ningún conductor libre sigue siendo un hilo suelto y se indica. Es
 un solo paso de deshacer, y *Sin conexión* en el conductor quita una de ellas.
+
+**Todos los cables mostrados** encima de la lista realiza uno de estos pasos en cada cable de la lista, tal como la
+muestran el filtro y la vista: reasignar conductores, recopilar conexiones o conectar los conductores libres a bornes.
+Es un solo paso de deshacer. Un cable en el que no se puede hacer se omite y se indica con el motivo.
 
 **Conectar los conductores libres a bornes de reserva** en el mismo menú sirve para un cable entre dos regletas
 de bornes del que no todos los conductores están dibujados. Cada conductor libre recibe un nuevo borne de reserva
@@ -563,6 +582,9 @@ longitud (`place_connection`).
 Al revés, *Datos de una conexión existente* en las propiedades de un hilo o de un punto de definición de conexión lista las conexiones cuyos datos se
 pueden tomar: primero las que van entre los mismos puntos de conexión, luego las que tienen uno en común, luego las demás sin colocar. El punto de
 definición que hay allí los toma.
+**Varios puntos en una conexión** se unen con *Unir los puntos de la conexión* en las propiedades de uno de ellos, o en todo el proyecto con
+`merge_definition_points` (`dry_run`: solo los lista): el punto que cuenta primero toma los valores que solo dan los demás y sus descripciones, y los demás
+desaparecen. La conexión conserva sus valores. Un punto con un conductor de cable de su propio hilo se queda, igual que los puntos de páginas liberadas.
 
 ## Numeración
 

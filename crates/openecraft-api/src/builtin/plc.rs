@@ -2,7 +2,7 @@
 //! connections, device descriptions, automatic configuration and AutomationML import.
 
 use crate::builtin::common::{int_in, NO_LIMIT};
-use crate::params::{optional, param, Args, Kind};
+use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
@@ -27,6 +27,10 @@ impl Plugin for Plc {
         // The descriptions of the cards come from the parts.
         reg.report("plc_racks", tr_const!("PLC racks"), |prj, _| Ok(rack_report(prj)))
             .reads(&[Area::Rest, Area::Parts], None, |rd| Ok(rack_report(&rd.view(&[Area::Rest, Area::Parts]))));
+        // Which bytes a card has follows from its points, its description and its part.
+        const READS: [Area; 3] = [Area::Pages, Area::Rest, Area::Parts];
+        reg.report("plc_address_space", tr_const!("PLC address space"), |prj, _| Ok(space_report(prj)))
+            .reads(&READS, None, |rd| Ok(space_report(&rd.view(&READS))));
         Ok(())
     }
 }
@@ -44,6 +48,17 @@ fn rack_report(prj: &Project) -> Table {
                 table.push(vec![st.name.clone(), r.number.clone(), row.slot, row.card, row.type_designation, row.name, roles.join(", ")], None);
             }
         }
+    }
+    table
+}
+
+/// The areas of every address space with their free bits, and the free areas between them (F10.5).
+fn space_report(prj: &Project) -> Table {
+    let mut table = Table::new([tr_const!("Address space"), tr_const!("Direction"), tr_const!("First byte"), tr_const!("Last byte"), tr_const!("Card"), tr_const!("Bits used"), tr_const!("Bits free")]);
+    for s in plc_hw::space::spans(prj) {
+        let card = if s.card.is_empty() { tr("Free").to_string() } else { s.card.clone() };
+        let direction = if s.input { tr("Input") } else { tr("Output") };
+        table.push(vec![s.space.clone(), direction.into(), s.bytes.start.to_string(), (s.bytes.end - 1).to_string(), card, s.taken.to_string(), s.free().to_string()], None);
     }
     table
 }
@@ -98,6 +113,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("scheme", Kind::Str, tr_const!("Address scheme: siemens, iec, rockwell or the name of one of list_address_schemes")),
             optional("network", Kind::Str, tr_const!("Bus system name")),
             optional("address", Kind::Str, tr_const!("IP address or bus address")),
+            SUBNET_MASK,
+            INTERFACE,
+            LOGICAL_NETWORK,
+            MASTER,
             optional("device_number", Kind::Int, tr_const!("Device number on the bus")),
             optional("controller", Kind::Str, tr_const!("Remote I/O: station of the controller")),
             optional("comment", Kind::Str, tr_const!("Comment")),
@@ -291,12 +310,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Creates or changes a bus system (PROFINET, EtherCAT, …)"),
         params: &[
             param("name", Kind::Str, tr_const!("Bus system name, e.g. PN/IE_1")),
-            optional("kind", Kind::Str, tr_const!("profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp or canopen")),
+            optional("kind", Kind::Str, tr_const!("Kind of bus system by its key or name, e.g. profinet, ethercat or io_link (list_bus_kinds)")),
             optional("subnet", Kind::Str, tr_const!("First address of the subnet, e.g. 192.168.0.0")),
             optional("new_name", Kind::Str, tr_const!("Renames the bus system")),
             optional("remove", Kind::Bool, tr_const!("Removes the bus system with its connections")),
         ],
         run: set_bus_system,
+    },
+    CtxSpec {
+        name: "list_bus_kinds",
+        help: tr_const!("Lists the kinds of bus systems: key, name, whether their devices have an IP address, whether a port takes two cables of a line, and the usual ports of a device"),
+        params: &[],
+        run: |_, _| Ok(json!({ "kinds": BusKind::ALL.map(|k| json!({ "key": k.key(), "name": k.title(), "ip": k.ethernet(), "line": k.line_bus(), "ports": k.default_ports() })).to_vec() })),
     },
     CtxSpec {
         name: "set_bus_port",
@@ -305,9 +330,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("device", Kind::Str, tr_const!("Device tag, e.g. -T1")),
             param("port", Kind::Str, tr_const!("Port designation, e.g. X1 P1")),
             optional("new_name", Kind::Str, tr_const!("Renames the port")),
-            optional("kind", Kind::Str, tr_const!("profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp or canopen; empty: the kind of the bus system")),
+            optional("kind", Kind::Str, tr_const!("Kind of bus system by its key or name, e.g. profinet, ethercat or io_link (list_bus_kinds); empty: that of the bus system")),
             optional("network", Kind::Str, tr_const!("Bus system name")),
             optional("address", Kind::Str, tr_const!("IP address or bus address")),
+            SUBNET_MASK,
+            INTERFACE,
+            LOGICAL_NETWORK,
+            MASTER,
         ],
         run: set_bus_port,
     },
@@ -349,6 +378,38 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 ];
 
 const STATION: &str = tr_const!("Station name, e.g. PLC1");
+const SUBNET_MASK: Param = optional("subnet_mask", Kind::Str, tr_const!("Subnet mask of an Ethernet based bus system, e.g. 255.255.255.0"));
+const INTERFACE: Param = optional("interface", Kind::Str, tr_const!("Name of the bus interface: the ports of one share an address"));
+const LOGICAL_NETWORK: Param = optional("logical_network", Kind::Str, tr_const!("Logical network in the bus system, e.g. the master system"));
+const MASTER: Param = optional("master", Kind::Bool, tr_const!("Whether it is the master of its logical network"));
+
+/// Takes over what `a` says of the network data; a text that is no subnet mask is refused.
+fn set_net(net: &mut plc_hw::PortNet, a: &Args) -> Result<(), String> {
+    let text = |key: &str| a.str(key).map(|v| v.trim().to_string());
+    if let Some(mask) = text("subnet_mask") {
+        if !mask.is_empty() && !plc_hw::PortNet::is_mask(&mask) {
+            return Err(crate::coded(crate::ErrorKind::OutOfRange, tr_fmt!("{} is no subnet mask", mask)));
+        }
+        net.subnet_mask = mask;
+    }
+    if let Some(v) = text("interface") {
+        net.interface = v;
+    }
+    if let Some(v) = text("logical_network") {
+        net.logical_network = v;
+    }
+    if let Some(on) = a.value("master").and_then(Value::as_bool) {
+        net.master = on;
+    }
+    Ok(())
+}
+
+/// Adds the network data to the row of a station or port, only what is set.
+fn net_json(net: &plc_hw::PortNet, row: &mut Value) {
+    if let (Value::Object(row), Ok(Value::Object(net))) = (row, serde_json::to_value(net)) {
+        row.extend(net);
+    }
+}
 
 pub fn description_json(d: &DeviceDescription) -> Value {
     json!({
@@ -408,7 +469,7 @@ pub fn hardware_json(prj: &Project) -> Value {
                     row
                 })
                 .collect();
-            json!({
+            let mut row = json!({
                 "name": st.name,
                 "kind": st.kind.key(),
                 "tag": st.tag,
@@ -423,7 +484,9 @@ pub fn hardware_json(prj: &Project) -> Value {
                 "configuration": hw.station_configuration(st),
                 "racks": st.racks.iter().map(|r| json!({ "number": r.number, "slots": r.slots, "part": r.part, "cards": plc_hw::rack_cards(prj, r.id) })).collect::<Vec<_>>(),
                 "modules": modules,
-            })
+            });
+            net_json(&st.net, &mut row);
+            row
         })
         .collect();
     let unassigned: Vec<String> = openecraft_core::plc::cards(prj).into_iter().filter(|c| plc_hw::station_of(prj, c).is_none()).collect();
@@ -432,7 +495,11 @@ pub fn hardware_json(prj: &Project) -> Value {
         "unassigned_cards": unassigned,
         "configurations": hw.configurations.iter().map(|c| json!({ "name": c.name, "comment": c.comment, "stations": hw.stations.iter().filter(|s| s.configuration == c.id).map(|s| s.name.clone()).collect::<Vec<_>>() })).collect::<Vec<_>>(),
         "bus_systems": hw.networks.iter().map(|n| json!({ "name": n.name, "kind": n.kind.key(), "subnet": n.subnet })).collect::<Vec<_>>(),
-        "bus_ports": hw.ports.iter().map(|p| json!({ "device": p.device, "port": p.name, "kind": p.kind.key(), "network": if p.network_name.is_empty() { hw.bus_name(p.bus) } else { &p.network_name }, "address": p.address })).collect::<Vec<_>>(),
+        "bus_ports": hw.ports.iter().map(|p| {
+            let mut row = json!({ "device": p.device, "port": p.name, "kind": p.kind.key(), "network": if p.network_name.is_empty() { hw.bus_name(p.bus) } else { &p.network_name }, "address": p.address });
+            net_json(&p.net, &mut row);
+            row
+        }).collect::<Vec<_>>(),
         "connections": hw.connections.iter().map(|c| json!({ "network": if c.network_name.is_empty() { hw.bus_name(c.bus) } else { &c.network_name }, "a": hw.port_text(&c.a), "b": hw.port_text(&c.b), "cable": c.cable })).collect::<Vec<_>>(),
         "bus_cables": prj.cables.iter().filter(|c| c.bus.is_some() || !plc_hw::cable_links(prj, &c.tag).is_empty()).map(|c| json!({
             "cable": c.tag,
@@ -625,6 +692,7 @@ fn set_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             if let Some(n) = int_in(a, "device_number", 0, u32::MAX.into())? {
                 st.device_number = n as u32;
             }
+            set_net(&mut st.net, a)?;
         }
         let shown = held.map_or(0, |h| h.show(prj));
         let converted = shown + if prj.plc.stations[i].scheme != old_scheme { plc_hw::convert_addresses(prj) } else { 0 };
@@ -1131,6 +1199,7 @@ fn set_bus_port(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = a.str("address") {
             p.address = v.trim().to_string();
         }
+        set_net(&mut p.net, a)?;
         // A connection that names this port, which did not exist then, is on it now.
         prj.plc.resolve_own_names();
         Ok(hardware_json(prj))

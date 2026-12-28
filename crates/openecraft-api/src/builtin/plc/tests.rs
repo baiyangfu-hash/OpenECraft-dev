@@ -572,6 +572,18 @@ fn the_rack_report_lists_the_cards_in_table_order() {
     ]);
 }
 
+/// The address space lists the areas of the cards, what is taken in them and the free areas between.
+#[test]
+fn the_address_space_report_shows_the_cards_and_the_gaps() {
+    let mut s = with_supply_and_drives();
+    run(&mut s, "set_station", json!({ "name": "PLC1" })).unwrap();
+    run(&mut s, "set_plc_card", json!({ "card": "-A1", "station": "PLC1", "slot": 2, "areas": "I4:16" })).unwrap();
+    let prj = s.project().unwrap();
+    let table = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || (s.plugins.report("plc_address_space").unwrap().run)(prj, &openecraft_core::analysis::Analysis::build(prj)).unwrap());
+    assert_eq!(table.rows[0], ["PLC1", "Input", "0", "3", "Free", "0", "32"]);
+    assert_eq!(table.rows[1][..5], ["PLC1", "Input", "4", "5", "-A1"]);
+}
+
 /// A card -A3 whose part has function templates with channels and signal ranges, two of its points placed:
 /// analog input 1 (symbol 30) and the multi-function point 3 (symbol 31).
 fn card_with_templates() -> Session {
@@ -754,4 +766,25 @@ fn a_station_takes_an_address_scheme_of_the_library() {
     step(&p, &prj, "set_address_scheme", json!({ "name": "Octal", "remove": true }), true, &[]);
     let mut s = with_project(prj);
     assert_eq!(address(&mut s, 21), before);
+}
+
+/// Any kind of bus system can be made; ports and stations keep their network data, and what cannot be right is named.
+#[test]
+fn a_port_has_the_network_data_of_its_bus_system() {
+    use crate::builtin::step_testing::step;
+    let mut s = with_supply_and_drives();
+    let kinds = run(&mut s, "list_bus_kinds", json!({})).unwrap();
+    assert!(kinds["kinds"].as_array().unwrap().iter().any(|k| k["key"] == "io_link" && k["ip"] == false && k["ports"] == json!(["X1"])), "{kinds}");
+    run(&mut s, "set_bus_system", json!({ "name": "IOL", "kind": "IO-Link" })).unwrap();
+    run(&mut s, "set_bus_system", json!({ "name": "PN", "kind": "profinet" })).unwrap();
+    run(&mut s, "set_station", json!({ "name": "PLC1", "network": "PN", "subnet_mask": "255.255.255.0", "logical_network": "IO system 1", "master": true })).unwrap();
+    let hw = run(&mut s, "set_station", json!({ "name": "PLC2", "network": "PN", "logical_network": "IO system 1", "master": true, "interface": "X1" })).unwrap();
+    assert_eq!((&hw["bus_systems"][0]["kind"], &hw["stations"][0]["subnet_mask"], &hw["stations"][1]["interface"]), (&json!("io_link"), &json!("255.255.255.0"), &json!("X1")));
+    assert!(hw["stations"][1].get("subnet_mask").is_none(), "only what is set");
+    let clash = |hw: &Value| hw["problems"].as_array().unwrap().iter().filter(|p| p.as_str().unwrap().contains("IO system 1")).count();
+    assert_eq!(clash(&hw), 1, "{}", hw["problems"]);
+    assert_eq!(clash(&run(&mut s, "set_station", json!({ "name": "PLC2", "master": false })).unwrap()), 0);
+    assert!(run(&mut s, "set_station", json!({ "name": "PLC1", "subnet_mask": "255.0.255.0" })).is_err());
+    let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    step(&p, &prj, "set_bus_port", json!({ "device": "-A1", "port": "X9", "network": "PN", "subnet_mask": "255.255.0.0", "master": true }), true, &[]);
 }

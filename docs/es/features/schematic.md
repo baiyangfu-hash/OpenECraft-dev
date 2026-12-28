@@ -363,7 +363,9 @@ cruzadas a la izquierda, disponen los contactos en vertical uno junto a otro, su
 referencias de los contactos que abren, reducen los textos, ocultan la primera o la segunda
 designación y omiten los contactos no colocados. *Referencia cruzada propia* escribe el lugar
 del propio símbolo encima de la imagen; los números y los tipos de los dos primeros artículos del
-dispositivo pueden estar encima o debajo, y la imagen les hace sitio. *Imagen de contactos con ajustes propios* en
+dispositivo pueden estar encima o debajo, y la imagen les hace sitio. La imagen puede girarse 90, 180 o 270 grados; sus textos siguen siendo
+legibles desde abajo o desde la derecha. Una cruz o una tabla puede tener una anchura y una altura
+mínimas; 0 las ajusta a sus entradas. *Imagen de contactos con ajustes propios* en
 *Colocación de propiedades* da a un dispositivo su propia forma y opciones, que prevalecen
 sobre las del proyecto; *Sin imagen de contactos* como posición lista sus contactos como
 referencias cruzadas junto a su identificador, y cualquier otra posición dibuja una aunque el
@@ -577,6 +579,20 @@ hilos seleccionados, página tras página. *Añadir columna* elige las propiedad
 que un objeto no tiene la propiedad. La flecha de una columna escribe su primer valor en todas
 las filas que tienen la propiedad, como un paso de deshacer. Comandos: `list_property_table`,
 `set_properties` con `objects`.
+
+*Añadir columna del identificador* divide el identificador del dispositivo: la función, la ubicación y
+los demás identificadores, el dispositivo superior, las cifras, las letras, el contador y el
+subcontador, cada uno en su columna. Una celda cambia el nombre del dispositivo o del cable; en una
+función, solo esta pasa al dispositivo de su nuevo identificador, como con *Partes del
+identificador…*. La flecha da la parte a todas las filas, o a ninguna si una no puede tenerla: un
+dispositivo nunca se une así a otro. Un doble clic en un encabezado da nombre a la columna. Comando: `set_tag_part`; `list_property_table` admite `tag.letters` y las demás.
+
+*Guardar esquema* conserva en el proyecto las columnas de la tabla y sus nombres con el nombre escrito;
+*Esquema* las recupera, *Eliminar esquema* las quita. Las filas no forman parte. Un esquema es un perfil de
+exportación como los de *Editar en tabla*, con `objects` como tabla, y pasa como tal a otros proyectos: con la
+biblioteca de la empresa o una plantilla de proyecto. Su exportación escribe todos los dispositivos, cables y
+funciones colocadas que tienen una de las columnas; el archivo no se vuelve a leer. Comandos:
+`set_export_profile`, `remove_export_profile`.
 
 *Pegar* convierte los dispositivos copiados en nuevos con los siguientes identificadores
 libres. *Pegar conservando los identificadores* (`Shift+V`) los deja como están: las funciones

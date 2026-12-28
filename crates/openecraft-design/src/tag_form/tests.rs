@@ -64,3 +64,37 @@ fn what_cannot_be_a_tag_changes_nothing() {
     prj.pages[0].locked = false;
     assert_eq!(prj.to_json(), before);
 }
+
+#[test]
+fn every_part_is_read_and_set_by_its_key() {
+    let tag = "=A1+CAB1-U1-2K15.1";
+    let form = TagForm::of(tag);
+    let read = |k: &str| Part::from_key(k).unwrap().get(&form);
+    assert_eq!(["function", "location", "above", "digits", "letters", "counter", "subcounter", "other"].map(read), ["A1", "CAB1", "U1", "2", "K", "15", "1", ""]);
+    for part in Part::ALL {
+        assert_eq!((Part::from_key(part.key()), Part::of_column(&part.column())), (Some(part), Some(part)));
+        let mut same = form.clone();
+        part.set(&mut same, &part.get(&form));
+        assert_eq!(same, form, "{part:?}");
+    }
+    assert_eq!((Part::of_column("device.letters"), Part::of_column("tag.nope")), (None, None));
+}
+
+#[test]
+fn a_part_is_given_to_several_tags_or_to_none() {
+    let mut prj = crate::model::Project::default();
+    for tag in ["-K1", "-K2", "-Q1"] {
+        crate::placement_ops::create_unplaced(&mut prj, tag, "coil", &[], "").unwrap();
+    }
+    let device = |t: &str| Object::Device(t.to_string());
+    assert_eq!(set_part(&mut prj, &[device("-K1"), device("-K2")], Part::Identifier(Aspect::Location), "CAB1"), Ok(2));
+    assert!(prj.devices.contains_key("+CAB1-K1") && prj.devices.contains_key("+CAB1-K2"));
+    assert_eq!(set_part(&mut prj, &[device("+CAB1-K1")], Part::Letters, "K"), Ok(0));
+    assert_eq!(set_part(&mut prj, &[device("+CAB1-K1")], Part::Identifier(Aspect::Location), "+CAB1"), Ok(0), "with its sign too");
+    // Two that would be one, one that is there already, a counter that is none, and an object without a tag.
+    let refused = |prj: &crate::model::Project, objects: &[Object], part: Part, value: &str| set_part(&mut prj.clone(), objects, part, value).is_err();
+    assert!(refused(&prj, &[device("+CAB1-K1"), device("+CAB1-K2")], Part::Counter, "5"));
+    assert!(refused(&prj, &[device("+CAB1-K1")], Part::Counter, "2"));
+    assert!(refused(&prj, &[device("+CAB1-K1")], Part::Counter, "A"));
+    assert!(refused(&prj, &[Object::Page(1)], Part::Counter, "2"));
+}

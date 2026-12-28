@@ -40,6 +40,14 @@ pub struct ContactImageOptions {
     pub first_type: ContactImageLine,
     #[serde(skip_serializing_if = "is_zero")]
     pub second_type: ContactImageLine,
+    /// Degrees the image is turned by, counter-clockwise: 0, 90, 180 or 270.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub rotation: u16,
+    /// Width and height a cross or table has at least, in mm; 0: as its entries need.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub table_width: f32,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub table_height: f32,
     /// Headings of the columns of a table; an empty one shows the contact itself.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub main_heading: String,
@@ -104,6 +112,15 @@ impl ContactImageOptions {
 
     pub const HEADINGS: [ContactImageHeading; 3] =
         [("main_heading", |o| &mut o.main_heading), ("no_heading", |o| &mut o.no_heading), ("nc_heading", |o| &mut o.nc_heading)];
+
+    pub const ROTATIONS: [u16; 4] = [0, 90, 180, 270];
+    /// The largest width and height of a table.
+    pub const MAX_TABLE: f32 = 500.0;
+
+    /// Quarter turns of the image, counter-clockwise.
+    pub fn quarters(&self) -> u8 {
+        (self.rotation / 90 % 4) as u8
+    }
 
     /// Factor of the height of the texts.
     pub fn text_factor(&self) -> f32 {

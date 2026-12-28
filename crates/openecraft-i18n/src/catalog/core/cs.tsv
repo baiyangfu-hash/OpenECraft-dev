@@ -792,7 +792,6 @@ Format (placeholders)	Formát (zástupné symboly)
 Forms documentation	Dokumentace formulářů
 Foundation earth electrode	Základový zemnič
 Frame size	Konstrukční velikost
-Free	Volné
 Free air (mm)	Volné vedení (mm)
 Free run	Volné uložení
 FreeCAD panel layout (macro, .FCStd)	Rozvržení rozváděče pro FreeCAD (makro, .FCStd)
@@ -1647,6 +1646,7 @@ Pins	Piny
 Pipe	Potrubí
 Piston diameter	Průměr pístu
 Piston rod diameter	Průměr pístnice
+Placed macros	Umístěná makra
 Placeholders and columns of the forms	Zástupné symboly a sloupce formulářů
 Planned	Plánováno
 Plant	Zařízení
@@ -1962,9 +1962,9 @@ Rule checks	Kontroly pravidel
 Rule set verification	Ověření podle sad pravidel
 Rule sets	Sady pravidel
 Rule {}: no macro {}	Pravidlo {}: žádné makro {}
+Rule {}: the macro {} does not hold a whole page	Pravidlo {}: makro {} neobsahuje celou stránku
 Rule {}: {}	Pravidlo {}: {}
 Rule {}: {} has no variant {}	Pravidlo {}: {} nemá variantu {}
-Rule {}: {} is no page macro	Pravidlo {}: {} není makro stránky
 Run-up time	Doba rozběhu
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrické oddělení nebo žádné
 SVG image (one page)	Obrázek SVG (jedna stránka)
@@ -2189,7 +2189,6 @@ Structure identifiers	Identifikátory struktury
 Structure overview	Přehled struktury
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Podtřídy vydání z roku 2009: -KF1 relé, -QA1 stykač, -SF1 tlačítko
 Subgroup	Podskupina
-Subnet mask	Maska podsítě
 Subproject {} is already out	Podprojekt {} je již vyčleněn
 Subproject {} is being edited outside (since {})	Podprojekt {} se upravuje externě (od {})
 Subproject {} is taken out with ids of the clashing client number: insert it first, then resolve the clash	Dílčí projekt {} je vyjmut s ID kolidujícího čísla klienta: nejprve jej vložte, pak vyřešte kolizi
@@ -2747,7 +2746,7 @@ coding key	kódovací klíč
 contains	obsahuje
 cooling unit {} W	chladicí jednotka {} W
 cut from {} to {} poles	zkráceno z {} na {} pólů
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (výchozí), connections, terminals, cables, plugs, plc, pages, parts, inspection nebo inspection_data
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data or objects	devices (výchozí), connections, terminals, cables, plugs, plc, pages, parts, inspection, inspection_data nebo objects
 direct (no ducts)	přímo (bez kanálů)
 disturbing	rušivé
 does not contain	neobsahuje
@@ -2918,6 +2917,7 @@ yellow	žlutá
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} už neexistuje, jiný program jej přejmenoval, přesunul nebo odstranil: nic nebylo zapsáno
 {} is no luminaire for the ceiling	{} není stropní svítidlo
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} není název vstupu: malá písmena, číslice a _, ne slovo jazyka formátů
+{} is no structure: enter it as =A1+CAB1	{} není struktura: zadejte ji jako =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} není platná položka knihovny druhu {}: nebyla použita
 {} is no valid name: letters, digits and _, not starting with a digit	{} není platný název: písmena, číslice a _, nesmí začínat číslicí
 {} is not a busbar machine	{} není stroj na zpracování přípojnic
@@ -2983,6 +2983,7 @@ yellow	žlutá
 {} was changed by another program since it was read: open it again and repeat the changes	{} od načtení změnil jiný program: otevřete jej znovu a změny zopakujte
 {} was not applied: {}	{} nebyl použit: {}
 {} was not sent: the master library has another state of it now	{} nebylo odesláno: hlavní knihovna má nyní její jiný stav
+{} wires	Vodiče: {}
 {} wiring marks belong to wires that no longer exist	Značky zapojení ({}) patří k vodičům, které již neexistují
 {} without device tag on page {}	{} bez označení přístroje na stránce {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nelze vést přes jeho průchozí bod {}: žádná cesta, která drží polovinu tloušťky od všeho a ohýbá se s poloměrem {} mm. Vede se bez průchozích bodů; přesuňte průchozí bod.
@@ -3088,6 +3089,7 @@ yellow	žlutá
 {}: not placed in the panel layout	{}: není umístěno v rozvržení rozváděče
 {}: only a single-line or overview symbol can be a further placement	{}: dalším umístěním může být jen jednopólový nebo přehledový symbol
 {}: only terminals on schematic pages have levels ({})	{}: patra mají jen svorky na stránkách schématu ({})
+{}: open the project and save it before the folder is reorganised	{}: před reorganizací složky projekt otevřete a uložte
 {}: operations per year needed for the B10d of {}	{}: pro B10d {} je potřeba počet operací za rok
 {}: part {} is not in the project parts	{}: artikl {} není mezi artikly projektu
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: artikl {} není mezi artikly projektu (Správa artiklů › synchronizovat)

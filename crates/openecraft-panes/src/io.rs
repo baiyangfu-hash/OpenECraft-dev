@@ -73,6 +73,8 @@ pub enum Purpose {
     Image,
     /// A DXF or DWG drawing to place on a page.
     InsertDrawing,
+    /// A DXF or DWG drawing whose outline is the shape of a cutout of the panel layout (its item id).
+    CutoutOutline(u64),
     /// A bitmap for the selected image element of a title block or report form.
     FormImage,
     /// The fallback image of the part picture selected in the symbol editor.
@@ -147,7 +149,7 @@ impl FileKind for Purpose {
             Purpose::PlotStyles => (tr("Plot style table (CTB, STB)"), &["ctb", "stb"]),
             Purpose::Parts => (tr("Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)"), &["csv", "json", "xml", "txt", "edz", "zip"]),
             Purpose::Model(kind) => kind.filter(),
-            Purpose::Macros => (tr("Window macros (JSON, EMA, EDZ)"), &["json", "ema", "ems", "edz"]),
+            Purpose::Macros => (tr("Macros (JSON, EMA, EDZ)"), &["json", "ema", "ems", "edz"]),
             Purpose::PlcTable => ("PLC assignment list (CSV, SDF)", &["csv", "txt", "sdf"]),
             Purpose::Symbols => (tr("Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)"), &["json", "ema", "ems", "edz", "kicad_sym", "esl", "epj", "dxf", "dwg"]),
             Purpose::Forms => (tr("Title blocks and report schemes (JSON, DXF, DWG)"), &["json", "dxf", "dwg"]),
@@ -163,7 +165,7 @@ impl FileKind for Purpose {
             // The importers of plugins read further files.
             Purpose::ImportProject => (tr("Project of another program"), &["epr", "epj", "*"]),
             Purpose::ImportInto => (tr("File of another system (device list)"), &["csv", "xlsx", "json", "net", "FCStd", "fcstd", "*"]),
-            Purpose::Drawing | Purpose::InsertDrawing | Purpose::RefDrawing(_) => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
+            Purpose::Drawing | Purpose::InsertDrawing | Purpose::RefDrawing(_) | Purpose::CutoutOutline(_) => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
             Purpose::KicadBoard => (tr("KiCad netlist"), &["net"]),
             Purpose::FloorPlan(_) => (tr("Floor plan (PDF, PNG, JPEG, TIFF)"), &["pdf", "png", "jpg", "jpeg", "tif", "tiff", "gif", "webp", "bmp"]),
             Purpose::Aml => ("AutomationML", &["aml", "xml"]),
@@ -341,8 +343,8 @@ fn open_as(name: &str, bytes: &[u8], edit: bool) -> Result<Opened, String> {
     }
     let store = FolderStore::open(Path::new(name))?;
     let store::Loaded { project, conversion, .. } = store.load()?;
-    let tracked = store.into_seen();
-    let notes = tracked.as_ref().map(|seen| seen.notes().to_vec()).unwrap_or_default();
+    let mut tracked = store.into_seen();
+    let notes = tracked.as_mut().map(openecraft_core::store::Tracked::take_notes).unwrap_or_default();
     Ok(Opened { project, conversion, archive: false, tracked, seen: None, changed: Vec::new(), notes })
 }
 
@@ -541,6 +543,12 @@ pub struct Saved {
 /// over gives its library revisions to `writer` (`store::history`), as a `save`. A project file another program changed
 /// since `seen` is written over only with `overwrite` ([`openecraft_core::seen_file::write`]).
 pub fn write_project(path: &str, prj: &Project, tracked: &mut Option<Tracked>, seen: &mut Option<SeenFile>, overwrite: bool, writer: Option<&mut Writer>) -> Result<Saved, String> {
+    write_project_at(path, prj, tracked, seen, overwrite, writer, None)
+}
+
+/// [`write_project`]; `replaces`: another project is there, which is written over once this last look allows it
+/// ([`ProjectFolderStore::replace_at`]; a file is looked at before its new content is written beside it).
+pub fn write_project_at(path: &str, prj: &Project, tracked: &mut Option<Tracked>, seen: &mut Option<SeenFile>, overwrite: bool, writer: Option<&mut Writer>, replaces: Option<layout::LastLook>) -> Result<Saved, String> {
     if layout::is_manifest(Path::new(path)) {
         let file = Path::new(path);
         let mut writer = writer;
@@ -551,17 +559,28 @@ pub fn write_project(path: &str, prj: &Project, tracked: &mut Option<Tracked>, s
             w.command = "save".into();
         }
         // A manifest that is not there yet makes a project folder.
-        let saved = ProjectFolderStore::save_to(file, prj, writer)?;
+        let saved = match replaces {
+            Some(look) => ProjectFolderStore::replace_at(file, prj, writer, look)?,
+            None => ProjectFolderStore::save_to(file, prj, writer)?,
+        };
         Ok(Saved { foreign: saved.foreign, note: None })
-    } else if is_split(path) {
-        FolderStore::save_to(Path::new(path), prj, tracked).map(|saved| Saved { foreign: saved.foreign, note: None })
     } else {
-        let backup = || keep_backup(path, openecraft_core::settings::auto_backup()).map(|_| ());
-        let written = openecraft_core::seen_file::write(Path::new(path), prj.checked_json()?.as_bytes(), seen.as_ref(), overwrite, backup)?;
-        let note = written.note();
-        *seen = Some(written.seen);
-        Ok(Saved { foreign: 0, note })
+        write_file(path, prj, tracked, seen, overwrite, || replaces.map_or(Ok(()), |look| look()))
     }
+}
+
+/// [`write_project`] for a file, a single one or the index of a split project, on any thread; `before` runs once the file
+/// may be written and before it is.
+pub fn write_file(path: &str, prj: &Project, tracked: &mut Option<Tracked>, seen: &mut Option<SeenFile>, overwrite: bool, before: impl FnOnce() -> Result<(), String>) -> Result<Saved, String> {
+    if is_split(path) {
+        before()?;
+        return FolderStore::save_to(Path::new(path), prj, tracked).map(|saved| Saved { foreign: saved.foreign, note: None });
+    }
+    let backup = || before().and_then(|()| keep_backup(path, openecraft_core::settings::auto_backup()).map(|_| ()));
+    let written = openecraft_core::seen_file::write(Path::new(path), prj.checked_json()?.as_bytes(), seen.as_ref(), overwrite, backup)?;
+    let note = written.note();
+    *seen = Some(written.seen);
+    Ok(Saved { foreign: 0, note })
 }
 
 #[cfg(test)]

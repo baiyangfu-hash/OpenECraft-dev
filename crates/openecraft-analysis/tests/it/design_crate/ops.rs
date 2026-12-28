@@ -470,6 +470,30 @@ fn plc_addresses_increment() {
     }
 }
 
+/// With the setting a point is placed and pasted without an address and gets it when its card is addressed.
+#[test]
+fn plc_points_are_placed_without_an_address_where_the_project_says_so() {
+    use openecraft_core::properties::{set, Object};
+    let mut prj = Project::default();
+    set(&mut prj, &Object::Project, openecraft_core::plc_hw::space::MANUAL, "yes").unwrap();
+    let mut ctx = PlaceCtx::default();
+    let (di, ai) = (prj.symbol("plc_in").unwrap(), prj.symbol("plc_ai").unwrap());
+    for x in [40.0, 60.0] {
+        let s = new_symbol(&mut prj, 0, &ctx, &di, p(x, 40.0), 0, false);
+        assert_eq!(s.label, "");
+        ctx.remember(&prj, &s);
+        prj.pages[0].symbols.push(s);
+    }
+    assert_eq!(new_symbol(&mut prj, 0, &ctx, &ai, p(80.0, 40.0), 0, false).label, "");
+    let card = prj.pages[0].symbols[0].tag.to_string();
+    assert_eq!(openecraft_core::plc::readdress(&mut prj, &card), 2);
+    assert_eq!(labels_of(&prj, &card), ["I0.0", "I0.1"]);
+    // Pasted onto a card that is there, the points wait for their address too.
+    let clip = copy_all(&prj);
+    paste(&mut prj, 0, &clip, p(0., 80.));
+    assert_eq!(labels_of(&prj, &card).iter().filter(|l| l.is_empty()).count(), 2);
+}
+
 #[test]
 fn paste_renames_existing_devices() {
     let mut prj = Project::default();

@@ -628,6 +628,29 @@ fn a_merge_leaves_one_place_and_one_test_record_and_keeps_ordered_parts_and_fore
 }
 
 #[test]
+fn parts_are_monitored_changed_and_taken_off_the_list() {
+    let mut s = demo_session();
+    let part = s.project().unwrap().devices["-K1"].parts[0].number.clone();
+    assert_eq!(run(&mut s, "set_monitored_part", json!({ "part": part, "section": "Conveyor 1" })).unwrap()["allowed"], 1);
+    run(&mut s, "set_monitored_part", json!({ "part": part, "allowed": 4 })).unwrap();
+    let list = |s: &mut Session| run(s, "list_monitored_parts", json!({})).unwrap();
+    let found = list(&mut s);
+    let first = &found["entries"][0];
+    assert_eq!((&first["total_allowed"], &first["section"]), (&json!(5), &json!("Conveyor 1")));
+    assert_eq!(first["spare"].as_f64().unwrap(), 5.0 - first["used"].as_f64().unwrap());
+    assert!(!found["unlisted"].as_array().unwrap().iter().any(|u| u["part"] == part.as_str()));
+    let set = run(&mut s, "set_monitored_part", json!({ "index": 1, "allowed": 0 })).unwrap();
+    assert_eq!((&set["part"], &set["allowed"], &set["section"]), (&json!(part), &json!(0), &json!("Conveyor 1")), "what is left out stays");
+    let before = s.project().unwrap().to_json();
+    for (name, args) in [("set_monitored_part", json!({})), ("set_monitored_part", json!({ "index": 1, "part": " " })), ("set_monitored_part", json!({ "index": 3, "allowed": 1 })), ("set_monitored_part", json!({ "part": "A", "allowed": -1 })), ("remove_monitored_part", json!({ "index": 0 }))] {
+        assert!(run(&mut s, name, args.clone()).is_err(), "{name} {args}");
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+    run(&mut s, "remove_monitored_part", json!({ "index": 1 })).unwrap();
+    assert_eq!(list(&mut s)["entries"].as_array().unwrap().len(), 1);
+}
+
+#[test]
 fn the_conflicts_of_a_merge_are_listed_and_a_value_is_chosen() {
     use openecraft_core::properties::{get, put, Object};
     let mut s = demo_session();
@@ -1344,6 +1367,25 @@ fn a_part_of_a_tag_is_changed_alone() {
     assert_eq!(openecraft_core::structure::Dt::parse(&of(&flat)).name, "-2K15.1");
     for args in [json!({ "id": id, "letters": "" }), json!({ "id": id, "counter": "x" }), json!({ "id": id, "location": "A B" }), json!({ "id": 9999, "counter": "1" })] {
         refused(&p, &prj, "change_tag_parts", args);
+    }
+}
+
+/// F11.3: one part for the tags of several objects, as a column of the table of objects writes it.
+#[test]
+fn a_part_of_a_tag_is_set_for_several_objects_in_one_step() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, prj) = setup();
+    let id = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == "-K1").unwrap().id;
+    let cable = prj.cables[0].tag.clone();
+    let objects = format!("function:{id}, device:-K1, cable:{cable}");
+    let pages: Vec<u64> = prj.pages.iter().filter(|p| p.symbols.iter().any(|s| s.tag == "-K1")).map(|p| p.id).collect();
+    let done = step(&p, &prj, "set_tag_part", json!({ "objects": objects, "part": "subcounter", "value": "3" }), true, &pages);
+    assert!(done.devices.contains_key("-K1.3") && !done.devices.contains_key("-K1") && done.cable(&format!("{cable}.3")).is_some());
+    let read = p.command("list_property_table").unwrap().clone();
+    let rows = p.run(&read, &mut done.clone(), json!({ "objects": "device:-K1.3", "keys": "tag.letters,tag.counter,tag.subcounter" }).as_object().unwrap()).unwrap();
+    assert_eq!(rows[0]["values"], json!({ "tag.letters": "K", "tag.counter": "1", "tag.subcounter": "3" }));
+    for args in [json!({ "objects": "device:-K1", "part": "nope", "value": "3" }), json!({ "objects": "device:-NOPE1", "part": "counter", "value": "3" }), json!({ "objects": "device:-K1", "part": "letters", "value": "Q" })] {
+        refused(&p, &prj, "set_tag_part", args);
     }
 }
 
