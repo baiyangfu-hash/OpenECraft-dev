@@ -4345,7 +4345,8 @@ fn a_standard_another_program_added_stays_named_in_the_manifest() {
 }
 
 /// `layout_30.json` holds the files of a folder master wrote (#1893), with comparison schemes and symbols both in
-/// General and in the standard IEC: the folder and the archive of them open with the same meaning, and a save only raises its layout.
+/// General and in the standard IEC: the folder and the archive of them open with the same meaning, and a save only raises its layout
+/// and its file format.
 #[test]
 fn a_folder_of_layout_30_opens_with_its_comparison_schemes_and_symbols_of_standards() {
     let files: BTreeMap<String, String> = serde_json::from_str(include_str!("tests/layout_30.json")).unwrap();
@@ -4372,7 +4373,8 @@ fn a_folder_of_layout_30_opens_with_its_comparison_schemes_and_symbols_of_standa
     check(&read);
     folder.save(&read).unwrap();
     let saved = memory_files(&fs, &dir);
-    let differ: Vec<_> = files.iter().filter(|(rel, text)| saved.get(*rel).is_none_or(|s| s != text.as_bytes())).map(|(rel, _)| rel.as_str()).collect();
+    let raised = |text: &str| text.replace("\"format\": 20261224", &format!("\"format\": {}", crate::model::FORMAT.number()));
+    let differ: Vec<_> = files.iter().filter(|(rel, text)| saved.get(*rel).is_none_or(|s| *s != raised(text).as_bytes())).map(|(rel, _)| rel.as_str()).collect();
     assert_eq!((differ, saved.len()), (vec!["Plant.oecproj"], files.len()));
     let folder = ProjectFolder::open_in(&fs, &dir.join("Plant.oecproj")).unwrap();
     assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
