@@ -1348,13 +1348,6 @@ impl App {
         self.post(ctx, Message { text: msg.into(), detail: String::new(), level: crate::style::Level::Error });
     }
 
-    /// Tells the notes of the project shown, also before it is left: files of another program it read in.
-    pub(super) fn tell_notes(&mut self, ctx: &egui::Context) {
-        for note in self.session.take_notes() {
-            self.notify_warning(ctx, note);
-        }
-    }
-
     /// Tells the notes, the failed save and the files changed by another program of the
     /// last commit.
     fn tell_session_notes(&mut self, ctx: &egui::Context) {
@@ -1368,6 +1361,13 @@ impl App {
         }
         if let Some(e) = self.session.take_save_error() {
             self.notify_error(ctx, tr_fmt!("The changes could not be saved: {}", e));
+        }
+    }
+
+    /// Tells the notes of the project shown, also before it is left: files of another program it read in.
+    pub(super) fn tell_notes(&mut self, ctx: &egui::Context) {
+        for note in self.session.take_notes() {
+            self.notify_warning(ctx, note);
         }
     }
 
