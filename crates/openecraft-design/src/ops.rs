@@ -1771,10 +1771,11 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
 #[allow(clippy::too_many_lines)]
 pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, tags: PasteTags) -> Pasted {
     let clip = &*with_main_functions(prj, clip);
-    // An older clip or macro holds the order of its strips and plugs by designation.
+    // An older clip or macro holds the order of its strips and plugs by designation, or the older keys of imported symbols.
     let upgraded;
-    let clip = if clip.has_legacy_order() {
+    let clip = if clip.has_legacy_order() || clip.has_old_dxf_keys() {
         let mut c = clip.clone();
+        c.repair_dxf_keys(prj);
         c.upgrade_terminal_order(prj);
         upgraded = c;
         &upgraded
@@ -2299,9 +2300,14 @@ pub fn add_cable(prj: &mut Project, structure: &str) -> String {
     let letter = crate::letter_codes::letter_for(prj, Some("cable"), "W");
     let named = prj.structures.device_schemes.contains_key(&DeviceKind::Cable).then(|| prj.structures.identifying(DeviceKind::Cable, crate::structure::Dt::parse_structure(structure)).structure());
     let tag = prj.allocate_tag(named.as_deref().unwrap_or(structure), &letter);
-    let id = prj.new_id();
-    prj.cables.push(Cable { id, tag: tag.clone(), cores: "BN BK GY GNYE".into(), cross_section: "1.5 mm²".into(), ..Default::default() });
+    add_cable_as(prj, &tag);
     tag
+}
+
+/// Adds a cable with the tag `tag`, which the caller has checked ([`new_cable_problem`]).
+pub fn add_cable_as(prj: &mut Project, tag: &str) {
+    let id = prj.new_id();
+    prj.cables.push(Cable { id, tag: tag.into(), cores: "BN BK GY GNYE".into(), cross_section: "1.5 mm²".into(), ..Default::default() });
 }
 
 /// Why a new cable cannot get the tag `tag` (None: it can): an invalid tag, or one of

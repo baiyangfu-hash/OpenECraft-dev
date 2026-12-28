@@ -13,6 +13,7 @@
 3D view	3D-Ansicht	Vue 3D	Vista 3D
 A connection class needs a name	Eine Verbindungsklasse braucht einen Namen	Une classe de liaison doit avoir un nom	Una clase de conexión necesita un nombre
 A copy replaces the page of the same name in its place; the devices drawn on that page keep their tags	Eine Kopie ersetzt die Seite gleichen Namens an ihrem Platz; die auf dieser Seite gezeichneten Betriebsmittel behalten ihre Kennzeichen	Une copie remplace la page du même nom à sa place ; les appareils dessinés sur cette page gardent leurs repères	Una copia reemplaza la página del mismo nombre en su lugar; los dispositivos dibujados en esa página conservan sus identificadores
+A cutout needs a width and a height	Ein Ausschnitt braucht eine Breite und eine Höhe	Une découpe a besoin d'une largeur et d'une hauteur	Un recorte necesita un ancho y una altura
 A device box that extends or shows a device needs the tag of that device	Eine Gerätebox, die ein Betriebsmittel erweitert oder zeigt, braucht dessen Kennzeichen	Une boîte d'appareil qui étend ou montre un appareil a besoin du repère de cet appareil	Una caja de dispositivo que amplía o muestra un dispositivo necesita la etiqueta de ese dispositivo
 A format that gives true for the objects of the working section, e.g. page.location = \"+CAB1\"; empty: all of them	Ein Format, das für die Objekte des Arbeitsabschnitts wahr ergibt, z. B. page.location = \"+CAB1\"; leer: alle	Un format qui donne vrai pour les objets de la section de travail, p. ex. page.location = \"+CAB1\" ; vide : tous	Un formato que da verdadero para los objetos de la sección de trabajo, p. ej. page.location = \"+CAB1\"; vacío: todos
 A further stretch beside another route needs the place where it goes over to it (from)	Ein weiterer Abschnitt neben einer anderen Verlegung braucht die Stelle, an der er zu ihr übergeht (from)	Un tronçon supplémentaire le long d'un autre parcours a besoin de l'endroit où il le rejoint (from)	Un tramo más junto a otro recorrido necesita el lugar donde pasa a él (from)
@@ -30,7 +31,6 @@ Accessories several parts share: the parts refer to the list, it is edited once	
 Accessory	Zubehör	Accessoire	Accesorio
 Active	Aktiv	Active	Activa
 Actuated	Betätigt	Actionné	Accionado
-Actuator	Stellantrieb	Actionneur	Actuador
 Add	Hinzufügen	Ajouter	Añadir
 Add a PDF of all pages	Ein PDF aller Seiten hinzufügen	Ajouter un PDF de toutes les pages	Añadir un PDF de todas las páginas
 Add an item	Punkt hinzufügen	Ajouter un point	Añadir un punto
@@ -99,6 +99,7 @@ Cable duct	Kabelkanal	Goulotte	Canaleta
 Cable overview	Kabelübersicht	Vue d'ensemble des câbles	Resumen de cables
 Cable tag	Kabel-BMK	Repère du câble	Identificador del cable
 Cable tag, e.g. -W20	Kabelkennzeichen, z. B. -W20	Repère du câble, p. ex. -W20	Identificador del cable, p. ej. -W20
+Cable {} has no free core	Kabel {} hat keine freie Ader	Le câble {} n'a pas de conducteur libre	El cable {} no tiene ningún conductor libre
 Cables	Kabel	Câbles	Cables
 Cables made by hand too	Auch von Hand angelegte Kabel	Aussi les câbles créés à la main	También los cables creados a mano
 Calculate	Berechnen	Calculer	Calcular
@@ -178,7 +179,6 @@ Connector	Steckverbinder	Connecteur	Conector
 Contact image	Kontaktspiegel	Image de contacts	Imagen de contactos
 Contact voltage UB (V)	Berührungsspannung UB (V)	Tension de contact UB (V)	Tensión de contacto UB (V)
 Contactor	Schütz	Contacteur	Contactor
-Contacts	Kontakte	Contacts	Contactos
 Contacts bounce when they close	Kontakte prellen beim Schließen	Les contacts rebondissent à la fermeture	Los contactos rebotan al cerrarse
 Content	Inhalt	Contenu	Contenido
 Control	Steuerung	Commande	Control
@@ -190,6 +190,7 @@ Copper bars	Kupferschienen	Barres de cuivre	Pletinas de cobre
 Core	Ader	Âme	Núcleo
 Cores	Adern	Âmes	Núcleos
 Corner	Ecke	Coin	Esquina
+Corner radius	Eckenradius	Rayon d'angle	Radio de esquina
 Cost of running closer than the segregation distance	Kosten für einen Verlauf näher als der Trennabstand	Coût d'un passage plus proche que la distance de séparation	Coste de pasar más cerca que la distancia de separación
 Count	Anzahl	Nombre	Cantidad
 Count once for the whole device or terminal strip	Einmal für das gesamte Gerät oder die Klemmenleiste zählen	Compter une seule fois pour tout l’appareil ou bornier	Contar una vez para todo el dispositivo o regleta de bornes
@@ -799,8 +800,8 @@ Picture	Bild	Image	Imagen
 Pieces	Stück	Pièces	Piezas
 Pin	Stift	Broche	Pin
 Pin layout: {}	Pinbild: {}	Disposition des broches : {}	Disposición de pines: {}
-Pin side	Stiftseite	Côté broche	Lado macho
 Place	Platz	Emplacement	Posición
+Placed	Platziert	Placé	Colocado
 Placed wire labels	Platzierte Aderbeschriftungen	Étiquettes de fils placées	Etiquetas de cables colocadas
 Placement	Platzierung	Placement	Ubicación
 Placement scheme	Platzierungsschema	Schéma de placement	Esquema de colocación
@@ -987,7 +988,6 @@ Select	Auswählen	Sélectionner	Seleccionar
 Select a part in the tree or create a new one.	Wählen Sie einen Artikel im Baum oder legen Sie einen neuen an.	Sélectionnez un article dans l'arborescence ou créez-en un nouveau.	Selecciona un artículo en el árbol o crea uno nuevo.
 Select a placed symbol	Wählen Sie ein platziertes Symbol	Sélectionnez un symbole placé	Seleccione un símbolo colocado
 Selection list	Auswahlliste	Liste de sélection	Lista de selección
-Sensor	Sensor	Capteur	Sensor
 Sensors, switches, pushbuttons	Sensorik, Schalter und Taster	Capteurs, interrupteurs, boutons-poussoirs	Sensores, conmutadores y pulsadores
 Series	Baureihe	Série	Serie
 Server	Server	Serveur	Servidor
@@ -996,6 +996,7 @@ Settings	Einstellungen	Paramètres	Ajustes
 Shape	Form	Forme	Forma
 Sheet number supplement	Blattnummernzusatz	Complément du numéro de feuille	Complemento del número de hoja
 Sheets	Blätter	Feuilles	Hojas
+Shield	Schirm	Blindage	Pantalla
 Short-circuit current	Kurzschlussstrom	Courant de court-circuit	Corriente de cortocircuito
 Short-circuit voltage	Kurzschlussspannung	Tension de court-circuit	Tensión de cortocircuito
 Shortest path between the hits of a tool	Kürzester Weg zwischen den Hüben eines Werkzeugs	Chemin le plus court entre les coups d'un outil	Camino más corto entre los golpes de una herramienta
@@ -1030,7 +1031,6 @@ Size	Größe	Taille	Tamaño
 Slot	Schlitz	Fente	Ranura
 Smaller cross references and connection point designations	Kleinere Querverweise und Anschlussbezeichnungen	Renvois et désignations de connexion plus petits	Referencias cruzadas y designaciones de conexión más pequeñas
 Smallest illuminance	Kleinste Beleuchtungsstärke	Éclairement minimal	Iluminancia mínima
-Socket side	Buchsenseite	Côté douille	Lado hembra
 Solenoid not linked	Magnetspule nicht verknüpft	Bobine non liée	Bobina no vinculada
 Sort by	Sortieren nach	Trier par	Ordenar por
 Source	Quelle	Source	Origen
@@ -1099,6 +1099,8 @@ The PE terminals contact the mounting rail: connected with each other and with t
 The PLC plugin is switched off	Das SPS-Plugin ist ausgeschaltet	Le plugin API est désactivé	El plugin de PLC está desactivado
 The branch has no commit yet: commit first, then push	Der Zweig hat noch keinen Commit: Committen Sie zuerst, dann machen Sie den Push	La branche n'a pas encore de commit : faites d'abord un commit, puis le push	La rama aún no tiene commits: haga primero un commit y después el push
 The branch has no upstream branch yet: push it first	Der Zweig hat noch keinen Upstream-Branch: Machen Sie zuerst einen Push	La branche n'a pas encore de branche amont : faites d'abord un push	La rama aún no tiene rama upstream: haga primero un push
+The cable definition line crosses no wire	Die Kabeldefinitionslinie kreuzt keine Leitung	La ligne de définition de câble ne croise aucun fil	La línea de definición de manguera no cruza ningún hilo
+The cable definition line has no length	Die Kabeldefinitionslinie hat keine Länge	La ligne de définition de câble n'a pas de longueur	La línea de definición de manguera no tiene longitud
 The change could not be made an undo step and was not made	Die Änderung konnte nicht als Schritt zum Rückgängigmachen aufgezeichnet werden und wurde nicht ausgeführt	La modification n'a pas pu devenir une étape d'annulation et n'a pas été faite	El cambio no pudo convertirse en un paso para deshacer y no se hizo
 The change gives objects ids that repeat	Die Änderung gibt Objekten Kennungen, die sich wiederholen	La modification donne aux objets des identifiants qui se répètent	El cambio da a los objetos identificadores que se repiten
 The changes are listed as files only: {}	Die Änderungen sind nur als Dateien aufgelistet: {}	Les modifications ne sont listées que comme fichiers : {}	Los cambios se listan solo como archivos: {}
@@ -1146,6 +1148,7 @@ The required values are not reached	Die geforderten Werte werden nicht erreicht	
 The required values are reached	Die geforderten Werte werden erreicht	Les valeurs requises sont atteintes	Se alcanzan los valores requeridos
 The ridge (or the slope of a shed roof) runs along z instead of x	Der First (oder die Neigung eines Pultdachs) verläuft entlang z statt x	Le faîtage (ou la pente d'un toit en appentis) suit z au lieu de x	La cumbrera (o la pendiente de una cubierta a un agua) va a lo largo de z en lugar de x
 The selected symbols are drawn with different symbols	Die ausgewählten Symbole sind mit verschiedenen Symbolen gezeichnet	Les symboles sélectionnés sont dessinés avec des symboles différents	Los símbolos seleccionados están dibujados con símbolos distintos
+The side of an item takes no cutout: it is no sheet of the enclosure	Die Seite eines Elements nimmt keinen Ausschnitt auf: Sie ist kein Blech des Gehäuses	Le côté d'un élément ne reçoit pas de découpe : ce n'est pas une tôle de l'enveloppe	El lado de un elemento no admite recortes: no es una chapa de la envolvente
 The sign-in was cancelled	Die Anmeldung wurde abgebrochen	La connexion a été annulée	Se canceló el inicio de sesión
 The source language changed meanwhile	Die Quellsprache wurde inzwischen geändert	La langue source a changé entre-temps	El idioma de origen cambió entretanto
 The symbol is placed in the project	Das Symbol wird im Projekt verwendet	Le symbole est utilisé dans le projet	El símbolo se usa en el proyecto
@@ -1297,11 +1300,13 @@ at the end of the strip	am Ende der Leiste	à la fin du bornier	al final de la r
 at the start of the strip	am Anfang der Leiste	au début du bornier	al principio de la regleta
 bonded	angeschlossen	relié	conectado
 deleted	gelöscht	supprimé	eliminado
+female	Buchse	femelle	hembra
 file or folder not found	Datei oder Ordner nicht gefunden	fichier ou dossier introuvable	archivo o carpeta no encontrado
 git {} failed: {}	git {} ist fehlgeschlagen: {}	git {} a échoué : {}	git {} ha fallado: {}
 k / c / d / x	k / c / d / x	k / c / d / x	k / c / d / x
 landscape	quer	paysage	horizontal
 left	nach links	vers la gauche	hacia la izquierda
+male	Stift	mâle	macho
 missing	fehlt	manquant	falta
 mm	mm	mm	mm
 none	keins	aucun	ninguno

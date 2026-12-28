@@ -147,7 +147,6 @@ Connector	Csatlakozó
 Contact image	Érintkezőtükör
 Contact voltage UB (V)	Érintési feszültség UB (V)
 Contactor	Mágneskapcsoló
-Contacts	Érintkezők
 Contacts bounce when they close	Az érintkezők záráskor peregnek
 Content	Tartalom
 Control	Vezérlés
@@ -159,6 +158,7 @@ Copper bars	Rézsínek
 Core	Ér
 Cores	Erek
 Corner	Sarok
+Corner radius	Sarokrádiusz
 Cost of running closer than the segregation distance	Az elkülönítési távolságnál közelebbi vezetés költsége
 Count	Darabszám
 Counterpart	Ellendarab
@@ -671,8 +671,8 @@ Picture	Kép
 Pieces	Darab
 Pin	Érintkezőtű
 Pin layout: {}	Lábelrendezés: {}
-Pin side	Tűoldal
 Place	Hely
+Placed	Elhelyezve
 Placement	Elhelyezés
 Placement scheme	Elhelyezési séma
 Plate on stand-offs	Lap távtartókon
@@ -842,7 +842,6 @@ Segment {} already exists	A(z) {} szegmens már létezik
 Select	Kijelölés
 Select a part in the tree or create a new one.	Válasszon egy alkatrészt a fában, vagy hozzon létre egy újat.
 Selection list	Választéklista
-Sensor	Érzékelő
 Sensors, switches, pushbuttons	Érzékelők, kapcsolók, nyomógombok
 Series	Sorozat
 Server	Szerver
@@ -850,6 +849,7 @@ Service space	Szervizterület
 Settings	Beállítások
 Shape	Alak
 Sheets	Rajzlapok
+Shield	Árnyékolás
 Short-circuit current	Rövidzárlati áram
 Short-circuit voltage	Rövidzárási feszültség
 Shortest path between the hits of a tool	Egy szerszám ütései közötti legrövidebb út
@@ -882,7 +882,6 @@ Site plan	Helyszínrajz
 Size	Méret
 Slot	Hasíték
 Smallest illuminance	Legkisebb megvilágítás
-Socket side	Hüvelyoldal
 Solenoid not linked	A mágnestekercs nincs kapcsolva
 Sort by	Rendezés
 Source	Forrás
@@ -942,6 +941,8 @@ Text height in mm	Szövegmagasság mm-ben
 Text to find	Keresendő szöveg
 Texts	Szövegek
 The PLC plugin is switched off	A PLC-bővítmény ki van kapcsolva
+The cable definition line crosses no wire	A kábeldefiníciós vonal nem keresztez vezetéket
+The cable definition line has no length	A kábeldefiníciós vonalnak nincs hossza
 The change could not be made an undo step and was not made	A módosításból nem lehetett visszavonási lépés, ezért nem történt meg
 The changes are listed as files only: {}	A módosítások csak fájlokként szerepelnek: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	A parancsok sorrendben: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
@@ -1086,10 +1087,12 @@ Zs max (Ω)	Zs max. (Ω)
 access denied	hozzáférés megtagadva
 approved	jóváhagyva
 bonded	bekötve
+female	hüvely
 file or folder not found	a fájl vagy mappa nem található
 git {} failed: {}	A git {} sikertelen: {}
 landscape	fekvő
 left	balra
+male	tű
 missing	hiányzik
 mm	mm
 none	nincs
