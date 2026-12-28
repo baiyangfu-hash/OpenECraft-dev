@@ -836,3 +836,25 @@ fn the_macro_of_a_standard_changes_in_place_without_a_copy_in_the_project() {
     let texts: Vec<&str> = prj.pages[0].texts.iter().map(|t| t.text.as_str()).collect();
     assert_eq!((texts, prj.component_classes.len()), (vec!["Room Kitchen", "By hand"], 0));
 }
+
+/// A macro of an older version names the symbol of a DXF block without the prefix of user symbols (#2156).
+#[test]
+fn a_change_to_a_dxf_symbol_of_an_older_macro_draws_the_repaired_one() {
+    let mut m = outlet();
+    m.variants[0].clip.symbols[0].sym = "dxf_demo".into();
+    let (mut prj, id) = placed(&m, &[]);
+    let mut demo = tap();
+    demo.key = "user:dxf:demo".into();
+    demo.inputs.clear();
+    demo.pins.truncate(1);
+    prj.symbols.push(demo);
+    to_b(&mut prj, id).unwrap();
+    let page = &prj.pages[0];
+    assert!(page.symbols.iter().any(|s| s.sym == "user:dxf:demo"), "{:?}", page.symbols);
+    assert!(page.symbols.iter().all(|s| prj.symbol(&s.sym).is_some()));
+
+    // The box still knows its macro when the project has repaired the one it keeps.
+    let mut repaired = m.clone();
+    repaired.variants[0].clip.symbols[0].sym = "user:dxf:demo".into();
+    assert_eq!(source(&m), source(&repaired));
+}
