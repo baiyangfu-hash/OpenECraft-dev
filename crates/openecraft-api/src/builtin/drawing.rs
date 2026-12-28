@@ -20,8 +20,10 @@ use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
 use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
+use openecraft_core::store::library_sync::macro_diff;
 use openecraft_core::{cabledef, conndef, device_kinds, graphics, macro_boxes, placement_ops, references, render, representation, routing, symbol_inputs};
-use openecraft_core::macros::{self, MacroKind, MacroLibrary};
+use openecraft_core::macro_class::MacroClassExt;
+use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -153,8 +155,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
+            optional("dry_run", Kind::Bool, tr_const!("Only list what the update would change")),
         ],
-        run: |c, a| c.edit(|p| update_macro(p, a)),
+        run: |c, a| if a.flag("dry_run") { update_macro(&mut c.project().clone(), a) } else { c.edit(|p| update_macro(p, a)) },
     },
     CtxSpec {
         name: "make_macro",
@@ -835,6 +838,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("dx", Kind::Num, tr_const!("Distance in X (mm)")),
             param("dy", Kind::Num, tr_const!("Distance in Y (mm)")),
             optional("keep_connections", Kind::Bool, tr_const!("Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them")),
+            optional("keep_tags", Kind::Bool, tr_const!("Functions with an adopted tag keep it instead of adopting that of their new neighbour")),
         ],
         run: |c, a| on_its_page!(c, a, move_items),
     },
@@ -2157,11 +2161,13 @@ fn set_macro_representation(prj: &Project, a: &Args) -> Result<Value, String> {
 
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
-    let name = lib.pick(a.str("name"), "")?.name;
+    let m = lib.pick(a.str("name"), "")?;
+    let differences = macros::kept(prj, &m.name).map(|kept| macro_diff(kept, &m)).unwrap_or_default();
+    let name = m.name;
     let limits = openecraft_core::collab::held::read_only(prj);
     let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, Some(&name), &[&limits]);
     let done = macro_boxes::update_except(prj, &lib, Some(&name), &kept);
-    let mut told = json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
+    let mut told = json!({ "macro": name, "differences": differences, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
     if let Some((_, why)) = left {
         told["kept_because"] = why.into();
     }
@@ -3287,7 +3293,13 @@ fn move_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
         prj.pages[i] = before;
         return Err(tr("The items would leave the page").to_string());
     }
-    let adopted = openecraft_core::adoption::after_move(prj, i, &sel);
+    let adopted = match a.flag("keep_tags") {
+        true => {
+            openecraft_core::adoption::keep_tags(prj, i, &sel);
+            Vec::new()
+        }
+        false => openecraft_core::adoption::after_move(prj, i, &sel),
+    };
     let mut out = json!({ "moved": sel.len(), "dx": d.x, "dy": d.y });
     if !adopted.is_empty() {
         out["adopted"] = prj.pages[i].symbols.iter().filter(|s| adopted.contains(&s.id)).map(|s| json!({ "id": s.id, "tag": s.tag })).collect();

@@ -253,6 +253,8 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("cable_selection", json!({ "list": [{ "part": "GEN.CBL-5G2.5", "max_voltage": 500 }, "GEN.CBL-NYY-12X2.5"], "spares": 1 }));
     c.step("cable_end_rules", json!({ "rules": [{ "by": "letters", "letters": "M", "end": "source" }] }));
     c.step("select_cable_parts", json!({ "manual": true }));
+    c.prj = two_strips();
+    c.step("connect_spare_cores", json!({ "cable": "-W1" }));
     c.covers(CTX_COMMANDS);
 }
 
@@ -1515,4 +1517,37 @@ fn cable_commands_take_cores_as_a_notation() {
     assert_eq!((set["cores"].as_str(), set["cross_section"].as_str()), (Some("1 2 GNYE"), Some("10 mm²")));
     assert!(run(&mut s, "set_cable", json!({ "cable": "-W77", "cores": "3x120+70" })).unwrap_err().contains("3x120+70"));
     assert_eq!(s.project().unwrap().cable("-W77").unwrap().cores, "1 2 GNYE");
+}
+
+/// The cable -W1 of four cores between -X1 and -X2, two of them drawn.
+fn two_strips() -> Project {
+    let mut k = openecraft_core::testkit::Kit::new();
+    k.cable("-W1", "1 2 3 GNYE", "1.5 mm²", 5.0);
+    for (i, core) in ["1", "2"].into_iter().enumerate() {
+        let x = 60.0 + 20.0 * i as f32;
+        let (a, b) = (k.sym("term", x, 60.0, "-X1", core), k.sym("term", x, 150.0, "-X2", core));
+        let id = k.wire_at((a, 1), (b, 0));
+        let w = k.prj.pages[0].wires.iter_mut().find(|w| w.id == id).unwrap();
+        w.set_cable("-W1");
+        w.core = core.into();
+    }
+    let mut prj = k.prj;
+    openecraft_core::line::migrate(&mut prj);
+    prj
+}
+
+#[test]
+fn free_cores_are_connected_to_spare_terminals_in_one_step() {
+    let mut s = crate::builtin::testing::with_project(two_strips());
+    let dry = run(&mut s, "connect_spare_cores", json!({ "cable": "-W1", "dry_run": true })).unwrap();
+    assert_eq!(dry["connected"], json!([{ "core": "3", "terminals": ["3", "3"], "pe": false }, { "core": "GNYE", "terminals": ["4", "4"], "pe": true }]));
+    assert_eq!(s.project().unwrap().unplaced_functions().count(), 0, "a dry run changes nothing");
+    assert_eq!(run(&mut s, "connect_spare_cores", json!({ "cable": "-W1" })).unwrap(), dry);
+    assert_eq!(s.project().unwrap().unplaced_functions().count(), 4);
+    let cores = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
+    assert!(cores["cores"][0]["spare_terminals"].is_null() && cores["cores"][3]["spare_terminals"][1].as_str().unwrap().starts_with("-X2:4"), "{cores}");
+    let back = Project::from_json(&s.project().unwrap().to_json()).unwrap();
+    assert_eq!(openecraft_core::line::unplaced(&back), openecraft_core::line::unplaced(s.project().unwrap()));
+    assert_eq!(run(&mut s, "connect_spare_cores", json!({ "cable": "-W1" })).unwrap()["connected"], json!([]));
+    assert!(run(&mut s, "connect_spare_cores", json!({ "cable": "-W9" })).unwrap_err().contains("No cable"));
 }
