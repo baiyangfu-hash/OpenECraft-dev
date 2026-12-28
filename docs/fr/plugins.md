@@ -1057,7 +1057,8 @@ chacune, `not_fitting` comme ci-dessus.
 borne de réserve sur les deux, encore sur aucune page ; la commande les liste dans `connected` et les conducteurs de blindage libres dans
 `shields_left`, et `list_cable_cores` nomme les bornes dans `spare_terminals`.
 `from` et `to` nomment les deux borniers pour un câble
-sans liaison dessinée ou sur plusieurs paires de borniers. Avec `free_terminals`, la commande met les conducteurs sur des bornes des borniers qui ne sont sur aucune page et
+sans liaison dessinée ou sur plusieurs paires de borniers ; l'un d'eux peut être un
+appareil, dont les points de connexion libres reçoivent les conducteurs. Avec `free_terminals`, la commande met les conducteurs sur des bornes des borniers qui ne sont sur aucune page et
 auxquelles rien n'est raccordé au lieu d'en créer ; `without_terminal` nomme les conducteurs restants.
 `generate_lines` numérote et
 choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs

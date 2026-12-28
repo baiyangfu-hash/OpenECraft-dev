@@ -188,8 +188,12 @@ protección solo en un borne de tierra. Los conductores sin borne libre en ambas
 Un cable predefinido, con identificador y conductores pero sin conexión dibujada, se tiende con **Tender desde la
 regleta de bornes**: elija la regleta de la que viene, aquella a la que va y si sus conductores reciben nuevos bornes de
 reserva o bornes libres. Sale de la primera regleta por la parte inferior de los bornes y llega a la otra por la
-superior. El resumen de cables indica entonces ambas regletas; los conductores cuentan como reserva hasta que se
+superior. El resumen de cables indica entonces ambas regletas, origen y destino según las reglas del proyecto; los conductores cuentan como reserva hasta que se
 dibujan, y el dimensionado del cable se indica como no verificado. Un cable cuyos conductores ya unen varios pares de regletas lleva sus conductores libres al par elegido aquí.
+El aparato seleccionado en la página también se ofrece como destino: el cable va de la regleta a sus puntos
+de conexión libres, un cable de motor por ejemplo a U1, V1, W1 y PE. Los conductores los toman en el orden del símbolo,
+un conductor de protección solo el punto llamado PE; un punto con un hilo o un conductor no está libre. Los conductores
+que sobran se indican.
 
 ## Definiciones de conexión y de cable
 

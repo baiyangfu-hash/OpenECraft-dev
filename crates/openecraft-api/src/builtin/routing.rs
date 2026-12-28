@@ -448,8 +448,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Connects the free cores of a cable between two terminal strips: each gets a new spare terminal on both strips, on no page yet, a protective core a protective earth terminal. Names the free shield cores, which stay free"),
         params: &[
             param("cable", Kind::Str, tr_const!("Cable tag")),
-            optional("from", Kind::Str, tr_const!("Tag of the terminal strip the cable comes from, for a cable that is on no two strips yet or on more than two; with to")),
-            optional("to", Kind::Str, tr_const!("Tag of the terminal strip the cable goes to; with from")),
+            optional("from", Kind::Str, tr_const!("Tag of the terminal strip the cable comes from, for a cable that is on no two strips yet or on more than two, or of a device: its free connection points take the cores; with to")),
+            optional("to", Kind::Str, tr_const!("Tag of the terminal strip or device the cable goes to; with from. One of the two has to be a terminal strip")),
             optional("free_terminals", Kind::Bool, tr_const!("Put the cores on terminals the strips have on no page yet and that nothing connects, instead of making new ones; without_terminal names the cores left")),
             optional("dry_run", Kind::Bool, tr_const!("Only list the terminals, change nothing")),
         ],
@@ -2066,7 +2066,7 @@ fn connect_spare_cores(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let strips = match (strip("from"), strip("to")) {
         (Some(from), Some(to)) => Some([from, to]),
         (None, None) => None,
-        _ => return Err(tr("Give both terminal strips, from and to, or none").into()),
+        _ => return Err(tr("Give both ends, from and to, or none").into()),
     };
     let plan = spare_ends::plan(prj, &drawn(prj), &tag, strips, terminals)?;
     let answer = json!({
