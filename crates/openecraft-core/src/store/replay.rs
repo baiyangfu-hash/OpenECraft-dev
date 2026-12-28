@@ -215,6 +215,7 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64) -> (Proj
 
 /// [`redo`] in the steps from `before` over the states `folded` to `now`: a fold that kept files of the other program
 /// wrote its state into all others, so what was changed again since is compared with that state and not with `before`.
+/// A file may hold any of these states, the last one a fold wrote it in: a step before that one is no conflict with it.
 pub fn redo_since(files: &Project, before: &Project, folded: &[&Project], now: &Project, seq: u64) -> (Project, Report) {
     let counts = |op: &TypedOp| matches!(op, TypedOp::SetField { after, .. } if matches!(after.name(), "next_id" | "client"));
     // The ops themselves, also those of whole fields, which a line of the journal only names.
@@ -241,8 +242,10 @@ pub fn redo_since(files: &Project, before: &Project, folded: &[&Project], now: &
     let taken: Vec<replay::Conflict> = lines.iter().flat_map(|line| &line.ops).filter_map(taken).collect();
     let mut report = Report::default();
     lines.iter().for_each(|line| replay::replay(&mut next, line, &mut report));
+    let theirs = |c: &replay::Conflict| !folded.iter().any(|state| c.same_in(files, state));
+    report.conflicts.retain(theirs);
     report.settle(&next);
-    report.conflicts.extend(taken);
+    report.conflicts.extend(taken.into_iter().filter(theirs));
     (next, report)
 }
 
