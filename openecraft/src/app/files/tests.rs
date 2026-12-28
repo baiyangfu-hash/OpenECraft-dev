@@ -1004,7 +1004,7 @@ fn save_on_a_folder_kept_in_the_browser_keeps_it_there() {
 fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
     use openecraft_core::fsys::mirror::MirrorFs;
     use openecraft_core::fsys::FileSystem;
-    let (mut app, _ctx) = app();
+    let (mut app, ctx) = app();
     let mirror = std::sync::Arc::new(MirrorFs::new(1));
     mirror.load(mirror.id(), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
     let fs: openecraft_core::fsys::Fs = mirror.clone();
@@ -1020,6 +1020,9 @@ fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
     mirror.fail(batch.mirror, batch.first, "QuotaExceededError");
     assert!(app.session.poll_disk());
     assert!(!app.kept_in_browser() && app.session.dirty());
+    // Nothing is tried again there: the message names Save.
+    app.tell_session_notes(&ctx);
+    assert!(app.messages.iter().any(|m| m.text == status_bar::Outage::Browser.text() && m.detail.contains("QuotaExceededError")));
 }
 
 /// Saved as a file elsewhere (a download in the browser): the folder kept is no longer the
@@ -1200,6 +1203,19 @@ fn the_preview_offers_every_import_of_the_extension_and_reads_the_file_again() {
     app.import_preview.refresh(&app.session);
     assert_eq!(app.import_preview.merger_name(), Some("other_list"));
     assert_eq!(system(&app), "other", "read again by the import chosen");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_filled_list_of_missing_words_opens_the_preview_with_its_own_import() {
+    let (dir, file) = device_list_file("words");
+    let (mut app, ctx) = app();
+    app.session.prj.test_edit().languages.targets = vec!["de".into()];
+    let word = openecraft_core::translation::missing(&app.session.prj, "de")[0].clone();
+    std::fs::write(&file, format!("en;de\n\"{}\";Wort\n", word.replace('"', "\"\""))).unwrap();
+    app.io.open_path(file.to_str().unwrap(), Purpose::MissingWords).unwrap();
+    app.poll_loaded(&ctx);
+    assert_eq!(app.import_preview.merger_name(), Some("missing_words"));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1422,7 +1438,7 @@ fn a_project_in_a_file_is_saved_beside_the_window() {
         rename_page(&mut app, "Copied");
         // Otherwise the folder of before is written first, and the file has the next edit too.
         app.session.fold_now();
-        assert!(app.write_beside(&path));
+        assert!(app.write_beside(&path, None));
         rename_page(&mut app, "Meanwhile");
         let told = app.messages.len();
         app.tell_saves(&ctx, true);
@@ -1445,7 +1461,7 @@ fn split_project(name: &str) -> (App, egui::Context, std::path::PathBuf, std::pa
     let (mut app, ctx, dir, _) = app_with_folder(name);
     let file = dir.join("split").join("plant.oecp");
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    assert!(app.write_beside(&file.display().to_string()));
+    assert!(app.write_beside(&file.display().to_string(), None));
     assert!(app.copies_done(&ctx, false) && !app.session.dirty());
     (app, ctx, dir, file)
 }
@@ -1725,9 +1741,294 @@ fn a_journal_that_cannot_be_written_shows_in_the_status_bar() {
     app.session.fold_now();
     app.tell_session_notes(&ctx);
     app.tell_session_notes(&ctx);
-    let told = app.messages.iter().filter(|m| m.text == status_bar::journal_lost()).count();
+    let told = app.messages.iter().filter(|m| m.text == status_bar::Outage::Journal.text()).count();
     assert_eq!(told, 1, "{:?}", app.session.journal_error());
     assert!(shown(&mut app));
+}
+
+/// Every file below `dir` with its content.
+fn all_files(dir: &std::path::Path) -> std::collections::BTreeMap<std::path::PathBuf, Vec<u8>> {
+    let mut files = std::collections::BTreeMap::new();
+    for path in std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()) {
+        if path.is_dir() {
+            files.extend(all_files(&path));
+        } else {
+            files.insert(path.clone(), std::fs::read(&path).unwrap());
+        }
+    }
+    files
+}
+
+#[test]
+fn save_as_asks_before_it_replaces_a_project_the_file_dialog_did_not_ask_about() {
+    use openecraft_core::store::{FolderStore, ProjectFolderStore};
+    for ext in ["oecproj", "oecp"] {
+        let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-moved-{ext}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("plant")).unwrap();
+        std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+        let there = dir.join("plant").join(format!("plant.{ext}"));
+        let mut old = openecraft_core::sample::demo_project();
+        old.info.name = "Old".into();
+        let name = |there: &std::path::Path| {
+            let loaded = if ext == "oecp" { FolderStore::open(there).unwrap().peek() } else { ProjectFolderStore::open(there).unwrap().peek() };
+            loaded.unwrap().project.info.name
+        };
+        if ext == "oecp" {
+            FolderStore::create(&there, &old).unwrap();
+        } else {
+            ProjectFolderStore::create(&there, &old).unwrap();
+        }
+        let before = all_files(&dir);
+        let (mut app, ctx) = app();
+        app.session.prj.test_edit().info.name = "New".into();
+        // The dialog asked about nothing: there is no such file.
+        let picked = dir.join(format!("plant.{ext}")).display().to_string();
+        app.save_picked(&ctx, &picked, picked.clone());
+        assert_eq!(app.replaces.iter().map(|r| r.path.as_str()).collect::<Vec<_>>(), [there.to_str().unwrap()]);
+        assert!(app.saves_under_way() && app.session.file_name.is_none(), "closing waits for the answer");
+        // Asked again, it is one question.
+        app.save_picked(&ctx, &picked, picked.clone());
+        assert_eq!(app.replaces.len(), 1);
+        // Cancel.
+        app.replaces.clear();
+        assert!(all_files(&dir) == before, "nothing of the old project changes without the yes");
+        app.save_picked(&ctx, &picked, picked.clone());
+        let r = app.replaces.remove(0);
+        app.agree_replaces(&ctx, r);
+        app.finish_saves(&ctx);
+        assert!(errors(&app).is_empty(), "{:?}", errors(&app));
+        assert_eq!((name(&there).as_str(), app.session.file_name.as_deref()), ("New", there.to_str()));
+        // Its own place is saved to without a question, and so is the one the dialog asked about.
+        app.save_picked(&ctx, &picked, picked.clone());
+        app.save_picked(&ctx, there.to_str().unwrap(), there.display().to_string());
+        app.finish_saves(&ctx);
+        assert!(app.replaces.is_empty() && errors(&app).is_empty(), "{:?}", errors(&app));
+        drop(app);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[test]
+fn a_place_that_moved_while_the_question_was_open_is_asked_about_too() {
+    use openecraft_core::store::ProjectFolderStore;
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-deeper-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("plant")).unwrap();
+    std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+    let there = dir.join("plant").join("plant.oecproj");
+    ProjectFolderStore::create(&there, &openecraft_core::sample::demo_project()).unwrap();
+    let (mut app, ctx) = app();
+    let picked = dir.join("plant.oecproj").display().to_string();
+    app.save_picked(&ctx, &picked, picked.clone());
+    // Meanwhile the project there is gone but for some files, and one lies a folder deeper.
+    std::fs::remove_file(&there).unwrap();
+    let deeper = dir.join("plant").join("plant").join("plant.oecproj");
+    std::fs::create_dir_all(deeper.parent().unwrap()).unwrap();
+    ProjectFolderStore::create(&deeper, &openecraft_core::sample::demo_project()).unwrap();
+    let before = all_files(&dir);
+    let r = app.replaces.remove(0);
+    app.agree_replaces(&ctx, r);
+    app.finish_saves(&ctx);
+    assert_eq!(app.replaces.iter().map(|r| r.path.as_str()).collect::<Vec<_>>(), [deeper.to_str().unwrap()]);
+    assert!(all_files(&dir) == before && app.session.file_name.is_none(), "nothing is written before the second yes");
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Neither the journal nor the project files can be written (roadmap 3.26): the status bar and one message say that
+/// nothing is on the disk and what to do, not that the files have the changes; both go once it works again.
+#[test]
+fn changes_that_cannot_be_written_anywhere_are_told_as_such() {
+    let (mut app, ctx, fs) = app_on_own_file_system();
+    let dir = std::path::PathBuf::from(app.session.file_name.clone().unwrap()).parent().unwrap().to_path_buf();
+    let shown = |app: &mut App, text: &str| {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| _ = app.source_segment(ui));
+        out.textures_delta.clear();
+        out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().contains(text)))
+    };
+    // A file where the folder was: nothing can be written below it.
+    let away = dir.with_file_name("away");
+    fs.rename(&dir, &away).unwrap();
+    fs.write(&dir, b"in the way").unwrap();
+    for name in ["Edited", "Edited again"] {
+        app.session.prj.test_edit().info.name = name.into();
+        app.session.commit(true);
+        // Before the files were tried.
+        app.tell_session_notes(&ctx);
+        app.session.fold_now();
+        app.tell_session_notes(&ctx);
+        app.tell_session_notes(&ctx);
+    }
+    assert!(app.session.folder_failed() && app.session.journal_error().is_some());
+    assert!(shown(&mut app, "Changes not written") && !shown(&mut app, "Journal not written"));
+    let told = |app: &App, text: &str| app.messages.iter().filter(|m| m.text == text).count();
+    assert_eq!(told(&app, status_bar::Outage::Folder.text()), 1, "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
+    assert_eq!(told(&app, status_bar::Outage::Journal.text()), 0, "the files do not have the changes");
+    fs.remove_file(&dir).unwrap();
+    fs.rename(&away, &dir).unwrap();
+    app.session.fold_now();
+    assert!(!app.session.folder_failed(), "{:?}", app.session.take_save_error());
+    assert!(!shown(&mut app, "Changes not written"));
+}
+
+/// A job holds the files while the journal cannot be written: the message does not say that the files take the changes, and
+/// nothing is told anew before a change waits.
+#[test]
+fn a_failed_journal_while_a_job_holds_the_files_is_told_as_such() {
+    use openecraft_core::store::{journal, layout, ProjectFolder};
+    let dir = std::env::temp_dir().join(format!("openecraft-app-journal-held-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    // A file where the folder of the journal belongs.
+    let lines = manifest.parent().unwrap().join(journal::DIR);
+    let _ = std::fs::remove_dir_all(&lines);
+    std::fs::create_dir_all(lines.parent().unwrap()).unwrap();
+    std::fs::write(&lines, b"in the way").unwrap();
+    let (mut app, ctx) = app();
+    app.file_loaded(&ctx, load(&manifest, Purpose::Project));
+    app.finish_reading(&ctx);
+    let edit = |app: &mut App, name: &str| {
+        app.session.prj.test_edit().info.name = name.into();
+        app.session.commit(true);
+        for _ in 0..1000 {
+            if app.session.journal_error().is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(app.session.journal_error().is_some());
+    };
+    // How often the failure was told as `Waiting` and as `Journal` now.
+    let told = |app: &mut App, ctx: &egui::Context| {
+        app.messages.clear();
+        app.tell_session_notes(ctx);
+        [status_bar::Outage::Waiting, status_bar::Outage::Journal].map(|o| app.messages.iter().filter(|m| m.text == o.text()).count())
+    };
+    let hold = app.session.hold_files().unwrap();
+    edit(&mut app, "Edited");
+    assert!(app.session.dirty());
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    assert_eq!(told(&mut app, &ctx), [1, 0]);
+    drop(hold);
+    assert_ne!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    drop(app);
+    // The files took the changes, and that was told: a job without an edit is nothing to tell.
+    let (mut app, ctx) = self::app();
+    app.file_loaded(&ctx, load(&manifest, Purpose::Project));
+    app.finish_reading(&ctx);
+    edit(&mut app, "Edited again");
+    app.session.fold_now();
+    assert!(!app.session.dirty());
+    assert_eq!(told(&mut app, &ctx), [0, 1]);
+    let hold = app.session.hold_files().unwrap();
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Journal);
+    assert_eq!(told(&mut app, &ctx), [0, 0], "nothing waits");
+    edit(&mut app, "Edited during the job");
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    assert_eq!(told(&mut app, &ctx), [1, 0]);
+    assert_eq!(told(&mut app, &ctx), [0, 0], "once");
+    drop(hold);
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_name_the_file_dialog_gave_without_its_extension_is_asked_about() {
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-ext-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let there = dir.join("plant.oec");
+    std::fs::write(&there, "theirs").unwrap();
+    let (mut app, ctx) = app();
+    let picked = dir.join("plant").display().to_string();
+    app.save_picked(&ctx, &picked, io::with_ext(&picked, "oec"));
+    assert_eq!((app.replaces.len(), std::fs::read(&there).unwrap().as_slice()), (1, b"theirs".as_slice()));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn save_as_onto_a_folder_another_program_has_open_is_refused() {
+    use openecraft_core::fsys::{self, FileSystem};
+    use openecraft_core::store::{lease, local, ProjectFolderStore};
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-hosted-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("plant")).unwrap();
+    std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+    let folder = dir.join("plant");
+    let there = folder.join("plant.oecproj");
+    ProjectFolderStore::create(&there, &openecraft_core::sample::demo_project()).unwrap();
+    let (mut app, ctx) = app();
+    app.session.prj.test_edit().info.name = "New".into();
+    let moved = dir.join("plant.oecproj").display().to_string();
+    let refused = |app: &mut App, picked: &str| {
+        app.messages.clear();
+        app.save_picked(&ctx, picked, picked.into());
+        assert!(app.replaces.is_empty() && app.session.file_name.is_none());
+        assert!(errors(app).iter().any(|e| e.contains("is open in another program")), "{:?}", errors(app));
+    };
+    // On this computer, also when it was opened while the question was asked.
+    app.save_picked(&ctx, &moved, moved.clone());
+    let r = app.replaces.remove(0);
+    let before = all_files(&dir);
+    let held = fsys::Native.hold(&folder.join(local::LOCK_FILE)).unwrap();
+    app.agree_replaces(&ctx, r);
+    assert!(errors(&app).iter().any(|e| e.contains("is open in another program")), "{:?}", errors(&app));
+    for picked in [&moved, &there.display().to_string()] {
+        refused(&mut app, picked);
+    }
+    drop(held);
+    // Under the lease of a share.
+    let now = lease::share_now(&fsys::Native, &folder);
+    let claimed = lease::claim(fsys::native(), &folder, lease::SessionFile::default(), now, lease::Times::default()).unwrap();
+    assert!(matches!(claimed, lease::Claim::Host(_)));
+    for picked in [&moved, &there.display().to_string()] {
+        refused(&mut app, picked);
+    }
+    let after = all_files(&dir);
+    assert!(before.iter().all(|(path, content)| after.get(path) == Some(content)), "nothing is written beside its host");
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Save as split project reads a drawing again that could not be read while the folder was gone.
+#[test]
+fn a_split_project_is_saved_once_the_drawings_can_be_read_again() {
+    let (mut app, _ctx) = app();
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let manifest = std::path::PathBuf::from("/openecraft/projects/plant-1/plant.oecproj");
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.new_id();
+    prj.pages[2].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &prj).unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+    app.replace_project_in(Some(fs.clone()), false, loaded.project, Some(manifest.display().to_string()));
+    let (folder, away) = (manifest.parent().unwrap(), std::path::Path::new("/openecraft/projects/away"));
+    fs.rename(folder, away).unwrap();
+    assert!(app.session.prj.pages[2].graphics().shapes().is_empty());
+    assert!(app.session.prj.pages[2].graphics_on_disk().is_some_and(|cell| cell.failed().is_some()), "not loaded before");
+    fs.rename(away, folder).unwrap();
+    let dir = std::env::temp_dir().join(format!("openecraft-app-split-again-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let result = app.write_project_as(dir.join("copy").with_extension(io::INDEX_EXT).display().to_string());
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(app.session.prj.pages[2].graphics().shapes().len(), 1);
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_variants_of_a_window_macro_are_one_macro_of_the_library() {
+    let (mut app, ctx) = app();
+    let xml = ema();
+    let at = xml.find("<MacroVariant").unwrap();
+    let end = xml.find("</EplanPxfRoot>").unwrap();
+    let two = format!("{}{}", &xml[..end], xml[at..].replace("VariantId=\"0\"", "VariantId=\"1\""));
+    app.file_loaded(&ctx, file(Purpose::Symbols, "drive.ema", two));
+    let drive: Vec<_> = app.macro_lib.macros.iter().filter(|m| m.name.starts_with("drive")).map(|m| (m.name.as_str(), m.variant_names())).collect();
+    assert_eq!(drive, [("drive (1)", vec!["A".to_string(), "B".to_string()])]);
 }
 
 /// An editor with the project file `file` open, as its dialog opens it.
@@ -1884,4 +2185,55 @@ fn a_changed_file_saved_beside_the_window_is_asked_about_and_the_close_waits() {
     assert!(app.session.dirty() && name() == "Theirs");
     drop(app);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A yes holds for the project the user was asked about: one another program changed since is asked about again. The other
+/// question about changed files is about the file of the project itself, and only one of them is asked.
+#[test]
+fn a_project_changed_while_its_question_was_open_is_asked_about_again() {
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-again-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("folder")).unwrap();
+    std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+    let demo = openecraft_core::sample::demo_project;
+    let (own, file, folder) = (dir.join("own.oec"), dir.join("plant.oec"), dir.join("folder").join("folder.oecproj"));
+    std::fs::write(&own, demo().to_json()).unwrap();
+    std::fs::write(&file, demo().to_json()).unwrap();
+    openecraft_core::store::ProjectFolderStore::create(&folder, &demo()).unwrap();
+    let (mut app, ctx) = editor_on(&own);
+    let mut theirs = demo();
+    theirs.info.name = "Theirs".into();
+    theirs.pages[0].name = "A longer name of theirs".into();
+    for (there, picked) in [(&file, dir.join("plant")), (&folder, dir.join("folder.oecproj"))] {
+        rename_project(&mut app, "Ours");
+        let ext = there.extension().unwrap().to_str().unwrap();
+        let picked = picked.display().to_string();
+        app.save_picked(&ctx, &picked, io::with_ext(&picked, ext));
+        assert!(app.replaces.len() == 1 && !app.replaces[0].again);
+        // Another program writes there before the yes.
+        if there == &file {
+            std::fs::write(there, theirs.to_json()).unwrap();
+        } else {
+            openecraft_core::store::ProjectFolderStore::save_to(there, &theirs, None).unwrap();
+        }
+        let r = app.replaces.remove(0);
+        app.agree_replaces(&ctx, r);
+        assert_eq!(app.replaces.iter().map(|r| (r.path.as_str(), r.again)).collect::<Vec<_>>(), [(there.to_str().unwrap(), true)]);
+        assert_eq!(openecraft_core::projects::read_path(there).unwrap().0.info.name, "Theirs");
+        // As it is now it may be replaced.
+        let r = app.replaces.remove(0);
+        app.agree_replaces(&ctx, r);
+        app.finish_saves(&ctx);
+        assert!(app.replaces.is_empty() && app.changed_files.is_empty() && errors(&app).is_empty(), "{:?}", errors(&app));
+        assert_eq!((openecraft_core::projects::read_path(there).unwrap().0.info.name.as_str(), app.session.file_name.as_deref()), ("Ours", there.to_str()));
+    }
+    // Its own file, named without the extension: that question alone.
+    let (mut app, ctx) = editor_on(&own);
+    rename_project(&mut app, "Ours");
+    std::fs::write(&own, theirs.to_json()).unwrap();
+    app.save_picked(&ctx, dir.join("own").to_str().unwrap(), own.display().to_string());
+    assert_eq!((app.replaces.len(), app.changed_files.len()), (0, 1));
+    assert_eq!(openecraft_core::projects::read_path(&own).unwrap().0.info.name, "Theirs");
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
 }

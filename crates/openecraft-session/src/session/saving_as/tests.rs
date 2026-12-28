@@ -330,6 +330,91 @@ fn a_project_replaced_leaves_no_step_of_its_journal_to_the_new_one() {
     assert_eq!(names(&opened(&files, &target()).prj), names(&ours));
 }
 
+/// The user gave up the project as it was: the job looks at it once more, however late it starts.
+#[test]
+fn a_project_the_last_look_refuses_is_not_written_over() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    occupied(&gated);
+    let path = target().display().to_string();
+    assert!(s.save_as_beside_if(&path, Some(Box::new(|| Err("changed".into())))));
+    s.finish_save_as();
+    assert_eq!(s.take_saved_as(), Some(Err("changed".into())));
+    assert_eq!((load(&gated.fs, &target()).pages[0].name.as_str(), s.file_name.as_deref()), ("Other", manifest().to_str()));
+    assert!(s.save_as_beside_if(&path, Some(Box::new(|| Ok(())))));
+    s.finish_save_as();
+    assert_eq!(s.take_saved_as(), Some(Ok(path)));
+}
+
+/// A project no folder has yet, with the first page `name`.
+fn unsaved(gated: &Arc<Gated>, name: &str) -> Session {
+    let mut project = demo_project();
+    project.pages[0].name = name.into();
+    let mut s = Session::new(project, None);
+    s.fs = Some(gated.clone());
+    s.set_runner(Some(threads()));
+    rarely(&mut s);
+    s
+}
+
+/// The folder of another project with a step in its journal alone; `stopped`: and with a save over it that was killed once
+/// it was recorded, before its files took their places.
+fn left_behind(stopped: bool) -> Arc<Gated> {
+    use openecraft_core::store::fold;
+    let recorded = target().parent().unwrap().join(fold::JOURNAL);
+    for changes in 0.. {
+        let gated = Gated::new(MemoryFs::shared());
+        occupied(&gated);
+        left_in_the_journal(&gated, "Left");
+        if !stopped {
+            return gated;
+        }
+        let mut s = unsaved(&gated, "Killed");
+        gated.set(|g| g.pass = Some(changes));
+        assert!(save_as(&mut s));
+        assert!(gated.stopped(&s), "the save was over after {changes} changes, and was not seen recorded");
+        let found = gated.fs.is_file(&recorded);
+        gated.set(|g| (g.killed, g.pass) = (true, None));
+        s.wait_folded();
+        std::mem::forget(s);
+        gated.set(|g| g.killed = false);
+        if found {
+            return gated;
+        }
+    }
+    unreachable!()
+}
+
+/// The folder stays as it was, not only its project: a stopped step is not finished, and no line of the journal ends.
+#[test]
+fn a_last_look_that_says_no_leaves_a_stopped_step_and_the_lines_of_the_journal() {
+    use openecraft_core::store::{fold, journal};
+    for stopped in [false, true] {
+        let gated = left_behind(stopped);
+        let (memory, path) = (gated.fs.clone(), target());
+        let dir = path.parent().unwrap();
+        let all = || files(&*memory, dir).into_iter().map(|file| (memory.read(&file).unwrap(), file)).collect::<Vec<_>>();
+        let lines = || (journal::folded_seq(&*memory, dir).unwrap(), journal::last_seq(&*memory, dir).unwrap());
+        let (before, left) = (all(), lines());
+        assert!(left.0 < left.1 && memory.is_file(&dir.join(fold::JOURNAL)) == stopped, "{left:?}, stopped: {stopped}");
+        let mut s = unsaved(&gated, "Ours");
+        let place = path.display().to_string();
+        assert!(s.save_as_beside_if(&place, Some(Box::new(|| Err("changed".into())))));
+        s.finish_save_as();
+        assert_eq!((s.take_saved_as(), s.file_name.as_deref()), (Some(Err("changed".into())), None));
+        assert_eq!(lines(), left);
+        assert!(all() == before, "nothing is written, finished or removed (stopped: {stopped})");
+        // With a yes the same save replaces the project and ends its lines.
+        assert!(s.save_as_beside_if(&place, Some(Box::new(|| Ok(())))));
+        s.finish_save_as();
+        assert_eq!(s.take_saved_as(), Some(Ok(place)));
+        let ours = s.prj.clone();
+        drop(s);
+        assert_eq!(names(&ours), ["Ours", &demo_project().pages[1].name]);
+        assert_eq!(names(&opened(&memory, &path).prj), names(&ours));
+    }
+}
+
 /// The program ends at every change the job makes: the folder has the one project or the other.
 #[test]
 fn a_kill_at_any_change_of_a_save_over_a_project_leaves_one_of_them_whole() {

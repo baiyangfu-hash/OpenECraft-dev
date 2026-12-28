@@ -255,6 +255,8 @@ pub struct App {
     upgrade: crate::session::Guard<files::Upgrade>,
     /// Projects whose save waits for the user to agree to the newest file format.
     raised: Vec<files::Raised>,
+    /// Projects whose Save as waits for the user to give up the project that is in its place.
+    replaces: Vec<files::Replaces>,
     /// Recovery data is ready: the next close request is not cancelled.
     closing: bool,
     /// File › Close project: no project is open, the start page takes the place of the
@@ -770,6 +772,7 @@ impl App {
             discard: Default::default(),
             upgrade: Default::default(),
             raised: Vec::new(),
+            replaces: Vec::new(),
             closing: false,
             closed,
             shutdown: None,
@@ -1358,10 +1361,19 @@ impl App {
         if self.replay_ui.notice(&self.session) {
             self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
         }
-        if let Some(e) = self.session.take_journal_error() {
-            self.notify_failure(ctx, status_bar::journal_lost(), e);
+        let (journal, save) = (self.session.take_journal_error(), self.session.take_save_error());
+        let outage = status_bar::Outage::of(&self.session);
+        if self.session.folder_lost() || (self.session.folder_failed() && self.session.journal_error().is_some()) {
+            // Neither the journal nor the files take the changes: one message says so.
+            if let Some(e) = save.or(journal) {
+                self.notify_failure(ctx, outage.text(), e);
+            }
+            return;
         }
-        if let Some(e) = self.session.take_save_error() {
+        if let Some(e) = journal {
+            self.notify_failure(ctx, outage.text(), e);
+        }
+        if let Some(e) = save {
             self.notify_error(ctx, tr_fmt!("The changes could not be saved: {}", e));
         }
     }
@@ -1529,10 +1541,28 @@ impl App {
     /// ([`crate::session::Guard::after_save`]).
     pub(super) fn saves_under_way(&self) -> bool {
         // A folder kept in the browser is saved once its worker confirmed the last write.
-        !self.raised.is_empty() || !self.changed_files.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
+        !self.raised.is_empty() || !self.replaces.is_empty() || !self.changed_files.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
             || self.session.is_folding() || self.parked.iter().any(|p| p.session.is_folding())
             // One that was not made may lead to a question (`ask_changed`).
             || self.save_untold()
+    }
+
+    /// Tells what the autosave in the browser moved or could not keep.
+    fn tell_autosave(&mut self, ctx: &egui::Context) {
+        if self.autosave.take_moved() {
+            self.notify_ok(ctx, tr("The project of the last session is now kept in the browser's file system."));
+        }
+        match self.autosave.take_trouble() {
+            Some(crate::autosave::Trouble::Unsaved(why)) => {
+                // Not at the next autosave: the page may be closed before.
+                self.with_main(|app| app.autosave.save(&app.session, &app.parts_db));
+                self.notify_failure(ctx, tr("The project can no longer be kept in the browser's file system; it is kept in the browser's database from now on."), why);
+            }
+            Some(crate::autosave::Trouble::Unread(why)) => {
+                self.notify_failure(ctx, tr("The project of the last session could not be read from the browser's file system. It stays there and is shown again at the next start that can read it; download what you draw until then."), why);
+            }
+            None => {}
+        }
     }
 
     /// What came of a save beside the window is told in the next frame ([`App::tell_saves`]).
@@ -1576,6 +1606,7 @@ impl App {
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
         self.review_ui.forget_project();
+        self.languages_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
         self.find_ui.clear_results();
@@ -1609,6 +1640,7 @@ impl App {
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
         self.review_ui.forget_project();
+        self.languages_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
         // The server, the vault and the reconnect offer belong to the main project.
@@ -1630,6 +1662,7 @@ impl App {
         // Nor is one about saving the project replaced.
         let current = self.current;
         self.raised.retain(|r| r.project != current);
+        self.replaces.retain(|r| r.project != current);
         self.changed_files.retain(|c| c.project != current);
         // The files of a split project as they were just read, if this is that project.
         let tracked = self.opened.take();
@@ -1644,7 +1677,10 @@ impl App {
         if self.current == crate::projects::MAIN {
             self.browser_read_only = read_only;
         }
+        // The files of the project shown, read again.
+        let same = file_name.is_some() && self.session.file_name == file_name && self.session.prj.info.id == prj.info.id;
         self.session.replace_in(fs, prj, file_name, tracked);
+        self.compare_ui.project_replaced(same);
         self.session.seen_file = seen_file;
         self.library_master_due = !own && !read_only;
         if read_only {
@@ -2347,20 +2383,7 @@ impl eframe::App for App {
         self.autosave.poll(&mut self.session, &mut self.parts_db);
         self.tell_refused_copy(&ctx);
         openecraft_ui::encryption::trust_dialog(&ctx);
-        if self.autosave.take_moved() {
-            self.notify_ok(&ctx, tr("The project of the last session is now kept in the browser's file system."));
-        }
-        match self.autosave.take_trouble() {
-            Some(crate::autosave::Trouble::Unsaved(why)) => {
-                // Not at the next autosave: the page may be closed before.
-                self.with_main(|app| app.autosave.save(&app.session, &app.parts_db));
-                self.notify_failure(&ctx, tr("The project can no longer be kept in the browser's file system; it is kept in the browser's database from now on."), why);
-            }
-            Some(crate::autosave::Trouble::Unread(why)) => {
-                self.notify_failure(&ctx, tr("The project of the last session could not be read from the browser's file system. It stays there and is shown again at the next start that can read it; download what you draw until then."), why);
-            }
-            None => {}
-        }
+        self.tell_autosave(&ctx);
         self.parts_ui.in_folder = self.autosave.parts_folders().is_some_and(|f| f.in_folder());
         if let Some(why) = self.autosave.take_parts_trouble() {
             self.notify_failure(&ctx, tr("The parts database could not be kept in its parts folder."), why);

@@ -571,6 +571,22 @@ fn a_project_saved_over_another_one_gets_no_step_of_its_journal() {
 }
 
 #[test]
+fn a_folder_another_program_has_open_is_not_converted_in_place() {
+    let file = demo_folder(&temp_dir("hosting-convert"));
+    let mut other = mcp_on(&file);
+    let mut s = crate::testing::session();
+    let args = serde_json::json!({ "path": file.display().to_string() });
+    let before = std::fs::read(&file).unwrap();
+    let refused = crate::testing::run(&mut s, "convert_project", args.clone()).unwrap_err();
+    assert!(refused.contains("is open in another program"), "{refused}");
+    assert_eq!(std::fs::read(&file).unwrap(), before);
+    // Its own host and a run after it convert it.
+    crate::testing::run(&mut other, "convert_project", args.clone()).unwrap();
+    other.close_folder();
+    crate::testing::run(&mut s, "convert_project", args).unwrap();
+}
+
+#[test]
 fn a_save_onto_a_folder_another_program_has_open_is_refused() {
     let file = demo_folder(&temp_dir("hosting-save-onto"));
     let theirs = demo_folder(&temp_dir("hosting-save-onto-other"));

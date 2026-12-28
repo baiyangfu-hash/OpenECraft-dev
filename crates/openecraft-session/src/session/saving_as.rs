@@ -57,6 +57,9 @@ pub struct Known {
 /// after it. How many files of a split project another program changed and were kept, and what the user has to know.
 pub type WriteFile = Box<dyn FnOnce(&Path, &Project, &mut Known) -> Result<(usize, Option<String>), String> + Send>;
 
+/// Looks at the project in the place of a Save as in the job, right before it is written over; an error: it stays as it is.
+pub type LastLook = Box<dyn FnOnce() -> Result<(), String> + Send>;
+
 /// What the job of a Save as does.
 type Work = Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send>;
 
@@ -64,8 +67,8 @@ type Work = Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send>
 enum Kind {
     /// A folder without a project.
     New(Arc<NewFolder>),
-    /// The folder of another project.
-    Over,
+    /// The folder of another project, written over once the look at it says so.
+    Over(Option<LastLook>),
     /// A file, written by the front end; `own`: that of the project, which stays there (Save).
     File { write: Option<WriteFile>, own: bool },
 }
@@ -178,13 +181,18 @@ impl Session {
     /// file or the project's own folder, for a session that follows a host, and where files of the folder have to be
     /// read or written first.
     pub fn save_as_beside(&mut self, path: &str) -> bool {
+        self.save_as_beside_if(path, None)
+    }
+
+    /// [`Session::save_as_beside`] with a last `look` at a project that is there already.
+    pub fn save_as_beside_if(&mut self, path: &str, look: Option<LastLook>) -> bool {
         let manifest = PathBuf::from(path);
         if self.is_own_folder(&manifest) || !layout::is_manifest(&manifest) || !self.may_save_as() {
             return false;
         }
         let fs = self.place_files();
         let (kind, id) = if fs.is_file(&manifest) {
-            (Kind::Over, layout::project_id_in(&fs, &manifest))
+            (Kind::Over(look), layout::project_id_in(&fs, &manifest))
         } else {
             (Kind::New(Arc::new(NewFolder::new(fs, &manifest))), None)
         };
@@ -278,14 +286,20 @@ impl Session {
                 let folder = folder.clone();
                 Box::new(move |_| (write_new(&folder, &manifest, &project).map(|_| ()), Written::default()))
             }
-            Kind::Over => Box::new(move |writer| {
-                writer.set_origin(Origin::Editor);
-                writer.command = "save".into();
-                match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_over(&project, Some(writer))) {
-                    Ok(saved) => (Ok(()), Written { foreign: saved.foreign, seen: Some(Seen::of(&*fs, &manifest)), ..Written::default() }),
-                    Err(why) => (Err(why), Written::default()),
-                }
-            }),
+            Kind::Over(look) => {
+                let look = look.take();
+                Box::new(move |writer| {
+                    if let Err(why) = look.map_or(Ok(()), |look| look()) {
+                        return (Err(why), Written::default());
+                    }
+                    writer.set_origin(Origin::Editor);
+                    writer.command = "save".into();
+                    match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_over(&project, Some(writer))) {
+                        Ok(saved) => (Ok(()), Written { foreign: saved.foreign, seen: Some(Seen::of(&*fs, &manifest)), ..Written::default() }),
+                        Err(why) => (Err(why), Written::default()),
+                    }
+                })
+            }
             Kind::File { write, own } => {
                 // The files of a split project are known to the session that read them.
                 let mut known = Known { tracked: if *own { self.tracked.clone() } else { None }, seen: self.seen_file.clone() };
@@ -587,7 +601,7 @@ impl Session {
         // An edit open since the manifest has its name kept the project here, and another program was faster.
         let touched = match &place.kind {
             Kind::New(folder) => folder.is_touched(),
-            Kind::Over => wrote.foreign > 0 || wrote.seen != Some(Seen::of(&*self.file_system(), &place.manifest)),
+            Kind::Over(_) => wrote.foreign > 0 || wrote.seen != Some(Seen::of(&*self.file_system(), &place.manifest)),
             Kind::File { .. } => false,
         };
         if let Kind::File { .. } = place.kind {
