@@ -1008,6 +1008,8 @@ parts of the generated cables from it (`cables`, `manual`: those made by hand to
 `exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
 `dry_run`) and names in `not_fitting` those no core fits.
+`place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) puts a free core, the first or the one named, on the
+connection of the wire at a point and answers with the cores still `free`; `from` is the core the connection left.
 `collect_cable_connections` (`cable`, `connections`, `dry_run`) puts the connections on no cable that run between the
 same devices as the drawn ones of the cable on its free cores by the same rules: `collected` with the core of each,
 `not_fitting` as above.

@@ -1052,6 +1052,9 @@ Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `lette
 `set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
 `dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt.
+`place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) legt eine freie Ader, die erste oder die genannte, auf
+die Verbindung der Leitung an einem Punkt und antwortet mit den noch freien Adern (`free`); `from` ist die Ader, die die
+Verbindung verlassen hat.
 `collect_cable_connections` (`cable`, `connections`, `dry_run`) legt die Verbindungen ohne Kabel, die zwischen denselben
 Geräten verlaufen wie die gezeichneten des Kabels, nach denselben Regeln auf seine freien Adern: `collected` mit der Ader
 jeder Verbindung, `not_fitting` wie oben.

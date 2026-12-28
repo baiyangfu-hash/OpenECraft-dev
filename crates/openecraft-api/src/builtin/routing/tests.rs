@@ -254,6 +254,8 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("cable_end_rules", json!({ "rules": [{ "by": "letters", "letters": "M", "end": "source" }] }));
     c.step("select_cable_parts", json!({ "manual": true }));
     c.prj = a_wire_beside_the_cable();
+    c.step("place_cable_core", json!({ "page": "1", "x": 100, "y": 100, "cable": "-W1" }));
+    c.prj = a_wire_beside_the_cable();
     c.step("collect_cable_connections", json!({ "cable": "-W1" }));
     c.step("connect_spare_cores", json!({ "cable": "-W1" }));
     c.covers(CTX_COMMANDS);
@@ -1585,6 +1587,7 @@ fn a_released_page_keeps_its_wires_out_of_the_cable() {
     let mut s = crate::builtin::testing::with_project(prj);
     run(&mut s, "collect_cable_connections", json!({ "cable": "-W1", "dry_run": true })).unwrap();
     assert!(run(&mut s, "collect_cable_connections", json!({ "cable": "-W1" })).is_err());
+    assert!(run(&mut s, "place_cable_core", json!({ "page": "1", "x": 100, "y": 100, "cable": "-W1" })).is_err());
 }
 
 #[test]
@@ -1612,4 +1615,20 @@ fn a_predefined_cable_is_laid_from_strip_to_strip() {
     let cables = run(&mut s, "list_cables", json!({})).unwrap();
     let cable = cables.as_array().unwrap().iter().find(|c| c["cable"] == "-W2").unwrap();
     assert_eq!((&cable["source"], &cable["target"]), (&json!(["-X1"]), &json!(["-X2"])));
+}
+
+#[test]
+fn a_core_is_put_on_the_wire_at_a_point() {
+    let mut s = crate::builtin::testing::with_project(a_wire_beside_the_cable());
+    let at = |x: f32, more: Value| {
+        let mut args = json!({ "page": "1", "x": x, "y": 100, "cable": "-W1" });
+        args.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        args
+    };
+    assert!(run(&mut s, "place_cable_core", at(5.0, json!({}))).unwrap_err().contains("No wire at"));
+    assert!(run(&mut s, "place_cable_core", at(60.0, json!({}))).unwrap_err().contains("core 1 of cable -W1"));
+    let done = run(&mut s, "place_cable_core", at(100.0, json!({}))).unwrap();
+    assert_eq!((&done["core"], &done["free"], &done["from"]), (&json!("3"), &json!(["GNYE"]), &Value::Null));
+    let cores = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
+    assert_eq!(cores["cores"][2]["connection"], done["connection"]);
 }
