@@ -23,6 +23,7 @@ pub mod arrange_ui;
 pub mod arrangement_ui;
 pub mod assistant_ui;
 pub mod backstage;
+pub mod function_gen_ui;
 pub mod terminal_gen_ui;
 pub mod cable_numbering_ui;
 pub mod cable_selection_ui;
