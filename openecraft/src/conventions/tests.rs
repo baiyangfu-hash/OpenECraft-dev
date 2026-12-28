@@ -42,6 +42,7 @@ const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-core/src/unused_items.rs",
     "crates/openecraft-epr/src/epr/convert.rs",
     "crates/openecraft-model/src/identity.rs",
+    "crates/openecraft-model/src/model/member_numbering.rs",
     "crates/openecraft-model/src/model/standards.rs",
     "crates/openecraft-model/src/schema.rs",
     "crates/openecraft-model/src/text_sizes.rs",
@@ -71,6 +72,7 @@ const GENERAL_REPORT_FORMS: &[&str] = &[
     "crates/openecraft-core/src/transfer.rs",
     "crates/openecraft-core/src/unused_items.rs",
     "crates/openecraft-model/src/identity.rs",
+    "crates/openecraft-model/src/model/member_numbering.rs",
     "crates/openecraft-model/src/model/standards.rs",
     "crates/openecraft-model/src/schema.rs",
     "crates/openecraft-model/src/text_sizes.rs",
@@ -104,6 +106,7 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
     "crates/openecraft-design/src/interchange.rs",
     "crates/openecraft-design/src/plc_hw/schemes.rs",
     "crates/openecraft-model/src/identity.rs",
+    "crates/openecraft-model/src/model/member_numbering.rs",
     "crates/openecraft-model/src/model/standards.rs",
     // The rename of a property follows General and every standard.
     "crates/openecraft-model/src/schema.rs",
