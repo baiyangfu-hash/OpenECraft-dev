@@ -101,6 +101,10 @@ impl App {
     /// comes back instead, with a note.
     fn close_orphans(&mut self, ctx: &egui::Context) {
         let orphans = self.projects.orphans(&self.shell.windows);
+        // Its folder is written beside the other windows first: it is closed in a later frame.
+        if !orphans.is_empty() && !self.settle_folders(ctx) {
+            return;
+        }
         // A Save as that is not over, or failed, is told in the window that comes back: whether it is over.
         let mut copies = Vec::new();
         if !orphans.is_empty() {

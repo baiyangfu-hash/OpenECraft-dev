@@ -157,6 +157,19 @@ impl App {
                 }
             });
         }
+        self.tell_kept(ctx);
+    }
+
+    /// Tells what came of the reads after a save of a split project that kept files of others ([`App::read_kept`]).
+    fn tell_kept(&mut self, ctx: &egui::Context) {
+        let mut read: Vec<_> = self.session.take_kept_read().map(|read| (self.current, read)).into_iter().collect();
+        read.extend(self.parked.iter_mut().filter_map(|p| p.session.take_kept_read().map(|read| (p.project, read))));
+        for (project, (foreign, read)) in read {
+            self.with_project(project, |app| {
+                let path = app.session.file_name.clone().unwrap_or_default();
+                app.kept_read(ctx, &path, foreign, read);
+            });
+        }
     }
 
     /// Before the project shown, or with `close` every open one, is left: waits a few seconds for a Save as beside the
@@ -177,6 +190,51 @@ impl App {
         done && !(close && failed)
     }
 
+    /// Whether no project folder of the open projects is to be written or read first ([`crate::session::Session::is_settled`]).
+    pub(super) fn folders_settled(&self) -> bool {
+        self.session.is_settled() && self.parked.iter().all(|p| p.session.is_settled())
+    }
+
+    /// Goes on beside the window with what [`App::folders_settled`] lacks, and gives that. At the start of a frame, where the
+    /// projects may change.
+    pub(super) fn settle_folders(&mut self, ctx: &egui::Context) -> bool {
+        let mut settled = true;
+        let plugins = &self.plugins;
+        let sessions = std::iter::once((&mut self.session, &mut self.editor)).chain(self.parked.iter_mut().map(|p| (&mut p.session, &mut p.editor)));
+        for (session, editor) in sessions {
+            let rev = session.history.rev;
+            settled &= session.settle();
+            if session.history.rev != rev {
+                editor.cancel();
+                session.refresh_analysis(plugins);
+            }
+        }
+        if !settled {
+            ctx.request_repaint_after(std::time::Duration::from_millis(50));
+        }
+        settled
+    }
+
+    /// Goes on with what waits for the project folders: an action that leaves a project ([`App::request_replace`]), a folder to
+    /// reorganise.
+    pub(super) fn go_on_leaving(&mut self, ctx: &egui::Context) {
+        if self.leaving.is_none() && self.reorganizing.is_none() || !self.settle_folders(ctx) {
+            return;
+        }
+        if let Some(project) = self.reorganizing.take().filter(|project| self.session_of(*project).is_some()) {
+            self.with_project(project, |app| app.start_reorganize(ctx));
+        }
+        let Some((project, action)) = self.leaving.take() else { return };
+        if !matches!(action, Replace::Close { .. }) {
+            if self.session_of(project).is_none() {
+                return;
+            }
+            // The one it was asked for, whichever came to the front since.
+            self.bring_to_front(project);
+        }
+        self.request_replace(ctx, action);
+    }
+
     /// Waits for the saves beside the window and tells them: before the project or its file is replaced.
     pub(super) fn finish_saves(&mut self, ctx: &egui::Context) {
         self.finish_folds();
@@ -193,6 +251,8 @@ impl App {
                 return;
             }
             self.finish_folds();
+            self.session.finish_kept();
+            self.parked.iter_mut().for_each(|p| p.session.finish_kept());
             self.tell_saves(ctx, true);
         }
         if saving(self) {
@@ -580,9 +640,17 @@ impl App {
         }
     }
 
-    /// The files of others in the split project at `path`, kept by a save, are read in; the undo steps keep them.
+    /// The files of others in the split project at `path`, kept by a save, are read in, beside the window where that can be;
+    /// the undo steps keep them.
     fn read_kept(&mut self, ctx: &egui::Context, path: &str, foreign: usize) {
+        if self.session.read_kept_beside(foreign) {
+            return self.tell_kept(ctx);
+        }
         let read = self.session.take_in_kept();
+        self.kept_read(ctx, path, foreign, read);
+    }
+
+    fn kept_read(&mut self, ctx: &egui::Context, path: &str, foreign: usize, read: Result<(), String>) {
         self.tell_file_notes(ctx);
         match read {
             Ok(()) => {

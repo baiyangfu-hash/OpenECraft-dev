@@ -465,6 +465,13 @@ pub struct Session {
     merging: Option<Merging>,
     /// The files another program changed are being read beside the window ([`reading`]).
     reading: Option<reading::Reading>,
+    /// The files lack no change but those with a line in the journal, although they hold no state of the project
+    /// (`saved`): a fold kept files of others.
+    lined: bool,
+    /// What a Save of a split project has yet to read or tell.
+    kept: Option<reading::Kept>,
+    /// The lease of a share is being checked for steps of guests ([`Session::lease_read`]).
+    leased: Option<openecraft_jobs::Handle<bool>>,
     /// Conflicts with such files wait for the user ([`Session::keep_undecided`]).
     undecided: bool,
     /// When the open cache of the folder was last handed over (milliseconds of
@@ -961,6 +968,9 @@ impl Session {
             foreign: None,
             merging: None,
             reading: None,
+            lined: false,
+            kept: None,
+            leased: None,
             undecided: false,
             cache_written: None,
             cache_due: None,
@@ -1403,6 +1413,7 @@ impl Session {
         self.unfolded_since = None;
         self.leave_reading();
         (self.foreign, self.merging) = (None, None);
+        (self.lined, self.kept) = (false, None);
         self.replayed.clear();
         self.folded_line = 0;
         self.confirmed.clear();
@@ -1668,7 +1679,7 @@ impl Session {
             Err(e) => {
                 self.unconfirmed = None;
                 // The folder lacks a write marked saved before it (a copy, a folder opened again): unsaved at any state.
-                self.saved = None;
+                (self.saved, self.lined) = (None, false);
                 self.lost = true;
                 self.save_error = Some(openecraft_i18n::tr_fmt!("The project folder could not be written: {}", openecraft_i18n::io_error(&e)));
                 true
@@ -1834,6 +1845,19 @@ impl Session {
             return false;
         }
         self.feed_journal();
+        if self.files_held() || self.failed_just_now() {
+            return false;
+        }
+        self.fold_left()
+    }
+
+    /// [`Session::fold_committed`] for the last time, also where it failed a moment ago.
+    fn fold_left(&mut self) -> bool {
+        self.finish_fold();
+        if self.stored.is_none() || self.lost {
+            return false;
+        }
+        self.feed_journal();
         if self.files_held() {
             return false;
         }
@@ -1871,7 +1895,7 @@ impl Session {
         if !self.finish_save_as() {
             self.leave_naming();
         }
-        self.fold_committed();
+        self.fold_left();
         self.keep_undecided();
         self.leave_reading();
         if self.discarded {
@@ -1949,6 +1973,10 @@ impl Session {
             return Err(openecraft_i18n::tr("Another program has the project folder open and writes its files: reorganise it there").into());
         }
         self.commit(true);
+        if self.failed_just_now() {
+            self.save_error = None;
+            return Err(self.fold_error.clone().unwrap_or_else(|| openecraft_i18n::tr("Save the open project first").into()));
+        }
         self.fold_now();
         if self.dirty() || self.unfolded_since.is_some() || self.foreign.is_some() {
             return Err(self.save_error.take().unwrap_or_else(|| openecraft_i18n::tr("Save the open project first").into()));
@@ -2278,13 +2306,14 @@ impl Session {
     fn in_journal(&self) -> bool {
         let fed = self.journaled == self.history.log().entries().last().map_or(0, |e| e.seq);
         let writes = self.journal.as_ref().is_some_and(|j| !j.is_read_only());
-        let lines = self.in_folder().is_some() && self.unfolded_since != Some(0) && !self.folding.as_ref().is_some_and(folding::Folding::without_lines);
-        let held = self.lost || self.raise.held || self.discarded || self.foreign.is_some() || self.fold_retry.is_some();
+        let lines = (self.in_folder().is_some() || self.lined) && self.unfolded_since != Some(0) && !self.folding.as_ref().is_some_and(folding::Folding::without_lines);
+        let held = self.lost || self.raise.held || self.discarded || self.fold_retry.is_some();
         self.runner.is_some() && self.stored.is_some() && self.on_branch.is_none() && fed && writes && lines && !held
     }
 
     /// Before the state of the app is stored: the folder has every committed change, in its journal
-    /// where that is enough ([`Session::needs_copy`]; nothing waits then), else in its files.
+    /// where that is enough ([`Session::needs_copy`]; nothing waits then), else in its files. Where the folds or the read
+    /// of files another program changed fail, the copy stored has them, and the next try is made beside the window.
     pub fn keep_committed(&mut self) {
         self.flush_store();
         if self.stored.is_none() {
@@ -2292,7 +2321,9 @@ impl Session {
             return;
         }
         if !self.in_journal() {
-            self.fold_committed();
+            if self.runner.is_none() || self.fold_retry.is_none() {
+                self.fold_committed();
+            }
         } else if let Some(journal) = &mut self.journal {
             // Asked for: nothing waits for it.
             drop(journal.flush_beside());
@@ -2312,7 +2343,7 @@ impl Session {
     /// The project has changes no file holds (e.g. restored after the app was closed
     /// with unsaved changes).
     pub fn mark_unsaved(&mut self) {
-        self.saved = None;
+        (self.saved, self.lined) = (None, false);
     }
 
     /// Nothing happened since the session started: no edit, undo or replacement.
@@ -4311,6 +4342,7 @@ fn first_schematic(prj: &Project) -> usize {
 mod folding;
 mod reading;
 mod saving_as;
+mod settling;
 mod telling;
 mod local;
 

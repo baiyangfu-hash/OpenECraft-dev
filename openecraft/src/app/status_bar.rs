@@ -307,7 +307,7 @@ impl App {
         let mut text = format!("{}{}", origin.label(), if self.session.dirty() { " *" } else { "" });
         if let Some(state) = state {
             text = format!("{text} – {}", state.label());
-        } else if self.session.awaiting_disk() || self.session.is_saving() {
+        } else if self.session.awaiting_disk() || self.session.is_saving() || self.leaving.is_some() {
             // Written, not yet confirmed by the browser's file system; or a Save beside the window.
             text = format!("{text} – {}", tr("Saving…"));
         }

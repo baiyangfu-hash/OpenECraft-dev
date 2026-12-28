@@ -251,6 +251,10 @@ pub struct App {
     manage_layouts: Option<workspaces_ui::ManageLayouts>,
     /// What waits for the user to keep or drop the unsaved changes.
     discard: crate::session::Guard<Replace>,
+    /// What leaves a project and waits for its folder, with the project it was asked for ([`App::go_on_leaving`]).
+    leaving: Option<(u32, Replace)>,
+    /// The project whose folder is reorganised once its files are written.
+    reorganizing: Option<u32>,
     /// A project of an older file format that waits for the user to agree to upgrade it.
     upgrade: crate::session::Guard<files::Upgrade>,
     /// Projects whose save waits for the user to agree to the newest file format.
@@ -768,6 +772,8 @@ impl App {
             layout_description: String::new(),
             manage_layouts: None,
             discard: Default::default(),
+            leaving: None,
+            reorganizing: None,
             upgrade: Default::default(),
             raised: Vec::new(),
             closing: false,
@@ -1386,6 +1392,7 @@ impl App {
 
     /// Every action that replaces the project (or closes the window) comes here: with
     /// unsaved changes the discard dialog asks first.
+    /// While a project folder is written or read beside the window it waits for that ([`App::go_on_leaving`]).
     fn request_replace(&mut self, ctx: &egui::Context, r: Replace) {
         // A server or vault project replaces the main project: it comes to the front, so
         // the question about unsaved changes and a save before it are about that project.
@@ -1393,8 +1400,16 @@ impl App {
             self.projects.focus(&self.shell.windows, None);
             self.activate(crate::projects::MAIN);
         }
-        self.fold_projects();
         let close = matches!(r, Replace::Close { .. });
+        if !self.folders_settled() {
+            if close || !matches!(self.leaving, Some((_, Replace::Close { .. }))) {
+                self.leaving = Some((self.current, r));
+            }
+            ctx.request_repaint();
+            return;
+        }
+        self.leaving = None;
+        self.fold_projects();
         if !self.copies_done(ctx, close) {
             return;
         }
@@ -2320,6 +2335,7 @@ impl eframe::App for App {
                 self.request_replace(&ctx, Replace::Close { restart: false });
             }
         }
+        self.go_on_leaving(&ctx);
         if self.shutdown.is_some() {
             self.closing_window(ui);
             return;

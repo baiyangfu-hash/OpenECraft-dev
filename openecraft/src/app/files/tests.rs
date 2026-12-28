@@ -1284,6 +1284,48 @@ fn page_on_disk(file: &std::path::Path) -> String {
     openecraft_core::projects::read_path(file).unwrap().0.pages[0].name.clone()
 }
 
+/// Frames until what waits for the project folders went on.
+fn until_left(app: &mut App, ctx: &egui::Context) {
+    let start = std::time::Instant::now();
+    while app.leaving.is_some() || app.reorganizing.is_some() {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        app.go_on_leaving(ctx);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+/// Another program writes the folder: neither what leaves the project nor a reorganisation waits for it on the window's thread.
+#[test]
+fn leaving_and_reorganising_wait_for_the_folder_beside_the_window() {
+    let (mut app, ctx, dir, file) = app_with_folder("leave-beside");
+    let turn = || openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
+    let held = turn();
+    rename_page(&mut app, "Reorganised");
+    app.start_reorganize(&ctx);
+    assert!(app.jobs.is_empty() && app.reorganizing.is_some());
+    app.go_on_leaving(&ctx);
+    assert!(app.jobs.is_empty() && app.reorganizing.is_some());
+    drop(held);
+    until_left(&mut app, &ctx);
+    assert_eq!(app.jobs.len(), 1);
+    while !app.jobs.is_empty() {
+        app.poll_jobs(&ctx);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(page_on_disk(&file), "Reorganised");
+    let held = turn();
+    rename_page(&mut app, "Left");
+    app.request_replace(&ctx, crate::app::Replace::Project(Box::new(openecraft_core::model::Project::new_default()), None));
+    app.go_on_leaving(&ctx);
+    assert!(app.leaving.is_some() && app.session.prj.pages[0].name == "Left", "it stays until the files are written");
+    drop(held);
+    until_left(&mut app, &ctx);
+    assert!(app.discard.pending().is_none() && app.session.file_name.is_none());
+    assert_eq!(page_on_disk(&file), "Left");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The question about unsaved changes waits for a Save beside the window, which is told once it is over.
 #[test]
 fn save_of_a_project_folder_runs_beside_the_window_and_the_question_waits_for_it() {
@@ -1307,6 +1349,7 @@ fn save_of_a_project_folder_runs_beside_the_window_and_the_question_waits_for_it
     app.save(&ctx, false);
     let told = app.messages.len();
     app.request_replace(&ctx, crate::app::Replace::Project(Box::new(openecraft_core::model::Project::new_default()), None));
+    until_left(&mut app, &ctx);
     assert!(app.discard.pending().is_none() && app.messages.len() > told);
     assert_eq!(page_on_disk(&file), "Switched");
     drop(app);
@@ -1617,6 +1660,7 @@ fn closing_stays_open_with_the_error_of_a_save_as() {
     std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
     std::fs::write(copy.with_file_name("notes.txt"), b"theirs").unwrap();
     app.request_replace(&ctx, Replace::Close { restart: false });
+    until_left(&mut app, &ctx);
     assert!(app.shutdown.is_none() && app.discard.pending().is_none());
     assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error), "{:?}", app.messages.last().map(|m| &m.text));
     app.request_replace(&ctx, Replace::Close { restart: false });

@@ -287,7 +287,7 @@ impl Session {
     /// [`Session::is_saving`] without a save the host this session follows makes: nothing here waits for that one, as the
     /// host may be a window of this program, and it has the steps.
     pub fn saves_here(&self) -> bool {
-        self.save_due || self.save_unmade() || self.saving_to().is_some() || self.folding.as_ref().is_some_and(Folding::is_save)
+        self.save_due || self.save_unmade() || self.kept.is_some() || self.saving_to().is_some() || self.folding.as_ref().is_some_and(Folding::is_save)
     }
 
     /// [`Session::take_saved`] has a false to give: the caller saves again itself, best with no edit open.
@@ -537,6 +537,7 @@ impl Session {
             let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), files: 0, unread: false });
             self.foreign = Some(Foreign { files: kept.files.max(saved.foreign), ..kept });
             // Unsaved at any state until the files have the changes.
+            self.lined |= self.in_folder().is_some();
             (self.saved, self.unconfirmed) = (None, None);
             self.unfolded_since = since.or(self.unfolded_since).or(Some(0));
             self.save_after_foreign(save);
@@ -557,7 +558,8 @@ impl Session {
         if kept > 0 {
             // Files the fold had no change for: the save found them.
             self.foreign = Some(Foreign { base: written_of, files: kept, unread: true });
-            (self.saved, self.unconfirmed) = (None, None);
+            // The fold before wrote all lines.
+            (self.saved, self.unconfirmed, self.lined) = (None, None, true);
             self.save_after_foreign(save);
             return;
         }

@@ -184,6 +184,52 @@ fn steps_since_the_fold_on_what_it_wrote_are_kept_without_a_conflict() {
     }
 }
 
+/// The state of the app is stored without waiting for the read: the journal has what the files lack.
+#[test]
+fn keeping_the_edits_for_the_next_start_does_not_wait_for_the_files_of_others() {
+    let (gated, mut s) = found();
+    gated.set(|g| g.stuck = true);
+    s.serve_clients(true);
+    rename_page(&mut s, 1, "Meanwhile");
+    s.keep_committed();
+    assert!(s.reading.is_some() && s.foreign.is_some() && s.dirty() && !s.needs_copy());
+    s.journal.as_mut().unwrap().flush().unwrap();
+    gated.set(|g| (g.killed, g.stuck) = (true, false));
+    s.leave_reading();
+    std::mem::forget(s);
+    let again = crate::session::folding::open(gated.fs.clone());
+    assert_eq!((names(&again.prj), again.prj.pages[0].description.as_str()), (["Theirs", "Meanwhile"], "Ours"));
+}
+
+/// Changes without a line are only in the project: the copy stored has to have them.
+#[test]
+fn a_project_restored_with_unsaved_changes_needs_its_copy_while_the_files_wait() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    rename_theirs(&gated, &s, 0);
+    s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+    s.mark_unsaved();
+    s.fold_beside();
+    s.wait_folded();
+    s.commit(true);
+    assert!(s.foreign.is_some() && s.needs_copy());
+}
+
+#[test]
+fn before_the_project_is_left_the_files_of_others_are_read_beside_the_window() {
+    let (gated, mut s) = found();
+    gated.set(|g| g.stuck = true);
+    assert!(!s.settle() && s.reading.is_some());
+    rename_page(&mut s, 1, "Meanwhile");
+    gated.set(|g| g.stuck = false);
+    let start = Instant::now();
+    while !s.settle() {
+        assert!(start.elapsed() < PATIENCE, "waited in vain");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert_eq!((s.dirty(), names(&on_disk(&gated)), names(&s.prj)), (false, ["Theirs", "Meanwhile"], ["Theirs", "Meanwhile"]));
+}
+
 /// A read that ended with a panic may have made the files known: a fold would write over them.
 #[test]
 fn after_a_panic_of_the_read_nothing_is_folded_before_the_files_are_read() {

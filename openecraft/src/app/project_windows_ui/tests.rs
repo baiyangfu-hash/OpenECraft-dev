@@ -112,7 +112,13 @@ fn a_window_closed_over_a_failed_save_as_comes_back_with_the_error() {
             app.activate(MAIN);
         }
         app.shell.windows.remove(Pane::Project(n));
-        app.close_orphans(&ctx);
+        loop {
+            app.close_orphans(&ctx);
+            if app.folders_settled() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
         assert!(app.projects.ids().contains(&n) && app.shell.windows.of_project(n).is_some(), "{front}");
         assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error), "{:?}", app.messages.last().map(|m| &m.text));
         app.shell.windows.remove(Pane::Project(n));
