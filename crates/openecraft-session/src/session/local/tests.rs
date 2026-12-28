@@ -1019,9 +1019,14 @@ fn a_host_on_a_share_that_lost_the_lease_takes_in_no_files_of_others() {
     first.foreign = Some(super::super::Foreign { held, files: 1, unread: false });
     first.leave_lost_host(ANNOUNCE_TRIES);
     assert!(first.follows_host() && first.foreign.is_none() && first.reading.is_none());
+    assert_eq!(stored_page_name(&manifest), before);
+    let writes = (first.store_writes(), third.store_writes());
     serve_until(&mut [&mut first, &mut third], |s| s[1].prj.pages[1].name == "After the wake");
+    // The fold of what it took over is due at once: the new host writes it with the first step it is asked for.
+    let stored = stored_page_name(&manifest);
+    assert_eq!((first.store_writes(), third.store_writes() > writes.1), (writes.0, stored != before), "the new host alone writes the files");
     drop(first);
-    assert_eq!(stored_page_name(&manifest), before, "the new host alone writes the files");
+    assert_eq!(stored_page_name(&manifest), stored, "nor does the old one as it closes");
 }
 
 #[test]
@@ -1854,9 +1859,12 @@ fn the_save_of_a_guest_is_a_fold_of_its_host_and_an_edit_meanwhile_stays() {
     assert_eq!((second.take_saved(), second.take_saved(), second.is_saving()), (Some(true), None, false));
     assert_eq!(stored_page_name(&manifest), "Saved");
     assert!(second.follows_host() && first.is_host() && second.store_writes() == writes);
+    // The frame commits an undo: it goes to the host.
     second.undo();
+    second.commit(true);
     serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Saved" && !s[1].dirty());
     second.undo();
+    second.commit(true);
     serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == before && !s[1].dirty());
 }
 
