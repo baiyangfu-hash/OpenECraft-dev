@@ -280,7 +280,7 @@ pub fn request_details(session: &Session, st: &mut RequestsUi, user: &str, out: 
         let (add_comment, delete) = openecraft_ui::ui_kit::card(ui, |ui| {
             egui::CollapsingHeader::new(RichText::new(tr_fmt!("Affected pages ({})", e.pages.len())).strong()).id_salt(("request_pages", r.id)).show(ui, |ui| {
                 for (i, pg) in session.prj.pages.iter().enumerate() {
-                    let menu = row_menu::begin(ui, ("page", pg.id));
+                    let menu = row_menu::begin(ui, ("page", r.id, pg.id));
                     let mut on = e.pages.contains(&pg.id);
                     ui.horizontal(|ui| {
                         if ui.checkbox(&mut on, format!("{} {}", structure::page_full_name(pg), pg.description)).changed() {

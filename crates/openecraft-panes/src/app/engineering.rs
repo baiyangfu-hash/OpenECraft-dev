@@ -304,7 +304,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 ui.label("");
                                 ui.end_row();
                                 for (vi, vs) in m.value_sets.iter_mut().enumerate() {
-                                    let menu = row_menu::begin(ui, ("value set", row_menu::content(vs)));
+                                    let menu = row_menu::begin(ui, ("value set", &m.name, row_menu::content(vs)));
                                     ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut vs.name));
                                     for (ph, _) in &labels {
                                         ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.to_string()).or_default()));

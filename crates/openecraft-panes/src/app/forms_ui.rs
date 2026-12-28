@@ -1350,6 +1350,7 @@ fn title_block_tab(session: &mut Session, fu: &mut FormsUi, env: &FormsEnv, ui: 
                 });
             }
             Some(ci) => {
+                let _parent = row_menu::within(("title block", &fu.form));
                 let mut form = prj.forms.title_blocks[ci].clone();
                 let mut edit = Edit::None;
                 card(ui, |ui| {
@@ -1538,6 +1539,7 @@ fn report_form_tab(session: &mut Session, plugins: &Plugins, fu: &mut FormsUi, e
             });
         });
         ui.add_space(6.0);
+        let _parent = row_menu::within(("report form", kind, &fu.scheme));
         if let Some(layout) = &mut form.layout {
             card(ui, |ui| {
                 let page = session.page.min(prj.pages.len().saturating_sub(1));

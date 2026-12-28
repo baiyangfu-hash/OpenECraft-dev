@@ -302,7 +302,10 @@ pub fn report_designer_pane(session: &mut Session, st: &mut ReportDesignerUi, pl
     egui::ScrollArea::vertical()
         .id_salt("report_designer_scroll")
         .show(ui, |ui| {
-            definition_ui(ui, &mut st.draft, plugins);
+            {
+                let _parent = row_menu::within(("report", &st.from));
+                definition_ui(ui, &mut st.draft, plugins);
+            }
             ui.separator();
             let now = ui.input(|i| i.time);
             let current = st.refresh(&session.prj, session.prj.generation(), plugins, ui.ctx(), now);

@@ -1087,7 +1087,7 @@ impl PropertiesState<'_> {
                     ui_kit::card_header(ui, &tr_fmt!("Parts of {}", edited.tag));
                     egui::Grid::new("devparts").num_columns(2).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
                         for (i, r) in data.parts.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("part", row_menu::content(r)));
+                            let menu = row_menu::begin(ui, ("part", &edited.tag, row_menu::content(r)));
                             let known = self.session.prj.parts.iter().find(|p| p.number == r.number).map(|p| parts::shown(&self.session.prj, std::borrow::Cow::Borrowed(p)));
                             // Accessories show the part they are attached to.
                             let on = known.as_deref().filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
@@ -1413,6 +1413,7 @@ impl PropertiesState<'_> {
                     }
                 });
             }
+            let _parent = row_menu::within(("wire", page_id.id, id));
             wire_labels_ui(ui, &mut w.labels);
         });
         if let Some(cable) = rename_cable {

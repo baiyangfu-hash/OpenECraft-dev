@@ -383,3 +383,52 @@ fn the_menu_of_a_selected_place_is_not_for_the_row_that_moved_there() {
     click(&ctx, pos, PointerButton::Primary, &mut |ui| by_place(&after, &mut selected, &mut gone, ui));
     assert!(gone.is_empty(), "{gone:?}");
 }
+
+/// The parts of the selected parent, by their numbers, which are the same in each parent; what was deleted.
+fn of_parent(parent: &'static str, gone: &mut Vec<&'static str>, ui: &mut Ui) {
+    let _parent = within(parent);
+    let row = begin(ui, 1);
+    ui.horizontal(|ui| {
+        ui.label("Rack 1");
+        if icons::button(ui, Icon::Delete, "Delete").clicked() {
+            gone.push(parent);
+        }
+    });
+    row.end(ui);
+}
+
+/// The parent is gone while the menu of its part is open, and the pane shows another one with a part of the same number.
+#[test]
+fn the_menu_of_a_part_is_not_for_the_same_number_in_another_parent() {
+    let ctx = Context::default();
+    let mut gone = Vec::new();
+    let texts = frame(&ctx, Vec::new(), &mut |ui| of_parent("Station 2", &mut gone, ui));
+    let shown = click(&ctx, at(&texts, "Rack 1"), PointerButton::Secondary, &mut |ui| of_parent("Station 2", &mut gone, ui));
+    let pos = at(&shown, "Delete");
+    let shown = frame(&ctx, Vec::new(), &mut |ui| of_parent("Station 1", &mut gone, ui));
+    assert!(!has(&shown, "Delete"), "{shown:?}");
+    click(&ctx, pos, PointerButton::Primary, &mut |ui| of_parent("Station 1", &mut gone, ui));
+    assert!(gone.is_empty(), "{gone:?}");
+    assert!(PARENTS.with_borrow(Vec::is_empty), "a parent is that of its rows only");
+}
+
+/// A list on two tabs, its actions on one of them.
+#[test]
+fn a_part_with_actions_that_is_not_drawn_any_more_has_no_menu() {
+    let ctx = Context::default();
+    let mut draw = |ui: &mut Ui, actions_too: bool| {
+        _ = ui.selectable_label(true, "One").opens("tabs", "One", true);
+        if actions_too {
+            let part = actions(ui, "tabs");
+            _ = ui.button("…").offered("Delete");
+            part.end_actions(ui.ctx());
+        }
+    };
+    let one = at(&frame(&ctx, Vec::new(), &mut |ui| draw(ui, true)), "One");
+    for (actions_too, menus) in [(true, 1), (false, 0), (true, 1)] {
+        // Another place closes the menu open before; the tab is shown a while.
+        click(&ctx, pos2(590.0, 590.0), PointerButton::Primary, &mut |ui| draw(ui, actions_too));
+        let shown = click(&ctx, one, PointerButton::Secondary, &mut |ui| draw(ui, actions_too));
+        assert_eq!(shown.iter().filter(|(t, _)| t == "Delete").count(), menus, "with the actions drawn: {actions_too}");
+    }
+}

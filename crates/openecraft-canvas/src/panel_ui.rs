@@ -2929,7 +2929,7 @@ impl PanelUi {
             let e = &prj.layout.enclosures[ei];
             let walls = panel::walls(e);
             for f in e.faces() {
-                let menu = row_menu::begin(ui, ("face", f));
+                let menu = row_menu::begin(ui, ("face", e.id, f));
                 let items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == f).collect();
                 if ui.selectable_label(self.face == f && self.view == View::Front, panel::room_face_title(e, f)).on_hover_text(tr("Show and equip this face")).offered(tr("Show and equip this face")).clicked() {
                     self.front_face(f, false);

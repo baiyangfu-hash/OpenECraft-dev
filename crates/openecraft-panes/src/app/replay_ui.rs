@@ -204,7 +204,7 @@ pub fn replay_pane(session: &mut Session, st: &mut ReplayUi, ui: &mut egui::Ui) 
             ui.label(RichText::new(tr("Value of the journal")).strong());
             ui.end_row();
             for r in rows {
-                let menu = row_menu::begin(ui, ("conflict", r.index));
+                let menu = row_menu::begin(ui, ("conflict", r.index, &r.subject, &r.property));
                 let on = picked.contains(&r.index);
                 ui.label(&r.subject);
                 ui.label(&r.property);

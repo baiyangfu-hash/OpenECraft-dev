@@ -385,7 +385,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, se
                         let order = plugs::designations(&session.prj, &plug);
                         let placed = order.len();
                         for (at, r) in rows.iter().enumerate() {
-                            let menu = row_menu::begin(ui, ("pin", &r.label));
+                            let menu = row_menu::begin(ui, ("pin", &plug, &r.label));
                             let i = order.iter().position(|l| *l == r.label).unwrap_or_default();
                             let defined = definition.as_ref().is_some_and(|d| d.pins.contains_key(&r.label));
                             let emphasised = st.hover.as_deref() == Some(r.label.as_str());

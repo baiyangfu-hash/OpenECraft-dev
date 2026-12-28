@@ -218,7 +218,7 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
                 }
                 ui.end_row();
                 for r in &rows {
-                    let menu = row_menu::begin(ui, &r.key);
+                    let menu = row_menu::begin(ui, (kind.key(), &r.key));
                     let whys = kept_cells(session, &mut answers, kind, r, &editable, sections);
                     let why = |c: usize| whys.get(c).and_then(Option::as_deref);
                     row_start(ui, r, editable.iter().find_map(|&c| why(c)), &mut actions);

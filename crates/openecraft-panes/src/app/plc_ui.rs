@@ -398,7 +398,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
             }
             ui.end_row();
             for r in &mut st.racks {
-                let menu = row_menu::begin(ui, ("rack", &r.number));
+                let menu = row_menu::begin(ui, ("rack", r.id));
                 ui.label(&r.number);
                 ui.add(egui::DragValue::new(&mut r.slots).range(0..=999).clamp_existing_to_range(false)).on_hover_text(tr("Number of slots (0: no limit)"));
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut r.part, 160.0));
@@ -543,7 +543,7 @@ fn plc_rack_table(session: &Session, state: &mut PlcUi, sections: &[Arc<ReadOnly
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(tr("Rack table")).strong());
             for r in &st.racks {
-                if ui.selectable_label(r.number == state.rack, &r.number).opens("plc_rack", &r.number, r.number == state.rack).clicked() {
+                if ui.selectable_label(r.number == state.rack, &r.number).opens("plc_rack", r.id, r.number == state.rack).clicked() {
                     state.rack = r.number.clone();
                 }
             }

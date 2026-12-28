@@ -1997,7 +1997,7 @@ fn route_form(ui: &mut egui::Ui, r: &mut EscapeRoute) -> bool {
     let several = r.points.len() > 2;
     egui::Grid::new("lighting_route_points").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
         for (k, q) in r.points.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("point", row_menu::content(q)));
+            let menu = row_menu::begin(ui, ("point", r.id, row_menu::content(q)));
             ui.label((k + 1).to_string());
             ui.horizontal(|ui| {
                 ui.add(egui::DragValue::new(&mut q[0]).speed(10.0).max_decimals(0).update_while_editing(false).prefix("x ").suffix(" mm"));

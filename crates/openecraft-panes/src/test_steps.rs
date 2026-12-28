@@ -179,3 +179,8 @@ pub fn choose<T>(ctx: &egui::Context, entry: &str, pane: &mut impl FnMut(&mut eg
     answers.extend((0..4).map(|_| menu_frame(ctx, Vec::new(), pane).0));
     answers
 }
+
+/// The texts `pane` draws in one more frame, those of an open menu too.
+pub fn shown_now<T>(ctx: &egui::Context, pane: &mut impl FnMut(&mut egui::Ui) -> T) -> Vec<String> {
+    menu_frame(ctx, Vec::new(), pane).1.into_iter().map(|(t, _)| t).collect()
+}

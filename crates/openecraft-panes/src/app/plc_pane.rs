@@ -103,7 +103,7 @@ impl PlcPane {
                             kept_device(ui, sections, card);
                             let shut = kept(sections, |l| l.symbols(card));
                             for point in points {
-                                let menu = row_menu::begin(ui, ("point", point.title()));
+                                let menu = row_menu::begin(ui, ("point", card, point.title()));
                                 match point {
                                     PlcPoint::Placed(p) => {
                                         if ui.selectable_label(false, point.title()).on_hover_text(&p.location).offered(tr("Show")).clicked() {

@@ -741,7 +741,7 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
         egui::ScrollArea::horizontal().id_salt("fn_defaults_h").auto_shrink([false, true]).show(ui, |ui| {
             egui::Grid::new("fn_defaults").num_columns(3).striped(true).show(ui, |ui| {
                 for (k, pd) in &pdefs {
-                    let menu = row_menu::begin(ui, ("default", k));
+                    let menu = row_menu::begin(ui, ("default", &d.key, k));
                     ui.label(pd.as_ref().map(|d| d.title_of(k)).unwrap_or_else(|| k.clone())).on_hover_text(k);
                     if let Some(v) = def.defaults.get_mut(k) {
                         let r = ui.text_edit_singleline(v);
@@ -855,7 +855,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                 egui::ScrollArea::horizontal().id_salt("scheme_entries_h").auto_shrink([false, true]).show(ui, |ui| {
                     egui::Grid::new("scheme_entries").num_columns(6).striped(true).show(ui, |ui| {
                         for (i, e) in s.entries.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("entry", row_menu::content(e)));
+                            let menu = row_menu::begin(ui, ("entry", &s.name, row_menu::content(e)));
                             ui.label(&titles[i]).on_hover_text(&e.key);
                             ui.add(egui::DragValue::new(&mut e.offset.x).speed(0.5).prefix("x ").suffix(" mm"));
                             ui.add(egui::DragValue::new(&mut e.offset.y).speed(0.5).prefix("y ").suffix(" mm"));

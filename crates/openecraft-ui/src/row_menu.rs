@@ -36,15 +36,19 @@ struct Open {
 }
 
 /// The menu of a row or a part with actions.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 struct Entries {
     name: String,
     list: Vec<Entry>,
+    /// When the part with the actions was drawn last: one that is not drawn any more has none.
+    pass: Pass,
 }
 
 thread_local! {
     /// The rows being drawn, the innermost last.
     static OPEN: RefCell<Vec<Open>> = const { RefCell::new(Vec::new()) };
+    /// The parents of the rows being drawn ([`within`]), the innermost last.
+    static PARENTS: RefCell<Vec<Id>> = const { RefCell::new(Vec::new()) };
 }
 
 /// The entry chosen in the menu of a row: its place among the entries of the same name, and the pass it was chosen in.
@@ -106,6 +110,31 @@ pub fn content(object: &impl std::fmt::Debug) -> u64 {
     hashed.0.finish()
 }
 
+/// The rows until this is dropped are those of one parent ([`within`]).
+#[must_use = "the rows drawn while it lives are those of the parent"]
+pub struct Within(usize);
+
+impl Drop for Within {
+    fn drop(&mut self) {
+        PARENTS.with_borrow_mut(|parents| parents.truncate(self.0));
+    }
+}
+
+/// The rows drawn while the answer lives belong to `parent`, an object that is selected elsewhere: what names them in
+/// [`begin`] and [`Offered::opens`] may be the same in another parent, as a number or a content. Rows inside a row belong
+/// to that one without this.
+pub fn within(parent: impl std::hash::Hash + std::fmt::Debug) -> Within {
+    PARENTS.with_borrow_mut(|parents| {
+        parents.push(Id::unique(("row_menu_parent", parents.last().copied(), parent)));
+        Within(parents.len() - 1)
+    })
+}
+
+/// What the row about to be drawn is in: the parent given and the row around it.
+fn around() -> (Option<Id>, Option<Id>) {
+    (PARENTS.with_borrow(|parents| parents.last().copied()), OPEN.with_borrow(|open| open.last().map(|o| o.id)))
+}
+
 /// The passes a chosen entry waits for its button: one that is not drawn any more is not pressed later.
 const WAITS: u64 = 3;
 
@@ -135,9 +164,10 @@ fn open(ui: &Ui, id: Id) -> Row {
 
 /// A row begins at the cursor of `ui`: before its first cell in a grid, before its `ui.horizontal` elsewhere. `id` names
 /// what the row shows, not its place, which another row may take while the menu is open: the ID of the object, or its
-/// [`content`] where it has none. Rows of the same name are told apart by their order.
+/// [`content`] where it has none. A name that is unique only inside a parent (the number of a rack) goes with the parent's,
+/// here or by [`within`]. Rows of the same name are told apart by their order.
 pub fn begin(ui: &Ui, id: impl std::hash::Hash + std::fmt::Debug) -> Row {
-    let name = Id::unique(("row_menu", ui.scope_id(), id));
+    let name = Id::unique(("row_menu", ui.scope_id(), around(), id));
     let id = match drawn_before(ui.ctx(), name) {
         0 => name,
         n => name.with(n),
@@ -153,6 +183,8 @@ pub fn begin(ui: &Ui, id: impl std::hash::Hash + std::fmt::Debug) -> Row {
 
 /// `ui.label(text)`, with the rectangle of each of its lines for [`Row::end_at`]: in `ui.horizontal_wrapped` a label begins
 /// after what stands before it and goes on in the next line, so that its [`Response::rect`] covers its neighbours too.
+/// It paints as `Label::ui` of egui 0.38 does, without the underline of a label that has the focus or is highlighted and
+/// without the hover text of one that is cut off: to be compared at the next update of egui.
 pub fn label(ui: &mut Ui, text: impl Into<egui::WidgetText>) -> Vec<Rect> {
     let (pos, galley, response) = egui::Label::new(text).layout_in_ui(ui);
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, ui.is_enabled(), galley.text()));
@@ -189,7 +221,7 @@ impl Row {
     }
 
     fn entries(&self) -> Entries {
-        OPEN.with_borrow_mut(|open| open.get_mut(self.depth).map(|o| Entries { name: std::mem::take(&mut o.name), list: std::mem::take(&mut o.entries) }).unwrap_or_default())
+        OPEN.with_borrow_mut(|open| open.get_mut(self.depth).map(|o| Entries { name: std::mem::take(&mut o.name), list: std::mem::take(&mut o.entries), pass: Pass::default() }).unwrap_or_default())
     }
 
     /// Whether the right click is for this row, drawn at `parts`: the innermost row with a menu takes it, not those around it.
@@ -227,7 +259,7 @@ impl Row {
 
     /// The part with the actions is drawn: its buttons are the menu of the rows that open it.
     pub fn end_actions(self, ctx: &Context) {
-        let entries = self.entries();
+        let entries = Entries { pass: Pass::now(ctx), ..self.entries() };
         ctx.data_mut(|d| d.insert_temp(self.id, entries));
     }
 }
@@ -345,12 +377,12 @@ impl Offered for Response {
 
     fn opens(mut self, group: &str, object: impl std::hash::Hash + std::fmt::Debug, selected: bool) -> Response {
         let group = group_id(group);
-        let object = Id::unique(("row_menu_object", object));
+        let object = Id::unique(("row_menu_object", around(), object));
         let due = self.id.with("row_menu_due").with(object);
         // The actions are those of the row chosen before until it is drawn chosen.
         let now = Pass::now(&self.ctx);
         let asked = self.ctx.data(|d| d.get_temp::<Pass>(due)).is_some_and(|at| at.just_before(now));
-        let entries: Entries = self.ctx.data(|d| d.get_temp(group)).unwrap_or_default();
+        let entries = self.ctx.data(|d| d.get_temp::<Entries>(group)).filter(|e| e.pass.just_before(now)).unwrap_or_default();
         if entries.list.is_empty() {
             // None yet, or a part that has none for this row.
             if asked {
