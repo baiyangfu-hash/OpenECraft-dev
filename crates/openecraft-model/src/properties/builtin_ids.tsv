@@ -562,6 +562,8 @@
 562	project.junctions_as_dots
 563	project.plc_reuse_addresses
 564	project.plc_manual_addresses
-565	function.plc_numbered
-566	function.plc_numbering_beyond
-567	plc.no_numbering
+565	function.conductor_passes
+566	function.continuous_points
+567	function.plc_numbered
+568	function.plc_numbering_beyond
+569	plc.no_numbering

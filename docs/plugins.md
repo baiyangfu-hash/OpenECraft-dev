@@ -826,7 +826,8 @@ symbol; both refuse to take a connection point away that has a wire. The check `
 reports missing and wrong values and conditions that do not work.
 Drawn variants are the text input `variant` with the letters `A` to `H`; their elements have the
 condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`, `mirror`)
-copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one; `user:lamp?variant=B` places it.
+copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one, `set_default_symbol_variant`
+(`symbol`, `variant`) makes one the default, and the symbols placed keep theirs; `user:lamp?variant=B` places it.
 
 A user symbol with `retired` (left out when false) is no longer offered: `retire_symbol_definition` (`symbol`, `retired`,
 default true) sets it, `list_symbols` leaves it out unless `query` is its exact key or name and then marks it `retired`, and
@@ -1037,6 +1038,7 @@ parts of the generated cables from it (`cables`, `manual`: those made by hand to
 `cable_end_rules` shows and sets the rules that say which end of a cable is its source (`rules`: objects with
 `by`, one of `terminal`, `structure`, `letters` and `tag`, `letters` and `end`; `default`); `set_cable` with
 `exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
+With `connected_devices` (`set_cable`) these and the cable reports are the devices behind the plugs at its ends.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
 `dry_run`) and names in `not_fitting` those no core fits.
 `run_on_cables` (`step`, `cables`, `dry_run`) does one of these on several cables in one undo step: `reassign`,

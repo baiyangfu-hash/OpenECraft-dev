@@ -269,6 +269,18 @@ struct PageScan {
     device_pins: Vec<((String, String), usize)>,
 }
 
+/// The connection points a symbol joins inside: the bridges of its definition, those of a terminal or plug pin only where
+/// `sides_join`, and the pairs a conductor runs through ([`crate::model::SymbolInst::passages`]).
+pub(crate) fn inner_links<'a>(def: &'a crate::symbols::SymbolDef, s: &crate::model::SymbolInst, sides_join: bool) -> impl Iterator<Item = (usize, usize)> + 'a {
+    let bridges = if sides_join || !def.func.is_feedthrough() { def.bridges.as_slice() } else { &[] };
+    bridges.iter().copied().chain(s.passages(def))
+}
+
+/// The connection point `pin` only shows where a conductor runs through its symbol: no wire ends at it.
+fn passed(passages: &[(usize, usize)], pin: usize) -> bool {
+    passages.iter().any(|(a, b)| pin == *a || pin == *b)
+}
+
 impl PageScan {
     fn new(prj: &Project, page: &Page, sides: Sides, bases: &BlockBases) -> PageScan {
         if contacts::enabled(prj,page) {
@@ -322,13 +334,14 @@ impl PageScan {
             }
             let mut nodes = Vec::new();
             let view = device_boxes::is_view_point(prj, page, s);
+            let passages = s.passages(&def);
             for i in 0..def.pins.len() {
                 let q = def.pin_world(i, s.pos, s.rot, s.mirror);
                 let n = point(&mut uf, q);
                 *degree.entry(n).or_default() += 1;
                 nodes.push(n);
                 scan.connection_points.push((s.id, i, n));
-                if def.func != Func::Junction && !def.pins[i].internal {
+                if def.func != Func::Junction && !def.pins[i].internal && !passed(&passages, i) {
                     match device_pin_key(&def, s, i) {
                         Some(key) if view => scan.shown.push(ShownPin { key, sym: si, id: s.id, pin: i, node: n, wired: false }),
                         key => {
@@ -338,10 +351,8 @@ impl PageScan {
                     }
                 }
             }
-            if sides.joins(s) || !def.func.is_feedthrough() {
-                for &(x, y) in &def.bridges {
-                    uf.union(nodes[x], nodes[y]);
-                }
+            for (x, y) in inner_links(&def, s, sides.joins(s)) {
+                uf.union(nodes[x], nodes[y]);
             }
             if def.func == Func::Terminal && !nodes.is_empty() {
                 let base = bases.get(&s.block).filter(|(tag, _)| s.block != s.id && *tag == s.tag).map(|(_, label)| label.as_str());
@@ -576,7 +587,8 @@ pub fn opened_terminals(prj: &Project) -> impl Iterator<Item = (usize, &SymbolIn
 
 /// The nets as they are drawn: `nl`, the netlist of `prj` with the terminals bridged, with those open that are drawn
 /// open. The one place that decides who sees a terminal open: windows, lists of nets and potentials, terminal and
-/// connection reports ask for it. The calculations of protection, cable sizing, loads and short circuit do not: they
+/// connection reports ask for it, pane, export and report of one thing alike. What names something does not: the numbers
+/// and data of wires, the labels on the sheets and the tags of a PLC stay when a terminal is opened. The calculations of protection, cable sizing, loads and short circuit do not: they
 /// reckon with every terminal closed (roadmap F08.8).
 pub fn as_drawn<'a>(prj: &Project, nl: &'a Netlist) -> std::borrow::Cow<'a, Netlist> {
     match opened_terminals(prj).next() {
@@ -585,11 +597,17 @@ pub fn as_drawn<'a>(prj: &Project, nl: &'a Netlist) -> std::borrow::Cow<'a, Netl
     }
 }
 
-/// The connections `conns` of `prj` with the potentials of the nets [`as_drawn`].
+/// The connections `conns` of `prj` with the potentials of the nets [`as_drawn`]. Their numbers, colours, cross-sections
+/// and parts stay: a wire is the same one when a terminal is opened.
 pub fn connections_as_drawn<'a>(prj: &Project, conns: &'a [Connection]) -> std::borrow::Cow<'a, [Connection]> {
     match opened_terminals(prj).next() {
         None => std::borrow::Cow::Borrowed(conns),
-        Some(_) => std::borrow::Cow::Owned(connections(prj, &Netlist::build_with(prj, Sides::AsDrawn), &Netlist::build(prj, false))),
+        Some(_) => {
+            let drawn = connections(prj, &Netlist::build_with(prj, Sides::AsDrawn), &Netlist::build(prj, false));
+            let potentials: HashMap<ConnectionKey, String> = drawn.into_iter().map(|c| (c.key, c.potential)).collect();
+            let shown = |c: &Connection| Connection { potential: potentials.get(&c.key).unwrap_or(&c.potential).clone(), ..c.clone() };
+            std::borrow::Cow::Owned(conns.iter().map(shown).collect())
+        }
     }
 }
 
@@ -839,6 +857,9 @@ pub struct Connection {
     pub length: f32,
     /// Remark on it, set on a definition point.
     pub description: String,
+    /// The devices its conductor runs through in one piece ([`crate::model::SymbolInst::conductor_passes`]), by tag; none where
+    /// several connections share the wires.
+    pub feedthroughs: Vec<String>,
     pub number: String,
     /// Cable tag and core, if the wires are a cable core.
     pub cable: String,
@@ -1098,6 +1119,7 @@ struct Reader<'a> {
     joints: crate::strips::Joints,
     orders: bool,
     released: order::Released<'a>,
+    passed: Passed<'a>,
 }
 
 impl<'a> Reader<'a> {
@@ -1117,6 +1139,7 @@ impl<'a> Reader<'a> {
             joints: crate::strips::Joints::new(prj),
             orders: prj.pages.iter().any(|p| p.conn_defs.iter().any(|c| !c.order.is_empty())),
             released: order::Released::new(prj),
+            passed: passed_on(prj, 0..prj.pages.len()),
         }
     }
 
@@ -1125,7 +1148,7 @@ impl<'a> Reader<'a> {
         let (prj, nl, open) = (self.prj, self.nl, self.open);
         let rows = if self.read { &self.paths.rows } else { &self.unread };
         let place = |p: PinRef| place_of(prj, &self.pos, &self.items, &prj.pages[p.page].symbols[p.sym]);
-        let cx = Ctx { prj, nl, open, assigned: &self.assigned, tees: &self.tees, paths: &self.paths, points: &self.points, joints: &self.joints, orders: self.orders, released: &self.released, place: &place, rows };
+        let cx = Ctx { prj, nl, open, assigned: &self.assigned, tees: &self.tees, paths: &self.paths, points: &self.points, joints: &self.joints, orders: self.orders, released: &self.released, place: &place, rows, passed: &self.passed };
         let (mut out, mut passed) = (Vec::new(), HashMap::new());
         for (_, net) in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)) {
             net_connections(&cx, net, &mut passed, &mut out);
@@ -1203,6 +1226,28 @@ struct Ctx<'a> {
     place: &'a dyn Fn(PinRef) -> Place,
     /// The core rows the pairs read ([`connections_with`]); none for the wires' reading.
     rows: &'a Rows,
+    passed: &'a Passed<'a>,
+}
+
+/// The devices conductors run through in one piece by page, those of the pages with one only: tag and both sides.
+type Passed<'a> = HashMap<usize, Vec<(&'a str, P, P)>>;
+
+fn passed_on(prj: &Project, pages: impl Iterator<Item = usize>) -> Passed<'_> {
+    pages.map(|pi| (pi, junctions::passed_devices(prj, &prj.pages[pi]))).filter(|(_, v)| !v.is_empty()).collect()
+}
+
+/// The devices the wires `wires` run through, by tag; none without wires of its own.
+fn feedthroughs(cx: &Ctx, wires: Option<&Vec<(usize, u64)>>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (pi, id) in wires.into_iter().flatten() {
+        let Some(devices) = cx.passed.get(pi) else { continue };
+        let Some(w) = cx.prj.pages[*pi].wires.iter().find(|w| w.id == *id) else { continue };
+        let on = |q: P| w.a.same(q) || w.b.same(q) || w.contact_inside(q);
+        out.extend(devices.iter().filter(|(_, a, b)| on(*a) || on(*b)).map(|d| d.0.to_string()));
+    }
+    out.sort();
+    out.dedup();
+    out
 }
 
 /// The connections of `net` of `open` ([`connections`]), added to `out`; `passed` keeps the passed potentials looked up.
@@ -1357,6 +1402,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             wire_type: data.wire_type,
             part: data.part,
             length,
+            feedthroughs: feedthroughs(cx, route.or_else(|| ways.as_ref().map(|w| &w[i])).or((pairs.len() == 1).then_some(&net.wires)).filter(|_| joint.is_empty())),
             description: given.iter().find(|c| !c.description.is_empty()).map(|c| c.description.clone()).unwrap_or_default(),
             number,
             cable,
@@ -1398,6 +1444,7 @@ fn planned(prj: &Project, nl: &Netlist, joints: &crate::strips::Joints, assigned
             part: cd.part.clone(),
             length: cd.length,
             description: cd.description.clone(),
+            feedthroughs: Vec::new(),
             number: cd.number.clone(),
             cable: cd.cable.clone(),
             core: cd.core.clone(),
