@@ -35,7 +35,9 @@ dessiné, par exemple `LBU` bleu clair pour le neutre et `DBU` bleu foncé pour 
 de commande DC ; ils sont acceptés partout où une couleur de fil l'est (fils, potentiels,
 valeur par défaut, deux couleurs telles que `WH/LBU`) et les listes de fils, les
 repères de fils et le marquage les affichent tels qu'ils sont écrits. Un code utilisé
-par des fils ou des potentiels ne peut pas être supprimé.
+par des fils ou des potentiels ne peut pas être supprimé. Les formats de rapport lisent le nom de la couleur sous
+`connection.color_name` (`list_connections` le donne aussi) : ceux de l'IEC 60757 sont traduits par le programme, ceux du projet par son
+dictionnaire.
 
 **Suivi** (*Liaisons › Potentiels*) met en évidence la liaison du fil sélectionné sur chaque page et reste actif quand vous
 tournez les pages ; la même commande l'arrête. *Suivre le réseau* suit les fils par les points d'interruption jusqu'aux
@@ -86,9 +88,27 @@ terminaison (nue, embout, cosse), la longueur de l'embout et la longueur de dén
 fichiers des machines à fils et la nomenclature les reprennent. Une longueur de dénudage fixée à la main, en millimètres entiers, reste jusqu'à
 *Réinitialiser* ou une autre terminaison. Commandes : `set_termination`, `set_ferrule_length`, `set_stripping_length`.
 
+Où rien n'est choisi à une extrémité, à son point de connexion ni à son appareil, les **valeurs par défaut** comptent : *Extrémités du fil* de la classe
+de liaison, puis du potentiel (un signal prend celles de son potentiel), puis du projet, avec une terminaison et une longueur de dénudage. Un niveau qui
+nomme une terminaison arrête la recherche ; sa longueur est celle à côté, sinon celle de la terminaison. Sans valeur par défaut, l'implantation décide
+(*Extrémités de fil avec embouts*). Les propriétés du fil nomment le niveau d'où vient la valeur. Celle du projet n'atteint les liaisons d'un potentiel
+défini que si le projet transmet ses valeurs par défaut. `set_connection_class`, `set_potential` et `set_wire_defaults` prennent `termination` et
+`stripping_length`.
+
 La flèche à côté d'un champ de **section** propose les tailles au choix : les tailles métriques, AWG et kcmil habituelles, ou la liste du projet
 (*Sections du projet* dans le volet Potentiels, `set_cross_sections`). Toute autre taille peut toujours être saisie. L'info-bulle du champ montre la
 taille dans l'autre mesure : `14 AWG` fait environ 2.08 mm², 2.5 mm² environ `14 AWG`. `list_cross_sections` donne la liste avec les deux.
+
+**Ordre de câblage** : dans les propriétés d'un fil ou d'un point de définition de liaison sur un réseau de trois points de raccordement ou plus, *Ordre de
+câblage* les liste dans l'ordre où ils sont câblés. Les flèches en déplacent un, *L'un après l'autre* câble chacun au suivant, *Tous depuis le premier*
+câble chaque autre au premier. L'ordre est gardé à un point de définition de liaison sur le réseau et compte dans la liste des
+liaisons, les listes de câblage et l'implantation d'armoire ; *Tel que dessiné* l'enlève. Les cibles dessinées l'emportent : un réseau avec une pièce en T
+ou sur une page qui utilise ses cibles de fil dessinées est câblé comme il est dessiné. Les points de raccordement qui
+arrivent plus tard suivent à la fin. Il reste avec ses appareils quand ils sont renommés, déplacés ou copiés ; la vérification des points de définition
+contradictoires signale celui qui nomme un point de raccordement qui n'est plus sur le réseau. Commande : `set_wiring_order`.
+*Le plus court dans l'implantation* met les points de raccordement dans la chaîne aux fils les plus courts entre les appareils tels qu'ils sont placés, menés
+par les goulottes. `order_wiring` le fait pour chaque réseau (`dry_run` : liste seulement ce qu'il économiserait) ; un réseau avec un ordre de câblage
+reste tel quel sauf si un de ses fils est nommé, et un réseau avec des cibles dessinées, des ponts, des câbles ou des appareils non placés toujours.
 
 ## Classes de liaison
 
@@ -203,9 +223,13 @@ libre sur les deux borniers sont nommés.
 Un câble prédéfini, avec un repère et des conducteurs mais sans liaison dessinée, se pose avec **Poser depuis le
 bornier** : choisissez le bornier d'où il vient, celui où il va, et si ses conducteurs reçoivent de nouvelles bornes de
 réserve ou des bornes libres. Il quitte le premier bornier en bas des bornes et arrive en haut sur l'autre. La vue
-d'ensemble des câbles nomme alors les deux borniers ; les conducteurs comptent comme réserve tant qu'ils ne sont pas
+d'ensemble des câbles nomme alors les deux borniers, source et cible selon les règles du projet ; les conducteurs comptent comme réserve tant qu'ils ne sont pas
 dessinés, et le dimensionnement du câble est signalé comme non vérifié. Un câble dont les conducteurs relient déjà plusieurs paires de borniers met ses conducteurs libres sur la
 paire choisie ici.
+L'appareil sélectionné sur la page est aussi proposé comme cible : le câble va du bornier à ses points de
+connexion libres, un câble moteur par exemple à U1, V1, W1 et PE. Les conducteurs les prennent dans l'ordre du symbole,
+un conducteur de protection seulement le point nommé PE ; un point avec un fil ou un conducteur n'est pas libre. Les
+conducteurs restants sont nommés.
 
 ## Définitions de liaison et de câble
 
@@ -418,6 +442,15 @@ Chaque symbole est une liste de liens entre ses bras ; là où un fil atteint un
 symbole, ce symbole transmet les appareils des bras liés à celui par lequel le fil
 arrive.
 
+Un symbole de liaison placé sur un autre **prend sa place** : une pièce en T sur un coin garde les deux fils, se tourne vers eux et, avec
+*Connexion auto*, est reliée au point de raccordement en face de son nouveau bras. Un symbole sans bras pour un des fils est refusé, et un point de
+coupure ne remplace rien. Tant qu'un outil de symbole est actif, *Point* dans le volet Propriétés dessine les prochains symboles comme un point, pour tous les outils jusqu'à ce
+qu'il soit désactivé ; *Paramètres › Environnement 2D et 3D* dit par quoi les outils commencent. Commandes : `replace` de `add_t_junction`, `add_corner`, `add_crossing` et `add_bridge`.
+
+Une **liaison diagonale** (*Insertion › Liaisons › Liaison diagonale*) est droite entre les deux points cliqués, aussi en biais : deux d'entre elles
+échangent les places de deux phases. Des diagonales qui se croisent ne se joignent pas, et aucun symbole de liaison ne va sur l'extrémité d'une
+diagonale. Commande : `add_wire` avec les deux points.
+
 Un **point de coupure** (*Insertion › Liaisons › Point de coupure*) garde séparés deux points de raccordement qui
 se font face : les liaisons automatiques ne le traversent pas. Placé sur un fil, il retire la liaison jusqu'au prochain
 point de raccordement ou dérivation des deux côtés. Il est dessiné comme une petite croix à l'écran seulement, pas à
@@ -516,6 +549,13 @@ Les **liaisons non placées** relient deux points de raccordement sans dessin : 
 points reprend leurs valeurs, et la liaison non placée disparaît. *Supprimer le placement* dans le menu d'une liaison dessinée retire ses fils et
 la garde comme liaison non placée avec ses valeurs (`unplace_connection`) ; un conducteur de câble et une liaison de plus de deux
 points de raccordement sont refusés.
+*Placer sur un fil* dans le menu d'une liaison, ou sous les valeurs de celles choisies, met ses données sur un autre fil du dessin : cliquez sur le
+fil, ou glissez sur plusieurs pour placer les liaisons choisies dans l'ordre. Un point de définition de liaison y donne à la liaison du fil ce qui est
+fixé sur celle placée. Une liaison non placée est alors dessinée et n'est plus parmi les non placées ; une liaison dessinée garde son numéro et sa
+longueur pour elle (`place_connection`).
+Dans l'autre sens, *Données d'une liaison existante* dans les propriétés d'un fil ou d'un point de définition de liaison liste les liaisons dont les données
+peuvent être reprises : d'abord celles entre les mêmes points de raccordement, puis celles qui en ont un en commun, puis les autres non placées. Le point
+de définition qui s'y trouve les reprend.
 
 ## Numérotation
 

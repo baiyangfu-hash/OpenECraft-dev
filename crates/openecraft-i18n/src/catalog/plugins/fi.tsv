@@ -34,6 +34,7 @@ A polygon needs at least three points	Monikulmio tarvitsee vähintään kolme pi
 A polyline needs at least two points	Murtoviiva tarvitsee vähintään kaksi pistettä
 A project table asks the global table of the same name for the values it does not list; without it a value it lacks stays as it is	Projektitaulukko kysyy samannimisestä yleisestä taulukosta arvot, joita se ei luettele; ilman tätä puuttuva arvo jää ennalleen
 A report definition named {} exists already	Raporttimääritys nimeltä {} on jo olemassa
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Reitityssääntö tarvitsee johtokourun, reitityspolun tai oven ylityksen, jonka kautta kuljetaan tai jota vältetään
 A segment cannot be moved below itself	Segmenttiä ei voi siirtää itsensä alle
 A segment needs two different nodes	Osuus tarvitsee kaksi eri solmua
 A shape draws dash-dot through its layer: put it on a layer with the line type dash-dot	Muoto piirretään pisteviivana tasonsa kautta: aseta se tasolle, jonka viivatyyppi on pisteviiva
@@ -714,6 +715,7 @@ Give the latitude and the longitude: the reference point of the plot has none	An
 Give the month and the day together	Anna kuukausi ja päivä yhdessä
 Give the name and the text of the file, or remove	Anna tiedoston nimi ja teksti tai poista
 Give the object class (kind) to search	Anna haettava kohdeluokka (kind)
+Give the segments or the scheme of a plugin, not both	Anna segmentit tai laajennuksen kaavio, ei molempia
 Give the settings to change	Anna muutettavat asetukset
 Give the text of a weather file (epw), synthetic or remove	Anna säätiedoston (epw) teksti, synteettinen tai poista
 Give the window (id) or the room	Anna ikkuna (tunnus) tai tila
@@ -837,6 +839,8 @@ Identifying letters whose own format letter_format sets (e.g. Q)	Tunnuskirjaimet
 Ids of interruption points	Katkospisteiden tunnisteet
 Ids of page items	Sivun kohteiden tunnukset
 Ids of symbols and connection symbols (default: all symbols of the page)	Symbolien ja liitossymbolien tunnukset (oletus: sivun kaikki symbolit)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	Järjestyksessä kuljettavien johtokourujen ja reitityspolkujen sekä käytettävien oven ylitysten tunnukset pilkuin erotettuina
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	Vältettävien johtokourujen, reitityspolkujen ja oven ylitysten tunnukset pilkuin erotettuina
 Ids of the kept content (default: all of it)	Säilytetyn sisällön id:t (oletus: kaikki)
 Ids of the symbols that take its settings	Niiden symbolien tunnukset (ID), jotka ottavat sen asetukset
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Työtason valaistusvoimakkuus, jonka kentän on saavutettava, lx:nä; ilman: tilan vaatima
@@ -958,7 +962,6 @@ Label: terminal number, PLC address or potential name; for a terminal 3@2 is num
 Landscape (true) or portrait (false)	Vaakasuunta (true) tai pystysuunta (false)
 Language of the project texts and reports (a project language, default the source language)	Projektin tekstien ja raporttien kieli (projektin kieli, oletus lähdekieli)
 Language the project texts are written in, e.g. en	Kieli, jolla projektin tekstit on kirjoitettu, esim. en
-Languages shown: source, stacked, side_by_side, neutral or a language code	Näytettävät kielet: source, stacked, side_by_side, neutral tai kielikoodi
 Largest rated current of the short-circuit protective device the Icc holds for, in A (0: any)	Suurin oikosulkusuojalaitteen nimellisvirta ampeereina, jolle Icc on voimassa (0: mikä tahansa)
 Latitude (WGS 84) in degrees	Leveysaste (WGS 84) asteina
 Latitude in degrees, north positive; give it with the longitude	Leveysaste asteina, pohjoinen positiivinen; anna se pituusasteen kanssa
@@ -1116,10 +1119,9 @@ Lists the structure boxes of a page (or of all pages) with the devices whose mai
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Luettelee rakennetunnusten hallinnan: sivujen aspektit, määritetyt ja käytetyt tunnukset, työalueet
 Lists the subprojects taken out of the project, or the project it was taken from	Luettelee projektista irrotetut aliprojektit tai projektin, josta se on irrotettu
 Lists the symbols and function definitions of the project with the item numbers they keep (null: none)	Luettelee projektin symbolit ja toimintomäärittelyt nimikenumeroineen (null: ei ole)
-Lists the symbols every one of the given symbols of a page can be exchanged for with update_symbol, with their connection points	Luettelee symbolit, joihin jokainen annetuista sivun symboleista voidaan vaihtaa komennolla update_symbol, liitäntäpisteineen
 Lists the symbols of installation plans (IEC 60617-11) a part can be shown with: key and name	Luettelee asennussuunnitelmien symbolit (IEC 60617-11), joilla osa voidaan esittää: avain ja nimi
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Luettelee sijoitettaviksi tarjottavat symbolit liitäntäpisteineen suhteessa lisäyspisteeseen; käytöstä poistetun vain, kun haku on sen avain tai nimi
 Lists the symbols placed in the project with the number of their placements, those on released and generated pages and on pages that working sections keep apart: what replace_symbol_for_all can replace	Luettelee projektiin sijoitetut symbolit ja niiden sijoitusten määrän eritellen julkaistut ja luodut sivut sekä työosioiden pitämät sivut: kohteet, jotka replace_symbol_for_all voi korvata
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Luettelee sijoitettavat symbolit liitäntäpisteineen suhteessa lisäyspisteeseen
 Lists the terminal strips with their number of terminals and length on the rail	Luettelee riviliitinrimat sekä niiden riviliittimien määrän ja pituuden kiskolla
 Lists the terminations chosen for wire ends and the kinds there are	Luettelee johdinten päille valitut päätteet ja käytettävissä olevat tyypit
 Lists the texts of the symbols and wires of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Luettelee sivun symbolien ja johtojen tekstit sellaisina kuin tekstitila ne näyttää, myös tyhjät: kentän nimi, sen teksti, alue millimetreinä ja sen asetukset
@@ -1282,6 +1284,7 @@ Name of a grid operator without a profile: the project gets a profile of its own
 Name of a revision or checkpoint of the project to compare with instead	Projektin revision tai tarkistuspisteen nimi, johon verrataan sen sijaan
 Name of a revision or checkpoint of the project to use as the reference instead	Projektin revision tai tarkistuspisteen nimi, jota käytetään vertailukohtana
 Name of a scenario of the project to play	Toistettavan projektin skenaarion nimi
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Laajennuksen lajille tarjoaman kaavion nimi (list_numbering_schemes: offered), kopioidaan projektiin segments-arvon sijaan
 Name of a segment, tag of any other object (default: the name of the definition)	Segmentin nimi, minkä tahansa muun objektin tunnus (oletus: määrityksen nimi)
 Name of the assembly	Kokoonpanon nimi
 Name of the bar, e.g. L1 -Q1	Kiskon nimi, esim. L1 -Q1
@@ -1367,6 +1370,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Ei sisäänrakennettua sivutyyppiä {}
 No bus system {}	Ei väyläjärjestelmää {}
 No cable definition {}	Kaapelimääritystä {} ei ole
+No cable duct, routing path or door crossing {}	Ei johtokourua, reitityspolkua tai oven ylitystä {}
 No check scheme is named {}	Tarkistuskaaviota nimeltä {} ei ole
 No checkpoint {}	Ei tarkistuspistettä {}
 No comparison scheme {}	Ei vertailukaaviota {}
@@ -1401,6 +1405,7 @@ No panel item with id {}	Asennusosaa tunnuksella {} ei ole
 No part assignment {} on device {}	Laitteella {1} ei ole osan määritystä {0}
 No part reference {} on device {}	Laitteella {1} ei ole osaviittausta {0}
 No plot frame named {}	Ei piirustuskehystä nimeltä {}
+No plugin offers a numbering scheme {} for the kind {}	Mikään laajennus ei tarjoa numerointikaaviota {} lajille {}
 No plugin offers a translator	Mikään laajennus ei tarjoa kääntäjää
 No point {} (1 to {})	Pistettä {} ei ole (1–{})
 No potential definition {}	Ei potentiaalin määritystä {}
@@ -1664,6 +1669,8 @@ Part of the rod (empty: the one of its material and diameter)	Tangon osa (tyhjä
 Part quantity exceeds the supported range	Osamäärä ylittää tuetun alueen
 Part {} has no drilling pattern {}	Osalla {} ei ole porauskaaviota {}
 Part {} has no function with a symbol	Osalla {} ei ole symbolillista toimintoa
+Part {} is discontinued	Osa {} on poistunut valikoimasta
+Part {} is discontinued, successor {}	Osa {} on poistunut valikoimasta, seuraaja {}
 Part {} is not a cable	Osa {} ei ole kaapeli
 Parts nothing in the project names (default: true)	Osat, joihin mikään projektissa ei viittaa (oletus: true)
 Parts phased out or discontinued	Poistumassa olevat tai valikoimasta poistuneet osat

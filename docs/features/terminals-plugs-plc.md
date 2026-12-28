@@ -73,7 +73,7 @@ a busbar or on the mounting rail are connected already, so a line drawn between 
 listed in the connection list as that jumper and not wired, cut or marked, and a chain of devices
 takes no second wire to them; a cable core stays a core. A wire between two terminals of one strip (a wire jumper, or a line without a jumper) is wired: it is in the wiring checklist with its length, as a link of the strip that is not laid through the ducts. Commands:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `swap_terminal_sides`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Terminal diagram: wiring, busbars, colours.** Beside every device of its potential the
 terminal diagram names the devices wired directly to each side with cable and core
@@ -141,6 +141,12 @@ e.g. after the option was switched on and before the connections are numbered ag
 of a terminal is its external one in the terminal diagram and the terminal connections. For a
 strip drawn between the devices of the cabinet above and the field below it is the lower one.
 
+**Swapping the sides of terminals** (strip window, *Swap sides* for the marked rows;
+`swap_terminal_sides`): the external and the internal side of these terminals are the other way
+round than their strip says, e.g. for a terminal whose field cable arrives from the other side.
+The terminal diagram, the terminal connection diagram and the order by external cables follow, and
+the window marks such a terminal. A second time takes it back; the drawing stays as it is.
+
 **Connection point designations** of a terminal (e.g. `a` / `b`, `a` … `d` on the
 terminal with four connection points) are entered in *Properties › Connection points*
 and drawn at the ends of its leads, placed like those of other symbols; the reports and
@@ -161,6 +167,15 @@ the potential; parts with `Plug pin` functions give the pin count (unused pins a
 listed as spare). The check reports pins placed twice and more pins than the plug
 parts have; the KBL export names the housing part of plug connectors with all
 cavities of the part.
+
+**Counterpart with another tag.** Choose it under *Counterpart* in the plug window (*none* uncouples it) or with
+`couple_plugs`. The plug of a device has the tag of the device before its own (`-A1-X1`) and mates a connector such as
+`-X5` in the same way. Each pin shows the tag of the counterpart and the place of the pin it mates with (`-X5 /2.4`), a
+link in the editor and in the PDF. A pin that the definition of the counterpart has and no page shows is named by the
+tag alone; a pin without a partner shows nothing. In a row of pins the first one names the counterpart, like the
+tag, and the others show the place alone (`/2.4`).
+The display and the look of the reference follow the settings of the other cross references. Male and female pins of one
+tag show none.
 
 **Definition of a plug.** A plug can be defined before any of its pins is placed: enter its tag under *New plug*
 in the plug window (`define_plug`), or press *Define* for a plug that has placed pins, which the definition takes
@@ -262,6 +277,14 @@ symbolic name it changed after the export. The TwinCAT 3 list was tested with Tw
 *Add › Existing Item* takes it unchanged, and since it is `qualified_only` the program names
 its variables with the list's name, `GVL_IO.Start`. The simulation can run with TwinCAT
 itself ([An external PLC](simulation.md#an-external-plc)).
+
+*Import symbol table…* takes over a list changed in the PLC tool: a CSV file with a header
+or the symbol table of STEP 7 (SDF). A preview shows every point with its old and new
+values, to tick one by one. The rows find their points by the address and bring names and
+comments, or by the name and bring addresses and comments, for all stations or one. A blank
+cell changes nothing. A point the list lacks is listed as *Not in the file* and stays; a row
+without a point, with an address its point cannot have or one that fits several points is
+listed with the reason. The ticked rows are one undo step.
 
 ## Marking
 

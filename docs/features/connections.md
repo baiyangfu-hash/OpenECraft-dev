@@ -34,7 +34,8 @@ beside those of IEC 60757, each with its name and the colour it is drawn in, suc
 `LBU` light blue for the neutral and `DBU` dark blue for DC control circuits; they are
 accepted wherever a wire colour is (wires, potentials, the default, two colours such
 as `WH/LBU`) and the wire lists, wire labels and marking show them as written. A code
-that wires or potentials use cannot be deleted.
+that wires or potentials use cannot be deleted. Report formats read the name of the colour as `connection.color_name` (`list_connections` gives it
+too): those of IEC 60757 are translated by the program, those of the project by its dictionary.
 
 **Tracking** (*Connections › Potentials*) highlights the connection of the selected wire on every page and stays on while you
 turn the pages; the same command again switches it off. *Track net* follows the wires over interruption points up to
@@ -84,9 +85,25 @@ ferrule, crimped terminal), the length of the ferrule and the stripping length, 
 files and the bill of materials take them. A stripping length set by hand, in whole millimetres, stays until *Reset* or another termination.
 Commands: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
 
+Where nothing is chosen at an end, its connection point or its device, the **defaults** count: *Wire ends* of the connection class, then of the
+potential (a signal takes those of its potential), then of the project, with a termination and a stripping length. A level that names a termination ends
+the search; its length is the one beside it, else that of the termination. Without any default the layout decides (*Wire ends with ferrules*).
+The wire properties name the level the default comes from. The project default reaches the connections of a defined potential only where the
+project passes its defaults on. `set_connection_class`, `set_potential` and `set_wire_defaults` take `termination` and `stripping_length`.
+
 The arrow beside a **cross-section** field offers the sizes to choose from: the usual metric, AWG and kcmil ones, or the list of the project
 (*Cross-sections of the project* in the Potentials pane, `set_cross_sections`). Any other size can still be typed. The hint of the field shows the
 size in the other measure: `14 AWG` is about 2.08 mm², 2.5 mm² about `14 AWG`. `list_cross_sections` gives the list with both.
+
+**Wiring order**: in the properties of a wire or of a connection definition point on a net of three or more connection points, *Wiring order* lists
+them in the order they are wired. The arrows move one, *One after the other* wires each to the next, *All from the first* wires every other to the first.
+The order is kept at a connection definition point on the net and counts in the connection list, the wire lists and the
+panel layout; *As drawn* takes it off. Drawn targets win: a net with a T-junction or on a page that uses its drawn wire targets is wired as it is drawn. Connection points that come to the net later follow at the end. It stays with its
+devices when they are renamed, moved or copied; the check of contradicting definition points reports one that names a connection point no longer on the
+net. Command: `set_wiring_order`.
+*Shortest in the panel layout* puts the connection points into the one chain with the shortest wires between the devices as they are placed, led through the
+cable ducts. `order_wiring` does it for every net (`dry_run`: only lists what it would save); a net with a wiring order is left alone unless
+one of its wires is named, and one with drawn targets, jumpers, cables or devices not placed always.
 
 ## Connection classes
 
@@ -194,8 +211,11 @@ both strips are named.
 A predefined cable, with a tag and cores but no drawn connection, is laid with **Lay from terminal strip**: choose
 the strip it comes from, the one it goes to, and whether its cores get new spare terminals or free ones. It leaves
 the first strip at the bottom of the terminals and arrives at the top on the other. The cable overview then
-names both strips; the cores count as reserve until they are drawn, and the sizing of the cable is reported as not verified. A cable whose cores already run between
+names both strips, source and target by the rules of the project; the cores count as reserve until they are drawn, and the sizing of the cable is reported as not verified. A cable whose cores already run between
 several pairs of strips takes its free cores to the pair chosen here.
+The device selected on the page is offered as a target too: the cable goes from the strip to its free
+connection points, a motor cable to U1, V1, W1 and PE for example. The cores take them in the order of the symbol, a
+protective core only the point named PE; a point with a wire or a core is not free. Cores left over are named.
 
 ## Connection and cable definitions
 
@@ -382,6 +402,15 @@ dot, keep their routing then, and turn with the drawing. Every symbol is a list 
 links between its arms; where a wire reaches another symbol, that symbol hands on the
 devices of the arms linked with the one the wire comes in at.
 
+A connection symbol placed on another one **takes its place**: a T-junction on a corner keeps the two wires, turns to them and, with *Auto-connect* on, is
+wired to the connection point its new arm faces. A symbol without an arm for one of the wires there is refused, and a break point replaces nothing.
+While a symbol tool is active, *Dot* in the Properties pane draws the next symbols as a dot, for all tools until it is switched off; *Settings › 2D and 3D
+environment* says with which the tools begin. Commands: `replace` of `add_t_junction`, `add_corner`, `add_crossing` and `add_bridge`.
+
+A **diagonal connection** (*Insert › Connections › Diagonal connection*) runs straight between the two points clicked, also at an angle: two of them
+change the places of two phases. Diagonals that cross do not join, and no connection symbol goes onto the end of one. Command: `add_wire` with the two
+points.
+
 A **break point** (*Insert › Connections › Break point*) keeps two connection points that face each other
 apart: automatic connections do not run across it. Placed on a wire, it removes the connection up to the next
 connection point or branch on both sides. It is drawn as a small cross on the screen only, not in prints and
@@ -476,6 +505,13 @@ gets one. An emptied field takes the value off again, so that class, potential a
 points later takes over their values, and the unplaced one is gone. *Delete placement* in the menu of a drawn connection takes its wires away and
 keeps it as an unplaced one with its values (`unplace_connection`); a cable core and a connection of more than two
 connection points are refused.
+*Place on a wire* in the menu of a connection, or below the values of the chosen ones, puts its data onto another wire of the drawing: click on the
+wire, or drag across several to place the chosen connections in order. A connection definition point there gives the connection of the wire what is
+set on the one placed. An unplaced connection is drawn then and gone from the unplaced ones; a drawn one keeps its number and its length to itself
+(`place_connection`).
+The other way round, *Data of an existing connection* in the properties of a wire or of a connection definition point lists the connections to take the
+data from: those between the same connection points first, then those with one in common, then the other unplaced ones. The definition point
+there takes it.
 
 ## Numbering
 

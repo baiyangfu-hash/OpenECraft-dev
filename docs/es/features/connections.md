@@ -36,7 +36,8 @@ ejemplo `LBU` azul claro para el neutro y `DBU` azul oscuro para los circuitos d
 DC; se aceptan allí donde se indica un color de hilo (hilos, potenciales, valor por
 defecto, dos colores como `WH/LBU`) y las listas de hilos, las etiquetas de hilos y el
 marcado los muestran tal como están escritos. Un código que usan hilos o potenciales no
-se puede eliminar.
+se puede eliminar. Los formatos de informe leen el nombre del color como `connection.color_name` (`list_connections` también lo da): los de
+IEC 60757 los traduce el programa, los del proyecto su diccionario.
 
 **Seguimiento** (*Conexiones › Potenciales*) resalta la conexión del hilo seleccionado en todas las páginas y sigue activo al pasar
 páginas; el mismo comando lo desactiva. *Seguir la red* sigue los hilos por los puntos de interrupción hasta los
@@ -87,9 +88,27 @@ terminación (desnudo, puntera, terminal), la longitud de la puntera y la longit
 cableado, los archivos de las máquinas de hilos y la lista de materiales las toman. Una longitud de pelado fijada a mano, en milímetros enteros,
 queda hasta *Restablecer* u otra terminación. Comandos: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
 
+Donde no se ha elegido nada en un extremo, su punto de conexión ni su aparato, cuentan los **valores predeterminados**: *Extremos del cable* de la clase
+de conexión, luego del potencial (una señal toma los de su potencial), luego del proyecto, con una terminación y una longitud de pelado. Un nivel que
+nombra una terminación acaba la búsqueda; su longitud es la que está al lado, si no la de la terminación. Sin valor predeterminado decide la
+disposición (*Extremos de hilo con punteras*). Las propiedades del hilo nombran el nivel del que viene el valor. El del proyecto solo llega a las conexiones
+de un potencial definido donde el proyecto transmite sus valores predeterminados. `set_connection_class`, `set_potential` y `set_wire_defaults` toman
+`termination` y `stripping_length`.
+
 La flecha junto a un campo de **sección** ofrece los tamaños para elegir: los métricos, AWG y kcmil habituales, o la lista del proyecto (*Secciones
 del proyecto* en el panel Potenciales, `set_cross_sections`). Aún se puede escribir cualquier otro tamaño. La ayuda del campo muestra el tamaño en
 la otra medida: `14 AWG` son unos 2.08 mm², 2.5 mm² unos `14 AWG`. `list_cross_sections` da la lista con ambos.
+
+**Orden de cableado**: en las propiedades de un hilo o de un punto de definición de conexión en una red de tres o más puntos de conexión, *Orden de cableado*
+los lista en el orden en que se cablean. Las flechas mueven uno, *Uno tras otro* cablea cada uno con el siguiente, *Todos desde el primero* cablea cada
+otro con el primero. El orden se guarda en un punto de definición de conexión de la red y cuenta en la lista de
+conexiones, las listas de cableado y la disposición del armario; *Como está dibujada* lo quita. Los destinos dibujados prevalecen: una red con una pieza en T
+o en una página que usa sus destinos de hilo dibujados se cablea como está dibujada. Los puntos de conexión que
+llegan más tarde siguen al final. Se queda con sus aparatos cuando se renombran, mueven o copian; la comprobación de los puntos de definición
+contradictorios notifica el que nombra un punto de conexión que ya no está en la red. Comando: `set_wiring_order`.
+*El más corto en la disposición del armario* pone los puntos de conexión en la cadena con los cables más cortos entre los aparatos tal como están colocados,
+llevados por las canaletas. `order_wiring` lo hace para cada red (`dry_run`: solo lista lo que ahorraría); una red con un orden de cableado se deja
+como está salvo que se nombre uno de sus hilos, y una con destinos dibujados, puentes, cables o aparatos sin colocar siempre.
 
 ## Clases de conexión
 
@@ -203,8 +222,12 @@ protección solo en un borne de tierra. Los conductores sin borne libre en ambas
 Un cable predefinido, con identificador y conductores pero sin conexión dibujada, se tiende con **Tender desde la
 regleta de bornes**: elija la regleta de la que viene, aquella a la que va y si sus conductores reciben nuevos bornes de
 reserva o bornes libres. Sale de la primera regleta por la parte inferior de los bornes y llega a la otra por la
-superior. El resumen de cables indica entonces ambas regletas; los conductores cuentan como reserva hasta que se
+superior. El resumen de cables indica entonces ambas regletas, origen y destino según las reglas del proyecto; los conductores cuentan como reserva hasta que se
 dibujan, y el dimensionado del cable se indica como no verificado. Un cable cuyos conductores ya unen varios pares de regletas lleva sus conductores libres al par elegido aquí.
+El aparato seleccionado en la página también se ofrece como destino: el cable va de la regleta a sus puntos
+de conexión libres, un cable de motor por ejemplo a U1, V1, W1 y PE. Los conductores los toman en el orden del símbolo,
+un conductor de protección solo el punto llamado PE; un punto con un hilo o un conductor no está libre. Los conductores
+que sobran se indican.
 
 ## Definiciones de conexión y de cable
 
@@ -414,6 +437,15 @@ punto, conservan entonces su encaminamiento, y giran con el dibujo. Cada símbol
 lista de vínculos entre sus brazos; donde un hilo llega a otro símbolo, ese símbolo
 transmite los dispositivos de los brazos vinculados con aquel por el que entra el hilo.
 
+Un símbolo de conexión colocado sobre otro **ocupa su lugar**: una pieza en T sobre una esquina conserva los dos hilos, se gira hacia ellos y, con
+*Autoconexión*, se une al punto de conexión frente a su nuevo brazo. Se rechaza un símbolo sin brazo para uno de los hilos, y un punto de corte no
+sustituye nada. Mientras una herramienta de símbolo está activa, *Punto* en el panel Propiedades dibuja los siguientes símbolos como un punto, para todas las
+herramientas hasta que se desactive; *Ajustes › Entorno 2D y 3D* dice con qué empiezan las herramientas. Comandos: `replace` de `add_t_junction`, `add_corner`, `add_crossing` y `add_bridge`.
+
+Una **conexión diagonal** (*Insertar › Conexiones › Conexión diagonal*) va recta entre los dos puntos en los que se hace clic, también inclinada: dos de
+ellas cambian los lugares de dos fases. Las diagonales que se cruzan no se unen, y en el extremo de una diagonal no va ningún símbolo de conexión.
+Comando: `add_wire` con los dos puntos.
+
 Un **punto de corte** (*Insertar › Conexiones › Punto de corte*) mantiene separados dos puntos de conexión
 enfrentados: las conexiones automáticas no lo atraviesan. Colocado sobre un hilo, elimina la conexión hasta el siguiente
 punto de conexión o derivación a ambos lados. Se dibuja como una pequeña cruz solo en la pantalla, no en impresiones ni
@@ -513,6 +545,13 @@ Las **conexiones sin colocar** unen dos puntos de conexión sin dibujo: *Nueva c
 puntos toma sus valores, y la que estaba sin colocar desaparece. *Eliminar colocación* en el menú de una conexión dibujada quita sus hilos y
 la conserva sin colocar con sus valores (`unplace_connection`); un conductor de cable y una conexión de más de dos
 puntos de conexión se rechazan.
+*Colocar en un hilo* en el menú de una conexión, o debajo de los valores de las elegidas, lleva sus datos a otro hilo del dibujo: haga clic en el
+hilo, o arrastre sobre varios para colocar las conexiones elegidas en orden. Un punto de definición de conexión da allí a la conexión del hilo lo que
+está fijado en la colocada. Una conexión sin colocar queda entonces dibujada y ya no está entre las sin colocar; una dibujada conserva su número y su
+longitud (`place_connection`).
+Al revés, *Datos de una conexión existente* en las propiedades de un hilo o de un punto de definición de conexión lista las conexiones cuyos datos se
+pueden tomar: primero las que van entre los mismos puntos de conexión, luego las que tienen uno en común, luego las demás sin colocar. El punto de
+definición que hay allí los toma.
 
 ## Numeración
 

@@ -451,7 +451,6 @@ Counter contact NO	Contact de contor ND
 Counter contact NO, cam operated	Contact de contor ND, acționat cu camă
 Counter switch NC	Comutator de numărare NÎ
 Counter switch NO	Comutator de numărare ND
-Counterpart	Pereche
 Country of origin	Țara de origine
 Cover	Copertă
 Cover and front matter	Copertă și pagini introductive
@@ -626,7 +625,6 @@ EMC cable gland	Presetupă CEM
 EMC environment	Mediu CEM
 ERP	ERP
 ERP item master and bill of materials (CSV)	Date de bază ale articolelor ERP și listă de materiale (CSV)
-ERP number	Număr ERP
 ETIM class	Clasă ETIM
 Earth electrode	Electrod de pământare
 Earth rod	Electrod vertical de pământ
@@ -1942,6 +1940,9 @@ Rooms without a level	Încăperi fără nivel
 Route {}	Traseu {}
 Route {} has no control point {}	Traseul {} nu are punctul de trecere {}
 Routing list (3D)	Listă de pozare (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Regula de pozare {}: nimic din ceea ce vizează nu trece peste balamaua de la: {}. Pasul {} este omis
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Regula de pozare {}: canalul de cablu, calea de pozare sau trecerea ușii de la pasul {} nu mai există, pasul este omis
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Regula de pozare {}: firul {} nu trece peste balamaua de la: {}. Pasul {} este omis
 Row by row	Rând cu rând
 Row {} not found	Rândul {} nu a fost găsit
 Row {}: no job	Rândul {}: nicio comandă de lucru
@@ -2740,6 +2741,7 @@ direct (no ducts)	direct (fără canale)
 disturbing	deranjantă
 does not contain	nu conține
 does not equal	nu este egal cu
+door crossing {} ({})	trecerea ușii {} ({})
 draft	ciornă
 enclosures not bayed	carcasele nu sunt alăturate
 equals	este egal cu
