@@ -587,6 +587,9 @@ partir de là. Sans `file`, il se fie au nom du paramètre (`path`, `output`, `f
 autre nom et `"file": false` pour un texte qui en porte seulement le nom. Un hôte
 antérieur ignore `file`.
 
+Un nombre hors de la plage d'un flottant de 32 bits (environ ±3.4e38) est refusé, à toute profondeur
+d'un paramètre : la plupart des champs d'un projet ne pourraient pas le contenir.
+
 Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
 représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),
 le `drive` (`none`, `hand`, `sensor`, `overload`, `protection` ou `coil` : ses charges
@@ -1324,6 +1327,16 @@ Un autre type de représentation d'une macro avec des paramètres prend leurs va
 espaces réservés et dans les entrées de ses symboles ; ses liaisons n'atteignent que ses
 propres dessins.
 
+`set_macro_values` (`macro_box` : l'identifiant donné par `insert_macro` ou `list_macro_boxes`,
+`values` : `{"outlets": 3, "usb": null}`) modifie sur place les valeurs d'une macro placée avec
+des paramètres, en une étape ; null retire une valeur, celles qui ne sont pas nommées restent.
+Elle renvoie les identifiants `added` et `removed`, `removed_devices`, `overwritten` (valeurs
+saisies à la main que la macro a remplacées, avec `id` ou `device`, `property` et l'ancienne
+`value`) et `left` (fils et graphiques modifiés à la main qui restent tels quels ;
+bornes, broches de connecteur et points d'API qui gardent leur numéro ou adresse là où la macro
+en a maintenant un autre).
+`set_symbol_inputs` refuse une entrée donnée par une macro.
+
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été
 dessinés. Les importateurs doivent vérifier l'hôte en cours d'exécution ainsi que toute CLI
@@ -1660,6 +1673,8 @@ Opérations sur les placements (feuille de route 2.19) : le plugin intégré `dr
 Placements dans l'implantation d'armoire (feuille de route 2.19) : un élément d'un appareil entier est le placement `panel_2d` de la fonction principale de son appareil. `list_placements` donne aussi `function` et `main` pour lui ; `function` est `null` pour une borne ou un article placés seuls et pour un appareil sans fonction principale. Rien n'est enregistré pour cela : après `set_main_function`, l'élément appartient à la nouvelle fonction principale, et `rename_device` renomme l'élément avec l'appareil. `place_function` avec `enclosure` (`face` en option) au lieu de `page` et `symbol` y place l'appareil de la fonction principale `id` (`id` peut aussi être l'élément d'un appareil entier dans l'implantation d'armoire : il représente sa fonction), avec l'article et la taille tirés de ses articles, et répond avec l'élément, son `enclosure`, son `type` et sa `function`. Elle refuse une fonction qui n'est pas la principale, un appareil déjà présent dans l'implantation d'armoire (aussi avec son groupe d'appareils ou son distributeur), un local, ainsi que `page`, `symbol`, `rotation`, `mirror` ou `exact` à côté de `enclosure`. `remove_placement` retire l'élément `id` d'un appareil de l'implantation d'armoire ; ce qui est monté dessus reste. Sa `function` est la fonction que l'élément montrait et qui reste dans le schéma, ou `null` là où `list_placements` donne `null`. `move_placement`, `set_main_function` et `replace_symbol` refusent un élément de l'implantation d'armoire : `set_panel_item` le déplace. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
 Contre-connecteurs (feuille de route 2.21) : une ligne de `project.plugs` peut avoir `mate`, l'id cachée de l'appareil de son contre-connecteur (son repère est la clé de cette id dans `device_ids`) ; les broches d'un connecteur et de son contre-connecteur de même désignation sont accouplées quand les deux lignes se nomment l'une l'autre. Le plugin intégré `plugs` a les commandes `couple_plugs` (`plug`, `counterpart` ; un connecteur couplé auparavant est découplé de son ancien contre-connecteur, un repère qui n'est pas un connecteur est refusé) et `uncouple_plugs` (`plug`), chacune une étape d'annulation pour les deux connecteurs, et `get_plug` montre `counterpart` (`id` et `plug`, `null` sans contre-connecteur). Les lignes des connecteurs ont changé, donc `API_VERSION` vaut 2 ; un plugin écrit pour 1 fonctionne toujours, et un projet par lequel il répond garde `mate` tel qu'il l'a reçu.
+
+Définitions de connecteurs (feuille de route F08.15) : une ligne de `project.plugs` peut avoir `definition` avec `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` et `pins`, les désignations avec le côté de chacune ; le connecteur existe alors sans broche placée. Une ligne des articles d'un appareil peut avoir `pins`, les désignations des broches qui la portent : elle compte une fois pour chacune. Le plugin `plugs` a les commandes `define_plug` (`plug`, en option `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, en option `pins`, `side` ; sans `pins` celles des boîtiers), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) et `set_plug_contacts` (`plug`, `pins`, en option `parts`). Pour un connecteur défini, `get_plug` montre aussi `definition` et, pour ses broches, `defined`, `not_placed` et `contacts` ; `list_plugs` montre `definition` et `pins_defined`, `list_devices` les `pins` d'un article. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
 ### Normes ordonnées
 

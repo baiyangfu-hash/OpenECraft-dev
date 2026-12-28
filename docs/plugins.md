@@ -580,6 +580,9 @@ parameter (`path`, `output`, `folder`, `target`, `base`, `template`, …), so de
 `"file": true` for a file under another name and `"file": false` for a text that is
 only called like one. A host before it ignores `file`.
 
+A number beyond the range of a 32-bit float (about ±3.4e38) is refused, at any depth of a
+parameter: most fields of a project could not hold it.
+
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
 `hand`, `sensor`, `overload`, `protection` or `coil`: its loads are the coil that moves
@@ -1249,6 +1252,14 @@ them and returns the macro; without any of them it lists what the macro has.
 A further representation type of a macro with parameters takes their values in its
 placeholders and in the inputs of its symbols; its bindings reach only its own drawings.
 
+`set_macro_values` (`macro_box`: the id from `insert_macro` or `list_macro_boxes`, `values`:
+`{"outlets": 3, "usb": null}`) changes the values of a placed macro with parameters in place, in
+one step; null takes a value back, those not named stay. It returns the ids `added` and
+`removed`, `removed_devices`, `overwritten` (values set by hand that the macro wrote over, with
+`id` or `device`, `property` and the former `value`) and `left` (wires and graphics changed by
+hand that stay as they are; terminals, plug pins and PLC points that keep their number or
+address where the macro has another one now). `set_symbol_inputs` refuses an input that a macro gives.
+
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
 host as well as any separate verification CLI before accepting circuits containing
@@ -1552,6 +1563,8 @@ Placement operations (roadmap 2.19): the built-in plugin `drawing` has five comm
 Placements in the panel layout (roadmap 2.19): a panel item of a whole device is the placement `panel_2d` of the main function of its device. `list_placements` gives `function` and `main` for it too; `function` is `null` for one terminal or one article placed by itself and for a device without a main function. Nothing is stored for this: after `set_main_function` the item belongs to the new main function, and `rename_device` renames the item with the device. `place_function` with `enclosure` (optional `face`) instead of `page` and `symbol` places the device of the main function `id` there (`id` may also be a panel item of a whole device: it stands for its function), with the article and the size from its parts, and answers with the item, its `enclosure`, `type` and `function`. It refuses a function that is not the main one, a device already in the panel layout (also with its device group or its valve), a room, and `page`, `symbol`, `rotation`, `mirror` or `exact` beside `enclosure`. `remove_placement` takes the item `id` of a device out of the panel layout; what is mounted on it stays. Its `function` is the function the item showed, which stays in the schematic, or `null` where `list_placements` gives `null`. `move_placement`, `set_main_function` and `replace_symbol` refuse a panel item: `set_panel_item` moves it. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 Plug counterparts (roadmap 2.21): a row of `project.plugs` may have `mate`, the hidden id of the device of its counterpart plug (its tag is the key of that id in `device_ids`); the pins of a plug and its counterpart of the same designation mate when both rows name each other. The built-in plugin `plugs` has the commands `couple_plugs` (`plug`, `counterpart`; a plug coupled before is uncoupled from its former counterpart, a tag that is no plug is refused) and `uncouple_plugs` (`plug`), each one undo step for both plugs, and `get_plug` shows `counterpart` (`id` and `plug`, `null` without one). The plug rows changed, so `API_VERSION` is 2; a plugin written for 1 still runs, and a project it answers with keeps `mate` as it got it.
+
+Plug definitions (roadmap F08.15): a row of `project.plugs` may have `definition` with `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` and `pins`, a map of the designations with the side of each; the plug then exists without a placed pin. A row of the parts of a device may have `pins`, the designations of the plug pins it is on: it is counted once for each. The plugin `plugs` has the commands `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; without `pins` those of the housings), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) and `set_plug_contacts` (`plug`, `pins`, optional `parts`). For a defined plug `get_plug` also shows `definition` and for its pins `defined`, `not_placed` and `contacts`; `list_plugs` shows `definition` and `pins_defined`, `list_devices` the `pins` of a part. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 ### Ordered standards
 

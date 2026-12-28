@@ -581,6 +581,9 @@ nombre del parámetro (`path`, `output`, `folder`, `target`, `base`, `template`,
 declare por tanto `"file": true` para un archivo con otro nombre y `"file": false` para
 un texto que solo se llama así. Un anfitrión anterior ignora `file`.
 
+Un número fuera del rango de un número de coma flotante de 32 bits (unos ±3.4e38) se rechaza, a cualquier
+profundidad de un parámetro: la mayoría de los campos de un proyecto no podrían contenerlo.
+
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
 representa, el `kind` de la función como en las piezas (`Coil`, `Signal`, `No`, …), el
 `drive` (`none`, `hand`, `sensor`, `overload`, `protection` o `coil`: sus cargas son la
@@ -1323,6 +1326,15 @@ Otro tipo de representación de una macro con parámetros toma sus valores en su
 de posición y en las entradas de sus símbolos; sus enlaces solo llegan a sus propios
 dibujos.
 
+`set_macro_values` (`macro_box`: el identificador de `insert_macro` o `list_macro_boxes`,
+`values`: `{"outlets": 3, "usb": null}`) cambia en su sitio los valores de una macro colocada con
+parámetros, en un paso; null retira un valor, los no nombrados se conservan. Devuelve los
+identificadores `added` y `removed`, `removed_devices`, `overwritten` (valores puestos a mano que
+la macro sobrescribió, con `id` o `device`, `property` y el `value` anterior) y `left` (hilos y
+gráficos cambiados a mano que quedan como están; bornes, pines de conector y puntos de PLC que
+conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
+una macro.
+
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
 importadores deben comprobar el anfitrión en ejecución además de cualquier CLI de
@@ -1663,6 +1675,8 @@ Operaciones de colocaciones (hoja de ruta 2.19): el plugin integrado `drawing` t
 Colocaciones en el diseño del armario (hoja de ruta 2.19): un elemento de un dispositivo entero es la colocación `panel_2d` de la función principal de su dispositivo. `list_placements` da también `function` y `main` para él; `function` es `null` para un borne o un artículo colocados por separado y para un dispositivo sin función principal. No se guarda nada para ello: después de `set_main_function` el elemento pertenece a la nueva función principal, y `rename_device` cambia el nombre del elemento junto con el dispositivo. `place_function` con `enclosure` (`face` opcional) en lugar de `page` y `symbol` coloca allí el dispositivo de la función principal `id` (`id` también puede ser el elemento de un dispositivo entero en el diseño del armario: representa su función), con el artículo y el tamaño de sus artículos, y responde con el elemento, su `enclosure`, `type` y `function`. Rechaza una función que no es la principal, un dispositivo que ya está en el diseño del armario (también con su grupo de dispositivos o su válvula), una sala, y `page`, `symbol`, `rotation`, `mirror` o `exact` junto a `enclosure`. `remove_placement` quita el elemento `id` de un dispositivo del diseño del armario; lo que está montado encima se queda. Su `function` es la función que mostraba el elemento y que permanece en el esquema, o `null` donde `list_placements` da `null`. `move_placement`, `set_main_function` y `replace_symbol` rechazan un elemento del diseño del armario: `set_panel_item` lo mueve. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
 Conectores complementarios (hoja de ruta 2.21): una fila de `project.plugs` puede tener `mate`, el id oculto del dispositivo de su conector complementario (su identificación es la clave de ese id en `device_ids`); los pines de un conector y de su complementario con la misma designación se acoplan cuando ambas filas se nombran mutuamente. El plugin integrado `plugs` tiene los comandos `couple_plugs` (`plug`, `counterpart`; un conector acoplado antes se desacopla de su complementario anterior, una identificación que no es un conector se rechaza) y `uncouple_plugs` (`plug`), cada uno un paso de deshacer para ambos conectores, y `get_plug` muestra `counterpart` (`id` y `plug`, `null` sin complementario). Las filas de los conectores cambiaron, así que `API_VERSION` es 2; un plugin escrito para 1 sigue funcionando, y un proyecto con el que responde conserva `mate` tal como lo recibió.
+
+Definiciones de conectores (hoja de ruta F08.15): una fila de `project.plugs` puede tener `definition` con `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` y `pins`, las designaciones con el lado de cada una; el conector existe entonces sin un pin colocado. Una fila de los artículos de un dispositivo puede tener `pins`, las designaciones de los pines que la llevan: cuenta una vez por cada uno. El plugin `plugs` tiene los comandos `define_plug` (`plug`, opcionales `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, opcionales `pins`, `side`; sin `pins`, los de las carcasas), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) y `set_plug_contacts` (`plug`, `pins`, opcional `parts`). De un conector definido `get_plug` muestra también `definition` y, en sus pines, `defined`, `not_placed` y `contacts`; `list_plugs` muestra `definition` y `pins_defined`, `list_devices` los `pins` de un artículo. Las adiciones son compatibles hacia atrás; `API_VERSION` no cambia.
 
 ### Normas ordenadas
 
