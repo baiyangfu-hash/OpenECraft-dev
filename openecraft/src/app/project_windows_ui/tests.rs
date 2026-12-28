@@ -308,6 +308,72 @@ fn a_window_gets_back_what_the_journal_of_a_crash_holds() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// As while the question about its upgrade is open.
+#[test]
+fn a_folder_another_window_took_meanwhile_is_not_opened_twice() {
+    let (mut app, ctx) = app();
+    let (dir, file) = demo_folder("window-taken");
+    let name = file.display().to_string();
+    let then = crate::app::files::AfterReading::Loaded { handle: None, bytes: Vec::new(), new_window: true, target: None };
+    let release = app.read_folder_held(&ctx, name.clone(), then);
+    app.replace_project(openecraft_core::projects::read_path(&file).unwrap().0, Some(name));
+    release.send(()).unwrap();
+    app.finish_reading(&ctx);
+    assert_eq!((app.projects.ids(), app.current), (&[MAIN][..], MAIN));
+    assert!(app.session.is_host() && app.messages.last().unwrap().text.contains("is open in another window already"));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A project opened in a window takes nothing from the question of another one, and both are answered whichever is in front.
+#[test]
+fn the_question_about_a_master_library_stays_with_its_project() {
+    use openecraft_core::model::standards::GENERAL;
+    let (mut app, ctx) = app();
+    let with_master = |folder: &str| {
+        let mut prj = Project::new_default();
+        prj.info.name = folder.into();
+        prj.standards.masters.insert(GENERAL.into(), folder.into());
+        prj
+    };
+    let asked = |app: &App| app.library_masters.asking.iter().map(|(_, folder)| folder.clone()).collect::<Vec<_>>();
+    let draw = |app: &mut App| {
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            app.dialogs.begin(false, &[]);
+            app.library_sync_window(ui.ctx());
+        })
+        .drop_without_applying_deltas();
+    };
+    app.replace_project(with_master("first master"), None);
+    app.watch_library(&ctx);
+    assert_eq!(asked(&app), ["first master"]);
+    app.open_project_window(with_master("second master"), None);
+    let second = *app.projects.ids().last().unwrap();
+    app.open_project_window(Project::new_default(), None);
+    let third = *app.projects.ids().last().unwrap();
+    for n in [second, third] {
+        app.bring_to_front(n);
+        app.watch_library(&ctx);
+    }
+    app.bring_to_front(MAIN);
+    // One after the other, without the project in front changing.
+    let mut seen = Vec::new();
+    for _ in 0..2 {
+        draw(&mut app);
+        seen.push((app.library_sync.project, asked(&app)));
+        assert_eq!(app.current, MAIN);
+        app.library_masters.asking.clear();
+    }
+    assert_eq!(seen, [(MAIN, vec!["first master".to_string()]), (second, vec!["second master".to_string()])]);
+    // The question of a window that is closed goes with it.
+    app.library_masters.asking.push((GENERAL.into(), "second master".into()));
+    app.shell.windows.remove(Pane::Project(second));
+    app.close_orphans(&ctx);
+    assert_eq!(app.projects.ids(), [MAIN, third]);
+    draw(&mut app);
+    assert!(asked(&app).is_empty() && app.library_syncs.is_empty());
+}
+
 #[test]
 fn a_window_follows_the_program_that_has_the_folder_open() {
     let (mut app, ctx) = app();

@@ -150,13 +150,18 @@ impl App {
                 self.assistant.programs.forget_project(n);
                 self.report_designer_ui.forget_project(n);
                 self.working_sections_ui.forget_project(n);
+                self.forget_library_sync(n);
                 self.projects.close(n);
             }
         }
     }
 
     /// Opens a project in a window of its own beside the others.
-    pub(super) fn open_project_window(&mut self, prj: Project, file_name: Option<String>) {
+    pub(super) fn open_project_window(&mut self, mut prj: Project, file_name: Option<String>) {
+        // The window of a file has no Discard: opened only to look, it closes again. A folder gets the links as a step.
+        if !file_name.as_deref().is_some_and(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f))) {
+            parts::link_unassigned_plc_parts(&mut prj, &self.parts_db, None);
+        }
         let session = Session::new(Project::new_default(), None);
         let mut editor = Editor::default();
         editor.shortcuts = self.editor.shortcuts.clone();
