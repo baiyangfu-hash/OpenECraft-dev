@@ -468,12 +468,13 @@ impl Store {
     /// Takes over what the files of an interrupted project hold: the project as it was, or the save, which counts when its
     /// files are there, as a revision of its own. One that cannot be read is skipped from now on.
     pub fn reread(&mut self, name: &str, read: Reread) {
-        let (Reread(Some(read)), Some(old)) = (read, self.projects.get(name)) else { return };
+        let Some(read) = read.0.filter(|_| self.projects.contains_key(name)) else { return };
         match read {
             Ok((read, mut files)) => {
                 note(&mut self.notes, name, taken_notes(&mut files));
                 self.see_unfinished(name, why_unfinished(&files));
                 self.tracked.insert(name.to_string(), files);
+                let Some(old) = self.projects.get(name) else { return };
                 let mut project = read.project;
                 project.next_id = old.next_id.max(read.next_id);
                 if project == old.project {
