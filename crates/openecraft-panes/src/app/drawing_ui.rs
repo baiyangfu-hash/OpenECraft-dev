@@ -1072,9 +1072,16 @@ pub fn wiring_order(ui: &mut egui::Ui, session: &Session, wire: u64) -> Option<s
     }
     let mut out = None;
     egui::CollapsingHeader::new(tr("Wiring order")).id_salt("wiring_order").show(ui, |ui| {
-        let (mut points, star) = order::current(prj, &an.connections, net);
         let index = openecraft_core::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0));
         let own = order::point_of(prj, &index, net).is_some();
+        if order::drawn(prj, &an.open, net) {
+            ui.weak(tr("The targets of the net are drawn: its connection symbols say how it is wired"));
+            if own && ui.button(tr("As drawn")).clicked() {
+                out = Some(serde_json::json!({ "wire": wire }));
+            }
+            return;
+        }
+        let (mut points, star) = order::current(prj, &an.connections, net);
         let mut now = star;
         ui.horizontal(|ui| {
             ui.selectable_value(&mut now, false, tr("One after the other"));
