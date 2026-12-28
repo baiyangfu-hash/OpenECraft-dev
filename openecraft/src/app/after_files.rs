@@ -20,7 +20,7 @@ pub(super) struct AfterFiles {
     again: u32,
     /// The project it opens over this one, whose window shows only that meanwhile.
     opens: Option<String>,
-    run: Box<dyn FnOnce(&mut App, &egui::Context)>,
+    run: Run,
 }
 
 /// So often steps made while it waited are written beside the window too; then what waits writes them itself, so that nobody
@@ -29,6 +29,9 @@ const AGAIN: u32 = 3;
 
 /// The file and the branch of a project, and its number ([`Session::shown_number`]).
 type Shown = (Option<String>, Option<String>, u64);
+
+/// What runs once the files are written.
+type Run = Box<dyn FnOnce(&mut App, &egui::Context)>;
 
 /// What it is, for the views that offer it.
 #[derive(Clone, Copy, Debug, PartialEq)]
