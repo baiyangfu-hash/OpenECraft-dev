@@ -26,6 +26,7 @@ pub mod busbars;
 pub mod doors;
 pub mod enclosure_part;
 pub mod group_handle;
+pub mod item_surfaces;
 pub mod clipboard;
 pub mod checks;
 pub mod drives;
@@ -2736,7 +2737,7 @@ impl EnclosureExt for Enclosure {
         else if self.is_room() {
             room_faces(self)
         } else {
-            Face::ALL.into_iter().chain(plane_faces(self)).collect()
+            Face::ALL.into_iter().chain(plane_faces(self)).chain(item_surfaces::faces(self)).collect()
         }
     }
 

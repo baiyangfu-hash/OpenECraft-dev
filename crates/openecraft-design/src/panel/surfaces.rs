@@ -10,31 +10,7 @@ use crate::parts::vec3::{add, scale, V3};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeMap;
 
-pub use crate::model::panel::SurfaceRef;
-
-/// A side of an item, as the item itself is turned: `Left` stays the same side of the part.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Side {
-    Front,
-    Left,
-    Right,
-    Top,
-    Bottom,
-}
-
-impl Side {
-    pub const ALL: [Side; 5] = [Side::Front, Side::Left, Side::Right, Side::Top, Side::Bottom];
-
-    pub fn key(self) -> &'static str {
-        match self {
-            Side::Front => "front",
-            Side::Left => "left",
-            Side::Right => "right",
-            Side::Top => "top",
-            Side::Bottom => "bottom",
-        }
-    }
-}
+pub use crate::model::panel::{Side, SurfaceRef};
 
 /// What a surface is part of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -59,6 +35,9 @@ pub struct Surface {
 /// The key of a face of an enclosure.
 pub fn face_ref(e: &Enclosure, face: Face) -> SurfaceRef {
     let side = |s: u8| if s == 0 { "a" } else { "b" }.to_string();
+    if let Some(s) = super::item_surfaces::get(e, face) {
+        return SurfaceRef { owner: s.item, surface: s.side.key().into() };
+    }
     match face {
         Face::Plane(id, s) | Face::Inner(id, s) => SurfaceRef { owner: id, surface: side(s) },
         f => SurfaceRef { owner: e.id, surface: e.face_key(f) },
@@ -69,7 +48,7 @@ fn face_surface(e: &Enclosure, face: Face) -> Surface {
     Surface { key: face_ref(e, face), of: Of::Face(face), title: e.face_title(face), frame: face_frame(e, face), size: e.face_size(face) }
 }
 
-fn side_title(e: &Enclosure, it: &PanelItem, side: Side) -> String {
+pub(super) fn side_title(e: &Enclosure, it: &PanelItem, side: Side) -> String {
     let name = item_name(e, it.id);
     match side {
         Side::Front => tr_fmt!("{} from the front", name),
@@ -109,9 +88,11 @@ pub fn item_surfaces(prj: &Project, e: &Enclosure, it: &PanelItem) -> Vec<Surfac
         .collect()
 }
 
-/// The surfaces of an enclosure: its faces, then the sides of its items.
+/// The surfaces of an enclosure: its faces, with the sides of items that carry items, then the other sides of its
+/// items.
 pub fn surfaces(prj: &Project, e: &Enclosure) -> Vec<Surface> {
-    let items = e.items.iter().flat_map(|it| item_surfaces(prj, e, it));
+    let carries = |s: &Surface| Side::from_key(&s.key.surface).is_some_and(|side| super::item_surfaces::of(e, s.key.owner, side).is_some());
+    let items = e.items.iter().flat_map(|it| item_surfaces(prj, e, it)).filter(|s| !carries(s));
     e.faces().into_iter().map(|f| face_surface(e, f)).chain(items).collect()
 }
 
@@ -163,6 +144,9 @@ pub fn exchange(prj: &mut Project, ei: usize, a: Face, b: Face, one_way: bool) -
         return Err(tr("Choose two different mounting surfaces").into());
     }
     let to = |f: Face| if f == a { Some(b) } else { (f == b && !one_way).then_some(a) };
+    if let Some(it) = e.items.iter().find(|i| to(i.face).is_some_and(|f| !super::item_surfaces::can_go_on(e, i.id, f))) {
+        return Err(tr_fmt!("{} cannot go on a side of itself", item_name(e, it.id)));
+    }
     let name = e.name.clone();
     // What carries each item stays what carries it, also where that is only seen from its place.
     let carriers: BTreeMap<u64, u64> = e.items.iter().filter(|i| to(i.face).is_some()).map(|i| (i.id, support(e, i).map_or(0, |s| s.id))).collect();

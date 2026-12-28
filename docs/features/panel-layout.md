@@ -1294,6 +1294,21 @@ the reason: outside the surface, in collision, in a restricted area, too close t
 neighbours, or an accessory whose part is not made for that surface. A click selects the
 items, and what was put right leaves the list. Command: `exchange_mounting_surfaces`.
 
+## Mount on the sides of an item
+
+*Mount on its sides* in the properties of an item in a cabinet makes its front, its left or right
+side, its top or its bottom a mounting surface and shows it: a label on the side of a duct, a
+terminal block on the side of a transformer. What is put there goes along when the item is moved,
+turned or resized. The side is a face like the others in *Mounted on*, in the views, in the
+routing of the wires and in the exchange of mounting surfaces; a face with that name on the command
+line is `item12_left`. An item does not go on a side of itself or of what it carries.
+
+The side of an item is no sheet of the cabinet: it is in no parts list, no drilling pattern and no
+program of a machine, so the holes of what is screwed onto it are not listed either. Deleting the
+item, or the surface with *Remove*, deletes what is mounted on it. Items on the door, cutouts and
+devices standing on the bottom have no such sides, nor do rooms. Commands: `add_item_surface`,
+`remove_item_surface`.
+
 ## Exchange the part of an enclosure
 
 *Exchange…* beside the part in the properties of an enclosure opens the search of the

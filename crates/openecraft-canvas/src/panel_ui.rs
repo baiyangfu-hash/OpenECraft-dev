@@ -51,6 +51,7 @@ mod routing_ui;
 mod rules_ui;
 mod surfaces_ui;
 mod group_ui;
+mod item_surfaces_ui;
 mod scene3d;
 pub mod site_plan;
 mod site_tools;
@@ -2284,7 +2285,14 @@ impl PanelUi {
                     let before = it.face;
                     // Every face that takes items, with the sides of the mounting planes; an
                     // accessory only where its part allows it.
-                    let faces = part.as_ref().filter(|_| it.kind == ItemKind::Accessory).map(panel::allowed_faces).unwrap_or_else(|| panel::types::mounting_faces(e));
+                    let faces = part.as_ref().filter(|_| it.kind == ItemKind::Accessory).map(|p| {
+                        let mut faces = panel::allowed_faces(p);
+                        if faces.contains(&Face::Plate) {
+                            faces.extend(panel::item_surfaces::faces(e));
+                        }
+                        faces
+                    }).unwrap_or_else(|| panel::types::mounting_faces(e));
+                    let faces = faces.into_iter().filter(|f| panel::item_surfaces::can_go_on(e, id, *f));
                     egui::ComboBox::from_id_salt("itemface").selected_text(e.face_title(it.face)).show_ui(ui, |ui| {
                         for f in faces {
                             ui.selectable_value(&mut it.face, f, e.face_title(f));
@@ -2532,7 +2540,7 @@ impl PanelUi {
             }
             let group = it.group;
             if self.selection.is_empty() {
-                e.items.remove(idx);
+                panel::remove_items(e, &[id]);
             } else if it != e.items[idx] {
                 e.items[idx] = it;
             }
@@ -2553,6 +2561,7 @@ impl PanelUi {
             }
             if !self.selection.is_empty() {
                 self.constraints_section(ui, prj, ei, Some(id));
+                self.item_surfaces_section(ui, prj, ei, id);
             }
             if let Some(part) = new_part.filter(|_| !self.selection.is_empty()) {
                 parts::ensure_in_project(prj, db, &part);
