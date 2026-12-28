@@ -494,8 +494,8 @@ fn a_complete_module_shows_the_values_of_its_own_channels() {
 /// definition of `-X5` has pin 2 too.
 fn mated() -> Project {
     install();
-    let mut prj = Project::default();
-    prj.pages = vec![Page::new(100, "1", "", crate::model::PageKind::Schematic), Page::new(101, "2", "", crate::model::PageKind::Schematic)].into();
+    let pages = vec![Page::new(100, "1", "", crate::model::PageKind::Schematic), Page::new(101, "2", "", crate::model::PageKind::Schematic)];
+    let mut prj = Project { pages: pages.into(), ..Default::default() };
     for (page, id, sym, tag, label, x) in [(0, 1, "plug_m", "-A1-X1", "1", 60.0), (0, 2, "plug_m", "-A1-X1", "2", 200.0), (0, 3, "plug_m", "-A1-X1", "3", 340.0), (1, 4, "plug_f", "-X5", "1", 60.0)] {
         prj.pages[page].symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), label: label.into(), pos: p(x, 100.0), ..Default::default() });
     }
