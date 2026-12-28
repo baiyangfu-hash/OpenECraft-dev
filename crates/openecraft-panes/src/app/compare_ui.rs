@@ -125,6 +125,8 @@ impl CompareUi {
     /// read again.
     pub fn project_replaced(&mut self, same: bool) {
         self.forget();
+        // A check took the project before as its reference.
+        self.incoming = Default::default();
         if !same {
             (self.source, self.own, self.scheme, self.show) = (None, false, None, None);
         }

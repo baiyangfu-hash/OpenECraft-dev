@@ -445,6 +445,7 @@ Changes	Alterações
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Alterações ainda não salvas no servidor de projetos: as alterações concluídas são salvas automaticamente em até {} s
 Changes not saved on the project server: save them when the server answers again.	Alterações não salvas no servidor de projetos: salve-as quando o servidor voltar a responder.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Alterações não salvas no servidor de projetos: elas serão salvas assim que o servidor voltar a responder.
+Changes not written	Alterações não gravadas
 Changes of agents run without asking	Executar as alterações dos agentes sem perguntar
 Changes since revision {}	Alterações desde a revisão {}
 Changes the page order; the name stays	Muda a ordem das páginas; o nome permanece
@@ -1907,6 +1908,7 @@ No stations: add one or use the automatic configuration.	Nenhuma estação: adic
 No string yet: the modules are not connected.	Ainda sem string: os módulos não estão conectados.
 No subprojects were taken out of this project.	Nenhum subprojeto foi retirado deste projeto.
 No symbol found	Nenhum símbolo encontrado
+No symbol found. Change the search or switch a filter off.	Nenhum símbolo encontrado. Altere a pesquisa ou desative um filtro.
 No symbol that can be replaced is placed in the project.	Nenhum símbolo substituível está colocado no projeto.
 No terminal strips: place terminals in a schematic first.	Nenhuma régua de bornes: posicione primeiro bornes em um esquema elétrico.
 No user symbols yet. Create one or copy a built-in symbol.	Ainda não há símbolos do usuário. Crie um ou copie um símbolo integrado.
@@ -1944,6 +1946,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Não é o projeto compartilhado: as alterações são salvas localmente até ele ser aberto novamente no servidor de projetos
 Not this time	Agora não
 Not working	Sem funcionar
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	Não é possível gravar nada na pasta do projeto: as alterações estão apenas na memória deste programa. Mantenha-o aberto e libere espaço na unidade, permita a gravação na pasta ou restabeleça a conexão com ela: o programa tenta novamente por conta própria. Ou salve o projeto em outro lugar com Salvar como; se um desenho não puder ser lido para isso, mantenha o programa aberto até a pasta voltar.
 Nothing exchanged yet.	Nada foi trocado ainda.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Nada mudou ainda. Acione um dispositivo ou use Alt+clique em um fio ou símbolo da página para acompanhar sua tensão ou corrente.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nada no projeto se refere a estes itens, mas eles são usados manualmente ou substituem um item integrado.
@@ -1992,6 +1995,7 @@ Only devices on the current page	Somente dispositivos na página atual
 Only frames no page uses can be deleted	Somente molduras que nenhuma página usa podem ser excluídas
 Only in the project	Somente no projeto
 Only messages of the current page	Somente mensagens da página atual
+Only of the same function category	Somente da mesma categoria de função
 Only on pages of these types (none ticked: on all)	Somente em páginas destes tipos (nenhum marcado: em todas)
 Only parts whose function template provides the device's main function	Apenas peças cujo modelo de função oferece a função principal do dispositivo
 Only rows that pass all filters are shown	Apenas as linhas que passam por todos os filtros são exibidas
@@ -2228,7 +2232,6 @@ Place in the site plan	Colocar na planta de situação
 Place text	Posicionar texto
 Place the georeferenced point everything is measured from	Colocar o ponto georreferenciado a partir do qual tudo é medido
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Colocar o ponto georreferenciado da instalação na planta de situação; suas coordenadas vão para o painel Edifícios e cada ponto é medido a partir dele
-Placed	Posicionado
 Placed by hand	Posicionado manualmente
 Placed by hand; choosing a side places them anew.	Posicionados manualmente; escolher um lado os posiciona de novo.
 Placed here: {}	Posicionado aqui: {}
@@ -2526,6 +2529,7 @@ Reset	Redefinir
 Reset all to the defaults	Redefinir tudo para os padrões
 Reset base point	Redefinir ponto base
 Reset pane layout	Redefinir disposição dos painéis
+Reset text position	Redefinir posição do texto
 Reset the ribbon	Redefinir a faixa de opções
 Reset to automatic placement	Voltar ao posicionamento automático
 Reset to level above	Voltar ao nível acima
@@ -2540,6 +2544,7 @@ Restored; whether later changes are missing is not known	Restaurado; não se sab
 Resulting: {} · {} · {} · {} m	Resultado: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultados de um estado anterior: o projeto mudou desde a última verificação
 Results of the project check	Resultados da verificação do projeto
+Retired: not offered for new placements	Retirado: não é oferecido para novos posicionamentos
 Retry connection	Tentar conectar novamente
 Return path	Condutor de retorno
 Reverse	Sentido reverso
@@ -3083,6 +3088,7 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	O assistente usa o serviço de IA que você conectar, com sua própria chave. As chaves ficam no armazenamento de credenciais do sistema (Windows) ou apenas nesta sessão; nunca nas configurações ou no projeto.
 The assistant wants to change the project: {}	O assistente quer alterar o projeto: {}
 The band of 500 mm around the task area, as far as it lies in the room	A faixa de 500 mm ao redor da área de tarefa, na medida em que fica na sala
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	O navegador não consegue mais salvar o projeto e não há nova tentativa: as alterações estão apenas na memória desta página. Mantenha-a aberta e use Salvar, que baixa o projeto como arquivo.
 The browser keeps no settings file: the environment keeps the program default.	O navegador não guarda arquivo de configurações: o ambiente mantém o padrão do programa.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	O navegador não guarda arquivo de configurações: o nome e os projetos recentes mantêm o padrão do programa; o número de etapas de desfazer vem do projeto ou do padrão do programa.
 The browser's file system cannot be used	O sistema de arquivos do navegador não pode ser usado
@@ -3201,6 +3207,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	O projeto aberto é uma cópia de recuperação local. Suas alterações não estão salvas no servidor de projetos; antes de o projeto compartilhado abrir, você decide se as salva localmente ou as descarta.
 The open project keeps its own number of undo steps: {}	O projeto aberto tem seu próprio número de etapas de desfazer: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	O símbolo aberto contém objetos: importar o desenho como um novo símbolo ou anexá-lo ao símbolo aberto?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Não é possível gravar o diário de operações do projeto, e os arquivos do projeto aguardam: a sua resposta sobre o formato de arquivo mais recente, ou o fim de uma tarefa ou de uma mesclagem na pasta. Até lá, as alterações estão apenas na memória deste programa. Mantenha-o aberto; Salvar informa o que os arquivos aguardam.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	As normas ordenadas em que os itens de biblioteca do projeto são procurados, as listas de tipos individuais e cada item com sua norma e fixação
 The page belongs to a switched-off option – read only	A página pertence a uma opção desativada – somente leitura
 The page has changed	A página foi alterada
@@ -3689,7 +3696,6 @@ e.g. light blue	ex.: azul-claro
 e.g. round(POWER_KW * 2, 1)	p. ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ex.: fio curto demais, borne ausente
 empty	vazia
-female	fêmea
 from the definition point on page {}	do ponto de definição na página {}
 from the parts	das peças
 from the wire	do fio
@@ -3706,7 +3712,6 @@ kW	kW
 known	conhecida
 low side at the rear	lado baixo atrás
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	O macOS não permite que o OpenECraft substitua {}: permita o OpenECraft em Ajustes do Sistema › Privacidade e Segurança › Gerenciamento de Apps ou instale a versão baixada manualmente
-male	macho
 manual	manual
 max. {} °C	máx. {} °C
 may overlap	podem se sobrepor
@@ -3785,6 +3790,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fixado)
 {} (profile of the standard {})	{} (perfil da norma {})
 {} (project server, revision {})	{} (servidor de projetos, revisão {})
+{} (retired)	{} (retirado)
 {} (revision {})	{} (revisão {})
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (subprojeto de {})

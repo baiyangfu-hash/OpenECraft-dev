@@ -496,6 +496,9 @@ fn the_project_of_a_file_is_checked_against_the_open_one() {
 
     st.set_file("broken.oec", file.clone());
     assert!(st.incoming.report.is_none(), "another file, nothing checked yet");
+    check(&mut st, &session);
+    st.project_replaced(true);
+    assert!(st.incoming.report.is_none() && st.source.is_some(), "checked against the project before");
     let (_, broken) = check(&mut st, &session);
     assert!(!broken.passed && broken.data.iter().any(|l| l.severity == Severity::Error), "{broken:?}");
     assert!(broken.data.iter().any(|l| l.text.contains("-Q99")), "{:?}", broken.data);
