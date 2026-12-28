@@ -4333,7 +4333,7 @@ fn a_conductor_runs_through_a_current_transformer_in_one_piece() {
     assert_eq!(per_wire(&mut s), 1, "one wire, one number");
     // Neither side is reported as open, and the setting goes off again.
     let an = Analysis::build(s.project().unwrap());
-    assert!(an.open.pin_net.get(&(ct, 0)).is_none() && an.open.pin_net.contains_key(&(ct, 2)), "only the secondary has connections");
+    assert!(!an.open.pin_net.contains_key(&(ct, 0)) && an.open.pin_net.contains_key(&(ct, 2)), "only the secondary has connections");
     run(&mut s, "set_properties", json!({ "object": format!("function:{ct}"), "values": { "function.conductor_passes": "" } })).unwrap();
     assert_eq!((listed(&mut s).len(), per_wire(&mut s)), (2, 2));
 }
