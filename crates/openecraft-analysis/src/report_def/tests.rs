@@ -2486,3 +2486,53 @@ fn a_report_of_the_parts_leaves_out_the_accessory_lists() {
     prj.parts.push(openecraft_core::parts::accessory::new_list("LIST.1".into(), "Contacts"));
     assert_eq!(run(&prj, &Analysis::build(&prj), &def).unwrap().rows, before);
 }
+
+/// F06.4: a report in another language has the names of the wire colours in it, those of the project by its dictionary.
+#[test]
+fn the_colour_of_a_connection_is_named_in_the_language_of_the_report() {
+    let mut prj = demo_project();
+    prj.wire_defaults.colors.push(openecraft_core::potentials::ColorCode { code: "LBU".into(), name: "light blue".into(), rgb: [120, 190, 240] });
+    prj.languages.source = "en".into();
+    prj.languages.targets = vec!["de".into()];
+    assert!(openecraft_core::translation::missing_words(&prj, "de").iter().any(|w| w.text == "light blue" && w.places[0].object == "LBU"));
+    prj.languages.dictionary.entry("light blue".into()).or_default().insert("de".into(), "hellblau".into());
+    let mut an = Analysis::build(&prj);
+    for (i, c) in Arc::make_mut(&mut an.connections).iter_mut().enumerate() {
+        c.color = ["LBU", "BK"][i % 2].into();
+    }
+    let def = ReportDef { columns: vec![col("Colour", "color_name", 1.0)], ..connection_list() };
+    let first = |prj: &Project| run(prj, &an, &def).unwrap().rows[..2].concat();
+    assert_eq!(first(&prj), ["light blue", "black"]);
+    assert_eq!(openecraft_core::translation::with_language(&prj, "de", first), ["hellblau", "schwarz"]);
+}
+
+/// F06.6, F06.13: a format reads how the two ends of a connection are made and its place in its net.
+#[test]
+fn a_connection_gives_its_wire_ends_and_its_place_in_the_net() {
+    let mut prj = demo_project();
+    (prj.layout.ferrules, prj.layout.twin_ferrules) = (true, false);
+    let an = Analysis::build(&prj);
+    let (i, c) = an.connections.iter().enumerate().find(|(_, c)| c.joint.is_empty() && c.cable.is_empty() && openecraft_core::production::cross_section_mm2(&c.cross_section) == Some(2.5)).unwrap();
+    let [from, to] = [c.a, c.b].map(|p| pin_designation(&prj, p));
+    prj.layout.terminations.push(openecraft_core::production::WireTermination { at: from.as_str().into(), to: to.as_str().into(), kind: openecraft_core::production::Termination::Ring, sleeve: 0.0, cut: 0.0, strip: 9.0 });
+    let an = Analysis::build(&prj);
+    let columns = ["from_termination", "from_termination_code", "to_termination_code", "from_strip", "net", "net_index", "from_end_part"];
+    let def = ReportDef { columns: columns.map(|f| col("X", f, 1.0)).to_vec(), ..connection_list() };
+    let rows = run(&prj, &an, &def).unwrap().rows;
+    assert_eq!(rows[i][..5], ["Ring terminal", "ring", "ferrule", "9 mm", an.connections[i].net.as_str()]);
+    let before = an.connections[..=i].iter().filter(|c| c.net == an.connections[i].net).count();
+    assert_eq!(rows[i][5], before.to_string());
+    assert!(!rows[i][6].is_empty());
+}
+
+/// F06.12: a net gives the frequency and the counter potentials of its potential.
+#[test]
+fn a_net_gives_the_frequency_and_the_counter_potentials() {
+    let mut prj = demo_project();
+    let l1 = prj.potentials.iter_mut().find(|p| p.name == "L1").unwrap();
+    (l1.frequency, l1.counters) = (50.0, vec!["N".into(), "L2".into()]);
+    let an = Analysis::build(&prj);
+    let def = ReportDef { root: ReportRoot::Net, filter: "name = \"L1\"".into(), columns: ["frequency", "counter_potentials", "signal_of"].map(|f| col("X", f, 1.0)).to_vec(), ..ReportDef::default() };
+    let rows = run(&prj, &an, &def).unwrap().rows;
+    assert_eq!(rows, [["50 Hz", "N, L2", ""]]);
+}

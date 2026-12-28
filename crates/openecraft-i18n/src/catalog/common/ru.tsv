@@ -160,6 +160,7 @@ Cores	Жилы
 Corner	Угол
 Cost of running closer than the segregation distance	Штраф за прохождение ближе расстояния разделения
 Count	Количество
+Counterpart	Ответная часть
 Cover sheet	Титульный лист
 Created by	Создал
 Cross reference text	Текст перекрёстной ссылки
@@ -234,6 +235,7 @@ Drive	Привод
 Drives	Приводы
 EMC clearance	Зазор ЭМС
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal и другие названия являются товарными знаками их владельцев. OpenECraft — независимый проект.
+ERP number	Номер ERP
 Earth electrode resistance RA (Ω)	Сопротивление заземлителя RA (Ом)
 Edit	Правка
 Editor	Редактор
@@ -616,6 +618,7 @@ Overview	Обзор
 Own item of the visual inspection	Собственный пункт осмотра
 PCT loop	Контур КИПиА
 PCT loop overview	Обзор контуров КИПиА
+PDM number	Номер PDM
 PELV	ЗСНН
 PL	PL
 PLC	ПЛК

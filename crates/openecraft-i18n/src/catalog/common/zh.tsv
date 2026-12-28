@@ -154,6 +154,7 @@ Cores	芯线
 Corner	角
 Cost of running closer than the segregation distance	布线距离小于隔离距离时的成本
 Count	数量
+Counterpart	对应插头
 Cover sheet	封面
 Created by	创建者
 Cross reference text	交叉引用文本
@@ -227,6 +228,7 @@ Drive	驱动器
 Drives	驱动
 EMC clearance	EMC 间距
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN、TIA Portal 和其他名称是其所有者的商标。OpenECraft 是一个独立项目。
+ERP number	ERP 编号
 Earth electrode resistance RA (Ω)	接地电极电阻 RA (Ω)
 Edit	编辑
 Editor	编辑者
@@ -607,6 +609,7 @@ Overview	概览
 Own item of the visual inspection	目视检查的自定义项目
 PCT loop	PCT 回路
 PCT loop overview	PCT 回路概览
+PDM number	PDM 编号
 PELV	PELV
 PL	PL
 PLC	PLC

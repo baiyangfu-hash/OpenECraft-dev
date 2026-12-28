@@ -11,7 +11,7 @@ use crate::model::*;
 use crate::netlist::{Net, Netlist, PinRef};
 use crate::units::parse_voltage;
 use std::collections::{HashMap, HashSet};
-pub use crate::model::potentials::{ColorCode, ConnectionClass, PotentialDef, PotentialKind, Preset, WireDefaults, MAX_FREQUENCY};
+pub use crate::model::potentials::{ColorCode, ConnectionClass, EndDefault, PotentialDef, PotentialKind, Preset, WireDefaults, MAX_FREQUENCY};
 
 /// Wire colour codes of IEC 60757 with a display colour.
 pub const COLORS: [(&str, &str, [u8; 3]); 15] = [
@@ -86,6 +86,21 @@ impl<'a> Palette<'a> {
             .filter(|&i| code.is_char_boundary(i))
             .find_map(|i| Some(vec![single(&code[..i])?, single(&code[i..])?]))
             .unwrap_or_default()
+    }
+
+    /// The name of a wire colour code, one of IEC 60757 in the language set, one of the project as it is written there; of
+    /// two codes both (`white/blue`). Empty for unknown codes and one of the project without a name.
+    pub fn name(&self, code: &str) -> String {
+        let code = normalize_color(code);
+        let of = |code: &str| {
+            let iec = COLORS.iter().find(|c| c.0 == code).map(|c| openecraft_i18n::tr(c.1).to_string());
+            iec.or_else(|| self.own.iter().find(|c| !c.code.is_empty() && normalize_color(&c.code) == code).map(|c| c.name.trim().to_string()))
+        };
+        if let Some(name) = of(&code) {
+            return name;
+        }
+        let single = |part: &str| of(part).filter(|n| part != "GNYE" && !n.is_empty());
+        (1..code.len()).filter(|&i| code.is_char_boundary(i)).find_map(|i| Some(format!("{}/{}", single(&code[..i])?, single(&code[i..])?))).unwrap_or_default()
     }
 
     /// A wire colour: a code of the palette or two of them (`WH/BU`).
@@ -708,6 +723,31 @@ impl WireData {
     }
 }
 
+/// How the ends of a connection are terminated where nothing is chosen at them, and the level that says so.
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct WireEnds {
+    pub given: EndDefault,
+    /// The level of the termination, else that of the stripping length.
+    pub source: Source,
+}
+
+impl WireEnds {
+    /// Of a connection whose wires are of the connection classes `classes` (the first that says something counts) on the
+    /// potential `potential`: the class, the potential, the project default where it reaches the connection.
+    pub fn of<'a>(prj: &Project, classes: impl IntoIterator<Item = &'a str>, potential: &str) -> WireEnds {
+        let class = classes.into_iter().filter_map(|c| prj.connection_class(c)).find(|c| !c.ends.is_unset()).map(|c| (c.ends, Source::Class(c.name.clone())));
+        let own = prj.potentials.iter().find(|p| p.name == potential);
+        let named = |p: &PotentialDef| (p.ends, Source::Potential(p.name.clone()));
+        let project = default_reaches(prj, own).then_some((prj.wire_defaults.ends, Source::Default));
+        let levels = class.into_iter().chain(own.map(named)).chain(own.and_then(|p| prj.potential_of(p)).map(named)).chain(project);
+        levels.filter(|(ends, _)| !ends.is_unset()).fold(WireEnds::default(), |upper, (ends, source)| {
+            let given = upper.given.or(ends);
+            let source = if upper.given.is_unset() || (upper.given.kind.is_none() && ends.kind.is_some()) { source } else { upper.source };
+            WireEnds { given, source }
+        })
+    }
+}
+
 /// The wire type and the part of the wire `wire` (by id), as its connection has them; a cable core takes no
 /// default, the cable is its material.
 pub fn data_of_wire(prj: &Project, nl: &Netlist, open: &Netlist, wire: u64) -> WireData {
@@ -735,17 +775,17 @@ fn default_reaches(prj: &Project, def: Option<&PotentialDef>) -> bool {
     def.is_none() || prj.wire_defaults.through_potentials
 }
 
-/// How many connections would have another colour, cross-section, wire type or part with
+/// How many connections would have another colour, cross-section, wire type, part or wire end with
 /// [`WireDefaults::through_potentials`] switched to `on`.
 pub fn changed_by_defaults(prj: &Project, on: bool) -> usize {
     if prj.wire_defaults.through_potentials == on {
         return 0;
     }
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let values = |prj: &Project| -> Vec<[String; 4]> {
+    let values = |prj: &Project| -> Vec<([String; 4], EndDefault)> {
         let drawn = crate::netlist::connections(prj, &nl, &open);
         let supply = crate::netlist::supply_connections(prj, &nl, &open, &drawn);
-        drawn.into_iter().chain(supply).map(|c| [c.color, c.cross_section, c.wire_type, c.part]).collect()
+        drawn.into_iter().chain(supply).map(|c| ([c.color, c.cross_section, c.wire_type, c.part], c.ends.given)).collect()
     };
     let mut switched = prj.clone();
     switched.wire_defaults.through_potentials = on;
