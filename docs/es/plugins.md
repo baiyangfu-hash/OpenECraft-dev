@@ -1136,6 +1136,14 @@ los lista en `accessories`; `add_accessories` añade los que aún le faltan a un
 la comprobación `required_accessories` informa de un artículo sin alguno de ellos.
 `replace_part` y `replace_device_part` añaden del mismo modo los del nuevo artículo.
 
+`select_part` y `assign_part` de un artículo base toman su variante cuya `variant_rule` se cumple en el
+dispositivo (hoja de ruta 4.4); `part` de la respuesta de `select_part` es el artículo tomado. `select_variants` vuelve
+a seguir las reglas para un `tag` o todos los dispositivos y lista `changed` (`tag`, `old`, `part`) y `problems`.
+`set_part_data` define `description` y `note` de un artículo del proyecto por `language`, su `price` y
+`price_unit` por `currency` y su `variant_rule`. Los datos del artículo los tienen como `descriptions`, `notes` (por
+código de idioma) y `prices` (por moneda, cada uno `price` y `price_unit`) junto a `description`, `note` y `price`;
+el ajuste `project.part_currency` elige la moneda que muestran los informes y las exportaciones.
+
 `place_part` y `assign_part` añaden los accesorios obligatorios de un artículo que el dispositivo no
 tenía, y listan los añadidos en `accessories` y los que aún se pueden elegir en `offered_accessories`
 (también `select_part`). Una lista de accesorios compartida es un registro de artículo con
@@ -1688,7 +1696,7 @@ El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`
 proyecto (artículos, símbolos, cajetines, marcos, macros, esquemas de informes y los demás
 tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con
 `standard` (`general`, o la norma del proyecto que lo contiene), `kind`,
-`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; otro
+`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`; otro
 nombre es un error que los enumera.
 
 `pin_library_revision` (`kind`, `key`; `unpin` lo quita) fija un elemento de biblioteca en la

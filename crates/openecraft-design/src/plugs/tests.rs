@@ -1,6 +1,7 @@
 use super::*;
 use crate::geom::p;
 use crate::index::Index;
+use crate::macros::MacroExt;
 use crate::ops::{self, PlaceCtx};
 use crate::parts::{FunctionTemplate, Part};
 use std::collections::BTreeSet;
