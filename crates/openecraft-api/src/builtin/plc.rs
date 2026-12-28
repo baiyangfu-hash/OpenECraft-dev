@@ -1262,7 +1262,7 @@ fn connect_drawn_ports(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let (made, refused) = openecraft_core::plc::bus::connect_drawn(prj, &links)?;
         let mut v = hardware_json(prj);
-        v["connected"] = made.iter().map(|l| json!({ "a": prj.plc.port_text(&l.a), "b": prj.plc.port_text(&l.b), "cable": l.cable })).collect();
+        v["connected"] = made.iter().map(|l| json!({ "a": prj.plc.port_text(&l.a), "b": prj.plc.port_text(&l.b), "cable": l.cable_tag })).collect();
         v["not_connected"] = refused.iter().map(|i| i.message()).collect();
         Ok(v)
     })
