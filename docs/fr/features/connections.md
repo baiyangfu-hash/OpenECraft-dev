@@ -75,6 +75,12 @@ Le type de conducteur, l'article, la longueur et le calque se définissent pour 
 propriétés, et pour les liaisons choisies dans le volet Liaisons ; *(plusieurs)* figure là où ils diffèrent. Le volet montre le type de conducteur et
 l'article avec lesquels une liaison est réalisée, aussi ceux de sa classe, de son potentiel ou du projet.
 
+Un **point de définition de potentiel** (*Insertion › Point de définition de potentiel*, symbole `pot_def`) se trouve sur un fil et nomme le
+potentiel de son réseau, aussi là où aucun symbole de potentiel n'est à une extrémité. Un clic en place un avec le nom que le réseau a déjà, ou un nom
+libre (`P1`) ; un glissement sur plusieurs fils en place un sur chacun. La liaison entre les appareils reste une seule. Les propriétés du point,
+et de tout symbole de potentiel, définissent le potentiel : signal, type, tension, fréquence, contre-potentiels, couleur, section, type de
+conducteur, article et calque, pour tout le potentiel.
+
 ## Classes de liaison
 
 Les **classes de liaison** (*Liaisons › Classes de liaison*) donnent aux fils

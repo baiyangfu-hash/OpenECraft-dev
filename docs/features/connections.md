@@ -74,6 +74,11 @@ Wire type, part, length and layer are set for several connection definition poin
 the Connections pane; *(several)* stands where they differ. The pane shows the wire type and the part a connection is made with, also those it
 takes from its class, its potential or the project.
 
+A **potential definition point** (*Insert › Potential definition point*, symbol `pot_def`) sits on a wire and names the potential of its net,
+also where no potential symbol stands at an end. A click places one with the name the net has already, or a free one (`P1`); a drag across several
+wires places one on each. The connection between the devices stays one. The properties of the point, and of every potential symbol, define
+the potential: signal, type, voltage, frequency, counter potentials, colour, cross-section, wire type, part and layer, for the whole potential.
+
 ## Connection classes
 
 **Connection classes** (*Connections › Connection classes*) give wires that are

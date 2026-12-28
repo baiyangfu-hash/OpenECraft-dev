@@ -266,7 +266,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                             if d.name != name {
                                 renamed = Some((name.clone(), d.name.clone()));
                             }
-                            definition_fields(ui, (i, &name), d, &Known { roots: &roots, holds: &holds, all: &all, palette, prj: &session.prj });
+                            definition_fields(ui, (i, &name), d, &Known { roots: &roots, holds: &holds, all: &all, palette, prj: &session.prj }, false);
                             ui.label(wires.get(d.name.as_str()).copied().unwrap_or(0).to_string());
                             if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
                                 steps.push(Step::Remove(i, d.name.clone()));
@@ -394,8 +394,16 @@ struct Known<'a> {
     prj: &'a openecraft_core::model::Project,
 }
 
-/// The fields of the definition `d` of the row `i` after its name, which was `name` when the row began.
-fn definition_fields(ui: &mut egui::Ui, (i, name): (usize, &String), d: &mut PotentialDef, known: &Known) {
+/// The fields of the definition `d` of the row `i` after its name, which was `name` when the row began: side by side, or
+/// each `below` the other with its title before it.
+fn definition_fields(ui: &mut egui::Ui, (i, name): (usize, &String), d: &mut PotentialDef, known: &Known, below: bool) {
+    let title = |ui: &mut egui::Ui, text: &str| {
+        if below {
+            ui.end_row();
+            ui.label(text);
+        }
+    };
+    title(ui, tr("Signal of"));
     // A potential with signals is no signal itself.
     ui.add_enabled_ui(!known.holds.contains(name), |ui| {
         egui::ComboBox::from_id_salt(("potsignal", i)).selected_text(d.signal_of.as_str()).width(60.0).show_ui(ui, |ui| {
@@ -407,20 +415,62 @@ fn definition_fields(ui: &mut egui::Ui, (i, name): (usize, &String), d: &mut Pot
         .response
         .on_hover_text(tr("A signal takes the values it does not set from its potential; tracking the potential runs through its signals"));
     });
+    title(ui, tr("Type"));
     egui::ComboBox::from_id_salt(("potkind", i)).selected_text(d.kind.title()).show_ui(ui, |ui| {
         for k in PotentialKind::ALL {
             ui.selectable_value(&mut d.kind, k, k.title());
         }
     });
+    title(ui, tr("Voltage"));
     ui.add(egui::TextEdit::singleline(&mut d.voltage).hint_text(tr("e.g. 400 V AC")).desired_width(110.0));
+    title(ui, tr("Frequency"));
     ui.add(egui::DragValue::new(&mut d.frequency).speed(1.0).range(0.0..=potentials::MAX_FREQUENCY).clamp_existing_to_range(false).suffix(" Hz")).on_hover_text(tr("Frequency in Hz (0: not set)"));
+    title(ui, tr("Counter potentials"));
     counter_menu(ui, i, name, &mut d.counters, known.all);
+    title(ui, tr("Colour"));
     ui.horizontal(|ui| color_field(ui, known.palette, &mut d.color, "", "", 60.0));
+    title(ui, tr("Cross-section"));
     ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
+    title(ui, tr("Wire type"));
     ui.add(egui::TextEdit::singleline(&mut d.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
+    title(ui, tr("Part"));
     ui.add(egui::TextEdit::singleline(&mut d.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
+    title(ui, tr("Layer"));
     line_layer_menu(ui, ("potlayer", i), &mut d.layer, known.prj);
+    title(ui, tr("Description"));
     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 180.0));
+}
+
+/// What the definition of a potential shown at its symbol asks for.
+pub enum AtSymbol {
+    /// The potential of this name is defined.
+    Define(String),
+    /// The definition goes from the first to the second.
+    Change(Box<PotentialDef>, Box<PotentialDef>),
+}
+
+/// The definition of the potential `name` below the name of its symbol, for the whole potential; a button makes one where
+/// there is none.
+pub fn definition_at_symbol(ui: &mut egui::Ui, prj: &openecraft_core::model::Project, name: &str) -> Option<AtSymbol> {
+    let i = prj.potentials.iter().position(|d| d.name == name);
+    let Some(i) = i else {
+        let define = icons::text_button(ui, Icon::Plus, tr("Define this potential")).on_hover_text(tr("Type, voltage, colour and the other values every connection of the potential takes")).clicked();
+        return (define && !name.trim().is_empty()).then(|| AtSymbol::Define(name.to_string()));
+    };
+    let list = |f: &dyn Fn(&PotentialDef) -> Option<String>| prj.potentials.iter().filter_map(f).collect::<Vec<_>>();
+    let roots = list(&|d| d.signal_of.is_empty().then(|| d.name.clone()));
+    let holds = list(&|d| (!d.signal_of.is_empty()).then(|| d.signal_of.clone()));
+    let all = list(&|d| Some(d.name.clone()));
+    let before = &prj.potentials[i];
+    let mut after = before.clone();
+    ui.weak(tr("These values are those of the whole potential."));
+    egui::Grid::new("potential_at_symbol").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+        ui.label(tr("Potential"));
+        ui.label(name);
+        definition_fields(ui, (i, &before.name), &mut after, &Known { roots: &roots, holds: &holds, all: &all, palette: Palette::of(prj), prj }, true);
+        ui.end_row();
+    });
+    (after != *before).then(|| AtSymbol::Change(Box::new(before.clone()), Box::new(after)))
 }
 
 /// The potentials a consumer may be connected to beside the potential `name`, each to tick.

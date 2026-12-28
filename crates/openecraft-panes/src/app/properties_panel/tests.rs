@@ -230,3 +230,22 @@ fn a_property_of_several_devices_is_one_step_and_shows_where_they_differ() {
     frame(&ctx, Vec::new(), &mut |ui| pane(&mut kit, ui));
     assert_eq!(row(&kit), None, "they differ");
 }
+
+/// F06.12: the properties of a potential symbol define its potential.
+#[test]
+fn a_potential_is_defined_at_its_symbol() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id, sym: "pot".into(), pos: openecraft_core::geom::p(100.0, 96.0), label: "X9".into(), ..Default::default() });
+    let mut kit = PropertiesKit::new(prj, 0);
+    kit.editor.selection = [id].into();
+    let ctx = egui::Context::default();
+    let out = click(&ctx, "Define this potential", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert!(out.messages.is_empty(), "{:?}", out.messages);
+    let def = kit.session.prj.potentials.iter().find(|d| d.name == "X9").expect("defined").clone();
+    let after = openecraft_core::potentials::PotentialDef { voltage: "24 V DC".into(), ..def.clone() };
+    steps::open_edit(&mut kit.session, Open::Potential { before: Box::new(def.clone()), after: Box::new(after.clone()) }).unwrap();
+    assert_eq!(kit.session.prj.potential("X9").unwrap().voltage, "24 V DC");
+    let gone = openecraft_core::potentials::PotentialDef { name: "none".into(), ..def };
+    assert!(steps::open_edit(&mut kit.session, Open::Potential { before: Box::new(gone), after: Box::new(after) }).is_err());
+}
