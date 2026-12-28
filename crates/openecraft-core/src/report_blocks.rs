@@ -246,7 +246,7 @@ fn show_texts(prj: &Project, table: &Table, (shown, cols): (&[usize], &[usize]),
     let texts: Vec<usize> = (0..cols.len()).filter(|&i| TEXT_COLUMNS.iter().any(|k| *table.headers[cols[i]] == **k)).collect();
     for (row, &at) in rows.iter_mut().zip(shown) {
         let part = if numbers.is_empty() { None } else { table.rows[at].iter().find_map(number) };
-        let described = || part.and_then(|n| crate::parts::shown_part(prj, n)).map(|p| p.description.clone());
+        let described = || part.and_then(|n| prj.part_description(n));
         for &i in &texts {
             let Some(cell) = row.get_mut(i) else { continue };
             *cell = if described().is_some_and(|d| d == *cell) {

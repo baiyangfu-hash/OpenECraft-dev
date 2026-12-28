@@ -572,6 +572,13 @@ pub fn shown_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>> {
     find_part(prj, None, number).map(|p| shown(prj, p))
 }
 
+impl Project {
+    /// The description of the part `number` as the project puts it out ([`shown`]).
+    pub fn part_description(&self, number: &str) -> Option<String> {
+        shown_part(self, number).map(|p| p.description.clone())
+    }
+}
+
 /// Whether a part from [`shown`] has no price in the currency chosen for the project.
 pub fn price_missing(prj: &Project, shown: &Part) -> bool {
     shown.price <= 0.0 && !currency(prj).is_empty()
