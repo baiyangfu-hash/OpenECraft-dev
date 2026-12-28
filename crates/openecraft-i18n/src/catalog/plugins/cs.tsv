@@ -462,6 +462,7 @@ Give the latitude and the longitude together	Zadejte zeměpisnou šířku a dél
 Give the latitude and the longitude: the reference point of the plot has none	Zadejte zeměpisnou šířku a délku: vztažný bod pozemku je nemá
 Give the month and the day together	Zadejte měsíc a den společně
 Give the name and the text of the file, or remove	Zadejte název a text souboru, nebo remove
+Give the segments or the scheme of a plugin, not both	Zadejte segmenty, nebo schéma pluginu, ne obojí
 Give the text of a weather file (epw), synthetic or remove	Zadejte text souboru počasí (epw), synthetic nebo remove
 Give the window (id) or the room	Zadejte okno (id) nebo místnost
 Give x and y or a symbol	Zadejte x a y nebo symbol
@@ -698,7 +699,7 @@ Lists the simulation scenarios of the project with their steps	Vypíše scéná�
 Lists the source and target languages of the project texts with the number of untranslated lines	Vypíše zdrojový a cílové jazyky textů projektu s počtem nepřeložených řádků
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Vypíše správu struktury: aspekty stránek, definované a použité identifikátory, pracovní oblasti
 Lists the subprojects taken out of the project, or the project it was taken from	Vypíše podprojekty vyčleněné z projektu nebo projekt, ze kterého byl vyčleněn
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Vypíše symboly, které lze umístit, s jejich přípojnými body vzhledem k bodu vložení
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Vypíše symboly nabízené k umístění s jejich přípojnými body vzhledem k bodu vložení; vyřazený jen tehdy, když je dotaz jeho klíčem nebo názvem
 Lists the terminal strips with their number of terminals and length on the rail	Vypíše svorkovnice s počtem svorek a délkou na liště
 Lists the terminations chosen for wire ends and the kinds there are	Vypíše zvolená zakončení konců vodičů a dostupné druhy
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Vypíše rohová razítka (vestavěná i vlastní razítka projektu) s jejich prvky, výchozí razítko projektu a zástupné symboly
@@ -797,6 +798,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Zade
 Name in the list of templates	Název v seznamu šablon
 Name of a revision or checkpoint of the project to compare with instead	Název revize nebo kontrolního bodu projektu, se kterým se má místo toho porovnat
 Name of a scenario of the project to play	Název scénáře projektu, který se má přehrát
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Název schématu, které plugin nabízí pro druh (offered z list_numbering_schemes), zkopírovaného do projektu místo segments
 Name of the assembly	Název sestavy
 Name of the bar, e.g. L1 -Q1	Název přípojnice, např. L1 -Q1
 Name of the block	Název bloku
@@ -876,6 +878,7 @@ No page template named {}	Žádná šablona stránky s názvem {}
 No page type {}	Žádný typ stránky {}
 No panel item with id {}	Žádný prvek rozváděče s ID {}
 No plot frame named {}	Žádný rámeček výkresu s názvem {}
+No plugin offers a numbering scheme {} for the kind {}	Žádný plugin nenabízí schéma číslování {} pro druh {}
 No potential definition {}	Žádná definice potenciálu {}
 No project function definition {}	Žádná projektová definice funkce {}
 No reference drawing {}	Žádný referenční výkres {}
@@ -1803,4 +1806,3 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {}: part {} is discontinued	{}: výroba artiklu {} je ukončena
 {}: part {} is discontinued, successor {}	{}: výroba artiklu {} je ukončena, nástupce {}
 {}: the program to run is missing	{}: chybí program ke spuštění
-{}: {} is too large	{}: {} je příliš velké

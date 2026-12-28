@@ -139,10 +139,27 @@ figura como cambiada en la biblioteca; el puntero sobre ese texto muestra las di
 que `update_macro` con `dry_run` (`differences`), que no cambia nada. La actualización pone la
 versión nueva en el proyecto.
 
-Una caja de macro colocada conserva los valores indicados. Cuando la macro cambia, la
-actualización da a sus dispositivos el artículo y las propiedades enlazadas que resultan
-ahora, también en lugar de los cambiados a mano; una caja cuyos valores la macro ya no
-acepta queda como está y se nombra.
+Una caja de macro colocada conserva los valores indicados, y `set_macro_values` los cambia en su
+sitio, también la variante: una toma simple pasa a ser triple con USB y conserva su designación,
+sus hilos y los textos editados a mano. Una página insertada desde una macro de página con
+parámetros también tiene una caja de macro. Solo se escribe lo que los valores cambian, también
+sobre un cambio hecho a mano, que la respuesta nombra. El cambio se rechaza cuando un hilo ajeno
+a la macro perdería su punto de conexión, y el mensaje nombra el hilo. La actualización funciona
+igual cuando la macro cambia; una caja cuyos valores la macro ya no acepta, o cuyos hilos lo
+impiden, queda como está y se nombra. Una entrada que la macro da a un símbolo se cambia en la
+macro, no en el símbolo. La comprobación *Valores de macros colocadas* (`macro_values`) lista las
+macros cuyos valores ya no encajan y aquellas cuyos símbolos se borraron.
+
+**Macros de EPLAN**: un archivo de macro de ventana (`.ema`, `.ems`) abierto en la biblioteca
+de símbolos, o leído con `import_ema`, da una macro por tipo de representación. Sus variantes
+A, B, … son los valores de `variant`. Un objeto de marcadores de posición se convierte en un
+parámetro que elige su conjunto de valores, y en un parámetro por variable; los conjuntos de
+valores son las combinaciones y también los preajustes, y el conjunto guardado es el valor
+predeterminado. Lo que asigna se convierte en enlaces: texto de función, lugar de montaje,
+características técnicas y primer número de artículo de una función, textos libres y todo
+texto que muestre una propiedad asignada. Las demás asignaciones figuran entre los avisos de
+la variante y conservan el valor guardado. Los canales de una tarjeta PLC siguen siendo
+símbolos, que encuentran su tarjeta al colocarse.
 
 ## Configurador
 

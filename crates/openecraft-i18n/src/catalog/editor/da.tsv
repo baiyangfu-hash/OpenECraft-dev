@@ -1882,7 +1882,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Ingen benplacering i artiklens tekniske data: benene vises på en række (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Ingen placering, der skal erstattes, er markeret
 No plugin adds a pane.	Intet plugin tilføjer et panel.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Ingen stik: Placer først stikben (symbolgruppen Stik) i et diagram.
 No problems found	Ingen problemer fundet
 No program: the outputs are what is set by hand.	Intet program: udgangene er det, der sættes manuelt.
 No projects. Add a folder with project files.	Ingen projekter. Tilføj en mappe med projektfiler.
@@ -1900,6 +1899,7 @@ No stations: add one or use the automatic configuration.	Ingen stationer: Tilfø
 No string yet: the modules are not connected.	Ingen streng endnu: modulerne er ikke forbundet.
 No subprojects were taken out of this project.	Der er ikke udtaget delprojekter fra dette projekt.
 No symbol found	Intet symbol fundet
+No symbol found. Change the search or switch a filter off.	Intet symbol fundet. Skift søgningen, eller slå et filter fra.
 No symbol that can be replaced is placed in the project.	Der er ikke placeret noget symbol i projektet, som kan erstattes.
 No terminal strips: place terminals in a schematic first.	Ingen klemrækker: Placer først klemmer i et diagram.
 No user symbols yet. Create one or copy a built-in symbol.	Endnu ingen brugersymboler. Opret et, eller kopiér et indbygget symbol.
@@ -1930,7 +1930,6 @@ Not known until the project is checked again	Ikke kendt, før projektet kontroll
 Not led through its control points: see the messages	Ikke ført gennem sine støttepunkter: se meddelelserne
 Not on a wire	Ikke på en ledning
 Not paired, the matching key is not unique ({})	Ikke parret, nøglen er ikke entydig ({})
-Not placed	Ikke placeret
 Not saved yet	Ikke gemt endnu
 Not saved, locked or changed by another user	Ikke gemt, låst eller ændret af en anden bruger
 Not set	Ikke indstillet
@@ -1986,6 +1985,7 @@ Only devices on the current page	Kun enheder på den aktuelle side
 Only frames no page uses can be deleted	Kun rammer, som ingen side bruger, kan slettes
 Only in the project	Kun i projektet
 Only messages of the current page	Kun meddelelser for den aktuelle side
+Only of the same function category	Kun af samme funktionskategori
 Only on pages of these types (none ticked: on all)	Kun på sider af disse typer (ingen markeret: på alle)
 Only parts whose function template provides the device's main function	Kun artikler, hvis funktionsskabelon leverer enhedens hovedfunktion
 Only rows that pass all filters are shown	Kun rækker, der opfylder alle filtre, vises
@@ -2534,6 +2534,7 @@ Restored; whether later changes are missing is not known	Gendannet; det vides ik
 Resulting: {} · {} · {} · {} m	Resultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultater fra en tidligere tilstand: projektet er ændret siden sidste kontrol
 Results of the project check	Resultater af projektkontrollen
+Retired: not offered for new placements	Udgået: tilbydes ikke til nye placeringer
 Retry connection	Prøv forbindelsen igen
 Return path	Returleder
 Reverse	Baglæns
@@ -3770,6 +3771,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fastgjort)
 {} (profile of the standard {})	{} (profil i standarden {})
 {} (project server, revision {})	{} (projektserver, revision {})
+{} (retired)	{} (udgået)
 {} (revision {})	{} (revision {})
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (delprojekt af {})

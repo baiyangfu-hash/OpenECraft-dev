@@ -1893,7 +1893,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Parçanın teknik verilerinde pin düzeni yok: pinler bir sırada gösterilir (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Değiştirilecek yerleşim işaretlenmedi
 No plugin adds a pane.	Hiçbir eklenti panel eklemiyor.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Fiş yok: önce bir şemaya fiş pinleri (Fişler sembol grubu) yerleştirin.
 No problems found	Sorun bulunamadı
 No program: the outputs are what is set by hand.	Program yok: çıkışlar elle ayarlanan değerleri alır.
 No projects. Add a folder with project files.	Proje yok. Proje dosyalarını içeren bir klasör ekleyin.
@@ -1911,6 +1910,7 @@ No stations: add one or use the automatic configuration.	İstasyon yok: bir ista
 No string yet: the modules are not connected.	Henüz dizi yok: modüller bağlı değil.
 No subprojects were taken out of this project.	Bu projeden hiçbir alt proje dışarı alınmadı.
 No symbol found	Sembol bulunamadı
+No symbol found. Change the search or switch a filter off.	Sembol bulunamadı. Aramayı değiştirin veya bir filtreyi kapatın.
 No symbol is placed in the project	Projede yerleştirilmiş sembol yok
 No symbol that can be replaced is placed in the project.	Projede değiştirilebilecek bir sembol yerleştirilmemiş.
 No terminal strips: place terminals in a schematic first.	Klemens şeridi yok: önce bir şemaya klemens yerleştirin.
@@ -1941,7 +1941,6 @@ Not known until the project is checked again	Proje yeniden kontrol edilene kadar
 Not led through its control points: see the messages	Ara noktalarından geçmiyor: mesajlara bakın
 Not on a wire	Bir tel üzerinde değil
 Not paired, the matching key is not unique ({})	Eşleştirilmedi, anahtar benzersiz değil ({})
-Not placed	Yerleştirilmedi
 Not saved yet	Henüz kaydedilmedi
 Not saved, locked or changed by another user	Kaydedilmedi, başka bir kullanıcı tarafından kilitlendi veya değiştirildi
 Not set	Ayarlanmadı
@@ -1997,6 +1996,7 @@ Only devices on the current page	Yalnızca geçerli sayfadaki cihazlar
 Only frames no page uses can be deleted	Yalnızca hiçbir sayfanın kullanmadığı çerçeveler silinebilir
 Only in the project	Yalnızca projede
 Only messages of the current page	Yalnızca geçerli sayfanın mesajları
+Only of the same function category	Yalnızca aynı işlev kategorisinden
 Only on pages of these types (none ticked: on all)	Yalnızca bu türdeki sayfalarda (hiçbiri işaretli değil: tümünde)
 Only parts whose function template provides the device's main function	Yalnızca fonksiyon şablonu cihazın ana fonksiyonunu sağlayan parçalar
 Only rows that pass all filters are shown	Yalnızca tüm filtrelerden geçen satırlar gösterilir
@@ -2547,6 +2547,7 @@ Restored; whether later changes are missing is not known	Geri yüklendi; sonraki
 Resulting: {} · {} · {} · {} m	Sonuç: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Önceki bir durumun sonuçları: proje son kontrolden bu yana değişti
 Results of the project check	Proje kontrolünün sonuçları
+Retired: not offered for new placements	Kullanımdan kaldırıldı: yeni yerleşimler için sunulmaz
 Retry connection	Bağlantıyı yeniden dene
 Return path	Dönüş iletkeni
 Reverse	Geri
@@ -3788,6 +3789,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (sabitlendi)
 {} (profile of the standard {})	{} ({} standardının profili)
 {} (project server, revision {})	{} (proje sunucusu, revizyon {})
+{} (retired)	{} (kullanımdan kaldırıldı)
 {} (revision {})	{} (revizyon {})
 {} (standard {})	{} (standart {})
 {} (subproject of {})	{0} ({1} alt projesi)

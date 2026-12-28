@@ -124,10 +124,26 @@ the macro library has another version of such a macro, the box is *changed in th
 resting the pointer on that text lists the differences, and so does `update_macro` with
 `dry_run` (`differences`), which changes nothing. The update puts the new version into the project.
 
-A placed macro box keeps the values that were given. When the macro changes, *Update
-changed macros* gives its devices the part and the bound properties that follow now, also
-in place of ones changed by hand; a box whose values the macro no longer takes is left as
-it is and named.
+A placed macro box keeps the values that were given, and `set_macro_values` changes them in
+place, also the variant: a single socket outlet becomes a triple one with USB and keeps its
+device tag, its wires and the texts edited by hand. A page inserted from a page macro with
+parameters has a macro box too. Only what the values change is written, over a change made
+by hand as well, which the answer lists. The change is refused when a wire that is not the
+macro's would lose its connection point, and the message names the wire. *Update changed macros*
+works the same way when the macro changes; a box whose values the macro no longer takes, or
+whose wires stand in the way, is left as it is and named. An input that the macro gives a
+symbol is changed at the macro, not at the symbol. The check *Values of placed macros*
+(`macro_values`) lists macros whose values no longer fit and whose symbols were deleted.
+
+**EPLAN macros**: a window macro file (`.ema`, `.ems`) opened in the symbol library, or read
+with `import_ema`, gives one macro for each representation type. Its variants A, B, … are
+the values of `variant`. A placeholder object becomes a parameter that chooses its value
+set, and one parameter for each of its variables; the value sets are the combinations and
+also the presets, and the set it was saved with is the default. What it assigns becomes
+bindings: function text, mounting site, technical characteristics and first part number of
+a function, free texts, and every text that shows an assigned property. Other assignments
+are listed with the warnings of the variant and keep the saved value. The channels of a PLC
+card stay symbols, which find their card when they are placed.
 
 ## Configurator
 

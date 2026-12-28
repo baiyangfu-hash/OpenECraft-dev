@@ -457,9 +457,7 @@ impl App {
                     self.report_kind = ReportKind::PlugDiagram.into();
                     self.show_reports = true;
                 }
-                if let Some((page, id)) = out.jump {
-                    self.goto(page, id);
-                }
+                self.places_action(openecraft_panes::app::plc_pane::PlacesOut { jump: out.jump, place: out.place });
                 if let Some(e) = out.error {
                     self.notify_error(ui.ctx(), e);
                 }
@@ -774,6 +772,12 @@ impl App {
                 }
                 if out.import_csv {
                     self.io.open(&ctx, Purpose::Dictionary);
+                }
+                if out.import_missing {
+                    self.io.open(&ctx, Purpose::MissingWords);
+                }
+                if let Some((e, args)) = out.missing_words.and_then(|(name, args)| Some((self.plugins.exporter(name)?.clone(), args))) {
+                    self.run_exporter_with(&ctx, &e, None, args);
                 }
                 if let Some(l) = out.pdf {
                     self.export_pdf_in(&ctx, &l);

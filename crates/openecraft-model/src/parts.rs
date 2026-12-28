@@ -44,6 +44,8 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     text(&mut old.picture, &new.picture);
     text(&mut old.eplan_macro, &new.eplan_macro);
     text(&mut old.licence, &new.licence);
+    text(&mut old.erp_number, &new.erp_number);
+    text(&mut old.pdm_number, &new.pdm_number);
     if new.width > 0.0 && new.height > 0.0 {
         (old.width, old.height, old.depth) = (new.width, new.height, new.depth);
     }
@@ -70,6 +72,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     }
     if !new.components.is_empty() {
         old.components.clone_from(&new.components);
+    }
+    if new.native_macro.is_some() {
+        old.native_macro.clone_from(&new.native_macro);
     }
     if new.has_eplan_representations() {
         old.eplan_variants.clone_from(&new.eplan_variants);
@@ -147,9 +152,11 @@ fn has_rule(part: &Part) -> bool {
 pub fn add_to_device(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, count: u32) {
     ensure_in_project(prj, db, number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
-    match dev.parts.iter_mut().find(|r| r.number == number && !r.total) {
+    match dev.parts.iter_mut().find(|r| r.number == number && !r.total && r.of_device()) {
         Some(r) => r.count += count,
-        None => dev.parts.push(PartRef { number: number.into(), count, total:false, ..Default::default() }),
+        None => {
+            dev.add_part(PartRef { number: number.into(), count, total:false, ..Default::default() });
+        }
     }
     // The new row gets its id and role now (roadmap 2.22).
     prj.settle_part_refs();
@@ -222,7 +229,7 @@ fn replace_rows(prj: &mut Project, db: &PartsDb, tag: &str, old: &str, part: &Pa
                 (r.role, r.accessory_of) = (PartRole::Further, 0);
             }
         }
-        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total) {
+        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total && x.of_device() && r.of_device()) {
             Some(x) => {
                 x.count += r.count;
                 if r.id != 0 {
@@ -541,9 +548,26 @@ pub fn currency(prj: &Project) -> String {
     crate::settings::resolve(prj, crate::settings::PART_CURRENCY).0.trim().to_uppercase()
 }
 
-/// `part` as the project puts it out: its texts in the project's language and its price in the
-/// chosen currency (roadmap 4.4). For output only, never to be stored.
+/// `part` as the project puts it out: its texts in the project's language, inside a text made in another
+/// language ([`crate::translation::Languages::versions`]) in that one, and its price in the chosen currency
+/// (roadmap 4.4). For output only, never to be stored.
 pub fn shown<'a>(prj: &Project, part: Cow<'a, Part>) -> Cow<'a, Part> {
+    let langs = &prj.languages;
+    let part = match langs.making() {
+        Some((lang, limited)) => {
+            // Output in one language has the texts of the others aside.
+            let stored = if limited { part_in(&langs.part_texts, &part.number) } else { None };
+            let texts = stored.as_deref().unwrap_or(&part);
+            // Its own text wins over the dictionary.
+            let text = |own: &str, all: &BTreeMap<String, String>| match text_in(all, &lang) {
+                Some(t) => t.to_string(),
+                None => langs.translate(text_in(all, &langs.source).unwrap_or(own), &lang),
+            };
+            let (description, note) = (text(&texts.description, &texts.descriptions), text(&texts.note, &texts.notes));
+            Cow::Owned(Part { description, note, descriptions: BTreeMap::new(), notes: BTreeMap::new(), ..part.into_owned() })
+        }
+        None => part,
+    };
     match part.shown(&prj.languages.source, &currency(prj)) {
         Some(p) => Cow::Owned(p),
         None => part,
@@ -553,6 +577,13 @@ pub fn shown<'a>(prj: &Project, part: Cow<'a, Part>) -> Cow<'a, Part> {
 /// [`find_part`] without a database, as the project puts it out ([`shown`]).
 pub fn shown_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>> {
     find_part(prj, None, number).map(|p| shown(prj, p))
+}
+
+impl Project {
+    /// The description of the part `number` as the project puts it out ([`shown`]).
+    pub fn part_description(&self, number: &str) -> Option<String> {
+        shown_part(self, number).map(|p| p.description.clone())
+    }
 }
 
 /// Whether a part from [`shown`] has no price in the currency chosen for the project.
@@ -662,11 +693,12 @@ fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usiz
     v
 }
 
-/// Functions available from the parts of a device (templates × count).
+/// Functions available from the parts of a device (templates × count); contacts on pins of a plug
+/// bring none.
 pub fn available_functions(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<FunctionTemplate> {
     let Some(dev) = prj.devices.get(tag) else { return Vec::new() };
     let mut v = Vec::new();
-    for r in &dev.parts {
+    for r in dev.parts.iter().filter(|r| r.of_device()) {
         // A variant fills the functions of its base (roadmap 2.22); the parts read stay those of
         // the project and the database, so the numbers of kept templates do not shift.
         if let Some(p) = lookup(prj, db, &r.number).map(|p| variant::resolve(p, &|n| stored_part(prj, db, n))) {
@@ -944,10 +976,16 @@ pub struct Selection {
     pub replaced: Vec<(u64, Vec<String>)>,
 }
 
-/// The main part of device `tag`: its first part that is not an accessory or counted in total.
+/// Whether the row can be the main part of its device: not an accessory, counted in total or on
+/// pins of a plug.
+fn is_main_row(prj: &Project, db: Option<&PartsDb>, r: &PartRef) -> bool {
+    !r.total && r.of_device() && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)
+}
+
+/// The main part of device `tag`: its first part that is not an accessory, counted in total or on pins.
 pub fn main_part<'a>(prj: &'a Project, db: Option<&PartsDb>, tag: &str) -> Option<&'a str> {
     let refs = prj.devices.get(tag)?.parts.as_slice();
-    refs.iter().find(|r| !r.total && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)).map(|r| r.number.as_str())
+    refs.iter().find(|r| is_main_row(prj, db, r)).map(|r| r.number.as_str())
 }
 
 /// Device selection: makes `number` the main part of device `tag` (in place of its first
@@ -963,8 +1001,8 @@ pub fn select_part(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, req
     ensure_in_project(prj, db, number);
     // Accessories of the device, wherever their part data is (project, database, catalog).
     let refs = prj.devices.get(tag).map(|d| d.parts.as_slice()).unwrap_or_default();
-    let main = refs.iter().position(|r| !r.total && !find_part(prj, Some(db), &r.number).is_some_and(|p| p.accessory));
-    let again = refs.iter().position(|r| !r.total && r.number == number);
+    let main = refs.iter().position(|r| is_main_row(prj, Some(db), r));
+    let again = refs.iter().position(|r| !r.total && r.of_device() && r.number == number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
     // The replaced part keeps its place and quantity; a part assigned already is not
     // assigned twice.
