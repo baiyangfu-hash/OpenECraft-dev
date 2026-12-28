@@ -11,18 +11,20 @@ pub fn first_not_finite<T: Serialize + ?Sized>(value: &T) -> Option<String> {
     look.found.pop()
 }
 
+/// The paths of all numbers in `value` that are not finite.
+pub fn all_not_finite<T: Serialize + ?Sized>(value: &T) -> Vec<String> {
+    let mut look = Look { path: Vec::new(), found: Vec::new(), all: true };
+    _ = value.serialize(&mut look);
+    look.found
+}
+
 /// The path of a number that is not finite in `after` and was not in `before`: `None` when each of them stood in such a
 /// field before, at whatever place of its lists, so that what holds one already can still be changed.
 pub fn first_brought<T: Serialize + ?Sized>(before: Option<&T>, after: &T) -> Option<String> {
     let first = first_not_finite(after)?;
     let Some(before) = before else { return Some(first) };
-    let all = |value: &T| {
-        let mut look = Look { path: Vec::new(), found: Vec::new(), all: true };
-        _ = value.serialize(&mut look);
-        look.found
-    };
-    let mut had = all(before).iter().map(|path| field_of(path)).collect::<Vec<_>>();
-    all(after).into_iter().find(|path| {
+    let mut had = all_not_finite(before).iter().map(|path| field_of(path)).collect::<Vec<_>>();
+    all_not_finite(after).into_iter().find(|path| {
         let field = field_of(path);
         had.iter().position(|had| *had == field).map(|i| had.swap_remove(i)).is_none()
     })

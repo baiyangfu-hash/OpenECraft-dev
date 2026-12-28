@@ -239,5 +239,7 @@ pub(super) fn may_be_too_large(text: &str) -> bool {
     })
 }
 
+pub mod copy;
+
 #[cfg(test)]
 mod tests;
