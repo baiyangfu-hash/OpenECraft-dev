@@ -292,6 +292,11 @@ function definition or the project). *Never* also leaves out the contact image o
 function and the cross reference of an interruption point. Commands:
 `set_cross_references --first_only`, `set_properties`.
 
+*Manual cross reference* (`function.manual_cross_reference`) in the *Properties* tab of a function is a text of one or
+several lines written before the automatic cross references, for example the place in a document outside the project.
+It also shows where these are switched off with *Never*; an interruption point has its own text instead. Command:
+`set_properties`.
+
 *Which representation types refer to each other* is a table of the ways a function is drawn: a cleared box
 switches the cross references of functions drawn as its row (single-line, say) to those drawn as its column
 (multi-line) off, in that direction only. Command: `set_cross_references --no_references single_line>multi_line`.

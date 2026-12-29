@@ -330,6 +330,11 @@ valeur de la définition de fonction ou du projet). *Jamais* omet aussi l'image 
 contacts d'une fonction principale et le renvoi d'un point d'interruption.
 Commandes : `set_cross_references --first_only`, `set_properties`.
 
+*Renvoi manuel* (`function.manual_cross_reference`) dans l'onglet *Propriétés* d'une fonction est un texte d'une ou de
+plusieurs lignes écrit avant les renvois automatiques, par exemple l'endroit dans un document hors du projet. Il
+s'affiche aussi là où ceux-ci sont désactivés par *Jamais* ; un point d'interruption a son propre texte à la place.
+Commande : `set_properties`.
+
 *Quels types de représentation se renvoient l'un à l'autre* est un tableau des façons de dessiner une fonction : une
 case vide désactive les renvois des fonctions dessinées comme sa ligne (unifilaire, par exemple) vers celles
 dessinées comme sa colonne (multifilaire), dans ce sens seulement. Commande :
