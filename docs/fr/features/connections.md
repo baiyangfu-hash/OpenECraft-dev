@@ -178,7 +178,7 @@ câble.
 
 Les conducteurs d'un câble se saisissent comme désignations séparées par des espaces (`BN BK GY GNYE`)
 ou en notation abrégée : `4x1.5` donne les conducteurs 1 à 4 de 1,5 mm², `4G1.5` trois conducteurs et le
-conducteur de protection GNYE, `2x2x0.5` deux paires, `3x14 AWG` une taille en AWG, et `4G` les conducteurs
+conducteur de protection GNYE, `2x2x0.5` deux paires torsadées, `3x14 AWG` une taille en AWG, et `4G` les conducteurs
 seuls. Les fils restent sur les conducteurs à leur place. Entrée ou la sortie du champ prend les
 conducteurs ; une notation qui ne donne pas de câble (`3x120+70`, `0x1.5`) est refusée avec la raison. `add_cable` et `set_cable` prennent la même chose dans `cores`.
 
@@ -227,6 +227,12 @@ dans quel ordre les liaisons prennent les conducteurs là où ils sont attribué
 ordre ; le dernier choix suit les broches du connecteur si seule la cible du câble en est un. Les lignes de définition de
 câble sans câble standard numérotent les conducteurs le long de la ligne.
 
+*Unité des longueurs de câbles* dans *Liaisons › Croisements de fils…* (`cable_length_unit --unit ft`) donne les longueurs
+de la fenêtre *Câbles*, de la vue d'ensemble des câbles, du plan de raccordement des câbles, des totaux de câbles avec leurs
+tourets et du dimensionnement des câbles en pieds au lieu de mètres. Les câbles gardent leurs longueurs, enregistrées en
+mètres ; un formulaire de rapport trouve la colonne des longueurs dans les deux unités. La nomenclature, les tableaux,
+vos propres définitions de rapport et les commandes restent en mètres.
+
 **Placer les conducteurs un par un** dans le même menu met les conducteurs libres d'un câble, l'un après
 l'autre, sur les fils que vous cliquez. Le conducteur au curseur est le suivant, la touche de la variante suivante
 passe à celui d'après. Un conducteur de protection ne va que sur une liaison de protection, un blindage sur un
@@ -243,6 +249,11 @@ Une ligne tracée à la main sans article numérote les conducteurs de son nouve
 qui leur conviennent, avec sa section ; le nouveau câble n'a que ces conducteurs et ne reprend ni l'article ni son type.
 Une liaison à laquelle aucun conducteur ne convient n'en reçoit pas, et la vérification de la ligne de définition la
 nomme. Tracée sur des fils d'un câble, la ligne appartient à ce câble et donne ses conducteurs libres aux autres liaisons.
+
+**Paires de conducteurs** dans le même menu dit quels conducteurs sont torsadés entre eux : par paires ou en quartes étoile, dans
+l'ordre des conducteurs, sans le conducteur de protection. Saisir les conducteurs comme `2x2x0.5` le fait aussi, de même qu'un article
+de câble dont les données les nomment (`Core pairs: 1 1 2 2`). La propriété *Paires de conducteurs* du câble accepte toute autre
+répartition. Chaque conducteur montre sa paire dans le navigateur, et la vérification `cable_cores` signale une paire d'un seul conducteur.
 
 **Collecter les liaisons** dans le même menu trouve les fils à côté d'un câble : les liaisons qui ne sont sur
 aucun câble, dans aucun faisceau et ne sont pas des ponts, et qui relient les deux mêmes appareils qu'une

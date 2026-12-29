@@ -330,6 +330,11 @@ valeur de la définition de fonction ou du projet). *Jamais* omet aussi l'image 
 contacts d'une fonction principale et le renvoi d'un point d'interruption.
 Commandes : `set_cross_references --first_only`, `set_properties`.
 
+*Renvoi manuel* (`function.manual_cross_reference`) dans l'onglet *Propriétés* d'une fonction est un texte d'une ou de
+plusieurs lignes écrit avant les renvois automatiques, par exemple l'endroit dans un document hors du projet. Il
+s'affiche aussi là où ceux-ci sont désactivés par *Jamais* ; un point d'interruption a son propre texte à la place.
+Commande : `set_properties`.
+
 *Quels types de représentation se renvoient l'un à l'autre* est un tableau des façons de dessiner une fonction : une
 case vide désactive les renvois des fonctions dessinées comme sa ligne (unifilaire, par exemple) vers celles
 dessinées comme sa colonne (multifilaire), dans ce sens seulement. Commande :
@@ -411,6 +416,17 @@ repère sans la structure égale à celle du point, `{pin}` son point de raccord
 emporte le texte jusqu'au suivant, de sorte qu'un point dont le conducteur n'atteint
 aucun appareil n'affiche que `/3.2`. Un point d'interruption peut avoir son propre texte
 dans sa propriété *Texte du renvoi*. Commande : `set_cross_references --interruption_text`.
+
+Un point d'interruption est *entrant* ou *sortant*. Les propriétés montrent les deux types
+en images, pour le point à placer (Tab : l'autre type) et pour les points placés, un ou
+plusieurs à la fois. Le symbole fourni les dessine avec une flèche pleine dans le sens du
+flux : un point entrant a son point de connexion à la pointe de la flèche, un point sortant
+derrière elle, si bien qu'un point entrant à l'extrémité gauche d'un conducteur et un point
+sortant à droite pointent tous deux vers la droite et se relient. Changer le type garde le
+nom, les fils et le point de connexion. *Selon la flèche* retire le type. Commande :
+`set_interruption_direction`.
+Avec plusieurs points sélectionnés, les propriétés donnent un nom à tous ou à chacun le
+sien (Entrée : le suivant). Commande : `rename_interruption_points`.
 
 Le nom et le renvoi d'un point d'interruption suivent la flèche : pour les points
 horizontaux, le nom au-dessus et le renvoi au-dessous du conducteur, se terminant au
@@ -511,7 +527,8 @@ numéros de bornes) ;
 les extrémités de fil attachées suivent. Commandes : `align_items`, `distribute_items`,
 `copy_items`. *Accueil › Mettre au premier plan* et *Mettre à l'arrière-plan* dessinent
 les symboles, textes, images et formes sélectionnés au-dessus ou en dessous des autres de
-leur type (commandes `bring_to_front`, `send_to_back`).
+leur type (commandes `bring_to_front`, `send_to_back`) ; *Avancer* et *Reculer* ne dépassent que le
+prochain qui les chevauche (`bring_forward`, `send_backward`). Le menu contextuel de la page a les quatre sous *Ordre*.
 
 **Coordonnées** (*Édition › Coordonnées*) : *Saisir des coordonnées…* (F8) ouvre une
 petite fenêtre pendant qu'un outil de placement ou de dessin, ou *Définir le point de
@@ -617,11 +634,21 @@ déjà : de nouveaux repères (par défaut), garder les repères, ou des repère
 nouveaux repères* et les deux commandes ci-dessus passent avant ce réglage. Commandes : `device_tags` avec `paste` ;
 `copy_items` et `insert_macro` sans `tags` le suivent.
 
+Les bornes numérotées suivent le même choix : avec de nouveaux repères, elles prennent les prochains numéros libres de
+leur bornier, ou ceux du schéma de numérotation choisi sous *Bornes et broches collées*, qui numérote aussi les broches
+d'un nouveau connecteur ; si les repères sont gardés, elles gardent leurs désignations ; à numéroter plus tard, elles
+reçoivent un `?` à la place du numéro, que la numérotation par règle remplace avec *Seulement les désignations avec ?*.
+Commande : `device_tags` avec `member_scheme`.
+
 La même boîte de dialogue désactive la numérotation automatique de groupes d'appareils : appareils généraux, appareils
 fluidiques, boîtes d'appareil, borniers, connecteurs et cartes API. Un appareil d'un tel groupe garde son repère lors
 du collage et en reçoit un à numéroter plus tard (`-K1?`) lors du placement. *Coller avec de nouveaux repères* et les
 repères choisis à côté d'une macro ou dans une commande passent avant. Commande : `device_tags` avec `not_numbered`
 (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
+Lorsque les repères ont un nombre devant les lettres (`-3M1`, `-1CR`), la même boîte de dialogue peut faire compter ce
+nombre aux copies avec de nouveaux repères : `-3M1` devient `-4M1` et `-3M2` à côté `-4M2`, au lieu du prochain repère
+`-M` sans lui. Les repères sans un tel nombre sont numérotés comme avant. Commande : `device_tags` avec `paste_prefix`.
 
 ## Textes
 
