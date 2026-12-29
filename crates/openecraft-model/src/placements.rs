@@ -55,7 +55,7 @@ impl SymbolInst {
 
     /// Puts a bundle connection point in the bundle `name`.
     pub fn set_bundle(&mut self, name: String) {
-        self.values.insert(crate::functions::CONNECTION_SCOPE.into(), name);
+        self.values.insert("function.connection_scope".into(), name);
     }
 
     /// Whether [`SymbolInst::passages`] can have pairs, told without the definition of the symbol.
