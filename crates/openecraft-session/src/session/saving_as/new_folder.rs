@@ -1,7 +1,7 @@
 //! The folder a Save as writes, as a file system for its job ([`NewFolder`]).
 
-use openecraft_core::fsys::{Entry, FileSystem, Fs, Stat};
-use openecraft_core::store::{journal, layout};
+use openecraft_core::fsys::{self, Entry, FileSystem, Fs, Stat};
+use openecraft_core::store::layout;
 use openecraft_i18n::{io_error, tr_fmt};
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -61,6 +61,12 @@ impl NewFolder {
         let mut aside = manifest.as_os_str().to_owned();
         aside.push(layout::SAVING);
         NewFolder { fs, manifest: manifest.to_path_buf(), aside: aside.into(), made: Mutex::default() }
+    }
+
+    /// Why nothing is written into its folder, which is not empty.
+    pub(super) fn not_empty(&self) -> String {
+        let dir = self.manifest.parent().unwrap_or(Path::new(""));
+        layout::not_empty(dir, &self.fs.list(dir).unwrap_or_default())
     }
 
     fn made(&self) -> MutexGuard<'_, Made> {
@@ -123,7 +129,7 @@ impl NewFolder {
             }
             if let Err(e) = self.fs.rename(&self.aside, &self.manifest) {
                 if !self.is_named().map_err(unknown)? {
-                    return Err(if journal::held(&e) || is_out_of_reach(&e) { Unnamed::ForNow(why(&e)) } else { Unnamed::Failed(why(&e)) });
+                    return Err(if fsys::held(&e) || is_out_of_reach(&e) { Unnamed::ForNow(why(&e)) } else { Unnamed::Failed(why(&e)) });
                 }
             }
         }

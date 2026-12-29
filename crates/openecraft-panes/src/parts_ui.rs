@@ -3,14 +3,17 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_core::issue::Issue;
 use openecraft_core::model::Project;
 use openecraft_core::parts::{self, Part, PartFilter, PartsDb};
 use openecraft_core::store::parts_index::Narrowing;
 use egui::{vec2, RichText};
 use openecraft_ui::client::{FileUse, Reply, ServerClient};
 use openecraft_ui::part_editor::{self as pe, EditorState, ModelKind, PartTab};
+use openecraft_ui::links;
 use openecraft_ui::portal::{self, Browser, BrowserEvent};
 use openecraft_ui::ui_kit::{card, toolbar};
+use openecraft_ui::row_menu;
 
 /// The data portal browser, with the front views of the EPLAN macros of its parts.
 fn browser() -> Browser {
@@ -63,6 +66,19 @@ fn listed<'a>(source: Source, db: &'a PartsDb, prj: &'a Project) -> &'a [Part] {
     }
 }
 
+/// The open messages of the project check about its parts, by part number.
+pub fn part_marks(issues: &[Issue]) -> pe::PartMarks {
+    let mut marks = pe::PartMarks::new();
+    for i in issues.iter().filter(|i| !i.accepted) {
+        for number in &i.parts {
+            let mark = marks.entry(number.clone()).or_insert((i.severity, Vec::new()));
+            mark.0 = mark.0.min(i.severity);
+            mark.1.push(i.message());
+        }
+    }
+    marks
+}
+
 /// Adds `part` to the parts of `source`.
 fn add(source: Source, db: &mut PartsDb, prj: &mut Project, part: Part) {
     match source {
@@ -102,6 +118,8 @@ pub struct PendingDrop {
     pub number: String,
     pub page: u64,
     pub at: openecraft_core::geom::P,
+    /// The accessories asked for last ([`parts::unknown_accessories`]): not asked again when the server lacks them.
+    pub asked: Vec<String>,
 }
 
 /// Id of the part selection window.
@@ -120,6 +138,40 @@ pub struct Choice {
     pub tag: String,
     pub number: String,
     pub replace: Option<String>,
+    /// The optional accessories and accessory lists chosen with the part.
+    pub accessories: Vec<String>,
+}
+
+/// The accessories of the marked part `part` in the part selection: the required ones, which come with it, and the
+/// optional ones to choose, an accessory list as a whole or one by one.
+fn offered_accessories(ui: &mut egui::Ui, prj: &Project, db: &PartsDb, tag: &str, part: &Part, chosen: &mut std::collections::BTreeSet<String>) {
+    let part = parts::find_part(prj, Some(db), &part.number).map_or_else(|| part.clone(), std::borrow::Cow::into_owned);
+    let offered = parts::accessories_offered(prj, Some(db), &part);
+    if offered.is_empty() {
+        return;
+    }
+    // A further unit of a part the device has brings none.
+    let adds = parts::adds_required_accessories(prj) && parts::main_row(prj, tag, &part.number).is_none();
+    // The accessories of a required list that is inserted complete come with it.
+    let complete = |p: &Part| part.required_accessories.contains(&p.number) && p.accessory_list == parts::AccessoryList::Complete;
+    let within: Vec<&str> = offered.iter().filter(|p| complete(p)).flat_map(|l| l.components.iter().map(|c| c.number.as_str())).collect();
+    egui::CollapsingHeader::new(tr("Accessories")).id_salt("sel_accessories").default_open(true).show(ui, |ui| {
+        for a in &offered {
+            let list = a.is_accessory_list();
+            let comes = adds && (complete(a) || within.contains(&a.number.as_str()) || (!list && part.required_accessories.contains(&a.number)));
+            let text = if list { tr_fmt!("Whole accessory list: {}", a.description) } else { format!("{}  ({})", a.number, a.description) };
+            let mut on = comes || chosen.contains(&a.number);
+            let hint = if comes { tr("Required: it comes with the part") } else { tr("Added to the device with the part") };
+            if ui.add_enabled(!comes, egui::Checkbox::new(&mut on, text)).on_hover_text(hint).on_disabled_hover_text(hint).changed() {
+                if on {
+                    chosen.insert(a.number.clone());
+                } else {
+                    chosen.remove(&a.number);
+                }
+            }
+        }
+    });
+    ui.separator();
 }
 
 /// A destructive parts action waiting for its confirmation.
@@ -134,7 +186,7 @@ enum Confirm {
 pub struct PartsUi {
     pub open: bool,
     source: Source,
-    filter: PartFilter,
+    pub filter: PartFilter,
     selected: Option<String>,
     /// Parts checked in the tree, for deleting several at once.
     checked_parts: std::collections::BTreeSet<String>,
@@ -146,6 +198,8 @@ pub struct PartsUi {
     sel_filter: PartFilter,
     sel_matching: bool,
     sel_part: Option<String>,
+    /// The accessories chosen with the part of `sel_accessories.0`.
+    sel_accessories: (Option<String>, std::collections::BTreeSet<String>),
     /// Connection to the global parts server.
     pub server: ServerClient,
     show_server: bool,
@@ -162,6 +216,8 @@ pub struct PartsUi {
     pub kept: Option<String>,
     /// The parts database is kept in a parts folder: a reset starts a new one and keeps it.
     pub in_folder: bool,
+    /// What the project check found about the parts of the project ([`part_marks`]).
+    pub marks: pe::PartMarks,
 }
 
 impl Default for PartsUi {
@@ -179,6 +235,7 @@ impl Default for PartsUi {
             sel_filter: PartFilter::default(),
             sel_matching: true,
             sel_part: None,
+            sel_accessories: Default::default(),
             server: ServerClient::default(),
             show_server: false,
             show_portal: false,
@@ -188,6 +245,7 @@ impl Default for PartsUi {
             no_project: false,
             kept: None,
             in_folder: false,
+            marks: Default::default(),
         }
     }
 }
@@ -276,7 +334,7 @@ impl PartsUi {
             ui.add_space(4.0);
             // Results are dragged from here onto a schematic page (imported on the drop).
             self.portal.drag_parts = true;
-            if let Some(BrowserEvent::ApplyUpdates) = portal::browser(ui, &mut self.portal, &mut self.server, db.summaries()) {
+            if let Some(BrowserEvent::ApplyUpdates) = links::without_project(ctx, || portal::browser(ui, &mut self.portal, &mut self.server, db.summaries())) {
                 if let Some(updates) = &self.portal.updates {
                     let given = self.portal.remote.iter().map(|p| p.number.clone()).collect();
                     let bases: Vec<Part> = self.portal.remote.iter().filter(|p| db.has_variants(&p.number)).filter_map(|p| db.get(&p.number).cloned()).collect();
@@ -396,6 +454,7 @@ impl PartsUi {
             }
             let project = !self.no_project;
             toolbar(ui, |ui| {
+                let menu = row_menu::actions(ui, "parts_mgr");
                 ui.horizontal_wrapped(|ui| {
                     ui.selectable_value(&mut self.source, Source::Database, tr("🗄 Parts database"));
                     ui.add_enabled_ui(project, |ui| ui.selectable_value(&mut self.source, Source::Project, tr_fmt!("📁 Project parts ({})", prj.parts.len())))
@@ -417,6 +476,12 @@ impl PartsUi {
                         self.selected = Some(number);
                         self.editor.tab = PartTab::General;
                     }
+                    if icons::text_button(ui, Icon::Accessory, tr("New accessory list")).on_hover_text(tr("Accessories several parts share: the parts refer to the list, it is edited once")).clicked() {
+                        let list = pe::new_accessory_list(parts::new_list_key());
+                        self.selected = Some(list.number.clone());
+                        self.editor.tab = PartTab::Accessories;
+                        add(source, db, prj, list);
+                    }
                     let selected = self.selected.clone().filter(|n| listed(source, db, prj).iter().any(|p| &p.number == n));
                     if ui.add_enabled_ui(open && selected.is_some(), |ui| icons::text_button(ui, Icon::Copy, tr("Copy"))).inner.clicked() {
                         let number = selected.as_deref().unwrap_or_default();
@@ -425,7 +490,10 @@ impl PartsUi {
                             Source::Project => prj.parts.iter().find(|p| p.number == number).cloned(),
                         };
                         if let Some(mut p) = copy {
-                            p.number = parts::unique_number(listed(source, db, prj), &format!("{}_COPY", p.number));
+                            p.number = match p.is_accessory_list() {
+                                true => parts::new_list_key(),
+                                false => parts::unique_number(listed(source, db, prj), &format!("{}_COPY", p.number)),
+                            };
                             self.selected = Some(p.number.clone());
                             add(source, db, prj, p);
                         }
@@ -462,6 +530,7 @@ impl PartsUi {
                     ui.toggle_value(&mut self.show_portal, tr("🔎 Data portal"))
                         .on_hover_text(tr("Search the parts server by catalog, product group and technical data, add parts and check the database for updates"));
                 });
+                menu.end_actions(ui.ctx());
             });
             ui.add_space(6.0);
             self.confirm_bar(ui, db, prj, &mut actions);
@@ -477,7 +546,7 @@ impl PartsUi {
             }
 
             // ---------------------------------------------------------- body
-            let numbers: Vec<String> = db.numbers().chain(prj.parts.iter().map(|p| p.number.as_str())).map(String::from).collect();
+            let numbers = pe::KnownParts::of(db.summaries().iter().chain(&prj.parts));
             let source = self.source;
             egui::Panel::left("parts_tree_panel").resizable(true).default_size(280.0).size_range(180.0..=460.0).show(ui, |ui| {
                 card(ui, |ui| {
@@ -496,7 +565,9 @@ impl PartsUi {
                     });
                     egui::ScrollArea::vertical().id_salt("ptree").auto_shrink([false, false]).show(ui, |ui| {
                         // Parts are dragged from here onto a schematic page.
-                        pe::part_tree_checked(ui, "mgr", &shown, &self.filter, &categories(), &mut self.selected, true, Some(&mut self.checked_parts));
+                        let none = pe::PartMarks::new();
+                        let marks = if source == Source::Project { &self.marks } else { &none };
+                        pe::part_tree_checked(ui, "mgr", &shown, &self.filter, &categories(), &mut self.selected, true, Some(&mut self.checked_parts), marks);
                     });
                 });
             });
@@ -517,7 +588,9 @@ impl PartsUi {
                                 ui.colored_label(crate::style::lock(), format!("🔒 {why}"));
                             }
                             self.editor.read_only = why.is_some();
-                            if let Some(kind) = pe::part_editor(ui, part, &mut self.editor, &numbers, duplicate) {
+                            let ctx = ui.ctx().clone();
+                            let mut editor = || pe::part_editor(ui, part, &mut self.editor, &numbers, duplicate);
+                            if let Some(kind) = if source == Source::Database { links::without_project(&ctx, editor) } else { editor() } {
                                 self.model_target = Some((source, part.number.clone()));
                                 actions.push(PartsAction::ImportModel(kind));
                             }
@@ -736,11 +809,15 @@ impl PartsUi {
         let mut chosen: Option<String> = None;
         // Database parts plus parts that exist only in the project, by reference:
         // cloning the whole database every frame is what a huge import makes hurt.
-        let mut all: Vec<&Part> = db.iter().collect();
-        for p in &prj.parts {
+        let mut all: Vec<&Part> = db.iter().filter(|p| !p.is_accessory_list()).collect();
+        for p in prj.parts.iter().filter(|p| !p.is_accessory_list()) {
             if db.get(&p.number).is_none() {
                 all.push(p);
             }
+        }
+        // Another part marked: its accessories are chosen anew.
+        if self.sel_accessories.0 != self.sel_part {
+            self.sel_accessories = (self.sel_part.clone(), Default::default());
         }
         let placed = parts::placed_functions(prj, &tag);
         let main = parts::main_kind(prj, &tag);
@@ -806,7 +883,17 @@ impl PartsUi {
                     ui.separator();
                     egui::ScrollArea::vertical().id_salt("selpart").show(ui, |ui| {
                         match self.sel_part.as_ref().and_then(|n| all.iter().copied().find(|p| &p.number == n)) {
-                            Some(p) => pe::part_summary(ui, p),
+                            Some(p) => {
+                                if replace.is_none() {
+                                    offered_accessories(ui, prj, db, &tag, p, &mut self.sel_accessories.1);
+                                }
+                                // Of the project where the database has none of the number.
+                                if db.get(&p.number).is_none() {
+                                    pe::part_summary(ui, p);
+                                } else {
+                                    links::without_project(ctx, || pe::part_summary(ui, p));
+                                }
+                            }
                             None => {
                                 ui.weak(match &replace {
                                     Some(old) => tr_fmt!("Select a part. Double click puts it in place of {}.", old),
@@ -823,7 +910,9 @@ impl PartsUi {
         } else if let Some(req) = &mut self.select {
             req.replace.clone_from(&replace);
         }
-        chosen.map(|number| Choice { tag, number, replace })
+        // A double click takes the part marked before it with its accessories, another part alone.
+        let accessories = if chosen == self.sel_accessories.0 && replace.is_none() { std::mem::take(&mut self.sel_accessories.1).into_iter().collect() } else { Vec::new() };
+        chosen.map(|number| Choice { tag, number, replace, accessories })
     }
 }
 

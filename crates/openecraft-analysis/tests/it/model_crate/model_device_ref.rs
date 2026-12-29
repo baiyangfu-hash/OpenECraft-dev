@@ -1,7 +1,5 @@
-#![allow(unused_imports)]
 use openecraft_core::model::device_ref::*;
 // uses of the module
-
 use openecraft_core::history::History;
 use openecraft_core::model::{Project, SymbolInst};
 use openecraft_core::sample;
@@ -631,6 +629,7 @@ fn a_macro_fills_the_placeholders_of_the_cables_through_the_setters() {
         *cable = "-WT{n}".into();
         *r = CableRef(99);
     }
+    use openecraft_core::macros::MacroExt;
     assert!(m.placeholders().contains(&"n".to_string()));
     let clip = m.resolve(&[("n".to_string(), "7".to_string())].into());
     let filled = |cable: &str, r: CableRef| cable == "-WT7" && r.id().is_none();

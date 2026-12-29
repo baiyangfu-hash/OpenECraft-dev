@@ -1,4 +1,17 @@
 use super::*;
+
+/// The end of a stopped save is found once: its note outlasts a file that cannot be read just then.
+#[test]
+fn the_note_on_a_stopped_save_is_kept_when_its_files_cannot_be_read() {
+    let dir = std::env::temp_dir().join(format!("openecraft-settle-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("pages/1.json")).unwrap();
+    let unfinished = [("pages/1.json".to_string(), Unfinished::default())].into();
+    let mut tracked = Some(Tracked { index: dir.join("p.oecp"), unfinished, ..Default::default() });
+    let index = dir.join("p.oecp");
+    assert!(settled(&fsys::Native, &index, &mut tracked, &["told".to_string()]).is_err());
+    assert_eq!(tracked.unwrap().notes(), ["told"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
 use crate::storage::INDEX;
 use crate::document::Document;
 use crate::model::{Page, PageKind};
@@ -273,7 +286,8 @@ fn a_save_stopped_by_a_crash_is_finished_or_never_happened() {
     // Stopped after the journal: the save is finished by the next access, also
     // when some files had taken their places already.
     stage();
-    let journal = Journal { index: "p.oecp".into(), new: false, write: changed.iter().map(|name| name.to_string()).collect(), remove: gone.clone() };
+    // As an earlier version writes it, without hashes.
+    let journal = Journal { index: "p.oecp".into(), write: changed.iter().map(|name| name.to_string()).collect(), remove: gone.clone(), ..Default::default() };
     std::fs::write(dir.join(JOURNAL), serde_json::to_vec(&journal).unwrap()).unwrap();
     let first = file_path(&dir, &index, changed[0]);
     std::fs::rename(tmp_path(&first), &first).unwrap();
@@ -281,10 +295,464 @@ fn a_save_stopped_by_a_crash_is_finished_or_never_happened() {
     assert!(!dir.join(JOURNAL).exists() && list(&fsys::Native, &index).unwrap().1.is_empty());
     assert!(!dir.join(format!("pages/{}.json", removed.id)).exists());
     assert!(read(&index).unwrap() == wanted);
-    // A journal that cannot be read is dropped.
-    std::fs::write(dir.join(JOURNAL), "{").unwrap();
+    // A journal that cannot be read tells nothing of the files: refused until the user decides.
+    for damaged in ["{", "", "\0\0\0\0"] {
+        std::fs::write(dir.join(JOURNAL), damaged).unwrap();
+        assert!(open(&index).err().unwrap().contains(JOURNAL), "{damaged:?}");
+        assert!(save(&index, &old).unwrap_err().contains(JOURNAL) && dir.join(JOURNAL).exists());
+    }
+    std::fs::remove_file(dir.join(JOURNAL)).unwrap();
     assert!(reads_as(&index, &new));
     assert!(!dir.join(JOURNAL).exists());
+}
+
+/// No test cuts the power: these check the order of the calls that makes a save outlast it.
+#[test]
+fn a_save_flushes_its_files_before_the_step_that_needs_them() {
+    use fsys::{unflushed, Call, MemoryFs};
+    let (fs, dir) = (MemoryFs::logged(), Path::new("/data/plant"));
+    let (index, journal) = (dir.join("p.oecp"), dir.join(JOURNAL));
+    let at = |calls: &[Call], wanted: Call| calls.iter().position(|call| *call == wanted).unwrap_or_else(|| panic!("{wanted:?}"));
+    let old = with_document();
+    let mut tracked = None;
+    save_tracked_in(&fs, &index, &old, &mut tracked).unwrap();
+
+    // The first save: every file and the folders of their names before the index, the index last.
+    let calls = fs.calls();
+    let named = at(&calls, Call::Rename(tmp_path(&index), index.clone()));
+    // The folder itself: the name the index was written under is about to go.
+    assert!(unflushed(&calls[..named]).iter().all(|open| open == dir), "{:?}", unflushed(&calls[..named]));
+    for folder in ["pages", "data", "files", ""] {
+        let first = calls[..named].iter().position(|call| *call == Call::Flush(dir.join(folder)));
+        assert!(first.is_some(), "the folder '{folder}' before the index");
+    }
+    assert!(calls[named..].contains(&Call::Flush(dir.parent().unwrap().to_path_buf())), "the name of the folder");
+    assert!(unflushed(&calls).is_empty(), "{:?}", unflushed(&calls));
+
+    // Several files: the new ones, the journal, the renames and removals, the end of the journal.
+    let mut new = old.clone();
+    new.info.name = "New".into();
+    new.pages[0].description = "New".into();
+    new.pages.pop();
+    assert!(save_tracked_in(&fs, &index, &new, &mut tracked).unwrap().changed > 2);
+    let calls = fs.calls();
+    let (written, dropped) = (at(&calls, Call::Rename(tmp_path(&journal), journal.clone())), at(&calls, Call::Remove(journal.clone())));
+    // The folder itself: the file the time was taken from is gone from it.
+    assert!(unflushed(&calls[..written]).iter().all(|open| open == dir), "{:?}", unflushed(&calls[..written]));
+    let placed = calls.iter().position(|call| matches!(call, Call::Rename(_, to) if *to != journal)).unwrap();
+    assert!(written < placed && calls[written..placed].contains(&Call::Flush(dir.to_path_buf())), "the journal before the renames");
+    assert!(placed < dropped && unflushed(&calls[..dropped]).is_empty(), "{:?}", unflushed(&calls[..dropped]));
+    assert!(unflushed(&calls).is_empty(), "the end of the journal: {:?}", unflushed(&calls));
+
+    // One file: one rename, no journal.
+    new.pages[0].description = "Newer".into();
+    assert_eq!(save_tracked_in(&fs, &index, &new, &mut tracked).unwrap().changed, 1);
+    let calls = fs.calls();
+    let placed = calls.iter().position(|call| matches!(call, Call::Rename(..))).unwrap();
+    // The folders hold the name it was written under, which is about to go.
+    let open = unflushed(&calls[..placed]);
+    assert!(open.iter().all(|open| *open == dir || *open == dir.join("pages")) && unflushed(&calls).is_empty(), "{open:?}");
+}
+
+/// How a [`Faulty`] file system ends.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum End {
+    /// No change is made any more; the write under way is made in half.
+    Crash,
+    /// Nothing is written any more, files are still renamed and removed.
+    Full,
+}
+
+/// Files in memory: the file `held` is neither renamed over nor removed (`busy`: held for a moment only, as the system
+/// tells it), and after `left` changes the end comes.
+#[derive(Debug)]
+struct Faulty {
+    fs: fsys::MemoryFs,
+    held: std::sync::Mutex<String>,
+    busy: bool,
+    left: std::sync::Mutex<Option<(usize, End)>>,
+}
+
+impl Faulty {
+    fn new() -> Faulty {
+        Faulty { fs: fsys::MemoryFs::new(), held: Default::default(), busy: false, left: Default::default() }
+    }
+
+    fn hold(&self, name: &str) {
+        *self.held.lock().unwrap() = name.into();
+    }
+
+    fn end_after(&self, end: Option<(usize, End)>) {
+        *self.left.lock().unwrap() = end;
+    }
+
+    /// Whether a change may be made; `write`: it needs room.
+    fn go(&self, path: &Path, write: bool) -> std::io::Result<()> {
+        let held = self.held.lock().unwrap();
+        if !write && !held.is_empty() && path.to_string_lossy().ends_with(&*held) {
+            return Err(if self.busy { std::io::ErrorKind::ResourceBusy } else { std::io::ErrorKind::PermissionDenied }.into());
+        }
+        match &mut *self.left.lock().unwrap() {
+            Some((0, End::Crash)) => Err(std::io::Error::other("stopped")),
+            Some((0, End::Full)) if write => Err(std::io::ErrorKind::StorageFull.into()),
+            Some((left, _)) => {
+                *left = left.saturating_sub(1);
+                Ok(())
+            }
+            None => Ok(()),
+        }
+    }
+}
+
+impl FileSystem for Faulty {
+    fn read(&self, path: &Path) -> std::io::Result<Vec<u8>> {
+        self.fs.read(path)
+    }
+    fn write(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.go(path, true).inspect_err(|_| _ = self.fs.write(path, &bytes[..bytes.len() / 2])).and_then(|()| self.fs.write(path, bytes))
+    }
+    fn create_new(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.go(path, true).and_then(|()| self.fs.create_new(path, bytes))
+    }
+    fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
+        self.go(to, false).and_then(|()| self.fs.rename(from, to))
+    }
+    fn remove_file(&self, path: &Path) -> std::io::Result<()> {
+        self.go(path, false).and_then(|()| self.fs.remove_file(path))
+    }
+    fn remove_dir(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.create_dir_all(path)
+    }
+    fn list(&self, dir: &Path) -> std::io::Result<Vec<fsys::Entry>> {
+        self.fs.list(dir)
+    }
+    fn stat(&self, path: &Path) -> std::io::Result<fsys::Stat> {
+        self.fs.stat(path)
+    }
+    fn flush(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.flush(path)
+    }
+    fn canonicalize(&self, path: &Path) -> std::io::Result<PathBuf> {
+        self.fs.canonicalize(path)
+    }
+}
+
+/// A project and one with a page changed, added and removed.
+fn old_and_new() -> (Project, Project, u64) {
+    let old = with_document();
+    let mut new = old.clone();
+    new.info.name = "New".into();
+    new.pages[0].description = "New".into();
+    let id = new.new_id();
+    new.pages.push(Page::new(id, "9", "Added", PageKind::Schematic));
+    let gone = new.pages.remove(1).id;
+    (old, new, gone)
+}
+
+/// A save, then an open that finishes it, then a save of a third state, each stopped after any number of changes, with
+/// nothing, a page, a removed page or the index held: opened again the project is that of one save, never a mix, and
+/// a save that counted as made is never lost.
+#[test]
+fn a_save_stopped_at_any_step_leaves_the_project_of_one_save() {
+    let (old, new, gone) = old_and_new();
+    let mut third = new.clone();
+    third.info.name = "Third".into();
+    third.pages[0].description = "Third".into();
+    third.pages[1].description = "Third".into();
+    let index = Path::new("/data/p.oecp");
+    let before = split(&old).unwrap();
+    let states = [&old, &new, &third].map(|prj| split(prj).unwrap());
+    let (mut mixed, mut recorded) = (Vec::new(), 0);
+    for held in [String::new(), format!("pages/{}.json", new.pages[0].id), format!("pages/{gone}.json"), "p.oecp".into()] {
+        for end in [End::Crash, End::Full] {
+            // 0: the save itself is stopped; 1: the open after it; 2: the next save.
+            for stopped in 0..3 {
+                for left in 0.. {
+                    let fs = Faulty::new();
+                    write_in(&fs, index, &before).unwrap();
+                    fs.hold(&held);
+                    let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+                    let stop = |at: usize| if at == stopped { fs.end_after(Some((left, end))) } else if at < stopped { fs.end_after(None) };
+                    stop(0);
+                    // The oldest state that may be left.
+                    let mut least = 0;
+                    if save_tracked_in(&fs, index, &new, &mut tracked).is_ok() {
+                        least = 1;
+                        recorded += usize::from(tracked.as_ref().unwrap().pending().is_some());
+                    }
+                    stop(1);
+                    let _ = open_in(&fs, index);
+                    stop(2);
+                    if stopped == 2 && save_tracked_in(&fs, index, &third, &mut tracked).is_ok() {
+                        least = 2;
+                    }
+                    // Every part is over before the end came: more steps change nothing.
+                    let whole = matches!(*fs.left.lock().unwrap(), Some((1.., _)) | None);
+                    fs.end_after(None);
+                    fs.hold("");
+                    let read = read_in(&fs, index);
+                    if !read.as_ref().is_ok_and(|files| states[least..].contains(files)) {
+                        mixed.push(format!("held '{held}', {end:?} after {left} changes of part {stopped}: {:?}", read.map(|files| files.len())));
+                    }
+                    if whole {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    assert!(mixed.is_empty(), "{} mixed: {:#?}", mixed.len(), &mixed[..mixed.len().min(5)]);
+    assert!(recorded > 30, "{recorded}");
+}
+
+#[test]
+fn a_recorded_save_whose_files_are_lost_is_given_up_or_refused() {
+    let (old, new, _) = old_and_new();
+    let index = Path::new("/data/p.oecp");
+    // No file took its place yet: the save never was. One did: the folder is of two states.
+    for begun in [false, true] {
+        let fs = Faulty::new();
+        write_in(&fs, index, &split(&old).unwrap()).unwrap();
+        // The journal is written, then the program stops.
+        fs.hold(if begun { "p.oecp" } else { ".json" });
+        assert!(save_tracked_in(&fs, index, &new, &mut Some(open_tracked_in(&fs, index).unwrap().2)).is_ok());
+        fs.hold("");
+        for file in fs.fs.files().into_iter().filter(|file| file.extension().is_some_and(|e| e == "tmp")) {
+            fs.fs.remove_file(&file).unwrap();
+        }
+        match open_tracked_in(&fs, index) {
+            Ok((read, _, seen)) => {
+                assert!(!begun && read == old);
+                assert!(seen.notes().len() == 1 && seen.notes()[0].contains("was lost"), "{:?}", seen.notes());
+            }
+            Err(e) => assert!(begun && e.contains("two states"), "{e}"),
+        }
+    }
+}
+
+#[test]
+fn a_file_another_program_changed_while_a_save_waited_is_kept_and_told() {
+    let (old, new, _) = old_and_new();
+    let (fs, index) = (Faulty::new(), Path::new("/data/p.oecp"));
+    write_in(&fs, index, &split(&old).unwrap()).unwrap();
+    let page = format!("pages/{}.json", new.pages[0].id);
+    fs.hold(&page);
+    save_tracked_in(&fs, index, &new, &mut Some(open_tracked_in(&fs, index).unwrap().2)).unwrap();
+    // The program that holds the page writes its own version.
+    let mut theirs = old.clone();
+    theirs.pages[0].description = "Theirs".into();
+    fs.write(&Path::new("/data").join(&page), &split(&theirs).unwrap()[&page]).unwrap();
+    fs.hold("");
+    let (read, _, seen) = open_tracked_in(&fs, index).unwrap();
+    assert_eq!((read.pages[0].description.as_str(), read.info.name.as_str()), ("Theirs", "New"));
+    assert!(seen.notes().len() == 1 && seen.notes()[0].contains(&page), "{:?}", seen.notes());
+}
+
+/// The session goes on after a recorded save and saves again with the stamps it kept: the save was given up, so its
+/// changes are written now, or taken back where they were undone meanwhile.
+#[test]
+fn a_recorded_save_that_was_given_up_is_made_again_by_the_next_one() {
+    let (old, new, _) = old_and_new();
+    let index = Path::new("/data/p.oecp");
+    for restarted in [false, true] {
+        for next in [&new, &old] {
+            let fs = Faulty::new();
+            write_in(&fs, index, &split(&old).unwrap()).unwrap();
+            let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+            fs.hold(".json");
+            save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+            assert!(tracked.as_ref().unwrap().pending().is_some());
+            fs.hold("");
+            for file in fs.fs.files().into_iter().filter(|file| file.extension().is_some_and(|e| e == "tmp")) {
+                fs.fs.remove_file(&file).unwrap();
+            }
+            if restarted {
+                tracked = Some(serde_json::from_str(&serde_json::to_string(&tracked).unwrap()).unwrap());
+            }
+            let saved = save_tracked_in(&fs, index, next, &mut tracked).unwrap();
+            assert_eq!((saved.foreign, saved.changed > 0), (0, *next == new));
+            assert!(read_in(&fs, index).unwrap() == split(next).unwrap());
+            let seen = tracked.as_mut().unwrap();
+            assert!(seen.take_notes().iter().any(|note| note.contains("was lost")) && seen.notes().is_empty());
+            assert_eq!(save_tracked_in(&fs, index, next, &mut tracked).unwrap(), Saved::default());
+        }
+    }
+}
+
+/// Another program wrote its version of a page before the page of a recorded save took its place: the next save with the
+/// stamps kept names it as changed by both, every time, and takes theirs only where the edit was undone.
+#[test]
+fn a_page_of_a_recorded_save_another_program_wrote_is_changed_by_both_at_the_next_save() {
+    let (old, new, _) = old_and_new();
+    let index = Path::new("/data/p.oecp");
+    let page = format!("pages/{}.json", new.pages[0].id);
+    for restarted in [false, true] {
+        let fs = Faulty::new();
+        write_in(&fs, index, &split(&old).unwrap()).unwrap();
+        let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+        fs.hold(&page);
+        save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+        let mut theirs = old.clone();
+        theirs.pages[0].description = "Theirs".into();
+        fs.write(&Path::new("/data").join(&page), &split(&theirs).unwrap()[&page]).unwrap();
+        fs.hold("");
+        if restarted {
+            tracked = Some(serde_json::from_str(&serde_json::to_string(&tracked).unwrap()).unwrap());
+        }
+        for told in [true, false] {
+            let refused = save_tracked_in(&fs, index, &new, &mut tracked).unwrap_err();
+            assert!(refused.contains(&page), "{refused}");
+            assert_eq!(tracked.as_ref().unwrap().notes().iter().any(|note| note.contains(&page)), told);
+        }
+        let mut undone = new.clone();
+        undone.pages[0].description = old.pages[0].description.clone();
+        assert_eq!(save_tracked_in(&fs, index, &undone, &mut tracked).unwrap().foreign, 1);
+        let read = open_in(&fs, index).unwrap().0;
+        assert_eq!((read.pages[0].description.as_str(), read.info.name.as_str()), ("Theirs", "New"));
+    }
+}
+
+/// A file of a recorded save that took its place at once and was changed by another program after that is theirs: read in,
+/// no conflict, and not written over when it is put back to the state before the save once that is finished. Before, nobody
+/// can tell it from a lost file: the folder is refused.
+#[test]
+fn a_file_of_a_recorded_save_changed_after_it_took_its_place_is_of_the_other_program() {
+    let (old, mut new, _) = old_and_new();
+    // `new` lacks the second page of `old`.
+    let was = &old.pages[2];
+    new.pages[1].description = "New".into();
+    assert_eq!(was.id, new.pages[1].id);
+    let index = Path::new("/data/p.oecp");
+    let [held, page] = [0, 1].map(|i| format!("pages/{}.json", new.pages[i].id));
+    for back in [false, true] {
+        let fs = Faulty::new();
+        write_in(&fs, index, &split(&old).unwrap()).unwrap();
+        let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+        fs.hold(&held);
+        save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+        assert!(tracked.as_ref().unwrap().pending().is_some());
+        let path = Path::new("/data").join(&page);
+        assert!(fs.read(&path).unwrap() == split(&new).unwrap()[&page], "in its place");
+        let mut theirs = new.clone();
+        theirs.pages[1].description = if back { was.description.clone() } else { "Theirs".into() };
+        let content = split(&theirs).unwrap()[&page].clone();
+        if back {
+            fs.write(&path, &content).unwrap();
+            assert!(save_tracked_in(&fs, index, &new, &mut tracked).unwrap_err().contains("two states"));
+            assert!(fs.read(&path).unwrap() == content);
+            fs.write(&path, &split(&new).unwrap()[&page]).unwrap();
+            fs.hold("");
+            open_in(&fs, index).unwrap();
+        }
+        fs.write(&path, &content).unwrap();
+        fs.hold("");
+        assert_eq!(save_tracked_in(&fs, index, &new, &mut tracked).unwrap().foreign, 1, "{back}");
+        assert!(fs.read(&path).unwrap() == content);
+        assert_eq!(open_in(&fs, index).unwrap().0.pages[0].description, "New");
+    }
+}
+
+/// The same with a group file: the records of both are merged, also when the recorded file was merged already.
+#[test]
+fn a_group_file_of_a_recorded_save_another_program_wrote_is_merged_at_the_next_save() {
+    let old = demo_project();
+    let files = split(&old).unwrap();
+    let set = |prj: &Project, tag: &String, text: &str| {
+        let mut prj = prj.clone();
+        prj.devices.get_mut(tag).unwrap().description = text.into();
+        prj
+    };
+    let group = |tag: &String| changes(&files, &split(&set(&old, tag, "Changed")).unwrap()).0.into_iter().find(|name| crate::storage::group_kind(name).is_some());
+    let tags: Vec<&String> = old.devices.keys().collect();
+    let pair = tags.iter().enumerate().find_map(|(i, a)| tags[i + 1..].iter().find(|b| group(a).is_some() && group(a) == group(b)).map(|b| (*a, *b)));
+    let (a, b) = pair.expect("two devices in one file");
+    let name = group(a).unwrap();
+    let index = Path::new("/data/p.oecp");
+    let path = Path::new("/data").join(&name);
+    for merged in [false, true] {
+        let fs = Faulty::new();
+        let mut tracked = None;
+        save_tracked_in(&fs, index, &old, &mut tracked).unwrap();
+        if merged {
+            fs.write(&path, &split(&set(&old, b, "Before")).unwrap()[&name]).unwrap();
+        }
+        let mut new = set(&old, a, "Ours");
+        new.info.name = "New".into();
+        new.pages[0].description = "New".into();
+        fs.hold(&name);
+        save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+        assert!(tracked.as_ref().unwrap().pending().is_some());
+        fs.write(&path, &split(&set(&old, b, "Theirs")).unwrap()[&name]).unwrap();
+        fs.hold("");
+        assert_eq!(save_tracked_in(&fs, index, &new, &mut tracked).unwrap().foreign, 1, "{merged}");
+        let read = open_in(&fs, index).unwrap().0;
+        assert_eq!((read.devices[a].description.as_str(), read.devices[b].description.as_str(), read.info.name.as_str()), ("Ours", "Theirs", "New"));
+    }
+}
+
+/// Changes counted from a recorded save that lost a file do not go into the folder without that file.
+#[test]
+fn a_commit_after_a_recorded_save_names_the_files_it_left() {
+    let (old, new, _) = old_and_new();
+    let index = Path::new("/data/p.oecp");
+    let page = format!("pages/{}.json", new.pages[0].id);
+    for lost in [false, true] {
+        let fs = Faulty::new();
+        write_in(&fs, index, &split(&old).unwrap()).unwrap();
+        let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+        fs.hold(if lost { ".json" } else { &page });
+        save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+        fs.hold("");
+        if lost {
+            for file in fs.fs.files().into_iter().filter(|file| file.extension().is_some_and(|e| e == "tmp")) {
+                fs.fs.remove_file(&file).unwrap();
+            }
+        } else {
+            fs.write(&Path::new("/data").join(&page), b"{}").unwrap();
+        }
+        let refused = commit_tracked_in(&fs, index, &[], &BTreeSet::new(), &mut tracked).unwrap_err();
+        assert!(refused.contains(&page) && refused.contains("was lost") == lost, "{refused}");
+    }
+}
+
+#[test]
+fn a_save_that_is_made_does_not_fail_for_a_file_beside_the_project() {
+    let (old, new, _) = old_and_new();
+    let (fs, index) = (fsys::MemoryFs::new(), Path::new("/data/p.oecp"));
+    // A folder in the place of the temporary file of `.gitattributes`.
+    fs.create_dir_all(Path::new("/data/.gitattributes.tmp/x")).unwrap();
+    let mut tracked = None;
+    for prj in [&old, &new] {
+        save_tracked_in(&fs, index, prj, &mut tracked).unwrap();
+        let seen = tracked.as_ref().unwrap();
+        assert!(seen.pending().is_none() && seen.notes().len() == 1 && seen.notes()[0].contains(ATTRIBUTES_FILE), "{:?}", seen.notes());
+        assert!(open_in(&fs, index).unwrap().0 == *prj);
+    }
+}
+
+#[test]
+fn a_save_waits_once_for_all_files_held() {
+    let mut old = with_document();
+    for i in 0..40 {
+        let id = old.new_id();
+        old.pages.push(Page::new(id, &format!("p{i}"), "", PageKind::Schematic));
+    }
+    let mut new = old.clone();
+    for i in 0..new.pages.len() {
+        new.pages[i].description = "New".into();
+    }
+    let (fs, index) = (Faulty { busy: true, ..Faulty::new() }, Path::new("/data/p.oecp"));
+    write_in(&fs, index, &split(&old).unwrap()).unwrap();
+    fs.hold(".json");
+    let start = std::time::Instant::now();
+    let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+    save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+    assert!(tracked.unwrap().pending().is_some());
+    // 0.6 s in all, not for each of the 40 files.
+    assert!(start.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(4)), "{:?}", start.elapsed());
 }
 
 #[test]
@@ -787,6 +1255,52 @@ fn a_save_over_an_index_of_a_newer_format_writes_nothing() {
     // Also without what was read: a new place over the folder.
     assert!(save_tracked(&index, &ours, &mut None).unwrap_err().contains("newer version"));
     assert_eq!(texts(&dir), before);
+}
+
+/// The save of a project server: of the files another program changed it replaces those it changes too, a page with its
+/// graphics, and names them.
+#[test]
+fn a_replacing_save_writes_over_the_files_changed_by_both_alone() {
+    use crate::model::Shape;
+    let (fs, index) = (Faulty::new(), Path::new("/data/p.oecp"));
+    let mut base = with_document();
+    for i in 0..3 {
+        let id = base.new_id();
+        base.pages[i].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    }
+    let mut theirs = base.clone();
+    for i in 0..3 {
+        theirs.pages[i].graphics_mut().shapes_mut().last_mut().unwrap().dashed = true;
+    }
+    theirs.pages[1].description = "Theirs".into();
+    theirs.pages[2].description = "Theirs".into();
+    let page = |i: usize, ext: &str| format!("pages/{}{ext}", base.pages[i].id);
+    let changed = [page(0, graphics::EXT), page(1, ".json"), page(1, graphics::EXT), page(2, ".json"), page(2, graphics::EXT)];
+    let others = split(&theirs).unwrap();
+    // The first page has our change in another file than theirs, the second in the same, the third none.
+    let mut ours = base.clone();
+    ours.pages[0].description = "Ours".into();
+    ours.pages[1].description = "Ours".into();
+    write_in(&fs, index, &split(&base).unwrap()).unwrap();
+    let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+    for name in &changed {
+        fs.write(&Path::new("/data").join(name), &others[name]).unwrap();
+    }
+    assert!(save_tracked_in(&fs, index, &ours, &mut tracked.clone()).unwrap_err().contains(&changed[1]), "refused for a project with a person");
+    let saved = save_replacing_in(&fs, index, &ours, &mut tracked).unwrap();
+    // Of the first page only the graphics are theirs: they stay, as at every save.
+    assert_eq!(tracked.as_ref().unwrap().replaced().iter().collect::<Vec<_>>(), [&changed[2], &changed[1]]);
+    assert_eq!((saved.changed, saved.foreign), (3, 3));
+    let read = open_in(&fs, index).unwrap().0;
+    let is = |i: usize| (read.pages[i].description.as_str(), read.pages[i].graphics().shapes().last().unwrap().dashed);
+    assert_eq!([is(0), is(1), is(2)], [("Ours", true), ("Ours", false), ("Theirs", true)]);
+    // Nothing is left to replace, and theirs stay unknown to the project.
+    assert_eq!(save_replacing_in(&fs, index, &ours, &mut tracked).unwrap(), Saved { changed: 0, foreign: 3 });
+    assert!(tracked.as_ref().unwrap().replaced().is_empty());
+    // A page changed there and removed here goes with its graphics.
+    ours.pages.remove(2);
+    save_replacing_in(&fs, index, &ours, &mut tracked).unwrap();
+    assert!(!fs.exists(&Path::new("/data").join(&changed[3])) && !fs.exists(&Path::new("/data").join(&changed[4])));
 }
 
 #[test]

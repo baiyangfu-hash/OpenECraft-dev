@@ -162,7 +162,7 @@ fn a_page_macro_after_the_question_is_one_step_and_a_window_macro_is_refused() {
     assert!(matches!(done, Done::Page(1)));
     let window = window_macro(&s);
     let error = no_step(&mut s, |s| insert_center_step(s, Step::InsertPage(0, window.clone(), BTreeMap::new(), true)));
-    assert_eq!(error.err(), Some(tr_fmt!("The macro {} is not a page macro", "Contactor")));
+    assert_eq!(error.err(), Some(tr_fmt!("The macro {} does not hold a whole page", "Contactor")));
 }
 
 #[test]
@@ -254,4 +254,102 @@ fn a_change_after_the_symbols_of_a_part_keeps_them() {
     app.set_tool(Tool::Select);
     app.end_symbol_trial();
     assert!(app.session.prj.symbol(&key).is_some());
+}
+
+/// Roadmap 4.5: the maker's macro of a part is placed as a window, with the part and its accessories.
+#[test]
+fn a_part_with_a_macro_is_placed_as_its_window() {
+    let (mut app, ctx, _) = card_app();
+    let number = "Card";
+    let m = window_macro(&app.session);
+    let symbols = m.clip.symbols.len();
+    let mut prj = app.session.prj.clone();
+    part_macros::set(prj.parts.iter_mut().find(|p| p.number == number).unwrap(), Some(m)).unwrap();
+    app.replace_project(prj, None);
+    app.arm_part(&ctx, number, None);
+    assert!(matches!(app.editor.tool, Tool::Insert));
+    let clip = app.editor.insert.as_ref().unwrap();
+    assert_eq!(clip.symbols.len(), symbols);
+    assert!(clip.parts.iter().any(|p| p.number == number) && clip.devices.values().any(|d| d.parts.iter().any(|r| r.number == number)));
+    assert!(app.editor.insert_macro.is_some());
+}
+
+#[test]
+fn the_accessories_of_a_part_come_with_its_macro_after_the_question_about_its_properties() {
+    let (mut app, ctx, _) = card_app();
+    let m = with_definition(window_macro(&app.session));
+    let mut prj = app.session.prj.clone();
+    prj.accept_properties_from_macros = openecraft_core::properties::AcceptProperties::Ask;
+    prj.parts.push(parts::Part { number: "Cap".into(), accessory: true, ..Default::default() });
+    let part = prj.parts.iter_mut().find(|p| p.number == "Card").unwrap();
+    part.required_accessories = vec!["Cap".into()];
+    part_macros::set(part, Some(m)).unwrap();
+    app.replace_project(prj, None);
+    app.arm_part(&ctx, "Card", None);
+    let (m, _) = app.eng.accepting.take().expect("the question is open");
+    assert!(m.clip.devices.values().any(|d| d.parts.iter().any(|r| r.number == "Cap")));
+}
+
+#[test]
+fn a_preset_inserts_its_macro_with_its_values_also_after_the_question() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.accept_properties_from_macros = AcceptProperties::Ask;
+    app.replace_project(prj, None);
+    let mut m: Macro = serde_json::from_value(serde_json::json!({
+        "name": "Socket",
+        "clip": {"symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}]},
+        "value_sets": [{"name": "Triple", "values": {"outlets": "3"}}],
+        "parameters": [{"name": "outlets", "kind": "number", "default": "1"}]
+    }))
+    .unwrap();
+    m.name_children();
+    app.macro_lib.macros = vec![m];
+    let preset = Entry::Preset("Socket".into(), "Triple".into());
+    app.insert_entry(&ctx, preset.clone());
+    assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "inst_socket_outlet?outlets=3");
+    assert_eq!(app.editor.insert_macro.as_ref().unwrap().1["outlets"], "3");
+    assert_eq!(app.insert_center.recent(), std::slice::from_ref(&preset));
+    // Of one the library has no more nothing is inserted.
+    app.editor.insert = None;
+    let gone = Entry::Preset("Socket".into(), "Quad".into());
+    app.insert_entry(&ctx, gone);
+    assert!(app.editor.insert.is_none());
+
+    app.macro_lib.macros[0] = with_definition(app.macro_lib.macros[0].clone());
+    app.eng.macro_sel = Some("Other".into());
+    app.insert_entry(&ctx, preset);
+    assert!(app.editor.insert.is_none());
+    assert_eq!(app.eng.macro_sel.as_deref(), Some("Socket"), "the values are not those of the macro shown before");
+    let (m, _) = app.eng.accepting.take().expect("the question");
+    app.insert_macro_now(&ctx, m, true);
+    assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "inst_socket_outlet?outlets=3");
+}
+
+#[test]
+fn a_preset_of_a_macro_without_parameters_chooses_its_variant() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    let drawn = |sym: &str| serde_json::json!({"symbols": [{"id": 1, "sym": sym, "tag": "-K90"}]});
+    let m: Macro = serde_json::from_value(serde_json::json!({
+        "name": "Motor", "variant": "A", "clip": drawn("coil"),
+        "variants": [{"name": "SD", "clip": drawn("lamp")}],
+        "value_sets": [{"name": "Star-delta", "values": {"variant": "SD"}}, {"name": "Gone", "values": {"variant": "X"}}]
+    }))
+    .unwrap();
+    app.macro_lib.macros = vec![m];
+    app.insert_entry(&ctx, Entry::Preset("Motor".into(), "Star-delta".into()));
+    assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "lamp");
+    assert_eq!(app.editor.insert_macro.as_ref().unwrap().0.variant, "SD");
+    // One whose variant is gone inserts nothing instead of another drawing.
+    app.editor.insert = None;
+    app.insert_entry(&ctx, Entry::Preset("Motor".into(), "Gone".into()));
+    assert!(app.editor.insert.is_none());
+    // Where `variant` is a placeholder of the macro it is a text.
+    app.macro_lib.macros[0].clip.texts.push(serde_json::from_value(serde_json::json!({"id": 2, "text": "{variant}"})).unwrap());
+    app.insert_entry(&ctx, Entry::Preset("Motor".into(), "Gone".into()));
+    let clip = app.editor.insert.as_ref().unwrap();
+    assert_eq!((clip.symbols[0].sym.as_str(), clip.texts[0].text.as_str()), ("coil", "X"));
 }

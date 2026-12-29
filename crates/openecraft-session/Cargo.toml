@@ -6,6 +6,7 @@ description = "The open project of an OpenECraft application: undo history, anal
 license = "MIT OR Apache-2.0"
 
 [dependencies]
+log = { workspace = true }
 openecraft-core = { path = "../openecraft-core" }
 openecraft-api = { path = "../openecraft-api" }
 openecraft-jobs = { path = "../openecraft-jobs" }
@@ -25,3 +26,8 @@ test-support = []
 # Edits through `Session::edit`, the setup of tests.
 name = "history"
 required-features = ["test-support"]
+
+# A Save of a session that follows a host (roadmap 3.14).
+[[bench]]
+name = "guest"
+harness = false

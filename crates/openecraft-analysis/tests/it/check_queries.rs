@@ -152,6 +152,57 @@ fn the_standards_check_gives_its_issues_declared_and_follows_the_list_and_the_pa
     assert!(q.issues(&check, &prj, &Analysis::default()).unwrap().is_empty());
 }
 
+#[test]
+fn a_symbol_of_a_standard_that_changes_more_than_the_drawing_is_reported() {
+    use openecraft_core::symlib::{from_def, UserSymbol};
+    let mut prj = example("conveyor");
+    prj.standards.order = vec!["acme".into()];
+    let key = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.library_key().to_string()).find(|k| openecraft_core::symbols::builtin(k).is_some_and(|d| d.pins.len() > 1 && d.bridges.is_empty())).unwrap();
+    let own = UserSymbol { key: key.clone(), ..from_def(openecraft_core::symbols::builtin(&key).unwrap(), &[]) };
+    prj.standards.libraries.entry("acme".into()).or_default().symbol.push(own.clone());
+    let (check, mut q) = (declared("standards"), CheckQueries::default());
+    let mut of_symbol = |prj: &Project| -> Vec<String> {
+        let found = q.issues(&check, prj, &Analysis::default()).unwrap();
+        found.iter().map(|i| i.message()).filter(|t| t.contains("it replaces")).collect()
+    };
+    assert!(of_symbol(&prj).is_empty(), "another drawing alone");
+    let changed = &mut prj.standards.libraries.get_mut("acme").unwrap().symbol[0];
+    changed.pins[0].pos.x += 2.5;
+    let texts = of_symbol(&prj);
+    assert!(texts.len() == 1 && texts[0].contains(&key) && texts[0].contains("acme") && texts[0].contains("connection points"), "{texts:?}");
+    prj.standards.libraries.get_mut("acme").unwrap().symbol[0] = UserSymbol { bridges: vec![(0, 1)], ..own };
+    let texts = of_symbol(&prj);
+    assert!(texts.len() == 1 && texts[0].contains("in another way"), "{texts:?}");
+}
+
+#[test]
+fn a_choice_whose_item_is_gone_from_every_standard_is_reported() {
+    let mut prj = example("conveyor");
+    prj.standards.kinds.insert("symbol".into(), Vec::new());
+    prj.standards.order = vec!["acme".into()];
+    let library = prj.standards.libraries.entry("acme".into()).or_default();
+    for kind in ["property_scheme", "check_scheme", "revision_style"] {
+        library.put(kind, "A", Some(serde_json::json!({ "name": "A" }))).unwrap();
+    }
+    library.put("revision_index_scheme", "A", Some(serde_json::json!({ "name": "A", "elements": [{ "kind": "counter", "width": 2 }] }))).unwrap();
+    let id = |prj: &Project, kind: &str| prj.id_of_key(kind, "A").unwrap();
+    prj.check_settings.scheme_id = id(&prj, "check_scheme");
+    prj.revision_marking.style = id(&prj, "revision_style");
+    prj.revision_marking.index_scheme = id(&prj, "revision_index_scheme");
+    let arrangement = id(&prj, "property_scheme");
+    prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).take(2).for_each(|s| s.scheme = arrangement.clone());
+    let (check, mut q) = (declared("standards"), CheckQueries::default());
+    assert!(q.issues(&check, &prj, &Analysis::default()).unwrap().is_empty());
+    // The folder of the standard is deleted by hand: nothing refuses it, so the check says it.
+    prj.standards.libraries.remove("acme");
+    let found = q.issues(&check, &prj, &Analysis::default()).unwrap();
+    let texts: Vec<String> = found.iter().map(|i| i.message()).collect();
+    assert_eq!(texts.len(), 4, "{texts:?}");
+    for part in ["2 symbols", "check scheme", "revision style", "revision index"] {
+        assert!(texts.iter().any(|t| t.contains(part)), "{part}: {texts:?}");
+    }
+}
+
 fn example(key: &str) -> Project {
     (EXAMPLES.iter().find(|e| e.key == key).unwrap().build)()
 }
@@ -302,7 +353,8 @@ fn the_fluid_and_process_check_is_kept_by_what_it_does_not_read_and_runs_again_a
 #[test]
 fn open_wire_ends_is_kept_by_an_unrelated_edit_and_runs_again_after_an_edit_of_a_page_or_a_frame() {
     let check = declared("open_wire_ends");
-    assert!(matches!(&check.reads, Reads::Declared(d) if d.areas == [Area::Pages, Area::Rest]));
+    // The connections of the pages tell whether a line belongs to nothing, so that its quick fix may delete it.
+    assert!(matches!(&check.reads, Reads::Declared(d) if d.areas == [Area::Pages, Area::Rest, Area::Open]));
     let mut prj = example("conveyor");
     let mut cache = QueryDb::default();
     let first = ask(&mut cache, &check, &prj);

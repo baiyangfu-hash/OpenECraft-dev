@@ -1,10 +1,8 @@
-#![allow(unused_imports)]
 use openecraft_core::options::*;
 // uses of the module
-use openecraft_i18n::{tr, tr_fmt};
 use openecraft_core::model::*;
 use std::collections::BTreeSet;
-use openecraft_core::model::options::{Item, ModelOption, ModelOptions, Parked};
+use openecraft_core::model::options::{Item, ModelOptions, Parked};
 use openecraft_core::config::ConfigOption;
 use openecraft_core::index::Index;
 use openecraft_core::sample::demo_project;
@@ -1083,6 +1081,19 @@ fn a_copied_page_takes_a_switched_off_macro_box_along_with_what_the_macro_placed
     assert_eq!((texts.len(), pg.structure_boxes.len(), pg.graphics().ref_drawings().len(), boxes.len()), (3, 2, 2, 2));
     assert!(pg.macro_boxes.iter().all(|b| b.items.iter().any(|i| texts.contains(i))), "each box names the copies");
     assert!(!page_of(&prj, id).macro_boxes.iter().any(|b| boxes.contains(&b.id)));
+}
+
+#[test]
+fn the_macro_box_of_a_copied_page_knows_its_own_children() {
+    use openecraft_core::model::macro_class::{Child, ChildKind};
+    let (mut prj, id) = with_area();
+    let at = prj.pages.iter().position(|pg| pg.id == id).unwrap();
+    let text = prj.pages[at].texts[0].id;
+    let child = |item| Child { kind: ChildKind::Text, item };
+    prj.pages[at].macro_boxes[0].children = [("note".to_string(), child(text)), ("gone".to_string(), child(999_999))].into();
+    let copy = openecraft_core::transfer::duplicate_pages(&mut prj, &[at], None).unwrap().pages[0];
+    let pg = page_of(&prj, copy);
+    assert_eq!(pg.macro_boxes[0].children, [("note".to_string(), child(pg.texts[0].id))].into());
 }
 
 #[test]

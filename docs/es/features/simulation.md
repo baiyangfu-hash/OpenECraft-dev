@@ -111,6 +111,10 @@ expect -K1 current > 0.05
 
 Los pasos se separan con `;` o saltos de línea; una línea que empieza por `#` es un
 comentario.
+Las esperas de un escenario, y las de una llamada de la línea de comandos, duran juntas
+como máximo 3600 s de tiempo simulado. Un escenario que va más allá, o cuyo circuito y
+programa del PLC tienen demasiado que calcular, termina en el paso en cuestión, y la
+comprobación del proyecto lo nombra.
 
 ## El PLC y su programa
 
@@ -190,7 +194,8 @@ aparato de protección disparó con qué corriente.
 
 Un camino sin resistencia entre dos potenciales de distinta tensión, o entre los
 bornes de una fuente de alimentación o de un transformador, es un cortocircuito: un
-pulsador entre dos fases, un contacto que une +24V y 0V, un aparato con un defecto.
+pulsador entre dos fases, un contacto que une +24V y 0V, un aparato con un defecto,
+o solo hilos, que lo son desde el inicio.
 El editor lo indica con los potenciales que une y los aparatos que lo forman, y la
 página muestra esos aparatos en magenta mientras dura. Un aparato de protección en el
 camino dispara; sin él el cortocircuito dura hasta que el camino se abre.

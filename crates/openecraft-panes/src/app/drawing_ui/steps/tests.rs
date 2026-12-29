@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::references;
 use crate::test_steps::{one_step, project};
 // uses of the module
 use openecraft_core::sample;
@@ -258,6 +259,24 @@ fn a_connection_definition_point_is_one_step_and_its_values_go_to_the_wires_with
 }
 
 #[test]
+fn the_shared_properties_of_a_connection_definition_point_go_to_its_wires() {
+    let mut session = session();
+    let (page, _, _, wire) = crossing(&session);
+    let Done::Id(id) = one_step(&mut session, "add_connection_definition", |s| run(s, Step::NewConnDef(page, wire))) else { panic!("an id") };
+    let start = project(&session);
+    let before = session.prj.pages[page].conn_defs.iter().find(|c| c.id == id).unwrap().clone();
+    let after = ConnDef { cross_section: "95".into(), ..before.clone() };
+    let objects = vec![(Object::ConnDef(Box::new(before)), Object::ConnDef(Box::new(after)))];
+    run(&mut session, Step::Several { page, routing: false, objects });
+    session.commit(true);
+    let pg = &session.prj.pages[page];
+    assert_eq!(pg.conn_defs.iter().find(|c| c.id == id).unwrap().cross_section, "95");
+    assert_eq!(pg.wires.iter().find(|w| w.id == wire).unwrap().cross_section, "95", "the wire under the point took it");
+    session.undo();
+    assert_eq!(project(&session), start);
+}
+
+#[test]
 fn rows_that_changed_since_the_frame_are_refused() {
     let mut session = session();
     let (page, id, tag) = cable_definition(&mut session);
@@ -350,6 +369,17 @@ fn interruption_points_are_made_incoming_or_outgoing_in_one_step() {
     refused(&mut session, Step::InterruptionDirection(page, vec![(rows[0].0, rows[0].1 + 1)], "Incoming".into()));
 }
 
+#[test]
+fn interruption_points_get_one_name_in_one_step() {
+    let (mut session, page, rows) = interruption_points();
+    one_step(&mut session, "rename_interruption_points", |s| run(s, Step::InterruptionName(page, rows.clone(), "L1".into())));
+    let name = |s: &Session, row: usize| s.prj.function_of(&s.prj.pages[page].symbols[row]).label.clone();
+    assert!(rows.iter().all(|&(i, _)| name(&session, i) == "L1"));
+    one_step(&mut session, "rename_interruption_points", |s| run(s, Step::InterruptionName(page, rows[..1].to_vec(), "L2".into())));
+    assert_eq!(name(&session, rows[0].0), "L2");
+    assert!(rows[1..].iter().all(|&(i, _)| name(&session, i) == "L1"));
+}
+
 /// An example with interruption points: the session, the page row and up to two of its points (rows and ids).
 fn interruption_points() -> (Session, usize, Vec<(usize, u64)>) {
     let session = Session::new(sample::EXAMPLES.iter().map(|e| (e.build)()).find(|p| p.pages.iter().any(|pg| pg.symbols.iter().any(|s| s.sym == "intr"))).expect("an example with interruption points"), None);
@@ -389,6 +419,15 @@ fn placement_schemes_are_one_step_each() {
     placed.size += 1.5;
     one_step(&mut session, "apply_settings_to_schemes", |s| run(s, Step::TakeSettings(Box::new(placed.clone()))));
     assert!(props::scheme(&session.prj, "Mine").unwrap().entries.iter().any(|p| p.size == placed.size));
+    // A size set at the symbol is its own until every scheme takes it: then the text follows the scheme again.
+    edit(&mut session, |prj| {
+        let pp = &mut prj.pages[page].symbols[row].props[0];
+        (pp.size, pp.local) = (6.5, true);
+    });
+    let own = session.prj.pages[page].symbols[row].props[0].clone();
+    one_step(&mut session, "apply_settings_to_schemes", |s| run(s, Step::TakeSettings(Box::new(own))));
+    let after = &session.prj.pages[page].symbols[row].props[0];
+    assert_eq!((after.size, after.local), (6.5, false));
     let key = symbol.library_key().to_string();
     one_step(&mut session, "set_default_property_scheme", |s| run(s, Step::DefaultScheme(key.clone(), "Mine".into())));
     refused(&mut session, Step::DefaultScheme(key.clone(), "Not a scheme".into()));

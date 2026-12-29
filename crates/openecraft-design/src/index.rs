@@ -2,11 +2,12 @@
 
 use crate::geom::P;
 use crate::model::page_types::DeviceScope;
-use crate::model::{natural_cmp, InterruptionMode, Project, SymbolInst};
+use crate::model::{natural_cmp, InterruptionMode, Page, Project, SymbolInst};
 use crate::properties::{by_place, device_role, DeviceRole};
 use crate::structure;
-use crate::symbols::Func;
-use std::collections::{BTreeMap, HashMap};
+use crate::symbols::{Func, PinKind};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Weak;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Loc {
@@ -29,7 +30,12 @@ impl Loc {
 
     /// Schematic order: page, column, top to bottom, left to right.
     pub fn order(&self, prj: &Project) -> (usize, usize, i64, i64) {
-        let col = crate::frame::page_frame(prj, self.page).column_index(self.pos);
+        self.order_in(&crate::frame::page_frame(prj, self.page))
+    }
+
+    /// [`Loc::order`] with the frame of its page.
+    fn order_in(&self, frame: &crate::frame::PlotFrame) -> (usize, usize, i64, i64) {
+        let col = frame.column_index(self.pos);
         (self.page, col, (self.pos.y * 10.0) as i64, (self.pos.x * 10.0) as i64)
     }
 }
@@ -78,31 +84,132 @@ impl DeviceEntry {
 /// conductor lands on, for one page.
 pub(crate) type Landings = HashMap<u64, (usize, usize)>;
 
-/// The landings worked out so far, page -> landings. A cache of what the project
-/// gives: it takes no part in comparison, and a clone starts empty.
-#[derive(Debug, Default)]
-pub(crate) struct LandingCache(pub(crate) std::sync::Mutex<HashMap<usize, Landings>>);
+/// The placed pins of a plug by designation, with what each is.
+pub(crate) type PlugPins = HashMap<String, Vec<(Loc, PinKind)>>;
 
-impl Clone for LandingCache {
-    fn clone(&self) -> Self {
-        LandingCache::default()
+/// What was worked out so far, by page or tag. A cache of what the project
+/// gives: it takes no part in comparison, and a clone starts empty.
+#[derive(Debug)]
+pub(crate) struct Cache<K, V>(pub(crate) std::sync::Mutex<HashMap<K, V>>);
+
+impl<K, V> Default for Cache<K, V> {
+    fn default() -> Self {
+        Cache(Default::default())
     }
 }
 
-impl PartialEq for LandingCache {
+impl<K, V> Clone for Cache<K, V> {
+    fn clone(&self) -> Self {
+        Cache::default()
+    }
+}
+
+impl<K, V> PartialEq for Cache<K, V> {
     fn eq(&self, _: &Self) -> bool {
         true
     }
 }
 
+/// The pages that hold symbols of a device, by its tag; a page is read again when it changed, which its address tells
+/// (as [`crate::model::connection::KeptPages`]). The indices an [`IndexDb`] builds from page changes share it, so
+/// that a drag, which builds one in every frame, reads one page. It takes no part in comparison.
+#[derive(Clone, Default)]
+pub(crate) struct TagPages(std::sync::Arc<std::sync::Mutex<TagsRead>>);
+
+#[derive(Default)]
+struct TagsRead {
+    /// Each page as read and its tags.
+    pages: Vec<(Weak<Page>, BTreeSet<String>)>,
+    on: HashMap<String, BTreeSet<usize>>,
+}
+
+impl TagsRead {
+    fn forget(&mut self, page: usize, tags: BTreeSet<String>) {
+        for tag in tags {
+            if let Some(on) = self.on.get_mut(&tag) {
+                on.remove(&page);
+            }
+        }
+    }
+}
+
+impl TagPages {
+    /// The indices of the pages of `prj` with a symbol of the tag `tag`, in their order.
+    fn of(&self, prj: &Project, tag: &str) -> Vec<usize> {
+        let mut read = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let pages = prj.pages.as_arcs();
+        while read.pages.len() > pages.len() {
+            let (_, tags) = read.pages.pop().unwrap_or_default();
+            let page = read.pages.len();
+            read.forget(page, tags);
+        }
+        for (i, page) in pages.iter().enumerate() {
+            if read.pages.get(i).is_some_and(|(of, _)| std::ptr::eq(of.as_ptr(), std::sync::Arc::as_ptr(page))) {
+                continue;
+            }
+            let tags: BTreeSet<String> = page.symbols.iter().map(|s| s.tag.clone()).collect();
+            let now = (std::sync::Arc::downgrade(page), tags.clone());
+            if i < read.pages.len() {
+                let (_, was) = std::mem::replace(&mut read.pages[i], now);
+                read.forget(i, was);
+            } else {
+                read.pages.push(now);
+            }
+            tags.into_iter().for_each(|tag| _ = read.on.entry(tag).or_default().insert(i));
+        }
+        read.on.get(tag).map(|on| on.iter().copied().collect()).unwrap_or_default()
+    }
+}
+
+impl std::fmt::Debug for TagPages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("TagPages")
+    }
+}
+
+impl PartialEq for TagPages {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+/// A map of the index, shared by its clones and copied by the first write while another one holds it: an [`IndexDb`]
+/// keeps the index it hands out, and a drag has one built in every frame.
+#[derive(Clone, Default, PartialEq)]
+pub struct Shared<T>(std::sync::Arc<T>);
+
+impl<T> std::ops::Deref for Shared<T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<T: Clone> std::ops::DerefMut for Shared<T> {
+    fn deref_mut(&mut self) -> &mut T {
+        std::sync::Arc::make_mut(&mut self.0)
+    }
+}
+
+impl<T: std::fmt::Debug> std::fmt::Debug for Shared<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Index {
-    pub devices: BTreeMap<String, DeviceEntry>,
-    pub interruptions: BTreeMap<String, Vec<Loc>>,
+    pub devices: Shared<BTreeMap<String, DeviceEntry>>,
+    pub interruptions: Shared<BTreeMap<String, Vec<Loc>>>,
     /// Where the conductors of the interruption points of a page land, filled when a
     /// cross reference text asks for it: page -> symbol id -> (symbol index, pin)
     /// (see [`crate::references::landing`]).
-    pub(crate) landings: LandingCache,
+    pub(crate) landings: Cache<usize, Landings>,
+    /// The pins of the plugs a counterpart refers to, by the tag of the plug (see [`crate::references`]).
+    pub(crate) plug_pins: Cache<String, PlugPins>,
+    /// The pages of each tag, read when a contact image asks for them ([`Index::pages_of`]).
+    tag_pages: TagPages,
 }
 
 impl Index {
@@ -143,6 +250,12 @@ impl Index {
         idx
     }
 
+    /// The indices of the pages of `prj` with a symbol of the tag `tag`, in their order, whatever changed since the
+    /// index was built.
+    pub fn pages_of(&self, prj: &Project, tag: &str) -> Vec<usize> {
+        self.tag_pages.of(prj, tag)
+    }
+
     /// The counterparts an interruption point refers to (see [`InterruptionMode`]), in
     /// schematic order.
     pub fn interruption_targets(&self, prj: &Project, name: &str, me: u64) -> Vec<Loc> {
@@ -160,7 +273,8 @@ impl Index {
             InterruptionMode::Pairs | InterruptionMode::Chain => page == mine || Some(page) == before || Some(page) == after,
         };
         for on_page in all.chunk_by_mut(|a, b| a.page == b.page).filter(|c| c.len() > 1 && taken(c[0].page)) {
-            on_page.sort_by_cached_key(|l| l.order(prj));
+            let frame = crate::frame::page_frame(prj, on_page[0].page);
+            on_page.sort_by_cached_key(|l| l.order_in(&frame));
         }
         let Some(at) = all.iter().position(|l| l.sym_id == me) else { return Vec::new() };
         match prj.xref.interruptions {

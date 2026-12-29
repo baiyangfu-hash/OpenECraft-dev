@@ -192,6 +192,9 @@ donnés pour leurs étiquettes (`DRAWINGTITLE1={page.description}`), les blocs i
 décomposés, les calques non tracés omis. Un rectangle moins haut que la zone du
 cartouche se place en bas à droite de celle-ci ; un plus haut demande sa hauteur comme
 hauteur du cartouche du cadre (`set_frame title_height=…`).
+**Cartouches en SVG :** *Exporter… › Le cartouche sélectionné en dessin SVG* écrit le cartouche affiché pour les programmes de dessin, ses images dans le fichier.
+*Importer…* le relit avec ses conditions et ses espaces réservés (`{page.description}`) et prend ce qui y a été modifié ou ajouté ;
+il n'a pas de repères. `title_block_to_file` et `title_block_from_file` font de même pour les fichiers en `.svg`.
 **Cartouches en dessins :** *Formulaires et cadres › Cartouches › Exporter…* écrit le cartouche
 affiché en dessin DXF ou DWG à modifier dans un logiciel de CAO, et *Importer…* le relit, même avec
 votre propre cartouche placé dedans (`title_block_to_file` et `title_block_from_file` en ligne de
@@ -264,12 +267,12 @@ d'objets sous forme de définition – les appareils (d'autres types d'objets su
 niveau par niveau : selon la structure (`structure`), un appareil figurant aussi sous ses autres désignations, selon
 le type (`type`) ou selon la valeur d'un format comme `{"format": "device.location"}`. Sans niveaux, la vue est une
 liste. `leaf` donne le titre d'un objet, `sorts` l'ordre et `columns` d'autres textes, tous sous forme de formats ;
-chacune des `inputs` est un texte qui garde les objets qui le contiennent. Douze vues sont intégrées,
+chacune des `inputs` est un texte qui garde les objets qui le contiennent. Treize vues sont intégrées,
 `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (les unités de numérotation des liaisons, racine
 `wire_unit`, issues de l'analyse), `cables`, `messages` (les messages de la vérification, racine `issue`),
 `comments` (les commentaires de la revue, racine `comment`), `plc` (les canaux des cartes API, placés et libres,
 racine `plc_point`), `terminal_strips` (bornes et bornes de réserve, racine `strip_terminal`), `plugs` (broches et
-broches inutilisées, racine `plug_contact`) et `unplaced` (ce qui n'a pas encore de symbole, racine `unplaced`), et les plugins peuvent en apporter d'autres. `define_view` enregistre
+broches inutilisées, racine `plug_contact`), `plug_sides` (les côtés des broches, racine `plug_side`) et `unplaced` (ce qui n'a pas encore de symbole, racine `unplaced`), et les plugins peuvent en apporter d'autres. `define_view` enregistre
 une vue dans le projet (celle du même nom est remplacée, le nom d'une vue intégrée est refusé) et `delete_view` en
 supprime une ; le dossier du projet garde chacune dans son propre fichier. `list_views` liste toutes les vues, et
 `run_view` affiche un groupe d'une vue, même d'une vue donnée en JSON sans l'enregistrer : les groupes qu'il contient
@@ -331,6 +334,16 @@ potentiels, numéros de borne / adresses API en double, appareils sans article, 
 fils à un point de connexion que sa borne n'en accepte ou fils trop fins ou trop gros
 pour lui (vérification *Fils aux points de connexion*, d'après les données de points de
 connexion des articles, par exemple issues de fichiers EDZ).
+Un **court-circuit** est un réseau dont les symboles de potentiel et les points
+d'interruption sont, d'après leurs définitions, des potentiels de tension différente :
+deux phases, une phase ou DC + et N, PE ou DC -, deux tensions continues. N, PE et DC -
+peuvent partager un réseau (un conducteur PEN, 0V relié à PE), de même que deux noms de
+la même phase ou tension continue. Deux symboles de potentiel d'autres noms sont aussi un
+court-circuit si les définitions ne disent pas s'ils sont le même, des points
+d'interruption n'en sont pas un. Des symboles de potentiel d'un réseau souvent reliés par
+erreur donnent un **avertissement** : N avec PE ou avec DC -, deux conducteurs neutres,
+deux alimentations continues. Il n'y en a pas pour N et PE si un conducteur PEN est sur le
+réseau, ni pour les DC - de plusieurs alimentations reliés à PE.
 **Gestion des messages** (dans l'esprit des schémas de vérification d'EPLAN) : chaque
 message a un code par type (`wires.3f9a1c`, le même dans chaque langue) et une empreinte
 par occurrence. Cliquez avec le bouton droit sur un message dans le panneau Messages pour
@@ -345,6 +358,9 @@ nouveau les messages acceptés quand leur texte change* dans les réglages, il r
 dès qu'il dit autre chose (un appareil ou une broche renommé, une valeur modifiée), et son
 infobulle indique ce qu'il disait. L'onglet
 filtre par niveau, page et texte et exporte les messages en CSV.
+L'infobulle d'un message dit ce qu'il signifie et comment le corriger. Là où une seule correction est juste, son menu la
+propose comme correction rapide, et *Corriger les … de ce type* exécute celles de tous les messages ouverts de ce type
+dans le projet en une seule étape d'annulation ; les autres messages disent pourquoi ils n'en ont pas.
 Les réglages sont enregistrés avec le projet ; les vérifications désactivées et les
 niveaux modifiés s'échangent sous forme de fichier de **schéma de vérification** (JSON)
 entre projets. Un schéma de vérification est un élément de bibliothèque du projet : pour chaque
@@ -362,7 +378,8 @@ messages déjà présents ne bloquent aucune autre modification. Un schéma peut
 certains corps de métier (`electrical`, `fluid`, `process`, `installation`, `mechanical`) : celles des autres ne s'exécutent
 pas sous lui, celles sans corps de métier toujours. Commandes :
 `list_checks`, `check_settings`, `set_check`, `set_message_level`, `set_message_type`, `accept_message`,
-`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme` ;
+`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`,
+`set_agent_check_policy`, `suggest_check_change`, `decide_check_suggestion` ;
 outils `export_check_scheme`, `import_check_scheme` ; `check` montre les codes et les
 empreintes.
 

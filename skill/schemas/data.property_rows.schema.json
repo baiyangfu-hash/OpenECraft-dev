@@ -6948,6 +6948,8 @@
                     "DO",
                     "AI",
                     "AO",
+                    "DI/DO",
+                    "AI/AO",
                     "F-DI",
                     "F-DO"
                   ]
@@ -8443,12 +8445,12 @@
             {
               "additionalProperties": false,
               "properties": {
-                "bool": {
-                  "type": "boolean"
+                "text": {
+                  "type": "string"
                 }
               },
               "required": [
-                "bool"
+                "text"
               ],
               "type": "object"
             },
@@ -8456,8 +8458,8 @@
               "$ref": "#/$defs/value"
             }
           ],
-          "description": "Macro project",
-          "title": "project.macro_project"
+          "description": "Channel designation",
+          "title": "plc.channel_designation"
         },
         "0.54": {
           "anyOf": [
@@ -8482,27 +8484,6 @@
           ],
           "description": "EMC environment",
           "title": "project.emc"
-        },
-        "0.540": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Macro: name",
-          "title": "page.macro_name"
         },
         "0.76": {
           "anyOf": [

@@ -193,6 +193,9 @@ atributos como los marcadores de posición dados para sus etiquetas
 no se trazan omitidas. Un rectángulo más bajo que el área del cajetín se coloca abajo a
 la derecha de ella; uno más alto necesita su altura como altura del cajetín del marco
 (`set_frame title_height=…`).
+**Cajetines en SVG:** *Exportar… › El cajetín seleccionado como dibujo SVG* escribe el cajetín mostrado para programas de dibujo, con sus imágenes en el archivo.
+*Importar…* lo vuelve a leer con sus condiciones y marcadores de posición (`{page.description}`) y toma lo cambiado o añadido allí;
+no tiene guías. `title_block_to_file` y `title_block_from_file` hacen lo mismo con los archivos `.svg`.
 **Cajetines como dibujos:** *Formularios y marcos › Cajetines › Exportar…* escribe el cajetín
 mostrado como dibujo DXF o DWG para cambiarlo en un programa CAD, e *Importar…* lo vuelve a leer,
 también con un cajetín propio colocado en él (`title_block_to_file` y `title_block_from_file` en la
@@ -265,11 +268,11 @@ definición – los dispositivos (seguirán otros tipos de objetos) que un filtr
 por la estructura (`structure`), con un dispositivo también bajo sus otras designaciones, por el tipo (`type`) o por
 el valor de un formato como `{"format": "device.location"}`. Sin niveles, la vista es una lista. `leaf` da el título
 de un objeto, `sorts` el orden y `columns` otros textos, todos como formatos; cada una de las `inputs` es un texto
-que conserva los objetos que lo contienen. Hay doce vistas integradas, `devices_by_structure`, `devices_by_type`,
+que conserva los objetos que lo contienen. Hay trece vistas integradas, `devices_by_structure`, `devices_by_type`,
 `pages`, `pages_by_structure`, `connections` (las unidades de numeración de las conexiones, raíz `wire_unit`, a partir del análisis), `cables`,
 `messages` (los mensajes de la comprobación, raíz `issue`), `comments` (los comentarios de la revisión, raíz
 `comment`), `plc` (los canales de las tarjetas PLC, colocados y libres, raíz `plc_point`), `terminal_strips` (bornes
-y bornes de reserva, raíz `strip_terminal`), `plugs` (pines y pines sin usar, raíz `plug_contact`) y `unplaced` (lo que aún no tiene símbolo,
+y bornes de reserva, raíz `strip_terminal`), `plugs` (pines y pines sin usar, raíz `plug_contact`), `plug_sides` (los lados de los pines, raíz `plug_side`) y `unplaced` (lo que aún no tiene símbolo,
 raíz `unplaced`), y
 los plugins pueden aportar más. `define_view` guarda una vista en el proyecto (la del mismo nombre se sustituye, el
 nombre de una vista integrada se rechaza) y `delete_view` elimina una; la carpeta del proyecto guarda cada una en su
@@ -330,6 +333,15 @@ potenciales, números de borne / direcciones de PLC duplicados, dispositivos sin
 artículo, más hilos en un punto de conexión de los que admite su borna o hilos demasiado
 finos o demasiado gruesos para ella (comprobación *Cables en los puntos de conexión*,
 según los datos de puntos de conexión de los artículos, p. ej. de archivos EDZ).
+Un **cortocircuito** es una red cuyos símbolos de potencial y puntos de interrupción son,
+según sus definiciones, potenciales de distinta tensión: dos fases, una fase o DC + y N,
+PE o DC -, dos tensiones continuas. N, PE y DC - pueden compartir una red (un conductor
+PEN, 0V unido a PE), igual que dos nombres de la misma fase o tensión continua. Dos
+símbolos de potencial con otros nombres también son un cortocircuito si las definiciones
+no dicen si son el mismo; los puntos de interrupción no lo son. Los símbolos de potencial
+de una red que a menudo se unen por error dan una **advertencia**: N con PE o con DC -,
+dos conductores neutros, dos fuentes de corriente continua. No la hay para N y PE si la
+red tiene un conductor PEN, ni para DC - de varias fuentes unidos a PE.
 **Gestión de mensajes** (en el espíritu de los esquemas de comprobación de EPLAN): cada
 mensaje tiene un código por tipo (`wires.3f9a1c`, el mismo en todos los idiomas) y una
 huella por aparición. Haga clic derecho en un mensaje del panel Mensajes para aceptarlo
@@ -344,6 +356,9 @@ cambia su texto* en los ajustes vuelve a estar abierto en cuanto dice otra cosa 
 renombrado, un valor cambiado), y su información emergente dice lo que decía. La pestaña filtra
 por nivel, página y texto y
 exporta los mensajes como CSV.
+El texto emergente de un mensaje dice qué significa y cómo corregirlo. Donde solo una corrección es la correcta, su menú
+la ofrece como corrección rápida, y *Corregir los … de este tipo* ejecuta las de todos los mensajes abiertos de ese tipo
+en el proyecto como un solo paso de deshacer; los demás mensajes dicen por qué no la tienen.
 Los ajustes se guardan con el proyecto; las comprobaciones desactivadas y los niveles
 cambiados se intercambian como archivo de **esquema de comprobación** (JSON) entre
 proyectos. Un esquema de comprobación es un elemento de biblioteca del proyecto: por
@@ -361,7 +376,8 @@ presentes no bloquean ninguna otra edición. Un esquema puede conservar solo las
 (`electrical`, `fluid`, `process`, `installation`, `mechanical`): las de los demás no se ejecutan con él, las sin
 oficio siempre. Comandos:
 `list_checks`, `check_settings`, `set_check`, `set_message_level`, `set_message_type`, `accept_message`,
-`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`;
+`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`,
+`set_agent_check_policy`, `suggest_check_change`, `decide_check_suggestion`;
 herramientas `export_check_scheme`, `import_check_scheme`; `check` muestra los códigos y
 las huellas.
 

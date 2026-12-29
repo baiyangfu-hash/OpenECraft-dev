@@ -1,12 +1,10 @@
-#![allow(unused_imports)]
 use openecraft_core::routing3d::queries::*;
 // uses of the module
-use openecraft_core::routing3d::{Job, Routing, RoutedItem, RouteKind, ROUTING_THREADS};
+use openecraft_core::routing3d::{Job, Routing, ROUTING_THREADS};
 use openecraft_core::model::Project;
 use openecraft_core::panel::{self, RoutedWire};
-use openecraft_query::{Db, Durability, Error, Query};
-use std::cell::Cell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use openecraft_query::{Db, Error, Query};
+use std::collections::{BTreeMap, BTreeSet};
 use openecraft_core::netlist::{Connection, NetQueries, Netlist};
 use openecraft_core::sample::EXAMPLES;
 
@@ -16,7 +14,7 @@ fn inputs(prj: &Project) -> (Vec<RoutedWire>, Vec<Connection>, Netlist) {
     let (nl, open) = q.netlists(prj);
     let conns = Vec::clone(&q.connections(prj, &nl, &open));
     let (wiring, _) = panel::virtual_wiring(prj, &conns);
-    (wiring, conns, open)
+    (wiring, conns, Netlist::clone(&open))
 }
 
 /// The routing by components and by the router on the whole project, with the wires.
@@ -281,7 +279,7 @@ fn beside_two() -> (Project, [&'static str; 3]) {
     use openecraft_core::routing3d::manual;
     let (lead, first, second) = ("-K1:2|-X1:1", "-K1:4|-X1:2", "-K1:6|-X1:3");
     let mut prj = openecraft_core::sample::demo_project();
-    let plate = |prj: &Project, x: f32, y: f32| ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(panel::Face::Plate)), slant: false, joint: None };
+    let plate = |prj: &Project, x: f32, y: f32| ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(panel::Face::Plate)), slant: false, auto: false, joint: None };
     for (key, points) in [(lead, &[(140.0, 460.0), (300.0, 460.0), (300.0, 560.0)][..]), (second, &[(420.0, 460.0), (420.0, 560.0)])] {
         let an = Analysis::build(&prj);
         for (n, &(x, y)) in points.iter().enumerate() {

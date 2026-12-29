@@ -536,5 +536,9 @@
 536	function.automatic_text_format
 537	function.short_position
 538	project.regenerate_report_blocks
-540	project.macro_project
-541	page.macro_name
+539	plc.channel_designation
+540	project.part_currency
+541	part.erp_number
+542	part.pdm_number
+543	project.macro_project
+544	page.macro_name

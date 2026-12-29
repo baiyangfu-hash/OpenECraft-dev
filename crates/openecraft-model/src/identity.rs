@@ -13,8 +13,8 @@ pub(crate) const REF_FIELDS: [&str; 13] = ["pages", "layout", "harnesses", "fiel
 impl Project {
     /// Every hidden id stored in the project: pages and the objects on them, the
     /// panel layout, cables, harnesses, field wiring, the content of inactive options,
-    /// the devices, the levels of the structure identifiers, the pre-planning and the bus systems
-    /// and stations of the PLC hardware.
+    /// the devices, the levels of the structure identifiers, the pre-planning, the bus systems
+    /// and stations of the PLC hardware and the configurations.
     pub fn object_ids(&self) -> Vec<u64> {
         let mut ids = Vec::new();
         for pg in &self.pages {
@@ -61,6 +61,7 @@ impl Project {
         ids.extend(self.plc.configurations.iter().map(|c| c.id).filter(|id| *id != 0));
         // Report blocks (roadmap 2.33).
         ids.extend(self.report_blocks.iter().map(|b| b.id).filter(|id| *id != 0));
+        ids.extend(self.configuration.instances.iter().map(|i| i.id));
         ids
     }
 
@@ -189,8 +190,9 @@ impl Project {
     /// its report; the plot style table and the dictionary are one item each, keyed `project`; a
     /// labeling scheme, a report definition, a check scheme, a view definition, a revision style, an
     /// import scheme, an export profile and a numbering scheme of the revision index by its name; a
-    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme by its name.
-    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 29] {
+    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme and a macro
+    /// with parameters by its name.
+    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 30] {
         fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
             list.iter().map(key).filter(|k| !k.is_empty()).collect()
         }
@@ -225,6 +227,7 @@ impl Project {
             ("script", names(&self.scripts, |s| &s.name)),
             ("numbering_scheme", names(&self.numbering_schemes, |s| &s.kind)),
             ("comparison_scheme", names(&self.comparison_schemes, |s| &s.name)),
+            ("component_class", names(&self.component_classes, |m| &m.name)),
         ]
     }
 
@@ -612,6 +615,12 @@ impl Project {
     pub fn settle_device_refs(&mut self) {
         self.refresh_device_tags();
         self.bind_devices();
+    }
+
+    /// Whether [`Project::settle_device_refs`] changes nothing on the pages with an id in `ids`.
+    pub(crate) fn pages_settled(&self, ids: &std::collections::HashSet<u64>) -> bool {
+        let cables = Cables::of(&self.cables);
+        self.pages.iter().filter(|pg| ids.contains(&pg.id)).all(|pg| page_settled(pg, &self.names, &cables))
     }
 
     /// Names what a file named by id (the store form of roadmap 2.2b PR 5) by the tags of the ids:
@@ -1099,6 +1108,15 @@ fn bind_device(names: &crate::model::name_table::NameTable, text: &mut String, r
 }
 
 impl crate::model::Page {
+    /// Whether the holders of both pages, in their order, are bound to the same devices and cables.
+    pub(crate) fn same_refs(&self, other: &crate::model::Page) -> bool {
+        self.symbols.iter().map(|s| (s.device.0, s.cable_ref.0)).eq(other.symbols.iter().map(|s| (s.device.0, s.cable_ref.0)))
+            && self.wires.iter().map(|w| w.cable_ref.0).eq(other.wires.iter().map(|w| w.cable_ref.0))
+            && self.conn_defs.iter().map(|c| c.cable_ref.0).eq(other.conn_defs.iter().map(|c| c.cable_ref.0))
+            && self.cable_defs.iter().map(|c| c.cable_ref.0).eq(other.cable_defs.iter().map(|c| c.cable_ref.0))
+            && self.switched_off_ids() == other.switched_off_ids()
+    }
+
     /// The ids what is switched off on the page is bound to, in the order of the walk of [`Project::bind_devices`].
     fn switched_off_ids(&self) -> Vec<u64> {
         let ids = std::cell::RefCell::new(Vec::new());

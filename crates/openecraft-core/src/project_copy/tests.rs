@@ -353,3 +353,41 @@ fn the_archive_and_the_copy_of_a_project_folder_hold_nothing_from_behind_its_lin
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A project that starts anew has no record of what programs did to the one it is made of; the checks they switched off
+/// stay off. A full copy keeps the record, as it keeps the releases.
+#[test]
+fn a_project_that_starts_anew_takes_no_record_of_programs_along() {
+    use crate::model::checks::{AgentChange, Suggestion};
+    let mut prj = project();
+    prj.check_settings.agent_changes.push(AgentChange { id: 1, setting: "check".into(), name: "safety".into(), ..Default::default() });
+    prj.check_settings.suggestions.push(Suggestion { id: 2, ..Default::default() });
+    prj.check_settings.set_enabled("safety", false);
+    assert_eq!(copy(&prj, Scope::Full).check_settings.agent_changes.len(), 1);
+    for made in [copy(&prj, Scope::HeaderOnly), crate::project_templates::as_template(&prj)] {
+        assert!(made.check_settings.agent_changes.is_empty() && made.check_settings.suggestions.is_empty());
+        assert!(!made.checks().is_enabled("safety"));
+    }
+}
+
+#[test]
+fn configurations_are_saved_and_copied_with_their_macros() {
+    use crate::macro_class::instances;
+    let mut prj = project();
+    let before = prj.to_json();
+    assert!(!before.contains("\"instances\""));
+    let lib = serde_json::from_str(r#"{"macros": [{"name": "Station", "components": [{"key": "pump", "macro": "Pump"}]}, {"name": "Pump", "kind": "Page"}]}"#).unwrap();
+    let id = instances::create(&mut prj, &lib, "North", "Station").unwrap();
+    instances::pin(&mut prj, id, "pump", Some(crate::model::config::Pin::Detached)).unwrap();
+    assert!(prj.object_ids().contains(&id));
+    // No option and no rule: the configurations alone are written, in one file and in many.
+    let read = Project::from_json(&prj.to_json()).unwrap();
+    let split = crate::storage::join(&crate::storage::split(&prj).unwrap()).unwrap().0;
+    for made in [read, split, copy(&prj, Scope::Full), copy(&prj, Scope::HeaderOnly)] {
+        assert_eq!(made.configuration, prj.configuration);
+        assert_eq!(instances::tree(&made, &made.configuration.instances[0]).unwrap().len(), 2);
+    }
+    // One with options and rules alone is written as before.
+    prj.configuration.instances.clear();
+    assert!(prj.configuration.is_empty() && !serde_json::to_string(&prj.configuration).unwrap().contains("instances"));
+}

@@ -55,6 +55,8 @@ fn the_strip_clicks_run_the_commands_of_the_terminal_strips() {
     assert_eq!(session.prj.strips["-X1"].pe_rail, !rail);
     one_step(&mut session, "set_strip", |s| step(s, Step::SameNumber { strip: "-X1".into(), on: true })).unwrap();
     assert!(session.prj.strips["-X1"].same_number);
+    one_step(&mut session, "set_strip", |s| step(s, Step::ExternalBelow { strip: "-X1".into(), on: true })).unwrap();
+    assert!(session.prj.strips["-X1"].external_below);
     for key in ["1", "2"] {
         strips::set_jumper(&mut session.prj.test_edit(), "-X1", key, 3);
     }
@@ -190,7 +192,7 @@ fn the_scheme_clicks_run_the_commands_of_wiring() {
 fn plc_points_are_typed_and_the_card_readdressed_by_its_command() {
     let mut session = session();
     let point = plc::points(&session.prj, &openecraft_core::analysis::Analysis::build(&session.prj).netlist).into_iter().next().expect("a PLC point");
-    let typed = ["M", "Mo", "Motor"].map(|t| Open::PlcPoint { point: point.clone(), address: point.address.clone(), symbolic: point.symbolic.clone(), comment: t.into() });
+    let typed = ["M", "Mo", "Motor"].map(|t| Open::PlcPoint { point: Box::new(point.clone()), address: point.address.clone(), symbolic: point.symbolic.clone(), comment: t.into() });
     one_open_step(&mut session, typed.to_vec());
     let card = point.card.clone();
     let mut data = session.prj.plc_cards.get(&card).cloned().unwrap_or_default();
@@ -259,7 +261,7 @@ fn a_box_on_a_protected_page_goes_to_the_library_and_the_page_stays() {
 fn outdated_macro_boxes_are_updated_in_one_step() {
     let (mut session, lib, _) = boxed();
     let mut lib = lib;
-    let message = one_step(&mut session, "update_macro_boxes", |s| engineering_step(s, &plugins(), &PartsDb::default(), &mut lib, Step::UpdateBoxes { name: None, held: Default::default() })).unwrap();
+    let message = one_step(&mut session, "update_macro_boxes", |s| engineering_step(s, &plugins(), &PartsDb::default(), &mut lib, Step::UpdateBoxes { name: None, held: Default::default(), outside: None })).unwrap();
     assert!(message.as_deref().unwrap().starts_with("1 macro boxes updated\nPages: "), "{message:?}");
 }
 
@@ -269,7 +271,7 @@ fn macro_boxes_on_pages_held_by_others_are_left_with_a_message() {
     let (mut session, mut lib, at) = boxed();
     let before = project(&session);
     let held = std::collections::BTreeSet::from([at.page_id]);
-    let message = engineering_step(&mut session, &plugins(), &PartsDb::default(), &mut lib, Step::UpdateBoxes { name: Some("Box".into()), held }).unwrap();
+    let message = engineering_step(&mut session, &plugins(), &PartsDb::default(), &mut lib, Step::UpdateBoxes { name: Some("Box".into()), held, outside: None }).unwrap();
     assert_eq!(message.as_deref(), Some("0 macro boxes updated\n1 on pages locked by other users were left as they are"));
     assert_eq!(project(&session), before);
 }

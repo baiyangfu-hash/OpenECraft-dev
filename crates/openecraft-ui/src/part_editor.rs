@@ -3,12 +3,14 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::icons::{self, Icon};
+use openecraft_base::issue::Severity;
 use crate::io::{short_name, FileKind};
+use crate::row_menu::Offered;
 use egui::{vec2, Color32, Pos2, RichText, Sense, Shape, Stroke};
 use crate::view_cube::{Action, ViewCube};
 use openecraft_parts::vec3::{cross, dot, norm, quarter_turn, sub, view_from, Orbit};
 use openecraft_parts::{
-    default_connection_points, distinct_values, parse_mesh, parse_photometry, parse_svg, natural_cmp, ConnectionPoint, Exit, FnKind, FunctionTemplate, Grouping,
+    AccessoryList, default_connection_points, distinct_values, parse_mesh, parse_photometry, parse_svg, natural_cmp, ConnectionPoint, Exit, FnKind, FunctionTemplate, Grouping,
     CategoryOrder, Component, Cutout, LinkKind, Mesh3d, Model2d, MountingData, Part, PartFilter, PartLink, Photometry, PlacedCutout, Prim2d, RestrictedArea, Restriction, Shared, TopGroup, ENCLOSURE_FACES, MOUNTING_KEYS, PRODUCT_GROUPS,
 };
 use openecraft_parts::portal::{Attachment, Lifecycle};
@@ -50,6 +52,8 @@ pub enum ModelKind {
     MountingPlate,
     /// Light distribution of a luminaire (LDT, IES).
     Photometry,
+    /// The maker's macro of the part (a macro file of this program).
+    Macro,
 }
 
 impl FileKind for ModelKind {
@@ -58,6 +62,7 @@ impl FileKind for ModelKind {
             ModelKind::Front2d => (tr("2D front view (SVG)"), &["svg"]),
             ModelKind::Mesh3d | ModelKind::MountingPlate => (tr("3D model (STL, OBJ, STEP, IGES, Parasolid, IFC, JT, SolidCraft)"), &["stl", "obj", "step", "stp", "igs", "iges", "x_t", "x_b", "xmt_txt", "xmt_bin", "ifc", "jt", "sc"]),
             ModelKind::Photometry => (tr("Light distribution (LDT, IES)"), &["ldt", "ies"]),
+            ModelKind::Macro => (tr("Macro (JSON)"), &["json"]),
         }
     }
 }
@@ -261,11 +266,16 @@ pub fn part_tree(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilt
 
 /// [`part_tree`] whose parts can be dragged out of it as [`PartDrag`] (`drag`).
 pub fn part_tree_with(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilter, order: &CategoryOrder, selected: &mut Option<String>, drag: bool) -> Option<String> {
-    part_tree_checked(ui, id, parts, filter, order, selected, drag, None)
+    part_tree_checked(ui, id, parts, filter, order, selected, drag, None, &PartMarks::new())
 }
 
+/// The findings of the checks by part number (roadmap F13.9): the worst severity and the messages, for the marks of the
+/// part tree.
+pub type PartMarks = BTreeMap<String, (Severity, Vec<String>)>;
+
 /// [`part_tree_with`] with a checkbox before every part, for acting on several parts
-/// at once (bulk delete); the checked part numbers collect in `checked`.
+/// at once (bulk delete); the checked part numbers collect in `checked`. The parts of
+/// `marks` get a mark that shows what the checks found.
 #[allow(clippy::too_many_arguments)]
 pub fn part_tree_checked(
     ui: &mut egui::Ui,
@@ -276,6 +286,7 @@ pub fn part_tree_checked(
     selected: &mut Option<String>,
     drag: bool,
     mut checked: Option<&mut BTreeSet<String>>,
+    marks: &PartMarks,
 ) -> Option<String> {
     let tree = part_groups(parts, filter, order);
     let open = if filter.is_active() { Some(true) } else { None };
@@ -290,7 +301,17 @@ pub fn part_tree_checked(
                         if on { checked.insert(p.number.clone()); } else { checked.remove(&p.number); }
                     }
                 }
-                let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, &p.number)).on_hover_text(&p.description);
+                let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, if p.is_accessory_list() { &p.description } else { &p.number })).on_hover_text(&p.description).opens(&format!("parts_{id}"), &p.number, is_sel);
+                if let Some((severity, messages)) = marks.get(&p.number) {
+                    let (icon, color) = match severity {
+                        Severity::Error => (Icon::Error, crate::style::error()),
+                        Severity::Warning => (Icon::Warning, crate::style::warning()),
+                        Severity::Info => (Icon::Info, ui.visuals().weak_text_color()),
+                    };
+                    let (rect, mark) = ui.allocate_exact_size(vec2(14.0, 14.0), egui::Sense::hover());
+                    icons::paint(ui.painter(), rect, icon, color);
+                    mark.on_hover_text(messages.join("\n"));
+                }
                 if p.wall_mountable() {
                     wall_badge(ui);
                 }
@@ -365,6 +386,8 @@ fn typed_text_row(ui: &mut egui::Ui, part: &str, label: &str, data: &mut Mountin
 }
 
 const HOLES_HINT: &str = "M4: 6,8; 42,8";
+/// A handle, and a placement area with its size ([`openecraft_parts::PartPoint`]).
+const POINTS_HINT: &str = "handle foot 10/95/0; receiver front 0/0/60 45 x 90";
 const CUTOUT_HINT: &str = "Ø22.5; 92 x 92 @ 0/-6.5 R3 15°";
 
 /// Typed mounting data: clearances, holes, cutouts, power loss, fastening.
@@ -386,6 +409,7 @@ fn mounting_data(ui: &mut egui::Ui, part: &mut Part) {
         num_row(ui, tr("Outside the face"), &mut m.outside, " mm");
         num_row(ui, tr("Power loss"), &mut m.power_loss, " W");
         typed_text_row(ui, &number, tr("Mounting holes"), m, "Mounting holes", HOLES_HINT);
+        typed_text_row(ui, &number, tr("Mounting points"), m, "Mounting points", POINTS_HINT);
         typed_text_row(ui, &number, tr("Door cutout"), m, "Door cutout", CUTOUT_HINT);
         typed_text_row(ui, &number, tr("Front cutout"), m, "Front cutout", CUTOUT_HINT);
         typed_text_row(ui, &number, tr("Cutout"), m, "Cutout", CUTOUT_HINT);
@@ -629,9 +653,88 @@ fn num_row(ui: &mut egui::Ui, label: &str, value: &mut f32, suffix: &str) {
     ui.end_row();
 }
 
-/// Tabbed editor for one part. `all_numbers` are offered as accessories, `duplicate`
+/// What the part editor offers of the other parts of its list.
+#[derive(Clone, Debug, Default)]
+pub struct KnownParts {
+    /// The part numbers, without the accessory lists.
+    pub numbers: Vec<String>,
+    /// Those of them that are accessories: what an accessory list can hold.
+    pub accessories: BTreeSet<String>,
+    /// The accessory lists: their names by their keys.
+    pub lists: BTreeMap<String, String>,
+}
+
+impl KnownParts {
+    /// Of `parts`, the summaries of a database do.
+    pub fn of<'a>(parts: impl IntoIterator<Item = &'a Part>) -> KnownParts {
+        let mut known = KnownParts::default();
+        for p in parts {
+            if p.is_accessory_list() {
+                known.lists.insert(p.number.clone(), p.description.clone());
+                continue;
+            }
+            if p.accessory {
+                known.accessories.insert(p.number.clone());
+            }
+            known.numbers.push(p.number.clone());
+        }
+        known
+    }
+}
+
+/// A new accessory list to be named and filled in the part editor.
+pub fn new_accessory_list(key: String) -> Part {
+    openecraft_parts::accessory::new_list(key, tr("New accessory list"))
+}
+
+/// The positions of an accessory list: how it is inserted and the accessories in it, one edit for every part
+/// that refers to it.
+fn accessory_list_tab(ui: &mut egui::Ui, part: &mut Part, known: &KnownParts) {
+    ui.weak(tr("A shared accessory list: every part that refers to it gets what is changed here. It holds accessories only."));
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        ui.label(tr("Name"));
+        ui.add(crate::ui_kit::text_field(ui, &mut part.description, 240.0));
+    });
+    if known.lists.iter().any(|(key, name)| *key != part.number && name.trim().to_lowercase() == part.description.trim().to_lowercase()) {
+        ui.colored_label(Color32::from_rgb(220, 60, 60), tr_fmt!("Another accessory list has the name {}", part.description.trim()));
+    }
+    let mut complete = part.accessory_list == AccessoryList::Complete;
+    if ui.checkbox(&mut complete, tr("Insert the list complete")).on_hover_text(tr("A part that requires the list brings all its accessories; otherwise one of them has to be chosen")).changed() {
+        part.accessory_list = if complete { AccessoryList::Complete } else { AccessoryList::Choice };
+    }
+    let mut remove = None;
+    egui::Grid::new("plist").num_columns(3).spacing([8.0, 4.0]).show(ui, |ui| {
+        for (i, c) in part.components.iter_mut().enumerate() {
+            let color = if known.accessories.contains(&c.number) { ui.visuals().text_color() } else { Color32::from_rgb(220, 60, 60) };
+            ui.label(RichText::new(&c.number).monospace().color(color));
+            ui.add(egui::DragValue::new(&mut c.quantity).speed(0.1).range(1.0..=9999.0).fixed_decimals(0).clamp_existing_to_range(false).prefix("× "));
+            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                remove = Some(i);
+            }
+            ui.end_row();
+        }
+    });
+    if let Some(i) = remove {
+        part.components.remove(i);
+    }
+    let mut add = None;
+    egui::ComboBox::from_id_salt("listacc").selected_text(tr("➕ Add accessory")).width(240.0).show_ui(ui, |ui| {
+        for n in &known.accessories {
+            if !part.components.iter().any(|c| &c.number == n) && ui.selectable_label(false, n).clicked() {
+                add = Some(n.clone());
+            }
+        }
+    });
+    if let Some(n) = add {
+        part.components.push(Component { number: n, quantity: 1.0 });
+    }
+}
+
+/// Tabbed editor for one part. `known` are the parts it can refer to, `duplicate`
 /// marks the part number as already used. Returns a requested model import.
-pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, all_numbers: &[String], duplicate: bool) -> Option<ModelKind> {
+pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, known: &KnownParts, duplicate: bool) -> Option<ModelKind> {
+    let all_numbers = known.numbers.as_slice();
     let mut request = None;
     ui.horizontal_wrapped(|ui| {
         for (t, name) in [
@@ -655,7 +758,8 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             egui::Grid::new("pg").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 ui.label(tr("Part number"));
                 ui.vertical(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut part.number).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace));
+                    // The key of an accessory list is what the parts refer to: only its name is edited.
+                    ui.add_enabled(!part.is_accessory_list(), egui::TextEdit::singleline(&mut part.number).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace));
                     if duplicate {
                         ui.colored_label(Color32::from_rgb(220, 60, 60), tr("Part number already exists"));
                     }
@@ -693,8 +797,13 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 ui.add(egui::TextEdit::singleline(&mut part.identifier).desired_width(50.0))
                     .on_hover_text(tr("Identifying letter of devices using this part (K, Q, S …)"));
                 ui.end_row();
+                text_row(ui, tr("ERP number"), &mut part.erp_number);
+                text_row(ui, tr("PDM number"), &mut part.pdm_number);
                 ui.label(tr("Note"));
                 ui.add(egui::TextEdit::multiline(&mut part.note).desired_rows(2).desired_width(f32::INFINITY));
+                ui.end_row();
+                ui.label(tr("Other languages")).on_hover_text(tr("A project shows the texts in its language; without one those above."));
+                other_languages(ui, part);
                 ui.end_row();
                 if !part.picture.is_empty() {
                     ui.label(tr("Picture"));
@@ -719,6 +828,9 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 ui.label(tr("Price unit"));
                 ui.add(egui::DragValue::new(&mut part.price_unit).range(1..=100000).clamp_existing_to_range(false)).on_hover_text(tr("The price refers to this many units"));
                 ui.end_row();
+                ui.label(tr("Further prices")).on_hover_text(tr("Prices of the lists in other currencies. No price is converted: a project shows a part without a price in its currency as not priced."));
+                further_prices(ui, part);
+                ui.end_row();
                 ui.label(tr("Packaging quantity"));
                 ui.add(egui::DragValue::new(&mut part.pack_quantity).range(1..=100000).clamp_existing_to_range(false));
                 ui.end_row();
@@ -734,9 +846,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             egui::Grid::new("pl").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 text_row(ui, tr("Datasheet (URL)"), &mut part.datasheet);
             });
-            if openecraft_parts::api::is_web_link(&part.datasheet) {
-                ui.hyperlink_to(tr("Open datasheet"), part.datasheet.trim());
-            }
+            crate::links::link(ui, tr("Open datasheet"), &part.datasheet);
             ui.add_space(6.0);
             links_editor(ui, "plinks", &mut part.links);
         }
@@ -807,6 +917,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 part.functions.push(FunctionTemplate::new(FnKind::No, ""));
             }
         }
+        PartTab::Accessories if part.is_accessory_list() => accessory_list_tab(ui, part, known),
         PartTab::Accessories => {
             ui.weak(tr("Accessories only work together with the parts they fit. A part lists its accessories, an accessory the parts it fits; either side is enough."));
             ui.add_space(4.0);
@@ -814,8 +925,10 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             let (mut remove, mut toggle) = (None, None);
             for (i, a) in part.accessories.iter().enumerate() {
                 ui.horizontal(|ui| {
-                    let known = all_numbers.contains(a);
-                    ui.label(RichText::new(a).monospace().color(if known { ui.visuals().text_color() } else { Color32::from_rgb(220, 60, 60) }));
+                    match known.lists.get(a) {
+                        Some(name) => ui.label(tr_fmt!("Accessory list: {}", name)),
+                        None => ui.label(RichText::new(a).monospace().color(if all_numbers.contains(a) { ui.visuals().text_color() } else { Color32::from_rgb(220, 60, 60) })),
+                    };
                     let mut required = part.required_accessories.contains(a);
                     if ui.checkbox(&mut required, tr("Required")).on_hover_text(tr("The part does not work without it: selecting the part for a device adds it, and the project check reports a device that lacks it")).changed() {
                         toggle = Some(a.clone());
@@ -836,13 +949,24 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 part.required_accessories.retain(|r| *r != gone);
             }
             let mut add = None;
-            egui::ComboBox::from_id_salt("acc").selected_text(tr("➕ Add accessory")).width(240.0).show_ui(ui, |ui| {
-                for n in all_numbers {
-                    if *n != part.number && !part.accessories.contains(n) && ui.selectable_label(false, n).clicked() {
-                        add = Some(n.clone());
+            // An accessory cannot hold accessories; those an older file gave it can be removed.
+            if part.accessory {
+                let text = tr("An accessory cannot have accessories of its own.");
+                if part.accessories.is_empty() { ui.weak(text) } else { ui.colored_label(Color32::from_rgb(220, 60, 60), text) };
+            } else {
+                egui::ComboBox::from_id_salt("acc").selected_text(tr("➕ Add accessory")).width(240.0).show_ui(ui, |ui| {
+                    for (key, name) in &known.lists {
+                        if !part.accessories.contains(key) && ui.selectable_label(false, tr_fmt!("Accessory list: {}", name)).clicked() {
+                            add = Some(key.clone());
+                        }
                     }
-                }
-            });
+                    for n in all_numbers {
+                        if *n != part.number && !part.accessories.contains(n) && ui.selectable_label(false, n).clicked() {
+                            add = Some(n.clone());
+                        }
+                    }
+                });
+            }
             if let Some(n) = add {
                 part.accessories.push(n);
             }
@@ -943,6 +1067,69 @@ fn group_choice(ui: &mut egui::Ui, id: &str, value: &mut String, own: &[&'static
     });
 }
 
+/// The description and the note per language; a language is added with the list below them.
+fn other_languages(ui: &mut egui::Ui, part: &mut Part) {
+    let codes: std::collections::BTreeSet<String> = part.descriptions.keys().chain(part.notes.keys()).cloned().collect();
+    ui.vertical(|ui| {
+        for code in &codes {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(code).strong());
+                if icons::button(ui, Icon::Delete, tr("Remove the texts of this language")).clicked() {
+                    part.descriptions.remove(code);
+                    part.notes.remove(code);
+                }
+            });
+            for (texts, hint) in [(&mut part.descriptions, tr("Description")), (&mut part.notes, tr("Note"))] {
+                let mut text = texts.get(code).cloned().unwrap_or_default();
+                if ui.add(egui::TextEdit::multiline(&mut text).id_salt((code, hint)).hint_text(hint).desired_rows(1).desired_width(f32::INFINITY)).changed() {
+                    // An empty description keeps the language in the list while it is typed.
+                    texts.insert(code.clone(), text);
+                }
+            }
+        }
+        egui::ComboBox::from_id_salt("part_language").selected_text(tr("Add language")).show_ui(ui, |ui| {
+            for l in openecraft_i18n::Lang::ALL.into_iter().filter(|l| !codes.contains(l.code())) {
+                if ui.selectable_label(false, format!("{} ({})", l.native_name(), l.code())).clicked() {
+                    part.descriptions.insert(l.code().to_string(), String::new());
+                }
+            }
+        });
+    });
+}
+
+/// The prices in further currencies; a row is added by the name of its currency.
+fn further_prices(ui: &mut egui::Ui, part: &mut Part) {
+    let mut gone = None;
+    ui.vertical(|ui| {
+        for (currency, p) in &mut part.prices {
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut p.price).speed(0.1).range(0.0..=1.0e7).clamp_existing_to_range(false).fixed_decimals(2));
+                ui.label(currency);
+                ui.label("/");
+                ui.add(egui::DragValue::new(&mut p.price_unit).range(1..=100000).clamp_existing_to_range(false)).on_hover_text(tr("The price refers to this many units"));
+                if icons::button(ui, Icon::Delete, tr("Remove the price")).clicked() {
+                    gone = Some(currency.clone());
+                }
+            });
+        }
+        // Added when the field is left, so that no part of a name becomes a currency.
+        let id = ui.scope_id().with("new_currency");
+        let mut name = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_default();
+        let r = ui.add(egui::TextEdit::singleline(&mut name).hint_text(tr("Add currency")).desired_width(110.0));
+        let typed = name.trim().to_uppercase();
+        if r.lost_focus() && !typed.is_empty() {
+            if !typed.eq_ignore_ascii_case(part.currency.trim()) {
+                part.prices.entry(typed).or_insert(openecraft_parts::ListPrice { price: 0.0, price_unit: part.price_unit });
+            }
+            name.clear();
+        }
+        ui.data_mut(|d| d.insert_temp(id, name));
+    });
+    if let Some(currency) = gone {
+        part.prices.remove(&currency);
+    }
+}
+
 /// Data portal: catalog, lifecycle and successor; server bookkeeping and files are
 /// shown read only (files are managed with the parts manager).
 fn portal_tab(ui: &mut egui::Ui, part: &mut Part, all_numbers: &[String]) {
@@ -990,6 +1177,17 @@ fn portal_tab(ui: &mut egui::Ui, part: &mut Part, all_numbers: &[String]) {
             if ui.add(crate::ui_kit::text_field(ui, &mut id, 200.0)).changed() && !id.trim().is_empty() {
                 part.variant = id;
             }
+            ui.end_row();
+            // Roadmap 4.4: selecting the base for a device takes the variant whose rule holds.
+            ui.label(tr("Variant rule")).on_hover_text(tr("When the variant is the one to take: an expression of the format language read at the device (e.g. device.location = \"A1\"); empty: only when it is chosen itself"));
+            ui.vertical(|ui| {
+                ui.add(crate::ui_kit::text_field(ui, &mut part.variant_rule, 260.0).font(egui::TextStyle::Monospace));
+                if !part.variant_rule.trim().is_empty() {
+                    if let Err(e) = openecraft_base::format_lang::parse_dialect(&part.variant_rule, openecraft_base::format_lang::Dialect::Format) {
+                        ui.colored_label(Color32::from_rgb(220, 60, 60), e.message.to_string());
+                    }
+                }
+            });
             ui.end_row();
         }
         let c = productgroups::classify(part);
@@ -1328,6 +1526,20 @@ fn graphics_tab(ui: &mut egui::Ui, part: &mut Part, model_scale: &mut f32, front
             }
         });
     });
+    ui.separator();
+    ui.label(RichText::new(tr("Macro")).strong()).on_hover_text(tr("The macro of the manufacturer: drawn when the part is placed on a page; the items of its panel layout come with the part into an enclosure"));
+    ui.horizontal(|ui| {
+        match &part.native_macro {
+            Some(m) => ui.label(m["name"].as_str().unwrap_or_default()),
+            None => ui.weak(tr("none – the symbol of its function is placed")),
+        };
+        if ui.button(tr("Import macro…")).clicked() {
+            request = Some(ModelKind::Macro);
+        }
+        if part.native_macro.is_some() && icons::text_button(ui, Icon::Delete, tr("Remove")).clicked() {
+            part.native_macro = None;
+        }
+    });
     if openecraft_parts::is_enclosure_body(part) {
         ui.separator();
         ui.label(RichText::new(tr("Mounting plate")).strong());
@@ -1350,13 +1562,39 @@ pub fn apply_model(part: &mut Part, kind: ModelKind, name: &str, bytes: &[u8]) -
     Ok(assign_model(part, name, read_model(kind, name, bytes)?))
 }
 
-/// A model read from a file: a 2D front view, a 3D model, that of a mounting plate or
-/// a light distribution.
+/// A model read from a file: a 2D front view, a 3D model, that of a mounting plate,
+/// a light distribution or a macro.
 pub enum Model {
     Front2d(Model2d),
     Mesh3d(Mesh3d, Missing),
     MountingPlate(Mesh3d, Missing),
     Photometry(Photometry),
+    Macro(serde_json::Value),
+}
+
+/// The one window macro of a macro file, without the macros of the parts it brings.
+fn parse_macro(bytes: &[u8]) -> Result<serde_json::Value, String> {
+    fn strip(v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::Object(o) => {
+                o.remove("native_macro");
+                o.values_mut().for_each(strip);
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(strip),
+            _ => {}
+        }
+    }
+    let mut file: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+    let mut m = match file.get_mut("macros").and_then(|m| m.as_array_mut()) {
+        Some(list) if list.len() == 1 => list.remove(0),
+        Some(_) => serde_json::Value::Null,
+        None => file,
+    };
+    if !m["clip"].is_object() || m["kind"] == "Page" {
+        return Err(tr("The file does not hold exactly one window macro").into());
+    }
+    strip(&mut m);
+    Ok(m)
 }
 
 /// Parses the model file `name` (STEP, IGES and Parasolid files are tessellated, which
@@ -1367,6 +1605,7 @@ pub fn read_model(kind: ModelKind, name: &str, bytes: &[u8]) -> Result<Model, St
         ModelKind::Mesh3d => parse_model_3d(short_name(name), bytes).map(|(mesh, missing)| Model::Mesh3d(mesh, missing)),
         ModelKind::MountingPlate => parse_model_3d(short_name(name), bytes).map(|(mesh, missing)| Model::MountingPlate(mesh, missing)),
         ModelKind::Photometry => Ok(Model::Photometry(parse_photometry(short_name(name), bytes)?)),
+        ModelKind::Macro => parse_macro(bytes).map(Model::Macro),
     }
 }
 
@@ -1420,6 +1659,11 @@ pub fn assign_model(part: &mut Part, name: &str, model: Model) -> String {
         Model::Photometry(p) => {
             let msg = tr_fmt!("{}: light distribution with {} lm assigned to {}", file, format!("{:.0}", p.flux()), number);
             part.photometry = Some(p.into());
+            msg
+        }
+        Model::Macro(m) => {
+            let msg = tr_fmt!("{}: macro {} assigned to {}", file, m["name"].as_str().unwrap_or_default(), number);
+            part.native_macro = Some(m.into());
             msg
         }
     };
@@ -1812,8 +2056,8 @@ pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
                 }
                 ui.add(crate::ui_kit::text_field(ui, &mut l.title, 150.0).hint_text(tr(l.kind.title())));
                 ui.horizontal(|ui| {
-                    if l.is_web() {
-                        ui.hyperlink_to("🔗", l.url.trim()).on_hover_text(tr("Open in the browser"));
+                    if let Some(r) = crate::links::link(ui, "🔗", &l.url) {
+                        r.on_hover_text(if l.is_web() { tr("Open in the browser") } else { tr("Open link") });
                     } else if !l.url.trim().is_empty() {
                         ui.colored_label(ui.visuals().warn_fg_color, "⚠").on_hover_text(tr("Only web and e-mail addresses (http, https, mailto) are links"));
                     }
@@ -1840,13 +2084,14 @@ pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
     }
 }
 
-/// Links to open in the browser: kind, then the name or the site of each.
+/// Links to open: kind, then the name or the site of each.
 pub fn links_list(ui: &mut egui::Ui, links: &[PartLink]) {
-    for l in links.iter().filter(|l| l.is_web()) {
+    let ctx = ui.ctx().clone();
+    for l in links.iter().filter(|l| crate::links::opens(&ctx, &l.url)) {
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(tr(l.kind.title())).weak());
             let text = if l.title.trim().is_empty() { l.site().to_string() } else { l.title.trim().to_string() };
-            ui.hyperlink_to(text, l.url.trim()).on_hover_text(l.url.trim());
+            crate::links::link(ui, &text, &l.url).map(|r| r.on_hover_text(l.url.trim()));
             if let Some(archive) = l.archive().filter(|u| openecraft_parts::is_http_url(u)) {
                 ui.hyperlink_to(tr("Archived copy"), archive).on_hover_text(archive);
             }
@@ -1869,9 +2114,10 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
                 (tr("Product group"), format!("{} / {}", crate::portal::group_text(&p.group), crate::portal::group_text(&p.subgroup))),
                 (tr("Voltage / current"), format!("{} {}", p.voltage, p.current)),
                 (tr("Price"), if p.price > 0.0 { format!("{} {} / {} {}", openecraft_i18n::decimal(p.price.into(), 2), p.currency, p.price_unit, quantity_unit(&p.quantity_unit)) } else { String::new() }),
+                (tr("Further prices"), p.prices.iter().filter(|(_, l)| l.price > 0.0).map(|(c, l)| format!("{} {c} / {}", openecraft_i18n::decimal(l.price.into(), 2), l.price_unit)).collect::<Vec<_>>().join(", ")),
                 (tr("Dimensions"), if p.width > 0.0 || p.height > 0.0 || p.depth > 0.0 { tr_fmt!("{} × {} × {} mm", p.width, p.height, p.depth) } else { String::new() }),
                 (tr("Functions"), p.template_summary()),
-                (tr("Accessories"), p.accessories.join(", ")),
+                (tr("Accessories"), p.accessories.iter().filter(|n| !n.starts_with(openecraft_parts::accessory::LIST_KEY)).cloned().collect::<Vec<_>>().join(", ")),
                 (tr("Fits"), p.fits.join(", ")),
                 (tr("Lifecycle"), if p.lifecycle.is_active() { String::new() } else { tr(p.lifecycle.title()).to_string() }),
                 (tr("Successor"), p.successor.clone()),
@@ -1894,7 +2140,7 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
             }
         });
         let links = p.all_links();
-        if links.iter().any(PartLink::is_web) {
+        if links.iter().any(|l| crate::links::opens(ui.ctx(), &l.url)) {
             ui.add_space(4.0);
             ui.strong(tr("Links"));
             links_list(ui, &links);

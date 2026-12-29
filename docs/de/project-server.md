@@ -71,8 +71,30 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   lässt sich im Desktop-Editor öffnen und unter Versionsverwaltung halten) neben
   `<name>.state.json` (Revision, ID-Zähler, wer das Projekt angelegt und zuletzt
   geändert hat, die letzten 50 Speicherungen: wer, wann und was sie geändert haben) im Datenverzeichnis. Eine Speicherung schreibt nur die Dateien, die sich
-  geändert haben. Projektdateien früherer Versionen (`<name>.oec`) werden beim ersten
+  geändert haben. Eine Datei, die ein anderes Programm inzwischen geändert hat, bleibt bis zum nächsten Start des Servers
+  wie sie ist, außer die Speicherung ändert sie auch: Dann zählt das Projekt des Servers, die Datei wird ersetzt, und
+  Administratoren sehen ihren Namen in der *Übersicht* der Webseite. Kann eine Datei nicht gelesen oder geschrieben werden,
+  schlägt die Speicherung fehl, und nichts wird ersetzt: Speichern Sie noch einmal. Eine Seite und ihre Zeichnung zählen dabei als eine Datei. Hält ein
+  anderes Programm eine Datei einer schon bestätigten Speicherung fest, versucht der Server es von selbst wieder, zuerst nach 10 Sekunden, dann in wachsenden Abständen bis zu 10 Minuten. Die
+  *Übersicht* nennt, was noch nicht in den Dateien steht, was ersetzt wurde und was fehlschlug, jeweils mit Datum, bis zum
+  Neustart des Servers; im Protokoll bleibt es stehen. Projektdateien früherer Versionen (`<name>.oec`) werden beim ersten
   Start umgewandelt und als `<name>.oec.bak` aufbewahrt.
+- **Projekte, die der Server nicht öffnen kann:** Ein Projekt, dessen Dateien beschädigt sind oder ein
+  neueres Dateiformat haben, wird beim Start übersprungen: Der Server lässt seine Dateien, wie sie
+  sind, hält seinen Namen belegt, schreibt den Grund in sein Protokoll und stellt die anderen
+  Projekte bereit. Administratoren sehen die Namen und die Gründe in der *Übersicht* der Webseite. Stellen Sie
+  das Projekt aus einer Sicherung wieder her: Kopieren Sie es zuerst in einen anderen Ordner desselben
+  Laufwerks und verschieben Sie dann den vollständigen Ordner und seine `<name>.state.json` an ihren Platz. Der Server
+  versucht ein übersprungenes Projekt nach 10 Sekunden erneut, dann in wachsenden Abständen bis zu 10 Minuten, sobald
+  seine Dateien unverändert bleiben, und bei jedem Start.
+  Wurde ein Projekt schon angeboten, bevor eine langsame Wiederherstellung fertig war, starten Sie den Server danach neu. Kann
+  `folders.json` nicht gelesen werden, liegen alle Projekte auf der obersten Ebene, und der Server
+  lehnt Änderungen der Ordner ab, bis die Datei wiederhergestellt oder entfernt und der Server
+  neu gestartet ist; die Zugriffsrechte bleiben, wie sie sind.
+- **Mehrere Projekte zugleich:** Ein Projekt wird geschrieben, während die anderen bedient werden; nur wer dasselbe
+  Projekt öffnet oder ändert, wartet auf dessen Speichern. Ein Speichern läuft weiter, wenn sein Editor die Verbindung verliert. Am Ende
+  wartet der Server bis zu 30 Sekunden auf laufende Speichervorgänge und nennt im Protokoll die Projekte, auf die er nicht
+  gewartet hat: Ein aufgezeichnetes Speichern wird beim nächsten Start beendet, jedes andere hat nicht stattgefunden.
 - **Projekte eines älteren Dateiformats:** Der Server liest ein solches Projekt, wie es ist,
   und schreibt es bei der ersten Speicherung, die es ändert, im aktuellen Format. Danach
   können ältere Versionen von OpenECraft das Projekt nicht mehr öffnen, weder auf dem Server
@@ -360,7 +382,7 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   beendeten, `SessionList`) (siehe
   `openecraft_core::collab`). `GET /info` nennt auch den angemeldeten `user` (das
   Servertoken meldet sich als `admin` an), was der Aufrufer darf (`access`) und ob die
-  Webseite eingeschaltet ist (`web`). Mit `--web` außerdem `GET /texts?lang=de` (die
+  Webseite eingeschaltet ist (`web`), Administratoren auch die Projekte, die nicht geöffnet werden konnten (`skipped`), und Hinweise zu Speicherungen (`notes`). Mit `--web` außerdem `GET /texts?lang=de` (die
   Texte der Seite), `GET /projects/{name}/view?lang=de` (Seiten, Abschnitte, Strukturen,
   Betriebsmittel, Sperren und die Rechte des Aufrufers, aus `openecraft_view`) und
   `GET /projects/{name}/pages/{id}/svg` (eine Seite als SVG); beide brauchen das Recht,

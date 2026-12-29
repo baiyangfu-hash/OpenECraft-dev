@@ -12,6 +12,8 @@ pub use crate::model::{default_anchor, is_left, migrate};
 pub use crate::model::props::Scheme;
 pub mod layout;
 pub mod parts;
+mod settle;
+pub use settle::settle_choices;
 
 /// The definition of a property placed at a symbol and the object it is read from.
 fn object_of<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst, key: &str) -> Option<(&'a properties::PropDef, properties::Object)> {
@@ -29,30 +31,26 @@ pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> St
     let _page = properties::seen_from(prj, page_i);
     let raw = properties::get(prj, &obj, &pp.key);
     let v = format_value(d, &raw, &pp.value);
-    if v.is_empty() {
+    // A part can have a text in another language alone.
+    if v.is_empty() && !d.is_part_text() {
         return v;
     }
-    let neutral = pp.format.languages == PropLanguages::Neutral;
-    let name = (pp.name && !neutral).then(|| d.title_of(&pp.key));
+    let langs = &prj.languages;
+    let name = pp.name.then(|| d.title_of(&pp.key));
     let with_name = |t: String| match &name {
+        // Beside a text in the display languages the name is in the language of each.
+        Some(_) if !langs.display.is_empty() => format!("{}: {t}", d.title_of(&pp.key)),
         Some(n) => format!("{n}: {t}"),
         None => t,
     };
-    let langs = &prj.languages;
     match &pp.format.languages {
-        PropLanguages::Source => with_name(v),
         PropLanguages::Neutral => v,
-        PropLanguages::One(code) => with_name(langs.translate(&v, code)),
-        PropLanguages::Stacked | PropLanguages::SideBySide => {
-            let mut shown: Vec<String> = Vec::new();
-            for l in langs.all() {
-                let t = with_name(langs.translate(&v, &l));
-                if !shown.contains(&t) {
-                    shown.push(t);
-                }
-            }
-            shown.join(if pp.format.languages == PropLanguages::Stacked { "\n" } else { " / " })
-        }
+        PropLanguages::Source if !d.is_project_text() => with_name(v),
+        which if d.is_part_text() => langs.compose(which, &|_| match format_value(d, &properties::get(prj, &obj, &pp.key), &pp.value) {
+            t if t.is_empty() => t,
+            t => with_name(t),
+        }),
+        which => langs.compose(which, &|l| with_name(langs.translate(&v, l))),
     }
 }
 
@@ -115,6 +113,11 @@ pub fn symbol_property_text(prj: &Project, page_i: usize, symbol: &SymbolInst, k
     symbol_property_shown(prj, page_i, symbol, key).text
 }
 
+/// The value `text` of the property `key` as the pages show it: a project text in the display languages.
+pub fn in_languages(prj: &Project, key: &str, text: String) -> String {
+    if properties::valid_key(prj, key).is_some_and(|d| d.is_project_text()) { prj.languages.shown(&text) } else { text }
+}
+
 /// [`symbol_property_text`] with its parts and where their links lead.
 pub fn symbol_property_shown(prj: &Project, page_i: usize, symbol: &SymbolInst, key: &str) -> parts::Shown {
     use properties::ObjectClass::{Cable, Page, Project};
@@ -126,7 +129,11 @@ pub fn symbol_property_shown(prj: &Project, page_i: usize, symbol: &SymbolInst, 
         None => Some(properties::Object::Function(symbol.id)),
     };
     let Some(object) = object else { return parts::Shown::default() };
-    let text = properties::display(prj, &object, key);
+    let text = if properties::valid_key(prj, key).is_some_and(|d| d.is_part_text()) {
+        prj.languages.compose(&PropLanguages::Source, &|_| properties::display(prj, &object, key))
+    } else {
+        in_languages(prj, key, properties::display(prj, &object, key))
+    };
     let parts = parts::of(prj, &object, key, &text);
     let targets = parts.as_ref().map(|r| parts::targets(prj, r)).unwrap_or_default();
     parts::Shown { text, parts, targets }
@@ -299,6 +306,11 @@ pub fn scheme<'a>(prj: &'a Project, r: &str) -> Option<&'a Scheme> {
 }
 
 impl Project {
+    /// Like [`Project::scheme_usage`], with the symbols of options that are switched off.
+    pub fn scheme_usage_everywhere(&self) -> std::collections::BTreeMap<String, usize> {
+        self.whole_project().scheme_usage()
+    }
+
     /// Number of symbols that were taken from each scheme, by the name of the scheme (a
     /// reference to no scheme by what it holds).
     pub fn scheme_usage(&self) -> std::collections::BTreeMap<String, usize> {
@@ -357,9 +369,11 @@ fn placed(e: &PlacedProp, r: P) -> PlacedProp {
 }
 
 /// Places a scheme again at a symbol that uses it ([`apply_scheme`]), keeping the texts changed
-/// at the symbol (`local`): they take the place of the scheme's entries of their key.
+/// at the symbol (`local`): they take the place of the scheme's entries of their key. With one of them all texts of its key
+/// stay and are marked, so that none is lost.
 pub fn place_again(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: &str) {
-    let local: Vec<PlacedProp> = s.props.iter().filter(|pp| pp.local).cloned().collect();
+    let kept = |pp: &&PlacedProp| s.props.iter().any(|q| q.local && q.key == pp.key);
+    let local: Vec<PlacedProp> = s.props.iter().filter(kept).map(|pp| PlacedProp { local: true, ..pp.clone() }).collect();
     apply_scheme(symbols, s, scheme, id);
     let mut props: Vec<PlacedProp> = Vec::new();
     for pp in std::mem::take(&mut s.props) {
@@ -372,6 +386,56 @@ pub fn place_again(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: &
     let added: Vec<PlacedProp> = local.into_iter().filter(|l| !props.iter().any(|q| q.key == l.key)).collect();
     props.extend(added);
     s.props = props;
+}
+
+/// Marks the texts of a symbol of a scheme that differ from those it had `before` or are new, so that placing the scheme
+/// again keeps them.
+pub fn mark_changes(before: &SymbolInst, s: &mut SymbolInst) {
+    if !s.scheme.is_empty() {
+        s.props.iter_mut().filter(|pp| !before.props.contains(pp)).for_each(|pp| pp.local = true);
+    }
+}
+
+/// Whether the text `pp` is just what the entry `e` of its scheme places at a symbol with the reference point `r`, apart
+/// from the mark: the way to the scheme and back rounds its place.
+fn is_as_placed(e: &PlacedProp, r: P, pp: &PlacedProp) -> bool {
+    let e = placed(e, r);
+    let off = e.offset - pp.offset;
+    off.x.abs() < 0.001 && off.y.abs() < 0.001 && PlacedProp { offset: pp.offset, ..e } == PlacedProp { local: false, ..pp.clone() }
+}
+
+/// Takes the mark (`local`) away from the texts of the property `key` that are just what the scheme of their symbol places,
+/// after the scheme took their settings: they follow the scheme again. A symbol whose texts of `key` are not one for one
+/// those of the scheme (one differs, one was removed there) keeps the marks: placing the scheme again would lose one or
+/// bring one back ([`place_again`]).
+/// Released pages stay as they are.
+pub fn unmark_as_placed(prj: &mut Project, key: &str) {
+    let mut entries = std::collections::HashMap::<String, Vec<PlacedProp>>::new();
+    for s in prj.whole_pages().flat_map(|pg| &pg.symbols) {
+        if s.scheme.is_empty() || entries.contains_key(&s.scheme) || !s.props.iter().any(|pp| pp.local && pp.key == key) {
+            continue;
+        }
+        let of_key = scheme(prj, &s.scheme).map(|x| x.entries.iter().filter(|e| e.key == key).cloned().collect());
+        entries.insert(s.scheme.clone(), of_key.unwrap_or_default());
+    }
+    if entries.is_empty() {
+        return;
+    }
+    let symbols = prj.symbol_table();
+    let marked = |pp: &PlacedProp| pp.local && pp.key == key;
+    let as_placed = |s: &SymbolInst| {
+        let Some(list) = entries.get(&s.scheme).filter(|_| s.props.iter().any(marked)) else { return false };
+        let r = reference(&symbols, s);
+        let mut left: Vec<&PlacedProp> = list.iter().collect();
+        let mut of_key = s.props.iter().filter(|pp| pp.key == key);
+        of_key.all(|pp| left.iter().position(|e| is_as_placed(e, r, pp)).map(|i| left.swap_remove(i)).is_some()) && left.is_empty()
+    };
+    let uses = |pg: &Page| pg.is_editable() && pg.symbols.iter().any(as_placed);
+    for s in prj.whole_pages_mut_if(uses).flat_map(|pg| pg.symbols.iter_mut()) {
+        if as_placed(s) {
+            s.props.iter_mut().filter(|pp| marked(pp)).for_each(|pp| pp.local = false);
+        }
+    }
 }
 
 /// Takes the marks of the texts changed at a symbol (`local`) away: what is placed there is now what
@@ -602,6 +666,26 @@ pub fn reapply(prj: &mut Project, r: &str) -> usize {
     n
 }
 
+/// How many symbols have a text their scheme does not place, by the name of the scheme: the standards changed without the
+/// symbols being placed again, by a merge of the files. Only on pages that can change: a released one keeps its texts.
+/// Texts changed at a symbol (`local`) count for none, nor does one missing there or its place, which a turned symbol
+/// changes. Nothing for a project without standards, nor for the built-in schemes, which no standard changes.
+pub fn placed_otherwise(prj: &Project) -> std::collections::BTreeMap<String, usize> {
+    let mut out = std::collections::BTreeMap::<String, usize>::new();
+    if prj.standards == Default::default() {
+        return out;
+    }
+    let mut schemes = std::collections::HashMap::<&str, Option<&Scheme>>::new();
+    let like = |e: &PlacedProp, pp: &PlacedProp| e.key == pp.key && PlacedProp { offset: pp.offset, local: false, ..e.clone() } == *pp;
+    for s in prj.pages.iter().filter(|pg| pg.is_editable()).flat_map(|pg| &pg.symbols).filter(|s| !s.scheme.is_empty()) {
+        let Some(scheme) = *schemes.entry(&s.scheme).or_insert_with(|| scheme(prj, &s.scheme).filter(|x| !x.builtin)) else { continue };
+        if s.props.iter().any(|pp| !pp.local && !scheme.entries.iter().any(|e| like(e, pp))) {
+            *out.entry(scheme.name.clone()).or_default() += 1;
+        }
+    }
+    out
+}
+
 /// Applies a scheme (ID or name) to symbols by id (on editable pages). Returns the number changed.
 pub fn apply_to(prj: &mut Project, r: &str, ids: &[u64]) -> Result<usize, String> {
     let symbols = prj.symbol_table();
@@ -616,3 +700,6 @@ pub fn apply_to(prj: &mut Project, r: &str, ids: &[u64]) -> Result<usize, String
     }
     Ok(n)
 }
+
+#[cfg(test)]
+mod tests;

@@ -62,7 +62,7 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   spares) and snapped onto rails; rotate, delete.
 - **Handle and mounting point.** An item dragged alone or placed is held by one of its
   points, the *handle* (red): the edges and the middle of the rail clip of a device, the
-  corners, edge middles and middle of its back, or the drill holes of its part. `A` takes the next
+  corners, edge middles and middle of its back, or the drill holes and handles of its part. `A` takes the next
   one (*Settings › Keys and gestures*). The mounting points in reach (blue) are marked: the ends and
   the middle of a rail, the points of a face, a mounting plate or the front of an item, drill holes.
   Dropped on one, the item is mounted there; what is mounted on it moves along. This works in the
@@ -1346,8 +1346,23 @@ loop, what it is for (wires, cables, tubes or any) and the classes it admits. Th
 `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` and `list_door_crossings`
 write and list them, and the check *Door crossings* reports one that reaches beyond its leaf,
 overlaps another one or whose leaf is gone. When the leaves of the door change, a crossing
-keeps its hinge. So far they are only stored and checked: wires,
-cables and tubes still cross the hinge as without them (roadmap 2.27).
+keeps its hinge. What goes to a device on the door runs along the door to the
+crossing of its leaf that is meant for its kind or class, otherwise to one open to all; of
+several to the nearest. It crosses there as near to its device as the width allows, and the
+length set for the loop counts in the length of the wire (0: as without a crossing). Where no
+crossing admits it, it crosses as on a door without crossings. A route led by hand on the door
+crosses at the height of its last point there. The crossings of hoses count in their
+calculated length; the way of a hose in 3D does not follow them yet (roadmap 2.27).
+
+A routing rule can name a crossing like a cable duct: *through* it or *not through* it, for one
+wire, a potential, a class, all cables or all wires. It chooses among the crossings of the leaf
+that admit the wire or cable: of several in one rule the one meant for it or the nearest is
+taken, and a higher rule wins. Where a rule avoids every crossing, the wire crosses as on a door
+without crossings. The cores of a cable follow the rules of their cable, and a route led by hand
+on the door crosses where it is laid. The check *Routing rules* names a step that could not be
+followed. The front view of the door shows each crossing as a hatched area at the hinge with its
+name, dashed because it lies on the inside; the 3D view, printed pages and 3D model views with doors
+show it too. Exported 3D models (STEP, IFC and others) leave the crossings out.
 
 The wires of a cabinet with cable ducts on its mounting plate run through the ducts
 (layout setting *Route wires in 3D* routes them like cables instead). In a cabinet
@@ -1534,10 +1549,15 @@ enclosure; a wire by `from|to`, its connection points); `list_routing` lists the
 automatic routing; what is laid by hand goes before it, and the other routes make room.
 This holds for wires, cables, pneumatic hoses and hydraulic pipes, in cabinets and in
 rooms. *Layout space › Routing › Route by hand* sets the control points one after the
-other, in the front view and in the 3D view: select the wire, cable or tube (or click it
-first), then click the surfaces it passes. The automatic way before the first and after the
-last of these points stays, held by points at its corners; those the new points lead the
-route past go. *Route automatically* removes them all.
+other, in the front view and in the 3D view: select the wire, cable or tube
+first, then click the surfaces it passes. The route is laid from the device
+whose way to the first point is the shorter one, through the points in their order and on to
+the other device; the line at the bottom of the view names both (*Start*, *target*), and the points are
+numbered from that device. Between the points and on from the last one the automatic routing
+lays the route anew, through the cable ducts where it takes them and straight on out of each
+point, not back along the way it had. Chosen again, the tool leaves the points set before where
+they are: the next one goes into the stretch it is nearest to, and start and target are the
+points or devices at both ends of that stretch. *Route automatically* removes them all.
 
 - **On a surface:** a control point lies on a face of the enclosure, on a mounting plane,
   on the floor of a cable duct or in a slot of its wall, and goes along when the plane or
@@ -1545,7 +1565,8 @@ route past go. *Route automatically* removes them all.
   when the device is moved along the duct. Over the wall of a duct it snaps into the slot nearest. The 3D view
   draws the route where its control points lie; the routes laid by the program make way
   for it. Out through the side of a duct it rises over the closed rim of the wall.
-- **Between two control points** the route runs in right angles with two bends at most,
+- **Between two control points** set one after the other the automatic routing lays the route.
+  Where points are given by a command or added on the route (*Add control point*), it runs in right angles with two bends at most,
   keeps its bend radius and stays clear of the devices. With *Layout space › Routing ›
   Slanted* (or *Slanted stretch* in the context menu) a stretch runs straight at any
   angle instead. Where a stretch finds no way like that, the automatic routing lays this
@@ -1565,8 +1586,12 @@ route past go. *Route automatically* removes them all.
   removes the control points and what the route follows.
 
 **Following another route.** *Layout space › Routing › Follow a route* (also in the
-context menu) lays the wire, cable or tube selected beside the one clicked: it goes over
-to it, runs beside it on the nearest free lane and leaves it near its own end. When the
+context menu and as a button of the 3D view) lays the wire, cable or tube selected beside
+another one: click the one it is to follow, then the place on it where the route goes over to it
+and the place where it leaves it. Further clicks let it go on beside a next one. Ctrl+click lets
+another route follow too, Backspace takes back the last click, Enter or Esc ends the tool. The
+route runs beside the other one on the nearest free lane. Behind the place where it leaves it the
+automatic routing lays the way on; without that place it stays beside it up to near its own end. When the
 other one is laid another way, it goes along. A route can follow one that follows
 another one itself, but not in a circle. When the route
 followed is deleted, the first of those that followed it takes over its control points
@@ -1584,7 +1609,8 @@ point is lifted off it) or `duct` and `side`, `add_control_point` also `before` 
 changes a stretch, `follow_route` lays a route beside its `leader`, all its way or `from` and
 `to` a point (its own control points before and after stay), and without any of them stops it. `show_route` tells how one route runs, corner by corner, with the faces and cable
 ducts its points can lie on; `lay_route` lays it through a list of `points` in one step,
-with `followers` beside it, on the control point grid unless `exact`. Each of these
+with `followers` beside it, on the control point grid unless `exact`; `auto` at a point and `auto_end` let the automatic
+routing lay the stretch to it and the one to the end, as *Route by hand* does. Each of these
 commands answers with the `route` that came out: its length and way, `missed_points`,
 `automatic_stretches`, `in_front` (points on a face where a device stands: the route
 passes in front of it) and the `problem`. `list_routing` with `by_hand` lists only the
@@ -1618,7 +1644,7 @@ the cable duct* in the context menu of a wire, cable or tube puts it *To the bot
 or, *Under another one…*, under the one clicked next; *Automatic* takes that back. A
 duct with such a route in it is always filled from its floor up. Every layer begins a row of its own as long as the duct is deep enough for all of them; in a fuller duct
 only the order stays. The layer applies in all ducts the route goes through and stays when it is
-laid another way. Routes with control points lie where those are and have no layer. Command: `stack_route` with
+laid another way. A route laid by hand lies where its control points or the route it follows lead it; its layer holds where the automatic routing lays it: before the first point, behind the last one and behind the place where it leaves the route followed. One led all its way has no layer. Command: `stack_route` with
 `place` (`bottom`, `top`, `under` or `over` with `other`, `automatic`).
 
 **Flush-mounted in rooms.** Every cable, wire and tube is laid in rooms *surface-mounted*

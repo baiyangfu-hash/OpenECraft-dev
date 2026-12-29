@@ -140,7 +140,7 @@ pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock
         folded,
         address: format!("{address}:{port}"),
         version: env!("CARGO_PKG_VERSION").to_string(),
-        key: secret.to_hex(),
+        key: secret.to_text(),
         device: peer::device().map_err(fail)?.public(),
         app: me.app.to_string(),
         pid: super::local::program_number(&*fs),
@@ -181,7 +181,17 @@ fn not_announced() -> Unopened {
 
 /// The host of the session file `file` of `project_dir`.
 fn join(fs: &dyn FileSystem, project_dir: &Path, file: &SessionFile) -> Result<Opened, Unopened> {
+    if let Some(why) = other_version(file) {
+        return Err(Unopened::Failed(why));
+    }
     Client::on_share(fs, project_dir, file).map(Opened::Guest).ok_or_else(not_announced)
+}
+
+/// Why this program does not join the host of `file`, whose connections are of another version
+/// ([`wire::MAGIC`]): neither side falls back to the version of the other.
+pub(crate) fn other_version(file: &SessionFile) -> Option<String> {
+    let other = wire::another_version(&file.key).filter(|_| !file.released)?;
+    Some(tr_fmt!("{} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version", peer::clean_name(&file.computer), peer::clean_name(&file.version), other, env!("CARGO_PKG_VERSION"), wire::VERSION))
 }
 
 /// The program of this computer that holds the lock of the operating system on `project_dir`.
@@ -202,7 +212,7 @@ pub(crate) fn guests_dir(project_dir: &Path, n: u64) -> PathBuf {
 /// The start of the name of a folder of admissions ([`guests_dir`]).
 pub(crate) const GUESTS: &str = "guests-";
 /// What the file of an admission starts with: the kind of the device key it names.
-const ADMISSION_KEY: &str = "ed25519";
+const ADMISSION_KEY: &str = "x25519";
 /// The longest file of an admission that is read.
 const ADMISSION_MAX: u64 = 128;
 /// How long a host believes an admission it read before it reads its file again: one removed
@@ -434,6 +444,7 @@ pub fn taken_over_lines(fs: &dyn FileSystem, project_dir: &Path, host: &Host) ->
 }
 
 /// What a host answers the transaction of a guest ([`confirmed`]).
+#[cfg(test)]
 #[derive(Clone, Debug, PartialEq)]
 pub enum Confirmed {
     /// Applied and on the share under this number, the lease held before and after.
@@ -451,7 +462,9 @@ pub enum Confirmed {
 /// the share; its number, or why it is refused) between two checks of the lease of the host
 /// (`lease` on `state`): what the guest is answered. A check that fails, also for a moment, is
 /// no refusal: a refused step is gone for the guest, while the share may come back with the
-/// lease still held.
+/// lease still held. The session makes the second check beside its window, once the line is on the disk
+/// (`Hosting::checker`).
+#[cfg(test)]
 pub fn confirmed<S>(state: &mut S, lease: impl Fn(&S) -> Result<(), LeaseError>, apply: impl FnOnce(&mut S) -> Result<u64, String>) -> Confirmed {
     if lease(state).is_err() {
         return Confirmed::Unanswered;
@@ -528,9 +541,31 @@ impl Hosting {
         self.folded.store(seq, Ordering::SeqCst);
     }
 
+    /// Whether the host may confirm a transaction now ([`Checker::confirm`]).
+    pub fn confirm(&self) -> Result<(), LeaseError> {
+        self.checker().confirm()
+    }
+
+    /// The check of the lease for another thread.
+    pub(crate) fn checker(&self) -> Checker {
+        Checker { held: self.held.clone(), folded: Arc::clone(&self.folded), lost: Arc::clone(&self.lost), off: Arc::clone(&self.off), check_clock: self.check_clock }
+    }
+}
+
+/// Checks the lease of a host ([`Hosting::checker`]).
+#[derive(Clone)]
+pub(crate) struct Checker {
+    held: Held,
+    folded: Arc<AtomicU64>,
+    lost: Arc<AtomicBool>,
+    off: Arc<AtomicU64>,
+    check_clock: bool,
+}
+
+impl Checker {
     /// Whether the host may confirm a transaction now: it renews when due and holds the lease,
     /// and its clock was not far off the share's at the last renewal ([`Options::check_clock`]).
-    pub fn confirm(&self) -> Result<(), LeaseError> {
+    pub(crate) fn confirm(&self) -> Result<(), LeaseError> {
         let checked = self.held.renew_if_due(self.folded.load(Ordering::SeqCst)).and_then(|renewed| {
             if renewed && self.check_clock {
                 self.off.store(self.held.off_clock().unwrap_or(0), Ordering::SeqCst);

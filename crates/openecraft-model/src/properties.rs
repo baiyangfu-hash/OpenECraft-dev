@@ -882,6 +882,23 @@ pub fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<Bound
     }
     // The table of a standard is the one the formats read: one of its name would change nothing.
     lib.replacements.retain(|t| prj.shadowed("table", &t.name).is_none());
+    // So is the arrangement of a standard the one the symbols are placed by.
+    lib.schemes.retain(|s| prj.shadowed(crate::props::KIND, &s.name).is_none());
+    // What the library places by an arrangement only a standard of the project has refers to that one: by its ID, for the
+    // library holds the name or the ID derived from it.
+    let of_standard: BTreeMap<String, String> = crate::props::all_schemes(prj)
+        .filter(|s| !s.builtin && !prj.property_db.schemes.iter().chain(&lib.schemes).any(|x| x.name == s.name))
+        .flat_map(|s| {
+            let id = crate::props::scheme_id(prj, s);
+            [(s.name.clone(), id.clone()), (Project::derived_library_id(crate::props::KIND, &s.name), id)]
+        })
+        .collect();
+    for f in &mut lib.functions {
+        if let Some(id) = of_standard.get(&f.scheme) {
+            f.scheme = id.clone();
+        }
+    }
+    let defaults: Vec<(String, String)> = lib.symbol_schemes.iter().filter_map(|(symbol, r)| Some((symbol.clone(), of_standard.get(r)?.clone()))).collect();
     // An id with rows but no definition is a removed property's: its rows stay hidden.
     for d in &mut lib.properties {
         if !d.id.is_none() && prj.property_rows.has_prop(d.id) && !prj.property_db.properties.iter().any(|x| x.id == d.id) {
@@ -890,7 +907,13 @@ pub fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<Bound
     }
     let floor = prj.property_rows.next_prop_of(prj.client);
     let client = prj.client;
-    let n = prj.property_db.merge_above(lib, client, floor);
+    let mut n = prj.property_db.merge_above(lib, client, floor);
+    for (symbol, id) in defaults {
+        if let std::collections::btree_map::Entry::Vacant(e) = prj.property_db.symbol_schemes.entry(symbol) {
+            e.insert(id);
+            n += 1;
+        }
+    }
     crate::props::claim_ids(prj);
     prj.property_db.rebind_formats(bound, false);
     for (i, f) in crate::block_format::refreshed(prj) {
@@ -1081,6 +1104,19 @@ pub fn remove_unknown_rows(prj: &mut Project) -> usize {
     prj.property_rows.remove_unknown(|id| known.contains(&id))
 }
 
+/// [`unknown_rows`] of the objects `pick` takes alone.
+pub fn unknown_rows_of(prj: &Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows.unknown_of(|id| schema.by_id(id).is_some(), pick)
+}
+
+/// Removes the rows [`unknown_rows_of`] counts. Returns how many.
+pub fn remove_unknown_rows_of(prj: &mut Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    let known: std::collections::BTreeSet<_> = prj.property_rows.props().into_iter().filter(|id| schema.by_id(*id).is_some()).collect();
+    prj.property_rows.remove_unknown_of(|id| known.contains(&id), pick)
+}
+
 /// Values of user defined properties kept at a level their definition no longer allows (roadmap 2.14):
 /// key, level and number of values. The walk does not read them ([`provide`]); they apply again when the
 /// level is allowed again. Region values count as the object level, which they stand in for.
@@ -1211,7 +1247,7 @@ pub enum Object {
     /// A place of a PLC card, a terminal strip or a plug, with or without a symbol: the kind, the tag and what the
     /// place is called there (`plc:-A1:I0.3`, `terminal:-X1:5`, `pin:-XP1:4`), so that a free channel keeps its key
     /// when it is placed; also a function of a part or a potential not placed yet (`function:-K1:no 13-14`,
-    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `unplaced`).
+    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `plug_side`, `unplaced`).
     /// It has no properties.
     Place(String),
     /// An object of an analysis (a net, a PLC channel, a hose, a PCT loop, a marker, a connection, a terminal, a plug pin, a connection point, a core, a route, a bundle, a field cable, a bonding conductor or point, a row of the safety functions, a rule check, a circuit, source or item of the inspection and test report, a row of the load calculation or of a power supply, a switchgear assembly): its kind and its index among the rows of one
@@ -2538,7 +2574,10 @@ pub fn part_value(prj: &Project, obj: &Object, key: &str) -> String {
         Object::Function(id) => find_symbol(prj, *id).and_then(|(_, s)| selected_part_number(prj, s)).and_then(|number| project_part(prj, number)).into_iter().collect(),
         _ => Vec::new(),
     };
-    let values: Vec<String> = parts.iter().map(|p| part_field(p, key)).collect();
+    let own = matches!(key, "part.description" | "part.note" | "part.price" | "part.currency" | "part.price_unit");
+    // An accessory list is shown by its name, not by its key (roadmap F13.4).
+    let listed = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
+    let values: Vec<String> = parts.into_iter().map(|p| if own { crate::parts::shown(prj, p) } else { p }).map(|p| if key == "part.accessories" { p.accessories.iter().map(listed).collect::<Vec<_>>().join(", ") } else { part_field(&p, key) }).collect();
     join(values.iter().map(String::as_str).collect())
 }
 
@@ -2556,6 +2595,8 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.group" => p.group.clone(),
         "part.subgroup" => p.subgroup.clone(),
         "part.identifier" => p.identifier.clone(),
+        "part.erp_number" => p.erp_number.clone(),
+        "part.pdm_number" => p.pdm_number.clone(),
         "part.price" => n(p.price),
         "part.currency" => p.currency.clone(),
         "part.price_unit" => p.price_unit.to_string(),
@@ -2578,6 +2619,13 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.drive_device_type" => p.drive_device_type.clone(),
         _ => String::new(),
     }
+}
+
+/// The price of the parts of a device in the currency of the project; none when one of them has no
+/// price in the chosen currency: a sum without it would be a wrong price.
+fn device_price(prj: &Project, parts: Vec<(std::borrow::Cow<crate::parts::Part>, u32)>) -> Option<f64> {
+    let price = |(p, n)| Some(crate::parts::shown(prj, p)).filter(|p| !crate::parts::price_missing(prj, p)).map(|p| p.total_price(n as f32) as f64);
+    parts.into_iter().map(price).sum()
 }
 
 pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
@@ -2646,13 +2694,13 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 let losses = dev.into_iter().flat_map(|d| &d.parts).filter_map(|r| Some((part(&r.number)?.power_loss()? * r.quantity() as f32) as f64));
                 return Some(losses.reduce(|a, b| a + b).map(num).unwrap_or_default());
             }
-            let parts: Vec<(std::borrow::Cow<Part>, u32)> = dev.map(|d| d.parts.iter().filter_map(|r| project_part(prj, &r.number).map(|p| (p, r.count))).collect()).unwrap_or_default();
+            let parts: Vec<(std::borrow::Cow<Part>, u32)> = dev.map(|d| d.parts.iter().filter_map(|r| project_part(prj, &r.number).map(|p| (p, r.pieces()))).collect()).unwrap_or_default();
             let syms = device_symbols(prj, tag);
             let dt = crate::structure::Dt::parse(tag);
             Some(match key {
                 "device.tag" => tag.clone(),
                 "device.description" => dev.map(|d| d.description.clone()).unwrap_or_default(),
-                "device.function_text" => syms.first().map(|(_, s)| s.function_text.clone()).unwrap_or_default(),
+                "device.function_text" => syms.first().map(|(_, s)| s.function_text.clone()).or_else(|| crate::model::plugs::definition(prj, tag).map(|d| d.text.clone())).unwrap_or_default(),
                 "device.letter" => dt.name.trim_start_matches('-').chars().take_while(|c| c.is_alphabetic()).collect(),
                 "device.structure" => dt.structure(),
                 "device.assignment" => dt.assignment.clone(),
@@ -2677,8 +2725,8 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "device.order_numbers" => join(parts.iter().map(|(p, _)| p.order_number.as_str()).collect()),
                 "device.manufacturers" => join(parts.iter().map(|(p, _)| p.manufacturer.as_str()).collect()),
                 "device.suppliers" => join(parts.iter().map(|(p, _)| p.supplier.as_str()).collect()),
-                "device.part_count" => dev.map(|d| d.parts.iter().map(|r| r.count).sum::<u32>().to_string()).unwrap_or_else(|| "0".into()),
-                "device.price" => num(parts.iter().map(|(p, n)| p.total_price(*n as f32) as f64).sum()),
+                "device.part_count" => dev.map(|d| d.parts.iter().map(|r| r.pieces()).sum::<u32>().to_string()).unwrap_or_else(|| "0".into()),
+                "device.price" => device_price(prj, parts).map(num).unwrap_or_default(),
                 "device.total_weight" => num(parts.iter().map(|(p, n)| (p.weight * *n as f32) as f64).sum()),
                 _ => return None,
             })
@@ -2841,18 +2889,59 @@ pub(crate) fn seen_from(prj: &Project, page: usize) -> SeenFrom {
 /// by its number within the section if both pages are in the same section and no page has that number as its full name
 /// (a top-level page `19` beside `1.4.19`).
 pub fn position_from(prj: &Project, page: usize, pos: crate::geom::P, from: usize) -> String {
-    use crate::model::{XrefPage, XrefStructure};
-    let (there, here) = (&prj.pages[page], &prj.pages[from]);
-    let full = match prj.xref.structure {
-        XrefStructure::Always => true,
-        XrefStructure::Never => false,
-        XrefStructure::Different => crate::structure::page_designation(there) != crate::structure::page_designation(here),
-    };
-    let local = (prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, from))
-        .then(|| crate::sections::local_name(prj, page))
-        .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
-    let reference = crate::frame::cross_reference_named(prj, page, local.unwrap_or(there.name.as_str()), pos);
-    if full { format!("{}{reference}", crate::structure::page_designation(there)) } else { reference }
+    PositionsFrom::new(prj, from).text(page, pos)
+}
+
+/// [`position_from`] for many places seen from one page: what they share is looked up once (an interruption point
+/// refers to hundreds of places).
+pub struct PositionsFrom<'a> {
+    prj: &'a Project,
+    from: usize,
+    /// The designation of the page `from`, where the references compare with it.
+    here: Option<String>,
+    frames: crate::frame::KeptFrames<'a>,
+    /// Whether a page name was asked for, and from the second time on the names of all pages.
+    asked: bool,
+    names: Option<std::collections::HashSet<&'a str>>,
+}
+
+impl<'a> PositionsFrom<'a> {
+    pub fn new(prj: &'a Project, from: usize) -> Self {
+        let here = (prj.xref.structure == crate::model::XrefStructure::Different).then(|| crate::structure::page_designation(&prj.pages[from]));
+        PositionsFrom { prj, from, here, frames: Default::default(), asked: false, names: None }
+    }
+
+    /// The place `pos` of the page `page`.
+    pub fn text(&mut self, page: usize, pos: crate::geom::P) -> String {
+        use crate::model::{XrefPage, XrefStructure};
+        let prj = self.prj;
+        let there = &prj.pages[page];
+        let designation = match prj.xref.structure {
+            XrefStructure::Never => None,
+            XrefStructure::Always | XrefStructure::Different => Some(crate::structure::page_designation(there)).filter(|d| self.here.as_ref() != Some(d)),
+        };
+        let mut name = there.name.as_str();
+        if prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, self.from) {
+            let local = crate::sections::local_name(prj, page);
+            if !self.is_page(local) {
+                name = local;
+            }
+        }
+        let reference = crate::frame::cross_reference_in(prj, self.frames.of(prj, page), page, name, pos);
+        match designation {
+            Some(d) => d + &reference,
+            None => reference,
+        }
+    }
+
+    /// Whether a page has the full name `name`.
+    fn is_page(&mut self, name: &str) -> bool {
+        let prj = self.prj;
+        if !std::mem::replace(&mut self.asked, true) {
+            return prj.pages.iter().any(|p| p.name == name);
+        }
+        self.names.get_or_insert_with(|| prj.pages.iter().map(|p| p.name.as_str()).collect()).contains(name)
+    }
 }
 
 /// The position of a function as a cross reference on the page it is shown on; in full where there is none, as in a report.
@@ -2912,7 +3001,13 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                 prj.devices.entry(tag.clone()).or_default().description = v;
             }
             "device.function_text" => {
-                let id = device_symbols(prj, tag).first().map(|(_, s)| s.id).ok_or_else(missing)?;
+                let first = device_symbols(prj, tag).first().map(|(_, s)| s.id);
+                // A plug without a placed pin has the text on its definition.
+                if let (None, Some(d)) = (first, crate::model::plugs::definition(prj, tag).is_some().then(|| prj.plugs.get_mut(tag)).flatten().and_then(|d| d.definition.as_mut())) {
+                    d.text = v;
+                    return Ok(());
+                }
+                let id = first.ok_or_else(missing)?;
                 find_symbol_mut(prj, id).ok_or_else(missing)?.function_text = v;
             }
             _ => return Err(missing()),
@@ -2937,7 +3032,10 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                         _ => return Err(tr_fmt!("{}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor", v)),
                     }
                 }
-                "function.label" | "terminal.number" | "plc.address" => s.label = v,
+                "function.label" | "terminal.number" | "plc.address" => {
+                    let old = std::mem::replace(&mut s.label, v);
+                    crate::model::plugs::relabelled(prj, *id, &old);
+                }
                 "function.function_text" => s.function_text = v,
                 _ => return Err(missing()),
             }

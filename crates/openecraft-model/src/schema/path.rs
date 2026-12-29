@@ -85,7 +85,7 @@ impl Hop {
                 Object::Part(number.unwrap_or_default().into())
             }
             (Hop::Part, Object::Device(tag)) => {
-                let number = prj.devices.get(tag).and_then(|d| d.parts.first()).map(|p| p.number.clone());
+                let number = prj.devices.get(tag).and_then(|d| d.first_part()).map(|p| p.number.clone());
                 Object::Part(number.unwrap_or_default())
             }
             (Hop::Device, Object::Function(id)) => Object::Device(properties::find_symbol(prj, *id).map(|(_, s)| s.tag.clone()).unwrap_or_default()),
@@ -546,7 +546,7 @@ fn channels_of(prj: &Project, tag: &str, only: Option<u64>) -> Vec<Node> {
     if tag.is_empty() {
         return Vec::new();
     }
-    let mut placed = crate::model::plc_hw::bindings::placed_for(prj, Some(tag));
+    let mut placed = crate::model::plc_hw::bindings::placed_for(prj, Some(tag), None);
     placed.sort_unstable();
     placed.into_iter().map(|(pi, si, channel)| (prj.pages[pi].symbols[si].id, channel)).filter(|(id, _)| only.is_none_or(|o| o == *id)).map(|(symbol, channel)| Node::Channel { symbol, channel }).collect()
 }

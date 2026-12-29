@@ -170,7 +170,7 @@ A **strip** and a **plug** are devices; a **terminal** is a function of its stri
 | Kind (class) | Extra columns | Children |
 | --- | --- | --- |
 | `strip` | `definition` properties: orientation, label rules, forms | Terminals: functions of the strip device, by `sort_key` |
-| `plug` | `mate_id` (null, the counterpart plug) | Pins: functions of the plug device, by `sort_key` |
+| `plug` | `mate_id` (null, the counterpart plug); `definition`: plug, coupling or receptacle, side, function text and the pins by designation (F08.15, built as `PlugData::definition`) | Pins: functions of the plug device, by `sort_key` |
 
 A terminal function has `level` (1 to n), `block` (the function its block stands on; null: it starts a block or stands alone), `role` (`main`, `accessory`) and `area_start` (bool).
 
@@ -205,6 +205,8 @@ A terminal function has `level` (1 to n), `block` (the function its block stands
 | `add_jumper(a, b, kind)`, `remove_jumper(jumper)` | Adds or removes the link |
 | `delete(terminal)` | Deletes its jumper links in the same step; in a chain `a-b`, `b-c`, deleting `b` leaves `a-c` |
 | `couple_plugs(plug, mate)`, `uncouple_plugs(plug)` | Sets or clears `mate_id` on both |
+| `define_plug(plug)`, `add_plug_pins`, `remove_plug_pins`, `rename_plug_pin` | Makes or changes the definition of a plug, which exists with it without a placed pin |
+| `set_plug_contacts(plug, pins, parts, side)` | The parts on pins of the definition, or on one side of them: part references of the device with the pins they are on |
 | `sort_strip(strip, rule)` | Applies a sort rule once, as new sort keys; an automatic order stays a rule |
 
 **Invariants**
@@ -231,6 +233,7 @@ A **part reference** says which part a device (or terminal, cable, plug) is made
 | `quantity` | decimal | Number or length (the unit comes from the part) |
 | `role` | enum | `main` (the part the device's data comes from), `accessory`, `member` (of an assembly) |
 | `accessory_of` | ID, null | The `part_refs` row it accompanies |
+| `side` | enum, null | `male` or `female`: the side of the pins the part is on, of a contact of a pin with both |
 | `sort_key` | text | Order in lists |
 
 A device has any number of part references and at most one with `role = main`. Replacing the main part is one operation that keeps the ID. A reference has no name; a part's name is its part number.

@@ -45,6 +45,15 @@ pub enum Ink {
     Paper,
 }
 
+/// Lines and areas a page may draw more than once, such as the front view of a part.
+pub struct Shapes<'a> {
+    /// Where their origin lies on the page.
+    pub at: P,
+    pub ink: Ink,
+    /// What tells them from others, equal only for equal drawings, and their bounds around the origin.
+    pub outline: &'a dyn Fn() -> (u64, R),
+}
+
 pub trait Draw {
     fn line(&mut self, a: P, b: P, width: f32, ink: Ink, dashed: bool);
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool);
@@ -105,6 +114,11 @@ pub trait Draw {
     fn measure(&self, part: &str, _text: &str, size: f32) -> f32 {
         crate::text::drawn_width(part, size, false)
     }
+    /// [`Draw::measure`] of the beginnings of `text` up to the byte positions `ends` (rising), in one pass: a cross
+    /// reference to hundreds of points asks for hundreds. A back end with a `measure` of its own has its own here too.
+    fn measure_to(&self, text: &str, ends: &[usize], size: f32) -> Vec<f32> {
+        crate::text::drawn_widths(text, ends, size, false)
+    }
     /// Marks the area `min`..`max` as a hyperlink (PDF and SVG export).
     fn link_url(&mut self, _min: P, _max: P, _url: &str) {}
     /// Draws a bitmap; back ends that cannot show it draw a frame with its name.
@@ -127,6 +141,11 @@ pub trait Draw {
     /// The following elements up to [`Draw::end_symbol`] draw the placed symbol `s`
     /// with its texts (DXF / DWG: a block reference).
     fn begin_symbol(&mut self, _def: &SymbolDef, _s: &SymbolInst) {}
+    /// Draws shapes that repeat, kept once and placed at each position (PDF and SVG export); `draw` draws them around
+    /// the origin, without texts and pictures. False: the caller draws them in place.
+    fn shapes(&mut self, _shapes: &Shapes, _draw: &dyn Fn(&mut dyn Draw)) -> bool {
+        false
+    }
     fn end_symbol(&mut self) {}
     /// The following elements draw the item `id` of the page (a wire, a free text, a
     /// shape, …); None: no item of the page (frame, reports). Placed symbols say so with

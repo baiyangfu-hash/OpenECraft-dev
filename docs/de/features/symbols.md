@@ -106,9 +106,9 @@ Symbole des Projekts, zeichnet die ausgewählten Symbole mit der Kopie und öffn
 (`copy_symbol_to_project`); sie behalten die Funktionsdefinition des eingebauten Symbols, sodass Prüfungen, Auswertungen und
 die Simulation sie wie zuvor behandeln. Für alle Platzierungen auf einmal listet der Symboleditor die eingebauten Symbole,
 die die Seiten verwenden: **In das Projekt kopieren und alle N Platzierungen bearbeiten** zeichnet jede von ihnen mit einer
-Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten und auf Seiten, die ein anderer
-Benutzer hält, bleiben, wie sie sind.
-**Aus Zeichnung oder Bild…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
+Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten, auf Seiten, die ein anderer
+Benutzer hält, und auf Seiten, die ein Arbeitsabschnitt behält, bleiben, wie sie sind; der Editor nennt vorher, wie viele ein Abschnitt behält.
+**Importieren… › Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
 fragt nach der Größe (Maßstab, Breite oder Höhe; die Proportionen bleiben) und ob daraus ein neues, nach der Datei
 benanntes Symbol wird oder ob sie an das geöffnete angehängt wird. Ein Bild wird zu einem Bild von 40 mm Breite,
 wenn nichts anderes gewählt ist, eine Zeichnung zu ihren Linien, Formen und Texten; die linke obere
@@ -116,8 +116,8 @@ Ecke ist der Einfügepunkt, die Anschlusspunkte werden danach darauf gesetzt. De
 `create_symbol_from_image` tut dasselbe (nicht für DWG) mit einer eigenen Größe und benannten
 Anschlusspunkten (`pins` als `VIN:0,8;GND:40,8`, in mm von der linken oberen Ecke, y nach
 unten, im 4-mm-Raster, jeder mit eigenem Namen und eigenem Punkt); er antwortet mit dem,
-was dem Symbol noch fehlt. Gefüllte Formen einer Zeichnung bleiben nur gefüllt, wenn sie
-schwarz oder fast schwarz sind; hellere werden zu Umrissen. Eine Bilddatei darf bis zu
+was dem Symbol noch fehlt. Die Formen einer Zeichnung behalten
+ihre Farben, Linienbreiten und Linienarten. Eine Bilddatei darf bis zu
 4 MiB groß sein.
 **DXF:** *Exportieren… › Das ausgewählte Symbol als DXF-Zeichnung* schreibt das ganze
 Symbol für andere CAD-Programme: Linien, Umrisse, Kreise, Füllungen und Texte mit ihren Farben und
@@ -132,6 +132,18 @@ liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm
 Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
 Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung
 darf bis zu 5 MB und 50.000 Objekte haben.
+**SVG:** *Exportieren… › Das ausgewählte Symbol als SVG-Zeichnung* schreibt das Symbol für Zeichenprogramme
+und Webseiten, seine Bilder in der Datei. *Importieren… › Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…* liest eine solche Zeichnung als ganzes
+Symbol zurück, mit Anschlusspunkten und Einstellungen, auch wenn ein anderes Programm sie geändert hat. Die Texte
+neben einem Anschlusspunkt sind seine Bezeichnung und seine Felder; wer sie ändert, ändert den Anschlusspunkt:
+`DESIGNATION_SIDE` (`auto`, `left`, `right`, `above`, `below`), `CONTACT_DIRECTION` (`all` oder einige von
+`up right down left`), `INTERNAL` (`yes`, `no`), `FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`,
+`return`, `pilot`, `suction`, `leakage`, `measuring`, `passage`) und `WHEN` (seine Bedingung). Eine kopierte Gruppe
+ist ein neuer Anschlusspunkt. Inkscape zeigt die Ebenen *Graphics*, *Bridges* und *Connection points*; eine Linie auf
+*Bridges* von einem Anschlusspunkt zu einem anderen ist eine Brücke. Mit *Rasterpunkte* kommt das
+Raster als gesperrte Ebene dazu, die nicht importiert wird.
+Aus anderen Zeichnungen
+kommen Verläufe als Umrisse; Transparenz, Filter und Masken werden nicht gelesen.
 Ein ausgewähltes Element zeigt **Griffe** wie die Formen einer Seite: die Ecken und
 Kantenmitten von Rechtecken, die Ecken von Bildern (das Seitenverhältnis bleibt), die
 Enden und Eckpunkte von Linien und Polylinien, Enden und Mitte eines Bogens, vier Punkte eines Kreises für seinen
@@ -164,7 +176,8 @@ Ein platziertes Symbol lässt sich durch ein anderes Symbol der Bibliothek **ers
 **Symbol ersetzen…** im Kontextmenü der ausgewählten Symbole oder die Schaltfläche neben
 dem Namen in ihren Eigenschaften öffnet eine Auswahl mit einer Vorschau jedes passenden
 Symbols, die der gleichen Kategorie zuerst und, sofern nicht abgeschaltet, die mit gleich
-vielen Anschlüssen; eine Suche mit `*` und `?` grenzt sie ein, ein Doppelklick oder die
+vielen Anschlüssen und der gleichen Funktionskategorie (Kontakte für einen Kontakt);
+Symbole mit mehr Anschlüssen und zurückgezogene werden nicht angeboten; eine Suche mit `*` und `?` grenzt sie ein, ein Doppelklick oder die
 Eingabetaste ersetzt, alle ausgewählten Symbole in einem Rückgängig-Schritt
 (`update_symbol` mit `symbol`, `list_symbol_replacements` listet die passenden Symbole). Sein
 Betriebsmittelkennzeichen, seine Bezeichnung (SPS-Adresse, Klemmennummer), sein
@@ -177,6 +190,13 @@ nicht zum neuen Symbol passt, wird entfernt. Potenziale, Unterbrechungsstellen,
 Verbindungsknoten und Grafiken werden nur mit Symbolen ihrer eigenen Art getauscht, da
 ihre Bezeichnung das Netz benennt; Geräteboxen und Symbole, deren eigenes
 Bibliothekssymbol fehlt, werden nicht getauscht.
+Ein Symbol, das nicht mehr verwendet werden soll, wird **zurückgezogen**: **Zurückgezogen: nicht mehr zum Platzieren
+angeboten** in seinen Eigenschaften im Symboleditor (Befehl `retire_symbol_definition`, mit `retired` false wird es wieder
+angeboten). Das Einfügezentrum, seine Favoriten und Symbol ersetzen lassen es weg, auch wenn genau sein Name gesucht wird;
+der Symboleditor führt es weiterhin auf. Die Seiten, auf denen es platziert ist, bleiben, wie sie sind, und werden kopiert
+und eingefügt; ein Befehl, der seinen Schlüssel nennt, platziert es, ebenso die Artikel und Makros, die es verwenden.
+`list_symbols` nennt es nur bei der Suche nach genau seinem Schlüssel oder Namen, mit `retired`. Ein in der Stammbibliothek
+zurückgezogenes Symbol ist mit dem nächsten Abgleich auch im Projekt zurückgezogen; eine Kopie davon (*Duplizieren*) ist es nicht.
 **Alle N Symbole dieses Typs ersetzen** in dieser Auswahl ersetzt stattdessen alle
 Platzierungen dieses Symboltyps im Projekt (ein Maßstab wird übergangen), jede
 behält ihren Maßstab, in einem Rückgängig-Schritt (`replace_symbol_for_all`); Platzierungen auf freigegebenen

@@ -10,19 +10,23 @@ pub use paths::LocalRoutes;
 mod contacts;
 pub mod queries;
 pub use queries::NetQueries;
+pub mod shorts;
 pub mod landing;
 pub use landing::landings;
 mod page_edit;
+mod supply;
+pub use supply::supply_connections;
 pub(crate) use page_edit::{same_connections, same_cored};
 
 use crate::geom::P;
 use crate::device_boxes;
 use crate::model::{MovedLine, Page, Project, SymbolInst};
 pub use crate::model::connection::ConnectionKey;
+use crate::model::connection::KeptPages;
 use crate::symbols::{Func, SymbolDef};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::Hash;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// The function property naming the connection points of a symbol left free on purpose
 /// (designations separated by spaces): they are not reported as open.
@@ -53,6 +57,10 @@ pub struct Net {
     pub name: String,
     /// True if the name comes from a potential or interruption point.
     pub named: bool,
+    /// Every name drawn on the net, sorted; true: at a potential symbol, false: only at
+    /// interruption points. [`Net::name`] keeps one of the latter; whether the names are a
+    /// short circuit tells [`crate::potentials::short_between`].
+    pub labels: Vec<(String, bool)>,
     pub pins: Vec<PinRef>,
     /// Connection points shown again on pin views: electrically the points they show,
     /// not connection points of the net of their own.
@@ -76,6 +84,36 @@ pub struct Netlist {
     pub connection_point_net: HashMap<(u64, usize), usize>,
     /// (symbol id, pin index) of pins that touch nothing else.
     pub unconnected: Vec<(usize, u64, usize)>,
+    kept: Kept,
+}
+
+/// What drawing a page looks up in a netlist in every frame, made at the first use and dropped with the netlist. A
+/// copy of the netlist starts without it, and it takes no part in `==`.
+#[derive(Default)]
+struct Kept {
+    nets: OnceLock<NetPages>,
+    pages: KeptPages,
+}
+
+/// Which nets are on which pages.
+#[derive(Default)]
+struct NetPages {
+    /// The indices of the nets with wires on each page ([`Netlist::nets_on`]).
+    on: HashMap<usize, Vec<usize>>,
+    /// The wires of each net that follow each other on one page: the page and where they are in `Net::wires`.
+    runs: Vec<Vec<(usize, std::ops::Range<usize>)>>,
+}
+
+impl Clone for Kept {
+    fn clone(&self) -> Kept {
+        Kept::default()
+    }
+}
+
+impl PartialEq for Kept {
+    fn eq(&self, _: &Kept) -> bool {
+        true
+    }
 }
 
 struct Uf {
@@ -323,6 +361,41 @@ impl PageScan {
     }
 }
 
+/// Whether nothing can be connected to any of `points`, seen without a netlist: `false` where only one tells, as for a
+/// terminal, a potential or a device point shown again.
+pub(crate) fn plainly_free(prj: &Project, points: &[PinRef]) -> bool {
+    let own: HashSet<(u64, usize)> = points.iter().filter_map(|x| Some((prj.pages[x.page].symbols.get(x.sym)?.id, x.pin))).collect();
+    let mut tags: HashSet<&str> = HashSet::new();
+    for (pi, page) in prj.pages.iter().enumerate() {
+        let here: Vec<&PinRef> = points.iter().filter(|x| x.page == pi).collect();
+        if here.is_empty() {
+            continue;
+        }
+        if contacts::enabled(prj, page) {
+            return false;
+        }
+        let mut at: HashMap<(i64, i64), usize> = HashMap::new();
+        for s in &page.symbols {
+            let Some(def) = prj.symbol(&s.sym) else { continue };
+            for i in 0..def.pins.len() {
+                *at.entry(def.pin_world(i, s.pos, s.rot, s.mirror).key()).or_default() += 1;
+            }
+        }
+        for x in here {
+            let (Some(s), Some(q)) = (page.symbols.get(x.sym), x.world(prj)) else { return false };
+            let plain = prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Main { .. } | Func::Aux(_) | Func::Auxiliary) && !d.pins[x.pin].internal);
+            let touched = page.wires.iter().any(|w| crate::geom::dist_to_segment(q, w.a, w.b) < 0.1) || page.junctions.iter().any(|j| j.pos.same(q));
+            if !plain || s.is_placement() || touched || at.get(&q.key()) != Some(&1) {
+                return false;
+            }
+            tags.insert(&s.tag);
+        }
+    }
+    let shown = |s: &SymbolInst| tags.contains(s.tag.as_str()) && (s.is_placement() || prj.symbol(&s.sym).is_none_or(|d| s.func(&d) == Func::Connection));
+    let planned = |c: &crate::model::ConnDef| c.planned().is_some_and(|(a, b)| own.contains(&(a.0, a.1)) || own.contains(&(b.0, b.1)));
+    !prj.pages.iter().any(|pg| pg.symbols.iter().any(shown) || pg.conn_defs.iter().any(planned))
+}
+
 /// End points of all wires on a page plus the number of wires ending at each point.
 pub fn wire_ends(page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     let mut ends: HashMap<(i64, i64), (P, usize)> = HashMap::new();
@@ -417,22 +490,32 @@ fn end_counts(prj: &Project, page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     let mut count: HashMap<(i64, i64), (P, usize)> = ends.clone();
     // Ends by their x and y key: a horizontal or vertical wire (the usual case) only
     // passes through ends in its own row or column (±1 key for the 0.01 mm tolerance
-    // of `on_segment_interior`), so only those are tested against it.
-    let mut by_x: HashMap<i64, Vec<(i64, i64)>> = HashMap::new();
-    let mut by_y: HashMap<i64, Vec<(i64, i64)>> = HashMap::new();
+    // of `on_segment_interior`) and between its own ends, so only those are tested against it.
+    // Each list is in the order of the other key.
+    let mut by_x: HashMap<i64, Vec<i64>> = HashMap::new();
+    let mut by_y: HashMap<i64, Vec<i64>> = HashMap::new();
     for k in ends.keys() {
-        by_x.entry(k.0).or_default().push(*k);
-        by_y.entry(k.1).or_default().push(*k);
+        by_x.entry(k.0).or_default().push(k.1);
+        by_y.entry(k.1).or_default().push(k.0);
     }
+    by_x.values_mut().chain(by_y.values_mut()).for_each(|line| line.sort_unstable());
     let all: Vec<(i64, i64)> = ends.keys().copied().collect();
     let pins_only = device_points(prj, page);
-    let near =|by: &HashMap<i64, Vec<(i64, i64)>>, c: i64| (c - 1..=c + 1).flat_map(|c| by.get(&c).into_iter().flatten().copied()).collect::<Vec<_>>();
+    let near = |by: &HashMap<i64, Vec<i64>>, c: i64, from: i64, to: i64| {
+        let (from, to) = (from.min(to) - 2, from.max(to) + 2);
+        let mut out = Vec::new();
+        for c in c - 1..=c + 1 {
+            let line = by.get(&c).map_or(&[][..], Vec::as_slice);
+            out.extend(line[line.partition_point(|o| *o < from)..].iter().take_while(|o| **o <= to).map(|o| (c, *o)));
+        }
+        out
+    };
     for w in &page.wires {
         let (a, b) = (w.a.key(), w.b.key());
         let candidates = if a.0 == b.0 {
-            near(&by_x, a.0)
+            near(&by_x, a.0, a.1, b.1)
         } else if a.1 == b.1 {
-            near(&by_y, a.1)
+            near(&by_y, a.1, a.0, b.0).into_iter().map(|(y, x)| (x, y)).collect()
         } else {
             all.clone()
         };
@@ -597,32 +680,29 @@ impl Netlist {
             net.mixed = net.fluid && electric.get(ni).copied().unwrap_or(false);
         }
         // Names: potentials win over interruption points. Two different potentials in
-        // one net stay visible as "A / B" (short circuit).
-        let mut pots: HashMap<usize, Vec<String>> = HashMap::new();
-        let mut ints: HashMap<usize, Vec<String>> = HashMap::new();
+        // one net stay visible as "A / B".
+        let mut labels: HashMap<usize, BTreeMap<String, bool>> = HashMap::new();
         for (name, node) in &named {
             let r = uf.find(*node);
             if let Some(&ni) = root_net.get(&r) {
                 match name.split_once(':') {
-                    Some(("pot", n)) => pots.entry(ni).or_default().push(n.to_string()),
+                    Some(("pot", n)) => {
+                        labels.entry(ni).or_default().insert(n.to_string(), true);
+                    }
                     Some((_, n)) => {
                         let label = n.strip_prefix('\0').and_then(|n| n.split_once('\0')).map_or(n, |(_, label)| label);
-                        ints.entry(ni).or_default().push(label.to_string());
+                        labels.entry(ni).or_default().entry(label.to_string()).or_insert(false);
                     }
                     None => {}
                 }
             }
         }
         for (ni, net) in nl.nets.iter_mut().enumerate() {
-            if let Some(v) = pots.get_mut(&ni) {
-                v.sort();
-                net.name = v.join(" / ");
-                net.named = true;
-            } else if let Some(v) = ints.get_mut(&ni) {
-                v.sort();
-                net.name = v[0].clone();
-                net.named = true;
-            }
+            let Some(v) = labels.remove(&ni) else { continue };
+            net.labels = v.into_iter().collect();
+            let pots: Vec<&str> = net.labels.iter().filter(|l| l.1).map(|l| l.0.as_str()).collect();
+            net.name = if pots.is_empty() { net.labels[0].0.clone() } else { pots.join(" / ") };
+            net.named = true;
         }
         let (mut counter, mut fluid) = (0, 0);
         for net in &mut nl.nets {
@@ -636,6 +716,43 @@ impl Netlist {
             }
         }
         nl
+    }
+
+    /// The nets with a wire on the page of index `page`, in their order.
+    pub fn nets_on(&self, page: usize) -> impl Iterator<Item = &Net> {
+        self.runs_on(page).map(|(net, _)| net)
+    }
+
+    /// [`Netlist::nets_on`], each with its wires in runs of one page ([`NetPages::runs`]).
+    pub(crate) fn runs_on(&self, page: usize) -> impl Iterator<Item = (&Net, &[(usize, std::ops::Range<usize>)])> {
+        let nets = self.kept.nets.get_or_init(|| {
+            let mut out = NetPages::default();
+            for (i, net) in self.nets.iter().enumerate() {
+                let (mut runs, mut at) = (Vec::new(), 0);
+                for wires in net.wires.chunk_by(|a, b| a.0 == b.0) {
+                    runs.push((wires[0].0, at..at + wires.len()));
+                    at += wires.len();
+                    let nets = out.on.entry(wires[0].0).or_default();
+                    if nets.last() != Some(&i) {
+                        nets.push(i);
+                    }
+                }
+                out.runs.push(runs);
+            }
+            out
+        });
+        nets.on.get(&page).into_iter().flatten().map(|&i| (&self.nets[i], nets.runs[i].as_slice()))
+    }
+
+    /// The definition points on the wires of the nets on the page of index `page`, to read the numbers of
+    /// these nets with ([`crate::wirenum::number_in`]).
+    pub fn points_on<'a>(&self, prj: &'a Project, page: usize) -> crate::model::connection::Index<'a> {
+        crate::model::connection::Index::of_wires(prj, &self.kept.pages, self.runs_on(page).flat_map(|(net, runs)| runs.iter().map(|(page, at)| (*page, &net.wires[at.clone()]))))
+    }
+
+    /// Whether the page of index `page` holds a wire that sets a colour, a cross-section or a connection class.
+    pub(crate) fn may_set_values(&self, prj: &Project, page: usize) -> bool {
+        self.kept.pages.of(prj, page).is_none_or(|p| p.sets_values)
     }
 
     pub fn net_of_wire(&self, id: u64) -> Option<&Net> {
@@ -818,8 +935,8 @@ pub fn wire_cores(connections: &[Connection]) -> WireCores<'_> {
     wire_cores_where(connections, |_| true)
 }
 
-/// [`wire_cores`] of the wires of page `pi` alone, for what draws one page: the wires of the
-/// other pages are not looked up.
+/// [`wire_cores`] of the wires of page `pi` alone: the wires of the other pages are not looked up. What draws a
+/// page asks its analysis, which keeps them.
 pub fn wire_cores_on_page(connections: &[Connection], pi: usize) -> WireCores<'_> {
     wire_cores_where(connections, |page| page == pi)
 }
@@ -1006,9 +1123,13 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
     let net_props = std::cell::OnceCell::new();
     let net_type = std::cell::OnceCell::new();
     let net_number = std::cell::OnceCell::new();
+    let ways = if traced.is_none() && sourced.is_none() && net_core.is_some() { clear_ways(prj, net, &net_wires, &pairs) } else { None };
     let own = match sourced {
         Some((_, own)) => Some(own),
-        None if traced.is_none() => pair_cables(prj, net, &net_wires, &pairs),
+        None if traced.is_none() => pair_cables(prj, net, &net_wires, &pairs).or_else(|| {
+            let cored = |w: &(usize, u64)| net_wires.iter().copied().find(|x| x.id == w.1 && !x.cable.is_empty());
+            Some(ways.as_ref()?.iter().map(|way| way.iter().find_map(cored)).collect())
+        }),
         None => None,
     };
     // Numbered per wire: the number of the wire between the pair as drawn.
@@ -1082,7 +1203,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             core,
             harness,
             joint,
-            wires: route.map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
+            wires: route.or_else(|| ways.as_ref().map(|w| &w[i])).map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
             route_traced: traced.is_some(),
         });
     }
@@ -1185,6 +1306,47 @@ fn pair_cables<'a>(prj: &Project, net: &Net, wires: &[&'a crate::model::Wire], p
         })
         .collect();
     own.iter().any(Option::is_some).then_some(own)
+}
+
+/// The wires of each pair where every pair of the net is joined by a way of its own: from
+/// connection point to connection point without a branch, all on one page. `None` where a
+/// way is not clear or two pairs share a wire: their connections share the wires of the net.
+fn clear_ways(prj: &Project, net: &Net, wires: &[&crate::model::Wire], pairs: &[[PinRef; 2]]) -> Option<Vec<Vec<(usize, u64)>>> {
+    let page = net.wires.first()?.0;
+    if pairs.len() < 2 || net.wires.iter().any(|w| w.0 != page) || net.pins.iter().any(|p| p.page != page) {
+        return None;
+    }
+    let points: Vec<P> = net.pins.iter().map(|p| p.world(prj)).collect::<Option<_>>()?;
+    let inside = |q: P| wires.iter().any(|w| w.contact_inside(q));
+    if points.iter().any(|&q| inside(q)) || wires.iter().any(|w| inside(w.a) || inside(w.b)) {
+        return None;
+    }
+    let mut used: HashSet<u64> = HashSet::new();
+    let mut out = Vec::with_capacity(pairs.len());
+    for pair in pairs {
+        let (from, to) = (pair[0].world(prj)?, pair[1].world(prj)?);
+        let way = wires.iter().filter(|w| w.a.same(from) || w.b.same(from)).find_map(|first| {
+            let (mut at, mut last, mut way) = (from, *first, Vec::new());
+            loop {
+                way.push((page, last.id));
+                at = if last.a.same(at) { last.b } else { last.a };
+                if at.same(to) {
+                    return Some(way);
+                }
+                let mut next = wires.iter().filter(|w| w.id != last.id && (w.a.same(at) || w.b.same(at)));
+                let one = next.next()?;
+                if next.next().is_some() || points.iter().any(|q| q.same(at)) || way.len() > wires.len() {
+                    return None;
+                }
+                last = *one;
+            }
+        })?;
+        if !way.iter().all(|w| used.insert(w.1)) {
+            return None;
+        }
+        out.push(way);
+    }
+    Some(out)
 }
 
 /// The net runs over a page with *Cable of each connection at its connection points*

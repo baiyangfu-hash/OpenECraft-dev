@@ -70,7 +70,7 @@ los muestran.
 - **Punto de agarre y punto de montaje.** Un elemento arrastrado solo o colocado se sujeta por
   uno de sus puntos, el *punto de agarre* (rojo): los bordes y el centro del clip de carril de
   un dispositivo, las esquinas, los centros de los bordes y el centro de su parte trasera, o
-  los taladros de su artículo. `A` toma el siguiente (*Ajustes › Teclas y gestos*). Los puntos
+  los taladros y puntos de agarre de su artículo. `A` toma el siguiente (*Ajustes › Teclas y gestos*). Los puntos
   de montaje al alcance (azules) se marcan: los extremos y el centro de un carril, los puntos
   de una cara, de una placa de montaje o del frente de un elemento, los taladros. Soltado
   sobre uno, el elemento se monta allí; lo que está montado en él se mueve con él. Funciona en
@@ -1521,8 +1521,25 @@ sirve (hilos, cables, tubos o todos) y las clases que admite. Los comandos
 `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` y `list_door_crossings` los
 escriben y listan, y la comprobación *Pasos de puerta* notifica el que sobresale de su hoja,
 se solapa con otro o cuya hoja ya no existe. Cuando cambian las hojas de la
-puerta, un paso conserva su bisagra. Por ahora solo se guardan y se comprueban: los
-hilos, cables y tubos siguen cruzando la bisagra como sin ellos (hoja de ruta 2.27).
+puerta, un paso conserva su bisagra. Lo que va a un aparato de la puerta
+recorre la puerta hasta el paso de su hoja previsto para su tipo o clase, y si no hay ninguno,
+hasta uno abierto a todos; de varios, hasta el más cercano. Allí cruza tan cerca de su aparato
+como lo permite el ancho, y la longitud fijada para el bucle cuenta en la longitud del hilo
+(0: como sin paso). Si ningún paso lo admite, cruza como en una puerta sin pasos. Un camino
+llevado a mano por la puerta cruza a la altura de su último punto en ella. Los pasos de los
+tubos cuentan en su longitud calculada; el camino de un tubo en 3D todavía no los sigue (hoja
+de ruta 2.27).
+
+Una regla de tendido puede nombrar un paso como una canaleta: *por* él o *no por* él, para un
+hilo, un potencial, una clase, todos los cables o todos los hilos. Elige entre los pasos de la
+hoja que admiten el hilo o el cable: de varios en una regla se toma el previsto para él o el más
+cercano, y gana la regla más alta. Si una regla evita todos los pasos, el hilo cruza como en una
+puerta sin pasos. Los conductores de un cable siguen las reglas de su cable, y un camino llevado a
+mano por la puerta cruza donde está tendido. La comprobación *Reglas de tendido* nombra un paso de
+la regla que no se pudo seguir. La vista frontal de la puerta muestra cada paso como una zona
+rayada en la bisagra con su nombre, a trazos porque está en el interior; la vista 3D, las páginas
+impresas y las vistas del modelo 3D con puertas también lo muestran. Los modelos 3D exportados (STEP, IFC y
+otros) omiten los pasos.
 
 Los hilos de un armario con canaletas en su placa de montaje discurren por las canaletas
 (el ajuste de diseño *Tender los cables en 3D* los tiende como cables en su lugar). En un
@@ -1732,10 +1749,15 @@ envolvente; un hilo por `from|to`, sus puntos de conexión); `list_routing` los 
 tiende el enrutado automático; lo tendido a mano va antes, y los demás recorridos hacen
 sitio. Esto vale para hilos, cables, mangueras neumáticas y tuberías hidráulicas, en
 armarios y en salas. *Espacio de montaje › Tendido › Enrutar a mano* pone los puntos de
-paso uno tras otro, en la vista frontal y en la vista 3D: seleccione el hilo, cable o
-tubo (o haga clic primero en él) y luego haga clic en las superficies por las que pasa. El
-trazado automático antes del primero y después del último de estos puntos se queda, sujeto
-por puntos en sus esquinas; los que los puntos nuevos dejan a un lado desaparecen. *Enrutar
+paso uno tras otro, en la vista frontal y en la vista 3D: seleccione primero el hilo, cable o
+tubo y luego haga clic en las superficies por las que pasa. El
+recorrido se tiende desde el aparato cuyo camino hasta el primer punto es el más corto, por los
+puntos en su orden y hasta el otro aparato; la línea al pie de la vista nombra los dos (*Inicio*,
+*destino*), y los puntos se numeran desde ese aparato. Entre los puntos y a partir del último,
+el enrutado automático tiende el recorrido de nuevo, por las canaletas donde las toma y recto al
+salir de cada punto, sin volver por el trazado que tenía. Elegida de nuevo, la herramienta deja
+los puntos puestos antes donde están: el siguiente entra en el tramo que le queda más cerca, y
+el inicio y el destino son los puntos o aparatos en los dos extremos de ese tramo. *Enrutar
 automáticamente* los quita todos.
 
 - **Sobre una superficie:** un punto de paso está sobre una cara de la envolvente, sobre
@@ -1746,7 +1768,9 @@ automáticamente* los quita todos.
   la ranura más cercana. La vista 3D dibuja el recorrido donde están sus puntos de paso; los
   recorridos tendidos por el programa le dejan sitio. Al salir por el lado de una canaleta
   sube por encima del borde cerrado de la pared.
-- **Entre dos puntos de paso** el recorrido va en ángulos rectos con dos curvas como
+- **Entre dos puntos de paso** puestos uno tras otro, el enrutado automático tiende el
+  recorrido. Entre puntos dados por un comando o añadidos sobre el recorrido (*Añadir punto de
+  paso*), va en ángulos rectos con dos curvas como
   máximo, mantiene su radio de curvatura y queda libre de los aparatos. Con *Espacio de
   montaje › Tendido › Inclinado* (o *Tramo inclinado* en el menú contextual) un tramo va
   recto en cualquier ángulo. Donde un tramo no encuentra un camino así, el enrutado
@@ -1769,9 +1793,13 @@ automáticamente* los quita todos.
   automáticamente* elimina los puntos de paso y lo que sigue el recorrido.
 
 **Seguir otro recorrido.** *Espacio de montaje › Tendido › Seguir un recorrido* (también
-en el menú contextual) tiende el hilo, cable o tubo seleccionado junto al que se hace
-clic: se acerca a él, va a su lado por el carril libre más cercano y lo deja cerca de su
-propio final. Cuando el otro se tiende de otra manera, lo acompaña. Un recorrido puede
+en el menú contextual y como botón de la vista 3D) tiende el hilo, cable o tubo seleccionado junto
+a otro: haga clic en el que debe seguir y luego, sobre este, en el lugar donde se acerca a él y en
+el lugar donde lo deja. Con más clics continúa junto a otro siguiente. Ctrl+clic hace que otro
+recorrido también siga, Retroceso deshace el último clic, Intro o Esc termina la herramienta. El
+recorrido va junto al otro por el carril libre más cercano. Después del lugar donde lo deja, el
+tendido automático sigue el camino; sin ese lugar permanece a su lado hasta cerca de su propio
+final. Cuando el otro se tiende de otra manera, lo acompaña. Un recorrido puede
 seguir a uno que a su vez sigue a otro, pero no en círculo. Cuando se elimina el recorrido seguido, el primero de los que lo seguían
 hereda sus puntos de paso y los demás siguen a ese; deshacer lo restablece todo. Un hilo
 que sigue a uno en las canaletas toma las mismas canaletas. *Seguir desde aquí* y *Seguir
@@ -1788,7 +1816,8 @@ cambia un tramo, `follow_route` tiende un recorrido junto a su `leader`, en todo
 camino o de `from` a `to` (sus propios puntos de paso de antes y después se conservan), y sin estos datos lo suelta. `show_route` muestra esquina por esquina cómo pasa un recorrido, con las caras y
 canaletas en las que pueden estar sus puntos; `lay_route` lo tiende en un paso por una
 lista de `points`, con `followers` a su lado, en la cuadrícula de los puntos de paso salvo
-con `exact`. Cada una de estas órdenes responde con la `route` resultante: longitud y
+con `exact`; con `auto` en un punto y `auto_end`, el enrutado automático tiende el tramo
+hasta él y el que va hasta el extremo, como *Enrutar a mano*. Cada una de estas órdenes responde con la `route` resultante: longitud y
 camino, `missed_points`, `automatic_stretches`, `in_front` (puntos en una cara donde hay
 un aparato: el recorrido pasa por delante) y `problem`. `list_routing` con `by_hand`
 lista solo los recorridos tendidos a mano y los que siguen a otro; `ways` añade el camino
@@ -1823,8 +1852,8 @@ del todo* o, con *Debajo de otro…*, debajo del que se haga clic a continuació
 *Automático* lo deshace. Una canaleta con un recorrido así se llena siempre desde
 su fondo. Cada capa empieza una fila propia mientras la canaleta sea lo bastante
 profunda para todas; en una canaleta más llena solo queda el orden. La capa vale en todas las canaletas por
-las que pasa el recorrido y se mantiene cuando se tiende de otra manera. Los recorridos con puntos de
-paso están donde están estos y no tienen capa. Comando: `stack_route` con `place`
+las que pasa el recorrido y se mantiene cuando se tiende de otra manera. Un recorrido tendido a mano
+está donde lo llevan sus puntos de paso o el recorrido al que sigue; su capa vale donde lo tiende el tendido automático: antes del primer punto, después del último y desde el lugar en que deja el recorrido seguido. Un recorrido guiado en todo su camino no tiene capa. Comando: `stack_route` con `place`
 (`bottom`, `top`, `under` u `over` con `other`, `automatic`).
 
 **Empotrado en las salas.** Cada cable, hilo y tubo se tiende en las salas *en

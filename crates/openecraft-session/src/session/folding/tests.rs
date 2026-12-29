@@ -32,7 +32,7 @@ pub(in crate::session) struct Gate {
     pub(in crate::session) fail_once: bool,
     /// Another program holds this file: it is not renamed.
     pub(in crate::session) held: Option<PathBuf>,
-    /// The share: the manifest of a Save as gets its name, but the answer is lost; so many tries fail, as the share is
+    /// The share: the next file gets its name, but the answer is lost; so many tries to name a manifest fail, as the share is
     /// out of reach; the call does not return.
     pub(in crate::session) unanswered: bool,
     pub(in crate::session) unreachable: usize,
@@ -40,6 +40,8 @@ pub(in crate::session) struct Gate {
     /// A file read by a job does not come back; or it fails, as the share is out of reach, and is counted.
     pub(in crate::session) stuck: bool,
     pub(in crate::session) lost: Option<usize>,
+    /// The flush of the journal does not return.
+    pub(in crate::session) unflushed: bool,
     /// This folder cannot be listed.
     pub(in crate::session) unlisted: Option<PathBuf>,
 }
@@ -52,6 +54,13 @@ impl Gated {
     pub(in crate::session) fn set(&self, f: impl FnOnce(&mut Gate)) {
         f(&mut self.gate.lock().unwrap());
         self.moved.notify_all();
+    }
+
+    fn answer(&self) -> io::Result<()> {
+        if std::mem::take(&mut self.gate.lock().unwrap().unanswered) {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
+        }
+        Ok(())
     }
 
     pub(in crate::session) fn reads_lost(&self) -> Option<usize> {
@@ -86,17 +95,26 @@ impl Gated {
         if g.killed { Err(io::Error::other("the program was killed")) } else { Ok(()) }
     }
 
-    /// Waits until the fold of `s` stops at the gate; whether it did, or was over before.
+    /// Waits until the fold of `s`, or the write of its branch, stops at the gate; whether it did, or was over before.
     pub(in crate::session) fn stopped(&self, s: &Session) -> bool {
         let start = std::time::Instant::now();
         while !self.gate.lock().unwrap().waiting {
             assert!(start.elapsed() < PATIENCE, "the job neither came to the gate nor ended in {PATIENCE:?}");
-            if s.folding.as_ref().is_none_or(|f| f.job.is_over()) {
+            let branch = s.on_branch.as_ref().and_then(|on| on.writing.as_ref());
+            if s.folding.as_ref().is_none_or(|f| f.job.is_over()) && branch.is_none_or(|w| w.job.is_over()) {
                 return false;
             }
             std::thread::yield_now();
         }
         true
+    }
+}
+
+impl Drop for Gated {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            assert!(!root().exists(), "a test in memory wrote to the disk: {}", root().display());
+        }
     }
 }
 
@@ -128,7 +146,8 @@ impl FileSystem for Gated {
             return Err(io::Error::new(io::ErrorKind::PermissionDenied, "another program has the file"));
         }
         if !from.to_string_lossy().ends_with(openecraft_core::store::layout::SAVING) {
-            return self.fs.rename(from, to);
+            self.fs.rename(from, to)?;
+            return self.answer();
         }
         let mut g = self.moved.wait_timeout_while(self.gate.lock().unwrap(), PATIENCE, |g| g.frozen).unwrap().0;
         if g.unreachable > 0 {
@@ -137,10 +156,8 @@ impl FileSystem for Gated {
             return Err(if cfg!(windows) { io::Error::from_raw_os_error(64) } else { io::ErrorKind::TimedOut.into() });
         }
         self.fs.rename(from, to)?;
-        if std::mem::take(&mut g.unanswered) {
-            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
-        }
-        Ok(())
+        drop(g);
+        self.answer()
     }
     fn remove_file(&self, path: &Path) -> io::Result<()> {
         self.pass()?;
@@ -163,6 +180,9 @@ impl FileSystem for Gated {
         self.fs.stat(path)
     }
     fn flush(&self, path: &Path) -> io::Result<()> {
+        if path.extension().is_some_and(|ext| ext == "jsonl") {
+            drop(self.moved.wait_timeout_while(self.gate.lock().unwrap(), PATIENCE, |g| g.unflushed && !g.killed).unwrap());
+        }
         self.fs.flush(path)
     }
     fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
@@ -181,8 +201,14 @@ pub(in crate::session) fn threads() -> Runner {
     Runner::new(|work| drop(std::thread::spawn(work)), || {})
 }
 
+/// Where the projects of the tests in memory lie. A session that takes the computer's disk by mistake writes below the
+/// temporary folder, and the test that ends next fails ([`Gated`]).
+pub(in crate::session) fn root() -> PathBuf {
+    std::env::temp_dir().join(format!("openecraft-in-memory-{}", std::process::id()))
+}
+
 pub(in crate::session) fn manifest() -> PathBuf {
-    PathBuf::from("/projects/plant/plant.oecproj")
+    root().join("plant").join("plant.oecproj")
 }
 
 fn read(fs: &Fs) -> Project {
@@ -337,7 +363,7 @@ fn a_file_changed_by_another_program_is_found_by_a_fold_beside_the_window() {
     s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
     s.finish_fold();
     assert!(s.dirty() && s.foreign.is_some());
-    s.serve_clients(true);
+    taken_in(&mut s);
     s.finish_fold();
     let page = &read(&files).pages[0];
     assert_eq!((page.name.as_str(), page.description.as_str(), s.prj.pages[0].name.as_str()), ("Theirs", "Ours", "Theirs"));
@@ -412,6 +438,16 @@ fn edits_that_keep_coming_beside_the_folds_all_reach_the_files() {
 }
 
 /// Folds only when asked: a save writes what waits.
+/// Frames until the files another program changed are in place.
+pub(in crate::session) fn taken_in(s: &mut Session) {
+    let start = std::time::Instant::now();
+    while s.foreign.is_some() {
+        assert!(start.elapsed() < PATIENCE, "never read");
+        s.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+}
+
 pub(in crate::session) fn rarely(s: &mut Session) {
     s.set_fold_times(FoldTimes { idle: std::time::Duration::from_secs(3600), longest: std::time::Duration::from_secs(3600) });
 }
@@ -495,11 +531,9 @@ fn a_save_beside_the_window_finds_the_files_another_program_changed() {
         s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
         assert!(s.save_beside());
         s.finish_fold();
-        assert_eq!((s.take_saved(), s.foreign.is_some()), (Some(false), page == 0), "{page}");
+        assert_eq!((s.take_saved(), s.foreign.is_some()), (Some(false), true), "{page}");
         assert_eq!(read(&files).pages[page].name, "Theirs", "kept");
-        if page == 0 {
-            assert!(s.dirty() && !s.save_beside(), "they are read first, where the project may change");
-        }
+        assert!(s.dirty());
         s.fold_now();
         let read = read(&files);
         assert_eq!((read.pages[page].name.as_str(), read.pages[0].description.as_str(), s.dirty()), ("Theirs", "Ours", false), "{page}");
@@ -534,12 +568,12 @@ fn a_merge_of_git_and_the_folds_beside_the_window_never_write_at_once() {
     assert!(!s.save_beside() && !s.is_folding());
     files.write(&theirs, merged.as_bytes()).unwrap();
     drop(hold);
-    assert!(!s.save_beside());
+    assert!(s.save_beside());
     s.commit(true);
-    assert!(!s.is_folding());
+    assert!(s.is_saving() && s.folding.is_none(), "they are read first");
     assert_eq!(files.read(&theirs).unwrap(), merged.as_bytes(), "not written before it is read");
 
-    s.serve_clients(true);
+    taken_in(&mut s);
     s.finish_fold();
     let both = |p: &Project| (p.pages[1].name.clone(), p.pages[1].description.clone());
     assert_eq!((both(&read(&files)), s.dirty()), (("Theirs".to_string(), "Ours".to_string()), false));
@@ -594,20 +628,46 @@ fn a_kill_at_any_change_of_a_save_beside_the_window_loses_nothing() {
 
 #[test]
 fn a_save_is_left_to_the_caller_where_it_cannot_run_beside_the_window() {
-    let (_, mut s) = gated();
+    let (gated, mut s) = gated();
     rarely(&mut s);
     s.set_runner(None);
     assert!(!s.save_beside(), "no runner");
     s.set_runner(Some(threads()));
     let op = TypedOp::set(&s.prj, s.prj.pages[0].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
     s.apply_typed(vec![op]).unwrap();
-    assert!(!s.save_beside(), "an edit is open");
-    s.commit(true);
-    assert!(s.save_beside());
+    assert!(s.save_beside() && !s.has_open_ops(), "an edit still open is saved");
     let file = s.file_name.take();
     s.finish_fold();
+    assert_eq!((s.take_saved(), read(&(gated.fs.clone() as Fs)).pages[0].name.as_str()), (Some(true), "Typed"));
     assert!(!s.save_beside(), "no folder of its own");
     s.file_name = file;
+}
+
+/// What is typed on after a Save is a step of its own.
+#[test]
+fn an_edit_that_goes_on_during_a_save_is_the_next_step() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let name = s.prj.pages[0].name.clone();
+    let typed = |s: &mut Session, text: &str| {
+        let op = TypedOp::set(&s.prj, s.prj.pages[0].id, PropRef::PageName, Value::Text(text.into())).unwrap();
+        s.apply_typed(vec![op]).unwrap();
+    };
+    typed(&mut s, "Ty");
+    gated.set(|g| g.pass = Some(0));
+    assert!(s.save_beside() && gated.stopped(&s));
+    typed(&mut s, "Typed");
+    s.commit(true);
+    gated.open();
+    s.wait_folded();
+    s.take_folded();
+    let files: Fs = gated.fs.clone();
+    assert_eq!((s.take_saved(), read(&files).pages[0].name.as_str(), s.dirty()), (Some(true), "Ty", true));
+    s.undo();
+    assert_eq!(s.prj.pages[0].name, "Ty");
+    s.undo();
+    s.fold_now();
+    assert_eq!((s.prj.pages[0].name.as_str(), read(&files).pages[0].name.as_str()), (name.as_str(), name.as_str()));
 }
 
 /// The state of the app is stored without waiting for a fold: the journal has the edits, and the next
@@ -620,11 +680,31 @@ fn keeping_the_edits_for_the_next_start_waits_for_no_fold() {
     assert!(gated.stopped(&s));
     rename_page(&mut s, 1, "Second");
     s.keep_committed();
-    assert!(s.is_folding() && s.dirty() && !s.needs_copy());
+    assert!(s.is_folding() && s.dirty());
+    assert!(!s.needs_copy());
+    s.journal.as_mut().unwrap().flush().unwrap();
     gated.set(|g| (g.killed, g.pass) = (true, None));
     s.wait_folded();
     std::mem::forget(s);
     assert_eq!(names(&open(gated.fs.clone()).prj), ["First", "Second"]);
+}
+
+/// The state is stored before the lines are flushed: a copy stored for that would be written over the folder at the next start,
+/// with what was changed until then.
+#[test]
+fn lines_not_flushed_yet_ask_for_no_copy_of_the_project() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    gated.set(|g| g.unflushed = true);
+    rename_page(&mut s, 0, "First");
+    s.keep_committed();
+    assert!(s.dirty() && !s.needs_copy());
+    gated.set(|g| g.unflushed = false);
+    rename_page(&mut s, 1, "Later");
+    s.journal.as_mut().unwrap().flush().unwrap();
+    gated.set(|g| g.killed = true);
+    std::mem::forget(s);
+    assert_eq!(names(&open(gated.fs.clone()).prj), ["First", "Later"]);
 }
 
 #[test]

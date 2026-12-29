@@ -87,10 +87,10 @@ fn report(reg: &mut Registry, models: &Models, name: &str, title: &'static str, 
 
 /// A check of the simulation: it declares what [`report`] declares. Its findings are stored while no plugin
 /// adds a model.
-fn check(reg: &mut Registry, models: &Models, name: &str, title: &'static str, issues: fn(&Project, &Netlist, &[Model]) -> Vec<Issue>) {
+fn check(reg: &mut Registry, models: &Models, name: &str, title: &'static str, issues: fn(&Project, &Netlist, &[Model]) -> Vec<Issue>, explanation: &'static str) {
     use openecraft_core::report_queries::Area;
     let (m, stamp) = (models.clone(), models.clone());
-    let mut check = Check::reading(name, title, &[Area::Pages, Area::Rest, Area::Netlist], move |rd| Ok(issues(&rd.view(&[Area::Pages, Area::Rest]), rd.netlist(), &current(&m)))).comparing(move |_| models_stamp(&stamp));
+    let mut check = Check::reading(name, title, &[Area::Pages, Area::Rest, Area::Netlist], move |rd| Ok(issues(&rd.view(&[Area::Pages, Area::Rest]), rd.netlist(), &current(&m)))).comparing(move |_| models_stamp(&stamp)).explained(explanation).without_fix(openecraft_analysis::checks::unfixed::DESIGN);
     let m = models.clone();
     check.run = Arc::new(move |prj, an| Ok(issues(prj, &an.netlist, &current(&m))));
     let m = models.clone();
@@ -99,7 +99,7 @@ fn check(reg: &mut Registry, models: &Models, name: &str, title: &'static str, i
     reg.checks.push(check);
 }
 
-pub const STEPS: &str = tr_const!("Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>");
+pub const STEPS: &str = tr_const!("Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>. The waits of one call or scenario together take at most 3600 s");
 
 const SIMULATE: &[Param] = &[optional("scenario", Kind::Str, tr_const!("Name of a scenario of the project to play")), optional("steps", Kind::Str, STEPS)];
 const PLC: &[Param] = &[
@@ -140,9 +140,9 @@ impl Plugin for Simulation {
             Ok(devices(&circuit(c.project(), &current(&m))))
         });
         let m = &self.models;
-        check(reg, m, "simulation_scenarios", tr_const!("Simulation scenarios"), reports::scenario_issues);
-        check(reg, m, "simulation_program", tr_const!("PLC program of the simulation"), reports::program_issues);
-        check(reg, m, "simulation_motions", tr_const!("Motions of the simulation"), reports::motion_issues);
+        check(reg, m, "simulation_scenarios", tr_const!("Simulation scenarios"), reports::scenario_issues, tr_const!("The project check plays the simulation scenarios of the project, and a step did not find what it expects, such as a contactor that is off instead of on. Either the circuit has a mistake or the scenario is out of date. A project whose motor is switched by a contactor and that has no scenario gets a note. Fix: play the scenario in the simulation to see where the circuit differs, and correct the circuit or the step; add a scenario where none tests the motor."));
+        check(reg, m, "simulation_program", tr_const!("PLC program of the simulation"), reports::program_issues, tr_const!("The program the simulated PLC runs cannot be read, so its outputs stay off in the simulation. The message gives the line. Fix: correct the program at that line."));
+        check(reg, m, "simulation_motions", tr_const!("Motions of the simulation"), reports::motion_issues, tr_const!("A motion of the simulation names a device the circuit does not have, or nothing moves it. Fix: correct the device tags of the motion, or give it a motor, cylinder or other device that moves it."));
         report(reg, m, "simulation_operating_point", tr_const!("Simulation: voltages and currents"), reports::operating_point);
         report(reg, m, "simulation_assumptions", tr_const!("Simulation: assumed values"), reports::assumptions);
         report(reg, m, "simulation_scenarios", tr_const!("Simulation: scenarios"), reports::scenarios);
@@ -196,6 +196,11 @@ fn steps_of(prj: &Project, a: &Args) -> Result<Vec<Step>, String> {
     })
 }
 
+/// An error for steps that were not played to the end.
+fn refused(steps: &[Step], outcome: &Outcome) -> Result<(), String> {
+    scenario::ended(steps, &outcome.steps).map_or(Ok(()), Err)
+}
+
 /// Plays what the parameters ask for and records the states of the devices.
 fn recorded(prj: &Project, an: &Analysis, a: &Args, models: &[Model]) -> Result<(Run, Recorder), String> {
     let steps = steps_of(prj, a)?;
@@ -204,6 +209,7 @@ fn recorded(prj: &Project, an: &Analysis, a: &Args, models: &[Model]) -> Result<
         Some(rec) => rec.sample(run),
         None => rec = Some(Recorder::states(run)),
     });
+    refused(&steps, &outcome)?;
     Ok((outcome.run, rec.unwrap_or_default()))
 }
 
@@ -428,6 +434,7 @@ fn simulate(prj: &Project, a: &Args, m: &Models) -> Result<Value, String> {
     }
     let steps = steps_of(prj, a)?;
     let (outcome, missing) = play(circuit(prj, &models), &steps, plc.as_ref())?;
+    refused(&steps, &outcome)?;
     let mut v = json!({ "passed": outcome.passed(), "steps": steps_json(&steps, &outcome.steps), "state": state_json(&outcome.run) });
     if plc.is_some() {
         v["passed"] = (outcome.passed() && outcome.run.plc().error().is_none()).into();
@@ -540,9 +547,10 @@ fn round(v: f64) -> f64 {
 }
 
 /// The steps with the time they ended at and what they found: `error` for a device
-/// that is unknown or cannot be operated, `found` for a value other than expected.
+/// that is unknown or cannot be operated, `found` for a value other than expected. The
+/// last one has `error` and `message` when it ended the simulation.
 pub fn steps_json(steps: &[Step], played: &[Played]) -> Value {
-    steps
+    let mut list: Vec<Value> = steps
         .iter()
         .zip(played)
         .map(|(step, p)| {
@@ -551,11 +559,17 @@ pub fn steps_json(steps: &[Step], played: &[Played]) -> Value {
                 Some(Failure::Unknown) => v["error"] = "unknown_device".into(),
                 Some(Failure::Fixed) => v["error"] = "not_operable".into(),
                 Some(Failure::Value(found)) => v["found"] = round(found).into(),
+                Some(Failure::TooLong) => v["error"] = "too_long".into(),
+                Some(Failure::TooMuch) => v["error"] = "too_much".into(),
                 Some(Failure::State) | None => {}
             }
             v
         })
-        .collect()
+        .collect();
+    if let (Some(last), Some(message)) = (list.last_mut(), scenario::ended(steps, played)) {
+        last["message"] = message.into();
+    }
+    list.into()
 }
 
 fn operable(drive: Drive) -> bool {
@@ -645,7 +659,7 @@ pub fn state_json(run: &Run) -> Value {
     }
     if !run.shorts().is_empty() {
         let short = |s: &openecraft_core::simulation::Short| {
-            let mut v = json!({ "time": round(s.time), "between": [c.nodes[s.nodes.0].name, c.nodes[s.nodes.1].name], "through": s.through(c), "present": run.shorted().iter().any(|o| o.key() == s.key()) });
+            let mut v = json!({ "time": round(s.time), "between": s.between(c), "through": s.through(c), "present": run.shorted().iter().any(|o| o.key() == s.key()) });
             if let Some(e) = s.source {
                 v["source"] = c.elements[e].tag.clone().into();
             }

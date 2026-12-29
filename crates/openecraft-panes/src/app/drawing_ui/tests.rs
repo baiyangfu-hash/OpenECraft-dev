@@ -2,14 +2,13 @@ use super::*;
 use openecraft_core::geom::p;
 use openecraft_core::graphics::Layer;
 use super::super::properties_panel::PropertiesOut;
-use super::super::testkit::{click, click_nth, PropertiesKit};
+use super::super::testkit::{click, click_nth, frame, PropertiesKit};
 
 /// Shows the segment table and the arc angles of `s` in two frames.
 fn shown(s: &mut Shape, origin: openecraft_core::geom::P) {
     let ctx = egui::Context::default();
     for _ in 0..2 {
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 900.))), ..Default::default() }, |ui| {
-            egui::Grid::new("g").show(ui, |ui| arc_angle_rows(ui, s));
             segment_table(ui, s, origin, 2.0);
         })
         .drop_without_applying_deltas();
@@ -117,7 +116,8 @@ fn a_text_and_a_dimension_are_edited_without_the_window() {
 fn a_shape_takes_a_line_type_without_the_window() {
     let mut kit = kit(|pg| pg.graphics_mut().shapes_mut().push(Shape { id: 880_003, kind: ShapeKind::Rect, b: p(30.0, 10.0), ..Default::default() }));
     let ctx = egui::Context::default();
-    click(&ctx, "From the layer", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_003, ui));
+    // After the colour and the line width, which come from the layer too.
+    click_nth(&ctx, "From the layer", 2, egui::PointerButton::Primary, egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_003, ui));
     click(&ctx, "Dashed", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_003, ui));
     let g = kit.session.prj.pages[1].graphics();
     assert_eq!(graphics::shape_line_type_key(g.shapes().iter().find(|s| s.id == 880_003).unwrap()), "dashed");
@@ -193,4 +193,31 @@ fn a_planned_point_names_the_two_ends_of_its_connection() {
     let ends = planned_ends(&prj, &cd).unwrap();
     assert!(ends.contains("-H1") && ends.ends_with("– 77:1"), "{ends}");
     assert_eq!(planned_ends(&prj, &ConnDef { line: 5, ..cd }), None);
+}
+
+/// A size typed in the panel is a text changed at the symbol: placing the arrangement again keeps it.
+#[test]
+fn a_size_changed_in_the_panel_stays_when_the_arrangement_is_placed_again() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let entry = |key: &str, size: f32| PlacedProp { key: key.into(), size, ..Default::default() };
+    let scheme = openecraft_core::model::props::Scheme { name: "Mine".into(), entries: vec![entry("device.description", 3.3), entry("device.parts", 5.5)], ..Default::default() };
+    props::define_scheme(&mut prj, scheme).unwrap();
+    let pi = prj.pages.iter().position(|pg| pg.is_editable() && pg.symbols.iter().any(|s| !s.tag.is_empty())).unwrap();
+    let si = prj.pages[pi].symbols.iter().position(|s| !s.tag.is_empty()).unwrap();
+    let id = prj.pages[pi].symbols[si].id;
+    props::apply_to(&mut prj, "Mine", &[id]).unwrap();
+    let mut kit = PropertiesKit::new(prj, pi);
+    let ctx = egui::Context::default();
+    let mut draw = |ui: &mut egui::Ui| kit.state().placement_properties(ui, pi, si);
+    // The unit is a text of its own.
+    click(&ctx, "3.3", egui::Modifiers::NONE, &mut draw);
+    frame(&ctx, Vec::new(), &mut draw);
+    frame(&ctx, vec![egui::Event::Text("4.4".into())], &mut draw);
+    let enter = egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+    frame(&ctx, vec![enter], &mut draw);
+    let texts = |prj: &Project| prj.pages[pi].symbols[si].props.iter().map(|pp| (pp.size, pp.local)).collect::<Vec<_>>();
+    assert_eq!(texts(&kit.session.prj), [(4.4, true), (5.5, false)]);
+    let mut prj = Project::clone(&kit.session.prj);
+    assert_eq!(props::reapply(&mut prj, "Mine"), 1);
+    assert_eq!(texts(&prj), [(4.4, true), (5.5, false)]);
 }

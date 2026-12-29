@@ -169,6 +169,19 @@ fn a_frame_a_standard_of_the_source_holds_comes_with_the_page() {
 }
 
 #[test]
+fn a_symbol_only_a_standard_of_the_source_holds_comes_with_the_page() {
+    let (mut src, page) = source();
+    let at = src.symbols.iter().position(|s| s.key == "user:only_source").unwrap();
+    let own = src.symbols.remove(at);
+    src.standards.libraries.entry("acme".into()).or_default().symbol.push(own.clone());
+    src.standards.order = vec!["acme".into()];
+    let mut to = target();
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert!(r.symbols.contains(&own.key), "{:?}", r.symbols);
+    assert_eq!(to.symbol(&own.key).unwrap().name, own.name);
+}
+
+#[test]
 fn a_part_of_the_target_stays_the_targets() {
     let (src, page) = source();
     let mut to = target();
@@ -742,6 +755,36 @@ fn cards_of_one_station_copied_one_after_the_other_join_one_station() {
 }
 
 #[test]
+fn a_macro_with_parameters_comes_along_with_its_box_unless_the_target_has_its_own() {
+    use crate::model::{macro_box::MacroBox, macros::Macro};
+    let (mut src, pages) = across_pages();
+    let item = src.pages[0].symbols[0].id;
+    let id = src.new_id();
+    src.pages[0].macro_boxes.push(MacroBox { id, name: "Motor".into(), items: vec![item], ..Default::default() });
+    let class = |text: &str| -> Macro { serde_json::from_value(serde_json::json!({"name": "Motor", "description": text, "parameters": [{"name": "power"}]})).unwrap() };
+    src.component_classes.push(class("source").into());
+    let mut to = Project::new_default();
+    let copied = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
+    assert_eq!((copied.macros, &to.component_classes), (vec!["Motor".to_string()], &src.component_classes));
+    let mut to = Project::new_default();
+    to.component_classes.push(class("own").into());
+    let copied = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
+    assert!(copied.macros.is_empty());
+    assert_eq!(to.component_classes[0].description, "own");
+
+    // Of a standard of the source: that one comes along, into General, unless a standard of the target has its own.
+    src.standards.order = vec!["acme".into()];
+    src.standards.libraries.entry("acme".into()).or_default().component_class.push(class("acme").into());
+    let mut to = Project::new_default();
+    let copied = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
+    assert_eq!((copied.macros, to.component_classes[0].description.as_str()), (vec!["Motor".to_string()], "acme"));
+    let mut to = Project::new_default();
+    to.standards = src.standards.clone();
+    let copied = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
+    assert!(copied.macros.is_empty() && to.component_classes.is_empty());
+}
+
+#[test]
 fn window_macro_boxes_and_open_line_ends_come_along_with_the_new_ids() {
     use crate::model::macro_box::MacroBox;
     let (mut src, pages) = across_pages();
@@ -1109,4 +1152,28 @@ fn objects_dragged_into_another_project_are_moved_by_as_much_on_the_grid() {
     assert!(takes_objects(&to.pages[0]).is_ok());
     to.pages[0].locked = true;
     assert_eq!(copy_objects_by(&src, page, &sel, &mut to, onto, p(0.0, 0.0)).unwrap_err(), takes_objects(&to.pages[0]).unwrap_err());
+}
+
+/// A page copied into another project brings the definition of its plug with it; where the tag is
+/// that of a plug without a placed pin there, the copy is a plug of its own.
+#[test]
+fn a_copied_page_brings_the_definition_of_its_plug() {
+    use crate::plugs::{add_pins, define, definition, Definition};
+    let mut src = Project::default();
+    define(&mut src, "-X90", Definition::default()).unwrap();
+    add_pins(&mut src, "-X90", &["1".into(), "2".into()], None).unwrap();
+    let id = src.new_id();
+    src.pages[0].symbols.push(SymbolInst { id, sym: "plug_pair".into(), tag: "-X90".into(), label: "1".into(), ..Default::default() });
+    src.sync_device_ids();
+    let page = src.pages[0].id;
+    let mut free = Project::default();
+    copy_pages(&src, &[page], &mut free, 1).unwrap();
+    assert_eq!(definition(&free, "-X90"), definition(&src, "-X90"));
+    let mut taken = Project::default();
+    define(&mut taken, "-X90", Definition::default()).unwrap();
+    copy_pages(&src, &[page], &mut taken, 1).unwrap();
+    assert_eq!(definition(&taken, "-X90").unwrap().pins.len(), 0);
+    let copy = taken.pages[1].symbols[0].tag.clone();
+    assert_ne!(copy, "-X90");
+    assert_eq!(definition(&taken, &copy), definition(&src, "-X90"));
 }

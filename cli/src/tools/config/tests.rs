@@ -73,6 +73,15 @@ fn macro_boxes_are_updated_from_a_library_file() {
     let r = run(&mut s, "update_macro_boxes", json!({ "macros": lib.to_str().unwrap(), "name": "One" })).unwrap();
     assert_eq!((r["updated"].clone(), r["pages"].clone()), (json!(1), json!([s.project().unwrap().pages[1].name])));
     assert!(s.project().unwrap().pages[1].texts.iter().any(|t| t.text == "NEW"));
+    // One only a standard of the project has is updated by its name too.
+    s.edit("", |prj| {
+        prj.standards.libraries.entry("acme".into()).or_default().component_class.push(m.clone().into());
+        prj.standards.order = vec!["acme".into()];
+    })
+    .unwrap();
+    std::fs::write(&lib, r#"{"macros": []}"#).unwrap();
+    let r = run(&mut s, "update_macro_boxes", json!({ "macros": lib.to_str().unwrap(), "name": "One" })).unwrap();
+    assert_eq!(r["updated"], json!(1));
 }
 
 #[test]
@@ -243,6 +252,48 @@ fn a_library_macro_names_its_representation_types_and_reaches_a_segment() {
     let hall = s.project().unwrap().preplanning.segments.iter().find(|x| x.name == "Hall").unwrap().clone();
     assert_eq!(hall.devices.iter().map(|d| (d.tag.as_str(), d.kind.as_str())).collect::<Vec<_>>(), [("-M7", "motor")]);
     assert!(run(&mut s, "insert_library_macro", json!({ "macros": path })).is_err(), "neither a page nor a segment");
+}
+
+/// The tool that reads a check scheme is held to the setting of the project like the commands, and recorded.
+#[test]
+fn an_imported_check_scheme_is_held_to_the_setting_for_programs() {
+    use openecraft_core::model::checks::AgentPolicy;
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let file = temp_dir("check-scheme-agents").join("scheme.json");
+    std::fs::write(&file, r#"{ "disabled": ["safety"] }"#).unwrap();
+    let import = json!({ "path": file.to_str().unwrap() });
+    for origin in [openecraft_core::engine::Origin::Cli, openecraft_core::engine::Origin::Mcp] {
+        for policy in [AgentPolicy::SuggestSafety, AgentPolicy::None] {
+            s.origin = openecraft_core::engine::Origin::Editor;
+            s.edit("", |p| p.check_settings.agents = policy).unwrap();
+            s.origin = origin;
+            assert!(run(&mut s, "import_check_scheme", import.clone()).is_err(), "{origin:?} {policy:?}");
+            assert!(s.project().unwrap().checks().is_enabled("safety"));
+        }
+    }
+    s.origin = openecraft_core::engine::Origin::Editor;
+    s.edit("", |p| p.check_settings.agents = AgentPolicy::All).unwrap();
+    s.origin = openecraft_core::engine::Origin::Cli;
+    run(&mut s, "import_check_scheme", import).unwrap();
+    let c = &s.project().unwrap().check_settings.agent_changes;
+    assert!(c.iter().any(|c| c.setting == "check" && c.by.starts_with("command line")), "{c:?}");
+}
+
+/// Who signs at the terminal is who the settings of the computer name: no program names itself as that person.
+#[test]
+fn a_program_does_not_set_the_name_a_person_signs_with() {
+    use openecraft_core::engine::Origin;
+    let mut s = session();
+    // By its short name and with blanks too, as the settings take them.
+    for key in ["project.identity", "identity", " identity "] {
+        for (origin, terminal) in [(Origin::Mcp, false), (Origin::Mcp, true), (Origin::Cli, false)] {
+            s.origin = origin;
+            s.plugins.ask_sign_off = terminal.then_some(|_: &str| true);
+            let e = run(&mut s, "set_setting_level", json!({ "key": key, "value": "Anna", "level": "user" })).unwrap_err();
+            assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{key} {origin:?} {terminal}: {e}");
+        }
+    }
 }
 
 #[test]

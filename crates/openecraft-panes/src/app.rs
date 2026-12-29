@@ -22,6 +22,7 @@ use crate::dock::{LeftTab, Pane, ToolPane};
 pub mod arrange_ui;
 pub mod arrangement_ui;
 pub mod assistant_ui;
+pub mod attrs;
 pub mod backstage;
 pub mod cables_pane;
 pub mod cables_ui;
@@ -71,6 +72,7 @@ pub mod import_preview_ui;
 pub mod library_items_ui;
 pub mod standards_ui;
 pub mod replay_ui;
+pub mod library_send_ui;
 pub mod library_sync_ui;
 pub mod engineering;
 pub mod field_ui;
@@ -92,6 +94,7 @@ pub mod inspection_ui;
 pub mod plc_ui;
 pub mod plugins_ui;
 pub mod records_ui;
+pub mod plug_sides_ui;
 pub mod plugs_ui;
 pub mod tables_ui;
 pub mod pages_ui;
@@ -122,6 +125,8 @@ pub mod report_designer_ui;
 pub mod report_page_ui;
 pub mod symbol_editor;
 pub mod symbol_inputs_ui;
+pub mod macro_class_ui;
+pub mod macro_values_ui;
 pub mod update_ui;
 pub mod vault_ui;
 pub mod whats_new;
@@ -130,6 +135,8 @@ pub mod whats_new;
 pub const RECENT_KEY: &str = "recent_projects";
 /// The files of the open split project as they were read (`Session::tracked`).
 pub const TRACKED_KEY: &str = "split_project_files";
+/// The open project file as it was read or last saved (`Session::seen_file`).
+pub const SEEN_FILE_KEY: &str = "project_file_seen";
 pub const UI_KEY: &str = "shell";
 /// The server project of the last session (open or as a local copy).
 pub const SERVER_PROJECT_KEY: &str = "project_server_project";
@@ -210,7 +217,8 @@ pub struct ShellState {
     /// A double-click on a device, a cable or a wire shows it in the other view (the
     /// panel layout or the schematic) instead of opening its properties.
     pub double_click_other: bool,
-    /// The 3D view of the panel layout is drawn by the graphics card.
+    /// The pages and the 3D views are drawn by the graphics card (Settings › Appearance › Graphics card;
+    /// the name is from when it was the 3D view's alone).
     pub gpu_3d: bool,
     /// The data portal shows the logos of the parts server's catalogs.
     pub catalog_logos: bool,
@@ -489,7 +497,7 @@ pub fn open_changes(session: &mut Session, next: &Project) -> Result<(), String>
 /// Whether the user may have changed something in this frame: input came (a key, the pointer moved or is down, a file
 /// is dragged or dropped). A frame without it, a repaint, changes nothing.
 pub fn frame_may_edit(ctx: &egui::Context) -> bool {
-    ctx.input(|i| !i.events.is_empty() || i.pointer.any_down() || !i.raw.dropped_files.is_empty() || !i.raw.hovered_files.is_empty())
+    openecraft_ui::row_menu::pressing(ctx) || ctx.input(|i| !i.events.is_empty() || i.pointer.any_down() || !i.raw.dropped_files.is_empty() || !i.raw.hovered_files.is_empty())
 }
 
 /// [`frame_may_edit`] for a view drawn in `rect`: the pointer is over it or was pressed in it (also in the frame that
@@ -500,6 +508,8 @@ pub fn view_may_edit(ctx: &egui::Context, rect: egui::Rect) -> bool {
     let focused = ctx.memory(|m| m.focused()).and_then(|id| ctx.read_response(id)).is_some_and(|r| rect.intersects(r.rect));
     // Read before the view draws: the popup an entry was clicked in this frame still counts as open.
     let popup = egui::Popup::is_any_open(ctx);
+    // An entry of the menu of a row presses its button in the frame after, when the menu is closed.
+    let chosen = openecraft_ui::row_menu::pressing(ctx);
     // Where the last press began: the frame that releases the button no longer knows it.
     let pressed_at = egui::Id::unique("view_may_edit_press");
     if let Some(origin) = ctx.input(|i| i.pointer.press_origin()) {
@@ -512,7 +522,7 @@ pub fn view_may_edit(ctx: &egui::Context, rect: egui::Rect) -> bool {
         let pointer = at(i.pointer.latest_pos()) && (!i.events.is_empty() || i.pointer.any_down());
         let released = i.pointer.any_released() && at(pressed);
         let in_popup = popup && (!i.events.is_empty() || i.pointer.any_down());
-        pointer || at(i.pointer.press_origin()) || released || in_popup || (keys && focused) || !i.raw.dropped_files.is_empty() || !i.raw.hovered_files.is_empty()
+        chosen || pointer || at(i.pointer.press_origin()) || released || in_popup || (keys && focused) || !i.raw.dropped_files.is_empty() || !i.raw.hovered_files.is_empty()
     })
 }
 
@@ -600,3 +610,6 @@ pub fn drag_source<P: std::any::Any + Send + Sync>(ui: &mut egui::Ui, id: egui::
     let r = ui.dnd_drag_source(id, payload, add);
     r.inner.union(r.response.interact(egui::Sense::click()))
 }
+
+#[cfg(test)]
+mod tests;
