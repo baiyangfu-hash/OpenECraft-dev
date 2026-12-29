@@ -86,7 +86,7 @@ impl App {
     }
 
     /// Puts a macro into the project or gets its window ready to be placed; `false` when it cannot be.
-    fn arm_macro(&mut self, ctx: &egui::Context, m: Macro, values: BTreeMap<String, String>) -> bool {
+    pub(super) fn arm_macro(&mut self, ctx: &egui::Context, m: Macro, values: BTreeMap<String, String>) -> bool {
         self.ask_macro_tags(&m, &values, false) || self.arm_macro_as(ctx, m, values, self.session.prj.device_tags.paste_rule())
     }
 
