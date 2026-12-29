@@ -395,33 +395,105 @@ pub fn placed_table(prj: &Project, an: &Analysis, page_i: usize, t: &PlacedRepor
     table_of(prj, an, t.report, part, Some((t, page_i)))
 }
 
+/// The rows of a report as the pages with one form and one view of them have them.
+struct Rows<'a> {
+    form: Option<&'a ReportForm>,
+    /// By the full tags, as the block has its groups and counts its lines: a page may show them shortened.
+    whole: Table,
+    table: Table,
+}
+
+impl<'a> Rows<'a> {
+    fn new(prj: &'a Project, report: &Table, kind: ReportId, part: &ReportPart) -> Rows<'a> {
+        let form = forms::report_form(prj, kind, &part.scheme).filter(|_| !report.failed);
+        let whole = scheme_table(report, form);
+        let table = view_table(&whole, &part.view);
+        Rows { form, whole, table }
+    }
+}
+
+/// The lines of the rows a page set shows, and the first line of each of its pages.
+struct Paging {
+    rows: Vec<usize>,
+    lines: Vec<Line>,
+    starts: Vec<usize>,
+    per_page: usize,
+    graphic: bool,
+}
+
+impl Paging {
+    fn new(of: &Rows, kind: ReportId, part: &ReportPart, placed: Option<(&PlacedReport, usize)>) -> Paging {
+        let (form, whole) = (of.form, &of.whole);
+        let gc = group_column(&of.table, form);
+        let in_group = |i: usize| {
+            let g = whole.rows[i].get(gc).map(String::as_str).unwrap_or("");
+            let here = |page: usize| of.table.targets.get(i).copied().flatten().is_some_and(|(p, _)| p == page);
+            part.group.as_deref().is_none_or(|own| own == g) && matches(&part.groups, g) && placed.is_none_or(|(t, page)| !t.this_page || here(page))
+        };
+        let rows: Vec<usize> = (0..of.table.rows.len()).filter(|&i| in_group(i)).collect();
+        let graphic = placed.is_none() && form.is_none_or(|f| f.layout.is_none()) && view_graphic(kind, form, &part.view);
+        let per_page = placed.map_or_else(|| page_rows(kind, form, graphic), |(t, _)| t.rows.max(1));
+        let lines = lines(whole, &rows, form, is_plain(kind, form, &part.view));
+        // To the start of the next page; a page the block has not generated again yet shows as many lines as fit.
+        let starts = page_starts(&lines, &|at| fit(&lines, at, per_page, form), 0, &|_| "");
+        Paging { rows, lines, starts, per_page, graphic }
+    }
+}
+
 /// The table `part` shows of the report `kind`; `placed`: on a drawing page, always as a table.
-#[allow(clippy::too_many_lines)]
 fn table_of(prj: &Project, an: &Analysis, kind: ReportId, part: ReportPart, placed: Option<(&PlacedReport, usize)>) -> Option<PageTable> {
     let report = an.report(prj, kind)?;
     // Why there is no table is shown on every page of the block, whatever rows and columns it chose.
     let part = if report.failed { ReportPart::default() } else { ReportPart { frozen: None, ..part } };
-    let form = forms::report_form(prj, kind, &part.scheme).filter(|_| !report.failed);
-    let whole = scheme_table(&report, form);
-    let table = view_table(&whole, &part.view);
-    let gc = group_column(&table, form);
-    // By the full tags, as the block has its groups: the page may show them shortened.
-    let in_group = |i: usize| {
-        let g = whole.rows[i].get(gc).map(String::as_str).unwrap_or("");
-        let here = |page: usize| table.targets.get(i).copied().flatten().is_some_and(|(p, _)| p == page);
-        part.group.as_deref().is_none_or(|own| own == g) && matches(&part.groups, g) && placed.is_none_or(|(t, page)| !t.this_page || here(page))
-    };
-    let rows: Vec<usize> = (0..table.rows.len()).filter(|&i| in_group(i)).collect();
-    let layout = form.filter(|_| placed.is_none()).and_then(|f| f.layout.clone());
-    let graphic = placed.is_none() && layout.is_none() && view_graphic(kind, form, &part.view);
-    let per_page = placed.map_or_else(|| page_rows(kind, form, graphic), |(t, _)| t.rows.max(1));
-    // By the full tags, as the block counts the lines of its pages.
-    let all_lines = lines(&whole, &rows, form, is_plain(kind, form, &part.view));
-    // To the start of the next page; a page the block has not generated again yet shows as many lines as fit.
-    let starts = page_starts(&all_lines, &|at| fit(&all_lines, at, per_page, form), 0, &|_| "");
+    let rows = Rows::new(prj, &report, kind, &part);
+    let mut out = page_of(prj, kind, &report, &part, (&rows, &Paging::new(&rows, kind, &part, placed)), placed.is_some());
+    if out.graphic {
+        out.tag_pages = tag_pages(prj, part.view.tag_parts.filter(|t| !t.is_all()));
+    }
+    if !out.device_links.is_empty() {
+        out.mains = an.index.devices.iter().filter_map(|(tag, d)| d.mains.first().map(|l| (tag.clone(), (l.page, l.pos)))).collect();
+    }
+    Some(out)
+}
+
+/// The tables of all pages of the report `kind` with their pages, without the pages their tags lead to
+/// ([`PageTable::mains`], [`PageTable::tag_pages`]). The rows are laid out once for the pages that share them.
+pub fn all_page_tables(prj: &Project, an: &Analysis, kind: ReportId) -> Vec<(usize, PageTable)> {
+    let pages: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].kind == PageKind::Report(kind)).collect();
+    let Some(report) = (!pages.is_empty()).then(|| an.report(prj, kind)).flatten() else { return Vec::new() };
+    let mut rows: Vec<(ReportPart, Rows)> = Vec::new();
+    let mut pagings: Vec<(usize, ReportPart, Paging)> = Vec::new();
+    let mut out = Vec::new();
+    for i in pages {
+        let part = prj.pages[i].report.clone().unwrap_or_default();
+        if part.frozen.is_some() || report.failed {
+            out.extend(page_table(prj, an, i).map(|t| (i, t)));
+            continue;
+        }
+        let r = rows.iter().position(|(p, _)| p.scheme == part.scheme && p.view == part.view).unwrap_or_else(|| {
+            rows.push((part.clone(), Rows::new(prj, &report, kind, &part)));
+            rows.len() - 1
+        });
+        // The pages of a group follow one another.
+        let k = pagings.iter().rposition(|(of, p, _)| *of == r && p.group == part.group && p.groups == part.groups).unwrap_or_else(|| {
+            pagings.push((r, part.clone(), Paging::new(&rows[r].1, kind, &part, None)));
+            pagings.len() - 1
+        });
+        out.push((i, page_of(prj, kind, &report, &part, (&rows[r].1, &pagings[k].2), false)));
+    }
+    out
+}
+
+/// The page `part` of the rows of a report, without the pages its tags lead to.
+#[allow(clippy::too_many_lines)]
+fn page_of(prj: &Project, kind: ReportId, report: &Table, part: &ReportPart, (of, paging): (&Rows, &Paging), placed: bool) -> PageTable {
+    let (form, table) = (of.form, &of.table);
+    let Paging { rows, lines: all_lines, starts, per_page, graphic } = paging;
+    let (per_page, graphic) = (*per_page, *graphic);
+    let layout = form.filter(|_| !placed).and_then(|f| f.layout.clone());
     let end = match starts.iter().position(|s| *s == part.first) {
         Some(k) => starts.get(k + 1).copied().unwrap_or(all_lines.len()),
-        None => part.first + fit(&all_lines, part.first, per_page, form),
+        None => part.first + fit(all_lines, part.first, per_page, form),
     };
     let end = if part.rows > 0 { end.min(part.first + part.rows) } else { end }.min(all_lines.len());
     let page_lines: &[Line] = all_lines.get(part.first..end).unwrap_or_default();
@@ -432,7 +504,7 @@ fn table_of(prj: &Project, an: &Analysis, kind: ReportId, part: ReportPart, plac
     let cols: Vec<usize> = if graphic || layout.is_some() {
         (0..table.headers.len()).collect()
     } else {
-        forms::report_columns(form, &table).into_iter().filter(|&c| !part.view.hidden.iter().any(|h| crate::table::header_matches(&table.headers[c], h))).collect()
+        forms::report_columns(form, table).into_iter().filter(|&c| !part.view.hidden.iter().any(|h| crate::table::header_matches(&table.headers[c], h))).collect()
     };
     let width = |c: usize| form.and_then(|f| forms::header_value(&f.widths, &table.headers[c])).copied().filter(|w| *w > 0.0).unwrap_or(table.widths[c]);
     let mut out_rows: Vec<Vec<String>> = shown.iter().map(|&i| cols.iter().map(|&c| table.rows[i].get(c).cloned().unwrap_or_default()).collect()).collect();
@@ -530,7 +602,7 @@ fn table_of(prj: &Project, an: &Analysis, kind: ReportId, part: ReportPart, plac
     let sum_form = form.filter(|f| !graphic && f.layout.as_ref().is_none_or(|l| !l.sums.is_empty()));
     let line_form = form.filter(|_| !is_plain(kind, form, &part.view));
     let drawn = layout.is_some();
-    let summed = sum_form.map(|f| form_totals(&report, f)).unwrap_or_default();
+    let summed = sum_form.map(|f| form_totals(report, f)).unwrap_or_default();
     // No total row when no summed column is shown.
     let sums = |rows: &[usize], label: &str| {
         let mut out = if summed.is_empty() { Vec::new() } else { total_row(&table, rows, &cols, &summed) };
@@ -620,7 +692,7 @@ fn table_of(prj: &Project, an: &Analysis, kind: ReportId, part: ReportPart, plac
         Vec::new()
     };
     let layout_kept = layout.is_some();
-    Some(PageTable {
+    PageTable {
         title,
         // A column the graphic leaves out has no header either.
         headers: cols.iter().enumerate().map(|(i, &c)| if blank.contains(&i) { String::new() } else { header(c) }).collect(),
@@ -648,10 +720,10 @@ fn table_of(prj: &Project, an: &Analysis, kind: ReportId, part: ReportPart, plac
         colors: part.view.colors,
         jumper_numbers: !part.view.hide_jumper_numbers,
         link_column: table.tag_columns.iter().find_map(|tc| cols.iter().position(|&c| c == *tc)).filter(|_| !graphic),
-        tag_pages: if graphic { tag_pages(prj, part.view.tag_parts.filter(|t| !t.is_all())) } else { Default::default() },
-        mains: if device_links.is_empty() { Default::default() } else { an.index.devices.iter().filter_map(|(tag, d)| d.mains.first().map(|l| (tag.clone(), (l.page, l.pos)))).collect() },
+        tag_pages: Default::default(),
+        mains: Default::default(),
         device_links,
-    })
+    }
 }
 
 /// The cells with parts of the lines `shown` (none: no row of the table), at the shown columns `cols`.
