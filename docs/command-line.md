@@ -118,7 +118,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   field, values that can be "not set" are not set, and all others are taken from
   `--values '{"electrical.supply.voltage": 400}'`; without them it refuses and names the
   fields, it never makes a value up. The project property `Replaced values` of the copy
-  lists what was replaced or entered, by whom and when. The original is only read.
+  lists what was replaced or entered, by whom and when. The original is only read. A copy
+  that would change a released revision, an approval or a signature is left to a person, in
+  the editor; a value entered for the safety checks is recorded as changed by a program.
 - **Names of files made from a project name**: the name of a project (`new_project`,
   `set_project_info`) may hold any character. A file or folder named after a project
   (Save as, exports, the vault, new project folders and copies) gets `_` in place of the

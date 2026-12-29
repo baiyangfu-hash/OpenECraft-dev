@@ -19,7 +19,7 @@ const UNKNOWN_AS_ZERO: [&[&str]; 3] = [&["parts", "*", "price"], &["parts", "*",
 pub fn written(prj: &Project) -> Cow<'_, Project> {
     let odd_part = |p: &super::Part| !p.price.is_finite() || p.prices.values().any(|p| !p.price.is_finite());
     let odd_time = |f: &super::manufacturing::Feedback| !f.time.is_finite();
-    if !prj.parts.iter().any(|p| odd_part(p)) && !prj.layout.manufacturing.feedback.iter().any(odd_time) {
+    if !prj.parts.iter().any(odd_part) && !prj.layout.manufacturing.feedback.iter().any(odd_time) {
         return Cow::Borrowed(prj);
     }
     let mut prj = prj.clone();
@@ -69,11 +69,11 @@ pub(super) fn text_with_odd(prj: &Project, json: &str) -> Option<String> {
 }
 
 /// The numbers that are not finite and that calculations take, by their places: everywhere but in what is only drawn, the
-/// pictures of parts and the copies the revisions hold. Of the pages the scale, the symbols and the wires.
+/// pictures of parts, the pages of switched-off options and the copies the revisions hold. Of the pages the scale, the symbols and the wires.
 pub fn calculated_with(prj: &Project) -> Vec<String> {
     use crate::finite::all_not_finite_beside;
     let sound = |p: &crate::geom::P| p.x.is_finite() && p.y.is_finite();
-    let mut paths = all_not_finite_beside(prj, &["pages", "revisions", "model_2d", "model_3d"]);
+    let mut paths = all_not_finite_beside(prj, &["pages", "revisions", "model_options", "model_2d", "model_3d"]);
     for (i, pg) in prj.pages.iter().enumerate() {
         let mut odd = |found: bool, path: String| {
             if found {
@@ -263,30 +263,31 @@ pub(super) fn set_unknown(project: &mut Value) -> Vec<String> {
 
 /// Whether the JSON `text` may hold a number no `f32` does (`1e39`): only then the project read from it is looked through.
 /// A digit, an exponent of two digits from 38 or of three, or 39 digits in a row; a text with them is looked through too.
+/// Every file is opened over this: a block of text without an `e` after a digit is passed at once.
 pub(super) fn may_be_too_large(text: &str) -> bool {
+    const BLOCK: usize = 64;
+    /// A run of 39 digits has one at a multiple of it.
+    const STRIDE: usize = 32;
     let bytes = text.as_bytes();
-    let mut digits = 0;
-    bytes.iter().enumerate().any(|(i, b)| match b {
-        b'0'..=b'9' => {
-            digits += 1;
-            digits > 38
+    let digits = |from: &mut dyn Iterator<Item = &u8>| from.take_while(|b| b.is_ascii_digit()).count();
+    let long = |i: usize| bytes[i].is_ascii_digit() && digits(&mut bytes[..i].iter().rev()) + digits(&mut bytes[i..].iter()) > 38;
+    let exponent = |i: usize| {
+        let rest = &bytes[i + 1..];
+        let rest = rest.strip_prefix(b"+").unwrap_or(rest);
+        let zeros = rest.iter().take_while(|b| **b == b'0').count();
+        match digits(&mut rest[zeros..].iter()) {
+            0 | 1 => false,
+            2 => rest[zeros] > b'3' || rest[zeros] == b'3' && rest[zeros + 1] >= b'7',
+            _ => true,
         }
-        b'e' | b'E' if digits > 0 => {
-            digits = 0;
-            let rest = &bytes[i + 1..];
-            let rest = rest.strip_prefix(b"+").unwrap_or(rest);
-            let zeros = rest.iter().take_while(|b| **b == b'0').count();
-            match rest[zeros..].iter().take_while(|b| b.is_ascii_digit()).count() {
-                0 | 1 => false,
-                2 => rest[zeros] > b'3' || rest[zeros] == b'3' && rest[zeros + 1] >= b'7',
-                _ => true,
-            }
-        }
-        _ => {
-            digits = 0;
-            false
-        }
-    })
+    };
+    let marks = |before: u8, b: u8| (b | 0x20 == b'e') & before.is_ascii_digit();
+    (0..bytes.len()).step_by(STRIDE).any(long)
+        || (1..bytes.len()).step_by(BLOCK).any(|at| {
+            let here = &bytes[at..(at + BLOCK).min(bytes.len())];
+            let before = &bytes[at - 1..at - 1 + here.len()];
+            before.iter().zip(here).fold(false, |found, (a, b)| found | marks(*a, *b)) && (0..here.len()).any(|k| marks(before[k], here[k]) && exponent(at + k))
+        })
 }
 
 pub mod copy;

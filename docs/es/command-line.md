@@ -126,7 +126,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   valores que pueden quedar «sin definir» quedan sin definir y todos los demás se toman de
   `--values '{"electrical.supply.voltage": 400}'`; sin ellos se niega y nombra los campos,
   nunca inventa un valor. La propiedad de proyecto `Replaced values` de la copia enumera
-  lo que se sustituyó o introdujo, quién y cuándo. El original solo se lee.
+  lo que se sustituyó o introdujo, quién y cuándo. El original solo se lee. Una
+  copia que cambiaría una revisión liberada, una aprobación o una firma queda para una
+  persona, en el editor; un valor introducido para las comprobaciones de seguridad se
+  registra como cambiado por un programa.
 - **Nombres de archivos a partir de un nombre de proyecto**: el nombre de un proyecto
   (`new_project`, `set_project_info`) puede contener cualquier carácter. Un archivo o una
   carpeta nombrados según un proyecto (Guardar como, exportaciones, el almacén, carpetas

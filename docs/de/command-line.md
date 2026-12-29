@@ -131,7 +131,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `--values '{"electrical.supply.voltage": 400}'`; ohne sie lehnt es ab und nennt die
   Felder, es erfindet nie einen Wert. Die Projekteigenschaft `Replaced values` der Kopie
   listet auf, was von wem und wann ersetzt oder eingegeben wurde. Das Original wird nur
-  gelesen.
+  gelesen. Eine Kopie, die eine freigegebene Revision, eine Genehmigung oder eine
+  Unterschrift ändern würde, macht eine Person im Editor; ein Wert, der für die
+  Sicherheitsprüfungen eingegeben wird, wird als Änderung eines Programms aufgezeichnet.
 - **Namen von Dateien aus einem Projektnamen**: Der Name eines Projekts (`new_project`,
   `set_project_info`) darf jedes Zeichen enthalten. Eine Datei oder ein Ordner, die nach
   einem Projekt benannt werden (Speichern unter, Exporte, der Vault, neue Projektordner

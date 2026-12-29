@@ -110,6 +110,13 @@ fn a_text_is_looked_through_only_for_numbers_too_large() {
     for text in ["1e39", "3.5E+38", "[1.2e100]", "1e038", "1000000000000000000000000000000000000000"] {
         assert!(may_be_too_large(text), "{text}");
     }
+    // Wherever it stands in the blocks the text is read in.
+    for before in 0..130 {
+        let at = |text: &str| format!("{}{text}{}", " ".repeat(before), "e ".repeat(40));
+        assert!(may_be_too_large(&at("1e39")) && may_be_too_large(&at(&"1".repeat(39))), "{before}");
+        assert!(!may_be_too_large(&at("1e36")), "{before}");
+        assert!(!may_be_too_large(&at(&"1".repeat(38)).replace('e', "x")), "{before}");
+    }
     for text in ["1e30", "12.5e-39", "\"name39\"", "one e39", "123456789012345678901234567890", ""] {
         assert!(!may_be_too_large(text), "{text}");
     }

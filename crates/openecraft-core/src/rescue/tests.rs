@@ -87,3 +87,28 @@ fn a_sound_project_and_one_damaged_otherwise_are_no_rescue() {
     assert!(Rescue::of_path(&path).is_err() && Rescue::of_path(&dir.join("gone.oec")).is_err());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// A program completes no sign-off with a copy: over a released revision it makes none, a person does; and what it enters for
+/// the safety checks is recorded as its change.
+#[test]
+fn a_copy_of_a_program_leaves_sign_offs_to_a_person() {
+    let mut prj = demo_project();
+    prj.electrical.supply.voltage = f32::INFINITY;
+    let values: BTreeMap<_, _> = [("electrical.supply.voltage".to_string(), 400.0)].into();
+    let rescue = |prj: &Project| Rescue::of_project(prj).unwrap().unwrap();
+    let (copy, _) = rescue(&prj).by_program("MCP".into()).copy(&values, "MCP", "2026-12-28").unwrap();
+    let changes = &copy.check_settings.agent_changes;
+    assert!(changes.iter().any(|c| c.safety && c.by == "MCP" && c.name.contains("supply.voltage") && c.after == "400.0"), "{changes:?}");
+    assert!(rescue(&prj).copy(&values, "Ann", "").unwrap().0.check_settings.agent_changes.is_empty(), "a person");
+    // The revision holds a copy of the number.
+    prj.electrical.supply.voltage = 400.0;
+    prj.pages[0].scale = f32::NAN;
+    crate::revision::create(&mut prj, "A", "2026-12-28", "Ann", "", false);
+    prj.revisions[0].state = crate::model::revision::State::Released;
+    let missing = rescue(&prj);
+    assert!(missing.missing().iter().any(|m| m.path.starts_with("revisions[0]")), "{:?}", missing.missing());
+    let values: BTreeMap<_, _> = [("pages[0].scale".to_string(), 1.0)].into();
+    let e = missing.by_program("MCP".into()).copy(&values, "MCP", "").unwrap_err();
+    assert!(e.contains("released revision") && e.contains("Rescue copy") && crate::error_kind::kind_of(&e) == ErrorKind::Refused, "{e}");
+    assert!(rescue(&prj).copy(&values, "Ann", "").is_ok(), "a person");
+}

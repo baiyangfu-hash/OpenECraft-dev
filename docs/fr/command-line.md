@@ -128,7 +128,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `--values '{"electrical.supply.voltage": 400}'` ; sans elles, il refuse et nomme les
   champs, il n'invente jamais de valeur. La propriété de projet `Replaced values` de la
   copie énumère ce qui a été remplacé ou saisi, par qui et quand. L'original est
-  seulement lu.
+  seulement lu. Une copie qui changerait une révision diffusée, une approbation ou une
+  signature est laissée à une personne, dans l'éditeur ; une valeur saisie pour les
+  contrôles de sécurité est enregistrée comme modifiée par un programme.
 - **Noms de fichiers tirés d'un nom de projet** : le nom d'un projet (`new_project`,
   `set_project_info`) peut contenir n'importe quel caractère. Un fichier ou un dossier
   nommé d'après un projet (Enregistrer sous, exports, le coffre, nouveaux dossiers de

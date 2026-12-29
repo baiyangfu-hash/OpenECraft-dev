@@ -604,6 +604,7 @@ fn rescue_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         None => Rescue::of_project(s.project()?)?,
     };
     let Some(rescue) = rescue else { return Err(tr("The project holds no number that keeps it from being saved or opened").into()) };
+    let rescue = rescue.by_program(s.program_name());
     let asked: Vec<&str> = rescue.asked().iter().map(|m| m.path.as_str()).collect();
     let numbers: Vec<Value> = rescue.missing().iter().map(|m| json!({ "field": m.path, "place": m.place, "needs_value": asked.contains(&m.path.as_str()) })).collect();
     let Some(output) = given("output") else { return Ok(json!({ "numbers": numbers })) };

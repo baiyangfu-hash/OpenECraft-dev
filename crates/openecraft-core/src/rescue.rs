@@ -2,8 +2,10 @@
 //! of a project file, archive or folder that cannot be opened. The original is only read.
 
 use crate::model::unreadable::copy::{Damaged, Missing};
+use crate::error_kind::{coded, ErrorKind};
 use crate::model::Project;
 use crate::projects;
+use crate::signoff;
 use crate::storage::Joined;
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
@@ -16,12 +18,21 @@ pub struct Rescue {
     joined: Option<Joined>,
     /// The manifest of the project folder the project is in.
     folder: Option<PathBuf>,
+    /// The program that makes the copy, unless it is a person ([`Rescue::by_program`]).
+    program: Option<String>,
 }
 
 impl Rescue {
+    /// The copy is made by the program `name`: what it enters is judged as a step of it ([`signoff::settle_file`]). A released
+    /// revision, an approval or a signature over a number that is missing is left to a person, and what the safety checks
+    /// work with is recorded as changed by the program.
+    pub fn by_program(self, name: String) -> Rescue {
+        Rescue { program: Some(name), ..self }
+    }
+
     /// Of the open project; none when it can be saved.
     pub fn of_project(prj: &Project) -> Result<Option<Rescue>, String> {
-        Ok(Damaged::of_project(prj)?.map(|damaged| Rescue { damaged, joined: None, folder: None }))
+        Ok(Damaged::of_project(prj)?.map(|damaged| Rescue { damaged, joined: None, folder: None, program: None }))
     }
 
     /// Of the project at `path`; none when it opens and can be saved, an error when it is damaged in another way.
@@ -46,7 +57,7 @@ impl Rescue {
             None => Damaged::of_file(&String::from_utf8_lossy(bytes)),
         };
         let folder = crate::store::layout::is_manifest(path).then(|| path.to_path_buf());
-        Ok(damaged.map_err(|_| error)?.map(|damaged| Rescue { damaged, joined, folder }))
+        Ok(damaged.map_err(|_| error)?.map(|damaged| Rescue { damaged, joined, folder, program: None }))
     }
 
     /// The numbers that are missing.
@@ -73,7 +84,13 @@ impl Rescue {
 
     /// The copy, and what stands in it for the missing numbers.
     pub fn copy(&self, values: &BTreeMap<String, f64>, by: &str, date: &str) -> Result<(Project, Vec<String>), String> {
-        let copy = || self.damaged.copy(values, by, date);
+        let copy = || {
+            let (mut prj, lines) = self.damaged.copy(values, by, date)?;
+            if let Some(program) = &self.program {
+                signoff::settle_file(&self.damaged.original()?, &mut prj, program, date).map_err(|why| coded(ErrorKind::Refused, tr_fmt!("{}. A person makes this copy in the editor (File › Rescue copy)", why)))?;
+            }
+            Ok::<_, String>((prj, lines))
+        };
         let (mut prj, lines) = match &self.joined {
             Some(joined) => joined.reading(copy)?,
             None => copy()?,

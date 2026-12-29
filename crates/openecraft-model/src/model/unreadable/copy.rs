@@ -157,6 +157,17 @@ impl Damaged {
         Ok((!paths.is_empty()).then(|| Damaged::new(project, paths)))
     }
 
+    /// The project with infinite numbers where they are missing, which only the program itself reads: what a copy differs from.
+    pub fn original(&self) -> Result<Project, String> {
+        let mut project = self.project.clone();
+        for m in &self.missing {
+            if let Some(v) = at(&mut project, &m.path) {
+                *v = Value::from(1e300);
+            }
+        }
+        Project::from_json_with_odd(&project.to_string())
+    }
+
     fn new(project: Value, paths: Vec<String>) -> Damaged {
         let missing = paths.into_iter().map(|path| Missing { place: place(&project, &path), rule: rule(&path), path }).collect();
         Damaged { project, missing }

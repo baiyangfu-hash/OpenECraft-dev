@@ -924,17 +924,22 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
                         if was.is_some_and(|was| graphics::engineering_eq(pg, was) && !moved.on(pg) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg))) {
                             kept.pages.insert(name);
                         } else {
-                            sound(crate::model::graphics_apart(|| first_not_finite(pg)))?;
-                            files.insert(name, structure_refs::pages_scope(|| graphics::engineering_file(pg))?);
+                            let content = structure_refs::pages_scope(|| graphics::engineering_file(pg))?;
+                            if has_null(&content) {
+                                sound(crate::model::graphics_apart(|| first_not_finite(pg)))?;
+                            }
+                            files.insert(name, content);
                         }
                         // Graphics on disk stay as their file is, as do unchanged ones; a drawing on
                         // disk is read for the file and not kept loaded (`graphics::file_of`).
                         if pg.graphics_stay() || was.is_some_and(|was| graphics::same_drawing(pg, was).unwrap_or(false)) {
                             kept.pages.insert(drawn);
                         } else if pg.has_graphics() || was.is_some() {
-                            sound(graphics::not_finite(pg)?)?;
                             // A page that had drawn content keeps its file ([`graphics::stay`]).
                             if let Some(gfx) = graphics::file_of(pg)? {
+                                if has_null(&gfx) {
+                                    sound(graphics::not_finite(pg)?)?;
+                                }
                                 files.insert(drawn, gfx);
                             }
                         }
@@ -1024,6 +1029,12 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
     Ok((files, kept))
 }
 
+/// Whether the `content` of a file holds `null`, which is how a number that is not finite is written: only then what it was
+/// made of is looked through for one.
+fn has_null(content: &[u8]) -> bool {
+    std::str::from_utf8(content).map_or(true, |text| text.contains("null"))
+}
+
 /// Takes the fields of the project as they are serialized, without serializing
 /// those to skip (pages and data that did not change).
 struct Capture<'a> {
@@ -1055,8 +1066,11 @@ impl SerializeStruct for Captured<'_> {
 
     fn serialize_field<T: ?Sized + Serialize>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error> {
         if !(self.skip)(key) {
-            self.look(key, value);
-            self.fields.insert(key.into(), serde_json::value::to_raw_value(value)?);
+            let raw = serde_json::value::to_raw_value(value)?;
+            if raw.get().contains("null") {
+                self.look(key, value);
+            }
+            self.fields.insert(key.into(), raw);
         }
         Ok(())
     }
