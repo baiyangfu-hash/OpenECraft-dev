@@ -1907,8 +1907,9 @@ fn the_cores_of_a_cable_are_listed_beside_those_of_its_part() {
     let listed = list(&mut s);
     let vt = listed["cores"].as_array().unwrap().iter().find(|c| c["core"] == "VT").unwrap();
     assert_eq!((&vt["in_part"], &listed["missing"]), (&json!(false), &json!(["GNYE"])));
-    run(&mut s, "set_cable", json!({ "cable": "-W1", "part": "" })).unwrap();
-    let listed = list(&mut s);
+    let mut prj = s.project().unwrap().clone();
+    prj.cables.iter_mut().find(|c| c.tag == "-W1").unwrap().part.clear();
+    let listed = list(&mut crate::builtin::testing::with_project(prj));
     assert!(listed["missing"].is_null() && listed["cores"][0]["in_part"].is_null(), "{listed}");
 }
 
