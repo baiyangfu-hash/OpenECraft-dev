@@ -39,12 +39,13 @@ impl Rule {
 const NOT_SET: [&str; 3] = ["parts.price", "parts.prices.price", "layout.manufacturing.feedback.time"];
 
 /// The fields whose 0 is "not set" too, but whose absence silences a check or falsifies a sum.
-const UNKNOWN: [&str; 9] = [
+const UNKNOWN: [&str; 10] = [
     "electrical.supply.ik_min",
     "electrical.supply.transformer.losses",
     "electrical.coordination.selectivity",
     "electrical.coordination.backup",
     "cables.diameter",
+    "cables.length",
     "pages.wires.length",
     "parts.mounting_data.power_loss",
     "parts.connection_points.min_cross_section",
