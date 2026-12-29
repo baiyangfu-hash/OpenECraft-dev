@@ -634,3 +634,22 @@ fn a_stripping_length_is_set_by_hand() {
     }
     assert_eq!(strip(&run("set_stripping_length", json!({ "at": at, "to": to, "length": 0 })).unwrap()), auto);
 }
+
+/// F06.15: the wire list data give the tightening torque the part tells for the connection point of an end, nothing for the
+/// others.
+#[test]
+fn the_wire_list_gives_the_torque_of_a_clamp() {
+    let mut s = demo();
+    let mut part = openecraft_core::panel::part_by_number(&s.prj, &s.prj.devices["-K1"].parts[0].number).unwrap().into_owned();
+    part.connection_points = part.connection_points_or_default().0;
+    part.connection_points.iter_mut().for_each(|c| (c.min_torque, c.max_torque) = (0.8, 1.2));
+    let prj = s.prj.test_edit();
+    prj.parts.retain(|p| p.number != part.number);
+    prj.parts.push(part);
+    let list = crate::builtin::testing::run(&mut s, "wiring_list", json!({})).unwrap();
+    let ends: Vec<_> = list["wires"].as_array().unwrap().iter().flat_map(|w| w["ends"].as_array().unwrap().clone()).collect();
+    let given = |e: &serde_json::Value| [&e["min_torque_nm"], &e["max_torque_nm"]].map(|v| v.as_f64().map(|v| (v * 10.0).round() / 10.0));
+    let (k1, others): (Vec<_>, Vec<_>) = ends.iter().partition(|e| e["at"].as_str().unwrap().starts_with("-K1:"));
+    assert!(!k1.is_empty() && k1.iter().all(|e| given(e) == [Some(0.8), Some(1.2)]), "{k1:?}");
+    assert!(others.iter().any(|e| given(e) == [None, None]), "{others:?}");
+}
