@@ -1788,6 +1788,11 @@ pub fn asks_for_tags(prj: &Project, clip: &Clip) -> bool {
     prj.device_tags.paste_ask && clip.symbols.iter().any(|s| !s.tag.is_empty())
 }
 
+/// [`asks_for_tags`] of what the macro brings in any of its variants.
+pub fn macro_asks_for_tags(prj: &Project, m: &crate::macros::Macro) -> bool {
+    std::iter::once(&m.clip).chain(m.variants.iter().map(|v| &v.clip)).any(|c| asks_for_tags(prj, c))
+}
+
 /// [`paste_mapped`] with the tags of the devices the target has already as `rule` says.
 #[allow(clippy::too_many_lines)]
 pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, rule: impl Into<PasteRule>) -> Pasted {
