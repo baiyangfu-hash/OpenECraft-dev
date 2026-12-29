@@ -63,8 +63,18 @@ pub struct Listing {
 #[derive(Default)]
 pub struct HistoryUi {
     pub filter: Filter,
-    /// The folder and the filter the listing was read for.
-    read: Option<(PathBuf, Filter, Listing)>,
+    /// The author as typed, taken over when the field is left.
+    author: String,
+    read: Option<Read>,
+}
+
+/// A listing with the folder and the filter it was read for.
+struct Read {
+    dir: PathBuf,
+    filter: Filter,
+    listing: Listing,
+    /// Whether the object of each row was in the project then ([`target`] is too slow for every frame).
+    shown: Vec<bool>,
 }
 
 /// What the pane asks of the app after drawing.
@@ -141,6 +151,10 @@ pub fn history_pane(session: &mut Session, st: &mut HistoryUi, selected: Option<
         ui.label(tr("The history is kept in a project folder (.oecproj)"));
         return out;
     };
+    // The objects and revisions of another project are others.
+    if st.read.as_ref().is_some_and(|read| read.dir != dir) {
+        *st = HistoryUi::default();
+    }
     let page_id = session.prj.pages.get(session.page).map_or(PROJECT, |pg| pg.id);
     let mut refresh = false;
     ui.horizontal_wrapped(|ui| {
@@ -173,17 +187,21 @@ pub fn history_pane(session: &mut Session, st: &mut HistoryUi, selected: Option<
             }
         });
         ui.label(tr("Author"));
-        ui.add(egui::TextEdit::singleline(&mut f.author).hint_text(tr("All")).desired_width(120.0));
+        if ui.add(egui::TextEdit::singleline(&mut st.author).hint_text(tr("All")).desired_width(120.0)).lost_focus() {
+            f.author.clone_from(&st.author);
+        }
         refresh = ui.button(tr("Refresh")).clicked();
     });
-    let stale = st.read.as_ref().is_none_or(|(at, filter, _)| *at != dir || *filter != st.filter);
+    let stale = st.read.as_ref().is_none_or(|read| read.filter != st.filter);
     if refresh || stale {
         // The changes of this session are written to the folder first.
         session.fold_committed();
         let answer = journal_history::query(&*session.file_system(), &dir, &query(&session.prj, &st.filter));
-        st.read = Some((dir, st.filter.clone(), rows(&answer)));
+        let listing = rows(&answer);
+        let shown = listing.rows.iter().map(|r| target(&session.prj, &r.objects).is_some()).collect();
+        st.read = Some(Read { dir, filter: st.filter.clone(), listing, shown });
     }
-    let Some((_, _, listing)) = &st.read else { return out };
+    let Some(Read { listing, shown, .. }) = &st.read else { return out };
     if listing.broken > 0 {
         ui.colored_label(crate::style::error(), tr_fmt!("{} segments of the history are missing or were changed", listing.broken));
     }
@@ -199,17 +217,16 @@ pub fn history_pane(session: &mut Session, st: &mut HistoryUi, selected: Option<
     }
     egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
         egui::Grid::new("history").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Time"), tr("Author"), tr("Front end"), tr("Command"), tr("Operations")] {
+            for h in [tr("Time"), tr("Author"), tr("Front end"), tr("Command"), tr("Kinds of operations")] {
                 ui.label(RichText::new(h).strong());
             }
             ui.end_row();
             // Newest first.
-            for r in listing.rows.iter().rev() {
-                let at = target(&session.prj, &r.objects);
+            for (r, shown) in listing.rows.iter().zip(shown).rev() {
                 let time = time_text(&r.time);
-                if at.is_some() {
+                if *shown {
                     if ui.link(time).on_hover_text(tr("Show the object of the change")).clicked() {
-                        out.jump = at;
+                        out.jump = target(&session.prj, &r.objects);
                     }
                 } else {
                     ui.label(time);
