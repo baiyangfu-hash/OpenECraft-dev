@@ -624,6 +624,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Jämförelseschema {}
 Compartments: {}	Fack: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fullständig beteckning: {}\nAspekter som saknas här hämtas från sidan (=funktion +placering) eller från strukturrutan som symbolen ligger i.
+Completed planning data ({})	Avslutade planeringsdata ({})
 Concrete base	Betongfot
 Condition (OPTION=value & …)	Villkor (OPTION=värde & …)
 Conductive frame	Ledande stativ
@@ -863,7 +864,6 @@ Digits	Siffror
 Dimension	Måttsättning
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Riktat T-stycke: där tre ledare möts anger det den apparat som förbindelsens två ledare utgår från och ordningen på deras mål
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Riktad korsning: förbinder de två ledare som korsar varandra där; varje ände av dess linje kopplas först rakt fram och sedan tvärs över
-Direction in a chain	Riktning i kedjan
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Gridnorrs riktning, moturs sett ovanifrån från anläggningens baksida (-z)
 Direction of view	Blickriktning
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Riktning som modulerna vetter mot, moturs sett ovanifrån (0: framåt)
@@ -953,6 +953,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Rita le
 Drawing (DXF, DWG)	Ritning (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Ritområde {} x {} mm, kolumnbredd {} mm
 Drawing as new page	Ritning som ny sida
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Ritning eller bild (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Ritningar och bilder (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Ritas som en förbindelsepunkt; dragningen behålls
 Drawn form	Ritat formulär
@@ -1190,7 +1191,6 @@ Freeze route	Frys dragning
 From / to	Från / till
 From a region that contains it	Från ett område som innehåller det
 From a template file…	Från en mallfil…
-From drawing or image…	Från ritning eller bild…
 From row to row; 0: free of shade in winter	Från rad till rad; 0: skuggfritt på vintern
 From the 3D routing	Från 3D-dragningen
 From the arrow	Enligt pilen
@@ -1405,7 +1405,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	I projektet
 In the structure of the current page	I den aktuella sidans struktur
 Include manually set numbers	Inkludera manuellt angivna nummer
-Incoming point	Inkommande punkt
 Increment	Steglängd
 Index	Index
 Indices	Index
@@ -1620,6 +1619,7 @@ Luminance of the background	Bakgrundens luminans
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Ljusflöde som denna armatur ger vid nöddrift med en egen nödljusenhet, oavsett vad dess artikel anger; 0: som dess artikel anger
 Macro boxes	Makrorutor
 Macro boxes ({})	Makrorutor ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Makrot sparat endast i projektet: det är fäst vid General, och makrobiblioteket har ett annat med detta namn
 Macro saved to the library	Makrot sparat i biblioteket
 Macro {} inserted as page {}	Makro {} infogat som sida {}
 Macro {} saved	Makro {} sparat
@@ -2002,6 +2002,7 @@ Only rows that pass all filters are shown	Endast rader som klarar alla filter vi
 Only the largest body	Endast den största kroppen
 Only when filled	Endast om ifylld
 Only while the messages are of an earlier state and the project as it is now is analysed	Endast medan meddelandena hör till ett tidigare tillstånd och projektet som det är nu är analyserat
+Only within the structure	Endast inom strukturen
 Open a specific project	Öppna ett visst projekt
 Open and save shared projects, lock pages	Öppna och spara delade projekt, lås sidor
 Open archive…	Öppna arkiv…
@@ -2087,7 +2088,6 @@ Otherwise from the plant layout, or next to the other line-ups	Annars från anl�
 Out since {} (pages locked)	Utlyft sedan {} (sidorna är låsta)
 Outer diameter (e.g. 8 mm) or DN	Ytterdiameter (t.ex. 8 mm) eller DN
 Outer walls	Ytterväggar
-Outgoing point	Utgående punkt
 Outlets	Uttag
 Outlets, switches, heating	Uttag, brytare, värme
 Outlines	Konturer
@@ -2247,6 +2247,7 @@ Places	Platser
 Placing symbols	Placera symboler
 Placing {}	Placerar {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planera apparater i enlinjeschemat, generera kretsschemat och håll båda synkroniserade
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Planerade enheter som har förfinats till en enhet med deras värden, och de behållare och segment som inte innehåller något annat. Enheterna blir kvar; den planerade effekten och spänningen försvinner också.
 Plant layout	Anläggningslayout
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Anläggningslayout, kabelvägsnät, fältkabelplanering, potentialutjämning och kabeltillbehör
 Plant segments with planned devices before the schematic	Anläggningssegment med planerade apparater före kretsschemat
@@ -2979,6 +2980,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Delprojektet s
 Subproject {} inserted: {} pages replaced by {}	Delprojekt {} infogat: {} sidor ersatta av {}
 Subprojects	Delprojekt
 Subsystem {}	Delsystem {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Till exempel =A1+CAB1 eller =A*, med nivåerna under. Artiklar, översättningar, egenskapsuppställningar och sidkoder har ingen plats i strukturen och blir då kvar.
 Suggested texts	Föreslagna texter
 Sum of the prices	Summa av priserna
 Sums the column in a row below the last row of the report	Summerar kolumnen i en rad under rapportens sista rad
@@ -3316,6 +3318,7 @@ The share of the light the slats reflect	Den andel av ljuset som lamellerna refl
 The share of the opening its frame and bars take	Den andel av öppningen som dess karm och spröjs tar
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Den andel av arbetsplanet där enbart dagsljuset räcker under minst hälften av användningstimmarna
 The side of {} is open	Sidan av {} är öppen
+The standard {} has a macro of this name: that one is inserted.	Standarden {} har ett makro med detta namn: det är det som infogas.
 The standard {} has a template of this name: choose another name	Standarden {} har en mall med detta namn: välj ett annat namn
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Sparningens tillstånd visas i statusfältet och i panelen Projektserver: sparat, inte sparat ännu, sparar, väntar på servern, misslyckades eller delvis sparat. Den lokala återställningskopian förs dessutom; den är ingen sparning på projektservern.
 The states of the devices and the values at the probes over the time of the simulation	Apparaternas tillstånd och värdena vid mätpunkterna över simuleringens tid
@@ -3388,7 +3391,7 @@ Timing diagram (SVG)	Tidsdiagram (SVG)
 Title	Rubrik
 Title block by page type	Namnruta per sidtyp
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Namnruta för sidor med denna ram som inte väljer någon, t.ex. en smalare för A4 stående
-Title blocks and report schemes (JSON, DXF, DWG)	Ritningshuvuden och rapportscheman (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Ritningshuvuden och rapportscheman (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Namnrutor, ritningsramar och sidmallar
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Namnrutor, rapportscheman och ritningsramar som alla projekt delar på artikelservern (Artiklar › Artikelserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, t.ex. VDE 0100-600
