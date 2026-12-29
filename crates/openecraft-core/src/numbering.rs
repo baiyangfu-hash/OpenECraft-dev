@@ -393,6 +393,15 @@ pub fn plan_pages(prj: &Project, opts: &PageNumbering) -> Vec<(usize, String)> {
     out
 }
 
+/// The names of all pages after a numbering, of those that keep theirs too.
+pub fn page_names(prj: &Project, opts: &PageNumbering) -> Vec<String> {
+    let mut names: Vec<String> = prj.pages.iter().map(|p| p.name.clone()).collect();
+    for (i, name) in plan_pages(prj, opts) {
+        names[i] = name;
+    }
+    names
+}
+
 /// The pages a numbering would give a full name (designation and name) another page has then too: the page that
 /// gets the name and the first other one that has it, one released or not chosen, or renamed as well. Pages that share
 /// a full name already and keep it are no clash of the numbering.

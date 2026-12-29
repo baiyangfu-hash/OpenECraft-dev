@@ -13,6 +13,7 @@ use openecraft_ui::part_editor::{self as pe, EditorState, ModelKind, PartTab};
 use openecraft_ui::links;
 use openecraft_ui::portal::{self, Browser, BrowserEvent};
 use openecraft_ui::ui_kit::{card, toolbar};
+use openecraft_ui::row_menu;
 
 mod compare;
 
@@ -187,7 +188,7 @@ enum Confirm {
 pub struct PartsUi {
     pub open: bool,
     source: Source,
-    filter: PartFilter,
+    pub filter: PartFilter,
     selected: Option<String>,
     /// Parts checked in the tree, for deleting several at once.
     checked_parts: std::collections::BTreeSet<String>,
@@ -458,6 +459,7 @@ impl PartsUi {
             }
             let project = !self.no_project;
             toolbar(ui, |ui| {
+                let menu = row_menu::actions(ui, "parts_mgr");
                 ui.horizontal_wrapped(|ui| {
                     ui.selectable_value(&mut self.source, Source::Database, tr("🗄 Parts database"));
                     ui.add_enabled_ui(project, |ui| ui.selectable_value(&mut self.source, Source::Project, tr_fmt!("📁 Project parts ({})", prj.parts.len())))
@@ -533,6 +535,7 @@ impl PartsUi {
                     ui.toggle_value(&mut self.show_portal, tr("🔎 Data portal"))
                         .on_hover_text(tr("Search the parts server by catalog, product group and technical data, add parts and check the database for updates"));
                 });
+                menu.end_actions(ui.ctx());
             });
             ui.add_space(6.0);
             self.confirm_bar(ui, db, prj, &mut actions);

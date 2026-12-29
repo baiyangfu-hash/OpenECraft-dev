@@ -206,6 +206,23 @@ pub fn subpage_choice(ui: &mut egui::Ui, opts: &mut PageNumbering) {
     (opts.subpages, opts.count_subpages) = now;
 }
 
+/// How pages are counted: start, step, sub-pages, distances and text.
+pub fn count_fields(ui: &mut egui::Ui, opts: &mut PageNumbering) {
+    egui::Grid::new("pagenum").num_columns(2).show(ui, |ui| {
+        ui.label(tr("Start at"));
+        ui.add(egui::DragValue::new(&mut opts.start).range(0..=100_000).clamp_existing_to_range(false));
+        ui.end_row();
+        ui.label(tr("Step"));
+        ui.add_enabled(!opts.keep_interval, egui::DragValue::new(&mut opts.step).range(1..=1000).clamp_existing_to_range(false));
+        ui.end_row();
+        ui.label(tr("Sub-pages"));
+        subpage_choice(ui, opts);
+        ui.end_row();
+    });
+    ui.checkbox(&mut opts.keep_interval, tr("Keep the distances between the numbers")).on_hover_text(tr("Pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9"));
+    ui.checkbox(&mut opts.keep_text, tr("Keep the text around the numbers")).on_hover_text(tr("E12b becomes E5b; a page without a number keeps its name"));
+}
+
 /// Numbers the pages as `opts` says by the command `renumber_pages` of the pages plugin, as one undo step after an
 /// edit still open. Gives how many pages got a new name.
 pub fn number_pages(session: &mut Session, plugins: &Plugins, opts: &PageNumbering) -> Result<usize, String> {

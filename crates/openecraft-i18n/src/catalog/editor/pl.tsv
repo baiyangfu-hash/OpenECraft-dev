@@ -50,6 +50,7 @@
 1 page copied to {}	Skopiowano 1 stronę do {}
 1 page copied to {}, with 1 definition it lacked	Skopiowano 1 stronę do {} wraz z 1 definicją, której tam brakowało
 1 page copied to {}, with {} definitions it lacked	Skopiowano 1 stronę do {} wraz z definicjami, których tam brakowało ({})
+1 page created	Utworzono 1 stronę
 1 project on the server	1 projekt na serwerze
 1 rail	1 szyna
 1 reference drawing lost the link to its file: link it again.	1 rysunek referencyjny utracił połączenie ze swoim plikiem: połącz go ponownie.
@@ -513,6 +514,7 @@ Class {}	Klasa {}
 Classification	Klasyfikacja
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor i inni agenci mogą korzystać z projektu otwartego w edytorze przez Model Context Protocol. Dostęp mają tylko programy na tym komputerze, które mają token.
 Clear	Wyczyść
+Clear fields	Wyczyść pola
 Clear the search	Wyczyść wyszukiwanie
 Clearance	Odstęp
 Click	Kliknięcie
@@ -707,9 +709,11 @@ Create	Utwórz
 Create a building with rooms in the layout first.	Najpierw utwórz budynek z pomieszczeniami w przestrzeni montażowej.
 Create an enclosure in the panel layout first.	Najpierw utwórz obudowę w zabudowie szafy.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Utwórz obudowę lub pomieszczenie (Przestrzeń montażowa › Nowa obudowa, Nowe pomieszczenie), aby rozpocząć układ montażowy.
+Create and continue	Utwórz i kontynuuj
 Create and open	Utwórz i otwórz
 Create bus cables	Utwórz kable magistrali
 Create draft	Utwórz wersję roboczą
+Create page	Utwórz stronę
 Create revision	Utwórz rewizję
 Created	Utworzono
 Created on the server	Utworzono na serwerze
@@ -1129,6 +1133,7 @@ File {}	Plik {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Pliki innych systemów (CSV, JSON, KiCad, FreeCAD)
 Fill	Wypełnij
 Fill and stroke	Wypełnienie i kontur
+Fill in the page names	Wypełnij nazwy stron
 Fill:	Wypełnienie:
 Filled	Wypełniony
 Filled arrow	Strzałka wypełniona
@@ -1823,6 +1828,8 @@ New page	Nowa strona
 New page after the current one	Nowa strona po bieżącej
 New page from template	Nowa strona z szablonu
 New page in this section	Nowa strona w tej sekcji
+New page with properties	Nowa strona z właściwościami
+New page with properties…	Nowa strona z właściwościami…
 New pages for every group (strip, plug, cable, device …)	Nowe strony dla każdej grupy (listwa, wtyk, kabel, urządzenie …)
 New partition	Nowa przegroda
 New plate on stand-offs	Nowa płyta na kołkach dystansowych
@@ -1865,6 +1872,7 @@ Newer in the project	Nowszy w projekcie
 Newer in the target	Nowszy w miejscu docelowym
 Newer version: {}	Nowsza wersja: {}
 Next free contact numbers on this device	Następne wolne numery styków tego urządzenia
+Next free name	Następna wolna nazwa
 Next handle of the layout item being moved or placed	Następny punkt chwytu przesuwanego lub umieszczanego elementu zabudowy
 Next item	Następny element
 Next multiple of	Następna wielokrotność
@@ -1995,6 +2003,7 @@ Number cores	Numeruj żyły
 Number devices	Numeruj urządzenia
 Number of points	Liczba punktów
 Number prefix	Prefiks numeru
+Number the copies…	Numeruj kopie…
 Number the legend	Numeruj legendę
 Number the pages with every generation	Numeruj strony przy każdym generowaniu
 Number wires	Numeruj przewody
@@ -3687,6 +3696,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Zaimportowane obszary robocze: {}
 Wrap width (mm)	Szerokość zawijania (mm)
 Write the file for the other system; later imports detect conflicts against this export	Zapisz plik dla innego systemu; późniejsze importy wykrywają konflikty względem tego eksportu
+Writes the names of the numbering into the table, where each can still be changed	Wpisuje nazwy z numeracji do tabeli, gdzie każdą można jeszcze zmienić
 Writes the program into the project; a running simulation starts at rest with it	Zapisuje program w projekcie; działająca symulacja zaczyna z nim od stanu spoczynku
 Writes the saved workspaces to a file for another computer	Zapisuje zapisane obszary robocze do pliku dla innego komputera
 Writing the cache of the project folder	Zapisywanie pamięci podręcznej folderu projektu
@@ -4026,6 +4036,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	Skopiowano strony ({}) do {}
 {} pages copied to {}, with 1 definition it lacked	Skopiowano strony ({}) do {} wraz z 1 definicją, której tam brakowało
 {} pages copied to {}, with {} definitions it lacked	Skopiowano strony ({}) do {} wraz z definicjami, których tam brakowało ({})
+{} pages created	Utworzone strony: {}
 {} pages generated	Wygenerowane strony: {}
 {} pages generated; macros not found: {}	Wygenerowane strony: {}; nie znaleziono makr: {}
 {} pages get a new name	Strony, które otrzymają nową nazwę: {}

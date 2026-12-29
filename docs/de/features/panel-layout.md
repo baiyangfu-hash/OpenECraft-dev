@@ -487,6 +487,22 @@ Das Werkzeug wird über jedem Steg abgehoben, er ist also so dick wie das Blech.
 Kreises zählt als Kante. Hielten nur ein oder zwei Stege ein Teil, erhält jede ihrer Kanten einen mehr, damit es nicht kippt. Der Plan und das Fenster zählen die Stege (`tabs`), die von Hand entfernt
 werden, und nennen einen Ausschnitt, der keinen Platz für einen hat. Genibbelte Ausschnitte erhalten keine.
 
+Eine Maschine, deren Steuerung etwas anderes verlangt, erhält ein eigenes Programmformat: *Eigene
+Vorlage* als Format (`set_cnc_machine dialect=template template="…"`), das mit dem ISO-Format als
+Beispiel beginnt. Die Vorlage ist ein Text: Einstellungen (`extension`, `decimals`, `trailing_zeros`,
+`whole_point`, `plus_sign`, `line_end`, `line_numbers`, `line_prefix`), dann ein Abschnitt mit Zeilen
+für jeden Schritt, etwa `[tool]`, `[drill]`, `[line]` oder `[footer]`, mit Platzhaltern wie `{x}`. Das
+Fenster zeigt die Abschnitte und ihre Platzhalter. Wofür eine Vorlage keinen Abschnitt hat, das bleibt
+der Handarbeit überlassen, und der Plan nennt es. Nichts prüft, ob die Maschine die Zeilen versteht:
+Probieren Sie eine neue Vorlage zuerst ohne Werkstück aus.
+
+*Maschine speichern…* schreibt eine Maschine mit ihren Werkzeugen, Ausnahmen und ihrem Programmformat
+in eine Datei, und *Maschine laden…* übernimmt sie in ein anderes Projekt. Die geladene Maschine wird
+zuerst gezeigt und ist im Projekt, sobald sie übernommen wird. Hat das Projekt eine andere Maschine
+derselben ID, wird diese ersetzt, oder *Als neue Maschine hinzufügen* behält beide. Die Befehle sind der
+Export `cnc_machine` und `import_cnc_machine`, der eine Maschine nur mit `replace=true` ersetzt.
+Einstellungen, die diese Version nicht kennt, werden genannt und ausgelassen.
+
 Für eine Maschine, die eine Zeichnung liest, legt *NC-Daten als DXF und DWG* im selben Fenster
 den Layer und die Farbe der Kontur, der Bohrungen, der Gewinde, der Schweißbolzen und der
 Ausschnitte fest. Ein Layername kann `{face}`, `{diameter}` und `{thread}` enthalten:
