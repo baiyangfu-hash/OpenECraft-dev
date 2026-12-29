@@ -406,7 +406,7 @@ fn connections_on(prj: &Project, nl: &Netlist, open: &Netlist, nets: &[usize], a
     let (tees, points) = (junctions::Tees::of_pages(prj, &runs), crate::model::connection::Index::new(prj, runs.iter().copied()));
     let place = |p: PinRef| places[&(p.page, p.sym)];
     let orders = runs.iter().any(|&pi| prj.pages[pi].conn_defs.iter().any(|c| !c.order.is_empty()));
-    let cx = Ctx { prj, nl, open, assigned, tees: &tees, paths, points: &points, joints, orders, released: &order::Released::new(prj), place: &place, rows: &paths.rows };
+    let cx = Ctx { prj, nl, open, assigned, tees: &tees, paths, points: &points, joints, orders, released: &order::Released::new(prj), place: &place, rows: &paths.rows, passed: &passed_on(prj, runs.iter().copied()) };
     let mut out = Vec::new();
     for (at, &ni) in nets.iter().enumerate() {
         let mut conns = Vec::new();
@@ -519,7 +519,7 @@ impl NetQueries {
             // The spare terminals and accessories of a strip and the thickness of a cable take room in the panel only,
             // and which side of a terminal is external and which reports show the strip are matters of the reports.
             rest.strips.values_mut().for_each(|d| {
-                (d.spares, d.manual_accessories, d.external_below) = (0, false, false);
+                (d.spares, d.manual_accessories, d.external_below, d.no_main_terminals) = (0, false, false, false);
                 d.accessories.clear();
                 d.left_out.clear();
             });

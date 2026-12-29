@@ -236,6 +236,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("dry_run", Kind::Bool, tr_const!("Only list the new names and the pages that would have the name of another one, change nothing")),
             optional("sections", Kind::Bool, tr_const!("Number the sections 1, 2, 3 … on every level first")),
             optional("pages", Kind::Str, tr_const!("Only these pages (names separated by commas)")),
+            optional("names", Kind::Object, tr_const!("Other names for single pages than the numbering gives: {\"page\": \"new name\"}; the pages after them are counted as without it")),
         ],
         run: renumber_pages,
     },
@@ -940,6 +941,20 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
     Ok(rows.into())
 }
 
+/// The names the arguments give single pages in place of those of the numbering.
+fn correct_names(prj: &Project, a: &Args, opts: &mut PageNumbering) -> Result<(), String> {
+    let Some(names) = a.value("names") else { return Ok(()) };
+    for (page, name) in names.as_object().ok_or_else(|| tr_fmt!("{} must be an object", "names"))? {
+        let i = page_index(prj, page)?;
+        let name = structure::page_name::form(prj, name.as_str().unwrap_or_default())?;
+        opts.names.insert(prj.pages[i].id, name);
+        if opts.corrected(prj, i).is_none() {
+            return Err(tr_fmt!("Page {} is not numbered: it is released or not among the pages to number", page));
+        }
+    }
+    Ok(())
+}
+
 fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let defaults = PageNumbering::default();
     let start = a.int("start").unwrap_or(defaults.start.into());
@@ -950,7 +965,7 @@ fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if !(1..=u32::MAX as i64).contains(&step) {
         return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The counting step must be at least 1").to_string()));
     }
-    let opts = PageNumbering {
+    let mut opts = PageNumbering {
         start: start as u32,
         step: step as u32,
         per_structure: a.flag("per_structure"),
@@ -960,7 +975,9 @@ fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         keep_text: a.flag("keep_text"),
         sections: a.flag("sections"),
         pages: crate::builtin::devices::page_list(ctx.project(), a.str("pages"))?,
+        names: Default::default(),
     };
+    correct_names(ctx.project(), a, &mut opts)?;
     let clashes = numbering::page_clashes(ctx.project(), &opts);
     if a.flag("dry_run") {
         let prj = ctx.project();
