@@ -169,8 +169,7 @@ impl Project {
         let name = name.strip_prefix('-')?.trim_end_matches('?');
         let suffix = name.trim_start_matches(|c: char| c.is_ascii_digit());
         let digits = name.len() - suffix.len();
-        // The number of a superior device (`-3A1-K1`) is not one of the device.
-        if digits == 0 || !suffix.starts_with(char::is_alphabetic) || suffix.contains('-') {
+        if digits == 0 || !suffix.starts_with(char::is_alphabetic) {
             return None;
         }
         // Leading zeros give the width.
