@@ -1280,6 +1280,102 @@ fn a_pasted_plug_keeps_its_pin_order_and_gets_a_new_tag_where_the_plug_exists() 
     assert_eq!(prj.devices["-X11"].description, "Motor connector");
 }
 
+/// A splice is a device of its own: its copy gets a tag and the parts of the original, as a contactor's does. Its wires go
+/// with it, and the copies of the wires are connected to the copy alone.
+#[test]
+fn a_copied_splice_is_a_device_of_its_own() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (q, splice, k1) = (k.sym("cb1", 40.0, 40.0, "-Q1", ""), k.sym("splice", 40.0, 80.0, "-X7", ""), k.sym("coil", 40.0, 120.0, "-K1", ""));
+    k.wire_at((q, 1), (splice, 0));
+    k.wire_at((splice, 1), (k1, 0));
+    k.prj.devices.insert("-X7".into(), DeviceData { parts: vec![PartRef { number: "ZZ.SPLICE".into(), count: 1, ..Default::default() }], ..Default::default() });
+    let mut prj = k.prj;
+    let all: BTreeSet<u64> = prj.pages[0].symbols.iter().map(|s| s.id).chain(prj.pages[0].wires.iter().map(|w| w.id)).collect();
+    let clip = copy_with_data(&prj, 0, &all);
+    let tag_of = |prj: &Project, ids: &BTreeSet<u64>| prj.pages[0].symbols.iter().find(|s| ids.contains(&s.id) && s.sym == "splice").unwrap().tag.clone();
+    let paste_with = |prj: &mut Project, x: f32, tags: PasteTags| {
+        let items = paste_as(prj, 0, &clip, p(x, 40.0), tags).items;
+        tag_of(prj, &items)
+    };
+    assert_eq!(paste_with(&mut prj, 120.0, PasteTags::New), "-X8");
+    assert_eq!(paste_with(&mut prj, 200.0, PasteTags::New), "-X9");
+    assert_eq!(paste_with(&mut prj, 280.0, PasteTags::Keep), "-X7");
+    let later = paste_with(&mut prj, 360.0, PasteTags::Later);
+    assert!(later.starts_with("-X") && later.ends_with('?'), "{later}");
+    let parts = |tag: &str| prj.devices.get(tag).map_or(Vec::new(), |d| d.parts.iter().map(|r| r.number.clone()).collect::<Vec<_>>());
+    assert_eq!([parts("-X7"), parts("-X8"), parts("-X9")], [["ZZ.SPLICE"]; 3].map(|v| v.map(String::from).to_vec()));
+    let nl = openecraft_core::netlist::Netlist::build(&prj, true);
+    let nets: BTreeSet<usize> = prj.pages[0].symbols.iter().filter(|s| s.sym == "splice").map(|s| nl.pin_net[&(s.id, 0)]).collect();
+    assert_eq!(nets.len(), 5, "no splice joins the wires of another, whatever its tag");
+}
+
+/// Some points of a busbar copied or cut stay on their bar; the whole bar, copied, is another one, as one of a macro or of
+/// another project is: with a tag that is taken it would join what is not connected (roadmap F06.10).
+#[test]
+fn a_pasted_busbar_never_joins_another_bar_silently() {
+    let bar = |ids: &[u64]| {
+        let mut prj = Project::default();
+        for &id in ids {
+            place(&mut prj, id, "busbar_point", "-W1", "", None);
+        }
+        prj
+    };
+    let last = |prj: &Project| prj.pages[0].symbols.last().unwrap().tag.clone();
+    let mut prj = bar(&[1, 2, 3]);
+    let part = copy_with_data(&prj, 0, &BTreeSet::from([2]));
+    paste(&mut prj, 0, &part, p(80.0, 40.0));
+    assert_eq!(last(&prj), "-W1", "one more point of the bar");
+    let whole = copy_with_data(&prj, 0, &prj.pages[0].symbols.iter().map(|s| s.id).collect());
+    let copies = paste(&mut prj, 0, &whole, p(80.0, 80.0));
+    assert_eq!(copies.len(), 4);
+    assert!(prj.pages[0].symbols.iter().filter(|s| copies.contains(&s.id)).all(|s| s.tag == "-W2"), "all points of the copy on one new bar");
+    paste_as(&mut prj, 0, &whole, p(80.0, 120.0), PasteTags::Keep);
+    assert_eq!(last(&prj), "-W1", "joined because the user says so");
+    paste_as(&mut prj, 0, &whole, p(80.0, 160.0), PasteTags::Later);
+    assert!(last(&prj).ends_with('?'), "{}", last(&prj));
+    let nl = openecraft_core::netlist::Netlist::build(&prj, true);
+    let nets: BTreeSet<usize> = prj.pages[0].symbols.iter().map(|s| nl.pin_net[&(s.id, 0)]).collect();
+    assert_eq!(nets.len(), 3, "-W1, -W2 and the one to be numbered");
+    // Cut: a point comes back to its bar, and the whole bar is the same one.
+    for cut in [vec![2], vec![1, 2, 3]] {
+        let mut prj = bar(&[1, 2, 3]);
+        let sel: BTreeSet<u64> = cut.iter().copied().collect();
+        let clip = cut_with_data(&prj, 0, &sel);
+        prj.pages[0].symbols.retain(|s| !sel.contains(&s.id));
+        paste(&mut prj, 0, &clip, p(80.0, 40.0));
+        assert_eq!(last(&prj), "-W1", "{cut:?}");
+    }
+    // A macro made of a single point of the bar, and a bar of another project, are other bars.
+    use openecraft_core::macros::MacroExt;
+    let source = bar(&[1, 2, 3]);
+    let clip = copy_with_data(&source, 0, &BTreeSet::from([2]));
+    let m = openecraft_core::macros::Macro { name: "Tap".into(), clip, ..Default::default() };
+    let mut prj = source;
+    paste(&mut prj, 0, &m.resolve(&BTreeMap::new()), p(80.0, 40.0));
+    assert_eq!(last(&prj), "-W2");
+    let mut other = bar(&[11]);
+    paste(&mut other, 0, &copy_with_data(&bar(&[1, 2]), 0, &BTreeSet::from([1])), p(80.0, 40.0));
+    assert_eq!(last(&other), "-W2");
+}
+
+/// Cut and pasted, a splice is the same device; one copied from another project keeps its tag where that is free.
+#[test]
+fn a_cut_splice_and_one_with_a_free_tag_keep_it() {
+    let mut prj = Project::default();
+    place(&mut prj, 1, "splice", "-X7", "", None);
+    prj.devices.insert("-X7".into(), DeviceData { parts: vec![PartRef { number: "ZZ.SPLICE".into(), count: 1, ..Default::default() }], ..Default::default() });
+    let clip = cut_with_data(&prj, 0, &BTreeSet::from([1]));
+    prj.pages[0].symbols.clear();
+    let mut other = Project::default();
+    for (target, tags) in [(&mut prj, ["-X7"].as_slice()), (&mut other, &["-X7", "-X8"])] {
+        for tag in tags {
+            paste(target, 0, &clip, p(80.0, 40.0));
+            assert_eq!(target.pages[0].symbols.last().unwrap().tag, *tag);
+            assert_eq!(target.devices[*tag].parts.len(), 1, "{tag}");
+        }
+    }
+}
+
 /// An older macro holds the order of its strip and plug by designation: inserted twice, each
 /// copy keeps that order, the second after the first.
 #[test]
@@ -1570,6 +1666,8 @@ fn the_project_says_which_tag_a_placed_symbol_gets() {
     // What needs its device is numbered, and so is a symbol placed for a part.
     let part = PlaceCtx { plc_article: Some("P".into()), ..PlaceCtx::default() };
     assert_eq!([place(&mut prj, &none, "term"), place(&mut prj, &none, openecraft_core::symbols::DEVICE_BOX), place(&mut prj, &part, "coil")], ["-X1", "-A1", "-K1"]);
+    // A splice too: only main functions without a tag are numbered later and named by the check `open_tags`.
+    assert_eq!(place(&mut prj, &none, "splice"), "-X2");
     // A tag given for a contact wins.
     let def = prj.symbol("no").unwrap();
     assert_eq!(place(&mut prj, &PlaceCtx::of_tag(&def, "-K7"), "no"), "-K7");
@@ -1607,6 +1705,89 @@ fn a_busbar_point_always_gets_a_tag() {
         let tags: Vec<&str> = prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect();
         assert_eq!(tags, ["-W1", "-W1", "-W9"], "{insertion:?}");
     }
+}
+
+#[test]
+fn a_group_that_is_not_numbered_gets_no_number_when_placed() {
+    use openecraft_core::allocation::DeviceGroup;
+    let mut prj = Project::default();
+    let at = cell(&prj, 0, 2, 2);
+    let place = |prj: &mut Project, ctx: &PlaceCtx, key: &str| {
+        let def = prj.symbol(key).unwrap();
+        new_symbol(prj, 0, ctx, &def, at, 0, false).tag
+    };
+    let (none, part) = (PlaceCtx::default(), PlaceCtx { plc_article: Some("P".into()), ..PlaceCtx::default() });
+    let devbox = openecraft_core::symbols::DEVICE_BOX;
+    prj.device_tags.not_numbered = [DeviceGroup::General, DeviceGroup::Boxes].into();
+    let numbering = prj.numbering.clone();
+    assert_eq!([place(&mut prj, &none, "coil"), place(&mut prj, &part, "coil"), place(&mut prj, &none, devbox)], ["-K1?", "-K1?", "-A1?"]);
+    assert_eq!(prj.numbering, numbering, "no number is used up");
+    assert_eq!(place(&mut prj, &none, "term"), "-X1");
+    let fluid = "fl_source";
+    assert!(!place(&mut prj, &none, fluid).ends_with('?'), "fluid devices are a group of their own");
+    prj.device_tags.not_numbered = [DeviceGroup::Fluid, DeviceGroup::Terminals].into();
+    assert!(place(&mut prj, &none, fluid).ends_with('?'));
+    assert_eq!([place(&mut prj, &none, "term"), place(&mut prj, &none, "coil")], ["-X1?", "-K1"]);
+    // Placed without a tag, only what needs its device gets one, still without a number.
+    prj.device_tags.insertion = openecraft_core::allocation::Insertion::Empty;
+    assert_eq!([place(&mut prj, &none, fluid), place(&mut prj, &none, "term")], ["", "-X1?"]);
+}
+
+#[test]
+fn a_pasted_device_of_a_group_that_is_not_numbered_keeps_its_tag_with_its_contacts() {
+    use openecraft_core::allocation::DeviceGroup;
+    let mut prj = Project::default();
+    let none = PlaceCtx::default();
+    for (key, ctx, x) in [("coil", &none, 40.0), (openecraft_core::symbols::DEVICE_BOX, &none, 120.0)] {
+        let def = prj.symbol(key).unwrap();
+        let s = new_symbol(&mut prj, 0, ctx, &def, p(x, 40.0), 0, false);
+        prj.pages[0].symbols.push(s);
+    }
+    let def = prj.symbol("no").unwrap();
+    let contact = new_symbol(&mut prj, 0, &PlaceCtx::of_tag(&def, "-K1"), &def, p(80.0, 40.0), 0, false);
+    prj.pages[0].symbols.push(contact);
+    let sel = prj.pages[0].symbols.iter().map(|s| s.id).collect();
+    let clip = copy_with_data(&prj, 0, &sel);
+    let pasted = |prj: &Project, rule: PasteRule| {
+        let mut prj = prj.clone();
+        paste_as(&mut prj, 0, &clip, p(40.0, 140.0), rule);
+        prj.pages[0].symbols[3..].iter().map(|s| (s.tag.clone(), s.auxiliary)).collect::<Vec<_>>()
+    };
+    let of = |list: [(&str, bool); 3]| list.map(|(t, a)| (t.to_string(), a)).to_vec();
+    for (off, tags, want) in [
+        (DeviceGroup::General, PasteTags::New, of([("-K1", true), ("-A2", false), ("-K1", false)])),
+        (DeviceGroup::Boxes, PasteTags::New, of([("-K2", false), ("-A1", true), ("-K2", false)])),
+        (DeviceGroup::General, PasteTags::Later, of([("-K1", true), ("-A1?", false), ("-K1", false)])),
+    ] {
+        prj.device_tags.not_numbered = [off].into();
+        prj.device_tags.paste = tags;
+        assert_eq!(pasted(&prj, prj.device_tags.paste_rule()), want, "{off:?} {tags:?}");
+    }
+    // The choice made for one paste goes before the groups.
+    assert_eq!(pasted(&prj, PasteTags::New.into()), of([("-K2", false), ("-A2", false), ("-K2", false)]));
+}
+
+/// The copy of a splice or of a whole busbar would join the one there with a tag that is taken, so that it gets one of its
+/// own where the devices of its group keep theirs.
+#[test]
+fn a_copied_splice_or_busbar_gets_its_own_tag_in_a_group_that_is_not_numbered() {
+    let mut prj = Project::default();
+    place(&mut prj, 1, "splice", "-X7", "", None);
+    place(&mut prj, 2, "busbar_point", "-W1", "", None);
+    place(&mut prj, 3, "busbar_point", "-W1", "", None);
+    place(&mut prj, 4, "coil", "-K1", "", None);
+    prj.device_tags.not_numbered = openecraft_core::allocation::DeviceGroup::ALL.into();
+    let clip = copy_with_data(&prj, 0, &BTreeSet::from([1, 2, 3, 4]));
+    let pasted = |tags: PasteTags| {
+        let mut prj = prj.clone();
+        prj.device_tags.paste = tags;
+        let rule = prj.device_tags.paste_rule();
+        paste_as(&mut prj, 0, &clip, p(40.0, 140.0), rule);
+        prj.pages[0].symbols[4..].iter().map(|s| s.tag.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(pasted(PasteTags::New), ["-X8", "-W2", "-W2", "-K1"]);
+    let later = pasted(PasteTags::Later);
+    assert!(later[..3].iter().all(|t| t.ends_with('?')) && later[1] == later[2] && later[3] == "-K1", "{later:?}");
 }
 
 #[test]
@@ -1995,6 +2176,13 @@ fn a_paste_is_numbered_by_the_scheme_of_the_project() {
     (kept.member_numberings, kept.device_tags) = (prj.member_numberings.clone(), prj.device_tags.clone());
     paste_as(&mut kept, 0, &clip, p(20., 80.), PasteTags::Keep);
     assert_eq!(labels_of(&kept, "-X1"), ["1", "2", "PE", "1", "2", "PE"]);
+    // So does a group the project does not number: its terminals keep their designations, the plug is numbered.
+    let (mut grouped, _) = strip_and_plug();
+    (grouped.member_numberings, grouped.device_tags) = (prj.member_numberings.clone(), prj.device_tags.clone());
+    grouped.device_tags.not_numbered = [openecraft_core::allocation::DeviceGroup::Terminals].into();
+    let rule = grouped.device_tags.paste_rule();
+    paste_as(&mut grouped, 0, &clip, p(20., 80.), rule);
+    assert_eq!((labels_of(&grouped, "-X1"), labels_of(&grouped, "-X11")), (["1", "2", "PE", "1", "2", "PE"].map(String::from).to_vec(), ["10", "20"].map(String::from).to_vec()));
     // A scheme that is gone, or has a list by now: the next free numbers.
     let numbered = |rule: Option<Numbering>| {
         let (mut prj, _) = strip_and_plug();

@@ -193,7 +193,7 @@ pub static TOOLS: &[Tool] = &[
             optional("after", Kind::Str, tr_const!("Page after which the copies are inserted (default: at the end)")),
             optional("fit_structure", Kind::Bool, tr_const!("Leaves out the structure aspects the pages of this project do not use")),
             adapt::ASSIGNMENT, adapt::FUNCTION, adapt::INSTALLATION, adapt::LOCATION, adapt::OTHER, adapt::DOCUMENT,
-            adapt::ADAPT, adapt::TAGS, adapt::OVERWRITE, adapt::AUTOMATIC_NAMES,
+            adapt::ADAPT, adapt::TAGS, adapt::OVERWRITE, adapt::AUTOMATIC_NAMES, adapt::NUMBER,
             optional("tag_map", Kind::Str, tr_const!("New device tags for the copies as old=new, separated by ',', e.g. -K1=-K11,-Q2=-Q12")),
             optional("without_parts", Kind::Bool, tr_const!("Copies the devices and cables without their parts")),
         ],
@@ -968,7 +968,8 @@ fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     };
     let chosen: Vec<usize> = pages.iter().filter_map(|id| from.pages.iter().position(|p| p.id == *id)).collect();
     let start = if a.flag("fit_structure") { transfer::Adapt::fitting(&from, &chosen, prj) } else { Default::default() };
-    let adapt = adapt::adapt_of(&from, &chosen, a, start)?;
+    let mut adapt = adapt::adapt_of(&from, &chosen, a, start)?;
+    adapt::number(&mut adapt, &from, &chosen, prj, at, a)?;
     let (source, target) = (openecraft_core::ref_drawing::base_folder(path), s.path.as_deref().and_then(openecraft_core::ref_drawing::base_folder));
     let folders = transfer::Folders { from: source.as_deref(), to: target.as_deref() };
     let r = super::edit_copy(s, "copy_pages_from_project", |prj| transfer::copy_pages_adapted(&from, &chosen, prj, at, Some(folders), &adapt))?;

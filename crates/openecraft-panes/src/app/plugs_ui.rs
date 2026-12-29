@@ -3,6 +3,7 @@
 //! pins, the definition of the plug with its pins and contacts.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::Offered;
 use openecraft_i18n::{tr, tr_fmt, Lang};
 use super::member_numbers_ui::{self, CardOut, NumberingUi};
 use super::pane_views::{self, PaneViews};
@@ -401,7 +402,7 @@ struct LinesOut {
 fn pin_lines(ui: &mut egui::Ui, shown: &Shown, columns: &[ReportColumn], st: &mut PlugsUi, no_move: &[Option<String>], sections: &[Arc<ReadOnly>]) -> LinesOut {
     let mut out = LinesOut::default();
     let (hovered, numbering) = (st.hover.as_deref(), &mut st.numbering);
-    super::plug_sides_ui::table(ui, "plugpins_scroll", columns, None, 108.0, shown.lines.sides.len(), &mut |ui, line, c| {
+    super::plug_sides_ui::table(ui, "plugpins_scroll", columns, None, 108.0, &shown.lines.sides, &mut |ui, line, c| {
         let s = &shown.lines.sides[line].row;
         // The plug coupled with this one can be in another working section.
         let shut = kept(sections, |l| l.device(&s.plug).or_else(|| l.symbols(&s.plug)));
@@ -435,7 +436,7 @@ fn pin_lines(ui: &mut egui::Ui, shown: &Shown, columns: &[ReportColumn], st: &mu
                     out.edit = Some(("set_plug_contacts", args));
                 }
             }
-            "plug.location" => super::plug_sides_ui::place_cell(ui, &shown.lines.sides[line], text, shut, &mut out.places),
+            "plug.location" => super::plug_sides_ui::place_cell(ui, &shown.lines.sides[line], text, shut, true, &mut out.places),
             _ => super::plug_sides_ui::text_cell(ui, text),
         }
     });
@@ -465,7 +466,7 @@ fn order_cell(ui: &mut egui::Ui, shown: &Shown, s: &plugs::SideRow, st: &mut Num
             }
         }
     }
-    if s.defined && ui.add_enabled_ui(shut.is_none(), |ui| icons::button(ui, Icon::Delete, tr("Remove the pin from the definition"))).inner.clicked() {
+    if s.defined && ui.add_enabled_ui(shut.is_none(), |ui| icons::button(ui, Icon::Delete, tr("Remove the pin from the definition"))).inner.refused(shut.unwrap_or_default()).clicked() {
         out.edit = Some(("remove_plug_pins", serde_json::json!({ "plug": s.plug, "pins": s.label })));
     }
 }

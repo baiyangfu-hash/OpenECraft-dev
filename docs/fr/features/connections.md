@@ -217,6 +217,12 @@ conducteur sans section ne répond pas à une liaison qui en demande une. Les li
 restent ; *Réaffecter tous les conducteurs* les reprend dans l'ordre du dessin. Ce à quoi rien ne
 convient reste où il est et est nommé. Les conducteurs de réserve restent libres.
 
+*Ordre des conducteurs des câbles* dans *Liaisons › Croisements de fils…* (`cable_end_rules --core_order plug_pins`) dit
+dans quel ordre les liaisons prennent les conducteurs là où ils sont attribués par règle, aussi sur les câbles générés.
+*D'après la source* procède appareil par appareil, les bornes d'un bornier et les broches d'un connecteur dans leur propre
+ordre ; le dernier choix suit les broches du connecteur si seule la cible du câble en est un. Les lignes de définition de
+câble sans câble standard numérotent les conducteurs le long de la ligne.
+
 **Placer les conducteurs un par un** dans le même menu met les conducteurs libres d'un câble, l'un après
 l'autre, sur les fils que vous cliquez. Le conducteur au curseur est le suivant, la touche de la variante suivante
 passe à celui d'après. Un conducteur de protection ne va que sur une liaison de protection, un blindage sur un
@@ -227,6 +233,12 @@ Un article de câble choisi dans le centre d'insertion commence par sa ligne de 
 fils. Un nouveau câble de cet article est créé, les liaisons croisées reçoivent les conducteurs qui conviennent, et les
 conducteurs restants sont placés un par un comme ci-dessus. La ligne montre le blindage si le câble en a un. La ligne
 avec ses conducteurs est une seule étape d'annulation.
+
+Une ligne tracée à la main sans article numérote les conducteurs de son nouveau câble. Avec un *Câble standard* dans
+*Liaisons › Croisements de fils…* (`standard_cable --part GEN.CBL-5G2.5`), les liaisons croisées reçoivent les conducteurs de ce câble
+qui leur conviennent, avec sa section ; le nouveau câble n'a que ces conducteurs et ne reprend ni l'article ni son type.
+Une liaison à laquelle aucun conducteur ne convient n'en reçoit pas, et la vérification de la ligne de définition la
+nomme. Tracée sur des fils d'un câble, la ligne appartient à ce câble et donne ses conducteurs libres aux autres liaisons.
 
 **Collecter les liaisons** dans le même menu trouve les fils à côté d'un câble : les liaisons qui ne sont sur
 aucun câble, dans aucun faisceau et ne sont pas des ponts, et qui relient les deux mêmes appareils qu'une
@@ -514,7 +526,9 @@ exemple avec un point de raccordement que l'épissure n'a pas.
 **Les jeux de barres dans le schéma** (symboles *Raccordement de jeu de barres*, à un ou deux raccordements) se dessinent comme des points de raccordement isolés
 là où un fil rejoint la barre, sur n'importe quelle page. Tous les points portant le repère de la barre forment un seul conducteur : le potentiel et le signal de
 l'un sont aussi ceux des autres, tandis que chaque fil à la barre est une liaison à lui, avec son numéro et sa longueur. Les points n'ont pas besoin de
-désignation ; un point placé après un autre prend le repère de la barre. Le premier point d'une barre montre des références croisées vers les autres pages de la
+désignation ; un point placé après un autre prend le repère de la barre.
+Une copie de quelques points d'une barre y reste. Une copie de toute la barre, ou une barre d'une macro ou d'un autre projet, est une barre à part avec le
+prochain repère libre si le sien est pris, pour ne jamais rejoindre l'autre sans demande ; une macro insérée avec *Garder les repères* la rejoint. Le premier point d'une barre montre des références croisées vers les autres pages de la
 barre, et les points de ces pages renvoient au premier.
 
 ## Couper une section
@@ -673,7 +687,7 @@ est marqué dans l'historique. Commandes : `device_tags`, `next_device_tag`.
 
 *Au placement d'un symbole* choisit entre un numéro, un repère à numéroter plus tard (`-K1?`, aucun numéro
 n'est consommé) et aucun repère. Sans repère, un appareil et ses contacts restent sans nom ; bornes,
-connecteurs, raccordements de jeu de barres, cartes API, boîtes d'appareil et articles placés en reçoivent toujours un, comme un symbole
+connecteurs, épissures, raccordements de jeu de barres, cartes API, boîtes d'appareil et articles placés en reçoivent toujours un, comme un symbole
 dont le repère a été saisi. *Numérotation des appareils…* avec *Aussi les appareils sans repère* numérote
 les fonctions principales sans repère sur les pages de schéma ; les contacts sans repère n'en reçoivent
 pas, car leur appareil n'est pas connu. D'ici là, le contrôle `open_tags` nomme ces appareils.

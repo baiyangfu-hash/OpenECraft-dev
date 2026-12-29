@@ -624,6 +624,12 @@ oder die des unter *Eingefügte Klemmen und Pins* gewählten Nummerierungsschema
 nummeriert; bleiben die Kennzeichen, bleiben ihre Bezeichnungen; später zu nummerieren bekommen sie ein `?` statt der
 Nummer, das *Nach Regel nummerieren…* mit *Nur Bezeichnungen mit ?* nummeriert. Befehl: `device_tags` mit `member_scheme`.
 
+Derselbe Dialog schaltet die automatische Nummerierung für Gruppen von Betriebsmitteln ab: allgemeine Betriebsmittel,
+Fluid-Betriebsmittel, Geräteboxen, Klemmenleisten, Stecker und SPS-Karten. Ein Betriebsmittel einer solchen Gruppe
+behält beim Einfügen sein Kennzeichen und bekommt beim Platzieren eines zum späteren Nummerieren (`-K1?`). *Einfügen
+mit neuen Kennzeichen* und die neben einem Makro oder in einem Befehl gewählten Kennzeichen gehen dem vor. Befehl:
+`device_tags` mit `not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
 ## Texte
 
 Freie Texte mit Drehung (0 … 359°, z. B. aufwärts lesend entlang einer
