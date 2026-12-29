@@ -38,7 +38,10 @@ fn a_file_that_cannot_be_read_is_an_error_and_is_kept() {
     assert!(read(&fs, dir).is_err());
     add(&fs, dir, &conflicts()).unwrap();
     assert_eq!(read(&fs, dir), Ok(conflicts()));
-    assert_eq!(fs.read(&dir.join(DAMAGED)).unwrap(), b"{ half");
+    fs.write(&dir.join(FILE), b"{ another").unwrap();
+    add(&fs, dir, &conflicts()).unwrap();
+    assert_eq!(fs.read(&dir.join("journal/undecided.damaged.json")).unwrap(), b"{ half");
+    assert_eq!(fs.read(&dir.join("journal/undecided.damaged-2.json")).unwrap(), b"{ another");
 }
 
 /// A change of an object that holds a number too large from its file waits too, and does not spoil the file.

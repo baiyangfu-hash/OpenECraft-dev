@@ -1,13 +1,15 @@
 //! A copy of a project that holds numbers no file can (`model::unreadable`): of the open project, whose save is refused, or
 //! of a project file, archive or folder that cannot be opened. The original is only read.
 
-use crate::model::unreadable::{self, copy::{Damaged, Missing, Rule, NOTE}};
+use crate::model::unreadable::{self, copy::{as_in, Damaged, Missing, Rule, NOTE}};
 use crate::error_kind::{coded, ErrorKind};
 use crate::model::Project;
 use crate::projects;
 use crate::signoff;
 use crate::storage::Joined;
-use crate::engine::replay::Report;
+use crate::engine::journal::Line;
+use crate::engine::replay::{Conflict, Report};
+use crate::engine::TypedOp;
 use crate::store::{replay, undecided, ProjectFolderStore};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
@@ -140,12 +142,23 @@ fn with_journal(manifest: &Path, prj: &mut Project, before: Option<&mut Project>
         return Err(unread(e));
     }
     let waiting = undecided::read(&crate::fsys::Native, dir)?;
+    // What the steps of a damaged part hold of the lost numbers is what the copy has there.
+    let raw = pending.lines().to_vec();
+    pending.each_part(|part| prj.parts.iter().find(|p| p.number == part.number).and_then(|now| as_in(part, now)));
     // Files changed since the last fold: a page may be released or protected since.
     if ProjectFolderStore::open(manifest).ok().and_then(|folder| folder.changed_on_disk()).is_none_or(|changed| !changed.is_empty()) {
         pending.judge(prj, &|before, after, line| signoff::gate(before, after, line, &|_, _, _| None));
     }
     if let Some(before) = before {
-        pending.replay_over(before);
+        let fitted: BTreeMap<u64, usize> = pending.lines().iter().enumerate().map(|(i, line)| (line.seq, i)).collect();
+        let mut report = Report::default();
+        for line in raw {
+            let Some(judged) = fitted.get(&line.seq).map(|i| &pending.lines()[*i]) else { continue };
+            // What the judging added to the step.
+            let added = judged.ops.get(line.ops.len()..).unwrap_or_default().to_vec();
+            let line = Line { ops: line.ops.iter().cloned().chain(added).collect(), ..line };
+            crate::engine::replay::replay(before, &line, &mut report);
+        }
     }
     let mut replayed = pending.replay(prj, false);
     let mut waits = Report { conflicts: waiting, ..Default::default() };
@@ -158,9 +171,23 @@ fn with_journal(manifest: &Path, prj: &mut Project, before: Option<&mut Project>
     let mut notes = replayed.notes();
     notes.extend(replayed.report.conflicts.iter().map(|c| match &c.step {
         Some(step) => tr_fmt!("Not in the copy: the step {} (line {} of the journal): {}", step.command, c.seq, step.reason),
-        None => tr_fmt!("Not in the copy: the change of {} {} (line {} of the journal)", c.target, crate::engine::replay::path_text(&c.property), c.seq),
+        None => {
+            let (target, property) = named(c);
+            tr_fmt!("Not in the copy: the change of {} {} (line {} of the journal)", target, property, c.seq)
+        }
     }));
     Ok(notes)
+}
+
+/// What the change of `c` is of, and its property: a part by its number instead of its place, with what the change set.
+fn named(c: &Conflict) -> (String, String) {
+    let TypedOp::PartRow { before, after, .. } = &c.line else { return (c.target.clone(), crate::engine::replay::path_text(&c.property)) };
+    let Some(part) = after.as_ref().or(before.as_ref()) else { return (c.target.clone(), String::new()) };
+    let json = |part: &Option<Box<crate::model::Part>>| part.as_ref().and_then(|p| serde_json::to_value(p).ok()).unwrap_or_default();
+    let (was, is) = (json(before), json(after));
+    let keys = [&was, &is].into_iter().filter_map(|v| v.as_object()).flat_map(|map| map.keys()).collect::<std::collections::BTreeSet<_>>();
+    let changed: Vec<&str> = keys.into_iter().filter(|key| before.is_some() && after.is_some() && was.get(key) != is.get(key)).map(String::as_str).collect();
+    (part.number.clone(), changed.join(", "))
 }
 
 #[cfg(test)]

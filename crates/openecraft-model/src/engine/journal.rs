@@ -115,7 +115,7 @@ impl Line {
     /// read: what is written goes through [`Line::encode`].
     pub fn to_json(&self) -> String {
         let json = self.json().expect("a line is plain data");
-        if json.contains("null") { self.with_odd(&json).unwrap_or(json) } else { json }
+        if crate::finite::holds_null(&json) { self.with_odd(&json).unwrap_or(json) } else { json }
     }
 
     /// The line with numbers too large for their fields where they are not finite (`null` in `json`), which [`Line::read`]

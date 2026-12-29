@@ -51,6 +51,12 @@ pub fn read_with_odd<T: serde::de::DeserializeOwned>(text: &[u8]) -> Result<T, s
     })
 }
 
+/// Whether the JSON `text` may hold the value `null`, which is how a number that is not finite is written; the word in a text
+/// (German for zero) is none.
+pub fn holds_null(text: &str) -> bool {
+    text.match_indices("null").any(|(at, _)| text[..at].trim_end().ends_with([':', ',', '[']) || at == 0)
+}
+
 /// What stands for a number that is not finite in the JSON of [`json_with_odd`].
 pub const TOO_LARGE: f64 = 1e300;
 

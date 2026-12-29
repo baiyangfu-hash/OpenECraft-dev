@@ -165,3 +165,40 @@ fn the_changes_in_the_journal_come_along() {
     assert!(lines.iter().any(|l| l.starts_with("1 changes of the operation journal")) && lines.iter().any(|l| l.contains("Not in the copy")) && lines.iter().all(|l| note.contains(l.as_str())), "{lines:?}");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// A step on the damaged part itself comes along as opening the folder takes it, and one that does not fit names the part and
+/// what it changed.
+#[test]
+fn the_steps_of_the_damaged_part_come_along() {
+    use crate::engine::{ClientId, Op, Origin, Txn, TypedOp};
+    use crate::store::journal::{FolderSink, Journal};
+    let dir = temp_dir("journal-part");
+    let manifest = dir.join("Plant/Plant.oecproj");
+    projects::write_new(&manifest, &project(), &Default::default(), &[]).unwrap();
+    let mut damaged = projects::peek_path(&manifest).unwrap().0;
+    let line = crate::parts::Prim2d::Line { a: [0.0; 2], b: [1.0, f32::INFINITY] };
+    damaged.parts[0].model_2d = Some(crate::parts::Shared::new(crate::parts::Model2d { prims: vec![line], ..Default::default() }));
+    let step = |from: &crate::model::Part, set: &dyn Fn(&mut crate::model::Part)| {
+        let mut to = from.clone();
+        set(&mut to);
+        (to.clone(), Op::Typed(TypedOp::PartRow { at: 0, before: Some(Box::new(from.clone())), after: Some(Box::new(to)) }))
+    };
+    let (wider, width) = step(&damaged.parts[0], &|p| p.width = 61.0);
+    let (_, depth) = step(&wider, &|p| p.depth = 62.0);
+    let other = crate::model::Part { description: "Never there".into(), ..damaged.parts[0].clone() };
+    let (_, lost) = step(&other, &|p| p.height = 63.0);
+    let folder = dir.join("Plant");
+    let mut journal = Journal::inline(FolderSink::new(crate::fsys::native(), &folder), 1, "s", crate::store::journal::folded_seq(&crate::fsys::Native, &folder).unwrap());
+    // As an undo: a step that brings such a number is refused, here it stood in the file before.
+    for op in [width, depth, lost] {
+        journal.record(&Txn::new(ClientId(1), Origin::Editor, "undo", 1, vec![op])).unwrap();
+    }
+    drop(journal);
+    let rescue = Rescue { folder: Some(manifest), ..Rescue::of_project(&damaged).unwrap().unwrap() };
+    let (copy, lines) = rescue.copy(&Values::new(), "Ann", "").unwrap();
+    assert_eq!((copy.parts[0].width, copy.parts[0].depth), (61.0, 62.0), "{lines:?}");
+    assert!(crate::finite::first_not_finite(&copy).is_none());
+    let left: Vec<&String> = lines.iter().filter(|l| l.starts_with("Not in the copy")).collect();
+    assert!(left.len() == 1 && left[0].contains(&copy.parts[0].number) && left[0].contains("height"), "{left:?}");
+    let _ = std::fs::remove_dir_all(dir);
+}

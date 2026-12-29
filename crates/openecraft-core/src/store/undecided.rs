@@ -12,8 +12,8 @@ use std::path::Path;
 
 /// The file in the project folder.
 pub const FILE: &str = "journal/undecided.json";
-/// Where a file that cannot be read is kept.
-const DAMAGED: &str = "journal/undecided.damaged.json";
+/// Where a file that cannot be read is kept (`.json`, the next `-2.json`).
+const DAMAGED: &str = "journal/undecided.damaged";
 /// The version of the content.
 const VERSION: u32 = 1;
 
@@ -62,7 +62,9 @@ fn write(fs: &dyn FileSystem, dir: &Path, conflicts: &[Conflict]) -> Result<(), 
     let path = dir.join(FILE);
     let failed = |e: io::Error| tr_fmt!("Cannot write {}: {}", path.display(), io_error(&e));
     if fs.exists(&path) && read(fs, dir).is_err() {
-        fs.rename(&path, &dir.join(DAMAGED)).map_err(failed)?;
+        // Beside those kept before.
+        let kept = (1..).map(|n| if n == 1 { format!("{DAMAGED}.json") } else { format!("{DAMAGED}-{n}.json") }).map(|name| dir.join(name)).find(|kept| !fs.exists(kept));
+        fs.rename(&path, &kept.expect("a free name")).map_err(failed)?;
     }
     if conflicts.is_empty() {
         return match fs.remove_file(&path) {

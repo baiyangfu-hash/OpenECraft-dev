@@ -1032,7 +1032,7 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
 /// Whether the `content` of a file holds `null`, which is how a number that is not finite is written: only then what it was
 /// made of is looked through for one.
 fn has_null(content: &[u8]) -> bool {
-    std::str::from_utf8(content).map_or(true, |text| text.contains("null"))
+    std::str::from_utf8(content).map_or(true, crate::finite::holds_null)
 }
 
 /// Takes the fields of the project as they are serialized, without serializing
@@ -1067,7 +1067,7 @@ impl SerializeStruct for Captured<'_> {
     fn serialize_field<T: ?Sized + Serialize>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error> {
         if !(self.skip)(key) {
             let raw = serde_json::value::to_raw_value(value)?;
-            if raw.get().contains("null") {
+            if crate::finite::holds_null(raw.get()) {
                 self.look(key, value);
             }
             self.fields.insert(key.into(), raw);

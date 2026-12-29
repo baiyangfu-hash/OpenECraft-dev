@@ -77,5 +77,48 @@ pub fn unknown(prj: &Project) -> impl Iterator<Item = &UnknownValue> {
     prj.check_settings.unknown_values.iter().filter(|value| is_unknown(prj, value))
 }
 
+/// The part `from` was copied as `to`, or got that number: what is unknown of it is unknown of `to` too.
+pub fn carry(prj: &mut Project, from: &str, to: &str) {
+    let (old, new) = (format!("number={from}"), format!("number={to}"));
+    let is_of = |v: &UnknownValue, part: &str| v.at.first().is_some_and(|at| at == "parts") && v.at.get(1).is_some_and(|at| at == part);
+    if from == to || !prj.check_settings.unknown_values.iter().any(|v| is_of(v, &old)) {
+        return;
+    }
+    let stays = prj.parts.iter().any(|p| p.number == from);
+    let mut carried: Vec<UnknownValue> = prj.check_settings.unknown_values.iter().filter(|v| is_of(v, &old)).cloned().collect();
+    for v in &mut carried {
+        v.at[1].clone_from(&new);
+        v.place = format!("parts.{} ({to})", v.at[2..].join("."));
+    }
+    carried.retain(|v| !stays || is_unknown(prj, v) && prj.check_settings.unknown_values.iter().all(|known| known.at != v.at));
+    if !stays {
+        prj.check_settings.unknown_values.retain(|v| !is_of(v, &old));
+    }
+    prj.check_settings.unknown_values.extend(carried);
+}
+
+/// The part `number` is new: where it is a copy of one a value is unknown of ([`is_copy`]), [`carry`].
+pub fn carry_to_copy(prj: &mut Project, number: &str) {
+    let sources: std::collections::BTreeSet<String> = unknown(prj).filter(|v| v.at[0] == "parts").filter_map(|v| v.at.get(1)?.strip_prefix("number=").map(str::to_string)).filter(|n| n != number).collect();
+    let part = |number: &str| prj.parts.iter().find(|p| p.number == number);
+    let copied: Vec<String> = sources.into_iter().filter(|from| part(from).zip(part(number)).is_some_and(|(from, new)| is_copy(from, new))).collect();
+    copied.iter().for_each(|from| carry(prj, from, number));
+}
+
+/// Whether `new` has at least half of what `from` states beside its number: taken from it and changed.
+fn is_copy(from: &crate::model::Part, new: &crate::model::Part) -> bool {
+    let (Ok(Value::Object(from)), Ok(new)) = (serde_json::to_value(from), serde_json::to_value(new)) else { return false };
+    let states = |v: &Value| match v {
+        Value::Null | Value::Bool(false) => false,
+        Value::Number(n) => n.as_f64() != Some(0.0),
+        Value::String(s) => !s.is_empty(),
+        Value::Array(list) => !list.is_empty(),
+        Value::Object(map) => !map.is_empty(),
+        Value::Bool(true) => true,
+    };
+    let stated: Vec<bool> = from.iter().filter(|(key, v)| *key != "number" && states(v)).map(|(key, v)| new.get(key) == Some(v)).collect();
+    !stated.is_empty() && stated.iter().filter(|same| **same).count() * 2 >= stated.len()
+}
+
 #[cfg(test)]
 mod tests;

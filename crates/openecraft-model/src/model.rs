@@ -4444,7 +4444,7 @@ impl Project {
         if levels > 0 {
             told.push(tr_fmt!("The file holds {} terminal levels that are no level: they are left out when the project is saved.", levels));
         }
-        if text.contains("null") {
+        if crate::finite::holds_null(text) {
             if let Ok(project) = serde_json::from_str::<serde_json::Value>(text) {
                 let unset = unreadable::unset(&project, &prj);
                 if let Some(path) = unset.iter().find(|path| unreadable::is_limit(path)) {
@@ -4498,7 +4498,7 @@ impl Project {
         let prj = unreadable::written(self);
         let text = prj.json()?;
         // The text is looked through first: a number that is not finite is written as `null`.
-        match text.contains("null").then(|| unreadable::refused(&prj)).flatten() {
+        match crate::finite::holds_null(&text).then(|| unreadable::refused(&prj)).flatten() {
             Some(why) => Err(why),
             None => Ok(text),
         }

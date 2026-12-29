@@ -137,6 +137,24 @@ fn odd_in(v: &Value, path: &str, found: &mut Vec<String>) {
     }
 }
 
+/// `part` of a step with what `now` has where a number of it is not finite: the part as it stands in a copy, so that the step
+/// fits there.
+pub fn as_in(part: &crate::model::Part, now: &crate::model::Part) -> Option<crate::model::Part> {
+    let odd = all_not_finite(part);
+    if odd.is_empty() {
+        return None;
+    }
+    let (mut value, mut own) = (serde_json::to_value(part).ok()?, serde_json::to_value(now).ok()?);
+    for path in &odd {
+        match (at(&mut own, path).cloned(), path.rsplit_once('.').filter(|(_, key)| !key.contains('['))) {
+            (None, Some((parent, key))) => _ = at(&mut value, parent)?.as_object_mut()?.remove(key),
+            (None, None) if !path.contains('[') => _ = value.as_object_mut()?.remove(path),
+            (now, _) => *at(&mut value, path)? = now.unwrap_or(Value::from(0)),
+        }
+    }
+    serde_json::from_value(value).ok()
+}
+
 impl Damaged {
     /// The numbers missing in the open project; none when it can be saved.
     pub fn of_project(prj: &Project) -> Result<Option<Damaged>, String> {
