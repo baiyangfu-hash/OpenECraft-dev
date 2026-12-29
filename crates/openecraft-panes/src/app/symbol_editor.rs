@@ -130,6 +130,8 @@ pub struct SymbolEditor {
     pub drawing_ask: Option<DrawingAsk>,
     /// The symbol (key) with pictures waiting for the answer how its DXF drawing holds them.
     pub export_ask: Option<String>,
+    /// The symbol (key) to export as an SVG drawing, asked whether with the grid.
+    pub svg_ask: Option<String>,
     /// Pixels per millimetre.
     pub zoom: f32,
     /// Where the symbol origin lies from the middle of the canvas, in pixels.
@@ -372,7 +374,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
 
 impl Default for SymbolEditor {
     fn default() -> Self {
-        SymbolEditor { open: false, sel: None, tool: SymTool::Select, pen: Default::default(), start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, export_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default(), io_repeat: Default::default() }
+        SymbolEditor { open: false, sel: None, tool: SymTool::Select, pen: Default::default(), start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, export_ask: None, svg_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default(), io_repeat: Default::default() }
     }
 }
 
@@ -755,6 +757,8 @@ pub enum Action {
     Export,
     /// The symbol (key) as a DXF drawing.
     ExportDxf(String),
+    /// The symbol (key) as an SVG drawing.
+    ExportSvg(String),
     Place(String),
     /// The symbol at the row and its key.
     Duplicate(usize, String),
@@ -774,6 +778,8 @@ pub enum Action {
     EditFormat(String),
     /// Change the inputs of the selected symbol or the conditions of its elements.
     Inputs(Definition),
+    /// Give the symbol (key) the item number (empty: take it back).
+    Number(String, String),
 }
 
 /// Whether another symbol of the library of `u` has the name `name` (its key tells them apart, the lists show the
@@ -797,7 +803,9 @@ pub struct NameDraft {
 /// How long a name another symbol has stays in the field, to be changed, before it is dropped.
 pub const NAME_DRAFT_SECONDS: f64 = 3.0;
 
-pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
+/// The properties of the symbol, changed in `u`; gives its item number once another one was typed.
+pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) -> Option<String> {
+    let mut number = None;
     // A name another symbol of the library has is typed into a draft and not taken over ([`open_symbol`] refuses it
     // too); it stays [`NAME_DRAFT_SECONDS`] to be changed, then the name is what it was. A project read with such a
     // name is told.
@@ -832,6 +840,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
             }
         }
         ui.end_row();
+        number = super::properties_ui::number_row(ui, prj, "symbol", &u.key, &u.number);
         ui.label(tr("Library"));
         ui.add(openecraft_ui::ui_kit::text_field(ui, &mut u.library, width(ui))).on_hover_text(tr("Group in the symbol list, e.g. your company"));
         ui.end_row();
@@ -919,6 +928,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     }
     ui.checkbox(&mut u.retired, tr("Retired: not offered for new placements")).on_hover_text(tr("The Insert center and Replace symbol no longer offer it. The pages that place it stay as they are and can still be copied and pasted."));
     ui.weak(tr_fmt!("Key: {}", u.key));
+    number
 }
 
 /// The inputs of the symbol and the values the canvas shows it with.
@@ -2029,6 +2039,12 @@ pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool
     export
 }
 
+/// The file name of the drawing of a symbol without its extension: a name such as "Motor 3/4" is no file name.
+pub fn drawing_stem(name: &str) -> String {
+    let stem: String = name.trim().chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
+    if stem.is_empty() { "symbol".into() } else { stem }
+}
+
 /// The DXF drawing of a symbol with the files of its pictures, written as `choice` says.
 pub fn symbol_dxf_files(u: &UserSymbol, choice: DrawingExport, stem: &str, taken: &dyn Fn(&str, &[u8]) -> bool) -> Result<FileSet, String> {
     let pictures = if choice.pictures_inside { Vec::new() } else { openecraft_core::dxf::symbol_pictures(u, stem, taken) };
@@ -2053,6 +2069,8 @@ pub struct SymbolsOut {
     pub format: Option<String>,
     /// [`Action::EditBuiltin`]: the window knows the pages others hold.
     pub edit_builtin: Option<(String, String)>,
+    /// [`Action::Number`]: the window has the plugins, whose command `set_item_number` checks it.
+    pub number: Option<(String, String)>,
 }
 
 /// The Symbol editor pane. `drawing`: the choices of the last export as a drawing.
@@ -2061,6 +2079,14 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
     let mut out = SymbolsOut::default();
     if se.drawing_ask.is_some() {
         out.told.extend(drawing_import_ask(session, se, ui.ctx()));
+    }
+    if se.svg_ask.is_some() {
+        if let Some(export) = drawing_ask(ui.ctx(), tr("Symbol"), false, false, false, drawing) {
+            let key = se.svg_ask.take().filter(|_| export);
+            if let Some(u) = key.and_then(|key| session.prj.symbols.iter().find(|u| u.key == key)) {
+                out.export = Some((format!("{}.svg", drawing_stem(&u.name)), (tr("SVG drawing"), "svg"), openecraft_core::symbol_svg::symbol_svg(u, drawing.grid).into_bytes()));
+            }
+        }
     }
     if se.export_ask.is_some() {
         out.export_dxf = symbol_export_ask(&session.prj, se, drawing, ui.ctx());
@@ -2104,7 +2130,9 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     }
                     ui_kit::identity_header(ui, Icon::Symbol, &u.name, &tr_fmt!("Placed {}× in the project", usage), None, |_| ());
                     ui.weak(tr("Click an element in the drawing to edit it."));
-                    ui_kit::card(ui, |ui| symbol_properties(ui, prj, u));
+                    if let Some(n) = ui_kit::card(ui, |ui| symbol_properties(ui, prj, u)) {
+                        action = Some(Action::Number(u.key.clone(), n));
+                    }
                     if let Some(a) = ui_kit::card(ui, |ui| input_properties(ui, se, u)) {
                         action = Some(a);
                     }
@@ -2179,14 +2207,18 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     if copy.clicked() {
                         ui.memory_mut(|m| m.request_focus(search_id));
                     }
-                    if icons::text_button(ui, Icon::Image, tr("From drawing or image…")).on_hover_text(tr("Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards")).clicked() {
-                        action = Some(Action::FromImage);
-                    }
                 });
                 ui.horizontal(|ui| {
-                    if icons::text_button(ui, Icon::Upload, tr("Import…")).on_hover_text(tr("Merge a symbol library file")).clicked() {
-                        action = Some(Action::Import);
-                    }
+                    ui.menu_button(tr("Import…"), |ui| {
+                        if ui.button(tr("Symbol library file…")).on_hover_text(tr("Merge a symbol library file")).clicked() {
+                            action = Some(Action::Import);
+                            ui.close();
+                        }
+                        if ui.button(tr("Drawing or image (DXF, DWG, SVG, PNG, JPEG)…")).on_hover_text(tr("Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards")).clicked() {
+                            action = Some(Action::FromImage);
+                            ui.close();
+                        }
+                    });
                     ui.add_enabled_ui(!prj.symbols.is_empty(), |ui| {
                         ui.menu_button(tr("Export…"), |ui| {
                             if ui.button(tr("All user symbols as library file")).clicked() {
@@ -2195,7 +2227,11 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                             }
                             let key = se.sel.clone().filter(|key| prj.symbols.iter().any(|u| &u.key == key));
                             if ui.add_enabled(key.is_some(), egui::Button::new(tr("The selected symbol as DXF drawing"))).clicked() {
-                                action = key.map(Action::ExportDxf);
+                                action = key.clone().map(Action::ExportDxf);
+                                ui.close();
+                            }
+                            if ui.add_enabled(key.is_some(), egui::Button::new(tr("The selected symbol as SVG drawing"))).clicked() {
+                                action = key.map(Action::ExportSvg);
                                 ui.close();
                             }
                         });
@@ -2300,6 +2336,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
             out.export = Some(("symbols.json".into(), (tr("OpenECraft symbol library"), "json"), json.into_bytes()));
         }
         Some(Action::ExportDxf(key)) => se.export_ask = Some(key),
+        Some(Action::ExportSvg(key)) => se.svg_ask = Some(key),
         Some(Action::Place(key)) => out.place = Some(key),
         Some(Action::SaveShipped(key)) => {
             let form = &se.ship;
@@ -2323,6 +2360,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
         }
         Some(Action::FromImage) => out.open = Some(Purpose::SymbolImage),
         Some(Action::EditFormat(key)) => out.format = Some(key),
+        Some(Action::Number(key, number)) => out.number = Some((key, number)),
         Some(Action::Inputs(change)) => step = se.sel.clone().map(|key| Step::Inputs { key, change }),
         None => {}
     }
