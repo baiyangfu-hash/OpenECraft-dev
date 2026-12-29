@@ -106,18 +106,12 @@ pub fn carry_to_copy(prj: &mut Project, number: &str) {
     copied.iter().for_each(|from| carry(prj, from, number));
 }
 
-/// Whether `new` has at least half of what `from` states beside its number: taken from it and changed.
+/// Whether `new` has at least half of what `from` states beside its number (what every new part has is no statement):
+/// taken from it and changed.
 fn is_copy(from: &crate::model::Part, new: &crate::model::Part) -> bool {
-    let (Ok(Value::Object(from)), Ok(new)) = (serde_json::to_value(from), serde_json::to_value(new)) else { return false };
-    let states = |v: &Value| match v {
-        Value::Null | Value::Bool(false) => false,
-        Value::Number(n) => n.as_f64() != Some(0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(list) => !list.is_empty(),
-        Value::Object(map) => !map.is_empty(),
-        Value::Bool(true) => true,
-    };
-    let stated: Vec<bool> = from.iter().filter(|(key, v)| *key != "number" && states(v)).map(|(key, v)| new.get(key) == Some(v)).collect();
+    let json = [from, new, &crate::model::Part::default()].map(serde_json::to_value);
+    let [Ok(Value::Object(from)), Ok(new), Ok(plain)] = json else { return false };
+    let stated: Vec<bool> = from.iter().filter(|(key, v)| *key != "number" && plain.get(key) != Some(v)).map(|(key, v)| new.get(key) == Some(v)).collect();
     !stated.is_empty() && stated.iter().filter(|same| **same).count() * 2 >= stated.len()
 }
 
