@@ -741,6 +741,7 @@ Field segment {} is filled to {} % (allowed {} %)	Segmentul de traseu {} este um
 Field segment {} refers to the missing node {}	Segmentul de traseu {} face referire la nodul lipsă {}
 Fieldbus	Magistrală de câmp
 File name written into the file header	Numele fișierului scris în antetul fișierului
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Fișierele unei salvări confirmate au fost modificate de alt program înainte de a-și ocupa locul: versiunea lui este păstrată, cea a salvării nu este în fișiere: {}
 Fill level (%)	Grad de umplere (%)
 Filled area	Zonă umplută
 Filter fan with outlet filter	Ventilator cu filtru și filtru de evacuare
@@ -1151,7 +1152,10 @@ MTTFd	MTTFd
 Machine (example identifiers)	Mașină (identificatori exemplu)
 Machine frame	Cadrul mașinii
 Machine number	Număr mașină
+Macro {} comes from standard {}, further down the list than {}	Macro-ul {} provine din standardul {}, mai jos în listă decât {}
 Macro {} has no variant {}	Macro-ul {} nu are varianta {}
+Macro {}: the project no longer has the macro this box was placed from. Update the box first	Macro {}: proiectul nu mai are macro-ul din care a fost plasată această casetă. Actualizați mai întâi caseta
+Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Macro {}: proiectul nu mai are macro-ul din care a fost plasată această casetă. Actualizarea casetei desenează în locul lui pe cel al standardului {}
 Magnetic sensor	Senzor magnetic
 Magnetic trip current	Curent de declanșare electromagnetică
 Main bonding	Legătură echipotențială principală
@@ -1323,6 +1327,7 @@ NO contact, on-delay KT (GOST)	Contact ND, temporizare la anclanșare KT (GOST)
 NO contact, on-delay TLR (JIS)	Contact ND, temporizare la anclanșare TLR (JIS)
 NO contact, timed closing (NFPA)	Contact ND, închidere temporizată (NFPA)
 Nailboard {}	Planșetă {}
+Name of every file with the placeholders of title blocks, / between folders, e.g. {page.function}/{page.name} {page.description}; {prop:…} for any property of the page or the project (default: the full page name)	Numele fiecărui fișier cu substituenții indicatoarelor, / între foldere, de ex. {page.function}/{page.name} {page.description}; {prop:…} pentru orice proprietate a paginii sau a proiectului (implicit: numele complet al paginii)
 Name written as creator and editor	Nume scris ca autor și editor
 Names building level {}, which the files do not have	Numește nivelul {}, pe care fișierele nu îl au
 Names enclosure {}, which the files do not have	Numește carcasa {}, pe care fișierele nu o au
@@ -1463,7 +1468,6 @@ Only revisions that are not released can be submitted	Pot fi trimise doar revizi
 Only symbols of the symbol library can be scaled	Doar simbolurile din biblioteca de simboluri pot fi scalate
 Only {}	Doar {}
 Only {} of {} items were sent: {} cannot be written ({})	S-au trimis doar {} din {} elemente: {} nu poate fi scris ({})
-Open	Deschis
 Open area	Zonă anti-panică
 Open connection point {} ({})	Punct de conexiune deschis {} ({})
 Open connection points of terminals on a jumper	Puncte de conexiune deschise ale clemelor pe o punte
@@ -1583,6 +1587,7 @@ Page {}: its enclosure no longer exists	Pagina {}: carcasa sa nu mai există
 Page {}: mounting layout pages stay in the main project	Pagina {}: paginile planului de montaj rămân în proiectul principal
 Page {}: pages of the panel layout and of buildings stay in their project	Pagina {}: paginile amplasării în tablou și ale clădirilor rămân în proiectul lor
 Page {}: unknown symbol {}	Pagina {}: simbol necunoscut {}
+Pages as PDF documents (ZIP)	Pagini ca documente PDF (ZIP)
 Pages of subproject {} cannot be taken out again	Paginile subproiectului {} nu pot fi extrase din nou
 Panel 1	Tablou 1
 Panel 2	Tablou 2
@@ -2077,6 +2082,7 @@ Signal name	Nume semnal
 Signed by	Semnat de
 Signed on	Semnat la
 Silencer	Amortizor de zgomot
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simularea {}, pasul {}: oprită în {}, circuitul și programul PLC au prea mult de calculat; pașii următori nu sunt redați
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simularea {}, pasul {}: curentul lui {} este de {} A, se aștepta mai puțin de {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simularea {}, pasul {}: curentul lui {} este de {} A, se aștepta mai mult de {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simularea {}, pasul {}: puterea lui {} este de {} W, se aștepta mai puțin de {} W
@@ -2087,6 +2093,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simularea {}, pasul {}: {}
 Simulation {}, step {}: {} does not turn forward	Simularea {}, pasul {}: {} nu se rotește în sens direct
 Simulation {}, step {}: {} does not turn in reverse	Simularea {}, pasul {}: {} nu se rotește în sens invers
 Simulation {}, step {}: {} does not work, expected to work	Simularea {}, pasul {}: {} nu funcționează, deși ar trebui să funcționeze
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simularea {}, pasul {}: {} depășește cele {} s cât poate dura un scenariu; pașii de aici încolo nu sunt redați
 Simulation {}, step {}: {} is not a device of the circuit	Simularea {}, pasul {}: {} nu este un dispozitiv al circuitului
 Simulation {}, step {}: {} is off, expected on	Simularea {}, pasul {}: {} este dezactivat, se aștepta activat
 Simulation {}, step {}: {} is on, expected off	Simularea {}, pasul {}: {} este activat, se aștepta dezactivat
@@ -2378,6 +2385,8 @@ The lock {} was left by a program that stopped and was taken over	Blocarea {} l�
 The loop does not end within a cycle	Bucla nu se încheie într-un ciclu
 The luminaire can hang 0 to {} mm below the ceiling	Corpul de iluminat poate fi suspendat de la 0 la {} mm sub tavan
 The macro box has no items left	Caseta macro nu mai are elemente
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Macro-ul {} provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
+The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	Macro-ul {} al articolului are numele altuia din standardul {}: actualizarea casetelor macro i-ar înlocui desenul
 The maintenance factor is above 0 and at most 1	Factorul de mentenanță este peste 0 și cel mult 1
 The matching key {} cannot be computed for {}: {}	Cheia de potrivire {} nu poate fi calculată pentru {}: {}
 The median illuminance outside is 0 or above	Mediana iluminării exterioare este 0 sau mai mare
@@ -2389,6 +2398,7 @@ The missing history of {} library items was added to the master library	Istoricu
 The netlist has no component {} with connected pins	Lista de conexiuni nu are nicio componentă {} cu pini conectați
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Lista de conexiuni nu are conectori (referințe J, P, X, CN, TB): indicați componentele ai căror pini sunt conexiunile plăcii
 The next free id is already in use	Următorul ID liber este deja utilizat
+The number of the simulation step is too large: {}	Numărul din pasul de simulare este prea mare: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Schema de numerotare aleasă pentru indicele de revizie nu mai există în niciun standard al proiectului și nu se aplică: alegeți alta sau restaurați fișierul ei
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Schema de numerotare a tipului {} provine din standardul {}, mai jos în listă decât {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schema de numerotare a tipului {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă
@@ -2453,6 +2463,7 @@ The scale must be greater than 0	Scara trebuie să fie mai mare decât 0
 The scheme has the column {} twice	Schema are coloana {} de două ori
 The scheme needs a name	Schema necesită un nume
 The separator of join stays its first argument	Separatorul lui join rămâne primul său argument
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simularea s-a oprit la {} s în pasul {}: circuitul și programul PLC au prea mult de calculat. Așteptați mai puțin sau dați PLC-ului un ciclu mai lung
 The slanted walls of {} rooms: they got corners at right angles	Pereții oblici ai {} încăperi: au primit colțuri în unghi drept
 The subproject needs a name	Subproiectul necesită un nume
 The symbol has no connection points.	Simbolul nu are puncte de conexiune.
@@ -2493,6 +2504,7 @@ This format needs a page	Acest format necesită o pagină
 This is subproject {} of {}	Acesta este subproiectul {} al {}
 This project is not a subproject	Acest proiect nu este un subproiect
 Threads	Filete
+Three links on every symbol: left to the next place of its device, right to the one before, in the middle to the main function, from there to the page of the device (with device_pages)	Trei legături pe fiecare simbol: în stânga la următorul loc al dispozitivului său, în dreapta la cel anterior, la mijloc la funcția principală, de acolo la pagina dispozitivului (cu device_pages)
 Through hole	Gaură de trecere
 Through hole with nut	Gaură de trecere cu piuliță
 Through-beam receiver, 3-wire	Receptor barieră unidirecțională, 3 fire
@@ -2523,6 +2535,7 @@ Timer relay coil, on-delay	Bobină releu de timp, temporizare la anclanșare
 Title block {} comes from standard {}, further down the list than {}	Cartușul {} provine din standardul {}, mai jos în listă decât {}
 Title block {}: nothing fills in the placeholder {}	Indicator {}: nimic nu completează substituentul {}
 Title blocks and report forms	Cartușe și formulare de raport
+Title page	Pagină de titlu
 To order	De comandat
 To the left	Spre stânga
 To the right	Spre dreapta
@@ -2607,6 +2620,7 @@ Unknown letter-code class: {}	Clasă a codului de litere necunoscută: {}
 Unknown mounting point: {}	Punct de montaj necunoscut: {}
 Unknown object: {}	Obiect necunoscut: {}
 Unknown order of the bookmarks: {}	Ordine necunoscută a marcajelor: {}
+Unknown placeholder {} in the file name	Substituent necunoscut {} în numele fișierului
 Unknown revision	Revizie necunoscută
 Unknown settings level: {}	Nivel de setări necunoscut: {}
 Unknown symbol '{}'	Simbol necunoscut '{}'
@@ -2708,6 +2722,7 @@ Wiring machine job list (CSV)	Listă de lucrări pentru automatul de prelucrare 
 Wiring marks	Marcaje de cablare
 Wiring problem {} – {}: {}	Problemă de cablare {} – {}: {}
 With the reference drawings themselves (with reference)	Cu desenele de referință înseși (cu referință)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Cu pasul {} timpul simulat depășește cele {} s cât poate dura un apel sau un scenariu
 Within a suite, free-standing	În interiorul unui rând, independent
 Within a suite, wall mounted	În interiorul unui rând, montat pe perete
 Within a suite, wall mounted, roof covered	În interiorul unui rând, montat pe perete, cu partea superioară acoperită

@@ -101,6 +101,12 @@ fn font_of(primary: &'static Font<'static>, c: char, fallbacks: &[(u8, &'static 
     fallbacks.iter().find(|(_, f)| f.glyph(c) != 0).copied().unwrap_or((5, primary))
 }
 
+/// Width of a character in the font it is written with ([`font_of`]), in em.
+fn advance(primary: &'static Font<'static>, c: char, fallbacks: &[(u8, &'static Font<'static>)]) -> f32 {
+    let (_, font) = font_of(primary, c, fallbacks);
+    font.advance(font.glyph(c)) as f32 / font.units_per_em as f32
+}
+
 /// The text has characters Helvetica (WinAnsi) cannot show.
 fn needs_unicode(text: &str) -> bool {
     text.chars().any(|c| c != '?' && win_ansi(c) == b'?')
@@ -149,6 +155,8 @@ pub struct Options<'a> {
     pub bookmarks: Bookmarks,
     /// A page per device after the pages of the project ([`device_pages`]) for those whose tag matches (empty: all); none: no such pages.
     pub devices: Option<&'a str>,
+    /// Every symbol leads to the other places of its device too ([`device_pages::links`]).
+    pub jump_chain: bool,
 }
 
 /// The zoom of links that lead to a place on a page.
@@ -469,10 +477,7 @@ impl PdfDraw {
             Some(f) => {
                 let fallbacks = fallbacks();
                 text.chars()
-                    .map(|c| {
-                        let (_, ff) = font_of(f, c, &fallbacks);
-                        ff.advance(ff.glyph(c)) as f32 / ff.units_per_em as f32
-                    })
+                    .map(|c| advance(f, c, &fallbacks))
                     .sum::<f32>()
                     * fs
                     / K
@@ -716,6 +721,16 @@ impl Draw for PdfDraw {
 
     fn measure(&self, part: &str, text: &str, size: f32) -> f32 {
         self.width(part, &TextStyle::plain(size, Anchor::Left, VAnchor::Middle), self.font_for(text), false)
+    }
+
+    /// As [`PdfDraw::width`] measures each beginning.
+    fn measure_to(&self, text: &str, ends: &[usize], size: f32) -> Vec<f32> {
+        let Some(f) = self.font_for(text) else {
+            return openecraft_core::text::drawn_widths(text, ends, size * K, false).into_iter().map(|w| w / K).collect();
+        };
+        let fs = font_size(&TextStyle::plain(size, Anchor::Left, VAnchor::Middle), Some(f), false);
+        let fallbacks = fallbacks();
+        openecraft_core::text::sums_to(text, ends, |c| advance(f, c, &fallbacks)).into_iter().map(|w| w * fs / K).collect()
     }
 
     fn link_at(&mut self, min: P, max: P, page: usize, at: P) {
@@ -1099,7 +1114,7 @@ fn part_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, title:
     let Options { pdfa, layers, output, bookmarks, .. } = options;
     let idx = &an.index;
     let devices = options.devices.map(|filter| device_pages::pages(prj, an, sel, filter)).unwrap_or_default();
-    let areas = device_pages::links(prj, an, &devices);
+    let areas = device_pages::links(prj, an, sel, &devices, options.jump_chain);
     let mut pages: Vec<PdfDraw> = sel
         .iter()
         .map(|&i| {
@@ -1115,8 +1130,11 @@ fn part_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, title:
             d.leave();
             // Below the links of the drawing, which a large symbol (a card) surrounds.
             let drawn = std::mem::take(&mut d.links);
-            for (r, k) in areas.get(&i).into_iter().flatten() {
-                d.link(r.min, r.max, prj.pages.len() + k);
+            for (r, to) in areas.get(&i).into_iter().flatten() {
+                match to {
+                    device_pages::Target::Device(k) => d.link(r.min, r.max, prj.pages.len() + k),
+                    device_pages::Target::Place(page, at) => d.link_at(r.min, r.max, *page, *at),
+                }
             }
             d.links.extend(drawn);
             d
@@ -1350,7 +1368,8 @@ fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> St
             annots.push(format!("{annot} 0 R"));
         });
         for (rect, target, at) in &d.links {
-            let Some(target) = Some(*target).filter(|t| *t != k && *t < n) else { continue };
+            // On the page itself only to another place there.
+            let Some(target) = Some(*target).filter(|t| (*t != k || at.is_some()) && *t < n) else { continue };
             let Some(rect) = link_area(k, rect) else { continue };
             // A point of the page in the upper left corner of the window, some room around it.
             let view = match at {

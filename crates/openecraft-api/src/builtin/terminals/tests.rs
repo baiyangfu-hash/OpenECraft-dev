@@ -445,7 +445,7 @@ fn terminals_without_designation_or_with_blanks_are_moved_as_written() {
 fn the_strip_reads_run_through_a_context_and_change_nothing() {
     use crate::builtin::step_testing::{attempt, refused, Chain};
     let c = Chain::new(openecraft_core::sample::demo_project());
-    c.reads(CTX_COMMANDS, &[("list_strips", json!({})), ("get_strip", json!({ "strip": "-X1" }))]);
+    c.reads(CTX_COMMANDS, &[("list_strips", json!({})), ("get_strip", json!({ "strip": "-X1" })), ("list_member_numberings", json!({}))]);
     let read = |name: &str, args| attempt(&c.plugins, &c.prj, name, args).0.unwrap();
     let list = read("list_strips", json!({}));
     assert_eq!((list[0]["strip"].as_str(), list[0]["terminals"].as_u64()), (Some("-X1"), Some(4)));
@@ -1077,6 +1077,44 @@ fn an_accessory_on_the_rail_and_in_the_parts_list_counts_once() {
     let before = count(&prj);
     prj.devices.get_mut("-X1").unwrap().parts.push(PartRef { number: "GEN.TB-END".into(), ..Default::default() });
     assert_eq!(count(&prj), before);
+}
+
+/// Roadmap F08.13: a rule kept by its name in the library numbers strips and plugs; what is given beside it goes before it.
+#[test]
+fn a_numbering_scheme_of_the_library_gives_the_rule() {
+    use crate::builtin::step_testing::step;
+    let mut s = demo_session();
+    let made = run(&mut s, "set_member_numbering", json!({ "name": "Tens", "start": 10, "step": 10, "letters": "keep" })).unwrap();
+    assert_eq!((&made["schemes"][0]["name"], &made["schemes"][0]["step"], &made["schemes"][0]["standard"]), (&json!("Tens"), &json!(10), &json!("general")));
+    // What is not given stays as it was.
+    let changed = run(&mut s, "set_member_numbering", json!({ "name": "Tens", "letters": "skip" })).unwrap();
+    assert_eq!((&changed["schemes"][0]["step"], &changed["schemes"][0]["letters"]), (&json!(10), &json!("skip")));
+    let out = run(&mut s, "number_terminals", json!({ "strip": "-X1", "scheme": "Tens" })).unwrap();
+    assert_eq!(labels(&out), ["10", "20", "30", "PE"]);
+    let out = run(&mut s, "number_terminals", json!({ "strip": "-X1", "scheme": "Tens", "step": 1 })).unwrap();
+    assert_eq!(labels(&out), ["10", "11", "12", "PE"]);
+    for (name, args, why) in [
+        ("number_terminals", json!({ "strip": "-X1", "scheme": "Gone" }), "no such scheme"),
+        ("set_member_numbering", json!({ "name": " " }), "no name"),
+        ("set_member_numbering", json!({ "name": "Bad", "prefix": "a?" }), "a sign no designation has"),
+        ("set_member_numbering", json!({ "name": "Gone", "remove": true }), "no such scheme"),
+        ("set_member_numbering", json!({ "name": "Bad", "designations": "U1,V1,U1" }), "a designation twice"),
+    ] {
+        assert!(run(&mut s, name, args).is_err(), "{why}");
+    }
+    // A list of designations, and numbers again.
+    let made = run(&mut s, "set_member_numbering", json!({ "name": "Motor", "designations": "U1,V1,W1" })).unwrap();
+    assert_eq!(made["schemes"][0]["designations"], json!(["U1", "V1", "W1"]));
+    let out = run(&mut s, "number_terminals", json!({ "strip": "-X1", "scheme": "Motor" })).unwrap();
+    assert_eq!(labels(&out), ["U1", "V1", "W1", "PE"]);
+    let out = run(&mut s, "number_terminals", json!({ "strip": "-X1", "scheme": "Motor", "designations": "", "letters": "replace" })).unwrap();
+    assert_eq!(labels(&out), ["1", "2", "3", "4"]);
+    run(&mut s, "set_member_numbering", json!({ "name": "Motor", "remove": true })).unwrap();
+    // Each is one typed step that undo takes back.
+    let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), s.project().unwrap().clone());
+    let prj = step(&p, &prj, "set_member_numbering", json!({ "name": "Tens", "sort": true }), true, &[]);
+    let prj = step(&p, &prj, "set_member_numbering", json!({ "name": "Tens", "remove": true }), true, &[]);
+    assert!(prj.member_numberings.is_empty());
 }
 
 /// Roadmap F08.5: main terminals and the parts of their areas through the commands, down to the bill of materials.

@@ -175,7 +175,7 @@ doppelt verwendet werden oder nicht im Kabel sind.
 
 Die Adern eines Kabels werden als Bezeichnungen mit Leerzeichen dazwischen eingegeben (`BN BK GY GNYE`)
 oder in Kurzform: `4x1.5` ergibt die Adern 1 bis 4 mit 1,5 mm², `4G1.5` drei Adern und den Schutzleiter
-GNYE, `2x2x0.5` zwei Paare, `3x14 AWG` eine Größe in AWG und `4G` nur die Adern. Die Leitungen bleiben
+GNYE, `2x2x0.5` zwei verseilte Paare, `3x14 AWG` eine Größe in AWG und `4G` nur die Adern. Die Leitungen bleiben
 auf den Adern an ihrer Stelle. Die Eingabetaste oder das Verlassen des Feldes übernimmt die Adern; eine
 Kurzform, die kein Kabel ergibt (`3x120+70`, `0x1.5`), wird mit dem Grund abgelehnt. `add_cable` und `set_cable` nehmen dasselbe in `cores`.
 
@@ -218,6 +218,18 @@ die einen verlangt. Passende Verbindungen bleiben; *Alle Adern neu zuordnen* nim
 Reihenfolge der Zeichnung. Wozu keine Ader passt, bleibt, wo es ist, und wird genannt. Reserveadern
 bleiben frei.
 
+*Reihenfolge der Adern von Kabeln* unter *Verbindungen › Leitungskreuzungen…* (`cable_end_rules --core_order plug_pins`)
+sagt, in welcher Reihenfolge Verbindungen die Adern erhalten, wo diese nach Regel vergeben werden, auch bei generierten
+Kabeln. *Nach der Quelle* geht Gerät für Gerät vor, die Klemmen einer Leiste und die Pins eines Steckers in ihrer eigenen
+Reihenfolge; die letzte Wahl geht nach den Pins des Steckers, wenn nur das Ziel des Kabels einer ist.
+Kabeldefinitionslinien ohne Standardkabel nummerieren die Adern entlang der Linie.
+
+*Einheit der Kabellängen* in *Verbindungen › Leitungskreuzungen…* (`cable_length_unit --unit ft`) gibt die Längen im
+Fenster *Kabel*, in der Kabelübersicht, im Kabelanschlussplan, in den Kabelsummen mit ihren Trommeln und in der
+Kabeldimensionierung in Fuß statt in Metern an. Die Kabel behalten ihre Längen, gespeichert in Metern; ein
+Auswertungsformular findet die Längenspalte in beiden Einheiten. Die Stückliste, die Tabellen, eigene
+Auswertungsdefinitionen und die Befehle bleiben bei Metern.
+
 **Adern einzeln platzieren** im selben Menü legt die freien Adern eines Kabels nacheinander auf die
 Leitungen, die Sie anklicken. Am Zeiger steht die nächste Ader, die Taste für die nächste Variante geht zur
 übernächsten weiter. Eine Schutzleiterader kommt nur auf einen Schutzleiter, ein Schirm auf einen Schirm. Eine
@@ -228,6 +240,18 @@ Ein Kabelartikel aus dem Einfügezentrum beginnt mit seiner Definitionslinie: Zi
 neues Kabel dieses Artikels entsteht, die gekreuzten Verbindungen erhalten die passenden Adern, und die übrigen Adern
 werden wie oben einzeln platziert. Die Linie zeigt den Schirm, wenn das Kabel einen hat. Die Linie mit ihren Adern ist
 ein Schritt für Rückgängig.
+
+Eine von Hand gezeichnete Linie ohne Artikel nummeriert die Adern ihres neuen Kabels. Mit einem *Standardkabel* unter
+*Verbindungen › Leitungskreuzungen…* (`standard_cable --part GEN.CBL-5G2.5`) erhalten die gekreuzten Verbindungen die
+passenden Adern dieses Kabels mit seinem Querschnitt; das neue Kabel hat nur diese Adern und übernimmt weder den Artikel
+noch seinen Typ. Eine Verbindung, zu der keine Ader passt, erhält keine, und die Prüfung der Definitionslinie nennt sie.
+Über Leitungen eines Kabels gezeichnet, gehört die Linie zu diesem Kabel und gibt dessen freie Adern den anderen
+Verbindungen.
+
+**Aderpaare** im selben Menü legt fest, welche Adern miteinander verseilt sind: paarweise oder in Sternvierern, in der Reihenfolge
+der Adern, ohne den Schutzleiter. Die Eingabe der Adern als `2x2x0.5` tut es auch, ebenso ein Kabelartikel, dessen Daten sie nennen
+(`Core pairs: 1 1 2 2`). Die Eigenschaft *Aderpaare* des Kabels nimmt jede andere Aufteilung an. Jede Ader zeigt ihr Paar im
+Navigator, und die Prüfung `cable_cores` meldet ein Paar mit nur einer Ader.
 
 **Verbindungen einsammeln** im selben Menü findet die Drähte neben einem Kabel: Verbindungen, die auf keinem
 Kabel, in keinem Kabelbaum und keine Brücke sind und zwischen denselben zwei Geräten verlaufen wie eine
@@ -530,6 +554,17 @@ anders als bei einem T-Stück, das nur sagt, wie ein Netz verdrahtet ist. *Durch
 (`function.continuous_points`, z. B. `1:2`, oder `1:2 3:4` bei vier Anschlüssen) nennt die Anschlüsse, zwischen denen ein Leiter ungeschnitten durchläuft,
 wie bei einer Abzweigklemme auf einer Leitung: Das ist eine Verbindung mit einer Nummer und einer Länge, die Listen nennen den Verteiler als einen, durch den
 sie läuft (`feedthroughs`), und der Abzweig endet weiterhin am Verteiler.
+Die Prüfung *Durchgehende Verbindungen von Verbindungsverteilern* (`continuous_connections`) meldet ein Paar, an dem kein Leiter durchläuft, etwa eines mit
+einem Anschluss, den der Verteiler nicht hat.
+
+**Sammelschienen im Schaltplan** (Symbole *Sammelschienenanschluss*, mit einem oder zwei Anschlüssen) werden als einzelne Anschlüsse gezeichnet, wo eine Leitung
+auf die Schiene trifft, auf jeder Seite. Alle Anschlüsse mit dem Kennzeichen der Schiene sind ein Leiter: Potenzial und Signal an einem von ihnen liegen auch an
+den anderen, während jede Leitung an der Schiene eine eigene Verbindung mit Nummer und Länge ist. Die Anschlüsse brauchen keine Bezeichnungen; ein nach einem
+anderen platzierter Anschluss übernimmt das Kennzeichen der Schiene.
+Eine Kopie einiger Anschlüsse einer Schiene bleibt an ihr. Eine Kopie der ganzen Schiene und eine Schiene aus einem Makro oder einem anderen Projekt ist eine
+eigene mit dem nächsten freien Kennzeichen, wo ihres vergeben ist, damit sie sich nie ungefragt mit der anderen verbindet; ein mit *Kennzeichen behalten*
+eingefügtes Makro verbindet sie. Der erste Anschluss einer Schiene zeigt Querverweise auf die anderen Seiten der Schiene, und
+die Anschlüsse dort verweisen auf den ersten.
 
 ## Einen Ausschnitt trennen
 
@@ -573,10 +608,14 @@ beiden Enden unterscheidet, entscheidet anhand der ersten Verbindung des Kabels.
 Regeln lassen sich verschieben, umkehren, hinzufügen und entfernen; entscheidet keine, zählt die
 Quelle der ersten Verbindung. Ein Projekt aus der Zeit vor diesen Regeln hat keine, seine Auswertungen
 bleiben also, wie sie waren; *Standardregeln* (`cable_end_rules --default true`) nimmt die eines neuen Projekts. Die Tabelle gehört zum Projekt und geht mit einem Einstellungsschema mit.
+*Kabel führen zum übergeordneten Betriebsmittel* unter der Tabelle (`cable_end_rules --superior_devices true`) nimmt das
+äußerste Betriebsmittel, in dem ein Ende verschachtelt ist: Zwei Verbindungen zwischen Leisten in den Kästen `-U1` und `-U2`
+ergeben ein erzeugtes Kabel von `-U1` nach `-U2` statt eines je Leistenpaar. Die Nummerierung nach Enden und die Enden in
+der Kabelübersicht folgen; die Adern behalten ihre Anschlüsse.
 *Quelle und Ziel vertauschen* im Kontextmenü eines Kabels im Kabel-Navigator
 (`set_cable --exchange_ends true`) dreht ein einzelnes Kabel um. Die Verbindungen selbst behalten ihre Quelle.
 *Angeschlossene Betriebsmittel statt der Steckerstifte zeigen* ebendort (`set_cable --connected_devices true`)
-lässt die Kabelauswertungen die Betriebsmittel hinter den Steckern an den Enden des Kabels nennen, auch über
+lässt die Kabel-, Klemmen- und Steckerauswertungen die Betriebsmittel hinter den Steckern an den Enden des Kabels nennen, auch über
 weitere Stecker hinweg. Ein Stecker, hinter dem nichts oder nur ein anderes Kabel angeschlossen ist, bleibt
 stehen. Kabel und Verbindungen ändern sich nicht.
 
@@ -691,7 +730,7 @@ automatisch vergebene Kennzeichen wird im Verlauf markiert. Befehle: `device_tag
 
 *Beim Platzieren eines Symbols* wählt zwischen einer Nummer, einem später zu nummerierenden Kennzeichen
 (`-K1?`, es wird keine Nummer verbraucht) und keinem Kennzeichen. Ohne Kennzeichen bleiben ein
-Betriebsmittel und seine Kontakte unbenannt; Klemmen, Stecker, SPS-Karten, Gerätekästen und platzierte
+Betriebsmittel und seine Kontakte unbenannt; Klemmen, Stecker, Verbindungsverteiler, Sammelschienenanschlüsse, SPS-Karten, Gerätekästen und platzierte
 Artikel erhalten immer eines, ebenso ein Symbol, dessen Kennzeichen eingegeben wurde. *Betriebsmittel
 nummerieren…* mit *Auch Betriebsmittel ohne Kennzeichen* nummeriert die Hauptfunktionen ohne Kennzeichen
 auf den Schaltplanseiten; Kontakte ohne Kennzeichen behalten keines, da ihr Betriebsmittel nicht bekannt

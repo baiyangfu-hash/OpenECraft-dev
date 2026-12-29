@@ -16,16 +16,19 @@ einem gewählten Zoom öffnen (`zoom`: `page` oder ein Prozentwert), und Lesezei
 Sprache, jede Sprache mit eigenen Lesezeichen), auf Wunsch mit einer Seite je Betriebsmittel hinter den Zeichnungen
 (`device_pages`: seine Eigenschaften, seine Artikel und ein Link zu jeder Stelle, an der es gezeichnet ist; seine
 Hauptfunktion in der Zeichnung führt dorthin; `device_filter` nimmt nur die Betriebsmittel mit passendem Kennzeichen, z. B.
-`*-K*, =A1*`), **DXF** und **DWG**
+`*-K*, =A1*`), auf Wunsch mit Links durch alle Stellen eines Betriebsmittels (`jump_chain`: ein Klick auf das linke Drittel
+eines Symbols führt zur nächsten Stelle, auf das rechte zur vorherigen, in der Mitte zur Hauptfunktion), **DXF** und **DWG**
 (AutoCAD 2004 in Millimetern, dieselbe Zeichnung: Layer nach Art, durchgezogene und
 gestrichelte Linientypen, der Textstil `OEC` in Arial) je Seite oder alle Seiten nebeneinander, oder als
 Blätter (Exportoption *Sheets*, `sheets`): ein Papierbereichs-Layout je Seite, nach der
 Seite benannt, mit ihrem Papierformat, in einer DXF oder DWG von AutoCAD 2004, oder die gewählten Seiten als je eine Datei in
 einem ZIP-Archiv (`dxf_zip`, `dwg_zip`), nach der Seite benannt, auf Wunsch in einem Ordner
-je Strukturkennzeichen des Seitenbaums (`folders`); jedes Symbol
+je Strukturkennzeichen des Seitenbaums (`folders`) oder mit eigenen Namen
+(`file_name`, in jedem Archiv von Seiten: die Platzhalter der Schriftfelder, `/` zwischen Ordnern, z. B.
+`{page.function}/{page.name} {page.description}`); jedes Symbol
 ist eine Blockreferenz mit Betriebsmittelkennzeichen, Funktionstext und
 Anschlussbezeichnungen als Attributen (Exportoption *Explode*, `explode`: einzelne
-Linien und Texte stattdessen), SVG je Seite (`svg_zip`: die gewählten Seiten als je eine Datei in einem ZIP-Archiv), Seiten als Bilder (**PNG**, **JPG**, **BMP**, **GIF** oder **TIFF**: `png`, `jpg`, `bmp`, `gif`, `tiff` eine Seite, `png_zip` eine Datei je Seite mit ihrem Namen, vom Dateityp `type`; 100 bis 10000
+Linien und Texte stattdessen), SVG oder PDF je Seite (`svg_zip`, `pdf_zip`: die gewählten Seiten als je eine Datei in einem ZIP-Archiv), Seiten als Bilder (**PNG**, **JPG**, **BMP**, **GIF** oder **TIFF**: `png`, `jpg`, `bmp`, `gif`, `tiff` eine Seite, `png_zip` eine Datei je Seite mit ihrem Namen, vom Dateityp `type`; 100 bis 10000
 Pixel breit, in Farbe, Grau oder Schwarzweiß; `depth`: 24 Bit Farbe, 8 Bit Grau oder 1 Bit, `quality` eines JPG), die Seiten als **Visio**-Zeichnung (`vsdx`, ein Zeichenblatt je Seite, jedes Symbol eine Gruppe mit dem Namen seines Geräts, wiederholte aus einem gemeinsamen Master; `explode`: einzelne Formen; *Datei › Import* liest `.vsdx`- und `.vdx`-Zeichnungen mit ihren Mastern (Schablonen) als Stromlaufplanseiten, `visio`), druckbares HTML, Fertigungs-Leitungsliste (CSV mit Drahtnummern,
 Enden, Farbe, Querschnitt, verlegter Länge, Abisolierlänge und Anschlussart beider
 Enden (Aderendhülse nach DIN 46228-4, Zwillingsaderendhülse, Ring-, Gabel-,

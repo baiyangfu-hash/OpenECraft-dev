@@ -24,6 +24,7 @@ pub const ISO_TEXT_HEIGHTS: &str = "project.iso_text_heights";
 /// Version of the project file format written by this program (see
 /// [`crate::archive::convert`]).
 pub mod address_schemes;
+pub mod member_numbering;
 pub mod allocation;
 mod station_cards;
 pub mod translation;
@@ -185,7 +186,10 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// 2026.12.27 (the format 2026.12.24 of its development builds named after the release): line types of symbol graphics
 /// by name ([`crate::symbols::Dash`]), which 0.1.8 cannot read, and the outlines of device boxes
 /// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, the rules for the wiring order of nets
-/// ([`wiring_rules`]) and the order a release keeps ([`revision::Revision::wiring`]), which it would drop on a save. 2026.12.22 names the device or cable of a
+/// ([`wiring_rules`]), the order a release keeps ([`revision::Revision::wiring`]) and what cables show as their ends
+/// ([`WireSettings::superior_ends`], [`Cable::connected_devices`]), the standard cable
+/// ([`WireSettings::standard_cable`]), the order of the cores ([`WireSettings::core_order`]) and the unit of cable lengths
+/// ([`WireSettings::cable_length_unit`]), which it would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -229,8 +233,13 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
 /// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
 /// The bus systems have further kinds ([`devdesc::BusKind`], roadmap F10.3), which the builds before cannot read, and a
-/// station and a bus port network data ([`plc_hw::PortNet`]), which they would drop on a save.
+/// station and a bus port network data ([`plc_hw::PortNet`]), which they would drop on a save. The
+/// project has schemes of the numbering with PLC data ([`plc_hw::numbering`], F10.11) and a format of its own for the wire numbers at PLC points
+/// ([`WireNumbering::plc_format`]), which they would drop too.
 /// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
+/// A CNC machine can have a program format of its own ([`manufacturing::Dialect::Template`], roadmap F26.5), which the
+/// builds before cannot read, and exceptions, names of its programs, the strategy a next tool and holding tabs, a cutout a shape
+/// ([`panel::CutoutForm`]), which they would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -392,6 +401,12 @@ pub struct Project {
     /// The PLC address schemes of the project (roadmap F10.4), named by [`plc_hw::Station::address_scheme`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub address_schemes: Vec<address_schemes::AddressScheme>,
+    /// The numbering rules of terminals and plug pins kept by a name (roadmap F08.13).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub member_numberings: Vec<member_numbering::MemberNumbering>,
+    /// The schemes of the numbering with the data of PLC points (roadmap F10.11).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub plc_numbering_schemes: Vec<plc_hw::numbering::PointNumbering>,
     /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -529,7 +544,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, address_schemes, collected_files, monitored_parts, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, address_schemes, member_numberings, plc_numbering_schemes, collected_files, monitored_parts, bill_numbers, component_classes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -575,6 +590,8 @@ impl Project {
             comparison_schemes: comparison_schemes.clone(),
             panel_label_schemes: panel_label_schemes.clone(),
             address_schemes: address_schemes.clone(),
+            member_numberings: member_numberings.clone(),
+            plc_numbering_schemes: plc_numbering_schemes.clone(),
             collected_files: collected_files.clone(),
             component_classes: component_classes.clone(),
             bill_numbers: bill_numbers.clone(),
@@ -665,6 +682,8 @@ impl Default for Project {
             comparison_schemes: Vec::new(),
             panel_label_schemes: Vec::new(),
             address_schemes: Vec::new(),
+            member_numberings: Vec::new(),
+            plc_numbering_schemes: Vec::new(),
             collected_files: Vec::new(),
             component_classes: Vec::new(),
             bill_numbers: Default::default(),
@@ -916,10 +935,12 @@ pub enum ReportKind {
     PlcCardOverview,
     /// The macros placed on the pages with their variant and the values of their placeholders.
     PlacedMacros,
+    /// The data of the project itself, for a title page.
+    TitlePage,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 69] = [
+    pub const ALL: [ReportKind; 70] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -989,6 +1010,7 @@ impl ReportKind {
         ReportKind::AssemblyOverview,
         ReportKind::PlcCardOverview,
         ReportKind::PlacedMacros,
+        ReportKind::TitlePage,
     ];
 
     /// English catalog key of the title.
@@ -1063,6 +1085,7 @@ impl ReportKind {
             ReportKind::AssemblyOverview => tr_const!("Assembly overview"),
             ReportKind::PlcCardOverview => tr_const!("PLC card overview"),
             ReportKind::PlacedMacros => tr_const!("Placed macros"),
+            ReportKind::TitlePage => tr_const!("Title page"),
         }
     }
 
@@ -1143,6 +1166,7 @@ impl ReportKind {
             ReportKind::AssemblyOverview => "assembly_overview",
             ReportKind::PlcCardOverview => "plc_card_overview",
             ReportKind::PlacedMacros => "placed_macros",
+            ReportKind::TitlePage => "title_page",
         }
     }
 
@@ -2805,6 +2829,10 @@ pub struct Cable {
     /// Core designations separated by blanks, e.g. "BN BK GY GNYE" or "1 2 3 GNYE".
     #[serde(skip_serializing_if = "stored_default")]
     pub cores: String,
+    /// The twisted pair (or triple, or quad) of each core in the order of [`Self::cores`], separated by blanks, `-` for
+    /// a core of none, e.g. "1 1 2 2" ([`Self::pair_of`]).
+    #[serde(skip_serializing_if = "stored_default")]
+    pub core_pairs: String,
     #[serde(skip_serializing_if = "stored_default")]
     pub cross_section: String,
     /// Length in metres.
@@ -3310,7 +3338,7 @@ pub struct CrossRefs {
     #[serde(skip_serializing_if = "is_zero")]
     pub interruptions: InterruptionMode,
     /// Text of the cross references of interruption points, with placeholders
-    /// (`{ref}`, `{device}:{pin}`, see [`crate::references::interruption_text`]);
+    /// (`{ref}`, `{device}:{pin}`, see [`crate::references::interruption_texts`]);
     /// a point may have its own ([`crate::references::TEXT_PROPERTY`]).
     #[serde(skip_serializing_if = "is_default_interruption_text")]
     pub interruption_text: String,
@@ -3543,6 +3571,18 @@ pub struct WireSettings {
     /// without one the source of its first connection.
     #[serde(skip_serializing_if = "cable_ends::EndRules::is_empty")]
     pub cable_ends: cable_ends::EndRules,
+    /// A cable leads to the outermost device its end is nested in (`-U1` for the strip `-U1-X1`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub superior_ends: bool,
+    /// The part whose cores the wires crossed by a definition line drawn by hand get (empty: numbered cores).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub standard_cable: String,
+    /// The order in which the connections of a cable take its cores where they are given by rule.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub core_order: CoreOrder,
+    /// The unit the lengths of cables are entered and reported in; they are stored in metres.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub cable_length_unit: CableLengthUnit,
     /// How nets without drawn targets are wired when the software works out their order: the first rule for a net counts.
     #[serde(skip_serializing_if = "wiring_rules::WiringRules::is_empty")]
     pub wiring_rules: wiring_rules::WiringRules,
@@ -3557,6 +3597,54 @@ pub enum SourceBy {
     Placement,
     /// The end whose device tag (with its structure identifiers) comes first.
     TagOrder,
+}
+
+/// The order in which the connections of a cable take its cores.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum CoreOrder {
+    /// As they are drawn: page, then left to right, top to bottom.
+    #[default]
+    Drawing,
+    /// Device by device at the source of the cable, a terminal strip or plug in its own order.
+    Source,
+    /// As [`CoreOrder::Source`], but in the order of the plug at the target where the source is none.
+    PlugPins,
+}
+
+/// The unit the lengths of cables are shown in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum CableLengthUnit {
+    #[default]
+    Metre,
+    Foot,
+}
+
+impl CableLengthUnit {
+    const METRES_PER_FOOT: f64 = 0.3048;
+
+    /// A length in metres in this unit; feet to a thousandth, so that a length entered in feet is shown as it was typed.
+    pub fn from_metres(self, metres: f32) -> f32 {
+        match self {
+            CableLengthUnit::Metre => metres,
+            CableLengthUnit::Foot => ((f64::from(metres) / Self::METRES_PER_FOOT * 1000.0).round() / 1000.0) as f32,
+        }
+    }
+
+    pub fn to_metres(self, length: f32) -> f32 {
+        match self {
+            CableLengthUnit::Metre => length,
+            CableLengthUnit::Foot => (f64::from(length) * Self::METRES_PER_FOOT) as f32,
+        }
+    }
+
+    /// The length of a cable as its reports show it: metres as entered, feet to a tenth; empty without one.
+    pub fn text(self, metres: f32) -> String {
+        match self {
+            _ if metres.is_nan() || metres <= 0.0 => String::new(),
+            CableLengthUnit::Metre => metres.to_string(),
+            CableLengthUnit::Foot => ((self.from_metres(metres) * 10.0).round() / 10.0).to_string(),
+        }
+    }
 }
 
 /// The end of a connection a connection point presets.
@@ -3593,6 +3681,8 @@ keyed!(JumpStyle { None => "none", Arc => "arc", Bridge => "bridge", Gap => "gap
 keyed!(JumpWire { Vertical => "vertical", Horizontal => "horizontal" });
 keyed!(TeeStyle { Dot => "dot", LargeDot => "large_dot", None => "none" });
 keyed!(SourceBy { Placement => "placement", TagOrder => "tag_order" });
+keyed!(CableLengthUnit { Metre => "m", Foot => "ft" });
+keyed!(CoreOrder { Drawing => "drawing", Source => "source", PlugPins => "plug_pins" });
 keyed!(ConnectionEnd { Source => "source", Target => "target" });
 
 /// Settings of the automatic wire numbering.
@@ -3621,6 +3711,13 @@ pub struct WireNumbering {
     /// Connections of potentials of these kinds get no number (e.g. PE).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skip_kinds: Vec<potentials::PotentialKind>,
+    /// Format of the connections at PLC inputs and outputs, whatever the scheme (roadmap F10.11): the placeholders
+    /// of the PLC point ([`plc_hw::numbering::FIELDS`]) and `{n}`; empty: they are numbered like all others.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub plc_format: String,
+    /// The format is also for the connections behind terminals, not only for the one at the PLC point.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub plc_net: bool,
 }
 
 fn one() -> u32 {
@@ -3633,7 +3730,7 @@ fn is_one(v: &u32) -> bool {
 
 impl Default for WireNumbering {
     fn default() -> Self {
-        WireNumbering { scheme: NumberScheme::Sequential, per: NumberPer::Connection, prefix: String::new(), start: 1, format: String::new(), digits: 0, step: 1, skip_kinds: Vec::new() }
+        WireNumbering { scheme: NumberScheme::Sequential, per: NumberPer::Connection, prefix: String::new(), start: 1, format: String::new(), digits: 0, step: 1, skip_kinds: Vec::new(), plc_format: String::new(), plc_net: false }
     }
 }
 

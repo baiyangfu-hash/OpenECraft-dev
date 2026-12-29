@@ -2,7 +2,7 @@
 //! connections, device descriptions, automatic configuration and AutomationML import.
 
 use crate::builtin::common::{int_in, NO_LIMIT};
-use crate::params::{optional, param, Args, Kind, Param};
+use crate::params::{optional, optional_values, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
@@ -13,6 +13,7 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
 mod lists;
+mod numbering;
 
 pub struct Plc;
 
@@ -142,6 +143,40 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
         ],
         run: set_address_scheme,
+    },
+    CtxSpec {
+        name: "list_plc_numbering",
+        help: tr_const!("Lists the schemes that number terminals, pins and devices with the data of the PLC points they are connected to, and what a scheme can have: the placeholders of a format, the extents and what a net goes on behind"),
+        params: &[],
+        run: |c, _| Ok(numbering::list(c.project())),
+    },
+    CtxSpec {
+        name: "set_plc_numbering",
+        help: tr_const!("Adds or changes a scheme that numbers with PLC data (only the given settings). A format is text with placeholders in braces (list_plc_numbering), e.g. {address} or {letter}{byte:3}.{bit}, where :3 fills up with zeros; a part in square brackets is left out while a placeholder in it is empty"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the scheme")),
+            optional("new_name", Kind::Str, tr_const!("New name of the scheme")),
+            optional_values("group", tr_const!("What the format and the extent are for: terminals (default), pins or devices"), numbering::GROUPS),
+            optional("format", Kind::Str, tr_const!("Format of the designations of the group; empty: the scheme does not number it")),
+            optional_values("extent", tr_const!("How far from the PLC point: first_target (default), net, first_sensor (up to the first sensor of an input or actuator of an output) or each_sensor (up to every one)"), numbering::EXTENTS),
+            optional("groups", Kind::List, tr_const!("All groups at once instead of group, format and extent: objects with group, format and extent; what is not named is not numbered")),
+            optional("beyond", Kind::Str, tr_const!("What a net goes on behind, separated by commas: terminals, pins, contacts; empty: nothing")),
+            optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
+        ],
+        run: numbering::set,
+    },
+    CtxSpec {
+        name: "number_with_plc_data",
+        help: tr_const!("Gives the terminals, pins and devices connected to PLC inputs and outputs the designations of a scheme (set_plc_numbering): of the points on the given pages or with the given IDs, without them of the whole project. What would get a designation that is taken, and what is on a released page, stays and is listed with the reason"),
+        params: &[
+            optional("scheme", Kind::Str, tr_const!("Name of the scheme; not needed when the project has one")),
+            optional("pages", Kind::Str, tr_const!("Only the PLC points on these pages (names separated by commas)")),
+            optional("points", Kind::Ids, tr_const!("Only the PLC points with these symbol IDs")),
+            optional_values("overwrite", tr_const!("Which designations are replaced: all (default), numbered (only those marked as numbered with PLC data) or open (only those still to be numbered, with a ?)"), &openecraft_core::plc_numbering::Overwrite::KEYS),
+            optional("mark", Kind::Bool, tr_const!("Mark what is numbered as numbered with PLC data (default true)")),
+            optional("dry_run", Kind::Bool, tr_const!("Only list the old and new designations, change nothing")),
+        ],
+        run: numbering::run,
     },
     CtxSpec {
         name: "remove_station",
@@ -374,6 +409,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments"),
         params: &[param("text", Kind::Str, tr_const!("AutomationML content")), optional("dry_run", Kind::Bool, tr_const!("Only shows what would change"))],
         run: import_automationml,
+    },
+    CtxSpec {
+        name: "check_plc_export",
+        help: tr_const!("Lists what another program may miss in the AutomationML file of the PLC hardware: stations and cards without a type designation, card names used twice on a rack, points without a symbolic address or with one used twice"),
+        params: &[optional("configuration", Kind::Str, tr_const!("Only the stations of this configuration project, with what is on their bus systems (default: all)"))],
+        run: check_plc_export,
     },
     CtxSpec {
         name: "disconnect_port",
@@ -1294,6 +1335,13 @@ fn import_automationml(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         v["imported"] = json!({ "stations": r.stations, "modules": r.modules, "bus_systems": r.networks, "bus_ports": r.ports, "connections": r.connections, "addresses_changed": r.addresses, "texts_changed": r.texts, "recognized_by_id": r.recognized });
         Ok(v)
     })
+}
+
+fn check_plc_export(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let options = openecraft_aml::aml::Options { configuration: a.str("configuration").unwrap_or_default().trim().to_string(), ..Default::default() };
+    let prj = ctx.project();
+    let issues = openecraft_aml::aml::problems(prj, &openecraft_core::netlist::Netlist::build(prj, true), &options).map_err(|e| crate::coded(crate::ErrorKind::NotFound, e))?;
+    Ok(json!({ "problems": issues.iter().map(|i| i.message()).collect::<Vec<_>>() }))
 }
 
 fn list_device_descriptions(prj: &Project, a: &Args) -> Result<Value, String> {

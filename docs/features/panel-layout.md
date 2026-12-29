@@ -417,6 +417,35 @@ thickest tool that gets into the corners; a punching machine nibbles them with a
 punch, or takes the rectangular punch of the size. Where every tool is too thick for the
 corner radius, the plan and the check say which radius the corners get.
 
+A milled cutout comes loose at the end of its cut and can catch the tool. *Holding tabs* in the
+strategy keep it in the sheet: give their width, and the lengths from which an edge gets one, two
+or three (`machining_strategy tab_width=2 one_tab_from=100`). The tool is lifted over each tab, so
+that it is as thick as the sheet. A quarter of a circle counts as an edge.
+Where only one or two tabs would hold a piece, each of their edges gets one more, so that it does not tilt. The plan and the pane count
+the tabs (`tabs`), which are removed by hand, and name a cutout that has no room for one. Nibbled
+cutouts get none.
+
+A machine whose control wants something else gets a program format of its own: *Own template* as its
+format (`set_cnc_machine dialect=template template="…"`), which starts with the ISO format as an
+example. The template is a text: settings (`extension`, `decimals`, `trailing_zeros`, `whole_point`,
+`plus_sign`, `line_end`, `line_numbers`, `line_prefix`), then a section of lines for each step, such
+as `[tool]`, `[drill]`, `[line]` or `[footer]`, with placeholders such as `{x}`. The pane lists the
+sections and their placeholders. What a template has no section for is left to the hand, and the plan
+names it. Nothing checks whether the machine understands the lines: try a new template without a
+workpiece first.
+
+*Save machine…* writes a machine with its tools, exceptions and program format as a file, and *Load
+machine…* takes it into another project. The loaded machine is shown first and is in the project once
+it is applied. If the project has another machine of the same id, it is replaced, or *Add as a new
+machine* keeps both. The commands are the export `cnc_machine` and `import_cnc_machine`, which replaces
+a machine only with `replace=true`. Settings that this version does not know are named and left out.
+
+*Names of the programs* of a machine say how its files are named, for a control that takes only short
+names or numbers (`set_cnc_machine program_name="{enclosure_number}{number:3}"`). The placeholders are
+`{project}`, `{revision}`, `{enclosure}`, `{sheet}`, `{enclosure_number}` and `{number}`, the place of
+the sheet in its enclosure; `{number:3}` has three digits. A name has to tell enclosures and sheets
+apart. A Heidenhain program holds the same name inside, and a template has it as `{program}`.
+
 For a machine that takes a drawing, *NC data as DXF and DWG* in the same pane sets the layer
 and the colour of the outline, the holes, the threads, the weld studs and the cutouts. A
 layer name may hold `{face}`, `{diameter}` and `{thread}`: `HOLE_D{diameter}` makes a layer

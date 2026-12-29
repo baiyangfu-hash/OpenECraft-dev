@@ -347,7 +347,7 @@ quedar a una escala menor. Comando: `set_cross_references --panel_legend true`.
 función principal la página y la columna de la fila del dispositivo en las páginas de informe con la lista de
 dispositivos, con *También las funciones auxiliares* también a las de una función auxiliar; desactivado en un proyecto
 nuevo. Un dispositivo se nombra una vez por lista, en su primera fila. El prefijo de las páginas de informe marca estas
-referencias, por ejemplo `>7.0`. La lista muestra el camino de vuelta en su columna *Ubicación*. Comando:
+referencias, por ejemplo `>7.1`. La lista muestra el camino de vuelta en su columna *Ubicación*. Comando:
 `set_cross_references --device_list true --device_list_auxiliaries true`.
 
 *Referencia cruzada manual* (`function.manual_cross_reference`) en la pestaña *Propiedades* de una función es un texto
@@ -436,6 +436,17 @@ el borne `3@2`, con su punto de conexión `1:a`). `{device.short}:{pin} {ref}` m
 un punto cuyo conductor no llega a ningún dispositivo solo muestra `/3.2`. Un punto de
 interrupción puede tener un texto propio en su propiedad *Texto de la referencia
 cruzada*. Comando: `set_cross_references --interruption_text`.
+
+Un punto de interrupción es *entrante* o *saliente*. Las propiedades muestran ambos tipos
+como imágenes, para el punto que se coloca (Tab: el otro tipo) y para los colocados, uno o
+varios a la vez. El símbolo incluido los dibuja con una flecha rellena en el sentido del
+flujo: un punto entrante tiene su punto de conexión en la punta de la flecha y uno saliente
+detrás, de modo que uno entrante en el extremo izquierdo de un conductor y uno saliente en
+el derecho apuntan ambos a la derecha y se conectan. Cambiar el tipo conserva el nombre,
+los hilos y el punto de conexión. *Según la flecha* quita el tipo. Comando:
+`set_interruption_direction`.
+Con varios puntos seleccionados, las propiedades dan un nombre a todos o a cada uno el
+suyo (Intro: el siguiente). Comando: `rename_interruption_points`.
 
 El nombre y la referencia cruzada de un punto de interrupción siguen a la flecha: en los
 puntos horizontales, el nombre encima y la referencia cruzada debajo del conductor,
@@ -534,7 +545,8 @@ selección…* y *Copia múltiple…* (n copias a una distancia fija, identifica
 números de borne nuevos); los extremos de hilo unidos siguen. Comandos: `align_items`,
 `distribute_items`, `copy_items`. *Inicio › Traer al frente* y *Enviar al fondo* dibujan
 los símbolos, textos, imágenes y formas seleccionados sobre o debajo de los demás de su
-tipo (comandos `bring_to_front`, `send_to_back`).
+tipo (comandos `bring_to_front`, `send_to_back`); *Traer adelante* y *Enviar atrás* solo pasan el siguiente que se
+solapa con ellos (`bring_forward`, `send_backward`). El menú contextual de la página tiene los cuatro en *Orden*.
 
 **Coordenadas** (*Edición › Coordenadas*): *Introducir coordenadas…* (F8) abre una
 pequeña ventana mientras una herramienta de colocar o dibujar, o *Fijar punto base*,
@@ -631,6 +643,27 @@ interrogación (`-K1?`) y no gasta ningún número. La numeración de dispositiv
 identificadores con signo de interrogación* los numera de una vez y deja todos los demás. Hasta
 entonces los nombra la comprobación `open_tags`, igual que los cables con un identificador así.
 Comandos: `copy_items` con `tags` `later`, `renumber_devices` con `only_open`.
+
+*Identificadores de los equipos…* fija para el proyecto qué hacen *Pegar*, *Copia múltiple…* y las macros con los
+dispositivos que ya tiene: identificadores nuevos (predeterminado), conservar los identificadores o identificadores para
+numerar después. *Pegar con identificadores nuevos* y los dos comandos anteriores tienen prioridad. Comandos:
+`device_tags` con `paste`; `copy_items` e `insert_macro` sin `tags` lo siguen.
+
+Las bornas numeradas siguen la misma elección: con identificadores nuevos toman los siguientes números libres de su
+regleta, o los del esquema de numeración elegido en *Bornas y pines pegados*, que numera también los pines de un conector
+nuevo; si se conservan los identificadores, conservan sus designaciones; para numerar después reciben un `?` en lugar del
+número, que la numeración por regla sustituye con *Solo designaciones con ?*. Comando: `device_tags` con `member_scheme`.
+
+El mismo diálogo desactiva la numeración automática de grupos de dispositivos: dispositivos generales, dispositivos de
+fluidos, cajas de dispositivo, regletas de bornes, conectores y tarjetas PLC. Un dispositivo de un grupo así conserva
+su identificador al pegarlo y recibe uno para numerar después (`-K1?`) al colocarlo. *Pegar con identificadores
+nuevos* y los identificadores elegidos junto a una macro o en un comando tienen prioridad. Comando: `device_tags` con
+`not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
+Cuando los identificadores llevan un número delante de las letras (`-3M1`, `-1CR`), el mismo cuadro de diálogo puede
+hacer que las copias con identificadores nuevos cuenten ese número: `-3M1` pasa a `-4M1` y `-3M2` a su lado a `-4M2`, en
+lugar del siguiente identificador `-M` sin él. Los identificadores sin ese número se numeran como antes. Comando:
+`device_tags` con `paste_prefix`.
 
 ## Textos
 
@@ -967,7 +1000,8 @@ sus datos. Comandos: `create_devices`, `list_unplaced_devices`, `delete_device`.
 *Quitar de la página* (menú contextual de un símbolo) conserva una función de un dispositivo en la
 pestaña *No colocados*, en *Conservadas con sus datos*: identificador, texto de función, puntos de
 conexión, propiedades e id quedan, y un clic o un arrastre vuelve a colocar la misma función. Los
-bornes, los pines de conector y los puntos de PLC quedan con su regletero, conector o tarjeta. Las propiedades de una función conservada se editan una vez colocada. Eliminar
+bornes, los pines de conector y los puntos de PLC quedan con su regletero, conector o tarjeta. Con varios símbolos seleccionados, todas sus funciones dejan la página en un paso; lo que no se puede
+conservar queda en ella, aún seleccionado; al apuntar al mensaje se ve por qué. Las propiedades de una función conservada se editan una vez colocada. Eliminar
 un símbolo sigue eliminando su función. Comandos: `unplace_function`, `place_unplaced_function`,
 `create_unplaced_function`, `delete_unplaced_function`.
 

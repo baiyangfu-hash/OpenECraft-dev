@@ -859,7 +859,8 @@ Les variantes dessinées sont l'entrée de texte `variant` avec les lettres `A` 
 ont la condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) en copie une, `remove_symbol_variant` (`symbol`, `variant`) en supprime une, `set_default_symbol_variant`
 (`symbol`, `variant`) en fait la variante par défaut, et les symboles placés gardent la leur ;
-`user:lamp?variant=B` la place.
+`user:lamp?variant=B` la place. La variante `image` est dessinée pour le symbole dans les images de contacts et jamais
+placée (`contact_image` dans les réponses dit si elle existe).
 
 Un symbole utilisateur avec `retired` (omis lorsqu'il est false) n'est plus proposé : `retire_symbol_definition` (`symbol`,
 `retired`, par défaut true) le définit, `list_symbols` l'omet sauf si `query` est exactement sa clé ou son nom et le marque
@@ -1063,7 +1064,10 @@ deux conducteurs, et des données ou un blindage de groupe sur un conducteur que
 pas. Les fils gardent `cable` et `core` jusqu'à ce que les conducteurs soient lus à leur place.
 `set_core_values` donne à un conducteur ses propres `color` et `cross_section`, que lit la liaison
 qu'il porte là où ses fils n'en fixent pas (vide : la couleur que nomme sa désignation et la
-section du câble). `unused_cores` liste les conducteurs d'un câble qui ne portent aucune liaison.
+section du câble). `set_core_pairs` dit quels conducteurs sont torsadés entre eux : `pairs` donne l'indice de paire de chaque
+conducteur dans leur ordre (`1 1 2 2`, `-` pour aucun), `size` les groupe (2 pour des paires, 4 pour des quartes étoile ; les
+conducteurs de protection et ceux qui restent ne sont dans aucune). `list_cable_cores` et `list_connections` le donnent comme
+`pair`, et `cable_cores` signale une paire d'un seul conducteur. `unused_cores` liste les conducteurs d'un câble qui ne portent aucune liaison.
 `select_line` choisit l'article d'un câble dans une liste de présélection (`parts`, dans l'ordre ;
 sans elle les articles de câble ayant au moins la section du câble, la plus proche puis le moins
 de conducteurs d'abord) : le premier ayant assez
@@ -1084,13 +1088,18 @@ des câbles générés (`cables`, `manual` : aussi ceux créés à la main, `dry
 pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `cable_end_rules` montre et définit les règles qui disent quelle
 extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `terminal`, `structure`, `letters` et `tag`, `letters` et
 `end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`.
-Avec `connected_devices` (`set_cable`), ce sont, là et dans les rapports de câbles, les appareils derrière les connecteurs à ses extrémités.
+Avec `connected_devices` (`set_cable`), ce sont, là et dans les rapports de câbles, de borniers et de connecteurs, les appareils derrière les connecteurs à ses extrémités.
+`superior_devices` de `cable_end_rules` prend l'appareil le plus extérieur dans lequel une extrémité est imbriquée (`-U1` pour `-U1-X1`), aussi pour `generate_lines`.
 `reassign_cores` place les liaisons d'un câble sur
 des conducteurs de leur type, couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun
 ne convient.
 `run_on_cables` (`step`, `cables`, `dry_run`) effectue l'une d'elles sur plusieurs câbles en une étape d'annulation :
 `reassign`, `reassign_all`, `collect`, `spare_terminals` ou `free_terminals` ; `cables` répond pour chacun et `skipped`
 nomme ceux laissés de côté avec la raison (`reason`).
+`core_order` de `cable_end_rules` (`drawing`, `source`, `plug_pins`) définit l'ordre dans lequel les liaisons prennent les conducteurs attribués par règle.
+`cable_length_unit` (`unit` : `m` ou `ft`) affiche et définit l'unité des longueurs dans la fenêtre *Câbles* et les rapports de câbles ; les commandes prennent et donnent des mètres.
+`standard_cable` (`part` ; vide : aucun) affiche et définit le câble dont `add_cable_definition` donne les conducteurs aux
+liaisons croisées, sans son article ni son type.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) crée un nouveau câble d'un article avec sa ligne de définition :
 `cores` liste les liaisons avec leur conducteur, `not_fitting` celles sans, `free` les conducteurs restants.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) met un conducteur libre, le premier ou celui nommé, sur
@@ -1195,7 +1204,9 @@ Un variateur, un îlot de distributeurs ou un convertisseur sur un bus qui n'est
 
 Les liaisons de bus peuvent se dessiner (F10.3) : un point de connexion dont la désignation est un port de bus de son appareil est ce port (`X1`, ou une de ses broches, `X1:3`), et une ligne entre deux d'entre eux est une liaison de bus. `connect_drawn_ports` reprend celles qui sont dessinées dans le matériel API, avec le câble dont la ligne est un conducteur ; `connected` donne celles qui ont été reprises, `not_connected` pourquoi les autres ne l'ont pas été (ports de systèmes de bus différents, plus de lignes qu'un port n'en accepte). Le contrôle `drawn_bus_ports` signale les lignes que le matériel n'a pas.
 
-L'échange AutomationML (`import_automationml` et l'export) contient tout le réseau : outre les stations, les appareils avec des ports de bus, leur système de bus et leur adresse, les données du réseau des stations et des ports, et les liaisons entre tous. Les données du réseau et ces appareils sont dans des attributs propres à OpenECraft. Ce qu'un fichier d'un autre programme ne nomme pas reste tel quel dans le projet : les données du réseau et le schéma d'adresses d'une station, les ports de bus et leurs liaisons.
+L'échange AutomationML (`import_automationml` et l'export) contient tout le réseau : outre les stations, les appareils avec des ports de bus, leur système de bus et leur adresse, les données du réseau des stations et des ports, et les liaisons entre tous. Les données du réseau et ces appareils sont dans des attributs propres à OpenECraft. Ce qu'un fichier d'un autre programme ne nomme pas reste tel quel dans le projet : les données du réseau et le schéma d'adresses d'une station, les ports de bus et leurs liaisons. L'export `aml` prend `configuration` (un projet de configuration), `version` (la version d'AR APC que le fichier indique) et `port_links`. Les modules ont dans le fichier le nom de leur carte, numéroté là où deux d'un châssis ont le même. `check_plc_export` liste ce qui peut manquer à un autre programme.
+
+Les bornes, broches et appareils peuvent reprendre dans leur désignation les données du point API auquel ils sont reliés (F10.11). `set_plc_numbering` gère les schémas du projet : un format et une étendue pour `terminals`, `pins` et `devices`, avec des caractères de substitution comme `{address}`, `{byte}`, `{bit}`, `{card}` ou `{letter}` (`list_plc_numbering` les donne tous). `number_with_plc_data` applique un schéma, avec `dry_run` comme aperçu : `numbered` contient les anciennes et nouvelles désignations, `refused` ce qui reste et pourquoi. Un appareil est numéroté là où le chemin atteint sa fonction principale. La propriété `plc.no_numbering` exclut un point API, `function.plc_numbering_beyond` laisse la numérotation continuer derrière une fonction, et `function.plc_numbered` marque ce qui a été numéroté. `renumber_devices`, `number_terminals` et `number_plug_pins` laissent tel quel, avec `keep_plc`, ce qui a été numéroté avec les données API. `set_plc_numbering` prend aussi tous les formats à la fois dans `groups`. `set_wire_numbering` a un format propre pour les liaisons aux entrées et sorties API : `plc_format` avec les mêmes variables du point et `{n}`, et `plc_extent`, `connection` ou `net` aussi pour celles derrière les bornes.
 
 La conversion du schéma de station comprend les voies numériques des modules complets et leurs représentations liées. Elle conserve chaque décalage d'adresse configuré et chaque nom de signal. Un texte d'adresse personnalisé qui n'est pas une adresse numérique prise en charge reste inchangé.
 
@@ -1264,7 +1275,9 @@ nouveau les règles pour un `tag` ou tous les appareils et liste `changed` (`tag
 `set_part_macro` donne à un article du projet les macros de son fabricant (`native_macro` des données de
 l'article) : `macro` est une macro de fenêtre en JSON, `panel_macro` le nom d'une macro 3D du projet avec un
 élément de l'article ; sans l'une ni l'autre, l'article n'en a pas. `place_part` sans `variant` ni `tag` dessine
-alors la macro de fenêtre, et la réponse a ses `ids`, `macro_box` et le `tag` de l'appareil.
+alors la macro de fenêtre, et la réponse a ses `ids`, `macro_box` et le `tag` de l'appareil, ainsi que
+`note` quand une norme du projet a une autre macro de ce nom : `update_macro` dessinerait celle-là
+à sa place.
 `place_cabinet_device` et `place_accessory` apportent les autres éléments de la macro 3D, dans un groupe avec
 l'élément placé, et les listent dans `macro_items` ; un appareil placé de nouveau est seulement déplacé,
 sur la même face avec ce qui est monté dessus.
@@ -1411,6 +1424,13 @@ avant le collage ; les espaces réservés inconnus restent littéraux. Des valeu
 qui ne sont pas des chaînes échouent avant toute modification. Omettre le paramètre
 préserve le texte de modèle non résolu existant. Cette option est disponible par le
 registre commun dans chaque interface.
+
+`macro` peut être omis : `insert_macro` et `update_macro` prennent alors la macro `name` du
+projet, celle de la première de ses normes qui en contient une, sinon la copie que General
+garde (type `component_class`). Une macro de ce nom dans une norme placée avant General, ou
+une macro épinglée, passe aussi avant celle donnée dans `macro` ; les réponses des deux
+nomment la norme (`standard`) d'où vient la macro, `null` pour celle donnée (`update_macro`
+aussi pour la copie d'un projet qui n'a ni norme ni épinglage pour elle).
 
 `macro` peut aussi être une bibliothèque de macros (l'export JSON de l'éditeur) : `name`
 choisit la macro, qui peut être omise quand la bibliothèque n'en contient qu'une, et
@@ -1841,7 +1861,7 @@ Définitions de connecteurs (feuille de route F08.15) : une ligne de `project.pl
 
 ### Normes ordonnées
 
-Les hôtes qui annoncent `library_standards` conservent `standards` dans le projet : `order` (les normes placées avant General, la première qui a une clé l'emporte), `kinds` (des listes propres à un type), `pins` (par type et clé, la norme à laquelle un élément reste attaché) et `libraries` (par norme, ses `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (un objet par nom de rapport), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol`, `panel_label_scheme` et `address_scheme`). Un cadre, une macro 3D, un modèle de page, un cartouche, un formulaire de rapport (clé : le nom du rapport), un schéma de rapport (clé : `<report>/<name>`), une définition de rapport, une table de remplacement globale (`table`), un schéma de repérage, un schéma d'importation, un profil d'exportation, un schéma de numérotation (clé : le type qu'il numérote), un schéma de comparaison ou la table de styles de tracé est cherché par sa clé dans les normes de la liste jusqu'à General, les éléments propres du projet. Un projet dont les normes contenaient des éléments était écrit au format de fichier 9, un projet sans au format 8 ; depuis le format 2026.12.27, chaque projet est écrit dans le format le plus récent. Un plugin qui répond avec un projet conserve `standards` tel qu'il l'a reçu ; les champs et types que l'hôte ne connaît pas sont conservés aussi.
+Les hôtes qui annoncent `library_standards` conservent `standards` dans le projet : `order` (les normes placées avant General, la première qui a une clé l'emporte), `kinds` (des listes propres à un type), `pins` (par type et clé, la norme à laquelle un élément reste attaché) et `libraries` (par norme, ses `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (un objet par nom de rapport), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol`, `component_class` (macros de fenêtre et de page), `panel_label_scheme` et `address_scheme`). Un cadre, une macro 3D, un modèle de page, un cartouche, un formulaire de rapport (clé : le nom du rapport), un schéma de rapport (clé : `<report>/<name>`), une définition de rapport, une table de remplacement globale (`table`), un schéma de repérage, un schéma d'importation, un profil d'exportation, un schéma de numérotation (clé : le type qu'il numérote), un schéma de comparaison, une macro de fenêtre ou de page ou la table de styles de tracé est cherché par sa clé dans les normes de la liste jusqu'à General, les éléments propres du projet. Un projet dont les normes contenaient des éléments était écrit au format de fichier 9, un projet sans au format 8 ; depuis le format 2026.12.27, chaque projet est écrit dans le format le plus récent. Un plugin qui répond avec un projet conserve `standards` tel qu'il l'a reçu ; les champs et types que l'hôte ne connaît pas sont conservés aussi.
 
 Les dispositions de propriétés, les schémas de vérification, les styles de révision et les schémas de numérotation de l'indice de révision sont désignés par l'ID de bibliothèque d'un élément : `scheme` d'un symbole, `scheme_id` de `check_settings`, `style` et `index_scheme` de `revision_marking`. Une telle référence vaut pour la clé de l'élément qui a cet ID, dans General ou dans une autre norme, et la clé est cherchée dans la liste : un changement de la liste change donc l'élément et laisse la référence telle quelle. Un élément renommé par une synchronisation garde son ID, la référence le suit donc. Quand un changement retire l'élément et qu'une autre norme en a un du même nom, la référence reçoit l'ID de celui-ci ; si des symboles d'une page validée devaient changer pour cela, le changement est refusé en nommant la page. Quand un fichier d'élément est supprimé à la main, rien ne peut le refuser : la vérification `standards` signale alors le choix dont aucune norme n'a plus l'élément. Quand une disposition vient d'une autre norme après `set_standards`, `pin_library_item`, `copy_library_item`, `remove_library_item` ou `sync_library`, ses symboles sont de nouveau placés d'après elle sur les pages modifiables. Un changement après lequel aucune norme n'aurait plus une disposition utilisée par des symboles, ou le schéma de vérification, le style de révision ou le schéma de numérotation de l'indice de révision choisis, est refusé. Tant qu'une norme les masque, les commandes qui modifient ces éléments le refusent, aussi `set_check`, `set_message_level`, `set_message_type` et `import_check_scheme`, qui modifient le schéma de vérification utilisé. `list_property_schemes` et `list_check_schemes` donnent `standard`.
 
@@ -1869,7 +1889,7 @@ La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`,
 du projet (articles, symboles, cartouches, cadres, macros, schémas de rapports et les autres
 types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `standard`
 (`general`, ou la norme du projet qui le contient), `kind`, `key`,
-`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`, `address_scheme` ; un autre
+`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`, `address_scheme`, `member_numbering`, `plc_numbering_scheme` ; un autre
 nom est une erreur qui les énumère.
 
 `pin_library_revision` (`kind`, `key` ; `unpin` le retire) épingle un élément de bibliothèque à

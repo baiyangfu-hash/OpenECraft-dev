@@ -214,7 +214,7 @@ fn run_in(rd: &Reader, def: &ReportDef) -> Result<Table, String> {
 }
 
 /// What checking the targets of the rows of `step` reads: the pages, but nothing for a definition that is only a step
-/// that does not read them. Its targets come from the analysis (the index has the pages of the devices), which is
+/// that does not read them, or reads them without the places ([`Area::PagesRead`], another when a page comes or goes). Its targets come from the analysis (the index has the pages of the devices), which is
 /// another when these pages move, and the definition is not to be computed again for the other edits of a page.
 fn target_reads(def: &ReportDef, step: &StepReads) -> &'static [Area] {
     if def.is_step() && !step.areas.contains(&Area::Pages) { &[] } else { &[Area::Pages] }
@@ -753,6 +753,7 @@ impl DerivedRows {
                 values.extend(made.map(|e| text_value(&e.filter(|e| !e.shared).map_or(String::new(), |e| e.part()))));
                 values.push(text_value(&c.description));
                 values.push(list_value(&c.feedthroughs));
+                values.push(text_value(prj.cable(&c.cable).map_or("", |cable| cable.pair_of(&c.core))));
                 (values, crate::reports::connection_target(prj, c))
             })
             .collect();

@@ -827,7 +827,8 @@ reports missing and wrong values and conditions that do not work.
 Drawn variants are the text input `variant` with the letters `A` to `H`; their elements have the
 condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`, `mirror`)
 copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one, `set_default_symbol_variant`
-(`symbol`, `variant`) makes one the default, and the symbols placed keep theirs; `user:lamp?variant=B` places it.
+(`symbol`, `variant`) makes one the default, and the symbols placed keep theirs; `user:lamp?variant=B` places it. The variant `image` is drawn
+for the symbol in contact images and never placed (`contact_image` in the answers says whether there is one).
 
 A user symbol with `retired` (left out when false) is no longer offered: `retire_symbol_definition` (`symbol`, `retired`,
 default true) sets it, `list_symbols` leaves it out unless `query` is its exact key or name and then marks it `retired`, and
@@ -1018,7 +1019,10 @@ carried by two cores, and data or a group shield on a core the cable does not ha
 their `cable` and `core` until the cores are read instead.
 `set_core_values` gives a core its own `color` and `cross_section`, which the connection it carries
 reads where its wires set none (empty: the colour its designation names and the cross-section of
-the cable). `unused_cores` lists the cores of a cable that carry no connection. `select_line` picks
+the cable). `set_core_pairs` says which cores are twisted with each other: `pairs` gives the pair index of each core in
+their order (`1 1 2 2`, `-` for none), `size` groups them (2 for pairs, 4 for star quads; protective conductors and cores left
+over are in none). `list_cable_cores` and `list_connections` give it as `pair`, and `cable_cores` reports a pair of one core.
+`unused_cores` lists the cores of a cable that carry no connection. `select_line` picks
 the part of a cable from a preselection list (`parts`, in order; without it the cable parts
 with at least the cross-section of the cable, the nearest one and then the fewest cores first): the first with enough cores for the cores in use and `spares`; a
 core whose designation the part lacks takes a free one. `generate_lines` makes a cable with the
@@ -1038,12 +1042,17 @@ parts of the generated cables from it (`cables`, `manual`: those made by hand to
 `cable_end_rules` shows and sets the rules that say which end of a cable is its source (`rules`: objects with
 `by`, one of `terminal`, `structure`, `letters` and `tag`, `letters` and `end`; `default`); `set_cable` with
 `exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
-With `connected_devices` (`set_cable`) these and the cable reports are the devices behind the plugs at its ends.
+With `connected_devices` (`set_cable`) these and the cable, terminal and plug reports show the devices behind the plugs at its ends.
+`superior_devices` of `cable_end_rules` takes the outermost device an end is nested in (`-U1` for `-U1-X1`), also for `generate_lines`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
 `dry_run`) and names in `not_fitting` those no core fits.
 `run_on_cables` (`step`, `cables`, `dry_run`) does one of these on several cables in one undo step: `reassign`,
 `reassign_all`, `collect`, `spare_terminals` or `free_terminals`; `cables` answers for each and `skipped` names those
 left out with the `reason`.
+`core_order` of `cable_end_rules` (`drawing`, `source`, `plug_pins`) sets the order in which connections take cores given by rule.
+`cable_length_unit` (`unit`: `m` or `ft`) shows and sets the unit the window *Cables* and the reports of cables show lengths in; commands take and give metres.
+`standard_cable` (`part`; empty: none) shows and sets the cable whose cores `add_cable_definition` gives the connections it
+crosses, without its part and type.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) makes a new cable of a part with its definition line: `cores`
 lists the connections with the core each got, `not_fitting` those without one, `free` the cores left.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) puts a free core, the first or the one named, on the
@@ -1140,7 +1149,9 @@ A drive, valve terminal or converter on a bus that is no station has bus ports o
 
 Bus connections can be drawn (F10.3): a connection point whose designation is a bus port of its device is that port (`X1`, or one of its pins, `X1:3`), and a line between two of them is a bus connection. `connect_drawn_ports` enters the drawn ones into the PLC hardware, with the cable the line is a core of; `connected` lists what it entered, `not_connected` why the rest was not (ports of different bus systems, more lines than a port takes). The check `drawn_bus_ports` reports lines the hardware does not have.
 
-The AutomationML exchange (`import_automationml` and the export) carries the whole network: beside the stations also the devices with bus ports, their bus system and address, the network data of stations and ports, and the connections between all of them. The network data and these devices are in attributes of OpenECraft's own. What a file of another program does not name stays as it is in the project: the network data and the address scheme of a station, the bus ports and their connections.
+The AutomationML exchange (`import_automationml` and the export) carries the whole network: beside the stations also the devices with bus ports, their bus system and address, the network data of stations and ports, and the connections between all of them. The network data and these devices are in attributes of OpenECraft's own. What a file of another program does not name stays as it is in the project: the network data and the address scheme of a station, the bus ports and their connections. The export `aml` takes `configuration` (one configuration project), `version` (the version of AR APC the file names) and `port_links`. Modules have their card names in the file, numbered where two on a rack have the same. `check_plc_export` lists what another program may miss.
+
+Terminals, pins and devices can take the data of the PLC point they are connected to into their designation (F10.11). `set_plc_numbering` keeps the schemes of the project: a format and an extent for `terminals`, `pins` and `devices`, with placeholders such as `{address}`, `{byte}`, `{bit}`, `{card}` or `{letter}` (`list_plc_numbering` lists all). `number_with_plc_data` applies a scheme, with `dry_run` as a preview: `numbered` has the old and new designations, `refused` what stays and why. A device is numbered where the way reaches its main function. The property `plc.no_numbering` takes a PLC point out, `function.plc_numbering_beyond` lets the numbering go on behind a function, and `function.plc_numbered` marks what was numbered. `renumber_devices`, `number_terminals` and `number_plug_pins` leave what was numbered with PLC data alone with `keep_plc`. `set_plc_numbering` also takes all formats at once in `groups`. `set_wire_numbering` has a format of its own for the connections at PLC inputs and outputs: `plc_format` with the same placeholders of the point and `{n}`, and `plc_extent`, `connection` or `net` for those behind terminals too.
 
 Station scheme conversion includes complete-module digital channels and their linked representations. It retains each configured address offset and signal name. Custom address text that is not a supported digital address remains unchanged.
 
@@ -1205,7 +1216,8 @@ again for one `tag` or every device and lists `changed` (`tag`, `old`, `part`) a
 `set_part_macro` gives a part of the project the macros of its maker (`native_macro` of the part data): `macro` is a
 window macro as JSON, `panel_macro` the name of a 3D macro of the project with an item of the part; without either
 the part has none. `place_part` without `variant` and `tag` then draws the window macro, and the answer has its `ids`,
-`macro_box` and the `tag` of the device. `place_cabinet_device` and `place_accessory` bring the other items of the 3D
+`macro_box` and the `tag` of the device, and a `note` when a standard of the project has another macro of its name:
+`update_macro` would draw that one in its place. `place_cabinet_device` and `place_accessory` bring the other items of the 3D
 macro, in one group with the item placed, and list them in `macro_items`; a device that is placed again only
 moves, on the same face with what is mounted on it.
 
@@ -1335,6 +1347,13 @@ strings. It resolves instance and portable definition fields together before pas
 unknown placeholders stay literal. Invalid non-string values fail before any edit.
 Omitting the parameter preserves existing unresolved template text. This option is
 available through the shared registry in every frontend.
+
+`macro` may be left out: `insert_macro` and `update_macro` then take the macro `name` the
+project has, that of the first of its standards that holds one, else the copy General
+keeps (kind `component_class`). A macro of that name in a standard in front of General, or
+one pinned, also comes before the one given in `macro`; the answers of both name
+the `standard` the macro came from, `null` for the one given (`update_macro` also gives `null`
+for the copy of a project without a standard or pin for it).
 
 `macro` may also be a macro library (the editor's JSON export): `name` picks the
 macro, which may be left out when the library holds only one, and `variant` one of its
@@ -1725,7 +1744,7 @@ Plug definitions (roadmap F08.15): a row of `project.plugs` may have `definition
 
 ### Ordered standards
 
-Hosts advertising `library_standards` keep `standards` in the project: `order` (the standards in front of General, the first that has a key wins), `kinds` (lists of single kinds), `pins` (by kind and key, the standard an item stays with) and `libraries` (by standard, its `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (an object by the name of the report), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol`, `panel_label_scheme` and `address_scheme`). A plot frame, 3D macro, page template, title block, report form (key: the name of the report), report scheme (key: `<report>/<name>`), report definition, global replacement table (`table`), labeling scheme, import scheme, export profile, numbering scheme (key: the kind it numbers), comparison scheme or the plot style table is looked up by its key in the standards of the list down to General, the project's own items. A project whose standards held items was written in file format 9, one without in format 8; since format 2026.12.27 every project is written in the newest format. A plugin that answers with a project keeps `standards` as it got it; fields and kinds the host does not know are kept too.
+Hosts advertising `library_standards` keep `standards` in the project: `order` (the standards in front of General, the first that has a key wins), `kinds` (lists of single kinds), `pins` (by kind and key, the standard an item stays with) and `libraries` (by standard, its `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (an object by the name of the report), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol`, `component_class` (window and page macros), `panel_label_scheme` and `address_scheme`). A plot frame, 3D macro, page template, title block, report form (key: the name of the report), report scheme (key: `<report>/<name>`), report definition, global replacement table (`table`), labeling scheme, import scheme, export profile, numbering scheme (key: the kind it numbers), comparison scheme, window or page macro or the plot style table is looked up by its key in the standards of the list down to General, the project's own items. A project whose standards held items was written in file format 9, one without in format 8; since format 2026.12.27 every project is written in the newest format. A plugin that answers with a project keeps `standards` as it got it; fields and kinds the host does not know are kept too.
 
 Property arrangements, check schemes, revision styles and the numbering schemes of the revision index are referred to by the library ID of an item: `scheme` of a symbol, `scheme_id` of `check_settings`, `style` and `index_scheme` of `revision_marking`. Such a reference stands for the key of the item that has the ID, in General or in any other standard, and the key is looked up in the list, so a change of the list changes the item and leaves the reference as it is. An item renamed by a sync keeps its ID, so the reference follows it. When a change takes the item away and another standard has one of its name, the reference gets the ID of that one; when symbols of a released page would have to change for it, the change is refused, naming the page. When an item file is deleted by hand, nothing can refuse it: the check `standards` then warns of the choice whose item no standard has any more. When an arrangement comes from another standard after `set_standards`, `pin_library_item`, `copy_library_item`, `remove_library_item` or `sync_library`, its symbols are placed by it again on the pages that can change. A change after which no standard would have an arrangement symbols use, or the check scheme, the revision style or the numbering scheme of the revision index chosen, is refused. While a standard shadows them, the commands that change these items refuse it, also `set_check`, `set_message_level`, `set_message_type` and `import_check_scheme`, which change the check scheme in use. `list_property_schemes` and `list_check_schemes` give `standard`.
 
@@ -1755,7 +1774,7 @@ The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`,
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
 project folder writes as files of `library/`), each with `standard` (`general`, or the
 standard of the project that holds it), `kind`, `key`, `id` and `hash`.
-`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`, `address_scheme`; another name is an error that
+`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`, `address_scheme`, `member_numbering`, `plc_numbering_scheme`; another name is an error that
 lists these.
 
 `pin_library_revision` (`kind`, `key`; `unpin` takes it back) pins a library item at the

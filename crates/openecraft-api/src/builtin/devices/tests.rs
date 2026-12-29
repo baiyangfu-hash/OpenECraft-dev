@@ -1312,6 +1312,91 @@ fn a_device_placed_without_a_tag_is_numbered_later() {
     assert_eq!(prj.pages[0].symbols[0].tag, "-K1");
 }
 
+/// F25.8: copies and macros without a choice of their own follow the project, one given goes before it.
+#[test]
+fn copies_and_macros_follow_the_paste_setting_of_the_project() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, _) = setup();
+    let prj = Project::new_default();
+    let page = prj.pages[0].id;
+    let mut prj = step(&p, &prj, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 80, "y": 40 }), true, &[page]);
+    let id = prj.pages[0].symbols[0].id;
+    refused(&p, &prj, "device_tags", json!({ "paste": "other" }));
+    assert!(!serde_json::to_string(&prj.device_tags).unwrap().contains("paste"), "the default is not stored");
+    let window = serde_json::to_string(&openecraft_core::macros::capture(&prj, 0, Some(&[id].into()), "").unwrap()).unwrap();
+    let copy = json!({ "page": "1", "ids": [id], "dx": 0, "dy": 40 });
+    let insert = json!({ "page": "1", "macro": window, "x": 200, "y": 40 });
+    let last = |prj: &Project| prj.pages[0].symbols.last().unwrap().tag.clone();
+    for (paste, tag) in [("keep", "-K1"), ("later", "-K1?"), ("new", "-K2")] {
+        prj = step(&p, &prj, "device_tags", json!({ "paste": paste }), true, &[]);
+        assert_eq!(last(&step(&p, &prj, "copy_items", copy.clone(), true, &[page])), tag);
+        assert_eq!(last(&step(&p, &prj, "insert_macro", insert.clone(), true, &[page])), tag);
+        let mut given = copy.clone();
+        given["tags"] = json!("new");
+        assert_eq!(last(&step(&p, &prj, "copy_items", given, true, &[page])), "-K2", "{paste}: the choice given goes first");
+    }
+}
+
+/// F08.13: the project names a scheme of the library for pasted terminals; one it has not, or one with a list, is refused.
+#[test]
+fn the_scheme_for_pasted_terminals_is_one_of_the_library() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, _) = setup();
+    let prj = Project::new_default();
+    refused(&p, &prj, "device_tags", json!({ "member_scheme": "Tens" }));
+    let prj = step(&p, &prj, "set_member_numbering", json!({ "name": "Tens", "start": 10 }), true, &[]);
+    let prj = step(&p, &prj, "set_member_numbering", json!({ "name": "Motor", "designations": "U1,V1,W1" }), true, &[]);
+    refused(&p, &prj, "device_tags", json!({ "member_scheme": "Motor" }));
+    let by_part = step(&p, &prj, "set_member_numbering", json!({ "name": "Motor", "designations": "", "by_part": true }), true, &[]);
+    refused(&p, &by_part, "device_tags", json!({ "member_scheme": "Motor" }));
+    let prj = step(&p, &prj, "device_tags", json!({ "member_scheme": "Tens" }), true, &[]);
+    assert_eq!(prj.device_tags.member_scheme, "Tens");
+    let prj = step(&p, &prj, "device_tags", json!({ "member_scheme": "" }), true, &[]);
+    assert!(!serde_json::to_string(&prj.device_tags).unwrap().contains("member_scheme"), "the default is not stored");
+}
+
+/// F25.8: the automatic numbering is switched off for groups of devices.
+#[test]
+fn groups_of_devices_are_left_out_of_the_automatic_numbering() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, _) = setup();
+    let prj = Project::new_default();
+    let page = prj.pages[0].id;
+    let place = |prj: &Project, symbol: &str, x: i32| step(&p, prj, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": x, "y": 40 }), true, &[page]);
+    let last = |prj: &Project| prj.pages[0].symbols.last().unwrap().tag.clone();
+    let prj = place(&prj, "coil", 80);
+    let id = prj.pages[0].symbols[0].id;
+    refused(&p, &prj, "device_tags", json!({ "not_numbered": "general, other" }));
+    assert!(!serde_json::to_string(&prj.device_tags).unwrap().contains("not_numbered"), "the default is not stored");
+    let off = step(&p, &prj, "device_tags", json!({ "not_numbered": "plugs, general" }), true, &[]);
+    assert_eq!(last(&place(&off, "coil", 160)), "-K1?");
+    assert_eq!(last(&place(&off, "term", 160)), "-X1");
+    let copy = json!({ "page": "1", "ids": [id], "dx": 0, "dy": 40 });
+    assert_eq!(last(&step(&p, &off, "copy_items", copy.clone(), true, &[page])), "-K1");
+    let mut given = copy;
+    given["tags"] = json!("new");
+    assert_eq!(last(&step(&p, &off, "copy_items", given, true, &[page])), "-K2", "the choice given goes first");
+    let on = step(&p, &off, "device_tags", json!({ "not_numbered": "" }), true, &[]);
+    assert_eq!(last(&place(&on, "coil", 160)), "-K2");
+}
+
+#[test]
+fn a_copy_counts_the_number_before_the_letters_by_the_setting() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, _) = setup();
+    let prj = Project::new_default();
+    let page = prj.pages[0].id;
+    let prj = step(&p, &prj, "place_symbol", json!({ "page": "1", "symbol": "coil", "tag": "-3M1", "x": 80, "y": 40 }), true, &[page]);
+    let copy = json!({ "page": "1", "ids": [prj.pages[0].symbols[0].id], "dx": 0, "dy": 40 });
+    let last = |prj: &Project| prj.pages[0].symbols.last().unwrap().tag.clone();
+    assert_eq!(last(&step(&p, &prj, "copy_items", copy.clone(), true, &[page])), "-M1");
+    assert!(!serde_json::to_string(&prj.device_tags).unwrap().contains("paste_prefix"), "the default is not stored");
+    let on = step(&p, &prj, "device_tags", json!({ "paste_prefix": true }), true, &[]);
+    let back: openecraft_core::allocation::DeviceTags = serde_json::from_str(&serde_json::to_string(&on.device_tags).unwrap()).unwrap();
+    assert!(back.paste_prefix, "read back");
+    assert_eq!(last(&step(&p, &on, "copy_items", copy, true, &[page])), "-4M1");
+}
+
 /// F04.4: a moved function adopts the tag of its new neighbour in the step of the move.
 #[test]
 fn a_moved_function_adopts_its_tag_again_by_every_command_that_moves_it() {
@@ -1521,4 +1606,16 @@ fn a_part_is_saved_in_the_project() {
     let own: Vec<_> = s.project().unwrap().parts.iter().filter(|p| p.number == "OWN.1").map(|p| p.description.clone()).collect();
     assert_eq!(own, ["Second"]);
     assert!(run(&mut s, "save_project_part", json!({ "part": { "number": " " } })).is_err());
+}
+
+#[test]
+fn a_part_of_the_project_is_deleted_only_when_nothing_uses_it() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, mut prj) = setup();
+    prj.parts.push(openecraft_core::parts::Part { number: "OWN.1".into(), ..Default::default() });
+    let after = step(&p, &prj, "delete_project_part", json!({ "part": "OWN.1" }), true, &[]);
+    assert_eq!(after.parts.len(), prj.parts.len() - 1);
+    let used = prj.devices.iter().find_map(|(_, d)| d.parts.first()).unwrap().number.clone();
+    assert!(refused(&p, &prj, "delete_project_part", json!({ "part": used })).contains("still used"));
+    assert!(refused(&p, &prj, "delete_project_part", json!({ "part": "own.1" })).contains("not in the project"));
 }

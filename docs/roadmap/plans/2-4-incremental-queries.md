@@ -226,9 +226,13 @@ nets only. The place of a symbol in the panel layout is looked up by its device 
 at 2,000 pages with 170 enclosures in line-ups of five, before and after: a symbol moved off its wires 26.9 s and 2.3 s,
 the cross section of a cable 35.6 s and 1.8 s, an option of a strip 6.9 s and 1.6 s, the first analysis 35.1 s and 8.4 s; about 1.1 s
 of each edit is the 3D routing.
-Left: the nets are cut to pages in one pass over all of them (0.2 to 0.5 s); a net with a terminal on
-another block, a page with a cable per connection or an ID used twice still reads the whole project; an inserted, moved or
-removed page shifts the page index in the connection points of all later pages, so these are computed again; the
+Since #2342 the nets of a page read the pages they run over instead of all pages, so an edit that leaves the netlists
+equal (another tag) cuts the nets of the pages owning a net on the edited page only; and the 3D routing is kept without
+listing its routes while the connections and the devices of the symbols are the same. Not timed yet.
+Left: an edit that changes a netlist cuts the nets of all pages again; the places in the panel layout and the drawn
+routes are looked up for all pages when a page changes; a potential over every page is read whole for an edit of any of
+them; a net with a terminal on another block, a page with a cable per connection or an ID used twice still reads the
+whole project; an inserted, moved or removed page shifts the page index in the connection points of all later pages, so these are computed again; the
 harness assignments, and the first or last jumper of a project, reach every page.
 
 **PR E5 (M to L). Shared pages and groups.** Pages and record groups are held as `Arc` and copied on write
@@ -313,7 +317,7 @@ whoever builds them before A1 merges. 2.11 (results cache) needs the stable inpu
   agree owners; 1.3 should build on A1's token rather than invent its own.
 - **WASM.** No threads in the browser until 1.6; queries must run single threaded and without `std::thread`; keep
   `cfg(target_arch)` out of the crate (AGENTS.md rule).
-- **Memory.** Memo tables for 5,000 pages and (until E5) several copies of each page; Arc sharing (E5, pages and device tables done) and the eviction rule (E7).
+- **Memory.** Memo tables for 5,000 pages and (until E5) several copies of each page; Arc sharing (E5, pages, device tables, connections, netlists and wire ends done) and the eviction rule (E7).
 
 ## Tests per step (summary)
 

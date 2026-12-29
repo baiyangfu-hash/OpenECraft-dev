@@ -18,17 +18,20 @@ pages ou par type de page (`bookmarks`), en plusieurs langues du projet dans un 
 toutes les pages une fois par langue, chaque langue avec ses propres signets), sur demande avec une page par appareil
 après les dessins (`device_pages` : ses propriétés, ses articles et un lien vers chaque endroit où il est dessiné ; sa
 fonction principale dans le dessin y mène ; `device_filter` ne prend que les appareils dont le repère correspond, p. ex.
-`*-K*, =A1*`),
+`*-K*, =A1*`), sur demande avec des liens à travers tous les endroits d'un appareil (`jump_chain` : un clic sur le tiers
+gauche d'un symbole mène à l'endroit suivant, sur le tiers droit au précédent, au milieu à la fonction principale),
 **DXF** et **DWG** (AutoCAD 2004 en millimètres, le même dessin : calques par type,
 types de ligne continu et tireté, le style de texte `OEC` en Arial) par page ou
 toutes les pages côte à côte, ou en feuilles (option d'export *Sheets*, `sheets`) : une
 présentation de l'espace papier par page, nommée d'après la page, avec son format de
 papier, dans un DXF ou un DWG d'AutoCAD 2004, ou les pages choisies en un fichier chacune dans une
 archive ZIP (`dxf_zip`, `dwg_zip`), nommé d'après la page, sur demande dans un dossier par
-identifiant de structure de l'arborescence des pages (`folders`) ; chaque symbole est une référence de bloc
+identifiant de structure de l'arborescence des pages (`folders`) ou avec des noms au choix
+(`file_name`, dans chaque archive de pages : les espaces réservés des cartouches, `/` entre les dossiers, p. ex.
+`{page.function}/{page.name} {page.description}`) ; chaque symbole est une référence de bloc
 avec son repère d'appareil, son texte de fonction et ses désignations de connexion en
 attributs (option d'export *Explode*, `explode` : des lignes et des textes isolés à la
-place), SVG par page (`svg_zip` : les pages choisies, un fichier chacune, dans une archive ZIP), pages en images (**PNG**, **JPG**, **BMP**, **GIF** ou **TIFF** : `png`, `jpg`, `bmp`, `gif`, `tiff` une page, `png_zip` un fichier par page à son nom, du type de fichier `type` ; de 100 à 10000
+place), SVG ou PDF par page (`svg_zip`, `pdf_zip` : les pages choisies, un fichier chacune, dans une archive ZIP), pages en images (**PNG**, **JPG**, **BMP**, **GIF** ou **TIFF** : `png`, `jpg`, `bmp`, `gif`, `tiff` une page, `png_zip` un fichier par page à son nom, du type de fichier `type` ; de 100 à 10000
 pixels de large, en couleur, en gris ou en noir et blanc ; `depth` : 24 bits couleur, 8 bits gris ou 1 bit, `quality` d'un JPG), les pages en dessin **Visio** (`vsdx`, une page du dessin par page, chaque symbole un groupe au nom de son appareil, les symboles répétés placés depuis un modèle commun ; `explode` : formes isolées ; *Fichier › Import* lit les dessins `.vsdx` et `.vdx` avec leurs modèles (gabarits) comme pages de schéma, `visio`), HTML imprimable, liste de fils pour la
 production (CSV avec numéros de fil, extrémités, couleur, section, longueur routée,
 longueur de dénudage et terminaison des deux extrémités (embout selon DIN 46228-4,

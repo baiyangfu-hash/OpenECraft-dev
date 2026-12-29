@@ -69,7 +69,7 @@ impl App {
         if matches!(cmd, Cmd::Delete | Cmd::Rotate | Cmd::DeleteCompletely | Cmd::ShowInLayout | Cmd::ShowIn3d | Cmd::ShowInSchematic) && self.mounted_picked() {
             return cmd != Cmd::ShowInSchematic || !self.panel_ui.pick().is_empty();
         }
-        if self.active_doc == Pane::LayoutView && matches!(cmd, Cmd::PasteKeepTags | Cmd::PasteNumberLater) {
+        if self.active_doc == Pane::LayoutView && matches!(cmd, Cmd::PasteNewTags | Cmd::PasteKeepTags | Cmd::PasteNumberLater) {
             return false;
         }
         if commands::changes_page(cmd) && !self.page_editable() {
@@ -87,8 +87,8 @@ impl App {
             Cmd::Rotate => has_sel || matches!(self.editor.tool, Tool::Place(_) | Tool::Junction(_)),
             // In the lighting view Delete takes the furniture or the task area picked.
             Cmd::Delete if self.active_doc == Pane::LightingView => self.lighting.can_delete(),
-            Cmd::Cut | Cmd::CutSection | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
-            Cmd::Paste | Cmd::PasteKeepTags | Cmd::PasteNumberLater => self.editor.clip.is_some(),
+            Cmd::Cut | Cmd::CutSection | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::BringForward | Cmd::SendBackward | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
+            Cmd::Paste | Cmd::PasteNewTags | Cmd::PasteKeepTags | Cmd::PasteNumberLater => self.editor.clip.is_some(),
             Cmd::CopyToProject => self.active_doc != Pane::LayoutView && !self.copy_targets().is_empty() && self.copy_source_ok(),
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
             Cmd::TrackNet | Cmd::TrackSignal | Cmd::TrackPotential => self.selected_wire().is_some() || self.editor.tracking.as_ref().map(|t| t.extent) == tracked_extent(cmd),
@@ -114,7 +114,7 @@ impl App {
             Cmd::EditSymbol => self.selected_symbol().is_some(),
             Cmd::ReplaceSymbol => !self.view_only() && self.plugins.command("update_symbol").is_some() && !self.replace_targets().is_empty(),
             Cmd::PlaceInAnotherRepresentation => !self.view_only() && !self.simulation.sim.running() && self.plugins.command("place_function").is_some() && self.another_representation().is_some(),
-            Cmd::UnplaceFunction => !self.view_only() && self.page_unlocked() && self.plugins.command("unplace_function").is_some() && self.one_function().is_some(),
+            Cmd::UnplaceFunction => !self.view_only() && self.page_unlocked() && self.plugins.command("unplace_function").is_some() && self.may_unplace_selection(),
             Cmd::CopySymbolToProject => !self.view_only() && self.plugins.command("copy_symbol_to_project").is_some() && self.selected_builtin_symbol().is_some(),
             Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some_and(|id| !self.cable_outside(id)) && self.page_unlocked() && !self.view_only() && self.can_rename_cable(),
@@ -493,12 +493,26 @@ impl App {
         Some((s.id, other.and_then(|k| prj.symbol(k)).map_or(own.key, |d| d.key)))
     }
 
-    /// The one selected symbol, if it is the function of a device.
-    fn one_function(&self) -> Option<u64> {
-        let mut ids = self.editor.selection.iter();
-        let (Some(id), None) = (ids.next(), ids.next()) else { return None };
-        let page = self.session.prj.pages.get(self.session.page)?;
-        page.symbols.iter().find(|s| s.id == *id && !s.tag.is_empty() && !s.is_placement()).map(|s| s.id)
+    /// The selection has a function that can be kept unplaced.
+    fn may_unplace_selection(&self) -> bool {
+        let prj = &self.session.prj;
+        let page = prj.pages.get(self.session.page);
+        page.is_some_and(|p| p.symbols.iter().any(|s| self.editor.selection.contains(&s.id) && openecraft_core::placement_ops::may_unplace(prj, s)))
+    }
+
+    /// Takes the functions of the selection off the page in one step. What cannot be kept unplaced stays there and selected.
+    fn unplace_selection(&mut self, ctx: &egui::Context) {
+        let Some(page) = self.session.prj.pages.get(self.session.page) else { return };
+        let ids: Vec<u64> = page.symbols.iter().filter(|s| self.editor.selection.contains(&s.id) && !s.tag.is_empty()).map(|s| s.id).collect();
+        let Some(done) = self.named_step(ctx, "unplace_function", json!({ "ids": ids })) else { return };
+        let left = done["left"].as_array().cloned().unwrap_or_default();
+        self.editor.selection = left.iter().filter_map(|l| l["id"].as_u64()).collect();
+        if !left.is_empty() {
+            let taken = done["functions"].as_array().map_or(0, Vec::len);
+            let why: std::collections::BTreeSet<&str> = left.iter().filter_map(|l| l["reason"].as_str()).collect();
+            let text = tr_fmt!("Functions taken off the page: {}, symbols left: {}", taken, left.len());
+            self.post(ctx, Message { text, detail: why.into_iter().collect::<Vec<_>>().join("\n"), level: crate::style::Level::Warning });
+        }
     }
 
     /// The user symbol of the project the selection is placed with, if any: its
@@ -755,14 +769,15 @@ impl App {
                     Err(e) => self.notify_error(ctx, e),
                 }
             }
-            Cmd::Paste | Cmd::PasteKeepTags | Cmd::PasteNumberLater => {
+            Cmd::Paste | Cmd::PasteNewTags | Cmd::PasteKeepTags | Cmd::PasteNumberLater => {
                 if let Some(clip) = self.editor.clip.clone() {
                     let text = self.editor.clip_text.clone();
                     let at = self.editor.paste_at(&self.session.prj, page, &clip, &text);
                     let tags = match cmd {
-                        Cmd::PasteKeepTags => ops::PasteTags::Keep,
-                        Cmd::PasteNumberLater => ops::PasteTags::Later,
-                        _ => ops::PasteTags::New,
+                        Cmd::PasteNewTags => ops::PasteTags::New.into(),
+                        Cmd::PasteKeepTags => ops::PasteTags::Keep.into(),
+                        Cmd::PasteNumberLater => ops::PasteTags::Later.into(),
+                        _ => self.session.prj.device_tags.paste_rule(),
                     };
                     self.editor.selection = self.paste_items(page, &clip, at, tags);
                     self.editor.set_tool(Tool::Select);
@@ -778,6 +793,7 @@ impl App {
             Cmd::MoveBy => self.arrange_ui.show_move = true,
             Cmd::AlignCoreLabels => self.start_core_label_alignment(),
             Cmd::NewSchematicPage => self.add_page(PageKind::Schematic),
+            Cmd::NewPageWithProperties => self.new_page = Some(super::new_page_ui::NewPageForm::like(&self.session.prj, page)),
             Cmd::NewSubPage => match step(&mut self.session, "add_subpage", |prj| openecraft_core::subpages::allowed(prj).map(|()| ops::add_subpage(prj, page))) {
                 Ok(at) => self.goto_page(at, 0),
                 Err(e) => self.notify_error(ctx, e),
@@ -866,11 +882,17 @@ impl App {
                     }
                 }
             }
-            Cmd::BringToFront | Cmd::SendToBack => {
-                let (front, name) = if cmd == Cmd::BringToFront { (true, "bring_to_front") } else { (false, "send_to_back") };
+            Cmd::BringToFront | Cmd::BringForward | Cmd::SendBackward | Cmd::SendToBack => {
+                let (to, name) = match cmd {
+                    Cmd::BringToFront => (symlib::Order::Front, "bring_to_front"),
+                    Cmd::BringForward => (symlib::Order::Forward, "bring_forward"),
+                    Cmd::SendBackward => (symlib::Order::Backward, "send_backward"),
+                    _ => (symlib::Order::Back, "send_to_back"),
+                };
                 let sel = self.editor.selection.clone();
                 if let Err(e) = step(&mut self.session, name, |prj| {
-                    ops::restack(&mut prj.pages[page], &sel, front);
+                    let symbols = prj.symbol_table();
+                    ops::restack(&symbols, &mut prj.pages[page], &sel, to);
                     Ok(())
                 }) {
                     self.notify_error(ctx, e);
@@ -1055,11 +1077,7 @@ impl App {
                 }
             }
             Cmd::UnplaceFunction => {
-                if let Some(id) = self.one_function() {
-                    if self.named_step(ctx, "unplace_function", json!({ "id": id })).is_some() {
-                        self.editor.selection.clear();
-                    }
-                }
+                self.unplace_selection(ctx);
             }
             Cmd::CopySymbolToProject => self.copy_symbol_to_project(ctx),
             Cmd::ShowInLayout | Cmd::ShowIn3d => {
@@ -1383,7 +1401,7 @@ impl App {
     }
 
     /// Pastes `clip` into page `page` as one undo step of typed ops; the ids of the new items.
-    fn paste_items(&mut self, page: usize, clip: &ops::Clip, at: openecraft_core::geom::P, tags: ops::PasteTags) -> std::collections::BTreeSet<u64> {
+    fn paste_items(&mut self, page: usize, clip: &ops::Clip, at: openecraft_core::geom::P, tags: ops::PasteRule) -> std::collections::BTreeSet<u64> {
         let Some((ids, ops)) = ops::paste_ops_as(&self.session.prj, page, clip, at, tags) else { return Default::default() };
         // A protected page refuses the paste (shown once): nothing new to select then.
         if let Err(e) = self.session.edit_ops(openecraft_core::engine::Origin::Editor, "paste", ops) {
@@ -1485,7 +1503,7 @@ impl App {
                         ui.close();
                     }
                 }
-                for c in [Cmd::NewSubPage, Cmd::NewDocumentPage] {
+                for c in [Cmd::NewPageWithProperties, Cmd::NewSubPage, Cmd::NewDocumentPage] {
                     self.cmd_button(ui, c);
                 }
                 ui.menu_button(tr("New page from template"), |ui| {
@@ -1752,16 +1770,19 @@ impl App {
         }
     }
 
-    /// A button that runs a command (with its shortcut and tooltip).
+    /// A button that runs a command (with its icon, shortcut and tooltip).
     pub(super) fn cmd_button(&mut self, ui: &mut egui::Ui, cmd: Cmd) {
         let def = commands::def(cmd);
         let keys = self.editor.shortcuts.cmd_text(cmd);
         let enabled = self.cmd_enabled(cmd);
         let title = tr(def.title);
-        let r = match self.cmd_checked(cmd) {
-            Some(on) => ui.add_enabled(enabled, egui::Button::selectable(on, title).shortcut_text(keys)),
-            None => ui.add_enabled(enabled, egui::Button::new(title).shortcut_text(keys)),
+        let checked = self.cmd_checked(cmd);
+        let content = (icons::room(ui), title);
+        let r = match checked {
+            Some(on) => ui.add_enabled(enabled, egui::Button::selectable(on, content).shortcut_text(keys)),
+            None => ui.add_enabled(enabled, egui::Button::new(content).shortcut_text(keys)),
         };
+        icons::before_text(ui, &r, def.icon, checked == Some(true));
         let tip = self.cmd_tip(cmd);
         let r = if tip.is_empty() { r } else { r.on_hover_text(tip) };
         let r = self.refusal_tip(r, cmd);

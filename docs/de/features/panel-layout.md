@@ -480,6 +480,36 @@ dicksten Werkzeug, das in die Ecken passt; eine Stanzmaschine nibbelt sie mit ei
 Stempel oder nimmt den rechteckigen Stempel der Größe. Ist jedes Werkzeug für den Eckenradius
 zu dick, sagen der Plan und die Prüfung, welchen Radius die Ecken erhalten.
 
+Das Teil eines gefrästen Ausschnitts löst sich am Ende des Schnitts und kann das Werkzeug
+verklemmen. *Haltestege* in der Strategie halten es im Blech: Geben Sie ihre Breite an und die
+Längen, ab denen eine Kante einen, zwei oder drei erhält (`machining_strategy tab_width=2 one_tab_from=100`).
+Das Werkzeug wird über jedem Steg abgehoben, er ist also so dick wie das Blech. Ein Viertel eines
+Kreises zählt als Kante. Hielten nur ein oder zwei Stege ein Teil, erhält jede ihrer Kanten einen mehr, damit es nicht kippt. Der Plan und das Fenster zählen die Stege (`tabs`), die von Hand entfernt
+werden, und nennen einen Ausschnitt, der keinen Platz für einen hat. Genibbelte Ausschnitte erhalten keine.
+
+Eine Maschine, deren Steuerung etwas anderes verlangt, erhält ein eigenes Programmformat: *Eigene
+Vorlage* als Format (`set_cnc_machine dialect=template template="…"`), das mit dem ISO-Format als
+Beispiel beginnt. Die Vorlage ist ein Text: Einstellungen (`extension`, `decimals`, `trailing_zeros`,
+`whole_point`, `plus_sign`, `line_end`, `line_numbers`, `line_prefix`), dann ein Abschnitt mit Zeilen
+für jeden Schritt, etwa `[tool]`, `[drill]`, `[line]` oder `[footer]`, mit Platzhaltern wie `{x}`. Das
+Fenster zeigt die Abschnitte und ihre Platzhalter. Wofür eine Vorlage keinen Abschnitt hat, das bleibt
+der Handarbeit überlassen, und der Plan nennt es. Nichts prüft, ob die Maschine die Zeilen versteht:
+Probieren Sie eine neue Vorlage zuerst ohne Werkstück aus.
+
+*Maschine speichern…* schreibt eine Maschine mit ihren Werkzeugen, Ausnahmen und ihrem Programmformat
+in eine Datei, und *Maschine laden…* übernimmt sie in ein anderes Projekt. Die geladene Maschine wird
+zuerst gezeigt und ist im Projekt, sobald sie übernommen wird. Hat das Projekt eine andere Maschine
+derselben ID, wird diese ersetzt, oder *Als neue Maschine hinzufügen* behält beide. Die Befehle sind der
+Export `cnc_machine` und `import_cnc_machine`, der eine Maschine nur mit `replace=true` ersetzt.
+Einstellungen, die diese Version nicht kennt, werden genannt und ausgelassen.
+
+*Namen der Programme* einer Maschine legen fest, wie ihre Dateien heißen, für eine Steuerung, die nur
+kurze Namen oder Nummern annimmt (`set_cnc_machine program_name="{enclosure_number}{number:3}"`). Die
+Platzhalter sind `{project}`, `{revision}`, `{enclosure}`, `{sheet}`, `{enclosure_number}` und
+`{number}`, der Platz des Blechs in seinem Schrank; `{number:3}` hat drei Stellen. Ein Name muss
+Schränke und Bleche unterscheiden. Ein Heidenhain-Programm trägt denselben Namen im Text,
+und eine Vorlage hat ihn als `{program}`.
+
 Für eine Maschine, die eine Zeichnung liest, legt *NC-Daten als DXF und DWG* im selben Fenster
 den Layer und die Farbe der Kontur, der Bohrungen, der Gewinde, der Schweißbolzen und der
 Ausschnitte fest. Ein Layername kann `{face}`, `{diameter}` und `{thread}` enthalten:

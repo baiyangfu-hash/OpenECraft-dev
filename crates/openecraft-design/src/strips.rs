@@ -6,6 +6,7 @@ pub mod areas;
 
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::model::*;
+use crate::cable_ends::Shown;
 use crate::netlist::{PinRef, pin_designation, Netlist};
 use crate::parts::FnKind;
 use crate::symbols::Func;
@@ -159,6 +160,12 @@ struct StripsOf {
 
 thread_local! {
     static KEPT_STRIPS: std::cell::RefCell<Option<StripsOf>> = const { std::cell::RefCell::new(None) };
+    static WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// How often this thread went through all pages for the terminals of strips, for tests that count the work of a report.
+pub fn walks() -> usize {
+    WALKS.get()
 }
 
 /// Keeps strips while it lives ([`keep_strips`]); it borrows the project, which cannot change meanwhile.
@@ -186,6 +193,7 @@ fn kept_strip<T>(prj: &Project, tag: &str, read: impl FnOnce(&KeptStrip) -> T) -
 /// For a calculation on the strips `tags` of `prj`: until the result is dropped, [`is_strip`], [`terminals`] and what
 /// builds on them find these (on this thread) without going through all pages for each.
 pub fn keep_strips<'a>(prj: &'a Project, tags: &std::collections::BTreeSet<&str>) -> KeptStrips<'a> {
+    WALKS.set(WALKS.get() + 1);
     let table = prj.symbol_table();
     let mut funcs: std::collections::HashMap<&str, (bool, bool)> = std::collections::HashMap::new();
     for s in prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| tags.contains(s.tag.as_str())) {
@@ -208,6 +216,7 @@ pub fn keep_strips<'a>(prj: &'a Project, tags: &std::collections::BTreeSet<&str>
 /// The terminals of the strips `want` takes, by strip, each as [`terminals`] gives them: one walk
 /// of the pages for all of them.
 fn terminals_where(prj: &Project, want: impl Fn(&str) -> bool) -> std::collections::HashMap<String, Vec<Terminal>> {
+    WALKS.set(WALKS.get() + 1);
     // The symbols of the strips by ID on any page, for the bases of the blocks: the key of a
     // terminal ([`Project::terminal_key`]) without a search of every page for each.
     let mut ids: std::collections::HashMap<(u64, &str), &SymbolInst> = std::collections::HashMap::new();
@@ -514,6 +523,9 @@ fn apply_change(prj: &mut Project, strip: &str, symbols: &[(usize, usize)], labe
         s.label = label.to_string();
         s.level = level;
         s.block = block;
+    }
+    if level.is_some() {
+        areas::settle(prj, strip);
     }
 }
 
@@ -832,18 +844,91 @@ pub struct Row {
     pub function_text: String,
 }
 
-fn targets(prj: &Project, nl: &Netlist, net: Option<usize>, exclude: (usize, usize)) -> String {
-    let Some(ni) = net else { return String::new() };
-    let mut v: Vec<String> = nl.nets[ni].pins.iter().filter(|p| (p.page, p.sym) != exclude).map(|p| pin_designation(prj, *p)).collect();
-    v.sort_by(|a, b| natural_cmp(a, b));
-    v.dedup();
-    v.join(", ")
+/// A connection point on a net as a list of its points names it.
+struct Named {
+    name: String,
+    /// The symbol (page, index) it is of.
+    at: (usize, usize),
+    /// The symbol on the net it stands for ([`Shown::on_net`]), else its own.
+    of: (usize, usize),
+    /// Only named for this symbol: all that stands for the point is on it.
+    only_for: Option<(usize, usize)>,
+}
+
+/// The connection points on the nets of a netlist with the terminal sides apart, as [`rows_of`] names them: those of a net
+/// are named and sorted once, however many terminals are on it (a potential runs over the whole project).
+pub struct NetTargets<'a> {
+    prj: &'a Project,
+    open: &'a Netlist,
+    /// The ends of cables as the reports show them.
+    shown: Option<&'a Shown<'a>>,
+    /// By net: the designations in order.
+    nets: std::collections::HashMap<usize, Vec<Named>>,
+}
+
+impl<'a> NetTargets<'a> {
+    pub fn new(prj: &'a Project, open: &'a Netlist) -> Self {
+        NetTargets { prj, open, shown: None, nets: std::collections::HashMap::new() }
+    }
+
+    /// With the ends of cables as `shown` has them, for the reports.
+    pub fn showing(prj: &'a Project, open: &'a Netlist, shown: &'a Shown<'a>) -> Self {
+        NetTargets { shown: Some(shown), ..NetTargets::new(prj, open) }
+    }
+
+    /// The connection points of `net` by their designations.
+    fn named(&self, net: usize) -> Vec<Named> {
+        let mut v: Vec<Named> = Vec::new();
+        for &p in &self.open.nets[net].pins {
+            let (own, of) = (|p: PinRef| pin_designation(self.prj, p), (p.page, p.sym));
+            let list = self.shown.map_or_else(|| vec![p], |s| s.on_net(p, &[]));
+            let first = (list[0].page, list[0].sym);
+            if first != of && list.iter().all(|q| (q.page, q.sym) == first) {
+                v.push(Named { name: own(p), at: of, of, only_for: Some(first) });
+            }
+            v.extend(list.into_iter().map(|q| Named { name: own(q), at: (q.page, q.sym), of, only_for: None }));
+        }
+        v.sort_by(|a, b| natural_cmp(&a.name, &b.name));
+        v
+    }
+
+    /// The connection points on `net`, without those of the symbol `exclude`.
+    fn of(&mut self, net: Option<usize>, exclude: (usize, usize)) -> String {
+        let Some(ni) = net else { return String::new() };
+        if !self.nets.contains_key(&ni) {
+            self.nets.insert(ni, self.named(ni));
+        }
+        let mut out = String::new();
+        let mut last: Option<&str> = None;
+        for n in self.nets[&ni].iter().filter(|n| n.at != exclude && n.of != exclude && n.only_for.is_none_or(|s| s == exclude)) {
+            if last == Some(n.name.as_str()) {
+                continue;
+            }
+            if last.is_some() {
+                out.push_str(", ");
+            }
+            out.push_str(&n.name);
+            last = Some(n.name.as_str());
+        }
+        out
+    }
 }
 
 /// Terminal diagram rows of a strip: its terminals in strip order, those on no page yet among
 /// them, then the spare terminals (both without [`Row::terminal`]). `nl`: potentials,
 /// `open`: terminal sides apart.
 pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
+    rows_of(strip, nl, &mut NetTargets::new(prj, open))
+}
+
+/// [`rows`] with the ends of cables as `shown` has them, for the reports.
+pub fn rows_showing(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist, shown: &Shown) -> Vec<Row> {
+    rows_of(strip, nl, &mut NetTargets::showing(prj, open, shown))
+}
+
+/// [`rows`] for many strips of a project, one after the other: `targets` keeps what they read of the nets.
+pub fn rows_of(strip: &str, nl: &Netlist, targets: &mut NetTargets) -> Vec<Row> {
+    let (prj, open) = (targets.prj, targets.open);
     let data = prj.strips.get(strip).cloned().unwrap_or_default();
     let numbers = jumper_numbers(prj, strip);
     let mut out = Vec::new();
@@ -876,11 +961,14 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
         let s = &prj.pages[t.page].symbols[t.sym];
         let below = external_below(prj, s);
         // Every connection point of a side: a terminal can have two clamps on a side.
-        let side = |bottom: bool| {
+        let mut side = |bottom: bool| {
             let pins = prj.symbol(&s.sym).map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom));
-            let mut all: Vec<String> = Vec::new();
-            for v in pins.iter().map(|&i| targets(prj, open, open.pin_net.get(&(s.id, i)).copied(), (t.page, t.sym))) {
-                all.extend(v.split(", ").filter(|x| !x.is_empty() && !all.iter().any(|a| a == x)).map(str::to_string).collect::<Vec<_>>());
+            let read: Vec<String> = pins.iter().map(|&i| targets.of(open.pin_net.get(&(s.id, i)).copied(), (t.page, t.sym))).collect();
+            let mut all: Vec<&str> = Vec::new();
+            for v in &read {
+                // What the clamps before this one have already.
+                let before: std::collections::HashSet<&str> = all.iter().copied().collect();
+                all.extend(v.split(", ").filter(|x| !x.is_empty() && !before.contains(x)));
             }
             all.join(", ")
         };

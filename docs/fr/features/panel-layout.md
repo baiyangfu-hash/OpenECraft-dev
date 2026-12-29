@@ -471,6 +471,36 @@ avec l'outil le plus épais qui entre dans les angles ; une poinçonneuse les gr
 poinçon rond ou prend le poinçon rectangulaire de la taille. Si chaque outil est trop épais
 pour le rayon d'angle, le plan et le contrôle disent quel rayon les angles reçoivent.
 
+La chute d'une découpe fraisée se détache à la fin de la coupe et peut coincer l'outil. Les
+*Attaches* de la stratégie la retiennent dans la tôle : indiquez leur largeur et les longueurs à
+partir desquelles un bord en reçoit une, deux ou trois (`machining_strategy tab_width=2 one_tab_from=100`).
+L'outil est relevé au-dessus de chaque attache, qui a donc l'épaisseur de la tôle. Un quart de cercle
+compte comme un bord. Si une ou deux attaches seulement retenaient une chute, chacun de leurs bords en reçoit une de plus, pour qu'elle ne bascule pas. Le plan et le volet comptent les attaches (`tabs`), qui s'enlèvent à la main, et
+nomment une découpe qui n'a pas de place pour une attache. Les découpes grignotées n'en reçoivent pas.
+
+Une machine dont la commande demande autre chose reçoit son propre format de programme : *Modèle
+propre* comme format (`set_cnc_machine dialect=template template="…"`), qui commence par le format ISO
+en exemple. Le modèle est un texte : des réglages (`extension`, `decimals`, `trailing_zeros`,
+`whole_point`, `plus_sign`, `line_end`, `line_numbers`, `line_prefix`), puis une section de lignes pour
+chaque étape, comme `[tool]`, `[drill]`, `[line]` ou `[footer]`, avec des variables comme `{x}`. Le
+volet montre les sections et leurs variables. Ce pour quoi un modèle n'a pas de section est laissé au
+travail manuel, et le plan le nomme. Rien ne vérifie si la machine comprend les lignes : essayez
+d'abord un nouveau modèle sans pièce.
+
+*Enregistrer la machine…* écrit une machine avec ses outils, ses exceptions et son format de programme
+dans un fichier, et *Charger une machine…* la reprend dans un autre projet. La machine chargée est
+d'abord montrée ; elle est dans le projet une fois appliquée. Si le projet a une autre machine du même
+identifiant, elle est remplacée, ou *Ajouter comme nouvelle machine* garde les deux. Les commandes sont
+l'export `cnc_machine` et `import_cnc_machine`, qui ne remplace une machine qu'avec `replace=true`. Les
+réglages que cette version ne connaît pas sont nommés et omis.
+
+*Noms des programmes* d'une machine dit comment ses fichiers sont nommés, pour une commande qui ne
+prend que des noms courts ou des numéros (`set_cnc_machine program_name="{enclosure_number}{number:3}"`).
+Les variables sont `{project}`, `{revision}`, `{enclosure}`, `{sheet}`, `{enclosure_number}` et
+`{number}`, la place de la tôle dans son armoire ; `{number:3}` a trois chiffres. Un nom doit distinguer
+les armoires et les tôles. Un programme Heidenhain porte le même nom dans son texte,
+et un modèle l'a comme `{program}`.
+
 Pour une machine qui lit un dessin, *Données CN en DXF et DWG* dans la même fenêtre fixe le
 calque et la couleur du contour, des perçages, des filetages, des goujons soudés et des
 découpes. Un nom de calque peut contenir `{face}`, `{diameter}` et `{thread}` :

@@ -4,11 +4,11 @@ use crate::builtin::common::{int_in, num_in, page_index};
 use crate::params::{optional, optional_values, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
-use openecraft_core::allocation::{upgrade, DeviceTags, Insertion, Reuse, TagFormat};
+use openecraft_core::allocation::{upgrade, DeviceGroup, DeviceTags, Insertion, PasteTags, Reuse, TagFormat};
 use openecraft_core::geom::p;
 use openecraft_core::index::Index;
 use openecraft_core::letter_codes;
-use openecraft_core::model::Project;
+use openecraft_core::model::{member_numbering, Project};
 use openecraft_core::numbering::{self, DeviceNumbering};
 use openecraft_core::ops;
 use openecraft_core::panel;
@@ -425,6 +425,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| save_project_part(p, a)),
     },
     CtxSpec {
+        name: "delete_project_part",
+        help: tr_const!("Deletes a part from the project itself; refused while something in the project or one of its revisions names it"),
+        params: &[param("part", Kind::Str, tr_const!("Part number, in the same upper and lower case"))],
+        run: |c, a| c.edit(|p| delete_project_part(p, a)),
+    },
+    CtxSpec {
         name: "replace_part",
         help: tr_const!("Replaces a part assigned to a device by another part: it keeps the place, the quantity and the functions bound to the part it replaces; the connection point designations stay"),
         params: &[
@@ -446,6 +452,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("terminals", Kind::Bool, tr_const!("Also renumber terminal strips, plugs and PLC cards")),
             optional("only_open", Kind::Bool, tr_const!("Only the devices pasted to be numbered later (-K1?); all others keep their tags")),
             optional("untagged", Kind::Bool, tr_const!("Also give the devices without a tag one (their main functions on schematic pages), with only_open too")),
+            optional("keep_plc", Kind::Bool, tr_const!("Leave the designations given with PLC data (number_with_plc_data) as they are")),
             optional("dry_run", Kind::Bool, tr_const!("Only list the new tags, change nothing")),
             optional("letter_codes", Kind::Bool, tr_const!("First give the devices whose letters do not fit the project's letter codes the code of their class (-K3 to -QA3, with all their functions)")),
         ],
@@ -463,6 +470,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("step", Kind::Int, tr_const!("Counting step (default 1)")),
             optional("reuse", Kind::Str, tr_const!("never (a freed number is not given again) or fill_gaps (the lowest free number)")),
             optional_values("insertion", tr_const!("The tag of a symbol placed without one given: number (the next one, default), later (-K1?, to be numbered later) or empty (none; terminals, plugs, PLC cards, device boxes and placed parts are numbered all the same)"), &["number", "later", "empty"]),
+            optional_values("paste", tr_const!("Devices the project has already when they are pasted, copied or come with a macro: new (tags of their own, default), keep (the functions join the device of the same tag) or later (devices of their own with -K1?, to be numbered later)"), &PasteTags::KEYS),
+            optional("paste_prefix", Kind::Bool, tr_const!("Number in front of the letters of a copy counted when its tag has one (-3M1 gives -4M1 instead of -M1; default off)")),
+            optional("member_scheme", Kind::Str, tr_const!("Numbering scheme (list_member_numberings) for pasted terminals and the pins of pasted plugs, where paste is new; empty: the next free numbers (default)")),
+            optional("not_numbered", Kind::Str, tr_const!("Groups of devices that get no number when placed or pasted, separated by commas: general, fluid, boxes, terminals, plugs, plc; empty: all are numbered. Placed devices of these groups get a tag to be numbered later (-K1?), pasted ones keep theirs")),
         ],
         run: device_tags,
     },
@@ -487,7 +498,7 @@ fn reuse_code(r: Reuse) -> &'static str {
 }
 
 fn device_tags_json(s: &DeviceTags) -> Value {
-    json!({ "by_format": s.by_format, "format": s.format, "letters": s.letters, "start": s.start, "step": s.step, "reuse": reuse_code(s.reuse), "insertion": s.insertion.key() })
+    json!({ "by_format": s.by_format, "format": s.format, "letters": s.letters, "start": s.start, "step": s.step, "reuse": reuse_code(s.reuse), "insertion": s.insertion.key(), "paste": s.paste.key(), "paste_prefix": s.paste_prefix, "not_numbered": s.not_numbered.iter().map(|g| g.key()).collect::<Vec<_>>(), "member_scheme": s.member_scheme })
 }
 
 fn device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -519,6 +530,25 @@ fn device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if let Some(v) = a.str("insertion") {
         let v = v.trim().to_ascii_lowercase();
         s.insertion = Insertion::ALL.into_iter().find(|m| m.key() == v).ok_or_else(|| tr_fmt!("Unknown value for insertion: {} (number, later or empty)", v))?;
+    }
+    if let Some(v) = a.str("paste") {
+        s.paste = PasteTags::from_key(v.trim()).ok_or_else(|| tr_fmt!("Unknown value for paste: {} (new, keep or later)", v))?;
+    }
+    if let Some(v) = a.value("paste_prefix") {
+        s.paste_prefix = v.as_bool().unwrap_or_default();
+    }
+    if let Some(v) = a.str("member_scheme").map(str::trim) {
+        if !v.is_empty() {
+            let scheme = ctx.project().library_member_numbering(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no numbering scheme {}", v)))?;
+            if !member_numbering::serves_paste(&scheme.rule) {
+                return Err(tr_fmt!("The numbering scheme {} gives designations of a list or of the parts, which a paste cannot use", v));
+            }
+        }
+        s.member_scheme = v.into();
+    }
+    if let Some(v) = a.str("not_numbered") {
+        let group = |k: &str| DeviceGroup::from_key(k).ok_or_else(|| tr_fmt!("Unknown group of devices: {} (general, fluid, boxes, terminals, plugs or plc)", k));
+        s.not_numbered = v.split(',').map(str::trim).filter(|k| !k.is_empty()).map(group).collect::<Result<_, _>>()?;
     }
     s.check()?;
     let shown = device_tags_json(&s);
@@ -883,7 +913,10 @@ fn add_accessory(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn add_accessories(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let tag = a.req("tag").trim();
-    check_tag(prj, tag)?;
+    // A device that is only in the device list has parts too, and the check `required_accessories` names it.
+    if !prj.devices.contains_key(tag) {
+        check_tag(prj, tag)?;
+    }
     let added = parts::add_required_accessories(prj, &accessory_db(), tag, None);
     Ok(json!({ "tag": tag, "added": added }))
     })
@@ -1151,6 +1184,18 @@ fn save_project_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "saved": number, "replaced": replaced }))
 }
 
+fn delete_project_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let number = a.req("part").trim();
+    if !prj.parts.iter().any(|p| p.number == number) {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Part {} is not in the project", number)));
+    }
+    if !parts::unused_and_shown(prj).0.iter().any(|n| n == number) {
+        return Err(tr_fmt!("Part {} is still used in the project or shown by one of its revisions", number));
+    }
+    prj.parts.retain(|p| p.number != number);
+    Ok(json!({ "deleted": number }))
+}
+
 fn replace_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let (tag, old, number) = (a.req("tag").trim(), a.req("old").trim(), a.req("part").trim());
@@ -1241,6 +1286,7 @@ fn renumber_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         skip_terminals: !a.flag("terminals"),
         only_open: a.flag("only_open"),
         untagged: a.flag("untagged"),
+        keep_plc: a.flag("keep_plc"),
     };
     let (dry, retag) = (a.flag("dry_run"), a.flag("letter_codes"));
     let mut copy = None;

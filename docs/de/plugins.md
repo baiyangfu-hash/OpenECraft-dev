@@ -854,7 +854,8 @@ Gezeichnete Varianten sind die Texteingabe `variant` mit den Buchstaben `A` bis 
 haben die Bedingung `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine, `set_default_symbol_variant`
 (`symbol`, `variant`) macht eine zum Standard, und die platzierten Symbole behalten ihre;
-`user:lamp?variant=B` platziert sie.
+`user:lamp?variant=B` platziert sie. Die Variante `image` wird in Kontaktspiegeln für das Symbol gezeichnet und nie
+platziert (`contact_image` in den Antworten sagt, ob es sie gibt).
 
 Ein Benutzersymbol mit `retired` (weggelassen, wenn false) wird nicht mehr angeboten: `retire_symbol_definition` (`symbol`,
 `retired`, Standard true) setzt es, `list_symbols` lässt es weg, außer `query` ist genau sein Schlüssel oder Name, und
@@ -1061,7 +1062,10 @@ und Daten oder einen Gruppenschirm an einer Ader, die das Kabel nicht hat. Leite
 `cable` und `core`, bis stattdessen die Adern gelesen werden.
 `set_core_values` gibt einer Ader eigene `color` und `cross_section`, die die Verbindung liest, die
 sie führt, wo deren Leiter keine setzen (leer: die Farbe, die ihre Bezeichnung nennt, und der
-Querschnitt des Kabels). `unused_cores` listet die Adern eines Kabels, die keine Verbindung führen.
+Querschnitt des Kabels). `set_core_pairs` legt fest, welche Adern miteinander verseilt sind: `pairs` gibt den Paarindex jeder
+Ader in ihrer Reihenfolge (`1 1 2 2`, `-` für keinen), `size` gruppiert sie (2 für Paare, 4 für Sternvierer; Schutzleiter und
+übrige Adern sind in keinem). `list_cable_cores` und `list_connections` geben ihn als `pair` aus, und `cable_cores` meldet ein
+Paar aus einer Ader. `unused_cores` listet die Adern eines Kabels, die keine Verbindung führen.
 `select_line` wählt den Artikel eines Kabels aus einer Vorauswahlliste (`parts`, in ihrer
 Reihenfolge; ohne sie die Kabelartikel mit mindestens dem Querschnitt des Kabels, der nächstliegende
 und dann die wenigsten Adern zuerst): den ersten mit genug Adern
@@ -1083,12 +1087,17 @@ fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`
 `cable_end_rules` zeigt und setzt die Regeln, die sagen, welches Ende eines Kabels seine Quelle ist (`rules`:
 Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
 `set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
-Mit `connected_devices` (`set_cable`) sind das dort und in den Kabelauswertungen die Betriebsmittel hinter den Steckern an seinen Enden.
+Mit `connected_devices` (`set_cable`) sind das dort und in den Kabel-, Klemmen- und Steckerauswertungen die Betriebsmittel hinter den Steckern an seinen Enden.
+`superior_devices` von `cable_end_rules` nimmt das äußerste Betriebsmittel, in dem ein Ende verschachtelt ist (`-U1` für `-U1-X1`), auch für `generate_lines`.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
 `dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt.
 `run_on_cables` (`step`, `cables`, `dry_run`) führt einen davon an mehreren Kabeln in einem Schritt für Rückgängig aus:
 `reassign`, `reassign_all`, `collect`, `spare_terminals` oder `free_terminals`; `cables` antwortet für jedes, und
 `skipped` nennt die ausgelassenen mit dem Grund (`reason`).
+`core_order` von `cable_end_rules` (`drawing`, `source`, `plug_pins`) setzt die Reihenfolge, in der Verbindungen nach Regel vergebene Adern erhalten.
+`cable_length_unit` (`unit`: `m` oder `ft`) zeigt und setzt die Einheit, in der das Fenster *Kabel* und die Kabelauswertungen Längen zeigen; die Befehle nehmen und liefern Meter.
+`standard_cable` (`part`; leer: keines) zeigt und setzt das Kabel, dessen Adern `add_cable_definition` den gekreuzten
+Verbindungen gibt, ohne seinen Artikel und Typ.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) legt ein neues Kabel eines Artikels mit seiner Definitionslinie
 an: `cores` listet die Verbindungen mit ihrer Ader, `not_fitting` die ohne, `free` die übrigen Adern.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) legt eine freie Ader, die erste oder die genannte, auf
@@ -1192,7 +1201,9 @@ Ein Antrieb, eine Ventilinsel oder ein Umrichter an einem Bus, der keine Station
 
 Busverbindungen lassen sich zeichnen (F10.3): Ein Anschlusspunkt, dessen Bezeichnung ein Busport seines Geräts ist, ist dieser Port (`X1` oder einer seiner Pins, `X1:3`), und eine Linie zwischen zweien davon ist eine Busverbindung. `connect_drawn_ports` übernimmt die gezeichneten in die SPS-Hardware, mit dem Kabel, dessen Ader die Linie ist; `connected` nennt die übernommenen, `not_connected`, warum die übrigen nicht verbunden wurden (Ports verschiedener Bussysteme, mehr Linien, als ein Port aufnimmt). Die Prüfung `drawn_bus_ports` meldet Linien, die die Hardware nicht hat.
 
-Der AutomationML-Austausch (`import_automationml` und der Export) enthält das ganze Netz: neben den Stationen auch die Geräte mit Busports, ihr Bussystem und ihre Adresse, die Netzdaten der Stationen und Ports und die Verbindungen zwischen allen. Die Netzdaten und diese Geräte stehen in eigenen Attributen von OpenECraft. Was eine Datei eines anderen Programms nicht nennt, bleibt im Projekt, wie es ist: die Netzdaten und das Adressschema einer Station, die Busports und ihre Verbindungen.
+Der AutomationML-Austausch (`import_automationml` und der Export) enthält das ganze Netz: neben den Stationen auch die Geräte mit Busports, ihr Bussystem und ihre Adresse, die Netzdaten der Stationen und Ports und die Verbindungen zwischen allen. Die Netzdaten und diese Geräte stehen in eigenen Attributen von OpenECraft. Was eine Datei eines anderen Programms nicht nennt, bleibt im Projekt, wie es ist: die Netzdaten und das Adressschema einer Station, die Busports und ihre Verbindungen. Der Export `aml` nimmt `configuration` (ein Konfigurationsprojekt), `version` (die Version von AR APC, die die Datei nennt) und `port_links`. Module haben in der Datei ihre Kartennamen, nummeriert, wo zwei auf einem Baugruppenträger gleich heißen. `check_plc_export` listet, was einem anderen Programm fehlen kann.
+
+Klemmen, Pins und Betriebsmittel können die Daten des SPS-Punkts, an dem sie angeschlossen sind, in ihre Bezeichnung übernehmen (F10.11). `set_plc_numbering` verwaltet die Schemata des Projekts: ein Format und eine Ausdehnung für `terminals`, `pins` und `devices`, mit Platzhaltern wie `{address}`, `{byte}`, `{bit}`, `{card}` oder `{letter}` (`list_plc_numbering` nennt alle). `number_with_plc_data` wendet ein Schema an, mit `dry_run` als Vorschau: `numbered` enthält die alten und neuen Bezeichnungen, `refused`, was bleibt und warum. Ein Betriebsmittel wird nummeriert, wo der Weg seine Hauptfunktion erreicht. Die Eigenschaft `plc.no_numbering` nimmt einen SPS-Punkt aus, `function.plc_numbering_beyond` lässt die Nummerierung hinter einer Funktion weitergehen, und `function.plc_numbered` kennzeichnet, was nummeriert wurde. `renumber_devices`, `number_terminals` und `number_plug_pins` lassen mit `keep_plc` in Ruhe, was mit SPS-Daten nummeriert wurde. `set_plc_numbering` nimmt in `groups` auch alle Formate auf einmal. `set_wire_numbering` hat ein eigenes Format für die Verbindungen an SPS-Eingängen und -Ausgängen: `plc_format` mit denselben Platzhaltern des Punkts und `{n}`, dazu `plc_extent`, `connection` oder `net` auch für die hinter Klemmen.
 
 Die Umwandlung des Stationsschemas schließt digitale Kanäle vollständiger Module und ihre verknüpften Darstellungen ein. Sie behält jeden konfigurierten Adressversatz und Signalnamen. Eigener Adresstext, der keine unterstützte digitale Adresse ist, bleibt unverändert.
 
@@ -1261,7 +1272,9 @@ Exporte zeigen.
 `set_part_macro` gibt einem Artikel des Projekts die Makros seines Herstellers (`native_macro` der
 Artikeldaten): `macro` ist ein Fenstermakro als JSON, `panel_macro` der Name eines 3D-Makros des Projekts mit
 einem Element des Artikels; ohne beide hat der Artikel keines. `place_part` ohne `variant` und `tag` zeichnet
-dann das Fenstermakro, und die Antwort enthält seine `ids`, `macro_box` und das `tag` des Geräts.
+dann das Fenstermakro, und die Antwort enthält seine `ids`, `macro_box` und das `tag` des Geräts, dazu
+`note`, wenn eine Norm des Projekts ein anderes Makro dieses Namens hat: `update_macro` würde jenes
+an seiner Stelle zeichnen.
 `place_cabinet_device` und `place_accessory` bringen die übrigen Elemente des 3D-Makros mit, in einer Gruppe mit dem
 platzierten Element, und geben sie als `macro_items` aus; ein erneut platziertes Gerät wird nur
 verschoben, auf derselben Fläche mit dem, was darauf montiert ist.
@@ -1412,6 +1425,13 @@ Einfügen zusammen auf; unbekannte Platzhalter bleiben wörtlich. Ungültige Wer
 keine Zeichenketten sind, schlagen vor jeder Bearbeitung fehl. Wird der Parameter
 ausgelassen, bleibt bestehender nicht aufgelöster Vorlagentext erhalten. Diese Option
 ist über die gemeinsame Registry in jedem Frontend verfügbar.
+
+`macro` kann entfallen: `insert_macro` und `update_macro` nehmen dann das Makro `name`, das
+das Projekt hat, das der ersten seiner Normen, die eines enthält, sonst die Kopie, die
+General behält (Art `component_class`). Ein Makro dieses Namens in einer Norm vor General
+oder ein angeheftetes kommt auch vor dem in `macro` angegebenen; die Antworten beider
+nennen die Norm (`standard`), aus der das Makro kam, `null` beim angegebenen (`update_macro`
+auch bei der Kopie eines Projekts, für die es weder Norm noch Anheftung gibt).
 
 `macro` kann auch eine Makrobibliothek sein (der JSON-Export des Editors): `name` wählt
 das Makro, das entfallen kann, wenn die Bibliothek nur eines enthält, und `variant` eine
@@ -1839,7 +1859,7 @@ Steckerdefinitionen (Roadmap F08.15): eine Zeile von `project.plugs` kann `defin
 
 ### Geordnete Normen
 
-Hosts, die `library_standards` bekannt geben, halten `standards` im Projekt: `order` (die Normen vor General, die erste mit einem Schlüssel gewinnt), `kinds` (Listen einzelner Arten), `pins` (nach Art und Schlüssel die Norm, bei der ein Element bleibt) und `libraries` (nach Norm ihre `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (ein Objekt nach dem Namen der Auswertung), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol`, `panel_label_scheme` und `address_scheme`). Ein Plotrahmen, ein 3D-Makro, eine Seitenvorlage, ein Schriftfeld, ein Berichtsformular (Schlüssel: der Name der Auswertung), ein Auswertungsschema (Schlüssel: `<report>/<name>`), eine Auswertungsdefinition, eine globale Ersetzungstabelle (`table`), ein Beschriftungsschema, ein Importschema, ein Exportprofil, ein Nummerierungsschema (Schlüssel: die Art, die es nummeriert), ein Vergleichsschema oder die Plotstiltabelle wird über seinen Schlüssel in den Normen der Liste bis hinunter zu General, den eigenen Elementen des Projekts, gesucht. Ein Projekt, dessen Normen Elemente enthielten, wurde im Dateiformat 9 geschrieben, eines ohne im Format 8; seit dem Format 2026.12.27 wird jedes Projekt im neuesten Format geschrieben. Ein Plugin, das mit einem Projekt antwortet, behält `standards`, wie es sie bekommen hat; Felder und Arten, die der Host nicht kennt, bleiben ebenfalls erhalten.
+Hosts, die `library_standards` bekannt geben, halten `standards` im Projekt: `order` (die Normen vor General, die erste mit einem Schlüssel gewinnt), `kinds` (Listen einzelner Arten), `pins` (nach Art und Schlüssel die Norm, bei der ein Element bleibt) und `libraries` (nach Norm ihre `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (ein Objekt nach dem Namen der Auswertung), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol`, `component_class` (Fenster- und Seitenmakros), `panel_label_scheme` und `address_scheme`). Ein Plotrahmen, ein 3D-Makro, eine Seitenvorlage, ein Schriftfeld, ein Berichtsformular (Schlüssel: der Name der Auswertung), ein Auswertungsschema (Schlüssel: `<report>/<name>`), eine Auswertungsdefinition, eine globale Ersetzungstabelle (`table`), ein Beschriftungsschema, ein Importschema, ein Exportprofil, ein Nummerierungsschema (Schlüssel: die Art, die es nummeriert), ein Vergleichsschema, ein Fenster- oder Seitenmakro oder die Plotstiltabelle wird über seinen Schlüssel in den Normen der Liste bis hinunter zu General, den eigenen Elementen des Projekts, gesucht. Ein Projekt, dessen Normen Elemente enthielten, wurde im Dateiformat 9 geschrieben, eines ohne im Format 8; seit dem Format 2026.12.27 wird jedes Projekt im neuesten Format geschrieben. Ein Plugin, das mit einem Projekt antwortet, behält `standards`, wie es sie bekommen hat; Felder und Arten, die der Host nicht kennt, bleiben ebenfalls erhalten.
 
 Eigenschaftsanordnungen, Prüfschemas, Revisionsstile und die Nummernschemas des Revisionsindex werden über die Bibliotheks-ID eines Elements genannt: `scheme` eines Symbols, `scheme_id` von `check_settings`, `style` und `index_scheme` von `revision_marking`. Ein solcher Verweis steht für den Schlüssel des Elements mit dieser ID, in General oder in einer anderen Norm, und der Schlüssel wird in der Liste gesucht: Eine Änderung der Liste ändert also das Element und lässt den Verweis, wie er ist. Ein bei einem Abgleich umbenanntes Element behält seine ID, der Verweis folgt ihm also. Nimmt eine Änderung das Element weg und eine andere Norm hat eines mit seinem Namen, bekommt der Verweis dessen ID; müssten sich dafür Symbole einer freigegebenen Seite ändern, wird die Änderung abgelehnt und die Seite genannt. Wird eine Elementdatei von Hand gelöscht, kann nichts es ablehnen: Die Prüfung `standards` warnt dann vor der Wahl, deren Element keine Norm mehr hat. Kommt eine Anordnung nach `set_standards`, `pin_library_item`, `copy_library_item`, `remove_library_item` oder `sync_library` aus einer anderen Norm, werden ihre Symbole auf den änderbaren Seiten wieder nach ihr platziert. Eine Änderung, nach der keine Norm mehr eine von Symbolen verwendete Anordnung oder das gewählte Prüfschema, den gewählten Revisionsstil oder das gewählte Nummernschema des Revisionsindex hätte, wird abgelehnt. Solange eine Norm sie verdeckt, lehnen die Befehle, die diese Elemente ändern, dies ab, auch `set_check`, `set_message_level`, `set_message_type` und `import_check_scheme`, die das verwendete Prüfschema ändern. `list_property_schemes` und `list_check_schemes` geben `standard` aus.
 
@@ -1867,7 +1887,7 @@ Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
 übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit
 `standard` (`general` oder die Norm des Projekts, die es enthält), `kind`,
-`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`, `address_scheme`; ein
+`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `panel_label_scheme`, `address_scheme`, `member_numbering`, `plc_numbering_scheme`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
 `pin_library_revision` (`kind`, `key`; `unpin` nimmt es zurück) heftet ein Bibliothekselement

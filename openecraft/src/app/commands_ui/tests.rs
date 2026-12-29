@@ -998,6 +998,34 @@ fn devices_pasted_to_number_later_have_a_question_mark_until_the_run() {
     assert_eq!((app.session.history.rev, open(&app)), (rev + 2, 0));
 }
 
+/// F25.8: Paste follows the setting of the project, the other paste commands do what they say.
+#[test]
+fn paste_follows_the_setting_of_the_project_and_the_other_paste_commands_do_not() {
+    use openecraft_core::ops::PasteTags;
+    let (ctx, mut app) = crate::app::tests::opened_demo();
+    let (page, id) = app.session.prj.pages.iter().enumerate().find_map(|(i, p)| Some((i, p.symbols.iter().find(|s| s.tag == "-Q1")?.id))).unwrap();
+    app.active_doc = Pane::Page;
+    app.session.page = page;
+    app.editor.selection = std::collections::BTreeSet::from([id]);
+    app.exec(&ctx, Cmd::Copy);
+    let mut pasted = |paste, cmd| {
+        app.session.prj.test_edit().device_tags.paste = paste;
+        let rev = app.session.history.rev;
+        app.exec(&ctx, cmd);
+        assert_eq!(app.session.history.rev, rev + 1, "one undo step");
+        let id = *app.editor.selection.first().unwrap();
+        let tag = app.session.prj.pages[page].symbols.iter().find(|s| s.id == id).unwrap().tag.clone();
+        app.exec(&ctx, Cmd::Undo);
+        if tag == "-Q1" { "kept" } else if tag.ends_with('?') { "later" } else { "new" }
+    };
+    for (paste, name) in [(PasteTags::New, "new"), (PasteTags::Keep, "kept"), (PasteTags::Later, "later")] {
+        assert_eq!(pasted(paste, Cmd::Paste), name);
+        assert_eq!(pasted(paste, Cmd::PasteNewTags), "new");
+        assert_eq!(pasted(paste, Cmd::PasteKeepTags), "kept");
+        assert_eq!(pasted(paste, Cmd::PasteNumberLater), "later");
+    }
+}
+
 /// F02.4: the copied pages are pasted with another structure through the dialog, as one step.
 #[test]
 fn pages_are_pasted_with_the_structure_given_in_the_dialog() {
@@ -1024,4 +1052,28 @@ fn pages_are_pasted_with_the_structure_given_in_the_dialog() {
     no_step(&mut app, "pasting", |app| app.exec(&ctx, Cmd::PastePages));
     let dialog = app.adapt_pages.as_ref().expect("the dialog is open");
     assert_eq!((dialog.rows[0].structure.function.as_str(), dialog.adapt().is_plain()), ("", false));
+}
+
+/// F02.3: the window of a new page opens like the current page, stays open for the next one and closes with the last.
+#[test]
+fn pages_are_created_in_a_row_by_the_window_of_a_new_page() {
+    let (prj, page) = demo_with(|prj| prj.pages.iter_mut().for_each(|pg| pg.function = "PLANT".into()));
+    let (mut app, ctx) = app_with(prj);
+    app.session.page = page;
+    let count = app.session.prj.pages.len();
+    no_step(&mut app, "the window", |app| {
+        app.exec(&ctx, Cmd::NewPageWithProperties);
+        ctx.run_ui(egui::RawInput::default(), |ui| app.new_page_window(ui.ctx())).textures_delta.clear();
+    });
+    let mut form = app.new_page.take().expect("the window is open");
+    assert_eq!(form.page.structure.function, "PLANT");
+    form.page.description = "Spare".into();
+    app.new_page = Some(form);
+    use super::super::new_page_ui::Action;
+    one_named_step(&mut app, "add_page", |app| app.new_page_action(&ctx, Action::Apply));
+    assert!(app.new_page.is_some(), "the window stays");
+    one_named_step(&mut app, "add_page", |app| app.new_page_action(&ctx, Action::Create));
+    assert!(app.new_page.is_none());
+    let made: Vec<_> = app.session.prj.pages[page + 1..page + 3].iter().map(|p| (p.function.as_str(), p.description.as_str())).collect();
+    assert_eq!((app.session.prj.pages.len(), made, app.session.page), (count + 2, vec![("PLANT", "Spare"); 2], page + 2));
 }

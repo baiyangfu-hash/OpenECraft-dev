@@ -45,6 +45,7 @@ mod props;
 mod rack;
 mod render;
 mod list_places;
+mod report_areas;
 mod report_blocks;
 mod report_queries;
 mod routing3d;

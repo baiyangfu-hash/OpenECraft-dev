@@ -11,6 +11,8 @@ use crate::model::Project;
 use crate::panel::{Face, Fastening, ItemKind, Sheet, PLATE_THICKNESS};
 use crate::production::{sheet_holes, sheet_openings, CutoutShape, Opening};
 use super::contour;
+use super::template::{self, Template};
+use crate::model::manufacturing::Dialect;
 use openecraft_i18n::tr_fmt;
 pub use crate::model::manufacturing::{Method, NextTool, OpKind, Operation, Strategy};
 
@@ -23,6 +25,8 @@ pub struct Plan {
     pub leaf: Option<usize>,
     /// Key of the sheet in file names and programs ([`Sheet::key`]).
     pub sheet: String,
+    /// The name of the program ([`super::program_names`]), without its extension.
+    pub program: String,
     pub machine: String,
     pub width: f32,
     pub height: f32,
@@ -48,6 +52,11 @@ impl Plan {
     /// Number of operations of a kind.
     pub fn count(&self, key: &str) -> usize {
         self.ops.iter().filter(|o| o.kind.key() == key).count()
+    }
+
+    /// Number of holding tabs that are left to be removed.
+    pub fn tabs(&self) -> usize {
+        self.ops.iter().map(|o| o.tabs.len()).sum()
     }
 }
 
@@ -113,12 +122,49 @@ enum Round {
 
 impl Builder<'_> {
     fn push(&mut self, item: u64, tool: Option<&Tool>, pos: P, kind: OpKind) {
-        self.ops.push(Operation { seq: 0, item, tool: tool.map(|t| t.number), pos, kind });
+        self.ops.push(Operation { seq: 0, item, tool: tool.map(|t| t.number), pos, kind, tabs: Vec::new() });
     }
 
     fn manual(&mut self, item: u64, pos: P, what: String, name: &str) {
         self.problems.push(tr_fmt!("{}: {} cannot be made on {}", name, what, self.m.name));
         self.push(item, None, pos, OpKind::Manual { what });
+    }
+
+    /// Leaves the holding tabs of the strategy in the milled cutouts.
+    fn hold(&mut self, name: impl Fn(u64) -> String) {
+        if self.s.tab_width <= 0.0 {
+            return;
+        }
+        for o in &mut self.ops {
+            let Some(t) = o.tool.and_then(|n| self.m.tool_by_number(n)) else { continue };
+            let Some(path) = contour::tool_path(o, t.diameter) else { continue };
+            match contour::tabs(&path, t.diameter, self.s.tab_width, self.s.tabs_from) {
+                Some(tabs) => o.tabs = tabs,
+                None => self.problems.push(tr_fmt!("{}: the cutout has no room for a holding tab of {} mm, its piece comes loose", name(o.item), super::num(self.s.tab_width))),
+            }
+        }
+    }
+
+    /// Leaves to the hand what the template of the machine has no lines for: it would be missing in the program.
+    fn leave_unwritten(&mut self, name: impl Fn(u64) -> String) {
+        if self.m.dialect != Dialect::Template {
+            return;
+        }
+        let t = match template::check(self.m).and_then(|()| Template::parse(&self.m.template)) {
+            Ok(t) => t,
+            Err(e) => {
+                self.problems.push(tr_fmt!("{}: {} – nothing is made on it", self.m.name, e));
+                self.ops.iter_mut().filter(|o| o.tool.is_some()).for_each(by_hand);
+                return;
+            }
+        };
+        for o in &mut self.ops {
+            if let Some(section) = o.tool.and(t.missing(o)) {
+                by_hand(o);
+                let OpKind::Manual { what } = &o.kind else { continue };
+                self.problems.push(tr_fmt!("{}: {} is left to the hand, the template of {} has no section [{}]", name(o.item), what, self.m.name, section));
+            }
+        }
     }
 
     fn pitch(&self, a: f32) -> f32 {
@@ -259,6 +305,18 @@ impl Builder<'_> {
     }
 }
 
+/// Makes an operation one of the hand, with its size.
+fn by_hand(o: &mut Operation) {
+    let what = match &o.kind {
+        OpKind::Drill { diameter } | OpKind::MillCircle { diameter } => format!("Ø{}", super::num(*diameter)),
+        OpKind::Tap { thread } => thread.clone(),
+        OpKind::MillRect { w, h } | OpKind::MillContour { w, h, .. } => format!("{} x {}", super::num(*w), super::num(*h)),
+        OpKind::Punch { .. } | OpKind::Nibble { .. } => "PUNCH".into(),
+        OpKind::Stud { .. } | OpKind::Manual { .. } => return,
+    };
+    (o.tool, o.kind, o.tabs) = (None, OpKind::Manual { what }, Vec::new());
+}
+
 /// Plans the machining of a sheet of an enclosure (a face or a leaf of the door) on a
 /// machine.
 pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: &Strategy) -> Plan {
@@ -322,10 +380,12 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
             b.rect(o.item, o.center, o.w, o.h, &n);
         }
     }
+    b.hold(name);
+    b.leave_unwritten(name);
     let Builder { ops, problems, mut other_size, .. } = b;
     // Equal holes of an item are named once.
     other_size.dedup();
-    let mut out = Plan { enclosure: e.name.clone(), face, leaf: sheet.leaf, sheet: sheet.key(e), machine: m.id.clone(), width: fw, height: fh, thickness: t, ops: order(ops, m, s.optimize), travel: 0.0, milled: 0.0, tool_changes: 0, time: 0.0, problems, assumed: named(&unsure.assumed), left_out: named(&unsure.left_out), other_size };
+    let mut out = Plan { enclosure: e.name.clone(), face, leaf: sheet.leaf, sheet: sheet.key(e), program: super::program_names::name(prj, enc, Some(sheet), m), machine: m.id.clone(), width: fw, height: fh, thickness: t, ops: order(ops, m, s.optimize), travel: 0.0, milled: 0.0, tool_changes: 0, time: 0.0, problems, assumed: named(&unsure.assumed), left_out: named(&unsure.left_out), other_size };
     estimate(&mut out, m);
     out
 }
@@ -438,6 +498,10 @@ pub fn estimate(plan: &mut Plan, m: &Machine) {
             OpKind::MillContour { path, .. } => milled += contour::length(path),
             _ => {}
         }
+        // Over a tab the tool goes at rapid speed.
+        let lifted: f32 = o.tabs.iter().map(|[from, to]| to - from).sum();
+        milled -= lifted;
+        travel += lifted;
     }
     travel += at.dist(p(0.0, 0.0));
     plan.travel = travel;
