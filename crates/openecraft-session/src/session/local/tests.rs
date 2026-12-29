@@ -2186,8 +2186,23 @@ fn steps_on_a_part_with_a_number_too_large_go_both_ways_and_outlive_the_host() {
     assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("After 62", "Never taken"));
     // One that joins now, while the file of the part cannot be written, gets the project from the host, and follows it.
     let mut third = open_folder(&manifest);
-    serve_until(&mut [&mut second, &mut third], |s| s[1].prj.parts[damaged].height == 71.0);
-    assert_eq!(sizes(&third), sizes(&second));
+    // Its own steps from before it got the project stay, and none the host makes meanwhile is missed or made twice.
+    third.edit(Origin::Editor, "describe", |p| p.parts[2].description = "Of the third".into());
+    third.edit(Origin::Editor, "rename", |p| p.pages[2].name = "Made before".into());
+    for step in 0..40 {
+        second.edit(Origin::Editor, "rename", |p| p.pages[0].name = format!("Step {step}"));
+        second.edit(Origin::Editor, "width", |p| p.parts[other].width = 100.0 + step as f32);
+        second.serve_clients(true);
+        third.serve_clients(true);
+        assert_eq!((third.prj.parts[2].description.as_str(), third.prj.pages[2].name.as_str()), ("Of the third", "Made before"), "step {step}, {:?}", third.refused);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    serve_until(&mut [&mut second, &mut third], |s| s[1].prj.pages[0].name == "Step 39" && s[1].prj.parts[other].width == 139.0 && s[0].prj.pages[2].name == "Made before" && s[1].guest.as_ref().is_some_and(|g| g.unconfirmed.is_empty()));
+    assert!(third.refused.is_empty() && second.refused.is_empty(), "{:?} {:?}", third.refused, second.refused);
+    assert_eq!((second.prj.parts[2].description.as_str(), sizes(&third)[damaged]), ("Of the third", (61.0, 71.0, 61.0)));
+    assert!(third.prj.parts == second.prj.parts && third.prj.pages == second.prj.pages, "the same project");
+    // The number of the host: what the guest has is what the host journaled last.
+    assert_eq!(third.guest.as_ref().map(|g| g.received), second.journal.as_ref().map(openecraft_core::store::journal::Journal::seq));
     assert!(openecraft_core::finite::first_not_finite(&third.prj.parts[damaged]).is_some());
     assert_eq!(third.prj.pages[1].name, "Never taken");
     third.edit(Origin::Editor, "width", |p| p.parts[damaged].width = 81.0);
@@ -2200,6 +2215,13 @@ fn steps_on_a_part_with_a_number_too_large_go_both_ways_and_outlive_the_host() {
     second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "After the refusal".into());
     serve_until(&mut [&mut second, &mut third], |s| s[1].prj.pages[0].name == "After the refusal");
     assert_eq!((second.prj.parts[damaged].width, sizes(&third)), (83.0, sizes(&second)));
+    // One that changes at once the part its files show as it was before: the host refuses that, and it is told and goes on.
+    let mut fourth = open_folder(&manifest);
+    assert_ne!(fourth.prj.parts[damaged].width, 83.0);
+    fourth.edit(Origin::Editor, "depth", |p| p.parts[damaged].depth = 64.0);
+    serve_until(&mut [&mut second, &mut third, &mut fourth], |s| !s[2].refused.is_empty() && s[2].prj.parts[damaged].depth == 61.0);
+    fourth.edit(Origin::Editor, "depth", |p| p.parts[damaged].depth = 65.0);
+    serve_until(&mut [&mut second, &mut third, &mut fourth], |s| s[0].prj.parts[damaged].depth == 65.0 && s[1].prj.parts[damaged].depth == 65.0);
     second.edit(Origin::Editor, "correct", |p| p.parts[0].model_2d = None);
     serve_until(&mut [&mut second, &mut third], |s| s[1].prj.parts[0].height == 71.0 && s[1].prj.parts[0].model_2d.is_none());
 }
