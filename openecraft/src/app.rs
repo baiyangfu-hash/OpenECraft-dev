@@ -2445,8 +2445,8 @@ impl App {
 }
 
 impl eframe::App for App {
-    /// Tab picks the next routing of the connection symbol tool, or the next variant of the
-    /// symbol or macro being placed, while no widget has the keyboard focus, instead of moving
+    /// Tab picks the next routing of the connection symbol tool, the next variant of the
+    /// symbol or macro being placed, or the other type of the interruption point tool, while no widget has the keyboard focus, instead of moving
     /// the focus to the first widget.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let macro_placed = self.editor.tool == crate::editor::Tool::Insert && self.editor.insert_macro.is_some();

@@ -122,6 +122,11 @@ pub fn clear_order(prj: &mut Project, name: &str) {
     }
 }
 
+/// The value of [`DIRECTION_PROPERTY`] of an outgoing or an incoming point.
+pub fn direction_value(outgoing: bool) -> &'static str {
+    if outgoing { "Outgoing" } else { "Incoming" }
+}
+
 /// Whether a function shows its cross references: `Automatic`, `Never` or `Always`
 /// (see [`Display`]); a function without a value takes its device's
 /// ([`DEVICE_DISPLAY_PROPERTY`]).
