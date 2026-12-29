@@ -70,7 +70,8 @@ fn a_price_that_is_no_number_is_read_as_unknown_and_told() {
 /// No text of a project is given to a writer that could not be read again; one read back is the project.
 #[test]
 fn a_number_that_is_not_finite_is_never_written() {
-    let odd: [(&str, fn(&mut Project, f32)); 4] = [
+    type Set = fn(&mut Project, f32);
+    let odd: [(&str, Set); 4] = [
         ("pages[0].symbols[0].pos.x (2, -K1)", |p, v| p.pages[0].symbols[0].pos.x = v),
         ("cables[0].length (-W1)", |p, v| p.cables[0].length = v),
         ("electrical.supply.voltage", |p, v| p.electrical.supply.voltage = v),
