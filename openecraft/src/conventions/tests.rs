@@ -582,7 +582,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("unplaced", &["index", "letter_codes", "model", "ops", "parts", "plc", "plc_hw", "plugs", "symbols"]),
     ("unused_items", &["block_format", "forms", "frame", "functions", "marking", "model", "preplanning", "properties"]),
     ("mounting", &["model"]),
-    ("wirenum", &["frame", "model", "netlist"]),
+    // upwards: the format of the wires at PLC points reads their data (F10.11)
+    ("wirenum", &["frame", "model", "netlist", "plc_numbering"]),
     ("changes", &["engine", "model", "options"]),
     ("history", &["changes", "model", "engine"]),
     ("translation", &["model", "structure"]),
