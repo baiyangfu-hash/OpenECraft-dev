@@ -689,4 +689,7 @@ pub(super) const ROWS: &[Row] = &[
     r("function.plc_numbering_beyond", tr_const!("Number with PLC data beyond this function"), Function, Plc, Bool, ""),
     r("plc.no_numbering", tr_const!("Number nothing with the data of this point"), PlcPoint, Plc, Bool, ""),
     r("project.new_main_terminals", tr_const!("New terminals are main terminals"), Project, General, Bool, "").setting(),
+    // What the last import of the PLC tool's data did not have any more (F10.7, `plc::marks`).
+    r("plc.marked_for_deletion", tr_const!("Marked for deletion"), PlcPoint, Plc, Bool, ""),
+    r("device.marked_for_deletion", tr_const!("Marked for deletion"), Device, Plc, Bool, ""),
 ];
