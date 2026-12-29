@@ -318,3 +318,47 @@ fn what_another_program_may_miss_is_listed() {
     assert_eq!(found.len(), 4, "{text:?}");
     assert!(text[0].contains("PLC1") && text[1].contains("-A1") && text[2].contains("1 points") && text[3].contains("Start"), "{text:?}");
 }
+
+/// Roadmap F10.8: the parts of an import are found by their type designation, also with placeholders or other blanks.
+#[test]
+fn parts_are_found_by_placeholders_and_whatever_their_blanks() {
+    let part = |number: &str, order: &str| crate::parts::Part { number: number.into(), order_number: order.into(), group: "PLC".into(), ..Default::default() };
+    let with = |parts: Vec<crate::parts::Part>| {
+        let mut prj = Project { parts, ..Default::default() };
+        let res = import(&mut prj, TIA_EXPORT).unwrap();
+        (prj.plc_cards["DI 32x24VDC HF_1"].device.clone(), res.missing_parts)
+    };
+    let (device, missing) = with(Vec::new());
+    assert_eq!((device.as_str(), missing.len()), ("6ES7 521-1BL00-0AB0", 2), "each missing part once: {missing:?}");
+    let (device, missing) = with(vec![part("ANY", "6ES7 521-1B?00-*"), part("OTHER", "6ES7 5*")]);
+    assert_eq!((device.as_str(), missing.is_empty()), ("ANY", true), "the first that fits");
+    assert_eq!(with(vec![part("ANY", "6ES7 521-*"), part("DI32", "6ES7 521-1BL00-0AB0")]).0, "DI32", "the same designation before a placeholder");
+    assert_eq!(with(vec![part("BLANKS", "6ES7521-1BL00-0AB0")]).0, "BLANKS");
+    assert_eq!(with(vec![part("CASE", "6es7 521-1BL00-0AB0")]).0, "6ES7 521-1BL00-0AB0", "upper and lower case count");
+}
+
+#[test]
+fn a_part_added_later_takes_the_place_of_the_device_made_from_the_file() {
+    let mut prj = Project::default();
+    assert_eq!(import(&mut prj, TIA_EXPORT).unwrap().missing_parts.len(), 2);
+    assert_eq!(import(&mut prj, TIA_EXPORT).unwrap().missing_parts.len(), 2, "still missing the second time");
+    prj.parts.push(crate::parts::Part { number: "DI32".into(), order_number: "6ES7 521-1BL00-0AB0".into(), group: "PLC".into(), ..Default::default() });
+    assert_eq!(import(&mut prj, TIA_EXPORT).unwrap().missing_parts, ["6ES7 515-2AM02-0AB0"]);
+    assert_eq!(prj.plc_cards["DI 32x24VDC HF_1"].device, "DI32");
+}
+
+#[test]
+fn an_import_overwrites_nothing_with_nothing_and_names_what_the_file_lacks() {
+    let mut prj = Project::default();
+    import(&mut prj, TIA_EXPORT).unwrap();
+    let id = prj.plc.stations[0].id;
+    (prj.plc.stations[0].comment, prj.plc.stations[0].scheme, prj.plc.stations[0].device_number) = ("Hall 3".into(), Scheme::Iec, 7);
+    prj.plc.stations[0].tag = "-A0".into();
+    prj.plc_cards.insert("-A9".into(), PlcCard { station: id, slot: "9".into(), ..Default::default() });
+    let res = import(&mut prj, TIA_EXPORT).unwrap();
+    let st = &prj.plc.stations[0];
+    assert_eq!((st.comment.as_str(), st.scheme, st.device_number, st.tag.as_str(), st.address.as_str()), ("Hall 3", Scheme::Iec, 7, "-A0", "192.168.0.10"));
+    assert_eq!(res.not_in_file, ["-A9"]);
+    assert!(prj.plc_cards.contains_key("-A9"));
+    assert!(propose(&prj, TIA_EXPORT).unwrap().notes.iter().any(|n| n.contains("-A9")));
+}
