@@ -863,6 +863,7 @@ fn a_scheme_numbers_what_is_connected_to_the_plc_points() {
     let before = m.project().unwrap().clone();
     let v = run(&mut m, "move_plc_points", json!({ "from": "I10.4", "to": "-A1:5", "dry_run": true })).unwrap();
     assert_eq!((v["moved"][0]["to_address"].as_str(), &v["outdated"]), (Some("I10.5"), &json!(["-S10.4", "-X1:I10.4"])), "{v}");
+    assert_eq!(v["parted_pairs"], json!([]));
     assert!(*m.project().unwrap() == before, "a dry run changes nothing");
     let v = run(&mut m, "list_plc_places", json!({ "card": "-A1", "free": true })).unwrap();
     assert_eq!((v.as_array().map(Vec::len), v[0]["point"].as_str()), (Some(1), Some("-A1:5")), "{v}");

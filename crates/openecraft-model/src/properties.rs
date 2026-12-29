@@ -3166,6 +3166,10 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                 "cable.cores" => {
                     let old = c.core_list();
                     c.cores = v.clone();
+                    // As typed in the editor (`enter_cores`): renamed cores keep their pairs, by their places.
+                    if c.core_list().len() != old.len() {
+                        c.core_pairs.clear();
+                    }
                     c.rename_core_rows(&old);
                 }
                 "cable.core_pairs" => c.set_pairs(v.split_whitespace()),

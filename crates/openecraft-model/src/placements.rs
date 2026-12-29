@@ -39,6 +39,11 @@ impl SymbolInst {
         !self.is_piece() && matches!(self.func(def), Func::Overview | Func::Graphic)
     }
 
+    /// Whether the potential passes through the symbol ([`Func::is_feedthrough`]), through a piece as through its terminal.
+    pub fn passes_on(&self, def: &SymbolDef) -> bool {
+        self.is_piece() || self.func(def).is_feedthrough()
+    }
+
     /// What the symbol is in the evaluation: the function of its definition, an overview
     /// for a further placement, or an auxiliary function where the symbol of a main function is
     /// not the main function of its device ([`SymbolInst::auxiliary`]).

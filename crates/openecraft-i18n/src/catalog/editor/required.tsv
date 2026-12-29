@@ -1838,8 +1838,8 @@ Everyone who can see the repository sees it at once	Alle, die das Repository seh
 Everything	Alles	Tout	Todo
 Everything on the surface shown goes to the other one, what is there stays	Alles auf der gezeigten Fläche geht auf die andere, was dort ist, bleibt	Tout ce qui est sur la surface affichée passe sur l'autre, ce qui s'y trouve reste	Todo lo de la superficie mostrada pasa a la otra, lo que hay allí se queda
 Everything on the two surfaces changes places, cutouts and copper bars too; each item keeps its distance from the left top corner. What does not fit there is listed	Alles auf den beiden Flächen wechselt den Platz, auch Ausschnitte und Kupferschienen; jedes Element behält seinen Abstand von der linken oberen Ecke. Was dort nicht passt, wird aufgeführt	Tout ce qui est sur les deux surfaces change de place, découpes et barres de cuivre comprises ; chaque élément garde sa distance au coin supérieur gauche. Ce qui n'y tient pas est énuméré	Todo lo que hay en las dos superficies cambia de lugar, también los recortes y las barras de cobre; cada elemento conserva su distancia a la esquina superior izquierda. Lo que no cabe allí se enumera
-Example	Beispiel	Exemple	Ejemplo
 Everything solid	Alles undurchsichtig	Tout opaque	Todo opaco
+Example	Beispiel	Exemple	Ejemplo
 Example projects	Beispielprojekte	Projets d'exemple	Proyectos de ejemplo
 Example: {}	Beispiel: {}	Exemple : {}	Ejemplo: {}
 Exceptions	Ausnahmen	Exceptions	Excepciones
@@ -4483,6 +4483,7 @@ Runs the script; what it changes is one undo step, and an error changes nothing	
 Runs through {} points	Läuft durch {} Punkte	Passe par {} points	Pasa por {} puntos
 SVG drawing	SVG-Zeichnung	Dessin SVG	Dibujo SVG
 SVG import failed: {}	SVG-Import fehlgeschlagen: {}	Échec de l’import SVG : {}	Error al importar SVG: {}
+Safety channel pairs no longer on one channel: {}	Sicherheitskanalpaare nicht mehr auf einem Kanal: {}	Paires de canaux de sécurité qui ne sont plus sur un même canal : {}	Pares de canales de seguridad que ya no están en un mismo canal: {}
 Safety check	Sicherheitsprüfung	Vérification de sécurité	Comprobación de seguridad
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Sicherheitsfunktionen nach ISO 13849-1: jedes Teilsystem (Eingang, Logik, Ausgang) mit den Betriebsmitteln eines Kanals, seiner Kategorie, dem Diagnosedeckungsgrad und den Schaltspielen pro Jahr. Betriebsmittel zählen mit PL / PFHd, MTTFd oder B10d ihrer Artikel.	Fonctions de sécurité de l'ISO 13849-1 : chaque sous-système (entrée, logique, sortie) avec les appareils d'un canal, sa catégorie, sa couverture de diagnostic et ses manœuvres par an. Les appareils comptent avec le PL / PFHd, le MTTFd ou le B10d de leurs articles.	Funciones de seguridad de ISO 13849-1: cada subsistema (entrada, lógica, salida) con los equipos de un canal, su categoría, cobertura de diagnóstico y maniobras por año. Los equipos cuentan con el PL / PFHd, MTTFd o B10d de sus artículos.
 Same number for the same part	Gleiche Nummer für gleichen Artikel	Même numéro pour le même article	Mismo número para el mismo artículo
@@ -4651,9 +4652,9 @@ Select it in the floor plan	Im Grundriss auswählen	La sélectionner dans le pla
 Select none	Nichts auswählen	Ne rien sélectionner	No seleccionar nada
 Select objects on the page first	Wählen Sie zuerst Objekte auf der Seite aus	Sélectionnez d'abord des objets sur la page	Seleccione primero objetos en la página
 Select on this page	Auf dieser Seite auswählen	Sélectionner sur cette page	Seleccionar en esta página
+Select one object on the page	Ein Objekt auf der Seite auswählen	Sélectionnez un objet sur la page	Seleccione un objeto en la página
 Select part…	Artikel wählen…	Sélectionner l'article…	Seleccionar artículo…
 Select same type	Gleichen Typ auswählen	Sélectionner le même type	Seleccionar el mismo tipo
-Select one object on the page	Ein Objekt auf der Seite auswählen	Sélectionnez un objet sur la page	Seleccione un objeto en la página
 Select the next one to follow	Nächste führende Verbindung auswählen	Sélectionnez le prochain parcours à suivre	Seleccione el siguiente recorrido que debe seguir
 Select the one to follow	Führende Verbindung auswählen	Sélectionnez le parcours à suivre	Seleccione el recorrido que debe seguir
 Select wire	Verbindung auswählen	Sélectionner le fil	Seleccionar el cable
@@ -5436,9 +5437,9 @@ The last changes are not in the files of the project: save it and commit them, t
 The last changes are not in the files of the project: save it, then commit	Die letzten Änderungen sind nicht in den Dateien des Projekts: Speichern Sie es, dann committen Sie	Les dernières modifications ne sont pas dans les fichiers du projet : enregistrez-le, puis faites le commit	Los últimos cambios no están en los archivos del proyecto: guárdelo y después haga el commit
 The last save failed: {}. Your changes are not saved on the project server.	Das letzte Speichern ist fehlgeschlagen: {}. Ihre Änderungen sind nicht auf dem Projektserver gespeichert.	Le dernier enregistrement a échoué : {}. Vos modifications ne sont pas enregistrées sur le serveur de projets.	El último guardado falló: {}. Sus cambios no están guardados en el servidor de proyectos.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Die letzte Speicherung ist fehlgeschlagen: {}. Ihre Änderungen sind nicht auf dem Projektserver gespeichert; die automatische Speicherung versucht es erneut.	Le dernier enregistrement a échoué : {}. Vos modifications ne sont pas enregistrées sur le serveur de projets ; l'enregistrement automatique réessaie.	El último guardado ha fallado: {}. Sus cambios no están guardados en el servidor de proyectos; el guardado automático lo intenta de nuevo.
+The latest {} of {} changes	Die letzten {} von {} Änderungen	Les {} dernières des {} modifications	Los últimos {} de {} cambios
 The least size of the cross or table; 0: as its entries need	Die Mindestgröße des Kreuzes oder der Tabelle; 0: wie die Einträge es brauchen	La taille minimale de la croix ou du tableau ; 0 : selon ses entrées	El tamaño mínimo de la cruz o la tabla; 0: según sus entradas
 The legend counts its items again	Die Legende zählt ihre Elemente wieder	La légende compte de nouveau ses éléments	La leyenda vuelve a contar sus elementos
-The latest {} of {} changes	Die letzten {} von {} Änderungen	Les {} dernières des {} modifications	Los últimos {} de {} cambios
 The level of a building the room is on (Layout space › Buildings); it moves with the building and its level	Die Ebene eines Gebäudes, auf der der Raum liegt (Layoutraum › Gebäude); er bewegt sich mit dem Gebäude und seiner Ebene	Le niveau d'un bâtiment sur lequel se trouve la pièce (Espace de montage › Bâtiments) ; elle suit le bâtiment et son niveau	El nivel de un edificio en el que está la sala (Espacio de montaje › Edificios); se mueve con el edificio y su nivel
 The level whose rooms the lighting view shows, or all levels beside each other	Die Etage, deren Räume die Beleuchtungsansicht zeigt, oder alle Etagen nebeneinander	Le niveau dont la vue d'éclairage affiche les salles, ou tous les niveaux côte à côte	El nivel cuyas salas muestra la vista de iluminación, o todos los niveles uno al lado del otro
 The levels at which a value may be set: for the project, in a function definition, for a single object	Die Ebenen, auf denen ein Wert gesetzt werden darf: für das Projekt, in einer Funktionsdefinition, für ein einzelnes Objekt	Les niveaux auxquels une valeur peut être définie : pour le projet, dans une définition de fonction, pour un objet unique	Los niveles en los que se puede fijar un valor: para el proyecto, en una definición de función, para un objeto individual

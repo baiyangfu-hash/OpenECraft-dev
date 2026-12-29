@@ -16,6 +16,8 @@ pub(super) struct Joined<'a> {
     drawn: HashSet<&'a str>,
     /// The connection points of each busbar.
     bars: HashMap<&'a str, Vec<PinRef>>,
+    /// The points of the terminal at each point of a piece of it, and the other way round.
+    pieces: HashMap<PinRef, Vec<PinRef>>,
 }
 
 impl<'a> Joined<'a> {
@@ -38,7 +40,7 @@ impl<'a> Joined<'a> {
                 bars.entry(s.tag.as_str()).or_default().extend((0..s.pins.len()).map(|pin| PinRef { page, sym, pin }));
             }
         }
-        Joined { prj, ends, named, drawn, bars }
+        Joined { prj, ends, named, drawn, bars, pieces: join_pieces(prj) }
     }
 
     /// The drawing does not tell which connections the cable has (`on`: those it is taken to
@@ -64,10 +66,36 @@ impl<'a> Joined<'a> {
         self.ends.get(&p).map_or(&[], |v| v)
     }
 
+    /// The points of the pieces of the distributed terminal `p` is a point of, or those of the terminal of a piece.
+    pub fn pieces(&self, p: PinRef) -> &[PinRef] {
+        self.pieces.get(&p).map_or(&[], |v| v)
+    }
+
     /// The other connection points of the busbar `p` is one of.
     pub fn bar(&self, p: PinRef) -> &[PinRef] {
         let s = &self.prj.pages[p.page].symbols[p.sym];
         let busbar = || self.prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Busbar);
         self.bars.get(s.tag.as_str()).filter(|_| busbar()).map_or(&[], |v| v)
     }
+}
+
+/// The points of terminals and their pieces that are one: as the netlist joins them, which keeps the pieces apart where
+/// the sides of the terminals are.
+fn join_pieces(prj: &Project) -> HashMap<PinRef, Vec<PinRef>> {
+    let mut out: HashMap<PinRef, Vec<PinRef>> = HashMap::new();
+    let pieces = crate::strips::pieces(prj);
+    if pieces.is_empty() {
+        return out;
+    }
+    for (page, sym, s) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)).flat_map(|(pi, p)| p.symbols.iter().enumerate().map(move |(si, s)| (pi, si, s))) {
+        for &(piece_page, piece) in pieces.get(&s.id).into_iter().flatten() {
+            for pin in 0..prj.pages[piece_page].symbols[piece].pins.len() {
+                let Some(last) = s.pins.len().checked_sub(1) else { continue };
+                let (own, there) = (PinRef { page, sym, pin: pin.min(last) }, PinRef { page: piece_page, sym: piece, pin });
+                out.entry(own).or_default().push(there);
+                out.entry(there).or_default().push(own);
+            }
+        }
+    }
+    out
 }

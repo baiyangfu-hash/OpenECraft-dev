@@ -2375,7 +2375,7 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
         let sb = &prj.pages[c.b.page].symbols[c.b.sym];
         let from = crate::netlist::pin_designation(prj, c.a);
         let to = crate::netlist::pin_designation(prj, c.b);
-        let terminal = |s: &crate::model::SymbolInst| prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Terminal);
+        let terminal = |s: &crate::model::SymbolInst| s.is_piece() || prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Terminal);
         let terminals = terminal(sa) && terminal(sb);
         // The same connection point, or two bridged inside the symbol: no wire. Two
         // points of one device (contacts of a contactor) are linked by a wire, once.
