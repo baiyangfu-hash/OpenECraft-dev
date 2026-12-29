@@ -5923,6 +5923,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}, met {} to {}	{}, gesehen {} bis {}	{}, vu du {} au {}	{}, visto del {} al {}
 {}, {} (copy of {}, revision {})	{}, {} (Kopie von {}, Revision {})	{}, {} (copie de {}, révision {})	{}, {} (copia de {}, revisión {})
 {}. The message has changed since; it said: {}	{}. Die Meldung hat sich seitdem geändert; sie lautete: {}	{}. Le message a changé depuis ; il disait : {}	{}. El mensaje ha cambiado desde entonces; decía: {}
+{}. This window may lack changes made there until it can read them	{}. Diesem Fenster fehlen eventuell dort gemachte Änderungen, bis es sie lesen kann	{}. Il peut manquer à cette fenêtre des modifications faites là-bas jusqu'à ce qu'elle puisse les lire	{}. A esta ventana pueden faltarle cambios hechos allí hasta que pueda leerlos
 {}: 1 jumper renumbered	{}: 1 Brücke neu nummeriert	{} : 1 pont renuméroté	{}: 1 puente renumerado
 {}: a double-click opens its floor plan	{}: ein Doppelklick öffnet seinen Grundriss	{} : un double-clic ouvre son plan	{}: un doble clic abre su planta
 {}: a year made up of typical days	{}: ein Jahr aus typischen Tagen	{} : une année composée de jours typiques	{}: un año compuesto de días típicos

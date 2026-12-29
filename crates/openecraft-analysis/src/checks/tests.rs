@@ -2057,7 +2057,7 @@ fn a_number_too_large_in_a_file_never_passes_a_check() {
         }
     }
     let mut prj = demo_project();
-    prj.layout.route_rules.push(RouteRule { id: 1, applies_to: RuleTarget::Cables, steps: vec![RouteStep::Point { point: ControlPoint { enclosure: 1, at: [1.5, 2.5, 3.5].into(), ..Default::default() } }], ..Default::default() });
+    prj.layout.route_rules.push(RouteRule { id: 1, applies_to: RuleTarget::Cables, steps: vec![RouteStep::Point { point: ControlPoint { enclosure: 1, at: [1.5, 2.5, 3.5], ..Default::default() } }], ..Default::default() });
     let json: Value = serde_json::from_str(&prj.to_json()).unwrap();
     let mut found = Default::default();
     numbers(&json, String::new(), String::new(), &mut found);
@@ -2095,7 +2095,8 @@ fn a_value_left_unknown_in_a_rescue_copy_is_a_finding() {
     prj.cables[0].diameter = 9.0;
     prj.parts[0].mounting_data.power_loss = 4000.0;
     prj.parts[0].connection_points = vec![openecraft_core::parts::ConnectionPoint { pin: "1".into(), min_cross_section: 1.0, max_cross_section: 4.0, ..Default::default() }];
-    let odd: [(&str, fn(&mut Project) -> &mut f32); 10] = [
+    type Field = fn(&mut Project) -> &mut f32;
+    let odd: [(&str, Field); 10] = [
         ("electrical.supply.ik_min", |p| &mut p.electrical.supply.ik_min),
         ("electrical.supply.transformer.losses", |p| &mut p.electrical.supply.transformer.as_mut().unwrap().losses),
         ("electrical.coordination[0].selectivity", |p| &mut p.electrical.coordination[0].selectivity),
