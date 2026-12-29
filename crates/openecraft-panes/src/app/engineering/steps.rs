@@ -103,6 +103,8 @@ pub enum Step {
     Sort { strip: String, by: SortBy },
     /// The terminals numbered by a rule: the parameters of the command `number_terminals`.
     Number { strip: String, args: Value },
+    /// A numbering scheme saved or removed: the parameters of the command `set_member_numbering`.
+    NumberingScheme(Value),
     /// The lines drawn between neighbouring terminals made jumpers of this kind.
     DrawnJumpers { strip: String, kind: JumperKind },
     /// The terminals numbered 1 … n.
@@ -275,16 +277,20 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         // The library takes the macro once the box was read; a page that may not change (protected) keeps its box as
         // it was, the reason shown with the message, as the commit always took that part back.
         Step::SaveBox(at) => {
-            let mut next = None;
+            let (mut next, mut only_here) = (None, false);
             let step = edit_copy(session, "save_macro_box", |prj| {
                 box_page(prj, at)?;
                 let mut saved = lib.clone();
-                macro_boxes::save_to_library(prj, at.page, at.id, &mut saved)?;
-                next = Some(saved);
+                if macro_boxes::save_to_library(prj, at.page, at.id, &mut saved)? {
+                    next = Some(saved);
+                } else {
+                    only_here = true;
+                }
                 Ok(())
             });
             let Some(saved) = next else {
-                return step.map(|()| None);
+                let text = tr("Macro saved in the project only: it is pinned to General, and the macro library has another one of this name");
+                return step.map(|()| only_here.then(|| text.to_string()));
             };
             *lib = saved;
             let msg = tr("Macro saved to the library").to_string();
@@ -404,6 +410,10 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             terminals(plugins)?;
             let out = run_named(session, plugins, "number_terminals", args)?;
             Ok(Some(tr_fmt!("{}: {} terminals renumbered", strip, out["numbered"].as_array().map_or(0, Vec::len))))
+        }
+        Step::NumberingScheme(args) => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_member_numbering", args).map(|_| None)
         }
         Step::DrawnJumpers { strip, kind } => {
             terminals(plugins)?;

@@ -8721,6 +8721,69 @@
           "description": "PLC points are placed without an address",
           "title": "project.plc_manual_addresses"
         },
+        "0.567": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Numbered with PLC data",
+          "title": "function.plc_numbered"
+        },
+        "0.568": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Number with PLC data beyond this function",
+          "title": "function.plc_numbering_beyond"
+        },
+        "0.569": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Number nothing with the data of this point",
+          "title": "plc.no_numbering"
+        },
         "0.76": {
           "anyOf": [
             {

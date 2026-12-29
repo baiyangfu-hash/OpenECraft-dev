@@ -13,7 +13,7 @@ use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
 use openecraft_core::ops::PasteRule;
 use openecraft_core::parts::PartsDb;
 use openecraft_core::properties::PropDef;
-use openecraft_core::symlib::ema;
+use openecraft_core::symlib::{self, ema, variants};
 use std::collections::BTreeMap;
 
 impl Entry {
@@ -193,12 +193,12 @@ struct Entries<'a> {
 impl Entries<'_> {
     /// Whether a favorite or a recently used entry is still offered: not a retired symbol.
     fn offered(&self, e: &Entry) -> bool {
-        !matches!(e, Entry::Symbol(k) if openecraft_core::symlib::project_symbol(self.prj, k).is_some_and(|u| u.retired))
+        !matches!(e, Entry::Symbol(k) if symlib::library_symbol(self.prj, k).is_some_and(|u| u.retired))
     }
 
-    /// The values of a preset of the macro library.
+    /// The values of a preset of a macro.
     fn preset(&self, name: &str, preset: &str) -> Option<&BTreeMap<String, String>> {
-        self.macro_lib.get(name)?.value_sets.iter().find(|v| v.name == preset).map(|v| &v.values)
+        macros::find(self.prj, self.macro_lib, name)?.value_sets.iter().find(|v| v.name == preset).map(|v| &v.values)
     }
 
     /// Title, further texts to search and icon of an entry.
@@ -208,7 +208,7 @@ impl Entries<'_> {
                 let title = if d.plc_channel.is_some() { d.name.rsplit_once(" (").map_or(d.name,|(name,_)|name) } else { d.name };
                 (tr(title).to_string(), format!("{} {} {}", d.name, d.letter, d.category.title()), Icon::Symbol)
             }),
-            Entry::Macro(n) => self.macro_lib.get(n).map(|m| (m.name.clone(), format!("{} {}", m.category, m.description), Icon::Macro)),
+            Entry::Macro(n) => macros::find(self.prj, self.macro_lib, n).map(|m| (m.name.clone(), format!("{} {}", m.category, m.description), Icon::Macro)),
             Entry::Preset(m, p) => self.preset(m, p).map(|_| (format!("{m}: {p}"), String::new(), Icon::Macro)),
             Entry::Part(n) => parts::lookup(self.prj, Some(self.parts_db), n).map(|p| (p.number.clone(), format!("{} {} {}", p.description, p.manufacturer, p.group), Icon::Parts)),
         }
@@ -270,7 +270,7 @@ impl Entries<'_> {
                 let (letter, about) = match e {
                     Entry::Symbol(k) => (self.prj.symbol(k).map(|d| d.letter.to_string()).unwrap_or_default(), String::new()),
                     Entry::Part(n) => (String::new(), parts::lookup(self.prj, Some(self.parts_db), n).map(|p| p.description.clone()).unwrap_or_default()),
-                    Entry::Macro(n) => (String::new(), self.macro_lib.get(n).map(|m| m.description.clone()).unwrap_or_default()),
+                    Entry::Macro(n) => (String::new(), macros::find(self.prj, self.macro_lib, n).map(|m| m.description.clone()).unwrap_or_default()),
                     Entry::Preset(m, p) => {
                         let values = self.preset(m, p).into_iter().flatten().filter(|(_, v)| !v.trim().is_empty());
                         (String::new(), values.map(|(name, v)| format!("{name}={v}")).collect::<Vec<_>>().join(", "))
@@ -282,6 +282,10 @@ impl Entries<'_> {
                 if !keywords.is_empty() {
                     full = format!("{full}
 {}", tr_fmt!("Keywords: {}", keywords));
+                }
+                let drawn = self.variants(e);
+                if !drawn.is_empty() {
+                    full = format!("{full}\n{}", tr_fmt!("Variants: {} (right click to choose one)", drawn.join(" ")));
                 }
                 // Below its macro a preset needs no name of it.
                 let text = if let Entry::Preset(_, preset) = e { preset.clone() } else { title.clone() };
@@ -333,6 +337,7 @@ impl Entries<'_> {
                         ui.close();
                     }
                     self.symbol_move_buttons(ui, e, len, |i| entry(i).0, pick);
+                    self.variant_tiles(ui, e, pick);
                 });
             });
         });
@@ -358,6 +363,38 @@ impl Entries<'_> {
                 *pick = self.prj.symbols.move_step(key, &shown, up).map(|(key, before)| Pick::MoveSymbol(key, before));
                 ui.close();
             }
+        }
+    }
+
+    /// The letters of the drawn variants to choose from; none for a symbol with one drawing.
+    fn variants(&self, e: &Entry) -> &[String] {
+        let Entry::Symbol(key) = e else { return &[] };
+        symlib::library_symbol(self.prj, key).map(variants::letters).filter(|all| all.len() > 1).unwrap_or_default()
+    }
+
+    /// The drawn variants of the symbol `e` in its context menu: a click places the symbol in that one.
+    fn variant_tiles(&self, ui: &mut egui::Ui, e: &Entry, pick: &mut Option<Pick>) {
+        let (Entry::Symbol(key), all) = (e, self.variants(e)) else { return };
+        let Some(u) = symlib::library_symbol(self.prj, key).filter(|_| !all.is_empty()) else { return };
+        ui.separator();
+        ui.weak(tr("Variants"));
+        for row in all.chunks(4) {
+            ui.horizontal(|ui| {
+                for letter in row {
+                    let key = variants::key_of(u, key, letter);
+                    ui.vertical(|ui| {
+                        ui.set_width(56.0);
+                        let picture = symbol_icon(ui, self.prj, &key, egui::vec2(56.0, 40.0));
+                        let default = variants::default_letter(u) == Some(letter.as_str());
+                        let name = ui.selectable_label(default, letter);
+                        let name = if default { name.on_hover_text(tr("New placements start with this variant")) } else { name };
+                        if picture.clicked() || name.clicked() {
+                            *pick = Some(Pick::Insert(Entry::Symbol(key)));
+                            ui.close();
+                        }
+                    });
+                }
+            });
         }
     }
 
@@ -403,6 +440,7 @@ impl Entries<'_> {
                         if moves == Moves::Symbols {
                             self.symbol_move_buttons(ui, e, len, &entry, pick);
                         }
+                        self.variant_tiles(ui, e, pick);
                         if moves == Moves::Favorites {
                             for (up, title) in [(true, tr("Move up")), (false, tr("Move down"))] {
                                 let step = openecraft_core::model::list_step(&keys, index, up);
@@ -473,8 +511,8 @@ pub fn insert_center_pane(session: &Session, macro_lib: &MacroLibrary, parts_db:
                 entries.catalog_node(ui, node, &[], searching, &mut pick);
             }
         });
-        // Macros of the macro library by their category paths.
-        let macros = st.catalog.macros(macro_lib, entries.center);
+        // Macros of the project and of the macro library by their category paths.
+        let macros = st.catalog.macros(&macros::available(&session.prj, macro_lib), entries.center);
         let count = macros.count;
         egui::CollapsingHeader::new(RichText::new(tr_fmt!("Macros ({})", count)).strong()).id_salt("ic_macros").open(searching.then_some(count > 0)).show(ui, |ui| {
             for node in &macros.children {

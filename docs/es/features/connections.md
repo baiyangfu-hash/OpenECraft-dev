@@ -501,6 +501,14 @@ artículos. Cada hilo termina en ellos y es una conexión propia, mientras que e
 cableada una red. *Conexiones continuas* en las propiedades de un empalme (`function.continuous_points`, p. ej. `1:2`, o `1:2 3:4` con cuatro conexiones)
 nombra los puntos de conexión entre los que un conductor pasa sin cortarse, como en una derivación apretada sobre un hilo: es una sola conexión con un número
 y una longitud, las listas nombran el empalme entre los que atraviesa (`feedthroughs`), y la derivación sigue terminando en el empalme.
+La comprobación *Conexiones continuas de los empalmes* (`continuous_connections`) notifica un par por el que no pasa ningún conductor, por ejemplo uno con un
+punto de conexión que el empalme no tiene.
+
+**Los embarrados en el esquema** (símbolos *Conexión de embarrado*, con una o dos conexiones) se dibujan como puntos de conexión sueltos donde un hilo llega a la
+barra, en cualquier página. Todos los puntos con el identificador de la barra son un solo conductor: el potencial y la señal de uno están también en los demás,
+mientras que cada hilo en la barra es una conexión propia con su número y su longitud. Los puntos no necesitan designación; un punto colocado después de otro
+toma el identificador de la barra. El primer punto de una barra muestra referencias cruzadas a las demás páginas de la barra, y los puntos de esas páginas remiten al
+primero.
 
 ## Cortar una sección
 
@@ -545,10 +553,14 @@ que distingue los dos extremos, según la primera conexión del cable. Un proyec
 Las reglas se pueden mover, invertir, añadir y quitar; si ninguna decide, cuenta el origen de la primera
 conexión. Un proyecto anterior a estas reglas no tiene ninguna, así que sus informes quedan como estaban;
 *Reglas predeterminadas* (`cable_end_rules --default true`) toma las de un proyecto nuevo. La tabla pertenece al proyecto y acompaña a un esquema de ajustes.
+*Los cables llevan al aparato superior* debajo de la tabla (`cable_end_rules --superior_devices true`) toma el aparato más
+exterior en el que está anidado un extremo: dos conexiones entre regleteros de las cajas `-U1` y `-U2` dan un solo cable
+generado de `-U1` a `-U2` en lugar de uno por par de regleteros. La numeración por extremos y los extremos del resumen de
+cables lo siguen; los conductores conservan sus puntos de conexión.
 *Intercambiar origen y destino* en el menú contextual de un cable en el navegador de cables
 (`set_cable --exchange_ends true`) da la vuelta a un solo cable. Las conexiones mismas conservan su origen.
 *Mostrar los aparatos conectados en lugar de los pines* en el mismo lugar (`set_cable --connected_devices true`)
-hace que los informes de cables nombren los aparatos detrás de los conectores de los extremos del cable, también a
+hace que los informes de cables, regleteros y conectores nombren los aparatos detrás de los conectores de los extremos del cable, también a
 través de otros conectores. Un conector sin nada conectado detrás, o solo con otro cable, se muestra tal cual. El
 cable y las conexiones no cambian.
 
@@ -655,7 +667,7 @@ cada designación asignada automáticamente queda marcada en el historial. Coman
 
 *Al colocar un símbolo* elige entre un número, un identificador para numerar después (`-K1?`, no se gasta
 ningún número) y ningún identificador. Sin identificador, un dispositivo y sus contactos quedan sin nombre;
-bornes, conectores, tarjetas PLC, cajas de dispositivo y artículos colocados reciben siempre uno, igual que
+bornes, conectores, conexiones de embarrado, tarjetas PLC, cajas de dispositivo y artículos colocados reciben siempre uno, igual que
 un símbolo cuyo identificador se ha escrito. *Numeración de dispositivos…* con *También los dispositivos
 sin identificador* numera las funciones principales sin identificador de las páginas de esquema; los
 contactos sin identificador siguen sin él, pues no se conoce su dispositivo. Hasta entonces, la
