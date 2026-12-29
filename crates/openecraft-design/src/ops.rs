@@ -440,6 +440,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
             if def.default_label.chars().all(|c| c.is_ascii_digit()) {
                 s.label = next_terminal(prj, &s.tag);
             }
+            s.area_start = crate::settings::get_bool(prj, crate::settings::NEW_MAIN_TERMINALS);
         }
         Func::Plug(kind) => {
             s.set_tag(last(ctx.last_plug.as_ref()).unwrap_or_else(|| new_tag(prj)));
@@ -1382,6 +1383,7 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
         plc_cards: BTreeMap::new(),
         plc_stations: Vec::new(),
         left_auxiliary: BTreeSet::new(),
+        left_bar_points: BTreeSet::new(),
         wires: page.wires.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         texts: page.texts.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         shapes: if drawn { page.graphics().shapes().iter().filter(|s| sel.contains(&s.id)).cloned().collect() } else { Vec::new() },
@@ -1405,6 +1407,11 @@ pub fn copy_with_data(prj: &Project, page_i: usize, sel: &BTreeSet<u64>) -> Clip
     clip.include_project_data(prj);
     // The cores on the rows go with the wires; the step of the paste moves them onto the rows there.
     crate::line::give_shown(prj, &mut clip.wires);
+    let is_point = |s: &&SymbolInst| !s.tag.is_empty() && prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Busbar);
+    let bars: BTreeSet<&str> = prj.pages[page_i].symbols.iter().filter(|s| sel.contains(&s.id)).filter(is_point).map(|s| s.tag.as_str()).collect();
+    if !bars.is_empty() {
+        clip.left_bar_points = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !sel.contains(&s.id) && bars.contains(s.tag.as_str())).filter(is_point).map(|s| s.id).collect();
+    }
     clip
 }
 
@@ -1473,7 +1480,7 @@ fn paste_devices(prj:&mut Project,clip:&Clip,place:&Rebase,rename:&HashMap<Strin
         // A device that gets a new tag is a device of its own only with its main
         // function: a lone contact of it brings no parts.
         let full=place.tag(tag);
-        let main=|s:&SymbolInst| s.tag==*tag && clip.symbol(prj,&s.sym).is_some_and(|d|matches!(s.func(&d),Func::Main{..}|Func::Plug(_)));
+        let main=|s:&SymbolInst| s.tag==*tag && clip.symbol(prj,&s.sym).is_some_and(|d|matches!(s.func(&d),Func::Main{..}|Func::Plug(_)|Func::Splice|Func::Busbar));
         if rename.get(&full).is_some_and(|n|*n!=full) && !clip.symbols.iter().any(main) {device.parts.clear();}
         if let Some(owner)=device.values.get_mut("device.material_owner") {
             *owner=if clip.devices.contains_key(owner.as_str()) || clip.symbols.iter().any(|s|s.tag==*owner) {mapped(owner)} else {String::new()};
@@ -1822,7 +1829,12 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, rule: impl
     // Boxes continuing a device that is not copied with them stay on it, with their points.
     let own_device = |s: &&SymbolInst| s.box_role.is_device() && prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Main { .. }));
     let copied: BTreeSet<&str> = clip.symbols.iter().filter(own_device).map(|s| s.tag.as_str()).collect();
-    let continuing: BTreeSet<String> = clip.symbols.iter().filter(|s| !s.box_role.is_device() && !copied.contains(s.tag.as_str())).map(|s| place.tag(&s.tag)).collect();
+    let mut continuing: BTreeSet<String> = clip.symbols.iter().filter(|s| !s.box_role.is_device() && !copied.contains(s.tag.as_str())).map(|s| place.tag(&s.tag)).collect();
+    // So do some points of a busbar copied without the others. The whole bar, and one from a macro or another project, is
+    // a device of its own: with a tag that is taken it would join the bar there.
+    if !clip.left_bar_points.is_empty() {
+        continuing.extend(prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| clip.left_bar_points.contains(&s.id)).map(|s| s.tag.clone()));
+    }
     // The new ids by the ids of the clip (those of a clip from elsewhere may repeat).
     let mut new_ids: Vec<(u64, u64)> = Vec::new();
     // Structure boxes first: the symbols take the structure of the place they land.
@@ -1887,7 +1899,7 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, rule: impl
                 s.auxiliary = true;
             }
             match s.func(&def) {
-                Func::Main { .. } | Func::Aux(_) | Func::Auxiliary | Func::Connection if own_tag(&s.tag, &existing, &given) && !continuing.contains(&s.tag) => {
+                Func::Main { .. } | Func::Aux(_) | Func::Auxiliary | Func::Connection | Func::Splice | Func::Busbar if own_tag(&s.tag, &existing, &given) && !continuing.contains(&s.tag) => {
                     if let Some(n) = rename.get(&s.tag) {
                         s.set_tag(n.clone());
                     } else if tags == PasteTags::Later {
@@ -1956,7 +1968,8 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, rule: impl
 }
 
 /// The tags of the clip, as they are in the target, of devices in a group the project does not number. The main function
-/// says the group of a device, else its first function, so that a contact stays with its device.
+/// says the group of a device, else its first function, so that a contact stays with its device. Splices and busbars are
+/// not among them: with a tag that is taken the copy would join the one there.
 fn not_numbered(prj: &Project, clip: &Clip, place: &Rebase) -> BTreeSet<String> {
     let off = &prj.device_tags.not_numbered;
     if off.is_empty() {
@@ -1965,7 +1978,11 @@ fn not_numbered(prj: &Project, clip: &Clip, place: &Rebase) -> BTreeSet<String> 
     let mut groups: BTreeMap<&str, (bool, DeviceGroup)> = BTreeMap::new();
     for s in clip.symbols.iter().filter(|s| !s.tag.is_empty()) {
         let Some(def) = prj.symbol(&s.sym) else { continue };
-        let main = matches!(s.func(&def), Func::Main { .. });
+        let func = s.func(&def);
+        if matches!(func, Func::Splice | Func::Busbar) {
+            continue;
+        }
+        let main = matches!(func, Func::Main { .. });
         let found = groups.entry(&s.tag).or_insert((main, DeviceGroup::of(&def)));
         if main && !found.0 {
             *found = (true, DeviceGroup::of(&def));

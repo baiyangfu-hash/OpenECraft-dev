@@ -662,14 +662,16 @@ fn the_pages_messages_and_review_panes_show_why_a_format_of_their_view_failed() 
 /// F25.8: Ctrl+V on the page gives the pasted devices their tags by the setting of the project, as Home › Paste does.
 #[test]
 fn the_paste_key_follows_the_setting_of_the_project() {
-    use openecraft_core::{ops, ops::PasteTags};
+    use openecraft_core::{allocation::DeviceGroup, ops, ops::PasteTags};
     let (ctx, mut app) = app(openecraft_core::sample::demo_project());
     let (page, id) = app.session.prj.pages.iter().enumerate().find_map(|(i, p)| Some((i, p.symbols.iter().find(|s| s.tag == "-Q1")?.id))).unwrap();
     app.session.page = page;
     app.editor.keys_active = true;
     let text = ops::copy_with_data(&app.session.prj, page, &std::collections::BTreeSet::from([id])).to_text();
-    for (paste, name) in [(PasteTags::New, "new"), (PasteTags::Keep, "kept"), (PasteTags::Later, "later")] {
+    // The last one: devices of a group the project does not number keep their tag.
+    for (paste, group, name) in [(PasteTags::New, None, "new"), (PasteTags::Keep, None, "kept"), (PasteTags::Later, None, "later"), (PasteTags::New, Some(DeviceGroup::General), "kept")] {
         app.session.prj.test_edit().device_tags.paste = paste;
+        app.session.prj.test_edit().device_tags.not_numbered = group.into_iter().collect();
         let rev = app.session.history.rev;
         frame(&mut app, &ctx, vec![egui::Event::Paste(text.clone())]);
         app.session.commit(true);
@@ -681,6 +683,7 @@ fn the_paste_key_follows_the_setting_of_the_project() {
     }
 }
 
+<<<<<<< HEAD
 /// F25.8: with the question on, Ctrl+V and Paste change nothing until it is answered; the answer pastes where the paste
 /// was asked for, and "always" writes it into the project as a step of its own.
 #[test]
@@ -726,4 +729,173 @@ fn a_paste_asks_for_the_tags_when_the_project_says_so() {
     let rev = app.session.history.rev;
     app.answer_paste(&ctx, &numbering_ui::PasteQuestion { page: u64::MAX, ..question });
     assert_eq!(app.session.history.rev, rev);
+=======
+/// A frame of 0.4 s of `pane` alone in the window with `events`.
+fn pane_frame(app: &mut App, ctx: &egui::Context, pane: Pane, events: Vec<egui::Event>) -> Vec<String> {
+    app.session.commit(true);
+    app.refresh_session(ctx, false);
+    app.update_panes(ctx);
+    openecraft_ui::tree::open_all(ctx);
+    let time = Some(ctx.input(|i| i.time) + 0.4);
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 1600.))), events, time, ..Default::default() };
+    let out = ctx.run_ui(input, |ui| {
+        let idx = std::mem::take(&mut app.session.index);
+        app.pane_content(ui, pane, &idx);
+        app.session.index = idx;
+    });
+    let texts = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect();
+    out.drop_without_applying_deltas();
+    texts
+}
+
+/// Whether a right click somewhere in `pane` opens a menu.
+fn has_menu(app: &mut App, ctx: &egui::Context, pane: Pane) -> bool {
+    (0..4).for_each(|_| _ = pane_frame(app, ctx, pane, vec![]));
+    // A thread makes these rows: a click before they are there finds no menu.
+    let start = std::time::Instant::now();
+    while !app.session.analysis_current() || (pane == Pane::Tool(ToolPane::LibraryItems) && app.library_items.listing().is_none()) {
+        assert!(start.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(30)), "the rows of {pane:?} are not listed");
+        pane_frame(app, ctx, pane, vec![]);
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let click = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Secondary, pressed, modifiers: egui::Modifiers::NONE };
+    for y in (6..1600).step_by(14) {
+        for x in [40., 95., 150., 220., 290., 420., 700.] {
+            let pos = egui::pos2(x, y as f32);
+            pane_frame(app, ctx, pane, vec![egui::Event::PointerMoved(pos)]);
+            pane_frame(app, ctx, pane, vec![click(pos, true)]);
+            pane_frame(app, ctx, pane, vec![click(pos, false)]);
+            pane_frame(app, ctx, pane, vec![]);
+            if egui::Popup::is_any_open(ctx) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// The project and the state of the application `pane` is looked at with: rows it has a menu for.
+fn app_with_rows(pane: Pane) -> (egui::Context, App) {
+    use openecraft_core::model;
+    use ToolPane as T;
+    let example = match pane {
+        Pane::Tool(T::Plugs | T::Structure | T::LibraryItems) => "pump_station",
+        Pane::Tool(T::Process) => "pneumatic_press",
+        Pane::Tool(T::Revisions | T::ChangeRequests) => "engineering_workflow",
+        Pane::LightingView | Pane::Tool(T::Buildings) => "plant_buildings",
+        Pane::LayoutProperties | Pane::Tool(T::Lighting | T::LightingResults | T::LightingYear) => "office_lighting",
+        _ => "conveyor",
+    };
+    let mut prj = openecraft_core::sample::example(example).unwrap();
+    let name = || "Menu test".to_string();
+    match pane {
+        Pane::Navigator(LeftTab::Layers) => prj.layers.push(openecraft_core::graphics::Layer::new("Notes")),
+        Pane::Navigator(LeftTab::Review) => {
+            let page = prj.pages[0].id;
+            openecraft_core::review::add_comment(&mut prj, page, openecraft_core::geom::p(1.0, 1.0), "user", "2026-12-27", "text");
+        }
+        Pane::Tool(T::ConnectionClasses) => prj.connection_classes.push(model::potentials::ConnectionClass { name: name(), ..Default::default() }),
+        Pane::Tool(T::Preplanning) => {
+            let id = prj.new_id();
+            prj.preplanning.segments.push(model::preplanning::Segment { id, name: name(), ..Default::default() });
+        }
+        Pane::Tool(T::PlcHardware) => {
+            let id = prj.new_id();
+            prj.plc.stations.push(model::plc_hw::Station { id, name: name(), ..Default::default() });
+        }
+        Pane::Tool(T::Integration) => prj.integration.profiles.push(model::integration::Profile { name: name(), ..Default::default() }),
+        Pane::Tool(T::Languages) => prj.languages.targets.push("de".into()),
+        Pane::Tool(T::Configurator) => prj.configuration.options.push(model::config::ConfigOption { name: name(), ..Default::default() }),
+        Pane::Tool(T::ProjectTemplate) => prj.template.parameters.push(model::project_template::TemplateParameter { name: name(), ..Default::default() }),
+        Pane::Tool(T::ReportBlocks) => prj.report_blocks.push(model::report_blocks::ReportBlock { name: name(), ..Default::default() }),
+        Pane::Tool(T::WorkingSections) => prj.forms.view_defs.push(openecraft_core::forms::ViewDef { name: "menu_test".into(), root: openecraft_core::forms::ReportRoot::Page, working_section: true, ..Default::default() }),
+        Pane::Tool(T::Forms) => {
+            let mut form = openecraft_core::forms::builtin().remove(0);
+            form.name = name();
+            prj.forms.title_blocks.push(form);
+        }
+        Pane::Tool(T::Lighting) => {
+            let id = prj.new_id();
+            let room = prj.layout.enclosures.iter_mut().find(|e| e.is_room()).unwrap();
+            room.task_areas.push(model::lighting::TaskArea { id, ..Default::default() });
+        }
+        Pane::Tool(T::MonitoredParts) => prj.monitored_parts.push(model::monitored::MonitoredPart { part: name(), ..Default::default() }),
+        Pane::Tool(T::PropertyDatabase) => {
+            let own = openecraft_core::properties::PropDef { key: "user.menu_test".into(), name: name(), ..Default::default() };
+            openecraft_core::properties::merge_library(&mut prj, openecraft_core::properties::Library { properties: vec![own], ..Default::default() });
+        }
+        _ => {}
+    }
+    let (ctx, mut app) = app(prj);
+    app.session.page = app.session.prj.pages.iter().position(|p| p.symbols.len() > 3).unwrap_or(0);
+    let prj = &app.session.prj;
+    let symbols = &prj.pages[app.session.page].symbols;
+    let with_part = symbols.iter().find(|s| prj.devices.get(&s.tag).is_some_and(|d| !d.parts.is_empty()));
+    app.editor.selection = with_part.or(symbols.first()).map(|s| s.id).into_iter().collect();
+    match pane {
+        Pane::Properties => app.props_tab = properties_panel::PropTab::Parts,
+        Pane::Navigator(LeftTab::Review) => app.review_ui.all_pages = true,
+        Pane::Tool(T::PropertyDatabase) => app.properties_ui.filter = name(),
+        Pane::Tool(T::Find) => {
+            let query = openecraft_core::search::Query { text: "a".into(), ..Default::default() };
+            (app.find_ui.hits, app.find_ui.searched) = (openecraft_core::search::find(prj, &query).unwrap(), true);
+        }
+        Pane::Tool(T::ObjectTable) => app.object_table.rows.extend(symbols.first().map(|s| object_table_ui::RowOf::Function(s.id))),
+        Pane::Tool(T::Macros) => app.macro_lib.macros = vec![openecraft_core::macros::Macro { name: name(), ..Default::default() }],
+        Pane::Tool(T::Compare) => {
+            app.compare_ui.runner = Some(openecraft_jobs::Runner::inline());
+            app.compare_ui.set_source(name(), openecraft_core::sample::example("pump_station").unwrap());
+        }
+        Pane::Tool(T::Electrical) => app.electrical_ui.tab = electrical_ui::Tab::Loads,
+        Pane::Tool(T::Integration) => app.integration_ui.tab = integration_ui::Tab::Profiles,
+        Pane::Tool(T::Projects) => app.projects_ui.db.entries.push(openecraft_core::projects::Entry { path: "plant.oecproj".into(), name: name(), ..Default::default() }),
+        Pane::Tool(T::Forms) => app.forms_ui.form = name(),
+        Pane::Tool(T::BulkReplace) => app.bulk_replace.source = symbols.iter().find(|s| !s.tag.is_empty()).map(|s| s.sym.to_string()),
+        Pane::Tool(T::Parts) => app.parts_ui.filter.text = "contactor".into(),
+        Pane::Tool(T::PluginCommands) => app.plugin_cmds.query = "statistics".into(),
+        Pane::Tool(T::Lighting) => {
+            let room = prj.layout.enclosures.iter().position(|e| !e.task_areas.is_empty()).unwrap();
+            app.lighting.view.show_room(prj, room);
+        }
+        _ => {}
+    }
+    (ctx, app)
+}
+
+/// Why `pane` has no menu of a right click with the rows of [`app_with_rows`]; `None`: it must have one.
+fn no_menu(pane: Pane) -> Option<&'static str> {
+    use ToolPane as T;
+    let Pane::Tool(tool) = pane else { return None };
+    match tool {
+        T::Help => Some("sections of a text, nothing to do with one"),
+        T::PageProperties => Some("a form"),
+        T::Timing => Some("a diagram: a click on the name of a probe takes it away"),
+        T::Assistant => Some("the messages of a chat; the rows need a service that answers"),
+        T::PluginPanes => Some("a plugin draws it"),
+        T::Scripts => Some("one script and its text, chosen in a list; no rows"),
+        T::PlcProgram => Some("rows (with a menu) only while the simulation runs"),
+        T::ImportPreview => Some("rows (with a menu) only once a file is read"),
+        T::ReplayConflicts => Some("rows (with a menu) only for conflicts of the operation journal"),
+        T::Branches => Some("rows (with a menu) only in a project folder"),
+        T::Git => Some("rows (with a menu) only in a project folder under git"),
+        T::DataPortal | T::ProjectServer | T::Vault => Some("rows (with a menu) only once signed in to a server"),
+        _ => None,
+    }
+}
+
+/// #221, roadmap 1.16: a new pane needs a menu for its rows, or a reason in [`no_menu`].
+#[test]
+fn a_right_click_opens_a_menu_in_every_pane_with_rows() {
+    let mut wrong = Vec::new();
+    for pane in Pane::all() {
+        let (ctx, mut app) = app_with_rows(pane);
+        let menu = has_menu(&mut app, &ctx, pane);
+        if menu == no_menu(pane).is_some() {
+            let mut shown = pane_frame(&mut app, &ctx, pane, vec![]);
+            shown.truncate(40);
+            wrong.push(format!("{pane:?}, a menu: {menu}, shown: {shown:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "a menu of a right click is missing, or there is one now (true) although `no_menu` tells why not:\n{}", wrong.join("\n"));
+>>>>>>> fix/f25-8-paste-key
 }

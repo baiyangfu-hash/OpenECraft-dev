@@ -1,4 +1,4 @@
-use openecraft_core::core_rules::{alongside, apply, apply_new, free_cores, insert, one, plan, plan_new, put, Misfit, Place};
+use openecraft_core::core_rules::{alongside, apply, apply_new, draw, free_cores, insert, one, plan, plan_new, put, Misfit, Place};
 use openecraft_core::cabledef;
 use openecraft_core::geom::p;
 use openecraft_core::model::*;
@@ -294,4 +294,139 @@ fn a_core_placed_under_a_definition_line_counts_for_the_line() {
     assert_eq!(cabledef::problems(&prj).len(), 1, "one wire is open yet");
     place(&mut prj, "GNYE", "PE", false).unwrap();
     assert!(cabledef::problems(&prj).is_empty(), "{:?}", cabledef::problems(&prj));
+}
+
+/// The wires of [`motor`] on no cable, with the standard cable `cores`.
+fn bare_motor(cores: &str) -> Project {
+    let mut prj = motor("1", "", [""; 4]);
+    prj.cables.clear();
+    prj.pages[0].wires.iter_mut().for_each(|w| w.set_cable(""));
+    let part = openecraft_core::parts::Part { number: "STD".into(), group: "Cables".into(), type_number: "T".into(), tech_data: format!("Cores: {cores}\nCross-section: 1.5 mm²"), ..Default::default() };
+    prj.parts.push(part);
+    prj.wire_settings.standard_cable = "STD".into();
+    prj
+}
+
+fn across() -> [openecraft_core::geom::P; 2] {
+    [p(0.0, 90.0), p(200.0, 90.0)]
+}
+
+/// F09.10: the protective conductor gets the protective core wherever it is, and cores left over are not taken.
+#[test]
+fn a_line_takes_the_fitting_cores_of_the_standard_cable() {
+    let mut prj = bare_motor("GNYE BN BK GY BU");
+    let id = draw(&mut prj, 0, across(), CABLE);
+    assert_eq!(prj.pages[0].cable_defs.iter().find(|d| d.id == id).unwrap().cable, CABLE);
+    assert_eq!(cores(&prj), pairs([("PE", "GNYE"), ("U1", "BN"), ("V1", "BK"), ("W1", "GY")]));
+    let c = prj.cable(CABLE).unwrap();
+    assert_eq!((c.core_list().join(" ").as_str(), c.cross_section.as_str(), c.part.as_str(), c.cable_type.as_str()), ("GNYE BN BK GY", "1.5 mm²", "", ""));
+    assert!(cabledef::problems(&prj).is_empty());
+}
+
+/// Without a protective core the protective conductor stays without a core, and the check names the line.
+#[test]
+fn a_connection_the_standard_cable_has_no_core_for_stays_open() {
+    let mut prj = bare_motor("BN BK GY BU");
+    draw(&mut prj, 0, across(), CABLE);
+    assert_eq!(cores(&prj).len(), 3);
+    assert_eq!(cabledef::problems(&prj).len(), 1);
+}
+
+/// A line over wires of a cable is one of that cable and gives its free cores to the others.
+#[test]
+fn a_line_over_a_cable_joins_it() {
+    let mut prj = motor("1 2 3 GNYE", "1.5 mm²", ["1", "2", "3", "GNYE"]);
+    let parts = bare_motor("BN BK GY GNYE");
+    (prj.parts, prj.wire_settings) = (parts.parts.clone(), parts.wire_settings.clone());
+    let x = |prj: &Project, tag: &str| prj.pages[0].wires.iter().filter(|w| w.cable == tag).map(|w| w.id).max().unwrap();
+    let last = x(&prj, CABLE);
+    prj.pages[0].wires.iter_mut().filter(|w| w.id == last).for_each(|w| w.set_cable(""));
+    let key = drawn(&prj).iter().find(|c| c.wires.iter().any(|w| w.1 == last)).unwrap().key;
+    prj.cables[0].core_rows.iter_mut().filter(|r| r.connection == Some(key)).for_each(|r| r.connection = None);
+    assert_eq!(cores(&prj).len(), 3);
+    draw(&mut prj, 0, across(), "");
+    assert_eq!((prj.cables.len(), cores(&prj).len(), prj.pages[0].cable_defs[0].cable.as_str()), (1, 4, CABLE));
+}
+
+/// Without a standard cable, or one that is not in the project, the cores are numbered.
+#[test]
+fn without_a_standard_cable_the_cores_are_numbered() {
+    for set in ["", "GONE"] {
+        let mut prj = bare_motor("BN BK GY GNYE");
+        prj.wire_settings.standard_cable = set.into();
+        draw(&mut prj, 0, across(), CABLE);
+        assert_eq!(prj.cable(CABLE).unwrap().cores, "1 2 3 4");
+    }
+}
+
+/// Three wires from the symbols `top` down to the symbols `bottom` (kind, tag, label), left to right, no cable.
+fn three(top: [(&str, &str, &str); 3], bottom: [(&str, &str, &str); 3], order: CoreOrder) -> Project {
+    let mut k = Kit::new();
+    for (i, (a, b)) in top.into_iter().zip(bottom).enumerate() {
+        let x = 60.0 + 20.0 * i as f32;
+        let ends = (k.sym(a.0, x, 60.0, a.1, a.2), k.sym(b.0, x, 150.0, b.1, b.2));
+        k.wire_at((ends.0, 1), (ends.1, 0));
+    }
+    k.prj.wire_settings.core_order = order;
+    k.prj
+}
+
+/// The cores of the connections of the only cable, left to right.
+fn left_to_right(prj: &Project) -> String {
+    let mut v: Vec<(i64, String)> = drawn(prj).iter().filter(|c| !c.cable.is_empty()).map(|c| (c.a.world(prj).unwrap().x as i64, c.core.clone())).collect();
+    v.sort();
+    v.into_iter().map(|c| c.1).collect::<Vec<_>>().join(" ")
+}
+
+fn generated(mut prj: Project, device: &str) -> Project {
+    use openecraft_core::cablegen::{generate, Options, Scope};
+    let conns = drawn(&prj);
+    let made = generate(&mut prj, &conns, &Options { scope: Scope::Devices([device.to_string()].into()), ..Default::default() });
+    assert_eq!(made.cables.len(), 1);
+    prj
+}
+
+/// By the rules of a new project `-T1` is the source against `-XP1` and `-X2`.
+const STRIP: [(&str, &str, &str); 3] = [("term", "-T1", "3"), ("term", "-T1", "1"), ("term", "-T1", "2")];
+
+/// F09.10: the strip at the source or the pins of the plug at the target say which connection comes first.
+#[test]
+fn the_cores_follow_the_strip_or_the_pins_of_the_plug() {
+    let plug = [("plug_pair", "-XP1", "2"), ("plug_pair", "-XP1", "3"), ("plug_pair", "-XP1", "1")];
+    for (order, want) in [(CoreOrder::Drawing, "1 2 3"), (CoreOrder::Source, "3 1 2"), (CoreOrder::PlugPins, "2 3 1")] {
+        let mut prj = generated(three(STRIP, plug, order), "-T1");
+        assert_eq!(left_to_right(&prj), want, "{order:?}");
+        // The same order when the cores of a cable are taken anew.
+        let tag = prj.cables[0].tag.clone();
+        prj.wire_settings.core_order = CoreOrder::Drawing;
+        let places = plan(&prj, &drawn(&prj), &tag, false);
+        apply(&mut prj, &tag, &places);
+        assert_eq!(left_to_right(&prj), "1 2 3");
+        prj.wire_settings.core_order = order;
+        assert!(plan(&prj, &drawn(&prj), &tag, true).iter().all(|p| !p.moves()), "those with a core keep it");
+        let places = plan(&prj, &drawn(&prj), &tag, false);
+        apply(&mut prj, &tag, &places);
+        assert_eq!(left_to_right(&prj), want, "{order:?}");
+    }
+}
+
+/// Without a plug at the target its pins say nothing: the strip at the source counts.
+#[test]
+fn plug_pins_without_a_plug_are_the_order_of_the_source() {
+    let strip = [("term", "-X2", "2"), ("term", "-X2", "3"), ("term", "-X2", "1")];
+    assert_eq!(left_to_right(&generated(three(STRIP, strip, CoreOrder::PlugPins), "-T1")), "3 1 2");
+}
+
+/// The connections of one source stay together, the first drawn source first.
+#[test]
+fn a_cable_with_several_sources_goes_device_by_device() {
+    let coils = [("coil", "-K1", ""), ("coil", "-K2", ""), ("coil", "-K1", "")];
+    let mut prj = three(coils, [("coil", "-K9", ""); 3], CoreOrder::Source);
+    let id = prj.new_id();
+    prj.cables.push(Cable { id, tag: CABLE.into(), cores: "1 2 3".into(), ..Default::default() });
+    let conns = drawn(&prj);
+    let keys: Vec<_> = conns.iter().map(|c| c.key).collect();
+    let places = plan_new(&prj, &conns, CABLE, &keys);
+    apply_new(&mut prj, &conns, CABLE, &places);
+    assert_eq!(left_to_right(&prj), "1 3 2");
 }

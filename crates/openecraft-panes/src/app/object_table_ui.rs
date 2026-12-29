@@ -12,6 +12,7 @@ use openecraft_core::tables::scheme;
 use openecraft_core::tag_form::{self, Part};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -250,6 +251,7 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
             }
             ui.end_row();
             for ((row, object), values) in objects.iter().zip(cells) {
+                let menu = row_menu::begin(ui, ("object", row_salt(*row)));
                 if icons::button(ui, Icon::Delete, tr("Take the row out of the table")).clicked() {
                     gone = Some(*row);
                 }
@@ -287,6 +289,7 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
                     }
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });

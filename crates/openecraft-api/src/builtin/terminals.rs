@@ -46,9 +46,11 @@ pub(super) const NUMBER_LETTERS: Param = optional_values("letters", tr_const!("D
 pub(super) const NUMBER_N: Param = optional_values("n", tr_const!("Terminals or pins of a neutral conductor: number (default), count (they stay, and a number is left out for each) or skip (they stay and take no number)"), &Conductor::KEYS);
 pub(super) const NUMBER_PE: Param = optional_values("pe", tr_const!("Terminals or pins of a protective conductor: number (default), count or skip, as for n"), &Conductor::KEYS);
 pub(super) const NUMBER_OPEN: Param = optional("open_only", Kind::Bool, tr_const!("Number only designations with a ?, the place of a number not given yet"));
+pub(super) const NUMBER_KEEP_PLC: Param = optional("keep_plc", Kind::Bool, tr_const!("Leave the designations given with PLC data (number_with_plc_data) as they are"));
 pub(super) const NUMBER_GAPS: Param = optional("fill_gaps", Kind::Bool, tr_const!("Take free numbers from the start on (default); false: go on after the highest number of what is not numbered"));
 pub(super) const NUMBER_SORT: Param = optional("sort", Kind::Bool, tr_const!("Sort by the new designations; without it everything keeps its place"));
 
+pub(super) const NUMBER_LIST: Param = optional("designations", Kind::Str, tr_const!("The designations themselves instead of numbers, separated by commas, e.g. U1,V1,W1,PE: the first goes to the first one numbered, those after the last stay; start, step, prefix, suffix, letters and fill_gaps say nothing then. Empty: numbers"));
 pub(super) const NUMBER_SCHEME: Param = optional("scheme", Kind::Str, tr_const!("Numbering scheme of the library whose rule applies (list_member_numberings); the other parameters given change it"));
 
 /// The rule the parameters of a numbering give: that of the scheme named, else the numbering 1 … n, with what is
@@ -74,6 +76,9 @@ fn changed_rule(mut rule: Numbering, a: &Args) -> Result<Numbering, String> {
             *field = v.trim().into();
         }
     }
+    if let Some(v) = a.str("designations") {
+        rule.designations = Numbering::read_designations(v);
+    }
     if let Some(v) = Sequence::ALL.into_iter().find(|v| a.str("sequence") == Some(v.key())) {
         rule.sequence = v;
     }
@@ -88,7 +93,7 @@ fn changed_rule(mut rule: Numbering, a: &Args) -> Result<Numbering, String> {
             *field = v;
         }
     }
-    for (key, field) in [("open_only", &mut rule.open_only), ("fill_gaps", &mut rule.fill_gaps), ("sort", &mut rule.sort)] {
+    for (key, field) in [("open_only", &mut rule.open_only), ("keep_plc", &mut rule.keep_plc), ("fill_gaps", &mut rule.fill_gaps), ("sort", &mut rule.sort)] {
         if let Some(v) = a.value(key).and_then(Value::as_bool) {
             *field = v;
         }
@@ -327,8 +332,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             NUMBER_N,
             NUMBER_PE,
             NUMBER_OPEN,
+            NUMBER_KEEP_PLC,
             NUMBER_GAPS,
             NUMBER_SORT,
+            NUMBER_LIST,
         ],
         run: number_terminals,
     },
@@ -353,8 +360,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             NUMBER_N,
             NUMBER_PE,
             NUMBER_OPEN,
+            NUMBER_KEEP_PLC,
             NUMBER_GAPS,
             NUMBER_SORT,
+            NUMBER_LIST,
             optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
         ],
         run: |c, a| c.beside_pages().edit(|p| set_member_numbering(p, a)),

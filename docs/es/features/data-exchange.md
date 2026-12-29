@@ -16,7 +16,9 @@ abren con el zoom elegido (`zoom`: `page` o un porcentaje) y marcadores según e
 (`bookmarks`), en varios idiomas del proyecto en un archivo (`languages`, p. ej. `de, en`: todas las páginas una vez por
 idioma, cada idioma con sus propios marcadores), si se desea con una página por dispositivo tras los dibujos
 (`device_pages`: sus propiedades, sus artículos y un enlace a cada lugar donde está dibujado; su función principal en el
-dibujo lleva allí; `device_filter` toma solo los dispositivos cuyo identificador coincide, p. ej. `*-K*, =A1*`), **DXF** y **DWG**
+dibujo lleva allí; `device_filter` toma solo los dispositivos cuyo identificador coincide, p. ej. `*-K*, =A1*`),
+si se desea con enlaces por todos los lugares de un dispositivo (`jump_chain`: un clic en el tercio izquierdo de un símbolo
+lleva al lugar siguiente, en el derecho al anterior, en el centro a la función principal), **DXF** y **DWG**
 (AutoCAD 2004 en milímetros, el mismo dibujo: capas por tipo, tipos de línea continua y
 discontinua, el estilo de texto `OEC` en Arial) por página o todas las páginas una junto a otra, o como
 hojas (opción de exportación *Sheets*, `sheets`): una presentación del espacio papel por
