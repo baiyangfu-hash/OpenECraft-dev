@@ -2414,8 +2414,8 @@ In the structure	In der Struktur	Dans la structure	En la estructura
 In the structure of the current page	In der Struktur der aktuellen Seite	Dans la structure de la page actuelle	En la estructura de la página actual
 In the window Cables and in the reports of cables. The bill of materials keeps the unit of its parts.	Im Fenster Kabel und in den Kabelauswertungen. Die Stückliste behält die Einheit ihrer Artikel.	Dans la fenêtre Câbles et dans les rapports de câbles. La nomenclature garde l'unité de ses articles.	En la ventana Cables y en los informes de cables. La lista de materiales mantiene la unidad de sus artículos.
 In the wiring check of the workshop. Who checked a wire is recorded: a program or AI agent under its own name	Bei der Prüfung der Verdrahtung in der Werkstatt. Wer einen Draht geprüft hat, wird festgehalten: ein Programm oder KI-Agent unter seinem eigenen Namen	Lors de la vérification du câblage à l'atelier. Qui a vérifié un fil est noté : un programme ou agent IA sous son propre nom	En la comprobación del cableado del taller. Queda registrado quién comprobó un hilo: un programa o agente de IA con su propio nombre
-Incoming point	Ankommender Punkt	Point entrant	Punto entrante
 Include manually set numbers	Manuell gesetzte Nummern einbeziehen	Inclure les numéros définis manuellement	Incluir los números definidos manualmente
+Incoming point	Ankommender Punkt	Point entrant	Punto entrante
 Increment	Schrittweite	Incrément	Incremento
 Index	Index	Indice	Índice
 Index in file	Index in der Datei	Index dans le fichier	Índice en el archivo
@@ -3882,8 +3882,8 @@ Point {}	Punkt {}	Point {}	Punto {}
 Points	Punkte	Points	Puntos
 Points of the centre line	Punkte der Mittellinie	Points de l'axe	Puntos del eje
 Points on each other	Punkte aufeinander	Points superposés	Puntos superpuestos
-Points with this name: {}	Punkte mit diesem Namen: {}	Points de ce nom : {}	Puntos con este nombre: {}
 Points with the same name are connected	Punkte mit demselben Namen sind verbunden	Les points de même nom sont reliés	Los puntos con el mismo nombre están conectados
+Points with this name: {}	Punkte mit diesem Namen: {}	Points de ce nom : {}	Puntos con este nombre: {}
 Points without symbol	Anschlüsse ohne Symbol	Points sans symbole	Puntos sin símbolo
 Polygon	Polygon	Polygone	Polígono
 Polyline	Polylinie	Polyligne	Polilínea

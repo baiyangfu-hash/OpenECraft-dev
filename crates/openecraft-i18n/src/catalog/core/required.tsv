@@ -2382,8 +2382,8 @@ PLC card {}: subdevice index {} is not between 1 and 12	SPS-Karte {}: Untergerä
 PLC card {}: subdevice index {} is used twice	SPS-Karte {}: Untergeräteindex {} wird doppelt verwendet	Carte API {} : l'index de sous-appareil {} est utilisé deux fois	Tarjeta PLC {}: el índice de subdispositivo {} se usa dos veces
 PLC card {}: subdevice {} needs a name and a position	SPS-Karte {}: Untergerät {} braucht einen Namen und eine Position	Carte API {} : le sous-appareil {} nécessite un nom et une position	Tarjeta PLC {}: el subdispositivo {} necesita un nombre y una posición
 PLC card {}: subdevices {} and {} have the position {}	SPS-Karte {}: Untergeräte {} und {} haben die Position {}	Carte API {} : les sous-appareils {} et {} ont la position {}	Tarjeta PLC {}: los subdispositivos {} y {} tienen la posición {}
-PLC cards	SPS-Karten	Cartes API	Tarjetas PLC
 PLC card {}: {} points without a symbolic address, the file names them after their function text or address	SPS-Karte {}: {} Punkte ohne symbolische Adresse, die Datei benennt sie nach Funktionstext oder Adresse	Carte API {} : {} points sans adresse symbolique, le fichier les nomme d'après leur texte de fonction ou leur adresse	Tarjeta PLC {}: {} puntos sin dirección simbólica, el archivo los nombra por su texto de función o dirección
+PLC cards	SPS-Karten	Cartes API	Tarjetas PLC
 PLC channel address	SPS-Kanaladresse	Adresse du canal API	Dirección del canal PLC
 PLC channel comment	SPS-Kanalkommentar	Commentaire du canal API	Comentario del canal PLC
 PLC channel data type	SPS-Kanaldatentyp	Type de données du canal API	Tipo de datos del canal PLC
