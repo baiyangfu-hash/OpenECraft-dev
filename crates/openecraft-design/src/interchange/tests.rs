@@ -344,7 +344,7 @@ fn an_imported_part_of_a_plug_is_its_housing_and_not_its_contact() {
 
 #[test]
 fn an_export_profile_keeps_no_password() {
-    let mut prj = Project::new("p");
+    let mut prj = Project::default();
     let mut profile = ExportProfile { name: "Customer".into(), exporter: "pdf".into(), ..Default::default() };
     profile.options.insert("password".into(), " ".into());
     assert!(put_profile(&mut prj, profile.clone()).is_ok(), "an empty one is dropped");
