@@ -292,6 +292,17 @@ a value takes the text up to the next one along, so that a point whose conductor
 no device shows only `/3.2`. An interruption point can have a text of its own in its
 property *Cross reference text*. Command: `set_cross_references --interruption_text`.
 
+An interruption point is *incoming* or *outgoing*. The properties show both types as
+pictures, for the point being placed (Tab: the other type) and for placed ones, one or
+several at once. The shipped symbol draws them with a filled arrow in the direction of
+flow: an incoming point has its connection point at the tip of the arrow, an outgoing one
+behind it, so that an incoming point at the left end of a conductor and an outgoing one at
+its right end both point to the right and connect. Changing the type keeps name, wires and
+connection point. *From the arrow* takes the type away again. Command:
+`set_interruption_direction`.
+With several points selected, the properties give all of them one name or each its own
+(Enter: the next one). Command: `rename_interruption_points`.
+
 The name and the cross reference of an interruption point follow the arrow: for
 horizontal points the name above and the cross reference below the conductor, ending at
 the connection point, so that they stay inside the page at its edge; for vertical points
@@ -378,7 +389,9 @@ centres), *Distribute* (evenly, horizontally or vertically), *Move selection by�
 and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers);
 attached wire ends follow. Commands: `align_items`, `distribute_items`, `copy_items`.
 *Home › Bring to front* and *Send to back* draw the selected symbols, texts, pictures and
-shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`).
+shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`); *Bring
+forward* and *Send backward* pass only the next one that overlaps them (`bring_forward`,
+`send_backward`). The context menu of the page has all four under *Order*.
 
 **Coordinates** (*Edit › Coordinates*): *Enter coordinates…* (F8) opens a small
 window while a placing or drawing tool, or *Set base point*, waits for a point on the page
@@ -616,6 +629,14 @@ keeps its own). A tag block placed by hand stays where it is.
 PLC inputs and outputs write their card tag and their address in fields of their own;
 their tag block holds their function text and is placed, dragged and set in *Property
 placement* (*Display* in the properties) like that of the other symbols.
+
+The strip tag and number of a terminal and the card tag and address of a PLC point are dragged
+like the tag of a coil: select the symbol, then drag the text. *Edit › Reset text position*
+(also in the context menu) takes the tag, the label or name and the cross reference of the
+selected symbols back to their automatic place, a text of the symbol to its field; commands:
+`move_text`, `reset_text`. In the page file `tag_offset` and `label_place` place these texts too.
+Where the tag block of a PLC point shows a function text, `tag_offset` places that block and the
+card tag stays in its field; it is then moved by dragging it or with `move_text`.
 
 ## Text mode
 
