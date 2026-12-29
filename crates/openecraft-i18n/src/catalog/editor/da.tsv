@@ -1129,6 +1129,7 @@ File {}	Fil {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Filer fra andre systemer (CSV, JSON, KiCad, FreeCAD)
 Fill	Udfyld
 Fill and stroke	Udfyldning og streg
+Fill in the page names	Udfyld sidenavnene
 Fill:	Udfyldning:
 Filled	Udfyldt
 Filled arrow	Udfyldt pil
@@ -1994,6 +1995,7 @@ Number cores	Nummerér ledere
 Number devices	Nummerér enheder
 Number of points	Antal punkter
 Number prefix	Nummerpræfiks
+Number the copies…	Nummerér kopierne…
 Number the legend	Nummerér forklaringen
 Number the pages with every generation	Nummerér siderne ved hver generering
 Number wires	Nummerér ledninger
@@ -3685,6 +3687,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Importerede arbejdsområder: {}
 Wrap width (mm)	Ombrydningsbredde (mm)
 Write the file for the other system; later imports detect conflicts against this export	Skriv filen til det andet system; senere importer registrerer konflikter i forhold til denne eksport
+Writes the names of the numbering into the table, where each can still be changed	Skriver nummereringens navne i tabellen, hvor hvert enkelt stadig kan ændres
 Writes the program into the project; a running simulation starts at rest with it	Skriver programmet til projektet; en kørende simulering starter i hvile igen med det
 Writes the saved workspaces to a file for another computer	Skriver de gemte arbejdsområder til en fil til en anden computer
 Writing the cache of the project folder	Skriver projektmappens cache

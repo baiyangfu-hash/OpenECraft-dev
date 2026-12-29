@@ -1481,6 +1481,7 @@ Files of other systems (CSV, JSON, KiCad, FreeCAD)	Muiden järjestelmien tiedost
 File…	Tiedosto…
 Fill	Täytä
 Fill and stroke	Täyttö ja viiva
+Fill in the page names	Täytä sivujen nimet
 Fill the gaps of deleted devices	Täytä poistettujen laitteiden aukot
 Fill:	Täyttö:
 Filled	Täytetty
@@ -2561,6 +2562,7 @@ Number cores	Numeroi johtimet
 Number devices	Numeroi laitteet
 Number of points	Pisteiden määrä
 Number prefix	Numeron etuliite
+Number the copies…	Numeroi kopiot…
 Number the legend	Numeroi selite
 Number the pages with every generation	Numeroi sivut jokaisella luontikerralla
 Number the rows as rungs	Numeroi rivit askelmina
@@ -4696,6 +4698,7 @@ Wrap width (mm)	Rivitysleveys (mm)
 Write cable lengths	Kirjoita kaapelipituudet
 Write the file for the other system; later imports detect conflicts against this export	Kirjoita tiedosto toista järjestelmää varten; myöhemmät tuonnit havaitsevat ristiriidat tätä vientiä vasten
 Writes the lengths of the cables of the circuits (of their 3D routes, estimated where not routed yet) into the cable list	Kirjoittaa virtapiirien kaapeleiden pituudet (niiden 3D-reiteistä, arvioituna jos ei vielä reititetty) kaapeliluetteloon
+Writes the names of the numbering into the table, where each can still be changed	Kirjoittaa numeroinnin nimet taulukkoon, jossa jokaista voi vielä muuttaa
 Writes the program into the project; a running simulation starts at rest with it	Kirjoittaa ohjelman projektiin; käynnissä oleva simulaatio alkaa sen kanssa uudelleen lepotilasta
 Writes the saved workspaces to a file for another computer	Kirjoittaa tallennetut työtilat tiedostoon toista tietokonetta varten
 Writing the cache of the project folder	Kirjoitetaan projektikansion välimuistia

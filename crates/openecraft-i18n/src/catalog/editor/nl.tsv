@@ -1129,6 +1129,7 @@ File {}	Bestand {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Bestanden van andere systemen (CSV, JSON, KiCad, FreeCAD)
 Fill	Vullen
 Fill and stroke	Vulling en streek
+Fill in the page names	Paginanamen invullen
 Fill:	Vulling:
 Filled	Gevuld
 Filled arrow	Gevulde pijl
@@ -1994,6 +1995,7 @@ Number cores	Aders nummeren
 Number devices	Apparaten nummeren
 Number of points	Aantal punten
 Number prefix	Nummervoorvoegsel
+Number the copies…	Kopieën nummeren…
 Number the legend	Legenda nummeren
 Number the pages with every generation	Pagina's bij elke generatie nummeren
 Number wires	Draden nummeren
@@ -3685,6 +3687,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Werkruimten geïmporteerd: {}
 Wrap width (mm)	Afbreekbreedte (mm)
 Write the file for the other system; later imports detect conflicts against this export	Het bestand voor het andere systeem schrijven; latere imports detecteren conflicten ten opzichte van deze export
+Writes the names of the numbering into the table, where each can still be changed	Schrijft de namen van de nummering in de tabel, waar elke naam nog kan worden gewijzigd
 Writes the program into the project; a running simulation starts at rest with it	Schrijft het programma naar het project; een lopende simulatie begint daarmee weer in rust
 Writes the saved workspaces to a file for another computer	Schrijft de opgeslagen werkruimten naar een bestand voor een andere computer
 Writing the cache of the project folder	Cache van de projectmap wordt geschreven

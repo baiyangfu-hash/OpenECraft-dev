@@ -1129,6 +1129,7 @@ File {}	Plik {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Pliki innych systemów (CSV, JSON, KiCad, FreeCAD)
 Fill	Wypełnij
 Fill and stroke	Wypełnienie i kontur
+Fill in the page names	Wypełnij nazwy stron
 Fill:	Wypełnienie:
 Filled	Wypełniony
 Filled arrow	Strzałka wypełniona
@@ -1995,6 +1996,7 @@ Number cores	Numeruj żyły
 Number devices	Numeruj urządzenia
 Number of points	Liczba punktów
 Number prefix	Prefiks numeru
+Number the copies…	Numeruj kopie…
 Number the legend	Numeruj legendę
 Number the pages with every generation	Numeruj strony przy każdym generowaniu
 Number wires	Numeruj przewody
@@ -3687,6 +3689,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Zaimportowane obszary robocze: {}
 Wrap width (mm)	Szerokość zawijania (mm)
 Write the file for the other system; later imports detect conflicts against this export	Zapisz plik dla innego systemu; późniejsze importy wykrywają konflikty względem tego eksportu
+Writes the names of the numbering into the table, where each can still be changed	Wpisuje nazwy z numeracji do tabeli, gdzie każdą można jeszcze zmienić
 Writes the program into the project; a running simulation starts at rest with it	Zapisuje program w projekcie; działająca symulacja zaczyna z nim od stanu spoczynku
 Writes the saved workspaces to a file for another computer	Zapisuje zapisane obszary robocze do pliku dla innego komputera
 Writing the cache of the project folder	Zapisywanie pamięci podręcznej folderu projektu

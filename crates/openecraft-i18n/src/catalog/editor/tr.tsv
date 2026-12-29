@@ -1139,6 +1139,7 @@ File {}	Dosya {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Diğer sistemlerin dosyaları (CSV, JSON, KiCad, FreeCAD)
 Fill	Doldur
 Fill and stroke	Dolgu ve kontur
+Fill in the page names	Sayfa adlarını doldur
 Fill:	Dolgu:
 Filled	Dolu
 Filled arrow	Dolu ok
@@ -2007,6 +2008,7 @@ Number cores	Damarları numaralandır
 Number devices	Cihazları numaralandır
 Number of points	Nokta sayısı
 Number prefix	Numara öneki
+Number the copies…	Kopyaları numaralandır…
 Number the legend	Lejantı numaralandır
 Number the pages with every generation	Sayfaları her oluşturmada numaralandır
 Number wires	Telleri numaralandır
@@ -3709,6 +3711,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	İçe aktarılan çalışma alanları: {}
 Wrap width (mm)	Kaydırma genişliği (mm)
 Write the file for the other system; later imports detect conflicts against this export	Diğer sistem için dosyayı yaz; sonraki içe aktarımlar bu dışa aktarıma göre çakışmaları algılar
+Writes the names of the numbering into the table, where each can still be changed	Numaralandırmanın adlarını tabloya yazar; her biri orada yine değiştirilebilir
 Writes the program into the project; a running simulation starts at rest with it	Programı projeye yazar; çalışan bir simülasyon bu programla durağan durumda yeniden başlar
 Writes the saved workspaces to a file for another computer	Kaydedilen çalışma alanlarını başka bir bilgisayar için bir dosyaya yazar
 Writing the cache of the project folder	Proje klasörünün önbelleği yazılıyor

@@ -1128,6 +1128,7 @@ File {}	Файл {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Файлы других систем (CSV, JSON, KiCad, FreeCAD)
 Fill	Заполнить
 Fill and stroke	Заливка и обводка
+Fill in the page names	Заполнить имена страниц
 Fill:	Заливка:
 Filled	С заливкой
 Filled arrow	Залитая стрелка
@@ -1993,6 +1994,7 @@ Number cores	Нумеровать жилы
 Number devices	Пронумеровать устройства
 Number of points	Количество точек
 Number prefix	Префикс номера
+Number the copies…	Нумеровать копии…
 Number the legend	Пронумеровать легенду
 Number the pages with every generation	Нумеровать страницы при каждом создании
 Number wires	Нумеровать провода
@@ -3684,6 +3686,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Импортированы рабочие пространства: {}
 Wrap width (mm)	Ширина переноса (мм)
 Write the file for the other system; later imports detect conflicts against this export	Записать файл для другой системы; последующие импорты выявляют конфликты относительно этого экспорта
+Writes the names of the numbering into the table, where each can still be changed	Записывает имена нумерации в таблицу, где каждое ещё можно изменить
 Writes the program into the project; a running simulation starts at rest with it	Записывает программу в проект; запущенная симуляция начинается с ней заново из состояния покоя
 Writes the saved workspaces to a file for another computer	Записывает сохранённые рабочие пространства в файл для другого компьютера
 Writing the cache of the project folder	Запись кэша папки проекта
