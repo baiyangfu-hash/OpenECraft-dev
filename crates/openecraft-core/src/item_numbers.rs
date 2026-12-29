@@ -9,7 +9,7 @@
 
 use crate::issue::{Issue, Severity};
 use crate::item_number::ItemNumber;
-use crate::model::macros::{Macro, MacroLibrary};
+use crate::model::macros::Macro;
 use crate::model::numbering_schemes::{ItemScheme, Segment};
 use crate::model::{Project, ReportKind};
 use crate::{forms, frame, functions, item_schemes, letter_codes, page_templates, panel, properties, props, symbols};
@@ -102,21 +102,21 @@ pub fn number_of_macro(m: &Macro) -> Option<ItemNumber> {
     ItemNumber::parse(&m.number).or_else(|| macro_number(&m.category, &m.name))
 }
 
-/// Gives the macro `name` of the library the number `text` (empty: takes it back). One that is no item number,
+/// Gives the macro `name` of a library the number `text` (empty: takes it back). One that is no item number,
 /// or that another macro has, is refused.
-pub fn set_macro_number(lib: &mut MacroLibrary, name: &str, text: &str) -> Result<(), String> {
+pub fn set_macro_number(macros: &mut [Macro], name: &str, text: &str) -> Result<(), String> {
     use openecraft_i18n::tr_fmt;
-    let i = lib.macros.iter().position(|m| m.name == name).ok_or_else(|| tr_fmt!("No macro named {}", name))?;
+    let i = macros.iter().position(|m| m.name == name).ok_or_else(|| tr_fmt!("No macro named {}", name))?;
     let mut number = String::new();
     if !text.trim().is_empty() {
         let trimmed = text.split('.').map(str::trim).collect::<Vec<_>>().join(".");
         number = ItemNumber::parse(&trimmed).ok_or_else(|| tr_fmt!("Invalid item number: {}", text))?.to_string();
         // By text: a derived number whose name holds dots prints like one with more segments.
-        if let Some(other) = lib.macros.iter().find(|m| m.name != name && number_of_macro(m).is_some_and(|n| n.to_string() == number)) {
+        if let Some(other) = macros.iter().find(|m| m.name != name && number_of_macro(m).is_some_and(|n| n.to_string() == number)) {
             return Err(tr_fmt!("Macros {} and {} have the same item number {}", other.name, name, number));
         }
     }
-    lib.macros[i].number = number;
+    macros[i].number = number;
     Ok(())
 }
 

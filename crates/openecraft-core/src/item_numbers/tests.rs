@@ -122,8 +122,8 @@ fn frozen_numbers_cover_shipped_items() {
 #[test]
 fn a_macro_keeps_a_number_of_its_own() {
     let m = |name: &str| Macro { name: name.into(), category: "Motors".into(), ..Default::default() };
-    let mut lib = MacroLibrary { macros: vec![m("A"), m("B")] };
-    let number = |lib: &MacroLibrary, i: usize| number_of_macro(&lib.macros[i]).unwrap().to_string();
+    let mut lib = vec![m("A"), m("B")];
+    let number = |lib: &[Macro], i: usize| number_of_macro(&lib[i]).unwrap().to_string();
     assert!(!serde_json::to_string(&lib).unwrap().contains("number"), "left out while there is none");
     set_macro_number(&mut lib, "A", " 1. 10 ").unwrap();
     assert_eq!((number(&lib, 0).as_str(), number(&lib, 1).as_str()), ("1.10", "Motors.B"));
@@ -133,7 +133,7 @@ fn a_macro_keeps_a_number_of_its_own() {
     }
     assert!(set_macro_number(&mut lib, "A", "Motors.B").is_err(), "the derived number of B");
     assert!(set_macro_number(&mut lib, "C", "2").is_err());
-    let read: MacroLibrary = serde_json::from_str(&serde_json::to_string(&lib).unwrap()).unwrap();
+    let read: Vec<Macro> = serde_json::from_str(&serde_json::to_string(&lib).unwrap()).unwrap();
     assert_eq!(read, lib);
     set_macro_number(&mut lib, "A", "").unwrap();
     assert_eq!(number(&lib, 0), "Motors.A");

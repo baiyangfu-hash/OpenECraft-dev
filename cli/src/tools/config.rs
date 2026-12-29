@@ -309,7 +309,7 @@ fn list_macros(_: &mut Session, a: &Args) -> Result<Value, String> {
 fn set_macro_number(_: &mut Session, a: &Args) -> Result<Value, String> {
     let (path, name) = (a.req("macros"), a.req("name"));
     let mut lib = read_library(path)?;
-    openecraft_core::item_numbers::set_macro_number(&mut lib, name, a.req("number"))?;
+    openecraft_core::item_numbers::set_macro_number(&mut lib.macros, name, a.req("number"))?;
     write_library(path, &lib)?;
     let number = lib.get(name).and_then(openecraft_core::item_numbers::number_of_macro).map(|n| n.to_string());
     Ok(json!({ "macro": name, "number": number }))

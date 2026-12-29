@@ -396,7 +396,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
         out.refused.extend(changes.into_iter().filter_map(|c| super::macro_class_ui::apply(&mut lib.macros[i], &mut st.macro_values, &mut st.macro_variant, c).err()));
     }
     if let Some((name, n)) = number {
-        out.refused.extend(item_numbers::set_macro_number(lib, &name, &n).err());
+        out.refused.extend(item_numbers::set_macro_number(&mut lib.macros, &name, &n).err());
     }
     if let Some(name) = pick {
         st.macro_sel = Some(name);
