@@ -258,19 +258,71 @@ fn a_version_written_during_a_save_of_one_page_is_seen_by_the_next_look() {
 }
 
 #[test]
-fn a_new_project_leaves_a_folder_the_server_does_not_know_as_it_is() {
+fn a_new_project_leaves_what_the_server_does_not_know_as_it_is() {
     let dir = dir("unknown-folder");
     let mut store = Store::open(&dir).unwrap();
     let other = dir.join("Plant");
+    let refused = |store: &mut Store| {
+        let e = store.create("Plant", named("First"), "anna", 100, None).unwrap_err();
+        assert_eq!(e.kind(), io::ErrorKind::AlreadyExists, "{e}");
+        assert!(store.get("Plant").is_none() && !state_file(&dir, "Plant").exists() && !dir.join(NEW).join("Plant").exists());
+    };
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(other.join("Plant.oecp"), "of somebody else").unwrap();
-    let e = store.create("Plant", named("First"), "anna", 100, None).unwrap_err();
-    assert_eq!(e.kind(), io::ErrorKind::AlreadyExists, "{e}");
+    refused(&mut store);
     assert_eq!(std::fs::read_to_string(other.join("Plant.oecp")).unwrap(), "of somebody else");
-    assert!(store.get("Plant").is_none() && !state_file(&dir, "Plant").exists());
     std::fs::remove_dir_all(&other).unwrap();
+    // Neither a file, nor what comes while the project is written.
+    std::fs::write(&other, "a file").unwrap();
+    refused(&mut store);
+    assert_eq!(std::fs::read_to_string(&other).unwrap(), "a file");
+    std::fs::remove_file(&other).unwrap();
+    store.gate = Some(Arc::new({
+        let other = other.clone();
+        move |at| if at == Point::Made {
+            std::fs::create_dir_all(&other).unwrap();
+            std::fs::write(other.join("late.txt"), "late").unwrap();
+        }
+    }));
+    refused(&mut store);
+    assert_eq!(std::fs::read_to_string(other.join("late.txt")).unwrap(), "late");
+    store.gate = None;
+    // An empty folder is nobody's work.
+    std::fs::remove_file(other.join("late.txt")).unwrap();
     store.create("Plant", named("First"), "anna", 200, None).unwrap();
+    assert_eq!(is(&Store::open(&dir).unwrap()), (1, "First".to_string()));
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A server that is killed while it writes a new project: the name is free after the start, whatever it left.
+#[test]
+fn a_create_that_is_killed_does_not_block_its_name() {
+    for point in [Some(Point::Before), Some(Point::Made), None] {
+        let dir = dir(&format!("killed-create-{point:?}"));
+        let mut store = Store::open(&dir).unwrap();
+        if let Some(point) = point {
+            store.gate = Some(panics_at(point));
+            let write = store.begin_create("Plant", openecraft_core::sample::demo_project(), "anna", 100, None).unwrap();
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| write.run())).is_err());
+        } else {
+            // In the middle of the files, and after the state file.
+            let pages = dir.join(NEW).join("Plant").join("pages");
+            std::fs::create_dir_all(&pages).unwrap();
+            std::fs::write(pages.join("999.json"), "{").unwrap();
+            std::fs::write(pages.parent().unwrap().join(".oecp-save"), "{\"new\":true,\"index\":\"Plant.oecp\"}").unwrap();
+            std::fs::write(state_file(&dir, "Plant"), "{\"revision\": 7}").unwrap();
+        }
+        assert!(!dir.join("Plant").exists());
+        let mut store = Store::open(&dir).unwrap();
+        assert!(store.projects.is_empty() && store.skipped().is_empty(), "{point:?}");
+        store.create("Plant", named("Again"), "anna", 200, None).unwrap();
+        // The next save knows the files where they are now.
+        assert_eq!(store.save("Plant", named("Saved"), "anna", 300).unwrap(), 2);
+        assert!(store.notes().is_empty() && copies(&dir).is_empty());
+        assert_eq!(is(&Store::open(&dir).unwrap()), (2, "Saved".to_string()));
+        assert!(!dir.join("Plant/pages/999.json").exists() && !dir.join(NEW).join("Plant").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
 
 /// What a finished save could not do is told until it can.

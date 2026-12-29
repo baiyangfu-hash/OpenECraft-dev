@@ -182,21 +182,17 @@ impl Write {
             written.due = false;
         }
         if kind == Kind::New {
-            // Made by nobody else meanwhile, or it is not this project's: a folder the server does not know stays as it is.
-            if let Err(e) = std::fs::create_dir(dir.join(&written.name)) {
-                written.error = Some(match e.kind() {
-                    io::ErrorKind::AlreadyExists => io::Error::new(e.kind(), format!("a folder {} is in the data directory already, which the server does not know: choose another name, or start the server again to open what is in it", written.name)),
-                    _ => e,
-                });
-                return written;
-            }
+            #[cfg(test)]
+            let made = || at(Point::Made);
+            #[cfg(not(test))]
+            let made = || ();
+            written.error = make(&dir, &mut written, &made).err();
+            written.made = written.error.is_none();
+            return written;
         }
         if kind != Kind::Record {
             if let Err(e) = write_files(&dir, &written.name, &written.entry, raised_from, &mut written.files, &mut written.notes, &kept) {
                 written.error = Some(e);
-                if kind == Kind::New {
-                    remove_new(&dir, &written.name);
-                }
                 return written;
             }
         }
@@ -206,10 +202,6 @@ impl Write {
         let state = write_state(&dir, &written.name, &written.entry, written.files.as_ref());
         written.due = state.is_err();
         written.error = state.err();
-        if kind == Kind::New && written.due {
-            remove_new(&dir, &written.name);
-            written.made = false;
-        }
         written
     }
 }
@@ -220,10 +212,65 @@ const AGAIN: [Duration; 2] = [Duration::from_millis(100), Duration::from_millis(
 /// The most replaced files a note names; the log names all.
 const NAMED: usize = 20;
 
-/// Removes what a create that failed wrote.
-fn remove_new(dir: &Path, name: &str) {
-    let _ = std::fs::remove_dir_all(dir.join(name));
-    let _ = std::fs::remove_file(state_file(dir, name));
+/// The folder in the data directory where new projects are written until they are whole. No project has such a name, so
+/// nothing there is listed, opened or served.
+const NEW: &str = ".new";
+
+/// Makes the files of a new project: in a folder of the server ([`NEW`]), which takes the place of the project as the last
+/// step. A create that is stopped leaves nothing there, and what the server did not write is neither changed nor removed.
+/// `made` is called when the files are written.
+fn make(dir: &Path, written: &mut Written, made: &dyn Fn()) -> io::Result<()> {
+    let own = dir.join(NEW);
+    let (from, to) = (own.join(&written.name), dir.join(&written.name));
+    if !is_free(&to)? {
+        return Err(occupied(&written.name));
+    }
+    discard(dir, &written.name)?;
+    std::fs::create_dir_all(&from)?;
+    let files = write_files(&own, &written.name, &written.entry, None, &mut written.files, &mut written.notes, &|| ());
+    let done = files.and_then(|()| {
+        made();
+        // Without its project a state file says nothing: the next create writes it again.
+        write_state(dir, &written.name, &written.entry, written.files.as_ref())
+    });
+    let placed = done.and_then(|()| {
+        // Only an empty folder goes.
+        let gone = std::fs::remove_dir(&to).or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(e) });
+        gone.and_then(|()| backup::rename(&from, &to)).map_err(|e| {
+            let _ = std::fs::remove_file(state_file(dir, &written.name));
+            if is_free(&to).unwrap_or(true) { e } else { occupied(&written.name) }
+        })
+    });
+    if let Err(e) = placed {
+        let _ = discard(dir, &written.name);
+        return Err(e);
+    }
+    fsys::flush_folders(&fsys::Native, dir, [dir.to_path_buf()]);
+    written.files.iter_mut().for_each(|files| files.move_to(&index(dir, &written.name)));
+    Ok(())
+}
+
+/// Whether a new project may take the place `path`: nothing is there, or an empty folder.
+fn is_free(path: &Path) -> io::Result<bool> {
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_dir() => Ok(std::fs::read_dir(path)?.next().is_none()),
+        Ok(_) => Ok(false),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(true),
+        Err(e) => Err(e),
+    }
+}
+
+fn occupied(name: &str) -> io::Error {
+    let text = format!("the data directory of the server has something named '{name}' already that is no project of the server: choose another name, or ask an administrator to look at it");
+    io::Error::new(io::ErrorKind::AlreadyExists, text)
+}
+
+/// Removes what a create of the project `name` that failed or was stopped left in the folder of the server.
+fn discard(dir: &Path, name: &str) -> io::Result<()> {
+    match std::fs::remove_dir_all(dir.join(NEW).join(name)) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
 }
 
 /// The files of another program a save replaces, kept before ([`backup::keep_changed`]): where, and how many bytes.
@@ -332,7 +379,7 @@ impl Interrupted {
     /// Reads the project; the store is not needed meanwhile.
     pub fn read(&self) -> Reread {
         if self.new {
-            remove_new(&self.dir, &self.name);
+            let _ = discard(&self.dir, &self.name);
             return Reread(None);
         }
         Reread(Some(load(&self.dir, &self.name, false).map(|(entry, files, _)| (entry, files))))

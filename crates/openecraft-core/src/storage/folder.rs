@@ -243,6 +243,11 @@ impl Tracked {
         self.index == index
     }
 
+    /// The folder of the project was moved: its index is `index` now.
+    pub fn move_to(&mut self, index: &Path) {
+        self.index = index.to_path_buf();
+    }
+
     /// The files another program had changed at the last save ([`Saved::foreign`]):
     /// what [`super::take_over`] takes from the project read again.
     pub fn foreign(&self) -> &BTreeSet<String> {

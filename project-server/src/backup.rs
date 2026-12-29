@@ -138,7 +138,7 @@ fn copy(dir: &Path, name: &str, to: &Path) -> io::Result<()> {
 
 /// Renames the folder `from`. On Windows a virus scanner that reads the files just written
 /// keeps it from being renamed for a moment.
-fn rename(from: &Path, to: &Path) -> io::Result<()> {
+pub fn rename(from: &Path, to: &Path) -> io::Result<()> {
     for _ in 0..20 {
         match std::fs::rename(from, to) {
             Err(e) if cfg!(windows) && e.kind() == io::ErrorKind::PermissionDenied => std::thread::sleep(std::time::Duration::from_millis(50)),
