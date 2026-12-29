@@ -15,6 +15,7 @@ use openecraft_core::engine::{EngineError, FieldValue, Object, Op, Others, Typed
 use openecraft_core::id_use::IdUse;
 use openecraft_core::history::History;
 use openecraft_core::model::page_graphics::GraphicsSource;
+use openecraft_core::phases;
 use openecraft_core::index::Index;
 use openecraft_core::report_queries::Area;
 use openecraft_core::ext::CheckQueries;
@@ -419,6 +420,10 @@ pub struct Session {
     /// The folder lies on a share, and this session could neither host it under the lease nor
     /// join its host: it writes nothing to the folder and tries again ([`local::Unhosted`]).
     unhosted: Option<local::Unhosted>,
+    /// The folder is claimed and read beside the window ([`Session::take_over_beside`]).
+    taking: Option<taking::Taking>,
+    /// When a guest without a host asks for the folder again (milliseconds of the clock).
+    retake_at: Option<u64>,
     /// Wakes the front end for a request of another program ([`Session::set_wake`]).
     wake: Arc<Mutex<Option<openecraft_core::store::local::Wake>>>,
     /// The window had the focus in the last frame ([`Session::window_focused`]).
@@ -976,6 +981,8 @@ impl Session {
             stay: None,
             approvals_before: None,
             unhosted: None,
+            taking: None,
+            retake_at: None,
             wake: Arc::default(),
             focused: false,
             clock: Arc::new(openecraft_core::uuid::now_ms),
@@ -1442,7 +1449,7 @@ impl Session {
         let dir = manifest.as_deref().and_then(std::path::Path::parent);
         self.stay.take_if(|stay| dir.is_none_or(|dir| !stay.is_in(dir)));
         self.approvals_before.take_if(|(of, _)| dir != Some(of.as_path()));
-        self.unhosted = None;
+        (self.unhosted, self.retake_at) = (None, None);
         self.journal = None;
         self.journal_told = false;
         let open = if self.fs.is_some() { Journal::open_inline } else { Journal::open };
@@ -1881,7 +1888,9 @@ impl Session {
     /// ([`Session::serve_clients`]).
     pub fn fold_due_in(&self) -> Option<std::time::Duration> {
         let now = (self.clock)();
-        let retry = self.unhosted.as_ref().map(local::Unhosted::retry_at);
+        // The job of a retry wakes the front end. One that is due waits for the end of an edit or a Save: no frame after frame.
+        let retry = self.unhosted.as_ref().filter(|_| self.taking.is_none()).map(|unhosted| unhosted.retry_at(now)).or(self.retake_at(now));
+        let retry = retry.map(|at| if self.runner.is_some() { at.max(now + 100) } else { at });
         if self.folding.is_some() || !self.unfolded() {
             return retry.map(|at| std::time::Duration::from_millis(at.saturating_sub(now)));
         }
@@ -2432,6 +2441,10 @@ impl Session {
             // Nothing to fold; its first folder may be being written.
             return;
         }
+        if self.taking.is_some() {
+            // Nothing is folded before the folder is taken over: the copy stored has the steps ([`Session::needs_copy`]).
+            return;
+        }
         if !self.in_journal() {
             if self.runner.is_none() || self.fold_retry.is_none() {
                 self.fold_committed();
@@ -2919,7 +2932,7 @@ impl Session {
         let changes = (self.index_writes.is_some() && writes == self.committed_writes && self.prj.open.is_empty()).then(|| self.history.changes_since(self.index_rev));
         // Given up first: what changed is written into the index kept, not into a copy of it (every frame of a drag).
         self.index = Default::default();
-        self.index = self.index_db.build_changed(&self.prj, changes.as_ref());
+        self.index = phases::time("device index", || self.index_db.build_changed(&self.prj, changes.as_ref()));
         self.views.index_changed(self.index_db.changed_tags());
         self.index_rev = self.history.rev;
         self.index_writes = Some(writes);
@@ -3106,7 +3119,7 @@ impl Session {
         self.prevent_checks = openecraft_api::prevent::guarding(plugins.checks(), &self.prj).into_iter().cloned().collect();
         self.take_opened();
         self.take_routed();
-        self.take_rebuilt(plugins);
+        phases::time("hand-over", || self.take_rebuilt(plugins));
         self.take_checked(plugins);
         self.take_reports();
         self.follow_former_keys();
@@ -3513,11 +3526,11 @@ impl Session {
                 st.jobs.cancel(&id);
             }
         }
-        let mut queries = self.cache.clone();
+        let mut queries = phases::time("copy of the queries", || self.cache.clone());
         if let Some(from) = self.cache_rev {
             queries.set_changes(self.history.changes_since(from));
         }
-        let (prj, reports) = (self.prj.clone(), plugins.report_list());
+        let (prj, reports) = (phases::time("copy of the project", || self.prj.clone()), plugins.report_list());
         let wanted: Vec<ReportId> = self.reports.lock().map(|r| r.wanted.iter().copied().collect()).unwrap_or_default();
         let drawn = reports_drawn(&self.prj, self.page, &wanted);
         // The issues shown until the checks of this build end: the tables that read them are made with them.
@@ -3538,16 +3551,16 @@ impl Session {
                     if ctx.cancelled() {
                         return None;
                     }
-                    let mut analysis = analyse(&prj, &mut queries, before.as_ref(), reports.of(&prj), |_, _, _| Vec::new(), &progress);
+                    let mut analysis = phases::time("analysis", || analyse(&prj, &mut queries, before.as_ref(), reports.of(&prj), |_, _, _| Vec::new(), &progress));
                     analysis.issues = issues;
                     make_tables(&mut analysis, &prj, &drawn, || ctx.cancelled());
-                    let shape = shape::of(&prj);
+                    let shape = phases::time("shape of the project", || shape::of(&prj));
                     // For the checks, which start from the queries as built.
-                    let mut for_checks = queries.clone();
+                    let mut for_checks = phases::time("copy of the queries for the checks", || queries.clone());
                     for_checks.set_changes(openecraft_core::changes::ChangeSet::default());
-                    let routing = Some(analysis.routing.clone());
+                    let routing = phases::time("copy of the routing", || Some(analysis.routing.clone()));
                     // The tables the views show are made here, so that they find them when the analysis is shown.
-                    let tables = wanted.into_iter().take_while(|_| !ctx.cancelled()).filter_map(|id| analysis.report(&prj, id).map(|t| (id, t))).collect();
+                    let tables = phases::time("open reports", || wanted.into_iter().take_while(|_| !ctx.cancelled()).filter_map(|id| analysis.report(&prj, id).map(|t| (id, t))).collect());
                     Some(Rebuilt { analysis, cache: queries, rev, lang, shape, snapshot: (prj, for_checks, routing), committed, tables })
                 })
             }));
@@ -3601,7 +3614,7 @@ impl Session {
                         self.analysis_lang = r.lang;
                         self.shown_shape = Some(r.shape);
                         self.kept_routing = None;
-                        self.follow_report_blocks();
+                        phases::time("report blocks", || self.follow_report_blocks());
                         if self.analysis.routes_pending && self.routing.is_none() && self.threaded {
                             self.route_in_background();
                         }
@@ -4469,6 +4482,7 @@ mod folding;
 mod reading;
 mod saving_as;
 mod settling;
+mod taking;
 mod telling;
 mod local;
 
