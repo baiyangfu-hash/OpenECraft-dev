@@ -1293,7 +1293,7 @@ fn a_copied_splice_is_a_device_of_its_own() {
     let all: BTreeSet<u64> = prj.pages[0].symbols.iter().map(|s| s.id).chain(prj.pages[0].wires.iter().map(|w| w.id)).collect();
     let clip = copy_with_data(&prj, 0, &all);
     let tag_of = |prj: &Project, ids: &BTreeSet<u64>| prj.pages[0].symbols.iter().find(|s| ids.contains(&s.id) && s.sym == "splice").unwrap().tag.clone();
-    let mut paste_with = |prj: &mut Project, x: f32, tags: PasteTags| {
+    let paste_with = |prj: &mut Project, x: f32, tags: PasteTags| {
         let items = paste_as(prj, 0, &clip, p(x, 40.0), tags).items;
         tag_of(prj, &items)
     };
