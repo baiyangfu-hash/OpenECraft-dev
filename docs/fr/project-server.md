@@ -106,7 +106,7 @@ En conteneur : `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   conserve tels qu'ils sont, avec leurs chemins, dans `.backups/<name>/changed-<revision>/` dans le répertoire de données
   (`<revision>` est celle de l'enregistrement ; `changed-<revision>.1` quand ce nom contient d'autres fichiers). La *Vue
   d'ensemble* indique l'emplacement et la taille. Si la copie ne peut pas être faite, l'enregistrement échoue et rien n'est
-  remplacé. La copie ne contient que les fichiers remplacés, ce n'est pas un projet : pour en reprendre quelque chose,
+  remplacé. Seule une version écrite à l'instant même où les fichiers prennent leur place est remplacée sans copie. La copie ne contient que les fichiers remplacés, ce n'est pas un projet : pour en reprendre quelque chose,
   comparez-les à ceux du projet. Le serveur ne supprime aucune de ces copies tant que le projet existe : un administrateur
   supprime celles dont personne n'a plus besoin.
 - **Restaurer une copie d'avant un nouveau format de fichier :** arrêtez le serveur, déplacez `<name>` et `<name>.state.json`

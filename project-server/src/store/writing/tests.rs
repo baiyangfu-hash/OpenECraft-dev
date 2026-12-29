@@ -211,3 +211,78 @@ fn a_save_broken_off_between_the_copy_and_the_replacement_loses_neither() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_version_written_after_the_copy_gets_a_copy_too() {
+    let (dir, mut store, page, theirs) = changed_elsewhere("twice");
+    let done = AtomicBool::new(false);
+    let written = Arc::new(std::sync::Mutex::new(String::new()));
+    store.gate = Some(Arc::new({
+        let (page, written) = (page.clone(), written.clone());
+        move |at| {
+            if at == Point::Kept && !done.swap(true, Ordering::Relaxed) {
+                *written.lock().unwrap() = rewrite(&page, "Theirs again");
+            }
+        }
+    }));
+    assert_eq!(store.save("Plant", described(&store, "Ours"), "ben", 200).unwrap(), 2);
+    let kept = |copy: &str| std::fs::read_to_string(dir.join(backup::DIR).join("Plant").join(copy).join(page_name(&store))).unwrap();
+    assert_eq!((kept("changed-2"), kept("changed-2.1")), (theirs, written.lock().unwrap().clone()));
+    assert!(std::fs::read_to_string(&page).unwrap().contains("Ours"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A file only the server changed when it looked, written by the other program before the save is recorded.
+#[test]
+fn a_version_written_during_a_save_of_one_page_is_seen_by_the_next_look() {
+    use openecraft_core::store::FolderStore;
+    let (dir, mut store, page, _) = changed_elsewhere("late");
+    // The copy of the first page is the moment in which the second is written.
+    let project = described(&store, "Ours");
+    let second = dir.join("Plant").join(format!("pages/{}.json", project.pages[1].id));
+    let (written, done) = (Arc::new(std::sync::Mutex::new(String::new())), AtomicBool::new(false));
+    store.gate = Some(Arc::new({
+        let (second, written) = (second.clone(), written.clone());
+        move |at| {
+            if at == Point::Kept && !done.swap(true, Ordering::Relaxed) {
+                *written.lock().unwrap() = rewrite(&second, "Late");
+            }
+        }
+    }));
+    store.save("Plant", project, "ben", 200).unwrap();
+    let kept: Vec<String> = copies(&dir).iter().filter_map(|copy| std::fs::read_to_string(dir.join(backup::DIR).join("Plant").join(copy).join("pages").join(second.file_name().unwrap())).ok()).collect();
+    assert_eq!(kept, [written.lock().unwrap().clone()]);
+    assert!([&page, &second].iter().all(|page| std::fs::read_to_string(page).unwrap().contains("Ours")));
+    assert!(FolderStore::read(&index(&dir, "Plant")).is_ok());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_new_project_leaves_a_folder_the_server_does_not_know_as_it_is() {
+    let dir = dir("unknown-folder");
+    let mut store = Store::open(&dir).unwrap();
+    let other = dir.join("Plant");
+    std::fs::create_dir_all(&other).unwrap();
+    std::fs::write(other.join("Plant.oecp"), "of somebody else").unwrap();
+    let e = store.create("Plant", named("First"), "anna", 100, None).unwrap_err();
+    assert_eq!(e.kind(), io::ErrorKind::AlreadyExists, "{e}");
+    assert_eq!(std::fs::read_to_string(other.join("Plant.oecp")).unwrap(), "of somebody else");
+    assert!(store.get("Plant").is_none() && !state_file(&dir, "Plant").exists());
+    std::fs::remove_dir_all(&other).unwrap();
+    store.create("Plant", named("First"), "anna", 200, None).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// What a finished save could not do is told until it can.
+#[test]
+fn why_a_recorded_save_is_not_finished_is_told_until_it_is() {
+    let (dir, mut store, ..) = changed_elsewhere("told");
+    let files = store.tracked["Plant"].clone();
+    let written = |unfinished: Option<&str>, entry: Entry| Written { name: "Plant".into(), kind: Kind::Finish, entry, files: files.clone(), notes: Vec::new(), made: true, due: false, unfinished: unfinished.map(Into::into), error: None };
+    let entry = store.get("Plant").unwrap().clone();
+    store.finish(written(Some("no room for a copy"), entry.clone())).unwrap();
+    assert!(store.notes()["Plant"].iter().any(|note| note.contains("not in the files yet") && note.contains("no room for a copy")));
+    store.finish(written(None, entry)).unwrap();
+    assert!(!store.notes().contains_key("Plant"));
+    let _ = std::fs::remove_dir_all(&dir);
+}

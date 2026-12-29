@@ -128,6 +128,8 @@ pub struct Written {
     made: bool,
     /// The stored revision is not recorded in the state file.
     due: bool,
+    /// Why the recorded save could not be finished, where its files do not tell ([`why_unfinished`]).
+    unfinished: Option<String>,
     error: Option<io::Error>,
 }
 
@@ -145,7 +147,7 @@ impl Write {
         #[cfg(not(test))]
         let kept = || ();
         let Write { dir, name, kind, entry, raised_from, files, due, .. } = self;
-        let mut written = Written { name, kind, entry, files, notes: Vec::new(), made: false, due: due.is_some(), error: None };
+        let mut written = Written { name, kind, entry, files, notes: Vec::new(), made: false, due: due.is_some(), unfinished: None, error: None };
         let Some(dir) = dir else {
             written.made = true;
             return written;
@@ -162,6 +164,7 @@ impl Write {
                     written.notes.extend(taken_notes(&mut written.files));
                     tell_replaced(&written.name, &written.files, copy, &mut written.notes);
                 });
+                written.unfinished = done.as_ref().err().cloned();
             }
             if let Err(e) = done {
                 log::info!("the save of {} is not finished yet: {e}", written.name);
@@ -177,6 +180,16 @@ impl Write {
                 return written;
             }
             written.due = false;
+        }
+        if kind == Kind::New {
+            // Made by nobody else meanwhile, or it is not this project's: a folder the server does not know stays as it is.
+            if let Err(e) = std::fs::create_dir(dir.join(&written.name)) {
+                written.error = Some(match e.kind() {
+                    io::ErrorKind::AlreadyExists => io::Error::new(e.kind(), format!("a folder {} is in the data directory already, which the server does not know: choose another name, or start the server again to open what is in it", written.name)),
+                    _ => e,
+                });
+                return written;
+            }
         }
         if kind != Kind::Record {
             if let Err(e) = write_files(&dir, &written.name, &written.entry, raised_from, &mut written.files, &mut written.notes, &kept) {
@@ -410,12 +423,12 @@ impl Store {
     /// The third step of a save or a create: stores what came of the second. Returns the revision; an error also when the
     /// project is stored but its revision is not recorded.
     pub fn finish(&mut self, written: Written) -> io::Result<u64> {
-        let Written { name, kind, entry, files, notes, made, due, error } = written;
+        let Written { name, kind, entry, files, notes, made, due, unfinished, error } = written;
         if kind == Kind::New && !made {
             return Err(error.unwrap_or_else(|| io::Error::other(name)));
         }
         note(&mut self.notes, &name, notes);
-        self.see_unfinished(&name, why_unfinished(&files));
+        self.see_unfinished(&name, unfinished.as_deref().or_else(|| why_unfinished(&files)));
         self.tracked.insert(name.clone(), files);
         if kind == Kind::Finish {
             return Ok(entry.revision);

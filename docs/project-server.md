@@ -98,7 +98,8 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
 - **Files another program changed:** before a save replaces such files, the server keeps them as they are, with their
   paths, in `.backups/<name>/changed-<revision>/` in the data directory (`<revision>` is that of the save;
   `changed-<revision>.1` when that name holds other files). The *Overview* names the place and the size. When the copy
-  cannot be made, the save fails and nothing is replaced. The copy holds the replaced files only, it is no project: to
+  cannot be made, the save fails and nothing is replaced. Only a version written in the instant in which the files take
+  their places is replaced without a copy. The copy holds the replaced files only, it is no project: to
   take something over, compare them with those of the project. The server deletes none of these copies as long as the
   project exists: an administrator deletes those nobody needs.
 - **Restoring a copy from before a new file format:** stop the server, move `<name>` and `<name>.state.json` out of the
