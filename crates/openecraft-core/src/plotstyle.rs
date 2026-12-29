@@ -117,7 +117,7 @@ fn parse_body(text: &str) -> PlotTable {
         .into_iter()
         .map(|(_, mut s, w)| {
             // Weight 0 is "use the object's weight".
-            s.weight = w.and_then(|i| weights.get(i).copied()).filter(|w| *w > 0.0);
+            s.weight = w.and_then(|i| weights.get(i).copied()).filter(|w| *w > 0.0 && w.is_finite());
             s
         })
         .collect();
@@ -258,6 +258,12 @@ impl Draw for PlotDraw<'_> {
     }
     fn measure(&self, part: &str, text: &str, size: f32) -> f32 {
         self.inner.measure(part, text, size)
+    }
+    fn measure_to(&self, text: &str, ends: &[usize], size: f32) -> Vec<f32> {
+        self.inner.measure_to(text, ends, size)
+    }
+    fn links(&self) -> bool {
+        self.inner.links()
     }
     fn link_url(&mut self, min: P, max: P, url: &str) {
         self.inner.link_url(min, max, url);

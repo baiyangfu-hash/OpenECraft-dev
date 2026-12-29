@@ -452,14 +452,12 @@ impl App {
             }
             T::Plugs => {
                 let sections = self.sections();
-                let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.plugs_ui, &sections, ui);
+                let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.shell.pane_views, &mut self.plugs_ui, &sections, ui);
                 if out.diagram {
                     self.report_kind = ReportKind::PlugDiagram.into();
                     self.show_reports = true;
                 }
-                if let Some((page, id)) = out.jump {
-                    self.goto(page, id);
-                }
+                self.places_action(openecraft_panes::app::plc_pane::PlacesOut { jump: out.jump, place: out.place });
                 if let Some(e) = out.error {
                     self.notify_error(ui.ctx(), e);
                 }
@@ -781,6 +779,12 @@ impl App {
                 }
                 if out.import_csv {
                     self.io.open(&ctx, Purpose::Dictionary);
+                }
+                if out.import_missing {
+                    self.io.open(&ctx, Purpose::MissingWords);
+                }
+                if let Some((e, args)) = out.missing_words.and_then(|(name, args)| Some((self.plugins.exporter(name)?.clone(), args))) {
+                    self.run_exporter_with(&ctx, &e, None, args);
                 }
                 if let Some(l) = out.pdf {
                     self.export_pdf_in(&ctx, &l);
@@ -1245,6 +1249,9 @@ impl App {
             }
             if editable && self.cmd_enabled(Cmd::TextMode) {
                 self.cmd_button(ui, Cmd::TextMode);
+                if self.cmd_enabled(Cmd::ResetTextPosition) {
+                    self.cmd_button(ui, Cmd::ResetTextPosition);
+                }
                 ui.separator();
             }
             if self.cmd_enabled(Cmd::ExchangeConnectionEnds) {
@@ -1255,8 +1262,16 @@ impl App {
                 self.cmd_button(ui, c);
             }
             if editable {
-                ui.menu_button(tr("Align"), |ui| self.cmd_menu(ui, Cmd::Align));
-                ui.menu_button(tr("Distribute"), |ui| self.cmd_menu(ui, Cmd::Distribute));
+                for (cmd, title) in [(Cmd::Align, tr("Align")), (Cmd::Distribute, tr("Distribute"))] {
+                    let menu = ui.menu_button((icons::room(ui), title), |ui| self.cmd_menu(ui, cmd));
+                    icons::before_text(ui, &menu.response, crate::commands::def(cmd).icon, false);
+                }
+                let menu = ui.menu_button((icons::room(ui), tr("Order")), |ui| {
+                    for c in [Cmd::BringToFront, Cmd::BringForward, Cmd::SendBackward, Cmd::SendToBack] {
+                        self.cmd_button(ui, c);
+                    }
+                });
+                icons::before_text(ui, &menu.response, Icon::ToFront, false);
             }
             for c in [Cmd::MoveBy, Cmd::MultipleCopy, Cmd::AutoConnectSelection, Cmd::SaveSelectionAsMacro].into_iter().filter(|c| shown(*c)) {
                 self.cmd_button(ui, c);

@@ -78,6 +78,8 @@ pub enum Cmd {
     Rotate,
     Mirror,
     BringToFront,
+    BringForward,
+    SendBackward,
     SendToBack,
     Align,
     Distribute,
@@ -143,6 +145,7 @@ pub enum Cmd {
     DynamicInput,
     KeyboardCursor,
     TextMode,
+    ResetTextPosition,
     AutoConnectSelection,
     JoinCollinear,
     ApplyConnDefs,
@@ -510,6 +513,8 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::Rotate
             | Cmd::Mirror
             | Cmd::BringToFront
+            | Cmd::BringForward
+            | Cmd::SendBackward
             | Cmd::SendToBack
             | Cmd::MoveBy
             | Cmd::MultipleCopy
@@ -523,6 +528,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::WireTool
             | Cmd::TextTool
             | Cmd::TextMode
+            | Cmd::ResetTextPosition
             | Cmd::ConnDefTool
             | Cmd::CableDefTool
             | Cmd::StructureBoxTool
@@ -734,9 +740,13 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone")),
     d(C::Rotate, "rotate", tr_const!("Rotate"), I::Rotate).keys("R").canvas().tip(tr_const!("Rotate (selection or symbol being placed)")),
     d(C::Mirror, "mirror", tr_const!("Mirror"), I::Mirror).keys("M").canvas().tip(tr_const!("Mirror (selection or symbol being placed)")),
-    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ChevronUp)
+    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ToFront)
         .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the others of their kind")),
-    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ChevronDown)
+    d(C::BringForward, "bring_forward", tr_const!("Bring forward"), I::ChevronUp)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the next one of their kind that overlaps them")),
+    d(C::SendBackward, "send_backward", tr_const!("Send backward"), I::ChevronDown)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the next one of their kind that overlaps them")),
+    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ToBack)
         .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the others of their kind")),
     d(C::Align, "align", tr_const!("Align"), I::Align).menu(),
     d(C::Distribute, "distribute", tr_const!("Distribute"), I::Distribute).menu(),
@@ -832,6 +842,8 @@ pub static ALL: &[Def] = &[
         .toggle()
         .keys("Shift+T")
         .tip(tr_const!("Switches text mode on or off: every text of the selected symbol or wire, and then of the one clicked, is shown with a frame, empty ones too; drag a text to move it, turn it by its handle, make its box narrower or wider by its side grips and format it in the bar below it. Text mode stays on until Esc or this command ends it")),
+    d(C::ResetTextPosition, "reset_text_position", tr_const!("Reset text position"), I::Undo)
+        .tip(tr_const!("Takes the tag, the terminal number, address or name and the cross reference of the selected symbols back from where they were dragged to their automatic place; their height and style stay")),
     d(C::AutoConnectSelection, "auto_connect_selection", tr_const!("Auto-connect selection"), I::AutoConnect)
         .tip(tr_const!("Connects free connection points of the selected symbols with facing ones")),
     d(C::JoinCollinear, "join_collinear", tr_const!("Join collinear wires"), I::Join).tip(tr_const!("Joins wire pieces in a line where nothing else connects (current page)")),
@@ -882,7 +894,7 @@ pub static ALL: &[Def] = &[
     d(C::GridSize, "grid_size", tr_const!("Grid size"), I::Grid).menu(),
     d(C::ConnectionPoints, "connection_points", tr_const!("Connection points"), I::Pins).toggle(),
     d(C::RevisionMarks, "revision_marks", tr_const!("Revision marks"), I::RevisionMarks).toggle(),
-    d(C::MacroBoxes, "macro_boxes", tr_const!("Macro boxes"), I::MacroBoxes).toggle().tip(tr_const!("Window macros placed on the pages (not printed)")),
+    d(C::MacroBoxes, "macro_boxes", tr_const!("Macro boxes"), I::MacroBoxes).toggle().tip(tr_const!("Macros placed on the pages (not printed)")),
     d(C::SwitchedOffOptions, "switched_off_options", tr_const!("Switched-off options"), I::SwitchedOffOptions)
         .toggle()
         .tip(tr_const!("Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed")),
@@ -1049,7 +1061,7 @@ pub static ALL: &[Def] = &[
     d(C::ProjectLanguages, "project_languages", tr_const!("Project languages"), I::Languages)
         .tool(ToolPane::Languages)
         .tip(tr_const!("Translate the project texts; documentation per language")),
-    d(C::Configurator, "configurator", tr_const!("Configurator"), I::Configurator).tool(ToolPane::Configurator).tip(tr_const!("Generate pages from page macros by options and rules")),
+    d(C::Configurator, "configurator", tr_const!("Configurator"), I::Configurator).tool(ToolPane::Configurator).tip(tr_const!("Generate pages from macros by options and rules")),
     d(C::ProjectManagement, "project_management", tr_const!("Project management"), I::Management)
         .tool(ToolPane::Projects)
         .tip(tr_const!("Project database, batch changes of project properties, subprojects, options, archives and verification")),
@@ -1177,10 +1189,10 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish")),
     d(C::LayoutRouteByHand, "layout_route_by_hand", tr_const!("Route by hand"), I::RouteByHand)
         .toggle()
-        .tip(tr_const!("Lay a wire, cable, hose or pipe by hand: select it (or click it first), then click the surfaces it passes, one after the other. From one control point to the next it runs with two bends at most, keeping its bend radius and clear of everything")),
+        .tip(tr_const!("Lay the route selected through points: click the surfaces it is to pass, one after the other")),
     d(C::LayoutFollowRoute, "layout_follow_route", tr_const!("Follow a route"), I::FollowRoute)
         .toggle()
-        .tip(tr_const!("Lay a wire, cable, hose or pipe beside another one: select it (or click it first), then click the one it follows. It goes along when that one changes")),
+        .tip(tr_const!("The route selected follows the course of another one: set the start and end point of following on that one")),
     d(C::LayoutSlantRoute, "layout_slant_route", tr_const!("Slanted"), I::SlantRoute)
         .toggle()
         .tip(tr_const!("While a route is laid by hand the next stretches run straight at any angle instead of in right angles, otherwise the stretch to the control point selected does")),

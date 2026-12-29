@@ -3,6 +3,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_core::issue::Issue;
 use openecraft_core::model::Project;
 use openecraft_core::parts::{self, Part, PartFilter, PartsDb};
 use openecraft_core::store::parts_index::Narrowing;
@@ -12,6 +13,7 @@ use openecraft_ui::part_editor::{self as pe, EditorState, ModelKind, PartTab};
 use openecraft_ui::links;
 use openecraft_ui::portal::{self, Browser, BrowserEvent};
 use openecraft_ui::ui_kit::{card, toolbar};
+use openecraft_ui::row_menu;
 
 /// The data portal browser, with the front views of the EPLAN macros of its parts.
 fn browser() -> Browser {
@@ -62,6 +64,19 @@ fn listed<'a>(source: Source, db: &'a PartsDb, prj: &'a Project) -> &'a [Part] {
         Source::Database => db.summaries(),
         Source::Project => &prj.parts,
     }
+}
+
+/// The open messages of the project check about its parts, by part number.
+pub fn part_marks(issues: &[Issue]) -> pe::PartMarks {
+    let mut marks = pe::PartMarks::new();
+    for i in issues.iter().filter(|i| !i.accepted) {
+        for number in &i.parts {
+            let mark = marks.entry(number.clone()).or_insert((i.severity, Vec::new()));
+            mark.0 = mark.0.min(i.severity);
+            mark.1.push(i.message());
+        }
+    }
+    marks
 }
 
 /// Adds `part` to the parts of `source`.
@@ -171,7 +186,7 @@ enum Confirm {
 pub struct PartsUi {
     pub open: bool,
     source: Source,
-    filter: PartFilter,
+    pub filter: PartFilter,
     selected: Option<String>,
     /// Parts checked in the tree, for deleting several at once.
     checked_parts: std::collections::BTreeSet<String>,
@@ -201,6 +216,8 @@ pub struct PartsUi {
     pub kept: Option<String>,
     /// The parts database is kept in a parts folder: a reset starts a new one and keeps it.
     pub in_folder: bool,
+    /// What the project check found about the parts of the project ([`part_marks`]).
+    pub marks: pe::PartMarks,
 }
 
 impl Default for PartsUi {
@@ -228,6 +245,7 @@ impl Default for PartsUi {
             no_project: false,
             kept: None,
             in_folder: false,
+            marks: Default::default(),
         }
     }
 }
@@ -436,6 +454,7 @@ impl PartsUi {
             }
             let project = !self.no_project;
             toolbar(ui, |ui| {
+                let menu = row_menu::actions(ui, "parts_mgr");
                 ui.horizontal_wrapped(|ui| {
                     ui.selectable_value(&mut self.source, Source::Database, tr("🗄 Parts database"));
                     ui.add_enabled_ui(project, |ui| ui.selectable_value(&mut self.source, Source::Project, tr_fmt!("📁 Project parts ({})", prj.parts.len())))
@@ -511,6 +530,7 @@ impl PartsUi {
                     ui.toggle_value(&mut self.show_portal, tr("🔎 Data portal"))
                         .on_hover_text(tr("Search the parts server by catalog, product group and technical data, add parts and check the database for updates"));
                 });
+                menu.end_actions(ui.ctx());
             });
             ui.add_space(6.0);
             self.confirm_bar(ui, db, prj, &mut actions);
@@ -545,7 +565,9 @@ impl PartsUi {
                     });
                     egui::ScrollArea::vertical().id_salt("ptree").auto_shrink([false, false]).show(ui, |ui| {
                         // Parts are dragged from here onto a schematic page.
-                        pe::part_tree_checked(ui, "mgr", &shown, &self.filter, &categories(), &mut self.selected, true, Some(&mut self.checked_parts));
+                        let none = pe::PartMarks::new();
+                        let marks = if source == Source::Project { &self.marks } else { &none };
+                        pe::part_tree_checked(ui, "mgr", &shown, &self.filter, &categories(), &mut self.selected, true, Some(&mut self.checked_parts), marks);
                     });
                 });
             });

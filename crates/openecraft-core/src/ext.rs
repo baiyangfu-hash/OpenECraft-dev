@@ -11,8 +11,9 @@ use crate::params::{Args, Param, Text};
 use crate::analysis::Analysis;
 use crate::charset::{Changed, Charset};
 use crate::interchange::Proposal;
-use crate::issue::Issue;
+use crate::issue::{Issue, IssueText};
 use crate::model::forms::ViewDef;
+use crate::model::numbering_schemes::ItemScheme;
 use crate::report_queries::{Area, Reader};
 use crate::simulation::plc::{PlcError, PlcLink, PlcProgram, PlcSetup};
 use crate::simulation::Model;
@@ -208,6 +209,11 @@ pub struct Check {
     pub pages: Option<Arc<PageCheckFn>>,
     /// What its messages mean and how to fix them (roadmap 6.10), shown beside each message.
     pub explanation: Option<Text>,
+    /// The explanations of single kinds of its messages, for a check that finds several; [`Check::explanation`] is
+    /// the one of the others.
+    pub kinds: Kinds,
+    /// Why its messages have no quick fix, shown with the explanation of a message without one.
+    pub unfixed: Option<Text>,
     /// The trade of the check (F15.2): `electrical`, `fluid`, `installation`, `process`, …; empty: every trade. A
     /// check scheme that keeps other trades only ([`CheckScheme::trades`](crate::model::checks::CheckScheme::trades))
     /// does not run it.
@@ -223,6 +229,10 @@ pub struct Check {
     /// one, and kept only when it was the same before and after the run.
     pub stored_while: Option<Arc<StoredWhileFn>>,
 }
+
+/// Explanations by kind of message: the English templates of the messages (`issue!`), so their codes
+/// ([`Issue::code`]), and the catalog text that explains them.
+pub type Kinds = &'static [(&'static [&'static str], &'static str)];
 
 /// [`Check::stored_while`].
 pub type StoredWhileFn = dyn Fn() -> Option<u64> + Send + Sync;
@@ -374,7 +384,7 @@ impl Check {
             run: Arc::new(move |prj, _| Ok(whole_run(&whole_read(prj)))),
             scope: Scope::Global,
             pages: None,
-            explanation: None,
+            explanation: None, kinds: &[], unfixed: None,
             trade: String::new(),
             stored: false,
             stored_while: None,
@@ -392,7 +402,7 @@ impl Check {
             run: Arc::new(move |prj, an| whole(&Reader::plain(prj, an))),
             scope: Scope::Global,
             pages: None,
-            explanation: None,
+            explanation: None, kinds: &[], unfixed: None,
             trade: String::new(),
             stored: false,
             stored_while: None,
@@ -413,6 +423,27 @@ impl Check {
     pub fn explained(mut self, text: impl Into<Text>) -> Check {
         self.explanation = Some(text.into());
         self
+    }
+
+    /// Gives kinds of its messages explanations of their own ([`Check::kinds`]).
+    pub fn explain_kinds(mut self, kinds: Kinds) -> Check {
+        self.kinds = kinds;
+        self
+    }
+
+    /// Says why messages of the check have no quick fix ([`Check::unfixed`]).
+    pub fn without_fix(mut self, reason: impl Into<Text>) -> Check {
+        self.unfixed = Some(reason.into());
+        self
+    }
+
+    /// The explanation of a message of the check: that of its kind, else that of the check.
+    pub fn explanation_of(&self, issue: &Issue) -> Option<Text> {
+        let own = match &issue.text {
+            IssueText::Template { key, .. } => self.kinds.iter().find(|(keys, _)| keys.contains(key)).map(|(_, text)| Text::from(*text)),
+            IssueText::Plain(_) => None,
+        };
+        own.or_else(|| self.explanation.clone())
     }
 
     /// Gives the check its trade ([`Check::trade`]).
@@ -500,6 +531,9 @@ pub struct Exporter {
     /// block names); `None` if it takes every name as it is. The export maps the rest
     /// and lists every name it changed ([`Exported::changed`]).
     pub accepts: Option<Charset>,
+    /// The export reads the project texts in their source language: a host gives it the project untranslated whatever
+    /// language is asked for.
+    pub source_texts: bool,
     pub run: Arc<ExportFn>,
 }
 
@@ -813,6 +847,18 @@ impl PlcBackend {
     }
 }
 
+/// A numbering scheme of the item numbers of a kind that a project can take
+/// (`set_numbering_scheme`): the project keeps a copy, so it needs the plugin no longer.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NumberingScheme {
+    pub name: String,
+    pub title: String,
+    pub description: String,
+    #[serde(flatten)]
+    pub scheme: ItemScheme,
+}
+
 /// What one plugin adds. Names are snake_case and unique among all plugins (commands
 /// also among the built-in commands of the front ends), see `openecraft_api::Plugins::add`.
 #[derive(Clone, Default)]
@@ -831,6 +877,8 @@ pub struct Registry {
     pub mergers: Vec<Merger>,
     /// Letter codes of device tags a project can choose (`crate::letter_codes`).
     pub letter_schemes: Vec<LetterScheme>,
+    /// Numbering schemes of item numbers a project can take (roadmap 3.7).
+    pub numbering_schemes: Vec<NumberingScheme>,
     /// Navigators and lists of objects, listed before those of the project by
     /// `openecraft_api::Plugins::views_of`.
     pub views: Vec<ViewDef>,
@@ -920,7 +968,7 @@ impl Registry {
     }
 
     pub fn check(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
-        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, trade: String::new(), stored: false, stored_while: None });
+        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, kinds: &[], unfixed: None, trade: String::new(), stored: false, stored_while: None });
         self
     }
 
@@ -928,6 +976,22 @@ impl Registry {
     pub fn explain(&mut self, text: impl Into<Text>) -> &mut Self {
         if let Some(c) = self.checks.last_mut() {
             c.explanation = Some(text.into());
+        }
+        self
+    }
+
+    /// Says why messages of the check added last have no quick fix ([`Check::unfixed`]).
+    pub fn without_fix(&mut self, reason: impl Into<Text>) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.unfixed = Some(reason.into());
+        }
+        self
+    }
+
+    /// Gives kinds of the messages of the check added last explanations of their own ([`Check::kinds`]).
+    pub fn explain_kinds(&mut self, kinds: Kinds) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.kinds = kinds;
         }
         self
     }
@@ -1054,7 +1118,7 @@ impl Registry {
         run: impl Fn(&Project, &Analysis, &Args) -> Result<R, String> + Send + Sync + 'static,
     ) -> &mut Self {
         let run = move |prj: &Project, an: &Analysis, args: &Args| run(prj, an, args).map(Into::into);
-        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, run: Arc::new(run) });
+        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, source_texts: false, run: Arc::new(run) });
         self
     }
 
@@ -1062,6 +1126,14 @@ impl Registry {
     pub fn accepts(&mut self, charset: Charset) -> &mut Self {
         if let Some(e) = self.exporters.last_mut() {
             e.accepts = Some(charset);
+        }
+        self
+    }
+
+    /// Makes the exporter added last read the project texts in their source language ([`Exporter::source_texts`]).
+    pub fn source_texts(&mut self) -> &mut Self {
+        if let Some(e) = self.exporters.last_mut() {
+            e.source_texts = true;
         }
         self
     }
@@ -1098,6 +1170,13 @@ impl Registry {
     /// (`crate::letter_codes::CLASSES`), alternatives after `|`.
     pub fn letter_scheme(&mut self, scheme: LetterScheme) -> &mut Self {
         self.letter_schemes.push(scheme);
+        self
+    }
+
+    /// A numbering scheme of item numbers a project can take ([`NumberingScheme`]); `Plugins::add`
+    /// refuses one of a kind that keeps no numbers or without valid segments.
+    pub fn numbering_scheme(&mut self, scheme: NumberingScheme) -> &mut Self {
+        self.numbering_schemes.push(scheme);
         self
     }
 
@@ -1246,7 +1325,7 @@ impl Registry {
         let r = self.reports.iter().map(|x| ("report", x.name.as_str()));
         let e = self.exporters.iter().map(|x| ("exporter", x.name.as_str()));
         let i = self.importers.iter().map(|x| ("importer", x.name.as_str())).chain(self.mergers.iter().map(|x| ("merger", x.name.as_str())));
-        let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str()));
+        let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str())).chain(self.numbering_schemes.iter().map(|x| ("numbering_scheme", x.name.as_str())));
         let w = self.views.iter().map(|x| ("view", x.name.as_str()));
         let p = self.prompts.iter().map(|x| ("prompt", x.name.as_str()));
         let m = self.device_models.iter().map(|x| ("device_model", x.name.as_str()));

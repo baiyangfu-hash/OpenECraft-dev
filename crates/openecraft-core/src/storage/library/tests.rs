@@ -4,6 +4,16 @@ use crate::model::Project;
 use crate::storage;
 
 #[test]
+fn a_library_file_names_the_record_its_item_is_taken_out_of() {
+    let of = |rel: &str| record_of(rel);
+    assert_eq!(of("library/general/part/SIE/3RT2015.json").as_deref(), Some("data/parts/"));
+    assert_eq!(of("library/general/part.order.json").as_deref(), Some("data/parts/"));
+    assert_eq!(of("library/general/title_block/a.json").as_deref(), Some("data/forms.json"));
+    assert_eq!(of("library/general/layer/a.json").as_deref(), Some(INDEX));
+    assert_eq!(of("data/parts/a.json"), None);
+}
+
+#[test]
 fn only_files_of_known_kinds_and_the_standard_are_library_files() {
     // A part in the folder of its prefix (and as a folder written before named it).
     for yes in ["library/general/part/a~1.json", "library/general/part/SIE/a.json", "library/general/title_block.order.json", "library/general/symbol/x.json"] {
@@ -210,7 +220,7 @@ fn comparison_scheme() -> crate::model::comparison::ComparisonScheme {
 
 /// A macro with a parameter, two variants and the tag of a device of the demo project: the kind of folder layout 31
 /// (roadmap 2.49).
-fn socket_macro() -> crate::model::macros::Macro {
+pub(super) fn socket_macro() -> crate::model::macros::Macro {
     serde_json::from_value(serde_json::json!({
         "name": "Socket",
         "clip": {
@@ -1896,4 +1906,23 @@ fn item_numbers_are_kept_in_the_files_of_their_items() {
     // Shipped symbols have their numbers in a table of their own.
     let shipped = crate::symlib::shipped_symbol(&prj, "user:acme_lamp", None, "general", Some(crate::symbols::Category::Loads), None).unwrap();
     assert!(shipped.number.is_empty());
+}
+
+/// A library file an older version wrote gives the symbol the key it has in the project (#2156).
+#[test]
+fn a_symbol_file_with_the_older_key_of_a_dxf_symbol_is_repaired() {
+    let mut prj = demo_project();
+    prj.symbols.push(crate::model::symlib::UserSymbol { key: "user:dxf:demo".into(), name: "DEMO".into(), ..Default::default() });
+    let mut changed = 0;
+    let next = with_files(&prj, &BTreeSet::from(["symbol".to_string()]), |files| {
+        for content in files.values_mut() {
+            let text = String::from_utf8(content.clone()).unwrap();
+            changed += text.matches("\"user:dxf:demo\"").count();
+            *content = text.replace("\"user:dxf:demo\"", "\"dxf_demo\"").into_bytes();
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert!(changed > 0);
+    assert!(next.symbols == prj.symbols);
 }

@@ -20,6 +20,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
 pub use crate::model::symlib::{order_cmp, InputKind, SymbolInput, UserPin, UserSymbol};
 pub use inputs::library_key;
+pub mod dxf_keys;
 pub mod ema;
 mod front_view;
 pub mod inputs;
@@ -123,6 +124,7 @@ impl Default for UserSymbol {
             category: None,
             function_kind: None,
             latching: false,
+            retired: false,
         }
     }
 }
@@ -449,6 +451,11 @@ pub fn project_symbol<'a>(prj: &'a Project, key: &str) -> Option<&'a UserSymbol>
     let table = prj.symbol_table();
     let (standard, _) = table.standards.as_deref()?.own_standard(key, false)?;
     prj.standards.libraries.get(standard)?.symbol.iter().find(|u| u.key == key)
+}
+
+/// The keys of the symbols of `prj` that are no longer offered for new placements ([`UserSymbol::retired`]).
+pub fn retired_keys(prj: &Project) -> HashSet<&str> {
+    prj.own_symbols().into_iter().filter(|u| u.retired).map(|u| u.key.as_str()).collect()
 }
 
 /// The symbol a placed key names as its library has it, with its inputs and conditions: one of
@@ -870,6 +877,7 @@ pub fn from_def(def: &SymbolDef, existing: &[UserSymbol]) -> UserSymbol {
         category: None,
         function_kind: None,
         latching: false,
+        retired: false,
     }
 }
 
@@ -1176,7 +1184,8 @@ pub fn distribute_centres(u: &mut UserSymbol, group: &[Hit], vertical: bool) {
     }
 }
 
-/// Where [`reorder`] takes the graphics of a selection: later ones are drawn over earlier ones.
+/// Where [`reorder`] takes the graphics of a selection, and [`stacked`] items of any list: later ones are drawn over
+/// earlier ones.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Order {
     Front,
@@ -1187,31 +1196,50 @@ pub enum Order {
     Back,
 }
 
-/// Moves the graphics of `group` in the drawing order; they keep the order among themselves. Gives the new index of every
-/// graphic by its old one. Connection points have no order: they are drawn over all graphics.
-pub fn reorder(u: &mut UserSymbol, group: &[Hit], to: Order) -> Vec<usize> {
-    let chosen: std::collections::BTreeSet<usize> = group.iter().filter_map(|h| if let Hit::Prim(i) = h { Some(*i) } else { None }).collect();
-    let bounds: Vec<Option<R>> = (0..u.prims.len()).map(|i| hit_bounds(u, Hit::Prim(i))).collect();
-    let overlap = |i: usize, j: usize| matches!((&bounds[i], &bounds[j]), (Some(a), Some(b)) if a.overlaps(b));
-    let mut order: Vec<usize> = (0..u.prims.len()).collect();
+/// The drawing order of `count` items, by their old index, after `chosen` moved in it; they keep the order among
+/// themselves. `overlap` tells whether two items cover each other: a step passes the next one that does.
+pub fn stacked(count: usize, chosen: impl Fn(usize) -> bool, overlap: impl Fn(usize, usize) -> bool, to: Order) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..count).collect();
     // Backwards is forwards in the list the other way round.
     let back = matches!(to, Order::Backward | Order::Back);
     if back {
         order.reverse();
     }
-    let passed = |&at: &usize| !chosen.contains(&order[at]) && order[..at].iter().any(|i| chosen.contains(i));
-    let target = match to {
-        Order::Front | Order::Back => (0..order.len()).rev().find(passed),
-        Order::Forward | Order::Backward => (0..order.len()).filter(passed).find(|&at| order[..at].iter().any(|&i| chosen.contains(&i) && overlap(i, order[at]))),
-    };
+    // The chosen ones before each place: gone through once, however long the list is.
+    let mut before: Vec<usize> = Vec::new();
+    let mut target = None;
+    for (at, &i) in order.iter().enumerate() {
+        if chosen(i) {
+            before.push(i);
+        } else if !before.is_empty() {
+            match to {
+                Order::Front | Order::Back => target = Some(at),
+                Order::Forward | Order::Backward if before.iter().any(|&c| overlap(c, i)) => {
+                    target = Some(at);
+                    break;
+                }
+                Order::Forward | Order::Backward => {}
+            }
+        }
+    }
     if let Some(at) = target {
-        let (moved, mut rest): (Vec<usize>, Vec<usize>) = order[..=at].iter().partition(|i| chosen.contains(i));
+        let (moved, mut rest): (Vec<usize>, Vec<usize>) = order[..=at].iter().partition(|&&i| chosen(i));
         rest.extend(moved);
         order.splice(..=at, rest);
     }
     if back {
         order.reverse();
     }
+    order
+}
+
+/// Moves the graphics of `group` in the drawing order; they keep the order among themselves. Gives the new index of every
+/// graphic by its old one. Connection points have no order: they are drawn over all graphics.
+pub fn reorder(u: &mut UserSymbol, group: &[Hit], to: Order) -> Vec<usize> {
+    let chosen: std::collections::BTreeSet<usize> = group.iter().filter_map(|h| if let Hit::Prim(i) = h { Some(*i) } else { None }).collect();
+    let bounds: Vec<Option<R>> = (0..u.prims.len()).map(|i| hit_bounds(u, Hit::Prim(i))).collect();
+    let overlap = |i: usize, j: usize| matches!((&bounds[i], &bounds[j]), (Some(a), Some(b)) if a.overlaps(b));
+    let order = stacked(u.prims.len(), |i| chosen.contains(&i), overlap, to);
     let mut old: Vec<Option<Prim>> = std::mem::take(&mut u.prims).into_iter().map(Some).collect();
     u.prims = order.iter().filter_map(|&i| old[i].take()).collect();
     let mut new = vec![0; order.len()];
@@ -1367,6 +1395,7 @@ pub fn shipped_symbol(prj: &Project, key: &str, shipped_key: Option<&str>, stand
     // A shipped symbol has its number in `item_schemes/symbols.tsv`.
     symbol.number.clear();
     symbol.based_on.clear();
+    symbol.retired = false;
     Ok(symbol)
 }
 

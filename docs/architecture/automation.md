@@ -84,13 +84,14 @@ conventions test `every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs
 Not decided from ops: a plain plugin command (`Registry::command`), whose ops are made by comparison at its end as before;
 and `Plugins::run` without a history. A tool that changes a project file without a session (`batch_project_properties`,
 `output_reports`) gives the gate the project before and after (`signoff::settle_file`), so it does not matter by which name or
-parameter a value was written. Two tests hold the pattern: every writing tool of the command line is in a group that says how
+parameter a value was written; `batch_project_properties` on the project folder open in the session is a step of it. Two tests hold the pattern: every writing tool of the command line is in a group that says how
 the sign-offs stay with a person there (`every_writing_tool_is_known_to_the_sign_offs`), and every place that writes a project file
 or a setting is listed (`every_place_of_a_program_that_writes_a_project_file_is_listed`).
 Opening a project is no step and is not looked at. Writing one over a file that exists could bring an earlier state back, which no
-step shows: over MCP a project is written over no other file than that of the project open from there, and not when that file
-changed since it was opened (`Session::may_replace`: `save_project`, `convert_project`, `new_project`, `archive_project`,
-`extract_subproject`, the vault tools). `repair_project` puts back over MCP only files that come back as last saved. On the command line
+step shows: over MCP a project is written over no other file than that of the project open from there (`Session::may_replace`:
+`save_project`, `convert_project`, `new_project`, `archive_project`, `extract_subproject`, the vault tools). When that file
+changed since it was opened, the save ends with `changed_elsewhere`, as for everybody; with `overwrite_changed` it is written
+over only when `settle_file` finds nothing to judge between it and the open project (`Session::may_overwrite`). `repair_project` puts back over MCP only files that come back as last saved. On the command line
 scripts do both as before; an agent with a shell can, too. The output of a tool (`write_output`) is never written over a
 project or the own files of a project folder, whoever asks.
 

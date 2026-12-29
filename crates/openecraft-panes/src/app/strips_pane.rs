@@ -1,17 +1,19 @@
 //! The Strips / plugs pane (roadmap 2.41 PR 6, `docs/roadmap/plans/2-41-views.md`): the terminal
-//! strips and the plugs from the views chosen ([`PaneViews`]) of [`Session::view`].
+//! strips and the plugs, as a tree or as a list of the sides of their pins, from the views chosen ([`PaneViews`]) of [`Session::view`].
 //! The views are asked again only when the project or its analysis changed
 //! ([`StripsPane::update`]), so an idle frame evaluates no row.
 
 use super::navigator::free_entry;
+use openecraft_ui::row_menu::{self, Offered};
 use super::plc_pane::{by_tag, kept_device, PlacesOut};
 use super::pane_views::{self, PaneViews};
+use super::plug_sides_ui::SidesList;
 use super::remote_ui::kept as why_kept;
 use super::*;
 use crate::editor::PlacePayload;
 use openecraft_api::Plugins;
 use openecraft_core::collab::ReadOnly;
-use openecraft_core::forms::{ReportRoot, ViewDef};
+use openecraft_core::forms::{ReportColumn, ReportRoot, ViewDef};
 use openecraft_core::strips;
 use openecraft_view::{PlugContact, StripTerminal, ViewParams};
 use std::sync::Arc;
@@ -38,6 +40,9 @@ pub struct StripsPane {
     asked: Option<(u64, u64)>,
     kept: Kept,
     error: Option<String>,
+    /// The plugs are listed with a line for each side of a pin, not as a tree.
+    pub as_list: bool,
+    pub sides: SidesList,
 }
 
 /// What a click in the pane asks for.
@@ -48,6 +53,8 @@ pub struct StripsOut {
     pub new_strip: bool,
     /// The strip that gets a spare terminal.
     pub spare: Option<String>,
+    /// The view of the list of plugs with other columns.
+    pub columns: Option<(ViewDef, Vec<ReportColumn>)>,
 }
 
 impl StripsPane {
@@ -58,6 +65,7 @@ impl StripsPane {
 
     /// Brings the strips and plugs up to date, if the pane was drawn since the last call.
     pub fn update(&mut self, session: &mut Session, plugins: &Plugins, views: &PaneViews) {
+        self.sides.update(session, plugins, views);
         if !std::mem::take(&mut self.shown) {
             return;
         }
@@ -106,6 +114,7 @@ impl StripsPane {
                             kept_device(ui, sections, tag);
                             let shut = why_kept(sections, |l| l.symbols(tag));
                             for t in terminals {
+                                let menu = row_menu::begin(ui, ("terminal", tag, &t.label, t.place));
                                 if t.spare {
                                     let payload = PlacePayload { symbol: "term", tag: tag.clone(), label: t.label.clone(), pins: Vec::new() };
                                     if free_entry(ui, ("strip_free", tag, &t.label), payload.clone(), t.title(), shut) {
@@ -113,9 +122,10 @@ impl StripsPane {
                                     }
                                 } else if t.place.is_none() {
                                     ui.weak(t.title());
-                                } else if ui.selectable_label(false, t.title()).clicked() {
+                                } else if ui.selectable_label(false, t.title()).offered(tr("Show")).clicked() {
                                     places.jump = t.place;
                                 }
+                                menu.end(ui);
                             }
                         });
                         header.header_response.context_menu(|ui| {
@@ -129,7 +139,17 @@ impl StripsPane {
                 });
             }
             ui.add_space(6.0);
-            ui.label(RichText::new(tr("Plugs")).strong());
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(tr("Plugs")).strong());
+                ui.checkbox(&mut self.as_list, tr("Show as list"));
+            });
+            if self.as_list {
+                let listed = self.sides.ui(ui, session, sections);
+                out.columns = listed.columns;
+                places.jump = places.jump.or(listed.places.jump);
+                places.place = places.place.take().or(listed.places.place);
+                return;
+            }
             if self.kept.plugs.is_empty() {
                 ui.weak(tr("(no entries)"));
             }
@@ -140,14 +160,16 @@ impl StripsPane {
                             kept_device(ui, sections, plug);
                             let shut = why_kept(sections, |l| l.symbols(plug));
                             for p in pins {
+                                let menu = row_menu::begin(ui, ("pin", plug, &p.label, p.place));
                                 if p.place.is_none() {
-                                    let payload = PlacePayload { symbol: "plug_pair", tag: plug.clone(), label: p.label.clone(), pins: Vec::new() };
+                                    let payload = PlacePayload { symbol: p.symbol, tag: plug.clone(), label: p.label.clone(), pins: Vec::new() };
                                     if free_entry(ui, ("plug_free", plug, &p.label), payload.clone(), p.title(), shut) {
                                         places.place = Some(payload);
                                     }
-                                } else if ui.selectable_label(false, p.title()).clicked() {
+                                } else if ui.selectable_label(false, p.title()).offered(tr("Show")).clicked() {
                                     places.jump = p.place;
                                 }
+                                menu.end(ui);
                             }
                         });
                     }
@@ -159,9 +181,8 @@ impl StripsPane {
 }
 
 /// The strips and plugs of the views. A strip without a terminal has no row in the view, but
-/// takes spare terminals: it is listed empty, at its place among the strips of the shipped order,
-/// else after the groups; not in a view with a filter, which cannot tell whether it keeps it. With
-/// them the first message of a format that failed.
+/// takes spare terminals, and a plug is defined before it has a pin: they are listed empty
+/// ([`with_empty`]). With them the first message of a format that failed.
 fn kept(session: &mut Session, plugins: &Plugins, [of_strips, of_plugs]: &[ViewDef; 2]) -> Result<(Kept, Option<String>), String> {
     let (tree, rows) = session.view(plugins, &of_strips.name, &ViewParams::default())?;
     let groups = pane_views::groups(of_strips, &tree, &["strip.tag"]);
@@ -169,20 +190,30 @@ fn kept(session: &mut Session, plugins: &Plugins, [of_strips, of_plugs]: &[ViewD
     let failed = rows.error.clone();
     let (tree, rows) = session.view(plugins, &of_plugs.name, &ViewParams::default())?;
     let groups = pane_views::groups(of_plugs, &tree, &["plug.tag"]);
-    let plugs = groups.into_iter().map(|(heading, at)| (heading, by_tag(at.into_iter().filter_map(|i| rows.rows[i].plug_contact().cloned()), |p: &PlugContact| &p.plug))).collect();
+    let mut plugs: Groups<_> = groups.into_iter().map(|(heading, at)| (heading, by_tag(at.into_iter().filter_map(|i| rows.rows[i].plug_contact().cloned()), |p: &PlugContact| &p.plug))).collect();
     let failed = failed.or_else(|| rows.error.clone());
     if of_strips.filter.trim().is_empty() {
-        let listed: std::collections::HashSet<String> = strips.iter().flat_map(|g| &g.1).map(|s| s.0.clone()).collect();
-        if strips.last().is_none_or(|g| !g.0.is_empty()) {
-            strips.push(Default::default());
-        }
-        let last = &mut strips.last_mut().expect("pushed above").1;
-        for (i, tag) in strips::strip_tags(&session.prj).into_iter().enumerate().filter(|(_, tag)| !listed.contains(tag)) {
-            last.insert(i.min(last.len()), (tag, Vec::new()));
-        }
-        strips.retain(|g| !g.1.is_empty());
+        with_empty(&mut strips, strips::strip_tags(&session.prj));
+    }
+    if of_plugs.filter.trim().is_empty() {
+        with_empty(&mut plugs, openecraft_core::plugs::plug_tags(&session.prj));
     }
     Ok((Kept { strips, plugs }, failed))
+}
+
+/// Lists those of `tags` the groups lack without entries, at their places among the tags of the
+/// shipped order, else after the groups; not for a view with a filter, which cannot tell whether it
+/// keeps them.
+fn with_empty<T>(groups: &mut Groups<T>, tags: Vec<String>) {
+    let listed: std::collections::HashSet<String> = groups.iter().flat_map(|g| &g.1).map(|s| s.0.clone()).collect();
+    if groups.last().is_none_or(|g| !g.0.is_empty()) {
+        groups.push((String::new(), Vec::new()));
+    }
+    let last = &mut groups.last_mut().expect("pushed above").1;
+    for (i, tag) in tags.into_iter().enumerate().filter(|(_, tag)| !listed.contains(tag)) {
+        last.insert(i.min(last.len()), (tag, Vec::new()));
+    }
+    groups.retain(|g| !g.1.is_empty());
 }
 
 #[cfg(test)]

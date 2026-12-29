@@ -95,8 +95,8 @@ fn a_renamed_property_keeps_its_id_and_values() {
 #[test]
 fn queries_find_objects_by_path_with_and_without_a_comparison() {
     let mut s = new_session();
-    for tag in ["-Q1", "-Q2"] {
-        run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":tag,"x":40,"y":40})).unwrap();
+    for (tag, x) in [("-Q1", 40), ("-Q2", 60)] {
+        run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":tag,"x":x,"y":40})).unwrap();
     }
     run(&mut s, "set_properties", json!({"object":"device:-Q1","values":{"device.rated_voltage":"400"}})).unwrap();
     let has = run(&mut s, "query_property", json!({"path":"device.rated_voltage"})).unwrap();
@@ -710,6 +710,9 @@ fn the_property_commands_make_typed_steps_that_undo() {
     c.step("reset_placed_property", json!({ "id": m2, "key": "device.rated_power" }));
     c.step("set_default_property_scheme", json!({ "symbol": "motor3", "scheme": "Plate" }));
     c.step("rename_property_scheme", json!({ "name": "Plate", "new_name": "Motor plate" }));
+    c.step("delete_property_scheme", json!({ "name": "Motor plate" }));
+    assert!(crate::builtin::step_testing::refused(&c.plugins, &c.prj, "delete_property_scheme", json!({ "name": "Motor plate" })).contains("Motor plate"));
+    assert!(c.prj.pages[0].symbols.iter().any(|s| !s.props.is_empty()), "the texts stay");
     c.covers(CTX_COMMANDS);
     // The commands that read make no step.
     let reads = [

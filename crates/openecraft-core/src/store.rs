@@ -7,6 +7,7 @@
 
 use crate::archive::Conversion;
 use crate::changes::{ChangeSet, Input};
+use crate::error_kind::{coded, ErrorKind};
 use crate::fsys::{self, Fs};
 use crate::model::{FileFormat, Page, Project, FORMAT, NEWEST_FORMAT};
 use crate::storage::{self, folder, Files};
@@ -415,7 +416,7 @@ pub trait ProjectStore {
 /// [`ProjectStore::commit_counted`] says, any other is a new revision.
 fn finished(saved: Saved, revision: &mut Revision) -> Result<Revision, String> {
     if saved.foreign > 0 {
-        return Err(tr_fmt!("{} files were changed by another program and kept as they are", saved.foreign));
+        return Err(kept_as_they_are(saved.foreign));
     }
     *revision += 1;
     Ok(*revision)
@@ -424,6 +425,11 @@ fn finished(saved: Saved, revision: &mut Revision) -> Result<Revision, String> {
 /// An error for a save that is recorded but not finished.
 fn pending(seen: Option<&Tracked>) -> Result<(), String> {
     seen.and_then(Tracked::pending).map_or(Ok(()), |error| Err(folder::recorded(error)))
+}
+
+/// The error for `n` files of another program a save or commit kept.
+fn kept_as_they_are(n: usize) -> String {
+    coded(ErrorKind::ChangedElsewhere, tr_fmt!("{} files were changed by another program and kept as they are", n))
 }
 
 fn counted(result: Result<Revision, String>, saved: Saved) -> Result<Saved, String> {
@@ -570,6 +576,17 @@ impl FolderStore {
     /// finished ([`Tracked::pending`]).
     pub fn save_recorded(index: &Path, prj: &Project, seen: &mut Option<Tracked>) -> Result<Saved, String> {
         folder::save_tracked_in(&fsys::Native, index, prj, seen)
+    }
+
+    /// [`FolderStore::save_recorded`] for the project of a server, which counts before its files: those changed by both are
+    /// replaced and named in `seen` ([`Tracked::replaced`]). An error is never such a file: nothing was written.
+    pub fn save_replacing(index: &Path, prj: &Project, seen: &mut Option<Tracked>) -> Result<Saved, String> {
+        folder::save_replacing_in(&fsys::Native, index, prj, seen)
+    }
+
+    /// Finishes a save that is recorded only ([`Tracked::pending`]) without another one; after an error it still is.
+    pub fn finish_recorded(index: &Path, seen: &mut Option<Tracked>) -> Result<(), String> {
+        folder::finish_in(&fsys::Native, index, seen)
     }
 
     /// The project as [`ProjectStore::load`] reads it, without remembering its files for a save:

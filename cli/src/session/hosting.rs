@@ -532,11 +532,11 @@ impl Session {
         (h.told_only, h.cause, h.operation, h.sent) = (true, txn.cause.clone(), txn.operation.clone(), txn.sent.clone());
         let done = with_origin(h, txn.origin, |h| {
             h.set_known(true);
-            h.track_ops(&next, txn.ops.clone(), command)
+            h.track_told(&next, txn.ops.clone(), command)
         });
         (h.told_only, h.cause, h.operation, h.sent) = (false, None, None, String::new());
-        if !done {
-            return local::Answer::Refused(tr("The change could not be made an undo step and was not made").to_string());
+        if let Err(e) = done {
+            return local::Answer::Refused(e);
         }
         *prj = next;
         self.forget_parts_index();
@@ -581,6 +581,13 @@ impl Session {
             return false;
         }
         folder_of(path).is_some_and(|dir| local::is_hosted(&Native, &dir) || local::is_leased(&Native, &dir))
+    }
+
+    /// Whether another program has the project folder of the manifest `path` open now, also when this run works in it
+    /// through that program: nobody else may write its files.
+    pub(crate) fn hosted_elsewhere(&self, path: &Path) -> bool {
+        let dir = folder_of(path).filter(|_| layout::is_manifest(path) && path.is_file() && !self.hosts_path(path));
+        dir.is_some_and(|dir| local::is_hosted(&Native, &dir) || local::is_leased(&Native, &dir))
     }
 
     /// The next lines of the journal name the author the revision lines name now ([`Session::follow_author`]).

@@ -376,7 +376,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   revisión o un punto de control (`--revision B1`, si no la última revisión liberada) o una
   copia anterior del proyecto (`--other @file`) tiene y el proyecto ya no: cada uno con su ID,
   nombre y página, y con la hora (UTC), el autor, el cliente, la sesión, la interfaz y el
-  comando de su eliminación según `history/`. Son `null` cuando el historial no los nombra: la
+  comando de su eliminación según `history/`. `incomplete` es `true` cuando una parte del historial está dañada o no
+  se puede leer: entonces puede faltar una eliminación posterior y las nombradas son inciertas. La hora, el autor y los demás datos son `null` cuando el historial no los nombra: la
   línea se limpió, el objeto desapareció sin una eliminación propia, por ejemplo al desactivar
   una opción de modelo, o un paso posterior reemplazó el proyecto o todos los objetos del tipo.
   También son `null` en una regleta, un conector o una tarjeta PLC que se quitó mientras su
@@ -390,7 +391,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   nada usa, entradas del diccionario de textos que ya no existen, disposiciones de
   propiedades que nada usa y valores de propiedades que ninguna definición explica (también los de una versión más reciente y de propiedades eliminadas);
   `--dry_run false` los elimina en un solo paso de deshacer, y `--parts`, `--structure`,
-  `--translations`, `--schemes` y `--unknown false` dejan fuera un tipo. Lo que muestran las
+  `--translations`, `--schemes` y `--unknown false` dejan fuera un tipo. `--planning true` toma también los datos de
+  planificación terminados: los dispositivos planificados refinados en un dispositivo que tiene sus valores, y los contenedores
+  y segmentos en los que no hay nada más; los dispositivos se quedan, la potencia y la tensión planificadas también se van.
+  `--within =A1+CAB1` (o `=A*`) lo limita a lo que está dentro de esa estructura: identificadores, datos de planificación y
+  valores de propiedades de páginas, símbolos, dispositivos y cables. Los artículos, traducciones, disposiciones de
+  propiedades y códigos de página no tienen lugar en la estructura y entonces se quedan. Lo que muestran las
   páginas de una revisión se queda y se lista (`kept_for_revisions`).
   `remove_resolved_state` elimina los mensajes de comprobación aceptados a los que ya no
   corresponde ningún hallazgo de las comprobaciones integradas (los de comprobaciones
@@ -413,7 +419,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `reorganize_project` guarda una copia de la carpeta
   de proyecto a su lado (`<folder>.reorganized-<date>.bak`), reescribe cada archivo con la
   organización y el formato actuales, elimina los archivos de páginas y registros que el
-  proyecto ya no tiene y ejecuta la comprobación de datos de `check_project_data`. En el
+  proyecto ya no tiene y ejecuta la comprobación de datos de `check_project_data`. Rechaza una carpeta cuyo diario de operaciones
+  todavía contiene cambios: abra primero el proyecto y guárdelo. En el
   editor: Datos de proyecto › Mantenimiento del proyecto.
 - Un **proyecto dividido** guarda el proyecto en muchos archivos pequeños para el control
   de versiones (git): el índice `<name>.oecp` y, junto a él, una carpeta `pages` (un
@@ -423,7 +430,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   que ninguna crezca demasiado; los cables y los mazos en archivos por rangos de 16 ID,
   `data/cables/0.16-31.json`, que contienen pocos cables mientras cada clase toma sus ID de un solo contador, y uno de más de 64 KB en un archivo propio; un artículo en la carpeta de su prefijo de fabricante, con el nombre de su número de artículo, `data/parts/SIE/3RT2015-1BB41.json`: el archivo contiene el número exacto, el nombre es ASCII: todo carácter que no sea una letra, una cifra o uno de algunos signos se escribe, byte a byte, como `%` y dos dígitos hexadecimales, y un número con minúsculas recibe un hash corto en su nombre, de modo que dos números que solo difieren en mayúsculas y minúsculas tienen dos archivos) y `files` (los documentos e imágenes incrustados como
   archivos normales). Contiene el mismo proyecto que el archivo `.oec`:
-  `convert_project --path plant.oec --format oecp` escribe `plant/plant.oecp`,
+  `convert_project --path plant.oec --format oecp` escribe `plant/plant.oecp` (un proyecto o archivo que ya exista allí solo se sobrescribe si `--output` lo indica),
   `--format oec` o `--format oecz` lo convierten de vuelta, y `--project
   plant/plant.oecp` trabaja con él como con un archivo de proyecto: un cambio reescribe
   solo los archivos a los que afecta. Cada archivo es JSON con una propiedad por línea (un
@@ -745,6 +752,22 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   El editor conserva los pasos de deshacer (deshacer no revierte lo que cambió el otro
   programa) y recuerda los archivos entre ejecuciones, de modo que un pull hecho mientras
   estaba cerrado se trata del mismo modo.
+  En una carpeta de proyecto, los comandos iniciados a la vez escriben uno tras otro: el que
+  encuentra la carpeta cambiada desde que la leyó la lee de nuevo y se ejecuta otra vez, como si
+  se hubiera iniciado el último. `batch`, `run_script`, las herramientas que necesitan la sesión
+  o archivos, los comandos de plugins que inician otro programa y una sesión MCP no se ejecutan
+  otra vez: repiten sus cambios en las páginas como están ahora. Donde ambos cambiaron el mismo
+  valor no se escribe nada: el comando termina con `changed_elsewhere` y nombra los valores. Lo
+  mismo ocurre si la carpeta se renombró o se movió entretanto; un programa que no termina de
+  escribir en 10 segundos lo termina con `locked`.
+- **Un archivo de proyecto (`.oec`) que otro programa modificó** después de abrirse no se
+  sobrescribe. El editor pregunta: guardar con otro nombre, sobrescribir o cancelar. Un
+  comando termina con `changed_elsewhere` (código de salida 18) y dice qué no se guardó;
+  ejecútelo de nuevo, o con `--overwrite_changed`. En una sesión MCP el proyecto sigue abierto
+  con los cambios; `save_project --overwrite_changed` sobrescribe el archivo. Lo que el otro
+  programa había escrito se conserva entonces junto al archivo como `<file>.replaced-<n>`; la
+  siguiente apertura nombra la copia. Un agente de IA no sobrescribe aprobaciones ni ajustes de
+  comprobación distintos de los de su proyecto.
 - Los parámetros son `--name value` (también `--name=value`, o todos a la vez con `--json '{…}'`);
   las listas como `--ids 3,4` y los puntos como `--points "0,0 40,0"`; las listas de
   códigos, identificadores de dispositivo o idiomas se separan con comas o espacios. Los
@@ -1042,7 +1065,7 @@ lo nombra en su respuesta (`"code"`, véase [plugins](plugins.md#protocolo)).
 | Código | Estado de salida | Significado |
 | --- | --- | --- |
 | `failed` | 1 | cualquier otro error |
-| `locked` | 10 | páginas y objetos liberados, protegidos o generados, una página bloqueada por otro usuario |
+| `locked` | 10 | páginas y objetos liberados, protegidos o generados, una página bloqueada por otro usuario, una carpeta de proyecto que otro programa está escribiendo |
 | `name_conflict` | 11 | el nombre ya está en uso |
 | `not_found` | 12 | ningún objeto, elemento, comando o herramienta con ese nombre o id, o un parámetro o valor de parámetro desconocido |
 | `refused` | 13 | no permitido: los derechos del usuario (un servidor respondió 401 o 403), un archivo fuera de la carpeta del servidor MCP, un cambio en el modo *Preguntar* del editor, una llamada que el usuario del editor no permitió |
@@ -1050,6 +1073,7 @@ lo nombra en su respuesta (`"code"`, véase [plugins](plugins.md#protocolo)).
 | `needs_upgrade` | 15 | el archivo o el plugin se escribió para una versión más reciente |
 | `cancelled` | 16 | detenido antes de terminar: un plugin que no respondió a tiempo, una petición que el usuario del editor detuvo |
 | `conflict` | 17 | el cambio produce un mensaje de un tipo que el esquema de comprobación fija en impedir errores (`set_message_type`) |
+| `changed_elsewhere` | 18 | otro programa modificó el archivo, o los mismos valores de una carpeta de proyecto, después de leerlos: no se escribió nada |
 
 `OPENECRAFT_LOG` nombra un archivo de registro de la línea de comandos y del servidor MCP:
 recibe el nombre y el código de cada comando fallido y los pánicos (también los debug

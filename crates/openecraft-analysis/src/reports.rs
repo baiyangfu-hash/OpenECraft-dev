@@ -236,8 +236,8 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
                 Ok(openecraft_core::frame::with_column_offsets(&prj, || hose_list(&prj, rd.open())))
             }),
         )),
-        // The lengths come from the virtual wiring, those of a stored topology from the 3D routing.
-        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Routing, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
+        // The lengths come from the virtual wiring or a stored topology.
+        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
         // Those that run from the formats of their definition.
         _ => None,
     }
@@ -674,7 +674,7 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
         let refs: Vec<Option<&openecraft_core::model::PartRef>> = if data.parts.is_empty() { vec![None] } else { data.parts.iter().map(Some).collect() };
         for (i, r) in refs.into_iter().enumerate() {
             let part = r.and_then(|r| openecraft_core::parts::find_part(prj, None, &r.number));
-            let number = r.map(|r| if r.count > 1 { format!("{}× {}", r.count, r.number) } else { r.number.clone() }).unwrap_or_default();
+            let number = r.map(|r| if r.pieces() > 1 { format!("{}× {}", r.pieces(), r.number) } else { r.number.clone() }).unwrap_or_default();
             let part_desc = part.as_ref().map(|p| p.description_in(&prj.languages.source).to_string()).unwrap_or_default();
             let mut row = if i == 0 {
                 vec![tag.clone(), name.clone(), ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), number]
@@ -1062,12 +1062,16 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
     ]);
     use openecraft_core::strips::ElementKind;
     let mut phases = None;
-    for strip in openecraft_core::strips::strip_tags(prj) {
-        let mut rows = openecraft_core::strips::rows(prj, &strip, nl, open);
-        let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, &strip);
+    // The pages, the nets and the connections are gone through once, not for every strip and terminal.
+    let strips = openecraft_core::strips::strip_tags(prj);
+    let _kept = openecraft_core::strips::keep_strips(prj, &strips.iter().map(String::as_str).collect());
+    let (mut targets, by_pin) = (openecraft_core::strips::NetTargets::new(prj, open), diagrams::ByPin::new(conns));
+    for strip in &strips {
+        let mut rows = openecraft_core::strips::rows_of(strip, nl, &mut targets);
+        let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, strip);
         let phases = phases.get_or_insert_with(|| diagrams::phases_by_net(prj, nl));
         // In the order of the strip on the rail, with its end brackets and end plates.
-        for e in openecraft_core::strips::strip_layout(prj, &strip) {
+        for e in openecraft_core::strips::strip_layout(prj, strip) {
             let accessory = |title: &str| {
                 let mut v = vec![strip.clone(), title.to_string(), String::new(), String::new(), e.part.clone()];
                 v.resize(13, String::new());
@@ -1083,7 +1087,7 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
                         let jumper = if r.jumper > 0 { r.jumper.to_string() } else { String::new() };
                         let level = if e.levels.is_empty() { String::new() } else { r.level.to_string() };
                         let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
-                        let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, conns, &strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
+                        let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, &by_pin, strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
                         t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired], target);
                     }
                 }
@@ -1318,6 +1322,21 @@ fn revision_overview(prj: &Project) -> Table {
     t
 }
 
+/// The end treatment of the wire end `at` of the harness wire to `other`: the terminal and the stripping length set in
+/// the harness, each where it is not set as the panel wiring treats the end. Empty when neither is known.
+fn harness_end(prj: &Project, h: &openecraft_core::harness::Harness, ends: &openecraft_core::production::Ends, at: &(String, String), other: &(String, String), cross_section: &str) -> String {
+    use openecraft_core::harness::{end_of, joined};
+    let set = end_of(h, &at.0, &at.1);
+    let otherwise = ends.end(prj, &joined(at), &joined(other), cross_section);
+    let what = set.map(|e| e.terminal.clone()).filter(|t| !t.is_empty()).or_else(|| otherwise.map(|e| e.describe()));
+    let strip = set.map(|e| e.strip).filter(|s| *s > 0.0).or_else(|| otherwise.map(|e| e.strip)).map(|s| format!("{s:.0}"));
+    match (strip, what) {
+        (Some(strip), Some(what)) => tr_fmt!("strip {} mm, {}", strip, what),
+        (Some(strip), None) => tr_fmt!("strip {} mm", strip),
+        (None, what) => what.unwrap_or_default(),
+    }
+}
+
 /// Harness data: per harness its wires with lengths and end treatment, and a
 /// summary row (wires, connectors, total length, bundle diameter).
 fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &openecraft_core::production::Ends) -> Table {
@@ -1332,18 +1351,11 @@ fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &
         (tr_const!("End treatment"), 1.6),
     ]);
     for h in &prj.harnesses {
-        let ws = openecraft_core::harness::wires(prj, an, &h.tag);
-        for w in &ws {
-            let fmt_end = |e: &(String, String)| if e.1.is_empty() { e.0.clone() } else { format!("{}:{}", e.0, e.1) };
-            let end = [(&w.from, &w.to), (&w.to, &w.from)]
-                .map(|(at, other)| {
-                    ends.end(prj, &fmt_end(at), &fmt_end(other), &w.cross_section)
-                        .map(|e| tr_fmt!("strip {} mm, {}", format!("{:.0}", e.strip), e.describe()))
-                        .unwrap_or_default()
-                })
-                .join(" / ");
+        let ws = an.harness_wires(prj, h);
+        for w in ws.iter() {
+            let end = [(&w.from, &w.to), (&w.to, &w.from)].map(|(at, other)| harness_end(prj, h, ends, at, other, &w.cross_section)).join(" / ");
             let length = if w.length > 0.0 { format!("{:.0}{}", w.length, if w.routed { "" } else { " *" }) } else { "?".into() };
-            let fmt = |e: &(String, String)| if e.1.is_empty() { e.0.clone() } else { format!("{}:{}", e.0, e.1) };
+            let fmt = openecraft_core::harness::joined;
             t.push(vec![h.tag.clone(), w.number.clone(), fmt(&w.from), fmt(&w.to), w.color.clone(), w.cross_section.clone(), length, end], w.target);
         }
         let total: f32 = ws.iter().map(|w| w.length).sum();

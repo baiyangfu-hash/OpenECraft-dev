@@ -3,7 +3,9 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::icons::{self, Icon};
+use openecraft_base::issue::Severity;
 use crate::io::{short_name, FileKind};
+use crate::row_menu::Offered;
 use egui::{vec2, Color32, Pos2, RichText, Sense, Shape, Stroke};
 use crate::view_cube::{Action, ViewCube};
 use openecraft_parts::vec3::{cross, dot, norm, quarter_turn, sub, view_from, Orbit};
@@ -50,6 +52,8 @@ pub enum ModelKind {
     MountingPlate,
     /// Light distribution of a luminaire (LDT, IES).
     Photometry,
+    /// The maker's macro of the part (a macro file of this program).
+    Macro,
 }
 
 impl FileKind for ModelKind {
@@ -58,6 +62,7 @@ impl FileKind for ModelKind {
             ModelKind::Front2d => (tr("2D front view (SVG)"), &["svg"]),
             ModelKind::Mesh3d | ModelKind::MountingPlate => (tr("3D model (STL, OBJ, STEP, IGES, Parasolid, IFC, JT, SolidCraft)"), &["stl", "obj", "step", "stp", "igs", "iges", "x_t", "x_b", "xmt_txt", "xmt_bin", "ifc", "jt", "sc"]),
             ModelKind::Photometry => (tr("Light distribution (LDT, IES)"), &["ldt", "ies"]),
+            ModelKind::Macro => (tr("Macro (JSON)"), &["json"]),
         }
     }
 }
@@ -261,11 +266,16 @@ pub fn part_tree(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilt
 
 /// [`part_tree`] whose parts can be dragged out of it as [`PartDrag`] (`drag`).
 pub fn part_tree_with(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilter, order: &CategoryOrder, selected: &mut Option<String>, drag: bool) -> Option<String> {
-    part_tree_checked(ui, id, parts, filter, order, selected, drag, None)
+    part_tree_checked(ui, id, parts, filter, order, selected, drag, None, &PartMarks::new())
 }
 
+/// The findings of the checks by part number (roadmap F13.9): the worst severity and the messages, for the marks of the
+/// part tree.
+pub type PartMarks = BTreeMap<String, (Severity, Vec<String>)>;
+
 /// [`part_tree_with`] with a checkbox before every part, for acting on several parts
-/// at once (bulk delete); the checked part numbers collect in `checked`.
+/// at once (bulk delete); the checked part numbers collect in `checked`. The parts of
+/// `marks` get a mark that shows what the checks found.
 #[allow(clippy::too_many_arguments)]
 pub fn part_tree_checked(
     ui: &mut egui::Ui,
@@ -276,6 +286,7 @@ pub fn part_tree_checked(
     selected: &mut Option<String>,
     drag: bool,
     mut checked: Option<&mut BTreeSet<String>>,
+    marks: &PartMarks,
 ) -> Option<String> {
     let tree = part_groups(parts, filter, order);
     let open = if filter.is_active() { Some(true) } else { None };
@@ -290,7 +301,17 @@ pub fn part_tree_checked(
                         if on { checked.insert(p.number.clone()); } else { checked.remove(&p.number); }
                     }
                 }
-                let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, if p.is_accessory_list() { &p.description } else { &p.number })).on_hover_text(&p.description);
+                let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, if p.is_accessory_list() { &p.description } else { &p.number })).on_hover_text(&p.description).opens(&format!("parts_{id}"), &p.number, is_sel);
+                if let Some((severity, messages)) = marks.get(&p.number) {
+                    let (icon, color) = match severity {
+                        Severity::Error => (Icon::Error, crate::style::error()),
+                        Severity::Warning => (Icon::Warning, crate::style::warning()),
+                        Severity::Info => (Icon::Info, ui.visuals().weak_text_color()),
+                    };
+                    let (rect, mark) = ui.allocate_exact_size(vec2(14.0, 14.0), egui::Sense::hover());
+                    icons::paint(ui.painter(), rect, icon, color);
+                    mark.on_hover_text(messages.join("\n"));
+                }
                 if p.wall_mountable() {
                     wall_badge(ui);
                 }
@@ -365,6 +386,8 @@ fn typed_text_row(ui: &mut egui::Ui, part: &str, label: &str, data: &mut Mountin
 }
 
 const HOLES_HINT: &str = "M4: 6,8; 42,8";
+/// A handle, and a placement area with its size ([`openecraft_parts::PartPoint`]).
+const POINTS_HINT: &str = "handle foot 10/95/0; receiver front 0/0/60 45 x 90";
 const CUTOUT_HINT: &str = "Ø22.5; 92 x 92 @ 0/-6.5 R3 15°";
 
 /// Typed mounting data: clearances, holes, cutouts, power loss, fastening.
@@ -386,6 +409,7 @@ fn mounting_data(ui: &mut egui::Ui, part: &mut Part) {
         num_row(ui, tr("Outside the face"), &mut m.outside, " mm");
         num_row(ui, tr("Power loss"), &mut m.power_loss, " W");
         typed_text_row(ui, &number, tr("Mounting holes"), m, "Mounting holes", HOLES_HINT);
+        typed_text_row(ui, &number, tr("Mounting points"), m, "Mounting points", POINTS_HINT);
         typed_text_row(ui, &number, tr("Door cutout"), m, "Door cutout", CUTOUT_HINT);
         typed_text_row(ui, &number, tr("Front cutout"), m, "Front cutout", CUTOUT_HINT);
         typed_text_row(ui, &number, tr("Cutout"), m, "Cutout", CUTOUT_HINT);
@@ -773,6 +797,8 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 ui.add(egui::TextEdit::singleline(&mut part.identifier).desired_width(50.0))
                     .on_hover_text(tr("Identifying letter of devices using this part (K, Q, S …)"));
                 ui.end_row();
+                text_row(ui, tr("ERP number"), &mut part.erp_number);
+                text_row(ui, tr("PDM number"), &mut part.pdm_number);
                 ui.label(tr("Note"));
                 ui.add(egui::TextEdit::multiline(&mut part.note).desired_rows(2).desired_width(f32::INFINITY));
                 ui.end_row();
@@ -1500,6 +1526,20 @@ fn graphics_tab(ui: &mut egui::Ui, part: &mut Part, model_scale: &mut f32, front
             }
         });
     });
+    ui.separator();
+    ui.label(RichText::new(tr("Macro")).strong()).on_hover_text(tr("The macro of the manufacturer: drawn when the part is placed on a page; the items of its panel layout come with the part into an enclosure"));
+    ui.horizontal(|ui| {
+        match &part.native_macro {
+            Some(m) => ui.label(m["name"].as_str().unwrap_or_default()),
+            None => ui.weak(tr("none – the symbol of its function is placed")),
+        };
+        if ui.button(tr("Import macro…")).clicked() {
+            request = Some(ModelKind::Macro);
+        }
+        if part.native_macro.is_some() && icons::text_button(ui, Icon::Delete, tr("Remove")).clicked() {
+            part.native_macro = None;
+        }
+    });
     if openecraft_parts::is_enclosure_body(part) {
         ui.separator();
         ui.label(RichText::new(tr("Mounting plate")).strong());
@@ -1522,13 +1562,39 @@ pub fn apply_model(part: &mut Part, kind: ModelKind, name: &str, bytes: &[u8]) -
     Ok(assign_model(part, name, read_model(kind, name, bytes)?))
 }
 
-/// A model read from a file: a 2D front view, a 3D model, that of a mounting plate or
-/// a light distribution.
+/// A model read from a file: a 2D front view, a 3D model, that of a mounting plate,
+/// a light distribution or a macro.
 pub enum Model {
     Front2d(Model2d),
     Mesh3d(Mesh3d, Missing),
     MountingPlate(Mesh3d, Missing),
     Photometry(Photometry),
+    Macro(serde_json::Value),
+}
+
+/// The one window macro of a macro file, without the macros of the parts it brings.
+fn parse_macro(bytes: &[u8]) -> Result<serde_json::Value, String> {
+    fn strip(v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::Object(o) => {
+                o.remove("native_macro");
+                o.values_mut().for_each(strip);
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(strip),
+            _ => {}
+        }
+    }
+    let mut file: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+    let mut m = match file.get_mut("macros").and_then(|m| m.as_array_mut()) {
+        Some(list) if list.len() == 1 => list.remove(0),
+        Some(_) => serde_json::Value::Null,
+        None => file,
+    };
+    if !m["clip"].is_object() || m["kind"] == "Page" {
+        return Err(tr("The file does not hold exactly one window macro").into());
+    }
+    strip(&mut m);
+    Ok(m)
 }
 
 /// Parses the model file `name` (STEP, IGES and Parasolid files are tessellated, which
@@ -1539,6 +1605,7 @@ pub fn read_model(kind: ModelKind, name: &str, bytes: &[u8]) -> Result<Model, St
         ModelKind::Mesh3d => parse_model_3d(short_name(name), bytes).map(|(mesh, missing)| Model::Mesh3d(mesh, missing)),
         ModelKind::MountingPlate => parse_model_3d(short_name(name), bytes).map(|(mesh, missing)| Model::MountingPlate(mesh, missing)),
         ModelKind::Photometry => Ok(Model::Photometry(parse_photometry(short_name(name), bytes)?)),
+        ModelKind::Macro => parse_macro(bytes).map(Model::Macro),
     }
 }
 
@@ -1592,6 +1659,11 @@ pub fn assign_model(part: &mut Part, name: &str, model: Model) -> String {
         Model::Photometry(p) => {
             let msg = tr_fmt!("{}: light distribution with {} lm assigned to {}", file, format!("{:.0}", p.flux()), number);
             part.photometry = Some(p.into());
+            msg
+        }
+        Model::Macro(m) => {
+            let msg = tr_fmt!("{}: macro {} assigned to {}", file, m["name"].as_str().unwrap_or_default(), number);
+            part.native_macro = Some(m.into());
             msg
         }
     };

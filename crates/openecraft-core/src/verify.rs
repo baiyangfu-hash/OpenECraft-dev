@@ -4,6 +4,7 @@
 //! repaired without a decision.
 
 use openecraft_i18n::{tr, tr_fmt};
+use crate::macro_class::instances;
 use crate::model::*;
 use crate::options::Item;
 use crate::properties::{self, Object};
@@ -58,11 +59,13 @@ fn ids(prj: &Project) -> Vec<(u64, Option<usize>)> {
     v
 }
 
-/// Device tags something in the project refers to.
+/// Device tags something in the project refers to, and those of the plugs with a definition, which
+/// need no symbol.
 fn used_tags(prj: &Project) -> BTreeSet<String> {
     let mut tags: BTreeSet<String> = prj.pages.iter().flat_map(|p| p.symbols.iter()).map(|s| s.tag.clone()).collect();
     tags.extend(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.clone()));
     tags.extend(prj.layout.enclosures.iter().flat_map(|e| e.items.iter()).map(|i| i.tag.clone()));
+    tags.extend(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).map(|(t, _)| t.clone()));
     tags.remove("");
     tags
 }
@@ -236,8 +239,31 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
         push(Severity::Info, tr_fmt!("This is subproject {} of {}", p.name, p.project), None, false);
     }
 
+    v.extend(configurations(prj));
+
     let count = |sev| an.issues.iter().filter(|i| i.severity == sev).count();
     Verification { findings: v, check_errors: count(Severity::Error), check_warnings: count(Severity::Warning) }
+}
+
+/// What the configurations (roadmap 2.24) and the pages generated from them lack.
+fn configurations(prj: &Project) -> Vec<Finding> {
+    let found = |severity, message, target| Finding { severity, message, target, repairable: false };
+    let mut v = Vec::new();
+    for i in &prj.configuration.instances {
+        v.extend(instances::missing(prj, i).into_iter().map(|name| found(Severity::Error, tr_fmt!("Configuration {}: the project does not have the macro {}", i.name, name), None)));
+        // A tree that fails as a whole says nothing about a pin.
+        let tree = instances::tree(prj, i).unwrap_or_default();
+        if !tree.is_empty() {
+            v.extend(instances::gone_pins(&tree, i).into_iter().map(|path| found(Severity::Warning, tr_fmt!("Configuration {}: there is no component {} any more, but it is pinned", i.name, path), None)));
+        }
+    }
+    for (n, pg) in prj.whole_pages().enumerate() {
+        if let Some(by) = pg.made_by.as_ref().filter(|by| by.instance != 0 && prj.configuration.instance(by.instance).is_none()) {
+            let at = (n < prj.pages.len()).then_some((n, 0));
+            v.push(found(Severity::Warning, tr_fmt!("Page {} was generated as {} by a configuration that no longer exists", pg.name, by.path), at));
+        }
+    }
+    v
 }
 
 /// Repairs the repairable findings. Returns what was done.
@@ -249,12 +275,13 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     let mut renumbered = 0;
     // The new ids of renumbered symbols, for their further placements.
     let mut new = std::collections::BTreeMap::new();
-    let client = prj.client;
+    let (client, floor) = (prj.client, prj.id_floor.clone());
     for pi in 0..prj.pages.len() {
         let mut fresh = |id: &mut u64, next: &mut u64| {
             if !seen.insert(*id) {
-                *id = crate::objectid::make(client, *next);
-                *next += 1;
+                let n = floor.fit(client, *next);
+                *id = crate::objectid::make(client, n);
+                *next = n + 1;
                 seen.insert(*id);
                 renumbered += 1;
             }

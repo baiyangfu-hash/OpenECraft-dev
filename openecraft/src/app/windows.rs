@@ -14,6 +14,13 @@ fn settled(ctx: &egui::Context, id: &str) -> bool {
     now - since >= ANSWER_AFTER
 }
 
+/// The project `name` a question is about ([`App::name_among_others`]), above it.
+pub(super) fn name_line(ui: &mut egui::Ui, name: Option<&str>) {
+    if let Some(name) = name {
+        ui.label(RichText::new(name).strong());
+    }
+}
+
 /// Who asks to join `project` and what the keys met say of it. What the other computer says of
 /// itself stands in fields of its own, each cut to one line, never in a sentence of this program:
 /// a name like "Ann, known since 2024" is not taken for what the program found out.
@@ -100,18 +107,20 @@ impl App {
 
     /// Asks what becomes of the text sizes of a project made before they were heights of the
     /// capitals (ISO 3098): the command `upgrade_text_heights`, one undoable step.
+    /// Asked in the main window for the project of any window: a click there brings the main project to the front.
     fn text_heights_window(&mut self, ctx: &egui::Context) {
-        if !self.text_heights.contains(&self.current) || self.upgrade.pending().is_some() {
+        let asked = self.text_heights.iter().copied().find(|n| self.session_of(*n).is_some());
+        let Some(project) = asked.filter(|_| self.upgrade.pending().is_none()) else { return };
+        // Only who may edit the project is asked: a viewer of a shared one, which is the main project, is not.
+        if project == crate::projects::MAIN && self.view_only() {
+            self.text_heights.remove(&project);
             return;
         }
-        // Only who may edit the project is asked: a viewer of a shared one is not.
-        if self.view_only() {
-            self.text_heights.remove(&self.current);
-            return;
-        }
+        let name = self.name_among_others(project);
         let mut mode = None;
         egui::Modal::new(egui::Id::unique("text_heights")).show(ctx, |ui| {
             ui.set_width(420.0);
+            name_line(ui, name.as_deref());
             ui.label(tr("This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?"));
             ui.add_space(8.0);
             if ui.button(tr("Scale to keep the printed height")).clicked() {
@@ -125,13 +134,20 @@ impl App {
             }
         });
         let Some(mode) = mode else { return };
-        self.text_heights.remove(&self.current);
+        self.text_heights.remove(&project);
         let Some(c) = self.plugins.command("upgrade_text_heights").cloned() else { return };
         let mut args = serde_json::Map::new();
         args.insert("mode".into(), mode.into());
-        if let Err(e) = self.session.run_command(&self.plugins, &c, openecraft_core::engine::Origin::Editor, &args) {
-            self.notify_error(ctx, e);
-        }
+        self.with_project(project, |app| {
+            if let Err(e) = app.session.run_command(&app.plugins, &c, openecraft_core::engine::Origin::Editor, &args) {
+                app.notify_error(ctx, e);
+            }
+        });
+    }
+
+    /// The name of the project a question is about, where more than one is open.
+    pub(super) fn name_among_others(&self, project: u32) -> Option<String> {
+        self.session_of(project).filter(|_| self.projects.ids().len() > 1).map(|s| s.prj.info.name.clone())
     }
 
     pub(super) fn closing_window(&mut self, ui: &mut egui::Ui) {
@@ -174,7 +190,13 @@ impl App {
         self.discard_window(ctx);
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
+        // One question after the other: Escape answers both otherwise.
+        let other = !self.raised.is_empty() || !self.changed_files.is_empty();
         self.raised_window(ctx);
+        self.changed_file_window(ctx);
+        if !other {
+            self.replaces_window(ctx);
+        }
         // One question at a time: Escape answers one of them.
         if !asked {
             self.repair_window(ctx);
@@ -333,7 +355,7 @@ impl App {
     pub(super) fn discard_cancelled(&mut self, ctx: &egui::Context) {
         self.discard.cancel();
         // What was read for the cancelled open belongs to no project.
-        self.opened = None;
+        (self.opened, self.opened_file) = (None, None);
         // The start's project is not opened: its page waits no more.
         self.pending_page = None;
         // A close that stopped reading the folder of the last session again: it is read again.
@@ -404,12 +426,77 @@ impl App {
         }
     }
 
+    /// Asks before Save as writes over a project the file dialog did not ask about; Cancel leaves both as they are.
+    fn replaces_window(&mut self, ctx: &egui::Context) {
+        // Its window was closed meanwhile.
+        while self.replaces.first().is_some_and(|r| self.session_of(r.project).is_none()) {
+            self.replaces.remove(0);
+        }
+        let Some((path, again)) = self.replaces.first().map(|r| (r.path.clone(), r.again)) else { return };
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("confirm_replaces")).show(ctx, |ui| {
+            ui.set_width(380.0);
+            ui.label(tr_fmt!("The project would be saved as {}. There is a project already, which would be replaced.", path));
+            if again {
+                ui.label(tr("That project was changed while this question was open."));
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Replace")).clicked() {
+                    answer = Some(true);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    answer = Some(false);
+                }
+            });
+        });
+        let Some(yes) = answer else { return };
+        let r = self.replaces.remove(0);
+        if yes {
+            self.agree_replaces(ctx, r);
+        } else {
+            self.notify_warning(ctx, tr("The project was not saved."));
+        }
+    }
+
+    /// Asks what a save is to do with a project file another program changed; Cancel leaves the project unsaved.
+    fn changed_file_window(&mut self, ctx: &egui::Context) {
+        while self.changed_files.first().is_some_and(|c| self.session_of(c.project).is_none()) {
+            self.changed_files.remove(0);
+        }
+        let Some(changed) = self.changed_files.first() else { return };
+        let (question, copy) = (changed.question.clone(), format!("{}.replaced-1", io::short_name(&changed.path)));
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("confirm_changed_file")).show(ctx, |ui| {
+            ui.set_width(420.0);
+            ui.label(question);
+            ui.label(tr_fmt!("Overwrite keeps the version of the other program beside the file, as {} or with the next free number.", copy));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Save under another name…")).clicked() {
+                    answer = Some(files::ChangedAnswer::SaveAs);
+                }
+                if ui.button(tr("Overwrite")).clicked() {
+                    answer = Some(files::ChangedAnswer::Overwrite);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    answer = Some(files::ChangedAnswer::Cancel);
+                }
+            });
+        });
+        if let Some(answer) = answer {
+            self.answer_changed(ctx, answer);
+        }
+    }
+
     /// The requests of computers to join the project this window hosts, one at a time: approve
     /// or deny. The code shows on both screens; comparing it is optional
     /// ([`openecraft_core::store::share::peer::Approvals`]). A window beside the work, which goes on:
     /// anybody who can read the share can ask.
     fn join_request_window(&mut self, ctx: &egui::Context) {
-        let Some(request) = self.session.join_requests().into_iter().next() else { return };
+        // Of any project open here, whichever is in front.
+        let first = |n: u32| self.session_of(n).and_then(|s| Some((n, s.join_requests().into_iter().next()?, s.prj.info.name.clone())));
+        let Some((project, request, name)) = self.projects.ids().iter().find_map(|n| first(*n)) else { return };
         // A request goes when its guest stops asking.
         ctx.request_repaint_after(std::time::Duration::from_secs(1));
         // A click meant for what was there before answers no request that just came.
@@ -417,7 +504,7 @@ impl App {
         let mut answer = None;
         egui::Window::new(tr("Request to join")).id(egui::Id::unique(("join_request", request.id()))).collapsible(false).resizable(false).show(ctx, |ui| {
             ui.set_width(420.0);
-            request_content(ui, &request, &self.session.prj.info.name);
+            request_content(ui, &request, &name);
             ui.add_space(4.0);
             ui.label(RichText::new(&request.code).monospace().size(22.0).strong());
             ui.weak(tr("The other computer shows the same code. Comparing it is optional."));
@@ -431,9 +518,10 @@ impl App {
                 }
             });
         });
+        let Some(session) = self.session_of(project) else { return };
         match answer.filter(|_| ready) {
-            Some(true) => _ = self.session.approve_join(&request),
-            Some(false) => _ = self.session.deny_join(&request),
+            Some(true) => _ = session.approve_join(&request),
+            Some(false) => _ = session.deny_join(&request),
             None => {}
         }
     }
@@ -442,14 +530,18 @@ impl App {
     /// keys met warn of ([`openecraft_core::store::share::peer::Recognition::host_warning`]). Only then: a
     /// host known or new is joined without a click. Cancel keeps it waiting.
     fn confirm_host_window(&mut self, ctx: &egui::Context) {
-        let Some(((host, recognition, code), edits)) = self.session.host_to_confirm() else { return };
-        let id = egui::Id::unique(("confirm_host", &host.key));
-        if ctx.data(|d| d.get_temp::<bool>(id)).unwrap_or(false) {
-            return;
-        }
+        // Of any project open here, but those the user cancelled it for.
+        let asked = self.projects.ids().iter().find_map(|n| {
+            let (seen, edits) = self.session_of(*n)?.host_to_confirm()?;
+            let id = egui::Id::unique(("confirm_host", &seen.0.key, *n));
+            (!ctx.data(|d| d.get_temp::<bool>(id)).unwrap_or(false)).then_some((*n, id, seen, edits))
+        });
+        let Some((project, id, (host, recognition, code), edits)) = asked else { return };
+        let name = self.name_among_others(project);
         let mut answer = None;
         let modal = egui::Modal::new(id.with("modal")).show(ctx, |ui| {
             ui.set_width(420.0);
+            name_line(ui, name.as_deref());
             ui.label(match (edits, code.is_empty()) {
                 (true, false) => tr_fmt!("Join {} ({}) as editor? Compare the code {} first.", host.user, host.computer, code),
                 (false, false) => tr_fmt!("Join {} ({}) as reader? Compare the code {} first.", host.user, host.computer, code),
@@ -479,7 +571,11 @@ impl App {
             answer = Some(false);
         }
         match answer {
-            Some(true) => self.session.confirm_host(&host.key),
+            Some(true) => {
+                if let Some(session) = self.session_of(project) {
+                    session.confirm_host(&host.key);
+                }
+            }
             Some(false) => ctx.data_mut(|d| {
                 d.insert_temp(id, true);
             }),

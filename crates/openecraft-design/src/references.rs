@@ -1,10 +1,10 @@
 //! Live function references shared by property fields, drawing and extension queries.
 
-use crate::index::{DeviceEntry, Index, Loc};
+use crate::index::{DeviceEntry, Index, Loc, PlugPins};
 use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
 use crate::representation;
-use crate::symbols::{BlockRow, ContactKind, Func, Prim, SymbolDef};
+use crate::symbols::{BlockRow, ContactKind, Func, PinKind, Prim, SymbolDef};
 use std::cell::OnceCell;
 
 pub const PROPERTY: &str = crate::properties::CROSS_REFERENCES;
@@ -30,6 +30,11 @@ pub fn chain_direction(prj: &Project, symbol: &SymbolInst) -> Option<bool> {
     } else {
         None
     }
+}
+
+/// The value of [`DIRECTION_PROPERTY`] of an outgoing or an incoming point.
+pub fn direction_value(outgoing: bool) -> &'static str {
+    if outgoing { "Outgoing" } else { "Incoming" }
 }
 
 /// Whether a function shows its cross references: `Automatic`, `Never` or `Always`
@@ -366,9 +371,11 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
         }
         Func::Interruption => {
             let others = idx.interruption_targets(prj, &symbol.interruption_key(), symbol.id);
-            refs.extend(others.iter().map(|loc| Reference { text: interruption_text(prj, idx, page_i, symbol, loc), page: Some(loc.page), sym_id: loc.sym_id }));
+            let texts = interruption_texts(prj, idx, page_i, symbol, &others);
+            refs.extend(others.iter().zip(texts).map(|(loc, text)| Reference { text, page: Some(loc.page), sym_id: loc.sym_id }));
             if refs.is_empty() { refs.push(Reference::missing()); }
         }
+        Func::Plug(kind) => refs.extend(mating_pins(prj, idx, page_i, symbol, kind, true)),
         _ => {}
     }
     if matches!(symbol.func(def), Func::Main { .. }) && !symbol.tag.is_empty() {
@@ -379,6 +386,58 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
         refs.extend(placed.into_iter().map(|loc| Reference { text: loc.reference_from(prj, page_i), page: Some(loc.page), sym_id: loc.sym_id }));
     }
     refs
+}
+
+/// The pins a plug pin mates with in the counterpart plug of another tag (E-08-100): the tag of the counterpart and the
+/// place of its pin of the same designation, the tag alone for one its definition has and no page shows. None without a
+/// coupling, for a coupling on one side only and for a pin the counterpart does not have. Without `named` a place has no tag.
+fn mating_pins(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst, kind: PinKind, named: bool) -> Vec<Reference> {
+    let Some(other) = crate::model::plugs::mating_plug(prj, &symbol.tag) else { return Vec::new() };
+    let tag = prj.structures.notation.show(&crate::structure::relative_at(&prj.pages[page_i], symbol.pos, &other));
+    let mut cache = idx.plug_pins.0.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(pins) = cache.entry(other.clone()).or_insert_with(|| placed_pins(prj, idx, &other)).get(&symbol.label) else {
+        let defined = crate::model::plugs::definition(prj, &other).is_some_and(|d| d.pins.contains_key(&symbol.label));
+        return if defined { vec![Reference { text: tag, page: None, sym_id: 0 }] } else { Vec::new() };
+    };
+    // A counterpart drawn with both sides mates with its opposite one.
+    let fits = |k: PinKind| k != kind || k == PinKind::Pair;
+    let any = !pins.iter().any(|(_, k)| fits(*k));
+    let mut locs: Vec<&Loc> = pins.iter().filter(|(_, k)| any || fits(*k)).map(|(l, _)| l).collect();
+    locs.sort_by_cached_key(|l| l.order(prj));
+    let text = |l: &Loc| {
+        let place = l.reference_from(prj, page_i);
+        if named { format!("{tag} {place}") } else { place }
+    };
+    per_type(prj, locs.into_iter()).into_iter().map(|l| Reference { text: text(l), page: Some(l.page), sym_id: l.sym_id }).collect()
+}
+
+/// The references to the mating pins drawn beside the tag of a plug pin whose symbol has no tag block ([`in_tag_block`]);
+/// `before` gives the pin before it in its row. Like the tag of the plug, that of the counterpart is written once in a row:
+/// after a pin that names it the place stands alone.
+pub fn at_pin<'a>(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst, before: impl FnOnce() -> Option<&'a SymbolInst>) -> Vec<Reference> {
+    let Func::Plug(kind) = symbol.func(def) else { return Vec::new() };
+    if def.show_tag || symbol.is_placement() || has_field(def, symbol) {
+        return Vec::new();
+    }
+    let drawn = |s: &SymbolInst, named| if display(prj, s) == Display::Never { Vec::new() } else { mating_pins(prj, idx, page_i, s, kind, named) };
+    let refs = drawn(symbol, true);
+    if !refs.is_empty() && before().is_some_and(|b| !drawn(b, true).is_empty()) { drawn(symbol, false) } else { refs }
+}
+
+/// The placed pins of a plug by designation: its pages are read once for all pins that refer to it.
+fn placed_pins(prj: &Project, idx: &Index, plug: &str) -> PlugPins {
+    let mut pages: Vec<usize> = idx.devices.get(plug).into_iter().flat_map(|d| &d.others).map(|l| l.page).collect();
+    pages.sort_unstable();
+    pages.dedup();
+    let mut found = PlugPins::new();
+    for page in pages {
+        for s in prj.pages.get(page).into_iter().flat_map(|p| &p.symbols).filter(|s| s.tag == plug) {
+            if let Some(Func::Plug(kind)) = prj.symbol(&s.sym).map(|d| s.func(&d)) {
+                found.entry(s.label.clone()).or_default().push((Loc { page, sym_id: s.id, pos: s.pos }, kind));
+            }
+        }
+    }
+    found
 }
 
 /// Whether the contact image of a main function with one (`mirror`) has a row for the auxiliary function `symbol`: for
@@ -417,15 +476,22 @@ pub fn interruption_pattern<'a>(prj: &'a Project, symbol: &'a SymbolInst) -> std
     symbol.own(prj, TEXT_PROPERTY).filter(|t| !t.trim().is_empty()).unwrap_or(project.into())
 }
 
-/// The cross reference of an interruption point to one of its counterparts, as its
-/// text sets it ([`interruption_pattern`]): `{ref}` the reference as for any
+/// The cross references of an interruption point to its counterparts `locs`, as its
+/// text sets them ([`interruption_pattern`]): `{ref}` the reference as for any
 /// function, `{page}` and `{column}` of the counterpart, `{label}` its name,
 /// `{device}` the tag of the device its conductor lands on ([`landing`]),
 /// `{device.short}` that tag without the structure in effect at the point,
 /// `{pin}` the connection point there (`A1`, `3@2:a` for a terminal). A text that
-/// comes out empty shows the reference.
-pub fn interruption_text(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst, loc: &Loc) -> String {
-    let reference = || loc.reference_from(prj, page_i);
+/// comes out empty shows the reference. What the counterparts share is looked up once: a
+/// potential has hundreds.
+pub fn interruption_texts(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst, locs: &[Loc]) -> Vec<String> {
+    let pattern = interruption_pattern(prj, symbol);
+    let mut positions = crate::properties::PositionsFrom::new(prj, page_i);
+    locs.iter().map(|loc| interruption_text(prj, idx, (page_i, symbol), &pattern, &mut positions, loc)).collect()
+}
+
+/// One of [`interruption_texts`]: the text `pattern` of the point `symbol` on the page `page_i` for the counterpart `loc`.
+fn interruption_text(prj: &Project, idx: &Index, (page_i, symbol): (usize, &SymbolInst), pattern: &str, positions: &mut crate::properties::PositionsFrom<'_>, loc: &Loc) -> String {
     let landed = OnceCell::new();
     let landed = || *landed.get_or_init(|| landing(prj, idx, loc));
     let device = || {
@@ -433,9 +499,9 @@ pub fn interruption_text(prj: &Project, idx: &Index, page_i: usize, symbol: &Sym
         let s = &prj.pages[pin.page].symbols[pin.sym];
         Some(if s.tag.is_empty() { String::new() } else { crate::structure::complete_at(&prj.pages[pin.page], s.pos, &s.tag) })
     };
-    let text = fill(&interruption_pattern(prj, symbol), |name| {
+    let text = fill(pattern, |name| {
         Some(match name {
-            "ref" => reference(),
+            "ref" => positions.text(loc.page, loc.pos),
             "page" => prj.pages[loc.page].name.clone(),
             "column" => crate::frame::column_at(prj, loc.page, loc.pos).unwrap_or_default(),
             "label" => prj.pages[loc.page].symbols.iter().find(|s| s.id == loc.sym_id).map(|s| s.label.clone()).unwrap_or_default(),
@@ -445,7 +511,7 @@ pub fn interruption_text(prj: &Project, idx: &Index, page_i: usize, symbol: &Sym
             _ => return None,
         })
     });
-    if text.is_empty() { reference() } else { text }
+    if text.is_empty() { positions.text(loc.page, loc.pos) } else { text }
 }
 
 /// The device connection point the conductor of an interruption point lands on: the
