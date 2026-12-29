@@ -78,7 +78,7 @@ fn rule_args(rule: &Numbering) -> Value {
     json!({
         "start": rule.start, "step": rule.step, "prefix": rule.prefix, "suffix": rule.suffix, "sequence": rule.sequence.key(), "letters": rule.letters.key(),
         "n": rule.n.key(), "pe": rule.pe.key(), "open_only": rule.open_only, "fill_gaps": rule.fill_gaps, "sort": rule.sort,
-        "designations": rule.designations.join(",")
+        "designations": rule.designations.join(","), "by_part": rule.by_part
     })
 }
 
@@ -220,6 +220,10 @@ pub fn paste_scheme(ui: &mut egui::Ui, prj: &Project, scheme: &mut String) {
 
 /// The box that gives the designations of a list instead of numbers, and the list.
 fn list_row(ui: &mut egui::Ui, st: &mut NumberingUi) {
+    ui.checkbox(&mut st.rule.by_part, tr("Designations of the parts")).on_hover_text(tr("Those the function templates of the parts name; a row without one stays as it is"));
+    if st.rule.by_part {
+        return;
+    }
     let mut on = st.list.is_some();
     if ui.checkbox(&mut on, tr("Designations from a list")).on_hover_text(tr("The first one goes to the first row that is numbered; rows after the last one stay as they are")).changed() {
         st.list = on.then(String::new);
@@ -240,7 +244,7 @@ pub fn numbering_card(ui: &mut egui::Ui, prj: &Project, st: &mut NumberingUi, te
         openecraft_ui::ui_kit::card_header(ui, if terminals { tr("Number terminals") } else { tr("Number pins") });
         out = schemes_row(ui, prj, st, off);
         list_row(ui, st);
-        let numbers = st.list.is_none();
+        let numbers = st.list.is_none() && !st.rule.by_part;
         let rule = &mut st.rule;
         ui.add_enabled_ui(numbers, |ui| ui.horizontal_wrapped(|ui| {
             ui.label(tr("Start value"));

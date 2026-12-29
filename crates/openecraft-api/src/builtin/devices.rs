@@ -535,7 +535,7 @@ fn device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if !v.is_empty() {
             let scheme = ctx.project().library_member_numbering(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no numbering scheme {}", v)))?;
             if !member_numbering::serves_paste(&scheme.rule) {
-                return Err(tr_fmt!("The numbering scheme {} has a list of designations, which a paste cannot use", v));
+                return Err(tr_fmt!("The numbering scheme {} gives designations of a list or of the parts, which a paste cannot use", v));
             }
         }
         s.member_scheme = v.into();

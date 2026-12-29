@@ -1347,6 +1347,8 @@ fn the_scheme_for_pasted_terminals_is_one_of_the_library() {
     let prj = step(&p, &prj, "set_member_numbering", json!({ "name": "Tens", "start": 10 }), true, &[]);
     let prj = step(&p, &prj, "set_member_numbering", json!({ "name": "Motor", "designations": "U1,V1,W1" }), true, &[]);
     refused(&p, &prj, "device_tags", json!({ "member_scheme": "Motor" }));
+    let by_part = step(&p, &prj, "set_member_numbering", json!({ "name": "Motor", "designations": "", "by_part": true }), true, &[]);
+    refused(&p, &by_part, "device_tags", json!({ "member_scheme": "Motor" }));
     let prj = step(&p, &prj, "device_tags", json!({ "member_scheme": "Tens" }), true, &[]);
     assert_eq!(prj.device_tags.member_scheme, "Tens");
     let prj = step(&p, &prj, "device_tags", json!({ "member_scheme": "" }), true, &[]);
