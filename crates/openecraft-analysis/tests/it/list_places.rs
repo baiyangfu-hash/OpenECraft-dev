@@ -137,6 +137,9 @@ fn the_pages_laid_out_together_are_those_laid_out_alone() {
     // One page shows its rows another way.
     let last = report_pages(&prj, Some("Devices"))[0];
     prj.pages[last].report.as_mut().unwrap().view.hidden = vec!["Function text".into()];
+    // Another list shows the product aspect of its tags alone.
+    let short = prj.pages.iter().position(|p| p.kind == PageKind::Report(ReportKind::DeviceList.into()) && p.report.as_ref().is_some_and(|r| r.block == "By place")).unwrap();
+    prj.pages[short].report.as_mut().unwrap().view.tag_parts = Some(TagParts { function: false, location: false, ..Default::default() });
     let an = builtin_analysis(&prj);
     for kind in [ReportKind::DeviceList, ReportKind::TerminalDiagram] {
         let all = all_page_tables(&prj, &an, kind.into());

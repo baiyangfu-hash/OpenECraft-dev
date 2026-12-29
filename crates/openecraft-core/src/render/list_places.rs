@@ -21,7 +21,7 @@ fn device_places(prj: &Project, an: &Analysis) -> HashMap<String, Vec<Loc>> {
     let mut named = std::collections::HashSet::new();
     for (page, table) in crate::report_blocks::all_page_tables(prj, an, ReportKind::DeviceList.into()) {
         let block = prj.pages[page].report.as_ref().map(|r| r.block.as_str()).filter(|b| !b.is_empty());
-        let list = block.map_or(Err(page), Ok);
+        let list = block.ok_or(page);
         for (target, pos) in table.targets.iter().zip(rows(prj, page, &table)) {
             let Some(s) = target.and_then(|(p, id)| prj.pages.get(p)?.symbols.iter().find(|s| s.id == id)).filter(|s| !s.tag.is_empty()) else { continue };
             if named.insert((list, s.tag.as_str())) {
