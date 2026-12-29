@@ -753,6 +753,7 @@ impl DerivedRows {
                 values.extend(made.map(|e| text_value(&e.filter(|e| !e.shared).map_or(String::new(), |e| e.part()))));
                 values.push(text_value(&c.description));
                 values.push(list_value(&c.feedthroughs));
+                values.push(text_value(prj.cable(&c.cable).map_or("", |cable| cable.pair_of(&c.core))));
                 (values, crate::reports::connection_target(prj, c))
             })
             .collect();

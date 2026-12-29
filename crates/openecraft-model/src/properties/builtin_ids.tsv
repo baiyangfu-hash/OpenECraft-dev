@@ -568,3 +568,4 @@
 568	function.plc_numbering_beyond
 569	plc.no_numbering
 570	project.new_main_terminals
+571	cable.core_pairs
