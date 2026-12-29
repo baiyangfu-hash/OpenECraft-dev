@@ -168,7 +168,7 @@ pub fn other_unit(header: &str) -> Option<&'static str> {
 /// translations (forms written before the keys were stable hold translated names), also
 /// that of the column in the other unit ([`other_unit`]), so that a form fits both.
 pub fn header_matches(header: &Text, name: &str) -> bool {
-    let means = |key: &str| key == name || Lang::ALL.iter().any(|l| translate(key, *l) == name);
+    let means = |key: &'static str| key == name || Lang::ALL.iter().any(|l| translate(key, *l) == name);
     (match header {
         Cow::Borrowed(key) => means(key),
         Cow::Owned(s) => s == name,
