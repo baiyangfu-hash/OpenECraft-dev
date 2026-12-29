@@ -17,7 +17,7 @@ interrupteurs-sectionneurs, disjoncteurs, DDR, disjoncteurs-moteurs, relais de s
 moteurs et ventilateurs AC / DC / EC, voyants de signalisation, luminaires (L, N, PE),
 balises, sirènes, appareils de mesure indicateurs, enregistreurs et intégrateurs,
 transformateurs de courant, transformateurs monophasés et triphasés (couplages) et
-autotransformateurs, redresseurs et convertisseurs, bornes, épissures et raccords de fil, entrées/sorties API,
+autotransformateurs, redresseurs et convertisseurs, bornes, épissures et raccords de fil, raccordements de jeu de barres, entrées/sorties API,
 potentiels, points d'interruption, et électronique : résistances, condensateurs (aussi
 polarisés), diodes, diodes Zener et photodiodes, LED, transistors NPN / PNP, MOSFET à
 canal N, thyristor, triac, thermistance CTN, photorésistance, optocoupleur et pont
@@ -86,7 +86,9 @@ fils restent. Commandes : `make_symbol_variant` et `remove_symbol_variant`.
 
 Avec Ctrl enfoncé, le symbole à placer reste en place et le pointeur autour de lui choisit la variante : la première au-dessus,
 les autres dans le sens horaire. *Par défaut* dans l'éditeur de symboles dit par quelle variante commence un nouveau placement ;
-les symboles placés gardent celle avec laquelle ils sont dessinés. Commande : `set_default_symbol_variant`.
+les symboles placés gardent celle avec laquelle ils sont dessinés. Commande : `set_default_symbol_variant`. Un clic droit sur
+le symbole dans le Centre d'insertion montre ses variantes, et un clic sur l'une d'elles place le symbole ainsi. L'éditeur de symboles
+montre le symbole suivant dans la même variante, ou signale qu'il ne l'a pas.
 
 La liste des normes du projet décide de la façon dont les symboles livrés sont dessinés
 (commande `set_standards`, aussi pour les seuls symboles avec `--kind symbol`) : avec `ch`

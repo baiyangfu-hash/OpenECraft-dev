@@ -564,4 +564,7 @@
 564	project.plc_manual_addresses
 565	function.conductor_passes
 566	function.continuous_points
-567	cable.core_pairs
+567	function.plc_numbered
+568	function.plc_numbering_beyond
+569	plc.no_numbering
+570	cable.core_pairs

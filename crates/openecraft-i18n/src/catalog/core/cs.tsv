@@ -742,6 +742,7 @@ Field segment {} is filled to {} % (allowed {} %)	Úsek trasy {} je zaplněn na 
 Field segment {} refers to the missing node {}	Úsek trasy {} odkazuje na chybějící uzel {}
 Fieldbus	Sběrnice fieldbus
 File name written into the file header	Název souboru zapsaný do záhlaví souboru
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Soubory potvrzeného uložení změnil jiný program dříve, než zaujaly své místo: jeho verze zůstává, verze z uložení v souborech není: {}
 Fill level (%)	Zaplnění (%)
 Filled area	Vyplněná plocha
 Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
@@ -1153,7 +1154,10 @@ MTTFd	MTTFd
 Machine (example identifiers)	Stroj (ukázkové identifikátory)
 Machine frame	Rám stroje
 Machine number	Číslo stroje
+Macro {} comes from standard {}, further down the list than {}	Makro {} pochází z normy {}, níže v seznamu než {}
 Macro {} has no variant {}	Makro {} nemá variantu {}
+Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projekt už nemá makro, ze kterého byl tento rámeček umístěn. Nejprve rámeček aktualizujte
+Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projekt už nemá makro, ze kterého byl tento rámeček umístěn. Aktualizace rámečku místo něj nakreslí makro normy {}
 Magnetic sensor	Magnetický senzor
 Magnetic trip current	Magnetický vybavovací proud
 Main bonding	Hlavní ochranné pospojování
@@ -2379,6 +2383,8 @@ The lock {} was left by a program that stopped and was taken over	Zámek {} zane
 The loop does not end within a cycle	Smyčka neskončí během jednoho cyklu
 The luminaire can hang 0 to {} mm below the ceiling	Svítidlo může viset 0 až {} mm pod stropem
 The macro box has no items left	V rámečku makra nezůstaly žádné prvky
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} pochází z normy {}: chcete-li změnit makro projektu, odeberte je z normy nebo odeberte normu ze seznamu
+The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	Makro {} dílu má stejný název jako jiné makro v normě {}: aktualizace rámečků maker by nahradila jeho výkres
 The maintenance factor is above 0 and at most 1	Udržovací činitel je nad 0 a nanejvýš 1
 The matching key {} cannot be computed for {}: {}	Klíč přiřazení {} nelze pro {} vypočítat: {}
 The median illuminance outside is 0 or above	Medián venkovní osvětlenosti je 0 nebo vyšší
@@ -2524,6 +2530,7 @@ Timer relay coil, on-delay	Cívka časového relé, zpožděný přítah
 Title block {} comes from standard {}, further down the list than {}	Rohové razítko {} pochází z normy {}, níže v seznamu než {}
 Title block {}: nothing fills in the placeholder {}	Popisové pole {}: zástupný symbol {} nic nevyplňuje
 Title blocks and report forms	Rohová razítka a formuláře výkazů
+Title page	Titulní strana
 To order	K objednání
 To the left	Doleva
 To the right	Doprava
