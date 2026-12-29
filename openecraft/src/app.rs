@@ -1393,7 +1393,9 @@ impl App {
         self.tell_notes(ctx);
         // An opening that replayed the journal with conflicts asks which values win.
         if self.replay_ui.notice(&self.session) {
-            self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
+            let pane = Pane::Tool(ToolPane::ReplayConflicts);
+            self.projects.open_for(pane, self.current);
+            self.show_pane(pane);
         }
         let (journal, save) = (self.session.take_journal_error(), self.session.take_save_error());
         let outage = status_bar::Outage::of(&self.session);
@@ -1738,6 +1740,9 @@ impl App {
         }
         // The files of the project shown, read again.
         let same = file_name.is_some() && self.session.file_name == file_name && self.session.prj.info.id == prj.info.id;
+        if !same {
+            self.projects.replaced(self.current);
+        }
         self.take_project(fs, read_only, prj, file_name);
         self.compare_ui.project_replaced(same);
         if !own && self.current == crate::projects::MAIN {
