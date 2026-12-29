@@ -379,6 +379,7 @@ fn only_the_tags_of_a_cell_are_shortened() {
         ("=A1+CAB1-X1:3, ==P=A1++H1+CAB2#Z-K1-F2:A1", "-X1:3, -K1-F2:A1"),
         ("=A1+CAB1-F2:2 =A1+CAB1-W1 BN", "-F2:2 -W1 BN"),
         ("=A1+CAB1-W1 NYM-J 3x1.5", "-W1 NYM-J 3x1.5"),
+        ("Too warm: =A1+CAB1-K1 70 > 55 °C, =A1+CAB1-K2 71 > 55 °C", "Too warm: -K1 70 > 55 °C, -K2 71 > 55 °C"),
         ("=A1+CAB1-G1:+, =A1+CAB1-G1:-", "-G1:+, -G1:-"),
         // An enclosure, potentials, numbers, texts.
         ("+CAB1, +24V, +24V-1, -5, – , -", "+CAB1, +24V, +24V-1, -5, – , -"),
