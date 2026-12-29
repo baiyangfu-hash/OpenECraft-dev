@@ -614,6 +614,11 @@ Fragezeichen* nummeriert sie in einem Lauf und lässt alle anderen Kennzeichen. 
 sie die Prüfung `open_tags`, ebenso Kabel mit einem solchen Kennzeichen. Befehle: `copy_items`
 mit `tags` `later`, `renumber_devices` mit `only_open`.
 
+*Betriebsmittelkennzeichen…* legt für das Projekt fest, was *Einfügen*, *Mehrfach kopieren…* und Makros mit
+Betriebsmitteln tun, die es schon hat: neue Kennzeichen (Standard), Kennzeichen behalten oder später zu nummerierende
+Kennzeichen. *Einfügen mit neuen Kennzeichen* und die beiden Befehle oben gehen dem vor. Befehle: `device_tags` mit
+`paste`; `copy_items` und `insert_macro` ohne `tags` folgen der Einstellung.
+
 ## Texte
 
 Freie Texte mit Drehung (0 … 359°, z. B. aufwärts lesend entlang einer
@@ -958,7 +963,8 @@ Befehle: `create_devices`, `list_unplaced_devices`, `delete_device`.
 Registerkarte *Nicht platziert* unter *Mit ihren Daten aufbewahrt* auf: Kennzeichen, Funktionstext,
 Anschlusspunkte, Eigenschaften und Id bleiben, und ein Klick oder Ziehen platziert dieselbe Funktion
 wieder. Klemmen, Steckerstifte und SPS-Punkte bleiben bei ihrer Leiste, ihrem Stecker oder ihrer
-Karte. Die Eigenschaften einer aufbewahrten Funktion werden bearbeitet, sobald sie platziert ist. Das Löschen eines Symbols löscht weiterhin seine Funktion. Befehle: `unplace_function`,
+Karte. Sind mehrere Symbole gewählt, verlassen alle ihre Funktionen die Seite in einem Schritt; was nicht aufbewahrt werden
+kann, bleibt gewählt dort; der Mauszeiger auf der Meldung zeigt, warum. Die Eigenschaften einer aufbewahrten Funktion werden bearbeitet, sobald sie platziert ist. Das Löschen eines Symbols löscht weiterhin seine Funktion. Befehle: `unplace_function`,
 `place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
 
 *Funktionen erzeugen…* (Kontextmenü eines Betriebsmittels in der Registerkarte *Betriebsmittel*) legt

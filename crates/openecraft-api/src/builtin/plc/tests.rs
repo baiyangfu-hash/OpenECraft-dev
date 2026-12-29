@@ -815,3 +815,36 @@ fn lines_drawn_between_bus_ports_are_entered_as_bus_connections() {
     let v = run(&mut s, "connect_drawn_ports", json!({})).unwrap();
     assert_eq!(v["connected"], json!([]), "entered already");
 }
+
+#[test]
+fn a_scheme_numbers_what_is_connected_to_the_plc_points() {
+    use crate::builtin::step_testing::step;
+    use openecraft_core::geom::p;
+    use openecraft_core::model::{SymbolInst, Wire};
+    use openecraft_core::netlist::PinRef;
+    let mut prj = Project::default();
+    for (i, (id, sym, tag, label)) in [(30, "plc_in", "-A1", "I10.4"), (31, "term", "-X1", "1"), (32, "pb_no", "-S1", "")].into_iter().enumerate() {
+        let pins = prj.symbol(sym).unwrap().pins.iter().map(|p| p.label.to_string()).collect();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), label: label.into(), pins, pos: p(40.0, 20.0 + 40.0 * i as f32), ..Default::default() });
+    }
+    for sym in [0, 1] {
+        let last = prj.symbol(&prj.pages[0].symbols[sym].sym).unwrap().pins.len() - 1;
+        let [a, b] = [PinRef { page: 0, sym, pin: last }, PinRef { page: 0, sym: sym + 1, pin: 0 }].map(|x| x.world(&prj).unwrap());
+        prj.pages[0].wires.push(Wire { id: 40 + sym as u64, a, b, ..Default::default() });
+    }
+    let plugins = crate::Plugins::new(Vec::<String>::new());
+    let prj = step(&plugins, &prj, "set_plc_numbering", json!({ "name": "GOST", "format": "{address}" }), true, &[]);
+    let prj = step(&plugins, &prj, "set_plc_numbering", json!({ "name": "GOST", "group": "devices", "format": "{letter}{byte}.{bit}", "extent": "first_sensor", "beyond": "terminals" }), true, &[]);
+    assert_eq!(prj.library_plc_numbering_scheme("GOST").unwrap().groups.len(), 2);
+    let mut s = with_project(prj.clone());
+    assert!(run(&mut s, "set_plc_numbering", json!({ "name": "GOST", "format": "{letter}" })).is_err(), "no data of the point");
+    assert!(run(&mut s, "set_plc_numbering", json!({ "name": "GOST", "beyond": "coils" })).is_err());
+    let v = run(&mut s, "number_with_plc_data", json!({ "dry_run": true, "points": [30] })).unwrap();
+    assert_eq!(v["numbered"].as_array().unwrap().iter().map(|r| (r["old"].as_str().unwrap(), r["new"].as_str().unwrap())).collect::<Vec<_>>(), [("1", "I10.4"), ("-S1", "-S10.4")], "{v}");
+    assert_eq!(s.project().unwrap().pages[0].symbols[1].label, "1", "a dry run changes nothing");
+    let after = step(&plugins, &prj, "number_with_plc_data", json!({ "scheme": "GOST" }), true, &[]);
+    assert_eq!((after.pages[0].symbols[1].label.as_str(), after.pages[0].symbols[2].tag.as_str()), ("I10.4", "-S10.4"));
+    let v = run(&mut s, "set_plc_numbering", json!({ "name": "GOST", "remove": true })).unwrap();
+    assert_eq!(v["schemes"], json!([]));
+    assert!(run(&mut s, "number_with_plc_data", json!({})).is_err(), "without a scheme");
+}

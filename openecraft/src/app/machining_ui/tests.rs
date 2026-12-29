@@ -182,3 +182,14 @@ fn an_exception_is_added_and_applied_with_the_machine() {
     assert_eq!(out.error, None);
     assert_eq!(machines::get(&session.prj, "drill_mill_iso").unwrap().exceptions.len(), 1);
 }
+
+#[test]
+fn the_pane_counts_the_holding_tabs() {
+    let mut session = Session::new(demo_project(), None);
+    let plugins = plugins();
+    run_named(&mut session, &plugins, "place_cutout", json!({ "enclosure": "+CAB1", "x": 400, "y": 700, "width": 150, "height": 120 })).unwrap();
+    let tabs = |s: &Session| sheet_rows(&s.prj, 0).iter().map(|r| r.tabs).sum::<usize>();
+    assert_eq!(tabs(&session), 0);
+    one_step(&mut session, "machining_strategy", |s| run_named(s, &plugins, "machining_strategy", json!({ "tab_width": 2 })).unwrap());
+    assert_eq!(tabs(&session), 4);
+}
