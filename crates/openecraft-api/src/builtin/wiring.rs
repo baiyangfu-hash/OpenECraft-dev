@@ -110,6 +110,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional_values("scheme", tr_const!("sequential, page_column, potential or format"), &NumberScheme::KEYS),
             optional_values("per", tr_const!("connection (one number for all wires of a connection) or wire (every wire between two connection points its own number)"), &NumberPer::KEYS),
             optional("format", Kind::Str, tr_const!("Format of the scheme format: {n} (counter), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}")),
+            optional("plc_format", Kind::Str, tr_const!("Format of the connections at PLC inputs and outputs, whatever the scheme: the placeholders of the point (list_plc_numbering), e.g. {address}, and {n}; empty: they are numbered like all others")),
+            optional_values("plc_extent", tr_const!("Which connections plc_format is for: connection (at the PLC point; default) or net (also behind terminals)"), &["connection", "net"]),
             optional("prefix", Kind::Str, tr_const!("Put in front of the numbers, e.g. W")),
             optional("start", Kind::Int, tr_const!("First counter value (default 1)")).range(0, u32::MAX as i64),
             optional("step", Kind::Int, tr_const!("Counting step (default 1)")).range(1, u32::MAX as i64),
@@ -361,6 +363,15 @@ fn set_wire_numbering(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             check_placeholders(v, &["n", "page", "column", "row", "potential", "kind", "color", "cross_section"])?;
             s.format = v.trim().to_string();
         }
+        if let Some(v) = a.str("plc_format").map(str::trim) {
+            if !v.is_empty() {
+                openecraft_core::plc_numbering::wire_format(v)?;
+            }
+            s.plc_format = v.to_string();
+        }
+        if let Some(v) = a.str("plc_extent") {
+            s.plc_net = v.trim() == "net";
+        }
         if let Some(v) = a.str("prefix") {
             s.prefix = v.trim().to_string();
         }
@@ -381,7 +392,7 @@ fn set_wire_numbering(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             s.skip_kinds = kinds;
         }
         Ok(json!({
-            "scheme": scheme_code(s.scheme), "per": per_code(s.per), "format": s.format, "prefix": s.prefix, "start": s.start, "step": s.step, "digits": s.digits,
+            "scheme": scheme_code(s.scheme), "per": per_code(s.per), "format": s.format, "plc_format": s.plc_format, "plc_extent": if s.plc_net { "net" } else { "connection" }, "prefix": s.prefix, "start": s.start, "step": s.step, "digits": s.digits,
             "skip_kinds": s.skip_kinds.iter().map(|k| kind_code(*k)).collect::<Vec<_>>()
         }))
     })

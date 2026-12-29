@@ -202,6 +202,11 @@ states it too. A core without a cross-section is no answer to a connection that 
 Connections that fit stay; *Reassign all cores* takes them anew in the order of the drawing. What no
 core fits stays where it is and is named. Spare cores are left free.
 
+*Order of the cores of cables* in *Connections › Wire crossings…* (`cable_end_rules --core_order plug_pins`) says in which
+order connections take the cores wherever they are given by rule, also on generated cables. *By the source* goes device by
+device, the terminals of a strip and the pins of a plug in their own order; the last choice goes by the pins of the plug
+where only the target of the cable is one. Cable definition lines without a standard cable number the cores along the line.
+
 **Place cores one by one** in the same menu takes the free cores of a cable to the wires you click, one
 after the other. The core at the cursor is the next one, the key for the next variant goes on to the one after it.
 A protective core only goes on a protective conductor, a shield on a shield. A wire that is on a core already is
@@ -211,6 +216,12 @@ after the last core.
 A cable part chosen in the insert center starts with its definition line: draw it across the wires. A new cable of
 that part is made, the connections the line crosses get the cores that fit, and the cores left are placed one by one
 as above. The line shows the shield when the cable has one. The line with its cores is one undo step.
+
+A line drawn by hand without a part numbers the cores of its new cable. With a *Standard cable* in *Connections ›
+Wire crossings…* (`standard_cable --part GEN.CBL-5G2.5`) the connections it crosses get those cores of that cable that
+fit them, with its cross-section; the new cable has only these cores and takes neither the part nor its type. A
+connection no core fits gets none, and the check of the definition line names it. Drawn over wires of a cable, the line
+is one of that cable and gives its free cores to the other connections.
 
 **Collect connections** in the same menu finds the wires beside a cable: connections on no cable, in no
 harness and no jumper, that run between the same two devices as a drawn connection of the cable. Each gets
@@ -621,7 +632,7 @@ is chosen; every tag given automatically is marked in the history. Commands:
 `device_tags`, `next_device_tag`.
 
 *When a symbol is placed* chooses between a number, a tag to be numbered later (`-K1?`, no number is used
-up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, busbar points, PLC cards, device
+up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, splices, busbar points, PLC cards, device
 boxes and placed parts always get one, and so does a symbol whose tag was typed. *Device numbering…* with
 *Devices without a tag too* numbers the main functions without a tag on the schematic pages; contacts
 without one keep none, as their device is not known. Until then the check `open_tags` names these

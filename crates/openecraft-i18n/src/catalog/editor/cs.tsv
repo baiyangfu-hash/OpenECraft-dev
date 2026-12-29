@@ -50,6 +50,7 @@
 1 page copied to {}	1 stránka zkopírována do {}
 1 page copied to {}, with 1 definition it lacked	1 stránka zkopírována do {} s 1 definicí, která tam chyběla
 1 page copied to {}, with {} definitions it lacked	1 stránka zkopírována do {} s definicemi, které tam chyběly ({})
+1 page created	Vytvořena 1 stránka
 1 project on the server	1 projekt na serveru
 1 rail	1 lišta
 1 reference drawing lost the link to its file: link it again.	1 referenční výkres ztratil odkaz na svůj soubor: propojte jej znovu.
@@ -513,6 +514,7 @@ Class {}	Třída {}
 Classification	Klasifikace
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor a další agenti mohou používat projekt otevřený v editoru přes Model Context Protocol. Přístup mají jen programy na tomto počítači, které mají token.
 Clear	Vymazat
+Clear fields	Vymazat pole
 Clear the search	Vymazat hledání
 Clearance	Odstup
 Click	Klepnutí
@@ -707,9 +709,11 @@ Create	Vytvořit
 Create a building with rooms in the layout first.	Nejprve vytvořte v montážním prostoru budovu s místnostmi.
 Create an enclosure in the panel layout first.	Nejprve vytvořte skříň v rozvržení rozváděče.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Vytvořte skříň nebo místnost (Montážní prostor › Nová skříň, Nová místnost) a začněte s montážním uspořádáním.
+Create and continue	Vytvořit a pokračovat
 Create and open	Vytvořit a otevřít
 Create bus cables	Vytvořit sběrnicové kabely
 Create draft	Vytvořit koncept
+Create page	Vytvořit stránku
 Create revision	Vytvořit revizi
 Created	Vytvořeno
 Created on the server	Vytvořeno na serveru
@@ -1129,6 +1133,7 @@ File {}	Soubor {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Soubory jiných systémů (CSV, JSON, KiCad, FreeCAD)
 Fill	Vyplnit
 Fill and stroke	Výplň a tah
+Fill in the page names	Vyplnit názvy stránek
 Fill:	Výplň:
 Filled	Vyplněné
 Filled arrow	Vyplněná šipka
@@ -1822,6 +1827,8 @@ New page	Nová stránka
 New page after the current one	Nová stránka za aktuální
 New page from template	Nová stránka ze šablony
 New page in this section	Nová stránka v tomto oddílu
+New page with properties	Nová stránka s vlastnostmi
+New page with properties…	Nová stránka s vlastnostmi…
 New pages for every group (strip, plug, cable, device …)	Nové stránky pro každou skupinu (svorkovnice, konektor, kabel, přístroj …)
 New partition	Nová přepážka
 New plate on stand-offs	Nová deska na distančních sloupcích
@@ -1864,6 +1871,7 @@ Newer in the project	Novější v projektu
 Newer in the target	Novější v cíli
 Newer version: {}	Novější verze: {}
 Next free contact numbers on this device	Další volná čísla kontaktů na tomto přístroji
+Next free name	Další volný název
 Next handle of the layout item being moved or placed	Další úchopový bod přesouvaného nebo umísťovaného prvku rozvržení
 Next item	Další prvek
 Next multiple of	Další násobek
@@ -1994,6 +2002,7 @@ Number cores	Očíslovat žíly
 Number devices	Očíslovat přístroje
 Number of points	Počet bodů
 Number prefix	Předpona čísla
+Number the copies…	Číslovat kopie…
 Number the legend	Číslovat legendu
 Number the pages with every generation	Číslovat stránky při každém vytvoření
 Number wires	Očíslovat vodiče
@@ -3685,6 +3694,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Importované pracovní prostory: {}
 Wrap width (mm)	Šířka zalomení (mm)
 Write the file for the other system; later imports detect conflicts against this export	Zapsat soubor pro jiný systém; pozdější importy zjistí konflikty vůči tomuto exportu
+Writes the names of the numbering into the table, where each can still be changed	Zapíše názvy z číslování do tabulky, kde lze každý ještě změnit
 Writes the program into the project; a running simulation starts at rest with it	Zapíše program do projektu; běžící simulace s ním začne znovu v klidu
 Writes the saved workspaces to a file for another computer	Zapíše uložené pracovní prostory do souboru pro jiný počítač
 Writing the cache of the project folder	Zápis mezipaměti složky projektu
@@ -4021,6 +4031,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	Stránky ({}) zkopírovány do {}
 {} pages copied to {}, with 1 definition it lacked	Stránky ({}) zkopírovány do {} s 1 definicí, která tam chyběla
 {} pages copied to {}, with {} definitions it lacked	Stránky ({}) zkopírovány do {} s definicemi, které tam chyběly ({})
+{} pages created	Vytvořené stránky: {}
 {} pages generated	Vygenerováno {} stránek
 {} pages generated; macros not found: {}	Vygenerováno {} stránek; makra nenalezena: {}
 {} pages get a new name	Nový název dostane {} stránek

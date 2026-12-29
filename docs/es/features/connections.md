@@ -217,6 +217,12 @@ conexión que pide una. Las conexiones que sirven se quedan; *Reasignar todos lo
 toma de nuevo en el orden del dibujo. Lo que no encaja en ninguno queda donde está y se indica. Los
 conductores de reserva quedan libres.
 
+*Orden de los conductores de los cables* en *Conexiones › Cruces de cables…* (`cable_end_rules --core_order plug_pins`) dice
+en qué orden toman las conexiones los conductores donde se asignan por regla, también en los cables generados. *Según el
+origen* va aparato por aparato, los bornes de un regletero y los pines de un conector en su propio orden; la última opción
+sigue los pines del conector si solo el destino del cable lo es. Las líneas de definición de cable sin cable estándar
+numeran los conductores a lo largo de la línea.
+
 **Colocar los conductores uno a uno** en el mismo menú lleva los conductores libres de un cable, uno tras
 otro, a los hilos en los que hace clic. El conductor junto al cursor es el siguiente; la tecla de la variante
 siguiente pasa al que viene después. Un conductor de protección solo va en una conexión de protección, una pantalla en
@@ -227,6 +233,12 @@ Un artículo de cable elegido en el centro de inserción empieza con su línea d
 hilos. Se crea un cable nuevo de ese artículo, las conexiones cruzadas reciben los conductores que sirven y los
 conductores restantes se colocan uno a uno como arriba. La línea muestra la pantalla si el cable la tiene. La línea con
 sus conductores es un solo paso de deshacer.
+
+Una línea trazada a mano sin artículo numera los conductores de su cable nuevo. Con un *Cable estándar* en
+*Conexiones › Cruces de cables…* (`standard_cable --part GEN.CBL-5G2.5`), las conexiones cruzadas reciben los conductores de ese cable
+que les corresponden, con su sección; el cable nuevo solo tiene esos conductores y no toma ni el artículo ni su tipo. Una
+conexión a la que no corresponde ningún conductor no recibe ninguno, y la comprobación de la línea de definición la
+nombra. Trazada sobre hilos de un cable, la línea es de ese cable y da sus conductores libres a las demás conexiones.
 
 **Recopilar conexiones** en el mismo menú encuentra los hilos junto a un cable: conexiones que no están en ningún
 cable ni mazo, que no son puentes y que unen los mismos dos aparatos que una conexión dibujada del cable. Cada
@@ -676,7 +688,7 @@ cada designación asignada automáticamente queda marcada en el historial. Coman
 
 *Al colocar un símbolo* elige entre un número, un identificador para numerar después (`-K1?`, no se gasta
 ningún número) y ningún identificador. Sin identificador, un dispositivo y sus contactos quedan sin nombre;
-bornes, conectores, conexiones de embarrado, tarjetas PLC, cajas de dispositivo y artículos colocados reciben siempre uno, igual que
+bornes, conectores, empalmes, conexiones de embarrado, tarjetas PLC, cajas de dispositivo y artículos colocados reciben siempre uno, igual que
 un símbolo cuyo identificador se ha escrito. *Numeración de dispositivos…* con *También los dispositivos
 sin identificador* numera las funciones principales sin identificador de las páginas de esquema; los
 contactos sin identificador siguen sin él, pues no se conoce su dispositivo. Hasta entonces, la

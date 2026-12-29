@@ -848,3 +848,26 @@ fn a_scheme_numbers_what_is_connected_to_the_plc_points() {
     assert_eq!(v["schemes"], json!([]));
     assert!(run(&mut s, "number_with_plc_data", json!({})).is_err(), "without a scheme");
 }
+
+#[test]
+fn terminals_numbered_with_plc_data_can_keep_their_designations() {
+    use openecraft_core::model::SymbolInst;
+    let mut prj = Project::default();
+    for (id, label) in [(30, "I10.4"), (31, "7"), (32, "9")] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "term".into(), tag: "-X1".into(), label: label.into(), pos: openecraft_core::geom::p(id as f32 * 10.0 - 280.0, 40.0), ..Default::default() });
+    }
+    prj.put_function_value(30, "function.plc_numbered", "true");
+    let mut s = with_project(prj);
+    let labels = |s: &Session| s.project().unwrap().pages[0].symbols.iter().map(|s| s.label.clone()).collect::<Vec<_>>();
+    run(&mut s, "number_terminals", json!({ "strip": "-X1", "keep_plc": true, "letters": "replace" })).unwrap();
+    assert_eq!(labels(&s), ["I10.4", "1", "2"]);
+    // Those of a list and by a scheme of the library too.
+    run(&mut s, "number_terminals", json!({ "strip": "-X1", "keep_plc": true, "designations": "U1,V1", "letters": "replace" })).unwrap();
+    assert_eq!(labels(&s), ["I10.4", "U1", "V1"]);
+    run(&mut s, "set_member_numbering", json!({ "name": "Rest", "keep_plc": true, "letters": "replace", "start": 5 })).unwrap();
+    run(&mut s, "number_terminals", json!({ "strip": "-X1", "scheme": "Rest" })).unwrap();
+    assert_eq!(labels(&s), ["I10.4", "5", "6"]);
+    let v = run(&mut s, "set_plc_numbering", json!({ "name": "A", "groups": [{ "group": "pins", "format": "{address}", "extent": "net" }, { "group": "terminals", "format": "{byte}{bit}" }] })).unwrap();
+    assert_eq!(v["schemes"][0]["groups"].as_array().unwrap().len(), 2, "{v}");
+    assert!(run(&mut s, "set_plc_numbering", json!({ "name": "A", "groups": [{ "group": "cables", "format": "{address}" }] })).is_err());
+}

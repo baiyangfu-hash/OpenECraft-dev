@@ -83,6 +83,27 @@ fn pages_of_report_kinds_are_added() {
     assert!(run("add_page", Some(&mut prj), json!({ "kind": "bogus" }), &mut NoFiles).unwrap_err().starts_with("Unknown page type: bogus"));
 }
 
+/// Roadmap F02.3: a page takes the properties of another, what is given beside them goes first.
+#[test]
+fn a_new_page_is_like_another_page() {
+    let mut prj = Project::new_default();
+    let template = page_templates::all(&prj)[0].name.clone();
+    let mut add = |args: Value| {
+        let page = run("add_page", Some(&mut prj), args, &mut NoFiles)?;
+        Ok::<_, String>(prj.pages.iter().find(|p| p.name == page["name"].as_str().unwrap()).unwrap().clone())
+    };
+    add(json!({ "name": "5", "function": "=A1", "location": "CAB1", "description": "Pumps", "document": "EFS", "kind": "overview" })).unwrap();
+    let page = add(json!({ "like": "5", "location": "CAB2" })).unwrap();
+    assert_eq!((page.name.as_str(), page.function.as_str(), page.location.as_str(), page.description.as_str()), ("6", "A1", "CAB2", "Pumps"));
+    assert_eq!((page.kind, page.designation["document"].as_str()), (PageKind::Overview, "EFS"));
+    let page = add(json!({ "like": "5", "kind": "schematic", "description": "", "name": "9" })).unwrap();
+    assert_eq!((page.name.as_str(), page.kind, page.description.as_str()), ("9", PageKind::Schematic, ""));
+    assert_eq!(openecraft_core::error_kind::kind_of(&add(json!({ "like": "5", "name": "9" })).unwrap_err()), openecraft_core::error_kind::ErrorKind::NameConflict);
+    assert!(add(json!({ "like": "77" })).unwrap_err().contains("77"));
+    assert!(add(json!({ "title_block": "none such" })).unwrap_err().contains("none such"));
+    assert!(add(json!({ "like": "5", "template": template })).is_err());
+}
+
 #[test]
 fn an_export_profile_gives_the_export_its_language_parameters_and_characters() {
     let mut prj = demo_project();

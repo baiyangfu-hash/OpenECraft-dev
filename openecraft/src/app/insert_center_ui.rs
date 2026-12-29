@@ -88,7 +88,7 @@ impl App {
     /// Puts a macro into the project or gets its window ready to be placed; `false` when it cannot be.
     fn arm_macro(&mut self, ctx: &egui::Context, m: Macro, values: BTreeMap<String, String>) -> bool {
         let page = self.session.page;
-        let tags = self.session.prj.device_tags.paste;
+        let tags = self.session.prj.device_tags.paste_rule();
         match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), values.clone(), tags)) {
             Err(e) => {
                 self.notify_warning(ctx, e);

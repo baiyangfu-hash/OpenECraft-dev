@@ -33,8 +33,8 @@ impl App {
     }
 
     /// The tags chosen for the macro in the list, else what the project sets for pasting.
-    fn macro_tags(&self) -> openecraft_core::ops::PasteTags {
-        self.eng.macro_tags.unwrap_or(self.session.prj.device_tags.paste)
+    fn macro_tags(&self) -> openecraft_core::ops::PasteRule {
+        self.eng.macro_tags.map_or_else(|| self.session.prj.device_tags.paste_rule(), Into::into)
     }
 
     /// Inserts the macro when the question about its property definitions is answered (`accept`: yes).
