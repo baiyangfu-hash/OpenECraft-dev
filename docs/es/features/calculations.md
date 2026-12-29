@@ -115,7 +115,8 @@ con las normas.
   varias velocidades, motores de par, bombas de rotor encapsulado y motores marcados solo en
   amperios.
 - Los fusibles indican su
-  clase en los datos técnicos `Fuse class` (`J time-delay`).
+  clase en los datos técnicos `Fuse class` (`J time-delay`, `J fast`); sin la rapidez cuenta el
+  límite inferior.
 - Una caída de tensión superior al 3 % es un aviso: el NEC lo recomienda, no lo exige.
 - Aún sin cubrir, y *no verificados*: conductores de variadores (430.122), protección de
   transformadores (450.5) y, donde deciden, derivaciones, motores de CC y conductores
@@ -134,7 +135,14 @@ con las normas.
   paralelo, un segundo camino u otra alimentación. El neutro y otros conductores de retorno no
   se comprueban, ni los hilos a la salida de una fuente sin dispositivo de protección.
 - Una bobina no cuenta como carga; la corriente de su artículo es la de los contactos.
-- Sin número de conductores indicado cuentan los hilos del cable.
+- Los hilos de un cable cuentan como conductores activos, aunque se indique un número menor; un
+  cable nunca está al aire libre.
+- Un tamaño necesita su unidad: `14`, `250` o `14 THHN` quedan *no verificados*; `2/0` es AWG,
+  `2.5` mm².
+- Un motor cuenta con la tensión de su circuito o, si falta, con la de su artículo. Sin corriente
+  en la placa su relé de sobrecarga queda *no verificado*; sin relé, el motor.
+- Detrás de los contactos no se siguen las cargas: un hilo que allí no soporta el dispositivo de
+  protección queda *no verificado*. El dimensionado nunca hace un hilo más fino.
 - Los motores pueden estar enclavados entre sí, lo que el esquema no dice. La propiedad *Los
   motores que alimenta funcionan a la vez* del dispositivo de protección lo indica; que lo
   hacen, también la del proyecto, para todos. Sin ella, un dispositivo admitido solo si todos

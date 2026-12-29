@@ -23,9 +23,8 @@ pub(super) struct Load {
 }
 
 impl Load {
-    pub fn new(prj: &Project, tables: &Tables, s: &SymbolInst, kind: Option<FnKind>) -> Load {
-        let parts = device_parts(prj, &s.tag);
-        let motor = kind.filter(|k| matches!(k, FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)).map(|k| Motor::of(prj, tables, &s.tag, k));
+    pub fn new(prj: &Project, tables: &Tables, s: &SymbolInst, kind: Option<FnKind>, sources: &Sources) -> Load {
+        let motor = kind.filter(|k| matches!(k, FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)).map(|k| Motor::of(prj, tables, &s.tag, k, sources));
         let windings = |name: &str| s.pins.iter().any(|x| x.eq_ignore_ascii_case(name));
         Load {
             tag: s.tag.clone(),
@@ -41,7 +40,7 @@ impl Load {
             device: motor.as_ref().and_then(|m| m.device),
             nameplate: motor.as_ref().and_then(|m| m.nameplate),
             hp: motor.as_ref().and_then(|m| m.hp),
-            volts: parts.iter().find_map(|p| parse_voltage(&p.voltage)).unwrap_or(prj.electrical.supply.voltage),
+            volts: motor.as_ref().map_or(0.0, |m| m.volts),
             open: motor.and_then(|m| m.open),
             open_windings: windings("U2") && windings("W2"),
         }
@@ -162,6 +161,8 @@ pub(super) type Wires = HashMap<(usize, u64), Option<Fed>>;
 /// The nets behind a protective device, through the protective devices after it too. Devices that feed the same
 /// nets share one: each is another feed for the others.
 pub(super) struct Feed {
+    /// The nets behind the contacts, which are not followed otherwise, with the first contact to each.
+    contacts: BTreeMap<usize, String>,
     pub loads: Vec<Load>,
     /// Where the current enters each net from another one.
     entries: HashMap<usize, Vec<PinRef>>,
@@ -202,7 +203,8 @@ impl<'a> Source<'a> {
 impl Feed {
     /// Behind the nets `starts`, away from the supply. The line side of a device met behind its own load side is a
     /// second way: what is fed there is not known.
-    fn new(prj: &Project, nl: &Netlist, tables: &Tables, starts: &BTreeSet<usize>, turned: &FeedSides) -> Feed {
+    fn new(wiring: &Wiring, starts: &BTreeSet<usize>) -> Feed {
+        let Wiring { prj, nl, tables, turned, sources, .. } = *wiring;
         let mut entries: HashMap<usize, Vec<PinRef>> = HashMap::new();
         let mut feeders: HashMap<PinRef, String> = HashMap::new();
         let mut level: HashMap<usize, usize> = starts.iter().map(|n| (*n, 0)).collect();
@@ -211,6 +213,7 @@ impl Feed {
         let (mut loads, mut index): (Vec<Load>, HashMap<String, usize>) = (Vec::new(), HashMap::new());
         let mut at: HashMap<PinRef, Fed> = HashMap::new();
         // The passages from net to net away from the device: the point, the net after it, the way.
+        let mut contacts: Vec<PinRef> = Vec::new();
         let mut passages: Vec<(usize, PinRef, Option<usize>, Way)> = Vec::new();
         let mut k = 0;
         while k < order.len() {
@@ -284,15 +287,19 @@ impl Feed {
                     at.entry(*p).or_default().unknown = true;
                     continue;
                 }
+                if kind.is_some_and(contact) {
+                    contacts.push(*p);
+                }
                 let i = *index.entry(other.tag.clone()).or_insert_with(|| {
-                    loads.push(Load::new(prj, tables, other, kind));
+                    loads.push(Load::new(prj, tables, other, kind, sources));
                     loads.len() - 1
                 });
                 at.entry(*p).or_default().loads.insert(i, Way::default());
             }
         }
         // From the loads towards the device: a point leads to all of the net after it.
-        let mut feed = Feed { loads, entries, feeders, index, at, whole: HashMap::new(), asked: RefCell::default(), known: RefCell::default(), open_groups: RefCell::default() };
+        let contacts = behind(prj, nl, contacts, &level);
+        let mut feed = Feed { contacts, loads, entries, feeders, index, at, whole: HashMap::new(), asked: RefCell::default(), known: RefCell::default(), open_groups: RefCell::default() };
         passages.sort_by_key(|e| std::cmp::Reverse(e.0));
         for (_, p, after, way) in passages {
             let mut fed = after.map(|m| feed.all_of(nl, m).clone()).unwrap_or_default();
@@ -417,6 +424,36 @@ pub(super) struct Group {
     pub wires: Vec<(usize, u64)>,
 }
 
+/// A size of the wires behind contacts, with one of them and its contact.
+pub(super) struct Switched {
+    pub size: String,
+    pub cores: Option<u32>,
+    pub at: (usize, u64),
+    pub contact: String,
+}
+
+/// The nets the current reaches over the connection points `from` of contacts, further contacts and pass-through
+/// devices, up to the loads and the next protective devices, without those of `level`.
+fn behind(prj: &Project, nl: &Netlist, from: Vec<PinRef>, level: &HashMap<usize, usize>) -> BTreeMap<usize, String> {
+    let mut out: BTreeMap<usize, String> = BTreeMap::new();
+    let mut todo: Vec<(PinRef, String)> = from.into_iter().map(|p| (p, prj.pages[p.page].symbols[p.sym].tag.clone())).collect();
+    while let Some((p, contact)) = todo.pop() {
+        let s = &prj.pages[p.page].symbols[p.sym];
+        let further = match kind_of(prj, s) {
+            Some(k) if self::contact(k) => draws::beyond(prj, s, p),
+            _ if is_protective(prj, s) => continue,
+            _ if passes_current(prj, s) || conductor_partner(prj, s, p.pin).is_some() => through_partner(prj, s, p.pin).map(|pin| PinRef { pin, ..p }).into_iter().collect(),
+            _ => continue,
+        };
+        for q in further {
+            let Some(&n) = nl.pin_net.get(&(s.id, q.pin)).filter(|n| !level.contains_key(n) && !out.contains_key(n)) else { continue };
+            out.insert(n, contact.clone());
+            todo.extend(nl.nets[n].pins.iter().filter(|r| **r != q).map(|r| (*r, contact.clone())));
+        }
+    }
+    out
+}
+
 /// The trees of the nets, kept for the devices one after the other.
 #[derive(Default)]
 pub(in crate::sizing) struct Trees {
@@ -424,13 +461,31 @@ pub(in crate::sizing) struct Trees {
     nets: HashMap<usize, Rc<Paths>>,
     feeds: HashMap<BTreeSet<usize>, Rc<Feed>>,
     groups: HashMap<usize, Rc<Vec<Group>>>,
+    switched: HashMap<Vec<usize>, Rc<Vec<Switched>>>,
 }
 
 impl Trees {
     /// The nets behind a protective device.
-    pub(in crate::sizing::nfpa) fn feed(&mut self, prj: &Project, nl: &Netlist, tables: &Tables, source: &Source, turned: &FeedSides) -> Rc<Feed> {
+    pub(in crate::sizing::nfpa) fn feed(&mut self, wiring: &Wiring, source: &Source) -> Rc<Feed> {
         let starts = source.nets();
-        self.feeds.entry(starts.clone()).or_insert_with(|| Rc::new(Feed::new(prj, nl, tables, &starts, turned))).clone()
+        self.feeds.entry(starts.clone()).or_insert_with(|| Rc::new(Feed::new(wiring, &starts))).clone()
+    }
+
+    /// The wires behind the contacts of `feed`, one of each size.
+    pub(in crate::sizing::nfpa) fn behind_contacts(&mut self, wiring: &Wiring, feed: &Feed, sections: &mut dyn FnMut(usize) -> Rc<Sizes>) -> Rc<Vec<Switched>> {
+        let key: Vec<usize> = feed.contacts.keys().copied().collect();
+        if let Some(found) = self.switched.get(&key) {
+            return found.clone();
+        }
+        let mut out: Vec<Switched> = Vec::new();
+        for (n, contact) in &feed.contacts {
+            for g in self.groups(wiring, *n, sections).iter() {
+                if !out.iter().any(|x| x.size == g.size && x.cores == g.cores) {
+                    out.push(Switched { size: g.size.clone(), cores: g.cores, at: g.wires[0], contact: contact.clone() });
+                }
+            }
+        }
+        self.switched.entry(key).or_insert(Rc::new(out)).clone()
     }
 
     /// The wires of net `n` by their size.

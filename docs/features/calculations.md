@@ -103,7 +103,7 @@ standards; no person has checked them against the standards.
   state its exceptions: high-torque, multispeed and torque motors, canned pumps and motors
   marked in amperes only.
 - Fuses state their class in
-  the tech data `Fuse class` (`J time-delay`).
+  the tech data `Fuse class` (`J time-delay`, `J fast`); without the speed the lower limit counts.
 - A voltage drop above 3 % is a warning: the NEC recommends it, it does not require it.
 - Not covered yet, and *not verified*: conductors of drives (430.122), the protection of
   transformers (450.5), and where they decide taps, DC motors and wye-delta conductors.
@@ -120,7 +120,13 @@ standards; no person has checked them against the standards.
   wires, a second way or another feed. Neutral and other return conductors are not checked,
   nor are the wires on the output of a power supply without a protective device.
 - A coil counts as no load; the current of its part is that of the contacts.
-- Without a stated number of conductors the cores of a cable count.
+- The cores of a cable count as current-carrying conductors, also where a smaller number is
+  stated; a cable is never in free air.
+- A size needs its unit: `14`, `250` or `14 THHN` are *not verified*; `2/0` is AWG, `2.5` mm².
+- A motor counts with the voltage of its circuit, else the one its part states. Without a
+  current on its nameplate its overload relay is *not verified*, without a relay the motor is.
+- Behind contacts the loads are not followed: a wire there that does not carry the protective
+  device is *not verified*. *Size wires* never makes a wire thinner.
 - Motors may be interlocked, which the schematic does not tell. The property *The motors
   behind it run together* of the protective device states it, and that they do, also the one of
   the project for all devices. Without it, a feeder device within the limit only if all run

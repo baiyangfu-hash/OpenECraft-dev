@@ -678,17 +678,19 @@ pub struct Loading {
     /// their tag and a wire.
     behind: HashSet<u64>,
     switches: Vec<(u64, String, (usize, u64))>,
+    /// The devices already told to be too large for wires below 14 AWG.
+    small: HashSet<String>,
     /// The overload devices compared with their motors after the NFPA.
     relays: HashSet<String>,
     /// The texts of `unknown`: each once.
     told: HashSet<String>,
 }
 
-/// The cores of a cable that may carry current, spare ones too; `None` up to three, as the tables have them.
+/// The cores of a cable that may carry current, spare ones too; `None` for one of a single core.
 fn count_cores(cable: &Cable) -> Option<u32> {
     let protective = |c: &String| matches!(c.to_ascii_uppercase().replace(['/', '-'], "").as_str(), "GNYE" | "YEGN" | "PE" | "GN" | "GND");
-    let n = cable.core_list().iter().filter(|c| !protective(c)).count() as u32;
-    (n > 3).then_some(n)
+    let cores = cable.core_list();
+    (cores.len() > 1).then(|| cores.iter().filter(|c| !protective(c)).count() as u32)
 }
 
 impl Loading {
@@ -729,10 +731,13 @@ pub fn wires(prj: &Project, nl: &Netlist, open: &Netlist) -> Loading {
 
 /// [`wires`]; `conns`: the connections of the project, those of the cables at least.
 fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], enlarging: bool) -> Loading {
-    let _kept = keep_symbols(prj);
     let mut out = Loading { enlarging, ..Loading::default() };
     let tables = nfpa_tables(prj);
+    let us = tables.ok().flatten();
+    // Every motor asks for the symbols of its device.
+    let _kept = if us.is_some() { Some(keep_device_symbols(prj)) } else { keep_symbols(prj) };
     let turned = fed_at_even(prj, nl);
+    let sources = us.map(|_| voltage::Sources::new(prj, nl, true));
     if let Ok(Some(_)) = tables {
         if let Some((pi, w)) = prj.pages.iter().enumerate().find_map(|(pi, p)| Some((pi, p.wires.first()?))) {
             out.notes.push((IssueText::new(tr_const!("Neutral and other return conductors are not checked against the protective devices"), &[]), (pi, w.id)));
@@ -786,7 +791,8 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], en
             match tables {
                 Ok(None) => {}
                 Ok(Some(t)) => {
-                    let wiring = nfpa::Wiring { prj, tables: t, nl, open, turned: &turned, cores: &cores, counts: &counts, overloads: &overloads };
+                    let Some(sources) = &sources else { continue };
+                    let wiring = nfpa::Wiring { prj, tables: t, sources, nl, open, turned: &turned, cores: &cores, counts: &counts, overloads: &overloads };
                     nfpa::device(&wiring, ((pi, si), rated), nets, &mut trees, &mut of_net, &mut out);
                     continue;
                 }
@@ -850,8 +856,8 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], en
             }
         }
     }
-    if let Ok(Some(t)) = tables {
-        nfpa::other_relays(prj, t, &overloads, &mut out);
+    if let Some((t, sources)) = us.zip(sources.as_ref()) {
+        nfpa::other_relays(prj, t, sources, &overloads, &mut out);
     }
     out
 }
@@ -1048,12 +1054,12 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
             None => (1.0, false),
         };
         let uneven = uneven || untraced;
-        let size = Size::parse(&cable.cross_section);
+        let size = us.map(|_| Size::parse_us(&cable.cross_section));
         let cores = us.and_then(|_| count_cores(cable));
         // The impedance of a conductor after the NFPA.
-        let z = us.zip(size).and_then(|(t, s)| t.impedance(prj.electrical.conditions.material, s));
+        let z = us.zip(size.and_then(Result::ok)).and_then(|(t, s)| t.impedance(prj.electrical.conditions.material, s));
         let drive = us.and_then(|_| search.drive(on)).and_then(|(tag, kind)| nfpa::unchecked(tag, Some(kind)));
-        let of_us = us.map(|t| size.ok_or(Gap::Value).and_then(|s| t.capacity(prj, s, cores)));
+        let of_us = us.zip(size).map(|(t, s)| s.and_then(|s| t.capacity(prj, s, cores)));
         let evaluate = |found: &draws::Found| {
             let (counted, sum) = found.highest(|_, i| i);
             // Three-phase where the cable and the cable at its load are (a single-phase load
@@ -1079,10 +1085,10 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
             // A setting the project lacks decides.
             let gap = match (&of_us, us, size, need) {
                 (Some(Err(gap)), ..) => Some(*gap),
-                (Some(Ok(c)), Some(t), Some(s), Some(i)) if c.current + 0.01 < i => t.undecided(prj, s, cores, |c| c.current + 0.01 >= i),
+                (Some(Ok(c)), Some(t), Some(Ok(s)), Some(i)) if c.current + 0.01 < i => t.undecided(prj, s, cores, |c| c.current + 0.01 >= i),
                 _ => tables.err(),
             };
-            let motors: Vec<(String, nfpa::Motor)> = us.into_iter().flat_map(|t| nfpa::cable_motors(prj, t, &counted)).collect();
+            let motors = nfpa::cable_motors(&counted);
             let mut unchecked: Vec<IssueText> = counted.iter().filter_map(|(d, _)| nfpa::unchecked(d.tag, Some(d.kind)).filter(|_| us.is_some())).chain(motors.iter().filter_map(|m| m.1.open.clone())).chain(drive.clone()).collect();
             if us.is_some() && alike > 1.0 {
                 unchecked.push(IssueText::new(tr_const!("{}: not verified, conductors in parallel are not checked yet after the NFPA tables"), &[&cable.tag]));
@@ -1255,9 +1261,9 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         v.push(IssueText::new(tr_const!("{}: its socket outlets count once, with the largest, and at most with what the protective device in front leaves beside the other loads"), &[&d.cable]).issue(Severity::Info, None));
     }
     v.extend(assumed_feed(prj, nl, &cables, &turned).map(|text| text.issue(Severity::Info, None)));
-    v.extend(motors::problems(prj, nl, tables.ok().flatten()).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
+    v.extend(motors::problems(prj, nl, tables.is_ok_and(|t| t.is_some())).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
     let used = || prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).any(|s| is_protective(prj, s)) || cables.iter().any(|d| d.current.is_some());
-    if matches!(tables, Ok(None)) && used() {
+    if tables.is_ok_and(|t| t.is_none() || prj.electrical.conditions.nfpa.conductors.is_none()) && used() {
         v.extend(assumed_conditions(prj).map(|text| text.issue(Severity::Info, None)));
     }
     v

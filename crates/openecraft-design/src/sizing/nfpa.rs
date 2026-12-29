@@ -8,7 +8,8 @@
 //! drives, transformers, conductors inside a wye-delta connection.
 
 use super::*;
-use crate::conductors::{horsepower, Capacity, GroupProtection, Size, Tables};
+use super::voltage::Sources;
+use crate::conductors::{horsepower, Capacity, GroupProtection, MotorCurrent, Size, Tables};
 use openecraft_i18n::tr;
 
 mod feed;
@@ -41,14 +42,14 @@ pub(super) fn cable_need(tables: &Tables, on: &[(&Draw, f32)]) -> f32 {
 }
 
 /// The motors among the loads of a cable, the largest first.
-pub(super) fn cable_motors(prj: &Project, tables: &Tables, on: &[(&Draw, f32)]) -> Vec<(String, Motor)> {
-    let mut found: Vec<_> = on.iter().filter(|(d, _)| matches!(d.kind, FnKind::Motor3 | FnKind::Motor1)).map(|(d, _)| (d.tag.to_string(), Motor::of(prj, tables, d.tag, d.kind))).collect();
+pub(super) fn cable_motors(on: &[(&Draw, f32)]) -> Vec<(String, Rc<Motor>)> {
+    let mut found: Vec<_> = on.iter().filter_map(|(d, _)| Some((d.tag.to_string(), d.motor.clone()?))).collect();
     found.sort_by(|a, b| b.1.conductor.unwrap_or(0.0).total_cmp(&a.1.conductor.unwrap_or(0.0)));
     found
 }
 
 /// What the results of a cable rest on. `impedance`: the table it is from.
-pub(super) fn cable_basis(tables: &Tables, c: &Capacity, impedance: Option<&str>, motor: Option<&(String, Motor)>) -> String {
+pub(super) fn cable_basis(tables: &Tables, c: &Capacity, impedance: Option<&str>, motor: Option<&(String, Rc<Motor>)>) -> String {
     let drop = impedance.map(|table| tr_fmt!("impedance: {}, {}", tables.rules().title(), crate::conductors::table_name(table)));
     let motor = motor.map(|(tag, m)| {
         let from = tr_fmt!("current of {}: {}", tag, m.from);
@@ -165,7 +166,7 @@ impl<'a> Circuit<'a> {
             rated,
             output: limited.filter(|l| electronic && matches!(own, Kind::Breaker(_)) && *l < rated),
             loads,
-            fuse: matches!(own, Kind::Fuse(_)),
+            fuse: matches!(own, Kind::Fuse(_) | Kind::FuseSpeed(..)),
             motor_switch: matches!(own, Kind::MotorSwitch),
             sockets: count(&|l| l.kind == Some(FnKind::SocketOutlet)) > 1,
             limit: None,
@@ -219,18 +220,37 @@ impl<'a> Circuit<'a> {
         protected(self.tables, c, self.output.unwrap_or(self.rated), self.fuse, self.sockets)
     }
 
-    /// Why the device may not simply be larger than the wires to the motors of `fed`.
+    /// Why the device may not simply be larger than the wires to the motors of `fed`. The text names all such motors
+    /// behind the device, so that it is told once.
     fn open_motors(&self, fed: &Fed) -> Option<IssueText> {
-        let blind = names(self.of(fed).filter(|l| l.current.is_none()));
-        let bare = names(fed.loads.iter().filter(|(i, w)| self.loads[**i].motor() && w.relay.is_none() && !self.motor_switch).map(|(i, _)| &self.loads[*i]));
-        let dc = names(self.of(fed).filter(|l| l.kind == Some(FnKind::MotorDc)));
+        let is_blind = |l: &Load, _: &Way| l.current.is_none();
+        let is_bare = |l: &Load, w: &Way| l.motor() && w.relay.is_none() && !self.motor_switch;
+        let is_dc = |l: &Load, _: &Way| l.kind == Some(FnKind::MotorDc);
+        let any = |fed: &Fed, is: &dyn Fn(&Load, &Way) -> bool| fed.loads.iter().any(|(i, w)| is(&self.loads[*i], w));
+        let all = |is: &dyn Fn(&Load, &Way) -> bool| names(self.all.loads.iter().map(|(i, w)| (&self.loads[*i], w)).filter(|(l, w)| is(l, w)).map(|x| x.0));
         let tag = self.tag();
         match () {
-            _ if !blind.is_empty() => Some(IssueText::new(tr_const!("{}: not verified, current of {} missing"), &[&tag, &blind])),
-            _ if !bare.is_empty() => Some(IssueText::new(tr_const!("{}: not verified, no overload protection found between it and {}"), &[&tag, &bare])),
-            _ if !dc.is_empty() => Some(IssueText::new(tr_const!("{}: not verified, the rules for the DC motor {} are not checked"), &[&tag, &dc])),
+            _ if any(fed, &is_blind) => Some(IssueText::new(tr_const!("{}: not verified, current of {} missing"), &[&tag, &all(&is_blind)])),
+            _ if any(fed, &is_bare) => Some(IssueText::new(tr_const!("{}: not verified, no overload protection found between it and {}"), &[&tag, &all(&is_bare)])),
+            _ if any(fed, &is_dc) => Some(IssueText::new(tr_const!("{}: not verified, the rules for the DC motor {} are not checked"), &[&tag, &all(&is_dc)])),
             _ => None,
         }
+    }
+
+    /// The loads no other device with a rating is in front of: what they lack is told here.
+    fn nearest(&self) -> Fed {
+        let own = |w: &Way| w.device.is_none_or(|(p, s)| rated_current(self.prj, &self.prj.pages[p].symbols[s].tag, None).is_none());
+        Fed { loads: self.all.loads.iter().filter(|(i, w)| self.loads[**i].motor() && own(w)).map(|(i, w)| (*i, w.clone())).collect(), ..Fed::default() }
+    }
+
+    /// The device may be the only one for short circuits in front of the motor protection switch `at` (NFPA 70, 430.52
+    /// for each of its motors, 430.53(A)): the switch needs no listing of its own.
+    fn before_switch(&self, at: (usize, usize)) -> bool {
+        let own = kind(self.prj, self.symbol);
+        let small = || self.limit.is_some() && small_motors(self.tables, self.loads, &self.all.loads).is_some_and(|(most, stated)| stated && self.rated <= most + 0.01);
+        let right = |l: &Load| l.device_amps().and_then(|i| motor_limit(self.tables, &own, i)).is_some_and(|m| self.rated <= m.sure + 0.01);
+        let motors = || self.all.loads.iter().filter(|(i, w)| w.device == Some(at) && self.loads[**i].motor()).map(|(i, _)| &self.loads[*i]);
+        small() || motors().all(right)
     }
 
     /// The device may be larger than the wires to `fed` carry: motors with all that needs.
@@ -282,9 +302,9 @@ impl<'a> Circuit<'a> {
         }
     }
 
-    /// The smallest size that is not too thin for `fed`.
-    fn size(&self, fed: &Fed, cores: Option<u32>) -> Option<Size> {
-        self.tables.smallest(self.prj, cores, |c| self.fits(c, fed) || (self.carries(c, fed) && self.tap(c, fed)))
+    /// The smallest size above `than` that is right for `fed`.
+    fn size(&self, than: Size, fed: &Fed, cores: Option<u32>) -> Option<Size> {
+        self.tables.smallest(self.prj, than, cores, |c| self.fits(c, fed))
     }
 
     /// Power conductors below 14 AWG: their highest load, the overload class, the kind of the device.
@@ -318,7 +338,7 @@ impl<'a> Circuit<'a> {
         let label = size.label();
         let marked = parts.iter().any(|p| p.tech_value("Marked for").is_some_and(|m| m.split(',').any(|x| x.trim() == label)));
         let class = match kind(self.prj, self.symbol) {
-            Kind::Fuse(keys) => keys.iter().any(|k| ["_cc", "_j", "_t"].iter().any(|c| k.ends_with(c))),
+            Kind::Fuse(keys) | Kind::FuseSpeed(keys, _) => keys.iter().any(|k| ["_cc", "_j", "_t"].iter().any(|c| k.ends_with(c))),
             _ => false,
         };
         if marked || class {
@@ -456,6 +476,9 @@ impl<'a> Circuit<'a> {
         } else if l.doubt == Doubt::Class {
             let text = tr_const!("{}: not verified, {} A for {}: the fuse class is missing, {} A are allowed for every class ({}, {})");
             Ok(Some(IssueText::new(text, &[&self.tag(), &rated, &of, &amps(l.sure), &source, &name(&table.table)])))
+        } else if l.doubt == Doubt::Speed {
+            let text = tr_const!("{}: not verified, {} A for {}: whether the fuses are time-delay ones is not stated, those may have {} A ({}, {})");
+            Ok(Some(IssueText::new(text, &[&self.tag(), &rated, &of, &amps(l.sure), &source, &name(&table.table)])))
         } else {
             let text = tr_const!("{}: not verified, {} A for {}: above {} A only if the motor does not start otherwise ({}, {})");
             Ok(Some(IssueText::new(text, &[&self.tag(), &rated, &of, &amps(l.sure), &source, &(table.starting_table.clone() + &self.statement())])))
@@ -469,7 +492,7 @@ fn capacity_of(prj: &Project, tables: &Tables, tag: &str, cs: &str, cores: Optio
         out.not_verified(IssueText::new(tr_const!("{}: not verified, cross-section of wires behind it missing"), &[&tag]), wire);
         return None;
     }
-    match Size::parse(cs).ok_or(Gap::Value).and_then(|size| tables.capacity(prj, size, cores)) {
+    match Size::parse_us(cs).and_then(|size| tables.capacity(prj, size, cores)) {
         Ok(c) => return Some(c),
         Err(gap) if gap.setting() => out.undecided(gap, tag, wire),
         Err(gap) => out.not_verified(IssueText::new(tr_const!("{}: not verified, cross-section {} behind it: {}"), &[&tag, &cs, &gap.title()]), wire),
@@ -488,6 +511,7 @@ pub(super) struct Wiring<'a> {
     pub cores: &'a crate::netlist::WireCores<'a>,
     /// The cores of the cables that may carry current.
     pub counts: &'a HashMap<&'a str, u32>,
+    pub sources: &'a Sources<'a>,
     /// The overload relays and motor protection switches with the place of their motors.
     pub overloads: &'a HashMap<String, MotorOverload>,
 }
@@ -520,6 +544,8 @@ struct Behind<'a> {
 struct Sized<'a> {
     cs: &'a String,
     cores: Option<u32>,
+    /// As it is written at the wires: the tables may be read at a smaller one.
+    of_wire: Size,
     capacity: &'a Capacity,
     /// Enough for all the net feeds: enough for the part beyond each wire.
     fits_all: bool,
@@ -534,12 +560,13 @@ impl Behind<'_> {
             Same::Fine => {}
             Same::Small(text) => {
                 if self.told.insert("small") {
+                    out.small.insert(tag.into());
                     out.not_verified(text, wires[0]);
                 }
             }
             Same::Undecided(gap) => {
                 out.undecided(gap, tag, wires[0]);
-                if let Some(size) = circuit.size(whole, size.cores).filter(|_| out.enlarging) {
+                if let Some(size) = circuit.size(size.of_wire, whole, size.cores).filter(|_| out.enlarging) {
                     out.sizes.extend(wires.iter().filter(|w| known(w)).map(|w| (*w, size)));
                 }
             }
@@ -567,8 +594,8 @@ impl Behind<'_> {
             match circuit.need(fed).filter(|n| c.current + 0.01 < n.alone) {
                 Some(need) if circuit.tables.undecided(circuit.prj, c.basis.size, cores, |c| circuit.carries(c, fed)).is_none() => {
                     if let Finding::Wrong(text) = circuit.too_weak(c, fed, cs, need) {
-                        let (size, basis) = (circuit.size(fed, cores), circuit.basis(c, fed));
-                        out.thin.push(Overload { device: circuit.symbol.tag.clone(), rated: circuit.rated, cross_section: cs.clone(), ampacity: c.current, target: wire, wires: vec![wire], size, basis, text: Some(text) });
+                        let (larger, basis) = (circuit.size(size.of_wire, fed, cores), circuit.basis(c, fed));
+                        out.thin.push(Overload { device: circuit.symbol.tag.clone(), rated: circuit.rated, cross_section: cs.clone(), ampacity: c.current, target: wire, wires: vec![wire], size: larger, basis, text: Some(text) });
                         return;
                     }
                 }
@@ -585,7 +612,7 @@ impl Behind<'_> {
             // A setting the project lacks decides.
             if let Some(gap) = circuit.tables.undecided(circuit.prj, c.basis.size, cores, |c| circuit.fits(c, fed)) {
                 out.undecided(gap, circuit.tag(), wire);
-                out.sizes.extend(circuit.size(fed, cores).map(|size| (wire, size)));
+                out.sizes.extend(circuit.size(size.of_wire, fed, cores).map(|size| (wire, size)));
                 return;
             }
         }
@@ -603,19 +630,22 @@ impl Behind<'_> {
             }
             Finding::Open(text) => {
                 if !circuit.carries(c, fed) {
-                    out.sizes.extend(circuit.size(fed, cores).map(|size| (wire, size)));
+                    out.sizes.extend(circuit.size(size.of_wire, fed, cores).map(|size| (wire, size)));
                 }
                 // Once for the device, not for each size: 24 V wiring has many.
                 let again = below_14_awg(c.basis.size) && !covered && circuit.carries(c, fed) && !self.told.insert("small");
                 if !again {
+                    if below_14_awg(c.basis.size) && !covered {
+                        out.small.insert(circuit.symbol.tag.clone());
+                    }
                     out.not_verified(text, wire);
                 }
             }
             Finding::Wrong(text) => match out.thin.iter_mut().find(|o| o.device == circuit.symbol.tag && o.cross_section == *cs && o.text.as_ref() == Some(&text)) {
                 Some(o) => o.wires.push(wire),
                 None => {
-                    let (size, basis) = (circuit.size(fed, cores), circuit.basis(c, fed));
-                    out.thin.push(Overload { device: circuit.symbol.tag.clone(), rated: circuit.rated, cross_section: cs.clone(), ampacity: c.current, target: wire, wires: vec![wire], size, basis, text: Some(text) });
+                    let (larger, basis) = (circuit.size(size.of_wire, fed, cores), circuit.basis(c, fed));
+                    out.thin.push(Overload { device: circuit.symbol.tag.clone(), rated: circuit.rated, cross_section: cs.clone(), ampacity: c.current, target: wire, wires: vec![wire], size: larger, basis, text: Some(text) });
                 }
             },
         }
@@ -634,7 +664,7 @@ pub(super) fn device(
     let Wiring { prj, tables, nl, turned, .. } = *wiring;
     let s = &prj.pages[page].symbols[sym];
     let source = Source::new(prj, nl, (page, sym), turned);
-    let feed = trees.feed(prj, nl, tables, &source, turned);
+    let feed = trees.feed(wiring, &source);
     let mut all = Fed::default();
     for n in source.nets() {
         all.add(&feed.net(nl, n, &source));
@@ -643,8 +673,8 @@ pub(super) fn device(
     for (i, way) in all.loads.iter_mut().filter(|(i, w)| w.relay.is_none() && feed.loads[**i].motor()) {
         way.relay = wiring.in_windings(&feed.loads[*i].tag);
     }
-    out.behind.extend(all.devices.iter().map(|&(p, s)| prj.pages[p].symbols[s].id));
     let circuit = Circuit::new(prj, tables, s, rated, &feed.loads, all);
+    out.behind.extend(circuit.all.devices.iter().filter(|at| circuit.before_switch(**at)).map(|&(p, s)| prj.pages[p].symbols[s].id));
     let feeder = circuit.all.loads.values().any(|w| w.device.is_some());
     let motors = || circuit.of(&circuit.all).filter(|l| l.motor());
     let mut behind = Behind {
@@ -665,7 +695,8 @@ pub(super) fn device(
         for (i, group) in trees.groups(wiring, n, sections).iter().enumerate() {
             behind.first.get_or_insert(group.wires[0]);
             let Some(c) = &capacity_of(prj, tables, &s.tag, &group.size, group.cores, group.wires[0], out) else { continue };
-            let size = Sized { cs: &group.size, cores: group.cores, capacity: c, fits_all: circuit.fits(c, &whole) };
+            let Ok(of_wire) = Size::parse_us(&group.size) else { continue };
+            let size = Sized { cs: &group.size, cores: group.cores, of_wire, capacity: c, fits_all: circuit.fits(c, &whole) };
             let mut see = |trees: &mut Trees| beyond.get_or_insert_with(|| feed.shared_wires(n, &source, &trees.of(prj, nl, n))).clone();
             if let Some(same) = circuit.same_for_all(c, &whole, group.cores, &group.size) {
                 let paths = whole.unknown.then(|| trees.of(prj, nl, n));
@@ -703,6 +734,11 @@ pub(super) fn device(
             wire,
         );
     }
+    // Whatever the wires carry.
+    if let Some(text) = circuit.open_motors(&circuit.nearest()) {
+        out.not_verified(text, first);
+    }
+    behind_contacts(&circuit, wiring, &feed, trees, sections, out);
     // 125 % of a motor whose current is not known is not checked, whatever the wires carry.
     let blind = names(motors().filter(|l| l.current.is_none()));
     if !blind.is_empty() {
@@ -742,15 +778,39 @@ pub(super) fn device(
     rests_on(&circuit, first, out);
 }
 
+/// The wires behind the contacts the device feeds: which loads they lead to is not followed, so that they have to
+/// carry the device.
+fn behind_contacts(circuit: &Circuit, wiring: &Wiring, feed: &feed::Feed, trees: &mut Trees, sections: &mut dyn FnMut(usize) -> Rc<Sizes>, out: &mut Loading) {
+    let mut small = false;
+    for wire in trees.behind_contacts(wiring, feed, sections).iter() {
+        let Some(c) = capacity_of(circuit.prj, circuit.tables, circuit.tag(), &wire.size, wire.cores, wire.at, out) else { continue };
+        if circuit.covered(&c) {
+            continue;
+        }
+        if below_14_awg(c.basis.size) {
+            if let Finding::Open(text) = circuit.too_far(&c, &Fed::default(), &wire.size) {
+                if !std::mem::replace(&mut small, true) && !out.small.contains(circuit.tag()) {
+                    out.not_verified(text, wire.at);
+                }
+            }
+        } else if let Some(gap) = circuit.tables.undecided(circuit.prj, c.basis.size, wire.cores, |c| circuit.covered(c)) {
+            out.undecided(gap, circuit.tag(), wire.at);
+        } else {
+            let text = tr_const!("{}: not verified, cross-section {} behind the contact {} carries {} A, less than its {} A: what the contact switches is not followed");
+            out.not_verified(IssueText::new(text, &[&circuit.tag(), &wire.size, &wire.contact, &amps(c.current), &amps(circuit.rated)]), wire.at);
+        }
+    }
+}
+
 /// The overload devices no protective device leads to, against their motors.
-pub(super) fn other_relays(prj: &Project, tables: &Tables, overloads: &HashMap<String, MotorOverload>, out: &mut Loading) {
+pub(super) fn other_relays(prj: &Project, tables: &Tables, sources: &Sources, overloads: &HashMap<String, MotorOverload>, out: &mut Loading) {
     let mut others: Vec<&MotorOverload> = overloads.values().filter(|o| !out.relays.contains(&o.device)).collect();
     others.sort_by(|a, b| a.device.cmp(&b.device));
     for o in others {
         let Some(relay) = prj.pages[o.target.0].symbols.iter().find(|s| s.id == o.target.1) else { continue };
         for (tag, _) in &o.motors {
             let symbols = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == *tag);
-            let Some(motor) = symbols.map(|s| Load::new(prj, tables, s, kind_of(prj, s))).find(Load::motor) else { continue };
+            let Some(motor) = symbols.map(|s| Load::new(prj, tables, s, kind_of(prj, s), sources)).find(Load::motor) else { continue };
             match overload(prj, tables, relay, &motor, Some(o)) {
                 Err(text) => out.devices.push((text, o.target)),
                 Ok(Some(text)) => out.not_verified(text, o.target),

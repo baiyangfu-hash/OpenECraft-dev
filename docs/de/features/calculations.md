@@ -110,7 +110,8 @@ verglichen.
   zählt mit dem Typenschild. Dass NFPA 70, 430.6 auch mit NFPA 79 gilt, ist unsere Lesart.
   Ihre Ausnahmen kann ein Projekt nicht angeben: Motoren mit hohem Drehmoment, polumschaltbare
   und Drehmomentmotoren, Spaltrohrpumpen und nur in Ampere gekennzeichnete Motoren.
-- Sicherungen nennen ihre Klasse in den technischen Daten `Fuse class` (`J time-delay`).
+- Sicherungen nennen ihre Klasse in den technischen Daten `Fuse class` (`J time-delay`, `J fast`);
+  ohne Angabe der Trägheit zählt der niedrigere Grenzwert.
 - Ein Spannungsfall über 3 % ist eine Warnung: Der NEC empfiehlt es, er fordert es nicht.
 - Noch nicht abgedeckt, und *nicht nachgewiesen*: Leiter von Antrieben (430.122), der Schutz
   von Transformatoren (450.5) und, wo es davon abhängt, Abzweige, DC-Motoren und Leiter der
@@ -131,7 +132,15 @@ verglichen.
   werden nicht geprüft, ebenso die Leitungen am Ausgang eines Netzteils ohne
   Schutzeinrichtung.
 - Eine Spule zählt nicht als Last; der Strom ihres Artikels ist der der Kontakte.
-- Ohne Angabe der Leiterzahl zählen die Adern eines Kabels.
+- Die Adern eines Kabels zählen als stromführende Leiter, auch wenn eine kleinere Zahl
+  angegeben ist; ein Kabel liegt nie frei in Luft.
+- Eine Größe braucht ihre Einheit: `14`, `250` oder `14 THHN` sind *nicht nachgewiesen*; `2/0`
+  ist AWG, `2.5` mm².
+- Ein Motor zählt mit der Spannung seines Stromkreises, sonst mit der seines Artikels. Ohne
+  Strom auf dem Typenschild ist sein Überlastrelais *nicht nachgewiesen*, ohne Relais der Motor.
+- Hinter Kontakten werden die Lasten nicht verfolgt: Eine Leitung, die dort die
+  Schutzeinrichtung nicht trägt, ist *nicht nachgewiesen*. Das Bemessen der Leitungen macht
+  keine Leitung dünner.
 - Motoren können gegeneinander verriegelt sein, was der Schaltplan nicht sagt. Die
   Eigenschaft *Die Motoren dahinter laufen zusammen* der Schutzeinrichtung gibt es an,
   und dass sie es tun, auch die des Projekts für alle. Ohne sie ist eine

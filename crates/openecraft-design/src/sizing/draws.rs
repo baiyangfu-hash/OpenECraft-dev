@@ -15,6 +15,8 @@ use std::cell::{Cell, OnceCell, RefCell};
 pub(super) struct Draw<'a> {
     pub tag: &'a str,
     pub kind: FnKind,
+    /// The currents of a motor after the NFPA.
+    pub motor: Option<std::rc::Rc<nfpa::Motor>>,
     /// A.
     pub current: f32,
     pub voltage: Option<f32>,
@@ -1109,7 +1111,7 @@ impl<'a> Search<'a> {
     }
 
     fn draw(&self, s: &'a SymbolInst, by: &'a str, from: &Start<'a, '_>, current: f32, bound: bool) -> Draw<'a> {
-        Draw { tag: &s.tag, kind: kind_of(self.prj, s).unwrap_or(FnKind::Generic), current, voltage: None, above: None, outlet: false, bound, source: false, by, cores: BTreeSet::from([from.core]) }
+        Draw { tag: &s.tag, kind: kind_of(self.prj, s).unwrap_or(FnKind::Generic), motor: None, current, voltage: None, above: None, outlet: false, bound, source: false, by, cores: BTreeSet::from([from.core]) }
     }
 
     /// What the device of the symbol `s` draws: as its data state it, else what it can carry at most.
@@ -1154,7 +1156,8 @@ impl<'a> Search<'a> {
         let consumption = |u: Option<f32>| if mains { None } else { crate::ratings::draws_at(prj, &s.tag, kind, u).or_else(|| crate::ratings::consumption_at(prj, &s.tag, u)) };
         let drawn = consumption(None).or_else(|| at(&|u| consumption(Some(u))));
         let outlet = kind == FnKind::SocketOutlet;
-        let of_table = self.us.filter(|_| matches!(kind, FnKind::Motor3 | FnKind::Motor1)).and_then(|t| nfpa::Motor::of(prj, t, &s.tag, kind).conductor);
+        let motor = self.us.filter(|_| matches!(kind, FnKind::Motor3 | FnKind::Motor1)).map(|t| std::rc::Rc::new(nfpa::Motor::of(prj, t, &s.tag, kind, self.sources())));
+        let of_table = motor.as_ref().and_then(|m| m.conductor);
         let (current, bound) = match (highest, of_table.or(drawn).or(input)) {
             (_, Some(i)) => (i, false),
             // A power is stated, but not the voltage it is at.
@@ -1167,7 +1170,7 @@ impl<'a> Search<'a> {
         // The rated current of a power supply is at its output, that at its input follows its voltage there.
         let above = volts.err().filter(|why| matches!(why, Open::Above { .. } | Open::Supply { .. }));
         let voltage = volts.ok().map(|v| v.at);
-        End::Load(Draw { kind, voltage, above, outlet, bound, source, ..self.draw(s, by, from, current, bound) })
+        End::Load(Draw { kind, motor, voltage, above, outlet, bound, source, ..self.draw(s, by, from, current, bound) })
     }
 
     /// The converter or soft starter that feeds the cable with the connections `on`.
@@ -1179,7 +1182,7 @@ impl<'a> Search<'a> {
 
     /// Where the nets get their voltage from.
     fn sources(&self) -> &Sources<'a> {
-        self.sources.get_or_init(|| Sources::new(self.prj, self.nl))
+        self.sources.get_or_init(|| Sources::new(self.prj, self.nl, self.us.is_some()))
     }
 
     /// The voltage of the first potential on the cable `tag` that states one.

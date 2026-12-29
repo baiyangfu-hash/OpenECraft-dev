@@ -114,7 +114,8 @@ personne ne les a comparées aux normes.
   moteurs à couple élevé, à plusieurs vitesses, moteurs-couple, pompes à rotor noyé et
   moteurs marqués en ampères seulement.
 - Les fusibles indiquent leur classe
-  dans les données techniques `Fuse class` (`J time-delay`).
+  dans les données techniques `Fuse class` (`J time-delay`, `J fast`) ; sans la rapidité, la
+  limite inférieure compte.
 - Une chute de tension supérieure à 3 % est un avertissement : le NEC le recommande, il ne
   l'exige pas.
 - Pas encore couverts, et *non vérifiés* : conducteurs des variateurs (430.122), protection
@@ -135,7 +136,14 @@ personne ne les a comparées aux normes.
   retour ne sont pas contrôlés, ni les fils à la sortie d'une alimentation sans dispositif de
   protection.
 - Une bobine ne compte pas comme charge ; le courant de son article est celui des contacts.
-- Sans nombre de conducteurs indiqué, les conducteurs du câble comptent.
+- Les conducteurs d'un câble comptent comme conducteurs actifs, même si un nombre plus petit
+  est indiqué ; un câble n'est jamais à l'air libre.
+- Une section a besoin de son unité : `14`, `250` ou `14 THHN` sont *non vérifiés* ; `2/0` est
+  en AWG, `2.5` en mm².
+- Un moteur compte avec la tension de son circuit, sinon celle de son article. Sans courant sur
+  sa plaque, son relais de surcharge est *non vérifié* ; sans relais, c'est le moteur.
+- Derrière les contacts, les charges ne sont pas suivies : un fil qui n'y supporte pas le
+  dispositif de protection est *non vérifié*. Le dimensionnement n'amincit jamais un fil.
 - Des moteurs peuvent être verrouillés entre eux, ce que le schéma ne dit pas. La propriété
   *Les moteurs en aval fonctionnent ensemble* du dispositif de protection l'indique ; qu'ils
   le font, celle du projet aussi, pour tous. Sans elle, un dispositif admis seulement si tous

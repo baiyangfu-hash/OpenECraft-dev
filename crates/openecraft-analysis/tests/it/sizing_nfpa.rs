@@ -52,6 +52,12 @@ fn set_tech(k: &mut Kit, tag: &str, data: &str) {
 
 const POLES: [(&str, &str); 3] = [("1", "2"), ("3", "4"), ("5", "6")];
 
+/// The current of table 430.250 at 460 V, as the nameplates of the motors here state it.
+fn nameplate(hp: &str) -> String {
+    let table = [("1/2 hp", "1.1 A"), ("1 hp", "2.1 A"), ("3 hp", "4.8 A"), ("5 hp", "7.6 A"), ("10 hp", "14 A"), ("100 hp", "124 A")];
+    table.iter().find(|x| x.0 == hp).map_or(String::new(), |x| x.1.to_string())
+}
+
 /// Breaker -Q`n`, contactor -K`n`, overload relay -F`n` and motor -M`n` of `hp` at `x`; returns the breaker.
 fn branch(k: &mut Kit, n: usize, x: f32, y: f32, hp: &str, breaker: &str) -> u64 {
     let q = k.sym("cb3", x, y, &format!("-Q{n}"), "");
@@ -66,7 +72,7 @@ fn branch(k: &mut Kit, n: usize, x: f32, y: f32, hp: &str, breaker: &str) -> u64
     k.part(&format!("-Q{n}"), FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = breaker.into());
     let relay = |p: &mut openecraft_core::parts::Part| (p.current, p.tech_data) = ("1 - 25 A".into(), "Trip class: 10".into());
     k.part(&format!("-F{n}"), FnKind::Overload, "1 2 3 4 5 6", relay);
-    k.part(&format!("-M{n}"), FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = (hp.into(), "460 V".into()));
+    k.part(&format!("-M{n}"), FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage, p.current) = (hp.into(), "460 V".into(), nameplate(hp)));
     q
 }
 
@@ -234,7 +240,7 @@ fn a_reversing_motor_counts_once() {
     }
     k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "35 A".into());
     k.part("-F1", FnKind::Overload, "1 2 3 4 5 6", |p| p.current = "11 - 17 A".into());
-    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = ("10 hp".into(), "460 V".into()));
+    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage, p.current) = ("10 hp".into(), "460 V".into(), "14 A".into()));
     size_all(&mut k, "12 AWG");
     assert_eq!(found(&k), [], "17.5 A, not twice the motor");
 }
@@ -246,10 +252,11 @@ fn a_motor_branch_without_its_data_is_not_verified() {
     let mut k = us();
     branch(&mut k, 1, 100.0, 40.0, "", "35 A");
     size_all(&mut k, "12 AWG");
-    assert_eq!(found(&k), [(Severity::Warning, "-Q1: not verified, current of -M1 missing".into())]);
+    let relay = (Severity::Warning, "-F1: not verified, rated current of the motor -M1 missing: its overload protection".to_string());
+    assert_eq!(found(&k), [(Severity::Warning, "-Q1: not verified, current of -M1 missing".into()), relay]);
     // Neither where the wires carry the device.
     size_all(&mut k, "6 AWG");
-    assert_eq!(found(&k).len(), 1);
+    assert_eq!(found(&k).len(), 2);
     size_all(&mut k, "12 AWG");
     // Without horsepower the current of the part counts, and is not the one the standard asks for.
     set_current(&mut k, "-M1", "13 A");
@@ -383,7 +390,7 @@ fn the_voltage_drop_recommended_is_no_requirement() {
         k.core((x, load), (m, u), "-W1", core);
     }
     k.cable("-W1", "1 2 3 GNYE", "12 AWG", 300.0);
-    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = ("10 hp".into(), "460 V".into()));
+    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage, p.current) = ("10 hp".into(), "460 V".into(), "14 A".into()));
     let drops = |k: &Kit| {
         let (nl, open) = (Netlist::build(&k.prj, true), Netlist::build(&k.prj, false));
         cable_drops(&k.prj, &connections(&k.prj, &nl, &open)).remove(0)
@@ -463,7 +470,7 @@ fn group(breaker: &str, motors: &[(&str, &str)]) -> Kit {
             k.wire((f, load), (m, u));
         }
         k.part(&format!("-F{n}"), FnKind::Overload, "1 2 3 4 5 6", |p| p.current = setting.to_string());
-        k.part(&format!("-M{n}"), FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = (hp.to_string(), "460 V".into()));
+        k.part(&format!("-M{n}"), FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage, p.current) = (hp.to_string(), "460 V".into(), nameplate(hp)));
     }
     k
 }
@@ -512,7 +519,7 @@ fn a_motor_protection_switch_as_the_only_device() {
         k.wire((q, load), (m, u));
     }
     k.part("-Q1", FnKind::MotorProtection, "1 2 3 4 5 6", |p| p.current = "4 - 6 A".into());
-    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = ("3 hp".into(), "460 V".into()));
+    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage, p.current) = ("3 hp".into(), "460 V".into(), "4.8 A".into()));
     size_all(&mut k, "14 AWG");
     let listed = (Severity::Warning, "-Q1: not verified, a motor protection switch as the only device has to be listed as a combination motor controller (type E or F)".to_string());
     assert_eq!(found(&k), std::slice::from_ref(&listed));
@@ -658,9 +665,16 @@ fn the_cores_of_a_cable_count() {
     k.part("-P1", FnKind::Signal, "", |p| (p.voltage, p.tech_data) = ("230 V AC".into(), "Current consumption: 0.1 A".into()));
     size_all(&mut k, "14 AWG");
     let all = found(&k);
-    assert!(all.len() == 1 && all[0].1.contains("number of current-carrying conductors together missing"), "{all:?}");
-    k.prj.electrical.conditions.nfpa.conductors = Some(3);
-    assert_eq!(found(&k), []);
+    let open = |all: &[(Severity, String)]| all.iter().any(|i| i.0 == Severity::Warning && i.1.contains("how many cores of its cable carry current is not known"));
+    assert!(all.len() == 1 && open(&all), "{all:?}");
+    // A number typed by hand never makes it pass.
+    for n in [1, 3] {
+        k.prj.electrical.conditions.nfpa.conductors = Some(n);
+        assert!(open(&found(&k)), "{n}: {:?}", found(&k));
+    }
+    // Nor are its cores single conductors in free air.
+    k.prj.electrical.conditions.nfpa.free_air = true;
+    assert!(open(&found(&k)), "{:?}", found(&k));
 }
 
 /// 200 heaters along one wire: the loads beyond each piece in one pass of the net.
@@ -697,7 +711,7 @@ fn motor(k: &mut Kit, n: usize, x: f32, y: f32, hp: &str) -> u64 {
         k.wire((f, load), (m, u));
     }
     k.part(&format!("-F{n}"), FnKind::Overload, "1 2 3 4 5 6", |p| p.current = "1 - 25 A".into());
-    k.part(&format!("-M{n}"), FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = (hp.into(), "460 V".into()));
+    k.part(&format!("-M{n}"), FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage, p.current) = (hp.into(), "460 V".into(), nameplate(hp)));
     f
 }
 
@@ -924,7 +938,7 @@ fn a_relay_in_the_windings_is_set_by_their_current() {
         k.wire((k3, "4"), (k3, "6"));
         k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "35 A".into());
         k.part("-F1", FnKind::Overload, "1 2 3 4 5 6", |p| p.current = setting.into());
-        k.part("-M1", FnKind::Motor3, "", |p| (p.power, p.voltage) = ("10 hp".into(), "460 V".into()));
+        k.part("-M1", FnKind::Motor3, "", |p| (p.power, p.voltage, p.current) = ("10 hp".into(), "460 V".into(), "14 A".into()));
         size_all(&mut k, "12 AWG");
         found(&k)
     };
@@ -946,7 +960,7 @@ fn a_slow_motor_takes_the_worse_of_nameplate_and_table() {
         let device = found(&one_motor("12 AWG", ("10 hp", "460 V", "12 A"), &[("device.speed", speed)], "9 - 13 A"));
         assert!(device.len() == 1 && device[0].1.contains("above 30 A only if"), "{device:?}");
         let open = found(&one_motor("12 AWG", ("10 hp", "460 V", ""), &[("device.speed", speed)], "9 - 14 A"));
-        assert_eq!(open, [(Severity::Warning, format!("-M1: not verified, its rated current is missing: at {speed} rpm that of NFPA 70:2026, table 430.250 may not be enough"))]);
+        assert_eq!(open, [(Severity::Warning, format!("-M1: not verified, its rated current is missing: at {speed} rpm that of NFPA 70:2026, table 430.250 may not be enough")), (Severity::Warning, "-F1: not verified, rated current of the motor -M1 missing: its overload protection".into())]);
     }
     assert_eq!(found(&one_motor("12 AWG", ("10 hp", "460 V", "12 A"), &[("device.speed", "1750")], "9 - 13 A")), []);
 }
@@ -972,7 +986,7 @@ fn a_motor_the_tables_do_not_have_is_not_verified() {
 /// 7457 W set for the device are 10 hp; a motor above 500 hp counts with its nameplate.
 #[test]
 fn the_power_of_the_device_finds_its_row() {
-    let thin = found(&one_motor("14 AWG", ("5 hp", "460 V", ""), &[("device.rated_power", "7457")], "9 - 14 A"));
+    let thin = found(&one_motor("14 AWG", ("5 hp", "460 V", ""), &[("device.rated_power", "7457"), ("device.rated_current", "13")], "9 - 14 A"));
     assert!(!thin.is_empty() && thin.iter().all(|i| i.1.contains("needs 17.5 A")), "{thin:?}");
     let large = found(&one_motor("14 AWG", ("900 hp", "460 V", "1000 A"), &[], "900 - 1100 A"));
     assert!(!large.is_empty() && large.iter().all(|i| i.0 == Severity::Error && i.1.contains("needs 1250 A") && i.1.contains("its power is above NFPA 70:2026, table 430.250")), "{large:?}");
@@ -1044,4 +1058,263 @@ fn many_feeders_of_a_bar_are_sized_fast() {
     let time = start.elapsed();
     assert_eq!(found.unknown.iter().filter(|u| u.0.text().contains("feed is not known")).count(), 60);
     assert!(time < openecraft_base::timing::limit(std::time::Duration::from_secs(3)), "{time:?}");
+}
+
+/// *Size wires* only makes wires thicker, and what it writes is right.
+#[test]
+fn sizing_never_makes_a_wire_thinner() {
+    let area = |k: &Kit| k.prj.pages[0].wires.iter().map(|w| openecraft_core::conductors::Size::parse(&w.cross_section).unwrap().mm2()).collect::<Vec<_>>();
+    let mut all: Vec<(String, Kit)> = Vec::new();
+    for (main, size) in [("50 A", "8 AWG"), ("100 A", "3 AWG"), ("30 A", "10 AWG")] {
+        let mut k = us();
+        let (q, f, e) = (k.sym("cb1", 100.0, 20.0, "-Q0", ""), k.sym("cb1", 100.0, 60.0, "-F1", ""), k.sym("heater", 100.0, 100.0, "-E1", ""));
+        k.wire((q, "2"), (f, "1"));
+        k.wire((f, "2"), (e, "1"));
+        for (tag, i) in [("-Q0", main), ("-F1", "15 A")] {
+            k.part(tag, FnKind::Breaker1, "1 2", |p| p.current = i.into());
+        }
+        k.part("-E1", FnKind::Heater, "1 2", |p| p.current = "8 A".into());
+        size_all(&mut k, size);
+        all.push((main.into(), k));
+    }
+    for size in ["18 AWG", "14 AWG", "12 AWG", "8 AWG", "4 mm²"] {
+        let mut k = feeder(3);
+        size_all(&mut k, size);
+        all.push((format!("feeder {size}"), k));
+    }
+    for (name, mut k) in all {
+        for (insulation, ambient) in [(None, 40.0), (Some(75), 30.0)] {
+            (k.prj.electrical.conditions.nfpa.insulation, k.prj.electrical.conditions.ambient) = (insulation, ambient);
+            let (before, errors) = (area(&k), found(&k).iter().filter(|i| i.0 == Severity::Error).count());
+            size_wires(&mut k.prj);
+            assert!(area(&k).iter().zip(&before).all(|(a, b)| a >= b), "{name} {insulation:?}: thinner");
+            let after = found(&k);
+            assert!(after.iter().filter(|i| i.0 == Severity::Error).count() <= errors && !after.iter().any(|i| i.0 == Severity::Error && i.1.starts_with("Cross-section")), "{name} {insulation:?}: {after:?}");
+            assert_eq!(size_wires(&mut k.prj), 0, "{name} {insulation:?}: not done in one go");
+        }
+    }
+}
+
+/// Heater of 40 A behind 50 A: a size that could be AWG or mm², or has more to it, is told; 1/0 is AWG.
+#[test]
+fn a_size_without_a_unit_is_not_verified() {
+    let about = |size: &str| {
+        let mut k = us();
+        let (f, e) = (k.sym("cb1", 100.0, 40.0, "-F1", ""), k.sym("heater", 100.0, 80.0, "-E1", ""));
+        k.wire((f, "2"), (e, "1"));
+        k.part("-F1", FnKind::Breaker1, "1 2", |p| p.current = "50 A".into());
+        k.part("-E1", FnKind::Heater, "1 2", |p| p.current = "40 A".into());
+        size_all(&mut k, size);
+        found(&k)
+    };
+    for size in ["14", "14/3", "14 THHN", "250", "3 AWG 14", "10"] {
+        assert!(matches!(&about(size)[..], [(Severity::Warning, t)] if t.contains("its size cannot be read")), "{size}: {:?}", about(size));
+    }
+    for size in ["1/0", "2/0", "4/0", "AWG 1/0", "250 kcmil", "35", "16 mm²"] {
+        assert_eq!(about(size), [], "{size}");
+    }
+    assert!(about("2.5").iter().all(|i| i.0 == Severity::Error) && !about("2.5").is_empty());
+}
+
+/// A motor without overload protection is told whatever its wires carry, and so is a DC motor.
+#[test]
+fn a_motor_without_overload_protection_is_never_silent() {
+    for (kind, symbol, rated, size) in [(FnKind::Motor3, "motor3", "35 A", "8 AWG"), (FnKind::Motor3, "motor3", "35 A", "10 AWG"), (FnKind::Motor3, "motor3", "20 A", "12 AWG"), (FnKind::MotorDc, "motor_dc", "200 A", "4/0 AWG")] {
+        let mut k = us();
+        let (q, m) = (k.sym("cb3", 100.0, 40.0, "-Q1", ""), k.sym(symbol, 100.0, 80.0, "-M1", ""));
+        let pins = k.prj.pages[0].symbols.iter().find(|s| s.id == m).unwrap().pins.clone();
+        for ((_, load), u) in POLES.into_iter().zip(pins.iter().filter(|p| *p != "PE")) {
+            k.wire((q, load), (m, u));
+        }
+        k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = rated.into());
+        k.part("-M1", kind, "", |p| (p.power, p.voltage, p.current) = ("10 hp".into(), "460 V".into(), "14 A".into()));
+        size_all(&mut k, size);
+        let bare = "-Q1: not verified, no overload protection found between it and -M1";
+        assert_eq!(found(&k).iter().filter(|i| i.1 == bare).count(), 1, "{kind:?} {size}: {:?}", found(&k));
+    }
+    // With a relay the rules for the DC motor are still not checked.
+    let mut k = us();
+    let (q, f, m) = (k.sym("cb1", 100.0, 40.0, "-Q1", ""), k.sym("ol3", 100.0, 80.0, "-F1", ""), k.sym("motor_dc", 100.0, 120.0, "-M1", ""));
+    k.wire((q, "2"), (f, "1"));
+    k.wire((f, "2"), (m, &k_pin(&k, m, 0)));
+    k.part("-Q1", FnKind::Breaker1, "1 2", |p| p.current = "200 A".into());
+    k.part("-F1", FnKind::Overload, "1 2 3 4 5 6", |p| p.current = "9 - 13 A".into());
+    k.part("-M1", FnKind::MotorDc, "", |p| (p.voltage, p.current) = ("240 V".into(), "10 A".into()));
+    size_all(&mut k, "4/0 AWG");
+    assert_eq!(found(&k), [(Severity::Warning, "-Q1: not verified, the rules for the DC motor -M1 are not checked".into())]);
+}
+
+/// Without the current of its nameplate the relay of a motor is not verified, however it is set.
+#[test]
+fn a_relay_is_judged_by_the_nameplate_alone() {
+    let missing = "-F1: not verified, rated current of the motor -M1 missing: its overload protection";
+    for relay in ["16 - 20 A", "9 - 13 A", "0.1 - 0.16 A"] {
+        let k = one_motor("12 AWG", ("10 hp", "460 V", ""), &[], relay);
+        assert_eq!(found(&k), [(Severity::Warning, missing.into())], "{relay}");
+    }
+    let mut k = one_motor("12 AWG", ("10 hp", "460 V", "14 A"), &[], "7 - 20 A");
+    openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F1".into()), "device.current_setting", "9").unwrap();
+    assert_eq!(found(&k), [(Severity::Warning, "-F1: set to 9 A, below the 14 A of -M1: it trips before their rated load".into())]);
+    // Behind a drive, and behind a breaker without a rating.
+    let mut k = us();
+    let (q, d) = (k.sym("cb3", 100.0, 20.0, "-Q1", ""), k.sym("vfd", 100.0, 60.0, "-T1", ""));
+    let f = motor(&mut k, 1, 100.0, 110.0, "3 hp");
+    for (((line, load), l), u) in POLES.into_iter().zip(["L1", "L2", "L3"]).zip(["U", "V", "W"]) {
+        k.wire((q, load), (d, l));
+        k.wire((d, u), (f, line));
+    }
+    k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "15 A".into());
+    k.part("-T1", FnKind::FrequencyConverter, "", |p| p.current = "6 A".into());
+    set_current(&mut k, "-F1", "25 - 40 A");
+    size_all(&mut k, "14 AWG");
+    assert!(found(&k).iter().any(|i| i.0 == Severity::Error && i.1.starts_with("-F1: set to 25 A or more")), "{:?}", found(&k));
+    let mut k = group("15 A", &[("3 hp", "25 - 40 A")]);
+    size_all(&mut k, "14 AWG");
+    set_current(&mut k, "-Q1", "");
+    assert!(found(&k).iter().any(|i| i.0 == Severity::Error && i.1.starts_with("-F1: set to 25 A or more")), "{:?}", found(&k));
+}
+
+/// The voltage of the circuit counts, not the one the part or the project names.
+#[test]
+fn a_motor_takes_the_voltage_of_its_circuit() {
+    use openecraft_core::model::potentials::PotentialKind;
+    // 1 hp between L1 and N of 240 V on two phases: 115 V, 16 A, 1.25 x 16 = 20 A.
+    let mut k = us();
+    k.prj.electrical.supply.voltage = 240.0;
+    k.prj.potentials.iter_mut().for_each(|d| match d.kind {
+        PotentialKind::L => d.voltage = "240 V".into(),
+        PotentialKind::N => d.voltage = "120 V".into(),
+        _ => {}
+    });
+    let (l, n) = (k.sym("pot_l1", 100.0, 10.0, "", "L1"), k.sym("pot_n", 160.0, 10.0, "", "N"));
+    k.sym("pot_l2", 220.0, 10.0, "", "L2");
+    let (q, f, m) = (k.sym("cb1", 100.0, 40.0, "-Q1", ""), k.sym("ol3", 100.0, 80.0, "-F1", ""), k.sym("motor1", 100.0, 130.0, "-M1", ""));
+    let pins = k.prj.pages[0].symbols.iter().find(|s| s.id == m).unwrap().pins.clone();
+    k.wire((l, ""), (q, "1"));
+    k.wire((q, "2"), (f, "1"));
+    k.wire((f, "2"), (m, &pins[0]));
+    k.wire((m, &pins[1]), (n, ""));
+    k.part("-Q1", FnKind::Breaker1, "1 2", |p| p.current = "20 A".into());
+    k.part("-F1", FnKind::Overload, "1 2 3 4 5 6", |p| p.current = "14 - 20 A".into());
+    k.part("-M1", FnKind::Motor1, "", |p| (p.power, p.current) = ("1 hp".into(), "16 A".into()));
+    size_all(&mut k, "14 AWG");
+    let all = found(&k);
+    assert!(all.iter().any(|i| i.0 == Severity::Error && i.1.contains("-M1 behind -Q1 needs 20 A")), "{pins:?} {all:?}");
+
+    // 10 hp for 208-230/460 V: 30.8 A on 208 V, 14 A on 480 V; not told, the lowest counts and is not verified.
+    let drawn = |supply: f32, volts: &str, part: &str| {
+        let mut k = feeder(1);
+        k.prj.electrical.supply.voltage = supply;
+        k.prj.potentials.iter_mut().filter(|d| d.kind == PotentialKind::L).for_each(|d| d.voltage = volts.into());
+        if !volts.is_empty() {
+            let q = k.prj.pages[0].symbols.iter().find(|s| s.tag == "-Q0").unwrap().id;
+            for (i, (line, _)) in POLES.into_iter().enumerate() {
+                let l = k.sym(["pot_l1", "pot_l2", "pot_l3"][i], 5.0 + 30.0 * i as f32, 2.0, "", ["L1", "L2", "L3"][i]);
+                k.wire((l, ""), (q, line));
+            }
+        }
+        let number = k.prj.devices["-M1"].parts[0].number.clone();
+        k.prj.parts.iter_mut().filter(|p| p.number == number).for_each(|p| p.voltage = part.into());
+        size_all(&mut k, "14 AWG");
+        found(&k).into_iter().map(|i| i.1).collect::<Vec<_>>()
+    };
+    let needs = |all: &[String], amps: &str| all.iter().any(|t| t.contains(&format!("needs {amps} A")));
+    assert!(needs(&drawn(208.0, "208 V", "208-230/460 V"), "38.5"), "{:?}", drawn(208.0, "208 V", "208-230/460 V"));
+    assert!(needs(&drawn(480.0, "480 V", "208-230/460 V"), "17.5"), "{:?}", drawn(480.0, "480 V", "208-230/460 V"));
+    let open = drawn(480.0, "", "208-230/460 V");
+    assert!(needs(&open, "38.5") && open.iter().any(|t| t.starts_with("-M1: not verified, the voltage of its circuit is not known")), "{open:?}");
+    // Behind a transformer of 480 V to 208 V in a project of 480 V.
+    let mut k = feeder(1);
+    let t = k.sym("trafo3", 20.0, -40.0, "-T1", "");
+    let pins: Vec<String> = k.prj.pages[0].symbols.last().unwrap().pins.iter().filter(|p| p.starts_with("2.") || p.starts_with("2")).cloned().collect();
+    let q = k.prj.pages[0].symbols.iter().find(|s| s.tag == "-Q0").unwrap().id;
+    for ((line, _), pin) in POLES.into_iter().zip(&pins) {
+        k.wire((t, pin), (q, line));
+    }
+    k.part("-T1", FnKind::Transformer, "", |p| p.voltage = "480 V / 208 V".into());
+    let number = k.prj.devices["-M1"].parts[0].number.clone();
+    k.prj.parts.iter_mut().filter(|p| p.number == number).for_each(|p| p.voltage = "208-230/460 V".into());
+    size_all(&mut k, "14 AWG");
+    let all: Vec<String> = found(&k).into_iter().map(|i| i.1).collect();
+    assert!(needs(&all, "38.5") && !all.iter().any(|t| t.contains("voltage of its circuit")), "{pins:?} {all:?}");
+    let wrong = drawn(208.0, "208 V", "460 V");
+    assert!(wrong.iter().any(|t| t == "-M1: not verified, its part is made for 460 V, but its circuit has 208 V"), "{wrong:?}");
+}
+
+/// 14 A: time-delay fuses up to 25 A (175 %), fast ones 45 A (300 %).
+#[test]
+fn fuses_of_an_unknown_speed_are_not_taken_as_fast() {
+    let about = |class: &str, rated: &str| {
+        let mut k = us();
+        k.prj.electrical.conditions.nfpa.tables = "nfpa70-2026".into();
+        branch(&mut k, 1, 100.0, 40.0, "10 hp", rated);
+        size_all(&mut k, "12 AWG");
+        let part = k.prj.devices["-Q1"].parts[0].number.clone();
+        k.prj.parts.iter_mut().filter(|p| p.number == part).for_each(|p| (p.functions[0].kind, p.tech_data) = (FnKind::Fuse3, format!("Fuse class: {class}")));
+        found(&k)
+    };
+    for class in ["J", "RK5", "RK1", "CF"] {
+        assert_eq!(about(class, "25 A"), [], "{class}");
+        assert!(matches!(&about(class, "45 A")[..], [(Severity::Warning, t)] if t.contains("whether the fuses are time-delay ones is not stated, those may have 25 A")), "{class}: {:?}", about(class, "45 A"));
+        assert!(matches!(&about(class, "60 A")[..], [(Severity::Error, _)]), "{class}: {:?}", about(class, "60 A"));
+    }
+    for class in ["J TD", "RK5 TD", "J slow", "J time delay", "J time-delay", "RK-1 dual-element"] {
+        assert!(matches!(&about(class, "45 A")[..], [(Severity::Error, _)]), "{class}: {:?}", about(class, "45 A"));
+    }
+    for class in ["J non-time-delay", "T", "CC", "CC time-delay"] {
+        assert_eq!(about(class, "45 A"), [], "{class}");
+    }
+}
+
+/// A motor protection switch behind a device far too large for its motor is the only device that counts.
+#[test]
+fn a_motor_protection_switch_is_judged_with_the_device_in_front() {
+    let about = |rated: &str, size: &str| {
+        let mut k = us();
+        let (q0, q) = (k.sym("cb3", 100.0, 20.0, "-Q0", ""), k.sym("cb3", 100.0, 60.0, "-Q1", ""));
+        let m = k.sym("motor3", 100.0, 100.0, "-M1", "");
+        poles(&mut k, q0, true, q);
+        for ((_, load), u) in POLES.into_iter().zip(["U1", "V1", "W1"]) {
+            k.wire((q, load), (m, u));
+        }
+        k.part("-Q0", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = rated.into());
+        k.part("-Q1", FnKind::MotorProtection, "1 2 3 4 5 6", |p| p.current = "4 - 6 A".into());
+        k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage, p.current) = ("3 hp".into(), "460 V".into(), "4.8 A".into()));
+        size_all(&mut k, "14 AWG");
+        size_at(&mut k, "-Q1", true, size);
+        found(&k)
+    };
+    let listed = "-Q1: not verified, a motor protection switch as the only device has to be listed as a combination motor controller (type E or F)";
+    assert!(about("400 A", "600 kcmil").iter().any(|i| i.1 == listed), "{:?}", about("400 A", "600 kcmil"));
+    assert_eq!(about("15 A", "14 AWG"), []);
+}
+
+/// 20 A in front of a contact, 22 AWG behind it.
+#[test]
+fn the_wires_behind_a_contact_are_looked_at() {
+    let about = |size: &str| {
+        let mut k = us();
+        let (f, c, e) = (k.sym("cb1", 100.0, 20.0, "-F1", ""), k.sym("no", 100.0, 60.0, "-K1", ""), k.sym("heater", 100.0, 100.0, "-E1", ""));
+        k.wire((f, "2"), (c, &k_pin(&k, c, 0)));
+        k.wire((c, &k_pin(&k, c, 1)), (e, "1"));
+        k.part("-F1", FnKind::Breaker1, "1 2", |p| p.current = "20 A".into());
+        k.part("-E1", FnKind::Heater, "1 2", |p| p.current = "15 A".into());
+        size_all(&mut k, "12 AWG");
+        k.prj.pages[0].wires[1].cross_section = size.into();
+        found(&k)
+    };
+    assert_eq!(about("12 AWG"), []);
+    assert!(matches!(&about("22 AWG")[..], [(Severity::Warning, t)] if t.contains("in front of conductors below 14 AWG, 22 AWG")), "{:?}", about("22 AWG"));
+    assert!(matches!(&about("14 AWG")[..], [(Severity::Warning, t)] if t.contains("cross-section 14 AWG behind the contact -K1")), "{:?}", about("14 AWG"));
+}
+
+/// The preset conditions are named in a US project too.
+#[test]
+fn preset_conditions_are_named() {
+    let mut k = us();
+    branch(&mut k, 1, 100.0, 40.0, "10 hp", "35 A");
+    k.prj.electrical.conditions.ambient = 40.0;
+    let (nl, open) = (Netlist::build(&k.prj, true), Netlist::build(&k.prj, false));
+    let all = problems(&k.prj, &nl, &open, &connections(&k.prj, &nl, &open));
+    assert!(all.iter().any(|i| i.message().starts_with("Current-carrying capacities: the preset 40 °C")));
 }

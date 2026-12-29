@@ -29,6 +29,8 @@ pub(super) enum Kind {
     Breaker(Trip),
     /// By the classes its part states (`Fuse class: J time-delay`); empty: not stated.
     Fuse(&'static [&'static str]),
+    /// Fuses whose part does not state whether they are time-delay ones: the rows for both, the fast one first.
+    FuseSpeed(&'static [&'static str], &'static [&'static str]),
     /// A motor protection switch: its setting protects the motor.
     MotorSwitch,
 }
@@ -36,26 +38,28 @@ pub(super) enum Kind {
 pub(super) fn kind(prj: &Project, symbol: &SymbolInst) -> Kind {
     let parts = named_parts(prj, &symbol.tag, Some(symbol), hand_set(prj, &symbol.tag));
     let class = |p: &Part| {
-        let text = p.tech_value("Fuse class")?.to_ascii_uppercase().replace("CLASS", " ");
-        let slow = !text.contains("NON") && (text.contains("DELAY") || text.contains("DUAL"));
-        let has = |c: &str| text.split(|x: char| !x.is_ascii_alphanumeric()).any(|w| w == c);
-        Some(match slow {
-            true if has("RK5") || text.contains("RK-5") => &["td_rk5", "td"][..],
-            true if has("RK1") || text.contains("RK-1") => &["td_rk1", "td"],
-            true if has("J") || has("CF") => &["td_j", "td"],
-            true if has("CC") => &["td_cc"],
-            false if has("J") || has("CF") => &["ntd_j", "ntd"],
-            false if has("CC") => &["ntd_cc", "ntd"],
-            false if has("T") => &["ntd_t", "ntd"],
-            false if text.contains("RK") || has("R") => &["ntd_r", "ntd"],
+        let text = p.tech_value("Fuse class")?.to_ascii_uppercase().replace("CLASS", " ").replace("RK-", "RK");
+        let words: Vec<&str> = text.split(|x: char| !x.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect();
+        let has = |c: &[&str]| words.iter().any(|w| c.contains(w));
+        let fast = has(&["NON", "NTD", "FAST"]);
+        let slow = !fast && (has(&["TD", "SLOW", "DUAL"]) || words.iter().any(|w| w.contains("DELAY")));
+        // The rows for fast and for time-delay fuses; class T is in none of the latter.
+        let (ntd, td): (&'static [&'static str], &'static [&'static str]) = match () {
+            _ if has(&["RK5"]) => (&["ntd_r", "ntd"], &["td_rk5", "td"]),
+            _ if has(&["RK1"]) => (&["ntd_r", "ntd"], &["td_rk1", "td"]),
+            _ if has(&["J", "CF"]) => (&["ntd_j", "ntd"], &["td_j", "td"]),
+            _ if has(&["CC"]) => (&["ntd_cc", "ntd"], &["td_cc"]),
+            _ if has(&["T"]) && !slow => return Some(Kind::Fuse(&["ntd_t", "ntd"])),
+            _ if has(&["R", "RK"]) && fast => return Some(Kind::Fuse(&["ntd_r", "ntd"])),
             _ => return None,
-        })
+        };
+        Some(if slow { Kind::Fuse(td) } else if fast { Kind::Fuse(ntd) } else { Kind::FuseSpeed(ntd, td) })
     };
     match parts.first().map(|p| p.1).or_else(|| kind_of(prj, symbol)) {
         Some(FnKind::MotorProtection) => Kind::MotorSwitch,
         Some(FnKind::Fuse | FnKind::Fuse3) => {
             let link = fuse_link(prj, &symbol.tag);
-            Kind::Fuse(link.as_deref().and_then(class).or_else(|| parts.iter().find_map(|p| class(&p.0))).unwrap_or(&[]))
+            link.as_deref().and_then(class).or_else(|| parts.iter().find_map(|p| class(&p.0))).unwrap_or(Kind::Fuse(&[]))
         }
         _ => {
             let stated = parts.iter().find_map(|p| p.0.tech_value("Trip type")).unwrap_or_default().to_ascii_lowercase();
@@ -90,6 +94,8 @@ pub(super) enum Doubt {
     Start,
     /// The class of the fuses.
     Class,
+    /// Whether the fuses are time-delay ones.
+    Speed,
 }
 
 /// The highest device of kind `kind` for one motor of `current` A.
@@ -119,6 +125,10 @@ pub(super) fn motor_limit(tables: &Tables, kind: &Kind, current: f32) -> Option<
             let (low, high) = (all.iter().map(|x| x.0).reduce(f32::min)?, all.iter().map(|x| x.1).reduce(f32::max)?);
             let sure = up(low, true);
             Some(Limit { sure, alone: sure, most: sure.max(starting_fuse(current, high)), doubt: Doubt::Class, instantaneous: None })
+        }
+        Kind::FuseSpeed(ntd, td) => {
+            let (fast, slow) = (motor_limit(tables, &Kind::Fuse(ntd), current)?, motor_limit(tables, &Kind::Fuse(td), current)?);
+            Some(Limit { most: fast.most.max(slow.most), doubt: if slow.sure < fast.sure { Doubt::Speed } else { Doubt::Start }, ..if slow.sure < fast.sure { slow } else { fast } })
         }
         Kind::Fuse(keys) => {
             let (normal, starting) = keys.iter().find_map(|k| table.percent(k, current))?;
@@ -164,7 +174,7 @@ pub(super) fn device_limit(prj: &Project, tables: &Tables, symbol: &SymbolInst, 
 
 /// The device several small motors may share (NFPA 70, 430.53(A)), and whether the project states
 /// that they are small enough; `None`: they are not, or the standard has no such rule.
-fn small_motors(tables: &Tables, loads: &[Load], fed: &BTreeMap<usize, Way>) -> Option<(f32, bool)> {
+pub(super) fn small_motors(tables: &Tables, loads: &[Load], fed: &BTreeMap<usize, Way>) -> Option<(f32, bool)> {
     let rule = tables.small_motors.as_ref()?;
     let motors = || fed.keys().map(|&i| &loads[i]).filter(|l| l.motor());
     if !motors().all(|m| m.amps().is_some_and(|i| i <= rule.current) && m.hp.is_none_or(|hp| hp <= rule.hp)) {
@@ -203,8 +213,10 @@ pub(super) fn need(tables: &Tables, loads: &[Load], fed: &BTreeMap<usize, Way>) 
 /// set too high (`Err`), or what is not known. `found`: what is known of its place in the circuit.
 pub(super) fn overload(prj: &Project, tables: &Tables, relay: &SymbolInst, motor: &Load, found: Option<&MotorOverload>) -> Result<Option<IssueText>, IssueText> {
     let Some(rule) = tables.rules().overload.as_ref() else { return Ok(None) };
-    // A motor without a current is told by its circuit.
-    let Some(current) = motor.nameplate.or(motor.amps()) else { return Ok(None) };
+    // It is set by the nameplate, whatever the table says (NFPA 70, 430.6(A)(2)).
+    let Some(current) = motor.nameplate else {
+        return Ok(Some(IssueText::new(tr_const!("{}: not verified, rated current of the motor {} missing: its overload protection"), &[&relay.tag, &motor.tag])));
+    };
     if found.is_some_and(|o| o.unplaced.contains(&motor.tag)) {
         return Ok(Some(IssueText::new(tr_const!("{}: not verified, the drawing does not tell whether it is ahead of the windings of {} or in them: its overload protection"), &[&relay.tag, &motor.tag])));
     }
