@@ -4,7 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt, Lang};
-use super::member_numbers_ui::{self, NumberingUi};
+use super::member_numbers_ui::{self, CardOut, NumberingUi};
 use super::pane_views::{self, PaneViews};
 use super::plc_pane::PlacesOut;
 use super::plug_sides_ui::{can_store, columns_menu, columns_of, Lines};
@@ -124,7 +124,8 @@ struct Clicks {
     sort: Option<SortBy>,
     /// Where the marked pins go.
     ends: Option<Move>,
-    number: bool,
+    /// What the numbering card asks for.
+    number: Option<CardOut>,
     /// The pin at a place among the placed ones moved by its arrows, up or down.
     moved: Option<(usize, bool)>,
 }
@@ -139,8 +140,10 @@ fn command_of(session: &Session, plug: &str, st: &NumberingUi, clicks: Clicks) -
     if let Some(to) = clicks.ends {
         return Some(("move_plug_pins", move_marked_args("plug", plug, &st.ids(), to)));
     }
-    if clicks.number {
-        return Some(("number_plug_pins", args("plug", plug, &st.ids(), &st.rule)));
+    match clicks.number {
+        Some(CardOut::Assign) => return Some(("number_plug_pins", args("plug", plug, &st.ids(), &st.rule))),
+        Some(CardOut::Scheme(args)) => return Some(("set_member_numbering", args)),
+        None => {}
     }
     let (i, up) = clicks.moved?;
     let (pin, before) = plugs::step(&session.prj, plug, i, up)?;
@@ -520,8 +523,8 @@ fn no_order(orders: &[Option<String>]) -> Option<&str> {
     orders.iter().skip(1).find_map(Option::as_deref)
 }
 
-/// The card that numbers the pins by rule; whether it is to be done.
-fn number_card(ui: &mut egui::Ui, session: &Session, plugins: &Plugins, st: &mut NumberingUi, plug: &str, orders: &[Option<String>], sections: &[Arc<ReadOnly>]) -> bool {
+/// The card that numbers the pins by rule; what is to be done.
+fn number_card(ui: &mut egui::Ui, session: &Session, plugins: &Plugins, st: &mut NumberingUi, plug: &str, orders: &[Option<String>], sections: &[Arc<ReadOnly>]) -> Option<CardOut> {
     let plan = |ids: &[u64], rule: &openecraft_core::member_numbers::Numbering| {
         if let Some(why) = no_order(orders).filter(|_| rule.sort) {
             return Err(why.to_string());
@@ -530,7 +533,7 @@ fn number_card(ui: &mut egui::Ui, session: &Session, plugins: &Plugins, st: &mut
         member_numbers_ui::open_changes(&session.prj, changes, sections)
     };
     let off = plugins.command("number_plug_pins").is_none().then(|| tr_fmt!("The plugin {} is switched off", tr("Plugs")));
-    member_numbers_ui::numbering_card(ui, st, false, off.as_deref(), plan)
+    member_numbers_ui::numbering_card(ui, &session.prj, st, false, off.as_deref(), plan)
 }
 
 /// `views`: the view chosen for the sides of the plugs, whose columns the pins are listed with; its filter and sorting are for
@@ -548,7 +551,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, views: &mut PaneView
     st.numbering.keep(&shown.ids);
     let shut = kept(sections, |l| l.device(&shown.plug).or_else(|| l.symbols(&shown.plug)));
     let highlight = st.hover.as_ref().and_then(|l| shown.po.pins.iter().position(|p| &p.label == l));
-    let (mut bar, mut number, mut chosen) = (ToolbarOut::default(), false, None);
+    let (mut bar, mut number, mut chosen) = (ToolbarOut::default(), None, None);
     let (mut lines, mut edit) = (LinesOut::default(), None);
     ui.scope(|ui| {
         edit = new_plug(ui, st);

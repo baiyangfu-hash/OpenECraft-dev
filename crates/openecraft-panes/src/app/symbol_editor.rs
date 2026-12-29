@@ -481,10 +481,11 @@ impl SymbolEditor {
         self.drag.is_some() || self.grip.is_some() || self.turning.is_some() || self.texts.dragging()
     }
 
-    /// Shows the symbol `key` (none: no symbol); another symbol than the one shown starts without a selection.
+    /// Shows the symbol `key` (none: no symbol); another symbol than the one shown starts without a selection and in the
+    /// same variant.
     pub fn show_symbol(&mut self, key: Option<String>) {
         if self.sel != key {
-            self.preview.clear();
+            self.preview.retain(|name, _| name == variants::INPUT);
             self.points.clear();
             self.hit = None;
             self.group.clear();
@@ -938,7 +939,9 @@ pub fn variant_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymb
     ui.horizontal_wrapped(|ui| {
         ui.label(tr("Variants")).on_hover_text(tr("Up to eight drawings of the symbol with the same connection points; a key changes them while the symbol is placed. New graphics belong to the variant shown"));
         for letter in variants::letters(u) {
-            if ui.selectable_label(shown.as_ref() == Some(letter), letter).clicked() {
+            let default = variants::default_letter(u) == Some(letter.as_str());
+            let name = if default { tr_fmt!("{} (default)", letter) } else { letter.clone() };
+            if ui.selectable_label(shown.as_ref() == Some(letter), name).clicked() {
                 se.preview.insert(variants::INPUT.into(), letter.clone());
             }
         }
@@ -960,7 +963,18 @@ pub fn variant_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymb
             }
         }
     });
+    if let Some((missing, drawn)) = missing_variant(u, &se.preview) {
+        ui.colored_label(openecraft_ui::style::warning(), tr_fmt!("The symbol has no variant {}; {} is shown", missing, drawn));
+    }
     action
+}
+
+/// The variant chosen at another symbol that `u` does not have, and the one it shows instead; none for a symbol with one
+/// drawing.
+pub fn missing_variant<'a>(u: &'a UserSymbol, preview: &'a symlib::inputs::Values) -> Option<(&'a str, &'a str)> {
+    let wanted = preview.get(variants::INPUT)?.trim();
+    let drawn = variants::letter_of(u, preview)?;
+    (drawn != wanted).then_some((wanted, drawn))
 }
 
 /// How a new variant is made from the one shown: title, quarter turns, mirrored.

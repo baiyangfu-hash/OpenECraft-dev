@@ -223,7 +223,7 @@ pub fn wire_units(prj: &Project, an: &Analysis) -> Vec<WireUnit> {
     let made: HashMap<u64, potentials::WireProps> = an.open.nets.iter().filter(|n| !n.wires.is_empty()).flat_map(|n| potentials::net_values(prj, &an.netlist, n, &mut passed)).collect();
     // The potential each wire is on now; its data stays when a terminal is opened.
     let drawn = an.drawn(prj);
-    let potential_of: HashMap<u64, String> = if std::ptr::eq(drawn, &an.netlist) {
+    let potential_of: HashMap<u64, String> = if std::ptr::eq(drawn, &*an.netlist) {
         HashMap::new()
     } else {
         let mut passed = HashMap::new();

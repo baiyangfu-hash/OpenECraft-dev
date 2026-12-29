@@ -707,6 +707,7 @@ Field segment {} is filled to {} % (allowed {} %)	경로 구간 {}의 충전율�
 Field segment {} refers to the missing node {}	경로 구간 {}이(가) 누락된 노드 {}을(를) 참조합니다
 Fieldbus	필드버스
 File name written into the file header	파일 헤더에 기록되는 파일 이름
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	확정된 저장의 파일이 제자리에 놓이기 전에 다른 프로그램에서 변경되었습니다. 그 버전이 유지되며 저장의 버전은 파일에 없습니다: {}
 Fill level (%)	충전율(%)
 Filled area	채워진 영역
 Filter fan with outlet filter	배출 필터가 있는 필터 팬
@@ -1083,7 +1084,10 @@ MTTFd	MTTFd
 Machine (example identifiers)	기계(예제 식별자)
 Machine frame	기계 프레임
 Machine number	기계 번호
+Macro {} comes from standard {}, further down the list than {}	매크로 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Macro {} has no variant {}	매크로 {}에 변형 {}이(가) 없습니다
+Macro {}: the project no longer has the macro this box was placed from. Update the box first	매크로 {}: 이 상자를 배치한 매크로가 프로젝트에 더 이상 없습니다. 먼저 상자를 업데이트하세요
+Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	매크로 {}: 이 상자를 배치한 매크로가 프로젝트에 더 이상 없습니다. 상자를 업데이트하면 대신 표준 {}의 매크로가 그려집니다
 Magnetic sensor	자기 센서
 Magnetic trip current	순시 트립 전류
 Main bonding	주 등전위 본딩
@@ -2257,6 +2261,8 @@ The lock {} was left by a program that stopped and was taken over	잠금 {}은(�
 The loop does not end within a cycle	루프가 한 사이클 안에 끝나지 않습니다
 The luminaire can hang 0 to {} mm below the ceiling	조명기구는 천장 아래 0~{} mm에 매달 수 있습니다
 The macro box has no items left	매크로 박스에 남은 항목이 없습니다
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	매크로 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
+The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	부품의 매크로 {}은(는) 표준 {}의 다른 매크로와 이름이 같습니다. 매크로 상자를 업데이트하면 해당 도면이 바뀝니다
 The maintenance factor is above 0 and at most 1	보수율은 0 초과 1 이하입니다
 The matching key {} cannot be computed for {}: {}	일치 키 {}을(를) {}에 대해 계산할 수 없습니다: {}
 The median illuminance outside is 0 or above	바깥 조도의 중앙값은 0 이상입니다
@@ -2391,6 +2397,7 @@ Timer relay coil, off-delay	타이머 릴레이 코일, 오프 딜레이
 Timer relay coil, on-delay	타이머 릴레이 코일, 온 딜레이
 Title block {} comes from standard {}, further down the list than {}	표제란 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Title blocks and report forms	표제란 및 보고서 양식
+Title page	제목 페이지
 To order	주문 필요
 To the left	왼쪽으로
 To the right	오른쪽으로

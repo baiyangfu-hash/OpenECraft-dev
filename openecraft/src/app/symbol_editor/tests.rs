@@ -653,6 +653,34 @@ fn variants_are_made_shown_drawn_in_and_deleted() {
 }
 
 #[test]
+fn another_symbol_is_shown_in_the_same_variant_or_says_that_it_has_none() {
+    use openecraft_core::symlib::variants;
+    use openecraft_panes::app::symbol_editor::missing_variant;
+    let (ctx, mut app) = app_with_inputs();
+    let one = app.session.prj.symbols[0].key.clone();
+    let make = |app: &mut App, key: &str| app.symbol_step(&ctx, Step::MakeVariant { key: key.into(), from: None, rot: 1, mirror: false });
+    make(&mut app, &one);
+    let mut two = app.session.prj.symbols[0].clone();
+    two.key = "user:two".into();
+    app.session.prj.test_edit().symbols.push(two);
+    app.session.commit(true);
+    make(&mut app, &one);
+    let symbol = |app: &App, key: &str| app.session.prj.symbols.iter().find(|u| u.key == key).unwrap().clone();
+    for (letter, missing) in [("B", None), ("C", Some(("C", "A")))] {
+        app.symed.show_symbol(Some(one.clone()));
+        app.symed.preview.insert(variants::INPUT.into(), letter.into());
+        app.symed.preview.insert("other".into(), "1".into());
+        assert_eq!(missing_variant(&symbol(&app, &one), &app.symed.preview), None);
+        app.symed.show_symbol(Some("user:two".into()));
+        assert_eq!(app.symed.preview.keys().collect::<Vec<_>>(), [variants::INPUT], "the other values belong to the symbol before");
+        assert_eq!(missing_variant(&symbol(&app, "user:two"), &app.symed.preview), missing, "{letter}");
+        ctx.run_ui(screen(1400.0, 900.0), |ui| pane(&mut app, ui)).drop_without_applying_deltas();
+        app.symed.show_symbol(Some(one.clone()));
+        assert_eq!(app.symed.preview[variants::INPUT], letter, "back at the first one");
+    }
+}
+
+#[test]
 fn tab_places_the_next_variant_and_is_left_to_the_widgets_without_one() {
     let (ctx, mut app) = app_with_inputs();
     let key = app.session.prj.symbols[0].key.clone();

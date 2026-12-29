@@ -80,3 +80,44 @@ fn a_contour_is_written_with_its_arcs() {
     let h = written("drill_mill_heidenhain");
     assert!(h.contains("L X+230 Y+683 F600\n") && h.contains("CC X+230 Y+690\n") && h.contains("C X+237 Y+690 DR+\n"), "{h}");
 }
+
+/// The tool is lifted over a holding tab and goes down again with the feed of a plunge.
+#[test]
+fn the_tool_is_lifted_over_a_holding_tab() {
+    use openecraft_core::geom::p;
+    use openecraft_core::manufacturing::contour;
+    let prj = demo_project();
+    let written = |machine: &str, kind: OpKind, from: f32| {
+        let m = builtin().into_iter().find(|m| m.id == machine).unwrap();
+        let mut plan = plan(&prj, 0, Face::Door, &m, &Strategy::default());
+        plan.height = 1000.0;
+        plan.ops.truncate(1);
+        let o = &mut plan.ops[0];
+        (o.pos, o.tool, o.kind) = (p(200.0, 300.0), Some(31), kind);
+        o.tabs = contour::tabs(&contour::tool_path(o, 6.0).unwrap(), 6.0, 2.0, [from, 999.0, 999.0]).unwrap();
+        program(&plan, &m)
+    };
+    let rect = OpKind::MillRect { w: 106.0, h: 46.0 };
+    let iso = written("drill_mill_iso", rect.clone(), 40.0);
+    let expected = "G0 X150 Y680\nG0 Z2\nG1 Z-3 F300\nG1 X196 Y680 F600\nG0 Z2\nG0 X204 Y680\nG1 Z-3 F300\nG1 X250 Y680 F600\nG1 X250 Y696\nG0 Z2\nG0 X250 Y704\nG1 Z-3 F300\nG1 X250 Y720 F600\nG1 X204 Y720\nG0 Z2\nG0 X196 Y720\nG1 Z-3 F300\nG1 X150 Y720 F600\nG1 X150 Y704\nG0 Z2\nG0 X150 Y696\nG1 Z-3 F300\nG1 X150 Y680 F600\nG0 Z50\n";
+    assert!(iso.contains(expected), "{iso}");
+    let h = written("drill_mill_heidenhain", rect, 40.0);
+    assert!(h.contains("L X+196 Y+680 F600\n") && h.contains("L Z+2 R0 FMAX\n") && h.contains("L X+204 Y+680 R0 FMAX\n"), "{h}");
+    // Every arc of a circle goes round its centre, from where the tool is.
+    let iso = written("drill_mill_iso", OpKind::MillCircle { diameter: 106.0 }, 80.0);
+    let arcs: Vec<&str> = iso.lines().filter(|l| l.starts_with("G2 ")).collect();
+    assert_eq!((arcs.len(), iso.matches("G0 Z2\n").count()), (8, 5), "{iso}");
+    let value = |line: &str, key: char| line.split(' ').find_map(|w| w.strip_prefix(key)).map(|v| v.parse::<f32>().unwrap());
+    let mut at = p(0.0, 0.0);
+    for line in iso.lines().filter(|l| l.starts_with('G')) {
+        if line.starts_with("G2 ") {
+            let centre = at + p(value(line, 'I').unwrap(), value(line, 'J').unwrap());
+            assert!(centre.dist(p(200.0, 700.0)) < 0.01, "{line}: {centre:?}");
+        }
+        if let (Some(x), Some(y)) = (value(line, 'X'), value(line, 'Y')) {
+            at = p(x, y);
+        }
+    }
+    // Without tabs the circle is one arc as before.
+    assert!(written("drill_mill_iso", OpKind::MillCircle { diameter: 106.0 }, 900.0).contains("G2 X250 Y700 I-50 J0\n"));
+}
