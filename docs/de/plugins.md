@@ -854,7 +854,8 @@ Gezeichnete Varianten sind die Texteingabe `variant` mit den Buchstaben `A` bis 
 haben die Bedingung `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine, `set_default_symbol_variant`
 (`symbol`, `variant`) macht eine zum Standard, und die platzierten Symbole behalten ihre;
-`user:lamp?variant=B` platziert sie.
+`user:lamp?variant=B` platziert sie. Die Variante `image` wird in Kontaktspiegeln für das Symbol gezeichnet und nie
+platziert (`contact_image` in den Antworten sagt, ob es sie gibt).
 
 Ein Benutzersymbol mit `retired` (weggelassen, wenn false) wird nicht mehr angeboten: `retire_symbol_definition` (`symbol`,
 `retired`, Standard true) setzt es, `list_symbols` lässt es weg, außer `query` ist genau sein Schlüssel oder Name, und

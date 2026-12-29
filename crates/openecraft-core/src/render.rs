@@ -2261,6 +2261,8 @@ pub struct ContactRow {
     pub kind: ContactKind,
     /// The symbol drawn instead of a contact: the key of that of a function that is none.
     pub symbol: Option<String>,
+    /// The key of the contact image variant of the symbol placed for it, drawn as it is.
+    pub drawn: Option<String>,
     pub left: String,
     pub right: String,
     /// Its cross reference: text, page and symbol.
@@ -2372,10 +2374,11 @@ fn contact_rows(prj: &Project, idx: &Index, page_i: usize, main: &SymbolInst, au
     for loc in auxs {
         let (Some(def), Some(inst)) = (find_symbol(prj, loc), find_inst(prj, loc)) else { continue };
         let reference = Some((loc.reference_from(prj, page_i), loc.page, loc.sym_id));
+        let drawn = crate::symlib::variants::contact_image_key(prj, &inst.sym);
         match def.contact_kind() {
-            Some(kind) => rows.push(contact_row(kind, &inst.pins, reference)),
+            Some(kind) => rows.push(ContactRow { drawn, ..contact_row(kind, &inst.pins, reference) }),
             None if contacts_only || !references::in_contact_image(prj, main, &def, inst) => {}
-            None => rows.push(ContactRow { symbol: Some(inst.sym.clone()), ..contact_row(ContactKind::No, &inst.pins, reference) }),
+            None => rows.push(ContactRow { symbol: Some(inst.sym.clone()), drawn, ..contact_row(ContactKind::No, &inst.pins, reference) }),
         }
     }
     // Unused contacts of the assigned parts (function templates) are shown as reserve.
@@ -2407,7 +2410,7 @@ fn contact_row(kind: ContactKind, pins: &[String], reference: Option<(String, us
     } else {
         (pins.first().cloned().unwrap_or_default(), pins.get(1).cloned().unwrap_or_default())
     };
-    ContactRow { kind, symbol: None, left, right, reference }
+    ContactRow { kind, symbol: None, drawn: None, left, right, reference }
 }
 
 pub fn draw_frame(d: &mut dyn Draw, prj: &Project, page_i: usize) {

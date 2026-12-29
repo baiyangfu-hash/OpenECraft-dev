@@ -599,8 +599,8 @@ pub enum Step {
     Add { command: &'static str, symbol: Box<UserSymbol> },
     /// Changes the inputs of the symbol and the conditions of its elements, for all its placements.
     Inputs { key: String, change: Definition },
-    /// Makes a drawn variant of the symbol from its variant `from`, mirrored and turned by `rot` quarter turns.
-    MakeVariant { key: String, from: Option<String>, rot: u8, mirror: bool },
+    /// Makes the drawn variant `letter` (none: the next free one) of the symbol from its variant `from`, mirrored and turned by `rot` quarter turns.
+    MakeVariant { key: String, letter: Option<String>, from: Option<String>, rot: u8, mirror: bool },
     /// Removes a drawn variant of the symbol.
     RemoveVariant { key: String, letter: String },
     DefaultVariant { key: String, letter: String },
@@ -672,7 +672,7 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
             Ok(())
         })?,
         Step::Inputs { key, change } => super::edit_copy(session, "define_symbol_inputs", |prj| openecraft_core::symbol_inputs::define_symbol_inputs(prj, &key, &change))?,
-        Step::MakeVariant { key, from, rot, mirror } => super::edit_copy(session, "make_symbol_variant", |prj| openecraft_core::symbol_inputs::make_symbol_variant(prj, &key, None, from.as_deref(), rot, mirror).map(|_| ()))?,
+        Step::MakeVariant { key, letter, from, rot, mirror } => super::edit_copy(session, "make_symbol_variant", |prj| openecraft_core::symbol_inputs::make_symbol_variant(prj, &key, letter.as_deref(), from.as_deref(), rot, mirror).map(|_| ()))?,
         Step::DefaultVariant { key, letter } => super::edit_copy(session, "set_default_symbol_variant", |prj| openecraft_core::symbol_inputs::set_default_symbol_variant(prj, &key, &letter))?,
         Step::RemoveVariant { key, letter } => super::edit_copy(session, "remove_symbol_variant", |prj| openecraft_core::symbol_inputs::remove_symbol_variant(prj, &key, &letter))?,
         Step::EditBuiltin { key, name, held, outside } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
@@ -787,8 +787,9 @@ pub enum Action {
     EditFormat(String),
     /// Change the inputs of the selected symbol or the conditions of its elements.
     Inputs(Definition),
-    /// Make a variant of the selected symbol from the one shown, mirrored and turned by quarter turns.
-    MakeVariant(u8, bool),
+    /// Make a variant of the selected symbol from the one shown, mirrored and turned by quarter turns: the next free one or
+    /// the one named.
+    MakeVariant(Option<&'static str>, u8, bool),
     /// Delete the variant of the selected symbol.
     RemoveVariant(String),
     DefaultVariant(String),
@@ -951,33 +952,54 @@ pub fn variant_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymb
     let shown = variants::letter_of(u, &se.preview).map(str::to_string);
     ui.horizontal_wrapped(|ui| {
         ui.label(tr("Variants")).on_hover_text(tr("Up to eight drawings of the symbol with the same connection points; a key changes them while the symbol is placed. New graphics belong to the variant shown"));
-        for letter in variants::letters(u) {
+        for letter in variants::all(u) {
             let default = variants::default_letter(u) == Some(letter.as_str());
-            let name = if default { tr_fmt!("{} (default)", letter) } else { letter.clone() };
+            let name = match letter.as_str() {
+                variants::CONTACT_IMAGE => tr("Contact image").to_string(),
+                _ if default => tr_fmt!("{} (default)", letter),
+                _ => letter.clone(),
+            };
             if ui.selectable_label(shown.as_ref() == Some(letter), name).clicked() {
                 se.preview.insert(variants::INPUT.into(), letter.clone());
             }
         }
-        if variants::letters(u).len() < variants::LETTERS.len() {
+        let (more, no_image) = (variants::letters(u).len() < variants::LETTERS.len(), !variants::has_contact_image(u));
+        if more || no_image {
             ui.menu_button(tr("New variant"), |ui| {
-                for (title, rot, mirror) in NEW_VARIANT {
-                    if ui.button(tr(title)).clicked() {
-                        action = Some(Action::MakeVariant(rot, mirror));
-                        ui.close();
+                let mut turns = |ui: &mut egui::Ui, letter, hint: &str| {
+                    for (title, rot, mirror) in NEW_VARIANT {
+                        let mut button = ui.button(tr(title));
+                        if !hint.is_empty() {
+                            button = button.on_hover_text(hint);
+                        }
+                        if button.clicked() {
+                            action = Some(Action::MakeVariant(letter, rot, mirror));
+                            ui.close();
+                        }
                     }
+                };
+                if more {
+                    turns(ui, None, "");
+                }
+                if no_image {
+                    let hint = tr("Drawn for the symbol in the contact image of its device, lying as the contacts there with the first connection point on the left, and made smaller to fit; it is never placed");
+                    ui.menu_button(tr("Contact image"), |ui| turns(ui, Some(variants::CONTACT_IMAGE), hint));
                 }
             });
         }
         if let Some(letter) = shown.filter(|l| variants::default_letter(u) != Some(l.as_str())) {
-            if ui.button(tr("Make default")).on_hover_text(tr("New placements start with this variant; the symbols placed keep the one they have")).clicked() {
+            let image = letter == variants::CONTACT_IMAGE;
+            let delete = if image { tr("Delete the contact image variant").to_string() } else { tr_fmt!("Delete variant {}", letter) };
+            if !image && ui.button(tr("Make default")).on_hover_text(tr("New placements start with this variant; the symbols placed keep the one they have")).clicked() {
                 action = Some(Action::DefaultVariant(letter));
-            } else if icons::button(ui, Icon::Delete, &tr_fmt!("Delete variant {}", letter)).clicked() {
+            } else if icons::button(ui, Icon::Delete, &delete).clicked() {
                 action = Some(Action::RemoveVariant(letter));
             }
         }
     });
     if let Some((missing, drawn)) = missing_variant(u, &se.preview) {
-        ui.colored_label(openecraft_ui::style::warning(), tr_fmt!("The symbol has no variant {}; {} is shown", missing, drawn));
+        let told = if missing == variants::CONTACT_IMAGE { tr_fmt!("The symbol has no contact image variant; {} is shown", drawn) } else { tr_fmt!("The symbol has no variant {}; {} is shown", missing, drawn) };
+        ui.colored_label(openecraft_ui::style::warning(), told);
     }
     action
 }
@@ -2433,10 +2455,10 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
         Some(Action::EditFormat(key)) => out.format = Some(key),
         Some(Action::Number(key, number)) => out.number = Some((key, number)),
         Some(Action::Inputs(change)) => step = se.sel.clone().map(|key| Step::Inputs { key, change }),
-        Some(Action::MakeVariant(rot, mirror)) => {
+        Some(Action::MakeVariant(letter, rot, mirror)) => {
             let u = se.sel.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key));
             let from = u.and_then(|u| variants::letter_of(u, &se.preview)).map(str::to_string);
-            step = se.sel.clone().map(|key| Step::MakeVariant { key, from, rot, mirror });
+            step = se.sel.clone().map(|key| Step::MakeVariant { key, letter: letter.map(str::to_string), from, rot, mirror });
         }
         Some(Action::DefaultVariant(letter)) => step = se.sel.clone().map(|key| Step::DefaultVariant { key, letter }),
         Some(Action::RemoveVariant(letter)) => step = se.sel.clone().map(|key| Step::RemoveVariant { key, letter }),
@@ -2466,7 +2488,7 @@ pub fn symbol_step(session: &mut Session, se: &mut SymbolEditor, step: Step) -> 
         Step::MakeVariant { key, .. } | Step::RemoveVariant { key, .. } | Step::DefaultVariant { key, .. } => Some(key.clone()),
         _ => None,
     };
-    let letters = |session: &Session| variant.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key)).map(|u| variants::letters(u).to_vec()).unwrap_or_default();
+    let letters = |session: &Session| variant.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key)).map(|u| variants::all(u).to_vec()).unwrap_or_default();
     let had = letters(session);
     match run_step(session, step) {
         Ok((shown, told)) => {
