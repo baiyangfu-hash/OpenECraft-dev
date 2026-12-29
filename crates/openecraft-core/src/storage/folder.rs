@@ -276,6 +276,13 @@ impl Tracked {
         std::mem::take(&mut self.notes)
     }
 
+    /// The next save reads every file: a time and a size may be those of another content.
+    fn drop_times(&mut self) {
+        for stamp in self.files.values_mut() {
+            *stamp = Stamp { hash: std::mem::take(&mut stamp.hash), ..Stamp::default() };
+        }
+    }
+
     /// Once [`recover`] ended a save that was pending: a file that is not as the save wrote it (another program's, or
     /// the one of before after a save given up) is known as it was before the save, so that what the save
     /// changed in it still counts as changed here.
@@ -490,6 +497,13 @@ pub(crate) fn save_replacing_in(fs: &dyn FileSystem, index: &Path, prj: &Project
 /// replaced or written.
 pub type Keep<'a> = &'a mut dyn FnMut(&Files) -> Result<(), String>;
 
+/// Gives `keep` the files `replaced` before a save replaces them.
+fn keep_replaced(fs: &dyn FileSystem, index: &Path, replaced: &BTreeSet<String>, keep: Option<Keep>) -> Result<(), String> {
+    let Some(keep) = keep.filter(|_| !replaced.is_empty()) else { return Ok(()) };
+    let theirs = as_they_are(fs, index, replaced)?;
+    if theirs.is_empty() { Ok(()) } else { keep(&theirs) }
+}
+
 /// The files `names` as they are now, by their paths in the folder; those another program removed are not among them.
 fn as_they_are(fs: &dyn FileSystem, index: &Path, names: &BTreeSet<String>) -> Result<Files, String> {
     let mut files = Files::new();
@@ -655,20 +669,12 @@ fn save_changes(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut 
             None => removes.push(name.clone()),
         }
     }
-    if let Some(keep) = replace.filter(|_| !replaced.is_empty()) {
-        let theirs = as_they_are(fs, index, &replaced)?;
-        if !theirs.is_empty() {
-            keep(&theirs)?;
-        }
-    }
+    keep_replaced(fs, index, &replaced, replace)?;
     let contents: Vec<(&str, &[u8])> = writes.iter().map(|(name, content, _)| (name.as_str(), *content)).collect();
     let recorded = match commit(fs, dir, index, &contents, &removes, Some(&disk)) {
         Ok(recorded) => recorded,
         Err(e) => {
-            // The next save reads every file: a stamp may be of another content.
-            for stamp in tracked.iter_mut().flat_map(|seen| seen.files.values_mut()) {
-                *stamp = Stamp { hash: std::mem::take(&mut stamp.hash), ..Stamp::default() };
-            }
+            tracked.iter_mut().for_each(Tracked::drop_times);
             return Err(e);
         }
     };
