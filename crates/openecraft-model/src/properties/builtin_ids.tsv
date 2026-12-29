@@ -572,3 +572,4 @@
 572	function.manual_cross_reference
 543	project.macro_project
 544	page.macro_name
+545	plc.active_channel

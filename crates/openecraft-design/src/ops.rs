@@ -277,12 +277,13 @@ pub fn search_direction(prj: &Project, page: usize) -> Option<P> {
 }
 
 /// Functions that adopt a strip or tag, grouped: terminals join strips, plug pins plugs,
-/// the others devices.
+/// PLC points cards (F10.2, E-10-024), the others devices.
 fn adoption_group(f: Func) -> Option<u8> {
     match f {
         Func::Terminal => Some(0),
         Func::Plug(_) => Some(1),
         Func::Main { .. } | Func::Aux(_) | Func::Overview | Func::Auxiliary | Func::Connection => Some(2),
+        Func::Plc => Some(3),
         _ => None,
     }
 }
@@ -326,11 +327,13 @@ impl SearchMode {
 }
 
 /// The tag a function of `def` placed at `pos` adopts: that of the nearest function of its
-/// group and letter on the page whose outline the search direction from `pos` meets. In a device
-/// box only the functions in the same box count, then the tag of the box. `None` for a function that
-/// does not look; `Some(None)` when none lies that way (a new strip or device).
+/// group and letter on the page whose outline the search direction from `pos` meets (a PLC
+/// point: of any PLC symbol, whatever its letter). In a device box only the functions in the
+/// same box count, then the tag of the box. `None` for a function that does not look;
+/// `Some(None)` when none lies that way (a new strip or device).
 pub fn adopted_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P, mode: SearchMode) -> Option<Option<String>> {
-    let group = adoption_group(def.func).filter(|_| !matches!(def.func, Func::Main { .. }))?;
+    // A main function and a PLC module, which is the card itself, keep tags of their own.
+    let group = adoption_group(def.func).filter(|_| !matches!(def.func, Func::Main { .. }) && def.plc_channels.is_empty())?;
     let dir = mode.direction(prj, page);
     if dir.is_none() && mode != SearchMode::BoxesOnly {
         return None;
@@ -344,7 +347,7 @@ pub fn adopted_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P, mode: Se
             let b = s.bounds(&d);
             let distance = (s.pos.x - pos.x) * dir.x + (s.pos.y - pos.y) * dir.y;
             let across = if dir.x != 0.0 { (b.min.y..=b.max.y).contains(&pos.y) } else { (b.min.x..=b.max.x).contains(&pos.x) };
-            let fits = across && distance > 1e-3 && adoption_group(d.func) == Some(group) && crate::letter_codes::letter(prj, &d) == letter;
+            let fits = across && distance > 1e-3 && adoption_group(d.func) == Some(group) && (group == 3 || crate::letter_codes::letter(prj, &d) == letter);
             let inside = |b: &SymbolInst| !crate::device_boxes::is_box(s) && crate::device_boxes::box_at(prj, pg, s.pos).is_some_and(|o| o.id == b.id);
             (fits && around.is_none_or(inside)).then_some((distance, &s.tag))
         });
@@ -358,9 +361,13 @@ pub fn adopted_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P, mode: Se
 /// search direction or for a function that adopts nothing.
 pub fn preview_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P) -> Option<String> {
     let adopted = adopted_tag(prj, page, def, pos, SearchMode::of(prj, &symbol_preview(prj, def)))?;
-    // A connection point in a device box takes the device of the box, as `new_symbol` gives it.
-    if let Some(tag) = crate::device_boxes::tag_at(prj, page, pos).filter(|_| def.func == Func::Connection) {
+    // A connection point or PLC point in a device box takes the device of the box, as `new_symbol` gives it.
+    if let Some(tag) = crate::device_boxes::tag_at(prj, page, pos).filter(|_| matches!(def.func, Func::Connection | Func::Plc)) {
         return Some(tag);
+    }
+    // A PLC point that finds no card that way joins the one placed last.
+    if def.func == Func::Plc && adopted.is_none() {
+        return None;
     }
     if adopted.is_none() && prj.device_tags.insertion_of(def, false) == Insertion::Empty && !matches!(def.func, Func::Terminal | Func::Plug(_) | Func::Splice | Func::Busbar) {
         return None;
@@ -447,10 +454,14 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
             s.label = next_plug_pin(prj, &s.tag, kind);
         }
         Func::Plc => {
+            // A point takes the card of the box it sits in, then of the PLC symbol in the search direction (E-10-024).
+            let adopted = if ctx.tag_given || !def.plc_channels.is_empty() { None } else {
+                crate::device_boxes::tag_at(prj, page, pos).or_else(|| adopted.clone().flatten())
+            };
             if let Some(c) = &def.plc_channel {
                 let previous = prj.latest_imported_card(&c.family, ctx.plc_article.as_deref())
                     .filter(|tag| !prj.channel_placed(tag, &c.family, c.input, c.index));
-                let found = ctx.last_plc.get(def.key).map(String::as_str).or(previous).map(str::to_owned);
+                let found = adopted.or_else(|| ctx.last_plc.get(def.key).cloned()).or_else(|| previous.map(str::to_owned));
                 s.set_tag(found.unwrap_or_else(|| new_tag(prj)));
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, c.analog.is_some());
                 // A channel with a name of its own (`U1`) keeps it.
@@ -460,7 +471,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
                 s.set_tag(new_tag(prj));
                 s.label.clear();
             } else {
-                s.set_tag(ctx.last_plc.get(def.key).cloned().unwrap_or_else(|| new_tag(prj)));
+                s.set_tag(adopted.or_else(|| ctx.last_plc.get(def.key).cloned()).unwrap_or_else(|| new_tag(prj)));
                 let analog = def.analog_input();
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, analog.is_some());
                 s.label = next_plc_address(prj, def, &s.tag);

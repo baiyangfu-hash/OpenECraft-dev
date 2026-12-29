@@ -881,3 +881,16 @@ fn the_export_of_the_hardware_is_checked_before() {
     assert!(v["problems"].as_array().unwrap().iter().any(|p| p.as_str().unwrap().contains("-A1")), "{v}");
     assert!(run(&mut s, "check_plc_export", json!({ "configuration": "none" })).is_err());
 }
+
+#[test]
+fn the_active_point_of_a_safety_pair_is_set_and_listed() {
+    let mut s = card_with_templates();
+    run(&mut s, "set_plc_point", json!({ "symbol": 31, "signal_type": "F-DI" })).unwrap();
+    let p = point(&run(&mut s, "get_plc_points", json!({})).unwrap(), 31);
+    assert_eq!((p["fail_safe"].as_bool(), p["active"].as_bool()), (Some(true), Some(false)));
+    run(&mut s, "set_plc_point", json!({ "symbol": 31, "active": true })).unwrap();
+    assert_eq!(point(&run(&mut s, "get_plc_points", json!({})).unwrap(), 31)["active"], true);
+    run(&mut s, "set_plc_point", json!({ "symbol": 31, "active": false })).unwrap();
+    assert_eq!(point(&run(&mut s, "get_plc_points", json!({})).unwrap(), 31)["active"], false);
+    assert_eq!(point(&run(&mut s, "get_plc_points", json!({})).unwrap(), 30)["fail_safe"], false);
+}
