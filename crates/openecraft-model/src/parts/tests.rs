@@ -118,7 +118,7 @@ fn symbols_of_the_project_fill_the_functions_of_a_part() {
         user("user:loop", Func::Main { mirror: false }, "user:loop", 2),
         UserSymbol { function_kind: Some(FnKind::Heater), ..user("user:heater", Func::Main { mirror: false }, "", 2) },
     ]);
-    let kinds = ["coil", "user:coil2@2", "user:no", "user:poles", "user:nc", "user:loop", "user:heater", "user:gone"].map(|key| kind_in_project(&prj, key));
+    let kinds = ["coil", "user:coil2@2", "user:no", "user:poles", "user:nc", "user:loop", "user:heater", "user:gone"].map(|key| prj.symbol_kind(key));
     assert_eq!(kinds, [Some(FnKind::Coil), Some(FnKind::Coil), Some(FnKind::No), Some(FnKind::MainContacts3), Some(FnKind::Nc), None, Some(FnKind::Heater), None]);
 
     let functions = [(FnKind::Coil, "A1 A2"), (FnKind::No, "13 14"), (FnKind::No, "33 34"), (FnKind::Nc, "21 22")].map(|(kind, pins)| FunctionTemplate::new(kind, pins));
