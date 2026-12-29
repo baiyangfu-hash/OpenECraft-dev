@@ -850,7 +850,8 @@ fn a_step_in_a_window_on_a_page_released_meanwhile_is_left_out() {
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
         let session = app.session_of(n).unwrap();
-        for prj in [&stored(), &session.prj.project] {
+        let shown: &Project = &session.prj;
+        for prj in [&stored(), shown] {
             assert_eq!((prj.pages[0].name.as_str(), prj.pages[0].locked, prj.pages[1].name.as_str()), (was.as_str(), true, "Free"), "{behind}");
         }
         let waiting = session.replay_conflicts();
