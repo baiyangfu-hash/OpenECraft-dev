@@ -849,7 +849,9 @@ pub fn next_free(prj: &Project, open: &Netlist, after: &str) -> String {
 pub fn carried(prj: &Project, open: &Netlist, bridged: &Netlist, from: &str, to: &str, wires: Option<&HashSet<u64>>) -> (Vec<Change>, usize) {
     let points = crate::model::connection::Index::all(prj);
     let skipped = |net: &Net| {
-        let kind = potential_of(prj, net, bridged).filter(|p| p.named).and_then(|p| prj.potential(&p.name)).map(|d| d.kind);
+        // A loose wire has no connection point and so no potential.
+        let potential = (!net.pins.is_empty()).then(|| potential_of(prj, net, bridged)).flatten();
+        let kind = potential.filter(|p| p.named).and_then(|p| prj.potential(&p.name)).map(|d| d.kind);
         !net.fluid && kind.is_some_and(|k| prj.wire_numbering.skip_kinds.contains(&k))
     };
     let units = units(prj, open);
