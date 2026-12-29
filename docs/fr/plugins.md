@@ -859,7 +859,8 @@ Les variantes dessinées sont l'entrée de texte `variant` avec les lettres `A` 
 ont la condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) en copie une, `remove_symbol_variant` (`symbol`, `variant`) en supprime une, `set_default_symbol_variant`
 (`symbol`, `variant`) en fait la variante par défaut, et les symboles placés gardent la leur ;
-`user:lamp?variant=B` la place.
+`user:lamp?variant=B` la place. La variante `image` est dessinée pour le symbole dans les images de contacts et jamais
+placée (`contact_image` dans les réponses dit si elle existe).
 
 Un symbole utilisateur avec `retired` (omis lorsqu'il est false) n'est plus proposé : `retire_symbol_definition` (`symbol`,
 `retired`, par défaut true) le définit, `list_symbols` l'omet sauf si `query` est exactement sa clé ou son nom et le marque
@@ -1063,7 +1064,10 @@ deux conducteurs, et des données ou un blindage de groupe sur un conducteur que
 pas. Les fils gardent `cable` et `core` jusqu'à ce que les conducteurs soient lus à leur place.
 `set_core_values` donne à un conducteur ses propres `color` et `cross_section`, que lit la liaison
 qu'il porte là où ses fils n'en fixent pas (vide : la couleur que nomme sa désignation et la
-section du câble). `unused_cores` liste les conducteurs d'un câble qui ne portent aucune liaison.
+section du câble). `set_core_pairs` dit quels conducteurs sont torsadés entre eux : `pairs` donne l'indice de paire de chaque
+conducteur dans leur ordre (`1 1 2 2`, `-` pour aucun), `size` les groupe (2 pour des paires, 4 pour des quartes étoile ; les
+conducteurs de protection et ceux qui restent ne sont dans aucune). `list_cable_cores` et `list_connections` le donnent comme
+`pair`, et `cable_cores` signale une paire d'un seul conducteur. `unused_cores` liste les conducteurs d'un câble qui ne portent aucune liaison.
 `select_line` choisit l'article d'un câble dans une liste de présélection (`parts`, dans l'ordre ;
 sans elle les articles de câble ayant au moins la section du câble, la plus proche puis le moins
 de conducteurs d'abord) : le premier ayant assez
@@ -1093,6 +1097,7 @@ ne convient.
 `reassign`, `reassign_all`, `collect`, `spare_terminals` ou `free_terminals` ; `cables` répond pour chacun et `skipped`
 nomme ceux laissés de côté avec la raison (`reason`).
 `core_order` de `cable_end_rules` (`drawing`, `source`, `plug_pins`) définit l'ordre dans lequel les liaisons prennent les conducteurs attribués par règle.
+`cable_length_unit` (`unit` : `m` ou `ft`) affiche et définit l'unité des longueurs dans la fenêtre *Câbles* et les rapports de câbles ; les commandes prennent et donnent des mètres.
 `standard_cable` (`part` ; vide : aucun) affiche et définit le câble dont `add_cable_definition` donne les conducteurs aux
 liaisons croisées, sans son article ni son type.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) crée un nouveau câble d'un article avec sa ligne de définition :

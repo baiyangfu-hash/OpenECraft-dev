@@ -369,6 +369,10 @@ pub struct FunctionTemplate {
     /// Data type of a PLC point, which sets its data length (BOOL, WORD, ...).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub data_type: String,
+    /// Designation of a terminal (`U1`, `PE`), given to the one that fills the template (F08.13). A pin of a plug has it
+    /// in `pins`.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub designation: String,
 }
 
 impl FunctionTemplate {
@@ -392,12 +396,13 @@ struct StoredTemplate {
     signal_type: String,
     signal_range: String,
     data_type: String,
+    designation: String,
 }
 
 impl From<StoredTemplate> for FunctionTemplate {
     fn from(t: StoredTemplate) -> FunctionTemplate {
-        let StoredTemplate { kind, pins, description, channel, signal_type, signal_range, data_type } = t;
-        FunctionTemplate { description, channel, signal_type, signal_range, data_type, ..FunctionTemplate::new(kind, &pins) }
+        let StoredTemplate { kind, pins, description, channel, signal_type, signal_range, data_type, designation } = t;
+        FunctionTemplate { description, channel, signal_type, signal_range, data_type, designation, ..FunctionTemplate::new(kind, &pins) }
     }
 }
 

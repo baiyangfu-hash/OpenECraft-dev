@@ -193,11 +193,11 @@ fn change_variants<T>(prj: &mut Project, key: &str, change: impl FnOnce(&mut Use
     if let Some(problem) = inputs::problems(&new).into_iter().find(|p| !had.contains(p)) {
         return Err(problem);
     }
-    let has: Vec<String> = variants::letters(&new).to_vec();
+    let has: Vec<String> = variants::all(&new).to_vec();
     let kept = |sym: &str| {
         let mut values = inputs::values_of(sym);
         // A letter that was no variant before is left for the check to name.
-        values.retain(|name, value| name != variants::INPUT || has.contains(value) || !variants::letters(&old).contains(value));
+        values.retain(|name, value| name != variants::INPUT || has.contains(value) || !variants::all(&old).contains(value));
         inputs::with_values(sym, &values)
     };
     let mut placed = Vec::new();

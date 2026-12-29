@@ -827,7 +827,8 @@ reports missing and wrong values and conditions that do not work.
 Drawn variants are the text input `variant` with the letters `A` to `H`; their elements have the
 condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`, `mirror`)
 copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one, `set_default_symbol_variant`
-(`symbol`, `variant`) makes one the default, and the symbols placed keep theirs; `user:lamp?variant=B` places it.
+(`symbol`, `variant`) makes one the default, and the symbols placed keep theirs; `user:lamp?variant=B` places it. The variant `image` is drawn
+for the symbol in contact images and never placed (`contact_image` in the answers says whether there is one).
 
 A user symbol with `retired` (left out when false) is no longer offered: `retire_symbol_definition` (`symbol`, `retired`,
 default true) sets it, `list_symbols` leaves it out unless `query` is its exact key or name and then marks it `retired`, and
@@ -1018,7 +1019,10 @@ carried by two cores, and data or a group shield on a core the cable does not ha
 their `cable` and `core` until the cores are read instead.
 `set_core_values` gives a core its own `color` and `cross_section`, which the connection it carries
 reads where its wires set none (empty: the colour its designation names and the cross-section of
-the cable). `unused_cores` lists the cores of a cable that carry no connection. `select_line` picks
+the cable). `set_core_pairs` says which cores are twisted with each other: `pairs` gives the pair index of each core in
+their order (`1 1 2 2`, `-` for none), `size` groups them (2 for pairs, 4 for star quads; protective conductors and cores left
+over are in none). `list_cable_cores` and `list_connections` give it as `pair`, and `cable_cores` reports a pair of one core.
+`unused_cores` lists the cores of a cable that carry no connection. `select_line` picks
 the part of a cable from a preselection list (`parts`, in order; without it the cable parts
 with at least the cross-section of the cable, the nearest one and then the fewest cores first): the first with enough cores for the cores in use and `spares`; a
 core whose designation the part lacks takes a free one. `generate_lines` makes a cable with the
@@ -1046,6 +1050,7 @@ With `connected_devices` (`set_cable`) these and the cable, terminal and plug re
 `reassign_all`, `collect`, `spare_terminals` or `free_terminals`; `cables` answers for each and `skipped` names those
 left out with the `reason`.
 `core_order` of `cable_end_rules` (`drawing`, `source`, `plug_pins`) sets the order in which connections take cores given by rule.
+`cable_length_unit` (`unit`: `m` or `ft`) shows and sets the unit the window *Cables* and the reports of cables show lengths in; commands take and give metres.
 `standard_cable` (`part`; empty: none) shows and sets the cable whose cores `add_cable_definition` gives the connections it
 crosses, without its part and type.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) makes a new cable of a part with its definition line: `cores`

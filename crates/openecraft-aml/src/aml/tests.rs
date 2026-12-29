@@ -436,7 +436,7 @@ fn cards_and_points_the_file_lacks_are_marked_for_deletion_on_request() {
     let full = configured();
     let file = |prj: &Project| export(prj, &Netlist::build(prj, true));
     let mut smaller = full.clone();
-    let gone = smaller.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.tag == "-A1" && !s.label.is_empty() && smaller.symbol(&s.sym).is_some_and(|d| d.func == crate::symbols::Func::Plc)).unwrap().id;
+    let gone = smaller.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.tag == "-A1" && !s.label.is_empty() && smaller.symbol(&s.sym).is_some_and(|d| d.func == openecraft_core::symbols::Func::Plc)).unwrap().id;
     for pg in smaller.pages.iter_mut() {
         pg.symbols.retain(|s| s.id != gone);
     }

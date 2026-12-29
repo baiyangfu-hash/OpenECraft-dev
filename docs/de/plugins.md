@@ -854,7 +854,8 @@ Gezeichnete Varianten sind die Texteingabe `variant` mit den Buchstaben `A` bis 
 haben die Bedingung `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine, `set_default_symbol_variant`
 (`symbol`, `variant`) macht eine zum Standard, und die platzierten Symbole behalten ihre;
-`user:lamp?variant=B` platziert sie.
+`user:lamp?variant=B` platziert sie. Die Variante `image` wird in Kontaktspiegeln für das Symbol gezeichnet und nie
+platziert (`contact_image` in den Antworten sagt, ob es sie gibt).
 
 Ein Benutzersymbol mit `retired` (weggelassen, wenn false) wird nicht mehr angeboten: `retire_symbol_definition` (`symbol`,
 `retired`, Standard true) setzt es, `list_symbols` lässt es weg, außer `query` ist genau sein Schlüssel oder Name, und
@@ -1061,7 +1062,10 @@ und Daten oder einen Gruppenschirm an einer Ader, die das Kabel nicht hat. Leite
 `cable` und `core`, bis stattdessen die Adern gelesen werden.
 `set_core_values` gibt einer Ader eigene `color` und `cross_section`, die die Verbindung liest, die
 sie führt, wo deren Leiter keine setzen (leer: die Farbe, die ihre Bezeichnung nennt, und der
-Querschnitt des Kabels). `unused_cores` listet die Adern eines Kabels, die keine Verbindung führen.
+Querschnitt des Kabels). `set_core_pairs` legt fest, welche Adern miteinander verseilt sind: `pairs` gibt den Paarindex jeder
+Ader in ihrer Reihenfolge (`1 1 2 2`, `-` für keinen), `size` gruppiert sie (2 für Paare, 4 für Sternvierer; Schutzleiter und
+übrige Adern sind in keinem). `list_cable_cores` und `list_connections` geben ihn als `pair` aus, und `cable_cores` meldet ein
+Paar aus einer Ader. `unused_cores` listet die Adern eines Kabels, die keine Verbindung führen.
 `select_line` wählt den Artikel eines Kabels aus einer Vorauswahlliste (`parts`, in ihrer
 Reihenfolge; ohne sie die Kabelartikel mit mindestens dem Querschnitt des Kabels, der nächstliegende
 und dann die wenigsten Adern zuerst): den ersten mit genug Adern
@@ -1091,6 +1095,7 @@ Mit `connected_devices` (`set_cable`) sind das dort und in den Kabel-, Klemmen- 
 `reassign`, `reassign_all`, `collect`, `spare_terminals` oder `free_terminals`; `cables` antwortet für jedes, und
 `skipped` nennt die ausgelassenen mit dem Grund (`reason`).
 `core_order` von `cable_end_rules` (`drawing`, `source`, `plug_pins`) setzt die Reihenfolge, in der Verbindungen nach Regel vergebene Adern erhalten.
+`cable_length_unit` (`unit`: `m` oder `ft`) zeigt und setzt die Einheit, in der das Fenster *Kabel* und die Kabelauswertungen Längen zeigen; die Befehle nehmen und liefern Meter.
 `standard_cable` (`part`; leer: keines) zeigt und setzt das Kabel, dessen Adern `add_cable_definition` den gekreuzten
 Verbindungen gibt, ohne seinen Artikel und Typ.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) legt ein neues Kabel eines Artikels mit seiner Definitionslinie

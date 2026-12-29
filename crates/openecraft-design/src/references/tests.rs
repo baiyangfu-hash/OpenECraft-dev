@@ -573,3 +573,41 @@ fn thousands_of_mated_pins_are_found_at_once() {
     assert_eq!(found, 5000);
     assert!(started.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(2)));
 }
+
+/// Roadmap F07.5: a text typed at a function stands before its automatic references, also where these are switched off.
+#[test]
+fn a_typed_reference_stands_before_the_automatic_ones() {
+    let mut prj = circuit();
+    let lines = |prj: &Project, page: usize| {
+        let (idx, s) = (Index::build(prj), &prj.pages[page].symbols[0]);
+        let def = prj.symbol(&s.sym).unwrap();
+        let texts = |refs: Vec<Reference>| refs.into_iter().map(|r| (r.text, r.page.is_some())).collect::<Vec<_>>();
+        (texts(super::shown(prj, &idx, page, &def, s)), texts(in_tag_block(prj, &idx, page, &def, s)))
+    };
+    let automatic = lines(&prj, 0).0;
+    assert_eq!(automatic.len(), 1);
+    for page in 0..2 {
+        prj.pages[page].symbols[0].values.insert(MANUAL_PROPERTY.into(), "see manual\n\nchapter 4 ".into());
+    }
+    let typed = vec![("see manual".to_string(), false), ("chapter 4".to_string(), false)];
+    let both = [typed.clone(), automatic].concat();
+    assert_eq!(lines(&prj, 0), (both.clone(), both));
+    // The symbol with a field for its references writes both there, not in the tag block.
+    let (field, block) = lines(&prj, 1);
+    assert_eq!((&field[..2], field.len(), block.len()), (&typed[..], 3, 0));
+    prj.pages[0].symbols[0].values.insert(DISPLAY_PROPERTY.into(), "Never".into());
+    assert_eq!(lines(&prj, 0), (typed.clone(), typed));
+}
+
+#[test]
+fn an_interruption_point_has_no_typed_reference() {
+    let mut prj = interrupted();
+    let before = shown_at(&prj);
+    prj.pages[0].symbols[0].values.insert(MANUAL_PROPERTY.into(), "see manual".into());
+    assert_eq!(shown_at(&prj), before);
+}
+
+fn shown_at(prj: &Project) -> String {
+    let s = &prj.pages[0].symbols[0];
+    text(&super::shown(prj, &Index::build(prj), 0, &prj.symbol(&s.sym).unwrap(), s))
+}
