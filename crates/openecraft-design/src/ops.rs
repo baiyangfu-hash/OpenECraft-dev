@@ -1923,7 +1923,7 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, rule: impl
         PasteTags::New | PasteTags::Later if kept.is_empty() => BTreeSet::new(),
         _ => prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !s.auxiliary && crate::placements::draws_main(prj, s)).map(|s| s.tag.clone()).collect(),
     };
-    let bundle_names = pasted_bundles(prj, clip, tags);
+    let bundle_names = pasted_bundles(prj, clip, rule.tags);
     // Whether a pasted device gets a tag of its own: where the target has its tag, or always when it is numbered later.
     let own_tag = |tag: &String, there: &BTreeSet<String>, given: &BTreeSet<String>| match tags_of(tag) {
         PasteTags::New => there.contains(tag),
