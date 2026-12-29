@@ -19,6 +19,7 @@ use openecraft_core::zip::ZipWriter;
 use openecraft_harness_formats::wire_record::{self, Removal};
 use openecraft_i18n::{lang, tr, tr_fmt, Lang};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_ui::ui_kit;
 use serde_json::{json, Value};
 use std::rc::Rc;
@@ -346,6 +347,7 @@ fn sheets_table(ui: &mut egui::Ui, rows: &[SheetRow], all: &[Machine], out: &mut
             }
             ui.end_row();
             for (i, r) in rows.iter().enumerate() {
+                let menu = row_menu::begin(ui, ("machined face", &r.title));
                 ui.label(&r.title);
                 let shown = all.iter().find(|m| m.id == r.machine).map_or(r.machine.as_str(), |m| m.name.as_str());
                 match r.face {
@@ -371,7 +373,7 @@ fn sheets_table(ui: &mut egui::Ui, rows: &[SheetRow], all: &[Machine], out: &mut
                 }
                 match &r.program {
                     Some((file, content)) => {
-                        if ui.link(file).on_hover_text(tr("Save this program")).clicked() {
+                        if ui.link(file).on_hover_text(tr("Save this program")).offered(tr("Save this program")).clicked() {
                             let ext = file.rsplit('.').next().unwrap_or_default();
                             let ext = [Dialect::Iso, Dialect::Heidenhain, Dialect::Punch, Dialect::Csv].iter().map(|d| d.extension()).find(|e| *e == ext).unwrap_or("nc");
                             out.save = Some((file.clone(), ext, content.clone().into_bytes()));
@@ -382,6 +384,7 @@ fn sheets_table(ui: &mut egui::Ui, rows: &[SheetRow], all: &[Machine], out: &mut
                     }
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });
