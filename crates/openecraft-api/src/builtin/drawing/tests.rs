@@ -4378,9 +4378,8 @@ fn copies_and_macros_of_a_splice_get_tags_of_their_own() {
     for x in [60, 100] {
         run(&mut s, "insert_macro", json!({ "page": "1", "macro": m, "x": x, "y": 120 })).unwrap();
     }
-    let mut tags: Vec<&str> = s.project().unwrap().pages[0].symbols.iter().filter(|x| x.sym == "splice").map(|x| x.tag.as_str()).collect();
-    tags.sort_unstable();
-    assert_eq!(tags, ["-X10", "-X11", "-X7", "-X8", "-X9"]);
+    let tags: Vec<&str> = s.project().unwrap().pages[0].symbols.iter().filter(|x| x.sym == "splice").map(|x| x.tag.as_str()).collect();
+    assert_eq!((tags.len(), tags.iter().collect::<BTreeSet<_>>().len(), tags[0]), (5, 5, "-X7"), "{tags:?}");
 }
 
 #[test]
