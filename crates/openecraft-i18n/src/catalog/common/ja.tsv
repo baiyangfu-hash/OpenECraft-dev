@@ -137,7 +137,6 @@ Connector	コネクター
 Contact image	接点イメージ
 Contact voltage UB (V)	接触電圧 UB (V)
 Contactor	電磁接触器
-Contacts	接点
 Contacts bounce when they close	接点は閉じるときにバウンスする
 Content	内容
 Control	制御
@@ -560,6 +559,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft は無保証で提供されます。計算とチェックは設計を支援するものであり、結果は有資格者が適用される規格と規制に照らして確認する必要があります。
 Opening	開口部
 Operating pressure	使用圧力
+Operations	工程
 Option {}: {} is not one of its choices	オプション {}: {} は選択肢にありません
 Order number	注文番号
 Orientation	向き

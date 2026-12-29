@@ -141,7 +141,6 @@ Connector	Kontaktdon
 Contact image	Kontaktavbildning
 Contact voltage UB (V)	Beröringsspänning UB (V)
 Contactor	Kontaktor
-Contacts	Kontakter
 Contacts bounce when they close	Kontakterna studsar när de sluter
 Content	Innehåll
 Control	Styrning
@@ -568,6 +567,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft levereras utan garanti. Dess beräkningar och kontroller stöder projekteringen; en kvalificerad person måste kontrollera resultaten mot gällande standarder och föreskrifter.
 Opening	Öppning
 Operating pressure	Drifttryck
+Operations	Operationer
 Option {}: {} is not one of its choices	Alternativ {}: {} är inte ett av dess val
 Order number	Beställningsnummer
 Orientation	Orientering

@@ -142,7 +142,6 @@ Connector	Csatlakozó
 Contact image	Érintkezőtükör
 Contact voltage UB (V)	Érintési feszültség UB (V)
 Contactor	Mágneskapcsoló
-Contacts	Érintkezők
 Contacts bounce when they close	Az érintkezők záráskor peregnek
 Content	Tartalom
 Control	Vezérlés
@@ -570,6 +569,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	Az OpenECraft garancia nélkül érhető el. Számításai és ellenőrzései a tervezést segítik; az eredményeket szakképzett személynek kell ellenőriznie a vonatkozó szabványok és előírások szerint.
 Opening	Nyílás
 Operating pressure	Üzemi nyomás
+Operations	Műveletek
 Option {}: {} is not one of its choices	{} opció: a(z) {} nem tartozik a választható értékei közé
 Order number	Rendelési szám
 Orientation	Tájolás
