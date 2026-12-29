@@ -1,6 +1,6 @@
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
-use openecraft_core::allocation::{Insertion, PasteTags, Reuse};
+use openecraft_core::allocation::{DeviceGroup, Insertion, PasteTags, Reuse};
 use openecraft_core::numbering::{self, DEVICE_FORMATS};
 use egui::RichText;
 pub(crate) use openecraft_panes::app::numbering_ui::*;
@@ -114,19 +114,7 @@ impl App {
         let prj = &self.session.prj;
         let sectioned = !prj.sections.is_empty();
         window.open(&mut open).resizable(false).show(ctx, |ui| {
-            egui::Grid::new("pagenum").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Start at"));
-                ui.add(egui::DragValue::new(&mut st.pages.start).range(0..=100_000).clamp_existing_to_range(false));
-                ui.end_row();
-                ui.label(tr("Step"));
-                ui.add_enabled(!st.pages.keep_interval, egui::DragValue::new(&mut st.pages.step).range(1..=1000).clamp_existing_to_range(false));
-                ui.end_row();
-                ui.label(tr("Sub-pages"));
-                subpage_choice(ui, &mut st.pages);
-                ui.end_row();
-            });
-            ui.checkbox(&mut st.pages.keep_interval, tr("Keep the distances between the numbers")).on_hover_text(tr("Pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9"));
-            ui.checkbox(&mut st.pages.keep_text, tr("Keep the text around the numbers")).on_hover_text(tr("E12b becomes E5b; a page without a number keeps its name"));
+            count_fields(ui, &mut st.pages);
             ui.checkbox(&mut st.chosen_pages, tr_fmt!("Only the pages chosen in the navigator ({})", chosen.len()));
             ui.checkbox(&mut st.pages.per_structure, tr("Start again when the page structure changes"));
             if sectioned {
@@ -180,6 +168,16 @@ impl App {
                 ui.radio_value(&mut t.draft.paste, tags, openecraft_panes::app::engineering::paste_tags_name(tags));
             }
             ui.label(RichText::new(tr("The other paste commands and the choice beside a macro go before this setting.")).weak());
+        });
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.label(tr("Groups of devices numbered automatically"));
+            for group in DeviceGroup::ALL {
+                let mut on = !t.draft.not_numbered.contains(&group);
+                if ui.checkbox(&mut on, group.name()).changed() {
+                    if on { t.draft.not_numbered.remove(&group) } else { t.draft.not_numbered.insert(group) };
+                }
+            }
+            ui.label(RichText::new(tr("Devices of the other groups keep their tag when pasted and get one to be numbered later (-K1?) when placed.")).weak());
         });
         openecraft_ui::ui_kit::card(ui, |ui| {
             ui.checkbox(&mut t.draft.by_format, tr("Tag new devices by format"));

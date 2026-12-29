@@ -14,6 +14,7 @@ use openecraft_core::fsys::FileSystem;
 use openecraft_core::issue::Severity;
 use openecraft_core::model::{Page, PageKind, Project, ReportKind};
 use openecraft_core::netlist::Netlist;
+use openecraft_core::new_page::NewPage;
 use openecraft_core::{frame, interchange, ops, page_templates, sections, structure, tables, working_sections};
 use openecraft_core::translation;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -193,6 +194,14 @@ pub static TOOLS: &[Tool] = &[
             optional("description", Kind::Str, tr_const!("Description")),
             optional("section", Kind::Str, tr_const!("Section of the page (list_sections; default: that of the page before)")),
             optional("document", Kind::Str, tr_const!("Document kind (&) of the page, e.g. EFS (codes: list_structure); empty: none")),
+            optional("like", Kind::Str, tr_const!("A page whose properties the new one takes: type, description, section, structure, document kind, plot frame, title block, scale and further properties, not its content; what is given beside it goes first")),
+            optional("assignment", Kind::Str, tr_const!("Functional assignment aspect (==) of the page")),
+            optional("function", Kind::Str, tr_const!("Function aspect (=) of the page")),
+            optional("installation", Kind::Str, tr_const!("Installation site aspect (++) of the page")),
+            optional("location", Kind::Str, tr_const!("Location aspect (+) of the page")),
+            optional("other", Kind::Str, tr_const!("Other aspect (#) of the page")),
+            optional("product", Kind::Str, tr_const!("Higher-level product aspect (-) of the page")),
+            optional("title_block", Kind::Str, tr_const!("Title block (list_title_blocks); empty = the project default")),
         ],
         needs_project: true,
         effect: Effect::Change,
@@ -1026,6 +1035,11 @@ fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn 
         Some(name) => Some(page_templates::find(prj, name).ok_or_else(|| tr_fmt!("No page template named {}", name))?),
         None => None,
     };
+    let mut like = match a.str("like") {
+        Some(_) if template.is_some() => return Err(tr("A new page is like another page or from a template, not both").into()),
+        Some(name) => Some(NewPage::like(prj, page_index(prj, name)?)),
+        None => None,
+    };
     let kind = match (a.str("kind").map(|k| k.trim().to_ascii_lowercase()), &template) {
         (Some(k), _) => match k.as_str() {
             "schematic" => PageKind::Schematic,
@@ -1041,11 +1055,17 @@ fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn 
             _ => PageKind::Report(report.unwrap_or(ReportKind::DeviceList.into())),
         },
         (None, Some(t)) => t.kind,
-        (None, None) => PageKind::Schematic,
+        (None, None) => like.as_ref().map_or(PageKind::Schematic, |l| l.kind),
     };
     if let Some(f) = a.str("frame") {
         if !frame::names(prj).iter().any(|n| n == f) {
             return Err(tr_fmt!("No plot frame named {}", f));
+        }
+    }
+    let title_block = a.str("title_block").map(str::trim);
+    if let Some(t) = title_block.filter(|t| !t.is_empty()) {
+        if !openecraft_core::forms::names(prj).iter().any(|n| n == t) {
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block named {}", t)));
         }
     }
     let at = match a.str("after") {
@@ -1059,11 +1079,22 @@ fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn 
             codes.push((kind, structure::check_code(kind, v)?));
         }
     }
+    let mut aspects = Vec::new();
+    for asp in structure::Aspect::ALL {
+        if let Some(v) = a.str(asp.key()) {
+            aspects.push((asp, structure::check_identifier_in(&prj.structures.notation, asp, v)?));
+        }
+    }
     let name = match a.str("name") {
         Some(name) => {
-            let mut like = Page::default();
-            like.designation.extend(codes.iter().filter(|(_, c)| !c.is_empty()).map(|(k, c)| (k.key.to_string(), c.clone())));
-            Some(structure::page_name::check(prj, None, name, &prj.page_designation(&like))?)
+            let mut sample = Page::default();
+            let mut dt = like.as_ref().map(|l| &l.structure).or(template.as_ref().map(|t| &t.structure)).cloned().unwrap_or_default();
+            aspects.iter().for_each(|(asp, id)| dt.get_mut(*asp).clone_from(id));
+            dt.apply_to(&mut sample);
+            sample.designation = like.as_ref().map(|l| l.codes.clone()).unwrap_or_default();
+            sample.designation.extend(codes.iter().map(|(k, c)| (k.key.to_string(), c.clone())));
+            sample.designation.retain(|_, c| !c.is_empty());
+            Some(structure::page_name::check(prj, None, name, &prj.page_designation(&sample))?)
         }
         None => None,
     };
@@ -1072,15 +1103,26 @@ fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn 
             t.kind = kind;
             page_templates::insert(prj, &t, at)
         }
-        None => ops::add_page(prj, kind, at),
+        None => match &mut like {
+            Some(like) => {
+                like.kind = kind;
+                like.create(prj, at)?
+            }
+            None => ops::add_page(prj, kind, at),
+        },
     };
     if let Some(section) = section {
         i = sections::place_new_page(prj, i, section);
     }
+    if !aspects.is_empty() {
+        let mut dt = structure::Dt::of_page(&prj.pages[i]);
+        aspects.iter().for_each(|(asp, id)| dt.get_mut(*asp).clone_from(id));
+        dt.apply_to(&mut prj.pages[i]);
+    }
     for (kind, code) in &codes {
         structure::set_page_aspect(prj, i, kind, code);
     }
-    if !codes.is_empty() && prj.structures.page_numbers == structure::PageNumbers::PerDesignation {
+    if !(codes.is_empty() && aspects.is_empty()) && prj.structures.page_numbers == structure::PageNumbers::PerDesignation {
         prj.give_page_number(i, sections::next_name_like(prj, i));
     }
     if let Some(name) = name {
@@ -1089,6 +1131,9 @@ fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn 
     let pg = &mut prj.pages[i];
     if let Some(f) = a.str("frame") {
         pg.frame = f.into();
+    }
+    if let Some(t) = title_block {
+        pg.title_block = t.into();
     }
     if let Some(d) = a.str("description") {
         pg.description = d.into();

@@ -187,7 +187,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// by name ([`crate::symbols::Dash`]), which 0.1.8 cannot read, and the outlines of device boxes
 /// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, the rules for the wiring order of nets
 /// ([`wiring_rules`]), the order a release keeps ([`revision::Revision::wiring`]) and what cables show as their ends
-/// ([`WireSettings::superior_ends`], [`Cable::connected_devices`]), which it would drop on a save. 2026.12.22 names the device or cable of a
+/// ([`WireSettings::superior_ends`], [`Cable::connected_devices`]) the standard cable
+/// ([`WireSettings::standard_cable`]) and the order of the cores ([`WireSettings::core_order`]), which it would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -235,6 +236,9 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// project has schemes of the numbering with PLC data ([`plc_hw::numbering`], F10.11) and a format of its own for the wire numbers at PLC points
 /// ([`WireNumbering::plc_format`]), which they would drop too.
 /// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
+/// A CNC machine can have a program format of its own ([`manufacturing::Dialect::Template`], roadmap F26.5), which the
+/// builds before cannot read, and exceptions, the strategy a next tool and holding tabs, a cutout a shape
+/// ([`panel::CutoutForm`]), which they would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -3549,6 +3553,12 @@ pub struct WireSettings {
     /// A cable leads to the outermost device its end is nested in (`-U1` for the strip `-U1-X1`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub superior_ends: bool,
+    /// The part whose cores the wires crossed by a definition line drawn by hand get (empty: numbered cores).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub standard_cable: String,
+    /// The order in which the connections of a cable take its cores where they are given by rule.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub core_order: CoreOrder,
     /// How nets without drawn targets are wired when the software works out their order: the first rule for a net counts.
     #[serde(skip_serializing_if = "wiring_rules::WiringRules::is_empty")]
     pub wiring_rules: wiring_rules::WiringRules,
@@ -3563,6 +3573,18 @@ pub enum SourceBy {
     Placement,
     /// The end whose device tag (with its structure identifiers) comes first.
     TagOrder,
+}
+
+/// The order in which the connections of a cable take its cores.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum CoreOrder {
+    /// As they are drawn: page, then left to right, top to bottom.
+    #[default]
+    Drawing,
+    /// Device by device at the source of the cable, a terminal strip or plug in its own order.
+    Source,
+    /// As [`CoreOrder::Source`], but in the order of the plug at the target where the source is none.
+    PlugPins,
 }
 
 /// The end of a connection a connection point presets.
@@ -3599,6 +3621,7 @@ keyed!(JumpStyle { None => "none", Arc => "arc", Bridge => "bridge", Gap => "gap
 keyed!(JumpWire { Vertical => "vertical", Horizontal => "horizontal" });
 keyed!(TeeStyle { Dot => "dot", LargeDot => "large_dot", None => "none" });
 keyed!(SourceBy { Placement => "placement", TagOrder => "tag_order" });
+keyed!(CoreOrder { Drawing => "drawing", Source => "source", PlugPins => "plug_pins" });
 keyed!(ConnectionEnd { Source => "source", Target => "target" });
 
 /// Settings of the automatic wire numbering.

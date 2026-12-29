@@ -61,6 +61,7 @@ pub enum Cmd {
     CopyToProject,
     NewSchematicPage,
     NewPage,
+    NewPageWithProperties,
     NewSubPage,
     NewSection,
     NewDocumentPage,
@@ -758,6 +759,8 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)")),
     d(C::NewSchematicPage, "new_schematic_page", tr_const!("New schematic page"), I::SchematicPage),
     d(C::NewPage, "new_page", tr_const!("New page"), I::FileNew).menu().tip(tr_const!("Cover sheet, overview, graphics, report, mounting layout or a page template")),
+    d(C::NewPageWithProperties, "new_page_with_properties", tr_const!("New page with properties…"), I::PageProperties)
+        .tip(tr_const!("Asks for name, structure, type, plot frame and the other properties of the new page, filled in like the current page; several pages can be created in a row")),
     d(C::NewSubPage, "new_sub_page", tr_const!("New sub-page"), I::FileNew)
         .tip(tr_const!("A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering")),
     d(C::NewSection, "new_section", tr_const!("New section"), I::FolderOpen)
