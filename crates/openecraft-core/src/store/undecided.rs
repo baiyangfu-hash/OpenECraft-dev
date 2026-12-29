@@ -2,6 +2,7 @@
 //! beside the journal, written when they are found, before the fold that counts their lines as done. They outlast a crash,
 //! and a version that does not know the file neither applies nor removes them.
 
+use crate::engine::journal;
 use crate::engine::replay::Conflict;
 use crate::fsys::FileSystem;
 use openecraft_i18n::{io_error, tr_fmt};
@@ -32,7 +33,7 @@ pub fn read(fs: &dyn FileSystem, dir: &Path) -> Result<Vec<Conflict>, String> {
         _ => {}
     }
     let bytes = fs.read(&path).map_err(|e| failed(io_error(&e)))?;
-    let content: Content<Vec<Conflict>> = crate::finite::read_with_odd(&bytes).map_err(|e| failed(e.to_string()))?;
+    let content: Content<Vec<Conflict>> = journal::read_json(&bytes).map_err(|e| failed(e.to_string()))?;
     Ok(content.conflicts)
 }
 
@@ -69,22 +70,11 @@ fn write(fs: &dyn FileSystem, dir: &Path, conflicts: &[Conflict]) -> Result<(), 
             _ => Ok(()),
         };
     }
-    let json = json(conflicts).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), e))?;
+    let json = journal::to_json(&Content { v: VERSION, conflicts: conflicts.to_vec() }).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), e))?;
     if let Some(parent) = path.parent() {
         fs.create_dir_all(parent).map_err(failed)?;
     }
-    fs.save(&path, &json).map_err(failed)
-}
-
-/// The content of the file. A number an object holds that no file can is written too large for its field, as in a line of the
-/// journal ([`crate::engine::journal::Line::to_json`]); an error when it would not come back.
-fn json(conflicts: &[Conflict]) -> Result<Vec<u8>, String> {
-    let content = Content { v: VERSION, conflicts };
-    let plain = serde_json::to_vec(&content).map_err(|e| e.to_string())?;
-    let Some(odd) = crate::finite::json_with_odd(&content) else { return Ok(plain) };
-    let text = odd.to_string().into_bytes();
-    let back: Content<Vec<Conflict>> = crate::finite::read_with_odd(&text).map_err(|e| e.to_string())?;
-    if serde_json::to_vec(&back).is_ok_and(|back| back == plain) { Ok(text) } else { Err("it does not read back as written".into()) }
+    fs.save(&path, json.as_bytes()).map_err(failed)
 }
 
 #[cfg(test)]

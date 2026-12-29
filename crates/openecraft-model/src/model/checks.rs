@@ -341,7 +341,7 @@ pub struct CheckSettings {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct UnknownValue {
-    /// The steps to it in the project: names of fields, entries of lists as `id=9` or by their place.
+    /// The steps to it in the project: names of fields, entries of lists as `id=9` or by their place (`unreadable::unknown`).
     pub at: Vec<String>,
     /// The field with the names of its objects, as it was told when the copy was made.
     pub place: String,

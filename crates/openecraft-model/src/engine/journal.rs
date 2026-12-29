@@ -4,7 +4,7 @@
 //! [`TypedOp::is_whole_objects`]) are written as the names of the fields they changed only.
 //! The writer that appends them is `openecraft_core::store::journal`.
 
-use serde::de::IgnoredAny;
+use serde::de::{DeserializeOwned, IgnoredAny};
 use serde::{Deserialize, Serialize};
 
 use super::object::TypedOp;
@@ -69,6 +69,24 @@ impl LineOp {
     }
 }
 
+/// `value` as JSON that [`read_json`] gives back: with a number too large for its field where it holds one that is not
+/// finite, which JSON has no form for. An error when it would not come back.
+pub fn to_json<T: Serialize + DeserializeOwned>(value: &T) -> Result<String, String> {
+    let plain = |value: &T| serde_json::to_string(value).map_err(|e| e.to_string());
+    let text = plain(value)?;
+    let Some(odd) = crate::finite::json_with_odd(value) else {
+        return crate::finite::first_not_finite(value).map_or(Ok(text), Err);
+    };
+    let odd = odd.to_string();
+    let back: T = read_json(odd.as_bytes()).map_err(|e| e.to_string())?;
+    if plain(&back)? == text { Ok(odd) } else { Err("it does not read back as written".into()) }
+}
+
+/// Reads what [`to_json`] or [`Line::encode`] wrote.
+pub fn read_json<T: DeserializeOwned>(text: &[u8]) -> Result<T, serde_json::Error> {
+    crate::finite::read_with_odd(text)
+}
+
 impl Line {
     /// Whether the line only names what an op set whole ([`LineOp::Fields`]): a replay does not have it.
     pub fn lacks_values(&self) -> bool {
@@ -116,7 +134,7 @@ impl Line {
 
     /// A line as [`Line::encode`] writes it.
     pub fn read(text: &[u8]) -> Result<Line, serde_json::Error> {
-        crate::finite::read_with_odd(text)
+        read_json(text)
     }
 
     fn json(&self) -> Result<String, String> {

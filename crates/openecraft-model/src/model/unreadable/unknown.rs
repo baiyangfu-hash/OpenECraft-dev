@@ -5,14 +5,13 @@ use super::Project;
 use crate::model::checks::UnknownValue;
 use serde_json::Value;
 
-/// The steps to the place `path` of `project` that hold when lists change: an entry by its id, number, tag or name where only
-/// it has it, else by its place.
+/// The steps to the place `path` of `project` that hold when lists change: an entry by its id, its part number or
+/// pin, or the two types it coordinates where only it has them, else by its place.
 pub fn steps_to(project: &Value, path: &str) -> Vec<String> {
     let (mut at, mut out) = (Some(project), Vec::new());
     for step in super::steps(path) {
         out.push(match (&step, at) {
             (super::Step::Index(i), Some(Value::Array(list))) => {
-                let key = |v: &Value| ["id", "number", "tag", "name"].iter().find_map(|key| v.get(*key).filter(|v| v.as_u64().is_some_and(|n| n > 0) || v.as_str().is_some_and(|s| !s.is_empty())).map(|v| format!("{key}={}", text(v))));
                 let own = list.get(*i).and_then(key).filter(|own| list.iter().filter(|v| key(v).as_ref() == Some(own)).count() == 1);
                 own.unwrap_or_else(|| i.to_string())
             }
@@ -24,16 +23,24 @@ pub fn steps_to(project: &Value, path: &str) -> Vec<String> {
     out
 }
 
+/// What names the entry `v` of a list: `key=value`, several on lines of their own.
+fn key(v: &Value) -> Option<String> {
+    let named = |key: &str| v.get(key).filter(|v| v.as_u64().is_some_and(|n| n > 0) || v.as_str().is_some_and(|s| !s.is_empty())).map(|v| format!("{key}={}", text(v)));
+    let both = || Some(format!("{}\n{}", named("upstream")?, named("downstream")?));
+    ["id", "number", "pin"].into_iter().find_map(named).or_else(both)
+}
+
 fn text(v: &Value) -> String {
     v.as_str().map_or_else(|| v.to_string(), str::to_string)
 }
 
 fn step<'a>(v: &'a Value, step: &str) -> Option<&'a Value> {
     match v {
-        Value::Array(list) => match step.split_once('=') {
-            Some((key, own)) => list.iter().find(|v| v.get(key).is_some_and(|v| text(v) == own)),
-            None => list.get(step.parse::<usize>().ok()?),
-        },
+        Value::Array(list) if step.contains('=') => {
+            let has = |v: &Value| step.lines().filter_map(|line| line.split_once('=')).all(|(key, own)| v.get(key).is_some_and(|v| text(v) == own));
+            list.iter().find(|v| has(v))
+        }
+        Value::Array(list) => list.get(step.parse::<usize>().ok()?),
         _ => v.get(step),
     }
 }

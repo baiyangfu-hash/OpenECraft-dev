@@ -199,8 +199,16 @@ fn every_optional_number_is_known() {
     }
     let mut found = 0;
     for file in files {
+        // What no file holds (a drawing being read) is no data.
+        let mut data = true;
         for line in std::fs::read_to_string(&file).unwrap().lines() {
             let line = line.trim();
+            if line.starts_with("#[derive(") {
+                data = line.contains("Deserialize");
+            }
+            if !data {
+                continue;
+            }
             let Some((name, of)) = line.strip_prefix("pub ").and_then(|line| line.split_once(": Option<")) else { continue };
             if !line.contains("fn ") && ["f32", "f64", "[f32", "[f64"].iter().any(|n| of.starts_with(n)) {
                 found += 1;

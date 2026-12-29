@@ -1406,6 +1406,15 @@ fn a_step_on_a_device_the_host_journaled_reads_as_the_step_sent() {
     assert!(is_line_of(&read(&txn), &txn));
     let other = Txn { ops: txn.ops[1..].to_vec(), ..txn.clone() };
     assert!(!is_line_of(&read(&other), &txn));
+    // Of an object with a number too large from its file too.
+    let mut before = demo_project();
+    let line = openecraft_core::parts::Prim2d::Line { a: [0.0; 2], b: [1.0, f32::INFINITY] };
+    before.parts[0].model_2d = Some(openecraft_core::parts::Shared::new(openecraft_core::parts::Model2d { prims: vec![line], ..Default::default() }));
+    let mut after = before.clone();
+    after.parts[0].width = 99.0;
+    let txn = Txn::new(ClientId(1), Origin::Editor, "set_part", 5, engine::diff(&before, &after).into_iter().map(Op::Typed).collect());
+    let journaled = Line::read(Line::at(7, 1, "a1b2", &txn, 9).encode().unwrap().as_bytes()).unwrap();
+    assert!(is_line_of(&journaled, &txn));
 }
 
 #[test]

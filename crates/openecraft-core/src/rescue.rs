@@ -8,7 +8,7 @@ use crate::projects;
 use crate::signoff;
 use crate::storage::Joined;
 use crate::engine::replay::Report;
-use crate::store::{replay, undecided, ProjectFolder};
+use crate::store::{replay, undecided, ProjectFolderStore};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -141,7 +141,7 @@ fn with_journal(manifest: &Path, prj: &mut Project, before: Option<&mut Project>
     }
     let waiting = undecided::read(&crate::fsys::Native, dir)?;
     // Files changed since the last fold: a page may be released or protected since.
-    if ProjectFolder::open(manifest).ok().and_then(|folder| folder.changed_since_fold()).is_none_or(|changed| !changed.is_empty()) {
+    if ProjectFolderStore::open(manifest).ok().and_then(|folder| folder.changed_on_disk()).is_none_or(|changed| !changed.is_empty()) {
         pending.judge(prj, &|before, after, line| signoff::gate(before, after, line, &|_, _, _| None));
     }
     if let Some(before) = before {

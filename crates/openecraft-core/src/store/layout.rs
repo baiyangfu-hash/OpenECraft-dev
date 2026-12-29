@@ -1041,6 +1041,12 @@ impl ProjectFolder {
         Some(integrity::changed(Some(&recorded), &self.step().before.folded()))
     }
 
+    /// [`ProjectFolder::changed_since_fold`] of the files as they are now, all of them read.
+    pub fn changed_on_disk(&self) -> Option<Vec<String>> {
+        let recorded = integrity::read_hashes(&*self.fs, self.dir())?;
+        Some(integrity::changed(Some(&recorded), &hash_disk(&*self.fs, self.dir(), &self.named()).folded()))
+    }
+
     /// Finishes a step that stopped after its journal was written ([`fold::recover`]): returns how
     /// many files another program changed meanwhile and kept.
     fn finish_step(&self, retry: &fold::Retry) -> Result<usize, String> {
@@ -3285,6 +3291,11 @@ impl ProjectFolderStore {
     /// [`ProjectFolder::changed_since_fold`].
     pub fn changed_since_fold(&self) -> Option<Vec<String>> {
         self.folder.changed_since_fold()
+    }
+
+    /// [`ProjectFolder::changed_on_disk`].
+    pub fn changed_on_disk(&self) -> Option<Vec<String>> {
+        self.folder.changed_on_disk()
     }
 
     /// What gives the write of [`ProjectFolder::refresh_cache`] later, without reading the
