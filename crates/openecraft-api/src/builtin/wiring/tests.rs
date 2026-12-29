@@ -648,8 +648,10 @@ fn the_wire_list_gives_the_torque_of_a_clamp() {
     prj.parts.push(part);
     let list = crate::builtin::testing::run(&mut s, "wiring_list", json!({})).unwrap();
     let ends: Vec<_> = list["wires"].as_array().unwrap().iter().flat_map(|w| w["ends"].as_array().unwrap().clone()).collect();
-    let given = |e: &serde_json::Value| [&e["min_torque_nm"], &e["max_torque_nm"]].map(|v| v.as_f64().map(|v| (v * 10.0).round() / 10.0));
-    let (k1, others): (Vec<_>, Vec<_>) = ends.iter().partition(|e| e["at"].as_str().unwrap().starts_with("-K1:"));
-    assert!(!k1.is_empty() && k1.iter().all(|e| given(e) == [Some(0.8), Some(1.2)]), "{k1:?}");
-    assert!(others.iter().any(|e| given(e) == [None, None]), "{others:?}");
+    let given = |e: &serde_json::Value| [&e["min_torque_nm"], &e["max_torque_nm"]].map(serde_json::Value::as_f64);
+    // 53 to 84 are contacts of the auxiliary contact block, a part of its own that tells nothing
+    let of = |pins: &[&str]| ends.iter().filter(|e| e["at"].as_str().unwrap().strip_prefix("-K1:").is_some_and(|p| pins.contains(&p))).map(given).collect::<Vec<_>>();
+    let (own, block) = (of(&["1", "2", "13", "A1"]), of(&["53", "54", "83", "84"]));
+    assert!(own.len() >= 4 && own.iter().all(|t| *t == [Some(0.8), Some(1.2)]), "{own:?}");
+    assert!(block.len() >= 4 && block.iter().all(|t| *t == [None, None]), "{block:?}");
 }
