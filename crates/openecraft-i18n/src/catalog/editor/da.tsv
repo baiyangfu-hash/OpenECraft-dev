@@ -624,6 +624,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Sammenligningsskema {}
 Compartments: {}	Rum: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fuldstændig mærkning: {}\nAspekter, der mangler her, overtages fra siden (=funktion +placering) eller fra den strukturboks, symbolet ligger i.
+Completed planning data ({})	Afsluttede planlægningsdata ({})
 Concrete base	Betonfod
 Condition (OPTION=value & …)	Betingelse (OPTION=værdi & …)
 Conductive frame	Ledende ramme
@@ -863,7 +864,6 @@ Digits	Cifre
 Dimension	Målsætning
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Rettet T-stykke: hvor tre ledere mødes, angiver det den enhed, forbindelsens to ledere udgår fra, og rækkefølgen af deres mål
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Rettet krydsning: forbinder de to ledere, der krydser hinanden der; hver ende af dens linje forbindes først ligeud og derefter på tværs
-Direction in a chain	Retning i kæden
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Gitternords retning, mod uret set ovenfra fra anlæggets bagside (-z)
 Direction of view	Synsretning
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Retning, modulerne vender mod, mod uret set ovenfra (0: fremad)
@@ -953,6 +953,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Tegn le
 Drawing (DXF, DWG)	Tegning (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Tegneområde {} x {} mm, kolonnebredde {} mm
 Drawing as new page	Tegning som ny side
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Tegning eller billede (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Tegninger og billeder (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Tegnes som et forbindelsespunkt; føringen bevares
 Drawn form	Tegnet formular
@@ -1190,7 +1191,6 @@ Freeze route	Fastlås føring
 From / to	Fra / til
 From a region that contains it	Fra et område, der indeholder det
 From a template file…	Fra en skabelonfil…
-From drawing or image…	Fra tegning eller billede…
 From row to row; 0: free of shade in winter	Fra række til række; 0: skyggefrit om vinteren
 From the 3D routing	Fra 3D-føringen
 From the arrow	Efter pilen
@@ -1405,7 +1405,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	I projektet
 In the structure of the current page	I den aktuelle sides struktur
 Include manually set numbers	Medtag manuelt angivne numre
-Incoming point	Indgående punkt
 Increment	Trinstørrelse
 Index	Indeks
 Indices	Indekser
@@ -1620,6 +1619,7 @@ Luminance of the background	Baggrundens luminans
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Lysstrøm, som denne armatur giver i nøddrift med et eget nødlysmodul, uanset hvad dens artikel siger; 0: som dens artikel siger
 Macro boxes	Makrobokse
 Macro boxes ({})	Makrobokse ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Makroen er kun gemt i projektet: den er fastgjort til General, og makrobiblioteket har en anden med dette navn
 Macro saved to the library	Makro gemt i biblioteket
 Macro {} inserted as page {}	Makroen {} er indsat som side {}
 Macro {} saved	Makroen {} er gemt
@@ -2002,6 +2002,7 @@ Only rows that pass all filters are shown	Kun rækker, der opfylder alle filtre,
 Only the largest body	Kun det største legeme
 Only when filled	Kun hvis udfyldt
 Only while the messages are of an earlier state and the project as it is now is analysed	Kun mens meddelelserne hører til en tidligere tilstand, og projektet, som det er nu, er analyseret
+Only within the structure	Kun inden for strukturen
 Open a specific project	Åbn et bestemt projekt
 Open and save shared projects, lock pages	Åbn og gem delte projekter, lås sider
 Open archive…	Åbn arkiv…
@@ -2087,7 +2088,6 @@ Otherwise from the plant layout, or next to the other line-ups	Ellers fra anlæg
 Out since {} (pages locked)	Udtaget siden {} (sider låst)
 Outer diameter (e.g. 8 mm) or DN	Udvendig diameter (f.eks. 8 mm) eller DN
 Outer walls	Ydervægge
-Outgoing point	Udgående punkt
 Outlets	Stikkontakter
 Outlets, switches, heating	Udtag, afbrydere, varme
 Outlines	Omrids
@@ -2247,6 +2247,7 @@ Places	Pladser
 Placing symbols	Placering af symboler
 Placing {}	Placerer {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planlæg enheder i enstregsdiagrammet, generer diagrammet, og hold begge synkroniseret
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Planlagte enheder, der er forfinet til en enhed med deres værdier, og de containere og segmenter, som ikke indeholder andet. Enhederne bliver; den planlagte effekt og spænding forsvinder også.
 Plant layout	Anlægslayout
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Anlægslayout, føringsnet, planlægning af feltkabler, potentialudligning og kabeltilbehør
 Plant segments with planned devices before the schematic	Anlægssegmenter med planlagte enheder før diagrammet
@@ -2979,6 +2980,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Delprojekt gem
 Subproject {} inserted: {} pages replaced by {}	Delprojekt {} indsat: {} sider erstattet af {}
 Subprojects	Delprojekter
 Subsystem {}	Delsystem {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	For eksempel =A1+CAB1 eller =A*, med niveauerne under. Dele, oversættelser, egenskabsopstillinger og sidekoder har ingen plads i strukturen og bliver så stående.
 Suggested texts	Foreslåede tekster
 Sum of the prices	Sum af priserne
 Sums the column in a row below the last row of the report	Summerer kolonnen i en række under rapportens sidste række
@@ -3316,6 +3318,7 @@ The share of the light the slats reflect	Den andel af lyset, lamellerne reflekte
 The share of the opening its frame and bars take	Den andel af åbningen, dets ramme og sprosser optager
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Den andel af arbejdsplanet, hvor dagslyset alene rækker i mindst halvdelen af brugstimerne
 The side of {} is open	Siden af {} er åben
+The standard {} has a macro of this name: that one is inserted.	Standarden {} har en makro med dette navn: det er den, der indsættes.
 The standard {} has a template of this name: choose another name	Standarden {} har en skabelon med dette navn: vælg et andet navn
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Lagringens tilstand vises i statuslinjen og i ruden Projektserver: gemt, ikke gemt endnu, gemmer, venter på serveren, mislykkedes eller delvist gemt. Den lokale gendannelseskopi føres ved siden af; den er ikke en lagring på projektserveren.
 The states of the devices and the values at the probes over the time of the simulation	Enhedernes tilstande og værdierne ved målepunkterne over simuleringens tid
@@ -3388,7 +3391,7 @@ Timing diagram (SVG)	Tidsdiagram (SVG)
 Title	Titel
 Title block by page type	Tegningshoved pr. sidetype
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tegningshoved for sider med denne ramme, der ikke vælger et, f.eks. et smallere til A4 stående
-Title blocks and report schemes (JSON, DXF, DWG)	Tegningshoveder og rapportskemaer (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Tegningshoveder og rapportskemaer (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Tegningshoveder, plotrammer og sideskabeloner
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Tegningshoveder, rapportskemaer og tegningsrammer, som alle projekter deler på komponentserveren (Komponenter › Komponentserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, f.eks. VDE 0100-600

@@ -605,6 +605,7 @@ Compare with	比较对象
 Compare with a revision, a checkpoint or another project file and take differences over	与修订、检查点或其他项目文件进行比较，并采用差异
 Comparison scheme {}	比较方案 {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	完整标识符：{}\n此处缺少的结构部分取自页 (=功能 +位置) 或符号所在的结构框。
+Completed planning data ({})	已完成的规划数据 ({})
 Concrete base	混凝土底座
 Condition (OPTION=value & …)	条件（OPTION=值 & …）
 Conductive frame	导电框架
@@ -836,7 +837,6 @@ Digits	位数
 Dimension	尺寸标注
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	有向T型节点：在三条连接线相交处指定连接的两条导线从哪个设备出发以及目标的顺序
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	有向交叉：连接在此交叉的两条连接线；其直线的每一端先直通再横向接线
-Direction in a chain	链中方向
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	坐标北的方向，从上方看自设施后方 (-z) 逆时针
 Direction of view	视线方向
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	组件朝向的方向，从上方看逆时针（0：朝前）
@@ -926,6 +926,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	按导�
 Drawing (DXF, DWG)	图纸 (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	绘图区域 {} x {} mm，列宽 {} mm
 Drawing as new page	图纸作为新页
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	图纸或图像 (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	图纸和图像（DXF、DWG、SVG、PNG、JPEG）
 Drawn as a connection dot; the routing stays	绘制为连接点；走向保持不变
 Drawn form	绘制的表格
@@ -1155,7 +1156,6 @@ Freeze route	冻结布线
 From / to	从 / 到
 From a region that contains it	来自包含它的区域
 From a template file…	来自模板文件…
-From drawing or image…	从图纸或图像…
 From row to row; 0: free of shade in winter	行与行之间；0：冬季无遮挡
 From the arrow	由符号方向决定
 From the function definition	来自功能定义
@@ -1366,7 +1366,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	项目中
 In the structure of the current page	在当前页的结构中
 Include manually set numbers	包括手动设置的编号
-Incoming point	进入点
 Increment	步长
 Index	索引
 Indices	索引
@@ -1571,6 +1570,7 @@ Luminance of the background	背景亮度
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	此灯具在应急运行时使用自带应急装置给出的光通量，不论其部件如何规定；0：按其部件的规定
 Macro boxes	宏边框
 Macro boxes ({})	宏边框 ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	宏仅保存到项目中：它已固定到 General，而宏库中有另一个同名的宏
 Macro saved to the library	宏已保存到库
 Macro {} inserted as page {}	已将宏 {} 插入为页 {}
 Macro {} saved	已保存宏 {}
@@ -1936,6 +1936,7 @@ Only parts whose function template provides the device's main function	仅限功
 Only rows that pass all filters are shown	仅显示通过所有筛选的行
 Only when filled	仅在填写时
 Only while the messages are of an earlier state and the project as it is now is analysed	仅当消息属于先前状态且项目的当前状态已分析时
+Only within the structure	仅限此结构内
 Open a specific project	打开指定项目
 Open and save shared projects, lock pages	打开和保存共享项目，锁定页
 Open archive…	打开归档…
@@ -2020,7 +2021,6 @@ Otherwise from the plant layout, or next to the other line-ups	否则根据工�
 Out since {} (pages locked)	自 {} 起已移出（页已锁定）
 Outer diameter (e.g. 8 mm) or DN	外径（例如 8 mm）或 DN
 Outer walls	外墙
-Outgoing point	引出点
 Outlets	插座
 Outlets, switches, heating	插座、开关、供暖
 Outlines	轮廓
@@ -2175,6 +2175,7 @@ Places	位置数
 Placing symbols	放置符号
 Placing {}	正在放置 {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	在单线图中规划设备，生成原理图并保持两者同步
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	已细化为具有其值的设备的规划设备，以及不含其他内容的容器和区段。设备会保留；规划的功率和电压也会删除。
 Plant layout	工厂布局
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	工厂布局、布线网络、现场电缆规划、等电位联结和电缆附件
 Plant segments with planned devices before the schematic	在原理图之前包含已规划设备的工厂规划段
@@ -2879,6 +2880,7 @@ Subproject saved as {}: its pages are locked until it is inserted	子项目已�
 Subproject {} inserted: {} pages replaced by {}	已插入子项目 {}：{} 页已被 {} 替换
 Subprojects	子项目
 Subsystem {}	子系统 {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	例如 =A1+CAB1 或 =A*，包括其下级。部件、翻译、属性排列和页面代码在结构中没有位置，因此会保留。
 Suggested texts	建议文字
 Sum of the prices	价格合计
 Sums the column in a row below the last row of the report	在报表最后一行下方的一行中对该列求和
@@ -3201,6 +3203,7 @@ The share of the light the slats reflect	叶片反射的光线占比
 The share of the opening its frame and bars take	框架和格栅占开口的比例
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	工作面上仅靠日光在至少一半使用小时内就足够的占比
 The side of {} is open	{} 的侧面是开放的
+The standard {} has a macro of this name: that one is inserted.	标准 {} 中有同名的宏：插入的是该宏。
 The standard {} has a template of this name: choose another name	标准 {} 已有同名模板：请换一个名称
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	保存状态显示在状态栏和“项目服务器”窗格中：已保存、尚未保存、正在保存、等待服务器、失败或部分保存。本地恢复副本另行保留；它不是保存到项目服务器。
 The states of the devices and the values at the probes over the time of the simulation	仿真时间内设备的状态和测量点处的值
@@ -3273,7 +3276,7 @@ Timing diagram (SVG)	时序图 (SVG)
 Title	标题
 Title block by page type	按页类型的标题栏
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	使用此图框且未选择标题栏的页的标题栏，例如 A4 纵向用较小的标题栏
-Title blocks and report schemes (JSON, DXF, DWG)	标题栏和报表方案 (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	标题栏和报表方案 (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	标题栏、图框和页模板
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	零件服务器上所有项目共享的标题栏、报表方案和图框（零件 › 零件服务器）
 Title or standard, e.g. VDE 0100-600	标题或标准，例如 VDE 0100-600

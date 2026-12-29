@@ -192,6 +192,9 @@ donnés pour leurs étiquettes (`DRAWINGTITLE1={page.description}`), les blocs i
 décomposés, les calques non tracés omis. Un rectangle moins haut que la zone du
 cartouche se place en bas à droite de celle-ci ; un plus haut demande sa hauteur comme
 hauteur du cartouche du cadre (`set_frame title_height=…`).
+**Cartouches en SVG :** *Exporter… › Le cartouche sélectionné en dessin SVG* écrit le cartouche affiché pour les programmes de dessin, ses images dans le fichier.
+*Importer…* le relit avec ses conditions et ses espaces réservés (`{page.description}`) et prend ce qui y a été modifié ou ajouté ;
+il n'a pas de repères. `title_block_to_file` et `title_block_from_file` font de même pour les fichiers en `.svg`.
 **Cartouches en dessins :** *Formulaires et cadres › Cartouches › Exporter…* écrit le cartouche
 affiché en dessin DXF ou DWG à modifier dans un logiciel de CAO, et *Importer…* le relit, même avec
 votre propre cartouche placé dedans (`title_block_to_file` et `title_block_from_file` en ligne de
@@ -355,6 +358,9 @@ nouveau les messages acceptés quand leur texte change* dans les réglages, il r
 dès qu'il dit autre chose (un appareil ou une broche renommé, une valeur modifiée), et son
 infobulle indique ce qu'il disait. L'onglet
 filtre par niveau, page et texte et exporte les messages en CSV.
+L'infobulle d'un message dit ce qu'il signifie et comment le corriger. Là où une seule correction est juste, son menu la
+propose comme correction rapide, et *Corriger les … de ce type* exécute celles de tous les messages ouverts de ce type
+dans le projet en une seule étape d'annulation ; les autres messages disent pourquoi ils n'en ont pas.
 Les réglages sont enregistrés avec le projet ; les vérifications désactivées et les
 niveaux modifiés s'échangent sous forme de fichier de **schéma de vérification** (JSON)
 entre projets. Un schéma de vérification est un élément de bibliothèque du projet : pour chaque
