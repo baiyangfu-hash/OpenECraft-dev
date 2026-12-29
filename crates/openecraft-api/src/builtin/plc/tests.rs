@@ -172,6 +172,15 @@ fn automationml_is_imported_as_a_typed_step_that_undoes() {
     let aml = openecraft_aml::aml::export(&configured, &openecraft_core::netlist::Netlist::build(&configured, true));
     let after = step(&p, &prj, "import_automationml", json!({ "text": aml }), true, &[]);
     assert_eq!(after.plc.stations.len(), 1);
+    // The translations of the function texts come with it and go with it.
+    let mut german = configured.clone();
+    german.languages.targets = vec!["de".into()];
+    let text = openecraft_core::plc::tags(&german, &openecraft_core::netlist::Netlist::build(&german, true)).into_iter().map(|(_, p)| p.function_text).find(|t| !t.is_empty()).unwrap();
+    let untranslated = german.clone();
+    german.languages.set(&text, "de", "Auf Deutsch");
+    let file = openecraft_aml::aml::export(&german, &openecraft_core::netlist::Netlist::build(&german, true));
+    let after = step(&p, &untranslated, "import_automationml", json!({ "text": file, "language": "en" }), true, &[]);
+    assert_eq!(after.languages.translate(&text, "de"), "Auf Deutsch");
     let mut s = with_project(prj);
     let dry = run(&mut s, "import_automationml", json!({ "text": aml, "dry_run": true })).unwrap();
     assert_eq!((dry["system"].as_str(), dry["whole"].as_bool()), (Some("automationml"), Some(true)), "{dry}");

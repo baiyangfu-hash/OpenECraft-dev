@@ -407,7 +407,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "import_automationml",
         help: tr_const!("Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments"),
-        params: &[param("text", Kind::Str, tr_const!("AutomationML content")), optional("dry_run", Kind::Bool, tr_const!("Only shows what would change"))],
+        params: &[
+            param("text", Kind::Str, tr_const!("AutomationML content")),
+            optional("dry_run", Kind::Bool, tr_const!("Only shows what would change")),
+            optional("language", Kind::Str, tr_const!("Language of the project the function texts are in where the file does not say it (default: the source language)")),
+        ],
         run: import_automationml,
     },
     CtxSpec {
@@ -1325,14 +1329,15 @@ fn disconnect_port(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 /// With `dry_run` the rows of what the import would change (`interchange::Proposal`,
 /// applied as a whole), otherwise the import with the hardware after it.
 fn import_automationml(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let language = a.str("language").unwrap_or_default();
     if a.flag("dry_run") {
-        let p = openecraft_aml::aml::propose(ctx.project(), a.req("text"))?;
+        let p = openecraft_aml::aml::propose_in(ctx.project(), a.req("text"), language)?;
         return serde_json::to_value(p).map_err(|e| e.to_string());
     }
     ctx.edit(|prj| {
-        let r = openecraft_aml::aml::import(prj, a.req("text"))?;
+        let r = openecraft_aml::aml::import_in(prj, a.req("text"), language)?;
         let mut v = hardware_json(prj);
-        v["imported"] = json!({ "stations": r.stations, "modules": r.modules, "bus_systems": r.networks, "bus_ports": r.ports, "connections": r.connections, "addresses_changed": r.addresses, "texts_changed": r.texts, "recognized_by_id": r.recognized, "parts_not_found": r.missing_parts, "not_in_file": r.not_in_file });
+        v["imported"] = json!({ "stations": r.stations, "modules": r.modules, "bus_systems": r.networks, "bus_ports": r.ports, "connections": r.connections, "addresses_changed": r.addresses, "texts_changed": r.texts, "recognized_by_id": r.recognized, "parts_not_found": r.missing_parts, "not_in_file": r.not_in_file, "translations": r.translations, "translations_not_taken": r.translations_kept, "languages_not_in_project": r.other_languages });
         Ok(v)
     })
 }
