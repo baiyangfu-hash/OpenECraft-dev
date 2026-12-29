@@ -136,7 +136,7 @@ fn a_value_of_the_project_finds_the_objects_that_have_it() {
     let mut prj = openecraft_core::sample::example("pump_station").unwrap();
     prj.pages[0].description = "Feed; 50% *spare*".into();
     let index = Index::build(&prj);
-    for (root, property) in [(ReportRoot::Device, "device.tag"), (ReportRoot::Device, "device.location"), (ReportRoot::Device, "device.rated_voltage"), (ReportRoot::Page, "page.description"), (ReportRoot::Cable, "cable.type")] {
+    for (root, property) in [(ReportRoot::Device, "device.tag"), (ReportRoot::Device, "device.location"), (ReportRoot::Device, "device.rated_voltage"), (ReportRoot::Page, "page.description"), (ReportRoot::Cable, "cable.tag")] {
         let def = ViewDef { name: "x".into(), root, filter: "false".into(), ..Default::default() };
         let found = crate::values(&prj, &index, None, &Default::default(), &def, property).unwrap();
         assert!(!found.is_empty(), "{property}");
