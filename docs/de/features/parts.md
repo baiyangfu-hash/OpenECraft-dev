@@ -222,7 +222,17 @@ wird, so öffnet sich auch eine große Datenbank schnell.
 
 ## Grafik und 3D-Modelle
 
-2D-Frontansicht (SVG) und 3D-Modell je Artikel:
+Register *Grafik* eines Artikels. **Produktbild**: eine PNG- oder JPEG-Datei, als kleines JPEG
+von höchstens 192 px gespeichert, wie das Bild einer EDZ-Datei.
+
+**2D-Frontansicht** (SVG oder DXF): eine DXF-Zeichnung in ihrer Einheit (`$INSUNITS`), mit ihren
+Linien, Bögen, Kreisen, Polylinien, Splines, Blockreferenzen, gefüllten Flächen und Texten; was auf
+einem ausgeblendeten Layer liegt, entfällt. Enthält die Datei mehrere Ansichten (die Zeichnung, ihre
+Layouts, ihre Blöcke), wählt *Ansicht der Zeichnung* nach dem Import eine davon. *Um 90° drehen* dreht die
+Frontansicht. Eine Zeichnung mit anderer Größe als die Montagedaten wird auf diese gestreckt;
+*Auf die Breite des Artikels skalieren* ist für eine Zeichnung in einer anderen Einheit.
+
+**3D-Modell**:
 
 - **STL**, **OBJ**;
 - **STEP**: Volumen- und Flächenmodelle aus AP203- / AP214- / AP242-Dateien,
@@ -408,6 +418,14 @@ importierte nehmen die Farbe, die die 3D-Ansicht dem Betriebsmittel gibt. Bodens
   (siehe
   [Schaltschrankaufbau](panel-layout.md#sperrflächen)). Das Makro, das EPLAN-Projekt
   (`.zw1`), die STEP-Datei und die PDF-Dokumente werden als Anhänge gespeichert.
+- **ZIP-Archive**, wie Hersteller sie zum Herunterladen anbieten: Ohne Stückliste wird ein
+  Archiv nach den Dateien darin gelesen. Alle EDZ-Dateien, EPLAN-Artikel-XML (bei einem
+  einzelnen Artikel mit den Makros und Bildern daneben), BMEcat-, CSV- und JSON-Dateien
+  werden auf einmal importiert, ihre Artikel wie unten mit den bekannten zusammengeführt;
+  von einem Artikel in mehreren der Dateien gilt der erste, in dieser Reihenfolge. Ein
+  Archiv nur mit EPLAN-Makros ist kein Artikel: Die Meldung nennt sie. Es darf 10.000
+  Dateien haben und entpackt 1 GB groß sein, die EDZ-Dateien darin eingeschlossen;
+  ZIP-Archive darin werden nicht geöffnet.
 - **Ein schon bekannter Artikel:** eine EDZ-Datei, ein EPLAN-Artikel-XML oder ein
   Gehäusepaket, dessen Artikel schon in der Artikeldatenbank, auf dem Artikelserver
   oder in einem mit OpenECraft gelieferten Katalog ist, wird mit diesem Artikel

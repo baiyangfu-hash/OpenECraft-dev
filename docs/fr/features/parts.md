@@ -231,7 +231,17 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
 
 ## Graphiques et modèles 3D
 
-Vue de face 2D (SVG) et modèle 3D par article :
+Onglet *Graphiques* d'un article. **Image du produit** : un fichier PNG ou JPEG, conservé en petit
+JPEG de 192 px au plus, comme l'image d'un fichier EDZ.
+
+**Vue de face 2D** (SVG ou DXF) : un dessin DXF dans son unité (`$INSUNITS`), avec ses lignes, arcs,
+cercles, polylignes, splines, références de bloc, surfaces pleines et textes ; ce qui se trouve sur un
+calque masqué est omis. Si le fichier contient plusieurs vues (le dessin, ses présentations, ses
+blocs), *Vue du dessin* en choisit une après l'import. *Pivoter de 90°* tourne la vue de face. Un
+dessin d'une autre taille que les données de montage est étiré à celles-ci ; *Mettre à l'échelle de la
+largeur de l'article* sert pour un dessin dans une autre unité.
+
+**Modèle 3D** :
 
 - **STL**, **OBJ** ;
 - **STEP** : solides et modèles surfaciques des fichiers AP203 / AP214 / AP242, y
@@ -416,6 +426,14 @@ pièce.
   L'implantation d'armoire les dessine et les vérifie (voir
   [implantation d'armoire](panel-layout.md#zones-interdites)). La macro, le projet EPLAN
   (`.zw1`), le fichier STEP et les documents PDF sont enregistrés comme pièces jointes.
+- **Archives ZIP** telles que les fabricants les proposent au téléchargement : sans
+  nomenclature, une archive est lue d'après les fichiers qu'elle contient. Tous ses fichiers
+  EDZ, XML d'articles EPLAN (pour un seul article avec les macros et images à côté), BMEcat,
+  CSV et JSON sont importés en une fois, leurs articles fusionnés avec ceux déjà connus
+  comme ci-dessous ; d'un article présent dans plusieurs fichiers, le premier est pris,
+  dans cet ordre. Une archive avec seulement des macros EPLAN n'est pas un article : le
+  message les nomme. Elle peut avoir 10 000 fichiers et 1 Go une fois décompressée, fichiers
+  EDZ compris ; les archives ZIP qu'elle contient ne sont pas ouvertes.
 - **Un article déjà connu :** un fichier EDZ, un XML d'articles EPLAN ou un paquet
   d'enveloppe dont l'article est déjà dans la base d'articles, sur le serveur
   d'articles ou dans un catalogue livré avec OpenECraft est fusionné avec cet article au

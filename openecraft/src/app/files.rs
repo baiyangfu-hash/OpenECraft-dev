@@ -1519,7 +1519,7 @@ impl App {
         }
         let editor = openecraft_ui::io::page_address().unwrap_or_else(|| openecraft_core::share::PUBLIC_EDITOR.to_string());
         let prj = &self.session.prj;
-        let link = match openecraft_core::model::page_graphics::drawings_read(|| openecraft_core::share::link(&editor, prj)) {
+        let link = match openecraft_core::model::page_graphics::drawings_read(|| openecraft_core::share::link(&editor, prj)).and_then(|link| link) {
             Ok(link) => link,
             Err(e) => return self.notify_error(ctx, tr_fmt!("Export failed: {}", e)),
         };
@@ -1774,6 +1774,7 @@ impl App {
                 self.open_loaded_project(ctx, &mut loaded, new_window);
                 self.release_handles();
             }
+            Purpose::Rescue => self.read_rescue(ctx, loaded.name.clone(), loaded.bytes, true),
             // Asked for like a template of the library: name, creator, date and parameters.
             Purpose::ProjectTemplate => match io::read_project(&loaded.name, &loaded.bytes) {
                 Ok((t, _, _)) => self.ask_start(t),
@@ -2333,13 +2334,14 @@ impl App {
             }
             Err(e) => {
                 self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded_name)), e.clone());
+                self.offer_rescue(ctx, loaded_name.clone(), bytes.clone());
                 self.offer_repair(ctx, loaded_name, e, &AfterReading::Loaded { handle, bytes, new_window, target });
             }
         }
     }
 
-    /// Imports a parts file (CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an
-    /// enclosure configurator) into the database; it is read on another thread.
+    /// Imports a parts file (CSV, JSON, BMEcat, EPLAN XML, EDZ or a ZIP archive with
+    /// such files or an enclosure package) into the database; it is read on another thread.
     pub(super) fn import_parts(&mut self, ctx: &egui::Context, name: &str, data: &[u8]) {
         let bytes = data.to_vec();
         let path = name.to_owned();
@@ -2350,16 +2352,18 @@ impl App {
             let source = openecraft_edz::report::Source::read(&path, &bytes);
             // A reader that stops on a file is a failed import its dialog reports.
             let package = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                if openecraft_edz::package::is_zip(&bytes) {
-                    openecraft_edz::package::read(&bytes, Some(openecraft_step::parse_step_without))
-                } else {
-                    let mut guard = master.as_ref().and_then(|m| m.lock().ok());
-                    let read = |mappings: &[openecraft_core::symlib::UserSymbol]| openecraft_edz::folder::read_with_library(std::path::Path::new(&path), &bytes, mappings);
-                    openecraft_edz::master_data::read_with(&mappings, guard.as_deref_mut(), read).map(|(package, f)| {
-                        found = f;
-                        package
-                    })
-                }
+                let mut guard = master.as_ref().and_then(|m| m.lock().ok());
+                let read = |mappings: &[openecraft_core::symlib::UserSymbol]| {
+                    if openecraft_edz::package::is_zip(&bytes) {
+                        openecraft_edz::zipped::read(&bytes, Some(openecraft_step::parse_step_without), mappings)
+                    } else {
+                        openecraft_edz::folder::read_with_library(std::path::Path::new(&path), &bytes, mappings)
+                    }
+                };
+                openecraft_edz::master_data::read_with(&mappings, guard.as_deref_mut(), read).map(|(package, f)| {
+                    found = f;
+                    package
+                })
             }))
             .unwrap_or_else(|panic| {
                 let text = panic.downcast_ref::<String>().cloned().or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();

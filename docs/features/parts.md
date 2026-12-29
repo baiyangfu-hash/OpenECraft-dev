@@ -197,7 +197,17 @@ used, so a large database opens quickly.
 
 ## Graphics and 3D models
 
-2D front view (SVG) and 3D model per part:
+*Graphics* tab of a part. **Product picture**: a PNG or JPEG file, kept as a small JPEG of at
+most 192 px, as the picture of an EDZ file is.
+
+**2D front view** (SVG or DXF): a DXF drawing in its unit (`$INSUNITS`), with its lines, arcs,
+circles, polylines, splines, block references, solid fills and texts; what lies on a hidden layer
+is left out. Where the file holds several views (the drawing, its layouts, its blocks), *View of the
+drawing* chooses one after the import. *Rotate 90°* turns the front view. A drawing of another size than the
+mounting data is stretched to it; *Scale to the width of the part* is for a drawing in another
+unit.
+
+**3D model**:
 
 - **STL**, **OBJ**;
 - **STEP**: solids and surface models of AP203 / AP214 / AP242 files, including
@@ -356,6 +366,13 @@ other imported ones take the colour the 3D view gives the device. Floor-standing
   the frame around the door are left out. The panel layout draws and checks them (see
   [panel layout](panel-layout.md#restricted-areas)). The macro, the EPLAN project
   (`.zw1`), the STEP file and the PDF documents are stored as attachments.
+- **ZIP archives** as manufacturers offer them for download: without a bill of materials
+  an archive is read by the files in it. All its EDZ files, EPLAN parts XML (of a single
+  part with the macros and pictures beside it), BMEcat, CSV and JSON files are imported at
+  once, their parts merged into the known ones as below; of a part in several of the files
+  the first is taken, in this order. An archive with only EPLAN macros is no part: the
+  message names them. It may have 10,000 files and unpack to 1 GB, the EDZ files in it
+  included; ZIP archives inside it are not opened.
 - **A part already known:** an EDZ file, an EPLAN parts XML or an enclosure package
   whose part is already in the parts database, on the parts server or in a catalog
   shipped with OpenECraft is merged into that part instead of replacing it (the editor,
