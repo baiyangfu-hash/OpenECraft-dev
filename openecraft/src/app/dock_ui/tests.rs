@@ -694,6 +694,7 @@ fn a_paste_asks_for_the_tags_when_the_project_says_so() {
     app.active_doc = Pane::Page;
     app.editor.keys_active = true;
     app.session.prj.test_edit().device_tags.paste_ask = true;
+    app.session.commit(true);
     let text = ops::copy_with_data(&app.session.prj, page, &std::collections::BTreeSet::from([id])).to_text();
     let tag = |app: &App| {
         let new = *app.editor.selection.first().expect("pasted");
@@ -714,7 +715,14 @@ fn a_paste_asks_for_the_tags_when_the_project_says_so() {
     // Paste asks too; answered for good, the next one does not.
     app.exec(&ctx, Cmd::Paste);
     let question = numbering_ui::PasteQuestion { tags: PasteTags::Later, always: true, ..app.numbering_ui.paste.take().expect("asked") };
-    app.answer_paste(&ctx, &question);
+    app.numbering_ui.paste = Some(question.clone());
+    let window = |app: &mut App, events: Vec<egui::Event>| ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| app.numbering_windows(ui.ctx())).drop_without_applying_deltas();
+    window(&mut app, vec![]);
+    assert!(app.numbering_ui.paste.is_some(), "open until it is answered");
+    // Enter pastes: a step for the setting, one for the paste.
+    let rev = app.session.history.rev;
+    window(&mut app, vec![egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }]);
+    assert!(app.numbering_ui.paste.is_none());
     assert!(tag(&app).ends_with('?'));
     assert_eq!((app.session.prj.device_tags.paste, app.session.prj.device_tags.paste_ask, app.session.history.rev), (PasteTags::Later, false, rev + 2));
     app.exec(&ctx, Cmd::Paste);
