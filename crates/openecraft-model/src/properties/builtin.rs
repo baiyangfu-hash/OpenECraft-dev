@@ -684,4 +684,6 @@ pub(super) const ROWS: &[Row] = &[
     r("function.conductor_passes", tr_const!("The conductor passes through"), Function, Electrical, Bool, ""),
     // The pairs of connection points of a splice a conductor runs through uncut (F06.10).
     r("function.continuous_points", tr_const!("Continuous connections"), Function, Electrical, Text, ""),
+    // A text typed before the automatic cross references of a function (F07.5, `references::manual`).
+    r("function.manual_cross_reference", tr_const!("Manual cross reference"), Function, General, MultiLine, ""),
 ];

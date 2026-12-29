@@ -329,6 +329,11 @@ proyecto). *Nunca* omite también la imagen de contactos de una función princip
 referencia cruzada de un punto de interrupción. Comandos: `set_cross_references --first_only`,
 `set_properties`.
 
+*Referencia cruzada manual* (`function.manual_cross_reference`) en la pestaña *Propiedades* de una función es un texto
+de una o varias líneas escrito antes de las referencias automáticas, por ejemplo el lugar en un documento fuera del
+proyecto. También se muestra donde estas están desactivadas con *Nunca*; un punto de interrupción tiene en su lugar su
+propio texto. Comando: `set_properties`.
+
 *Qué tipos de representación se refieren entre sí* es una tabla de las formas de dibujar una función: una casilla
 vacía desactiva las referencias cruzadas de las funciones dibujadas como su fila (unifilar, por ejemplo) a las
 dibujadas como su columna (multifilar), solo en ese sentido. Comando:

@@ -8721,6 +8721,27 @@
           "description": "PLC points are placed without an address",
           "title": "project.plc_manual_addresses"
         },
+        "0.567": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Manual cross reference",
+          "title": "function.manual_cross_reference"
+        },
         "0.76": {
           "anyOf": [
             {
