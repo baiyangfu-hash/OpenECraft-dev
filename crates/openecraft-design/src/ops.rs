@@ -482,7 +482,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
             let here = prj.pages[page].symbols.iter().rev().filter_map(|o| o.bundle()).find(|b| !b.is_empty()).map(String::from);
             let bundle = ctx.last_bundle.clone().or(here).unwrap_or_else(|| next_bundle(prj));
             s.label = next_in_bundle(prj, &bundle);
-            s.values.insert(crate::functions::CONNECTION_SCOPE.into(), bundle);
+            s.set_bundle(bundle);
         }
         Func::Potential | Func::Interruption | Func::Junction | Func::Graphic => {}
     }
@@ -1992,7 +1992,7 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, tags: Past
                 }
                 Func::Interruption => {
                     if let Some(name) = s.bundle().and_then(|b| bundle_names.get(b)).cloned() {
-                        s.values.insert(crate::functions::CONNECTION_SCOPE.into(), name);
+                        s.set_bundle(name);
                     }
                 }
                 // Points on a card the target has already take its next free addresses.

@@ -53,6 +53,11 @@ impl SymbolInst {
         (self.sym == crate::symbols::BUNDLE_POINT).then(|| self.values.connection_scope())
     }
 
+    /// Puts a bundle connection point in the bundle `name`.
+    pub fn set_bundle(&mut self, name: String) {
+        self.values.insert(crate::functions::CONNECTION_SCOPE.into(), name);
+    }
+
     /// Whether [`SymbolInst::passages`] can have pairs, told without the definition of the symbol.
     pub fn may_let_through(&self) -> bool {
         self.conductor_passes() || !self.is_placement() && !self.values.continuous_points().is_empty()
