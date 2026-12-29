@@ -328,6 +328,11 @@ Geräts (die Eigenschaften `function.xref_display` und
 Querverweis eines Unterbrechungspunkts weg. Befehle: `set_cross_references --first_only`,
 `set_properties`.
 
+*Manueller Querverweis* (`function.manual_cross_reference`) im Reiter *Eigenschaften* einer Funktion ist ein Text aus
+einer oder mehreren Zeilen vor den automatischen Querverweisen, etwa die Stelle in einem Dokument außerhalb des
+Projekts. Er erscheint auch, wo diese mit *Nie* abgeschaltet sind; ein Unterbrechungspunkt hat stattdessen seinen
+eigenen Text. Befehl: `set_properties`.
+
 *Welche Darstellungsarten aufeinander verweisen* ist eine Tabelle der Arten, wie eine Funktion gezeichnet ist: Ein
 leeres Kästchen schaltet die Querverweise von Funktionen in der Art seiner Zeile (etwa einpolig) auf solche in der
 Art seiner Spalte (mehrpolig) ab, nur in dieser Richtung. Befehl:
@@ -409,6 +414,17 @@ ohne die Struktur, die der des Punkts gleicht, `{pin}` sein Anschluss (`A1`, die
 ein Punkt, dessen Leiter kein Betriebsmittel erreicht, nur `/3.2` zeigt. Ein
 Unterbrechungspunkt kann in seiner Eigenschaft *Querverweistext* einen eigenen Text
 haben. Befehl: `set_cross_references --interruption_text`.
+
+Ein Unterbrechungspunkt ist *ankommend* oder *abgehend*. Die Eigenschaften zeigen beide
+Typen als Bilder, für den Punkt, der platziert wird (Tab: der andere Typ), und für
+platzierte, einen oder mehrere zugleich. Das mitgelieferte Symbol zeichnet sie mit einem
+gefüllten Pfeil in Flussrichtung: ein ankommender Punkt hat seinen Anschlusspunkt an der
+Pfeilspitze, ein abgehender dahinter, sodass ein ankommender am linken Ende eines Leiters
+und ein abgehender am rechten beide nach rechts zeigen und sich verbinden. Ein Wechsel des
+Typs behält Name, Drähte und Anschlusspunkt. *Nach dem Pfeil* nimmt den Typ wieder weg.
+Befehl: `set_interruption_direction`.
+Sind mehrere Punkte ausgewählt, geben die Eigenschaften allen einen Namen oder jedem
+seinen eigenen (Enter: der nächste). Befehl: `rename_interruption_points`.
 
 Der Name und der Querverweis eines Unterbrechungspunkts folgen dem Pfeil: bei
 waagerechten Punkten der Name über und der Querverweis unter dem Leiter, am
@@ -510,7 +526,8 @@ Kennzeichen und Klemmennummern);
 angehängte Leitungsenden folgen. Befehle: `align_items`, `distribute_items`, `copy_items`.
 *Start › In den Vordergrund* und *In den Hintergrund* zeichnen die ausgewählten Symbole,
 Texte, Bilder und Formen über oder unter die anderen ihrer Art (Befehle `bring_to_front`,
-`send_to_back`).
+`send_to_back`); *Eine Ebene nach vorn* und *Eine Ebene nach hinten* gehen nur an dem nächsten vorbei, das sie überdeckt
+(`bring_forward`, `send_backward`). Das Kontextmenü der Seite hat alle vier unter *Reihenfolge*.
 
 **Koordinaten** (*Bearbeiten › Koordinaten*): *Koordinaten eingeben…* (F8) öffnet ein
 kleines Fenster, während ein Werkzeug zum Platzieren oder Zeichnen oder *Basispunkt
@@ -623,6 +640,11 @@ Mit *Bei jedem Einfügen fragen, mit dieser Auswahl zuerst* fragen *Einfügen* u
 Betriebsmittel bekommen, bevor etwas eingefügt wird. *In diesem Projekt immer so einfügen* übernimmt die Antwort als
 Auswahl des Projekts und beendet die Frage. Makros und *Mehrfach kopieren…* fragen nicht. Befehl: `device_tags` mit
 `paste_ask`; Befehle fragen nie.
+
+Klemmen mit Nummern folgen derselben Wahl: Bei neuen Kennzeichen bekommen sie die nächsten freien Nummern ihrer Leiste
+oder die des unter *Eingefügte Klemmen und Pins* gewählten Nummerierungsschemas, das auch die Pins eines neuen Steckers
+nummeriert; bleiben die Kennzeichen, bleiben ihre Bezeichnungen; später zu nummerieren bekommen sie ein `?` statt der
+Nummer, das *Nach Regel nummerieren…* mit *Nur Bezeichnungen mit ?* nummeriert. Befehl: `device_tags` mit `member_scheme`.
 
 Derselbe Dialog schaltet die automatische Nummerierung für Gruppen von Betriebsmitteln ab: allgemeine Betriebsmittel,
 Fluid-Betriebsmittel, Geräteboxen, Klemmenleisten, Stecker und SPS-Karten. Ein Betriebsmittel einer solchen Gruppe

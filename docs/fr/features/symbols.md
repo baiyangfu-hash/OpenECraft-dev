@@ -90,6 +90,12 @@ les symboles placés gardent celle avec laquelle ils sont dessinés. Commande : 
 le symbole dans le Centre d'insertion montre ses variantes, et un clic sur l'une d'elles place le symbole ainsi. L'éditeur de symboles
 montre le symbole suivant dans la même variante, ou signale qu'il ne l'a pas.
 
+Un symbole peut aussi avoir une variante pour les **images de contacts** (*Nouvelle variante › Image de contacts*). L'image de contacts
+d'une bobine ou d'une autre fonction principale dessine le contact avec elle à la place du signe habituel : couchée, telle qu'elle est
+dessinée (son premier point de connexion à gauche : *Tournée de 270°* pour un contact debout), le milieu entre ses points de connexion sur la ligne, réduite là où elle est trop grande. Une fonction auxiliaire qui n'est pas un contact
+la prend aussi. Elle ne compte pas parmi les huit, n'est jamais placée, et ses textes sont omis : les désignations viennent du contact. Un contact
+non placé d'un article garde le signe habituel. Commandes : `make_symbol_variant` et `remove_symbol_variant` avec `image` comme variante.
+
 La liste des normes du projet décide de la façon dont les symboles livrés sont dessinés
 (commande `set_standards`, aussi pour les seuls symboles avec `--kind symbol`) : avec `ch`
 en tête, chaque borne est dessinée carrée ; avec `nfpa`, les bobines, contacts,
@@ -128,7 +134,7 @@ la simulation les traitent comme avant. Pour tous les placements à la fois, l'�
 que les pages utilisent : **Copier dans le projet et modifier les N placements** les dessine tous avec une seule copie, en une
 seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées, sur des pages qu'un autre
 utilisateur détient et sur des pages qu'une section de travail retient restent inchangés ; l'éditeur dit avant combien une section en retient.
-**Depuis un dessin ou une image…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
+**Importer… › Dessin ou image (DXF, DWG, SVG, PNG, JPEG)…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
 demande sa taille (échelle, largeur ou hauteur ; les proportions restent) et s'il devient un nouveau symbole, nommé
 d'après le fichier, ou s'ajoute au symbole ouvert. Une image devient une image, de 40 mm de large sauf autre choix,
 un dessin ses lignes, formes et textes ; le coin supérieur gauche est le point
@@ -136,9 +142,8 @@ d'insertion, et les points de connexion se placent ensuite dessus. La commande
 `create_symbol_from_image` fait de même (sauf pour DWG) avec une taille propre et des points de connexion
 nommés (`pins` sous la forme `VIN:0,8;GND:40,8`, en mm depuis le coin supérieur gauche, y
 vers le bas, sur la grille de 4 mm, chacun avec un nom et un point qui lui sont propres) ;
-sa réponse indique ce qui manque encore au symbole. Les formes remplies d'un dessin ne
-restent remplies que si elles sont noires ou presque ; les plus claires deviennent des
-contours. Un fichier d'image peut peser jusqu'à 4 Mio.
+sa réponse indique ce qui manque encore au symbole. Les formes d'un dessin gardent
+leurs couleurs, leurs épaisseurs et leurs types de ligne. Un fichier d'image peut peser jusqu'à 4 Mio.
 **DXF :** *Exporter… › Le symbole sélectionné en dessin DXF* écrit le symbole entier
 pour d'autres programmes de CAO : lignes, contours, cercles, remplissages et textes avec leurs
 couleurs et épaisseurs de trait, un texte dynamique et chaque ligne d'un bloc d'attributs en texte
@@ -153,6 +158,18 @@ relit un tel dessin, même modifié dans un programme de CAO, et le dessin de to
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
 l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et
 50 000 objets.
+**SVG :** *Exporter… › Le symbole sélectionné en dessin SVG* écrit le symbole pour les programmes de dessin
+et les pages web, ses images dans le fichier. *Importer… › Dessin ou image (DXF, DWG, SVG, PNG, JPEG)…* relit un tel dessin comme symbole
+entier, avec ses points de connexion et ses réglages, même modifié par un autre programme. Les textes à côté d'un
+point de connexion sont sa désignation et ses champs ; les modifier modifie le point de connexion :
+`DESIGNATION_SIDE` (`auto`, `left`, `right`, `above`, `below`), `CONTACT_DIRECTION` (`all` ou certains de
+`up right down left`), `INTERNAL` (`yes`, `no`), `FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`,
+`return`, `pilot`, `suction`, `leakage`, `measuring`, `passage`) et `WHEN` (sa condition). Un groupe copié est un
+nouveau point de connexion. Inkscape montre les calques *Graphics*, *Bridges* et *Connection points* ; une ligne sur
+*Bridges* d'un point de connexion à un autre est un pont. Avec *Points de la grille*, l'export ajoute la grille
+sur un calque verrouillé, qui n'est pas importé.
+Des autres dessins, les dégradés
+viennent en contours ; la transparence, les filtres et les masques ne sont pas lus.
 Un élément sélectionné montre des **poignées** comme les formes d'une page : les coins et
 milieux des bords des rectangles, les coins des images (le rapport d'aspect est
 conservé), les extrémités et sommets des lignes et polylignes, les extrémités et le milieu d'un arc, quatre points d'un cercle
