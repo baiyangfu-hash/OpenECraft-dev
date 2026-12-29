@@ -611,6 +611,11 @@ dispositivos que ya tiene: identificadores nuevos (predeterminado), conservar lo
 numerar después. *Pegar con identificadores nuevos* y los dos comandos anteriores tienen prioridad. Comandos:
 `device_tags` con `paste`; `copy_items` e `insert_macro` sin `tags` lo siguen.
 
+Las bornas numeradas siguen la misma elección: con identificadores nuevos toman los siguientes números libres de su
+regleta, o los del esquema de numeración elegido en *Bornas y pines pegados*, que numera también los pines de un conector
+nuevo; si se conservan los identificadores, conservan sus designaciones; para numerar después reciben un `?` en lugar del
+número, que la numeración por regla sustituye con *Solo designaciones con ?*. Comando: `device_tags` con `member_scheme`.
+
 ## Textos
 
 Textos libres con giro (0 … 359°, p. ej. para leer hacia arriba a lo largo de una

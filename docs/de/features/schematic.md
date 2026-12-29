@@ -619,6 +619,11 @@ Betriebsmitteln tun, die es schon hat: neue Kennzeichen (Standard), Kennzeichen 
 Kennzeichen. *Einfügen mit neuen Kennzeichen* und die beiden Befehle oben gehen dem vor. Befehle: `device_tags` mit
 `paste`; `copy_items` und `insert_macro` ohne `tags` folgen der Einstellung.
 
+Klemmen mit Nummern folgen derselben Wahl: Bei neuen Kennzeichen bekommen sie die nächsten freien Nummern ihrer Leiste
+oder die des unter *Eingefügte Klemmen und Pins* gewählten Nummerierungsschemas, das auch die Pins eines neuen Steckers
+nummeriert; bleiben die Kennzeichen, bleiben ihre Bezeichnungen; später zu nummerieren bekommen sie ein `?` statt der
+Nummer, das *Nach Regel nummerieren…* mit *Nur Bezeichnungen mit ?* nummeriert. Befehl: `device_tags` mit `member_scheme`.
+
 ## Texte
 
 Freie Texte mit Drehung (0 … 359°, z. B. aufwärts lesend entlang einer

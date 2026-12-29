@@ -8,7 +8,7 @@ use openecraft_core::allocation::{upgrade, DeviceTags, Insertion, PasteTags, Reu
 use openecraft_core::geom::p;
 use openecraft_core::index::Index;
 use openecraft_core::letter_codes;
-use openecraft_core::model::Project;
+use openecraft_core::model::{member_numbering, Project};
 use openecraft_core::numbering::{self, DeviceNumbering};
 use openecraft_core::ops;
 use openecraft_core::panel;
@@ -464,6 +464,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("reuse", Kind::Str, tr_const!("never (a freed number is not given again) or fill_gaps (the lowest free number)")),
             optional_values("insertion", tr_const!("The tag of a symbol placed without one given: number (the next one, default), later (-K1?, to be numbered later) or empty (none; terminals, plugs, PLC cards, device boxes and placed parts are numbered all the same)"), &["number", "later", "empty"]),
             optional_values("paste", tr_const!("Devices the project has already when they are pasted, copied or come with a macro: new (tags of their own, default), keep (the functions join the device of the same tag) or later (devices of their own with -K1?, to be numbered later)"), &PasteTags::KEYS),
+            optional("member_scheme", Kind::Str, tr_const!("Numbering scheme (list_member_numberings) for pasted terminals and the pins of pasted plugs, where paste is new; empty: the next free numbers (default)")),
         ],
         run: device_tags,
     },
@@ -488,7 +489,7 @@ fn reuse_code(r: Reuse) -> &'static str {
 }
 
 fn device_tags_json(s: &DeviceTags) -> Value {
-    json!({ "by_format": s.by_format, "format": s.format, "letters": s.letters, "start": s.start, "step": s.step, "reuse": reuse_code(s.reuse), "insertion": s.insertion.key(), "paste": s.paste.key() })
+    json!({ "by_format": s.by_format, "format": s.format, "letters": s.letters, "start": s.start, "step": s.step, "reuse": reuse_code(s.reuse), "insertion": s.insertion.key(), "paste": s.paste.key(), "member_scheme": s.member_scheme })
 }
 
 fn device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -523,6 +524,15 @@ fn device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     if let Some(v) = a.str("paste") {
         s.paste = PasteTags::from_key(v.trim()).ok_or_else(|| tr_fmt!("Unknown value for paste: {} (new, keep or later)", v))?;
+    }
+    if let Some(v) = a.str("member_scheme").map(str::trim) {
+        if !v.is_empty() {
+            let scheme = ctx.project().library_member_numbering(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no numbering scheme {}", v)))?;
+            if !member_numbering::serves_paste(&scheme.rule) {
+                return Err(tr_fmt!("The numbering scheme {} has a list of designations, which a paste cannot use", v));
+            }
+        }
+        s.member_scheme = v.into();
     }
     s.check()?;
     let shown = device_tags_json(&s);

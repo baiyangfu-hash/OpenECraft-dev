@@ -370,6 +370,10 @@ pub struct DeviceTags {
     /// The tags of pasted devices and of macros when neither the user nor the command says it.
     #[serde(skip_serializing_if = "PasteTags::is_default")]
     pub paste: PasteTags,
+    /// The numbering scheme of the library that numbers pasted terminals and the pins of pasted plugs when the paste
+    /// gives new tags (roadmap F08.13); empty: the next free numbers.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub member_scheme: String,
 }
 
 /// The settings as stored: formats of the syntax of #952 are converted into expressions when read ([`upgrade`]), in
@@ -385,19 +389,20 @@ struct StoredTags {
     reuse: Reuse,
     insertion: Insertion,
     paste: PasteTags,
+    member_scheme: String,
 }
 
 impl Default for StoredTags {
     fn default() -> StoredTags {
         let d = DeviceTags::default();
-        StoredTags { by_format: d.by_format, format: d.format, letters: d.letters, start: d.start, step: d.step, reuse: d.reuse, insertion: d.insertion, paste: d.paste }
+        StoredTags { by_format: d.by_format, format: d.format, letters: d.letters, start: d.start, step: d.step, reuse: d.reuse, insertion: d.insertion, paste: d.paste, member_scheme: d.member_scheme }
     }
 }
 
 impl From<StoredTags> for DeviceTags {
     fn from(s: StoredTags) -> DeviceTags {
         let up = |f: String| upgrade(&f).unwrap_or(f);
-        DeviceTags { by_format: s.by_format, format: up(s.format), letters: s.letters.into_iter().map(|(l, f)| (l, up(f))).collect(), start: s.start, step: s.step, reuse: s.reuse, insertion: s.insertion, paste: s.paste }
+        DeviceTags { by_format: s.by_format, format: up(s.format), letters: s.letters.into_iter().map(|(l, f)| (l, up(f))).collect(), start: s.start, step: s.step, reuse: s.reuse, insertion: s.insertion, paste: s.paste, member_scheme: s.member_scheme }
     }
 }
 
@@ -409,7 +414,7 @@ pub const BY_PLACE: &str = "letter & page & \".\" & column & row";
 
 impl Default for DeviceTags {
     fn default() -> DeviceTags {
-        DeviceTags { by_format: false, format: BY_PLACE.into(), letters: BTreeMap::new(), start: 1, step: 1, reuse: Reuse::Never, insertion: Insertion::Number, paste: PasteTags::New }
+        DeviceTags { by_format: false, format: BY_PLACE.into(), letters: BTreeMap::new(), start: 1, step: 1, reuse: Reuse::Never, insertion: Insertion::Number, paste: PasteTags::New, member_scheme: String::new() }
     }
 }
 

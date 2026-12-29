@@ -548,6 +548,11 @@ Commands: `copy_items` with `tags` `later`, `renumber_devices` with `only_open`.
 (the default), keep the tags, or tags to be numbered later. *Paste with new tags* and the two commands above go before
 it. Commands: `device_tags` with `paste`; `copy_items` and `insert_macro` without `tags` follow it.
 
+Terminals numbered with digits follow the same choice: with new tags they take the next free numbers of their strip, or
+those of the numbering scheme chosen under *Pasted terminals and pins*, which numbers the pins of a new plug too; with
+the tags kept they keep their designations; to be numbered later they get a `?` in place of the number, which *Number by
+rule…* with *Only designations with ?* numbers. Command: `device_tags` with `member_scheme`.
+
 ## Texts
 
 Free texts with rotation (0 … 359°, e.g. reading upwards along a terminal

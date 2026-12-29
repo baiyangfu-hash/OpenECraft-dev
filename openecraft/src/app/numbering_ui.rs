@@ -179,6 +179,7 @@ impl App {
                 ui.radio_value(&mut t.draft.paste, tags, openecraft_panes::app::engineering::paste_tags_name(tags));
             }
             ui.label(RichText::new(tr("The other paste commands and the choice beside a macro go before this setting.")).weak());
+            ui.add_enabled_ui(t.draft.paste == PasteTags::New, |ui| openecraft_panes::app::member_numbers_ui::paste_scheme(ui, &self.session.prj, &mut t.draft.member_scheme));
         });
         openecraft_ui::ui_kit::card(ui, |ui| {
             ui.checkbox(&mut t.draft.by_format, tr("Tag new devices by format"));
