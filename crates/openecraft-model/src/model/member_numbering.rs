@@ -199,6 +199,9 @@ pub struct Numbering {
     pub pe: Conductor,
     /// Only designations with a `?`, the place of a number not given yet.
     pub open_only: bool,
+    /// Designations given with PLC data ([`crate::model::plc_hw::numbering`]) stay.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub keep_plc: bool,
     /// Numbers below the highest one in use are taken when they are free; else the numbering
     /// goes on after the highest number of what is not numbered.
     pub fill_gaps: bool,
@@ -219,6 +222,7 @@ impl Default for Numbering {
             n: Conductor::Number,
             pe: Conductor::Number,
             open_only: false,
+            keep_plc: false,
             fill_gaps: true,
             sort: false,
         }

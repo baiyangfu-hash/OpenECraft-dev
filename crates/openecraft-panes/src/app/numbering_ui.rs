@@ -105,7 +105,7 @@ pub fn effective(opts: &DeviceNumbering) -> DeviceNumbering {
 pub fn number_devices(session: &mut Session, plugins: &Plugins, opts: &DeviceNumbering) -> Result<usize, String> {
     let pages = page_names(session, &opts.pages)?;
     let opts = effective(opts);
-    let mut args = json!({ "format": opts.format, "start": opts.start, "step": opts.step, "letters": opts.letters.join(","), "terminals": !opts.skip_terminals, "only_open": opts.only_open, "untagged": opts.untagged });
+    let mut args = json!({ "format": opts.format, "start": opts.start, "step": opts.step, "letters": opts.letters.join(","), "terminals": !opts.skip_terminals, "only_open": opts.only_open, "untagged": opts.untagged, "keep_plc": opts.keep_plc });
     if !pages.is_empty() {
         args["pages"] = pages.join(",").into();
     }

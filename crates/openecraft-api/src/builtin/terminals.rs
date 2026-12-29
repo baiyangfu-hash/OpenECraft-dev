@@ -46,6 +46,7 @@ pub(super) const NUMBER_LETTERS: Param = optional_values("letters", tr_const!("D
 pub(super) const NUMBER_N: Param = optional_values("n", tr_const!("Terminals or pins of a neutral conductor: number (default), count (they stay, and a number is left out for each) or skip (they stay and take no number)"), &Conductor::KEYS);
 pub(super) const NUMBER_PE: Param = optional_values("pe", tr_const!("Terminals or pins of a protective conductor: number (default), count or skip, as for n"), &Conductor::KEYS);
 pub(super) const NUMBER_OPEN: Param = optional("open_only", Kind::Bool, tr_const!("Number only designations with a ?, the place of a number not given yet"));
+pub(super) const NUMBER_KEEP_PLC: Param = optional("keep_plc", Kind::Bool, tr_const!("Leave the designations given with PLC data (number_with_plc_data) as they are"));
 pub(super) const NUMBER_GAPS: Param = optional("fill_gaps", Kind::Bool, tr_const!("Take free numbers from the start on (default); false: go on after the highest number of what is not numbered"));
 pub(super) const NUMBER_SORT: Param = optional("sort", Kind::Bool, tr_const!("Sort by the new designations; without it everything keeps its place"));
 
@@ -88,7 +89,7 @@ fn changed_rule(mut rule: Numbering, a: &Args) -> Result<Numbering, String> {
             *field = v;
         }
     }
-    for (key, field) in [("open_only", &mut rule.open_only), ("fill_gaps", &mut rule.fill_gaps), ("sort", &mut rule.sort)] {
+    for (key, field) in [("open_only", &mut rule.open_only), ("keep_plc", &mut rule.keep_plc), ("fill_gaps", &mut rule.fill_gaps), ("sort", &mut rule.sort)] {
         if let Some(v) = a.value(key).and_then(Value::as_bool) {
             *field = v;
         }
@@ -327,6 +328,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             NUMBER_N,
             NUMBER_PE,
             NUMBER_OPEN,
+            NUMBER_KEEP_PLC,
             NUMBER_GAPS,
             NUMBER_SORT,
         ],
@@ -353,6 +355,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             NUMBER_N,
             NUMBER_PE,
             NUMBER_OPEN,
+            NUMBER_KEEP_PLC,
             NUMBER_GAPS,
             NUMBER_SORT,
             optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
