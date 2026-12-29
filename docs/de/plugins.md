@@ -1062,7 +1062,10 @@ und Daten oder einen Gruppenschirm an einer Ader, die das Kabel nicht hat. Leite
 `cable` und `core`, bis stattdessen die Adern gelesen werden.
 `set_core_values` gibt einer Ader eigene `color` und `cross_section`, die die Verbindung liest, die
 sie führt, wo deren Leiter keine setzen (leer: die Farbe, die ihre Bezeichnung nennt, und der
-Querschnitt des Kabels). `unused_cores` listet die Adern eines Kabels, die keine Verbindung führen.
+Querschnitt des Kabels). `set_core_pairs` legt fest, welche Adern miteinander verseilt sind: `pairs` gibt den Paarindex jeder
+Ader in ihrer Reihenfolge (`1 1 2 2`, `-` für keinen), `size` gruppiert sie (2 für Paare, 4 für Sternvierer; Schutzleiter und
+übrige Adern sind in keinem). `list_cable_cores` und `list_connections` geben ihn als `pair` aus, und `cable_cores` meldet ein
+Paar aus einer Ader. `unused_cores` listet die Adern eines Kabels, die keine Verbindung führen.
 `select_line` wählt den Artikel eines Kabels aus einer Vorauswahlliste (`parts`, in ihrer
 Reihenfolge; ohne sie die Kabelartikel mit mindestens dem Querschnitt des Kabels, der nächstliegende
 und dann die wenigsten Adern zuerst): den ersten mit genug Adern
@@ -1092,6 +1095,7 @@ Mit `connected_devices` (`set_cable`) sind das dort und in den Kabel-, Klemmen- 
 `reassign`, `reassign_all`, `collect`, `spare_terminals` oder `free_terminals`; `cables` antwortet für jedes, und
 `skipped` nennt die ausgelassenen mit dem Grund (`reason`).
 `core_order` von `cable_end_rules` (`drawing`, `source`, `plug_pins`) setzt die Reihenfolge, in der Verbindungen nach Regel vergebene Adern erhalten.
+`cable_length_unit` (`unit`: `m` oder `ft`) zeigt und setzt die Einheit, in der das Fenster *Kabel* und die Kabelauswertungen Längen zeigen; die Befehle nehmen und liefern Meter.
 `standard_cable` (`part`; leer: keines) zeigt und setzt das Kabel, dessen Adern `add_cable_definition` den gekreuzten
 Verbindungen gibt, ohne seinen Artikel und Typ.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) legt ein neues Kabel eines Artikels mit seiner Definitionslinie
@@ -1197,7 +1201,7 @@ Ein Antrieb, eine Ventilinsel oder ein Umrichter an einem Bus, der keine Station
 
 Busverbindungen lassen sich zeichnen (F10.3): Ein Anschlusspunkt, dessen Bezeichnung ein Busport seines Geräts ist, ist dieser Port (`X1` oder einer seiner Pins, `X1:3`), und eine Linie zwischen zweien davon ist eine Busverbindung. `connect_drawn_ports` übernimmt die gezeichneten in die SPS-Hardware, mit dem Kabel, dessen Ader die Linie ist; `connected` nennt die übernommenen, `not_connected`, warum die übrigen nicht verbunden wurden (Ports verschiedener Bussysteme, mehr Linien, als ein Port aufnimmt). Die Prüfung `drawn_bus_ports` meldet Linien, die die Hardware nicht hat.
 
-Der AutomationML-Austausch (`import_automationml` und der Export) enthält das ganze Netz: neben den Stationen auch die Geräte mit Busports, ihr Bussystem und ihre Adresse, die Netzdaten der Stationen und Ports und die Verbindungen zwischen allen. Die Netzdaten und diese Geräte stehen in eigenen Attributen von OpenECraft. Was eine Datei eines anderen Programms nicht nennt, bleibt im Projekt, wie es ist: die Netzdaten und das Adressschema einer Station, die Busports und ihre Verbindungen.
+Der AutomationML-Austausch (`import_automationml` und der Export) enthält das ganze Netz: neben den Stationen auch die Geräte mit Busports, ihr Bussystem und ihre Adresse, die Netzdaten der Stationen und Ports und die Verbindungen zwischen allen. Die Netzdaten und diese Geräte stehen in eigenen Attributen von OpenECraft. Was eine Datei eines anderen Programms nicht nennt, bleibt im Projekt, wie es ist: die Netzdaten und das Adressschema einer Station, die Busports und ihre Verbindungen. Der Export `aml` nimmt `configuration` (ein Konfigurationsprojekt), `version` (die Version von AR APC, die die Datei nennt) und `port_links`. Module haben in der Datei ihre Kartennamen, nummeriert, wo zwei auf einem Baugruppenträger gleich heißen. `check_plc_export` listet, was einem anderen Programm fehlen kann.
 
 Klemmen, Pins und Betriebsmittel können die Daten des SPS-Punkts, an dem sie angeschlossen sind, in ihre Bezeichnung übernehmen (F10.11). `set_plc_numbering` verwaltet die Schemata des Projekts: ein Format und eine Ausdehnung für `terminals`, `pins` und `devices`, mit Platzhaltern wie `{address}`, `{byte}`, `{bit}`, `{card}` oder `{letter}` (`list_plc_numbering` nennt alle). `number_with_plc_data` wendet ein Schema an, mit `dry_run` als Vorschau: `numbered` enthält die alten und neuen Bezeichnungen, `refused`, was bleibt und warum. Ein Betriebsmittel wird nummeriert, wo der Weg seine Hauptfunktion erreicht. Die Eigenschaft `plc.no_numbering` nimmt einen SPS-Punkt aus, `function.plc_numbering_beyond` lässt die Nummerierung hinter einer Funktion weitergehen, und `function.plc_numbered` kennzeichnet, was nummeriert wurde. `renumber_devices`, `number_terminals` und `number_plug_pins` lassen mit `keep_plc` in Ruhe, was mit SPS-Daten nummeriert wurde. `set_plc_numbering` nimmt in `groups` auch alle Formate auf einmal. `set_wire_numbering` hat ein eigenes Format für die Verbindungen an SPS-Eingängen und -Ausgängen: `plc_format` mit denselben Platzhaltern des Punkts und `{n}`, dazu `plc_extent`, `connection` oder `net` auch für die hinter Klemmen.
 

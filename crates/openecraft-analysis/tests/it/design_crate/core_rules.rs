@@ -323,6 +323,16 @@ fn a_line_takes_the_fitting_cores_of_the_standard_cable() {
     assert!(cabledef::problems(&prj).is_empty());
 }
 
+/// The pairs of the standard cable go with the cores taken; one of which only a core is taken is none.
+#[test]
+fn the_cores_of_the_standard_cable_keep_their_pairs() {
+    let mut prj = bare_motor("GNYE BN BK GY BU");
+    prj.parts.last_mut().unwrap().tech_data += "\nCore pairs: - 1 1 2 2";
+    draw(&mut prj, 0, across(), CABLE);
+    let c = prj.cable(CABLE).unwrap();
+    assert_eq!((c.cores.as_str(), c.core_pairs.as_str()), ("GNYE BN BK GY", "- 1 1"));
+}
+
 /// Without a protective core the protective conductor stays without a core, and the check names the line.
 #[test]
 fn a_connection_the_standard_cable_has_no_core_for_stays_open() {
