@@ -59,7 +59,7 @@ impl App {
         let page = self.session.page;
         let Some(pg) = self.session.prj.pages.get(page) else { return false };
         let panel = matches!(pg.kind, PageKind::Mounting(_)) && m.kind != MacroKind::Page;
-        if panel || !openecraft_core::ops::macro_asks_for_tags(&self.session.prj, m) {
+        if panel || !openecraft_core::macros::asks_for_tags(&self.session.prj, m) {
             return false;
         }
         let what = Asked::Macro { m: Box::new(m.clone()), values: values.clone(), listed };
