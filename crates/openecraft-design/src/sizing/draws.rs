@@ -392,11 +392,13 @@ impl<'a> Search<'a> {
         // A PEN conductor carries the current of the neutral too: it is a return.
         let pen = |c: &Connection| c.net.contains("PEN");
         let pen = |c: &Connection| pen(c) && ![c.a, c.b].into_iter().any(|p| self.only_earth(p, on));
-        let live: Vec<&'a Connection> = on.iter().copied().filter(|c| pen(c) || !crate::potentials::is_protective(prj, &c.net)).collect();
+        let live: Vec<&'a Connection> = on.iter().copied().filter(|c| pen(c) || !self.on_earth(c)).collect();
         // The return conductors join the loads of every circuit; the others lead to the same ones.
         let returns = |c: &Connection| {
             use crate::model::potentials::PotentialKind::{DcMinus, N};
-            pen(c) || self.on_minus(c.a) || [&c.net, &c.potential].iter().any(|n| matches!(crate::potentials::net_kind(prj, n), N | DcMinus))
+            // The neutral of a circuit may have a name of its own (`N-F2`): both devices name it N.
+            let named = [c.a, c.b].into_iter().all(|p| neutral_pin(self.symbol(p), p.pin));
+            pen(c) || named || self.on_minus(c.a) || [&c.net, &c.potential].iter().any(|n| matches!(crate::potentials::net_kind(prj, n), N | DcMinus))
         };
         let mut starts: Vec<&'a Connection> = live.iter().copied().filter(|c| !returns(c)).collect();
         let (protective, returning) = (live.is_empty(), !live.is_empty() && starts.is_empty());
@@ -507,6 +509,12 @@ impl<'a> Search<'a> {
     pub fn core(&self, c: &'a Connection) -> Core<'a> {
         let net = || c.wires.first().and_then(|w| self.open.wire_net.get(&w.1)).or_else(|| self.open.pin_net.get(&(self.symbol(c.a).id, c.a.pin)));
         if c.core.is_empty() { net().map_or(Core::Named(""), |n| Core::Net(*n)) } else { Core::Named(&c.core) }
+    }
+
+    /// The connection is a protective conductor, by its potential or, where that has the name of its circuit
+    /// (`PE-F2`), by the connection points at both ends.
+    fn on_earth(&self, c: &Connection) -> bool {
+        crate::potentials::is_protective(self.prj, &c.net) || [c.a, c.b].into_iter().all(|p| point_name(self.symbol(p), p.pin).eq_ignore_ascii_case("PE"))
     }
 
     fn symbol(&self, p: PinRef) -> &'a SymbolInst {
@@ -922,7 +930,7 @@ impl<'a> Search<'a> {
                 continue;
             }
             cables.push(t);
-            todo.extend(self.conns(t).iter().filter(|c| !crate::potentials::is_protective(self.prj, &c.net)).flat_map(|c| [(c.a, t), (c.b, t)]));
+            todo.extend(self.conns(t).iter().filter(|c| !self.on_earth(c)).flat_map(|c| [(c.a, t), (c.b, t)]));
         }
         known
     }
@@ -1166,7 +1174,7 @@ impl<'a> Search<'a> {
 
     /// How many cores of the cable `tag` are connected, the protective conductor left out.
     pub fn live_cores(&self, tag: &str) -> usize {
-        let count = |of: &OfCable<'a>| of.conns.iter().filter(|c| !crate::potentials::is_protective(self.prj, &c.net)).map(|c| self.core(c)).collect::<BTreeSet<Core>>().len();
+        let count = |of: &OfCable<'a>| of.conns.iter().filter(|c| !self.on_earth(c)).map(|c| self.core(c)).collect::<BTreeSet<Core>>().len();
         self.cables.get(tag).map_or(0, |of| *of.cores.get_or_init(|| count(of)))
     }
 }
