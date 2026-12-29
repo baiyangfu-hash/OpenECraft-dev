@@ -1882,7 +1882,8 @@ fn the_safety_checks_are_all_on_the_list_of_the_sign_offs() {
     let mut listed = SAFETY_CHECKS.to_vec();
     listed.sort_unstable();
     assert_eq!(found, listed, "add the check to openecraft_core::signoff::SAFETY_CHECKS");
-    assert!(SAFETY_CHECKS.iter().all(|c| trade_of(c) == SAFETY_TRADE));
+    // The numbers are of no trade: every scheme runs them.
+    assert!(SAFETY_CHECKS.iter().all(|c| trade_of(c) == if *c == openecraft_core::signoff::NUMBERS { "" } else { SAFETY_TRADE }));
 }
 
 /// The "done when" of roadmap F04.5.
