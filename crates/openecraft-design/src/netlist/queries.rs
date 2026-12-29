@@ -98,6 +98,7 @@ pub fn rest(prj: &Project) -> Project {
     r.component_classes.clear();
     r.panel_label_schemes.clear();
     r.address_schemes.clear();
+    r.member_numberings.clear();
     r.plc_numbering_schemes.clear();
     r.collected_files.clear();
     r.bill_numbers = Default::default();
@@ -734,12 +735,10 @@ impl NetQueries {
     }
 
     /// The netlist with the terminal sides bridged and the one with them apart, of the
-    /// project last synced (`prj`; the build of the legacy path takes over if a query fails).
-    pub fn netlists(&self, prj: &Project) -> (Netlist, Netlist) {
-        let get = |bridge: u64| match self.db.get(&NETLIST, bridge) {
-            Ok(nl) => (*nl).clone(),
-            Err(_) => Netlist::build(prj, bridge == 1),
-        };
+    /// project last synced (`prj`; the build of the legacy path takes over if a query fails): each
+    /// the same `Arc` as the call before while it stays equal, as [`NetQueries::connections`].
+    pub fn netlists(&self, prj: &Project) -> (Arc<Netlist>, Arc<Netlist>) {
+        let get = |bridge: u64| self.db.get(&NETLIST, bridge).unwrap_or_else(|_| Arc::new(Netlist::build(prj, bridge == 1)));
         (get(1), get(0))
     }
 

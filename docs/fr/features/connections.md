@@ -508,7 +508,14 @@ repère et des articles. Chaque fil s'y termine et forme une liaison à lui, tan
 comment un réseau est câblé. *Liaisons continues* dans les propriétés d'une épissure (`function.continuous_points`, p. ex. `1:2`, ou `1:2 3:4` pour quatre
 raccordements) nomme les points de raccordement entre lesquels un conducteur passe sans être coupé, comme avec une dérivation serrée sur un fil : c'est une
 seule liaison avec un numéro et une longueur, les listes nomment l'épissure parmi celles qu'elle traverse (`feedthroughs`), et la dérivation se termine
-toujours à l'épissure.
+toujours à l'épissure. La vérification *Liaisons continues des épissures* (`continuous_connections`) signale une paire où aucun conducteur ne passe, par
+exemple avec un point de raccordement que l'épissure n'a pas.
+
+**Les jeux de barres dans le schéma** (symboles *Raccordement de jeu de barres*, à un ou deux raccordements) se dessinent comme des points de raccordement isolés
+là où un fil rejoint la barre, sur n'importe quelle page. Tous les points portant le repère de la barre forment un seul conducteur : le potentiel et le signal de
+l'un sont aussi ceux des autres, tandis que chaque fil à la barre est une liaison à lui, avec son numéro et sa longueur. Les points n'ont pas besoin de
+désignation ; un point placé après un autre prend le repère de la barre. Le premier point d'une barre montre des références croisées vers les autres pages de la
+barre, et les points de ces pages renvoient au premier.
 
 ## Couper une section
 
@@ -553,10 +560,14 @@ les deux extrémités décide, d'après la première liaison du câble. Un nouve
 Les règles se déplacent, s'inversent, s'ajoutent et se suppriment ; si aucune ne décide, la source de la
 première liaison compte. Un projet antérieur à ces règles n'en a pas, ses rapports restent donc tels
 quels ; *Règles par défaut* (`cable_end_rules --default true`) prend celles d'un nouveau projet. Le tableau appartient au projet et suit un schéma de paramètres.
+*Les câbles mènent à l'appareil supérieur* sous le tableau (`cable_end_rules --superior_devices true`) prend l'appareil le
+plus extérieur dans lequel une extrémité est imbriquée : deux liaisons entre des borniers des coffrets `-U1` et `-U2` donnent
+un seul câble généré de `-U1` à `-U2` au lieu d'un par paire de borniers. La numérotation selon les extrémités et les
+extrémités de la vue d'ensemble des câbles suivent ; les conducteurs gardent leurs points de raccordement.
 *Permuter source et cible* dans le menu contextuel d'un câble du navigateur des câbles
 (`set_cable --exchange_ends true`) retourne un seul câble. Les liaisons elles-mêmes gardent leur source.
 *Montrer les appareils raccordés au lieu des broches* au même endroit (`set_cable --connected_devices true`)
-fait nommer aux rapports de câbles les appareils derrière les connecteurs aux extrémités du câble, même à travers
+fait nommer aux rapports de câbles, de borniers et de connecteurs les appareils derrière les connecteurs aux extrémités du câble, même à travers
 d'autres connecteurs. Un connecteur derrière lequel rien n'est raccordé, ou seulement un autre câble, reste
 affiché. Le câble et les liaisons ne changent pas.
 
@@ -662,7 +673,7 @@ est marqué dans l'historique. Commandes : `device_tags`, `next_device_tag`.
 
 *Au placement d'un symbole* choisit entre un numéro, un repère à numéroter plus tard (`-K1?`, aucun numéro
 n'est consommé) et aucun repère. Sans repère, un appareil et ses contacts restent sans nom ; bornes,
-connecteurs, cartes API, boîtes d'appareil et articles placés en reçoivent toujours un, comme un symbole
+connecteurs, raccordements de jeu de barres, cartes API, boîtes d'appareil et articles placés en reçoivent toujours un, comme un symbole
 dont le repère a été saisi. *Numérotation des appareils…* avec *Aussi les appareils sans repère* numérote
 les fonctions principales sans repère sur les pages de schéma ; les contacts sans repère n'en reçoivent
 pas, car leur appareil n'est pas connu. D'ici là, le contrôle `open_tags` nomme ces appareils.
