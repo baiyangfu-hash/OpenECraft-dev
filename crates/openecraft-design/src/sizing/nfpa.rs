@@ -243,14 +243,18 @@ impl<'a> Circuit<'a> {
         Fed { loads: self.all.loads.iter().filter(|(i, w)| self.loads[**i].motor() && own(w)).map(|(i, w)| (*i, w.clone())).collect(), ..Fed::default() }
     }
 
-    /// The device may be the only one for short circuits in front of the motor protection switch `at` (NFPA 70, 430.52
-    /// for each of its motors, 430.53(A)): the switch needs no listing of its own.
-    fn before_switch(&self, at: (usize, usize)) -> bool {
+    /// The devices behind this one it may be the only one for short circuits in front of (NFPA 70, 430.52 for each of
+    /// their motors, 430.53(A)): a motor protection switch among them needs no listing of its own.
+    fn before(&self) -> BTreeSet<(usize, usize)> {
+        let small = self.limit.is_some() && small_motors(self.tables, self.loads, &self.all.loads).is_some_and(|(most, stated)| stated && self.rated <= most + 0.01);
+        if small || !any_motor(self) {
+            return self.all.devices.clone();
+        }
         let own = kind(self.prj, self.symbol);
-        let small = || self.limit.is_some() && small_motors(self.tables, self.loads, &self.all.loads).is_some_and(|(most, stated)| stated && self.rated <= most + 0.01);
         let right = |l: &Load| l.device_amps().and_then(|i| motor_limit(self.tables, &own, i)).is_some_and(|m| self.rated <= m.sure + 0.01);
-        let motors = || self.all.loads.iter().filter(|(i, w)| w.device == Some(at) && self.loads[**i].motor()).map(|(i, _)| &self.loads[*i]);
-        small() || motors().all(right)
+        let motors = self.all.loads.iter().map(|(i, w)| (&self.loads[*i], w)).filter(|(l, _)| l.motor());
+        let wrong: BTreeSet<(usize, usize)> = motors.filter(|(l, _)| !right(l)).filter_map(|(_, w)| w.device).collect();
+        self.all.devices.difference(&wrong).copied().collect()
     }
 
     /// The device may be larger than the wires to `fed` carry: motors with all that needs.
@@ -674,7 +678,7 @@ pub(super) fn device(
         way.relay = wiring.in_windings(&feed.loads[*i].tag);
     }
     let circuit = Circuit::new(prj, tables, s, rated, &feed.loads, all);
-    out.behind.extend(circuit.all.devices.iter().filter(|at| circuit.before_switch(**at)).map(|&(p, s)| prj.pages[p].symbols[s].id));
+    out.behind.extend(circuit.before().into_iter().map(|(p, s)| prj.pages[p].symbols[s].id));
     let feeder = circuit.all.loads.values().any(|w| w.device.is_some());
     let motors = || circuit.of(&circuit.all).filter(|l| l.motor());
     let mut behind = Behind {
