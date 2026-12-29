@@ -2294,7 +2294,7 @@ fn insert_found_macro(prj: &mut Project, a: &Args, whole: macros::Macro) -> Resu
     }
     let m = MacroLibrary { macros: vec![whole] }.pick(None, &variant)?;
     let at = p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
-    let tags = a.str("tags").and_then(ops::PasteTags::from_key).unwrap_or(prj.device_tags.paste);
+    let tags = a.str("tags").and_then(ops::PasteTags::from_key).map_or_else(|| prj.device_tags.paste_rule(), Into::into);
     let schematic_only = || if a.str("tags") == Some(ops::PasteTags::Keep.key()) { Err(tr("Device tags are kept on pages of the schematic only").to_string()) } else { Ok(()) };
     let page = match (a.str("page").filter(|s| !s.trim().is_empty()), a.str("segment").filter(|s| !s.trim().is_empty())) {
         (Some(_), Some(_)) | (None, None) => return Err(tr("Give either a page or a segment").into()),
@@ -2324,7 +2324,7 @@ fn insert_found_macro(prj: &mut Project, a: &Args, whole: macros::Macro) -> Resu
 }
 
 /// A window macro put on the page at `at` as a macro box, its drawing changed by `edit`.
-fn place_window(prj: &mut Project, page: usize, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, at: P, tags: ops::PasteTags, edit: impl FnOnce(&mut ops::Clip)) -> Result<Value, String> {
+fn place_window(prj: &mut Project, page: usize, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, at: P, tags: ops::PasteRule, edit: impl FnOnce(&mut ops::Clip)) -> Result<Value, String> {
     let m = m.for_page(&prj.pages[page]);
     let mut placed = m.placed(prj, values)?;
     edit(&mut placed.clip);
@@ -3852,7 +3852,7 @@ fn copy_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     let d = p(a.num("dx").unwrap_or_default(), a.num("dy").unwrap_or_default());
     let to = a.str("to_page").map(str::trim).filter(|t| !t.is_empty()).map(|t| editable(prj, t)).transpose()?.unwrap_or(i);
-    let tags = a.str("tags").and_then(ops::PasteTags::from_key).unwrap_or(prj.device_tags.paste);
+    let tags = a.str("tags").and_then(ops::PasteTags::from_key).map_or_else(|| prj.device_tags.paste_rule(), Into::into);
     let before = prj.clone();
     let ids = arrange::copy_to(prj, i, &sel, to, count as usize, d, tags);
     if !inside_page(prj, to) {

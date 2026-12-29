@@ -9,7 +9,7 @@ use openecraft_i18n::tr_fmt;
 use crate::macro_class::MacroClassExt;
 pub use crate::model::macros::{page_representation, Macro, MacroKind, MacroRepresentation, MacroVariant, ValueSet, FIRST_VARIANT, MULTI_LINE, PANEL_2D, PREPLANNING, REPRESENTATIONS, SINGLE_LINE};
 use crate::model::*;
-use crate::ops::{self, Clip, PasteTags};
+use crate::ops::{self, Clip, PasteRule, PasteTags};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -735,7 +735,7 @@ pub fn insert_page(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap
 }
 
 /// [`insert_page`] with the tags of the devices the project has already as `tags` says.
-pub fn insert_page_as(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, tags: PasteTags) -> Result<usize, String> {
+pub fn insert_page_as(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, tags: impl Into<PasteRule>) -> Result<usize, String> {
     let after_overview = prj.pages.get(after).is_some_and(|p| p.kind == PageKind::Overview);
     insert_drawing(prj, after, m, values, after_overview, tags)
 }
@@ -748,7 +748,7 @@ pub fn append_page(prj: &mut Project, m: &Macro, values: &BTreeMap<String, Strin
 }
 
 /// [`insert_page`] with the single-line drawing of the macro if it has one and `overview` asks for it.
-fn insert_drawing(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, overview: bool, tags: PasteTags) -> Result<usize, String> {
+fn insert_drawing(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, overview: bool, tags: impl Into<PasteRule>) -> Result<usize, String> {
     let single = (overview || m.representation_key() == SINGLE_LINE).then(|| m.as_representation(SINGLE_LINE)).flatten();
     let kind = if single.is_some() { PageKind::Overview } else { PageKind::Schematic };
     let m = single.as_ref().unwrap_or(m);
@@ -766,7 +766,7 @@ pub fn insert_clip_page(prj: &mut Project, after: usize, clip: &Clip, page_descr
     clip_page(prj, after, clip, page_description, kind, PasteTags::New)
 }
 
-fn clip_page(prj: &mut Project, after: usize, clip: &Clip, page_description: &str, kind: PageKind, tags: PasteTags) -> usize {
+fn clip_page(prj: &mut Project, after: usize, clip: &Clip, page_description: &str, kind: PageKind, tags: impl Into<PasteRule>) -> usize {
     let at = (after + 1).min(prj.pages.len());
     let id = prj.new_id();
     let page = Page::new(id, &ops::next_page_name(prj, at), "", kind);
@@ -786,7 +786,7 @@ pub fn fill_page(prj: &mut Project, at: usize, clip: &Clip, page_description: &s
     fill_page_as(prj, at, clip, page_description, PasteTags::New);
 }
 
-fn fill_page_as(prj: &mut Project, at: usize, clip: &Clip, page_description: &str, tags: PasteTags) {
+fn fill_page_as(prj: &mut Project, at: usize, clip: &Clip, page_description: &str, tags: impl Into<PasteRule>) {
     let page = &mut prj.pages[at];
     page.description = page_description.into();
     clip.structure().apply_to(page);
