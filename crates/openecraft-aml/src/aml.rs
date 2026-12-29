@@ -413,6 +413,10 @@ pub struct ImportResult {
     pub texts: usize,
     /// Cards found by the ID of their element although their device tag changed.
     pub recognized: usize,
+    /// Type designations of the file no part has, each once.
+    pub missing_parts: Vec<String>,
+    /// Cards on the stations of the file that it does not have; they stay as they are.
+    pub not_in_file: Vec<String>,
 }
 
 fn role_of(el: &Element) -> String {
@@ -505,6 +509,8 @@ struct Parsed {
     links: Vec<(String, String, String)>,
     /// station -> address key -> text
     texts: HashMap<String, Vec<(String, String)>>,
+    /// Stations whose address scheme is given in the file.
+    schemes: BTreeSet<String>,
     /// Stations whose kind is given in the file.
     explicit: BTreeSet<String>,
 }
@@ -629,6 +635,9 @@ impl Parsed {
                         comment: value(item, "Comment").unwrap_or_default(),
                         ..Default::default()
                     };
+                    if value(item, "AddressScheme").is_some() {
+                        self.schemes.insert(name.clone());
+                    }
                     if value(item, "StationKind").is_some() {
                         self.explicit.insert(name.clone());
                     }
@@ -680,6 +689,30 @@ impl Parsed {
     }
 }
 
+/// The station `file` with what the file leaves empty taken from `own`, the station of the project: it overwrites
+/// nothing with nothing.
+fn with_own(own: &Station, mut file: Station, scheme: bool) -> Station {
+    if file.tag.is_empty() {
+        file.tag = own.tag.clone();
+    }
+    for (to, from) in [(&mut file.address, &own.address), (&mut file.comment, &own.comment), (&mut file.device, &own.device)] {
+        if to.is_empty() {
+            to.clone_from(from);
+        }
+    }
+    if file.device_number == 0 {
+        file.device_number = own.device_number;
+    }
+    if file.controller_name.is_empty() {
+        file.controller = own.controller;
+        file.controller_name = own.controller_name.clone();
+    }
+    if !scheme {
+        file.scheme = own.scheme;
+    }
+    file
+}
+
 /// The network data of a station after an import: what the file gives, otherwise what the station has.
 fn kept_net(own: &PortNet, file: &PortNet, master: Option<bool>) -> PortNet {
     let text = |file: &String, own: &String| if file.is_empty() { own.clone() } else { file.clone() };
@@ -691,14 +724,38 @@ fn kept_net(own: &PortNet, file: &PortNet, master: Option<bool>) -> PortNet {
     }
 }
 
-/// Description for an order number: a known one, otherwise a new one from the data
-/// of the file.
-fn description_for(prj: &Project, order: &str, make: impl FnOnce() -> DeviceDescription) -> (DeviceDescription, bool) {
-    let known = plc_hw::descriptions(prj).into_iter().find(|d| d.order_number == order || d.id == order).or_else(|| {
-        crate::parts::catalog().iter().find(|p| p.order_number == order || p.number == order).and_then(crate::devdesc::from_part)
-    });
-    match known {
-        Some(d) => (d, false),
+/// The `source` of a description made from the data of a file, for want of a part.
+const FROM_FILE: &str = "AutomationML";
+
+/// Whether two type designations name the same device by the placeholders `*` and `?` in one of them.
+fn alike(a: &str, b: &str) -> bool {
+    let placeholders = |s: &str| s.contains(['*', '?']);
+    (placeholders(a) && crate::parts::text::wildcard(a, b)) || (placeholders(b) && crate::parts::text::wildcard(b, a))
+}
+
+/// The description of the first part (of the project, then of the built-in catalog) or known device of the type
+/// designation `order`: the same one, else one with placeholders it fits, else one that differs in blanks only.
+fn known_device(prj: &Project, order: &str) -> Option<DeviceDescription> {
+    let blankless = |s: &str| s.split_whitespace().collect::<String>();
+    let rules: [&dyn Fn(&str) -> bool; 3] = [&|d| d == order, &|d| alike(d, order), &|d| blankless(d) == blankless(order)];
+    let project = plc_hw::descriptions(prj);
+    rules.iter().find_map(|fits| {
+        let own = project.iter().find(|d| d.source != FROM_FILE && !d.order_number.is_empty() && (fits(&d.order_number) || fits(&d.id))).cloned();
+        own.or_else(|| crate::parts::catalog().iter().find(|p| (!p.order_number.is_empty() && fits(&p.order_number)) || fits(&p.number)).and_then(crate::devdesc::from_part))
+    })
+}
+
+/// Description for a type designation: of a part or known device, otherwise the one an earlier import made or a new
+/// one from the data of the file, and whether that has to be added. The designation goes to `missing` then.
+fn description_for(prj: &Project, order: &str, missing: &mut Vec<String>, make: impl FnOnce() -> DeviceDescription) -> (DeviceDescription, bool) {
+    if let Some(d) = known_device(prj, order) {
+        return (d, false);
+    }
+    if !missing.iter().any(|m| m == order) {
+        missing.push(order.to_string());
+    }
+    match prj.plc.descriptions.iter().find(|d| d.order_number == order || d.id == order) {
+        Some(d) => (d.clone(), false),
         None => (make(), true),
     }
 }
@@ -747,14 +804,14 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
         let (order, ports) = p.heads.get(&st.name).cloned().unwrap_or_default();
         let Some(order) = order else { continue };
         let bus = p.networks.iter().find(|n| n.name == st.network_name).map(|n| n.kind).unwrap_or_default();
-        let (d, new) = description_for(prj, &order, || DeviceDescription {
+        let (d, new) = description_for(prj, &order, &mut res.missing_parts, || DeviceDescription {
             id: order.clone(),
             name: order.clone(),
             order_number: order.clone(),
             kind: if st.kind == StationKind::Controller { ModuleKind::Cpu } else { ModuleKind::Coupler },
             slots: 32,
             ports: ports.iter().map(|n| DescPort { name: n.clone(), bus }).collect(),
-            source: "AutomationML".into(),
+            source: FROM_FILE.into(),
             ..Default::default()
         });
         if new {
@@ -770,7 +827,10 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
         match prj.plc.stations.iter_mut().find(|s| s.name == st.name) {
             // The file has no rack rows and no address scheme of the library, and may lack network data: the
             // station keeps its own.
-            Some(s) => *s = Station { id: s.id, address_scheme: std::mem::take(&mut s.address_scheme), net: kept_net(&s.net, &st.net, p.masters.get(&st.name).copied()), racks: std::mem::take(&mut s.racks), configuration: s.configuration, configuration_name: std::mem::take(&mut s.configuration_name), ..st },
+            Some(s) => {
+                let st = with_own(s, st, p.schemes.contains(&s.name));
+                *s = Station { id: s.id, address_scheme: std::mem::take(&mut s.address_scheme), net: kept_net(&s.net, &st.net, p.masters.get(&st.name).copied()), racks: std::mem::take(&mut s.racks), configuration: s.configuration, configuration_name: std::mem::take(&mut s.configuration_name), ..st };
+            }
             None => {
                 let id = prj.new_id();
                 prj.plc.stations.push(Station { id, ..st });
@@ -849,7 +909,7 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
         let range = |input: bool| ranges.iter().find(|r| r.0 == input).copied();
         let (ri, ro) = (range(true), range(false));
         let device = order.as_ref().map(|order| {
-            let (d, new) = description_for(prj, order, || {
+            let (d, new) = description_for(prj, order, &mut res.missing_parts, || {
                 let (ib, ob) = (ri.map(|r| r.2).unwrap_or(0), ro.map(|r| r.2).unwrap_or(0));
                 DeviceDescription {
                     id: order.clone(),
@@ -864,7 +924,7 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
                     outputs: ob * 8,
                     input_bytes: ib,
                     output_bytes: ob,
-                    source: "AutomationML".into(),
+                    source: FROM_FILE.into(),
                     ..Default::default()
                 }
             });
@@ -910,6 +970,8 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     for m in &p.modules {
         res.addresses += crate::plc::readdress(prj, &m.tag);
     }
+    let stations: BTreeSet<u64> = p.stations.iter().map(|s| prj.plc.station_id(&s.name)).filter(|id| *id != 0).collect();
+    res.not_in_file = prj.plc_cards.iter().filter(|(tag, c)| stations.contains(&c.station) && !p.modules.iter().any(|m| m.tag == tag.as_str())).map(|(tag, _)| tag.to_string()).collect();
     // Every card remembers the ID of its element, so that a later import finds it renamed.
     prj.sync_device_ids();
     // The GUIDs of this project's own export name the card already.
@@ -967,6 +1029,12 @@ pub fn propose(prj: &Project, text: &str) -> Result<Proposal, String> {
         out.rows.push(r);
     }
     out.rows.retain(|r| r.action != Action::Unchanged || r.records_key);
+    if !res.missing_parts.is_empty() {
+        out.notes.push(tr_fmt!("No part has these type designations: {}. Their devices are taken as the file describes them", res.missing_parts.join(", ")));
+    }
+    if !res.not_in_file.is_empty() {
+        out.notes.push(tr_fmt!("The file does not have these cards of its stations, they stay: {}", res.not_in_file.join(", ")));
+    }
     if res.recognized > 0 {
         out.notes.push(openecraft_i18n::tr_fmt!("{} cards were found by their ID although their device tag changed", res.recognized));
     }
