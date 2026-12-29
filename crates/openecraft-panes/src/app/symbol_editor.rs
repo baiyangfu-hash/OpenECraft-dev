@@ -792,6 +792,8 @@ pub enum Action {
     /// Delete the variant of the selected symbol.
     RemoveVariant(String),
     DefaultVariant(String),
+    /// Give the symbol (key) the item number (empty: take it back).
+    Number(String, String),
 }
 
 /// Whether another symbol of the library of `u` has the name `name` (its key tells them apart, the lists show the
@@ -815,7 +817,9 @@ pub struct NameDraft {
 /// How long a name another symbol has stays in the field, to be changed, before it is dropped.
 pub const NAME_DRAFT_SECONDS: f64 = 3.0;
 
-pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
+/// The properties of the symbol, changed in `u`; gives its item number once another one was typed.
+pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) -> Option<String> {
+    let mut number = None;
     // A name another symbol of the library has is typed into a draft and not taken over ([`open_symbol`] refuses it
     // too); it stays [`NAME_DRAFT_SECONDS`] to be changed, then the name is what it was. A project read with such a
     // name is told.
@@ -850,6 +854,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
             }
         }
         ui.end_row();
+        number = super::properties_ui::number_row(ui, prj, "symbol", &u.key, &u.number);
         ui.label(tr("Library"));
         ui.add(openecraft_ui::ui_kit::text_field(ui, &mut u.library, width(ui))).on_hover_text(tr("Group in the symbol list, e.g. your company"));
         ui.end_row();
@@ -937,6 +942,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     }
     ui.checkbox(&mut u.retired, tr("Retired: not offered for new placements")).on_hover_text(tr("The Insert center and Replace symbol no longer offer it. The pages that place it stay as they are and can still be copied and pasted."));
     ui.weak(tr_fmt!("Key: {}", u.key));
+    number
 }
 
 /// The drawn variants of the symbol: the one the canvas shows, a new one from it and its removal.
@@ -2126,6 +2132,8 @@ pub struct SymbolsOut {
     pub format: Option<String>,
     /// [`Action::EditBuiltin`]: the window knows the pages others hold.
     pub edit_builtin: Option<(String, String)>,
+    /// [`Action::Number`]: the window has the plugins, whose command `set_item_number` checks it.
+    pub number: Option<(String, String)>,
 }
 
 /// The Symbol editor pane. `drawing`: the choices of the last export as a drawing.
@@ -2185,7 +2193,9 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     }
                     ui_kit::identity_header(ui, Icon::Symbol, &u.name, &tr_fmt!("Placed {}× in the project", usage), None, |_| ());
                     ui.weak(tr("Click an element in the drawing to edit it."));
-                    ui_kit::card(ui, |ui| symbol_properties(ui, prj, u));
+                    if let Some(n) = ui_kit::card(ui, |ui| symbol_properties(ui, prj, u)) {
+                        action = Some(Action::Number(u.key.clone(), n));
+                    }
                     if let Some(a) = ui_kit::card(ui, |ui| variant_properties(ui, se, u)) {
                         action = Some(a);
                     }
@@ -2421,6 +2431,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
         }
         Some(Action::FromImage) => out.open = Some(Purpose::SymbolImage),
         Some(Action::EditFormat(key)) => out.format = Some(key),
+        Some(Action::Number(key, number)) => out.number = Some((key, number)),
         Some(Action::Inputs(change)) => step = se.sel.clone().map(|key| Step::Inputs { key, change }),
         Some(Action::MakeVariant(rot, mirror)) => {
             let u = se.sel.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key));
