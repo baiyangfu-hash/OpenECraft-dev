@@ -301,7 +301,7 @@ pub fn plan_pins(prj: &Project, nl: &Netlist, conns: &[Connection], plug: &str, 
 pub(crate) fn number_pasted(prj: &mut Project, ids: &[u64], rule: &Numbering) {
     let mut tags: BTreeMap<(String, bool), Vec<u64>> = BTreeMap::new();
     for s in prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| ids.contains(&s.id)) {
-        let terminal = prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Terminal);
+        let terminal = prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Terminal);
         tags.entry((s.tag.clone(), terminal)).or_default().push(s.id);
     }
     for ((tag, terminal), ids) in tags {
