@@ -611,8 +611,8 @@ im Gehäuse ändert. Der Befehl `enclosure_weight` liefert denselben Wert.
 Befestigungsmaterial, Abstandshalter der Tragschienen, Sammelschienenhalter und Schläuche
 werden nicht gezählt, und ein Betriebsmittel in mehreren Gehäusen zählt in jedem ganz.
 
-Kupferschienen, die für das Gehäuse gefertigt werden, zählen mit ihrer gestreckten Länge,
-ihrem Querschnitt und ihren Löchern. Verlegte Drähte und Kabel zählen mit ihrer Länge im
+Kupferschienen, die für das Gehäuse gefertigt werden, zählen mit ihrem Volumen ohne
+die Löcher. Verlegte Drähte und Kabel zählen mit ihrer Länge im
 Gehäuse: ein Draht mit dem Gewicht des Artikels, den sein Definitionspunkt nennt, ein Kabel
 mit seiner Eigenschaft *Kabelgewicht* (kg/km), sonst mit seinem Artikel. Das Gewicht eines Artikels,
 der nach Metern verkauft wird, ist das eines Meters. Nichts wird geschätzt: Drähte und Kabel

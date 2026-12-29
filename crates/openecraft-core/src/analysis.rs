@@ -61,7 +61,7 @@ pub struct Analysis {
     pub ends: Arc<crate::production::Ends>,
     /// Fill levels of the cable ducts the wiring runs through.
     pub duct_fill: Vec<panel::DuctFill>,
-    /// The weight of each enclosure, by index ([`panel::enclosure_weight`] with [`panel::add_connections`]).
+    /// The weight of each enclosure, by index ([`panel::enclosure_weight`] with its wires and cables).
     pub weights: Vec<panel::Weight>,
     /// 3D routing of wires, cables and tubes.
     pub routing: crate::routing3d::Routing,
@@ -305,7 +305,7 @@ impl Analysis {
                 None => (crate::routing3d::rerouted(prj, &mut wiring, &conns, &open, kept).unwrap_or_else(|| before.interim(prj.layout.enclosures.len())), true),
             },
         };
-        panel::add_connections(prj, &conns, &wiring, &routing, &mut weights);
+        crate::routing3d::weight::add(prj, &conns, &wiring, &routing, &mut weights);
         step(Step::Ducts);
         let fill = panels.duct_fill(prj, &wiring, &crate::routing3d::duct_contents(prj, &routing));
         Analysis {

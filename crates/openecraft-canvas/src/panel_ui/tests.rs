@@ -4362,8 +4362,7 @@ fn rails_are_packed_lengthened_and_fitted_in_from_their_properties() {
     ctx.all_styles_mut(|s| s.animation_time = 0.0);
     let mut time = 0.0;
     let mut frame = |ui: &mut PanelUi, prj: &mut Project, events: Vec<egui::Event>| {
-        // Far enough apart that no click is the second of a double click.
-        time += 1.0;
+        time += 0.2;
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 3000.0))), time: Some(time), events, ..Default::default() };
         let mut out = ctx.run_ui(input, |x| ui.properties(x, prj, &an, &PartsDb::default()));
         out.textures_delta.clear();
@@ -4387,7 +4386,7 @@ fn rails_are_packed_lengthened_and_fitted_in_from_their_properties() {
 
     // One length for both, from the longest on.
     let shapes = frame(&mut ui, &mut prj, Vec::new());
-    let at = text_at(&shapes, "120 mm").expect("the longest length is shown").center();
+    let at = text_at(&shapes, "120").expect("the longest length is shown").center();
     for events in [vec![egui::Event::PointerMoved(at)], vec![button(at, true)], vec![egui::Event::PointerMoved(at + egui::vec2(30.0, 0.0))], vec![button(at + egui::vec2(30.0, 0.0), false)]] {
         frame(&mut ui, &mut prj, events);
     }

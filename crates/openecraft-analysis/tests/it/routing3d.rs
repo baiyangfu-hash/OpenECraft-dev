@@ -178,6 +178,12 @@ fn wires_in_ducts_form_bundles_with_branches() {
 fn routed_wires_and_cables_weigh_what_their_parts_do_and_nothing_is_estimated() {
     use openecraft_core::parts::Part;
     let mut prj = demo_project();
+    // The cable by its part, in kg per metre; the wires of the demo name none.
+    let kg = openecraft_core::panel::part_by_number(&prj, "GEN.CBL-4G1.5").unwrap().weight;
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let metres = an.routing.item("-W1").unwrap().length / 1000.0;
+    assert!(kg > 0.0 && (an.weights[0].connections - kg * metres).abs() < 1e-3, "{:?}", an.weights[0]);
+    prj.cables.iter_mut().find(|c| c.tag == "-W1").unwrap().part.clear();
     let an = openecraft_analysis::checked_analysis(&prj);
     let wires = an.wiring.iter().filter(|w| w.cable.is_empty() && w.length > 0.0).count();
     let cables = an.routing.items.iter().filter(|i| i.kind == RouteKind::Cable && i.routed()).count();
@@ -204,7 +210,7 @@ fn routed_wires_and_cables_weigh_what_their_parts_do_and_nothing_is_estimated() 
     let n = conns.iter().position(|c| c.cable.is_empty() && c.joint.is_empty() && (pin(c.a), pin(c.b)) == (laid.from.clone(), laid.to.clone())).unwrap();
     let weigh = |conns: &[openecraft_core::netlist::Connection]| {
         let mut all = vec![openecraft_core::panel::Weight::default(); prj.layout.enclosures.len()];
-        openecraft_core::panel::add_connections(&prj, conns, &an.wiring, &an.routing, &mut all);
+        openecraft_core::routing3d::weight::add(&prj, conns, &an.wiring, &an.routing, &mut all);
         all.swap_remove(0)
     };
     let before = weigh(&conns);

@@ -538,7 +538,7 @@ enclosure changes. The command `enclosure_weight` gives the same figure. Fasteni
 hardware, rail standoffs, busbar holders and tubes are not counted, and a device placed
 in several enclosures counts in full in each.
 
-Copper bars made for the enclosure count with their developed length, section and holes.
+Copper bars made for the enclosure count with their volume, less the holes.
 Routed wires and cables count with their length in the enclosure: a wire with the weight
 of the part its definition point names, a cable with its property *Cable weight* (kg/km),
 otherwise with its part. The weight of a part sold by the metre is that of one metre.

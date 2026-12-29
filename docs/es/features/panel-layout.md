@@ -602,8 +602,8 @@ separadores de los carriles, los soportes de las barras colectoras y los tubos
 no se cuentan, y un
 dispositivo colocado en varias envolventes cuenta entero en cada una.
 
-Las barras de cobre fabricadas para la envolvente cuentan con su longitud desarrollada, su
-sección y sus taladros. Los hilos y cables tendidos cuentan con su longitud en la envolvente:
+Las barras de cobre fabricadas para la envolvente cuentan con su volumen, sin sus
+taladros. Los hilos y cables tendidos cuentan con su longitud en la envolvente:
 un hilo con el peso del artículo que nombra su punto de definición, un cable con su propiedad
 *Peso del cable* (kg/km), si no con su artículo. El peso de un artículo que se vende por metros es el de
 un metro. Nada se estima: los hilos y cables sin peso cuentan como 0 kg, y su número y su

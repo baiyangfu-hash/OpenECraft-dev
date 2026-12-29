@@ -139,7 +139,7 @@ fn a_part_an_item_stands_for_is_not_weighed_again_with_its_device() {
 
 #[test]
 fn copper_bars_weigh_their_flat_bar_without_the_holes() {
-    use crate::model::manufacturing::BarHole;
+    use crate::model::manufacturing::{BarHole, Bend, CopperBar};
     let mut prj = project();
     prj.layout.enclosures[0].name = "+A1".into();
     let bar = CopperBar { id: 1, enclosure: "+A1".into(), name: "L1".into(), width: 40.0, thickness: 10.0, count: 3, segments: vec![1000.0], ..Default::default() };
@@ -152,21 +152,13 @@ fn copper_bars_weigh_their_flat_bar_without_the_holes() {
     prj.layout.manufacturing.bars[0].holes.push(BarHole { at: 500.0, diameter: 10.0, slot: 20.0, ..Default::default() });
     let gone = (std::f32::consts::PI * 25.0 + 100.0) * 10.0 * COPPER;
     assert!((weight(&prj).bars - (3.572 - gone)).abs() < 1e-4, "{:?}", weight(&prj));
+    // Bent at a right angle with an inner radius of 10 mm: an L of 30 and 30 mm outside is 10 mm straight at each end and
+    // a quarter circle of 15 mm between.
+    let bent = CopperBar { segments: vec![30.0, 30.0], bends: vec![Bend { angle: 90.0, radius: 10.0, ..Default::default() }], count: 1, ..bar.clone() };
+    let volume = (20.0 + std::f32::consts::FRAC_PI_2 * 15.0) * 400.0;
+    assert!((copper::volume(&bent, &prj.layout.manufacturing.bar_rules) - volume).abs() < 0.1);
     // The bar of another enclosure is not in it; one without a section is listed.
     prj.layout.manufacturing.bars = vec![CopperBar { enclosure: "+B1".into(), ..bar.clone() }, CopperBar { name: "N".into(), width: 0.0, ..bar }];
     let w = weight(&prj);
     assert_eq!((w.bars, w.without_weight), (0.0, vec!["N".to_string()]));
-}
-
-#[test]
-fn a_cable_across_a_line_up_is_shared_by_the_widths_it_crosses() {
-    let mut prj = Project::new_default();
-    for id in 1..=2 {
-        prj.layout.enclosures.push(Enclosure { id, width: 600.0, bayed_to: id - 1, ..Default::default() });
-    }
-    let pos = positions(&prj.layout);
-    assert_eq!(pos[1][0] - pos[0][0], 600.0);
-    // 100 mm down in the first, then 400 mm of it and 200 mm of the second.
-    let shares = cable_shares(&prj, &pos, &[(None, &[[200.0, 0.0, 0.0], [200.0, 100.0, 0.0], [800.0, 100.0, 0.0]])], Some(0));
-    assert_eq!(shares.iter().map(|s| (s.0, s.1.round())).collect::<Vec<_>>(), [(0, 500.0), (1, 200.0)]);
 }
