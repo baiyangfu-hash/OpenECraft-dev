@@ -1593,12 +1593,10 @@ Machine (example identifiers)	Maschine (Beispielkennzeichen)	Machine (identifica
 Machine frame	Maschinengestell	Bâti de machine	Bastidor de máquina
 Machine number	Maschinennummer	Numéro de machine	Número de máquina
 Macro project	Makroprojekt	Projet de macros	Proyecto de macros
+Macro {} comes from standard {}, further down the list than {}	Das Makro {} kommt aus der Norm {}, weiter unten in der Liste als {}	La macro {} vient de la norme {}, plus bas dans la liste que {}	La macro {} viene de la norma {}, más abajo en la lista que {}
 Macro {} has no variant {}	Makro {} hat keine Variante {}	La macro {} n'a pas de variante {}	La macro {} no tiene variante {}
 Macro {} representation {} is defined twice (page {})	Makro {} Darstellungsart {} ist zweimal definiert (Seite {})	Macro {} type de représentation {} défini deux fois (page {})	Macro {} tipo de representación {} definido dos veces (página {})
 Macro {} variant {} is defined twice (page {})	Makro {} Variante {} ist zweimal definiert (Seite {})	Macro {} variante {} définie deux fois (page {})	Macro {} variante {} definida dos veces (página {})
-Macro: name	Makro: Name	Macro : nom	Macro: nombre
-Macro {} comes from standard {}, further down the list than {}	Das Makro {} kommt aus der Norm {}, weiter unten in der Liste als {}	La macro {} vient de la norme {}, plus bas dans la liste que {}	La macro {} viene de la norma {}, más abajo en la lista que {}
-Macro {} has no variant {}	Makro {} hat keine Variante {}	La macro {} n'a pas de variante {}	La macro {} no tiene variante {}
 Macro {}: an option switches some of its items off. Switch it on to change the macro	Makro {}: Eine Option schaltet einige seiner Elemente aus. Zum Ändern des Makros einschalten	Macro {} : une option désactive certains de ses éléments. L'activer pour modifier la macro	Macro {}: una opción desactiva algunos de sus elementos. Active la opción para cambiar la macro
 Macro {}: missing on the page: {}	Makro {}: fehlt auf der Seite: {}	Macro {} : absent de la page : {}	Macro {}: falta en la página: {}
 Macro {}: the project does not have it, so its values cannot be changed	Makro {}: Das Projekt hat es nicht, daher lassen sich seine Werte nicht ändern	Macro {} : le projet ne l'a pas, ses valeurs ne peuvent donc pas être modifiées	Macro {}: el proyecto no la tiene, por lo que sus valores no se pueden cambiar
@@ -1606,6 +1604,7 @@ Macro {}: the project no longer has the macro this box was placed from. Update t
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: Das Projekt hat das Makro nicht mehr, aus dem dieser Kasten platziert wurde. Eine Aktualisierung des Kastens zeichnet stattdessen das der Norm {}	Macro {} : le projet n'a plus la macro à partir de laquelle cette boîte a été placée. La mise à jour de la boîte dessine à la place celle de la norme {}	Macro {}: el proyecto ya no tiene la macro con la que se colocó esta caja. Al actualizar la caja se dibuja en su lugar la de la norma {}
 Macro {}: value {} of {}: {}	Makro {}: Wert {} von {}: {}	Macro {} : valeur {} de {} : {}	Macro {}: valor {} de {}: {}
 Macro {}: {}	Makro {}: {}	Macro {} : {}	Macro {}: {}
+Macro: name	Makro: Name	Macro : nom	Macro: nombre
 Magnetic sensor	Magnetsensor	Capteur magnétique	Sensor magnético
 Magnetic trip current	Magnetischer Auslösestrom	Courant de déclenchement magnétique	Corriente de disparo magnético
 Main bonding	Schutzpotentialausgleich	Liaison équipotentielle principale	Conexión equipotencial principal
