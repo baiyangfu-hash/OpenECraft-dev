@@ -730,7 +730,7 @@ const FROM_FILE: &str = "AutomationML";
 /// Whether two type designations name the same device by the placeholders `*` and `?` in one of them.
 fn alike(a: &str, b: &str) -> bool {
     let placeholders = |s: &str| s.contains(['*', '?']);
-    (placeholders(a) && crate::parts::text::wildcard(a, b)) || (placeholders(b) && crate::parts::text::wildcard(b, a))
+    (placeholders(a) && crate::parts::wildcard(a, b)) || (placeholders(b) && crate::parts::wildcard(b, a))
 }
 
 /// The description of the first part (of the project, then of the built-in catalog) or known device of the type
