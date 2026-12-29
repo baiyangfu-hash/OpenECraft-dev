@@ -1092,6 +1092,11 @@ impl Session {
                     self.folds_asked.push(FoldAsked { reply, since: None });
                     continue;
                 }
+                local::Request::Project => {
+                    self.feed_journal();
+                    let seq = self.journal.as_ref().map_or(0, journal::Journal::seq);
+                    Some(local::project_for_guest(&self.prj, seq))
+                }
                 // As a host that lost the lease: not known for a moment.
                 local::Request::Apply(_) if lease == Some(false) => None,
                 local::Request::Apply(txn) if lease == Some(true) => Some(self.take_from_client(txn, &author)),

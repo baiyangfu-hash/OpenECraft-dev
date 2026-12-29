@@ -6,7 +6,8 @@
 //! the host to fold its journal before it reads the files ([`Request::Fold`]), and sends
 //! its transactions to the host ([`Request::Apply`]), which puts them in order, applies
 //! them to its project and writes them to its journal: one journal per folder. The
-//! pre-commit hook of git asks the same fold ([`fold_before_commit`]).
+//! pre-commit hook of git asks the same fold ([`fold_before_commit`]). While a number no file can hold keeps the host
+//! from writing the files, a guest gets the project from it instead ([`Request::Project`]).
 //!
 //! A request is a message of JSON with its length and admission ([`Head`]), on which the host says
 //! whether it takes it ([`Word`]), then the request itself, its answer one message back, all sealed on a connection
@@ -194,6 +195,9 @@ pub enum Request {
     Joins,
     /// Approves or denies exactly this request, as [`Request::Joins`] gave it.
     AnswerJoin { request: Box<share::peer::JoinRequest>, approve: bool },
+    /// The project as the host has it, for a guest whose fold was refused: only while it holds a number no file can, which
+    /// keeps the host from writing what the guest would read ([`project_for_guest`]).
+    Project,
 }
 
 /// The host's answer.
@@ -202,6 +206,8 @@ pub enum Request {
 pub enum Answer {
     /// The files hold every transaction up to this number.
     Folded { seq: u64 },
+    /// The project of [`Request::Project`] with every transaction up to this number, packed ([`crate::archive::pack`]).
+    Project { seq: u64, packed: String },
     /// The transaction is applied and in the journal (on the disk) under this number.
     Applied { seq: u64 },
     /// The transaction was applied before, under this number: the client sent it again since it heard no answer
@@ -990,6 +996,15 @@ fn serve(wire: &mut wire::Sealed, mode: &Listening, from: Option<IpAddr>, tx: &S
     }
 }
 
+/// The host's answer to [`Request::Project`]: `prj` has every transaction up to `seq`. Without a number no file can hold the
+/// files are the way: a fold that fails then is made again.
+pub fn project_for_guest(prj: &crate::model::Project, seq: u64) -> Answer {
+    // The content of a file is no number: it is not handled for the look.
+    let odd = crate::model::document::with_writer(Box::new(|_| Some(String::new())), || crate::finite::first_not_finite(prj).is_some());
+    let packed = if odd { crate::archive::pack(prj) } else { String::new() };
+    if !odd || crate::archive::not_packed(&packed) { Answer::Refused(String::new()) } else { Answer::Project { seq, packed } }
+}
+
 /// What is answered in place of `answer`, which holds a value no message can: the guest reads the files again for its
 /// transactions, as for one without values ([`Teller::publish`]).
 fn unsent(answer: Answer) -> Answer {
@@ -1287,6 +1302,13 @@ impl Client {
             Answer::Folded { seq } => Ok(seq),
             other => Err(self.failed(other)),
         }
+    }
+
+    /// The project as the host has it and the last transaction in it ([`Request::Project`]); none when the host does not
+    /// give it (an older one, or nothing keeps it from writing the files).
+    pub(crate) fn project(&self) -> Option<(u64, crate::model::Project)> {
+        let Ok(Answer::Project { seq, packed }) = self.ask(Request::Project) else { return None };
+        crate::archive::unpack(&packed).ok().map(|project| (seq, project))
     }
 
     /// Sends `txn` to the host, which applies and journals it; its number there. The drawings of
@@ -1690,7 +1712,7 @@ fn share_wait(request: &Request) -> Duration {
     match request {
         Request::Since { .. } => SINCE_WAIT + Duration::from_secs(5),
         Request::Apply(_) | Request::Joins | Request::AnswerJoin { .. } => ANSWER_TIMEOUT + Duration::from_secs(20),
-        Request::Fold => CLIENT_TIMEOUT,
+        Request::Fold | Request::Project => CLIENT_TIMEOUT,
     }
 }
 

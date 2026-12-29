@@ -18,6 +18,13 @@ pub fn all_not_finite<T: Serialize + ?Sized>(value: &T) -> Vec<String> {
     look.found
 }
 
+/// [`all_not_finite`], each with whether it is negative.
+pub fn all_not_finite_signed<T: Serialize + ?Sized>(value: &T) -> Vec<(String, bool)> {
+    let mut look = Look { path: Vec::new(), found: Vec::new(), all: true, skip: &[], places: Some(Vec::new()) };
+    _ = value.serialize(&mut look);
+    look.found.into_iter().zip(look.places.unwrap_or_default().into_iter().map(|(_, negative)| negative)).collect()
+}
+
 /// [`all_not_finite`] without looking into the fields named `skip`, at whatever depth they stand.
 pub fn all_not_finite_beside<T: Serialize + ?Sized>(value: &T, skip: &'static [&'static str]) -> Vec<String> {
     let mut look = Look { path: Vec::new(), found: Vec::new(), all: true, skip, places: None };

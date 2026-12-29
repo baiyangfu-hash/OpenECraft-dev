@@ -133,6 +133,8 @@ fn a_text_for_the_program_itself_keeps_a_number_no_file_can_hold() {
     let back = Project::from_json_with_odd(&text).unwrap();
     assert!(back.cables[0].length.is_infinite() && back.pages[0].symbols[0].pos.y.is_infinite());
     assert_eq!((back.parts[0].width, back.pages[0].symbols[0].tag.as_str()), (23.0, "-K1"));
+    prj.cables[0].length = f32::NEG_INFINITY;
+    assert_eq!(Project::from_json_with_odd(&prj.json_with_odd().unwrap()).unwrap().cables[0].length, f32::NEG_INFINITY, "with its sign");
     // A wider field would not give it back.
     prj.layout.plot.reference = Some(crate::model::panel::GeoReference { easting: f64::NAN, ..Default::default() });
     assert!(prj.json_with_odd().is_none());

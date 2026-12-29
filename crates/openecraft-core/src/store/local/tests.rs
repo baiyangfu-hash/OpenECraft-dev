@@ -939,6 +939,8 @@ fn an_answer_that_cannot_be_read_and_folds_that_fail_are_told() {
             let answer = match serde_json::from_slice::<Request>(&request).unwrap() {
                 Request::Fold if fails && folds.fetch_add(1, Ordering::SeqCst) < 4 => serde_json::to_vec(&Answer::Refused("the disk is full".into())),
                 Request::Fold => serde_json::to_vec(&Answer::Folded { seq: 5 }),
+                // As an older host answers a request it does not know.
+                Request::Project => serde_json::to_vec(&Answer::Refused("unknown variant".into())),
                 Request::Since { epoch: 0, .. } => serde_json::to_vec(&Answer::Gap { epoch: 1, floor: 5, left_out: Vec::new() }),
                 _ if !fails && unread.fetch_add(1, Ordering::SeqCst) == 0 => Ok(b"{\"of\":\"another version\"}".to_vec()),
                 Request::Since { after, epoch } => {
@@ -965,4 +967,15 @@ fn an_answer_that_cannot_be_read_and_folds_that_fail_are_told() {
         assert_eq!(seen.iter().filter(|e| matches!(e, guest::Event::Reload { .. })).count(), if fails { 1 } else { 2 });
     }
     _ = std::fs::remove_dir_all(dir);
+}
+
+/// The host gives the project itself only while a number no file can hold keeps it from writing the files.
+#[test]
+fn the_project_goes_to_a_guest_beside_a_number_no_file_can_hold_only() {
+    let mut prj = crate::sample::demo_project();
+    assert_eq!(project_for_guest(&prj, 7), Answer::Refused(String::new()));
+    prj.cables[0].length = f32::NEG_INFINITY;
+    prj.pages[0].name = "Edited".into();
+    let Answer::Project { seq: 7, packed } = project_for_guest(&prj, 7) else { panic!("given") };
+    assert!(crate::archive::unpack(&packed).unwrap() == prj);
 }

@@ -133,7 +133,8 @@ impl Link {
     }
 
     /// Asks the host to fold and reads the files: the number they hold and the project. The
-    /// host's fold may fail for a while (a file held by another program): asked again then. A
+    /// host's fold may fail for a while (a file held by another program): asked again then, unless
+    /// the host gives the project itself ([`Client::project`]). A
     /// host that is not at its address ([`Failed::OtherKey`], a few times in a row) is gone.
     fn reload(&self, stop: &AtomicBool) -> Result<(u64, Box<Project>), String> {
         let (mut other_key, mut refused) = (0, 0);
@@ -166,6 +167,10 @@ impl Link {
                     std::thread::sleep(RETRY / 10);
                 }
                 Err(failed) if !stop.load(Ordering::SeqCst) => {
+                    // A number no file can hold keeps the host from writing: it gives the project itself.
+                    if let Some((seq, project)) = self.client.project() {
+                        return Ok((seq, Box::new(project)));
+                    }
                     (other_key, refused) = (0, refused + 1);
                     if refused == REFUSED_FOLDS {
                         self.tell(Event::Behind(failed.to_string()));

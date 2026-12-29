@@ -2184,10 +2184,22 @@ fn steps_on_a_part_with_a_number_too_large_go_both_ways_and_outlive_the_host() {
     let sizes = |s: &Session| [damaged, other].map(|i| (s.prj.parts[i].width, s.prj.parts[i].height, s.prj.parts[i].depth));
     assert_eq!(sizes(&second), [(61.0, 71.0, 61.0), (62.0, 72.0, 62.0)]);
     assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("After 62", "Never taken"));
-    // One that joins now, while the file of the part cannot be written, is told that it may lack changes.
+    // One that joins now, while the file of the part cannot be written, gets the project from the host, and follows it.
     let mut third = open_folder(&manifest);
-    serve_until(&mut [&mut second, &mut third], |s| !s[1].refused.is_empty());
-    assert!(third.refused[0].contains("may lack changes"), "{:?}", third.refused);
+    serve_until(&mut [&mut second, &mut third], |s| s[1].prj.parts[damaged].height == 71.0);
+    assert_eq!(sizes(&third), sizes(&second));
+    assert!(openecraft_core::finite::first_not_finite(&third.prj.parts[damaged]).is_some());
+    assert_eq!(third.prj.pages[1].name, "Never taken");
+    third.edit(Origin::Editor, "width", |p| p.parts[damaged].width = 81.0);
+    serve_until(&mut [&mut second, &mut third], |s| s[0].prj.parts[damaged].width == 81.0);
+    // A step the host refuses, as it changed the value meanwhile: the guest shows the host's and goes on.
+    third.edit(Origin::Editor, "width", |p| p.parts[damaged].width = 82.0);
+    second.edit(Origin::Editor, "width", |p| p.parts[damaged].width = 83.0);
+    serve_until(&mut [&mut second, &mut third], |s| !s[1].refused.is_empty() && s[1].prj.parts[damaged].width == 83.0);
+    assert!(third.refused.iter().all(|why| !why.contains("may lack changes")), "{:?}", third.refused);
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "After the refusal".into());
+    serve_until(&mut [&mut second, &mut third], |s| s[1].prj.pages[0].name == "After the refusal");
+    assert_eq!((second.prj.parts[damaged].width, sizes(&third)), (83.0, sizes(&second)));
     second.edit(Origin::Editor, "correct", |p| p.parts[0].model_2d = None);
     serve_until(&mut [&mut second, &mut third], |s| s[1].prj.parts[0].height == 71.0 && s[1].prj.parts[0].model_2d.is_none());
 }

@@ -54,18 +54,18 @@ pub fn not_written(prj: &Project, path: &str) -> String {
 /// as infinite.
 pub(super) fn text_with_odd(prj: &Project, json: &str) -> Option<String> {
     let mut value: Value = serde_json::from_str(json).ok()?;
-    let odd = crate::finite::all_not_finite(prj);
-    for path in &odd {
+    let odd = crate::finite::all_not_finite_signed(prj);
+    for (path, negative) in &odd {
         let at = steps(path).iter().try_fold(&mut value, |v, step| match step {
             Step::Index(i) => v.get_mut(*i),
             Step::Field(name) => v.get_mut(name.as_str()),
         })?;
-        *at = Value::from(1e300);
+        *at = Value::from(if *negative { -crate::finite::TOO_LARGE } else { crate::finite::TOO_LARGE });
     }
     let text = value.to_string();
     // One with a wider field would come back as a number like any other.
     let back = Project::from_json_with_odd(&text).ok()?;
-    (crate::finite::all_not_finite(&back).len() == odd.len()).then_some(text)
+    (crate::finite::all_not_finite_signed(&back) == odd).then_some(text)
 }
 
 /// The numbers that are not finite and that calculations take, by their places: everywhere but in what is only drawn, the
