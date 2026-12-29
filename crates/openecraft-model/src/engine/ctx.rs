@@ -347,6 +347,12 @@ pub(super) fn not_finite<'a>(ops: impl IntoIterator<Item = &'a TypedOp>) -> Opti
     })
 }
 
+/// Why the step `ops` over `prj` would be refused at its commit for a number that is not finite: for ops that join an open
+/// step, which would be taken back with them.
+pub fn brings_not_finite(prj: &Project, ops: &[TypedOp]) -> Option<String> {
+    not_finite(ops).map(|odd| not_finite_message(prj.pages.iter(), &odd))
+}
+
 /// Why a step that brings a number that is not finite ([`not_finite`]) is refused; `pages` hold the page.
 pub(super) fn not_finite_message<'a>(pages: impl IntoIterator<Item = &'a Page>, odd: &Odd) -> String {
     if odd.page == PROJECT {

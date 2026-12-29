@@ -1093,7 +1093,7 @@ pub fn changed_outside(scheme: &str) -> String {
 /// What the safety check `check` finds, whatever the check settings say.
 fn findings(check: &str, prj: &Project, nl: &crate::netlist::Netlist, conns: &[crate::netlist::Connection]) -> Vec<crate::issue::Issue> {
     match check {
-        NUMBERS => crate::rescue::problems(prj),
+        NUMBERS => crate::numbers::problems(prj),
         "safety" => crate::safety::problems(prj),
         "short_circuit" => crate::shortcircuit::problems(prj, nl, conns),
         "busbar_ratings" => crate::shortcircuit::busbar_problems(prj, nl, conns, &crate::shortcircuit::busbar_systems(prj, nl)),

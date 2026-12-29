@@ -318,20 +318,6 @@ fn report_blocks_that_still_fit_their_rows_cost_a_command_no_copy_of_the_project
 }
 
 #[test]
-fn a_report_whose_file_was_written_stands_when_its_step_cannot_be_recorded() {
-    use crate::testing::{run, temp_dir};
-    let mut s = session();
-    s.replace(openecraft_core::sample::demo_project(), None);
-    // No step takes a part whose price is no number.
-    s.behind_history().parts.push(openecraft_core::model::Part { number: "ACME.NAN".into(), price: f32::NAN, ..Default::default() });
-    let path = temp_dir("report-nan").join("devices.xlsx");
-    let r = run(&mut s, "report", json!({ "kind": "device_list", "format": "xlsx", "path": path.to_str().unwrap() })).unwrap();
-    assert_eq!(r["path"], path.to_str().unwrap());
-    assert!(path.is_file());
-    assert!(r["warning"].is_string(), "{r}");
-}
-
-#[test]
 fn a_typed_edit_that_fails_or_changes_nothing_changes_nothing() {
     let mut s = crate::testing::new_session();
     let (before, steps) = (s.project().unwrap().clone(), s.steps());

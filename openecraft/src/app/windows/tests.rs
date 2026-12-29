@@ -428,11 +428,11 @@ fn one_step_beside_nan(session: &mut Session, f: impl FnOnce(&mut Session) -> Re
 /// Runs `f`, which brings a number that is not a number to a project that holds others: it is refused, nothing changed
 /// (compared as JSON) and no step was made.
 fn refused_with_nan(session: &mut Session, f: impl FnOnce(&mut Session) -> Result<(), String>) {
-    let (before, rev) = (serde_json::to_value(project(session)).unwrap(), session.history.rev);
+    let (before, steps) = (serde_json::to_value(project(session)).unwrap(), session.history.undo_steps());
     assert!(f(session).is_err());
     session.commit(true);
     assert_eq!(serde_json::to_value(project(session)).unwrap(), before);
-    assert_eq!(session.history.rev, rev);
+    assert_eq!(session.history.undo_steps(), steps);
     assert!(!session.has_open_ops());
 }
 

@@ -824,10 +824,10 @@ fn a_value_lost_in_a_rescue_copy_is_not_forgotten_by_a_program() {
     prj.electrical.supply.ik_min = 0.0;
     let value = crate::model::checks::UnknownValue { at: vec!["electrical".into(), "supply".into(), "ik_min".into()], place: "electrical.supply.ik_min".into(), ..Default::default() };
     prj.check_settings.unknown_values.push(value);
-    assert_eq!(crate::rescue::problems(&prj).len(), 1);
+    assert_eq!(crate::numbers::problems(&prj).len(), 1);
     assert!(step(&prj, &agent(), |p| p.check_settings.unknown_values.clear()).unwrap_err().contains("until it is entered"));
     let entered = step(&prj, &agent(), |p| p.electrical.supply.ik_min = 900.0).unwrap();
-    assert!(crate::rescue::problems(&entered).is_empty() && step(&entered, &agent(), |p| p.check_settings.unknown_values.clear()).is_ok());
+    assert!(crate::numbers::problems(&entered).is_empty() && step(&entered, &agent(), |p| p.check_settings.unknown_values.clear()).is_ok());
     let off = step(&prj, &agent(), |p| p.check_settings.set_enabled(NUMBERS, false)).unwrap();
     assert!(off.check_settings.agent_changes.last().unwrap().safety && weak(&off).contains(&(NUMBERS, true, 1)));
 }

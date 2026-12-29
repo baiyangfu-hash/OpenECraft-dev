@@ -1,7 +1,6 @@
 //! A copy of a project that holds numbers no file can (`model::unreadable`): of the open project, whose save is refused, or
 //! of a project file, archive or folder that cannot be opened. The original is only read.
 
-use crate::issue::{Issue, Severity};
 use crate::model::unreadable::{self, copy::{Damaged, Missing, Rule, NOTE}};
 use crate::error_kind::{coded, ErrorKind};
 use crate::model::Project;
@@ -145,13 +144,6 @@ fn with_journal(manifest: &Path, prj: &mut Project, before: Option<&mut Project>
     let mut notes = replayed.notes();
     notes.extend(replayed.report.conflicts.iter().map(|c| tr_fmt!("Not in the copy: the change of {} {} (line {} of the journal)", c.target, crate::engine::replay::path_text(&c.property), c.seq)));
     Ok(notes)
-}
-
-/// The numbers of `prj` that calculations take and that are not finite, and the values of a rescue copy nobody entered yet.
-pub fn problems(prj: &Project) -> Vec<Issue> {
-    let odd = unreadable::calculated_with(prj).into_iter().map(|place| crate::issue!(Severity::Error, None, "{} is not a finite number: nothing calculated from it is verified", place));
-    let unknown = unreadable::unknown::unknown(prj).map(|v| crate::issue!(Severity::Error, None, "{} was lost and is unknown: what needs it is not verified until it is entered", v.place));
-    odd.chain(unknown).collect()
 }
 
 #[cfg(test)]

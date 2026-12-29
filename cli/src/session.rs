@@ -516,12 +516,6 @@ impl Session {
         self.history.iter().flat_map(|h| h.log().entries()).filter(|e| e.kind == engine::Kind::Do).map(|e| (e.txn.origin, e.txn.command.clone())).collect()
     }
 
-    /// The open project past its history, for what a test cannot reach by a step.
-    #[cfg(test)]
-    pub fn behind_history(&mut self) -> &mut Project {
-        self.project.as_mut().unwrap()
-    }
-
     /// Runs a tool of `openecraft_api::output` on a copy of the open project: what it changed is one undo step named
     /// after it ([`Session::edit_typed`]), a failure changes nothing. A tool that only reads makes no step; without a
     /// project the tool gets none.

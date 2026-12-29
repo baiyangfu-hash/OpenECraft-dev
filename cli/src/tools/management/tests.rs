@@ -1224,7 +1224,7 @@ fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
     rescue("Limits.oec", json!(3)).unwrap();
     let copy = openecraft_core::projects::peek_path(&dir.join("Limits.oec")).unwrap().0;
     assert_eq!(copy.electrical.rule_sets[0].limits.voltage_drop, Some(3.0));
-    assert!(openecraft_core::rescue::problems(&copy)[0].message().contains("ik_min"));
+    assert!(openecraft_core::numbers::problems(&copy)[0].message().contains("ik_min"));
     // One that opens with a number too large for its field, whose save is refused.
     let mut odd = openecraft_core::sample::demo_project();
     let line = openecraft_core::parts::Prim2d::Line { a: [0.0; 2], b: [1.0, 77.125] };

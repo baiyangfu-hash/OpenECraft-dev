@@ -36,7 +36,7 @@ fn quick_fix(text: &'static str, with: &[&String], command: &str, args: Value) -
 
 /// The numbers that are not finite and that calculations take.
 fn check_numbers(prj: &Project) -> Vec<Issue> {
-    openecraft_core::rescue::problems(prj)
+    openecraft_core::numbers::problems(prj)
 }
 
 /// The trade of a built-in check ([`Check::trade`]): empty for those of the project as a whole (pages, names, parts,
