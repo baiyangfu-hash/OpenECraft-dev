@@ -43,6 +43,14 @@ pub fn json_with_odd<T: Serialize + ?Sized>(value: &T) -> Option<serde_json::Val
     Some(json)
 }
 
+/// Reads JSON that may hold numbers too large for their fields ([`json_with_odd`]).
+pub fn read_with_odd<T: serde::de::DeserializeOwned>(text: &[u8]) -> Result<T, serde_json::Error> {
+    serde_json::from_slice(text).or_else(|e| {
+        let odd = std::str::from_utf8(text).is_ok_and(|text| text.contains("1e300") || text.contains("1e+300"));
+        if odd { serde_json::from_value(serde_json::from_slice(text)?).map_err(|_| e) } else { Err(e) }
+    })
+}
+
 /// What stands for a number that is not finite in the JSON of [`json_with_odd`].
 pub const TOO_LARGE: f64 = 1e300;
 

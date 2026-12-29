@@ -116,13 +116,7 @@ impl Line {
 
     /// A line as [`Line::encode`] writes it.
     pub fn read(text: &[u8]) -> Result<Line, serde_json::Error> {
-        serde_json::from_slice::<Line>(text).or_else(|e| {
-            let odd = || std::str::from_utf8(text).is_ok_and(|text| text.contains("1e300") || text.contains("1e+300"));
-            if !odd() {
-                return Err(e);
-            }
-            serde_json::from_value(serde_json::from_slice(text)?).map_err(|_| e)
-        })
+        crate::finite::read_with_odd(text)
     }
 
     fn json(&self) -> Result<String, String> {

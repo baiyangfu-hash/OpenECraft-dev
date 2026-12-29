@@ -7,7 +7,8 @@ use crate::model::Project;
 use crate::projects;
 use crate::signoff;
 use crate::storage::Joined;
-use crate::store::replay;
+use crate::engine::replay::Report;
+use crate::store::{replay, undecided, ProjectFolder};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -129,7 +130,8 @@ impl Rescue {
 }
 
 /// Makes the changes of the journal of the project folder `manifest` that are not in its files in `prj` and `before`, as
-/// opening the folder does, and tells of them: how many, and each that does not fit.
+/// opening the folder does, and tells of them: how many, and each that does not fit, may not go in or waits for a decision
+/// ([`undecided`]).
 fn with_journal(manifest: &Path, prj: &mut Project, before: Option<&mut Project>) -> Result<Vec<String>, String> {
     let dir = manifest.parent().unwrap_or(Path::new(""));
     let unread = |e: std::io::Error| tr_fmt!("The operation journal cannot be read: {}", openecraft_i18n::io_error(&e));
@@ -137,12 +139,27 @@ fn with_journal(manifest: &Path, prj: &mut Project, before: Option<&mut Project>
     if let Some(e) = pending.take_unread() {
         return Err(unread(e));
     }
+    let waiting = undecided::read(&crate::fsys::Native, dir)?;
+    // Files changed since the last fold: a page may be released or protected since.
+    if ProjectFolder::open(manifest).ok().and_then(|folder| folder.changed_since_fold()).is_none_or(|changed| !changed.is_empty()) {
+        pending.judge(prj, &|before, after, line| signoff::gate(before, after, line, &|_, _, _| None));
+    }
     if let Some(before) = before {
         pending.replay_over(before);
     }
-    let replayed = pending.replay(prj, false);
+    let mut replayed = pending.replay(prj, false);
+    let mut waits = Report { conflicts: waiting, ..Default::default() };
+    waits.settle(prj);
+    for c in waits.conflicts {
+        if !replayed.report.conflicts.iter().any(|known| known.is(&c)) {
+            replayed.report.conflicts.push(c);
+        }
+    }
     let mut notes = replayed.notes();
-    notes.extend(replayed.report.conflicts.iter().map(|c| tr_fmt!("Not in the copy: the change of {} {} (line {} of the journal)", c.target, crate::engine::replay::path_text(&c.property), c.seq)));
+    notes.extend(replayed.report.conflicts.iter().map(|c| match &c.step {
+        Some(step) => tr_fmt!("Not in the copy: the step {} (line {} of the journal): {}", step.command, c.seq, step.reason),
+        None => tr_fmt!("Not in the copy: the change of {} {} (line {} of the journal)", c.target, crate::engine::replay::path_text(&c.property), c.seq),
+    }));
     Ok(notes)
 }
 

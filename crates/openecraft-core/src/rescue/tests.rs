@@ -141,19 +141,26 @@ fn the_changes_in_the_journal_come_along() {
     use crate::store::journal::{FolderSink, Journal};
     let dir = temp_dir("journal");
     let manifest = dir.join("Plant/Plant.oecproj");
-    let prj = project();
+    let mut prj = project();
+    prj.pages[3].locked = true;
     projects::write_new(&manifest, &prj, &Default::default(), &[]).unwrap();
     let stored = projects::peek_path(&manifest).unwrap().0;
     let page = |at: usize, before: &str, after: &str| Op::Typed(TypedOp::SetProp { object: stored.pages[at].id, page: stored.pages[at].id, prop: PropRef::PageName, before: Value::Text(before.into()), after: Value::Text(after.into()) });
     let mut journal = Journal::inline(FolderSink::new(crate::fsys::native(), &dir.join("Plant")), 1, "s", crate::store::journal::folded_seq(&crate::fsys::Native, &dir.join("Plant")).unwrap());
-    for op in [page(1, &stored.pages[1].name, "Journaled"), page(2, "Other than there", "Lost")] {
+    for op in [page(1, &stored.pages[1].name, "Journaled"), page(2, "Other than there", "Lost"), page(3, &stored.pages[3].name, "Of a released page")] {
         journal.record(&Txn::new(ClientId(1), Origin::Editor, "rename_page", 1, vec![op])).unwrap();
     }
     drop(journal);
+    let waits = page(4, "Before", "Undecided");
+    let Op::Typed(waits) = waits else { unreachable!() };
+    let step = crate::engine::replay::LeftOut { command: "rename_page".into(), author: String::new(), reason: "It waits for you".into(), ops: vec![waits.clone()] };
+    undecided::add(&crate::fsys::Native, &dir.join("Plant"), &[crate::engine::replay::Conflict::left_out(1, 0, waits, step)]).unwrap();
     damage(&dir);
     let rescue = Rescue::of_path(&manifest).unwrap().unwrap();
     let (copy, lines) = rescue.copy(&[("cables[0].length".to_string(), Some(78.125))].into(), "Ann", "").unwrap();
     assert_eq!((copy.pages[1].name.as_str(), &copy.pages[2].name), ("Journaled", &stored.pages[2].name));
+    assert_eq!([3, 4].map(|i| &copy.pages[i].name), [3, 4].map(|i| &stored.pages[i].name), "released, and not decided");
+    assert!(["are released", "It waits for you"].iter().all(|why| lines.iter().any(|l| l.contains("the step rename_page") && l.contains(why))), "{lines:?}");
     let note = &copy.info.properties[NOTE];
     assert!(lines.iter().any(|l| l.starts_with("1 changes of the operation journal")) && lines.iter().any(|l| l.contains("Not in the copy")) && lines.iter().all(|l| note.contains(l.as_str())), "{lines:?}");
     let _ = std::fs::remove_dir_all(dir);
