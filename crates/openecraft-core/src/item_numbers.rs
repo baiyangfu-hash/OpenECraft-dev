@@ -9,7 +9,7 @@
 
 use crate::issue::{Issue, Severity};
 use crate::item_number::ItemNumber;
-use crate::macros::{Macro, MacroLibrary};
+use crate::model::macros::{Macro, MacroLibrary};
 use crate::model::numbering_schemes::{ItemScheme, Segment};
 use crate::model::{Project, ReportKind};
 use crate::{forms, frame, functions, item_schemes, letter_codes, page_templates, panel, properties, props, symbols};
