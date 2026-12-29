@@ -24,6 +24,39 @@ pub fn kind_of_symbol(key: &str) -> Option<FnKind> {
     symbols::iec_kind(symbols::iec_equivalent(key).unwrap_or(key))
 }
 
+/// Function kind of the symbol `key` as `prj` has it: for a symbol of the project the kind it names, else that of the
+/// symbol it is a copy of while it has the same function, else that of its contact.
+pub fn kind_in_project(prj: &Project, key: &str) -> Option<FnKind> {
+    let known = |key: &str| {
+        let own = || crate::symlib::library_symbol(prj, key).and_then(|u| u.function_kind).filter(|k| *k != FnKind::Generic);
+        kind_of_symbol(key).or_else(own)
+    };
+    if let Some(kind) = known(key) {
+        return Some(kind);
+    }
+    let func = prj.symbol(key)?.func;
+    // A copy of a copy names that one; a symbol that names itself in the end has no kind from there.
+    let mut base = key;
+    for _ in 0..8 {
+        base = match crate::symlib::library_symbol(prj, base) {
+            Some(u) if !u.based_on.is_empty() => &u.based_on,
+            _ => break,
+        };
+        if prj.symbol(base).is_none_or(|d| d.func != func) {
+            break;
+        }
+        if let Some(kind) = known(base) {
+            return Some(kind);
+        }
+    }
+    let Func::Aux(contact) = func else { return None };
+    Some(match (contact.function(), prj.symbol(key)?.pins.len()) {
+        (FnKind::MainContact, 6) => FnKind::MainContacts3,
+        (FnKind::MainContact, 8) => FnKind::MainContacts4,
+        (kind, _) => kind,
+    })
+}
+
 // ---------------------------------------------------------------------- project
 
 /// Takes a part imported again into the project's copy of it: what the import brings
@@ -783,7 +816,7 @@ fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>, on: Option<&'a [us
     for pi in prj.device_pages(only, on) {
         for (_, s) in crate::model::lookup::tagged(prj, pi, only).into_iter().filter(|(_, s)| !s.is_placement()) {
             // A PLC channel of a card counts its own connection points, not the card's.
-            let points = kind_of_symbol(&s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
+            let points = kind_in_project(prj, &s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
             at.entry((s.tag.as_str(), s.id)).or_insert((pi, s.pos.x, s.pos.y, points, s.template));
         }
     }
@@ -906,7 +939,7 @@ pub fn placed_kinds(prj: &Project) -> std::collections::HashMap<&str, Vec<FnKind
 }
 
 fn placed_kind(prj: &Project, key: &str) -> Option<FnKind> {
-    kind_of_symbol(key).or_else(|| {
+    kind_in_project(prj, key).or_else(|| {
         let def = prj.symbol(key)?;
         if let Some(input) = def.analog_input() {
             return Some(if input { FnKind::PlcAnalogInput } else { FnKind::PlcAnalogOutput });
@@ -946,6 +979,8 @@ fn usage_with(prj: &Project, db: Option<&PartsDb>, tag: &str, placed: &[(FnKind,
 pub fn apply_designations(prj: &mut Project, db: Option<&PartsDb>, tag: &str) -> usize {
     let pairs = pair_templates(prj, db, tag).pairs;
     let symbols = prj.symbol_table();
+    // Those that take designations; the channels of a card have the ones of the card.
+    let of_kind: BTreeSet<u64> = prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.tag == tag && kind_in_project(prj, &s.sym).is_some()).map(|s| s.id).collect();
     let mut changed = 0;
     for (PlacedFn { id, channel }, t) in pairs {
         let pins = t.pin_list();
@@ -954,7 +989,7 @@ pub fn apply_designations(prj: &mut Project, db: Option<&PartsDb>, tag: &str) ->
             // PLC channels of a card take their designations from the card.
             let n_pins = symbols.get(&s.sym).map(|d| d.pins.len()).unwrap_or(0);
             let mut done = false;
-            if kind_of_symbol(&s.sym).is_some() && n_pins == pins.len() && s.pins != pins {
+            if of_kind.contains(&s.id) && n_pins == pins.len() && s.pins != pins {
                 s.pins.clone_from(&pins);
                 done = true;
             }
@@ -1060,7 +1095,7 @@ pub fn main_kind(prj: &Project, tag: &str) -> Option<FnKind> {
         .flat_map(|pg| pg.symbols.iter())
         .filter(|s| s.tag == tag)
         .find(|s| prj.symbol(&s.sym).map(|d| matches!(s.func(&d), Func::Main { .. })).unwrap_or(false))
-        .and_then(|s| kind_of_symbol(&s.sym))
+        .and_then(|s| kind_in_project(prj, &s.sym))
 }
 
 /// The components of an assembly for `qty` assemblies, nested assemblies resolved
