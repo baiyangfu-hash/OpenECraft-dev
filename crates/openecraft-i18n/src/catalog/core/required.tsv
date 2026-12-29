@@ -219,6 +219,7 @@ Accuracy	Genauigkeit	Précision	Precisión
 Accuracy class	Genauigkeitsklasse	Classe de précision	Clase de precisión
 Activate option {} first: it hides content of these pages	Aktivieren Sie zuerst die Option {}: Sie blendet Inhalt dieser Seiten aus	Activez d'abord l'option {} : elle masque du contenu de ces pages	Active primero la opción {}: oculta contenido de estas páginas
 Activate option {} in the target project first	Aktivieren Sie zuerst die Option {} im Zielprojekt	Activez d'abord l'option {} dans le projet cible	Active primero la opción {} en el proyecto de destino
+Active channel of a safety pair	Aktiver Kanal eines Sicherheitskanalpaars	Canal actif d'une paire de canaux de sécurité	Canal activo de un par de canales de seguridad
 Active representation types	Aktive Darstellungsarten	Types de représentation actifs	Tipos de representación activos
 Actuated by	Betätigt durch	Actionné par	Accionado por
 Actuation	Betätigung	Actionnement	Accionamiento
@@ -1596,8 +1597,12 @@ MTTFd	MTTFd	MTTFd	MTTFd
 Machine (example identifiers)	Maschine (Beispielkennzeichen)	Machine (identificateurs d'exemple)	Máquina (identificadores de ejemplo)
 Machine frame	Maschinengestell	Bâti de machine	Bastidor de máquina
 Machine number	Maschinennummer	Numéro de machine	Número de máquina
+Macro project	Makroprojekt	Projet de macros	Proyecto de macros
 Macro {} comes from standard {}, further down the list than {}	Das Makro {} kommt aus der Norm {}, weiter unten in der Liste als {}	La macro {} vient de la norme {}, plus bas dans la liste que {}	La macro {} viene de la norma {}, más abajo en la lista que {}
 Macro {} has no variant {}	Makro {} hat keine Variante {}	La macro {} n'a pas de variante {}	La macro {} no tiene variante {}
+Macro {} is defined as a page macro and as a window macro (page {})	Makro {} ist als Seitenmakro und als Fenstermakro definiert (Seite {})	Macro {} définie comme macro de page et comme macro de fenêtre (page {})	Macro {} definida como macro de página y como macro de ventana (página {})
+Macro {} representation {} is defined twice (page {})	Makro {} Darstellungsart {} ist zweimal definiert (Seite {})	Macro {} type de représentation {} défini deux fois (page {})	Macro {} tipo de representación {} definido dos veces (página {})
+Macro {} variant {} is defined twice (page {})	Makro {} Variante {} ist zweimal definiert (Seite {})	Macro {} variante {} définie deux fois (page {})	Macro {} variante {} definida dos veces (página {})
 Macro {}: an option switches some of its items off. Switch it on to change the macro	Makro {}: Eine Option schaltet einige seiner Elemente aus. Zum Ändern des Makros einschalten	Macro {} : une option désactive certains de ses éléments. L'activer pour modifier la macro	Macro {}: una opción desactiva algunos de sus elementos. Active la opción para cambiar la macro
 Macro {}: missing on the page: {}	Makro {}: fehlt auf der Seite: {}	Macro {} : absent de la page : {}	Macro {}: falta en la página: {}
 Macro {}: the project does not have it, so its values cannot be changed	Makro {}: Das Projekt hat es nicht, daher lassen sich seine Werte nicht ändern	Macro {} : le projet ne l'a pas, ses valeurs ne peuvent donc pas être modifiées	Macro {}: el proyecto no la tiene, por lo que sus valores no se pueden cambiar
@@ -1606,6 +1611,7 @@ Macro {}: the project no longer has the macro this box was placed from. Updating
 Macro {}: value {} of {}: {}	Makro {}: Wert {} von {}: {}	Macro {} : valeur {} de {} : {}	Macro {}: valor {} de {}: {}
 Macro {}: {}	Makro {}: {}	Macro {} : {}	Macro {}: {}
 Macros {} and {} have the same item number {}	Die Makros {} und {} haben dieselbe Elementnummer {}	Les macros {} et {} ont le même numéro d'élément {}	Las macros {} y {} tienen el mismo número de elemento {}
+Macro: name	Makro: Name	Macro : nom	Macro: nombre
 Magnetic sensor	Magnetsensor	Capteur magnétique	Sensor magnético
 Magnetic trip current	Magnetischer Auslösestrom	Courant de déclenchement magnétique	Corriente de disparo magnético
 Main bonding	Schutzpotentialausgleich	Liaison équipotentielle principale	Conexión equipotencial principal
@@ -2709,6 +2715,8 @@ Safe torque off (STO)	Sicher abgeschaltetes Moment (STO)	Suppression sûre du co
 Safety	Sicherheit	Sécurité	Seguridad
 Safety and security	Sicherheit und Schutz	Sécurité et sûreté	Seguridad y protección
 Safety category	Sicherheitskategorie	Catégorie de sécurité	Categoría de seguridad
+Safety channel pair {} of card {} has no active point	Sicherheitskanalpaar {} der Karte {} hat keinen aktiven Anschlusspunkt	La paire de canaux de sécurité {} de la carte {} n'a aucun point actif	El par de canales de seguridad {} de la tarjeta {} no tiene ningún punto activo
+Safety channel pair {} of card {} has {} active points	Sicherheitskanalpaar {} der Karte {} hat {} aktive Anschlusspunkte	La paire de canaux de sécurité {} de la carte {} a {} points actifs	El par de canales de seguridad {} de la tarjeta {} tiene {} puntos activos
 Safety function {} has no subsystems	Sicherheitsfunktion {} hat keine Teilsysteme	La fonction de sécurité {} n'a pas de sous-systèmes	La función de seguridad {} no tiene subsistemas
 Safety function {} not verified: {}	Sicherheitsfunktion {} nicht nachgewiesen: {}	Fonction de sécurité {} non vérifiée : {}	Función de seguridad {} no verificada: {}
 Safety function {} reaches PL d by the simplified procedure, PL e is required; a PFHd calculated in detail (annex K, SISTEMA) may show e for {}: enter it at the parts of the devices	Sicherheitsfunktion {} erreicht nach dem vereinfachten Verfahren PL d, PL e ist gefordert; ein genau berechneter PFHd (Anhang K, SISTEMA) kann für {} e ergeben: bei den Artikeln der Betriebsmittel eintragen	La fonction de sécurité {} atteint PL d par la procédure simplifiée, PL e est requis ; un PFHd calculé en détail (annexe K, SISTEMA) peut donner e pour {} : l'indiquer aux articles des appareils	La función de seguridad {} alcanza PL d por el procedimiento simplificado, se requiere PL e; un PFHd calculado en detalle (anexo K, SISTEMA) puede dar e para {}: indíquelo en los artículos de los dispositivos
@@ -3491,6 +3499,7 @@ The project is in file format {}, written by a newer version of OpenECraft; this
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to the release of {} or a later one to open it.	Das Projekt liegt im Dateiformat {} vor, geschrieben von einer neueren Version von OpenECraft; diese Version ({}) öffnet Dateiformate bis {}. Aktualisieren Sie OpenECraft auf die Version vom {} oder eine spätere, um es zu öffnen.	Le projet est au format de fichier {}, écrit par une version plus récente d'OpenECraft ; cette version ({}) ouvre les formats de fichier jusqu'à {}. Mettez OpenECraft à jour vers la version du {} ou une plus récente pour l'ouvrir.	El proyecto está en el formato de archivo {}, escrito por una versión más reciente de OpenECraft; esta versión ({}) abre formatos de archivo hasta el {}. Actualice OpenECraft a la versión del {} o a una posterior para abrirlo.
 The project is in no commit yet: commit it first	Das Projekt ist noch in keinem Commit: Committen Sie zuerst	Le projet n'est encore dans aucun commit : validez-le d'abord	El proyecto aún no está en ningún commit: haga primero un commit
 The project is in the older file format {}: upgrade it first	Das Projekt liegt im älteren Dateiformat {} vor: konvertieren Sie es zuerst	Le projet est dans l'ancien format de fichier {} : convertissez-le d'abord	El proyecto está en el formato de archivo anterior {}: conviértalo primero
+The project is no macro project (project property Macro project)	Das Projekt ist kein Makroprojekt (Projekteigenschaft Makroprojekt)	Le projet n'est pas un projet de macros (propriété de projet Projet de macros)	El proyecto no es un proyecto de macros (propiedad de proyecto Proyecto de macros)
 The project name must not contain these characters: {}	Der Projektname darf diese Zeichen nicht enthalten: {}	Le nom du projet ne doit pas contenir ces caractères : {}	El nombre del proyecto no debe contener estos caracteres: {}
 The project name must not end in a dot or a space	Der Projektname darf nicht auf einen Punkt oder ein Leerzeichen enden	Le nom du projet ne doit pas se terminer par un point ou une espace	El nombre del proyecto no debe terminar en un punto o un espacio
 The project name must not start with a dot	Der Projektname darf nicht mit einem Punkt beginnen	Le nom du projet ne doit pas commencer par un point	El nombre del proyecto no debe empezar por un punto
@@ -4456,6 +4465,7 @@ yellow	gelb	jaune	amarillo
 {} verdicts or limits changed since	{} Ergebnisse oder Grenzwerte seitdem geändert	{} verdicts ou limites modifiés depuis	{} veredictos o límites cambiados desde entonces
 {} was changed by another program ({} UTC) after it was opened here and was not written over	{} wurde von einem anderen Programm geändert ({} UTC), nachdem die Datei hier geöffnet wurde, und nicht überschrieben	{} a été modifié par un autre programme ({} UTC) après son ouverture ici et n'a pas été écrasé	{} fue modificado por otro programa ({} UTC) después de abrirse aquí y no se sobrescribió
 {} was changed by another program since it was read: open it again and repeat the changes	{} wurde seit dem Lesen von einem anderen Programm geändert: erneut öffnen und die Änderungen wiederholen	{} a été modifié par un autre programme depuis sa lecture : ouvrez-le à nouveau et refaites les modifications	{} fue modificado por otro programa desde que se leyó: ábralo de nuevo y repita los cambios
+{} was changed by another program while the project was saved: nothing was written	{} wurde von einem anderen Programm geändert, während das Projekt gespeichert wurde: es wurde nichts geschrieben	{} a été modifié par un autre programme pendant l'enregistrement du projet : rien n'a été écrit	{} fue cambiado por otro programa mientras se guardaba el proyecto: no se escribió nada
 {} was gone, another program had removed or renamed it: it was written again	{} war nicht mehr da, ein anderes Programm hatte die Datei entfernt oder umbenannt: Sie wurde neu geschrieben	{} n'était plus là, un autre programme l'avait supprimé ou renommé : il a été écrit de nouveau	{} ya no estaba, otro programa lo había eliminado o renombrado: se escribió de nuevo
 {} was not applied: {}	{} wurde nicht übernommen: {}	{} n'a pas été appliqué : {}	{} no se aplicó: {}
 {} was not made again on the files another program changed: {}	{} wurde auf den Dateien, die ein anderes Programm geändert hat, nicht noch einmal gemacht: {}	{} n'a pas été refait sur les fichiers qu'un autre programme a modifiés : {}	{} no se hizo de nuevo sobre los archivos que otro programa cambió: {}
