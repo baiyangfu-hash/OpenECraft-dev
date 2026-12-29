@@ -54,6 +54,7 @@ pub enum Cmd {
     CutSection,
     Copy,
     Paste,
+    PasteNewTags,
     PasteKeepTags,
     PasteNumberLater,
     MultipleCopy,
@@ -537,6 +538,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
         Cmd::Cut
             | Cmd::CutSection
             | Cmd::Paste
+            | Cmd::PasteNewTags
             | Cmd::PasteKeepTags
             | Cmd::PasteNumberLater
             | Cmd::ReplaceSymbol
@@ -743,7 +745,9 @@ pub static ALL: &[Def] = &[
     d(C::CutSection, "cut_section", tr_const!("Cut section"), I::Interruption)
         .tip(tr_const!("Cuts the selection out with its connections kept: each wire cut gets an interruption point of the same new number here and in the section, ready to paste on another page")),
     d(C::Copy, "copy", tr_const!("Copy"), I::Copy),
-    d(C::Paste, "paste", tr_const!("Paste"), I::Paste).tip(tr_const!("Copy / cut / paste (devices get new tags)")),
+    d(C::Paste, "paste", tr_const!("Paste"), I::Paste).tip(tr_const!("Pasted devices the project has already get new tags, or what Device tags… sets for pasting")),
+    d(C::PasteNewTags, "paste_new_tags", tr_const!("Paste with new tags"), I::Paste)
+        .tip(tr_const!("The pasted devices are new ones with the next free tags, whatever the project sets for pasting")),
     d(C::PasteKeepTags, "paste_keep_tags", tr_const!("Paste and keep tags"), I::Paste)
         .keys("Shift+V")
         .tip(tr_const!("The pasted functions keep their device tags: they join the device of the same tag instead of becoming a new one")),
@@ -1159,7 +1163,7 @@ pub static ALL: &[Def] = &[
     d(C::BulkReplaceSymbols, "bulk_replace_symbols", tr_const!("Bulk replace symbols"), I::ReplaceSymbol)
         .tool(ToolPane::BulkReplace)
         .tip(tr_const!("Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages")),
-    d(C::UnplaceFunction, "unplace_function", tr_const!("Take off the page"), I::Unplaced).tip(tr_const!("The function of the selected symbol leaves the page and stays in the Unplaced pane with its tag, text and properties, to be placed again")),
+    d(C::UnplaceFunction, "unplace_function", tr_const!("Take off the page"), I::Unplaced).tip(tr_const!("The functions of the selected symbols leave the page and stay in the Unplaced pane with their tags, texts and properties, to be placed again")),
     d(C::PlaceInAnotherRepresentation, "place_in_another_representation", tr_const!("Place in another representation"), I::SingleLine)
         .tip(tr_const!("Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data")),
     d(C::CopySymbolToProject, "copy_symbol_to_project", tr_const!("Copy symbol into project and edit"), I::SymbolEditor)

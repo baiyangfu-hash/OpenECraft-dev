@@ -61,7 +61,9 @@ profundidad: cuántos tiene un conjunto y cuántos necesita el proyecto. La *Vis
 (`plc_card_overview`) lista las tarjetas por estación, bastidor y ranura con su artículo, las entradas y salidas dibujadas y
 los bytes que ocupan en la imagen de proceso. *Macros colocadas* (`placed_macros`) lista las macros de ventana de las
 páginas con su variante y los valores de sus marcadores de posición. La descripción y el conjunto de valores solo aparecen en
-las macros con parámetros, que el proyecto conserva; en las demás ambos quedan vacíos.
+las macros con parámetros, que el proyecto conserva; en las demás ambos quedan vacíos. *Página de título* (`title_page`) lista los datos del propio proyecto: sus propiedades con
+valor (nombre, cliente, planta, red, número de páginas …) y las suyas propias, sin los ajustes. La portada dibujada sigue
+siendo un tipo de página aparte.
 
 **Diagrama de bornes por punto de conexión**: *Diagrama de bornes por punto de conexión* (`terminal_points`) tiene una fila
 por cada par de un punto externo y uno interno de un borne, es decir, dos para un borne de cuatro puntos. Cada fila nombra
@@ -462,6 +464,9 @@ cambia su texto* en los ajustes vuelve a estar abierto en cuanto dice otra cosa 
 renombrado, un valor cambiado), y su información emergente dice lo que decía. La pestaña filtra
 por nivel, página y texto y
 exporta los mensajes como CSV.
+El texto emergente de un mensaje dice qué significa y cómo corregirlo. Donde solo una corrección es la correcta, su menú
+la ofrece como corrección rápida, y *Corregir los … de este tipo* ejecuta las de todos los mensajes abiertos de ese tipo
+en el proyecto como un solo paso de deshacer; los demás mensajes dicen por qué no la tienen.
 Los ajustes se guardan con el proyecto; las comprobaciones desactivadas y los niveles
 cambiados se intercambian como archivo de **esquema de comprobación** (JSON) entre
 proyectos. Un esquema de comprobación es un elemento de biblioteca del proyecto: por

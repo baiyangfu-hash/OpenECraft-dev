@@ -460,6 +460,13 @@ Every wire ends at them and is a connection of its own, while the potential pass
 connections* in the properties of a splice (`function.continuous_points`, e.g. `1:2`, or `1:2 3:4` at four connections) names the connection points
 between which a conductor runs through uncut, as with a tap clamped onto a wire: that is one connection with one number and one length, the lists name the
 splice as one it runs through (`feedthroughs`), and the branch still ends at the splice.
+The check *Continuous connections of splices* (`continuous_connections`) reports a pair that lets no conductor through, such as one with a connection point
+the splice lacks.
+
+**Busbars in the schematic** (symbols *Busbar connection point*, with one or two connections) are drawn as single connection points wherever a wire meets the
+bar, on any page. All points with the tag of the bar are one conductor: the potential and the signal at one of them are at the others too, while every wire at
+the bar is a connection of its own with its number and length. The points need no designations; a point placed after another takes the tag of the bar.
+The first point of a bar shows cross references to the other pages the bar is on, and the points there refer to the first.
 
 ## Cutting a section
 
@@ -503,10 +510,14 @@ apart decides, looking at the first connection of the cable. A new project has t
 Rules can be moved, turned round, added and removed; without a rule that decides, the source of the
 first connection counts. A project from before these rules has none, so its reports stay as they were;
 *Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
+*Cables lead to the superior device* below the table (`cable_end_rules --superior_devices true`) takes the outermost
+device an end is nested in: two connections between strips in the boxes `-U1` and `-U2` give one generated cable from `-U1`
+to `-U2` instead of one per pair of strips. Numbering by ends and the ends in the cable overview follow; the cores keep
+their connection points.
 *Exchange source and target* in the context menu of a cable in the cable navigator
 (`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
-*Show connected devices instead of plug pins* there (`set_cable --connected_devices true`) makes the cable
-reports name the devices behind the plugs at the ends of the cable, also through further plugs. A plug with
+*Show connected devices instead of plug pins* there (`set_cable --connected_devices true`) makes the cable,
+terminal and plug reports name the devices behind the plugs at the ends of the cable, also through further plugs. A plug with
 nothing connected behind it, or only another cable, is shown as it is. Cable and connections stay unchanged.
 
 ## Wire numbers
@@ -602,7 +613,7 @@ is chosen; every tag given automatically is marked in the history. Commands:
 `device_tags`, `next_device_tag`.
 
 *When a symbol is placed* chooses between a number, a tag to be numbered later (`-K1?`, no number is used
-up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, splices, PLC cards, device
+up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, splices, busbar points, PLC cards, device
 boxes and placed parts always get one, and so does a symbol whose tag was typed. *Device numbering…* with
 *Devices without a tag too* numbers the main functions without a tag on the schematic pages; contacts
 without one keep none, as their device is not known. Until then the check `open_tags` names these
