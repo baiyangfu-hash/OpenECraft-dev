@@ -386,14 +386,15 @@ fn generated(mut prj: Project, device: &str) -> Project {
     prj
 }
 
-const STRIP: [(&str, &str, &str); 3] = [("term", "-X1", "3"), ("term", "-X1", "1"), ("term", "-X1", "2")];
+/// By the rules of a new project `-T1` is the source against `-XP1` and `-X2`.
+const STRIP: [(&str, &str, &str); 3] = [("term", "-T1", "3"), ("term", "-T1", "1"), ("term", "-T1", "2")];
 
 /// F09.10: the strip at the source or the pins of the plug at the target say which connection comes first.
 #[test]
 fn the_cores_follow_the_strip_or_the_pins_of_the_plug() {
     let plug = [("plug_pair", "-XP1", "2"), ("plug_pair", "-XP1", "3"), ("plug_pair", "-XP1", "1")];
     for (order, want) in [(CoreOrder::Drawing, "1 2 3"), (CoreOrder::Source, "3 1 2"), (CoreOrder::PlugPins, "2 3 1")] {
-        let mut prj = generated(three(STRIP, plug, order), "-X1");
+        let mut prj = generated(three(STRIP, plug, order), "-T1");
         assert_eq!(left_to_right(&prj), want, "{order:?}");
         // The same order when the cores of a cable are taken anew.
         let tag = prj.cables[0].tag.clone();
@@ -413,14 +414,14 @@ fn the_cores_follow_the_strip_or_the_pins_of_the_plug() {
 #[test]
 fn plug_pins_without_a_plug_are_the_order_of_the_source() {
     let strip = [("term", "-X2", "2"), ("term", "-X2", "3"), ("term", "-X2", "1")];
-    assert_eq!(left_to_right(&generated(three(STRIP, strip, CoreOrder::PlugPins), "-X1")), "3 1 2");
+    assert_eq!(left_to_right(&generated(three(STRIP, strip, CoreOrder::PlugPins), "-T1")), "3 1 2");
 }
 
 /// The connections of one source stay together, the first drawn source first.
 #[test]
 fn a_cable_with_several_sources_goes_device_by_device() {
     let coils = [("coil", "-K1", ""), ("coil", "-K2", ""), ("coil", "-K1", "")];
-    let mut prj = three(coils, STRIP, CoreOrder::Source);
+    let mut prj = three(coils, [("coil", "-K9", ""); 3], CoreOrder::Source);
     let id = prj.new_id();
     prj.cables.push(Cable { id, tag: CABLE.into(), cores: "1 2 3".into(), ..Default::default() });
     let conns = drawn(&prj);
