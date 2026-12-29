@@ -1280,6 +1280,53 @@ fn a_pasted_plug_keeps_its_pin_order_and_gets_a_new_tag_where_the_plug_exists() 
     assert_eq!(prj.devices["-X11"].description, "Motor connector");
 }
 
+/// A splice is a device of its own: its copy gets a tag and the parts of the original, as a contactor's does. Its wires go
+/// with it, and the copies of the wires are connected to the copy alone.
+#[test]
+fn a_copied_splice_is_a_device_of_its_own() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (q, splice, k1) = (k.sym("cb1", 40.0, 40.0, "-Q1", ""), k.sym("splice", 40.0, 80.0, "-X7", ""), k.sym("coil", 40.0, 120.0, "-K1", ""));
+    k.wire_at((q, 1), (splice, 0));
+    k.wire_at((splice, 1), (k1, 0));
+    k.prj.devices.insert("-X7".into(), DeviceData { parts: vec![PartRef { number: "ZZ.SPLICE".into(), count: 1, ..Default::default() }], ..Default::default() });
+    let mut prj = k.prj;
+    let all: BTreeSet<u64> = prj.pages[0].symbols.iter().map(|s| s.id).chain(prj.pages[0].wires.iter().map(|w| w.id)).collect();
+    let clip = copy_with_data(&prj, 0, &all);
+    let tag_of = |prj: &Project, ids: &BTreeSet<u64>| prj.pages[0].symbols.iter().find(|s| ids.contains(&s.id) && s.sym == "splice").unwrap().tag.clone();
+    let paste_with = |prj: &mut Project, x: f32, tags: PasteTags| {
+        let items = paste_as(prj, 0, &clip, p(x, 40.0), tags).items;
+        tag_of(prj, &items)
+    };
+    assert_eq!(paste_with(&mut prj, 120.0, PasteTags::New), "-X8");
+    assert_eq!(paste_with(&mut prj, 200.0, PasteTags::New), "-X9");
+    assert_eq!(paste_with(&mut prj, 280.0, PasteTags::Keep), "-X7");
+    let later = paste_with(&mut prj, 360.0, PasteTags::Later);
+    assert!(later.starts_with("-X") && later.ends_with('?'), "{later}");
+    let parts = |tag: &str| prj.devices.get(tag).map_or(Vec::new(), |d| d.parts.iter().map(|r| r.number.clone()).collect::<Vec<_>>());
+    assert_eq!([parts("-X7"), parts("-X8"), parts("-X9")], [["ZZ.SPLICE"]; 3].map(|v| v.map(String::from).to_vec()));
+    let nl = openecraft_core::netlist::Netlist::build(&prj, true);
+    let nets: BTreeSet<usize> = prj.pages[0].symbols.iter().filter(|s| s.sym == "splice").map(|s| nl.pin_net[&(s.id, 0)]).collect();
+    assert_eq!(nets.len(), 5, "no splice joins the wires of another, whatever its tag");
+}
+
+/// Cut and pasted, a splice is the same device; one copied from another project keeps its tag where that is free.
+#[test]
+fn a_cut_splice_and_one_with_a_free_tag_keep_it() {
+    let mut prj = Project::default();
+    place(&mut prj, 1, "splice", "-X7", "", None);
+    prj.devices.insert("-X7".into(), DeviceData { parts: vec![PartRef { number: "ZZ.SPLICE".into(), count: 1, ..Default::default() }], ..Default::default() });
+    let clip = cut_with_data(&prj, 0, &BTreeSet::from([1]));
+    prj.pages[0].symbols.clear();
+    let mut other = Project::default();
+    for (target, tags) in [(&mut prj, ["-X7"].as_slice()), (&mut other, &["-X7", "-X8"])] {
+        for tag in tags {
+            paste(target, 0, &clip, p(80.0, 40.0));
+            assert_eq!(target.pages[0].symbols.last().unwrap().tag, *tag);
+            assert_eq!(target.devices[*tag].parts.len(), 1, "{tag}");
+        }
+    }
+}
+
 /// An older macro holds the order of its strip and plug by designation: inserted twice, each
 /// copy keeps that order, the second after the first.
 #[test]
