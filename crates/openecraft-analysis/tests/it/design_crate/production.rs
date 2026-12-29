@@ -764,9 +764,9 @@ fn a_clamp_says_how_far_a_conductor_is_stripped() {
     assert_eq!((end(&prj).kind, end(&prj).strip), (Termination::Bare, 10.0));
     assert_eq!(ends.end(&prj, &w.to, &w.from, "1.5 mm²").unwrap().strip, 8.0, "nothing is known of the other end");
     // The project's own default says less about this clamp than its part.
-    prj.wire_settings.ends.strip = 14.0;
+    prj.wire_defaults.ends.strip = 14.0;
     assert_eq!(end(&prj).strip, 10.0);
-    prj.wire_settings.ends.strip = 0.0;
+    prj.wire_defaults.ends.strip = 0.0;
     // The ferrule that goes in as far.
     choose_termination(&mut prj, &ends, &w.from, &w.to, Some(Termination::Ferrule));
     assert_eq!((end(&prj).part(), end(&prj).strip), ("GEN.FER-1.5-10".to_string(), 10.0));
