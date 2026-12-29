@@ -26,6 +26,18 @@ use draws::{Draw, Open, Search};
 pub use draws::Idle;
 use parallel::{Parallel, Share};
 
+#[cfg(test)]
+thread_local! {
+    /// How many connection points, connections and symbols the walks looked at on this thread.
+    static STEPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Counts them, for the tests.
+#[cfg(test)]
+fn step(n: usize) {
+    STEPS.with(|s| s.set(s.get() + n));
+}
+
 mod draws;
 mod joined;
 mod motors;
@@ -421,7 +433,7 @@ pub fn fed_at_even(prj: &Project, nl: &Netlist) -> FeedSides {
     let mut out = FeedSides { even: BTreeSet::new(), fed: BTreeSet::new(), entered: BTreeSet::new(), left: BTreeSet::new() };
     while let Some(n) = queue.pop_front() {
         #[cfg(test)]
-        draws::tests::step(nl.nets[n].pins.len());
+        step(nl.nets[n].pins.len());
         for p in &nl.nets[n].pins {
             let s = &prj.pages[p.page].symbols[p.sym];
             if !passes_current(prj, s) && !is_protective(prj, s) && conductor_partner(prj, s, p.pin).is_none() {
@@ -840,7 +852,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], t
     let search = Search::new(prj, conns, &joined, turned, nl, open);
     for cable in &prj.cables {
         let on = search.conns(&cable.tag);
-        let untraced = joined.untraced(&cable.tag, on);
+        let untraced = joined.untraced(cable, on);
         // Which loads are behind it is not told: what a search along the common potential finds means nothing.
         let mut found = if untraced { draws::Found::default() } else { search.behind(&cable.tag, on) };
         let of_cable = search.live_cores(&cable.tag) >= 3;

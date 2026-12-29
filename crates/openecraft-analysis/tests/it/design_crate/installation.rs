@@ -774,6 +774,8 @@ fn a_junction_box_passes_on_the_loads_behind_it() {
     assert_eq!(d.load, s);
     // The outlet carries 16 A, the breaker in front lets 10 A through.
     assert_eq!((d.current, openecraft_core::sizing::protective_current(&prj, &f2)), (Some(10.0), Some(10.0)));
+    // The wires of both cables are one net, but each states its source and target.
+    assert!(!d.untraced && d.carries == Some(true), "{d:?}");
 }
 
 #[test]

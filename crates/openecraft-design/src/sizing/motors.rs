@@ -185,7 +185,7 @@ fn place_at(nl: &Netlist, symbols: &[&SymbolInst], nets: &BTreeSet<usize>) -> Pl
     let (mut drawn, mut ends) = (false, [BTreeSet::new(), BTreeSet::new()]);
     for s in symbols {
         #[cfg(test)]
-        super::draws::tests::step(1);
+        super::step(1);
         for (i, pin) in s.pins.iter().enumerate() {
             let end = match pin.trim() {
                 "U1" | "V1" | "W1" => 0,

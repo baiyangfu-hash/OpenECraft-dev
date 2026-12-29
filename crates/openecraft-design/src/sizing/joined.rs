@@ -33,11 +33,22 @@ impl<'a> Joined<'a> {
         Joined { prj, ends, named, drawn }
     }
 
-    /// The drawing does not tell which connections the cable `tag` has (`on`: those it is taken to
+    /// The drawing does not tell which connections the cable has (`on`: those it is taken to
     /// have): a wire or a row of its cores names one and no connection does, or theirs run over wires of another cable.
-    pub fn untraced(&self, tag: &str, on: &[&Connection]) -> bool {
+    /// One between the source and the target the cable states (`place_installation`) is told.
+    pub fn untraced(&self, cable: &Cable, on: &[&Connection]) -> bool {
+        let tag = cable.tag.as_str();
+        if on.is_empty() {
+            return self.drawn.contains(tag);
+        }
         let other = |w: &(usize, u64)| self.named.get(w).is_some_and(|c| *c != tag);
-        if on.is_empty() { self.drawn.contains(tag) } else { on.iter().filter(|k| !crate::potentials::is_protective(self.prj, &k.net)).any(|k| k.wires.iter().any(other)) }
+        let stated = |key: &str| cable.own(self.prj, key).filter(|t| !t.is_empty());
+        let ends = stated("cable.source").zip(stated("cable.target"));
+        let told = |k: &Connection| {
+            let [a, b] = [k.a, k.b].map(|p| self.prj.pages[p.page].symbols[p.sym].tag.as_str());
+            ends.as_ref().is_some_and(|(s, t)| (a == s.as_ref() && b == t.as_ref()) || (b == s.as_ref() && a == t.as_ref()))
+        };
+        on.iter().filter(|k| !crate::potentials::is_protective(self.prj, &k.net)).any(|k| k.wires.iter().any(other) && !told(k))
     }
 
     /// The connection points a connection leads to from `p`.

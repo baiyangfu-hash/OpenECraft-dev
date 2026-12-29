@@ -526,7 +526,7 @@ impl<'a> Search<'a> {
             }
             let s = self.symbol(p);
             #[cfg(test)]
-            tests::step(1);
+            step(1);
             let protective = is_protective(self.prj, s) && !isolates_only(self.prj, &s.tag);
             let partner = through_partner(self.prj, s, p.pin);
             let through = passes_current(self.prj, s) || protective || conductor_partner(self.prj, s, p.pin).is_some();
@@ -595,7 +595,7 @@ impl<'a> Search<'a> {
         }
         let net = &net_here;
         #[cfg(test)]
-        tests::step(net.pins.len() * net.wires.len());
+        step(net.pins.len() * net.wires.len());
         crate::wirenum::cut(self.prj, net, *wire)?.into_iter().flat_map(|(a, b)| [(a.clone(), b.clone()), (b, a)]).find_map(|(feeding, fed)| {
             let end = [c.a, c.b].into_iter().find(|p| feeding.contains(p) && !fed.contains(p))?;
             (feeding.iter().any(|p| self.feeds(*p)) && !fed.iter().any(|p| self.feeds(*p))).then_some(end)
@@ -689,7 +689,7 @@ impl<'a> Search<'a> {
                 continue;
             }
             #[cfg(test)]
-            tests::step(1);
+            step(1);
             self.onward_points(self.symbol(p), p, cut, &mut todo);
         }
         seen
@@ -726,7 +726,7 @@ impl<'a> Search<'a> {
                 continue;
             }
             #[cfg(test)]
-            tests::step(1);
+            step(1);
             let s = self.symbol(p);
             if is_box(s) {
                 if !boxes.contains(&s.tag.as_str()) && !self.junction_box(&s.tag, by, &mut cables, &mut todo) {
@@ -881,7 +881,7 @@ impl<'a> Search<'a> {
             }
             let s = self.symbol(at);
             #[cfg(test)]
-            tests::step(1);
+            step(1);
             // Back at the end of the cable: over the same core, whose net may name the potential at its other end.
             if at == from.at {
                 return Joint::Same;
@@ -1160,7 +1160,7 @@ impl<'a> Search<'a> {
     pub fn conns(&self, tag: &str) -> &[&'a Connection] {
         let on: &[&'a Connection] = self.cables.get(tag).map_or(&[], |of| &of.conns);
         #[cfg(test)]
-        tests::step(on.len());
+        step(on.len());
         on
     }
 
@@ -1195,4 +1195,4 @@ fn others(s: &SymbolInst, p: PinRef) -> impl Iterator<Item = PinRef> {
 }
 
 #[cfg(test)]
-pub(super) mod tests;
+mod tests;

@@ -178,7 +178,7 @@ impl<'a> Sources<'a> {
                 out.of.entry(n).or_default().push(i);
                 for p in &nl.nets[n].pins {
                     #[cfg(test)]
-                    draws::tests::step(1);
+                    step(1);
                     let s = &prj.pages[p.page].symbols[p.sym];
                     let further = if crate::ratings::is_contact(prj, s) {
                         draws::beyond(prj, s, *p)
@@ -231,7 +231,7 @@ impl<'a> Sources<'a> {
         if drive {
             return parts.iter().find_map(|p| Some(Stated::parse(&p.voltage)?.highest().min(self.prj.electrical.supply.voltage)));
         }
-        parts.iter().find_map(|p| crate::loads::output_voltage(&p.voltage)).or_else(|| parts.iter().find_map(|p| Some(Stated::parse(&p.voltage)?.highest())))
+        parts.iter().find_map(|p| crate::units::output_voltage(&p.voltage)).or_else(|| parts.iter().find_map(|p| Some(Stated::parse(&p.voltage)?.highest())))
     }
 
     /// The voltage a neutral conductor of the project states.

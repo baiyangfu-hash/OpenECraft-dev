@@ -14,8 +14,9 @@ use crate::parts::{FnKind, Part};
 use crate::potentials::PotentialKind;
 use crate::issue::{Issue, Severity};
 use crate::ratings::{drawn_as, keep_symbols, part_of, rated_part, OwnRatings, DC_LOADS};
-use crate::sizing::{device_parts, is_protective, parse_current, parse_voltage, passes_current};
+use crate::sizing::{device_parts, is_protective, parse_current, passes_current};
 use crate::symbols::Func;
+pub use crate::units::output_voltage;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Functions that draw power from the mains.
@@ -123,11 +124,6 @@ pub fn parse_power(text: &str) -> Option<f32> {
 /// Apparent power of a text in VA ("100 VA", "1.6 kVA").
 pub fn parse_apparent(text: &str) -> Option<f32> {
     value_with_unit(text, "kVA").map(|v| v * 1000.0).or_else(|| value_with_unit(text, "VA"))
-}
-
-/// Second voltage of a text: the output of "230 V AC / 24 V DC".
-pub fn output_voltage(text: &str) -> Option<f32> {
-    text.split_once('/').and_then(|(_, b)| parse_voltage(b.trim()))
 }
 
 /// Active and apparent power (W, VA) of a mains load.

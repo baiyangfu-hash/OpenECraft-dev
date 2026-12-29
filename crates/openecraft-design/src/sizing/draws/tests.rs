@@ -3,15 +3,6 @@ use crate::geom::p;
 use crate::parts::{FunctionTemplate, PartRef};
 use std::cell::Cell;
 
-thread_local! {
-    /// The connection points and connections the walks looked at on this thread.
-    static STEPS: Cell<usize> = const { Cell::new(0) };
-}
-
-pub(in crate::sizing) fn step(n: usize) {
-    STEPS.with(|s| s.set(s.get() + n));
-}
-
 /// `n` circuits, each on a page of its own: +24V → breaker → cable → PLC card → valve; `direct`: the cable between the
 /// potential and the breaker.
 fn circuits(n: usize, direct: bool) -> Project {
