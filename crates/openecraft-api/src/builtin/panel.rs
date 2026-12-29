@@ -1573,11 +1573,12 @@ fn place_cabinet_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn get_panel_points(prj:&Project,a:&Args)->Result<Value,String> {
     let selected=a.str("enclosure").map(|name|enclosure_index(prj,name)).transpose()?;
     let id=a.int("id").map(|id|id as u64);
+    let known=|v:f32|(v>0.0).then_some(v);
     let mut out=Vec::new();
     for (_,e) in prj.layout.enclosures.iter().enumerate().filter(|(ei,_)|selected.is_none_or(|i|i==*ei)) {
         for it in e.items.iter().filter(|it|id.is_none_or(|id|it.id==id)) {
             out.push(json!({"enclosure":e.name,"id":it.id,"tag":it.tag,"terminal":it.terminal,"single_part":it.single_part,
-                "points":panel::device_points(prj,it).into_iter().map(|p|json!({"pin":p.pin,"terminal":p.terminal,"pos":p.pos,"exit":p.exit,"direction":p.dir,"depth":(p.depth>0.0).then_some(p.depth),"exact":p.exact})).collect::<Vec<_>>()}));
+                "points":panel::device_points(prj,it).into_iter().map(|p|json!({"pin":p.pin,"terminal":p.terminal,"pos":p.pos,"exit":p.exit,"direction":p.dir,"depth":known(p.clamp.depth),"strip":known(p.clamp.strip),"min_torque":known(p.clamp.torque[0]),"max_torque":known(p.clamp.torque[1]),"exact":p.exact})).collect::<Vec<_>>()}));
         }
     }
     Ok(json!(out))

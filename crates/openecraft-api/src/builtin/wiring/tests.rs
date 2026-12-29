@@ -640,10 +640,10 @@ fn a_stripping_length_is_set_by_hand() {
 #[test]
 fn the_wire_list_gives_the_torque_of_a_clamp() {
     let mut s = demo();
-    let mut part = openecraft_core::panel::part_by_number(&s.prj, &s.prj.devices["-K1"].parts[0].number).unwrap().into_owned();
+    let prj = s.project_mut().unwrap();
+    let mut part = openecraft_core::panel::part_by_number(prj, &prj.devices["-K1"].parts[0].number).unwrap().into_owned();
     part.connection_points = part.connection_points_or_default().0;
     part.connection_points.iter_mut().for_each(|c| (c.min_torque, c.max_torque) = (0.8, 1.2));
-    let prj = s.prj.test_edit();
     prj.parts.retain(|p| p.number != part.number);
     prj.parts.push(part);
     let list = crate::builtin::testing::run(&mut s, "wiring_list", json!({})).unwrap();
