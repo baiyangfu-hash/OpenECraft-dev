@@ -176,7 +176,7 @@ impl Options {
         let mut hw = prj.plc.clone();
         if !self.configuration.is_empty() {
             if !hw.configurations.iter().any(|c| c.name == self.configuration) {
-                return Err(openecraft_core::error_kind::coded(openecraft_core::error_kind::ErrorKind::NotFound, tr_fmt!("No configuration project {}", self.configuration)));
+                return Err(tr_fmt!("No configuration project {}", self.configuration));
             }
             hw.stations.retain(|s| prj.plc.station_configuration(s) == self.configuration);
             let used: BTreeSet<u64> = hw.stations.iter().map(|s| s.bus).collect();

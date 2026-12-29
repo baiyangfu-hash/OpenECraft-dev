@@ -1340,7 +1340,7 @@ fn import_automationml(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn check_plc_export(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let options = openecraft_aml::aml::Options { configuration: a.str("configuration").unwrap_or_default().trim().to_string(), ..Default::default() };
     let prj = ctx.project();
-    let issues = openecraft_aml::aml::problems(prj, &openecraft_core::netlist::Netlist::build(prj, true), &options)?;
+    let issues = openecraft_aml::aml::problems(prj, &openecraft_core::netlist::Netlist::build(prj, true), &options).map_err(|e| crate::coded(crate::ErrorKind::NotFound, e))?;
     Ok(json!({ "problems": issues.iter().map(|i| i.message()).collect::<Vec<_>>() }))
 }
 
