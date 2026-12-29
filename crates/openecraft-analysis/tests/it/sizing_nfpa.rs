@@ -875,6 +875,33 @@ fn a_nameplate_above_the_table_counts_for_the_wires_alone() {
     assert!(all.len() == 1 && all[0].1.contains("above 35 A only if"), "{all:?}");
 }
 
+/// A relay set too low, one without a motor and one no protective device leads to are told, each once.
+#[test]
+fn a_relay_is_never_passed_over() {
+    let about = |k: &Kit| found(k).into_iter().filter(|i| i.1.starts_with("-F1")).collect::<Vec<_>>();
+    // 4.8 A of the table for 3 hp, and 4.5 A on the nameplate.
+    let mut k = group("15 A", &[("3 hp", "1 - 2 A")]);
+    size_all(&mut k, "14 AWG");
+    let low = |amps: &str| [(Severity::Warning, format!("-F1: cannot be set to the {amps} A of -M1, its highest setting is 2 A"))];
+    assert_eq!(about(&k), low("4.8"));
+    set_current(&mut k, "-M1", "4.5 A");
+    assert_eq!(about(&k), low("4.5"));
+    // Too high: the limits of the NFPA alone.
+    set_current(&mut k, "-F1", "25 - 40 A");
+    assert!(matches!(&about(&k)[..], [(Severity::Error, t)] if t.contains("NFPA 70:2026, 430.32")), "{:?}", about(&k));
+
+    let mut k = us();
+    let f = motor(&mut k, 1, 100.0, 60.0, "3 hp");
+    set_current(&mut k, "-F1", "25 - 40 A");
+    assert!(matches!(&about(&k)[..], [(Severity::Error, t)] if t.contains("NFPA 70:2026, 430.32")), "without a breaker: {:?}", about(&k));
+    set_current(&mut k, "-F1", "");
+    assert!(matches!(&about(&k)[..], [(Severity::Warning, t)] if t.contains("setting range or current setting missing")), "{:?}", about(&k));
+    // The motor taken away.
+    set_current(&mut k, "-F1", "4 - 6 A");
+    k.prj.pages[0].symbols.retain(|s| s.id == f);
+    assert_eq!(about(&k), [(Severity::Warning, "-F1: not verified, no motor found behind it: its overload protection".into())]);
+}
+
 /// Star-delta with the relay behind the line contactor, in the windings: it carries 14 / √3 = 8.1 A there, 1.4 times
 /// that are 11.3 A.
 #[test]
@@ -918,7 +945,7 @@ fn a_slow_motor_takes_the_worse_of_nameplate_and_table() {
         // Nameplate 12 A: 17.5 A for the wires, 2.5 × 12 = 30 A for the breaker of 35 A.
         let device = found(&one_motor("12 AWG", ("10 hp", "460 V", "12 A"), &[("device.speed", speed)], "9 - 13 A"));
         assert!(device.len() == 1 && device[0].1.contains("above 30 A only if"), "{device:?}");
-        let open = found(&one_motor("12 AWG", ("10 hp", "460 V", ""), &[("device.speed", speed)], "9 - 13 A"));
+        let open = found(&one_motor("12 AWG", ("10 hp", "460 V", ""), &[("device.speed", speed)], "9 - 14 A"));
         assert_eq!(open, [(Severity::Warning, format!("-M1: not verified, its rated current is missing: at {speed} rpm that of NFPA 70:2026, table 430.250 may not be enough"))]);
     }
     assert_eq!(found(&one_motor("12 AWG", ("10 hp", "460 V", "12 A"), &[("device.speed", "1750")], "9 - 13 A")), []);
@@ -945,7 +972,7 @@ fn a_motor_the_tables_do_not_have_is_not_verified() {
 /// 7457 W set for the device are 10 hp; a motor above 500 hp counts with its nameplate.
 #[test]
 fn the_power_of_the_device_finds_its_row() {
-    let thin = found(&one_motor("14 AWG", ("5 hp", "460 V", ""), &[("device.rated_power", "7457")], "9 - 13 A"));
+    let thin = found(&one_motor("14 AWG", ("5 hp", "460 V", ""), &[("device.rated_power", "7457")], "9 - 14 A"));
     assert!(!thin.is_empty() && thin.iter().all(|i| i.1.contains("needs 17.5 A")), "{thin:?}");
     let large = found(&one_motor("14 AWG", ("900 hp", "460 V", "1000 A"), &[], "900 - 1100 A"));
     assert!(!large.is_empty() && large.iter().all(|i| i.0 == Severity::Error && i.1.contains("needs 1250 A") && i.1.contains("its power is above NFPA 70:2026, table 430.250")), "{large:?}");

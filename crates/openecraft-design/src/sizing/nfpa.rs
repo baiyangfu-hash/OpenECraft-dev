@@ -713,6 +713,7 @@ pub(super) fn device(
         doubtful = true;
         out.not_verified(text, first);
     }
+    let mut relays = std::mem::take(&mut out.relays);
     let mut tell = |found: Result<Option<IssueText>, IssueText>, wire| match found {
         Err(text) if out.devices.iter().all(|d| d.0 != text) => out.devices.push((text, wire)),
         Ok(Some(text)) => out.not_verified(text, wire),
@@ -721,6 +722,7 @@ pub(super) fn device(
     for (i, way) in circuit.all.loads.iter().filter(|(i, _)| circuit.loads[**i].motor()) {
         let relay = way.relay.map(|(p, s)| &prj.pages[p].symbols[s]).or(circuit.motor_switch.then_some(s));
         if let Some(relay) = relay {
+            relays.insert(relay.tag.clone());
             tell(overload(prj, tables, relay, &circuit.loads[*i], wiring.overloads.get(&relay.tag)), first);
         }
     }
@@ -736,7 +738,26 @@ pub(super) fn device(
             found => tell(found, wire),
         }
     }
+    out.relays = relays;
     rests_on(&circuit, first, out);
+}
+
+/// The overload devices no protective device leads to, against their motors.
+pub(super) fn other_relays(prj: &Project, tables: &Tables, overloads: &HashMap<String, MotorOverload>, out: &mut Loading) {
+    let mut others: Vec<&MotorOverload> = overloads.values().filter(|o| !out.relays.contains(&o.device)).collect();
+    others.sort_by(|a, b| a.device.cmp(&b.device));
+    for o in others {
+        let Some(relay) = prj.pages[o.target.0].symbols.iter().find(|s| s.id == o.target.1) else { continue };
+        for (tag, _) in &o.motors {
+            let symbols = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == *tag);
+            let Some(motor) = symbols.map(|s| Load::new(prj, tables, s, kind_of(prj, s))).find(Load::motor) else { continue };
+            match overload(prj, tables, relay, &motor, Some(o)) {
+                Err(text) => out.devices.push((text, o.target)),
+                Ok(Some(text)) => out.not_verified(text, o.target),
+                Ok(None) => {}
+            }
+        }
+    }
 }
 
 /// What the results of a circuit rest on that only a person can know. `first`: a wire of it.

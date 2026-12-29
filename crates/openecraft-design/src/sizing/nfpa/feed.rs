@@ -23,7 +23,7 @@ pub(super) struct Load {
 }
 
 impl Load {
-    fn new(prj: &Project, tables: &Tables, s: &SymbolInst, kind: Option<FnKind>) -> Load {
+    pub fn new(prj: &Project, tables: &Tables, s: &SymbolInst, kind: Option<FnKind>) -> Load {
         let parts = device_parts(prj, &s.tag);
         let motor = kind.filter(|k| matches!(k, FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)).map(|k| Motor::of(prj, tables, &s.tag, k));
         let windings = |name: &str| s.pins.iter().any(|x| x.eq_ignore_ascii_case(name));

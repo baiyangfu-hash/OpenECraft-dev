@@ -678,6 +678,8 @@ pub struct Loading {
     /// their tag and a wire.
     behind: HashSet<u64>,
     switches: Vec<(u64, String, (usize, u64))>,
+    /// The overload devices compared with their motors after the NFPA.
+    relays: HashSet<String>,
     /// The texts of `unknown`: each once.
     told: HashSet<String>,
 }
@@ -847,6 +849,9 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], en
                 }
             }
         }
+    }
+    if let Ok(Some(t)) = tables {
+        nfpa::other_relays(prj, t, &overloads, &mut out);
     }
     out
 }
@@ -1250,10 +1255,7 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         v.push(IssueText::new(tr_const!("{}: its socket outlets count once, with the largest, and at most with what the protective device in front leaves beside the other loads"), &[&d.cable]).issue(Severity::Info, None));
     }
     v.extend(assumed_feed(prj, nl, &cables, &turned).map(|text| text.issue(Severity::Info, None)));
-    // After the NFPA the relays are checked with the circuits of their motors ([`nfpa`]).
-    if !matches!(tables, Ok(Some(_))) {
-        v.extend(motors::problems(prj, nl).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
-    }
+    v.extend(motors::problems(prj, nl, tables.ok().flatten()).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
     let used = || prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).any(|s| is_protective(prj, s)) || cables.iter().any(|d| d.current.is_some());
     if matches!(tables, Ok(None)) && used() {
         v.extend(assumed_conditions(prj).map(|text| text.issue(Severity::Info, None)));
