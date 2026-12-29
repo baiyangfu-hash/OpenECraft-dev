@@ -923,7 +923,7 @@ fn bus_ports_of_a_plugged_card_are_managed_at_the_superior_device() {
     let v = about(&mut s);
     assert_eq!((refused(&v), &v["bus_ports"][0]["device"], &v["bus_ports"][0]["managed_at"]), (false, &json!("-A2"), &json!("-A1")), "{v}");
     // Such a port also goes by the tag of the superior device.
-    let v = run(&mut s, "connect_ports", json!({ "a": "-A1:X1 P1", "b": "-A2:X1 P2" }));
-    assert!(v.as_ref().is_ok_and(|v| v["connections"][0]["a"] == "-A2:X1 P1") || v.as_ref().is_err_and(|e| !e.contains("-A1")), "{v:?}");
+    let v = run(&mut s, "connect_ports", json!({ "a": "-A1:X1 P1", "b": "PLC1:X1 P1" })).unwrap();
+    assert_eq!(v["connections"][0]["a"], "-A2:X1 P1", "{v}");
     assert!(run(&mut s, "connect_ports", json!({ "a": "-A1:X9", "b": "-A2:X1 P2" })).is_err());
 }
