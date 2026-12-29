@@ -616,6 +616,12 @@ regleta, o los del esquema de numeración elegido en *Bornas y pines pegados*, q
 nuevo; si se conservan los identificadores, conservan sus designaciones; para numerar después reciben un `?` en lugar del
 número, que la numeración por regla sustituye con *Solo designaciones con ?*. Comando: `device_tags` con `member_scheme`.
 
+El mismo diálogo desactiva la numeración automática de grupos de dispositivos: dispositivos generales, dispositivos de
+fluidos, cajas de dispositivo, regletas de bornes, conectores y tarjetas PLC. Un dispositivo de un grupo así conserva
+su identificador al pegarlo y recibe uno para numerar después (`-K1?`) al colocarlo. *Pegar con identificadores
+nuevos* y los identificadores elegidos junto a una macro o en un comando tienen prioridad. Comando: `device_tags` con
+`not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
 ## Textos
 
 Textos libres con giro (0 … 359°, p. ej. para leer hacia arriba a lo largo de una
