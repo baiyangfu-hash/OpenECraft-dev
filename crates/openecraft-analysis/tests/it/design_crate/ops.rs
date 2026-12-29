@@ -1822,6 +1822,29 @@ fn a_copied_splice_or_busbar_gets_its_own_tag_in_a_group_that_is_not_numbered() 
     assert!(later[..3].iter().all(|t| t.ends_with('?')) && later[1] == later[2] && later[3] == "-K1", "{later:?}");
 }
 
+/// With the number in front of the letters counted, too: the points of a copied bar share one tag, and what is not numbered
+/// keeps its own.
+#[test]
+fn a_copied_splice_or_busbar_counts_the_number_in_front_of_its_letters() {
+    let mut prj = Project::default();
+    place(&mut prj, 1, "splice", "-3X", "", None);
+    place(&mut prj, 2, "busbar_point", "-08W1", "", None);
+    place(&mut prj, 3, "busbar_point", "-08W1", "", None);
+    place(&mut prj, 4, "coil", "-3K1", "", None);
+    prj.device_tags.paste_prefix = true;
+    let clip = copy_with_data(&prj, 0, &BTreeSet::from([1, 2, 3, 4]));
+    let pasted = |prj: &mut Project, y: f32| {
+        let n = prj.pages[0].symbols.len();
+        let rule = prj.device_tags.paste_rule();
+        paste_as(prj, 0, &clip, p(40.0, y), rule);
+        prj.pages[0].symbols[n..].iter().map(|s| s.tag.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(pasted(&mut prj.clone(), 140.0), ["-4X", "-09W1", "-09W1", "-4K1"]);
+    prj.device_tags.not_numbered = openecraft_core::allocation::DeviceGroup::ALL.into();
+    assert_eq!(pasted(&mut prj, 140.0), ["-4X", "-09W1", "-09W1", "-3K1"]);
+    assert_eq!(pasted(&mut prj, 200.0), ["-5X", "-10W1", "-10W1", "-3K1"]);
+}
+
 #[test]
 fn renaming_a_location_keeps_its_counter_and_no_deleted_tag_is_given_again() {
     // The example of #1062: `=A1-K7` deleted, `=A1` renamed `=PUMP`, a new contactor gets `-K8`.

@@ -452,10 +452,11 @@ fn nothing_is_old_after_edits_of_terminal_areas_opened_terminals_splices_and_bus
     let ids: Vec<u64> = strips::terminals(&prj, &strip).iter().map(|t| t.id).collect();
     let terminal = prj.pages.iter().enumerate().find_map(|(i, pg)| pg.symbols.iter().find(|s| s.id == ids[0]).map(|s| (i, s.id))).unwrap();
     assert!(edit(&mut prj, "a terminal is opened", &mut |prj| symbol(prj, terminal).opened = true)[1]);
-    prj.parts.push(Part { number: "AREA.1".into(), group: "Terminals".into(), ..Default::default() });
+    let template = openecraft_core::parts::FunctionTemplate::new(openecraft_core::parts::FnKind::Terminal, "1 2");
+    prj.parts.push(Part { number: "AREA.1".into(), group: "Terminals".into(), functions: vec![template], ..Default::default() });
     edit(&mut prj, "a main terminal", &mut |prj| areas::set_main(prj, &strip, &ids[..1], true).unwrap());
     assert!(edit(&mut prj, "the part of an area", &mut |prj| areas::set_part(prj, &strip, ids[0], "AREA.1").unwrap())[0]);
-    assert!(edit(&mut prj, "the part of the area renamed in the project", &mut |prj| prj.parts.last_mut().unwrap().description = "Other".into())[0]);
+    assert!(edit(&mut prj, "the part of the area described otherwise", &mut |prj| prj.parts.last_mut().unwrap().description = "Other".into())[0]);
     assert!(edit(&mut prj, "the area without a part", &mut |prj| areas::set_part(prj, &strip, ids[0], "").unwrap())[0]);
 
     // A bar and a splice on a page of their own, each between coils.

@@ -754,6 +754,7 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
             let room = prj.layout.enclosures.iter_mut().find(|e| e.is_room()).unwrap();
             room.task_areas.push(model::lighting::TaskArea { id, ..Default::default() });
         }
+        Pane::Tool(T::MonitoredParts) => prj.monitored_parts.push(model::monitored::MonitoredPart { part: name(), ..Default::default() }),
         Pane::Tool(T::PropertyDatabase) => {
             let own = openecraft_core::properties::PropDef { key: "user.menu_test".into(), name: name(), ..Default::default() };
             openecraft_core::properties::merge_library(&mut prj, openecraft_core::properties::Library { properties: vec![own], ..Default::default() });
@@ -772,8 +773,9 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
         Pane::Tool(T::PropertyDatabase) => app.properties_ui.filter = name(),
         Pane::Tool(T::Find) => {
             let query = openecraft_core::search::Query { text: "a".into(), ..Default::default() };
-            (app.find_ui.hits, app.find_ui.searched) = (openecraft_core::search::find(prj, &query), true);
+            (app.find_ui.hits, app.find_ui.searched) = (openecraft_core::search::find(prj, &query).unwrap(), true);
         }
+        Pane::Tool(T::ObjectTable) => app.object_table.rows.extend(symbols.first().map(|s| object_table_ui::RowOf::Function(s.id))),
         Pane::Tool(T::Macros) => app.macro_lib.macros = vec![openecraft_core::macros::Macro { name: name(), ..Default::default() }],
         Pane::Tool(T::Compare) => {
             app.compare_ui.runner = Some(openecraft_jobs::Runner::inline());
@@ -805,6 +807,7 @@ fn no_menu(pane: Pane) -> Option<&'static str> {
         T::Timing => Some("a diagram: a click on the name of a probe takes it away"),
         T::Assistant => Some("the messages of a chat; the rows need a service that answers"),
         T::PluginPanes => Some("a plugin draws it"),
+        T::Scripts => Some("one script and its text, chosen in a list; no rows"),
         T::PlcProgram => Some("rows (with a menu) only while the simulation runs"),
         T::ImportPreview => Some("rows (with a menu) only once a file is read"),
         T::ReplayConflicts => Some("rows (with a menu) only for conflicts of the operation journal"),
