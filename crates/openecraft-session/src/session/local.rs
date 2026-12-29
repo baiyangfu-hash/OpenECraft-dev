@@ -11,6 +11,8 @@
 //! host's journal holds that it lacks, numbers its lines after every number it saw and
 //! journals what the old host never confirmed; or it follows the program that took over first.
 
+use super::reading::{Files, Read};
+use super::telling::Word;
 use super::Session;
 use openecraft_core::engine::journal::{Line, LineOp};
 use openecraft_core::engine::{self, log, replay as engine_replay, Op, Txn};
@@ -18,9 +20,16 @@ use openecraft_core::model::Project;
 use openecraft_core::store::local::guest::{Event, Guest};
 use openecraft_core::store::{journal, journal_history, layout, local, replay, share, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_jobs::{Outcome, Runner};
 use std::collections::{BTreeMap, VecDeque};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
+
+/// Whether the manifest `file` is in the folder of one of `manifests`, however their paths are written.
+fn in_one_folder(file: &Path, manifests: &[Option<PathBuf>]) -> bool {
+    let folder = |manifest: &Path| manifest.parent().map(|dir| std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf()));
+    layout::is_manifest(file) && manifests.iter().flatten().filter(|own| layout::is_manifest(own)).any(|own| folder(own) == folder(file))
+}
 
 /// The host a session follows ([`Session::follows_host`]).
 pub(crate) struct Joined {
@@ -52,9 +61,43 @@ pub(crate) struct Joined {
     not_admitted: bool,
     /// The transactions the host refused, until the files read again take them back.
     refused: Vec<Txn>,
+    /// The folds asked of the host for a Save that it did not answer yet ([`Session::save_beside`]).
+    folds: usize,
+    /// Why one of them was not done.
+    not_folded: Option<String>,
+}
+
+/// A fold another program asked this host for, answered once it is written beside the window ([`Session::answer_folds`]).
+pub(super) struct FoldAsked {
+    reply: local::Reply,
+    /// [`Session::store_writes`] when the fold for it started.
+    since: Option<u64>,
 }
 
 impl Joined {
+    /// Asks the host to fold for a Save, after the transactions sent before.
+    pub(super) fn ask_fold(&mut self) {
+        self.folds += 1;
+        self.guest.fold();
+    }
+
+    /// Waits up to `limit` for what the host answers to a Save; the session takes it with the next events.
+    pub(super) fn wait_folded(&mut self, limit: std::time::Duration) {
+        let start = std::time::Instant::now();
+        while self.folds > 0 && !self.guest.is_in_process() && start.elapsed() < limit {
+            self.waiting.extend(self.guest.events());
+            if self.waiting.iter().any(|e| matches!(e, Event::Folded(_) | Event::Gone(_))) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
+    /// A Save waits for the host.
+    pub(super) fn is_saving(&self) -> bool {
+        self.folds > 0
+    }
+
     /// The project as the files hold it up to the number `seq`, taken with what the host tells next.
     pub(super) fn reload(&mut self, seq: u64, project: Project) {
         self.waiting.push(Event::Reload { seq, project: Box::new(project) });
@@ -93,7 +136,7 @@ impl Joined {
                     self.held.push_back((seq, txn));
                 }
                 Event::Reload { seq, .. } => self.seen = self.seen.max(seq),
-                Event::Gone(_) | Event::Waiting { .. } | Event::HostKey(_) | Event::Denied(_) => {}
+                Event::Folded(_) | Event::Gone(_) | Event::Waiting { .. } | Event::HostKey(_) | Event::Denied(_) => {}
             }
         }
     }
@@ -193,6 +236,9 @@ const UNHOSTED_RETRY: u64 = 2_000;
 
 /// The host's transactions a guest keeps for files read again ([`Joined::recent`]).
 const RECENT: usize = 4096;
+
+/// So old is what was read of the lease of a share at most when a step of a guest is taken.
+const LEASE_READ_MS: u64 = 1_000;
 
 /// How often a session asks for the host that holds the lock of the folder but has not
 /// written its session file yet ([`Session::host_or_join`]), and how long it waits between.
@@ -336,6 +382,7 @@ impl Session {
             host.approvals().take_editors(&before);
         }
         self.host = Some(host);
+        self.leased = None;
     }
 
     /// Follows the host `client` joined, sending it `resend` first.
@@ -346,7 +393,7 @@ impl Session {
         // The same stay while the hosts of the folder change: this program is asked for once.
         self.stay.take_if(|stay| !stay.is_in(dir));
         self.stay.get_or_insert_with(|| share::Stay::new(dir)).keep_file = guest.is_in_process();
-        Ok(Box::new(Joined { guest, unconfirmed: resend, received: 0, seen: 0, after, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new(), not_admitted: false, refused: Vec::new() }))
+        Ok(Box::new(Joined { guest, unconfirmed: resend, received: 0, seen: 0, after, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new(), not_admitted: false, refused: Vec::new(), folds: 0, not_folded: None }))
     }
 
     /// This session could neither host its folder on a share nor join its host, for `why`: it
@@ -386,6 +433,7 @@ impl Session {
     /// the old host's lines it did not read as folded) and hands the lease back.
     fn give_up_share(&mut self, resend: Vec<(u64, Txn)>, seen: u64, why: String) {
         self.requests.clear();
+        self.to_guests.finish();
         self.host = None;
         self.lease = None;
         self.replayed.clear();
@@ -404,12 +452,18 @@ impl Session {
     }
 
     /// Whether this session writes the project folder of the manifest `file`, as its host or
-    /// a guest, saves the project to it ([`Session::saving_to`]), or shows a branch of it (it goes back to the folder then). A front end opens such a folder in this session's window instead of in a
-    /// second session of the same program, which would follow this one as a guest.
+    /// a guest, saves the project to it ([`Session::saving_to`]), or shows a branch of it (it
+    /// goes back to the folder then). A front end opens such a folder in this session's window
+    /// instead of in a second session of the same program, which would follow this one as a guest.
     pub fn has_folder_of(&self, file: &Path) -> bool {
-        let folder = |manifest: &Path| manifest.parent().map(|dir| std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf()));
-        let own = [self.branches_manifest(), self.saving_to().map(Path::to_path_buf)];
-        layout::is_manifest(file) && own.iter().flatten().any(|own| folder(own) == folder(file))
+        in_one_folder(file, &[self.branches_manifest(), self.saving_to().map(Path::to_path_buf)])
+    }
+
+    /// Whether the project folder of the manifest `file` is that of this project, also while the session does not write it
+    /// ([`Session::has_folder_of`]): its files could not be read when the host left, or a drive was away and is back. A save
+    /// there replaces no other project: journal lines no fold wrote may be missing here and stay to be replayed.
+    pub fn is_own_folder(&self, file: &Path) -> bool {
+        self.has_folder_of(file) || in_one_folder(file, &[self.stored_at.clone(), self.file_name.as_ref().map(PathBuf::from)])
     }
 
     /// Whether this session follows another program that hosts its folder.
@@ -443,16 +497,37 @@ impl Session {
     /// read the files again. On a share the host also checks its lease after the flush: one
     /// that lost it publishes nothing (the new host does not replay what it wrote then), and a
     /// check that failed for a moment (the share) makes the guests read the files again, as a
-    /// line not published would leave a gap in what they follow.
+    /// line not published would leave a gap in what they follow. The window waits for neither: they hear it once both are done
+    /// ([`super::telling`]).
     pub(super) fn publish(&mut self, recorded: Vec<(u64, Txn)>, refused: bool) {
         let (Some(host), Some(journal)) = (&self.host, &mut self.journal) else { return };
-        let guests = host.has_guests();
-        if refused || (guests && journal.flush().is_err()) || (guests && host.confirm().is_err()) {
-            return host.reset(journal.seq());
+        if refused {
+            let seq = journal.seq();
+            return self.tell(Word::Reset(seq));
         }
-        for (seq, txn) in &recorded {
-            host.publish(*seq, txn);
+        // Nobody follows and nobody waits for an answer: the next guest reads them from the disk.
+        if !host.has_guests() && self.to_guests.is_over() {
+            for (seq, txn) in &recorded {
+                host.publish(*seq, txn);
+            }
+            return;
         }
+        let (flush, seq) = (journal.flush_beside(), journal.seq());
+        self.tell(Word::Lines { lines: recorded, flush, seq });
+    }
+
+    /// Tells the guests `word` after what they are still to hear, beside the window where the session has a runner.
+    fn tell(&self, word: Word) {
+        if let Some(host) = &self.host {
+            self.to_guests.tell(&self.runner.clone().unwrap_or_else(Runner::inline), host.teller(), word);
+        }
+    }
+
+    /// The answer to a request, after the lines the guests are still to hear.
+    fn tell_answer(&mut self, reply: local::Reply, answer: local::Answer) {
+        let applied = matches!(answer, local::Answer::Applied { .. } | local::Answer::AppliedBefore { .. });
+        let flush = self.journal.as_mut().filter(|_| applied).map(journal::Journal::flush_beside);
+        self.tell(Word::Answer { reply, answer, flush });
     }
 
     /// Takes what the host this session follows answered and published: confirmations,
@@ -531,6 +606,22 @@ impl Session {
                 Event::Waiting { code: _, host, why } => self.refused.push(waiting_note(host.as_ref(), why)),
                 Event::HostKey(seen) => self.refused.push(waiting_note(Some(&seen), String::new())),
                 Event::Denied(why) => self.refused.push(why),
+                Event::Folded(result) => {
+                    joined.folds = joined.folds.saturating_sub(1);
+                    joined.not_folded = result.err().or(joined.not_folded.take());
+                    if joined.folds == 0 {
+                        self.save_refused = joined.not_folded.take();
+                        self.saved_beside = Some(self.save_refused.is_none());
+                    }
+                }
+                // The takeover would end the Save as in its midst: it comes once that is over, at the latest as the
+                // project leaves the folder ([`Session::leave_guest`]).
+                Event::Gone(why) if self.saving_to().is_some() => {
+                    changed |= self.replay_lines(&lines, &|op| joined.later(op)).changed();
+                    joined.waiting = std::iter::once(Event::Gone(why)).chain(events).collect();
+                    self.guest = Some(joined);
+                    return changed;
+                }
                 Event::Gone(_) => {
                     self.replay_lines(&lines, &|op| joined.later(op));
                     joined.waiting.extend(events);
@@ -609,7 +700,24 @@ impl Session {
     /// folder that does not say where it listens, the session writes nothing, keeps its
     /// transactions and tries again with the next [`Session::serve_clients`] (`tries`: how often it
     /// asks now); so it does on a share that fails ([`Unhosted`]).
-    pub(super) fn take_over_host(&mut self, mut joined: Joined, tries: usize) {
+    pub(super) fn take_over_host(&mut self, joined: Joined, tries: usize) {
+        let saving = joined.is_saving();
+        self.take_over(joined, tries);
+        if !saving || self.guest.as_ref().is_some_and(Joined::is_saving) {
+            return;
+        }
+        // The Save the old host did not answer.
+        if let Some(joined) = &mut self.guest {
+            joined.ask_fold();
+        } else if let Some(why) = self.unhosted.as_ref().map(Unhosted::why) {
+            (self.saved_beside, self.save_refused) = (Some(false), Some(why));
+        } else {
+            self.save_due = true;
+            self.start_save();
+        }
+    }
+
+    fn take_over(&mut self, mut joined: Joined, tries: usize) {
         joined.settle();
         let Some(manifest) = self.stored_at.clone() else { return };
         let Some(dir) = manifest.parent().map(Path::to_path_buf) else { return };
@@ -815,6 +923,32 @@ impl Session {
         }
     }
 
+    /// The session writes a folder it did not write before ([`Session::attach_store`]): one it could not read or reach
+    /// ([`Session::is_own_folder`]) may have lines of a program that ended. They are replayed as on opening; the next fold
+    /// would count them as written otherwise. A project replaced or a new folder has none.
+    pub(super) fn replay_left(&mut self) {
+        // Those of a share taken over are replayed ([`Session::replay_taken_over`]); a host has them for its guest.
+        if self.journal.is_none() || self.guest.is_some() || !self.replayed.is_empty() {
+            return;
+        }
+        let Some(dir) = self.stored_at.as_deref().and_then(Path::parent).map(Path::to_path_buf) else { return };
+        let Ok(pending) = replay::pending(&*self.file_system(), &dir) else { return };
+        if pending.is_empty() {
+            return;
+        }
+        let report = self.replay_pending(&pending);
+        self.unfolded_since = Some(0);
+        if report.changed() {
+            self.replay_notes.push(tr_fmt!("{} changes of the operation journal were not in the files yet: they were replayed", report.applied + report.merged));
+        }
+    }
+
+    /// The file name of the project when `path` is in its folder, however it is written (another case, a mapped drive).
+    pub fn own_name(&self, path: &Path) -> Option<&str> {
+        let own = self.file_name.as_deref()?;
+        in_one_folder(path, &[Some(own.into())]).then_some(own)
+    }
+
     /// Wakes the front end when another program asks something (a repaint), so that
     /// [`Session::serve_clients`] answers it soon.
     pub fn set_wake(&mut self, wake: local::Wake) {
@@ -830,7 +964,7 @@ impl Session {
 
     /// Whether requests of other programs wait for the end of an edit ([`Session::serve_clients`]).
     pub fn has_requests(&self) -> bool {
-        !self.requests.is_empty() || self.guest.as_ref().is_some_and(|j| !j.waiting.is_empty())
+        !self.requests.is_empty() || !self.folds_asked.is_empty() || self.guest.as_ref().is_some_and(|j| !j.waiting.is_empty())
     }
 
     /// The requests to join that wait for this program's user ([`share::peer::Approvals`]);
@@ -900,10 +1034,12 @@ impl Session {
         let mut followed = self.follow(can_commit) || retried;
         self.take_merged();
         if can_commit && self.foreign_due() {
-            let due = self.save_as_for_foreign();
-            followed |= self.settle_foreign();
-            if let Some(due) = due {
-                self.save_as_settled(due);
+            followed |= self.settle_beside();
+            // Read, or not to be read now; else the Save as waits on.
+            if self.reading.is_none() {
+                if let Some(due) = self.save_as_for_foreign() {
+                    self.save_as_settled(due);
+                }
                 self.start_save_as();
             }
         }
@@ -920,7 +1056,16 @@ impl Session {
         }
         // The other program heard that a withdrawn request is not done.
         self.requests.retain(|r| !r.reply.withdrawn());
-        if self.requests.is_empty() || !can_commit || self.has_open_ops() {
+        let steps = self.requests.iter().any(|r| matches!(r.request, local::Request::Apply(_)));
+        if !steps {
+            self.leased = None;
+        }
+        if self.requests.is_empty() && self.folds_asked.is_empty() || !can_commit || self.has_open_ops() {
+            return followed;
+        }
+        let beside = steps && self.runner.is_some() && self.host.as_ref().is_some_and(local::Host::on_share);
+        let lease = if beside { self.lease_read() } else { None };
+        if beside && lease.is_none() {
             return followed;
         }
         // Every edit of this program is committed (no op is open): this writes what the files lack before them.
@@ -936,7 +1081,13 @@ impl Session {
                 _ if self.host.as_ref().is_some_and(local::Host::lost) => None,
                 // Folded once the project has moved to its new folder.
                 local::Request::Fold if self.saving_to().is_some() => Some(local::Answer::Refused(tr("The project is being saved.").to_string())),
-                local::Request::Fold => Some(self.fold_for_client()),
+                local::Request::Fold => {
+                    self.folds_asked.push(FoldAsked { reply, since: None });
+                    continue;
+                }
+                // As a host that lost the lease: not known for a moment.
+                local::Request::Apply(_) if lease == Some(false) => None,
+                local::Request::Apply(txn) if lease == Some(true) => Some(self.take_from_client(txn, &author)),
                 local::Request::Apply(txn) => self.apply_for_client(txn, &author),
                 // Answered by the listener.
                 _ => Some(local::Answer::Refused(String::new())),
@@ -944,9 +1095,12 @@ impl Session {
             changed |= matches!(answer, Some(local::Answer::Applied { .. })) || self.history.rev != rev;
             // Without an answer the connection closes: the guest hears none ([`local::Failed::Unanswered`]).
             if let Some(answer) = answer {
-                reply.answer(answer);
+                self.tell_answer(reply, answer);
             }
         }
+        let rev = self.history.rev;
+        self.answer_folds();
+        changed |= self.history.rev != rev;
         self.serving = false;
         if self.host.as_ref().is_some_and(local::Host::lost) {
             self.leave_lost_host(1);
@@ -970,6 +1124,7 @@ impl Session {
     /// times for a new host that has not said where it is.
     fn leave_lost_host(&mut self, tries: usize) {
         self.requests.clear();
+        self.folds_asked.clear();
         // Written or refused by the fence of the lease: what the files lack is known then.
         let at = self.stored_at.clone();
         self.finish_fold();
@@ -977,10 +1132,14 @@ impl Session {
             // A Save as ended with it: the project left this host with its folder.
             return;
         }
+        self.to_guests.finish();
         let Some(host) = self.host.take() else { return };
         self.keep_approvals(&host);
         drop(host);
         self.lease = None;
+        // The new host has the files with the lines of this one; a session that follows it writes none.
+        self.leave_reading();
+        self.foreign = None;
         // The new host has the steps or gets them: none is discarded.
         self.discarded = false;
         let dir = self.stored_at.as_deref().and_then(Path::parent).map(Path::to_path_buf);
@@ -1016,17 +1175,19 @@ impl Session {
         self.leave_guest();
         if self.host.is_some() {
             self.answer_last_requests();
-            self.fold_committed();
+            self.fold_left();
             // Another program took the share over and nobody noticed yet: what it did not read goes
             // to it, unless the user discards it; the steps it read are its own.
             let lost = self.host.as_ref().is_some_and(local::Host::on_share) && self.lease_lost();
             if lost && !std::mem::take(&mut self.discarded) && self.unfolded_since.is_some() {
                 self.leave_lost_host(ANNOUNCE_TRIES);
                 self.leave_guest();
-                self.fold_committed();
+                self.fold_left();
             }
         }
         self.requests.clear();
+        self.folds_asked.clear();
+        self.to_guests.finish();
         // The lease of a share went with the host (handed over, unless lost): nothing fences a
         // write from here, and what that fold left stays in the journal.
         if let Some(host) = self.host.take() {
@@ -1054,6 +1215,8 @@ impl Session {
                 self.feed_journal();
             }
             let Some(mut joined) = self.guest.take() else { return };
+            // The host folds what it has, and a host after it does on closing.
+            joined.folds = 0;
             // A host of this program answers what was sent before it closes ([`local::Awaited`]).
             if joined.guest.is_in_process() {
                 return;
@@ -1122,37 +1285,44 @@ impl Session {
     /// value the files' stays and the conflict joins those of the replay. Files that cannot be read
     /// change nothing: the lines stay in the journal and the read is tried again after a wait.
     fn read_foreign(&mut self) -> bool {
-        if self.stored.is_none() {
-            return self.read_split();
-        }
-        let (Some(foreign), Some(manifest)) = (&self.foreign, self.stored_at.clone()) else { return false };
-        let mut files = match self.folder(&manifest).and_then(|f| f.load()) {
-            Ok(loaded) => loaded.project,
-            Err(e) => {
-                self.retry_fold(e);
-                return false;
+        match self.read_now() {
+            Some(Ok(read)) => {
+                self.take_read(read);
+                true
             }
-        };
-        files.normalize();
-        openecraft_core::line::migrate(&mut files);
-        let seq = self.journal.as_ref().map_or(0, |j| j.seq());
-        let (project, report) = replay::redo(&files, &foreign.base, self.history.committed(), seq);
-        if foreign.files > 0 {
-            self.replay_notes.push(replay::redone_note(foreign.files));
+            Some(Err(e)) => {
+                self.retry_fold(e);
+                false
+            }
+            None => false,
+        }
+    }
+
+    /// Puts what was read of the files, with the changes made here on it, in place of the project.
+    pub(super) fn take_read(&mut self, read: Read) {
+        let Read { files, project, report, .. } = read;
+        if self.stored.is_none() {
+            return self.take_split(files, project, report);
+        }
+        let changed = self.foreign.as_ref().map_or(0, |foreign| foreign.files);
+        if changed > 0 {
+            self.replay_notes.push(replay::redone_note(changed));
         }
         let (found, waiting) = (report.conflicts.len(), std::mem::take(&mut self.replay_conflicts));
         let listed = waiting.len();
         let list = crate::conflicts::join(waiting, report.conflicts, &self.prj.project, &project);
         self.foreign = None;
-        self.stored = Some(Arc::new(files));
-        (self.folded_rev, self.stored_checked, self.fold_retry) = (None, false, None);
+        self.stored = Some(files.project);
+        (self.folded_rev, self.stored_checked, self.fold_retry, self.fold_error) = (None, false, None, None);
         self.rebase_onto(project, true);
         // No step of this session: the files and the lines in the journal hold it.
         self.journaled = self.history.log().entries().last().map_or(0, |e| e.seq);
         let now = (self.clock)();
+        // A change without a line is only in the project until the next fold.
+        self.lined &= self.unfolded_since != Some(0);
         (self.unfolded_since, self.last_edit) = (Some(now), now);
-        if let (Some(host), Some(journal)) = (&self.host, &self.journal) {
-            host.reset(journal.seq());
+        if let Some(seq) = self.journal.as_ref().map(journal::Journal::seq) {
+            self.tell(Word::Reset(seq));
         }
         if found > 0 || list.len() != listed {
             self.replay_list = super::next_list();
@@ -1162,24 +1332,12 @@ impl Session {
             self.replay_notes.push(replay::conflicts_note(found));
             self.undecided = true;
         }
-        true
     }
 
-    /// [`Session::read_foreign`] of a split project after a merge of git: a Save writes the changes made here.
-    fn read_split(&mut self) -> bool {
-        let (Some(foreign), Some(index)) = (&self.foreign, self.file_name.as_deref().map(Path::new)) else { return false };
-        let (mut files, tracked) = match super::open_split(index) {
-            Ok(read) => read,
-            Err(e) => {
-                self.retry_fold(e);
-                return false;
-            }
-        };
-        files.normalize();
-        openecraft_core::line::migrate(&mut files);
-        let (project, report) = replay::redo(&files, &foreign.base, self.history.committed(), 0);
-        let same = project == files;
-        (self.foreign, self.fold_retry, self.tracked) = (None, None, Some(tracked));
+    /// [`Session::take_read`] of a split project: a Save writes the changes made here.
+    fn take_split(&mut self, files: Files, project: Project, report: engine_replay::Report) {
+        let same = project == *files.project;
+        (self.foreign, self.fold_retry, self.fold_error, self.tracked) = (None, None, None, files.tracked);
         if !report.conflicts.is_empty() {
             self.replay_notes.push(replay::conflicts_note(report.conflicts.len()));
             self.replay_conflicts = crate::conflicts::join(std::mem::take(&mut self.replay_conflicts), report.conflicts, &self.prj.project, &project);
@@ -1187,7 +1345,7 @@ impl Session {
         }
         self.rebase_onto(project, true);
         self.saved = same.then(|| self.history.state());
-        true
+        self.kept_over(Ok(()));
     }
 
     /// Before the session leaves its folder: the conflicts with files another program changed
@@ -1219,12 +1377,52 @@ impl Session {
         }
     }
 
-    fn fold_for_client(&mut self) -> local::Answer {
-        self.fold_rest();
-        self.settle_foreign();
+    /// Answers the folds other programs asked for: each has one beside the window that started after it was asked for, so
+    /// that it holds what the program sent before. One that fails is told, not made again here. After files another program
+    /// changed were read beside the window it is another one.
+    fn answer_folds(&mut self) {
+        self.take_folded();
+        if self.folds_asked.is_empty() || self.is_folding() {
+            return;
+        }
+        self.feed_journal();
+        if self.folds_asked.iter().all(|asked| asked.since.is_none()) && self.unfolded() && self.foreign.is_none() {
+            let writes = self.store_writes;
+            self.folds_asked.iter_mut().for_each(|asked| asked.since = Some(writes));
+            self.fold_beside();
+            if self.folding.is_some() {
+                return;
+            }
+        }
+        if self.foreign.is_some() {
+            if self.runner.is_none() {
+                self.fold_rest();
+                self.settle_foreign();
+            } else if (self.reading.is_some() || self.fold_retry.is_none()) && !self.discarded {
+                // Read by the next [`Session::serve_clients`].
+                self.folds_asked.iter_mut().for_each(|asked| asked.since = None);
+                return;
+            }
+        }
+        let started = self.folds_asked.iter().any(|asked| asked.since.is_some());
+        let (over, later) = std::mem::take(&mut self.folds_asked).into_iter().partition::<Vec<_>, _>(|asked| !started || asked.since.is_some());
+        self.folds_asked = later;
+        for asked in over {
+            let written = asked.since.is_some_and(|writes| self.store_writes > writes) && self.foreign.is_none();
+            let answer = self.folded_for_client(written);
+            self.tell_answer(asked.reply, answer);
+        }
+        if !self.folds_asked.is_empty() {
+            // Asked for while that fold was written.
+            self.answer_folds();
+        }
+    }
+
+    /// The answer to a fold: `written`, or nothing was to write.
+    fn folded_for_client(&self, written: bool) -> local::Answer {
         // A fold that waits for the user's answer about the file format wrote nothing.
-        if self.raise.held || self.discarded || self.unfolded() {
-            let why = self.save_error.clone().unwrap_or_else(|| tr("The changes could not be written to the files of the project").to_string());
+        if !written && (self.raise.held || self.discarded || self.unfolded()) {
+            let why = self.fold_error.clone().unwrap_or_else(|| tr("The changes could not be written to the files of the project").to_string());
             return local::Answer::Refused(why);
         }
         let Some(dir) = self.stored_at.as_deref().and_then(Path::parent) else { return local::Answer::Folded { seq: 0 } };
@@ -1234,21 +1432,47 @@ impl Session {
         }
     }
 
-    /// Applies a transaction of another program as one step, journaled and flushed before
-    /// it is confirmed (others act on it), its line naming `author`. An op whose value changed here meanwhile refuses it
-    /// whole. On a share only while this session holds the lease (`share::confirmed`): one that
+    /// Whether this host of a folder on a share holds its lease, read from the share by a job: none until it did. The steps
+    /// of guests wait for it. It may be a moment old, [`LEASE_READ_MS`] at most (the computer may have slept since): what counts
+    /// is the check once the line is on the disk ([`super::telling`]).
+    fn lease_read(&mut self) -> Option<bool> {
+        for _ in 0..2 {
+            if self.leased.is_none() {
+                let teller = self.host.as_ref()?.teller();
+                self.leased = Some(self.runner.as_ref()?.start("", move |_| (teller.confirm().is_ok(), openecraft_core::uuid::now_ms())));
+            }
+            let read = self.leased.as_ref()?.take()?;
+            self.leased = None;
+            match read {
+                Outcome::Done((held, at)) if openecraft_core::uuid::now_ms().abs_diff(at) <= LEASE_READ_MS => return Some(held),
+                Outcome::Done(_) => {}
+                Outcome::Failed(_) | Outcome::Cancelled => return Some(false),
+            }
+        }
+        None
+    }
+
+    /// Applies a transaction of another program as one step, journaled, and flushed before
+    /// it is confirmed (others act on it: [`Session::tell_answer`]), its line naming `author`. An op whose value changed here meanwhile refuses it
+    /// whole. On a share only while this session holds the lease: one that
     /// lost it, or cannot check it for a moment (the share), answers nothing (none), and the
     /// guest sends it again, to this host or the new one. A check of the lease that fails after
     /// the line is written answers nothing either: whether the new host read the line is not
     /// known. A transaction sent again that is in the project already is known by its name and
     /// not applied a second time ([`journal::Journal::number_of`]).
     fn apply_for_client(&mut self, txn: openecraft_core::engine::Txn, author: &str) -> Option<local::Answer> {
-        let lease = |s: &Self| s.host.as_ref().map_or(Ok(()), local::Host::confirm);
+        if self.host.as_ref().is_some_and(|host| host.confirm().is_err()) {
+            return None;
+        }
+        Some(self.take_from_client(txn, author))
+    }
+
+    /// [`Session::apply_for_client`] once the lease is known to be held.
+    fn take_from_client(&mut self, txn: openecraft_core::engine::Txn, author: &str) -> local::Answer {
         let mut before_now = false;
-        let apply = |s: &mut Self| {
-            if let Some((j, seq)) = s.journal.as_mut().and_then(|j| j.number_of(&txn.sent).map(|seq| (j, seq))) {
+        let apply = |s: &mut Self| -> Result<u64, String> {
+            if let Some(seq) = s.journal.as_ref().and_then(|j| j.number_of(&txn.sent)) {
                 before_now = true;
-                _ = j.flush();
                 return Ok(seq);
             }
             let last = |s: &Self| s.history.log().entries().last().map_or(0, |e| e.seq);
@@ -1268,19 +1492,14 @@ impl Session {
             applied.map_err(|e| e.to_string())?;
             // The guest's step, not this session's own ([`Session::leave_lost_host`]).
             s.own_lines.retain(|(seq, own, _)| *seq <= before || *own <= made);
-            // A journal that cannot write keeps the line in memory and the folds write the change: applied all the same.
-            let seq = s.journal.as_mut().map_or(0, |j| {
-                _ = j.flush();
-                j.seq()
-            });
+            let seq = s.journal.as_ref().map_or(0, journal::Journal::seq);
             s.confirmed.extend(before + 1..=seq);
             Ok(seq)
         };
-        match share::confirmed(self, lease, apply) {
-            share::Confirmed::Applied(seq) if before_now => Some(local::Answer::AppliedBefore { seq }),
-            share::Confirmed::Applied(seq) => Some(local::Answer::Applied { seq }),
-            share::Confirmed::Refused(why) => Some(local::Answer::Refused(why)),
-            share::Confirmed::Unanswered => None,
+        match apply(self) {
+            Ok(seq) if before_now => local::Answer::AppliedBefore { seq },
+            Ok(seq) => local::Answer::Applied { seq },
+            Err(why) => local::Answer::Refused(why),
         }
     }
 

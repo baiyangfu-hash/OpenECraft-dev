@@ -6,7 +6,7 @@ use crate::model::*;
 use crate::model::released::Refusal;
 use crate::model::structure::Aspect;
 use crate::sections;
-use crate::symlib::Symbols;
+use crate::symlib::{stacked, Order, Symbols};
 use crate::symbols::{ContactKind, Func, PinKind, SymbolDef};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 pub use crate::model::ops::Clip;
@@ -697,11 +697,14 @@ pub struct Replacement {
     pub key: String,
     /// The number of its connection points.
     pub pins: usize,
+    /// It stands for functions of the category of every one of them ([`crate::functions::same_category`]).
+    pub same_category: bool,
 }
 
-/// The symbols every one of the placed symbols `ids` of page `page` can be exchanged for ([`replace_symbol`]): the
-/// built-in ones and the user symbols of the project, the one they are all drawn with left out. Ids that are not
-/// symbols of the page are passed over; with none left there are none.
+/// The symbols offered to exchange every one of the placed symbols `ids` of page `page` for ([`replace_symbol`]): the
+/// built-in ones and the user symbols of the project, without the one they are all drawn with, those with more
+/// connection points than one of them and the retired ones ([`crate::symlib::retired_keys`]); an exchange that names
+/// such a symbol is not refused. Ids that are not symbols of the page are passed over; with none left there are none.
 pub fn replacements(prj: &Project, page: usize, ids: &[u64]) -> Vec<Replacement> {
     let placed: Vec<(usize, u64)> = ids.iter().map(|id| (page, *id)).collect();
     replacements_for(prj, &placed)
@@ -718,11 +721,21 @@ pub fn replacements_for(prj: &Project, placed: &[(usize, u64)]) -> Vec<Replaceme
     let Some((_, first, _)) = placed.first() else { return Vec::new() };
     let base = crate::symlib::library_key(&first.sym);
     let same = placed.iter().all(|(_, s, _)| crate::symlib::library_key(&s.sym) == base);
+    let points = placed.iter().map(|(_, _, d)| d.pins.len()).min().unwrap_or_default();
+    let retired = crate::symlib::retired_keys(prj);
+    // Each kind of function once: there can be thousands of placements for hundreds of symbols.
+    let functions: HashMap<(&str, &str), &SymbolInst> = placed.iter().map(|(_, s, _)| ((prj.function_of(s).function_def.as_str(), prj.function_of(s).sym.as_str()), *s)).collect();
+    let categories: BTreeSet<_> = functions.into_values().map(|s| crate::functions::category_of_function(prj, s)).collect();
+    let same_category = |key: &str| {
+        let new = crate::functions::category_of_symbol(prj, key);
+        categories.iter().all(|c| crate::functions::same_category(*c, new))
+    };
     let keys = crate::symbols::library().iter().map(|d| d.key.to_string()).chain(prj.symbols.iter().map(|u| u.key.clone()));
-    keys.filter(|key| !(same && key == base))
+    keys.filter(|key| !(same && key == base) && !retired.contains(key.as_str()))
         .filter_map(|key| symbols.get(&key).map(|new| (key, new)))
+        .filter(|(_, new)| new.pins.len() <= points)
         .filter(|(key, new)| placed.iter().all(|(page, s, old)| refuse_replace(prj, *page, s, old, key, new).is_ok()))
-        .map(|(key, new)| Replacement { pins: new.pins.len(), key })
+        .map(|(key, new)| Replacement { pins: new.pins.len(), same_category: same_category(&key), key })
         .collect()
 }
 
@@ -914,6 +927,7 @@ fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Op
             }
             copy.name = format!("{} (copy)", u.name);
             copy.sort_key.clear();
+            copy.retired = false;
             copy
         }
         None => {
@@ -1153,22 +1167,29 @@ pub fn delete(page: &mut Page, sel: &BTreeSet<u64>) {
     page.regions.retain(|s| !sel.contains(&s.id));
 }
 
-/// Brings the placements `sel` (symbols, texts, pictures, shapes, dimensions) to the front
-/// of the others of their kind (`front`) or sends them to the back: items are drawn in the
-/// order of their list. Returns how many moved.
-pub fn restack(page: &mut Page, sel: &BTreeSet<u64>, front: bool) -> usize {
-    fn order<T>(items: &mut Vec<T>, id: impl Fn(&T) -> u64, sel: &BTreeSet<u64>, front: bool) -> usize {
-        let before: Vec<u64> = items.iter().map(&id).collect();
-        let (picked, rest): (Vec<T>, Vec<T>) = std::mem::take(items).into_iter().partition(|t| sel.contains(&id(t)));
-        *items = if front { rest.into_iter().chain(picked).collect() } else { picked.into_iter().chain(rest).collect() };
+/// Moves the placements `sel` (symbols, texts, pictures, shapes, dimensions) in the drawing order of
+/// their kind: to the front, to the back, or a step over or under the next one that overlaps them.
+/// Items are drawn in the order of their list. Returns how many moved.
+pub fn restack(symbols: &Symbols, page: &mut Page, sel: &BTreeSet<u64>, to: Order) -> usize {
+    fn order<T>(items: &mut Vec<T>, id: impl Fn(&T) -> u64, bounds: impl Fn(&T) -> Option<R>, sel: &BTreeSet<u64>, to: Order) -> usize {
+        let chosen: Vec<bool> = items.iter().map(|t| sel.contains(&id(t))).collect();
+        if !chosen.contains(&true) {
+            return 0;
+        }
+        let areas: Vec<Option<R>> = if matches!(to, Order::Forward | Order::Backward) { items.iter().map(bounds).collect() } else { Vec::new() };
+        let overlap = |i: usize, j: usize| matches!((&areas[i], &areas[j]), (Some(a), Some(b)) if a.overlaps(b));
+        let new = stacked(items.len(), |i| chosen[i], overlap, to);
+        let mut old: Vec<Option<T>> = std::mem::take(items).into_iter().map(Some).collect();
+        *items = new.iter().filter_map(|&i| old[i].take()).collect();
         // The selected items that changed their place.
-        before.iter().zip(items.iter()).filter(|(was, t)| sel.contains(&id(t)) && **was != id(t)).count()
+        new.iter().enumerate().filter(|&(at, &i)| chosen[i] && at != i).count()
     }
-    let mut n = order(&mut page.symbols, |s| s.id, sel, front) + order(&mut page.texts, |t| t.id, sel, front);
+    let mut n = order(&mut page.symbols, |s| s.id, |s| symbols.get(&s.sym).map(|d| s.bounds(&d)), sel, to);
+    n += order(&mut page.texts, |t| t.id, |t| Some(text_bounds(t)), sel, to);
     if selects_drawn(page, sel) {
-        n += order(page.graphics_mut().shapes_mut(), |s| s.id, sel, front);
-        n += order(page.graphics_mut().dimensions_mut(), |s| s.id, sel, front);
-        n += order(page.graphics_mut().images_mut(), |s| s.id, sel, front);
+        n += order(page.graphics_mut().shapes_mut(), |s| s.id, |s| Some(crate::graphics::shape_bounds(s)), sel, to);
+        n += order(page.graphics_mut().dimensions_mut(), |d| d.id, |d| Some(crate::graphics::dim_bounds(d)), sel, to);
+        n += order(page.graphics_mut().images_mut(), |i| i.id, |i| Some(crate::graphics::image_bounds(i)), sel, to);
     }
     n
 }
@@ -1422,7 +1443,8 @@ fn paste_symbol_definitions<'a>(prj:&mut Project,clip:&'a Clip)->HashMap<&'a str
 }
 
 /// Installs definitions without replacing local revisions; returns a key per input. The manual
-/// order is the project's: it makes no definition differ, and a new one comes without a place.
+/// order is the project's: it makes no definition differ, and a new one comes without a place. So is whether a symbol it
+/// has is retired; a new one comes as it is defined.
 pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::UserSymbol])->Vec<String> {
     let mut library_keys = Vec::with_capacity(definitions.len());
     for definition in definitions {
@@ -1433,6 +1455,7 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
             match prj.symbols.iter().find(|s| s.key == incoming.key).or_else(|| crate::symlib::project_symbol(prj, &incoming.key)) {
                 Some(existing) => {
                     incoming.sort_key.clone_from(&existing.sort_key);
+                    incoming.retired = existing.retired;
                     if *existing == incoming {
                         break;
                     }
@@ -1441,6 +1464,8 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
                 }
                 None => {
                     incoming.sort_key.clear();
+                    // Not the state of the different symbol whose key it had.
+                    incoming.retired = definition.retired;
                     prj.symbols.push(incoming.clone());
                     break;
                 }
@@ -1608,10 +1633,11 @@ pub struct Pasted {
 /// [`paste`], telling which item became which and which tags changed.
 pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pasted {
     let clip = &*with_main_functions(prj, clip);
-    // An older clip or macro holds the order of its strips and plugs by designation.
+    // An older clip or macro holds the order of its strips and plugs by designation, or the older keys of imported symbols.
     let upgraded;
-    let clip = if clip.has_legacy_order() {
+    let clip = if clip.has_legacy_order() || clip.has_old_dxf_keys() {
         let mut c = clip.clone();
+        c.repair_dxf_keys(prj);
         c.upgrade_terminal_order(prj);
         upgraded = c;
         &upgraded

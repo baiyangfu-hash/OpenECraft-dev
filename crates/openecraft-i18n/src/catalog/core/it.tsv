@@ -393,6 +393,7 @@ Contactor coil KM (GOST)	Bobina contattore KM (GOST)
 Contactor main contacts KM (GB)	Contatti principali contattore KM (GB)
 Contactor main contacts KM (GOST)	Contatti principali contattore KM (GOST)
 Contactor main contacts MC (JIS)	Contatti principali contattore MC (JIS)
+Contacts	Contatti
 Contacts of relays, contactors and timers	Contatti di relè, contattori e temporizzatori
 Contents	Contenuto
 Continued on the next page	Continua alla pagina successiva
@@ -729,9 +730,11 @@ Field segment {} is filled to {} % (allowed {} %)	Il tratto {} è riempito al {}
 Field segment {} refers to the missing node {}	Il tratto {} fa riferimento al nodo mancante {}
 Fieldbus	Bus di campo
 File name written into the file header	Nome del file scritto nell'intestazione del file
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	I file di un salvataggio confermato sono stati modificati da un altro programma prima di prendere il loro posto: la sua versione viene mantenuta, quella del salvataggio non è nei file: {}
 Fill level (%)	Livello di riempimento (%)
 Filled area	Area riempita
 Filter fan with outlet filter	Ventilatore con filtro e filtro di uscita
+Filter pins…	Filtra pin…
 Filter rating	Grado di filtrazione
 Fire barriers and protection against thermal effects	Barriere tagliafuoco e protezione contro gli effetti termici
 Firmware version	Versione firmware
@@ -928,6 +931,7 @@ Hour meter	Contaore
 House connection box	Cassetta di allacciamento
 Housing colour	Colore della custodia
 Housing material	Materiale della custodia
+Housing part	Articolo della custodia
 Hydraulic motor	Motore idraulico
 Hydraulic oil	Olio idraulico
 Hydraulic power unit	Centralina idraulica
@@ -1139,7 +1143,10 @@ MTTFd	MTTFd
 Machine (example identifiers)	Macchina (identificatori di esempio)
 Machine frame	Telaio della macchina
 Machine number	Numero macchina
+Macro {} comes from standard {}, further down the list than {}	La macro {} viene dalla norma {}, più in basso nell'elenco di {}
 Macro {} has no variant {}	La macro {} non ha la variante {}
+Macro {}: the project no longer has the macro this box was placed from. Update the box first	Macro {}: il progetto non ha più la macro da cui è stato inserito questo riquadro. Aggiorna prima il riquadro
+Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Macro {}: il progetto non ha più la macro da cui è stato inserito questo riquadro. L'aggiornamento del riquadro disegna al suo posto quella della norma {}
 Magnetic sensor	Sensore magnetico
 Magnetic trip current	Corrente di intervento magnetico
 Main bonding	Collegamento equipotenziale principale
@@ -1450,7 +1457,6 @@ Only revisions that are not released can be submitted	Possono essere inviate sol
 Only symbols of the symbol library can be scaled	Solo i simboli della libreria dei simboli possono essere scalati
 Only {}	Solo {}
 Only {} of {} items were sent: {} cannot be written ({})	Sono stati inviati solo {} elementi su {}: impossibile scrivere {} ({})
-Open	Aperto
 Open area	Area antipanico
 Open connection point {} ({})	Punto di connessione aperto {} ({})
 Open connection points of terminals on a jumper	Punti di connessione aperti dei morsetti su un ponticello
@@ -1624,8 +1630,10 @@ Pilot lamp PL (JIS)	Lampada spia PL (JIS)
 Pilot light (NFPA)	Spia luminosa (NFPA)
 Pilot line	Linea di pilotaggio
 Pin connection diagram	Schema di collegamento pin
+Pin side	Lato maschio
 Pin side (male)	Lato pin (maschio)
 Pin terminal	Capocorda a puntale
+Pin {} of plug {} has only the other side	Il pin {} del connettore {} ha solo l'altro lato
 Pipe	Tubazione
 Piston diameter	Diametro del pistone
 Piston rod diameter	Diametro dello stelo
@@ -1646,6 +1654,7 @@ Plug male pin	Pin connettore maschio
 Plug pin and socket	Pin connettore maschio e femmina
 Plug pin {}	Pin del connettore {}
 Plug pins	Pin dei connettori
+Plug sides	Lati dei connettori
 Plug tag, e.g. -X10 (default: all plugs)	Sigla del connettore, ad es. -X10 (predefinito: tutti i connettori)
 Plug, socket outlet	Spina, presa
 Plug-in jumper	Ponticello a innesto
@@ -1922,10 +1931,14 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Locali e apparecchi di illuminazione per DIALux e Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Locali e apparecchi di illuminazione per DIALux e Relux (STF)
 Rooms without a level	Locali senza livello
+Rotation	Rotazione
 Round punch	Punzone tondo
 Route {}	Percorso {}
 Route {} has no control point {}	Il percorso {} non ha il punto di passaggio {}
 Routing list (3D)	Lista di instradamento (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Regola di instradamento {}: nulla di ciò a cui si applica passa sulla cerniera di: {}. Il passo {} viene saltato
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Regola di instradamento {}: la canalina, il percorso di instradamento o il passaggio porta del passo {} non esiste più, il passo viene saltato
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Regola di instradamento {}: il filo {} non passa sulla cerniera di: {}. Il passo {} viene saltato
 Row {} not found	Riga {} non trovata
 Row {}: no job	Riga {}: nessuna commessa
 Row {}: unknown status {}	Riga {}: stato sconosciuto {}
@@ -1934,9 +1947,9 @@ Rule checks	Controlli delle regole
 Rule set verification	Verifica rispetto ai set di regole
 Rule sets	Insiemi di regole
 Rule {}: no macro {}	Regola {}: nessuna macro {}
+Rule {}: the macro {} does not hold a whole page	Regola {}: la macro {} non contiene una pagina intera
 Rule {}: {}	Regola {}: {}
 Rule {}: {} has no variant {}	Regola {}: {} non ha la variante {}
-Rule {}: {} is no page macro	Regola {}: {} non è una macro di pagina
 Run-up time	Tempo di avviamento
 SELV, PELV, Electrical separation or none	SELV, PELV, Separazione elettrica o nessuna
 SVG image (one page)	Immagine SVG (una pagina)
@@ -2049,6 +2062,7 @@ Signal name	Nome del segnale
 Signed by	Firmato da
 Signed on	Firmato il
 Silencer	Silenziatore
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simulazione {}, passo {}: fermata in {}, il circuito e il programma del PLC hanno troppo da calcolare; i passi successivi non vengono eseguiti
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simulazione {}, passo {}: la corrente di {} è {} A, attesi meno di {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simulazione {}, passo {}: la corrente di {} è {} A, attesi più di {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simulazione {}, passo {}: la potenza di {} è {} W, attesi meno di {} W
@@ -2059,6 +2073,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simulazione {}, passo {}: 
 Simulation {}, step {}: {} does not turn forward	Simulazione {}, passo {}: {} non ruota in marcia avanti
 Simulation {}, step {}: {} does not turn in reverse	Simulazione {}, passo {}: {} non ruota in marcia indietro
 Simulation {}, step {}: {} does not work, expected to work	Simulazione {}, passo {}: {} non funziona, ma dovrebbe funzionare
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simulazione {}, passo {}: {} supera i {} s che può durare uno scenario; i passi da qui in poi non vengono eseguiti
 Simulation {}, step {}: {} is not a device of the circuit	Simulazione {}, passo {}: {} non è un dispositivo del circuito
 Simulation {}, step {}: {} is off, expected on	Simulazione {}, passo {}: {} è disattivato, atteso attivato
 Simulation {}, step {}: {} is on, expected off	Simulazione {}, passo {}: {} è attivato, atteso disattivato
@@ -2088,6 +2103,7 @@ Socket outlet	Presa
 Socket outlet three-phase	Presa trifase
 Socket outlet, 1 to 4 outlets	Presa, da 1 a 4 posti
 Socket outlets and power	Prese e forza motrice
+Socket side	Lato femmina
 Socket side (female)	Lato prese (femmina)
 Soft starter	Avviatore statico
 Solar charge controller	Regolatore di carica solare
@@ -2347,6 +2363,8 @@ The lock {} was left by a program that stopped and was taken over	Il blocco {} l
 The loop does not end within a cycle	Il loop non termina entro un ciclo
 The luminaire can hang 0 to {} mm below the ceiling	L'apparecchio di illuminazione può essere sospeso da 0 a {} mm sotto il soffitto
 The macro box has no items left	Il riquadro macro non ha più elementi
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La macro {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
+The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	La macro {} dell'articolo ha il nome di un'altra nella norma {}: l'aggiornamento dei riquadri macro ne sostituirebbe il disegno
 The maintenance factor is above 0 and at most 1	Il fattore di manutenzione è superiore a 0 e al massimo 1
 The matching key {} cannot be computed for {}: {}	La chiave di abbinamento {} non può essere calcolata per {}: {}
 The median illuminance outside is 0 or above	La mediana dell'illuminamento esterno è 0 o superiore
@@ -2358,6 +2376,7 @@ The missing history of {} library items was added to the master library	La crono
 The netlist has no component {} with connected pins	La netlist non ha alcun componente {} con pin collegati
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	La netlist non ha connettori (riferimenti J, P, X, CN, TB): indicare i componenti i cui pin sono le connessioni della scheda
 The next free id is already in use	Il prossimo ID libero è già in uso
+The number of the simulation step is too large: {}	Il numero del passo di simulazione è troppo grande: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di numerazione scelto per l'indice di revisione non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Lo schema di numerazione del tipo {} viene dalla norma {}, più in basso nell'elenco di {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lo schema di numerazione del tipo {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
@@ -2421,6 +2440,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	La scala deve essere maggiore di 0
 The scheme needs a name	Lo schema richiede un nome
 The separator of join stays its first argument	Il separatore di join resta il suo primo argomento
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	La simulazione si è fermata a {} s nel passo {}: il circuito e il programma del PLC hanno troppo da calcolare. Attendere meno tempo o dare al PLC un ciclo più lungo
 The slanted walls of {} rooms: they got corners at right angles	Le pareti oblique di {} locali: hanno ricevuto angoli retti
 The subproject needs a name	Il sottoprogetto richiede un nome
 The symbol has no connection points.	Il simbolo non ha punti di connessione.
@@ -2667,6 +2687,7 @@ Wiring machine job list (CSV)	Elenco commesse per la macchina di lavorazione dei
 Wiring marks	Contrassegni di cablatura
 Wiring problem {} – {}: {}	Problema di cablatura {} – {}: {}
 With the reference drawings themselves (with reference)	Con i disegni di riferimento stessi (con riferimento)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Con il passo {} il tempo simulato supera i {} s che può durare una chiamata o uno scenario
 Within a suite, free-standing	All'interno di una fila, autoportante
 Within a suite, wall mounted	All'interno di una fila, montaggio a parete
 Within a suite, wall mounted, roof covered	All'interno di una fila, montaggio a parete, tetto coperto
@@ -2708,6 +2729,7 @@ direct (no ducts)	diretto (senza canaline)
 disturbing	fastidioso
 does not contain	non contiene
 does not equal	è diverso da
+door crossing {} ({})	passaggio porta {} ({})
 draft	bozza
 enclosures not bayed	armadi non affiancati
 equals	è uguale a
@@ -2875,6 +2897,7 @@ yellow	giallo
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} non c'è più, un altro programma l'ha rinominato, spostato o rimosso: non è stato scritto nulla
 {} is no luminaire for the ceiling	{} non è un apparecchio di illuminazione per soffitto
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} non è un nome di ingresso: lettere minuscole, cifre e _, non una parola del linguaggio di formato
+{} is no structure: enter it as =A1+CAB1	{} non è una struttura: inserirla come =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} non è un elemento di libreria valido del tipo {}: non è stato applicato
 {} is no valid name: letters, digits and _, not starting with a digit	{} non è un nome valido: lettere, cifre e _, senza iniziare con una cifra
 {} is not a busbar machine	{} non è una macchina per la lavorazione delle barre
@@ -2941,6 +2964,7 @@ yellow	giallo
 {} was changed by another program since it was read: open it again and repeat the changes	{} è stato modificato da un altro programma dopo la lettura: aprirlo di nuovo e ripetere le modifiche
 {} was not applied: {}	{} non è stato applicato: {}
 {} was not sent: the master library has another state of it now	{} non è stato inviato: la libreria principale ne ha ora un altro stato
+{} wires	{} conduttori
 {} wiring marks belong to wires that no longer exist	{} contrassegni di cablatura appartengono a conduttori che non esistono più
 {} without device tag on page {}	{} senza sigla dispositivo a pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} non può essere instradato attraverso il suo punto di passaggio {}: nessun percorso che tenga metà del suo spessore libero da tutto e curvi con il suo raggio di {} mm. Viene posato senza i suoi punti di passaggio; spostare il punto di passaggio.
@@ -3042,6 +3066,7 @@ yellow	giallo
 {}: not placed in the panel layout	{}: non posizionato nel layout quadro
 {}: only a single-line or overview symbol can be a further placement	{}: solo un simbolo unifilare o panoramico può essere un ulteriore posizionamento
 {}: only terminals on schematic pages have levels ({})	{}: solo i morsetti sulle pagine di schema hanno livelli ({})
+{}: open the project and save it before the folder is reorganised	{}: aprire il progetto e salvarlo prima di riorganizzare la cartella
 {}: operations per year needed for the B10d of {}	{}: manovre all'anno necessarie per il B10d di {}
 {}: part {} is not in the project parts	{}: l'articolo {} non è negli articoli del progetto
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: l'articolo {} non è negli articoli del progetto (Gestione articoli › sincronizza)

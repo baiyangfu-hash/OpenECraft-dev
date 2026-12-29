@@ -109,8 +109,8 @@ fn the_sections_change_a_copy_of_the_harness_only_by_what_the_user_does() {
 fn a_new_harness_is_one_named_step_and_gives_its_tag() {
     let mut session = session();
     let n = session.prj.harnesses.len();
-    let tag = one_step(&mut session, "add_harness", |s| step(s, Step::Add(String::new()))).unwrap().unwrap();
-    let again = one_step(&mut session, "add_harness", |s| step(s, Step::Add(String::new()))).unwrap().unwrap();
+    let tag = one_step(&mut session, "create_harness", |s| step(s, Step::Add(String::new()))).unwrap().unwrap();
+    let again = one_step(&mut session, "create_harness", |s| step(s, Step::Add(String::new()))).unwrap().unwrap();
     assert_ne!(tag, again);
     assert_eq!(session.prj.harnesses.len(), n + 2);
     let (a, b) = (harness(&session, &tag), harness(&session, &again));
@@ -125,7 +125,7 @@ fn deleting_a_harness_is_one_named_step_and_a_stale_row_is_refused() {
     let (i, id) = row(&session, "-WH1");
     refused(&mut session, Step::Remove(i, id + 1));
     refused(&mut session, Step::Remove(i + 7, id));
-    one_step(&mut session, "remove_harness", |s| step(s, Step::Remove(i, id))).unwrap();
+    one_step(&mut session, "delete_harness", |s| step(s, Step::Remove(i, id))).unwrap();
     assert!(session.prj.harnesses.iter().all(|h| h.tag != "-WH1"));
     refused(&mut session, Step::Remove(i, id));
 }
@@ -139,7 +139,7 @@ fn taking_a_connection_out_is_one_named_step_and_a_connection_that_is_gone_is_re
     refused(&mut session, Step::Unassign(i, id + 1, k.clone()));
     refused(&mut session, Step::Unassign(i, id, Member::Wire("999001:0-999002:1".parse().unwrap())));
     refused(&mut session, Step::Unassign(i, id, Member::Line(999_001)));
-    one_step(&mut session, "unassign_harness_connection", |s| step(s, Step::Unassign(i, id, k.clone()))).unwrap();
+    one_step(&mut session, "assign_harness", |s| step(s, Step::Unassign(i, id, k.clone()))).unwrap();
     assert_eq!(session.prj.harnesses[i].wires.len(), n - 1);
     refused(&mut session, Step::Unassign(i, id, k));
 }
@@ -293,9 +293,9 @@ fn a_length_that_is_not_a_number_neither_stops_the_edits_nor_the_steps() {
     let (i, id) = row(&session, "-WH1");
     let n = session.prj.harnesses.len();
     step(&mut session, Step::Add(String::new())).unwrap();
-    assert_eq!((session.history.rev, last_step(&session)), (rev + 2, "add_harness".to_string()));
+    assert_eq!((session.history.rev, last_step(&session)), (rev + 2, "create_harness".to_string()));
     step(&mut session, Step::Remove(i, id)).unwrap();
-    assert_eq!((session.history.rev, last_step(&session)), (rev + 3, "remove_harness".to_string()));
+    assert_eq!((session.history.rev, last_step(&session)), (rev + 3, "delete_harness".to_string()));
     assert_eq!(session.prj.harnesses.len(), n);
     session.undo();
     session.undo();
@@ -376,4 +376,29 @@ fn a_connection_of_an_older_file_that_names_nothing_is_taken_out() {
     one_step(&mut session, "unassign_harness_connection", |s| step(s, Step::Unassign(i, id, Member::Older(ends.clone())))).unwrap();
     assert!(session.prj.harnesses[i].connections.is_empty());
     refused(&mut session, Step::Unassign(i, id, Member::Older(ends)));
+}
+
+#[test]
+fn of_two_members_with_the_same_text_the_menu_removes_the_one_clicked() {
+    use super::super::test_steps::{choose, click, row_menu};
+    use openecraft_i18n::{tr, tr_fmt};
+    let mut prj = openecraft_core::sample::demo_project();
+    // Two cables of the same tag, as a merge may leave them.
+    let lines = [prj.new_id(), prj.new_id()];
+    let cable = prj.cables[0].clone();
+    prj.cables.extend(lines.map(|id| openecraft_core::model::Cable { id, tag: "-W900".into(), ..cable.clone() }));
+    let id = prj.new_id();
+    prj.harnesses = vec![Harness { id, tag: "-WH7".into(), lines: lines.to_vec(), ..Default::default() }];
+    let mut session = Session::new(prj, None);
+    session.analysis_now(&plugins());
+    assert_eq!(session.prj.harnesses[0].lines, lines);
+    let mut st = HarnessUi { sel: Some("-WH7".into()), ..Default::default() };
+    let ctx = pane_context();
+    let mut pane = |ui: &mut egui::Ui| {
+        harness_pane(&mut session, &plugins(), &mut st, ui);
+        session.prj.harnesses[0].lines.clone()
+    };
+    click(&ctx, &tr_fmt!("Connections ({})", 2), &mut pane);
+    assert_eq!(row_menu(&ctx, "-W900", 1, &mut pane), [tr("Remove from the harness")]);
+    assert_eq!(choose(&ctx, tr("Remove from the harness"), &mut pane).last(), Some(&vec![lines[0]]));
 }

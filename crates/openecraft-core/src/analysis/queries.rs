@@ -322,7 +322,15 @@ fn lineup_host(db: &Db, k: u64) -> Result<Option<Project>, Error> {
     for ei in &real {
         add_rows(&mut prj, &*db.get(&ROWS_AT, *ei as u64)?);
     }
-    prj.layout.route_rules = (*rules).clone();
+    // A rule for cables, which its wires need not know, may name a crossing of a door here.
+    let crossings: BTreeSet<u64> = prj.layout.enclosures.iter().flat_map(|e| &e.door_crossings).map(|c| c.id).collect();
+    prj.layout.route_rules = if crossings.is_empty() {
+        (*rules).clone()
+    } else {
+        let known: BTreeSet<u64> = rules.iter().map(|r| r.id).collect();
+        let concerns = |r: &&RouteRule| known.contains(&r.id) || r.objects().any(|(.., o)| crossings.contains(&o));
+        db.input::<(), Vec<RouteRule>>("route_rules", &())?.iter().filter(concerns).cloned().collect()
+    };
     Ok(Some(prj))
 }
 
@@ -612,12 +620,9 @@ impl PanelQueries {
         }
     }
 
-    /// [`Ends::new`] of the project last synced.
-    pub fn ends(&self, prj: &Project, conns: &[Connection]) -> Ends {
-        match self.db.get(&ENDS, ()) {
-            Ok(e) => (*e).clone(),
-            Err(_) => Ends::new(prj, conns),
-        }
+    /// [`Ends::new`] of the project last synced: the same `Arc` as the call before while they stay equal.
+    pub fn ends(&self, prj: &Project, conns: &[Connection]) -> Arc<Ends> {
+        self.db.get(&ENDS, ()).unwrap_or_else(|_| Arc::new(Ends::new(prj, conns)))
     }
 
     /// [`field::plan`] of the project last synced.

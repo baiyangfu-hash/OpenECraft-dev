@@ -97,15 +97,15 @@ symbols of the project, draws the selected symbols with the copy and opens it in
 the simulation treat them as before. For all placements at once, the symbol editor lists the built-in symbols the
 pages use: **Copy into project and edit all N placements** draws every one of them with one copy, one undo step
 (`copy_symbol_for_all`); placements on released pages, on pages another user holds and on pages that a working section keeps stay as they are; the editor says before how many a section keeps.
-**From drawing or image…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
+**Import… › Drawing or image (DXF, DWG, SVG, PNG, JPEG)…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
 asks for its size (scale, width or height; the proportions stay) and whether it becomes a new symbol, named after
 the file, or is appended to the open one. A picture becomes an image, 40 mm wide unless changed, a drawing its
 lines, shapes and texts; the top left corner is the insertion point, and the connection
 points are then set on it. The command `create_symbol_from_image` does the same (not for DWG) with a
 size of its own and named connection points (`pins` as `VIN:0,8;GND:40,8`, in mm from
 the top left corner, y downwards, on the 4 mm grid, each with a name and a point of its
-own); it answers with what the symbol still lacks. Filled shapes of a drawing stay
-filled only when they are black or nearly so; lighter ones become outlines. A picture
+own); it answers with what the symbol still lacks. The shapes of a
+drawing keep their colours, line widths and line types. A picture
 file may hold up to 4 MiB.
 **DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol for other CAD
 programs: lines, outlines, circles, fills and texts with their colours and line widths, a dynamic
@@ -118,6 +118,17 @@ program: they are on the locked layer `OEC_GRID` and never read back. *Import…
 also after it was changed in a CAD program, and the drawing of any other program as the
 graphics of a new symbol; when the open symbol has objects, the editor asks whether to
 append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.
+**SVG:** *Export… › The selected symbol as SVG drawing* writes the symbol for drawing programs and web
+pages, its pictures in the file. *Import… › Drawing or image (DXF, DWG, SVG, PNG, JPEG)…* reads such a drawing back as the whole symbol, with
+its connection points and settings, also after another program changed it. The texts beside a connection point are
+its designation and its fields, and changing them changes the connection point: `DESIGNATION_SIDE` (`auto`, `left`,
+`right`, `above`, `below`), `CONTACT_DIRECTION` (`all` or some of `up right down left`), `INTERNAL` (`yes`, `no`),
+`FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`, `return`, `pilot`, `suction`, `leakage`, `measuring`,
+`passage`) and `WHEN` (its condition). A copied group is a new connection point.
+Inkscape shows the layers *Graphics*, *Bridges* and *Connection points*; a line on *Bridges* from one connection point
+to another is a bridge. With *Grid points* the export adds the grid as a locked layer, which is not imported.
+Of other drawings, gradients come as
+outlines; transparency, filters and masks are not read.
 A selected element shows **grips** like the shapes of a page: the corners and edge
 middles of rectangles, the corners of images (the aspect ratio is kept), the ends and
 corner points of lines and polylines, the ends and middle of an arc, four points on a circle for its radius. Its round
@@ -145,8 +156,9 @@ imported symbols fit the drawing; the wires at its connection points follow.
 A placed symbol can be **replaced** by another symbol of the library: **Replace symbol…**
 in the right-click menu of the selected symbols, or the button beside the name in their
 properties, opens a picker with a preview of every symbol that fits, those of the same
-category first and, unless switched off, those with as many connection points; a
-search with `*` and `?` narrows it, a double click or Enter replaces, all selected
+category first and, unless switched off, those with as many connection points and of the
+same function category (contacts for a contact); symbols with more connection points
+and retired ones are not offered; a search with `*` and `?` narrows it, a double click or Enter replaces, all selected
 symbols in one undo step (`update_symbol` with `symbol`, `list_symbol_replacements`
 lists the symbols that fit). Its device tag,
 designation (PLC address, terminal number), function text, connection point
@@ -157,6 +169,12 @@ symbol does not have leave their wires open; a function definition that does not
 the new symbol is cleared. Potentials, interruption points, junctions and graphics are
 only exchanged with symbols of their own kind, since their designation names the net;
 device boxes and symbols whose own library symbol is missing are not exchanged.
+A symbol that is not to be used any more is **retired**: **Retired: not offered for new placements** in its
+properties in the symbol editor (command `retire_symbol_definition`, with `retired` false to offer it again). The Insert
+center, its favorites and Replace symbol leave it out, also when its exact name is searched; the symbol editor still
+lists it. The pages that place it stay as they are and are copied and pasted, a command that names its key places it, and
+so do the parts and macros that use it. `list_symbols` names it only when asked for its exact key or name, with `retired`. A symbol retired in the
+master library is retired in a project with the next sync; its own copy of it (*Duplicate*) is not retired.
 **Replace all N symbols of this type** in that picker replaces every placement of
 that symbol type in the project instead (a scale factor is passed over), each
 keeping its scale, in one undo step (`replace_symbol_for_all`); placements on released pages, on pages
