@@ -138,6 +138,18 @@ impl Project {
         self.function_place(s).map_or(s, |(_, f)| f)
     }
 
+    /// The pieces of the distributed terminals on the analysed pages (page, symbol index), by the id of the terminal
+    /// (roadmap F08.9).
+    pub fn pieces(&self) -> HashMap<u64, Vec<(usize, usize)>> {
+        let mut out: HashMap<u64, Vec<(usize, usize)>> = HashMap::new();
+        for (pi, pg) in self.pages.iter().enumerate().filter(|(_, pg)| pg.symbols.iter().any(SymbolInst::is_piece) && self.analysed(pg)) {
+            for (si, s) in pg.symbols.iter().enumerate().filter(|(_, s)| s.is_piece()) {
+                out.entry(s.function).or_default().push((pi, si));
+            }
+        }
+        out
+    }
+
     /// The function of a further placement and its page. None for a function itself and for a
     /// link that does not hold: no such symbol on the pages, a symbol that is a further placement
     /// itself, or one of another device (a page copied by a version without placements can

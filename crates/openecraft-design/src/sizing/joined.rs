@@ -83,7 +83,7 @@ impl<'a> Joined<'a> {
 /// the sides of the terminals are.
 fn join_pieces(prj: &Project) -> HashMap<PinRef, Vec<PinRef>> {
     let mut out: HashMap<PinRef, Vec<PinRef>> = HashMap::new();
-    let pieces = crate::strips::pieces(prj);
+    let pieces = prj.pieces();
     if pieces.is_empty() {
         return out;
     }

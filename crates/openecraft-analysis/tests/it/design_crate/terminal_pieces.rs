@@ -235,3 +235,14 @@ fn jumpers_and_bundles_go_on_at_a_piece() {
     assert_eq!(nl.pin_net[&(k4, 0)], nl.pin_net[&(far, 0)]);
     assert_eq!(strips::terminals(&prj, "-X1").len(), 2);
 }
+
+/// F06.15: the clamp of a piece is that of its terminal.
+#[test]
+fn a_piece_has_the_connection_points_of_its_terminal() {
+    use openecraft_core::panel::{point_of, Clamp, PlacedPoint};
+    let (prj, x1, piece) = distributed();
+    let clamp = Clamp { strip: 9.0, ..Default::default() };
+    let points = [PlacedPoint { pin: "2".into(), terminal: "1".into(), pos: [0.0; 3], exit: Default::default(), dir: [0.0, 1.0, 0.0], exact: true, clamp }];
+    let at = |id: u64| point_of(&prj, &points, prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.id == id).unwrap(), 1).map(|p| p.clamp);
+    assert_eq!([at(x1), at(piece)], [Some(clamp); 2]);
+}

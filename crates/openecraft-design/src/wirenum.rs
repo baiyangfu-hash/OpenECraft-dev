@@ -49,7 +49,7 @@ pub fn through(prj: &Project, units: &[Cow<Net>]) -> Vec<Through> {
     if !prj.strips.values().any(|d| d.same_number) {
         return Vec::new();
     }
-    let pieces = crate::strips::pieces(prj);
+    let pieces = prj.pieces();
     let all = prj.pages.iter().enumerate().filter(|_| !pieces.is_empty()).flat_map(|(pi, pg)| pg.symbols.iter().enumerate().map(move |(si, s)| (s.id, (pi, si))));
     let distributed: HashMap<u64, (usize, usize)> = all.filter(|(id, _)| pieces.contains_key(id)).collect();
     // (page, symbol) of a feed-through terminal -> the units at each of its connection points, those of its pieces too.

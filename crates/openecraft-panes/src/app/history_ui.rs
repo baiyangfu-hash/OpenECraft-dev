@@ -12,6 +12,7 @@ use openecraft_core::engine::{kind_on, PROJECT};
 use openecraft_core::model::Project;
 use openecraft_core::store::journal_history::{self, Query};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::row_menu::{self, Offered};
 use serde_json::Value;
 use std::path::PathBuf;
 
@@ -223,9 +224,10 @@ pub fn history_pane(session: &mut Session, st: &mut HistoryUi, selected: Option<
             ui.end_row();
             // Newest first.
             for (r, shown) in listing.rows.iter().zip(shown).rev() {
+                let menu = row_menu::begin(ui, (&r.time, &r.command));
                 let time = time_text(&r.time);
                 if *shown {
-                    if ui.link(time).on_hover_text(tr("Show the object of the change")).clicked() {
+                    if ui.link(time).on_hover_text(tr("Show the object of the change")).offered(tr("Show")).clicked() {
                         out.jump = target(&session.prj, &r.objects);
                     }
                 } else {
@@ -236,6 +238,7 @@ pub fn history_pane(session: &mut Session, st: &mut HistoryUi, selected: Option<
                 ui.label(&r.command);
                 ui.label(r.ops.join(", "));
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });
