@@ -646,6 +646,8 @@ pub(super) const ROWS: &[Row] = &[
     r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
     r("part.erp_number", tr_const!("ERP number"), Part, Commercial, Text, "").ro(),
     r("part.pdm_number", tr_const!("PDM number"), Part, Commercial, Text, "").ro(),
+    // The point of a safety channel pair that is active (F10.2, E-10-020): one of the pair has it.
+    r("plc.active_channel", tr_const!("Active channel of a safety pair"), PlcPoint, Safety, Bool, ""),
     // F10.6 (E-10-036 to E-10-038): target tracking of symbolic addresses.
     r("plc.no_target_search", tr_const!("Without sensor / actuator search"), PlcPoint, Plc, Bool, ""),
     r("project.plc_symbolic_automatic", tr_const!("Determine symbolic addresses of PLC points by target tracking"), Project, General, Bool, "").setting(),

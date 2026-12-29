@@ -8503,8 +8503,8 @@
               "$ref": "#/$defs/value"
             }
           ],
-          "description": "Without sensor / actuator search",
-          "title": "plc.no_target_search"
+          "description": "Active channel of a safety pair",
+          "title": "plc.active_channel"
         },
         "0.76": {
           "anyOf": [
