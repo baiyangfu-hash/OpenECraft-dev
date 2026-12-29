@@ -88,6 +88,7 @@ das ganze Potenzial.
 Endenbehandlung (blank, Aderendhülse, Kabelschuh), die Länge der Aderendhülse und die Abisolierlänge, wie der Schaltschrankaufbau; die
 Verdrahtungsliste, die Dateien der Konfektioniermaschinen und die Stückliste übernehmen sie. Eine von Hand gesetzte Abisolierlänge, in ganzen Millimetern,
 bleibt bis *Zurücksetzen* oder bis zu einer anderen Endenbehandlung. Befehle: `set_termination`, `set_ferrule_length`, `set_stripping_length`.
+Ohne sie wird ein blankes Ende so weit abisoliert, wie es der Artikel seines Geräts für den Anschluss sagt ([Artikel](parts.md)), vor allen Vorgaben unten.
 
 Wo an einem Ende, seinem Anschluss und seinem Gerät nichts gewählt ist, zählen die **Vorgaben**: *Verbindungsenden* der Verbindungsklasse, dann des
 Potenzials (ein Signal nimmt die seines Potenzials), dann des Projekts, mit Endenbehandlung und Abisolierlänge. Eine Stufe, die eine Endenbehandlung
@@ -175,7 +176,7 @@ doppelt verwendet werden oder nicht im Kabel sind.
 
 Die Adern eines Kabels werden als Bezeichnungen mit Leerzeichen dazwischen eingegeben (`BN BK GY GNYE`)
 oder in Kurzform: `4x1.5` ergibt die Adern 1 bis 4 mit 1,5 mm², `4G1.5` drei Adern und den Schutzleiter
-GNYE, `2x2x0.5` zwei Paare, `3x14 AWG` eine Größe in AWG und `4G` nur die Adern. Die Leitungen bleiben
+GNYE, `2x2x0.5` zwei verseilte Paare, `3x14 AWG` eine Größe in AWG und `4G` nur die Adern. Die Leitungen bleiben
 auf den Adern an ihrer Stelle. Die Eingabetaste oder das Verlassen des Feldes übernimmt die Adern; eine
 Kurzform, die kein Kabel ergibt (`3x120+70`, `0x1.5`), wird mit dem Grund abgelehnt. `add_cable` und `set_cable` nehmen dasselbe in `cores`.
 
@@ -224,6 +225,24 @@ Kabeln. *Nach der Quelle* geht Gerät für Gerät vor, die Klemmen einer Leiste 
 Reihenfolge; die letzte Wahl geht nach den Pins des Steckers, wenn nur das Ziel des Kabels einer ist.
 Kabeldefinitionslinien ohne Standardkabel nummerieren die Adern entlang der Linie.
 
+*Einheit der Kabellängen* in *Verbindungen › Leitungskreuzungen…* (`cable_length_unit --unit ft`) gibt die Längen im
+Fenster *Kabel*, in der Kabelübersicht, im Kabelanschlussplan, in den Kabelsummen mit ihren Trommeln und in der
+Kabeldimensionierung in Fuß statt in Metern an. Die Kabel behalten ihre Längen, gespeichert in Metern; ein
+Auswertungsformular findet die Längenspalte in beiden Einheiten. Die Stückliste, die Tabellen, eigene
+Auswertungsdefinitionen und die Befehle bleiben bei Metern.
+
+Bei einem Kabel mit Artikel vergleicht der Kabelnavigator die Adern mit denen, die der Artikel nennt: Eine Ader mit dem
+Vermerk *nicht im Artikel* hat der Artikel nicht, und eine Zeile unter den Adern nennt die des Artikels, die dem Kabel
+fehlen. Ist der Artikel unbekannt oder nennt er keine Adern, sagt die Zeile, dass nichts geprüft wurde. `list_cable_cores`
+antwortet dasselbe mit `in_part` an jeder Ader und `missing`.
+
+Die *Bemessungsspannung* eines Kabels ist die seines Artikels oder die im Fenster *Kabel* eingetragene (`set_cable --voltage "300/500 V"`);
+von zwei Werten zählt der zwischen den Leitern. Die Wahl eines anderen Artikels, der eine Spannung nennt, löscht den Eintrag. Die Prüfung
+*Bemessungsspannung der Kabel* und der Kabelnavigator vergleichen sie mit den Spannungen der Potenziale, die das Kabel führt: eine
+höhere ist ein Fehler. Fehlende Daten gelten nie als gut: ohne Bemessungsspannung, mit einer Verbindung, deren Potenzial
+keine nennt, oder mit mehreren Phasen von 230 V, zwischen denen 400 V liegen können, lautet die Antwort nicht geprüft.
+`list_cable_voltages` listet den Vergleich.
+
 **Adern einzeln platzieren** im selben Menü legt die freien Adern eines Kabels nacheinander auf die
 Leitungen, die Sie anklicken. Am Zeiger steht die nächste Ader, die Taste für die nächste Variante geht zur
 übernächsten weiter. Eine Schutzleiterader kommt nur auf einen Schutzleiter, ein Schirm auf einen Schirm. Eine
@@ -241,6 +260,11 @@ passenden Adern dieses Kabels mit seinem Querschnitt; das neue Kabel hat nur die
 noch seinen Typ. Eine Verbindung, zu der keine Ader passt, erhält keine, und die Prüfung der Definitionslinie nennt sie.
 Über Leitungen eines Kabels gezeichnet, gehört die Linie zu diesem Kabel und gibt dessen freie Adern den anderen
 Verbindungen.
+
+**Aderpaare** im selben Menü legt fest, welche Adern miteinander verseilt sind: paarweise oder in Sternvierern, in der Reihenfolge
+der Adern, ohne den Schutzleiter. Die Eingabe der Adern als `2x2x0.5` tut es auch, ebenso ein Kabelartikel, dessen Daten sie nennen
+(`Core pairs: 1 1 2 2`). Die Eigenschaft *Aderpaare* des Kabels nimmt jede andere Aufteilung an. Jede Ader zeigt ihr Paar im
+Navigator, und die Prüfung `cable_cores` meldet ein Paar mit nur einer Ader.
 
 **Verbindungen einsammeln** im selben Menü findet die Drähte neben einem Kabel: Verbindungen, die auf keinem
 Kabel, in keinem Kabelbaum und keine Brücke sind und zwischen denselben zwei Geräten verlaufen wie eine
@@ -554,6 +578,12 @@ Eine Kopie einiger Anschlüsse einer Schiene bleibt an ihr. Eine Kopie der ganze
 eigene mit dem nächsten freien Kennzeichen, wo ihres vergeben ist, damit sie sich nie ungefragt mit der anderen verbindet; ein mit *Kennzeichen behalten*
 eingefügtes Makro verbindet sie. Der erste Anschluss einer Schiene zeigt Querverweise auf die anderen Seiten der Schiene, und
 die Anschlüsse dort verweisen auf den ersten.
+
+**Bündel** zeichnen viele Leitungen als eine Linie: Jede Leitung geht an einem *Bündelanschluss* in das Bündel und verlässt es an einem anderen mit derselben
+Nummer. Beide zusammen sind eine Verbindung, auf einer Seite oder über mehrere. Ein neuer Anschluss nimmt das zuletzt platzierte Bündel und dessen nächste Nummer; der
+Name des Bündels und die Nummer stehen in den Eigenschaften. Für das andere Ende die Anschlüsse des einen kopieren: Die Kopien behalten Bündel und Nummern. Beide
+Enden zusammen kopiert und ein Bündel aus einem Makro bekommen einen eigenen Bündelnamen, wo ihrer vergeben ist. Die Linie des Bündels selbst wird als Grafik
+gezeichnet und verbindet nichts. Die Prüfung *Bündelanschlüsse* (`bundle_points`) meldet einen Anschluss in keinem Bündel und eine Nummer, die mehr als zwei Anschlüsse haben.
 
 ## Einen Ausschnitt trennen
 
