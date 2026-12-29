@@ -247,6 +247,8 @@ project_fields!(
     comparison_schemes: Vec<crate::model::comparison::ComparisonScheme>,
     panel_label_schemes: Vec<crate::model::panel_labels::PanelLabelScheme>,
     address_schemes: Vec<crate::model::address_schemes::AddressScheme>,
+    member_numberings: Vec<crate::model::member_numbering::MemberNumbering>,
+    plc_numbering_schemes: Vec<crate::model::plc_hw::numbering::PointNumbering>,
     collected_files: Vec<Document>,
     component_classes: Vec<openecraft_parts::Shared<crate::model::macros::Macro>>,
     bill_numbers: crate::model::bill_numbers::BillNumbers,

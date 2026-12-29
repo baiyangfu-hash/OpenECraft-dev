@@ -689,7 +689,6 @@ Copies the symbols of the plugins into the project library, where the Insert cen
 Copies to {}	{} projesine kopyalar
 Copper busbar system: click start and end point	Bakır bara sistemi: başlangıç ve bitiş noktasına tıklayın
 Copy	Kopyala
-Copy / cut / paste (devices get new tags)	Kopyala / kes / yapıştır (cihazlar yeni etiket alır)
 Copy as new	Yeni olarak kopyala
 Copy built-in…	Yerleşik olanı kopyala…
 Copy into project and edit all {} placements	Projeye kopyala ve {} yerleşimin tümünü düzenle
@@ -1658,6 +1657,7 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Machining	İşleme
 Macro boxes	Makro kutuları
 Macro boxes ({})	Makro kutuları ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Makro yalnızca projeye kaydedildi: General'a sabitlenmiş ve makro kütüphanesinde bu adda başka bir makro var
 Macro saved to the library	Makro kütüphaneye kaydedildi
 Macro {} inserted as page {}	{} makrosu {} sayfası olarak eklendi
 Macro {} saved	{} makrosu kaydedildi
@@ -3394,6 +3394,7 @@ The share of the light the slats reflect	Lamellerin yansıttığı ışık payı
 The share of the opening its frame and bars take	Çerçevesinin ve kayıtlarının açıklıktan aldığı pay
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Yalnızca gün ışığının kullanım saatlerinin en az yarısında yettiği çalışma düzlemi payı
 The side of {} is open	{} tarafı açık
+The standard {} has a macro of this name: that one is inserted.	{} standardında bu adda bir makro var: eklenen odur.
 The standard {} has a template of this name: choose another name	{} standardında bu adda bir şablon var: başka bir ad seçin
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Kaydın durumu durum çubuğunda ve Proje sunucusu bölmesinde gösterilir: kaydedildi, henüz kaydedilmedi, kaydediliyor, sunucu bekleniyor, başarısız veya kısmen kaydedildi. Yerel kurtarma kopyası ayrıca tutulur; proje sunucusuna yapılmış bir kayıt değildir.
 The states of the devices and the values at the probes over the time of the simulation	Simülasyon zamanı boyunca cihazların durumları ve ölçüm noktalarındaki değerler
