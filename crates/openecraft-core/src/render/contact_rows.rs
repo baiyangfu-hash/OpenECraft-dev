@@ -190,14 +190,15 @@ fn draw_rows(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&Arranged
 /// The area a symbol has in the place of a contact, lying.
 const GLYPH: P = P { x: 6.0, y: 2.6 };
 
-/// What a contact image shows of the graphics of a symbol: no texts and no pictures.
-fn glyph_prims(def: &SymbolDef) -> Vec<Prim> {
-    def.prims.iter().filter(|prim| !matches!(prim, Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) | Prim::Image { .. } | Prim::PartPicture { .. })).cloned().collect()
+/// What a contact image shows of a symbol: its graphics without texts and pictures.
+fn bare(def: &SymbolDef) -> SymbolDef {
+    let prims = def.prims.iter().filter(|prim| !matches!(prim, Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) | Prim::Image { .. } | Prim::PartPicture { .. })).cloned().collect();
+    SymbolDef { prims, ..SymbolDef::clone(def) }
 }
 
-/// The graphics `prims` of `def` in the place `c` of a contact: `middle` there, made smaller by `factor` and turned.
-fn glyph(d: &mut dyn Draw, c: P, def: &SymbolDef, prims: Vec<Prim>, middle: P, factor: f32, rot: u8, ink: Ink) {
-    let prims = crate::symlib::scale_def(&SymbolDef { prims, ..SymbolDef::clone(def) }, factor, def.key).prims;
+/// The graphics of `def` in the place `c` of a contact: `middle` there, made smaller by `factor` and turned.
+fn glyph(d: &mut dyn Draw, c: P, def: &SymbolDef, middle: P, factor: f32, rot: u8, ink: Ink) {
+    let prims = crate::symlib::scale_def(def, factor, def.key).prims;
     let at = SymbolInst { pos: c - (middle * factor).transform(rot, false), rot, ..Default::default() };
     draw_prims(d, &prims, &at, ink);
 }
@@ -206,9 +207,9 @@ fn glyph(d: &mut dyn Draw, c: P, def: &SymbolDef, prims: Vec<Prim>, middle: P, f
 /// points in the place of the contact, smaller where it is longer than that or higher than a row. A box for one without graphics.
 fn drawn_glyph(d: &mut dyn Draw, prj: &Project, c: P, key: &str, upright: bool, ink: Ink) {
     let Some(def) = prj.symbol(key) else { return empty_glyph(d, c, upright, ink) };
-    let prims = glyph_prims(&def);
-    let mut b = crate::symbols::bounds_of(&prims, std::iter::empty());
-    if prims.is_empty() || !b.is_valid() {
+    let def = bare(&def);
+    let mut b = crate::symbols::bounds_of(&def.prims, std::iter::empty());
+    if def.prims.is_empty() || !b.is_valid() {
         return empty_glyph(d, c, upright, ink);
     }
     let mut points = R::nothing();
@@ -218,7 +219,7 @@ fn drawn_glyph(d: &mut dyn Draw, prj: &Project, c: P, key: &str, upright: bool, 
     // Its half that reaches further decides, so that it stays in its place.
     let reach = |min: f32, middle: f32, max: f32| (2.0 * (middle - min).max(max - middle)).max(0.01);
     let factor = (GLYPH.x / reach(b.min.x, middle.x, b.max.x)).min((CONTACT_ROW - 0.2) / reach(b.min.y, middle.y, b.max.y)).min(1.0);
-    glyph(d, c, &def, prims, middle, factor, u8::from(upright), ink);
+    glyph(d, c, &def, middle, factor, u8::from(upright), ink);
 }
 
 fn empty_glyph(d: &mut dyn Draw, c: P, upright: bool, ink: Ink) {
@@ -230,15 +231,15 @@ fn empty_glyph(d: &mut dyn Draw, c: P, upright: bool, ink: Ink) {
 /// contact image, without its texts and pictures; a box for a symbol without other graphics.
 fn own_glyph(d: &mut dyn Draw, prj: &Project, c: P, key: &str, upright: bool, ink: Ink) {
     let Some(def) = prj.symbol(key) else { return empty_glyph(d, c, upright, ink) };
-    let prims = glyph_prims(&def);
-    let b = crate::symbols::bounds_of(&prims, std::iter::empty());
+    let def = bare(&def);
+    let b = crate::symbols::bounds_of(&def.prims, std::iter::empty());
     let (w, h) = (b.max.x - b.min.x, b.max.y - b.min.y);
-    if prims.is_empty() || w.max(h) <= 0.0 {
+    if def.prims.is_empty() || w.max(h) <= 0.0 {
         return empty_glyph(d, c, upright, ink);
     }
     let rot = u8::from((h > w) != upright);
     let factor = (GLYPH.x / w.max(h)).min(GLYPH.y / w.min(h).max(0.01)).min(1.0);
-    glyph(d, c, &def, prims, b.center(), factor, rot, ink);
+    glyph(d, c, &def, b.center(), factor, rot, ink);
 }
 
 /// Small contact symbol used in the contact image, lying or `upright` (its fixed end on top).
