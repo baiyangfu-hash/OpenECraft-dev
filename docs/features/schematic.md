@@ -544,6 +544,10 @@ no number. *Device numbering…* with *Only tags with a question mark* numbers t
 leaves all other tags. Until then the check `open_tags` names them, and cables with such a tag.
 Commands: `copy_items` with `tags` `later`, `renumber_devices` with `only_open`.
 
+*Device tags…* sets for the project what *Paste*, *Multiple copy…* and macros do with devices it already has: new tags
+(the default), keep the tags, or tags to be numbered later. *Paste with new tags* and the two commands above go before
+it. Commands: `device_tags` with `paste`; `copy_items` and `insert_macro` without `tags` follow it.
+
 ## Texts
 
 Free texts with rotation (0 … 359°, e.g. reading upwards along a terminal
@@ -851,7 +855,8 @@ Commands: `create_devices`, `list_unplaced_devices`, `delete_device`.
 *Take off the page* (context menu of a symbol) keeps a function of a device in the *Unplaced* tab,
 under *Kept with their data*: tag, function text, connection points, properties and ID stay, and a
 click or a drag places the same function again. Terminals, plug pins and PLC points stay with their
-strip, plug or card. The properties of a kept function are edited once it is placed. Deleting a symbol still deletes its function. Commands: `unplace_function`,
+strip, plug or card. With several symbols selected all their functions leave the page in one step; what cannot be kept
+stays there, still selected; pointing at the message shows why. The properties of a kept function are edited once it is placed. Deleting a symbol still deletes its function. Commands: `unplace_function`,
 `place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
 
 *Generate functions…* (context menu of a device in the *Devices* tab) makes functions of a device from

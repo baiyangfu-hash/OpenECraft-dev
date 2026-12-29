@@ -684,4 +684,8 @@ pub(super) const ROWS: &[Row] = &[
     r("function.conductor_passes", tr_const!("The conductor passes through"), Function, Electrical, Bool, ""),
     // The pairs of connection points of a splice a conductor runs through uncut (F06.10).
     r("function.continuous_points", tr_const!("Continuous connections"), Function, Electrical, Text, ""),
+    // Numbering with the data of PLC points (F10.11, `plc_numbering`).
+    r("function.plc_numbered", tr_const!("Numbered with PLC data"), Function, Plc, Bool, ""),
+    r("function.plc_numbering_beyond", tr_const!("Number with PLC data beyond this function"), Function, Plc, Bool, ""),
+    r("plc.no_numbering", tr_const!("Number nothing with the data of this point"), PlcPoint, Plc, Bool, ""),
 ];

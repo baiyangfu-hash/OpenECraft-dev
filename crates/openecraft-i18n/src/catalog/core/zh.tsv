@@ -705,6 +705,7 @@ Field segment {} is filled to {} % (allowed {} %)	布线段 {} 的填充率为 {
 Field segment {} refers to the missing node {}	布线段 {} 引用了不存在的节点 {}
 Fieldbus	现场总线
 File name written into the file header	写入文件头的文件名
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	已确认保存的文件在就位之前被其他程序更改：保留其版本，保存的版本不在文件中：{}
 Fill level (%)	填充率 (%)
 Filled area	填充区域
 Filter fan with outlet filter	带出风过滤器的过滤风扇
@@ -1080,7 +1081,10 @@ MTTFd	MTTFd
 Machine (example identifiers)	机器（示例标识符）
 Machine frame	机器框架
 Machine number	机器编号
+Macro {} comes from standard {}, further down the list than {}	宏 {} 来自标准 {}，在列表中位于 {} 之后
 Macro {} has no variant {}	宏 {} 没有变体 {}
+Macro {}: the project no longer has the macro this box was placed from. Update the box first	宏 {}：项目中已没有放置此宏框时所用的宏。请先更新该宏框
+Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	宏 {}：项目中已没有放置此宏框时所用的宏。更新该宏框会改为绘制标准 {} 中的宏
 Magnetic sensor	磁性传感器
 Magnetic trip current	电磁脱扣电流
 Main bonding	主等电位联结
@@ -2252,6 +2256,8 @@ The lock {} was left by a program that stopped and was taken over	锁 {} 由已�
 The loop does not end within a cycle	循环未在一个周期内结束
 The luminaire can hang 0 to {} mm below the ceiling	灯具可悬吊在天花板下方 0 到 {} mm
 The macro box has no items left	宏边框中已没有元素
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	宏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
+The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	部件的宏 {} 与标准 {} 中的另一个宏同名：更新宏框会替换其图形
 The maintenance factor is above 0 and at most 1	维护系数大于 0 且至多为 1
 The matching key {} cannot be computed for {}: {}	匹配键 {} 无法为 {} 计算：{}
 The median illuminance outside is 0 or above	室外照度中位数为 0 或更大
@@ -2387,6 +2393,7 @@ Timer relay coil, off-delay	时间继电器线圈，断电延时
 Timer relay coil, on-delay	时间继电器线圈，通电延时
 Title block {} comes from standard {}, further down the list than {}	标题栏 {} 来自标准 {}，在列表中位于 {} 之后
 Title blocks and report forms	标题栏和报表表单
+Title page	标题页
 To order	待订购
 To the left	向左
 To the right	向右

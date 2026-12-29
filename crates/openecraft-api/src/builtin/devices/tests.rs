@@ -1312,6 +1312,31 @@ fn a_device_placed_without_a_tag_is_numbered_later() {
     assert_eq!(prj.pages[0].symbols[0].tag, "-K1");
 }
 
+/// F25.8: copies and macros without a choice of their own follow the project, one given goes before it.
+#[test]
+fn copies_and_macros_follow_the_paste_setting_of_the_project() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, _) = setup();
+    let prj = Project::new_default();
+    let page = prj.pages[0].id;
+    let mut prj = step(&p, &prj, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 80, "y": 40 }), true, &[page]);
+    let id = prj.pages[0].symbols[0].id;
+    refused(&p, &prj, "device_tags", json!({ "paste": "other" }));
+    assert!(!serde_json::to_string(&prj.device_tags).unwrap().contains("paste"), "the default is not stored");
+    let window = serde_json::to_string(&openecraft_core::macros::capture(&prj, 0, Some(&[id].into()), "").unwrap()).unwrap();
+    let copy = json!({ "page": "1", "ids": [id], "dx": 0, "dy": 40 });
+    let insert = json!({ "page": "1", "macro": window, "x": 200, "y": 40 });
+    let last = |prj: &Project| prj.pages[0].symbols.last().unwrap().tag.clone();
+    for (paste, tag) in [("keep", "-K1"), ("later", "-K1?"), ("new", "-K2")] {
+        prj = step(&p, &prj, "device_tags", json!({ "paste": paste }), true, &[]);
+        assert_eq!(last(&step(&p, &prj, "copy_items", copy.clone(), true, &[page])), tag);
+        assert_eq!(last(&step(&p, &prj, "insert_macro", insert.clone(), true, &[page])), tag);
+        let mut given = copy.clone();
+        given["tags"] = json!("new");
+        assert_eq!(last(&step(&p, &prj, "copy_items", given, true, &[page])), "-K2", "{paste}: the choice given goes first");
+    }
+}
+
 /// F04.4: a moved function adopts the tag of its new neighbour in the step of the move.
 #[test]
 fn a_moved_function_adopts_its_tag_again_by_every_command_that_moves_it() {
@@ -1521,4 +1546,16 @@ fn a_part_is_saved_in_the_project() {
     let own: Vec<_> = s.project().unwrap().parts.iter().filter(|p| p.number == "OWN.1").map(|p| p.description.clone()).collect();
     assert_eq!(own, ["Second"]);
     assert!(run(&mut s, "save_project_part", json!({ "part": { "number": " " } })).is_err());
+}
+
+#[test]
+fn a_part_of_the_project_is_deleted_only_when_nothing_uses_it() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, mut prj) = setup();
+    prj.parts.push(openecraft_core::parts::Part { number: "OWN.1".into(), ..Default::default() });
+    let after = step(&p, &prj, "delete_project_part", json!({ "part": "OWN.1" }), true, &[]);
+    assert_eq!(after.parts.len(), prj.parts.len() - 1);
+    let used = prj.devices.iter().find_map(|(_, d)| d.parts.first()).unwrap().number.clone();
+    assert!(refused(&p, &prj, "delete_project_part", json!({ "part": used })).contains("still used"));
+    assert!(refused(&p, &prj, "delete_project_part", json!({ "part": "own.1" })).contains("not in the project"));
 }
