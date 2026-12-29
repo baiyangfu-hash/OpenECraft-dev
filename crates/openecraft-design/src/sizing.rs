@@ -24,6 +24,7 @@ use crate::issue::{Issue, IssueText, Severity, Verdict};
 use crate::symbols::{ContactKind, Func};
 use crate::conductors::{self, Gap, Size, Tables};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::rc::Rc;
 pub use motors::{motor_overloads, overload_setting, relay_wires, MotorOverload};
 use draws::{Draw, Open, Search};
 pub use draws::Idle;
@@ -265,7 +266,7 @@ pub fn size_wires(prj: &mut Project) -> usize {
     let mut needed: BTreeMap<(usize, u64), f32> = BTreeMap::new();
     let mut sizes: BTreeMap<(usize, u64), Size> = BTreeMap::new();
     let metric = matches!(nfpa_tables(prj), Ok(None));
-    let found = loading(prj, &nl, &open, &connections);
+    let found = loading(prj, &nl, &open, &connections, true);
     let mut enlarge = |w: (usize, u64), size: Size| {
         sizes.entry(w).and_modify(|s| if size.mm2() > s.mm2() { *s = size }).or_insert(size);
     };
@@ -560,10 +561,13 @@ impl Overload {
     }
 }
 
+/// The wires (page, id) of a connection with their cross-sections.
+type Sizes = Vec<((usize, u64), String)>;
+
 /// The wires (page, id) of a connection with the cross-section each is made with: its own, that of
 /// its cable core or cable, of its run, its connection class, its potential, the project default
 /// ([`crate::potentials::net_values`]).
-fn wire_sections(prj: &Project, nl: &Netlist, net: &Net, cores: &crate::netlist::WireCores, passed: &mut HashMap<usize, Option<String>>) -> Vec<((usize, u64), String)> {
+fn wire_sections(prj: &Project, nl: &Netlist, net: &Net, cores: &crate::netlist::WireCores, passed: &mut HashMap<usize, Option<String>>) -> Sizes {
     let mut values: HashMap<u64, crate::potentials::WireProps> = crate::potentials::net_values(prj, nl, net, passed).into_iter().collect();
     net.wires
         .iter()
@@ -666,6 +670,8 @@ pub struct Loading {
     pub notes: Vec<Unverified>,
     /// The settings the project lacks and that decide, with the devices and a wire: told once each.
     undecided: BTreeMap<&'static str, (BTreeSet<String>, (usize, u64))>,
+    /// The wires are to be enlarged: `sizes` is asked for.
+    enlarging: bool,
     /// Wires not verified, and the size that fits with what the project states.
     sizes: Vec<((usize, u64), Size)>,
     /// The protective devices behind another one, by symbol, and the motor protection switches with
@@ -716,13 +722,13 @@ impl Loading {
 
 /// [`overloads`], [`unverified`] and the protective devices too large for their motors.
 pub fn wires(prj: &Project, nl: &Netlist, open: &Netlist) -> Loading {
-    loading(prj, nl, open, &crate::netlist::cored(prj, nl, open)).finish()
+    loading(prj, nl, open, &crate::netlist::cored(prj, nl, open), false).finish()
 }
 
 /// [`wires`]; `conns`: the connections of the project, those of the cables at least.
-fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Loading {
+fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection], enlarging: bool) -> Loading {
     let _kept = keep_symbols(prj);
-    let mut out = Loading::default();
+    let mut out = Loading { enlarging, ..Loading::default() };
     let tables = nfpa_tables(prj);
     let turned = fed_at_even(prj, nl);
     if let Ok(Some(_)) = tables {
@@ -745,6 +751,7 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
     }
     let cores = crate::netlist::wire_cores(conns);
     let (mut sections, mut passed) = (HashMap::new(), HashMap::new());
+    let mut distinct: HashMap<usize, Vec<Option<f32>>> = HashMap::new();
     let metric = matches!(tables, Ok(None));
     let relays = if metric { motors::behind_relays(prj, nl, &turned) } else { HashMap::new() };
     let parallel = Parallel::new(prj, if metric { conns } else { &[] });
@@ -770,12 +777,15 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
                 }
                 continue;
             };
-            let mut of_net = |on: usize| sections.entry(on).or_insert_with(|| wire_sections(prj, nl, &open.nets[on], &cores, &mut passed)).clone();
+            let mut of_net = |on: usize| sections.entry(on).or_insert_with(|| {
+                let sized = wire_sections(prj, nl, &open.nets[on], &cores, &mut passed);
+                Rc::new(if metric { sized } else { nfpa::all_wires(&open.nets[on], sized) })
+            }).clone();
             match tables {
                 Ok(None) => {}
                 Ok(Some(t)) => {
-                    let wiring = nfpa::Wiring { nl, open, turned: &turned, cores: &cores, counts: &counts, overloads: &overloads };
-                    nfpa::device(prj, t, &wiring, ((pi, si), rated), &mut trees, &mut of_net, &mut out);
+                    let wiring = nfpa::Wiring { prj, tables: t, nl, open, turned: &turned, cores: &cores, counts: &counts, overloads: &overloads };
+                    nfpa::device(&wiring, ((pi, si), rated), nets, &mut trees, &mut of_net, &mut out);
                     continue;
                 }
                 Err(gap) => {
@@ -795,8 +805,14 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
                     if !checked.insert(on) {
                         continue;
                     }
+                    let wires = of_net(on);
+                    // Many devices are on one net: it is enough to ask once for each cross-section.
+                    let sizes = distinct.entry(on).or_insert_with(|| wires.iter().map(|w| w.1.as_str()).collect::<BTreeSet<_>>().into_iter().map(crate::production::cross_section_mm2).collect::<Vec<_>>());
+                    if sizes.iter().all(|mm2| mm2.is_some_and(|a| carries(prj, a, rated) == Some(true))) {
+                        continue;
+                    }
                     let mut thin: Vec<Overload> = Vec::new();
-                    for (wire, cs) in &of_net(on) {
+                    for (wire, cs) in wires.iter() {
                         let mm2 = crate::production::cross_section_mm2(cs);
                         match mm2.and_then(|a| carries(prj, a, rated)) {
                             Some(true) => {}
@@ -1186,7 +1202,7 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
     let (limit, recommended) = drop_limits(prj);
     let tables = nfpa_tables(prj);
     let mut v = Vec::new();
-    let mut found = loading(prj, nl, open, conns);
+    let mut found = loading(prj, nl, open, conns, false);
     let turned = fed_at_even(prj, nl);
     let cables = drops_on(prj, nl, open, conns, &turned);
     // The settings missing are told once for the wires and the cables.

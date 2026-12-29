@@ -17,7 +17,7 @@ mod motor;
 
 pub(super) use feed::Trees;
 pub(super) use motor::Motor;
-use feed::{Fed, Feed, Load, Way};
+use feed::{Fed, Load, Source, Way};
 use limits::*;
 
 /// What is not checked yet about a device of the kind: the conductors of a drive, the protection of
@@ -113,6 +113,15 @@ enum Finding {
     Tap,
     /// Too thin.
     Wrong(IssueText),
+}
+
+/// What is said of all wires of a size.
+enum Same {
+    Fine,
+    /// A setting of the project is missing.
+    Undecided(Gap),
+    /// Below 14 AWG behind a larger device.
+    Small(IssueText),
 }
 
 /// A protective device with what it feeds.
@@ -254,6 +263,23 @@ impl<'a> Circuit<'a> {
         let motors = fed.loads.iter().any(|(i, w)| w.device.is_none() && self.loads[*i].motor());
         (to_devices && (self.branch(fed) || fed.devices.len() == 1))
             || (motors && self.branch(fed) && self.open_motors(fed).is_none() && (self.tables.group_protection.is_none() || self.group(c.basis.size).is_some_and(|most| self.rated <= most)))
+    }
+
+    /// What is said of each wire of the size on a net that feeds `whole`, whatever part of it lies beyond the wire:
+    /// without a motor, where the size carries all of it. `None`: that depends on the wire.
+    fn same_for_all(&self, c: &Capacity, whole: &Fed, cores: Option<u32>, cs: &str) -> Option<Same> {
+        let small = below_14_awg(c.basis.size);
+        if any_motor(self) || !self.carries(c, whole) {
+            return None;
+        }
+        if self.covered(c) {
+            return (!small || !self.of(whole).any(Load::power)).then_some(Same::Fine);
+        }
+        match (self.tables.undecided(self.prj, c.basis.size, cores, |c| self.fits(c, whole)), self.too_far(c, whole, cs)) {
+            (Some(gap), _) => whole.devices.is_empty().then_some(Same::Undecided(gap)),
+            (None, Finding::Open(text)) if small => Some(Same::Small(text)),
+            _ => None,
+        }
     }
 
     /// The smallest size that is not too thin for `fed`.
@@ -453,6 +479,8 @@ fn capacity_of(prj: &Project, tables: &Tables, tag: &str, cs: &str, cores: Optio
 
 /// What the wires are read from.
 pub(super) struct Wiring<'a> {
+    pub prj: &'a Project,
+    pub tables: &'a Tables,
     pub nl: &'a Netlist,
     pub open: &'a Netlist,
     pub turned: &'a FeedSides,
@@ -466,132 +494,205 @@ pub(super) struct Wiring<'a> {
 
 impl Wiring<'_> {
     /// The overload device in the windings of the motor `tag`: page and index of its symbol.
-    fn in_windings(&self, prj: &Project, tag: &str) -> Option<(usize, usize)> {
+    fn in_windings(&self, tag: &str) -> Option<(usize, usize)> {
         let (page, id) = self.overloads.values().filter(|o| o.in_windings.iter().any(|m| m == tag)).min_by(|a, b| a.device.cmp(&b.device))?.target;
-        Some((page, prj.pages[page].symbols.iter().position(|s| s.id == id)?))
+        Some((page, self.prj.pages[page].symbols.iter().position(|s| s.id == id)?))
     }
 }
 
-/// The wires behind the protective symbol `sym` of page `page`, which has a rating of `rated` A.
+/// What the wires behind a device say about it, collected one after the other.
+struct Behind<'a> {
+    circuit: &'a Circuit<'a>,
+    /// NFPA 79 allows the device for the motor group by the sizes seen so far.
+    group: Option<&'a GroupProtection>,
+    first: Option<(usize, u64)>,
+    /// The first trunk and the first branch the device does not protect.
+    thinner: Option<(usize, u64)>,
+    thin_branch: Option<(usize, u64)>,
+    /// A feeder drawn without a trunk: its branches start at the device.
+    trunk: bool,
+    /// The thinnest branch right only as a tap, with its wire.
+    tap: Option<(f32, String, (usize, u64))>,
+    told: HashSet<&'static str>,
+}
+
+/// A size of the wires on a net.
+struct Sized<'a> {
+    cs: &'a String,
+    cores: Option<u32>,
+    capacity: &'a Capacity,
+    /// Enough for all the net feeds: enough for the part beyond each wire.
+    fits_all: bool,
+}
+
+impl Behind<'_> {
+    /// All wires of a size at once ([`Circuit::same_for_all`]). `known`: of which it is known what they feed, asked for
+    /// where the wires are to be enlarged.
+    fn all(&mut self, same: Same, size: &Sized, wires: &[(usize, u64)], whole: &Fed, known: impl Fn(&(usize, u64)) -> bool, out: &mut Loading) {
+        let (circuit, tag) = (self.circuit, self.circuit.tag());
+        match same {
+            Same::Fine => {}
+            Same::Small(text) => {
+                if self.told.insert("small") {
+                    out.not_verified(text, wires[0]);
+                }
+            }
+            Same::Undecided(gap) => {
+                out.undecided(gap, tag, wires[0]);
+                if let Some(size) = circuit.size(whole, size.cores).filter(|_| out.enlarging) {
+                    out.sizes.extend(wires.iter().filter(|w| known(w)).map(|w| (*w, size)));
+                }
+            }
+        }
+    }
+
+    /// A wire of the size on a net that feeds `whole`, itself `fed` (`None`: not known).
+    fn wire(&mut self, wire: (usize, u64), size: &Sized, whole: &Fed, fed: Option<&Fed>, out: &mut Loading) {
+        let (circuit, c, cs, cores, fits_all) = (self.circuit, size.capacity, size.cs, size.cores, size.fits_all);
+        let Some(fed) = fed else {
+            // In a ring: what the whole net feeds is the most it can be.
+            if !fits_all || whole.unknown {
+                out.not_verified(unknown(circuit.tag(), cs), wire);
+            } else {
+                match circuit.small_power(whole, c.basis.size, cs) {
+                    Finding::Open(text) => out.not_verified(text, wire),
+                    Finding::Wrong(_) => out.not_verified(unknown(circuit.tag(), cs), wire),
+                    Finding::None | Finding::Tap => {}
+                }
+            }
+            return;
+        };
+        if fed.unknown {
+            // What is known may be too much already; that it is enough is not known.
+            match circuit.need(fed).filter(|n| c.current + 0.01 < n.alone) {
+                Some(need) if circuit.tables.undecided(circuit.prj, c.basis.size, cores, |c| circuit.carries(c, fed)).is_none() => {
+                    if let Finding::Wrong(text) = circuit.too_weak(c, fed, cs, need) {
+                        let (size, basis) = (circuit.size(fed, cores), circuit.basis(c, fed));
+                        out.thin.push(Overload { device: circuit.symbol.tag.clone(), rated: circuit.rated, cross_section: cs.clone(), ampacity: c.current, target: wire, wires: vec![wire], size, basis, text: Some(text) });
+                        return;
+                    }
+                }
+                _ => {}
+            }
+            out.not_verified(unknown(circuit.tag(), cs), wire);
+            return;
+        }
+        if fed.loads.iter().any(|(i, w)| w.device.is_none() && circuit.loads[*i].motor()) {
+            self.group = self.group.filter(|_| circuit.group(c.basis.size).is_some_and(|most| circuit.rated <= most));
+        }
+        let covered = circuit.covered(c);
+        if !circuit.fits(c, fed) {
+            // A setting the project lacks decides.
+            if let Some(gap) = circuit.tables.undecided(circuit.prj, c.basis.size, cores, |c| circuit.fits(c, fed)) {
+                out.undecided(gap, circuit.tag(), wire);
+                out.sizes.extend(circuit.size(fed, cores).map(|size| (wire, size)));
+                return;
+            }
+        }
+        let is_trunk = !circuit.branch(fed);
+        self.trunk |= is_trunk;
+        if !covered {
+            if is_trunk { &mut self.thinner } else { &mut self.thin_branch }.get_or_insert(wire);
+        }
+        match circuit.judge(c, fed, cs) {
+            Finding::None => {}
+            Finding::Tap => {
+                if self.tap.as_ref().is_none_or(|t| c.basis.size.mm2() < t.0) {
+                    self.tap = Some((c.basis.size.mm2(), cs.clone(), wire));
+                }
+            }
+            Finding::Open(text) => {
+                if !circuit.carries(c, fed) {
+                    out.sizes.extend(circuit.size(fed, cores).map(|size| (wire, size)));
+                }
+                // Once for the device, not for each size: 24 V wiring has many.
+                let again = below_14_awg(c.basis.size) && !covered && circuit.carries(c, fed) && !self.told.insert("small");
+                if !again {
+                    out.not_verified(text, wire);
+                }
+            }
+            Finding::Wrong(text) => match out.thin.iter_mut().find(|o| o.device == circuit.symbol.tag && o.cross_section == *cs && o.text.as_ref() == Some(&text)) {
+                Some(o) => o.wires.push(wire),
+                None => {
+                    let (size, basis) = (circuit.size(fed, cores), circuit.basis(c, fed));
+                    out.thin.push(Overload { device: circuit.symbol.tag.clone(), rated: circuit.rated, cross_section: cs.clone(), ampacity: c.current, target: wire, wires: vec![wire], size, basis, text: Some(text) });
+                }
+            },
+        }
+    }
+}
+
+/// The wires behind the protective symbol `sym` of page `page` with `nets` behind it, which has a rating of `rated` A.
 pub(super) fn device(
-    prj: &Project,
-    tables: &Tables,
     wiring: &Wiring,
     ((page, sym), rated): ((usize, usize), f32),
+    nets: BTreeSet<usize>,
     trees: &mut Trees,
-    sections: &mut dyn FnMut(usize) -> Vec<((usize, u64), String)>,
+    sections: &mut dyn FnMut(usize) -> Rc<Sizes>,
     out: &mut Loading,
 ) {
-    let (nl, turned) = (wiring.nl, wiring.turned);
+    let Wiring { prj, tables, nl, turned, .. } = *wiring;
     let s = &prj.pages[page].symbols[sym];
-    let feed = Feed::new(prj, nl, tables, (page, sym), turned);
-    let nets = protected_nets(prj, nl, page, sym, turned);
+    let source = Source::new(prj, nl, (page, sym), turned);
+    let feed = trees.feed(prj, nl, tables, &source, turned);
     let mut all = Fed::default();
-    for n in (0..s.pins.len()).filter(|&i| on_line_side(s, i, turned) == Some(false)).filter_map(|i| nl.pin_net.get(&(s.id, i))).collect::<BTreeSet<_>>() {
-        all.add(&feed.net(nl, *n));
+    for n in source.nets() {
+        all.add(&feed.net(nl, n, &source));
     }
     // A relay in the windings of a star-delta starter is on one of the two ways to the motor and protects it.
     for (i, way) in all.loads.iter_mut().filter(|(i, w)| w.relay.is_none() && feed.loads[**i].motor()) {
-        way.relay = wiring.in_windings(prj, &feed.loads[*i].tag);
+        way.relay = wiring.in_windings(&feed.loads[*i].tag);
     }
     out.behind.extend(all.devices.iter().map(|&(p, s)| prj.pages[p].symbols[s].id));
     let circuit = Circuit::new(prj, tables, s, rated, &feed.loads, all);
     let feeder = circuit.all.loads.values().any(|w| w.device.is_some());
     let motors = || circuit.of(&circuit.all).filter(|l| l.motor());
-    let mut group = tables.group_protection.as_ref().filter(|_| !feeder && motors().count() > 1);
-    let (mut first, mut thinner) = (None, None);
-    // A feeder drawn without a trunk: its branches start at the device.
-    let (mut trunk, mut thin_branch) = (false, None);
-    // The thinnest branch right only as a tap, with its wire.
-    let mut tap: Option<(f32, String, (usize, u64))> = None;
-    let mut told: HashSet<&'static str> = HashSet::new();
+    let mut behind = Behind {
+        circuit: &circuit,
+        group: tables.group_protection.as_ref().filter(|_| !feeder && motors().count() > 1),
+        first: None,
+        thinner: None,
+        thin_branch: None,
+        trunk: false,
+        tap: None,
+        told: HashSet::new(),
+    };
     for n in nets {
-        let ons: BTreeSet<usize> = nl.nets[n].wires.iter().filter_map(|w| wiring.open.wire_net.get(&w.1).copied()).collect();
-        let whole = circuit.with_ways(feed.net(nl, n));
+        let whole = circuit.with_ways(feed.net(nl, n, &source));
         let mut beyond = None;
-        for (wire, cs) in ons.into_iter().flat_map(|on| all_wires(&wiring.open.nets[on], sections(on))) {
-            first.get_or_insert(wire);
-            let cores = wiring.cores.get(&wire).and_then(|c| wiring.counts.get(c.0)).copied();
-            let Some(c) = capacity_of(prj, tables, &s.tag, &cs, cores, wire, out) else { continue };
-            // Enough for all the net feeds: enough for the part beyond this wire.
-            let fits_all = circuit.fits(&c, &whole);
-            let of_wire = if fits_all && !whole.unknown && !below_14_awg(c.basis.size) && circuit.covered(&c) {
-                Some(&whole)
-            } else {
-                beyond.get_or_insert_with(|| feed.wires(n, &trees.of(prj, nl, n)).into_iter().map(|(w, f)| (w, f.map(|f| circuit.with_ways(f)))).collect::<HashMap<_, _>>()).get(&wire).and_then(Option::as_ref)
-            };
-            let Some(fed) = of_wire else {
-                // In a ring: what the whole net feeds is the most it can be.
-                if !fits_all || whole.unknown {
-                    out.not_verified(unknown(&s.tag, &cs), wire);
-                } else {
-                    match circuit.small_power(&whole, c.basis.size, &cs) {
-                        Finding::Open(text) => out.not_verified(text, wire),
-                        Finding::Wrong(_) => out.not_verified(unknown(&s.tag, &cs), wire),
-                        Finding::None | Finding::Tap => {}
-                    }
+        // What the device itself sees, where another one was asked and that matters.
+        let mut own = None;
+        for (i, group) in trees.groups(wiring, n, sections).iter().enumerate() {
+            behind.first.get_or_insert(group.wires[0]);
+            let Some(c) = &capacity_of(prj, tables, &s.tag, &group.size, group.cores, group.wires[0], out) else { continue };
+            let size = Sized { cs: &group.size, cores: group.cores, capacity: c, fits_all: circuit.fits(c, &whole) };
+            let mut see = |trees: &mut Trees| beyond.get_or_insert_with(|| feed.shared_wires(n, &source, &trees.of(prj, nl, n))).clone();
+            if let Some(same) = circuit.same_for_all(c, &whole, group.cores, &group.size) {
+                let paths = whole.unknown.then(|| trees.of(prj, nl, n));
+                if let Some(wire) = paths.as_ref().and_then(|paths| feed.open_in((n, i), group, &source, paths)) {
+                    out.not_verified(unknown(&s.tag, &group.size), wire);
                 }
-                continue;
-            };
-            if fed.unknown {
-                // What is known may be too much already; that it is enough is not known.
-                match circuit.need(fed).filter(|n| c.current + 0.01 < n.alone) {
-                    Some(need) if tables.undecided(prj, c.basis.size, cores, |c| circuit.carries(c, fed)).is_none() => {
-                        if let Finding::Wrong(text) = circuit.too_weak(&c, fed, &cs, need) {
-                            let (size, basis) = (circuit.size(fed, cores), circuit.basis(&c, fed));
-                            out.thin.push(Overload { device: s.tag.clone(), rated: circuit.rated, cross_section: cs, ampacity: c.current, target: wire, wires: vec![wire], size, basis, text: Some(text) });
-                            continue;
-                        }
-                    }
-                    _ => {}
-                }
-                out.not_verified(unknown(&s.tag, &cs), wire);
+                let known = paths.filter(|_| out.enlarging).map(|paths| feed.known(n, &source, &paths));
+                behind.all(same, &size, &group.wires, &whole, |w| known.as_ref().is_none_or(|k| k.get(w) == Some(&true)), out);
                 continue;
             }
-            if fed.loads.iter().any(|(i, w)| w.device.is_none() && circuit.loads[*i].motor()) {
-                group = group.filter(|_| circuit.group(c.basis.size).is_some_and(|most| circuit.rated <= most));
+            if size.fits_all && !whole.unknown && !below_14_awg(c.basis.size) && circuit.covered(c) {
+                group.wires.iter().for_each(|w| behind.wire(*w, &size, &whole, Some(&whole), out));
+                continue;
             }
-            let covered = circuit.covered(&c);
-            if !circuit.fits(&c, fed) {
-                // A setting the project lacks decides.
-                if let Some(gap) = tables.undecided(prj, c.basis.size, cores, |c| circuit.fits(c, fed)) {
-                    out.undecided(gap, &s.tag, wire);
-                    out.sizes.extend(circuit.size(fed, cores).map(|size| (wire, size)));
-                    continue;
+            let (seen, exact) = see(trees);
+            let too_much = circuit.need(&whole).is_some_and(|n| c.current + 0.01 < n.alone);
+            for wire in &group.wires {
+                let mut fed = seen.get(wire).and_then(Option::as_ref);
+                if !exact && too_much && fed.is_some_and(|f| f.unknown) {
+                    fed = own.get_or_insert_with(|| feed.wires(n, &source, &trees.of(prj, nl, n))).get(wire).and_then(Option::as_ref);
                 }
-            }
-            let is_trunk = !circuit.branch(fed);
-            trunk |= is_trunk;
-            if !covered {
-                if is_trunk { &mut thinner } else { &mut thin_branch }.get_or_insert(wire);
-            }
-            match circuit.judge(&c, fed, &cs) {
-                Finding::None => {}
-                Finding::Tap => {
-                    if tap.as_ref().is_none_or(|t| c.basis.size.mm2() < t.0) {
-                        tap = Some((c.basis.size.mm2(), cs, wire));
-                    }
-                }
-                Finding::Open(text) => {
-                    if !circuit.carries(&c, fed) {
-                        out.sizes.extend(circuit.size(fed, cores).map(|size| (wire, size)));
-                    }
-                    // Once for the device, not for each size: 24 V wiring has many.
-                    let again = below_14_awg(c.basis.size) && !covered && circuit.carries(&c, fed) && !told.insert("small");
-                    if !again {
-                        out.not_verified(text, wire);
-                    }
-                }
-                Finding::Wrong(text) => match out.thin.iter_mut().find(|o| o.device == s.tag && o.cross_section == cs && o.text.as_ref() == Some(&text)) {
-                    Some(o) => o.wires.push(wire),
-                    None => {
-                        let (size, basis) = (circuit.size(fed, cores), circuit.basis(&c, fed));
-                        out.thin.push(Overload { device: s.tag.clone(), rated: circuit.rated, cross_section: cs, ampacity: c.current, target: wire, wires: vec![wire], size, basis, text: Some(text) });
-                    }
-                },
+                let fed = fed.map(|f| circuit.with_ways(feed.without(&source, f.clone())));
+                behind.wire(*wire, &size, &whole, fed.as_ref(), out);
             }
         }
     }
+    let Behind { group, first, thinner, thin_branch, trunk, tap, .. } = behind;
     let Some(first) = first else { return };
     if let Some((_, cs, wire)) = tap {
         out.not_verified(
@@ -667,7 +768,7 @@ fn unknown(tag: &str, cs: &str) -> IssueText {
 }
 
 /// The sizes of all wires of a connection, also of those without one.
-fn all_wires(net: &Net, sized: Vec<((usize, u64), String)>) -> Vec<((usize, u64), String)> {
+pub(super) fn all_wires(net: &Net, sized: Sizes) -> Sizes {
     let known: HashSet<(usize, u64)> = sized.iter().map(|w| w.0).collect();
     net.wires.iter().filter(|w| !known.contains(w)).map(|w| (*w, String::new())).chain(sized.iter().cloned()).collect()
 }

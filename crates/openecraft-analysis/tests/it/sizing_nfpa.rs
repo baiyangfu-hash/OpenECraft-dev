@@ -969,3 +969,52 @@ fn a_cable_reads_the_motor_as_the_wires_do() {
     assert_eq!((d.current, d.need, d.carries, d.verdict(3.0)), (Some(14.8), Some(18.5), Some(true), Some(Verdict::NotVerified)));
     assert_eq!(found(&k).iter().filter(|i| i.1.contains("7.5 kW at 400 V is not in")).count(), 1);
 }
+
+/// `n` breakers of `rated` that feed one bar, and `loads` heaters of 8 A on it, each over a wire of its own.
+fn bar(n: usize, rated: &str, loads: usize) -> Kit {
+    let mut k = us();
+    let bar = |i: usize| 60.0 + 12.0 * i as f32;
+    for i in 0..n {
+        let f = k.sym("cb1", bar(i), 40.0, &format!("-F{}", i + 1), "");
+        k.part(&format!("-F{}", i + 1), FnKind::Breaker1, "1 2", |p| p.current = rated.into());
+        let out = point(&k, f, "2");
+        draw(&mut k, out, p(out.x, 60.0));
+    }
+    for i in 0..loads {
+        let e = k.sym("heater", bar(n + i), 90.0, &format!("-E{}", i + 1), "");
+        k.part(&format!("-E{}", i + 1), FnKind::Heater, "1 2", |p| p.current = "8 A".into());
+        let to = point(&k, e, "1");
+        draw(&mut k, p(to.x, 60.0), to);
+    }
+    for i in 1..n + loads {
+        draw(&mut k, p(bar(i - 1), 60.0), p(bar(i), 60.0));
+    }
+    k
+}
+
+/// Breakers on one bar share the walk behind them, and each says the same: what the bar feeds is not known, while a
+/// branch to one heater feeds that heater, whichever breaker asks.
+#[test]
+fn every_feeder_of_a_bar_judges_its_branches() {
+    let mut k = bar(3, "50 A", 2);
+    size_all(&mut k, "14 AWG");
+    let all = found(&k);
+    for f in ["-F1", "-F2", "-F3"] {
+        assert!(all.iter().any(|i| i.0 == Severity::Warning && i.1.starts_with(&format!("{f}: not verified, what wires 14 AWG behind it feed is not known"))), "{f}: {all:?}");
+        // 14 AWG: 15 A at most.
+        assert!(all.iter().any(|i| i.0 == Severity::Error && i.1.contains(&format!("{f} has 50 A"))), "{f}: {all:?}");
+    }
+}
+
+/// 60 breakers on a bar with 600 loads: the loads beyond the wires are looked for once, not for each breaker.
+#[test]
+fn many_feeders_of_a_bar_are_sized_fast() {
+    let mut k = bar(60, "15 A", 600);
+    size_all(&mut k, "14 AWG");
+    let (nl, open) = (Netlist::build(&k.prj, true), Netlist::build(&k.prj, false));
+    let start = std::time::Instant::now();
+    let found = openecraft_core::sizing::wires(&k.prj, &nl, &open);
+    let time = start.elapsed();
+    assert_eq!(found.unknown.iter().filter(|u| u.0.text().contains("feed is not known")).count(), 60);
+    assert!(time < openecraft_base::timing::limit(std::time::Duration::from_secs(3)), "{time:?}");
+}
