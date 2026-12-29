@@ -2196,7 +2196,7 @@ fn a_paste_is_numbered_by_the_scheme_of_the_project() {
     use openecraft_core::member_numbers::Numbering;
     use openecraft_core::model::member_numbering::{set, MemberNumbering};
     let (mut prj, clip) = strip_and_plug();
-    set(&mut prj, MemberNumbering { name: "Tens".into(), rule: Numbering { start: 10, step: 10, open_only: true, ..Default::default() } }).unwrap();
+    set(&mut prj, MemberNumbering { name: "Tens".into(), rule: Numbering { start: 10, step: 10, open_only: true, keep_plc: true, ..Default::default() } }).unwrap();
     prj.device_tags.member_scheme = "Tens".into();
     for y in [80., 120.] {
         paste(&mut prj, 0, &clip, p(20., y));
