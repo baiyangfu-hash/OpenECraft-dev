@@ -47,6 +47,12 @@ impl SymbolInst {
         !self.is_placement() && self.values.conductor_passes() == "true" && self.pins.len() > 1 && transformer()
     }
 
+    /// The bundle of a bundle connection point, "" while it is in none: the scope of its name, which joins it with the point
+    /// of the same number (roadmap F06.10). `None` for another symbol.
+    pub fn bundle(&self) -> Option<&str> {
+        (self.sym == crate::symbols::BUNDLE_POINT).then(|| self.values.connection_scope())
+    }
+
     /// Whether [`SymbolInst::passages`] can have pairs, told without the definition of the symbol.
     pub fn may_let_through(&self) -> bool {
         self.conductor_passes() || !self.is_placement() && !self.values.continuous_points().is_empty()
