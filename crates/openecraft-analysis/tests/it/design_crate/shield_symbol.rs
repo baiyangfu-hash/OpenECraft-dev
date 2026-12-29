@@ -12,9 +12,8 @@ fn two_pages() -> Project {
     let mut k = Kit::new();
     k.cable(CABLE, "1 2 3 4 5 6 7 8 9 10 11 12", "0.5 mm²", 5.0);
     let mut prj = k.prj;
-    prj.pages.push(Page { name: "2".into(), ..prj.pages[0].clone() });
     let id = prj.new_id();
-    prj.pages[1].id = id;
+    prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));
     for i in 0..12 {
         let (page, x) = (i / 6, 20.0 + 10.0 * (i % 6) as f32);
         let id = prj.new_id();

@@ -237,8 +237,9 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("add_shield", json!({ "cable": "-W1", "extent": "group", "cores": "BN GNYE" }));
     let shield = c.prepare("list_cable_cores", json!({ "cable": "-W1" }))["shields"][0]["id"].clone();
     c.step("remove_shield", json!({ "cable": "-W1", "shield": shield }));
-    let line = c.prepare("list_cable_cores", json!({ "cable": "-W1" }))["lines"][0].clone();
-    c.step("show_shield", json!({ "page": line["page"], "id": line["id"], "name": "S1" }));
+    let across = across_cable(&c.prj);
+    let line = c.prepare("add_cable_definition", across.clone())["id"].clone();
+    c.step("show_shield", json!({ "page": across["page"], "id": line, "name": "S1" }));
     c.step("set_core_values", json!({ "cable": "-W1", "core": "BN", "color": "VT" }));
     c.step("select_line", json!({ "cable": "-W5", "parts": "GEN.CBL-5G2.5" }));
     let bare = c.prepare("list_connections", json!({})).as_array().unwrap().iter().find(|x| x["cable"] == "" && x["from"]["symbol"] != x["to"]["symbol"]).unwrap()["key"].clone();
@@ -340,10 +341,20 @@ fn cable_cores_carry_connections_and_shields_through_a_reload() {
     assert!(s.project().unwrap().cable("-W1").unwrap().shields.is_empty());
 }
 
+/// The arguments of a definition line of the cable -W1 across its first wire.
+fn across_cable(prj: &Project) -> Value {
+    let (pg, w) = prj.pages.iter().find_map(|p| p.wires.iter().find(|w| w.cable == "-W1").map(|w| (p, w))).unwrap();
+    let (x, y) = ((w.a.x + w.b.x) / 2.0, (w.a.y + w.b.y) / 2.0);
+    let (dx, dy) = if (w.a.x - w.b.x).abs() < (w.a.y - w.b.y).abs() { (2.0, 0.0) } else { (0.0, 2.0) };
+    json!({ "page": pg.name, "points": [[x - dx, y - dy], [x + dx, y + dy]], "cable": "-W1" })
+}
+
 /// F09.2: a shield drawn at a definition line by its name, taken off the line, and removed with its drawing.
 #[test]
 fn a_shield_is_drawn_at_a_definition_line_by_its_name() {
     let mut s = demo();
+    let across = across_cable(s.project().unwrap());
+    run(&mut s, "add_cable_definition", across).unwrap();
     let line = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap()["lines"][0].clone();
     let at = |name: &str| json!({ "page": line["page"], "id": line["id"], "name": name });
     let shown = run(&mut s, "show_shield", at("S1")).unwrap();
@@ -353,7 +364,8 @@ fn a_shield_is_drawn_at_a_definition_line_by_its_name() {
     assert_eq!((listed["shields"][0]["id"].clone(), listed["shields"][0]["cores"].clone()), (shown["shield"].clone(), shown["cores"].clone()));
     assert_eq!(listed["lines"][0]["shield_name"], "S1");
     let back = Project::from_json(&s.project().unwrap().to_json()).unwrap();
-    assert_eq!(back.pages[0].cable_defs, s.project().unwrap().pages[0].cable_defs);
+    let lines = |p: &Project| p.pages.iter().flat_map(|p| p.cable_defs.clone()).collect::<Vec<_>>();
+    assert_eq!(lines(&back), lines(s.project().unwrap()));
     // Off the line, the cable keeps it.
     run(&mut s, "show_shield", json!({ "page": line["page"], "id": line["id"], "shown": false })).unwrap();
     let listed = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
