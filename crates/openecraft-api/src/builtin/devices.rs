@@ -8,7 +8,7 @@ use openecraft_core::allocation::{upgrade, DeviceGroup, DeviceTags, Insertion, P
 use openecraft_core::geom::p;
 use openecraft_core::index::Index;
 use openecraft_core::letter_codes;
-use openecraft_core::model::Project;
+use openecraft_core::model::{member_numbering, Project};
 use openecraft_core::numbering::{self, DeviceNumbering};
 use openecraft_core::ops;
 use openecraft_core::panel;
@@ -471,6 +471,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("reuse", Kind::Str, tr_const!("never (a freed number is not given again) or fill_gaps (the lowest free number)")),
             optional_values("insertion", tr_const!("The tag of a symbol placed without one given: number (the next one, default), later (-K1?, to be numbered later) or empty (none; terminals, plugs, PLC cards, device boxes and placed parts are numbered all the same)"), &["number", "later", "empty"]),
             optional_values("paste", tr_const!("Devices the project has already when they are pasted, copied or come with a macro: new (tags of their own, default), keep (the functions join the device of the same tag) or later (devices of their own with -K1?, to be numbered later)"), &PasteTags::KEYS),
+            optional("paste_prefix", Kind::Bool, tr_const!("Number in front of the letters of a copy counted when its tag has one (-3M1 gives -4M1 instead of -M1; default off)")),
+            optional("member_scheme", Kind::Str, tr_const!("Numbering scheme (list_member_numberings) for pasted terminals and the pins of pasted plugs, where paste is new; empty: the next free numbers (default)")),
             optional("not_numbered", Kind::Str, tr_const!("Groups of devices that get no number when placed or pasted, separated by commas: general, fluid, boxes, terminals, plugs, plc; empty: all are numbered. Placed devices of these groups get a tag to be numbered later (-K1?), pasted ones keep theirs")),
         ],
         run: device_tags,
@@ -496,7 +498,7 @@ fn reuse_code(r: Reuse) -> &'static str {
 }
 
 fn device_tags_json(s: &DeviceTags) -> Value {
-    json!({ "by_format": s.by_format, "format": s.format, "letters": s.letters, "start": s.start, "step": s.step, "reuse": reuse_code(s.reuse), "insertion": s.insertion.key(), "paste": s.paste.key(), "not_numbered": s.not_numbered.iter().map(|g| g.key()).collect::<Vec<_>>() })
+    json!({ "by_format": s.by_format, "format": s.format, "letters": s.letters, "start": s.start, "step": s.step, "reuse": reuse_code(s.reuse), "insertion": s.insertion.key(), "paste": s.paste.key(), "paste_prefix": s.paste_prefix, "not_numbered": s.not_numbered.iter().map(|g| g.key()).collect::<Vec<_>>(), "member_scheme": s.member_scheme })
 }
 
 fn device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -531,6 +533,18 @@ fn device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     if let Some(v) = a.str("paste") {
         s.paste = PasteTags::from_key(v.trim()).ok_or_else(|| tr_fmt!("Unknown value for paste: {} (new, keep or later)", v))?;
+    }
+    if let Some(v) = a.value("paste_prefix") {
+        s.paste_prefix = v.as_bool().unwrap_or_default();
+    }
+    if let Some(v) = a.str("member_scheme").map(str::trim) {
+        if !v.is_empty() {
+            let scheme = ctx.project().library_member_numbering(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no numbering scheme {}", v)))?;
+            if !member_numbering::serves_paste(&scheme.rule) {
+                return Err(tr_fmt!("The numbering scheme {} gives designations of a list or of the parts, which a paste cannot use", v));
+            }
+        }
+        s.member_scheme = v.into();
     }
     if let Some(v) = a.str("not_numbered") {
         let group = |k: &str| DeviceGroup::from_key(k).ok_or_else(|| tr_fmt!("Unknown group of devices: {} (general, fluid, boxes, terminals, plugs or plc)", k));

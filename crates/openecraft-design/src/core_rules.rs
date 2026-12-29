@@ -421,12 +421,18 @@ pub fn draw(prj: &mut Project, page: usize, [a, b]: [P; 2], tag: &str) -> u64 {
     };
     if let Some(c) = prj.cables.iter_mut().find(|c| new && c.tag == cable) {
         c.cores = part.tech_value("Cores").unwrap_or_default().to_string();
+        c.set_pairs(part.tech_value("Core pairs").unwrap_or_default().split_whitespace());
         c.cross_section = part.tech_value("Cross-section").unwrap_or_default().to_string();
     }
     let places = plan_new(prj, &conns, &cable, &keys);
     let used = |core: &str| places.iter().any(|p| p.core.as_deref() == Some(core));
     if let Some(c) = prj.cables.iter_mut().find(|c| new && c.tag == cable) {
-        c.cores = c.core_list().into_iter().filter(|n| used(n)).collect::<Vec<_>>().join(" ");
+        let kept: Vec<String> = c.core_list().into_iter().filter(|n| used(n)).collect();
+        c.order_cores(&kept);
+        // A core whose partner is not taken is twisted with none.
+        let pairs: Vec<&str> = kept.iter().map(|n| c.pair_of(n)).collect();
+        let whole: Vec<String> = pairs.iter().map(|p| if pairs.iter().filter(|q| *q == p).count() > 1 { p.to_string() } else { String::new() }).collect();
+        c.set_pairs(whole.iter().map(String::as_str));
     }
     apply_new(prj, &conns, &cable, &places);
     let shield = places.iter().filter_map(|p| p.core.as_deref()).any(|n| core_kind(n) == Kind::Shield);

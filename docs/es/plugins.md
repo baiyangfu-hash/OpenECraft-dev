@@ -852,7 +852,8 @@ Las variantes dibujadas son la entrada de texto `variant` con las letras `A` a `
 tienen la condición `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
 `mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una, `set_default_symbol_variant`
 (`symbol`, `variant`) hace de una la predeterminada, y los símbolos colocados conservan la suya;
-`user:lamp?variant=B` la coloca.
+`user:lamp?variant=B` la coloca. La variante `image` se dibuja para el símbolo en las imágenes de contactos y nunca se
+coloca (`contact_image` en las respuestas dice si existe).
 
 Un símbolo de usuario con `retired` (omitido cuando es false) ya no se ofrece: `retire_symbol_definition` (`symbol`,
 `retired`, por defecto true) lo establece, `list_symbols` lo omite salvo que `query` sea exactamente su clave o nombre y
@@ -1092,6 +1093,7 @@ indica en `not_fitting` aquellas para las que no sirve ninguno.
 `reassign_all`, `collect`, `spare_terminals` o `free_terminals`; `cables` responde por cada uno y `skipped` indica los
 omitidos con el motivo (`reason`).
 `core_order` de `cable_end_rules` (`drawing`, `source`, `plug_pins`) define el orden en que las conexiones toman los conductores asignados por regla.
+`cable_length_unit` (`unit`: `m` o `ft`) muestra y establece la unidad en que la ventana *Cables* y los informes de cables muestran las longitudes; los comandos toman y dan metros.
 `standard_cable` (`part`; vacío: ninguno) muestra y define el cable cuyos conductores da `add_cable_definition` a las
 conexiones cruzadas, sin su artículo ni su tipo.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) crea un cable nuevo de un artículo con su línea de definición:
@@ -1196,7 +1198,7 @@ Un accionamiento, una isla de válvulas o un convertidor en un bus que no es una
 
 Las conexiones de bus se pueden dibujar (F10.3): un punto de conexión cuya designación es un puerto de bus de su dispositivo es ese puerto (`X1`, o uno de sus pines, `X1:3`), y una línea entre dos de ellos es una conexión de bus. `connect_drawn_ports` introduce las dibujadas en el hardware del PLC, con el cable del que la línea es un hilo; `connected` indica las introducidas, `not_connected` por qué no se conectaron las demás (puertos de sistemas de bus distintos, más líneas de las que admite un puerto). La comprobación `drawn_bus_ports` notifica las líneas que el hardware no tiene.
 
-El intercambio AutomationML (`import_automationml` y la exportación) contiene toda la red: además de las estaciones, los dispositivos con puertos de bus, su sistema de bus y su dirección, los datos de red de las estaciones y los puertos, y las conexiones entre todos. Los datos de red y estos dispositivos están en atributos propios de OpenECraft. Lo que un archivo de otro programa no indica queda como está en el proyecto: los datos de red y el esquema de direcciones de una estación, los puertos de bus y sus conexiones.
+El intercambio AutomationML (`import_automationml` y la exportación) contiene toda la red: además de las estaciones, los dispositivos con puertos de bus, su sistema de bus y su dirección, los datos de red de las estaciones y los puertos, y las conexiones entre todos. Los datos de red y estos dispositivos están en atributos propios de OpenECraft. Lo que un archivo de otro programa no indica queda como está en el proyecto: los datos de red y el esquema de direcciones de una estación, los puertos de bus y sus conexiones. La exportación `aml` toma `configuration` (un proyecto de configuración), `version` (la versión de AR APC que indica el archivo) y `port_links`. Los módulos llevan en el archivo el nombre de su tarjeta, numerado donde dos de un bastidor tienen el mismo. `check_plc_export` lista lo que puede faltarle a otro programa.
 
 Las bornes, los pines y los dispositivos pueden tomar en su designación los datos del punto PLC al que están conectados (F10.11). `set_plc_numbering` gestiona los esquemas del proyecto: un formato y un alcance para `terminals`, `pins` y `devices`, con marcadores como `{address}`, `{byte}`, `{bit}`, `{card}` o `{letter}` (`list_plc_numbering` los da todos). `number_with_plc_data` aplica un esquema, con `dry_run` como vista previa: `numbered` contiene las designaciones antiguas y nuevas, `refused` lo que queda y por qué. Un dispositivo se numera donde el camino alcanza su función principal. La propiedad `plc.no_numbering` excluye un punto PLC, `function.plc_numbering_beyond` deja que la numeración siga detrás de una función, y `function.plc_numbered` marca lo numerado. `renumber_devices`, `number_terminals` y `number_plug_pins` dejan como está, con `keep_plc`, lo que se numeró con datos del PLC. `set_plc_numbering` también toma todos los formatos a la vez en `groups`. `set_wire_numbering` tiene un formato propio para las conexiones en entradas y salidas del PLC: `plc_format` con los mismos marcadores del punto y `{n}`, y `plc_extent`, `connection` o `net` también para las que están detrás de bornes.
 

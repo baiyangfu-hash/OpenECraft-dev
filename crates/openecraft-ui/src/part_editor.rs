@@ -890,8 +890,9 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             ui.weak(tr("Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks."));
             ui.add_space(4.0);
             let mut remove = None;
-            egui::Grid::new("pf").num_columns(4).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+            egui::Grid::new("pf").num_columns(5).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
                 ui.label(RichText::new(tr("Function")).strong());
+                ui.label(RichText::new(tr("Terminal")).strong()).on_hover_text(tr("Designation of the terminal, which the numbering of the strip can give"));
                 ui.label(RichText::new(tr("Connection designations")).strong());
                 ui.label(RichText::new(tr("Description")).strong());
                 ui.label("");
@@ -902,6 +903,8 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                             ui.selectable_value(&mut f.kind, k, tr(k.title()));
                         }
                     });
+                    let terminal = f.kind == FnKind::Terminal;
+                    ui.add_enabled(terminal, crate::ui_kit::text_field(ui, &mut f.designation, 60.0).font(egui::TextStyle::Monospace));
                     ui.add(crate::ui_kit::text_field(ui, &mut f.pins, 140.0).font(egui::TextStyle::Monospace));
                     ui.add(crate::ui_kit::text_field(ui, &mut f.description, 160.0));
                     if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
