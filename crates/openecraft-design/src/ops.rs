@@ -1963,7 +1963,8 @@ pub fn paste_as(prj: &mut Project, page_i: usize, clip: &Clip, at: P, rule: impl
 }
 
 /// The tags of the clip, as they are in the target, of devices in a group the project does not number. The main function
-/// says the group of a device, else its first function, so that a contact stays with its device.
+/// says the group of a device, else its first function, so that a contact stays with its device. Splices and busbars are
+/// not among them: with a tag that is taken the copy would join the one there.
 fn not_numbered(prj: &Project, clip: &Clip, place: &Rebase) -> BTreeSet<String> {
     let off = &prj.device_tags.not_numbered;
     if off.is_empty() {
@@ -1972,7 +1973,11 @@ fn not_numbered(prj: &Project, clip: &Clip, place: &Rebase) -> BTreeSet<String> 
     let mut groups: BTreeMap<&str, (bool, DeviceGroup)> = BTreeMap::new();
     for s in clip.symbols.iter().filter(|s| !s.tag.is_empty()) {
         let Some(def) = prj.symbol(&s.sym) else { continue };
-        let main = matches!(s.func(&def), Func::Main { .. });
+        let func = s.func(&def);
+        if matches!(func, Func::Splice | Func::Busbar) {
+            continue;
+        }
+        let main = matches!(func, Func::Main { .. });
         let found = groups.entry(&s.tag).or_insert((main, DeviceGroup::of(&def)));
         if main && !found.0 {
             *found = (true, DeviceGroup::of(&def));

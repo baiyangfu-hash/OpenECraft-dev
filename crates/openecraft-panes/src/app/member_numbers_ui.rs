@@ -258,8 +258,8 @@ pub fn numbering_card(ui: &mut egui::Ui, prj: &Project, st: &mut NumberingUi, te
         });
         ui.horizontal_wrapped(|ui| {
             ui.checkbox(&mut rule.open_only, tr("Only designations with ?")).on_hover_text(tr("A ? is the place of a number not given yet"));
-            ui.add_enabled(numbers, egui::Checkbox::new(&mut rule.keep_plc, tr("Keep what is numbered with PLC data"));
-            ui.checkbox(&mut rule.fill_gaps, tr("Fill gaps"))).on_hover_text(tr("Take free numbers from the start value on; otherwise go on after the highest number of what is not numbered"));
+            ui.checkbox(&mut rule.keep_plc, tr("Keep what is numbered with PLC data"));
+            ui.add_enabled(numbers, egui::Checkbox::new(&mut rule.fill_gaps, tr("Fill gaps"))).on_hover_text(tr("Take free numbers from the start value on; otherwise go on after the highest number of what is not numbered"));
             ui.checkbox(&mut rule.sort, tr("Sort by the new designations")).on_hover_text(tr("Otherwise everything keeps its place"));
         });
         let ids = st.ids();

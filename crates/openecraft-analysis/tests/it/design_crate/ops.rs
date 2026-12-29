@@ -1767,6 +1767,29 @@ fn a_pasted_device_of_a_group_that_is_not_numbered_keeps_its_tag_with_its_contac
     assert_eq!(pasted(&prj, PasteTags::New.into()), of([("-K2", false), ("-A2", false), ("-K2", false)]));
 }
 
+/// The copy of a splice or of a whole busbar would join the one there with a tag that is taken, so that it gets one of its
+/// own where the devices of its group keep theirs.
+#[test]
+fn a_copied_splice_or_busbar_gets_its_own_tag_in_a_group_that_is_not_numbered() {
+    let mut prj = Project::default();
+    place(&mut prj, 1, "splice", "-X7", "", None);
+    place(&mut prj, 2, "busbar_point", "-W1", "", None);
+    place(&mut prj, 3, "busbar_point", "-W1", "", None);
+    place(&mut prj, 4, "coil", "-K1", "", None);
+    prj.device_tags.not_numbered = openecraft_core::allocation::DeviceGroup::ALL.into();
+    let clip = copy_with_data(&prj, 0, &BTreeSet::from([1, 2, 3, 4]));
+    let pasted = |tags: PasteTags| {
+        let mut prj = prj.clone();
+        prj.device_tags.paste = tags;
+        let rule = prj.device_tags.paste_rule();
+        paste_as(&mut prj, 0, &clip, p(40.0, 140.0), rule);
+        prj.pages[0].symbols[4..].iter().map(|s| s.tag.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(pasted(PasteTags::New), ["-X8", "-W2", "-W2", "-K1"]);
+    let later = pasted(PasteTags::Later);
+    assert!(later[..3].iter().all(|t| t.ends_with('?')) && later[1] == later[2] && later[3] == "-K1", "{later:?}");
+}
+
 #[test]
 fn renaming_a_location_keeps_its_counter_and_no_deleted_tag_is_given_again() {
     // The example of #1062: `=A1-K7` deleted, `=A1` renamed `=PUMP`, a new contactor gets `-K8`.
