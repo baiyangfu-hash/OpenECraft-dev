@@ -50,6 +50,7 @@
 1 page copied to {}	1 side kopieret til {}
 1 page copied to {}, with 1 definition it lacked	1 side kopieret til {}, med 1 definition, som manglede
 1 page copied to {}, with {} definitions it lacked	1 side kopieret til {}, med {} definitioner, som manglede
+1 page created	1 side oprettet
 1 project on the server	1 projekt på serveren
 1 rail	1 skinne
 1 reference drawing lost the link to its file: link it again.	1 referencetegning mistede linket til sin fil: link den igen.
@@ -513,6 +514,7 @@ Class {}	Klasse {}
 Classification	Klassifikation
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor og andre agenter kan bruge projektet, der er åbent i editoren, via Model Context Protocol. Kun programmer på denne computer med tokenet når det.
 Clear	Ryd
+Clear fields	Ryd felterne
 Clear the search	Ryd søgningen
 Clearance	Frigang
 Click	Klik
@@ -708,9 +710,11 @@ Create	Opret
 Create a building with rooms in the layout first.	Opret først en bygning med rum i monteringsrummet.
 Create an enclosure in the panel layout first.	Opret først en kapsling i tavlelayoutet.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Opret en kapsling eller et rum (Monteringsrum › Ny kapsling, Nyt rum) for at begynde monteringslayoutet.
+Create and continue	Opret og fortsæt
 Create and open	Opret og åbn
 Create bus cables	Opret buskabler
 Create draft	Opret kladde
+Create page	Opret side
 Create revision	Opret revision
 Created	Oprettet
 Created on the server	Oprettet på serveren
@@ -1822,6 +1826,8 @@ New page	Ny side
 New page after the current one	Ny side efter den aktuelle
 New page from template	Ny side fra skabelon
 New page in this section	Ny side i dette afsnit
+New page with properties	Ny side med egenskaber
+New page with properties…	Ny side med egenskaber…
 New pages for every group (strip, plug, cable, device …)	Nye sider for hver gruppe (klemrække, stik, kabel, enhed …)
 New partition	Ny skillevæg
 New plate on stand-offs	Ny plade på afstandsbolte
@@ -1864,6 +1870,7 @@ Newer in the project	Nyere i projektet
 Newer in the target	Nyere i målet
 Newer version: {}	Nyere version: {}
 Next free contact numbers on this device	Næste ledige kontaktnumre på denne enhed
+Next free name	Næste ledige navn
 Next handle of the layout item being moved or placed	Næste grebspunkt for layoutelementet, der flyttes eller placeres
 Next item	Næste element
 Next multiple of	Næste multiplum af
@@ -4020,6 +4027,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	{} sider kopieret til {}
 {} pages copied to {}, with 1 definition it lacked	{} sider kopieret til {}, med 1 definition, som manglede
 {} pages copied to {}, with {} definitions it lacked	{} sider kopieret til {}, med {} definitioner, som manglede
+{} pages created	{} sider oprettet
 {} pages generated	{} sider genereret
 {} pages generated; macros not found: {}	{} sider genereret; makroer ikke fundet: {}
 {} pages get a new name	{} sider får et nyt navn

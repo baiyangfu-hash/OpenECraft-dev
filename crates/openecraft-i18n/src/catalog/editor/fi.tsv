@@ -69,6 +69,7 @@
 1 page copied to {}	1 sivu kopioitu kohteeseen {}
 1 page copied to {}, with 1 definition it lacked	1 sivu kopioitu kohteeseen {} sekä 1 puuttunut määritys
 1 page copied to {}, with {} definitions it lacked	1 sivu kopioitu kohteeseen {} sekä {} puuttunutta määritystä
+1 page created	1 sivu luotu
 1 page duplicated	1 sivu monistettu
 1 page gets a new name	1 sivu saa uuden nimen
 1 page pasted	1 sivu liitetty
@@ -686,6 +687,7 @@ Classification	Luokitus
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor ja muut agentit voivat käyttää editorissa avointa projektia Model Context Protocolin kautta. Siihen pääsevät vain tämän tietokoneen ohjelmat, joilla on tokeni.
 Claude subscription (Claude Code)	Claude-tilaus (Claude Code)
 Clear	Tyhjennä
+Clear fields	Tyhjennä kentät
 Clear the search	Tyhjennä haku
 Clear the value for the project	Poista projektin arvo
 Clearance	Vapaa etäisyys
@@ -957,10 +959,12 @@ Create	Luo
 Create a building with rooms in the layout first.	Luo ensin asennustilaan rakennus, jossa on tiloja.
 Create an enclosure in the panel layout first.	Luo ensin kotelo kaappiasennuksessa.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Aloita asennuskuva luomalla kotelo tai tila (Asennustila › Uusi kotelo, Uusi tila).
+Create and continue	Luo ja jatka
 Create and open	Luo ja avaa
 Create bus cables	Luo väyläkaapelit
 Create checkpoint	Luo tarkistuspiste
 Create draft	Luo luonnos
+Create page	Luo sivu
 Create project	Luo projekti
 Create revision	Luo revisio
 Created	Luotu
@@ -2346,6 +2350,8 @@ New page	Uusi sivu
 New page after the current one	Uusi sivu nykyisen jälkeen
 New page from template	Uusi sivu mallista
 New page in this section	Uusi sivu tähän osioon
+New page with properties	Uusi sivu ominaisuuksineen
+New page with properties…	Uusi sivu ominaisuuksineen…
 New pages for every group (strip, plug, cable, device …)	Uudet sivut jokaiselle ryhmälle (rima, pistoliitin, kaapeli, laite …)
 New partition	Uusi väliseinä
 New plate on stand-offs	Uusi levy välitapeilla
@@ -2391,6 +2397,7 @@ Newer in the source	Uudempi lähteessä
 Newer in the target	Uudempi kohdekansiossa
 Newer version: {}	Uudempi versio: {}
 Next free contact numbers on this device	Laitteen seuraavat vapaat kosketinnumerot
+Next free name	Seuraava vapaa nimi
 Next handle of the layout item being moved or placed	Siirrettävän tai sijoitettavan asennusosan seuraava tartuntapiste
 Next item	Seuraava kohde
 Next multiple of	Seuraava monikerta luvulle
@@ -5105,6 +5112,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} pages copied to {}	{} sivua kopioitu kohteeseen {}
 {} pages copied to {}, with 1 definition it lacked	{} sivua kopioitu kohteeseen {} sekä 1 puuttunut määritys
 {} pages copied to {}, with {} definitions it lacked	{} sivua kopioitu kohteeseen {} sekä {} puuttunutta määritystä
+{} pages created	{} sivua luotu
 {} pages duplicated	{} sivua monistettu
 {} pages generated	{} sivua luotiin
 {} pages generated; macros not found: {}	{} sivua luotiin; makroja ei löytynyt: {}

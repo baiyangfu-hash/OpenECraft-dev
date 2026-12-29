@@ -50,6 +50,7 @@
 1 page copied to {}	1 oldal átmásolva ide: {}
 1 page copied to {}, with 1 definition it lacked	1 oldal átmásolva ide: {}, 1 ott hiányzó definícióval együtt
 1 page copied to {}, with {} definitions it lacked	1 oldal átmásolva ide: {}, {} ott hiányzó definícióval együtt
+1 page created	1 oldal létrehozva
 1 project on the server	1 projekt a kiszolgálón
 1 rail	1 sín
 1 reference drawing lost the link to its file: link it again.	1 referenciarajz elvesztette a fájljára mutató hivatkozást: csatolja újra.
@@ -514,6 +515,7 @@ Class {}	{}. osztály
 Classification	Osztályozás
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	A Claude Code, a Claude Desktop, a VS Code, a Cursor és más ügynökök a Model Context Protocolon keresztül használhatják a szerkesztőben megnyitott projektet. Csak az ezen a számítógépen futó, tokennel rendelkező programok érik el.
 Clear	Törlés
+Clear fields	Mezők törlése
 Clear the search	Keresés törlése
 Clearance	Szabad tér
 Click	Kattintás
@@ -709,9 +711,11 @@ Create	Létrehozás
 Create a building with rooms in the layout first.	Először hozzon létre egy épületet helyiségekkel a szerelési térben.
 Create an enclosure in the panel layout first.	Először hozzon létre egy szekrényt a szekrényelrendezésben.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	A szerelési elrendezés megkezdéséhez hozzon létre egy szekrényt vagy helyiséget (Szerelési tér › Új szekrény, Új helyiség).
+Create and continue	Létrehozás és folytatás
 Create and open	Létrehozás és megnyitás
 Create bus cables	Buszkábelek létrehozása
 Create draft	Piszkozat létrehozása
+Create page	Oldal létrehozása
 Create revision	Revízió létrehozása
 Created	Létrehozva
 Created on the server	Létrehozva a szerveren
@@ -1825,6 +1829,8 @@ New page	Új oldal
 New page after the current one	Új oldal az aktuális után
 New page from template	Új oldal sablonból
 New page in this section	Új oldal ebben a szakaszban
+New page with properties	Új oldal tulajdonságokkal
+New page with properties…	Új oldal tulajdonságokkal…
 New pages for every group (strip, plug, cable, device …)	Új oldalak minden csoporthoz (léc, csatlakozódugó, kábel, készülék …)
 New partition	Új válaszfal
 New plate on stand-offs	Új lap távtartókon
@@ -1867,6 +1873,7 @@ Newer in the project	Újabb a projektben
 Newer in the target	Újabb a célban
 Newer version: {}	Újabb verzió: {}
 Next free contact numbers on this device	A készülék következő szabad érintkezőszámai
+Next free name	Következő szabad név
 Next handle of the layout item being moved or placed	A mozgatott vagy elhelyezett elrendezési elem következő fogópontja
 Next item	Következő elem
 Next multiple of	Következő többszöröse
@@ -4026,6 +4033,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	{} oldal átmásolva ide: {}
 {} pages copied to {}, with 1 definition it lacked	{} oldal átmásolva ide: {}, 1 ott hiányzó definícióval együtt
 {} pages copied to {}, with {} definitions it lacked	{} oldal átmásolva ide: {}, {} ott hiányzó definícióval együtt
+{} pages created	{} oldal létrehozva
 {} pages generated	{} oldal generálva
 {} pages generated; macros not found: {}	{} oldal generálva; nem található makrók: {}
 {} pages get a new name	{} oldal kap új nevet

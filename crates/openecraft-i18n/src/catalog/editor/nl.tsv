@@ -50,6 +50,7 @@
 1 page copied to {}	1 pagina gekopieerd naar {}
 1 page copied to {}, with 1 definition it lacked	1 pagina gekopieerd naar {}, met 1 definitie die er ontbrak
 1 page copied to {}, with {} definitions it lacked	1 pagina gekopieerd naar {}, met {} definities die er ontbraken
+1 page created	1 pagina aangemaakt
 1 project on the server	1 project op de server
 1 rail	1 rail
 1 reference drawing lost the link to its file: link it again.	1 referentietekening is de koppeling met haar bestand kwijt: koppel haar opnieuw.
@@ -513,6 +514,7 @@ Class {}	Klasse {}
 Classification	Classificatie
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor en andere agents kunnen het in de editor geopende project gebruiken via het Model Context Protocol. Alleen programma's op deze computer met het token bereiken het.
 Clear	Wissen
+Clear fields	Velden leegmaken
 Clear the search	Zoekopdracht wissen
 Clearance	Vrije ruimte
 Click	Klik
@@ -708,9 +710,11 @@ Create	Maken
 Create a building with rooms in the layout first.	Maak eerst een gebouw met ruimtes in de montageruimte.
 Create an enclosure in the panel layout first.	Maak eerst een behuizing in de kastlay-out.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Maak een behuizing of een ruimte (Montageruimte › Nieuwe behuizing, Nieuwe ruimte) om met de montage-indeling te beginnen.
+Create and continue	Aanmaken en doorgaan
 Create and open	Aanmaken en openen
 Create bus cables	Buskabels maken
 Create draft	Concept maken
+Create page	Pagina aanmaken
 Create revision	Revisie maken
 Created	Gemaakt
 Created on the server	Aangemaakt op de server
@@ -1822,6 +1826,8 @@ New page	Nieuwe pagina
 New page after the current one	Nieuwe pagina na de huidige
 New page from template	Nieuwe pagina uit sjabloon
 New page in this section	Nieuwe pagina in deze sectie
+New page with properties	Nieuwe pagina met eigenschappen
+New page with properties…	Nieuwe pagina met eigenschappen…
 New pages for every group (strip, plug, cable, device …)	Nieuwe pagina's voor elke groep (klemmenstrook, stekker, kabel, apparaat …)
 New partition	Nieuwe scheidingswand
 New plate on stand-offs	Nieuwe plaat op afstandsbouten
@@ -1864,6 +1870,7 @@ Newer in the project	Nieuwer in het project
 Newer in the target	Nieuwer in het doel
 Newer version: {}	Nieuwere versie: {}
 Next free contact numbers on this device	Volgende vrije contactnummers op dit apparaat
+Next free name	Volgende vrije naam
 Next handle of the layout item being moved or placed	Volgend grijppunt van het lay-outelement dat wordt verplaatst of geplaatst
 Next item	Volgend element
 Next multiple of	Volgend veelvoud van
@@ -4020,6 +4027,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	{} pagina's gekopieerd naar {}
 {} pages copied to {}, with 1 definition it lacked	{} pagina's gekopieerd naar {}, met 1 definitie die er ontbrak
 {} pages copied to {}, with {} definitions it lacked	{} pagina's gekopieerd naar {}, met {} definities die er ontbraken
+{} pages created	{} pagina's aangemaakt
 {} pages generated	{} pagina's gegenereerd
 {} pages generated; macros not found: {}	{} pagina's gegenereerd; macro's niet gevonden: {}
 {} pages get a new name	{} pagina's krijgen een nieuwe naam

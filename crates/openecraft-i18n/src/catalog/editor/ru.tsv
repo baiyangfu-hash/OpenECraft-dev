@@ -50,6 +50,7 @@
 1 page copied to {}	1 лист скопирован в {}
 1 page copied to {}, with 1 definition it lacked	1 лист скопирован в {} вместе с 1 определением, которого там не было
 1 page copied to {}, with {} definitions it lacked	1 лист скопирован в {} вместе с определениями, которых там не было ({})
+1 page created	Создана 1 страница
 1 project on the server	1 проект на сервере
 1 rail	1 рейка
 1 reference drawing lost the link to its file: link it again.	1 опорный чертёж потерял связь со своим файлом: свяжите его снова.
@@ -513,6 +514,7 @@ Class {}	Класс {}
 Classification	Классификация
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor и другие агенты могут работать с проектом, открытым в редакторе, через Model Context Protocol. Доступ есть только у программ на этом компьютере, у которых есть маркер.
 Clear	Очистить
+Clear fields	Очистить поля
 Clear the search	Очистить поиск
 Clearance	Зазор
 Click	Щелчок
@@ -707,9 +709,11 @@ Create	Создать
 Create a building with rooms in the layout first.	Сначала создайте здание с помещениями в монтажном пространстве.
 Create an enclosure in the panel layout first.	Сначала создайте корпус в компоновке шкафа.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Создайте корпус или помещение (Монтажное пространство › Новый корпус, Новое помещение), чтобы начать компоновку.
+Create and continue	Создать и продолжить
 Create and open	Создать и открыть
 Create bus cables	Создать шинные кабели
 Create draft	Создать черновик
+Create page	Создать страницу
 Create revision	Создать ревизию
 Created	Создано
 Created on the server	Создан на сервере
@@ -1821,6 +1825,8 @@ New page	Новый лист
 New page after the current one	Новый лист после текущего
 New page from template	Новый лист из шаблона
 New page in this section	Новый лист в этом разделе
+New page with properties	Новая страница со свойствами
+New page with properties…	Новая страница со свойствами…
 New pages for every group (strip, plug, cable, device …)	Новые листы для каждой группы (колодка, штекер, кабель, устройство …)
 New partition	Новая перегородка
 New plate on stand-offs	Новая панель на стойках
@@ -1863,6 +1869,7 @@ Newer in the project	Новее в проекте
 Newer in the target	Новее в целевой папке
 Newer version: {}	Более новая версия: {}
 Next free contact numbers on this device	Следующие свободные номера контактов на этом устройстве
+Next free name	Следующее свободное имя
 Next handle of the layout item being moved or placed	Следующая точка захвата перемещаемого или размещаемого элемента компоновки
 Next item	Следующий элемент
 Next multiple of	Следующее кратное
@@ -4019,6 +4026,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	Листы ({}) скопированы в {}
 {} pages copied to {}, with 1 definition it lacked	Листы ({}) скопированы в {} вместе с 1 определением, которого там не было
 {} pages copied to {}, with {} definitions it lacked	Листы ({}) скопированы в {} вместе с определениями, которых там не было ({})
+{} pages created	Создано страниц: {}
 {} pages generated	Создано листов: {}
 {} pages generated; macros not found: {}	Создано листов: {}; макросы не найдены: {}
 {} pages get a new name	Листов с новым именем: {}

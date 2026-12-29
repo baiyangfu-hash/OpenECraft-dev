@@ -778,6 +778,7 @@ impl App {
             Cmd::MoveBy => self.arrange_ui.show_move = true,
             Cmd::AlignCoreLabels => self.start_core_label_alignment(),
             Cmd::NewSchematicPage => self.add_page(PageKind::Schematic),
+            Cmd::NewPageWithProperties => self.new_page = Some(super::new_page_ui::NewPageForm::like(&self.session.prj, page)),
             Cmd::NewSubPage => match step(&mut self.session, "add_subpage", |prj| openecraft_core::subpages::allowed(prj).map(|()| ops::add_subpage(prj, page))) {
                 Ok(at) => self.goto_page(at, 0),
                 Err(e) => self.notify_error(ctx, e),
@@ -1485,7 +1486,7 @@ impl App {
                         ui.close();
                     }
                 }
-                for c in [Cmd::NewSubPage, Cmd::NewDocumentPage] {
+                for c in [Cmd::NewPageWithProperties, Cmd::NewSubPage, Cmd::NewDocumentPage] {
                     self.cmd_button(ui, c);
                 }
                 ui.menu_button(tr("New page from template"), |ui| {

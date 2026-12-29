@@ -59,6 +59,7 @@ mod navigator;
 mod maintenance_ui;
 mod collected_files_ui;
 mod repair_ui;
+mod new_page_ui;
 mod numbering_ui;
 mod properties_panel;
 mod ribbon_ui;
@@ -392,6 +393,8 @@ pub struct App {
     page_clip: Option<transfer_ui::PageClip>,
     /// The dialog that adapts the copied pages while they are pasted.
     adapt_pages: Option<openecraft_panes::app::adapt_ui::AdaptPages>,
+    /// The window of a new page with its properties.
+    new_page: Option<new_page_ui::NewPageForm>,
     /// Section whose properties are shown.
     section_props: Option<u64>,
     message: Option<(Message, f64)>,
@@ -892,6 +895,7 @@ impl App {
             page_marks: Default::default(),
             page_clip: None,
             adapt_pages: None,
+            new_page: None,
             section_props: None,
             message: None,
             messages: Vec::new(),

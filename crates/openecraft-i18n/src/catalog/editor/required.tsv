@@ -76,6 +76,7 @@
 1 page copied to {}	1 Seite nach {} kopiert	1 page copiée dans {}	1 página copiada a {}
 1 page copied to {}, with 1 definition it lacked	1 Seite nach {} kopiert, mit 1 dort fehlenden Definition	1 page copiée dans {}, avec 1 définition qui lui manquait	1 página copiada a {}, con 1 definición que le faltaba
 1 page copied to {}, with {} definitions it lacked	1 Seite nach {} kopiert, mit {} dort fehlenden Definitionen	1 page copiée dans {}, avec {} définitions qui lui manquaient	1 página copiada a {}, con {} definiciones que le faltaban
+1 page created	1 Seite angelegt	1 page créée	1 página creada
 1 page duplicated	1 Seite dupliziert	1 page dupliquée	1 página duplicada
 1 page gets a new name	1 Seite erhält einen neuen Namen	1 page reçoit un nouveau nom	1 página recibe un nuevo nombre
 1 page pasted	1 Seite eingefügt	1 page collée	1 página pegada
@@ -526,6 +527,7 @@ Ask the AI assistant	KI-Assistenten fragen	Demander à l'assistant IA	Preguntar 
 Ask the AI assistant about the selection	KI-Assistenten zur Auswahl fragen	Demander à l'assistant IA à propos de la sélection	Preguntar al asistente de IA sobre la selección
 Asking GitHub for the pull request	GitHub wird nach dem Pull Request gefragt	Interrogation de GitHub sur la pull request	Preguntando a GitHub por el pull request
 Asks before the two devices are joined	Fragt nach, bevor die beiden Betriebsmittel zusammengeführt werden	Demande confirmation avant de fusionner les deux appareils	Pregunta antes de unir los dos equipos
+Asks for name, structure, type, plot frame and the other properties of the new page, filled in like the current page; several pages can be created in a row	Fragt nach Name, Struktur, Typ, Plotrahmen und den weiteren Eigenschaften der neuen Seite, ausgefüllt wie die aktuelle Seite; mehrere Seiten lassen sich nacheinander anlegen	Demande le nom, la structure, le type, le cadre et les autres propriétés de la nouvelle page, remplis comme la page actuelle ; plusieurs pages peuvent être créées à la suite	Pide el nombre, la estructura, el tipo, el marco y las demás propiedades de la página nueva, rellenados como la página actual; se pueden crear varias páginas seguidas
 Aspects of the pages	Aspekte der Seiten	Aspects des pages	Aspectos de las páginas
 Aspects, identifiers, separators, schemes of the device tags and work areas as a file for other projects. Loading it renames the pages and devices that follow from them	Aspekte, Kennzeichen, Trennzeichen, Schemata der Betriebsmittelkennzeichen und Arbeitsbereiche als Datei für andere Projekte. Beim Laden werden die Seiten und Betriebsmittel umbenannt, die sich danach richten	Aspects, identificateurs, séparateurs, schémas des repères d'appareils et zones de travail dans un fichier pour d'autres projets. Son chargement renomme les pages et les appareils qui en dépendent	Aspectos, identificadores, separadores, esquemas de los identificadores de los equipos y áreas de trabajo como archivo para otros proyectos. Al cargarlo cambian de nombre las páginas y los equipos que dependen de ellos
 Assembly {}	Baugruppe {}	Ensemble {}	Conjunto {}
@@ -874,6 +876,7 @@ Classification	Klassifikation	Classification	Clasificación
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor und andere Agenten können das im Editor geöffnete Projekt über das Model Context Protocol nutzen. Nur Programme auf diesem Computer mit dem Token erreichen es.	Claude Code, Claude Desktop, VS Code, Cursor et d'autres agents peuvent utiliser le projet ouvert dans l'éditeur par le Model Context Protocol. Seuls les programmes de cet ordinateur disposant du jeton y accèdent.	Claude Code, Claude Desktop, VS Code, Cursor y otros agentes pueden usar el proyecto abierto en el editor mediante el Model Context Protocol. Solo llegan a él los programas de este equipo que tengan el token.
 Claude subscription (Claude Code)	Claude-Abo (Claude Code)	Abonnement Claude (Claude Code)	Suscripción de Claude (Claude Code)
 Clear	Leeren	Effacer	Borrar
+Clear fields	Felder leeren	Vider les champs	Vaciar los campos
 Clear the search	Suche leeren	Effacer la recherche	Borrar la búsqueda
 Clear the value for the project	Wert des Projekts entfernen	Effacer la valeur du projet	Borrar el valor del proyecto
 Clearance	Abstand	Distance	Distancia
@@ -1242,11 +1245,13 @@ Create	Anlegen	Créer	Crear
 Create a building with rooms in the layout first.	Zuerst im Layout ein Gebäude mit Räumen anlegen.	Créez d'abord un bâtiment avec des salles dans l'espace de montage.	Cree primero un edificio con salas en el espacio de montaje.
 Create an enclosure in the panel layout first.	Legen Sie zuerst im Schaltschrank-Layout ein Gehäuse an.	Créez d'abord une enveloppe dans l'implantation de l'armoire.	Crea primero una envolvente en la distribución del armario.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Ein Gehäuse oder einen Raum anlegen (Layoutbereich › Neues Gehäuse, Neuer Raum), um mit dem Aufbau zu beginnen.	Créez une enveloppe ou une salle (Espace de montage › Nouvelle enveloppe, Nouvelle salle) pour commencer l'implantation.	Cree una envolvente o una sala (Espacio de montaje › Nueva envolvente, Nueva sala) para empezar el montaje.
+Create and continue	Anlegen und weiter	Créer et continuer	Crear y continuar
 Create and open	Anlegen und öffnen	Créer et ouvrir	Crear y abrir
 Create branch	Zweig erzeugen	Créer la branche	Crear rama
 Create bus cables	Buskabel anlegen	Créer les câbles de bus	Crear cables de bus
 Create checkpoint	Zwischenstand anlegen	Créer un point de contrôle	Crear punto de control
 Create draft	Entwurf anlegen	Créer un brouillon	Crear borrador
+Create page	Seite anlegen	Créer la page	Crear la página
 Create project	Projekt anlegen	Créer le projet	Crear proyecto
 Create revision	Revision anlegen	Créer une révision	Crear revisión
 Create work tree	Arbeitsverzeichnis erstellen	Créer un répertoire de travail	Crear árbol de trabajo
@@ -1260,6 +1265,7 @@ Created {} as a copy of {} and opened it	{} als Kopie von {} angelegt und geöff
 Creates a branch from the commit checked out and switches to it. Changes that are not committed go along	Erzeugt einen Zweig vom ausgecheckten Commit und wechselt dorthin. Nicht committete Änderungen gehen mit	Crée une branche à partir du commit extrait et y passe. Les modifications sans commit suivent	Crea una rama a partir del commit actual y cambia a ella. Los cambios sin commit la acompañan
 Creates a branch from the commit checked out in a new folder beside the repository. Changes that are not committed stay here	Erstellt aus dem ausgecheckten Commit einen Zweig in einem neuen Ordner neben dem Repository. Nicht committete Änderungen bleiben hier	Crée une branche à partir du commit extrait dans un nouveau dossier à côté du dépôt. Les modifications non validées restent ici	Crea una rama a partir del commit extraído en una carpeta nueva junto al repositorio. Los cambios sin commit se quedan aquí
 Creates a new project on the server from the saved state of this one; you set its name and properties first	Legt auf dem Server ein neues Projekt aus dem gespeicherten Stand dieses Projekts an; Name und Eigenschaften legen Sie vorher fest	Crée sur le serveur un nouveau projet à partir de l'état enregistré de celui-ci ; vous définissez d'abord son nom et ses propriétés	Crea en el servidor un proyecto nuevo a partir del estado guardado de este; primero se definen su nombre y sus propiedades
+Creates the page and keeps the window open for the next one	Legt die Seite an und lässt das Fenster für die nächste offen	Crée la page et laisse la fenêtre ouverte pour la suivante	Crea la página y deja la ventana abierta para la siguiente
 Creating the branch	Der Zweig wird erzeugt	Création de la branche	Creando la rama
 Creating the folder {}…	Ordner {} wird angelegt…	Création du dossier {}…	Creando la carpeta {}…
 Creating the work tree	Arbeitsverzeichnis wird erstellt	Création du répertoire de travail	Creando el árbol de trabajo
@@ -1739,6 +1745,7 @@ Embeds the file in the project (replaces the current one)	Bettet die Datei ins P
 Emergency	Notbetrieb	Secours	Emergencia
 Emergency lighting	Notbeleuchtung	Éclairage de secours	Alumbrado de emergencia
 Emergency unit	Notlichtbaustein	Module de secours	Kit de emergencia
+Empties the fields; page type, name, section and scale stay	Leert die Felder; Seitentyp, Name, Abschnitt und Maßstab bleiben	Vide les champs ; le type de page, le nom, la section et l'échelle restent	Vacía los campos; el tipo de página, el nombre, la sección y la escala se conservan
 Empty the table	Tabelle leeren	Vider le tableau	Vaciar la tabla
 Empty: from the first byte the cards have now; analog cards run on with the others	Leer: ab dem ersten Byte, das die Karten jetzt haben; Analogkarten laufen mit den übrigen weiter	Vide : à partir du premier octet actuel des cartes ; les cartes analogiques suivent les autres	Vacío: desde el primer byte que tienen ahora las tarjetas; las tarjetas analógicas siguen a las demás
 Empty: the contact itself	Leer: der Kontakt selbst	Vide : le contact lui-même	Vacío: el propio contacto
@@ -2999,6 +3006,8 @@ New page	Neue Seite	Nouvelle page	Nueva página
 New page after the current one	Neue Seite nach der aktuellen	Nouvelle page après la page actuelle	Nueva página tras la actual
 New page from template	Neue Seite aus Vorlage	Nouvelle page depuis un modèle	Nueva página desde plantilla
 New page in this section	Neue Seite in diesem Abschnitt	Nouvelle page dans cette section	Nueva página en esta sección
+New page with properties	Neue Seite mit Eigenschaften	Nouvelle page avec propriétés	Nueva página con propiedades
+New page with properties…	Neue Seite mit Eigenschaften…	Nouvelle page avec propriétés…	Nueva página con propiedades…
 New pages for every group (strip, plug, cable, device …)	Neue Seiten für jede Gruppe (Leiste, Stecker, Kabel, Gerät …)	Nouvelles pages pour chaque groupe (bornier, connecteur, câble, appareil …)	Páginas nuevas para cada grupo (regleta, conector, cable, equipo …)
 New partition	Neue Trennwand	Nouvelle séparation	Nueva pared de separación
 New placements start with this variant; the symbols placed keep the one they have	Neue Platzierungen beginnen mit dieser Variante; die platzierten Symbole behalten ihre	Les nouveaux placements commencent par cette variante ; les symboles placés gardent la leur	Las nuevas colocaciones empiezan con esta variante; los símbolos colocados conservan la suya
@@ -3055,6 +3064,7 @@ Newer in the target	Neuer im Ziel	Plus récent dans la cible	Más reciente en el
 Newer version: {}	Neuere Version: {}	Version plus récente : {}	Versión más reciente: {}
 Next bigger tool	Nächstgrößeres Werkzeug	Outil plus grand suivant	Herramienta mayor siguiente
 Next free contact numbers on this device	Nächste freie Kontaktnummern an diesem Betriebsmittel	Prochains numéros de contact libres sur cet appareil	Próximos números de contacto libres en este dispositivo
+Next free name	Nächster freier Name	Prochain nom libre	Siguiente nombre libre
 Next free number: the last digits counted on; for an empty field the first free one of the wire numbering	Nächste freie Nummer: die letzten Ziffern weitergezählt; bei leerem Feld die erste freie der Leitungsnummerierung	Prochain numéro libre : les derniers chiffres comptés plus loin ; pour un champ vide, le premier libre de la numérotation des fils	Siguiente número libre: las últimas cifras contadas en adelante; con el campo vacío, el primero libre de la numeración de hilos
 Next handle of the layout item being moved or placed	Nächster Anfasspunkt des Layout-Elements, das verschoben oder platziert wird	Point d'accroche suivant de l'élément d'implantation déplacé ou placé	Siguiente punto de agarre del elemento de disposición que se mueve o coloca
 Next hit	Nächster Treffer	Résultat suivant	Resultado siguiente
@@ -6647,6 +6657,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} pages copied to {}	{} Seiten nach {} kopiert	{} pages copiées dans {}	{} páginas copiadas a {}
 {} pages copied to {}, with 1 definition it lacked	{} Seiten nach {} kopiert, mit 1 dort fehlenden Definition	{} pages copiées dans {}, avec 1 définition qui lui manquait	{} páginas copiadas a {}, con 1 definición que le faltaba
 {} pages copied to {}, with {} definitions it lacked	{} Seiten nach {} kopiert, mit {} dort fehlenden Definitionen	{} pages copiées dans {}, avec {} définitions qui lui manquaient	{} páginas copiadas a {}, con {} definiciones que le faltaban
+{} pages created	{} Seiten angelegt	{} pages créées	{} páginas creadas
 {} pages duplicated	{} Seiten dupliziert	{} pages dupliquées	{} páginas duplicadas
 {} pages generated	{} Seiten erzeugt	{} pages générées	{} páginas generadas
 {} pages generated; macros not found: {}	{} Seiten erzeugt; Makros nicht gefunden: {}	{} pages générées ; macros introuvables : {}	{} páginas generadas; macros no encontradas: {}
