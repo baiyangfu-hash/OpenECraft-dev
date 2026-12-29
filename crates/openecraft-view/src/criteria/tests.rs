@@ -130,3 +130,37 @@ fn brackets_count_as_one_line_and_lines_switched_off_have_no_say() {
         assert_eq!(tags(joined(vec![off("-Q1"), off("-K1")])), everything, "nothing is asked for");
     }
 }
+
+#[test]
+fn a_value_of_the_project_finds_the_objects_that_have_it() {
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.pages[0].description = "Feed; 50% *spare*".into();
+    let index = Index::build(&prj);
+    for (root, property) in [(ReportRoot::Device, "device.tag"), (ReportRoot::Device, "device.location"), (ReportRoot::Device, "device.rated_voltage"), (ReportRoot::Page, "page.description"), (ReportRoot::Cable, "cable.type")] {
+        let def = ViewDef { name: "x".into(), root, filter: "false".into(), ..Default::default() };
+        let found = crate::values(&prj, &index, None, &Default::default(), &def, property).unwrap();
+        assert!(!found.is_empty(), "{property}");
+        for (value, count) in found {
+            let mut line = line(property, Operator::Is, "");
+            line.take(&value);
+            assert!(line.asks_for(&value));
+            let filter = all(vec![Line::One(line)]).expression();
+            let hits = rows(&prj, &index, &ViewDef { filter, ..def.clone() }).unwrap().rows.len();
+            assert!(hits >= count && count > 0, "{property} {value}: {hits} of {count}");
+        }
+    }
+}
+
+#[test]
+fn a_value_is_taken_as_an_alternative_or_in_place_of_the_value() {
+    let mut l = line("device.tag", Operator::Is, "K*");
+    l.take("-Q1");
+    l.take("a;b");
+    assert_eq!(l.value, "K*; -Q1; a?b");
+    assert!(l.asks_for("a;b") && !l.asks_for("-Q2"));
+    l.take("-Q1");
+    assert_eq!(l.value, "K*; a?b");
+    let mut l = line("device.tag", Operator::Contains, "K");
+    l.take("-Q1");
+    assert_eq!(l.value, "-Q1");
+}
