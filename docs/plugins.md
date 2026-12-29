@@ -1045,6 +1045,9 @@ With `connected_devices` (`set_cable`) these and the cable, terminal and plug re
 `run_on_cables` (`step`, `cables`, `dry_run`) does one of these on several cables in one undo step: `reassign`,
 `reassign_all`, `collect`, `spare_terminals` or `free_terminals`; `cables` answers for each and `skipped` names those
 left out with the `reason`.
+`core_order` of `cable_end_rules` (`drawing`, `source`, `plug_pins`) sets the order in which connections take cores given by rule.
+`standard_cable` (`part`; empty: none) shows and sets the cable whose cores `add_cable_definition` gives the connections it
+crosses, without its part and type.
 `insert_cable_part` (`page`, `points`, `part`, `cable`) makes a new cable of a part with its definition line: `cores`
 lists the connections with the core each got, `not_fitting` those without one, `free` the cores left.
 `place_cable_core` (`page`, `x`, `y`, `cable`, `core`, `replace`) puts a free core, the first or the one named, on the
@@ -1143,7 +1146,7 @@ Bus connections can be drawn (F10.3): a connection point whose designation is a 
 
 The AutomationML exchange (`import_automationml` and the export) carries the whole network: beside the stations also the devices with bus ports, their bus system and address, the network data of stations and ports, and the connections between all of them. The network data and these devices are in attributes of OpenECraft's own. What a file of another program does not name stays as it is in the project: the network data and the address scheme of a station, the bus ports and their connections.
 
-Terminals, pins and devices can take the data of the PLC point they are connected to into their designation (F10.11). `set_plc_numbering` keeps the schemes of the project: a format and an extent for `terminals`, `pins` and `devices`, with placeholders such as `{address}`, `{byte}`, `{bit}`, `{card}` or `{letter}` (`list_plc_numbering` lists all). `number_with_plc_data` applies a scheme, with `dry_run` as a preview: `numbered` has the old and new designations, `refused` what stays and why. A device is numbered where the way reaches its main function. The property `plc.no_numbering` takes a PLC point out, `function.plc_numbering_beyond` lets the numbering go on behind a function, and `function.plc_numbered` marks what was numbered.
+Terminals, pins and devices can take the data of the PLC point they are connected to into their designation (F10.11). `set_plc_numbering` keeps the schemes of the project: a format and an extent for `terminals`, `pins` and `devices`, with placeholders such as `{address}`, `{byte}`, `{bit}`, `{card}` or `{letter}` (`list_plc_numbering` lists all). `number_with_plc_data` applies a scheme, with `dry_run` as a preview: `numbered` has the old and new designations, `refused` what stays and why. A device is numbered where the way reaches its main function. The property `plc.no_numbering` takes a PLC point out, `function.plc_numbering_beyond` lets the numbering go on behind a function, and `function.plc_numbered` marks what was numbered. `renumber_devices`, `number_terminals` and `number_plug_pins` leave what was numbered with PLC data alone with `keep_plc`. `set_plc_numbering` also takes all formats at once in `groups`. `set_wire_numbering` has a format of its own for the connections at PLC inputs and outputs: `plc_format` with the same placeholders of the point and `{n}`, and `plc_extent`, `connection` or `net` for those behind terminals too.
 
 Station scheme conversion includes complete-module digital channels and their linked representations. It retains each configured address offset and signal name. Custom address text that is not a supported digital address remains unchanged.
 

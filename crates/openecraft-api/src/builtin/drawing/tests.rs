@@ -4453,6 +4453,21 @@ fn a_conductor_runs_through_a_current_transformer_in_one_piece() {
 
 /// F06.10: wires end at a splice and are connections of their own of one potential; a pair of its points a conductor runs
 /// through uncut is one connection, and the branch still ends at it.
+/// Copied several times and inserted from a macro, a splice is a device of its own each time.
+#[test]
+fn copies_and_macros_of_a_splice_get_tags_of_their_own() {
+    let mut s = new_session();
+    let id = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "splice", "x": 60, "y": 60, "tag": "-X7" })).unwrap()["id"].as_u64().unwrap();
+    let clip = openecraft_core::ops::copy_with_data(s.project().unwrap(), 0, &BTreeSet::from([id]));
+    run(&mut s, "copy_items", json!({ "page": "1", "ids": [id], "count": 2, "dx": 40, "dy": 0 })).unwrap();
+    let m = serde_json::to_string(&openecraft_core::macros::Macro { name: "Splice".into(), clip, ..Default::default() }).unwrap();
+    for x in [60, 100] {
+        run(&mut s, "insert_macro", json!({ "page": "1", "macro": m, "x": x, "y": 120 })).unwrap();
+    }
+    let tags: Vec<&str> = s.project().unwrap().pages[0].symbols.iter().filter(|x| x.sym == "splice").map(|x| x.tag.as_str()).collect();
+    assert_eq!((tags.len(), tags.iter().collect::<BTreeSet<_>>().len(), tags[0]), (5, 5, "-X7"), "{tags:?}");
+}
+
 #[test]
 fn the_points_of_a_busbar_placed_one_after_another_need_no_designations() {
     let mut s = new_session();

@@ -1052,3 +1052,15 @@ fn the_beginnings_of_a_text_measured_at_once_are_as_wide_as_each_alone() {
         assert_eq!(d.measure_to(text, &ends, 1.8), alone, "{text}");
     }
 }
+
+#[test]
+fn a_chain_of_links_leads_on_within_a_page_too() {
+    let prj = demo_project();
+    let an = openecraft_analysis::builtin_analysis(&prj);
+    let e = &an.index.devices["-K1"];
+    let page = e.mains[0].page;
+    let count = |jump_chain: bool| document_pages_with(&prj, &an, &[page], Options { jump_chain, ..Default::default() }).matches("/Subtype /Link").count();
+    let areas = device_pages::links(&prj, &an, &[page], &[], true);
+    assert!(!areas[&page].is_empty());
+    assert_eq!(count(true) - count(false), areas[&page].len());
+}

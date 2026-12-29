@@ -617,6 +617,12 @@ déjà : de nouveaux repères (par défaut), garder les repères, ou des repère
 nouveaux repères* et les deux commandes ci-dessus passent avant ce réglage. Commandes : `device_tags` avec `paste` ;
 `copy_items` et `insert_macro` sans `tags` le suivent.
 
+La même boîte de dialogue désactive la numérotation automatique de groupes d'appareils : appareils généraux, appareils
+fluidiques, boîtes d'appareil, borniers, connecteurs et cartes API. Un appareil d'un tel groupe garde son repère lors
+du collage et en reçoit un à numéroter plus tard (`-K1?`) lors du placement. *Coller avec de nouveaux repères* et les
+repères choisis à côté d'une macro ou dans une commande passent avant. Commande : `device_tags` avec `not_numbered`
+(`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
 ## Textes
 
 Textes libres avec rotation (0 … 359°, par exemple lisibles vers le haut le long d'un

@@ -1566,7 +1566,7 @@ impl Editor {
         if !self.is_copied(text) {
             (self.clip, self.clip_text, self.clip_page) = (Some(clip.clone()), text.to_string(), None);
         }
-        ops::paste_as(prj, page_i, clip, at, prj.device_tags.paste).items
+        ops::paste_as(prj, page_i, clip, at, prj.device_tags.paste_rule()).items
     }
 
     /// True while a multi-click operation (wire, rectangle) is in progress.
@@ -3389,7 +3389,7 @@ impl Editor {
                 out.insert_cable = self.cable_part.clone().map(|part| InsertCable { part, points: [pts[0], pts[1]] });
             }
             Tool::CableDef => {
-                let id = cabledef::add(prj, page_i, pts[0], pts[1], &self.cable_target);
+                let id = openecraft_core::core_rules::draw(prj, page_i, [pts[0], pts[1]], &self.cable_target);
                 if let Some(c) = prj.pages[page_i].cable_defs.iter().find(|c| c.id == id) {
                     let result = cabledef::plan(prj, page_i, c.a, c.b, &c.cable);
                     out.message = Some(result.summary());

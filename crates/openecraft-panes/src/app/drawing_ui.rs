@@ -22,6 +22,7 @@ use openecraft_core::parts::PartsDb;
 use openecraft_core::unplaced::{self, NewDevices};
 use openecraft_core::{cabledef, conndef, forms, properties, props, references, structure, translation};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use super::attrs::{Attr, PlaceRows};
 use egui::RichText;
 
@@ -698,6 +699,7 @@ pub fn layers_pane(session: &mut Session, plugins: &Plugins, editor: &mut Editor
             });
         });
         for (i, l) in rows.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("layer", &l.name));
             // Hidden or locked layers cannot take new items.
             let usable = l.visible && !l.locked;
             openecraft_ui::ui_kit::card(ui, |ui| {
@@ -736,9 +738,9 @@ pub fn layers_pane(session: &mut Session, plugins: &Plugins, editor: &mut Editor
                     } else if r.has_focus() {
                         ui.data_mut(|d| d.insert_temp(buffer, name));
                     }
-                    ui.checkbox(&mut l.visible, tr("Visible"));
-                    ui.checkbox(&mut l.locked, tr("Locked"));
-                    ui.checkbox(&mut l.print, tr("Print"));
+                    let _ = ui.checkbox(&mut l.visible, tr("Visible")).offered_switch(tr("Visible"), &mut l.visible);
+                    let _ = ui.checkbox(&mut l.locked, tr("Locked")).offered_switch(tr("Locked"), &mut l.locked);
+                    let _ = ui.checkbox(&mut l.print, tr("Print")).offered_switch(tr("Print"), &mut l.print);
                     let mut c = l.color.is_some();
                     if ui.checkbox(&mut c, "").on_hover_text(tr("Colour of the items without their own")).changed() {
                         l.color = c.then_some([0, 120, 200]);
@@ -771,6 +773,7 @@ pub fn layers_pane(session: &mut Session, plugins: &Plugins, editor: &mut Editor
                     ui.add(egui::TextEdit::singleline(&mut l.plot_style).desired_width(70.0).hint_text(tr("Plot style"))).on_hover_text(tr("Name of the plot style of the layer"));
                 });
             });
+            menu.end(ui);
         }
         openecraft_ui::ui_kit::card(ui, |ui| {
             defaults = default_layers(ui, &session.prj.default_layers, &names);
@@ -868,6 +871,7 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
         }
         ui.end_row();
         for (i, t) in rows.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("line type", &t.name));
             ui.label(&t.name);
             // The pattern is edited as text and taken while it reads as numbers.
             let buffer = ui.make_persistent_id(("line_type_pattern", i));
@@ -911,6 +915,7 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
                 out.push(("remove_line_type", serde_json::json!({ "name": t.name })));
             }
             ui.end_row();
+            menu.end(ui);
         }
     });
     let edited = !same(&rows.as_slice(), &table);
@@ -1018,7 +1023,7 @@ pub fn wiring_order(ui: &mut egui::Ui, session: &Session, wire: u64) -> Option<(
 }
 
 /// The connections [`conndef::existing`] offers a wire, for an analysis.
-type Offered = (u64, u64, std::sync::Arc<Vec<conndef::Existing>>);
+type Listed = (u64, u64, std::sync::Arc<Vec<conndef::Existing>>);
 
 /// A menu of the connections whose data the connection of the wire `wire` can take, those between its own connection points
 /// first; gives the one chosen, by its id for [`conndef::place`].
@@ -1026,7 +1031,7 @@ pub fn existing_connection(ui: &mut egui::Ui, session: &Session, wire: u64) -> O
     let mut chosen = None;
     ui.menu_button(tr("Data of an existing connection"), |ui| {
         let (key, typed) = (egui::Id::unique("existing_connections"), egui::Id::unique("existing_connections_filter"));
-        let kept = ui.data(|d| d.get_temp::<Offered>(key)).filter(|o| o.0 == session.analysis.id && o.1 == wire);
+        let kept = ui.data(|d| d.get_temp::<Listed>(key)).filter(|o| o.0 == session.analysis.id && o.1 == wire);
         let all = kept.map_or_else(|| std::sync::Arc::new(conndef::existing(&session.prj, &session.analysis.connections, wire)), |o| o.2);
         let mut filter = ui.data(|d| d.get_temp::<String>(typed)).unwrap_or_default();
         ui.add(egui::TextEdit::singleline(&mut filter).hint_text(tr("Filter connections…")).desired_width(300.0));
