@@ -853,6 +853,18 @@ fn a_scheme_numbers_what_is_connected_to_the_plc_points() {
     assert_eq!(s.project().unwrap().pages[0].symbols[1].label, "1", "a dry run changes nothing");
     let after = step(&plugins, &prj, "number_with_plc_data", json!({ "scheme": "GOST" }), true, &[]);
     assert_eq!((after.pages[0].symbols[1].label.as_str(), after.pages[0].symbols[2].tag.as_str()), ("I10.4", "-S10.4"));
+    // A point moved leaves the names made of its address outdated (F10.5).
+    let mut moving = after.clone();
+    moving.pages[0].symbols[0].pins = vec!["4".into()];
+    let moving = step(&plugins, &moving, "set_plc_card_point", json!({ "card": "-A1", "designation": "5", "address": "I10.5" }), true, &[]);
+    let moved = step(&plugins, &moving, "move_plc_points", json!({ "from": "-A1:4", "to": "-A1:5" }), true, &[]);
+    assert_eq!((moved.pages[0].symbols[0].label.as_str(), moved.pages[0].symbols[0].pins[0].as_str()), ("I10.5", "5"));
+    let mut m = with_project(moving.clone());
+    let v = run(&mut m, "move_plc_points", json!({ "from": "I10.4", "to": "-A1:5", "dry_run": true })).unwrap();
+    assert_eq!((v["moved"][0]["to_address"].as_str(), &v["outdated"]), (Some("I10.5"), &json!(["-S10.4", "-X1:I10.4"])), "{v}");
+    assert!(*m.project().unwrap() == moving, "a dry run changes nothing");
+    let v = run(&mut m, "list_plc_places", json!({ "card": "-A1", "free": true })).unwrap();
+    assert_eq!((v.as_array().map(Vec::len), v[0]["point"].as_str()), (Some(1), Some("-A1:5")), "{v}");
     let v = run(&mut s, "set_plc_numbering", json!({ "name": "GOST", "remove": true })).unwrap();
     assert_eq!(v["schemes"], json!([]));
     assert!(run(&mut s, "number_with_plc_data", json!({})).is_err(), "without a scheme");

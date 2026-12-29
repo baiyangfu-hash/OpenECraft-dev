@@ -13,6 +13,7 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
 mod lists;
+mod moving;
 mod numbering;
 
 pub struct Plc;
@@ -311,6 +312,27 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("dry_run", Kind::Bool, tr_const!("Only lists the new addresses and what would clash")),
         ],
         run: address_station,
+    },
+    CtxSpec {
+        name: "list_plc_places",
+        help: tr_const!("Lists the points of the PLC cards inputs and outputs can be moved from and to (move_plc_points): the drawn ones, those the cards keep without a symbol and those the function templates of their parts offer"),
+        params: &[
+            optional("card", Kind::Str, tr_const!("Card tag, e.g. -A1 (default: all)")),
+            optional("free", Kind::Bool, tr_const!("Only the points nothing is assigned to")),
+        ],
+        run: |c, a| moving::list(c.project(), a),
+    },
+    CtxSpec {
+        name: "move_plc_points",
+        help: tr_const!("Moves PLC inputs and outputs to other points of their card or of another one: the drawn point keeps its place, its wires, its symbolic address and its function text and takes the designation, the address and the channel data of the target. The point it leaves stays free on its card. Names given with PLC data are not changed; those that no longer fit are listed"),
+        params: &[
+            param("from", Kind::Str, tr_const!("The points to move, separated by commas: card and designation, e.g. -A1:3, or an address only one point has")),
+            param("to", Kind::Str, tr_const!("As many targets in the same order, points of the same kind")),
+            optional("channels", Kind::Bool, tr_const!("The other points of the channel move too (default true); false: only the points named")),
+            optional("swap", Kind::Bool, tr_const!("A target in use is exchanged with the point moved to it; without it that is refused")),
+            optional("dry_run", Kind::Bool, tr_const!("Only lists the old and new addresses, changes nothing")),
+        ],
+        run: moving::run,
     },
     CtxSpec {
         name: "set_configuration_project",
