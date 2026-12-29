@@ -218,6 +218,12 @@ die einen verlangt. Passende Verbindungen bleiben; *Alle Adern neu zuordnen* nim
 Reihenfolge der Zeichnung. Wozu keine Ader passt, bleibt, wo es ist, und wird genannt. Reserveadern
 bleiben frei.
 
+*Reihenfolge der Adern von Kabeln* unter *Verbindungen › Leitungskreuzungen…* (`cable_end_rules --core_order plug_pins`)
+sagt, in welcher Reihenfolge Verbindungen die Adern erhalten, wo diese nach Regel vergeben werden, auch bei generierten
+Kabeln. *Nach der Quelle* geht Gerät für Gerät vor, die Klemmen einer Leiste und die Pins eines Steckers in ihrer eigenen
+Reihenfolge; die letzte Wahl geht nach den Pins des Steckers, wenn nur das Ziel des Kabels einer ist.
+Kabeldefinitionslinien ohne Standardkabel nummerieren die Adern entlang der Linie.
+
 **Adern einzeln platzieren** im selben Menü legt die freien Adern eines Kabels nacheinander auf die
 Leitungen, die Sie anklicken. Am Zeiger steht die nächste Ader, die Taste für die nächste Variante geht zur
 übernächsten weiter. Eine Schutzleiterader kommt nur auf einen Schutzleiter, ein Schirm auf einen Schirm. Eine
@@ -228,6 +234,13 @@ Ein Kabelartikel aus dem Einfügezentrum beginnt mit seiner Definitionslinie: Zi
 neues Kabel dieses Artikels entsteht, die gekreuzten Verbindungen erhalten die passenden Adern, und die übrigen Adern
 werden wie oben einzeln platziert. Die Linie zeigt den Schirm, wenn das Kabel einen hat. Die Linie mit ihren Adern ist
 ein Schritt für Rückgängig.
+
+Eine von Hand gezeichnete Linie ohne Artikel nummeriert die Adern ihres neuen Kabels. Mit einem *Standardkabel* unter
+*Verbindungen › Leitungskreuzungen…* (`standard_cable --part GEN.CBL-5G2.5`) erhalten die gekreuzten Verbindungen die
+passenden Adern dieses Kabels mit seinem Querschnitt; das neue Kabel hat nur diese Adern und übernimmt weder den Artikel
+noch seinen Typ. Eine Verbindung, zu der keine Ader passt, erhält keine, und die Prüfung der Definitionslinie nennt sie.
+Über Leitungen eines Kabels gezeichnet, gehört die Linie zu diesem Kabel und gibt dessen freie Adern den anderen
+Verbindungen.
 
 **Verbindungen einsammeln** im selben Menü findet die Drähte neben einem Kabel: Verbindungen, die auf keinem
 Kabel, in keinem Kabelbaum und keine Brücke sind und zwischen denselben zwei Geräten verlaufen wie eine
@@ -536,7 +549,10 @@ einem Anschluss, den der Verteiler nicht hat.
 **Sammelschienen im Schaltplan** (Symbole *Sammelschienenanschluss*, mit einem oder zwei Anschlüssen) werden als einzelne Anschlüsse gezeichnet, wo eine Leitung
 auf die Schiene trifft, auf jeder Seite. Alle Anschlüsse mit dem Kennzeichen der Schiene sind ein Leiter: Potenzial und Signal an einem von ihnen liegen auch an
 den anderen, während jede Leitung an der Schiene eine eigene Verbindung mit Nummer und Länge ist. Die Anschlüsse brauchen keine Bezeichnungen; ein nach einem
-anderen platzierter Anschluss übernimmt das Kennzeichen der Schiene. Der erste Anschluss einer Schiene zeigt Querverweise auf die anderen Seiten der Schiene, und
+anderen platzierter Anschluss übernimmt das Kennzeichen der Schiene.
+Eine Kopie einiger Anschlüsse einer Schiene bleibt an ihr. Eine Kopie der ganzen Schiene und eine Schiene aus einem Makro oder einem anderen Projekt ist eine
+eigene mit dem nächsten freien Kennzeichen, wo ihres vergeben ist, damit sie sich nie ungefragt mit der anderen verbindet; ein mit *Kennzeichen behalten*
+eingefügtes Makro verbindet sie. Der erste Anschluss einer Schiene zeigt Querverweise auf die anderen Seiten der Schiene, und
 die Anschlüsse dort verweisen auf den ersten.
 
 ## Einen Ausschnitt trennen
@@ -703,7 +719,7 @@ automatisch vergebene Kennzeichen wird im Verlauf markiert. Befehle: `device_tag
 
 *Beim Platzieren eines Symbols* wählt zwischen einer Nummer, einem später zu nummerierenden Kennzeichen
 (`-K1?`, es wird keine Nummer verbraucht) und keinem Kennzeichen. Ohne Kennzeichen bleiben ein
-Betriebsmittel und seine Kontakte unbenannt; Klemmen, Stecker, Sammelschienenanschlüsse, SPS-Karten, Gerätekästen und platzierte
+Betriebsmittel und seine Kontakte unbenannt; Klemmen, Stecker, Verbindungsverteiler, Sammelschienenanschlüsse, SPS-Karten, Gerätekästen und platzierte
 Artikel erhalten immer eines, ebenso ein Symbol, dessen Kennzeichen eingegeben wurde. *Betriebsmittel
 nummerieren…* mit *Auch Betriebsmittel ohne Kennzeichen* nummeriert die Hauptfunktionen ohne Kennzeichen
 auf den Schaltplanseiten; Kontakte ohne Kennzeichen behalten keines, da ihr Betriebsmittel nicht bekannt

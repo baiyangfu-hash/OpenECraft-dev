@@ -81,3 +81,31 @@ fn a_block_stands_in_one_area() {
     assert!(level_findings(&prj, "-X1").is_empty(), "{:?}", level_findings(&prj, "-X1"));
     assert_eq!(counted(&prj, "GEN.TB-3L-1.5"), 1.0);
 }
+
+/// With the project setting every new terminal is a device of its own; joined into a block they are one.
+#[test]
+fn new_terminals_are_main_terminals_where_the_project_says_so() {
+    use openecraft_core::{ops, settings, terminal_gen};
+    let mains = |prj: &Project, strip: &str| all_terminals(prj, strip).iter().map(|t| symbol_of(prj, t).area_start).collect::<Vec<_>>();
+    let place = |prj: &mut Project| {
+        let def = prj.symbol("term").unwrap();
+        let ctx = ops::PlaceCtx { last_strip: Some("-X1".into()), ..Default::default() };
+        let s = ops::new_symbol(prj, 0, &ctx, &def, openecraft_core::geom::p(20.0, 20.0), 0, false);
+        s.area_start
+    };
+    let (mut prj, _) = demo();
+    assert!(!place(&mut prj));
+    settings::set(&mut prj, settings::NEW_MAIN_TERMINALS, "true").unwrap();
+    assert!(place(&mut prj));
+    // Those there before stay as they are.
+    assert_eq!(mains(&prj, "-X1"), [false; 4]);
+    // Of a block the lowest terminal alone.
+    terminal_gen::generate(&mut prj, "-X90", &terminal_gen::Pattern::read("1,1+", 2, false).unwrap()).unwrap();
+    assert_eq!(mains(&prj, "-X90"), [true, false, true, false]);
+    terminal_gen::generate(&mut prj, "-X91", &terminal_gen::Pattern::read("1", 3, false).unwrap()).unwrap();
+    assert_eq!(mains(&prj, "-X91"), [true; 3]);
+    let ids: Vec<u64> = all_terminals(&prj, "-X91").iter().map(|t| t.id).collect();
+    openecraft_core::terminal_join::join(&mut prj, "-X91", &ids, None, false).unwrap();
+    assert_eq!(mains(&prj, "-X91"), [true, false, false]);
+    assert!(findings(&prj, "-X91").is_empty());
+}
