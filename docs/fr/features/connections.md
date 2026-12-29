@@ -687,7 +687,7 @@ est marqué dans l'historique. Commandes : `device_tags`, `next_device_tag`.
 
 *Au placement d'un symbole* choisit entre un numéro, un repère à numéroter plus tard (`-K1?`, aucun numéro
 n'est consommé) et aucun repère. Sans repère, un appareil et ses contacts restent sans nom ; bornes,
-connecteurs, raccordements de jeu de barres, cartes API, boîtes d'appareil et articles placés en reçoivent toujours un, comme un symbole
+connecteurs, épissures, raccordements de jeu de barres, cartes API, boîtes d'appareil et articles placés en reçoivent toujours un, comme un symbole
 dont le repère a été saisi. *Numérotation des appareils…* avec *Aussi les appareils sans repère* numérote
 les fonctions principales sans repère sur les pages de schéma ; les contacts sans repère n'en reçoivent
 pas, car leur appareil n'est pas connu. D'ici là, le contrôle `open_tags` nomme ces appareils.

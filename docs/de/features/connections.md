@@ -719,7 +719,7 @@ automatisch vergebene Kennzeichen wird im Verlauf markiert. Befehle: `device_tag
 
 *Beim Platzieren eines Symbols* wählt zwischen einer Nummer, einem später zu nummerierenden Kennzeichen
 (`-K1?`, es wird keine Nummer verbraucht) und keinem Kennzeichen. Ohne Kennzeichen bleiben ein
-Betriebsmittel und seine Kontakte unbenannt; Klemmen, Stecker, Sammelschienenanschlüsse, SPS-Karten, Gerätekästen und platzierte
+Betriebsmittel und seine Kontakte unbenannt; Klemmen, Stecker, Verbindungsverteiler, Sammelschienenanschlüsse, SPS-Karten, Gerätekästen und platzierte
 Artikel erhalten immer eines, ebenso ein Symbol, dessen Kennzeichen eingegeben wurde. *Betriebsmittel
 nummerieren…* mit *Auch Betriebsmittel ohne Kennzeichen* nummeriert die Hauptfunktionen ohne Kennzeichen
 auf den Schaltplanseiten; Kontakte ohne Kennzeichen behalten keines, da ihr Betriebsmittel nicht bekannt

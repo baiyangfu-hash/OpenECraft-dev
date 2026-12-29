@@ -1666,6 +1666,8 @@ fn the_project_says_which_tag_a_placed_symbol_gets() {
     // What needs its device is numbered, and so is a symbol placed for a part.
     let part = PlaceCtx { plc_article: Some("P".into()), ..PlaceCtx::default() };
     assert_eq!([place(&mut prj, &none, "term"), place(&mut prj, &none, openecraft_core::symbols::DEVICE_BOX), place(&mut prj, &part, "coil")], ["-X1", "-A1", "-K1"]);
+    // A splice too: only main functions without a tag are numbered later and named by the check `open_tags`.
+    assert_eq!(place(&mut prj, &none, "splice"), "-X2");
     // A tag given for a contact wins.
     let def = prj.symbol("no").unwrap();
     assert_eq!(place(&mut prj, &PlaceCtx::of_tag(&def, "-K7"), "no"), "-K7");
