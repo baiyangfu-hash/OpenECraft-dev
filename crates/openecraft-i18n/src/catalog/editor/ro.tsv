@@ -50,6 +50,7 @@
 1 page copied to {}	1 pagină copiată în {}
 1 page copied to {}, with 1 definition it lacked	1 pagină copiată în {}, cu 1 definiție care lipsea
 1 page copied to {}, with {} definitions it lacked	1 pagină copiată în {}, cu {} definiții care lipseau
+1 page created	1 pagină creată
 1 project on the server	1 proiect pe server
 1 rail	1 șină
 1 reference drawing lost the link to its file: link it again.	1 desen de referință a pierdut legătura cu fișierul său: legați-l din nou.
@@ -513,6 +514,7 @@ Class {}	Clasa {}
 Classification	Clasificare
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor și alți agenți pot folosi proiectul deschis în editor prin Model Context Protocol. Doar programele de pe acest computer care au tokenul ajung la el.
 Clear	Golire
+Clear fields	Golește câmpurile
 Clear the search	Șterge căutarea
 Clearance	Distanță
 Click	Clic
@@ -707,9 +709,11 @@ Create	Creare
 Create a building with rooms in the layout first.	Creați mai întâi o clădire cu încăperi în spațiul de montaj.
 Create an enclosure in the panel layout first.	Creați mai întâi o carcasă în amplasarea în tablou.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Creați o carcasă sau o încăpere (Spațiu de montaj › Carcasă nouă, Încăpere nouă) pentru a începe dispunerea.
+Create and continue	Creează și continuă
 Create and open	Creare și deschidere
 Create bus cables	Creare cabluri de magistrală
 Create draft	Creare ciornă
+Create page	Creează pagina
 Create revision	Creare revizie
 Created	Creat
 Created on the server	Creat pe server
@@ -1129,6 +1133,7 @@ File {}	Fișierul {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Fișiere ale altor sisteme (CSV, JSON, KiCad, FreeCAD)
 Fill	Completare
 Fill and stroke	Umplere și contur
+Fill in the page names	Completează numele paginilor
 Fill:	Umplere:
 Filled	Umplut
 Filled arrow	Săgeată plină
@@ -1822,6 +1827,8 @@ New page	Pagină nouă
 New page after the current one	Pagină nouă după cea curentă
 New page from template	Pagină nouă din șablon
 New page in this section	Pagină nouă în această secțiune
+New page with properties	Pagină nouă cu proprietăți
+New page with properties…	Pagină nouă cu proprietăți…
 New pages for every group (strip, plug, cable, device …)	Pagini noi pentru fiecare grupă (șir, conector, cablu, dispozitiv …)
 New partition	Perete despărțitor nou
 New plate on stand-offs	Placă nouă pe distanțiere
@@ -1864,6 +1871,7 @@ Newer in the project	Mai nou în proiect
 Newer in the target	Mai nou în destinație
 Newer version: {}	Versiune mai nouă: {}
 Next free contact numbers on this device	Următoarele numere de contact libere ale acestui dispozitiv
+Next free name	Următorul nume liber
 Next handle of the layout item being moved or placed	Următorul punct de prindere al elementului de amplasare mutat sau plasat
 Next item	Elementul următor
 Next multiple of	Următorul multiplu de
@@ -1994,6 +2002,7 @@ Number cores	Numerotare fire
 Number devices	Numerotare dispozitive
 Number of points	Numărul de puncte
 Number prefix	Prefix număr
+Number the copies…	Numerotează copiile…
 Number the legend	Numerotează legenda
 Number the pages with every generation	Numerotează paginile la fiecare generare
 Number wires	Numerotare conductoare
@@ -3684,6 +3693,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Spații de lucru importate: {}
 Wrap width (mm)	Lățime de rupere a rândurilor (mm)
 Write the file for the other system; later imports detect conflicts against this export	Scrieți fișierul pentru celălalt sistem; importurile ulterioare detectează conflictele față de acest export
+Writes the names of the numbering into the table, where each can still be changed	Scrie numele numerotării în tabel, unde fiecare mai poate fi modificat
 Writes the program into the project; a running simulation starts at rest with it	Scrie programul în proiect; o simulare în curs pornește din nou din repaus cu el
 Writes the saved workspaces to a file for another computer	Scrie spațiile de lucru salvate într-un fișier pentru alt calculator
 Writing the cache of the project folder	Se scrie memoria cache a dosarului proiectului
@@ -4020,6 +4030,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	{} pagini copiate în {}
 {} pages copied to {}, with 1 definition it lacked	{} pagini copiate în {}, cu 1 definiție care lipsea
 {} pages copied to {}, with {} definitions it lacked	{} pagini copiate în {}, cu {} definiții care lipseau
+{} pages created	{} pagini create
 {} pages generated	{} pagini generate
 {} pages generated; macros not found: {}	{} pagini generate; macro-uri negăsite: {}
 {} pages get a new name	{} pagini primesc un nume nou

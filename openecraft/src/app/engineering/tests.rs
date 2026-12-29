@@ -121,9 +121,9 @@ fn the_tags_chosen_in_the_macro_list_go_with_a_window_and_a_page_macro() {
     }
     // A macro of the Insert center has no list with the choice: what the project sets for pasting.
     app.ask_macro_properties(app.macro_lib.macros[0].clone(), Vec::new(), Default::default());
-    assert_eq!(app.macro_tags(), PasteTags::New);
+    assert_eq!(app.macro_tags().tags, PasteTags::New);
     app.session.prj.test_edit().device_tags.paste = PasteTags::Keep;
-    assert_eq!(app.macro_tags(), PasteTags::Keep);
+    assert_eq!(app.macro_tags().tags, PasteTags::Keep);
     app.session.page = 1;
     app.insert_listed_macro(&ctx, 0);
     assert!(app.editor.insert_macro.as_ref().unwrap().keeps_tags());

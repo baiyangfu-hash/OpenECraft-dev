@@ -212,7 +212,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("pages", Kind::Str, tr_const!("The pages to copy (names separated by commas)")),
             optional("after", Kind::Str, tr_const!("Inserts the copies after this page (default: after the last of the pages copied)")),
             adapt::ASSIGNMENT, adapt::FUNCTION, adapt::INSTALLATION, adapt::LOCATION, adapt::OTHER, adapt::DOCUMENT,
-            adapt::ADAPT, adapt::TAGS, adapt::AUTOMATIC_NAMES,
+            adapt::ADAPT, adapt::TAGS, adapt::AUTOMATIC_NAMES, adapt::NUMBER,
         ],
         run: duplicate_pages,
     },
@@ -976,27 +976,9 @@ fn renumber_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    let defaults = PageNumbering::default();
-    let start = a.int("start").unwrap_or(defaults.start.into());
-    let step = a.int("step").unwrap_or(defaults.step.into());
-    if !(0..=u32::MAX as i64).contains(&start) {
-        return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The first page number must not be negative").to_string()));
-    }
-    if !(1..=u32::MAX as i64).contains(&step) {
-        return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The counting step must be at least 1").to_string()));
-    }
-    let mut opts = PageNumbering {
-        start: start as u32,
-        step: step as u32,
-        per_structure: a.flag("per_structure"),
-        subpages: a.value("subpages").and_then(Value::as_bool).unwrap_or(defaults.subpages),
-        count_subpages: a.flag("count_subpages"),
-        keep_interval: a.flag("keep_interval"),
-        keep_text: a.flag("keep_text"),
-        sections: a.flag("sections"),
-        pages: crate::builtin::devices::page_list(ctx.project(), a.str("pages"))?,
-        names: Default::default(),
-    };
+    let mut opts = adapt::numbering_of(a, PageNumbering::default().start)?;
+    opts.sections = a.flag("sections");
+    opts.pages = crate::builtin::devices::page_list(ctx.project(), a.str("pages"))?;
     correct_names(ctx.project(), a, &mut opts)?;
     let clashes = numbering::page_clashes(ctx.project(), &opts);
     if a.flag("dry_run") {
@@ -1039,7 +1021,9 @@ fn duplicate_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let prj = ctx.project();
     let pages = crate::builtin::devices::page_list(prj, a.str("pages"))?;
     let at = a.str("after").map(str::trim).filter(|s| !s.is_empty()).map(|after| page_index(prj, after).map(|i| i + 1)).transpose()?;
-    let adapt = adapt::adapt_of(prj, &pages, a, Default::default())?;
+    let mut adapt = adapt::adapt_of(prj, &pages, a, Default::default())?;
+    let place = at.unwrap_or_else(|| pages.iter().max().map_or(prj.pages.len(), |i| i + 1));
+    adapt::number(&mut adapt, prj, &pages, prj, place, a)?;
     let r = ctx.edit(|p| openecraft_core::transfer::duplicate_pages_adapted(p, &pages, at, &adapt))?;
     let prj = ctx.project();
     let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|pg| pg.id == *id)).map(structure::page_full_name).collect();

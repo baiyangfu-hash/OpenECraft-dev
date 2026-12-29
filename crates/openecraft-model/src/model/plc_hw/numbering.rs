@@ -7,6 +7,14 @@ use serde::{Deserialize, Serialize};
 /// The library kind.
 pub const KIND: &str = "plc_numbering_scheme";
 
+/// The property set at a function whose designation came from a PLC point.
+pub const NUMBERED: &str = "function.plc_numbered";
+
+/// Whether the designation of the function came from a PLC point.
+pub fn is_numbered(prj: &crate::model::Project, s: &crate::model::SymbolInst) -> bool {
+    s.own(prj, NUMBERED).is_some_and(|v| v.trim() == "true")
+}
+
 /// What a numbering with PLC data changes and how.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]

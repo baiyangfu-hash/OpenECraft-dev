@@ -340,3 +340,16 @@ fn names_given_by_hand_replace_those_of_the_numbering() {
     assert_eq!(renumber_pages(&mut prj, &right), 1);
     assert_eq!(prj.pages[1].name, "7");
 }
+
+#[test]
+fn devices_numbered_with_plc_data_can_keep_their_tags() {
+    let mut prj = project();
+    let opts = DeviceNumbering { start: 50, ..Default::default() };
+    let all = plan_devices(&prj, &opts);
+    let kept = all[0].0.clone();
+    let id = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == kept).unwrap().id;
+    prj.put_function_value(id, crate::model::plc_hw::numbering::NUMBERED, "true");
+    assert_eq!(plan_devices(&prj, &opts), all, "without the option it is numbered as ever");
+    let left = plan_devices(&prj, &DeviceNumbering { keep_plc: true, ..opts });
+    assert!(left.len() + 1 == all.len() && left.iter().all(|(old, new)| *old != kept && *new != kept));
+}

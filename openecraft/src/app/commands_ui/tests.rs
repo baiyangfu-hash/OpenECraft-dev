@@ -1053,3 +1053,27 @@ fn pages_are_pasted_with_the_structure_given_in_the_dialog() {
     let dialog = app.adapt_pages.as_ref().expect("the dialog is open");
     assert_eq!((dialog.rows[0].structure.function.as_str(), dialog.adapt().is_plain()), ("", false));
 }
+
+/// F02.3: the window of a new page opens like the current page, stays open for the next one and closes with the last.
+#[test]
+fn pages_are_created_in_a_row_by_the_window_of_a_new_page() {
+    let (prj, page) = demo_with(|prj| prj.pages.iter_mut().for_each(|pg| pg.function = "PLANT".into()));
+    let (mut app, ctx) = app_with(prj);
+    app.session.page = page;
+    let count = app.session.prj.pages.len();
+    no_step(&mut app, "the window", |app| {
+        app.exec(&ctx, Cmd::NewPageWithProperties);
+        ctx.run_ui(egui::RawInput::default(), |ui| app.new_page_window(ui.ctx())).textures_delta.clear();
+    });
+    let mut form = app.new_page.take().expect("the window is open");
+    assert_eq!(form.page.structure.function, "PLANT");
+    form.page.description = "Spare".into();
+    app.new_page = Some(form);
+    use super::super::new_page_ui::Action;
+    one_named_step(&mut app, "add_page", |app| app.new_page_action(&ctx, Action::Apply));
+    assert!(app.new_page.is_some(), "the window stays");
+    one_named_step(&mut app, "add_page", |app| app.new_page_action(&ctx, Action::Create));
+    assert!(app.new_page.is_none());
+    let made: Vec<_> = app.session.prj.pages[page + 1..page + 3].iter().map(|p| (p.function.as_str(), p.description.as_str())).collect();
+    assert_eq!((app.session.prj.pages.len(), made, app.session.page), (count + 2, vec![("PLANT", "Spare"); 2], page + 2));
+}
