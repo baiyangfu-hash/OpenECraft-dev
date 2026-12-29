@@ -57,7 +57,7 @@ pub fn has_contact_image(u: &UserSymbol) -> bool {
 /// The key that draws the symbol placed as `key` in a contact image, with its other values and in its own size; none for a
 /// symbol without a variant for it.
 pub fn contact_image_key(prj: &crate::model::Project, key: &str) -> Option<String> {
-    let u = super::library_symbol(prj, key).filter(|u| has_contact_image(u))?;
+    super::library_symbol(prj, key).filter(|u| has_contact_image(u))?;
     let mut values = inputs::values_of(key);
     values.insert(INPUT.into(), CONTACT_IMAGE.into());
     Some(inputs::with_values(super::library_key(key), &values))

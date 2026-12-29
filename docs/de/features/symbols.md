@@ -86,7 +86,7 @@ das nächste Symbol in derselben Variante oder meldet, dass es sie nicht hat.
 
 Ein Symbol kann außerdem eine Variante für **Kontaktspiegel** haben (*Neue Variante › Kontaktspiegel*). Der Kontaktspiegel einer
 Spule oder einer anderen Hauptfunktion zeichnet den Kontakt damit statt mit dem üblichen Zeichen: liegend, wie sie gezeichnet
-ist, die Mitte zwischen ihren Anschlusspunkten in der Zeile, verkleinert, wo sie zu groß ist. Auch eine Hilfsfunktion, die kein Kontakt ist,
+ist (der erste Anschlusspunkt links: *Um 270° gedreht* für einen stehenden Kontakt), die Mitte zwischen ihren Anschlusspunkten in der Zeile, verkleinert, wo sie zu groß ist. Auch eine Hilfsfunktion, die kein Kontakt ist,
 übernimmt sie. Sie zählt nicht zu den acht, wird nie platziert, und ihre Texte entfallen: Die Bezeichnungen kommen vom Kontakt. Ein nicht
 platzierter Kontakt eines Artikels behält das übliche Zeichen. Befehle: `make_symbol_variant` und `remove_symbol_variant` mit `image` als Variante.
 

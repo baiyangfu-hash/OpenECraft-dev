@@ -89,7 +89,7 @@ símbolo en el Centro de inserción muestra sus variantes, y un clic en una colo
 siguiente símbolo en la misma variante o avisa de que no la tiene.
 
 Un símbolo también puede tener una variante para **imágenes de contactos** (*Nueva variante › Imagen de contactos*). La imagen de contactos
-de una bobina u otra función principal dibuja el contacto con ella en lugar del signo habitual: tumbada, tal como se dibujó, con el
+de una bobina u otra función principal dibuja el contacto con ella en lugar del signo habitual: tumbada, tal como se dibujó (su primer punto de conexión a la izquierda: *Girada 270°* para un contacto vertical), con el
 centro entre sus puntos de conexión en la fila y reducida donde es demasiado grande. Una función auxiliar que no es un contacto también la toma.
 No cuenta entre las ocho, nunca se coloca y sus textos se omiten: las designaciones vienen del contacto. Un contacto no colocado de un
 artículo conserva el signo habitual. Comandos: `make_symbol_variant` y `remove_symbol_variant` con `image` como variante.

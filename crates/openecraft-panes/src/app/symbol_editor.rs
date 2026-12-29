@@ -953,21 +953,24 @@ pub fn variant_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymb
         let (more, no_image) = (variants::letters(u).len() < variants::LETTERS.len(), !variants::has_contact_image(u));
         if more || no_image {
             ui.menu_button(tr("New variant"), |ui| {
-                let mut turns = |ui: &mut egui::Ui, letter| {
+                let mut turns = |ui: &mut egui::Ui, letter, hint: &str| {
                     for (title, rot, mirror) in NEW_VARIANT {
-                        if ui.button(tr(title)).clicked() {
+                        let mut button = ui.button(tr(title));
+                        if !hint.is_empty() {
+                            button = button.on_hover_text(hint);
+                        }
+                        if button.clicked() {
                             action = Some(Action::MakeVariant(letter, rot, mirror));
                             ui.close();
                         }
                     }
                 };
                 if more {
-                    turns(ui, None);
+                    turns(ui, None, "");
                 }
                 if no_image {
-                    ui.menu_button(tr("Contact image"), |ui| turns(ui, Some(variants::CONTACT_IMAGE)))
-                        .response
-                        .on_hover_text(tr("Drawn for the symbol in the contact image of its device, lying as the contacts there, and made smaller to fit; it is never placed"));
+                    let hint = tr("Drawn for the symbol in the contact image of its device, lying as the contacts there with the first connection point on the left, and made smaller to fit; it is never placed");
+                    ui.menu_button(tr("Contact image"), |ui| turns(ui, Some(variants::CONTACT_IMAGE), hint));
                 }
             });
         }

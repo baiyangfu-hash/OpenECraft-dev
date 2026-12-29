@@ -78,7 +78,7 @@ shows its variants, and a click on one places the symbol in it. The symbol edito
 or says that it has none.
 
 A symbol can also have a variant for **contact images** (*New variant › Contact image*). The contact image of a coil or
-another main function draws the contact with it in place of the usual sign: lying as it was drawn, the middle between its
+another main function draws the contact with it in place of the usual sign: lying as it was drawn (its first connection point on the left: *Turned by 270°* for an upright contact), the middle between its
 connection points in the row, smaller where it is too large. An auxiliary function that is no contact takes it too.
 It is none of the eight, is never placed, and its texts are left out: the designations come from the contact. A contact of a part that is
 not placed keeps the usual sign. Commands: `make_symbol_variant` and `remove_symbol_variant` with `image` as the variant.

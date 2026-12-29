@@ -203,7 +203,7 @@ fn glyph(d: &mut dyn Draw, c: P, def: &SymbolDef, prims: Vec<Prim>, middle: P, f
 }
 
 /// The contact image variant `key` as it was drawn, a quarter turn to the right `upright`: the middle between its connection
-/// points in the place of the contact, smaller where it is larger than that. A box for one without graphics.
+/// points in the place of the contact, smaller where it is longer than that or higher than a row. A box for one without graphics.
 fn drawn_glyph(d: &mut dyn Draw, prj: &Project, c: P, key: &str, upright: bool, ink: Ink) {
     let Some(def) = prj.symbol(key) else { return empty_glyph(d, c, upright, ink) };
     let prims = glyph_prims(&def);
@@ -217,7 +217,7 @@ fn drawn_glyph(d: &mut dyn Draw, prj: &Project, c: P, key: &str, upright: bool, 
     b.extend(middle);
     // Its half that reaches further decides, so that it stays in its place.
     let reach = |min: f32, middle: f32, max: f32| (2.0 * (middle - min).max(max - middle)).max(0.01);
-    let factor = (GLYPH.x / reach(b.min.x, middle.x, b.max.x)).min(GLYPH.y / reach(b.min.y, middle.y, b.max.y)).min(1.0);
+    let factor = (GLYPH.x / reach(b.min.x, middle.x, b.max.x)).min((CONTACT_ROW - 0.2) / reach(b.min.y, middle.y, b.max.y)).min(1.0);
     glyph(d, c, &def, prims, middle, factor, u8::from(upright), ink);
 }
 
