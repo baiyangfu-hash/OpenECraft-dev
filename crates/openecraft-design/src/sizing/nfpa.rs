@@ -13,8 +13,10 @@ use openecraft_i18n::tr;
 
 mod feed;
 mod limits;
+mod motor;
 
-pub(super) use feed::{load_current, Trees};
+pub(super) use feed::Trees;
+pub(super) use motor::Motor;
 use feed::{Fed, Feed, Load, Way};
 use limits::*;
 
@@ -28,9 +30,36 @@ pub(super) fn unchecked(tag: &str, kind: Option<FnKind>) -> Option<IssueText> {
     }
 }
 
+/// What the conductors of a cable to these loads carry at least: 125 % of the largest motor or drive and of
+/// heaters, 100 % of the others.
+pub(super) fn cable_need(tables: &Tables, on: &[(&Draw, f32)]) -> f32 {
+    let more = tables.motor_conductor.as_ref().map_or(1.0, |m| m.percent / 100.0);
+    let factor = |kind| if kind == FnKind::Heater { more } else { 1.0 };
+    let driven = |kind| matches!(kind, FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc | FnKind::FrequencyConverter | FnKind::SoftStarter);
+    let largest = on.iter().filter(|(d, _)| driven(d.kind)).map(|x| x.1).fold(0.0, f32::max);
+    on.iter().map(|(d, i)| i * factor(d.kind)).sum::<f32>() + largest * (more - 1.0)
+}
+
+/// The motors among the loads of a cable, the largest first.
+pub(super) fn cable_motors(prj: &Project, tables: &Tables, on: &[(&Draw, f32)]) -> Vec<(String, Motor)> {
+    let mut found: Vec<_> = on.iter().filter(|(d, _)| matches!(d.kind, FnKind::Motor3 | FnKind::Motor1)).map(|(d, _)| (d.tag.to_string(), Motor::of(prj, tables, d.tag, d.kind))).collect();
+    found.sort_by(|a, b| b.1.conductor.unwrap_or(0.0).total_cmp(&a.1.conductor.unwrap_or(0.0)));
+    found
+}
+
+/// What the results of a cable rest on. `impedance`: the table it is from.
+pub(super) fn cable_basis(tables: &Tables, c: &Capacity, impedance: Option<&str>, motor: Option<&(String, Motor)>) -> String {
+    let drop = impedance.map(|table| tr_fmt!("impedance: {}, {}", tables.rules().title(), crate::conductors::table_name(table)));
+    let motor = motor.map(|(tag, m)| {
+        let from = tr_fmt!("current of {}: {}", tag, m.from);
+        tables.duty().map_or_else(|| from.clone(), |duty| tr_fmt!("{}, starting duty {} assumed", from, duty))
+    });
+    [Some(c.basis.text()), drop, motor].into_iter().flatten().collect::<Vec<_>>().join("; ")
+}
+
 /// Power supplies whose output leads to something without a protective device in between, with the
 /// text about them.
-pub(super) fn bare_supply(prj: &Project, nl: &Netlist, at: (usize, usize)) -> Option<IssueText> {
+pub(super) fn bare_supply(prj: &Project, nl: &Netlist, at: (usize, usize), turned: &FeedSides) -> Option<IssueText> {
     let s = &prj.pages[at.0].symbols[at.1];
     if kind_of(prj, s) != Some(FnKind::PowerSupply) || s.tag.is_empty() {
         return None;
@@ -41,7 +70,7 @@ pub(super) fn bare_supply(prj: &Project, nl: &Netlist, at: (usize, usize)) -> Op
     // Behind the load side of a protective device it is the input of a converter.
     let fed = |n: &usize| nl.nets[*n].pins.iter().any(|p| {
         let other = &prj.pages[p.page].symbols[p.sym];
-        is_protective(prj, other) && designation_number(other, p.pin).is_some_and(|d| d % 2 == 0)
+        is_protective(prj, other) && on_line_side(other, p.pin, turned) == Some(false)
     });
     let bare = plus.filter(|n| !fed(n)).flat_map(|&n| &nl.nets[n].pins).any(|p| {
         let other = &prj.pages[p.page].symbols[p.sym];
@@ -426,11 +455,13 @@ fn capacity_of(prj: &Project, tables: &Tables, tag: &str, cs: &str, cores: Optio
 pub(super) struct Wiring<'a> {
     pub nl: &'a Netlist,
     pub open: &'a Netlist,
-    pub turned: &'a BTreeSet<u64>,
+    pub turned: &'a FeedSides,
     /// The cable each wire is a core of.
     pub cores: &'a crate::netlist::WireCores<'a>,
     /// The cores of the cables that may carry current.
     pub counts: &'a HashMap<&'a str, u32>,
+    /// The overload relays and motor protection switches with the place of their motors.
+    pub overloads: &'a HashMap<String, MotorOverload>,
 }
 
 /// The wires behind the protective symbol `sym` of page `page`, which has a rating of `rated` A.
@@ -564,6 +595,11 @@ pub(super) fn device(
     if !blind.is_empty() {
         out.not_verified(IssueText::new(tr_const!("{}: not verified, current of {} missing"), &[&s.tag, &blind]), first);
     }
+    let mut doubtful = false;
+    for text in motors().filter(|l| l.current.is_some()).filter_map(|l| l.open.clone()) {
+        doubtful = true;
+        out.not_verified(text, first);
+    }
     let mut tell = |found: Result<Option<IssueText>, IssueText>, wire| match found {
         Err(text) if out.devices.iter().all(|d| d.0 != text) => out.devices.push((text, wire)),
         Ok(Some(text)) => out.not_verified(text, wire),
@@ -572,7 +608,7 @@ pub(super) fn device(
     for (i, way) in circuit.all.loads.iter().filter(|(i, _)| circuit.loads[**i].motor()) {
         let relay = way.relay.map(|(p, s)| &prj.pages[p].symbols[s]).or(circuit.motor_switch.then_some(s));
         if let Some(relay) = relay {
-            tell(overload(prj, tables, relay, &circuit.loads[*i]), first);
+            tell(overload(prj, tables, relay, &circuit.loads[*i], wiring.overloads.get(&relay.tag)), first);
         }
     }
     // The device itself, once: that of a feeder may follow the capacity of its conductors (430.62(B)).
@@ -581,6 +617,8 @@ pub(super) fn device(
         // With loads left out the limit is not known either.
         let found = if circuit.all.unknown { circuit.too_large(group).or_else(|text| Ok(Some(text))) } else { circuit.too_large(group) };
         match found {
+            // Another current of a motor may allow more.
+            Err(_) if doubtful => tell(Ok(Some(IssueText::new(tr_const!("{}: not verified, whether its {} A are right for the motors: the current of one after its table is not known"), &[&s.tag, &amps(circuit.rated)]))), wire),
             Ok(Some(_)) if circuit.all.unknown => tell(Ok(Some(IssueText::new(tr_const!("{}: not verified, whether its {} A are right for the motors: not all that it feeds is known"), &[&s.tag, &amps(circuit.rated)]))), wire),
             found => tell(found, wire),
         }

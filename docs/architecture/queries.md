@@ -86,7 +86,9 @@ Navigators, filters, tree views and property overviews are one stored item, the 
   level. Filters run on indexes where the criterion is a plain property comparison, otherwise on the objects in view
   order, visible first.
 - **Deltas.** A session keeps the rows of each view asked for and brings them up to date only when it is asked
-  again, so a view no pane shows costs nothing (`Session::view`). The device index patches its merge with the pages
+  again, so a view no pane shows costs nothing (`Session::view`). The maps of the device index are shared by its copies
+  (`index::Shared`), and the session gives its index up before the next is built, so that a frame of a drag writes into the one
+  kept instead of a copy (1.4). The device index patches its merge with the pages
   that changed and names the tags whose entries differ (`IndexDb::changed_tags`; another list of pages or other
   symbols merge in full, as `Loc::page` is a position); a change set names the rows of the device table by the hash
   of their tag (`Input::Device`, beside `Area("devices")`). A *local* view, whose levels, filter and inputs read
@@ -112,7 +114,7 @@ Navigators, filters, tree views and property overviews are one stored item, the 
   category read without the interpreter; the session makes it again when the messages, the project or the language
   changed, since a check run of a part replaces the messages of the same analysis. The root `comment` lists the
   comments of the review (`comment:<id>`) and is made again after any change. The roots `plc_point` (once per analysis),
-  `strip_terminal` (after any change) and `plug_contact` (once per analysis; both also after any change while an analysis is still built) list the channels of the PLC cards, the
+  `strip_terminal` (after any change), `plug_contact` and `plug_side` (once per analysis, the sides as `side:<plug>:<pin> <side>`; all three also after any change while an analysis is still built) list the channels of the PLC cards, the
   terminals of the strips and the pins of the plugs with those no symbol stands for, each the object
   `place:<kind>:<tag>:<designation>`, which stays when it is placed; their rows are made with a fixed number of walks
   through the pages, whatever the number of cards and strips (`crates/openecraft-view/src/places.rs`). The root `unplaced` lists what no symbol stands for yet; it reads the parts
@@ -140,14 +142,21 @@ a, key in b, property ID, old value, new value). Kinds of change are added, dele
   Built so far (`openecraft_core::compare::matching`, the scheme in `model/comparison.rs`): pages, devices, functions
   (terminals and PLC points included), cables and parts, with the shipped scheme `standard`; a key can hold within the
   paired parent only (a device on its page, a function in its device). An object whose key was ambiguous is reported,
-  not added or deleted. `compare_projects` and `verify_incoming` take the scheme as `scheme`. The library kind follows.
+  not added or deleted. `compare_projects` and `verify_incoming` take the scheme as `scheme`.
+  A project or a standard of it keeps schemes of its own (`Project::comparison_schemes`, library kind
+  `comparison_scheme`, keyed by the name), set with `set_comparison_scheme`; one named `standard` goes before the
+  shipped one.
+  The Compare pane offers these schemes beside pairing by ID; it takes nothing over then, as `compare::take` goes by ID.
 - **What is compared.** The same scheme lists per kind the properties compared and whether added and deleted
   objects of that kind count as changes ([E-19-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). It may list project
   settings too: project settings are properties of the project record ([storage.md](storage.md#settings-and-maintenance)),
   so settings and data use one mechanism ([E-15-004](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md),
   [E-15-005](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md)).
 - **Deleted objects.** A deletion is in the operation log and the snapshots, so the comparison and the revision
-  overview list deleted pages without a table of their own.
+  overview list deleted pages without a table of their own. The revision overview takes them from the snapshot of the
+  revision; who deleted an object and when is in the history of the project folder, which a report cannot read:
+  `list_deletions` looks it up there by the ID of each object the comparison misses
+  (`openecraft_core::object_history::deletions`), and the Compare pane shows it beside such an object once the changes are saved.
 - **Cost.** Matching is a hash join on the keys, linear in objects; property comparison is per matched pair on the
   scheme's properties only. It runs as a job with partial results (one kind after the other), cancellable.
 
@@ -243,8 +252,8 @@ what is built; the text above is the target.
 | `route_node`, `route_segment` of the plant | `Field::nodes`, `Field::segments` | Coordinates in metres on no page; places of devices are `Field::places` |
 | `route_segment` between buildings | `Layout::site_links` | Joins two building entries; 2.27 leaves it as it is |
 | Medium class, cross-section | `RoutingPath::kind`, `classes`, `width`, `reserve`; `Segment::classes`, `width`, `height`, `reserve` | |
-| Length override | `Segment::length`, `SiteLink::length` | `RoutingPath::length` too: for wires and hoses in ducts, for cables in 3D with 2.27 PR 2 |
-| Closed flag | `RoutingPath::closed`, `Segment::closed` | On a duct with 2.27 PR 2 |
+| Length override | `Segment::length`, `SiteLink::length` | `RoutingPath::length` too: for wires and hoses in ducts, for cables in 3D |
+| Closed flag | `RoutingPath::closed`, `Segment::closed`, `PanelItem::closed` of a duct | `preferred` of a path or duct counts half its length in the search |
 | `route_pin` of a cable of the plant | `RouteDef` (`via`, `avoid`) | `via` names nodes in order, `avoid` segments |
 | `route_pin` in a cabinet | `Layout::route_rules`, `Layout::controls`, `Layout::frozen` | The rules, in the order of their priority, name ducts and paths to take or avoid by ID, or lay one route through points in space; `controls` keeps its layer and stripped ends, `frozen` the points of a route kept as it is |
 | `route`, `fill` | The queries `wiring_of`, `rerouted`, `duct_fill`, `field_plan` with `field_routes` for each part of the plant network that hangs together, and those of the 3D router | In the plant ties are broken by segment ID, in a cabinet by the order of the records |
@@ -318,8 +327,15 @@ the scope (an object set, such as a structure level), options and a state.
 out-of-date flag (`report_blocks::out_of_date_blocks`; `Session::outdated_blocks` derives it once per analysis),
 regeneration as one operation, and live or frozen (`ReportBlock::frozen`). The pages of a live block draw the current rows;
 only their number and page breaks wait for a regeneration. A frozen block keeps the tables in its pages
-(`ReportPart::held`). Not built: the options (a page for an empty result, several groups on one page), regeneration of
-stale blocks at the end of a batch, detaching the pages of a frozen block, and pages linked to their block by ID instead of by its name.
+(`ReportPart::held`); `report_blocks::detach_pages` makes them ordinary pages. A page is linked to its block by
+`ReportPart::block_id`; the name it holds beside it is what older builds and plugins read. A block with pages for every
+group can keep a page for an empty result (`ReportBlock::empty_page`); a block with several groups on one page can ask for
+a least number of rows of a group (`ReportBlock::group_rows`), and a page that ends early for it keeps its number of rows
+(`ReportPart::rows`), so that every row stays on one page until the next generation.
+A setting (`project.regenerate_report_blocks`, off by default) regenerates stale blocks at the end
+of a batch, in its undo step (`report_blocks::regenerate_outdated`): the command line right after it, the editor in a job
+once the analysis is there (`Session::regenerate_after_batch`), unless another change came first. Without the setting,
+`generate_report_blocks out_of_date` as the last step of a batch does it, and names the blocks a locked page keeps out of date.
 
 ## Future capabilities
 

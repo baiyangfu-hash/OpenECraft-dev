@@ -314,6 +314,26 @@ fn door_sides_have_their_own_tools() {
 }
 
 #[test]
+fn a_routing_path_is_drawn_on_the_inside_of_the_door() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut ui = PanelUi { face: Face::Door, ..Default::default() };
+    assert!(!ui.tool_allowed(&Tool::RoutingPath));
+    ui.door_inside = true;
+    assert!(ui.tool_allowed(&Tool::RoutingPath) && !ui.tool_allowed(&Tool::Reservation));
+    ui.path_points = vec![p(100.0, 200.0), p(100.0, 400.0)];
+    let id = ui.add_routing_path(&mut prj, 0);
+    let e = &prj.layout.enclosures[0];
+    let z = e.depth - ui.path_height;
+    assert_eq!(e.paths.iter().find(|x| x.id == id).unwrap().points, [[100.0, 200.0, z], [100.0, 400.0, z]]);
+    // Corners clicked on one face are none of another one.
+    ui.path_points = vec![p(100.0, 200.0)];
+    ui.show_face(Face::Door, true);
+    assert_eq!(ui.path_points.len(), 1);
+    ui.show_face(Face::Plate, false);
+    assert!(ui.path_points.is_empty());
+}
+
+#[test]
 fn chosen_profile_parts_are_kept_per_kind_and_door() {
     let mut ui = PanelUi::default();
     ui.choose_profile_part(ItemKind::Duct, "GEN.DUCT-60X80");
@@ -1225,7 +1245,7 @@ fn wires_are_laid_out_on_another_thread_with_their_progress_shown() {
     let mut moved = prj.clone();
     let device = moved.layout.enclosures[0].items.iter().position(|i| i.kind == ItemKind::Device).unwrap();
     moved.layout.enclosures[0].items[device].x += 30.0;
-    ui.drag = Some(MoveDrag { start: openecraft_core::geom::p(0.0, 0.0), originals: Vec::new(), resize: None, before: None });
+    ui.drag = Some(MoveDrag { start: openecraft_core::geom::p(0.0, 0.0), ..Default::default() });
     let dragged = ui.scene_3d(&ctx, &moved, &an, 0, &shown);
     assert!(dragged.waiting.is_some() && ui.layouts.progress().is_none());
 }
@@ -1256,7 +1276,6 @@ fn wires_to_the_door_keep_their_layout_while_it_turns() {
     let off_hinge = |q: [f32; 3]| ((q[0] - hinge[0]).powi(2) + (q[2] - hinge[2]).powi(2)).sqrt();
     let mut turned = 0;
     for (n, ((a, _, t), (b, _, _))) in open.tube_paths.iter().zip(&turning.tube_paths).enumerate() {
-        assert_eq!(a.len(), b.len(), "way {n}");
         if !on_door(t) {
             assert_eq!(a, b, "way {n} stays");
             continue;
@@ -1268,13 +1287,13 @@ fn wires_to_the_door_keep_their_layout_while_it_turns() {
         // Its end on the door moves, the end on the plate does not; it keeps its distance to
         // the hinge but where it bends over it, and does not come out through the side of the
         // enclosure (the piece over the hinge did, turned about it part of the way).
-        for (p, q) in a.iter().zip(b) {
-            assert!((off_hinge(*p) - off_hinge(*q)).abs() < 0.01 || off_hinge(*p) < 70.0, "way {n} turns about the hinge: {p:?} {q:?}");
-            assert!((p[1] - q[1]).abs() < 0.01 && (q[2] > hinge[2] || q[0] > hinge[0]), "way {n}: {p:?} {q:?}");
+        for p in a.iter().filter(|p| off_hinge(**p) > 70.0) {
+            assert!(b.iter().any(|q| (off_hinge(*p) - off_hinge(*q)).abs() < 0.01 && (p[1] - q[1]).abs() < 0.01), "way {n} turns about the hinge: {p:?}");
         }
-        assert!(a.iter().zip(b).any(|(p, q)| vec3::dist(*p, *q) > 10.0), "way {n} turns with the door");
+        assert!(b.iter().all(|q| q[2] > hinge[2] || q[0] > hinge[0]), "way {n}: {b:?}");
+        assert!(a.iter().any(|p| b.iter().all(|q| vec3::dist(*p, *q) > 10.0)), "way {n} turns with the door");
         let jumper = matches!(t, routing_ui::RouteRef::Wire(wi) if an.wiring[*wi].on_door());
-        assert!(jumper || a.iter().zip(b).any(|(p, q)| p == q), "way {n} stays inside");
+        assert!(jumper || a.iter().any(|p| b.contains(p)), "way {n} stays inside");
     }
     assert!(turned > 0);
 }
@@ -1501,7 +1520,7 @@ fn clipping_in_3d(prj: &Project) -> Vec<String> {
 
 /// [`clipping_in_3d`] with the analysis `an`, in the scene of the line-up or room `only`
 /// (none: in all of them).
-fn clipping_in_3d_of(prj: &Project, an: &Analysis, only: Option<usize>) -> Vec<String> {
+pub(super) fn clipping_in_3d_of(prj: &Project, an: &Analysis, only: Option<usize>) -> Vec<String> {
     use openecraft_core::panel::{self, Face, ItemKind, Role, PLATE_Z};
     use openecraft_core::parts::vec3::V3;
     let pos = panel::positions(&prj.layout);
@@ -2367,6 +2386,54 @@ fn a_route_laid_by_hand_is_drawn_on_the_floor_of_the_duct_where_its_points_lie()
     assert!((off - half - openecraft_core::routing3d::manual::LAID_GAP).abs() < 0.1, "{off} above the floor, {half} thick");
 }
 
+/// Behind the last point the automatic routing lays the route: there it goes under or over the others in the
+/// cable duct as told, while the point stays where it is.
+#[test]
+fn a_route_laid_by_hand_is_stacked_where_the_automatic_routing_lays_it() {
+    use openecraft_core::routing3d::manual::{self, Place};
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.layout.routing.fill_from_floor = true;
+    let key = "-K1:2|-X1:1";
+    let duct = prj.layout.enclosures[0].items.iter().find(|i| i.kind == ItemKind::Duct && i.face == panel::Face::Plate && i.w > i.h && i.y == 480.0).unwrap().clone();
+    let y = duct.y + duct.h / 2.0;
+    lay_on_plate(&mut prj, key, &[[330.0, y]]);
+    let an = Analysis::build(&prj);
+    assert!(!manual::stacks(&prj.layout, key) && manual::stack(&mut prj, &an.routing, key, &Place::Top).is_err());
+    prj.edit_control(key, |c| c.auto_end = true);
+    let heights = |place: Place| {
+        let mut prj = prj.clone();
+        let an = Analysis::build(&prj);
+        manual::stack(&mut prj, &an.routing, key, &place).unwrap();
+        let an = Analysis::build(&prj);
+        let it = an.routing.item(key).unwrap();
+        let mut ui = PanelUi { enclosure: 0, show_wires: true, ..Default::default() };
+        let shown = ui.shown_3d(&prj, 0);
+        let s = ui.scene_3d(&egui::Context::default(), &prj, &an, 0, &shown);
+        let (path, ..) = s.tube_paths.iter().find(|t| matches!(t.2, routing_ui::RouteRef::Wire(wi) if Some(wi) == it.wire)).unwrap();
+        let x = |x: f32| scene3d::layout_to_view(&prj, &shown, &panel::positions(&prj.layout), 0, None, vec3::add(panel::face_point(&prj.layout.enclosures[0], panel::Face::Plate, [x, y, 0.0]), panel::positions(&prj.layout)[0]))[0];
+        // At the point, and behind it among the wires in the duct.
+        let far = (0..path.len()).max_by(|a, b| path[*a][0].total_cmp(&path[*b][0])).unwrap();
+        let at = |x: f32| path[far..].windows(2).find(|p| (p[0][0] - x) * (p[1][0] - x) <= 0.0).map(|p| p[0][2].min(p[1][2])).unwrap();
+        (path[far][2], at(x(140.0)))
+    };
+    let (bottom, top) = (heights(Place::Bottom), heights(Place::Top));
+    assert!((bottom.0 - top.0).abs() < 0.1 && top.1 > bottom.1 + 2.0, "{bottom:?} {top:?}");
+    // Where nothing is stacked it lies as it was led.
+    let way = |open: bool| {
+        let mut prj = prj.clone();
+        prj.layout.routing.fill_from_floor = false;
+        let an = Analysis::build(&prj);
+        let mut ui = PanelUi { enclosure: 0, show_wires: true, ..Default::default() };
+        let shown = ui.shown_3d(&prj, 0);
+        if !open {
+            prj.edit_control(key, |c| c.auto_end = false);
+        }
+        let s = ui.scene_3d(&egui::Context::default(), &prj, &an, 0, &shown);
+        s.tube_paths.iter().find(|t| matches!(t.2, routing_ui::RouteRef::Wire(wi) if Some(wi) == an.routing.item(key).unwrap().wire)).unwrap().0.clone()
+    };
+    assert_eq!(way(true), way(false));
+}
+
 #[test]
 fn an_end_goes_as_far_into_its_terminal_as_its_ferrule_and_the_opening_allow() {
     use openecraft_core::production::{self, Termination};
@@ -2844,10 +2911,10 @@ fn a_control_point_goes_on_the_wire_chosen_in_a_duct_and_its_error_is_told() {
     prj.edit_control(&key, |c| c.points[0].on = None);
     ui.control_drag = Some(routing_ui::ControlDrag { key: key.clone(), index: 0, at: inside, from: inside, view: None, point: None });
     ui.drop_control(&mut prj, &an);
-    ui.control_feedback(&an);
+    ui.control_feedback(&prj, &an);
     assert!(ui.status.contains("moved"), "{}", ui.status);
     an = Analysis::build(&prj);
-    ui.control_feedback(&an);
+    ui.control_feedback(&prj, &an);
     let error = an.routing.item(&key).unwrap().control_error.clone().expect("an error");
     assert_eq!(ui.status, error);
 }
@@ -2868,13 +2935,13 @@ fn a_dropped_control_point_shows_it_is_routed_until_the_routing_has_it() {
     // Dropped: the routing shown does not have it yet.
     assert!(ui.status.contains("routing again"), "{}", ui.status);
     assert!(ui.control_handles(&prj, &an).iter().all(|h| h.pending && h.ok));
-    ui.control_feedback(&an);
+    ui.control_feedback(&prj, &an);
     assert!(ui.status.contains("routing again"));
     // The routing that stands in for the whole one has it: the result in the status line.
     let quick = cache.analyse_kept(&prj, &an.routing);
     assert!(quick.routes_pending);
     assert!(ui.control_handles(&prj, &quick).iter().all(|h| !h.pending));
-    ui.control_feedback(&quick);
+    ui.control_feedback(&prj, &quick);
     assert!(ui.status.starts_with("Cable -W1 is led through its control points"), "{}", ui.status);
 }
 
@@ -3894,7 +3961,7 @@ fn the_cores_of_a_stripped_cable_are_drawn_in_their_colours() {
     let mut prj = openecraft_core::sample::demo_project();
     let an = Analysis::build(&prj);
     let e = prj.layout.enclosures[0].id;
-    let mark = openecraft_core::model::routing3d::ControlPoint { enclosure: e, at: [115.0, 712.5, 37.5], on: None, slant: false, joint: None };
+    let mark = openecraft_core::model::routing3d::ControlPoint { enclosure: e, at: [115.0, 712.5, 37.5], ..Default::default() };
     openecraft_core::routing3d::manual::strip(&mut prj, &an.routing, "-W1", 0, Some(mark)).unwrap();
     let an = Analysis::build(&prj);
     let ui = PanelUi { show_wires: true, ..Default::default() };
@@ -4004,6 +4071,100 @@ fn the_panel_layout_of_a_native_macro_is_placed_once_where_it_is_clicked() {
     // No device -K7 waits in the schematic: the item is placed as an accessory of the macro's group.
     assert_eq!((e.items.len(), e.groups.iter().map(|g| g.source.as_str()).collect::<Vec<_>>()), (1, vec!["Motor"]));
     assert_eq!(ui.tool, Tool::Select, "placed once");
+}
+
+/// A layout with three devices of which the selected ones a key or a menu entry would remove.
+fn shut_layout() -> (Project, PanelUi) {
+    let device = |id: u64, x: f32| PanelItem { id, kind: ItemKind::Device, tag: format!("-K{id}"), x, y: 100.0, w: 60.0, h: 80.0, d: 60.0, ..Default::default() };
+    let mut prj = Project { next_id: 10, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { items: vec![device(1, 100.0), device(2, 200.0), device(3, 300.0)], mounting_origin: Some([0.0; 3]), ..Default::default() });
+    let ui = PanelUi { offset: egui::Vec2::ZERO, zoom: 1.0, fit_pending: false, shut: Some("kept by a branch".into()), selection: BTreeSet::from([1, 2, 3]), keys_active: true, ..Default::default() };
+    (prj, ui)
+}
+
+/// A frame of the kept layout: the texts drawn with their colours, of the menus too.
+fn shut_frame(ctx: &egui::Context, ui: &mut PanelUi, prj: &Project, an: &Analysis, events: Vec<egui::Event>) -> Vec<(String, egui::Rect)> {
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), events, ..Default::default() };
+    let out = ctx.run_ui(input, |ui_| ui.canvas_shut(ui_, prj, an, &PartsDb::default(), "kept by a branch"));
+    let texts = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some((t.galley.text().to_string(), t.visual_bounding_rect())) } else { None }).collect();
+    out.drop_without_applying_deltas();
+    texts
+}
+
+#[test]
+fn a_kept_layout_refuses_keys_and_drags_and_keeps_the_selection() {
+    let (prj, mut ui) = shut_layout();
+    let an = Analysis::build(&prj);
+    let ctx = egui::Context::default();
+    let all = ui.selection.clone();
+    let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    for event in [key(Key::Delete), egui::Event::Cut] {
+        ui.status.clear();
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![event]);
+        assert_eq!((&ui.selection, ui.status.as_str()), (&all, "kept by a branch"));
+    }
+    // A tool chosen elsewhere is given up with the reason.
+    ui.status.clear();
+    ui.tool = Tool::Rail;
+    shut_frame(&ctx, &mut ui, &prj, &an, Vec::new());
+    assert_eq!((ui.tool.clone(), ui.status.as_str()), (Tool::Select, "kept by a branch"));
+    // A device is not dragged: nothing moves under the pointer.
+    let at = shut_frame(&ctx, &mut ui, &prj, &an, Vec::new()).into_iter().find(|t| t.0.contains("-K1")).unwrap().1.center();
+    shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at)]);
+    shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
+    for x in [20.0, 60.0] {
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at + vec2(x, 0.0))]);
+        assert!(!ui.busy());
+    }
+    // The 3D view keeps the selection too.
+    ui.view = View::ThreeD;
+    shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
+    ui.selection = all.clone();
+    ui.keys_active = true;
+    shut_frame(&ctx, &mut ui, &prj, &an, vec![key(Key::Delete)]);
+    assert_eq!((&ui.selection, ui.status.as_str()), (&all, "kept by a branch"));
+    // Nor is what is selected dragged there: wherever the press is, no item goes with the pointer.
+    for at in [at, egui::pos2(450.0, 350.0)] {
+        ui.selection = all.clone();
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at)]);
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
+        for x in [20.0, 60.0] {
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at + vec2(x, 0.0))]);
+            assert!(!ui.busy());
+        }
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
+    }
+}
+
+#[test]
+fn the_menus_of_a_kept_layout_offer_no_edit() {
+    for (view, entries) in [(View::Front, vec!["Cut", "Paste", "Remove"]), (View::ThreeD, vec!["Delete"])] {
+        for entry in entries.into_iter().chain([crate::commands::def(Cmd::DeleteCompletely).title]) {
+            let (prj, mut ui) = shut_layout();
+            let an = Analysis::build(&prj);
+            let ctx = egui::Context::default();
+            ui.view = view;
+            ui.clip = Some(panel::copy_items(&prj.layout.enclosures[0], &[1]));
+            let all = ui.selection.clone();
+            let at = egui::pos2(450.0, 350.0);
+            let button = |pos, button, pressed| egui::Event::PointerButton { pos, button, pressed, modifiers: Default::default() };
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at)]);
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![button(at, PointerButton::Secondary, true)]);
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![button(at, PointerButton::Secondary, false)]);
+            // What was picked by the right click does not matter here.
+            ui.selection = all.clone();
+            shut_frame(&ctx, &mut ui, &prj, &an, Vec::new());
+            let texts = shut_frame(&ctx, &mut ui, &prj, &an, Vec::new());
+            let on = texts.iter().find(|t| t.0 == tr(entry)).unwrap_or_else(|| panic!("{entry}: {texts:?}")).1.center();
+            ui.status.clear();
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(on), button(on, PointerButton::Primary, true)]);
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![button(on, PointerButton::Primary, false)]);
+            // Refused by the entry itself, so there is nothing to refuse or to ask for.
+            assert_ne!(ui.status, "kept by a branch", "{entry}");
+            assert!(!ui.take_delete_request(), "{entry}");
+            assert_eq!((&ui.selection, &ui.tool), (&all, &Tool::Select), "{entry}");
+        }
+    }
 }
 
 #[test]

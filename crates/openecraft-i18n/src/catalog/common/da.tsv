@@ -4,6 +4,7 @@
 (no structure)	(ingen struktur)
 (none)	(ingen)
 (optional)	(valgfri)
+(several)	(flere)
 --json needs a JSON object	--json kræver et JSON-objekt
 3D	3D
 3D model	3D-model
@@ -60,8 +61,10 @@ Building	Bygning
 Buildings	Bygninger
 Built-in scheme: copy it to change it.	Indbygget skema: kopiér det for at ændre det.
 Bundles	Bundter
+Bus coupler	Buskobler
 Busbar	Samleskinne
 Busbar holder	Samleskinneholder
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelaflastningsskinne
 Cable core	Kabelleder
@@ -77,6 +80,7 @@ Cannot read {}: {}	{} kan ikke læses: {}
 Cannot run git: {}	Kan ikke køre git: {}
 Cannot start {}: {}	Kan ikke starte {}: {}
 Cannot write {}: {}	{} kan ikke skrives: {}
+Card	Kort
 Catalog	Katalog
 Catalog id	Katalog-id
 Category	Kategori
@@ -123,6 +127,7 @@ Conductor	Leder
 Conductor material	Ledermateriale
 Configurator	Konfigurator
 Connect	Forbind
+Connected devices	Tilsluttede enheder
 Connected to	Forbundet med
 Connecting…	Opretter forbindelse…
 Connection class	Forbindelsesklasse
@@ -149,6 +154,7 @@ Cores	Ledere
 Corner	Hjørne
 Cost of running closer than the segregation distance	Omkostning ved at løbe tættere end adskillelsesafstanden
 Count	Antal
+Counterpart	Modstykke
 Cover sheet	Forside
 Created by	Oprettet af
 Cross reference text	Krydsreferencetekst
@@ -172,6 +178,7 @@ Date	Dato
 Daylight factor	Dagslysfaktor
 Default	Standard
 Default value	Standardværdi
+Definition	Definition
 Degree of protection	Kapslingsklasse
 Delete	Slet
 Density	Densitet
@@ -179,7 +186,7 @@ Deny	Afvis
 Depth	Dybde
 Descending	Faldende
 Description	Beskrivelse
-Description (page macros: default the page description)	Beskrivelse (sidemakroer: standard er sidebeskrivelsen)
+Description (for a whole page: default the page description)	Beskrivelse (for en hel side: standard er sidebeskrivelsen)
 Designation	Betegnelse
 Device	Enhed
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhed (solcellegenerator), som modulerne hører til; dens dele tæller dem så i styklisten
@@ -190,6 +197,7 @@ Device tag	Enhedsmærkning
 Device tag of the board (default: the next free one)	Printkortets enhedsmærkning (standard: den næste ledige)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparat, som stativets jordleder går til (jord- eller potentialudligningsskinne); tom: ingen
 Device {}	Enhed {}
+Device {} already exists	Enheden {} findes allerede
 Devices	Enheder
 Diameter (mm)	Diameter (mm)
 Dimensions	Dimensioner
@@ -216,6 +224,7 @@ Drive	Drev
 Drives	Drev
 EMC clearance	EMC-afstand
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal og andre navne er varemærker tilhørende deres ejere. OpenECraft er et uafhængigt projekt.
+ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Jordelektrodemodstand RA (Ω)
 Edit	Rediger
 Editor	Redaktør
@@ -339,7 +348,7 @@ Invalid item number: {}	Ugyldigt elementnummer: {}
 Invalid segment name: {}	Ugyldigt segmentnavn: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Det er ikke tilknyttet, godkendt af eller sponsoreret af ejerne af disse navne.
 Italic	Kursiv
-Item ids (default: the whole page as a page macro)	Element-id'er (standard: hele siden som sidemakro)
+Item ids (default: the whole page)	Element-id'er (standard: hele siden)
 Items	Elementer
 Its MPP tracker (input), from 1	Dens MPP-tracker (indgang), fra 1
 Job	Ordre
@@ -365,7 +374,7 @@ Legal and privacy	Juridisk information og privatliv
 Legal notice	Juridisk information
 Legal notice of the operator, disclaimer and privacy notice	Operatørens juridiske information, ansvarsfraskrivelse og privatlivsmeddelelse
 Length	Længde
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Længde i mm, der regnes for ledninger og slanger mellem kabelkanaler (0: som tegnet)
+Length counted for what runs along it, in mm (0: as drawn)	Længde i mm, der regnes for alt, der føres ad den (0: som tegnet)
 Letter-code class	Bogstavkodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bogstaverne A til Z, yderligere tilladte koder efter | (QA|FC); tom: symbolernes bogstaver
 Level	Niveau
@@ -403,6 +412,7 @@ Machine	Maskine
 Macro	Makro
 Macro name	Makronavn
 Macro of the library (default: its only macro)	Bibliotekets makro (standard: dets eneste makro)
+Macros	Makroer
 Main	Hoved
 Main earthing busbar (device) it is connected to; empty: none	Hovedjordskinne (apparat), som den er tilsluttet; tom: ingen
 Main earthing terminal	Hovedjordskinne
@@ -448,8 +458,10 @@ Name of the copy	Navn på kopien
 Name of the plot, e.g. the cadastral parcel	Grundens navn, f.eks. matriklen
 Name of the point, e.g. a survey point	Punktets navn, f.eks. et målepunkt
 Name of the template	Skabelonens navn
+Name of the title block	Tegningshovedets navn
 Net	Net
 Never	Aldrig
+New accessory list	Ny tilbehørsliste
 New group	Ny gruppe
 New installation	Ny installation
 New name	Nyt navn
@@ -525,13 +537,16 @@ Not a macro file: {}	Ikke en makrofil: {}
 Not a settings file: {}	Ikke en indstillingsfil: {}
 Not a symbol id: {}	Ikke et symbol-id: {}
 Not a title block file: {}	Ikke en tegningshovedfil: {}
+Not a valid part: {}	Ikke en gyldig artikel: {}
 Not a valid rule set file: {}	Ikke en gyldig regelsætfil: {}
 Not applicable	Ikke relevant
 Not in the schematic	Ikke i diagrammet
 Not passed	Ikke godkendt
+Not placed	Ikke placeret
 Not rated	Ikke vurderet
 Not signed	Ikke underskrevet
 Not tested	Ikke afprøvet
+Not verified	Ikke eftervist
 Note	Bemærkning
 Notes	Noter
 Number	Nummer
@@ -546,6 +561,8 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	Til
 Only rows containing this text	Kun rækker, der indeholder denne tekst
 Only web and e-mail addresses (http, https, mailto) are links	Kun web- og e-mailadresser (http, https, mailto) er links
+Open	Åben
+Open link	Åbn link
 Open the dialogs again that were open at exit in the reopened project	Åbn de dialogbokse, der var åbne ved afslutning, igen i det genåbnede projekt
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft leveres uden garanti. Dets beregninger og kontroller understøtter projekteringen; en kvalificeret person skal kontrollere resultaterne mod de gældende standarder og forskrifter.
@@ -565,6 +582,7 @@ Overview	Oversigt
 Own item of the visual inspection	Eget punkt i den visuelle kontrol
 PCT loop	PCT-sløjfe
 PCT loop overview	Oversigt over PCT-sløjfer
+PDM number	PDM-nummer
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -586,6 +604,7 @@ Page templates	Sideskabeloner
 Page to put it under	Side, den lægges under
 Page type	Sidetype
 Page {}	Side {}
+Page {} is generated and cannot be edited	Side {} genereres og kan ikke redigeres
 Page {} of {}	Side {} af {}
 Page {}: {}	Side {}: {}
 Pages	Sider
@@ -614,8 +633,8 @@ Picture	Billede
 Pieces	Stk.
 Pin	Ben
 Pin layout: {}	Benplacering: {}
-Pin side	Benside
 Place	Plads
+Placed	Placeret
 Placement	Placering
 Placement scheme	Placeringsskema
 Plate on stand-offs	Plade på afstandsbolte
@@ -641,8 +660,10 @@ Potentials	Potentialer
 Power	Effekt
 Power (kW)	Effekt (kW)
 Power loss	Effekttab
+Power supply	Strømforsyning
 Power supply unit	Strømforsyning
 Pre-planning	Forprojektering
+Preferred: the routing takes a longer way along it	Foretrukket: føringen tager en længere vej ad den
 Press	Presse
 Previous page	Forrige side
 Price	Pris
@@ -717,6 +738,7 @@ Remove the level	Fjern niveauet
 Remove the lightning protection system	Fjern lynbeskyttelsen
 Remove the reference point	Fjern referencepunktet
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Fjernede {} historikposter og {} filer; databasen fylder {} MB i stedet for {} MB
+Removes the point	Fjerner punktet
 Rename the devices whose letters do not fit the scheme	Omdøb de enheder, hvis bogstaver ikke passer til skemaet
 Repair	Reparation
 Report	Rapport
@@ -743,11 +765,11 @@ Rework	Efterbearbejdning
 Right	Højre
 Right side	Højre side
 Role	Rolle
+Roles	Roller
 Roof	Tag
 Room	Rum
 Room (location, e.g. +ROOM1); without: every room	Rum (placering, f.eks. +ROOM1); uden: alle rum
 Rooms	Rum
-Rotation	Rotation
 Round	Rund
 Route	Før
 Routing	Føring
@@ -764,6 +786,7 @@ Saved catalog {}	Kataloget {} er gemt
 Saved user {}	Brugeren {} er gemt
 Saved {}	{} er gemt
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Tegningens målestok: 20 for en i 1:20, hvis tegningshoved er tegnet 20 gange så stort (standard: 1)
 Scenarios	Scenarier
 Schematic	Diagram
 Screw	Skrue
@@ -796,6 +819,7 @@ Sign in with Cloudflare Access in the web browser…	Login med Cloudflare Access
 Sign out	Log af
 Sign the report	Underskriv rapporten
 Signal lamp	Signallampe
+Signal range	Signalområde
 Signal type	Signaltype
 Signature	Underskrift
 Signed	Underskrevet
@@ -811,8 +835,8 @@ Single-line diagram	Enstregsdiagram
 Site	Grund
 Site plan	Situationsplan
 Size	Størrelse
+Slot	Slot
 Smallest illuminance	Mindste belysningsstyrke
-Socket side	Bøsningsside
 Solenoid not linked	Magnetspole ikke tilknyttet
 Sort by	Sortér efter
 Source	Kilde
@@ -824,6 +848,7 @@ Standards	Standarder
 Start	Start
 Started	Startet
 State	Tilstand
+Station	Station
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	Trin {} i batchen ({}) mislykkedes, batchen blev taget tilbage: {}
 Stop	Stop
@@ -871,6 +896,7 @@ Texts	Tekster
 The PLC plugin is switched off	PLC-pluginet er slået fra
 The change could not be made an undo step and was not made	Ændringen kunne ikke blive et fortryd-trin og blev ikke foretaget
 The changes are listed as files only: {}	Ændringerne vises kun som filer: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Kommandoerne i deres rækkefølge: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Dørene vist lukket (ellers udelades de, og indersiden ses)
 The first {} of {} rows	De første {} af {} rækker
 The freestanding PV array {} stands outside the plot boundary	Det jordmonterede solcellefelt {} står uden for grundgrænsen
@@ -881,11 +907,14 @@ The long side of the modules along the rows	Modulernes lange side langs rækkern
 The macro needs a name	Makroen skal have et navn
 The month is 1 to 12 and the day one of that month	Måneden er 1 til 12, og dagen en dag i denne måned
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Den samlede bredde og højde målsat (dybden i en visning ovenfra; ikke i en isometrisk visning)
+The part number must not be empty	Artikelnummeret må ikke være tomt
 The plugin Project management is switched off	Pluginet Projektstyring er slået fra
 The plugin Sheets is switched off	Pluginet Ark er slået fra
 The plugin of the lighting calculation is switched off	Plugin'et til belysningsberegningen er slået fra
+The price refers to this many units	Prisen gælder for dette antal enheder
 The project changed: the simulation starts at rest again	Projektet er ændret: simuleringen starter i hvile igen
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
+The project has no collected file {}	Projektet har ingen indsamlet fil {}
 The project is in no commit yet	Projektet er endnu ikke i noget commit
 The project is not a project folder or split project	Projektet er hverken en projektmappe eller et opdelt projekt
 The project name is empty	Projektnavnet er tomt
@@ -895,6 +924,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	De krævede værdier nås ikke
 The required values are reached	De krævede værdier nås
 The sign-in was cancelled	Login blev annulleret
+The symbol is placed in the project	Symbolet bruges i projektet
 The template has no parameter {}	Skabelonen har ingen parameter {}
 There is a connection symbol at this point already	Der er allerede et forbindelsessymbol i dette punkt
 Thermal	Termik
@@ -935,6 +965,7 @@ Unknown macro	Ukendt makro
 Unknown macro box	Ukendt makroboks
 Unknown name {} in the formula	Ukendt navn {} i formlen
 Unknown node: {}	Ukendt knude: {}
+Unknown object class: {}	Ukendt objektklasse: {}
 Unknown option {}	Ukendt indstilling {}
 Unknown parameter: {}	Ukendt parameter: {}
 Unknown part: {}	Ukendt artikel: {}
@@ -989,18 +1020,20 @@ Wires	Ledninger
 Wiring	Ledningsføring
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Der udføres arbejde, som er farligt i mørke: området bevarer en tiendedel af sin belysningsstyrke, mindst 15 lx, i nøddrift
 Working plane	Arbejdsplan
-X position in mm (window macros)	X-position i mm (vinduesmakroer)
-Y position in mm, downwards (window macros)	Y-position i mm, nedad (vinduesmakroer)
+X position in mm (not for a whole page)	X-position i mm (ikke for en hel side)
+Y position in mm, downwards (not for a whole page)	Y-position i mm, nedad (ikke for en hel side)
 Yes	Ja
 Yes / no	Ja / nej
 Zs max (Ω)	Zs maks. (Ω)
 access denied	adgang nægtet
 approved	godkendt
 bonded	tilsluttet
+female	hun
 file or folder not found	filen eller mappen blev ikke fundet
 git {} failed: {}	git {} mislykkedes: {}
 landscape	liggende
 left	venstre
+male	han
 missing	mangler
 mm	mm
 none	ingen
@@ -1041,11 +1074,10 @@ yes	ja
 {} on page {}	{} på side {}
 {} parts	{} artikler
 {} projects	{} projekter
-{} symbols	{} symboler
 {} users	{} brugere
-{} wires	{} ledninger
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, sammen med lederen til {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står ikke på gulvet, vælg en gulvstående artikel
+{}: {} is too large	{}: {} er for stort
 ➕ Add accessory	➕ Tilføj tilbehør

@@ -113,9 +113,9 @@ symboles du projet, dessine les symboles sélectionnés avec la copie et l'ouvre
 (`copy_symbol_to_project`) ; ils gardent la définition de fonction du symbole intégré, de sorte que les vérifications, les rapports et
 la simulation les traitent comme avant. Pour tous les placements à la fois, l'éditeur de symboles liste les symboles intégrés
 que les pages utilisent : **Copier dans le projet et modifier les N placements** les dessine tous avec une seule copie, en une
-seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées et sur des pages qu'un autre
-utilisateur détient restent inchangés.
-**Depuis un dessin ou une image…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
+seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées, sur des pages qu'un autre
+utilisateur détient et sur des pages qu'une section de travail retient restent inchangés ; l'éditeur dit avant combien une section en retient.
+**Importer… › Dessin ou image (DXF, DWG, SVG, PNG, JPEG)…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
 demande sa taille (échelle, largeur ou hauteur ; les proportions restent) et s'il devient un nouveau symbole, nommé
 d'après le fichier, ou s'ajoute au symbole ouvert. Une image devient une image, de 40 mm de large sauf autre choix,
 un dessin ses lignes, formes et textes ; le coin supérieur gauche est le point
@@ -123,9 +123,8 @@ d'insertion, et les points de connexion se placent ensuite dessus. La commande
 `create_symbol_from_image` fait de même (sauf pour DWG) avec une taille propre et des points de connexion
 nommés (`pins` sous la forme `VIN:0,8;GND:40,8`, en mm depuis le coin supérieur gauche, y
 vers le bas, sur la grille de 4 mm, chacun avec un nom et un point qui lui sont propres) ;
-sa réponse indique ce qui manque encore au symbole. Les formes remplies d'un dessin ne
-restent remplies que si elles sont noires ou presque ; les plus claires deviennent des
-contours. Un fichier d'image peut peser jusqu'à 4 Mio.
+sa réponse indique ce qui manque encore au symbole. Les formes d'un dessin gardent
+leurs couleurs, leurs épaisseurs et leurs types de ligne. Un fichier d'image peut peser jusqu'à 4 Mio.
 **DXF :** *Exporter… › Le symbole sélectionné en dessin DXF* écrit le symbole entier
 pour d'autres programmes de CAO : lignes, contours, cercles, remplissages et textes avec leurs
 couleurs et épaisseurs de trait, un texte dynamique et chaque ligne d'un bloc d'attributs en texte
@@ -133,11 +132,25 @@ tel que `<LABEL>`, les points de connexion en blocs `OEC_PIN` avec des champs et
 lignes du calque `OEC_BRIDGE` ; ce qu'aucun objet d'un dessin ne contient, comme les conditions,
 est gardé dans des champs masqués. Pour un symbole avec des images PNG ou JPEG, une boîte de
 dialogue demande si elles sont écrites en fichiers à côté du dessin ou si le dessin est un seul
-fichier avec des emplacements réservés. *Importer…*
+fichier avec des emplacements réservés. La boîte de dialogue propose aussi les **points de la
+grille** autour du symbole, pour aligner des points de connexion dans le programme de CAO : ils sont
+sur le calque verrouillé `OEC_GRID` et ne sont jamais relus. *Importer…*
 relit un tel dessin, même modifié dans un programme de CAO, et le dessin de tout autre
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
 l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et
 50 000 objets.
+**SVG :** *Exporter… › Le symbole sélectionné en dessin SVG* écrit le symbole pour les programmes de dessin
+et les pages web, ses images dans le fichier. *Importer… › Dessin ou image (DXF, DWG, SVG, PNG, JPEG)…* relit un tel dessin comme symbole
+entier, avec ses points de connexion et ses réglages, même modifié par un autre programme. Les textes à côté d'un
+point de connexion sont sa désignation et ses champs ; les modifier modifie le point de connexion :
+`DESIGNATION_SIDE` (`auto`, `left`, `right`, `above`, `below`), `CONTACT_DIRECTION` (`all` ou certains de
+`up right down left`), `INTERNAL` (`yes`, `no`), `FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`,
+`return`, `pilot`, `suction`, `leakage`, `measuring`, `passage`) et `WHEN` (sa condition). Un groupe copié est un
+nouveau point de connexion. Inkscape montre les calques *Graphics*, *Bridges* et *Connection points* ; une ligne sur
+*Bridges* d'un point de connexion à un autre est un pont. Avec *Points de la grille*, l'export ajoute la grille
+sur un calque verrouillé, qui n'est pas importé.
+Des autres dessins, les dégradés
+viennent en contours ; la transparence, les filtres et les masques ne sont pas lus.
 Un élément sélectionné montre des **poignées** comme les formes d'une page : les coins et
 milieux des bords des rectangles, les coins des images (le rapport d'aspect est
 conservé), les extrémités et sommets des lignes et polylignes, les extrémités et le milieu d'un arc, quatre points d'un cercle
@@ -169,7 +182,9 @@ Un symbole placé peut être **remplacé** par un autre symbole de la bibliothè
 **Remplacer le symbole…** dans le menu contextuel des symboles sélectionnés, ou le bouton
 à côté du nom dans leurs propriétés, ouvre un sélecteur avec un aperçu de chaque symbole
 qui convient, ceux de la même catégorie en premier et, sauf désactivation, ceux ayant
-autant de points de connexion ; une recherche avec `*` et `?` le restreint, un double-clic
+autant de points de connexion et de la même catégorie de fonction (des contacts pour un
+contact) ; les symboles ayant plus de points de connexion et les symboles retirés ne sont
+pas proposés ; une recherche avec `*` et `?` le restreint, un double-clic
 ou Entrée remplace, tous les symboles sélectionnés en une seule étape d'annulation
 (`update_symbol` avec `symbol`, `list_symbol_replacements` liste les symboles qui
 conviennent). Son repère d'appareil, sa désignation (adresse API, numéro de borne), son texte de
@@ -182,11 +197,18 @@ nouveau symbole est supprimée. Les potentiels, points d'interruption, jonctions
 graphiques ne sont échangés qu'avec des symboles de leur propre type, car leur
 désignation nomme le réseau ; les boîtes d'appareil et les symboles dont le propre
 symbole de bibliothèque manque ne sont pas échangés.
+Un symbole qui ne doit plus être utilisé est **retiré** : **Retiré : n'est plus proposé pour de nouveaux placements** dans
+ses propriétés dans l'éditeur de symboles (commande `retire_symbol_definition`, avec `retired` à false pour le proposer à
+nouveau). Le centre d'insertion, ses favoris et Remplacer le symbole l'omettent, même si son nom exact est recherché ;
+l'éditeur de symboles l'affiche toujours. Les pages qui le contiennent restent telles quelles et sont copiées et collées ;
+une commande qui nomme sa clé le place, de même que les articles et macros qui l'utilisent. `list_symbols` ne le nomme que
+pour sa clé ou son nom exact, avec `retired`. Un symbole retiré dans la bibliothèque maître l'est dans le projet à la
+prochaine synchronisation ; une copie de ce symbole (*Dupliquer*) ne l'est pas.
 **Remplacer tous les N symboles de ce type** dans ce sélecteur remplace tous les
 placements de ce type de symbole dans le projet (un facteur d'échelle est ignoré),
 chacun gardant son échelle, en une seule étape d'annulation (`replace_symbol_for_all`) ; les placements sur les
-pages libérées et sur les pages verrouillées par d'autres utilisateurs restent
-inchangés.
+pages libérées, sur les pages verrouillées par d'autres utilisateurs et sur les pages qu'une section de travail retient restent
+inchangés ; le sélecteur dit avant combien une section en retient.
 Sans rien sélectionner sur les pages, le panneau **Remplacer des symboles en masse**
 (ruban **Données de base**, groupe **Symboles**, ou **Affichage › Panneaux**) liste chaque
 symbole placé dans le projet avec le nombre de ses placements (`list_symbol_types`). En
@@ -211,6 +233,27 @@ pour une propriété et des boutons pour la déplacer ou la supprimer ; **Ajoute
 ajoute une propriété comme nouvelle partie, et **Ajouter** propose textes, fonctions,
 conditions, un **Texte de séparation** (dans un join) et variables. Les erreurs et les étapes
 estimées s'affichent à chaque modification ; un enregistrement est une seule étape d'annulation.
+
+Un format peut aussi définir une **liste**, par exemple les points d'E/S d'une carte ou les points de connexion d'un
+appareil : il commence par `each point in connection_points`, et chaque ligne suivante est une partie d'une entrée
+(`name: point.name`). Chaque entrée a alors ses propres textes (`user.points[2].name`). La grille des propriétés montre la
+liste en une ligne qui s'ouvre sur ses entrées, et **Tout placer** sous **Placement des propriétés** place tous les textes en lignes à côté
+du symbole. L'onglet **Galerie** de la **Base de propriétés** contient des formats prêts à l'emploi, comme un tableau des
+E/S d'automate, une liste des E/S d'automate ou le câblage d'un appareil, avec un aperçu ; un format ne fait partie du
+projet qu'après **Ajouter au projet**.
+
+Le texte de fonction ne contient que ce qui a été saisi. **Texte de fonction automatique** montre ce texte et, là où rien
+n'a été saisi, ce que donne un format ; sans format, c'est le texte de fonction de chemin de la colonne. **Format du texte
+de fonction automatique** se fixe pour le projet, dans une définition de fonction ou pour une seule fonction. Avec
+`connection_points.signal_target`, il suit le signal à travers les bornes, les connecteurs et les points d'interruption,
+aussi vers d'autres pages, jusqu'au premier appareil qui l'interrompt : une entrée d'automate montre alors le texte de son
+capteur. `enter_automatic_function_texts` saisit les textes là où il n'y en a pas, pour qu'ils restent quand le circuit
+change.
+
+L'éditeur de symboles montre aussi les entrées d'une liste : choisissez-en une pour une ligne d'un bloc d'attributs, et
+**Répéter** copie les textes, cadres et lignes sélectionnés pour les entrées suivantes, comme ci-dessous pour les points
+d'E/S. **Position comme renvoi** est l'emplacement d'une fonction aussi court qu'un renvoi sur la page qui le montre
+(`/4.2`).
 
 Le symbole d'une carte d'API ou sa vue d'ensemble peut montrer les points d'E/S de l'appareil : **Adresse du point
 d'E/S [n]**, **Description du point d'E/S [n]** et **Emplacement du point d'E/S [n]** sont l'adresse, le texte de

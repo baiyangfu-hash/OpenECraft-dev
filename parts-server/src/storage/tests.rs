@@ -728,14 +728,14 @@ pub(crate) fn dashboard_parts() -> Vec<Part> {
 fn the_dashboard_from_the_index_matches_the_whole_parts() {
     for mut store in stores() {
         let figures = |store: &Store| {
-            let d = store.dashboard(now()).unwrap();
+            let d = store.dashboard(unix_now()).unwrap();
             (d.coverage.model_2d, d.coverage.model_3d, d.coverage.datasheet, d.files, d.coverage.links)
         };
         let (m2, m3, ds, files, links) = figures(&store);
         store.put_parts("test", dashboard_parts()).unwrap();
         let check = |store: &Store| {
-            let whole = openecraft_parts::dashboard::dashboard(&store.all().unwrap(), now());
-            assert_eq!(store.dashboard(now()).unwrap(), whole);
+            let whole = openecraft_parts::dashboard::dashboard(&store.all().unwrap(), unix_now());
+            assert_eq!(store.dashboard(unix_now()).unwrap(), whole);
         };
         check(&store);
         assert_eq!(figures(&store), (m2 + 2, m3 + 2, ds + 3, files + 3, links + 1), "an empty front view is no model, a datasheet link is a datasheet");
@@ -800,4 +800,16 @@ fn light_distributions_are_stored_with_the_models() {
         let brief = PartQuery { numbers: vec!["LAMP.1".into()], brief: true, ..Default::default() };
         assert!(store.search(&brief).unwrap().parts[0].photometry.is_none());
     }
+}
+
+#[test]
+fn the_macro_of_a_part_is_stored() {
+    let full = Part { native_macro: Some(serde_json::json!({ "name": "M" }).into()), ..part("MACRO.1") };
+    for mut store in stores() {
+        store.put_parts("u", vec![full.clone(), part("PLAIN.1")]).unwrap();
+        assert_eq!(store.get("MACRO.1").unwrap().unwrap().native_macro, full.native_macro);
+    }
+    // A part without one stores no key for it.
+    let plain = Part { eplan_variants: vec![serde_json::json!({ "symbol": "S" }).into()], ..part("PLAIN.1") };
+    assert!(!serde_json::to_string(&split_models(&plain).1).unwrap().contains("native_macro"));
 }

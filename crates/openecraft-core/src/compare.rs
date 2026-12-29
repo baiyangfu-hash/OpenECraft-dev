@@ -5,7 +5,9 @@
 //! parts, potentials, strips, plugs, PLC cards); everything else is compared per
 //! section.
 
+use crate::model::config::ConfigInstance;
 use crate::model::structure::StructureSegment;
+use crate::model::report_blocks::ReportBlock;
 use crate::model::{natural_cmp, ByDevice, Page, Project};
 use crate::revision::{ChangeKind, Snapshot};
 use openecraft_i18n::{tr, tr_fmt};
@@ -81,6 +83,9 @@ pub enum Section {
     PageTypes,
     Scripts,
     NumberingSchemes,
+    ComparisonSchemes,
+    CollectedFiles,
+    Macros,
     Records,
     Layers,
     Workflow,
@@ -88,7 +93,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 22] = [
+    const ALL: [Section; 25] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -107,6 +112,9 @@ impl Section {
         Section::PageTypes,
         Section::Scripts,
         Section::NumberingSchemes,
+        Section::ComparisonSchemes,
+        Section::CollectedFiles,
+        Section::Macros,
         Section::Records,
         Section::Layers,
         Section::Workflow,
@@ -133,6 +141,9 @@ impl Section {
             Section::PageTypes => tr("Page types"),
             Section::Scripts => tr("Stored scripts"),
             Section::NumberingSchemes => tr("Numbering schemes of the library items"),
+            Section::ComparisonSchemes => tr("Comparison schemes"),
+            Section::CollectedFiles => tr("Collected files"),
+            Section::Macros => tr("Macros"),
             Section::Records => tr("Records of plugins"),
             Section::Layers => tr("Layers"),
             Section::Workflow => tr("Approvers"),
@@ -150,7 +161,7 @@ impl Section {
             Section::PlcHardware => a.plc.by_name() == b.plc.by_name(),
             Section::Symbols => a.symbols == b.symbols,
             Section::Forms => a.forms == b.forms,
-            Section::ReportBlocks => a.report_blocks == b.report_blocks,
+            Section::ReportBlocks => same_blocks(a, b),
             Section::Configuration => a.configuration == b.configuration,
             Section::Marking => a.marking == b.marking,
             Section::Fluid => a.fluid == b.fluid,
@@ -161,6 +172,9 @@ impl Section {
             Section::PageTypes => a.page_types == b.page_types,
             Section::Scripts => a.scripts == b.scripts,
             Section::NumberingSchemes => a.numbering_schemes == b.numbering_schemes,
+            Section::ComparisonSchemes => a.comparison_schemes == b.comparison_schemes,
+            Section::CollectedFiles => a.collected_files == b.collected_files,
+            Section::Macros => a.component_classes == b.component_classes,
             Section::Records => a.record_kinds == b.record_kinds && a.records == b.records,
             Section::Layers => a.layers == b.layers && a.line_types == b.line_types && a.default_layers == b.default_layers,
             Section::Workflow => a.workflow == b.workflow,
@@ -235,8 +249,23 @@ impl Section {
             }
             Section::Symbols => to.symbols = from.symbols.clone(),
             Section::Forms => to.forms = from.forms.clone(),
-            Section::ReportBlocks => to.report_blocks = from.report_blocks.clone(),
-            Section::Configuration => to.configuration = from.configuration.clone(),
+            Section::ReportBlocks => {
+                // The pages of `to` belong to its blocks by their IDs, which are others in another project.
+                let used = used_ids(to);
+                let mut blocks = from.report_blocks.clone();
+                for b in &mut blocks {
+                    b.id = match block_here(to, from, b.id, &b.name) {
+                        Some(id) => id,
+                        None if b.id != 0 && !used.contains(&b.id) && given(to, b.id) => b.id,
+                        None => to.new_id(),
+                    };
+                }
+                to.report_blocks = blocks;
+                to.settle_report_blocks();
+            }
+            Section::Configuration => {
+                take_configurations(to, from, &[]);
+            }
             Section::Marking => to.marking = from.marking.clone(),
             Section::Fluid => {
                 to.fluid = from.fluid.clone();
@@ -268,6 +297,9 @@ impl Section {
             Section::PageTypes => to.page_types = from.page_types.clone(),
             Section::Scripts => to.scripts = from.scripts.clone(),
             Section::NumberingSchemes => to.numbering_schemes = from.numbering_schemes.clone(),
+            Section::ComparisonSchemes => to.comparison_schemes = from.comparison_schemes.clone(),
+            Section::CollectedFiles => to.collected_files = from.collected_files.clone(),
+            Section::Macros => to.component_classes = from.component_classes.clone(),
             Section::Records => {
                 to.record_kinds = from.record_kinds.clone();
                 // `from` may be another project, whose ids name other objects here.
@@ -293,6 +325,86 @@ impl Section {
     }
 }
 
+/// The report blocks but for their hidden IDs, which are each project's own.
+fn same_blocks(a: &Project, b: &Project) -> bool {
+    let unlinked = |prj: &Project| -> Vec<ReportBlock> { prj.report_blocks.iter().map(|b| ReportBlock { id: 0, ..b.clone() }).collect() };
+    a.report_blocks == b.report_blocks || unlinked(a) == unlinked(b)
+}
+
+/// The ID of the report block of `to` that the block `id` named `name` of `from` is: in another state of the same
+/// project the one of its ID, which may have been renamed since; in another project, whose IDs name others here, the
+/// one of its name.
+fn block_here(to: &Project, from: &Project, id: u64, name: &str) -> Option<u64> {
+    let has = |prj: &Project, id: u64| prj.report_blocks.iter().any(|b| b.id == id);
+    let same = !to.info.id.is_empty() && to.info.id == from.info.id;
+    if same && has(to, id) {
+        return Some(id);
+    }
+    to.report_blocks.iter().find(|b| b.name == name && !(same && has(from, b.id))).map(|b| b.id)
+}
+
+/// `to` will not give `id` later: it is of another client, or below the counter of its own.
+fn given(to: &Project, id: u64) -> bool {
+    crate::objectid::client_of(id) != to.client || crate::objectid::given_counter(id).is_none_or(|n| n < to.next_id.max(to.id_floor.0))
+}
+
+/// Whether `a` and `b`, of the same id, are one configuration, renamed or moved at most: in another project the id
+/// can be that of any other. Two without structure identifiers are told by their names alone.
+fn same_configuration(a: &ConfigInstance, b: &ConfigInstance) -> bool {
+    let placed = a.structure.values().any(|v| !v.is_empty());
+    a.macro_name == b.macro_name && (a.name == b.name || placed && a.structure == b.structure)
+}
+
+/// The same for one that has another id here, taken before.
+fn equal_configuration(a: &ConfigInstance, b: &ConfigInstance) -> bool {
+    (&a.macro_name, &a.name, &a.structure) == (&b.macro_name, &b.name, &b.structure)
+}
+
+/// Takes the configurator over. Returns the ids the configurations of `from` have in `to`: one that `to` has keeps its
+/// id there, also when it had to get another one before; the others get a free one where theirs is taken.
+/// An id that a page of a configuration replaced before still names is taken too, unless `from` has a page like it: its
+/// configuration comes back. The pages `taken` now name those of `from`.
+fn take_configurations(to: &mut Project, from: &Project, taken: &[u64]) -> BTreeMap<u64, u64> {
+    let mut here = std::mem::take(&mut to.configuration.instances);
+    let mut used: BTreeSet<u64> = to.object_ids().into_iter().chain(here.iter().map(|h| h.id)).collect();
+    let named: Vec<(&Page, u64)> = to.whole_pages().filter(|p| !taken.contains(&p.id)).filter_map(|p| Some((p, p.made_by.as_ref()?.instance))).collect();
+    let theirs: BTreeMap<u64, &Page> = from.whole_pages().map(|p| (p.id, p)).collect();
+    let back: BTreeSet<u64> = named.iter().filter(|(p, _)| theirs.get(&p.id) == Some(p)).map(|(_, id)| *id).collect();
+    used.extend(named.into_iter().map(|(_, id)| id).filter(|id| !back.contains(id)));
+    let mut configuration = from.configuration.clone();
+    let mut ids: BTreeMap<u64, u64> = BTreeMap::new();
+    let mut kept = BTreeSet::new();
+    for i in &configuration.instances {
+        if let Some(k) = here.iter().position(|h| h.id == i.id && same_configuration(h, i)) {
+            ids.insert(i.id, here.remove(k).id);
+            kept.insert(i.id);
+        }
+    }
+    for i in &configuration.instances {
+        if ids.contains_key(&i.id) {
+            continue;
+        }
+        let new = match here.iter().position(|h| equal_configuration(h, i)) {
+            Some(k) => here.remove(k).id,
+            None if !used.contains(&i.id) => i.id,
+            None => std::iter::repeat_with(|| to.new_id()).find(|id| !used.contains(id) && from.configuration.instance(*id).is_none()).unwrap_or_default(),
+        };
+        used.insert(new);
+        ids.insert(i.id, new);
+    }
+    for i in &mut configuration.instances {
+        // Of another project the section is one of the same number, or none.
+        let number = |prj: &Project| prj.sections.iter().find(|s| s.id == i.section).map(|s| s.number.clone());
+        if !kept.contains(&i.id) && (number(from).is_none() || number(from) != number(to)) {
+            i.section = 0;
+        }
+        i.id = ids[&i.id];
+    }
+    to.configuration = configuration;
+    to.fix_next_id();
+    ids
+}
+
 fn is_setting(key: &str) -> bool {
     crate::settings::defs().any(|d| d.key == key)
 }
@@ -311,7 +423,7 @@ fn wires(prj: &Project) -> (&crate::model::potentials::WireDefaults, bool, crate
 }
 
 fn layout_settings(prj: &Project) -> crate::panel::Layout {
-    crate::panel::Layout { enclosures: Vec::new(), ..prj.layout.clone() }
+    crate::panel::Layout { enclosures: Default::default(), ..prj.layout.clone() }
 }
 
 /// An element that differs.
@@ -433,7 +545,7 @@ pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     let mut ids = Vec::new();
     keyed(&crate::properties::cables_with_rows(current), &crate::properties::cables_with_rows(other), |c| c.id.to_string(), |k| Item::Cable(k.parse().unwrap_or(0)), &mut ids);
     keyed(&current.harnesses, &other.harnesses, |h| h.id.to_string(), |k| Item::Harness(k.parse().unwrap_or(0)), &mut ids);
-    keyed(&current.layout.enclosures, &other.layout.enclosures, |e| e.id.to_string(), |k| Item::Enclosure(k.parse().unwrap_or(0)), &mut ids);
+    keyed(current.layout.enclosures.as_arcs(), other.layout.enclosures.as_arcs(), |e| e.id.to_string(), |k| Item::Enclosure(k.parse().unwrap_or(0)), &mut ids);
     for mut d in ids {
         d.name = match d.item {
             Item::Cable(id) => Some(cable(current, id)).filter(|t| !t.is_empty()).unwrap_or_else(|| cable(other, id)),
@@ -622,14 +734,18 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
                     // and that `to` will not give later: of another client, or below the
                     // counter of its own (an item restored from a baseline keeps its id).
                     let used = used_ids(to);
-                    let given = |id: u64| crate::objectid::client_of(id) != to.client || crate::objectid::given_counter(id).is_none_or(|n| n < to.next_id.max(to.id_floor.0));
-                    let mut keep: BTreeSet<u64> = page_ids(&page).into_iter().filter(|id| !used.contains(id) && given(*id)).collect();
+                    let mut keep: BTreeSet<u64> = page_ids(&page).into_iter().filter(|id| !used.contains(id) && given(to, *id)).collect();
                     if let Some(i) = at {
                         keep.extend(page_ids(&to.pages[i]));
                     }
+                    // Its report block as `to` has it; one only `from` has by its ID where that is free, else by its name.
+                    if let Some(r) = page.report.as_mut().filter(|r| r.block_id != 0) {
+                        let free = !used.contains(&r.block_id) && given(to, r.block_id);
+                        r.block_id = block_here(to, from, r.block_id, &r.block).unwrap_or(if free { r.block_id } else { 0 });
+                    }
                     // The options of `to` say what is in effect. What they switch off stays as `to` has it; a
                     // page that comes back brings it along.
-                    page.fit_switched_off(&to.model_options, |item| at.is_none() && !used.contains(&item.id()) && given(item.id()));
+                    page.fit_switched_off(&to.model_options, |item| at.is_none() && !used.contains(&item.id()) && given(to, item.id()));
                     if let Some(i) = at {
                         page.take_switched_off_items(&to.pages[i]);
                     }
@@ -691,7 +807,7 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
             links.harnesses.push(*id);
         }
         Item::Enclosure(id) => {
-            take_keyed(&mut to.layout.enclosures, &from.layout.enclosures, |e| e.id == *id);
+            take_keyed(to.layout.enclosures.as_arcs_mut(), from.layout.enclosures.as_arcs(), |e| e.id == *id);
             to.bind_devices_of("layout");
         }
         Item::Strip(k) => {

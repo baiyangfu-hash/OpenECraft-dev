@@ -5,7 +5,7 @@
 use crate::parts_server::{Http, Server};
 use crate::project_server::ProjectServer;
 use crate::vault::Vault;
-use openecraft_core::archive::{self, Conversion};
+use openecraft_core::archive::Conversion;
 use openecraft_core::branch::{Conflict as BranchConflict, Side};
 use openecraft_api::output::Files;
 use openecraft_api::params::Args;
@@ -15,9 +15,10 @@ use openecraft_core::collab::{ProjectRole, Rights};
 use openecraft_core::engine::{self, replay::Conflict, Op};
 use openecraft_core::history::History;
 use openecraft_core::model::{Project, FORMAT};
+use openecraft_core::seen_file::{self, SeenFile};
 use openecraft_core::working_copy;
 use openecraft_core::store::history::Writer;
-use openecraft_core::store::{journal_history as folder_history, journal, layout, local, replay, is_split_index, FolderStore, Loaded, ProjectFolderStore, ProjectStore, Saved, Tracked};
+use openecraft_core::store::{journal_history as folder_history, journal, layout, local, redo, replay, undecided, is_split_index, FolderStore, Loaded, ProjectFolderStore, ProjectStore, Saved, Tracked};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_core::store::parts_index::PartsIndex;
 use openecraft_parts::api::{PartQuery, SearchResult};
@@ -54,6 +55,16 @@ pub struct Session {
     pub archive: Option<PathBuf>,
     /// The files of a split project as they were when it was opened or last saved.
     tracked: Option<Tracked>,
+    /// The project file as it was read or last saved.
+    seen_file: Option<SeenFile>,
+    /// A project file another program changed since is written over (`--overwrite_changed`), its version kept beside it.
+    pub overwrite_changed: bool,
+    /// The command that runs can be run again on the project folder read anew: when another program changed what it is to write,
+    /// nothing is merged and [`Session::take_outdated`] says so. Ends with its first write.
+    pub runs_again: bool,
+    outdated: bool,
+    /// The last write of the folder stopped with its journal written: the next one, or the next open, finishes it.
+    recorded: bool,
     /// A working copy of a project folder or split project: what the computer's record
     /// keys it by, and whether its client number was registered when it was read and is
     /// not in the files yet ([`openecraft_core::working_copy`]).
@@ -75,6 +86,10 @@ pub struct Session {
     told: openecraft_api::Told,
     /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
     queries: QueryDb,
+    /// Why report blocks stayed out of date after the last batch: a reason is told once, not after every batch.
+    blocks_refused: Vec<String>,
+    /// The state the last batch left: an answer of an event handler to it goes on with the batch.
+    batch_done: Option<u64>,
     /// The analyses built ([`Session::analysis`], [`Session::checked`]): the tests count them.
     #[cfg(test)]
     pub analyses: u64,
@@ -96,6 +111,8 @@ pub struct Session {
     /// The changes of the journal replayed on opening that conflict with changes of the files
     /// meanwhile: the project kept the files' values ([`Session::take_replayed`]).
     replay_conflicts: Vec<Conflict>,
+    /// The conflicts the file of the folder has as far as this run knows ([`Session::keep_undecided`]).
+    kept: Vec<Conflict>,
     /// The program that hosts the project folder on this computer, which this run joined
     /// (`store::local`): it folds before the run reads the files, and takes the run's steps
     /// instead of the files; an error: it does not answer, and the folder is not written.
@@ -159,6 +176,8 @@ pub struct Session {
     pub company_plugins: Option<PathBuf>,
     /// The plugins the editor keeps, with the answers for them: no agent writes it.
     pub editor_plugins: Option<PathBuf>,
+    /// The name the client of the MCP server gave itself.
+    pub agent: Option<String>,
     /// Where the changes of `edit` come from; the MCP server sets `Mcp`.
     pub origin: openecraft_core::engine::Origin,
     /// The running simulation of the open project (`simulation_step`).
@@ -205,6 +224,7 @@ struct Main {
     raise: Option<Upgrade>,
     replayed: Option<(Vec<String>, u64)>,
     replay_conflicts: Vec<Conflict>,
+    kept: Vec<Conflict>,
     /// The host of the folder: it gets the steps of the project, never those of a branch.
     host: Option<Result<local::Client, String>>,
 }
@@ -231,14 +251,22 @@ impl Session {
             historied: 0,
             told: Default::default(),
             queries: QueryDb::default(),
+            blocks_refused: Vec::new(),
+            batch_done: None,
             #[cfg(test)]
             analyses: 0,
+            seen_file: None,
+            overwrite_changed: false,
+            runs_again: false,
+            outdated: false,
+            recorded: false,
             older: None,
             raise: Some(Upgrade::Ask),
             changed: Vec::new(),
             warnings: Vec::new(),
             replayed: None,
             replay_conflicts: Vec::new(),
+            kept: Vec::new(),
             host: None,
             stay: None,
             approvals_before: None,
@@ -266,6 +294,7 @@ impl Session {
             trusted_plugins: None,
             company_plugins: None,
             editor_plugins: None,
+            agent: None,
             origin: openecraft_core::engine::Origin::Cli,
             simulation: None,
             parts_index: RefCell::new(None),
@@ -321,6 +350,8 @@ impl Session {
         run.mcp_kept = self.mcp_kept.clone();
         run.mcp_branch = self.mcp_branch.clone();
         run.origin = self.origin;
+        run.overwrite_changed = self.overwrite_changed;
+        run.agent = self.agent.clone();
         run
     }
 
@@ -429,14 +460,21 @@ impl Session {
             if let Some(reason) = openecraft_api::removal::ask(self.plugins.removal_checks(), h.committed(), &next).refused {
                 return Err(reason);
             }
-            let ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
+            let mut ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
+            use openecraft_core::signoff::Way;
+            let finding = |p: &Project, key: &str| self.plugins.finding(p, key);
+            let ask = self.plugins.ask(&finding);
+            let way = if matches!(command, "branch_merge" | "replay_conflicts") { Way::TakeOver } else { Way::Step };
+            // The branch takes over what stands in the project already.
+            if command != openecraft_core::collab::held::BRANCH_UPDATE {
+                openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, ask, way)?;
+            }
             // The ops are all that differs from the committed project.
-            let done = ops.is_empty() || with_origin(h, origin, |h| {
-                h.set_known(true);
-                h.track_ops(&next, ops, command)
-            });
-            if !done {
-                return Err(tr("The change could not be made an undo step and was not made").to_string());
+            if !ops.is_empty() {
+                with_origin(h, origin, |h| {
+                    h.set_known(true);
+                    h.track_told(&next, ops, command)
+                })?;
             }
         }
         *prj = next;
@@ -457,7 +495,14 @@ impl Session {
     /// opening does not bring the conflicts back. An error, changing nothing, for an index that
     /// is not there, a conflict whose value cannot be taken or one that no longer fits.
     pub fn take_replayed(&mut self, picked: &[usize]) -> Result<(), String> {
+        // An MCP server serves an agent: it decides the conflicts of its own changes, a person those of theirs.
+        let own = |c: &Conflict| self.origin != engine::Origin::Mcp || c.program;
+        if picked.iter().any(|i| self.replay_conflicts.get(*i).is_some_and(|c| !own(c))) {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr("This change was made by a person, who decides about it in the editor or at the command line").to_string()));
+        }
         let ops = openecraft_session::conflicts::take_ops(self.project()?, &self.replay_conflicts, picked)?;
+        let mut left = openecraft_session::conflicts::left_after(self.project()?, &self.replay_conflicts, picked);
+        left.extend(self.replay_conflicts.iter().filter(|c| !own(c) && !left.iter().any(|l| l.is(c))).cloned().collect::<Vec<_>>());
         if !ops.is_empty() {
             self.edit_typed("replay_conflicts", |prj| {
                 let mut next = prj.clone();
@@ -467,8 +512,10 @@ impl Session {
                 Ok((next, ()))
             })?;
         }
-        self.replay_conflicts.clear();
+        self.replay_conflicts = left;
+        // With a change to write the file follows the write.
         if self.project.is_some() && self.project == self.saved {
+            self.settle_undecided()?;
             if let (Some((segments, seq)), Some(dir)) = (self.replayed.take(), self.path.as_deref().and_then(Path::parent)) {
                 drop_replayed(dir, &segments, seq);
             }
@@ -522,7 +569,10 @@ impl Session {
         self.rows_checked = false;
         self.older = None;
         self.replayed = None;
+        self.kept.clear();
         self.replay_conflicts.clear();
+        self.blocks_refused.clear();
+        self.batch_done = None;
         self.host = None;
         self.asked = None;
         self.refused = None;
@@ -534,6 +584,7 @@ impl Session {
         });
         self.copies.check(path.as_deref());
         self.tracked = tracked;
+        self.seen_file = None;
         match &mut self.history {
             Some(h) => {
                 h.origin = self.origin;
@@ -541,6 +592,7 @@ impl Session {
             }
             None => self.history = Some(History::new(&prj)),
         }
+        self.name_program();
         // Opening is no step of the history.
         self.historied = self.last_step();
         if let Some(h) = &mut self.history {
@@ -597,7 +649,10 @@ impl Session {
         let (conv, is_archive) = if is_split_index(&file) {
             let store = FolderStore::open(&file)?;
             let Loaded { project, conversion: conv, .. } = store.load()?;
-            self.replace_tracked(project, Some(file.clone()), store.into_seen());
+            let seen = store.into_seen();
+            let notes = seen.as_ref().map(|seen| seen.notes().to_vec()).unwrap_or_default();
+            self.replace_tracked(project, Some(file.clone()), seen);
+            self.warnings.extend(notes);
             self.own_project();
             (conv, false)
         } else if layout::is_manifest(&file) {
@@ -623,11 +678,15 @@ impl Session {
                 self.replay_conflicts = replayed.report.conflicts;
                 self.replayed = Some((replayed.segments, replayed.seq));
             }
+            self.read_undecided();
             (conv, false)
         } else {
-            let (prj, conv, is_archive) = read_project(&file)?;
+            let bytes = std::fs::read(&file).map_err(|e| tr_fmt!("Cannot read {}: {}", file.display(), openecraft_i18n::io_error(&e)))?;
+            let (prj, conv, is_archive) = openecraft_core::projects::read_file(&file, &bytes)?;
+            self.warnings.extend(openecraft_core::archive::copies_note(&file));
             // Saving writes a project file, not the archive.
             self.replace(prj, (!is_archive).then(|| file.clone()));
+            self.seen_file = (!is_archive).then(|| SeenFile::of(&file, &bytes));
             if is_archive {
                 // Counts as saved: only changes made after opening are refused.
                 self.saved = self.project.clone();
@@ -716,10 +775,21 @@ impl Session {
 
     /// `path` was converted on disk (`convert_project`): the project read from it no longer
     /// writes over a file of an older format.
-    pub fn converted_on_disk(&mut self, path: &Path) {
+    /// `known`: it is the file of the open project and was as this run knows it before that ([`Session::knows_file`]); otherwise
+    /// what is in it now is not what is open, and a save asks as before.
+    pub fn converted_on_disk(&mut self, path: &Path, known: bool) {
         if self.older.as_ref().is_some_and(|o| same_file(&o.path, path)) {
             self.older = None;
         }
+        // Written by this program: no change of another one.
+        if known {
+            self.seen_file = std::fs::read(path).ok().map(|bytes| SeenFile::of(path, &bytes));
+        }
+    }
+
+    /// Whether `path` is the file of the open project and still as it was read or last saved.
+    pub fn knows_file(&self, path: &Path) -> bool {
+        self.seen_file.as_ref().is_some_and(|seen| seen.holds(path))
     }
 
     /// The project of the folder: the open one, or the one a branch left.
@@ -785,6 +855,7 @@ impl Session {
             raise: self.raise.take(),
             replayed: self.replayed.take(),
             replay_conflicts: std::mem::take(&mut self.replay_conflicts),
+            kept: std::mem::take(&mut self.kept),
             host: self.host.take(),
         };
         self.path = None;
@@ -821,6 +892,7 @@ impl Session {
         self.raise = main.raise;
         self.replayed = main.replayed;
         self.replay_conflicts = main.replay_conflicts;
+        self.kept = main.kept;
         self.host = main.host;
         self.path = Some(manifest);
         self.simulation = None;
@@ -862,13 +934,49 @@ impl Session {
         Ok(())
     }
 
-    /// An agent kept on a branch writes projects only to new files: the one at `path` is another project, or the one the
-    /// branch belongs to.
+    /// Whether a project may be written to `path`. An AI agent writes over no file but that of the project it has open from
+    /// there, as it is there: another one, or an older state, would bring back what a person changed since (a signature taken
+    /// away, a policy), which no step shows. Kept on a branch it writes to new files only.
     pub fn may_replace(&self, path: &Path) -> Result<(), String> {
-        match self.mcp_branch.as_ref().filter(|_| path.exists()) {
-            Some(branch) => Err(crate::mcp::only_branch(branch)),
-            None => Ok(()),
+        if !path.exists() {
+            return Ok(());
         }
+        if let Some(branch) = &self.mcp_branch {
+            return Err(crate::mcp::only_branch(branch));
+        }
+        if self.origin != engine::Origin::Mcp {
+            return Ok(());
+        }
+        let refused = |text: String| Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, text));
+        if !self.path.as_deref().is_some_and(|own| same_file(own, path)) {
+            return refused(tr_fmt!("{} exists already, and an AI agent writes over no other project: open that project again, choose a new file or use copy_project for a backup", path.display()));
+        }
+        // Whether the file is as it was read is looked at by the save itself (`seen_file::write`).
+        Ok(())
+    }
+
+    /// Whether an AI agent may write `prj` over what another program has written to its file `path`: not when that would complete
+    /// or bring back what stays with a person, or change check settings, which no step of the agent shows.
+    fn may_overwrite(&self, path: &Path, theirs: &[u8], prj: &Project) -> Result<(), String> {
+        let (before, _) = openecraft_core::archive::read_project(theirs)?;
+        let mut after = prj.clone();
+        let judged = openecraft_core::signoff::settle_file(&before, &mut after, &self.program_name(), "");
+        // What a person accepted, or was to decide, would be gone without a step that says so.
+        let (theirs, ours) = (&before.check_settings, &prj.check_settings);
+        let kept = theirs.accepted.iter().all(|a| ours.accepted.contains(a)) && theirs.suggestions.iter().all(|s| ours.suggestions.contains(s));
+        if judged.is_ok() && kept && after == *prj {
+            return Ok(());
+        }
+        let text = tr_fmt!("{} was changed by another program, also in sign-offs or check settings, and an AI agent does not write over these: save the project as another file or open it again", path.display());
+        Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, judged.err().map_or(text.clone(), |why| format!("{text}. {why}"))))
+    }
+
+    /// [`Session::may_replace`] for a project that is not the open one: an agent writes it to a new file only.
+    pub fn may_replace_other(&self, path: &Path) -> Result<(), String> {
+        if self.origin == engine::Origin::Mcp && path.exists() {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("{} exists already, and an AI agent writes over no other project: open that project again, choose a new file or use copy_project for a backup", path.display())));
+        }
+        Ok(())
     }
 
     /// Saves to `path`, or to the file of the project. Returns the file.
@@ -878,6 +986,10 @@ impl Session {
         }
         if let Some(on) = &self.branch {
             return Err(tr_fmt!("The branch {} is saved by itself; switch back to the project to save it", on.branch.branch.name));
+        }
+        // Files written beside the program that has the other folder open would be another program's to it.
+        if let Some(other) = path.filter(|p| self.hosted_by_another(Path::new(p))) {
+            return Err(tr_fmt!("{} is open in another program: close it there or choose another place", other));
         }
         if let Some(path) = path.map(Path::new).or(self.path.as_deref()) {
             self.may_replace(path)?;
@@ -891,10 +1003,6 @@ impl Session {
     }
 
     fn save_as(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
-        // Files written beside the program that has the other folder open would be another program's to it.
-        if let Some(other) = path.filter(|p| self.hosted_by_another(Path::new(p))) {
-            return Err(tr_fmt!("{} is open in another program: close it there or choose another place", other));
-        }
         self.forget_parts_index();
         if self.host.is_some() {
             let own = self.path.clone().ok_or_else(no_project)?;
@@ -955,16 +1063,41 @@ impl Session {
 
     /// Writes the project to `path` ([`Session::save`]): as `synced`, if its devices got their ids.
     fn write_to(&mut self, path: PathBuf, synced: Option<Project>) -> Result<PathBuf, String> {
+        // Before the lines they came from count as written.
+        self.keep_undecided()?;
         let prj = synced.as_ref().or(self.project.as_ref()).ok_or_else(no_project)?;
         // The record of the counter before the files that hold the new ids: without it they are not written.
         self.keep_counter_of(prj)?;
         if layout::is_manifest(&path) {
+            let own = self.saved.is_some() && self.path.as_deref() == Some(path.as_path());
+            // A new folder in its place would hold no project another program could find.
+            if own && !path.is_file() {
+                return Err(layout::gone_folder(&path));
+            }
             // A new manifest makes a folder of its own: `create` refuses one with other files in it.
             let (path, saved) = if path.is_file() {
                 self.writer.set_origin(self.origin);
                 self.writer.command = "save_project".into();
-                let saved = ProjectFolderStore::save_to(&path, prj, Some(&mut self.writer))?;
-                (path, saved)
+                let store = ProjectFolderStore::open(&path)?;
+                let mut store = if own { store.whole() } else { store };
+                if own && self.runs_again {
+                    store = store.as_read();
+                }
+                // The journal lines another project left there are not replayed over this one.
+                let same = own || self.path.as_deref().is_some_and(|p| same_file(p, &path));
+                let written = if same { store.save_with(prj, Some(&mut self.writer)) } else { store.save_over(prj, Some(&mut self.writer)) };
+                if own && !written.as_ref().err().is_some_and(|e| says_nothing_is_written(e)) {
+                    self.runs_again = false;
+                }
+                match written {
+                    Err(e) if own && self.runs_again && is_changed_elsewhere(&e) => {
+                        self.outdated = true;
+                        return Err(e);
+                    }
+                    // The files of others are read, and the changes made here are made on them.
+                    Err(e) if own && is_changed_elsewhere(&e) => return self.save_over_others(path, e),
+                    saved => (path, saved?),
+                }
             } else {
                 let path = layout::place(&path);
                 ProjectFolderStore::create(&path, prj)?;
@@ -1007,12 +1140,14 @@ impl Session {
             return Ok(path);
         }
         if !is_split_index(&path) {
-            // A file another program rewrote in a newer format is kept (D-R5).
-            if let Ok(bytes) = std::fs::read(&path) {
-                archive::refuse_newer_file(&bytes)?;
-            }
-            std::fs::write(&path, prj.checked_json()?).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+            let agent = self.origin == engine::Origin::Mcp;
+            let judge = |theirs: &[u8]| if agent { self.may_overwrite(&path, theirs, prj) } else { Ok(()) };
+            let overwrite: Option<seen_file::Judge> = if self.overwrite_changed { Some(&judge) } else { None };
+            let written = seen_file::write_judged(&path, prj.checked_json()?.as_bytes(), self.seen_file.as_ref(), overwrite, || Ok(())).map_err(|e| self.not_saved(e))?;
+            self.warnings.extend(written.note());
+            self.seen_file = Some(written.seen);
             self.written(synced);
+            self.historied = self.last_step();
             self.take_drawings(None);
             self.path = Some(path.clone());
             // A project file: no folder that could be a copy.
@@ -1020,6 +1155,7 @@ impl Session {
             return Ok(path);
         }
         let saved = FolderStore::save_to(&path, prj, &mut self.tracked)?;
+        self.warnings.extend(self.tracked.iter().flat_map(|seen| seen.notes().to_vec()));
         // Another program changed files of the folder meanwhile (git): they were
         // kept and are taken over into the project and its undo steps, which
         // must not take back the changes of others. Read before the ids are a step: a failure records none.
@@ -1077,6 +1213,10 @@ impl Session {
             }
             return;
         }
+        // Another program changed the same values: nothing is written before that is told.
+        if self.refused.is_some() {
+            return;
+        }
         let (Some(path), Some(prj), Some(saved)) = (self.path.as_ref().filter(|p| layout::is_manifest(p) && p.is_file()), &self.project, &self.saved) else { return };
         if prj == saved {
             return;
@@ -1086,15 +1226,44 @@ impl Session {
         if self.keep_original(&path).is_err() {
             return;
         }
-        let (Some(prj), Some(saved)) = (&self.project, &self.saved) else { return };
+        for _ in 0..FOREIGN_TRIES {
+            match self.commit_folder(&path) {
+                // Another program changed files the run changes too: nothing was written.
+                Err(e) if is_changed_elsewhere(&e) => {
+                    if self.runs_again {
+                        self.outdated = true;
+                        self.refused = Some(e);
+                        return;
+                    }
+                    if let Err(e) = self.redo_over_files(&path) {
+                        self.refused = Some(e);
+                        return;
+                    }
+                }
+                // After an error the project stays unsaved: `write_back` tries a full save, which reports it.
+                _ => return,
+            }
+        }
+    }
+
+    /// A command runs again only while nothing of it can be on the disk, the journal of a save included: a save that was made,
+    /// or stopped in any other way than by finding the files changed or in use, may be, and run again its change would be
+    /// made twice. What follows is merged then.
+    fn may_run_again<T>(&mut self, result: &Result<T, String>) {
+        if !result.as_ref().err().is_some_and(|e| says_nothing_is_written(e)) {
+            self.runs_again = false;
+        }
+    }
+
+    /// Writes what the project has and the files of its folder `path` lack, all of it or nothing
+    /// ([`ProjectFolderStore::whole`]).
+    fn commit_folder(&mut self, path: &Path) -> Result<(), String> {
+        let (Some(prj), Some(saved)) = (&self.project, &self.saved) else { return Ok(()) };
         // The files as read may name other rows than the project has (an older format, rows that loading joined): the first write puts them right.
         let checked = self.rows_checked;
-        // The record of the counter before the files that hold the new ids: without it the
-        // project stays unsaved and `write_back` reports the error.
+        // The record of the counter before the files that hold the new ids.
         if let Some((key, _)) = &self.working {
-            if working_copy::keep_here(prj, key).is_err() {
-                return;
-            }
+            working_copy::keep_here(prj, key)?;
         }
         // The client number registered on reading is not in the folder yet.
         let mut base = saved.clone();
@@ -1106,31 +1275,115 @@ impl Session {
             self.writer.follow(history.log(), self.origin);
         }
         self.writer.client = prj.client;
-        let writer = &mut self.writer;
-        let done = ProjectFolderStore::open(&path).and_then(|mut store| {
-            let stale = !checked && store.pages_stale(&base)?;
-            let changes = store.changes(Some(&base), prj, stale)?;
-            let saved = store.commit_with(&changes, Some(writer))?;
-            // Files another program changed: an error, as a commit of the trait gives it.
-            if saved.foreign > 0 { Err(String::new()) } else { Ok(saved) }
-        });
-        // An error also covers files another program changed (kept as they are): a full save by `write_back` reads them in.
-        if done.is_ok() {
-            self.saved = self.project.clone();
-            self.rows_checked = true;
-            if let (Some((segments, seq)), Some(dir)) = (self.replayed.take(), path.parent()) {
-                drop_replayed(dir, &segments, seq);
-            }
-            // After the replayed lines: the run's lines are numbered after them.
-            if let Some(dir) = path.parent() {
-                self.keep_history(dir);
-            }
-            if let Some((_, registered)) = &mut self.working {
-                *registered = false;
-            }
-            // An MCP server that took the folder over from a host that went hosts it from now on.
-            self.host_folder(self.last_step());
+        let store = ProjectFolderStore::open(path)?.whole();
+        let mut store = if self.runs_again { store.as_read() } else { store };
+        let stale = !checked && store.pages_stale(&base)?;
+        let changes = store.changes(Some(&base), prj, stale)?;
+        self.keep_undecided()?;
+        let written = store.commit_folded(&changes, None, &openecraft_core::store::fold::Retry::default(), Some(&mut self.writer));
+        self.recorded = written.as_ref().is_err_and(|stopped| stopped.journaled);
+        let written = written.map_err(|stopped| stopped.error);
+        self.may_run_again(&written);
+        written?;
+        self.saved = self.project.clone();
+        self.rows_checked = true;
+        if let Err(e) = self.settle_undecided() {
+            self.warnings.push(e);
         }
+        if let (Some((segments, seq)), Some(dir)) = (self.replayed.take(), path.parent()) {
+            drop_replayed(dir, &segments, seq);
+        }
+        // After the replayed lines: the run's lines are numbered after them.
+        if let Some(dir) = path.parent() {
+            self.keep_history(dir);
+        }
+        if let Some((_, registered)) = &mut self.working {
+            *registered = false;
+        }
+        // An MCP server that took the folder over from a host that went hosts it from now on.
+        self.host_folder(self.last_step());
+        Ok(())
+    }
+
+    /// The error `e` of a save of the project file; when another program changed the file, with the steps that are not saved
+    /// and what can be done.
+    fn not_saved(&self, e: String) -> String {
+        if !is_changed_elsewhere(&e) {
+            return e;
+        }
+        let entries = self.history.as_ref().map(|h| h.log().entries()).unwrap_or_default();
+        let mut steps: Vec<String> = Vec::new();
+        for step in entries.iter().filter(|e| e.seq > self.historied).map(|e| step_txn(e).command) {
+            if !steps.contains(&step) {
+                steps.push(step);
+            }
+        }
+        let steps = steps.join(", ");
+        if self.hosts {
+            return tr_fmt!("{}. Not saved: {}. The project stays open with these changes: save it as another file (save_project with path), or write over the file with overwrite_changed, which keeps the other version beside it", e, steps);
+        }
+        tr_fmt!("{}. Not saved: {}. Run the command again, which reads the file as it is now, or with --overwrite_changed, which writes over it and keeps the other version beside it", e, steps)
+    }
+
+    /// Saves the project to its folder `path`, where another program changed files ([`Session::redo_over_files`]); `e` when
+    /// it does not stop changing them.
+    fn save_over_others(&mut self, path: PathBuf, mut e: String) -> Result<PathBuf, String> {
+        for _ in 0..FOREIGN_TRIES {
+            self.redo_over_files(&path)?;
+            match self.commit_folder(&path) {
+                Ok(()) => return Ok(path),
+                Err(again) if is_changed_elsewhere(&again) => e = again,
+                Err(other) => return Err(other),
+            }
+        }
+        Err(e)
+    }
+
+    /// Whether the last command was not written because another program changed the files it was made on, once.
+    pub fn take_outdated(&mut self) -> bool {
+        assert!(!self.outdated || self.runs_again, "something of the command may be written");
+        std::mem::take(&mut self.outdated)
+    }
+
+    /// Reads the folder `path` again, whose files another program changed, and makes what was changed here since the last
+    /// write again on it, as one step. Where both changed one value nothing is written: an error of the kind
+    /// `changed_elsewhere` names the values. A run of the command line then has the project of the files; an MCP server,
+    /// which stays, keeps its other changes, and the conflicts wait for `take_replayed`.
+    fn redo_over_files(&mut self, path: &Path) -> Result<(), String> {
+        let (Some(before), Some(now)) = (self.saved.clone(), self.project.clone()) else { return Err(no_project()) };
+        // Named as the last step, but for one that is judged more leniently than the others it is joined with.
+        let steps: Vec<String> = self.history.iter().flat_map(|h| h.log().entries()).filter(|e| e.seq > self.historied).map(|e| step_txn(e).command).collect();
+        let lenient = |c: &&String| matches!(c.as_str(), "branch_merge" | "replay_conflicts") || c.as_str() == openecraft_core::collab::held::BRANCH_UPDATE;
+        let command = steps.iter().rev().find(|c| !lenient(c)).or(steps.last()).cloned().unwrap_or_default();
+        let own = self.history.as_ref().is_some_and(|h| redo::of_programs(h.log().entries(), &before, &now));
+        let loaded = ProjectFolderStore::open(path)?.load()?;
+        let waiting = std::mem::take(&mut self.replay_conflicts);
+        let (replayed, raise, kept) = (self.replayed.take(), self.raise, std::mem::take(&mut self.kept));
+        self.replace_tracked(loaded.project, Some(path.to_path_buf()), None);
+        self.changed = loaded.changed;
+        (self.replayed, self.raise, self.kept) = (replayed, raise, kept);
+        let prj = self.project()?;
+        let (next, mut report) = replay::redo(prj, &before, &now, 0);
+        report.conflicts.iter_mut().for_each(|c| c.program = own);
+        let (changed, left_out) = (report.changed(), conflict_texts(&next, &report.conflicts));
+        self.replay_conflicts = openecraft_session::conflicts::join(waiting, report.conflicts, &now, &next);
+        self.warnings.push(replay::redone_note(self.changed.len().max(1)));
+        let made = changed && (left_out.is_empty() || self.hosts);
+        let released = if made { released_meanwhile(&before, self.project()?, &next) } else { Vec::new() };
+        if !released.is_empty() {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Locked, tr_fmt!("Not saved: pages were released in {} meanwhile, and a released page is not changed: {}", path.display(), released.join(", "))));
+        }
+        if made {
+            // Judged again by what the project says now: a person may have protected something or changed what a program may do.
+            self.edit_typed(&command, |_| Ok((next, ()))).map_err(|why| {
+                let text = tr_fmt!("{}. Another program changed files of the project meanwhile, and the change made here was not saved", why);
+                openecraft_api::coded(openecraft_api::kind_of(&why), text)
+            })?;
+        }
+        if !left_out.is_empty() {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::ChangedElsewhere, tr_fmt!("Not saved: another program changed the same values in {} meanwhile, which has its values. The changes not saved: {}", path.display(), left_out.join("; "))));
+        }
+        Ok(())
     }
 
     /// Whether another program hosts the project folder: it writes its files.
@@ -1249,7 +1502,12 @@ impl Session {
         let Ok(Loaded { project: mut disk, .. }) = ProjectFolderStore::open(&path).and_then(|store| store.load()) else { return };
         disk.normalize();
         let pending = path.parent().and_then(|dir| replay::pending(&openecraft_core::fsys::Native, dir).ok()).filter(|p| !p.is_empty() || !p.segments().is_empty());
-        if let (Some(pending), Some(h), Some(prj)) = (pending, &mut self.history, &mut self.project) {
+        let mut left = redo::Left::default();
+        if let (Some(mut pending), Some(h), Some(prj)) = (pending, &mut self.history, &mut self.project) {
+            if changed_elsewhere(&path) {
+                pending.judge(prj, &|before, after, line| gate(self.plugins.rights(), before, after, line));
+            }
+            left = pending.take_left();
             let report = pending.replay_over(&mut prj.clone());
             if report.changed() {
                 h.rebase(prj, |p| {
@@ -1263,6 +1521,54 @@ impl Session {
         }
         self.saved = Some(disk);
         self.rows_checked = false;
+        self.read_undecided();
+        self.warnings.extend(redo::notes(&left.conflicts, &left.refused));
+        self.wait_for_user(left.conflicts);
+    }
+
+    /// The project folder whose conflicts this run keeps ([`undecided`]); the program that hosts a folder keeps its own.
+    fn undecided_in(&self) -> Option<PathBuf> {
+        self.path.as_deref().filter(|p| layout::is_manifest(p) && self.host.is_none()).and_then(Path::parent).map(Path::to_path_buf)
+    }
+
+    /// Writes the conflicts found beside the journal of the folder: before the write that counts their lines as done.
+    pub(super) fn keep_undecided(&mut self) -> Result<(), String> {
+        let new: Vec<Conflict> = self.replay_conflicts.iter().filter(|c| !self.kept.iter().any(|k| k.is(c))).cloned().collect();
+        let Some(dir) = self.undecided_in().filter(|_| !new.is_empty()) else { return Ok(()) };
+        undecided::add(&openecraft_core::fsys::Native, &dir, &new)?;
+        self.kept.extend(new);
+        Ok(())
+    }
+
+    /// Takes those that were decided out of the file: once the files hold what was taken.
+    pub(super) fn settle_undecided(&mut self) -> Result<(), String> {
+        self.keep_undecided()?;
+        let decided = self.kept.iter().any(|k| !self.replay_conflicts.iter().any(|c| k.is(c)));
+        let Some(dir) = self.undecided_in().filter(|_| decided) else { return Ok(()) };
+        undecided::settle(&openecraft_core::fsys::Native, &dir, &self.kept, &self.replay_conflicts)?;
+        self.kept.clone_from(&self.replay_conflicts);
+        Ok(())
+    }
+
+    /// The conflicts that wait in the folder wait here, with those its journal gave on opening.
+    fn read_undecided(&mut self) {
+        let Some(dir) = self.undecided_in() else { return };
+        let kept = match undecided::read(&openecraft_core::fsys::Native, &dir) {
+            Ok(kept) if kept.is_empty() => return,
+            Ok(kept) => kept,
+            Err(e) => return self.warnings.push(e),
+        };
+        let Some(prj) = &self.project else { return };
+        self.kept.clone_from(&kept);
+        self.replay_conflicts = openecraft_session::conflicts::with_kept(kept, std::mem::take(&mut self.replay_conflicts), prj);
+    }
+
+    /// Adds the conflicts `found` over the project as it is now to those that wait.
+    fn wait_for_user(&mut self, found: Vec<Conflict>) {
+        let Some(prj) = self.project.as_ref().filter(|_| !found.is_empty()) else { return };
+        let mut report = engine::replay::Report { conflicts: found, ..Default::default() };
+        report.settle(prj);
+        self.replay_conflicts = openecraft_session::conflicts::join(std::mem::take(&mut self.replay_conflicts), report.conflicts, prj, prj);
     }
 
     /// The number of the last step of the log of the undo history; 0 without one.
@@ -1290,6 +1596,8 @@ impl Session {
             .collect();
         let fs = openecraft_core::fsys::Native;
         let session = folder_history::run_session(folder_history::git_branch(&fs, dir).as_deref());
+        // The history and the folded number are written by one program at a time too; without the turn it is tried all the same.
+        let _turn = openecraft_core::store::fold::turn(&fs, dir);
         match folder_history::record_run(&fs, dir, prj.client, &session, &self.writer.author, &txns, openecraft_core::uuid::now_ms()) {
             Ok(_) => self.historied = last,
             Err(e) => self.warnings.push(tr_fmt!("The history of the project folder cannot be written: {}", openecraft_i18n::io_error(&e))),
@@ -1389,6 +1697,9 @@ impl Session {
     /// (`None`). The ids are a step of their own, which undo takes back alone; a step that cannot be recorded leaves
     /// the save standing, with a warning. Keeps what was written as saved.
     fn written(&mut self, synced: Option<Project>) {
+        if let Err(e) = self.settle_undecided() {
+            self.warnings.push(e);
+        }
         let Some(prj) = synced else {
             self.saved = self.project.clone();
             return;
@@ -1532,7 +1843,10 @@ impl Session {
             return self.write_branch();
         }
         match (&self.path, &self.archive) {
-            (Some(_), _) => self.save(None).map(|_| ()),
+            (Some(_), _) => {
+                let recorded = std::mem::take(&mut self.recorded);
+                self.save(None).map(|_| ()).map_err(|e| if recorded { recorded_all_the_same(&e) } else { e })
+            }
             (None, Some(a)) => Err(tr_fmt!("{} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)", a.display())),
             (None, None) => match &self.shared {
                 Some(name) => Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("{} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor", name))),
@@ -1555,33 +1869,58 @@ impl Session {
         };
         let before = h.state();
         let (value, _) = self.plugins.run_txn(command, h, prj, self.origin, sync_ids, args)?;
-        let after = self.history.as_ref().map(History::state);
-        // A follow that cannot be a step leaves the command's step as it is; the answer warns.
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        // The pages that follow join the step of the command; after a command that changed nothing they stay a step of their own.
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        // A stored script is a batch of its commands.
+        self.follow_run(before, command.script.is_some());
         Ok(value)
     }
 
+    /// What follows a run that began at the history state `before`, in its undo step: the pages of the report blocks that
+    /// follow the project, and after a batch those of the blocks that are out of date where the setting asks for it
+    /// ([`Plugins::regenerates_after_batch`]).
+    fn follow_run(&mut self, before: u64, batch: bool) {
+        // Pages that follow after a command that changed nothing stay a step of their own.
+        let made = self.state() != Some(before);
+        self.follow_step(made, Session::follow_report_blocks);
+        if batch && made {
+            self.regenerate_after(before);
+            self.batch_done = self.state();
+        }
+    }
+
+    /// At the end of a batch that began at the history state `before`: the report blocks that are out of date are
+    /// generated again in its last undo step, where the setting asks for it. A batch that changed nothing generates nothing.
+    pub fn regenerate_after(&mut self, before: u64) {
+        let made = self.state().filter(|s| *s != before);
+        if made.is_none() || !self.project.as_ref().is_some_and(|p| self.plugins.regenerates_after_batch(p)) {
+            return;
+        }
+        self.follow_step(true, Session::regenerate_report_blocks);
+        // New pages can move the rows of a block that follows the project (a table of contents).
+        if self.state() != made {
+            self.follow_step(true, Session::follow_report_blocks);
+        }
+    }
+
+    /// Runs `follow`, whose step joins the one before (`join`). One that cannot be a step leaves that as it is; the answer warns.
+    fn follow_step(&mut self, join: bool, follow: fn(&mut Session) -> Result<(), String>) {
+        let after = self.state();
+        if let Err(e) = follow(self) {
+            self.warnings.push(e);
+        }
+        if let Some(h) = self.history.as_mut().filter(|h| join && Some(h.state()) != after) {
+            h.join_last();
+        }
+    }
+
     /// Runs the commands of `batch` as one transaction of the history (see [`Plugins::run_batch`]): one undo step, a
-    /// failure of any of them changes nothing and names it. Report blocks that follow the project get their pages once,
-    /// after the last command, in the same undo step.
+    /// failure of any of them changes nothing and names it. Report blocks that follow the project, and by a setting those that
+    /// are out of date, get their pages once, after the last command, in the same undo step.
     pub fn run_batch(&mut self, batch: &openecraft_api::Batch) -> Result<Vec<serde_json::Value>, String> {
         let sync_ids = self.is_folder();
         let (Some(prj), Some(h)) = (&mut self.project, &mut self.history) else { return Err(no_project()) };
         let before = h.state();
         let (values, _) = self.plugins.run_batch(batch, h, prj, self.origin, sync_ids, false)?;
-        let after = self.history.as_ref().map(History::state);
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        self.follow_run(before, true);
         Ok(values)
     }
 
@@ -1627,13 +1966,7 @@ impl Session {
                 return Err(e);
             }
         };
-        let after = self.history.as_ref().map(History::state);
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        self.follow_run(before, true);
         Ok(value)
     }
 
@@ -1654,6 +1987,24 @@ impl Session {
             openecraft_core::report_blocks::follow(&mut next, &an);
             Ok((next, ()))
         })
+    }
+
+    /// Generates the report blocks that are out of date again, as a step of its own; the answer names those that could not be
+    /// (a locked page, a missing right, a page a branch holds), unless the batch before did for the same reason.
+    fn regenerate_report_blocks(&mut self) -> Result<(), String> {
+        engine::stats::cloned_project();
+        let mut next = self.project()?.clone();
+        let (queries, plugins) = (&mut self.queries, &self.plugins);
+        let done = openecraft_core::report_blocks::regenerate_outdated(&mut next, |p| openecraft_session::session::analyse(p, queries, None, plugins.reports_of(p), |_, _, _| Vec::new(), &|_| {}));
+        let mut refused = done.refused;
+        if !done.blocks.is_empty() {
+            if let Err(why) = self.edit_typed("generate_report_blocks", |_| Ok((next, ()))) {
+                refused.extend(done.blocks.iter().map(|b| openecraft_core::report_blocks::stays_out_of_date(b, &why)));
+            }
+        }
+        let told = std::mem::replace(&mut self.blocks_refused, refused);
+        self.warnings.extend(self.blocks_refused.iter().filter(|r| !told.contains(r)).cloned());
+        Ok(())
     }
 
     /// The state of the history (none without a project): [`Session::take_back`] returns to it.
@@ -1682,6 +2033,10 @@ impl Session {
     /// ([`Session::edit_typed`], [`Session::run_command`]), so there is nothing left to record.
     pub fn commit(&mut self) {
         self.write_folder();
+        // The command is run again: nothing it did here counts, so no handler hears of it.
+        if self.outdated {
+            return;
+        }
         // An edit of a handler is a change the handlers are told of too: at most `MAX_CHAIN` rounds.
         while let (Some(h), Some(prj)) = (&self.history, &self.project) {
             let heard = self.plugins.project_changed(prj, h, self.told);
@@ -1705,8 +2060,10 @@ impl Session {
         }
     }
 
-    /// Runs the edit an event handler asked for as one undo step of its own.
+    /// Runs the edit an event handler asked for as one undo step of its own. After one that answers a batch the report blocks
+    /// it made out of date are generated again in its step, as after the batch.
     fn run_answer(&mut self, answer: &openecraft_api::Answer) -> Result<(), String> {
+        let answered = self.state().filter(|s| self.batch_done == Some(*s));
         let (Some(h), Some(prj)) = (&mut self.history, &self.project) else { return Ok(()) };
         let Some(batch) = self.plugins.answered(answer, h, prj)? else { return Ok(()) };
         h.cause = Some(answer.cause.clone());
@@ -1715,11 +2072,39 @@ impl Session {
             [(command, args)] => self.run_command(command, args).map(|_| ()),
             _ => self.run_batch(&batch).map(|_| ()),
         };
+        // An answer that was a batch itself has done so.
+        if let Some(before) = answered.filter(|_| self.batch_done != self.state()) {
+            self.regenerate_after(before);
+            self.batch_done = self.state();
+        }
         self.origin = own;
         if let Some(h) = &mut self.history {
             h.cause = None;
         }
         ran.map_err(|e| openecraft_api::handler_error(&answer.cause.plugin, e))
+    }
+
+    /// The name of this program in the record of what programs change.
+    pub fn program_name(&self) -> String {
+        match (&self.agent, self.origin) {
+            (Some(agent), openecraft_core::engine::Origin::Mcp) => format!("MCP ({agent})"),
+            (None, openecraft_core::engine::Origin::Mcp) => "MCP".into(),
+            _ => format!("command line ({})", self.author_name()),
+        }
+    }
+
+    /// Names who makes the steps from now on in the record of changed check settings: the agent of the MCP server, else the
+    /// command line with its author.
+    pub fn name_program(&mut self) {
+        let name = self.program_name();
+        // Read for a person at a terminal alone, who may release.
+        let outside = match (self.plugins.ask_sign_off, self.folder(), &self.project) {
+            (Some(_), Some(dir), Some(prj)) => openecraft_core::store::history::schemes_changed_outside(&openecraft_core::fsys::Native, &dir, prj, false),
+            _ => Vec::new(),
+        };
+        if let Some(h) = &mut self.history {
+            h.program = openecraft_core::history::Program { name, person: openecraft_session::session::default_author(), today: self.plugins.today, outside };
+        }
     }
 
     /// Keeps as many undo steps as the setting asks for now (`settings::UNDO_STEPS`):
@@ -1757,6 +2142,7 @@ impl Session {
     fn undo_step(&mut self, rest: bool) -> Result<bool, String> {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_undo();
+        may_move(self.origin, h.next_undo().map(openecraft_core::engine::Txn::inverse).as_ref(), prj)?;
         let refused = if rest { h.undo_rest(prj) } else { h.undo(prj) };
         self.write_folder();
         refused.map_or(Ok(can), Err).and_then(|can| self.host_refused().map(|()| can))
@@ -1765,10 +2151,19 @@ impl Session {
     pub fn redo(&mut self) -> Result<bool, String> {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_redo();
+        may_move(self.origin, h.next_redo(), prj)?;
         let refused = h.redo(prj);
         self.write_folder();
         refused.map_or(Ok(can), Err).and_then(|can| self.host_refused().map(|()| can))
     }
+}
+
+/// Whether a program may undo or do again the step `txn`: not one that brings back or removes a sign-off.
+fn may_move(origin: openecraft_core::engine::Origin, txn: Option<&openecraft_core::engine::Txn>, prj: &Project) -> Result<(), String> {
+    use openecraft_core::engine::Origin;
+    let Some(txn) = txn.filter(|_| origin == Origin::Mcp) else { return Ok(()) };
+    let own = matches!(txn.origin, Origin::Mcp | Origin::Plugin);
+    openecraft_core::signoff::moved(prj, &txn.ops, own).map_or(Ok(()), Err)
 }
 
 impl Drop for Session {
@@ -1841,12 +2236,28 @@ pub fn backup_original(path: &Path, conv: &Conversion) -> Result<(), String> {
 /// project puts the replayed changes into the files ([`drop_replayed`]).
 fn replay_journal(manifest: &Path, prj: &mut Project) -> Option<(Option<Project>, replay::Replayed)> {
     let dir = manifest.parent()?;
-    let pending = replay::pending(&openecraft_core::fsys::Native, dir).ok().filter(|p| !p.is_empty() || p.has_live())?;
-    let foreign = ProjectFolderStore::open(manifest).ok().and_then(|store| store.changed_since_fold()).is_none_or(|changed| !changed.is_empty());
+    let mut pending = replay::pending(&openecraft_core::fsys::Native, dir).ok().filter(|p| !p.is_empty() || p.has_live())?;
+    let foreign = changed_elsewhere(manifest);
     prj.normalize();
+    if foreign {
+        pending.judge(prj, &|before, after, line| gate(&Rights::default(), before, after, line));
+    }
     let base = prj.clone();
     let replayed = pending.replay(prj, foreign);
+    if !replayed.report.other.is_empty() {
+        log::warn!("the operation journal of {} creates objects under ids the files have for others or elsewhere: {:?}", dir.display(), replayed.report.other);
+    }
     Some((replayed.report.changed().then_some(base), replayed))
+}
+
+/// Why the step of `line`, made again on files another program changed, may not go in for a user with `rights`.
+fn gate(rights: &Rights, before: &Project, after: &mut Project, line: &engine::journal::Line) -> Option<String> {
+    openecraft_core::signoff::gate(before, after, line, &|before, after, _| rights.refused(before, after))
+}
+
+/// Whether another program changed files of the folder of `manifest` since the last fold, or that is not known.
+fn changed_elsewhere(manifest: &Path) -> bool {
+    ProjectFolderStore::open(manifest).ok().and_then(|store| store.changed_since_fold()).is_none_or(|changed| !changed.is_empty())
 }
 
 /// The transaction of a step of the log: an undo or redo with the command `undo` or `redo`.
@@ -1856,6 +2267,45 @@ fn step_txn(e: &engine::log::Entry) -> engine::Txn {
         engine::Kind::Undo => engine::Txn { command: "undo".into(), sent: String::new(), ..e.txn.clone() },
         engine::Kind::Redo => engine::Txn { command: "redo".into(), sent: String::new(), ..e.txn.clone() },
     }
+}
+
+/// The names of the pages free in `before`, the project a command worked on, and released in `files` that `next` would change.
+/// On one released before, the command decided itself what it may change.
+fn released_meanwhile(before: &Project, files: &Project, next: &Project) -> Vec<String> {
+    let by_id = |prj: &Project| -> std::collections::HashMap<u64, usize> { prj.pages.iter().enumerate().map(|(i, pg)| (pg.id, i)).collect() };
+    let (was, is) = (by_id(before), by_id(next));
+    let free = |id: u64| was.get(&id).is_some_and(|i| !before.pages[*i].locked);
+    let changed = |pg: &openecraft_core::model::Page| is.get(&pg.id).is_none_or(|i| next.pages[*i] != *pg);
+    files.pages.iter().filter(|pg| pg.locked && free(pg.id) && changed(pg)).map(|pg| pg.name.clone()).collect()
+}
+
+/// How many characters of a value the message about a conflict shows.
+const SHOWN: usize = 60;
+
+/// How often a write starts anew for files another program keeps changing.
+const FOREIGN_TRIES: usize = 30;
+
+/// Whether the error `e` tells that another program changed what was to be written.
+fn is_changed_elsewhere(e: &str) -> bool {
+    openecraft_api::kind_of(e) == openecraft_api::ErrorKind::ChangedElsewhere
+}
+
+/// The error `e` of a command whose changes are recorded in the journal of the folder.
+fn recorded_all_the_same(e: &str) -> String {
+    tr_fmt!("{}. The changes are recorded all the same and are finished when the project is next opened or saved: do not make them again", e)
+}
+
+/// Whether the error of a save says that it wrote nothing, not even its journal: both kinds end it before.
+fn says_nothing_is_written(e: &str) -> bool {
+    matches!(openecraft_api::kind_of(e), openecraft_api::ErrorKind::ChangedElsewhere | openecraft_api::ErrorKind::Locked)
+}
+
+/// The changes `conflicts` left out over the project `prj`, for the user: what, the value of the run and that of the files.
+fn conflict_texts(prj: &Project, conflicts: &[Conflict]) -> Vec<String> {
+    // The value of a whole page or record is its JSON: its beginning tells enough.
+    let short = |v: String| if v.chars().count() > SHOWN { v.chars().take(SHOWN).chain(['\u{2026}']).collect() } else { v };
+    let value = |v: Option<String>| v.map_or_else(|| tr("deleted").to_string(), short);
+    openecraft_session::conflicts::rows(prj, conflicts).into_iter().map(|c| tr_fmt!("{} {}: {} (now in the file: {})", c.subject, c.property, value(c.journal), value(c.files))).collect()
 }
 
 /// The program that hosts the project folder of `manifest` on this computer, which has
@@ -1902,6 +2352,7 @@ fn until_let_in<T>(client: &local::Client, wait: Duration, ask: impl Fn() -> Res
 /// and the replayed segments go. Best effort: the lines left are applied already at the next replay.
 fn drop_replayed(dir: &Path, segments: &[String], seq: u64) {
     let fs = openecraft_core::fsys::Native;
+    let _turn = openecraft_core::store::fold::turn(&fs, dir);
     let Ok(folded) = journal::folded_seq(&fs, dir) else { return };
     // An editor that opened the folder since: its lines are not in the files.
     let seq = journal::live_floor(&fs, dir, None).map_or(seq, |first| seq.min(first - 1));

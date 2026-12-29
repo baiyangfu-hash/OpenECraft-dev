@@ -1,4 +1,6 @@
 use super::*;
+use crate::planning::device_value;
+use crate::structure::Dt;
 use crate::macros::{from_page, MacroKind};
 use crate::sample::demo_project;
 
@@ -106,6 +108,33 @@ fn pages_are_generated_from_page_macros() {
     assert_eq!(prj.pages.len(), pages + 1);
     let pg = prj.pages.iter().find(|p| p.name == new[0]).unwrap();
     assert_eq!(pg.function, "A9");
+}
+
+#[test]
+fn a_page_macro_of_a_standard_is_found_without_the_macro_library() {
+    let mut prj = demo_project();
+    let m = from_page(&prj.pages[1], "Motor DOL");
+    prj.standards.order = vec!["acme".into()];
+    prj.standards.libraries.entry("acme".into()).or_default().component_class.push(m.into());
+    let seg = add_segment(&mut prj, 0, "Plant");
+    segment_mut(&mut prj, seg).unwrap().devices.push(PlannedDevice { macro_name: "Motor DOL".into(), ..device("-M50", 3.0) });
+    let (new, missing) = generate(&mut prj, seg, &MacroLibrary::default());
+    assert_eq!((new.len(), missing), (1, Vec::new()));
+}
+
+#[test]
+fn a_page_macro_that_does_not_take_the_values_is_told() {
+    let mut prj = demo_project();
+    let mut m = from_page(&prj.pages[1], "Motor DOL");
+    m.kind = MacroKind::Page;
+    m.parameters.push(crate::model::macro_class::Parameter { name: "size".into(), ..Default::default() });
+    let lib = MacroLibrary { macros: vec![m] };
+    let seg = add_segment(&mut prj, 0, "Plant");
+    segment_mut(&mut prj, seg).unwrap().devices.push(PlannedDevice { macro_name: "Motor DOL".into(), ..device("-M50", 3.0) });
+    let before = prj.clone();
+    let (new, missing) = generate(&mut prj, seg, &lib);
+    assert!(new.is_empty() && missing.len() == 1 && missing[0].contains("Motor DOL") && missing[0].contains("size"), "{missing:?}");
+    assert_eq!(prj, before);
 }
 
 #[test]
@@ -369,4 +398,16 @@ fn a_part_cleared_in_the_planning_leaves_no_blank_part_reference() {
     assert_eq!(apply_refinement_update(&mut prj, seg, 0), Ok((1, 0)));
     assert!(prj.devices.get("=A9-M60").unwrap().parts.is_empty(), "no part reference without a number");
     assert!(refinement_diff(&prj, seg, 0).is_empty());
+}
+
+#[test]
+fn a_transferred_part_leaves_the_contacts_of_a_plug() {
+    let mut prj = Project::default();
+    let contact = crate::model::PartRef { number: "T.PIN".into(), pins: vec!["1".into()], ..Default::default() };
+    prj.devices.entry("-X10".into()).or_default().parts.push(contact.clone());
+    assert_eq!(device_value(&prj, "-X10", "part"), "");
+    set_device_value(&mut prj, "-X10", "part", "T.HOUSING");
+    assert_eq!((device_value(&prj, "-X10", "part").as_str(), prj.devices["-X10"].parts.len()), ("T.HOUSING", 2));
+    set_device_value(&mut prj, "-X10", "part", "");
+    assert_eq!(prj.devices["-X10"].parts, [contact]);
 }

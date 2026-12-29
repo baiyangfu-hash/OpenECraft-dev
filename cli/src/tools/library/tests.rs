@@ -246,11 +246,27 @@ fn project_history_answers_the_operations_of_the_folder_by_object() {
     assert_eq!(run(&mut s, "project_history", json!({ "author": "Bob" })).unwrap()["matched"], 0);
 }
 
+/// Roadmap 2.25 PR 3: the deletion of a page is told with its author.
+#[test]
+fn list_deletions_names_the_author_of_a_deleted_page() {
+    let (mut s, _) = folder_session("list-deletions");
+    s.set_author(Some("Ann".into()));
+    run(&mut s, "checkpoint", json!({ "name": "B1" })).unwrap();
+    let page = s.project().unwrap().pages.last().unwrap().id;
+    s.edit("delete_page", |p| _ = p.pages.pop()).unwrap();
+    s.write_back().unwrap();
+    let answer = run(&mut s, "list_deletions", json!({ "revision": "B1" })).unwrap();
+    let deleted = answer["deleted"].as_array().unwrap().iter().find(|d| d["id"] == page).unwrap_or_else(|| panic!("{answer}"));
+    assert_eq!((&deleted["object"], &deleted["author"], &deleted["command"]), (&json!("Page"), &json!("Ann"), &json!("delete_page")));
+    assert_eq!(answer["unsaved"], json!(false));
+}
+
 #[test]
 fn project_history_needs_a_project_folder() {
     let mut s = session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
     assert!(run(&mut s, "project_history", json!({})).is_err());
+    assert!(run(&mut s, "list_deletions", json!({})).is_err());
 }
 
 /// The file of the symbol `user:x` in the project folder `dir`.
@@ -319,4 +335,89 @@ fn clean_history_lists_first_and_drops_the_days_before() {
     for wrong in ["2999-01-01", "yesterday", "2020-13-01"] {
         assert!(refused(&mut s, "clean_history", json!({ "before": wrong })).contains(wrong), "{wrong}");
     }
+}
+
+/// A copy of the project folder `dir` made by hand beside it.
+fn copy_beside(dir: &std::path::Path, name: &str) -> std::path::PathBuf {
+    let copy = dir.parent().unwrap().join(name);
+    for entry in walk(dir) {
+        let target = copy.join(entry.strip_prefix(dir).unwrap());
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        std::fs::copy(&entry, &target).unwrap();
+    }
+    copy
+}
+
+fn rename_x(s: &mut Session, name: &str) {
+    s.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = name.into()).unwrap();
+    s.commit();
+}
+
+#[test]
+fn publish_library_lists_first_and_sends_only_what_the_master_has_older() {
+    let (mut s, dir) = folder_session("library-publish");
+    rename_x(&mut s, "X 0");
+    let master = copy_beside(&dir, "master");
+    rename_x(&mut s, "X 1");
+    assert!(run(&mut s, "publish_library", json!({})).unwrap_err().contains("set_library_master"));
+    run(&mut s, "set_library_master", json!({ "folder": master.to_str().unwrap() })).unwrap();
+    let state = |r: &Value| r["items"].as_array().unwrap().iter().find(|r| r["name"] == "symbol:user:x").map(|r| (r["case"].as_str().unwrap().to_string(), r["sent"].as_bool().unwrap()));
+    let listed = run(&mut s, "publish_library", json!({})).unwrap();
+    assert_eq!((listed["dry_run"].clone(), state(&listed)), (json!(true), Some(("newer".into(), true))), "{listed}");
+    let manifest = std::fs::read_dir(&master).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let mut librarian = session();
+    librarian.open(manifest.to_str().unwrap()).unwrap();
+    let name = |s: &Session| s.project().unwrap().symbols.iter().find(|u| u.key == "user:x").unwrap().name.clone();
+    assert_eq!(name(&librarian), "X 0", "a list writes nothing");
+    let done = run(&mut s, "publish_library", json!({ "dry_run": false })).unwrap();
+    assert_eq!((done["sent"].clone(), done["notes"].clone()), (json!(1), json!([])), "{done}");
+    let mut librarian = session();
+    librarian.open(manifest.to_str().unwrap()).unwrap();
+    assert_eq!(name(&librarian), "X 1");
+    assert_eq!(state(&run(&mut s, "publish_library", json!({})).unwrap()), None, "the same on both sides");
+
+    // Changed on both sides: refused by name. The master's state taken and taken back again: it goes, but only when named.
+    rename_x(&mut librarian, "X master");
+    rename_x(&mut s, "X 2");
+    let refused = run(&mut s, "publish_library", json!({ "items": "symbol:user:x", "dry_run": false })).unwrap_err();
+    assert!(refused.contains("both_changed"), "{refused}");
+    assert!(run(&mut s, "publish_library", json!({ "items": "symbol:user:nothing" })).is_err());
+    run(&mut s, "sync_library", json!({ "take": "symbol:user:x" })).unwrap();
+    s.commit();
+    assert_eq!(name(&s), "X master");
+    run(&mut s, "undo", json!({})).unwrap();
+    s.commit();
+    let listed = run(&mut s, "publish_library", json!({})).unwrap();
+    assert_eq!(state(&listed), Some(("newer".into(), false)), "{listed}");
+
+    // A sync that only brought the master's newer state, undone: "not in my project", not "back for everyone".
+    let sent = run(&mut s, "publish_library", json!({ "items": "symbol:user:x", "dry_run": false })).unwrap();
+    assert_eq!(state(&sent), Some(("newer".into(), true)), "{sent}");
+    let mut librarian = session();
+    librarian.open(manifest.to_str().unwrap()).unwrap();
+    rename_x(&mut librarian, "X 9");
+    run(&mut s, "sync_library", json!({})).unwrap();
+    s.commit();
+    assert_eq!(name(&s), "X 9");
+    run(&mut s, "undo", json!({})).unwrap();
+    s.commit();
+    let sent = run(&mut s, "publish_library", json!({ "dry_run": false })).unwrap();
+    assert_eq!(state(&sent), Some(("earlier_state".into(), false)), "{sent}");
+    let listed = run(&mut s, "publish_library", json!({ "items": "symbol:user:x" })).unwrap();
+    assert!(state(&listed) == Some(("earlier_state".into(), true)) && listed["notes"].as_array().unwrap().len() == 1, "{listed}");
+}
+
+#[test]
+fn sync_library_reads_a_project_in_one_file() {
+    let (mut s, dir) = folder_session("library-sync-file");
+    let mut source = openecraft_core::model::Project::default();
+    source.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:from-file".into(), name: "From file".into(), ..Default::default() });
+    let file = dir.parent().unwrap().join("single").join("source.oec");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, source.to_json()).unwrap();
+    let has = |s: &Session| s.project().unwrap().symbols.iter().any(|u| u.key == "user:from-file");
+    run(&mut s, "sync_library", json!({ "source": file.to_str().unwrap(), "dry_run": true })).unwrap();
+    assert!(!has(&s));
+    let out = run(&mut s, "sync_library", json!({ "source": file.to_str().unwrap(), "take": "symbol:user:from-file" })).unwrap();
+    assert!(has(&s), "{out}");
 }

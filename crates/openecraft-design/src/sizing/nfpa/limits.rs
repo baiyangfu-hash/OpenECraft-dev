@@ -34,7 +34,7 @@ pub(super) enum Kind {
 }
 
 pub(super) fn kind(prj: &Project, symbol: &SymbolInst) -> Kind {
-    let parts = protective_parts(prj, &symbol.tag, Some(symbol));
+    let parts = named_parts(prj, &symbol.tag, Some(symbol), hand_set(prj, &symbol.tag));
     let class = |p: &Part| {
         let text = p.tech_value("Fuse class")?.to_ascii_uppercase().replace("CLASS", " ");
         let slow = !text.contains("NON") && (text.contains("DELAY") || text.contains("DUAL"));
@@ -132,7 +132,7 @@ pub(super) fn motor_limit(tables: &Tables, kind: &Kind, current: f32) -> Option<
 /// 7.2.10): that of the largest motor and the current of the other loads. `None`: a current is
 /// missing, a motor is one the table is not read for (DC), or the device is a motor protection switch.
 pub(super) fn device_limit(prj: &Project, tables: &Tables, symbol: &SymbolInst, together: Option<bool>, loads: &[Load], fed: &BTreeMap<usize, Way>) -> Option<Limit> {
-    let currents: Vec<f32> = fed.keys().map(|&i| loads[i].amps()).collect::<Option<_>>()?;
+    let currents: Vec<f32> = fed.keys().map(|&i| loads[i].device_amps()).collect::<Option<_>>()?;
     if fed.keys().any(|&i| loads[i].kind == Some(FnKind::MotorDc)) {
         return None;
     }
@@ -199,34 +199,22 @@ pub(super) fn need(tables: &Tables, loads: &[Load], fed: &BTreeMap<usize, Way>) 
     Some(Need { all, alone: (largest * more).max(plain.unwrap_or(0.0)), motors: true })
 }
 
-/// The setting range of a text in A ("2.5 - 4 A" → 2.5 and 4); `None` for a single value, which is no
-/// range but a size.
-fn range(text: &str) -> Option<(f32, f32)> {
-    let text = text[..text.find('A')?].replace(',', ".");
-    let values: Vec<f32> = text.split(|c: char| !c.is_ascii_digit() && c != '.').filter_map(|x| x.parse().ok()).collect();
-    match values[..] {
-        [a, b] if a < b => Some((a, b)),
-        _ => None,
-    }
-}
-
 /// The overload protection `relay` of motor `motor` against its nameplate current (NFPA 70, 430.32):
-/// set too high (`Err`), or what is not known.
-pub(super) fn overload(prj: &Project, tables: &Tables, relay: &SymbolInst, motor: &Load) -> Result<Option<IssueText>, IssueText> {
+/// set too high (`Err`), or what is not known. `found`: what is known of its place in the circuit.
+pub(super) fn overload(prj: &Project, tables: &Tables, relay: &SymbolInst, motor: &Load, found: Option<&MotorOverload>) -> Result<Option<IssueText>, IssueText> {
     let Some(rule) = tables.rules().overload.as_ref() else { return Ok(None) };
-    let object = crate::properties::Object::Device(relay.tag.clone());
-    let set = crate::properties::number_in_unit(prj, &object, "device.current_setting").map(|v| v as f32);
-    let range = device_parts(prj, &relay.tag).iter().find_map(|p| range(&p.current));
-    if let (Some(set), Some((low, high))) = (set, range) {
-        if set + 0.01 < low || set > high + 0.01 {
-            let text = tr_const!("{}: current setting {} A is outside the setting range {} to {} A of its part");
-            return Err(IssueText::new(text, &[&relay.tag, &amps(set), &amps(low), &amps(high)]));
-        }
-    }
     // A motor without a current is told by its circuit.
     let Some(current) = motor.nameplate.or(motor.amps()) else { return Ok(None) };
-    let Some(setting) = set.or(range.map(|r| r.0)) else {
-        return Ok(Some(IssueText::new(tr_const!("{}: not verified, setting range or current setting missing: the overload protection of {}"), &[&relay.tag, &motor.tag])));
+    if found.is_some_and(|o| o.unplaced.contains(&motor.tag)) {
+        return Ok(Some(IssueText::new(tr_const!("{}: not verified, the drawing does not tell whether it is ahead of the windings of {} or in them: its overload protection"), &[&relay.tag, &motor.tag])));
+    }
+    // In the windings in delta it carries the current of one of them.
+    let current = if found.is_some_and(|o| o.in_windings.contains(&motor.tag)) { current / 3f32.sqrt() } else { current };
+    // A single current of its part may be the top of its range.
+    let set = hand_set(prj, &relay.tag).is_some();
+    let Some(setting) = overload_setting(prj, &relay.tag).filter(|(low, high)| set || low < high).map(|r| r.0) else {
+        let missing = || IssueText::new(tr_const!("{}: not verified, setting range or current setting missing: the overload protection of {}"), &[&relay.tag, &motor.tag]);
+        return Ok(Some(crate::ratings::unsettled(prj, &relay.tag).unwrap_or_else(missing)));
     };
     let [sure, factor, most] = [rule.other, rule.service_factor, rule.starting].map(|percent| current * percent / 100.0);
     let source = format!("{}, {}", tables.rules().title(), rule.table);

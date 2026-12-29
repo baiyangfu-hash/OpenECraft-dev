@@ -108,6 +108,19 @@ fn the_higher_rule_wins_and_the_others_hold() {
 }
 
 #[test]
+fn a_rule_goes_before_a_preferred_duct_but_not_through_a_closed_one() {
+    let mut e = frame();
+    let way = |e: &Enclosure, steps: &Steps| Network::new(e).led(WireEnd::at(p(280.0, 80.0)), WireEnd::at(p(280.0, 560.0)), Some(WIRE), &|_, _, _| 1.0, steps);
+    assert_eq!(ducts(&way(&e, &Steps::default()).unwrap()), [1, 3, 2]);
+    e.items[3].preferred = true;
+    assert_eq!(ducts(&way(&e, &Steps::default()).unwrap()), [1, 4, 2]);
+    assert_eq!(ducts(&way(&e, &steps(&[3], &[])).unwrap()), [1, 3, 2]);
+    assert_eq!(ducts(&way(&e, &steps(&[], &[4])).unwrap()), [1, 3, 2]);
+    e.items[2].closed = true;
+    assert!(way(&e, &steps(&[3], &[])).is_none());
+}
+
+#[test]
 fn a_rule_holds_for_the_wire_either_way_round() {
     let rules = [rule(11, "-X1:1|-K1:2", &[(Take::Through, 1), (Take::Through, 2)])];
     let layout = Layout { route_rules: rules.to_vec(), ..Default::default() };
@@ -123,7 +136,7 @@ fn a_rule_holds_for_the_wire_either_way_round() {
 fn two_cabinets(rules: Vec<RouteRule>) -> Layout {
     let mut far = Enclosure { id: 102, ..frame() };
     far.items.iter_mut().for_each(|i| i.id += 10);
-    Layout { enclosures: vec![Enclosure { id: 101, ..frame() }, far], route_rules: rules, ..Default::default() }
+    Layout { enclosures: vec![Enclosure { id: 101, ..frame() }, far].into(), route_rules: rules, ..Default::default() }
 }
 
 fn general(id: u64, applies_to: RuleTarget, steps: &[(Take, u64)]) -> RouteRule {
@@ -231,7 +244,7 @@ fn routed(from: &str, to: &str, potential: &str, skipped: Vec<(Step, Option<u64>
         "terminals": [null, null], "axes": [null, null], "legs": [],
     }))
     .unwrap();
-    w.ruled = Ruled { led: skipped.is_empty(), skipped };
+    w.ruled = Ruled { led: skipped.is_empty(), skipped, ..Default::default() };
     w
 }
 
@@ -253,7 +266,7 @@ fn a_general_rule_is_reported_once_for_each_reason() {
     wiring.push(RoutedWire { enclosure: 1, ..routed("-K8:1", "-X1:8", "24V", Vec::new()) });
     // What lays them by hand leads them, no rule for ducts.
     wiring[5..].iter_mut().for_each(|w| w.ruled.led = false);
-    let refused = Ruled { led: false, skipped: vec![(step(53, 0, Take::Through, 9), None)] };
+    let refused = Ruled { led: false, skipped: vec![(step(53, 0, Take::Through, 9), None)], ..Default::default() };
     let prj = Project { layout, ..Default::default() };
     let cables = [RuledCable { tag: "-W1", class: Class::Power, enclosures: &[0], ruled: &refused }];
     let said: Vec<String> = problems(&prj, &wiring, &cables, &|_| false).iter().map(|i| i.message()).filter(|m| !m.starts_with("Routing rule 3:")).collect();
@@ -262,7 +275,7 @@ fn a_general_rule_is_reported_once_for_each_reason() {
         "Routing rule 4: what has control points or follows another route is not led by it: -K9:1 – -X1:9".to_string(),
         "Routing rule 4: step 1 is overruled by routing rule 3 for -K1:2 – -X1:1".to_string(),
         format!("Routing rule 4: no way avoids the cable duct at 300 / 120 mm ({name}), step 2 is skipped for -K1:2 – -X1:1, -K2:2 – -X1:2, -K3:2 – -X1:3, … (+2)"),
-        "Routing rule 4: the cable duct or routing path of step 3 is gone, the step is skipped".to_string(),
+        "Routing rule 4: the cable duct, routing path or door crossing of step 3 is gone, the step is skipped".to_string(),
         "Routing rule 5: it applies to nothing in the panel layout (potential N14)".to_string(),
         format!("Routing rule 6: the routing path P1 ({name}) does not admit them, step 1 is skipped for -W1"),
     ]);
@@ -276,7 +289,7 @@ fn the_rules_that_decided_a_way_are_told() {
         rule(53, "-X1:1|-K1:2", &[(Take::Through, 4), (Take::Through, 3)]),
     ]);
     let step = |rule: u64, index: usize, take: Take, object: u64| Step { rule, index, take, object, at: 0.0, below: false };
-    let ruled = Ruled { led: true, skipped: vec![(step(51, 1, Take::Through, 5), None), (step(53, 1, Take::Through, 3), Some(51))] };
+    let ruled = Ruled { led: true, skipped: vec![(step(51, 1, Take::Through, 5), None), (step(53, 1, Take::Through, 3), Some(51))], ..Default::default() };
     let told = |layout: &Layout, ruled: &Ruled| held(layout, &Laid { kind: RouteKind::Wire, key: "-K1:2|-X1:1", potential: "24V", class: Class::Control, enclosures: &[0], ruled });
     assert_eq!(told(&layout, &ruled), [step(51, 0, Take::Avoid, 3), step(53, 0, Take::Through, 4)]);
     assert!(told(&layout, &Ruled { led: false, ..ruled.clone() }).is_empty());

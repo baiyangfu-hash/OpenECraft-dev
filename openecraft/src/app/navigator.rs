@@ -6,6 +6,7 @@ impl App {
     /// One navigator tab (a docked pane).
     #[allow(clippy::too_many_lines)]
     pub(super) fn navigator(&mut self, ui: &mut egui::Ui, idx: &Index, tab: LeftTab) {
+        let sections = self.sections();
         match tab {
             LeftTab::Pages => {
                 let stamp = self.page_stamp();
@@ -17,7 +18,7 @@ impl App {
                     scroll: self.scroll_nav,
                     limits: openecraft_panes::app::remote_ui::PageLimits {
                         shared: self.remote.shared.as_ref().filter(|_| self.current == crate::projects::MAIN),
-                        sections: self.limits().collect(),
+                        sections,
                     },
                     copy_targets: self.copy_targets(),
                     can_paste: self.page_clip.is_some(),
@@ -29,7 +30,7 @@ impl App {
             }
             LeftTab::Devices => {
                 let (placing, selected) = (self.editor.place_tag.clone(), self.tree_tag());
-                let out = self.devices_pane.ui(ui, &self.session, idx, &self.work_area, placing.as_deref(), selected.as_deref(), self.scroll_nav);
+                let out = self.devices_pane.ui(ui, &self.session, idx, &self.work_area, placing.as_deref(), selected.as_deref(), self.scroll_nav, &sections);
                 if let Some((tag, a)) = out.menu {
                     self.device_action(&tag, a);
                 }
@@ -53,7 +54,7 @@ impl App {
             }
             LeftTab::Cables => {
                 let target = self.editor.cable_target.clone();
-                let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), cores: self.plugins.command("assign_core").is_some(), target: &target };
+                let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), cores: self.plugins.command("assign_core").is_some(), target: &target, sections: &sections };
                 let out = self.cables_pane.ui(ui, &self.session, &can);
                 self.cables_asked(ui.ctx(), out);
             }
@@ -67,17 +68,23 @@ impl App {
                 self.check_asked(ui.ctx(), out);
             }
             LeftTab::Unplaced => {
-                let out = self.unplaced_pane.ui(ui, &self.session, &self.parts_db);
+                let out = self.unplaced_pane.ui(ui, &self.session, &self.parts_db, &sections);
                 self.places_action(out);
             }
             LeftTab::Plc => {
-                let out = self.plc_pane.ui(ui, &self.session);
+                let out = self.plc_pane.ui(ui, &self.session, &sections);
                 self.places_action(out);
             }
             LeftTab::Strips => {
                 let can_add = self.cmd_enabled(Cmd::NewTerminalStrip);
-                let out = self.strips_pane.ui(ui, &self.session, can_add);
+                let out = self.strips_pane.ui(ui, &self.session, can_add, &sections);
                 self.places_action(out.places);
+                if let Some((def, columns)) = out.columns {
+                    match pane_views::set_columns(&mut self.session, &self.plugins, &def, columns) {
+                        Ok(name) => self.shell.pane_views.choose(&def.root, &name),
+                        Err(e) => self.notify_error(ui.ctx(), e),
+                    }
+                }
                 if out.new_strip {
                     self.run(&ui.ctx().clone(), Cmd::NewTerminalStrip);
                 }
@@ -144,7 +151,11 @@ impl App {
         ui.menu_button(tr("Choose view"), |ui| {
             for root in &roots {
                 if roots.len() > 1 {
-                    ui.weak(if *root == ReportRoot::PlugContact { tr("Plugs") } else { tr("Terminal strips") });
+                    ui.weak(match root {
+                        ReportRoot::PlugContact => tr("Plugs"),
+                        ReportRoot::PlugSide => root.title(),
+                        _ => tr("Terminal strips"),
+                    });
                 }
                 let shown = self.shell.pane_views.shown(&self.plugins, &self.session.prj, root.clone());
                 for def in pane_views::offered(&self.plugins, &self.session.prj, root) {
@@ -193,7 +204,7 @@ impl App {
 }
 
 impl App {
-    fn places_action(&mut self, out: openecraft_panes::app::plc_pane::PlacesOut) {
+    pub(super) fn places_action(&mut self, out: openecraft_panes::app::plc_pane::PlacesOut) {
         if let Some((page, id)) = out.jump {
             self.goto(page, id);
         }

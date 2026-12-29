@@ -68,6 +68,17 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   platziert (Schütz + Hilfsschalterblock addieren sich in der Tiefe, Klemmenleisten
   sind so lang wie ihre Klemmen und Reserven) und rasten auf Schienen ein; drehen,
   löschen.
+- **Anfasspunkt und Montagepunkt.** Ein einzeln gezogenes oder platziertes Element wird an
+  einem seiner Punkte gehalten, dem *Anfasspunkt* (rot): den Kanten und der Mitte der
+  Schienenrastung eines Betriebsmittels, den Ecken, Kantenmitten und der Mitte seiner
+  Rückseite oder den Bohrungen und Anfasspunkten seines Artikels. `A` nimmt den nächsten (*Einstellungen ›
+  Tasten und Gesten*). Die Montagepunkte in Reichweite (blau) werden markiert: die Enden und
+  die Mitte einer Schiene, die Punkte einer Fläche, einer Montageplatte oder der Vorderseite
+  eines Elements, Bohrungen. Auf einem abgelegt, wird das Element dort montiert; was darauf
+  montiert ist, wandert mit. Das geht in der Frontansicht und in der 3D-Ansicht, in der das
+  ausgewählte Element auf seiner Fläche gezogen wird und ein zu platzierendes Betriebsmittel
+  auf die angeklickte Fläche kommt. Die Eigenschaften zeigen und ändern *Anfasspunkt* und
+  *Montagepunkt*; die Wahl eines Punktes verschiebt das Element dorthin.
 - Ausschneiden, Kopieren und Einfügen in der Frontansicht: Rechtsklick auf ein Element
   für *Ausschneiden*, *Kopieren*, *Einfügen*, *Eigenschaften* und *Entfernen*
   (Betriebsmittel kommen zurück zu den zu platzierenden Betriebsmitteln), oder
@@ -1426,15 +1437,23 @@ Ein in seiner Liste ausgewählter Verlegeweg oder eine Reservierung zeigt in der
 der Montageplatte Griffe: die Ecken eines Weges, die Ecken und Kantenmitten einer
 Reservierung.
 
-Ein Verlegeweg verbindet die Kabelkanäle der Montageplatte, in denen er liegt oder denen er
-auf 5 mm nahe kommt (auch in der Höhe), und andere Wege, auf die er trifft. Kanäle und Wege
-bilden dann ein Netz: Die Drähte und Schläuche, die in Kanälen laufen, nehmen einen Weg von
-einem Kanal zum nächsten, wo seine Art und seine Klassen sie zulassen, und Drahtlängen und
-Kanalfüllung folgen jeder Änderung. Ihre Betriebsmittel verlassen sie weiterhin in einen
-Kanal, nicht in einen Weg. Ein Weg kann *gesperrt* werden: Nichts wird darin verlegt, auch
-keine Kabel in 3D. Eine *vorgegebene Länge* zählt für die Drähte und Schläuche anstelle der
-gezeichneten; in 3D verlegte Kabel behalten die gezeichnete Länge. Der Befehl
-`edit_routing_path` ändert einen Weg.
+Ein Verlegeweg verbindet die Kabelkanäle, in denen er liegt oder denen er auf 5 mm nahe
+kommt (auch in der Höhe), und andere Wege, auf die er trifft. Kanäle und Wege bilden dann
+ein Netz: Die Drähte und Schläuche, die in Kanälen laufen, nehmen einen Weg von einem Kanal
+zum nächsten, wo seine Art und seine Klassen sie zulassen, und Drahtlängen und Kanalfüllung
+folgen jeder Änderung. Ihre Betriebsmittel verlassen sie weiterhin in einen Kanal, nicht in
+einen Weg. Wege werden über der Montageplatte, auf der Innenseite der Tür, auf den
+Seitenwänden und auf den Montageebenen gezeichnet. Auf der Tür verbindet ein Weg die Kanäle
+der Tür. Ein Weg, der von einem Kanal der Montageplatte zu einem auf einer Seitenwand oder
+einer Montageebene führt, leitet die Drähte auch durch diesen Kanal.
+
+Ein Kanal oder ein Weg kann *gesperrt* werden: Nichts wird darin verlegt, auch keine Kabel
+in 3D, und sie meiden einen gesperrten Kanal. Ein eingefrorener Verlauf bleibt, wo er ist,
+bis er freigegeben wird. Ein Kanal oder ein Weg kann *bevorzugt* werden: Bei der Wahl des
+Wegs zählt er die Hälfte seiner Länge, die Verlegung nimmt also einen längeren Weg darin in
+Kauf; der Draht erhält seine wirkliche Länge. Eine *vorgegebene Länge* eines Wegs zählt
+anstelle der gezeichneten, für Drähte und Schläuche und für in 3D verlegte Kabel. Die
+Befehle `edit_routing_path` und `set_panel_item` ändern Wege und Kanäle.
 
 **Verlegeregeln für einen Draht.** Eine Regel führt einen Draht durch gewählte Kabelkanäle
 und Verlegewege der Montageplatte oder um sie herum. Die Regeln sind eine geordnete Liste im
@@ -1497,8 +1516,27 @@ seiner Schlaufe, wofür er ist (Drähte, Kabel, Schläuche oder alles) und die K
 zulässt. Die Befehle `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` und
 `list_door_crossings` schreiben und listen sie, und die Prüfung *Türübergänge* meldet einen,
 der über seinen Flügel hinausreicht, einen anderen überlappt oder dessen Flügel es nicht mehr
-gibt. Ändern sich die Flügel der Tür, behält ein Übergang sein Scharnier. Bisher werden sie nur gespeichert und geprüft: Drähte, Kabel und Schläuche überqueren
-das Scharnier weiter wie ohne sie (Roadmap 2.27).
+gibt. Ändern sich die Flügel der Tür, behält ein Übergang sein Scharnier. Was zu einem Gerät auf der
+Tür führt, läuft auf der Tür zu dem Übergang ihres Flügels, der für seine Art oder Klasse
+gedacht ist, sonst zu einem, der für alles offen ist; von mehreren zum nächsten. Dort
+überquert es das Scharnier so nah an seinem Gerät, wie die Breite es zulässt, und die
+eingestellte Länge der Schlaufe zählt zur Länge des Drahts (0: wie ohne Übergang). Lässt kein
+Übergang es zu, überquert es das Scharnier wie an einer Tür ohne Übergänge. Ein auf der Tür
+von Hand geführter Weg überquert es auf der Höhe seines letzten Punkts dort. Die Übergänge der
+Schläuche zählen zu ihrer berechneten Länge; der Weg eines Schlauchs in 3D folgt ihnen noch
+nicht (Roadmap 2.27).
+
+Eine Verlegeregel kann einen Übergang nennen wie einen Kabelkanal: *durch* ihn oder *nicht durch*
+ihn, für einen Draht, ein Potenzial, eine Klasse, alle Kabel oder alle Drähte. Sie wählt unter den
+Übergängen des Flügels, die den Draht oder das Kabel zulassen: Von mehreren in einer Regel wird
+der dafür gedachte oder der nächste genommen, und eine höhere Regel gewinnt. Meidet eine Regel
+alle Übergänge, überquert der Draht das Scharnier wie an einer Tür ohne Übergänge. Die Adern eines
+Kabels folgen den Regeln ihres Kabels, und ein auf der Tür von Hand geführter Weg überquert es
+dort, wo er liegt. Die Prüfung *Verlegeregeln* nennt einen Schritt, der nicht befolgt werden
+konnte. Die Vorderansicht der Tür zeigt jeden Übergang als schraffierte Fläche am Scharnier mit
+seinem Namen, gestrichelt, weil er innen liegt; die 3D-Ansicht, gedruckte Seiten und
+3D-Modellansichten mit Türen zeigen ihn auch. Exportierte 3D-Modelle (STEP, IFC und andere) lassen die
+Übergänge weg.
 
 Die Drähte eines Schranks mit Kabelkanälen auf seiner Montageplatte laufen durch die
 Kanäle (die Layout-Einstellung *Drähte in 3D verlegen* verlegt sie stattdessen wie
@@ -1712,11 +1750,16 @@ Koordinaten eines Gehäuses; eine Leitung als `from|to`, ihre Anschlusspunkte);
 automatische Verlegung; was von Hand verlegt ist, geht vor, und die anderen Wege machen
 Platz. Das gilt für Leitungen, Kabel, Pneumatikschläuche und Hydraulikrohre, in
 Schränken und in Räumen. *Layoutbereich › Verlegung › Von Hand verlegen* setzt die
-Stützpunkte nacheinander, in der Vorderansicht und in der 3D-Ansicht: Leitung, Kabel
-oder Schlauch auswählen (oder zuerst anklicken), dann die Flächen anklicken, über die der
-Weg geht. Der automatische Weg vor dem ersten und nach dem letzten dieser Punkte bleibt,
-gehalten von Punkten an seinen Ecken; die, an denen die neuen Punkte vorbeiführen, fallen
-weg. *Automatisch verlegen* entfernt sie alle.
+Stützpunkte nacheinander, in der Vorderansicht und in der 3D-Ansicht: zuerst Leitung, Kabel
+oder Schlauch auswählen, dann die Flächen anklicken, über die der
+Weg geht. Verlegt wird von dem Gerät aus, das den kürzeren Weg zum ersten Punkt
+hat, durch die Punkte in ihrer Reihenfolge und weiter zum anderen Gerät; die Zeile unten in
+der Ansicht nennt beide (*Start*, *Ziel*), und die Punkte zählen von diesem Gerät an. Zwischen den
+Punkten und vom letzten an verlegt die automatische Verlegung den Weg neu, durch die
+Kabelkanäle, wo sie diese nimmt, und aus jedem Punkt geradeaus weiter, nicht auf dem alten Weg
+zurück. Wird das Werkzeug erneut gewählt, bleiben die vorher gesetzten Punkte, wo sie sind: Der
+nächste kommt in das Teilstück, dem er am nächsten liegt, und Start und Ziel sind die Punkte
+oder Geräte an dessen beiden Enden. *Automatisch verlegen* entfernt sie alle.
 
 - **Auf einer Fläche:** Ein Stützpunkt liegt auf einer Fläche des Gehäuses, auf einer
   Montageebene, auf dem Boden eines Kabelkanals oder in einem Schlitz seiner Wand und geht
@@ -1726,7 +1769,9 @@ weg. *Automatisch verlegen* entfernt sie alle.
   im nächsten Schlitz ein. Die 3D-Ansicht zeichnet den Weg dort, wo seine Stützpunkte
   liegen; die vom Programm verlegten Wege weichen ihm aus. Seitlich aus einem Kanal heraus
   steigt er über den geschlossenen Rand der Wand.
-- **Zwischen zwei Stützpunkten** läuft der Weg rechtwinklig mit höchstens zwei Bögen,
+- **Zwischen zwei Stützpunkten**, die nacheinander gesetzt sind, verlegt die automatische
+  Verlegung den Weg. Bei Punkten, die ein Befehl angibt oder die auf dem Weg hinzugefügt sind
+  (*Stützpunkt hinzufügen*), läuft er rechtwinklig mit höchstens zwei Bögen,
   hält seinen Biegeradius ein und bleibt frei von den Geräten. Mit *Layoutbereich ›
   Verlegung › Schräg* (oder *Schräges Teilstück* im Kontextmenü) läuft ein Teilstück
   stattdessen gerade in beliebigem Winkel. Findet ein Teilstück keinen solchen Weg,
@@ -1748,10 +1793,14 @@ weg. *Automatisch verlegen* entfernt sie alle.
 - **Zurück zur automatischen Verlegung:** *Layoutbereich › Verlegung › Automatisch
   verlegen* entfernt die Stützpunkte und die Folge-Beziehung.
 
-**Einer anderen Verlegung folgen.** *Layoutbereich › Verlegung › Verlegung folgen* (auch
-im Kontextmenü) legt die gewählte Leitung, das Kabel oder den Schlauch neben die
-angeklickte Verlegung: Sie geht zu ihr hinüber, läuft auf der nächsten freien Spur neben
-ihr und verlässt sie nahe ihrem eigenen Ende. Wird die andere anders verlegt, geht sie
+**Einer anderen Verlegung folgen.** *Layoutbereich › Verlegung › Einer Verbindung
+folgen* (auch im Kontextmenü und als Knopf der 3D-Ansicht) legt die gewählte Leitung, das Kabel
+oder den Schlauch neben eine andere Verlegung: die anklicken, der sie folgen soll, dann auf ihr die
+Stelle, an der sie zu ihr hinübergeht, und die Stelle, an der sie sie verlässt. Weitere Klicks lassen
+sie neben einer nächsten weiterlaufen. Strg+Klick lässt eine weitere Verlegung mitfolgen, die
+Rücktaste nimmt den letzten Klick zurück, Eingabe oder Esc beendet das Werkzeug. Die Verlegung läuft
+auf der nächsten freien Spur neben der anderen. Hinter der Stelle, an der sie sie verlässt, verlegt
+die Automatik weiter; ohne diese Stelle bleibt sie bis nahe an ihr eigenes Ende neben ihr. Wird die andere anders verlegt, geht sie
 mit. Eine Verlegung kann einer folgen, die selbst einer anderen folgt, aber nicht im
 Kreis. Wird die Verlegung gelöscht, der gefolgt
 wird, übernimmt die erste, die ihr folgte, ihre Stützpunkte, und die anderen folgen
@@ -1770,7 +1819,9 @@ der Punkt von ihr abgehoben ist) oder `duct` und `side`, `add_control_point` auc
 `leader`, auf dem ganzen Weg oder ab `from` und bis `to` (eigene Stützpunkte davor und danach bleiben), und löst sie ohne diese Angaben. `show_route` zeigt Ecke für Ecke, wie eine Verlegung
 läuft, dazu die Flächen und Kabelkanäle, auf denen ihre Punkte liegen können;
 `lay_route` verlegt sie in einem Schritt durch eine Liste von `points`, mit `followers`
-daneben, auf dem Raster der Stützpunkte, außer mit `exact`. Jeder dieser Befehle
+daneben, auf dem Raster der Stützpunkte, außer mit `exact`; mit `auto` an einem Punkt und
+`auto_end` verlegt die automatische Verlegung das Teilstück zu ihm und das bis zum Ende, wie bei
+*Von Hand verlegen*. Jeder dieser Befehle
 antwortet mit der `route`, die entstanden ist: Länge und Weg, `missed_points`,
 `automatic_stretches`, `in_front` (Punkte auf einer Fläche, wo ein Gerät steht: Der Weg
 läuft davor) und `problem`. `list_routing` mit `by_hand` listet nur von Hand
@@ -1808,7 +1859,7 @@ angeklickte; *Automatisch* nimmt das zurück. Ein
 Kanal mit einem solchen Weg wird immer vom Boden her gefüllt. Jede Lage beginnt eine eigene Reihe, solange
 der Kanal für alle tief genug ist; in einem volleren Kanal bleibt nur die Reihenfolge. Die
 Lage gilt in allen Kanälen, durch die der Weg geht, und bleibt, wenn er anders verlegt
-wird. Wege mit Stützpunkten liegen dort, wo diese sind, und haben keine Lage. Befehl:
+wird. Ein von Hand verlegter Weg liegt dort, wohin ihn seine Stützpunkte oder die Verbindung führen, der er folgt; seine Lage gilt, wo die automatische Verlegung ihn legt: vor dem ersten Punkt, hinter dem letzten und ab der Stelle, an der er die andere Verbindung verlässt. Ein ganz geführter Weg hat keine Lage. Befehl:
 `stack_route` mit `place` (`bottom`, `top`, `under` oder `over` mit `other`, `automatic`).
 
 **Unterputz in Räumen.** Jedes Kabel, jeder Draht und jeder Schlauch wird in Räumen

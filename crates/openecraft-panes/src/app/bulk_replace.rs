@@ -3,17 +3,20 @@
 //! (`ops::replacements_for`); the checked placements are drawn with the chosen symbol by the command `update_symbol`,
 //! all of them in one undo step. Without a selection on the page, unlike the picker of Replace symbol.
 
-use super::replace_symbol::{choice_tiles, choices, matches, Choice, ReplacedAll};
+use super::replace_symbol::{category_filter, choice_tiles, choices, matches, Choice, Outside, ReplacedAll};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::editor::symbol_icon;
 use crate::session::Session;
 use egui::{RichText, Vec2};
 use openecraft_api::Plugins;
+use openecraft_core::collab::ReadOnly;
 use openecraft_core::model::*;
 use openecraft_core::ops::{self, OfSymbolType};
 use openecraft_core::symbols::Category;
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::json;
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 /// A symbol placed in the project.
 #[derive(Clone, Debug, PartialEq)]
@@ -50,6 +53,8 @@ struct Listing {
     types: Vec<TypeRow>,
     rows: Vec<Row>,
     choices: Vec<Choice>,
+    /// The placements of the chosen symbol that working sections keep.
+    outside: Option<Outside>,
 }
 
 /// The state of the pane.
@@ -65,6 +70,8 @@ pub struct BulkReplace {
     pub target_query: String,
     /// Only the symbols with as many connection points as the chosen one.
     pub same_pins: bool,
+    /// Only the symbols of its function category.
+    pub same_category: bool,
     /// The symbol to draw them with.
     pub chosen: Option<String>,
     listing: Listing,
@@ -88,9 +95,9 @@ impl Row {
 }
 
 impl BulkReplace {
-    /// Makes the listing again when the project (its `generation`), the pages `held` by other users or the chosen
-    /// symbol changed; a chosen symbol no longer placed is chosen no longer.
-    pub fn update(&mut self, prj: &Project, generation: u64, held: &BTreeSet<u64>) {
+    /// Makes the listing again when the project (its `generation`), the pages `held` by other users or kept by working
+    /// sections (`sections`) or the chosen symbol changed; a chosen symbol no longer placed is chosen no longer.
+    pub fn update(&mut self, prj: &Project, generation: u64, held: &BTreeSet<u64>, sections: &[Arc<ReadOnly>]) {
         let made = Some((generation, held.clone(), self.source.clone()));
         if self.listing.made == made {
             return;
@@ -120,7 +127,8 @@ impl BulkReplace {
             })
             .unwrap_or_default();
         let choices = source.map(|t| choices(prj, ops::replacements_for(prj, &t.found.placed), Some(t.category))).unwrap_or_default();
-        self.listing = Listing { made: Some((generation, held.clone(), self.source.clone())), types, rows, choices };
+        let outside = self.source.as_ref().and_then(|k| Outside::of(prj, k, sections));
+        self.listing = Listing { made: Some((generation, held.clone(), self.source.clone())), types, rows, choices, outside };
     }
 
     /// Chooses the symbol whose placements are replaced: all of them checked, no symbol to draw them with yet.
@@ -130,11 +138,12 @@ impl BulkReplace {
         self.chosen = None;
         self.target_query.clear();
         self.same_pins = true;
+        self.same_category = true;
     }
 
     /// The symbols placed in the project, those the filter leaves.
     pub fn types(&self) -> Vec<&TypeRow> {
-        self.listing.types.iter().filter(|t| matches(&self.query, &Choice { key: t.key.clone(), name: t.name, category: t.category, letter: String::new(), pins: t.pins })).collect()
+        self.listing.types.iter().filter(|t| matches(&self.query, &Choice { key: t.key.clone(), name: t.name, category: t.category, letter: String::new(), pins: t.pins, same_category: true })).collect()
     }
 
     /// The chosen symbol.
@@ -168,16 +177,16 @@ impl BulkReplace {
         self.off = self.listing.rows.iter().filter(|r| r.page != page).map(|r| (r.page_id, r.id)).collect();
     }
 
-    /// The symbols the placements can be drawn with, those the search and the filter of the connection points leave.
+    /// The symbols the placements can be drawn with, those the search and the filters leave.
     pub fn shown(&self) -> Vec<&Choice> {
         let pins = self.source_row().map(|t| t.pins);
-        self.listing.choices.iter().filter(|c| !self.same_pins || pins.is_none_or(|n| c.pins == n)).filter(|c| matches(&self.target_query, c)).collect()
+        self.listing.choices.iter().filter(|c| !self.same_pins || pins.is_none_or(|n| c.pins == n)).filter(|c| !self.same_category || c.same_category).filter(|c| matches(&self.target_query, c)).collect()
     }
 }
 
 /// Draws the checked placements of `st` with `key`, by the command `update_symbol` of the drawing plugin: all of them as
 /// one undo step (an edit still open committed first). The placements are found again on the open project: those on
-/// released pages, generated pages and the pages `held` by other users stay as they are and are counted, those left
+/// released pages, generated pages and the pages `held` by other users or working sections stay as they are and are counted, those left
 /// out stay too. Refused, changing nothing, without a chosen symbol, without a checked placement, with the plugin
 /// switched off and when the command refuses a placement.
 pub fn bulk_replace_step(session: &mut Session, plugins: &Plugins, st: &BulkReplace, key: &str, held: &BTreeSet<u64>) -> Result<ReplacedAll, String> {
@@ -210,16 +219,17 @@ pub struct Outcome {
 
 /// The pane on the open project of `session` ([`bulk_replace_ui`]): Replace runs [`bulk_replace_step`] and chooses no
 /// symbol afterwards, Show gives the placement to turn to. `can_replace`: the project may be changed and the command
-/// `update_symbol` is there; `held`: the pages locked by other users.
-pub fn bulk_replace_pane(ui: &mut egui::Ui, session: &mut Session, plugins: &Plugins, st: &mut BulkReplace, can_replace: bool, held: &BTreeSet<u64>) -> Outcome {
-    let act = bulk_replace_ui(ui, &session.prj, session.prj.generation(), st, session.page, can_replace, held);
+/// `update_symbol` is there; `held`: the pages locked by other users or kept by
+/// working sections, `sections`: the judges of the latter.
+pub fn bulk_replace_pane(ui: &mut egui::Ui, session: &mut Session, plugins: &Plugins, st: &mut BulkReplace, can_replace: bool, held: &BTreeSet<u64>, sections: &[Arc<ReadOnly>]) -> Outcome {
+    let act = bulk_replace_ui(ui, &session.prj, session.prj.generation(), st, session.page, can_replace, held, sections);
     let mut out = Outcome::default();
     match act {
         Some(Act::Show(page, id)) => out.jump = Some((page, id)),
         Some(Act::Replace(key)) => match bulk_replace_step(session, plugins, st, &key, held) {
             Ok(done) => {
                 let name = session.prj.symbol(&key).map_or(key.clone(), |d| tr(d.name).to_string());
-                out.notice = Some(super::replace_symbol::replaced_all_message(&name, &done));
+                out.notice = Some(super::replace_symbol::replaced_all_message(&name, &done, st.listing.outside.as_ref()));
                 st.choose(None);
             }
             Err(e) => out.error = Some(e),
@@ -231,8 +241,9 @@ pub fn bulk_replace_pane(ui: &mut egui::Ui, session: &mut Session, plugins: &Plu
 
 /// The body of the pane: the placed symbols, the placements of the chosen one by their pages and the symbols to draw
 /// them with. `page` is the index of the current page; `can_replace` whether the placements may be replaced.
-pub fn bulk_replace_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, st: &mut BulkReplace, page: usize, can_replace: bool, held: &BTreeSet<u64>) -> Option<Act> {
-    st.update(prj, generation, held);
+#[allow(clippy::too_many_arguments)]
+pub fn bulk_replace_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, st: &mut BulkReplace, page: usize, can_replace: bool, held: &BTreeSet<u64>, sections: &[Arc<ReadOnly>]) -> Option<Act> {
+    st.update(prj, generation, held, sections);
     let mut act = None;
     ui.weak(tr("Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with."));
     ui.separator();
@@ -245,7 +256,7 @@ pub fn bulk_replace_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, st: &m
     ui.allocate_ui_with_layout(Vec2::new(ui.available_width(), height), egui::Layout::left_to_right(egui::Align::Min), |ui| {
         column(ui, types_width, height, |ui| types_ui(ui, prj, st));
         // A symbol just chosen lists its placements at once.
-        st.update(prj, generation, held);
+        st.update(prj, generation, held, sections);
         ui.separator();
         column(ui, rows_width, height, |ui| {
             if let Some(shown) = rows_ui(ui, st, page) {
@@ -284,7 +295,6 @@ pub fn bulk_replace_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, st: &m
             ui.label(RichText::new(tr(c.name)).strong());
             let note = match st.source_row().map(|t| t.pins) {
                 Some(n) if c.pins.len() < n => Some(tr_fmt!("Connection points not on the new symbol, their wires stay open: {}", n - c.pins.len())),
-                Some(n) if c.pins.len() > n => Some(tr_fmt!("Connection points the new symbol has in addition: {}", c.pins.len() - n)),
                 _ => None,
             };
             if let Some(note) = note {
@@ -336,7 +346,9 @@ fn rows_ui(ui: &mut egui::Ui, st: &mut BulkReplace, page: usize) -> Option<Act> 
         ui.weak(tr("Choose the symbol to replace"));
         return None;
     };
-    let left = t.found.released + t.found.generated + t.found.held;
+    let outside = st.listing.outside.as_ref();
+    let left = t.found.released + t.found.generated + t.found.held.saturating_sub(outside.map_or(0, |o| o.count));
+    let outside = outside.map(Outside::label);
     let rows = st.listing.rows.clone();
     let mut act = None;
     ui.label(RichText::new(tr_fmt!("Placements: {} of {} checked", st.checked().len(), rows.len())).strong());
@@ -355,6 +367,9 @@ fn rows_ui(ui: &mut egui::Ui, st: &mut BulkReplace, page: usize) -> Option<Act> 
     if left > 0 {
         ui.weak(tr_fmt!("{} on released or generated pages or on pages locked by other users stay as they are", left));
     }
+    if let Some(text) = outside {
+        ui.weak(text);
+    }
     egui::ScrollArea::vertical().id_salt("bulk_replace_rows").auto_shrink([false, false]).show(ui, |ui| {
         let mut at = 0;
         while at < rows.len() {
@@ -367,16 +382,18 @@ fn rows_ui(ui: &mut egui::Ui, st: &mut BulkReplace, page: usize) -> Option<Act> 
             }
             ui.indent(("bulk_replace_page", on_page[0].page_id), |ui| {
                 for r in on_page {
+                    let menu = row_menu::begin(ui, ("found", r.page_id, r.id));
                     ui.horizontal(|ui| {
                         let mut on = !st.off.contains(&(r.page_id, r.id));
                         let text = r.label();
-                        if ui.checkbox(&mut on, text).changed() {
+                        if ui.checkbox(&mut on, text).offered_switch(tr("Select"), &mut on).changed() {
                             st.check([r], on);
                         }
-                        if ui.small_button(tr("Show")).clicked() {
+                        if ui.small_button(tr("Show")).offered(tr("Show")).clicked() {
                             act = Some(Act::Show(r.page, r.id));
                         }
                     });
+                    menu.end(ui);
                 }
             });
             at = end;
@@ -396,6 +413,7 @@ fn targets_ui(ui: &mut egui::Ui, prj: &Project, st: &mut BulkReplace, height: f3
     ui.horizontal(|ui| {
         ui.add(egui::TextEdit::singleline(&mut st.target_query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(220.0));
         ui.checkbox(&mut st.same_pins, tr_fmt!("Only with {} connection points", pins)).on_hover_text(tr("Symbols with other numbers of connection points move the wires they have in their order"));
+        category_filter(ui, &mut st.same_category);
     });
     let shown = st.shown();
     let (mut chosen, mut hovered) = (st.chosen.clone(), None);

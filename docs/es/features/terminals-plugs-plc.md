@@ -124,6 +124,10 @@ ellos; un número puesto a mano en un lado lo toman los demás. Con *Un número 
 números. La verificación *Cables y números de hilo* avisa cuando los lados llevan números
 distintos, p. ej. tras activar la opción y antes de volver a numerar las conexiones.
 
+**Lado externo abajo** (ventana de la regleta, `set_strip external_side=bottom`): el lado superior
+de un borne es el externo en el plano de bornes y en las conexiones de bornes. En una regleta
+dibujada entre los aparatos del armario arriba y el campo abajo es el lado inferior.
+
 Las **designaciones de los puntos de conexión** de una borna (p. ej. `a` / `b`, `a` … `d` en
 la borna con cuatro puntos de conexión) se introducen en *Propiedades › Puntos de conexión*
 y se dibujan en los extremos de sus conductores, colocadas como las de otros símbolos; los
@@ -145,6 +149,41 @@ artículos con funciones `Plug pin` dan el número de pines (los pines no usados
 como reserva). La comprobación notifica los pines colocados dos veces y más pines de los
 que tienen los artículos del conector; la exportación KBL nombra el artículo de carcasa
 de los conectores con todas las cavidades del artículo.
+
+**Conector complementario de otra identificación.** Se elige en *Conector complementario* en la ventana de conectores
+(*ninguno* lo desacopla) o con `couple_plugs`. El conector de un dispositivo lleva la identificación del dispositivo
+delante de la suya (`-A1-X1`) y se acopla igual con un conector como `-X5`. Cada pin muestra la identificación del
+complementario y el lugar del pin con el que se acopla (`-X5 /2.4`), un enlace en el editor y en el PDF. Un pin que la
+definición del complementario tiene y ninguna página muestra se nombra solo con la identificación; un pin sin pareja no
+muestra nada. En una fila de pines el primero nombra el complementario, como la identificación, y los demás
+muestran solo el lugar (`/2.4`). La
+visualización y el aspecto de la referencia siguen los ajustes de las demás referencias cruzadas. Los pines macho y
+hembra de una misma identificación no muestran ninguna.
+
+**Definición de un conector.** Un conector se puede definir antes de colocar un pin: escriba su identificador en
+*Nuevo conector* en la ventana de conectores (`define_plug`), o pulse *Definir* en un conector con pines colocados, que la
+definición recoge. La definición dice si es un conector, un acoplador o una base, y si sus pines son macho, hembra o
+ambos, y contiene un texto de función y los pines (`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). Una carcasa
+añadida aporta los pines de sus definiciones de función; su `Gender` da el lado. Los pines sin símbolo aparecen como no
+colocados en la ventana de conectores, en el navegador de regletas y conectores y en *No colocados*: haga clic en uno o
+arrástrelo a la página. Un pin colocado con el identificador del conector toma el primero que encaja; si no hay ninguno,
+es un pin más del conector. Al borrar el último pin colocado el conector se queda; al borrar el dispositivo desaparece.
+La copia de un pin es un conector nuevo con toda la definición; un pin cortado vuelve a ocupar su lugar.
+
+Los contactos son artículos en pines sueltos (`set_plug_contacts`, o la columna *Contactos* de la ventana de conectores).
+La lista de artículos cuenta la carcasa una vez y cada contacto una vez por pin, estén o no colocados los pines. Los
+conectores definidos con pines del mismo lado, los dos macho o los dos hembra, no se pueden acoplar, y la comprobación
+notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes. *Eliminar* en la
+ventana de conectores (`delete_device`) elimina el conector con sus símbolos y artículos.
+
+**Una línea por lado.** La ventana de conectores muestra cada lado de un pin en una línea propia, macho y hembra, con la
+carcasa, los contactos, el destino, el potencial, el hilo de cable y el texto de función de ese lado; los pines de un
+conector acoplado están junto a los del conector. *Contactos* en una línea fija los contactos de su lado
+(`set_plug_contacts` con `side`); los del otro lado se conservan. Un contacto fijado para ambos lados aparece en el lado
+que indica su `Gender`, sin indicación en el lado macho, y se cuenta una vez. *Columnas* elige las columnas, y *Añadir
+propiedad* añade una con una propiedad del pin o del conector. La elección se guarda con una vista del proyecto
+(`plug_sides`), en un solo paso de deshacer: una vista integrada se copia primero al proyecto.
+Una propiedad del pin queda vacía en un lado sin símbolo.
 
 ## Asignación de pines de conectores y cables planos
 
@@ -200,6 +239,11 @@ pines no usados se arrastran a la página. El botón junto a *Regletas de bornes
 **Nueva regleta de bornes…** en Dispositivos › Bornes y en la lista de regletas de la
 ventana de regletas) crea una regleta sin bornes; **Añadir un borne de reserva** en el
 menú de una regleta añade uno al final, listo para arrastrarlo a la página.
+
+*Mostrar como lista* junto a *Conectores* muestra los lados de los pines de todos los conectores en lugar del árbol: el
+campo de arriba los filtra, un clic en un encabezado ordena, *Columnas* elige las columnas y *Elegir vista* toma otra
+vista de la raíz `plug_side`, con su propio filtro, orden y grupos. La lista y la ventana de conectores muestran las
+mismas columnas.
 
 ## Navegador de PLC
 

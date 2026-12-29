@@ -3,10 +3,14 @@
 //! revision.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::revision_style::MarkerLook;
+use openecraft_core::model::checks::CheckScheme;
 use openecraft_core::revision::{self, Status};
+use openecraft_core::signoff::{self, Weak, SHOWN};
+use openecraft_jobs::{Handle, Outcome, Runner};
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 
@@ -28,6 +32,9 @@ pub struct RevisionsUi {
     pub warned: String,
     /// The revision (index) whose date, author and description are being corrected, as edited.
     pub editing: Option<RevisionEdit>,
+    /// The safety checks off or lowered.
+    pub weak: WeakChecks,
+    pub outside: Outside,
     /// The revision (index) to delete once confirmed.
     pub deleting: Option<usize>,
 }
@@ -131,6 +138,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                             ui.label("");
                             ui.end_row();
                             for (i, r) in session.prj.revisions.iter().enumerate() {
+                                let menu = row_menu::begin(ui, ("revision", &r.name, &r.date, &r.author, &r.description));
                                 let s = revision::status(&session.prj, i);
                                 ui.label(&r.name);
                                 ui.label(RichText::new(s.title()).color(status_color(s)));
@@ -148,6 +156,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                                     }
                                 });
                                 ui.end_row();
+                                menu.end(ui);
                             }
                         });
                     });
@@ -186,6 +195,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                     });
                 });
 
+                agent_changes(session, &mut st.weak, &mut st.outside, ui);
                 ui.add_space(6.0);
                 if let Some(i) = open_rev {
                     openecraft_ui::ui_kit::card(ui, |ui| {
@@ -318,10 +328,11 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                         };
                         egui::CollapsingHeader::new(title).id_salt(("chg", pc.page_id)).show(ui, |ui| {
                             for c in &pc.changes {
+                                let menu = row_menu::begin(ui, (pc.page_id, c.what, c.id, &c.label));
                                 let text = if c.details.is_empty() { format!("{} {} {}", tr(c.what), c.kind.title(), c.label) } else { format!("{} {} {} ({})", tr(c.what), c.kind.title(), c.label, c.details_text()) };
                                 match pc.page {
                                     Some(pi) if c.kind != revision::ChangeKind::Removed => {
-                                        if ui.link(text.trim()).clicked() {
+                                        if ui.link(text.trim()).offered(tr("Show")).clicked() {
                                             out.jump = Some((pi, if c.what == "Page" { 0 } else { c.id }));
                                         }
                                     }
@@ -329,6 +340,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                                         ui.label(RichText::new(text.trim()).color(crate::style::error()));
                                     }
                                 }
+                                menu.end(ui);
                             }
                         });
                     }
@@ -366,6 +378,124 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
     out
 }
 
+/// What a person sees above the buttons that release: the setting for programs in force, the safety checks that are off or
+/// lowered now, whoever did it and whenever, what programs changed since the last release and how many of their
+/// suggestions wait.
+fn agent_changes(session: &Session, weak: &mut WeakChecks, outside: &mut Outside, ui: &mut egui::Ui) {
+    let prj = &session.prj;
+    let changes = signoff::changes_since_release(prj);
+    let waiting = prj.check_settings.suggestions.len();
+    let weak = weak.of(session);
+    ui.add_space(6.0);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        ui.label(tr_fmt!("Programs and AI agents and the check settings: {}", super::check_ui::policy_title(prj.check_settings.agents))).on_hover_text(tr("An older version of OpenECraft that saved the project resets this to the default"));
+        for w in weak {
+            ui.label(RichText::new(w.text()).strong().color(crate::style::error()));
+        }
+        for name in outside.of(session) {
+            ui.label(RichText::new(signoff::changed_outside(name)).color(crate::style::error()));
+        }
+        if !changes.is_empty() {
+            ui.label(RichText::new(tr_fmt!("Check settings changed by programs and AI agents since the last release: {}", changes.len())).strong().color(crate::style::warning()));
+            egui::ScrollArea::vertical().id_salt("agent_changes").max_height(160.0).show(ui, |ui| {
+                for c in changes.iter().take(SHOWN) {
+                    ui.horizontal_wrapped(|ui| {
+                        if c.net.safety {
+                            ui.label(RichText::new(tr("Safety check")).strong().color(crate::style::error()));
+                        }
+                        ui.label(signoff::change_text(&c.net));
+                    });
+                    if c.steps.len() > 1 {
+                        egui::CollapsingHeader::new(tr_fmt!("{} changes", c.steps.len())).id_salt((&c.net.setting, &c.net.name)).show(ui, |ui| {
+                            for step in c.steps.iter().take(SHOWN) {
+                                ui.label(signoff::change_text(step));
+                            }
+                        });
+                    }
+                }
+                if changes.len() > SHOWN {
+                    ui.weak(tr_fmt!("{} more in the check settings", changes.len() - SHOWN));
+                }
+            });
+        }
+        if waiting > 0 {
+            ui.weak(tr_fmt!("{} suggestions wait in the check settings", waiting));
+        }
+    });
+}
+
+/// The safety checks off or lowered, for the views before a release: which ones is known at once, their findings are counted
+/// in a job, as that takes seconds on thousands of pages.
+#[derive(Default)]
+pub struct WeakChecks {
+    /// Where they are counted (the editor gives the runner of its threads); none: here, at once.
+    pub runner: Option<Runner>,
+    /// What is shown, and the state of the project ([`crate::session::Prj::generation`]) and the language it is of.
+    shown: Option<(State, Vec<Weak>)>,
+    /// The count running, one at a time: the next starts when it is done.
+    job: Option<(State, Handle<Vec<Weak>>)>,
+    /// The state whose count failed: not started again by itself, the checks stay shown without a number.
+    failed: Option<State>,
+}
+
+type State = (u64, openecraft_i18n::Lang);
+
+impl WeakChecks {
+    pub fn of(&mut self, session: &Session) -> &[Weak] {
+        let now = (session.prj.generation(), openecraft_i18n::lang());
+        if self.shown.as_ref().is_none_or(|(at, _)| *at != now) {
+            let list = signoff::weakened_checks(&session.prj);
+            self.shown = Some((now, list));
+        }
+        self.take(now);
+        let open = self.shown.as_ref().is_some_and(|(_, list)| list.iter().any(|w| w.findings.is_none()));
+        if open && self.job.is_none() && self.failed != Some(now) {
+            let prj = openecraft_core::model::Project::clone(&session.prj);
+            let runner = self.runner.clone().unwrap_or_else(Runner::inline);
+            self.job = Some((now, runner.start(tr("Counting the findings of the safety checks"), move |_: &openecraft_jobs::Ctx| signoff::weak_checks(&prj))));
+            // Where it ran at once.
+            self.take(now);
+        }
+        self.shown.as_ref().map_or(&[], |(_, list)| list)
+    }
+
+    /// Takes the count that is done; one of an earlier state is dropped.
+    fn take(&mut self, now: State) {
+        let Some((of, outcome)) = self.job.as_ref().and_then(|(of, job)| Some((*of, job.take()?))) else { return };
+        self.job = None;
+        match outcome {
+            Outcome::Done(list) if of == now => self.shown = Some((now, list)),
+            Outcome::Done(_) => {}
+            _ => {
+                self.failed = Some(of);
+                if let Some((_, list)) = self.shown.as_mut().filter(|(at, _)| *at == of) {
+                    list.iter_mut().for_each(|w| w.uncounted = true);
+                }
+            }
+        }
+    }
+}
+
+/// The check schemes changed outside the program, asked of the history of the project folder when the schemes changed.
+#[derive(Default)]
+pub struct Outside {
+    /// The folder and the schemes of General and of the other standards it is of.
+    of: Option<(Option<String>, Vec<CheckScheme>)>,
+    names: Vec<String>,
+}
+
+impl Outside {
+    pub fn of(&mut self, session: &Session) -> &[String] {
+        let prj = &session.prj;
+        let schemes = || prj.check_settings.schemes.iter().chain(prj.standards.libraries.values().flat_map(|l| &l.check_scheme));
+        if !self.of.as_ref().is_some_and(|(file, of)| *file == session.file_name && of.iter().eq(schemes())) {
+            self.names = session.schemes_changed_outside();
+            self.of = Some((session.file_name.clone(), schemes().cloned().collect()));
+        }
+        &self.names
+    }
+}
+
 /// Does what the user asked for in the pane, as one undo step; gives the message of a revision step or the
 /// reason a step failed (nothing changed then).
 pub fn revisions_step(session: &mut Session, st: &mut RevisionsUi, user: &str, step: Step) -> Option<Result<String, String>> {
@@ -398,12 +528,7 @@ pub fn revisions_step(session: &mut Session, st: &mut RevisionsUi, user: &str, s
                 if session.prj.workflow.active() { tr_fmt!("Draft of revision {} created", name) } else { tr_fmt!("Revision {} created", name) }
             }))
         }
-        Step::Style(name) => super::edit_copy(session, "set_revision_marking", |prj| {
-            let id = if name.is_empty() { String::new() } else { prj.library_id(openecraft_core::model::revision_style::KIND, &name) };
-            prj.choose_revision_style(&id)
-        })
-        .err()
-        .map(Err),
+        Step::Style(name) => super::edit_copy(session, "set_revision_marking", |prj| revision::set_marking(prj, Some(&name), None)).err().map(Err),
         Step::IndexScheme(name) => {
             let result = super::edit_copy(session, "revision_index", |prj| revision::set_index_scheme(prj, &name));
             // The form suggests the index of the scheme now.
@@ -494,7 +619,7 @@ fn marking_choice(prj: &openecraft_core::model::Project, ui: &mut egui::Ui) -> O
             if ui.selectable_label(style.is_empty(), tr("Built-in style")).clicked() && !style.is_empty() {
                 step = Some(Step::Style(String::new()));
             }
-            for s in prj.revision_marking.styles.iter().filter(|s| !s.name.is_empty()) {
+            for s in prj.resolved_items("revision_style", |s| s.revision_style.as_slice()).into_iter().filter(|s| !s.name.is_empty()) {
                 if ui.selectable_label(s.name == style, &s.name).clicked() && s.name != style {
                     step = Some(Step::Style(s.name.clone()));
                 }
@@ -531,7 +656,7 @@ fn marking_choice(prj: &openecraft_core::model::Project, ui: &mut egui::Ui) -> O
             if ui.selectable_label(chosen.is_empty(), tr("Built-in counting")).on_hover_text(tr("A, B, ... Z, AA or 01, 02, ...")).clicked() && !chosen.is_empty() {
                 step = Some(Step::IndexScheme(String::new()));
             }
-            for s in prj.revision_marking.index_schemes.iter().filter(|s| !s.name.is_empty() && s.check().is_ok()) {
+            for s in prj.resolved_items("revision_index_scheme", |s| s.revision_index_scheme.as_slice()).into_iter().filter(|s| !s.name.is_empty() && s.check().is_ok()) {
                 if ui.selectable_label(s.name == chosen, &s.name).clicked() && s.name != chosen {
                     step = Some(Step::IndexScheme(s.name.clone()));
                 }
@@ -649,3 +774,6 @@ pub fn open_workflow(session: &mut Session, after: revision::Workflow) {
         _ = session.apply_ops(vec![Op::Typed(TypedOp::set_field(FieldValue::workflow(session.prj.workflow.clone()), FieldValue::workflow(after)))]);
     }
 }
+
+#[cfg(test)]
+mod tests;

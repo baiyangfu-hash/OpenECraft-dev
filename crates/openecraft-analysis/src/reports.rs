@@ -63,7 +63,7 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::BillOfMaterials => bom(prj, idx, &an.wiring, conns),
         ReportKind::TerminalDiagram => terminal_diagram(prj, netlist, open, conns),
         ReportKind::PlugDiagram => plug_diagram(prj, netlist, open),
-        ReportKind::ConnectionList => connection_list(prj, conns),
+        ReportKind::ConnectionList => connection_list(prj, netlist, open, conns),
         ReportKind::RevisionOverview => revision_overview(prj),
         ReportKind::PotentialList => potential_list(prj, netlist),
         ReportKind::PanelWiring => panel_wiring(prj, &an.wiring, &an.open_wires),
@@ -168,14 +168,21 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
         // The scope of the caller is that of the project: the view needs its own, or every row adds up the columns of the
         // pages before it.
         ReportKind::ConnectionList => Some((
-            vec![Pages, Rest, Connections],
+            vec![Pages, Rest, Netlist, Open, Connections],
             Arc::new(move |rd: &Reader| {
                 let prj = rd.view(&project);
-                Ok(openecraft_core::frame::with_column_offsets(&prj, || connection_list(&prj, rd.connections())))
+                Ok(openecraft_core::frame::with_column_offsets(&prj, || connection_list(&prj, rd.netlist(), rd.open(), rd.connections())))
             }),
         )),
         // The property columns read the project information when a format shows it (`project.name`).
-        ReportKind::DeviceList => Some((vec![Pages, Rest, Info, Index], Arc::new(move |rd: &Reader| Ok(device_list(&rd.view(&[Pages, Rest, Info]), rd.index(), &openecraft_core::tables::ViewUnits::new()))))),
+        // The locations of the devices count the columns: a scope of its own, as for the connection list.
+        ReportKind::DeviceList => Some((
+            vec![Pages, Rest, Info, Index],
+            Arc::new(move |rd: &Reader| {
+                let prj = rd.view(&[Pages, Rest, Info]);
+                Ok(openecraft_core::frame::with_column_offsets(&prj, || device_list(&prj, rd.index(), &openecraft_core::tables::ViewUnits::new())))
+            }),
+        )),
         ReportKind::StructureOverview => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(structure_overview::structure_overview(&rd.view(&project)))))),
         ReportKind::TableOfContents => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(toc(&rd.view(&project)))))),
         ReportKind::CableTotals => Some((vec![Rest], Arc::new(|rd: &Reader| Ok(totals::cable_totals(&rd.view(&[Rest])))))),
@@ -236,8 +243,8 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
                 Ok(openecraft_core::frame::with_column_offsets(&prj, || hose_list(&prj, rd.open())))
             }),
         )),
-        // The lengths come from the virtual wiring, those of a stored topology from the 3D routing.
-        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Routing, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
+        // The lengths come from the virtual wiring or a stored topology.
+        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
         // Those that run from the formats of their definition.
         _ => None,
     }
@@ -432,7 +439,7 @@ fn rack_elevation(prj: &Project) -> Table {
                 let Some(it) = e.item(id) else { continue };
                 let units = if n > 1 { format!("{} – {}", first + n - 1, first) } else { first.to_string() };
                 let units = if rear { tr_fmt!("{} (rear)", units) } else { units };
-                let desc = panel::part_by_number(prj, &it.part).map(|p| p.description.clone()).unwrap_or_default();
+                let desc = openecraft_core::parts::shown_part(prj, &it.part).map(|p| p.description.clone()).unwrap_or_default();
                 t.push(vec![e.name.clone(), units, it.tag.clone(), it.part.clone(), desc, format!("{:.0}", it.d)], None);
             }
             let used: u32 = taken.iter().map(|o| o.1).sum();
@@ -641,8 +648,13 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
         (tr_const!("Aux. functions"), 1.6),
         (tr_const!("Part number"), 1.6),
     ];
-    let listed = || idx.sorted_tags().into_iter().filter_map(|tag| prj.devices.get(tag)).flat_map(|d| &d.parts).filter_map(|r| openecraft_core::parts::find_part(prj, None, &r.number));
-    let part_cols: Vec<_> = PART_COLUMNS.iter().filter(|c| listed().any(|p| !(c.2)(&p).trim().is_empty())).collect();
+    let tags = idx.sorted_tags();
+    // The parts of the listed devices by number, each looked up once.
+    let mut parts: std::collections::HashMap<&str, Option<std::borrow::Cow<Part>>> = std::collections::HashMap::new();
+    for r in tags.iter().filter_map(|tag| prj.devices.get(*tag)).flat_map(|d| &d.parts) {
+        parts.entry(r.number.as_str()).or_insert_with(|| openecraft_core::parts::find_part(prj, None, &r.number));
+    }
+    let part_cols: Vec<_> = PART_COLUMNS.iter().filter(|c| parts.values().flatten().any(|p| !(c.2)(p).trim().is_empty())).collect();
     cols.extend(part_cols.iter().map(|c| (c.0, c.1)));
     if typed {
         cols.push((tr_const!("Type designation (%)"), 1.6));
@@ -660,7 +672,7 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
         t.widths.push(1.2);
     }
     let _kept = (!props.is_empty()).then(|| openecraft_core::properties::keep_device_symbols(prj));
-    for tag in idx.sorted_tags() {
+    for tag in tags {
         let dev = &idx.devices[tag];
         let first = dev.mains.first().or(dev.others.first()).or(dev.auxs.first()).or(dev.overviews.first()).copied();
         let Some(loc) = first else { continue };
@@ -673,15 +685,15 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
         // (forms leave it blank in the further rows with `blank_repeats`).
         let refs: Vec<Option<&openecraft_core::model::PartRef>> = if data.parts.is_empty() { vec![None] } else { data.parts.iter().map(Some).collect() };
         for (i, r) in refs.into_iter().enumerate() {
-            let part = r.and_then(|r| openecraft_core::parts::find_part(prj, None, &r.number));
-            let number = r.map(|r| if r.count > 1 { format!("{}× {}", r.count, r.number) } else { r.number.clone() }).unwrap_or_default();
-            let part_desc = part.as_ref().map(|p| p.description.clone()).unwrap_or_default();
+            let part = r.and_then(|r| parts.get(r.number.as_str())).and_then(Option::as_deref);
+            let number = r.map(|r| if r.pieces() > 1 { format!("{}× {}", r.pieces(), r.number) } else { r.number.clone() }).unwrap_or_default();
+            let part_desc = part.map(|p| p.description_in(&prj.languages.source).to_string()).unwrap_or_default();
             let mut row = if i == 0 {
                 vec![tag.clone(), name.clone(), ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), number]
             } else {
                 vec![tag.clone(), String::new(), String::new(), String::new(), String::new(), number]
             };
-            row.extend(part_cols.iter().map(|c| part.as_deref().map(|p| (c.2)(p).to_string()).unwrap_or_default()));
+            row.extend(part_cols.iter().map(|c| part.map(|p| (c.2)(p).to_string()).unwrap_or_default()));
             if typed {
                 row.push(if i == 0 { openecraft_core::structure::type_designation(prj, tag).unwrap_or_default() } else { String::new() });
             }
@@ -690,7 +702,9 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
             }
             row.push(if i == 0 && !data.description.is_empty() { data.description.clone() } else { part_desc });
             if i == 0 {
-                let obj = openecraft_core::tables::object_of(prj, openecraft_core::tables::TableKind::Devices, tag);
+                // Only for the property columns: without them the symbols are not kept, and a device without data would be
+                // looked for on all pages.
+                let obj = (!props.is_empty()).then(|| openecraft_core::tables::object_of(prj, openecraft_core::tables::TableKind::Devices, tag)).flatten();
                 row.extend(props.iter().map(|c| obj.as_ref().map(|o| openecraft_core::tables::property_cell(prj, o, c)).unwrap_or_default()));
             } else {
                 row.resize(row.len() + props.len(), String::new());
@@ -740,7 +754,8 @@ pub(crate) fn bom_groups(prj: &Project, idx: &Index, wiring: &[RoutedWire], conn
             None => {
                 let g = groups.entry(r.part).or_default();
                 g.qty += r.quantity;
-                if !g.used.contains(&r.tag) {
+                // The rows of a device follow each other.
+                if g.used.last() != Some(&r.tag) {
                     g.used.push(r.tag);
                 }
             }
@@ -841,20 +856,24 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
     // Totals per currency: prices in different currencies are never added up.
     let mut sums: BTreeMap<String, (f32, bool)> = BTreeMap::new();
     for (i, (part, BomGroup { qty, used: tags, components })) in groups.iter().enumerate() {
-        let pd = openecraft_core::parts::find_part(prj, None, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
+        let pd = openecraft_core::parts::shown_part(prj, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
             description: "(part not in project – synchronize parts)".into(),
+            currency: Some(openecraft_core::parts::currency(prj)).filter(|c| !c.is_empty()).unwrap_or(Part::default().currency),
             ..Default::default()
         });
         let total = pd.total_price(*qty);
-        let unknown = unknown_lengths.contains(part);
+        let unknown_length = unknown_lengths.contains(part);
+        // No price in the currency chosen for the project: the sum is not known either.
+        let unpriced = openecraft_core::parts::price_missing(prj, &pd);
+        let unknown = unknown_length || unpriced;
         if total != 0.0 || unknown {
             let s = sums.entry(pd.currency.clone()).or_default();
             // The totals as the lines show them, so that the column adds up to the sum.
             s.0 += (total * 100.0).round() / 100.0;
             s.1 |= unknown;
         }
-        let uncertain = |value: String, zero: bool| if !unknown { value } else if zero { "?".into() } else { format!("{value} + ?") };
-        let unit_price = if pd.price_unit > 1 { format!("{:.2}/{}", pd.price, pd.price_unit) } else { format!("{:.2}", pd.price) };
+        let uncertain = |value: String, zero: bool| if !unknown_length { value } else if zero { "?".into() } else { format!("{value} + ?") };
+        let unit_price = if unpriced { "?".into() } else if pd.price_unit > 1 { format!("{:.2}/{}", pd.price, pd.price_unit) } else { format!("{:.2}", pd.price) };
         let cells = part_cells(&pd);
         t.push(
             [vec![
@@ -867,14 +886,14 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
                 pd.description,
                 tags.join(", "),
                 format!("{unit_price} {}", pd.currency),
-                uncertain(format!("{total:.2}"), *qty == 0.0),
+                if unpriced { "?".into() } else { uncertain(format!("{total:.2}"), *qty == 0.0) },
             ], cells].concat(),
             None,
         );
         // Components of an assembly below it, included in its price.
         let first_cut = components.len() + 1;
         for (k, (sub, n)) in components.iter().enumerate() {
-            let sd = openecraft_core::parts::find_part(prj, None, sub).map(std::borrow::Cow::into_owned).unwrap_or_default();
+            let sd = openecraft_core::parts::shown_part(prj, sub).map(std::borrow::Cow::into_owned).unwrap_or_default();
             let cells = part_cells(&sd);
             t.push(
                 [vec![
@@ -1058,12 +1077,16 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
     ]);
     use openecraft_core::strips::ElementKind;
     let mut phases = None;
-    for strip in openecraft_core::strips::strip_tags(prj) {
-        let mut rows = openecraft_core::strips::rows(prj, &strip, nl, open);
-        let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, &strip);
+    // The pages, the nets and the connections are gone through once, not for every strip and terminal.
+    let strips = openecraft_core::strips::strip_tags(prj);
+    let _kept = openecraft_core::strips::keep_strips(prj, &strips.iter().map(String::as_str).collect());
+    let (mut targets, by_pin) = (openecraft_core::strips::NetTargets::new(prj, open), diagrams::ByPin::new(conns));
+    for strip in &strips {
+        let mut rows = openecraft_core::strips::rows_of(strip, nl, &mut targets);
+        let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, strip);
         let phases = phases.get_or_insert_with(|| diagrams::phases_by_net(prj, nl));
         // In the order of the strip on the rail, with its end brackets and end plates.
-        for e in openecraft_core::strips::strip_layout(prj, &strip) {
+        for e in openecraft_core::strips::strip_layout(prj, strip) {
             let accessory = |title: &str| {
                 let mut v = vec![strip.clone(), title.to_string(), String::new(), String::new(), e.part.clone()];
                 v.resize(13, String::new());
@@ -1079,7 +1102,7 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
                         let jumper = if r.jumper > 0 { r.jumper.to_string() } else { String::new() };
                         let level = if e.levels.is_empty() { String::new() } else { r.level.to_string() };
                         let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
-                        let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, conns, &strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
+                        let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, &by_pin, strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
                         t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired], target);
                     }
                 }
@@ -1116,7 +1139,9 @@ fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
     t
 }
 
-fn connection_list(prj: &Project, conns: &[Connection]) -> Table {
+/// The connections, then the supply connections ([`openecraft_core::netlist::supply_connections`]) with their
+/// potential as the source.
+fn connection_list(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Wire no."), 0.8),
         (tr_const!("Potential"), 1.0),
@@ -1131,6 +1156,12 @@ fn connection_list(prj: &Project, conns: &[Connection]) -> Table {
     ]);
     for c in conns {
         t.push(connection_cells(prj, c).into(), connection_target(prj, c));
+    }
+    for c in openecraft_core::netlist::supply_connections(prj, nl, open, conns) {
+        let mut cells = connection_cells(prj, &c);
+        cells[2] = c.net.clone();
+        cells[4] = pin_place(prj, c.b);
+        t.push(cells.into(), Some((c.b.page, prj.pages[c.b.page].symbols[c.b.sym].id)));
     }
     t
 }
@@ -1306,6 +1337,21 @@ fn revision_overview(prj: &Project) -> Table {
     t
 }
 
+/// The end treatment of the wire end `at` of the harness wire to `other`: the terminal and the stripping length set in
+/// the harness, each where it is not set as the panel wiring treats the end. Empty when neither is known.
+fn harness_end(prj: &Project, h: &openecraft_core::harness::Harness, ends: &openecraft_core::production::Ends, at: &(String, String), other: &(String, String), cross_section: &str) -> String {
+    use openecraft_core::harness::{end_of, joined};
+    let set = end_of(h, &at.0, &at.1);
+    let otherwise = ends.end(prj, &joined(at), &joined(other), cross_section);
+    let what = set.map(|e| e.terminal.clone()).filter(|t| !t.is_empty()).or_else(|| otherwise.map(|e| e.describe()));
+    let strip = set.map(|e| e.strip).filter(|s| *s > 0.0).or_else(|| otherwise.map(|e| e.strip)).map(|s| format!("{s:.0}"));
+    match (strip, what) {
+        (Some(strip), Some(what)) => tr_fmt!("strip {} mm, {}", strip, what),
+        (Some(strip), None) => tr_fmt!("strip {} mm", strip),
+        (None, what) => what.unwrap_or_default(),
+    }
+}
+
 /// Harness data: per harness its wires with lengths and end treatment, and a
 /// summary row (wires, connectors, total length, bundle diameter).
 fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &openecraft_core::production::Ends) -> Table {
@@ -1320,18 +1366,11 @@ fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &
         (tr_const!("End treatment"), 1.6),
     ]);
     for h in &prj.harnesses {
-        let ws = openecraft_core::harness::wires(prj, an, &h.tag);
-        for w in &ws {
-            let fmt_end = |e: &(String, String)| if e.1.is_empty() { e.0.clone() } else { format!("{}:{}", e.0, e.1) };
-            let end = [(&w.from, &w.to), (&w.to, &w.from)]
-                .map(|(at, other)| {
-                    ends.end(prj, &fmt_end(at), &fmt_end(other), &w.cross_section)
-                        .map(|e| tr_fmt!("strip {} mm, {}", format!("{:.0}", e.strip), e.describe()))
-                        .unwrap_or_default()
-                })
-                .join(" / ");
+        let ws = an.harness_wires(prj, h);
+        for w in ws.iter() {
+            let end = [(&w.from, &w.to), (&w.to, &w.from)].map(|(at, other)| harness_end(prj, h, ends, at, other, &w.cross_section)).join(" / ");
             let length = if w.length > 0.0 { format!("{:.0}{}", w.length, if w.routed { "" } else { " *" }) } else { "?".into() };
-            let fmt = |e: &(String, String)| if e.1.is_empty() { e.0.clone() } else { format!("{}:{}", e.0, e.1) };
+            let fmt = openecraft_core::harness::joined;
             t.push(vec![h.tag.clone(), w.number.clone(), fmt(&w.from), fmt(&w.to), w.color.clone(), w.cross_section.clone(), length, end], w.target);
         }
         let total: f32 = ws.iter().map(|w| w.length).sum();
@@ -1360,11 +1399,17 @@ fn potential_list(prj: &Project, nl: &Netlist) -> Table {
     nets.sort_by(|a, b| natural_cmp(&a.name, &b.name));
     for net in nets {
         let (pins, pages) = potential_cells(prj, net);
-        let def = prj.potential(&net.name).cloned().unwrap_or_default();
-        let kind = if prj.potential(&net.name).is_some() { def.kind.title().to_string() } else { String::new() };
-        t.push(vec![net.name.clone(), kind, def.voltage, def.color, def.cross_section, pins, pages], net_place(prj, net));
+        let name = potential_name(prj, net);
+        let def = prj.potential(&name).cloned().unwrap_or_default();
+        let kind = if prj.potential(&name).is_some() { def.kind.title().to_string() } else { String::new() };
+        t.push(vec![name, kind, def.voltage, def.color, def.cross_section, pins, pages], net_place(prj, net));
     }
     t
+}
+
+/// The name of a net in the potential list: with a short circuit all the potentials it joins.
+pub(crate) fn potential_name(prj: &Project, net: &Net) -> String {
+    openecraft_core::potentials::short_name(prj, net).unwrap_or_else(|| net.name.clone())
 }
 
 /// Where a net is shown: at the potential or interruption point that names it, else at its first connection point or wire.
@@ -1418,7 +1463,7 @@ fn cable_sizing(prj: &Project, conns: &[Connection]) -> Table {
                 d.cable,
                 format!("{:.1}", d.length),
                 d.cross_section,
-                d.load,
+                d.idle.map_or(d.load, |i| i.title().to_string()),
                 num(d.current, 1),
                 num(d.voltage, 0),
                 num(d.drop.map(|x| x.0), 2),

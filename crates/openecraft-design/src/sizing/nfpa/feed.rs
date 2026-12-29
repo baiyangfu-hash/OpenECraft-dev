@@ -10,10 +10,14 @@ pub(super) struct Load {
     pub kind: Option<FnKind>,
     /// The full-load current and where it is from.
     pub current: Option<(f32, String)>,
-    /// The current on the nameplate of a motor: that of its part.
+    /// The current the protective device of a motor is chosen by.
+    device: Option<f32>,
+    /// The current on the nameplate of a motor.
     pub nameplate: Option<f32>,
     pub hp: Option<f32>,
     pub volts: f32,
+    /// Why the current of a motor is not surely the one the standard asks for.
+    pub open: Option<IssueText>,
     /// A motor with both ends of its windings led out (wye-delta).
     pub open_windings: bool,
 }
@@ -21,20 +25,24 @@ pub(super) struct Load {
 impl Load {
     fn new(prj: &Project, tables: &Tables, s: &SymbolInst, kind: Option<FnKind>) -> Load {
         let parts = device_parts(prj, &s.tag);
+        let motor = kind.filter(|k| matches!(k, FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)).map(|k| Motor::of(prj, tables, &s.tag, k));
         let windings = |name: &str| s.pins.iter().any(|x| x.eq_ignore_ascii_case(name));
         Load {
             tag: s.tag.clone(),
             kind,
             // A coil draws next to nothing; the current of its part is that of the contacts.
             current: match kind {
+                _ if motor.is_some() => motor.as_ref().and_then(|m| Some((m.conductor?, m.from.clone()))),
                 Some(FnKind::Coil) => Some((0.0, String::new())),
                 // What a contact leads to is not followed: it counts as a load of an unknown current.
                 Some(k) if contact(k) => None,
-                _ => load_current(prj, tables, &s.tag, kind),
+                _ => load_current(prj, &s.tag, kind),
             },
-            nameplate: parts.iter().filter_map(|p| parse_current(&p.current)).reduce(f32::max),
-            hp: parts.iter().find_map(|p| power(p)),
+            device: motor.as_ref().and_then(|m| m.device),
+            nameplate: motor.as_ref().and_then(|m| m.nameplate),
+            hp: motor.as_ref().and_then(|m| m.hp),
             volts: parts.iter().find_map(|p| parse_voltage(&p.voltage)).unwrap_or(prj.electrical.supply.voltage),
+            open: motor.and_then(|m| m.open),
             open_windings: windings("U2") && windings("W2"),
         }
     }
@@ -56,6 +64,11 @@ impl Load {
     pub fn amps(&self) -> Option<f32> {
         self.current.as_ref().map(|c| c.0)
     }
+
+    /// The current its protective device is chosen by: of a motor that of the table.
+    pub fn device_amps(&self) -> Option<f32> {
+        if self.motor() { self.device } else { self.amps() }
+    }
 }
 
 /// A contact of a control circuit.
@@ -64,34 +77,24 @@ fn contact(kind: FnKind) -> bool {
     matches!(kind, K::No | K::Nc | K::Changeover | K::NoOnDelay | K::NcOnDelay | K::NoOffDelay | K::NcOffDelay | K::PushbuttonNo | K::PushbuttonNc | K::SwitchNo | K::SwitchNc)
 }
 
-/// The horsepower of a part that gives its power so.
-fn power(p: &Part) -> Option<f32> {
-    p.power.to_ascii_lowercase().contains("hp").then(|| horsepower(&p.power))?
-}
-
-/// Full-load current of a load and where it is from: of a motor by its horsepower after the table of
-/// NFPA 70 (430.6), of a transformer or power supply its input current, otherwise the current of its part.
-pub(in crate::sizing) fn load_current(prj: &Project, tables: &Tables, tag: &str, kind: Option<FnKind>) -> Option<(f32, String)> {
+/// The current of a load that is no motor and where it is from: of a transformer or power supply its input
+/// current, otherwise its rated current. The ratings set for the device go before those of its part.
+fn load_current(prj: &Project, tag: &str, kind: Option<FnKind>) -> Option<(f32, String)> {
     let parts = device_parts(prj, tag);
-    let phases = match kind {
-        Some(FnKind::Motor3) => 3,
-        Some(FnKind::Motor1) => 1,
-        _ => 0,
-    };
-    let providing = |p: &&Cow<Part>| kind.is_some_and(|k| p.functions.iter().any(|f| f.kind == k));
-    let chosen: Vec<&Cow<Part>> = if parts.iter().any(|p| providing(&p)) { parts.iter().filter(providing).collect() } else { parts.iter().collect() };
-    let by_power = |p: &&Cow<Part>| {
-        let volts = parse_voltage(&p.voltage).unwrap_or(prj.electrical.supply.voltage);
-        tables.motor_current(phases, power(p)?, volts).map(|(i, table)| (i, format!("{}, {}", tables.rules().title(), crate::conductors::table_name(table))))
-    };
+    let own = OwnRatings::of(prj, tag, kind.unwrap_or(FnKind::Generic));
+    let bare = own.on(None).filter(|_| parts.is_empty());
+    let provides = |p: &Part| kind.is_some_and(|k| p.functions.iter().any(|f| f.kind == k));
+    let any = parts.iter().any(|p| provides(p));
+    let chosen: Vec<Cow<Part>> = parts.into_iter().filter(|p| !any || provides(p)).filter_map(|p| own.on(Some(p))).chain(bare).collect();
     let input = chosen.iter().find_map(|p| p.tech_value("Input current").and_then(parse_current)).map(|i| (i, tr("input current of the part").to_string()));
     if matches!(kind, Some(FnKind::Transformer | FnKind::PowerSupply)) {
         // The current of the part is that of the output.
-        let by_va = |p: &&Cow<Part>| Some(crate::electrical::value_with_unit(&p.power, "VA")? / parse_voltage(&p.voltage).filter(|u| *u > 0.0)?);
+        let by_va = |p: &Cow<Part>| Some(crate::electrical::value_with_unit(&p.power, "VA")? / parse_voltage(&p.voltage).filter(|u| *u > 0.0)?);
         return input.or_else(|| chosen.iter().find_map(by_va).map(|i| (i, tr("power and voltage of the part").to_string())));
     }
-    let stated = || chosen.iter().filter_map(|p| parse_current(&p.current)).reduce(f32::max).map(|i| (i, tr("current of the part").to_string()));
-    chosen.iter().find_map(by_power).or(input).or_else(stated)
+    let from = if own.any() { tr("rated current set for the device") } else { tr("current of the part") };
+    let stated = || chosen.iter().filter_map(|p| crate::ratings::stated_current(p)).reduce(f32::max).map(|i| (i, from.to_string()));
+    input.or_else(stated)
 }
 
 /// A symbol: the page and its index there.
@@ -158,7 +161,7 @@ pub(super) struct Feed {
 
 impl Feed {
     /// Behind symbol `sym` of page `page`, away from the supply.
-    pub fn new(prj: &Project, nl: &Netlist, tables: &Tables, (page, sym): At, turned: &BTreeSet<u64>) -> Feed {
+    pub fn new(prj: &Project, nl: &Netlist, tables: &Tables, (page, sym): At, turned: &FeedSides) -> Feed {
         let s = &prj.pages[page].symbols[sym];
         let mut entries: HashMap<usize, Vec<PinRef>> = HashMap::new();
         for pin in (0..s.pins.len()).filter(|&i| on_line_side(s, i, turned) == Some(false)) {

@@ -532,5 +532,13 @@
 532	function.io_address
 533	function.io_description
 534	function.io_location
-535	device.motors_together
-536	project.motors_together
+535	function.automatic_text
+536	function.automatic_text_format
+537	function.short_position
+538	project.regenerate_report_blocks
+539	plc.channel_designation
+540	project.part_currency
+541	part.erp_number
+542	part.pdm_number
+543	device.motors_together
+544	project.motors_together

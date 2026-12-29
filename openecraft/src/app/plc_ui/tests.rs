@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use openecraft_i18n::tr;
 use super::super::App;
@@ -128,7 +129,7 @@ fn the_scheme_of_a_station_named_with_spaces_changes_that_station() {
     assert_eq!(app.session.prj.plc.stations[0].name, "PLC_1");
     let networks = app.session.prj.plc.networks.len();
     act(&mut app, &ctx, Action::AddNetwork);
-    plc_step(&mut app.session, "set_bus_system", |hw, _| hw.networks.last_mut().unwrap().name = "BUS 1 ".into());
+    plc_step(&mut app.session, "set_bus_system", |hw, _| hw.networks.last_mut().unwrap().name = "BUS 1 ".into()).unwrap();
     act(&mut app, &ctx, Action::RemoveNetwork("BUS 1 ".into()));
     assert_eq!(app.session.prj.plc.networks.len(), networks);
     assert!(app.session.prj.plc.network("BUS 1 ").is_none());
@@ -156,10 +157,6 @@ fn the_pane_edits_the_hardware_with_the_plugin_switched_off() {
     assert!(app.session.prj.plc.connections.is_empty());
     app.session.undo();
     assert_eq!(app.session.prj.plc, hw);
-}
-
-fn project(session: &crate::session::Session) -> openecraft_core::model::Project {
-    openecraft_core::model::Project::clone(&session.prj)
 }
 
 /// A project with a PLC configured: the cards of the stations and their settings.
@@ -284,16 +281,16 @@ fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
     let mut plugins = openecraft_api::Plugins::new(Vec::<String>::new());
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
     let mut state = PlcUi::default();
-    let out = one_step(&mut session, "configure_plc_hardware", |s| click(&ctx, tr("Automatic configuration"), |ui| plc_hw_pane(s, &plugins, &mut state, ui)));
+    let out = one_step(&mut session, "configure_plc_hardware", |s| click(&ctx, tr("Automatic configuration"), |ui| plc_hw_pane(s, &plugins, &mut state, &[], ui)));
     assert!(matches!(out.told[..], [Ok(_)]) && out.export.is_none() && out.open.is_none());
     let (before, rev) = (project(&session), session.history.rev);
-    let out = click(&ctx, tr("Export AutomationML…"), |ui| plc_hw_pane(&mut session, &plugins, &mut state, ui));
+    let out = click(&ctx, tr("Export AutomationML…"), |ui| plc_hw_pane(&mut session, &plugins, &mut state, &[], ui));
     assert!(out.export.is_some_and(|(name, _, text)| name.ends_with(".aml") && text.contains("CAEXFile")));
-    let out = click(&ctx, tr("Import AutomationML…"), |ui| plc_hw_pane(&mut session, &plugins, &mut state, ui));
+    let out = click(&ctx, tr("Import AutomationML…"), |ui| plc_hw_pane(&mut session, &plugins, &mut state, &[], ui));
     assert_eq!(out.open, Some(Purpose::Aml));
     // A refused click is told and changes nothing.
     plugins.set_enabled("plc", false);
-    let out = click(&ctx, tr("Automatic configuration"), |ui| plc_hw_pane(&mut session, &plugins, &mut state, ui));
+    let out = click(&ctx, tr("Automatic configuration"), |ui| plc_hw_pane(&mut session, &plugins, &mut state, &[], ui));
     assert_eq!(out.told, [Err(tr("The PLC plugin is switched off").to_string())]);
     assert_eq!((project(&session), session.history.rev), (before, rev));
 }

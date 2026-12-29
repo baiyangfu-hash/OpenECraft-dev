@@ -287,6 +287,11 @@ impl Draw for Pick<'_, '_> {
             d.line(a, b, Pick::width(&mark, width), Pick::ink(&mark, ink), dashed || outline);
         }
     }
+    fn area(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
+        if let Some((d, mark)) = self.take(pts) {
+            d.area(pts, holes, Pick::ink(&mark, ink));
+        }
+    }
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         let outline = self.how == Deleted::Outline;
         if let Some((d, mark)) = self.take(pts) {
@@ -334,6 +339,16 @@ impl Draw for Pick<'_, '_> {
             Some(d) => d.measure(part, text, size),
             None => crate::text::drawn_width(part, size, false),
         }
+    }
+    fn measure_to(&self, text: &str, ends: &[usize], size: f32) -> Vec<f32> {
+        match &self.inner {
+            Some(d) => d.measure_to(text, ends, size),
+            None => crate::text::drawn_widths(text, ends, size, false),
+        }
+    }
+    /// It passes none on.
+    fn links(&self) -> bool {
+        false
     }
     fn begin_symbol(&mut self, _def: &SymbolDef, s: &SymbolInst) {
         self.symbol = Some(s.id);
@@ -414,6 +429,10 @@ impl Draw for Restyled<'_> {
             None => self.inner.line(a, b, width, ink, dashed),
         }
     }
+    fn area(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
+        let ink = self.ink(ink);
+        self.inner.area(pts, holes, ink);
+    }
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         let (ink, width) = (self.ink(ink), self.width(width));
         match self.dashes(width).filter(|_| !fill && pts.len() > 1) {
@@ -471,6 +490,12 @@ impl Draw for Restyled<'_> {
     }
     fn measure(&self, part: &str, text: &str, size: f32) -> f32 {
         self.inner.measure(part, text, size)
+    }
+    fn measure_to(&self, text: &str, ends: &[usize], size: f32) -> Vec<f32> {
+        self.inner.measure_to(text, ends, size)
+    }
+    fn links(&self) -> bool {
+        self.inner.links()
     }
     fn link_url(&mut self, min: P, max: P, url: &str) {
         self.inner.link_url(min, max, url);

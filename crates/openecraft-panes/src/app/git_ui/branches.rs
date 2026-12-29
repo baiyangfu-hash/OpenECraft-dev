@@ -4,6 +4,7 @@
 //! pane is hidden.
 
 use super::commit::said;
+use openecraft_ui::row_menu::{self, Offered};
 use super::{ask, place, Found, GitUi, Session};
 use egui::RichText;
 use openecraft_git::branches::{create, delete, switch, Branch, Switched};
@@ -67,8 +68,7 @@ impl GitUi {
     /// Shows the branches.
     pub fn show_branches(&mut self) {
         self.branches.show = true;
-        // The page pictures take the place of the branches.
-        self.pictures.open = false;
+        self.show_parts();
     }
 
     /// Does what the user asked for in the part of the branches.
@@ -204,6 +204,7 @@ fn list(found: &Found, name: &mut String, idle: bool, ui: &mut egui::Ui) -> Opti
     let height = ui.spacing().interact_size.y;
     egui::ScrollArea::vertical().id_salt("git_branches").max_height(200.0).auto_shrink([false, true]).show_rows(ui, height, found.branches.len(), |ui, rows| {
         for branch in &found.branches[rows] {
+            let menu = row_menu::begin(ui, ("branch", &branch.name));
             ui.horizontal(|ui| {
                 if branch.here {
                     ui.label(RichText::new(&branch.name).strong());
@@ -211,10 +212,10 @@ fn list(found: &Found, name: &mut String, idle: bool, ui: &mut egui::Ui) -> Opti
                     return;
                 }
                 let free = idle && branch.elsewhere.is_none();
-                if ui.add_enabled(free, egui::Button::new(tr("Switch to it"))).on_hover_text(tr("Shows the project as this branch has it. The changes have to be committed, and the undo steps are those of that branch")).clicked() {
+                if ui.add_enabled(free, egui::Button::new(tr("Switch to it"))).on_hover_text(tr("Shows the project as this branch has it. The changes have to be committed, and the undo steps are those of that branch")).offered(tr("Switch to it")).clicked() {
                     act = Some(Act::Switch(branch.clone()));
                 }
-                if branch.remote.is_none() && ui.add_enabled(free, egui::Button::new(tr("Delete"))).on_hover_text(tr("Deletes the branch on this computer. Only one whose commits are merged is deleted, and the branch at the remote stays")).clicked() {
+                if branch.remote.is_none() && ui.add_enabled(free, egui::Button::new(tr("Delete"))).on_hover_text(tr("Deletes the branch on this computer. Only one whose commits are merged is deleted, and the branch at the remote stays")).offered(tr("Delete")).clicked() {
                     act = Some(Act::Delete(branch.name.clone()));
                 }
                 ui.label(&branch.name);
@@ -225,6 +226,7 @@ fn list(found: &Found, name: &mut String, idle: bool, ui: &mut egui::Ui) -> Opti
                     ui.weak(tr_fmt!("checked out in {}", tree));
                 }
             });
+            menu.end(ui);
         }
     });
     ui.horizontal(|ui| {

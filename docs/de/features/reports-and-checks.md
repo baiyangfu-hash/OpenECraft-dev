@@ -124,8 +124,8 @@ eines Verteilers in den Abschnitt seiner Etage); neue Seiten kommen nach der Sei
 Berichtsblock seinen Seiten gibt, stellen ihn in die Struktur. `list_report_tree` listet
 die Blöcke als Baum nach diesen Ebenen (zuerst die Funktionsebenen, `=A1` über `=A1.P2`,
 dann die Orte, in der Reihenfolge der Strukturverwaltung) mit ihren Seiten; feste Seiten
-aus einem anderen Projekt sind als `frozen` markiert, die eines Blocks, den dieses
-Projekt nicht hat, stehen auf der Ebene ihrer eigenen Struktur. `update_report_level`
+sind als `frozen` markiert, die aus einem anderen Projekt und gelöste stehen auf der Ebene
+ihrer eigenen Struktur. `update_report_level`
 erzeugt die Seiten der Blöcke auf einer Ebene und darunter neu (`--function A1`: `=A1`
 und `=A1.P2`, nicht `=A10`; `--location` grenzt sie ein, keins von beiden: das ganze
 Projekt); die anderen Blöcke behalten ihre Seiten, und feste Seiten bleiben, wie sie
@@ -135,6 +135,13 @@ gesperrte oder geschützte Seite verhindert es. Jeder Befehl ist ein Rückgängi
 Der Bereich *Auswertungsblöcke* zeigt denselben Baum, einen Block mit der Zahl seiner
 Seiten und seiner eingefrorenen, und jede Ebene hat Schaltflächen, um ihre Blöcke neu zu
 erzeugen und um sie zu löschen.
+
+**Seiten eines Auswertungsblocks**: Ein Block und seine Seiten sind über eine verborgene ID
+verbunden, daher kann ein Block umbenannt werden und ein anderer seinen alten Namen bekommen,
+ohne dass eine Seite den Block wechselt. Eingefrorene Seiten bleiben auch ohne Zeilen, und ein Projekt behält
+seine letzte Seite. *Mindestzeilen einer Gruppe* (`group_rows=`) ist für mehrere Gruppen auf
+einer Seite: Eine Gruppe, die unten auf einer Seite mit weniger Zeilen begänne, beginnt auf der
+nächsten; eine Gruppe, die länger als eine Seite ist, läuft auf den folgenden Seiten weiter.
 
 **Veraltet und eingefroren**: Ein Auswertungsblock merkt sich einen Hash der Auswertung, aus
 der seine Seiten erzeugt wurden. Hat sich die Auswertung seitdem geändert, zeigt der
@@ -148,6 +155,25 @@ veraltet ist; nur die Seitenumbrüche sind die alten. *Eingefroren*
 Sie ändern sich nicht mehr mit dem Projekt, und kein Befehl erzeugt sie neu, bis der Block
 wieder freigegeben wird. Ein Block, der dem Projekt folgt, ist nur veraltet, wenn seine
 Seiten nicht folgen können.
+`generate_report_blocks out_of_date=true` erzeugt nur die veralteten Blöcke und nennt die, die
+es auslässt, weil eine ihrer Seiten gesperrt oder geschützt ist; als letzter Schritt eines Stapels
+bringt es die Auswertungen im Rückgängig-Schritt des Stapels auf den neuesten Stand. *Seiten lösen*
+(`detach_report_pages name=`) macht die Seiten eines eingefrorenen Blocks zu eigenständigen
+Seiten, die ihren Inhalt behalten: Der Block hat keine, bis er aufgetaut und erzeugt wird.
+Die Einstellung *Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen*
+(`project.regenerate_report_blocks`, anfangs aus) tut das am Ende jedes Stapels von Befehlen:
+`batch`, `run_code`, ein gespeichertes Skript und jedes Projekt von `run_script`, im
+Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Im Stapel gelöschte
+Auswertungsseiten kommen zurück, und ein nie erzeugter Block bekommt seine Seiten. Ein Block
+mit einer gesperrten oder geschützten Seite bleibt veraltet und wird genannt, einmal je Grund.
+Antwortet ein Plugin auf den Stapel mit einer eigenen Änderung, werden die Blöcke danach
+erzeugt, im Rückgängig-Schritt seiner letzten Antwort. Im Editor kommen die Seiten, sobald
+die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
+die Blöcke veraltet.
+Mit Seiten für jede Gruppe hat ein Bericht ohne Zeilen keine Seite,
+außer der Block behält eine (*Eine Seite ohne Zeilen, solange keine Gruppe welche hat*,
+`set_report_block name= empty_page=true`): Diese Seite behält Identität, Namen und Platz, wenn die
+erste Gruppe kommt und wenn die letzte entfällt; nur ihre Beschreibung wird jedes Mal neu geschrieben.
 
 ## Formulare
 
@@ -169,8 +195,24 @@ hinauslaufende Linien an seinen Kanten abgeschnitten, Attribute als die zu ihren
 angegebenen Platzhalter (`DRAWINGTITLE1={page.description}`), verschachtelte Blöcke
 aufgelöst, nicht geplottete Layer ausgelassen. Ein Rechteck, das niedriger als der
 Schriftfeldbereich ist, sitzt unten rechts darin; ein höheres braucht seine Höhe als
-*Höhe des Schriftfelds* des Plotrahmens (`set_frame title_height=…`). Ein
-Bildelement behält sein eigenes
+*Höhe des Schriftfelds* des Plotrahmens (`set_frame title_height=…`).
+**Schriftfelder als SVG:** *Exportieren… › Das ausgewählte Schriftfeld als SVG-Zeichnung* schreibt das angezeigte Schriftfeld für Zeichenprogramme, seine Bilder in der Datei.
+*Importieren…* liest es mit Bedingungen und Platzhaltern (`{page.description}`) zurück und übernimmt, was dort geändert oder ergänzt wurde;
+Hilfslinien gibt es keine. `title_block_to_file` und `title_block_from_file` tun dasselbe für Dateien mit der Endung `.svg`.
+**Schriftfelder als Zeichnungen:** *Formulare und Rahmen › Schriftfelder › Exportieren…* schreibt
+das angezeigte Schriftfeld als DXF- oder DWG-Zeichnung zum Ändern in einem CAD-Programm, und
+*Importieren…* liest sie zurück, auch mit einem eigenen, darin eingesetzten Schriftfeld
+(`title_block_to_file` und `title_block_from_file` auf der Kommandozeile). Ein Platzhalter ist ein
+Text wie `<page.description>`, ein QR-Code ein Quadrat mit dem Text `QR: <page.document>` und ein
+PNG- oder JPEG-Bild eine Datei neben der Zeichnung oder, in einer Zeichnung aus einer Datei, ein
+Kasten mit `IMAGE: logo.png`. Was kein Objekt einer Zeichnung aufnimmt, etwa Bedingungen, steht in
+verborgenen Feldern: unveränderte oder verschobene Elemente behalten es, ebenso Linien, Rechtecke
+und Flächen mit geänderter Größe. Eine Vollschraffur wird zu einer **gefüllten Fläche**, einem
+Element mit Umriss, Löchern und Farbe; Musterschraffuren werden ausgelassen und genannt. Der Export
+bietet Hilfslinien an, die nie zurückgelesen werden, auf gesperrten, nicht geplotteten Layern: den
+Seitenrahmen mit einer Liste der Platzhalter (`OEC_HELP`) und die Rasterpunkte (`OEC_GRID`). Ist ein
+Schriftfeld des Projekts angezeigt, fragt der Import, ob es ersetzt oder ein neues hinzugefügt wird.
+Ein Bildelement behält sein eigenes
 Bild
 (PNG, JPEG, z. B. das Firmenlogo, das mit der Schriftfelddatei mitwandert) oder zeigt das
 Projektlogo aus *Projekteigenschaften › Logo* (z. B. das des Kunden, in jedem
@@ -237,12 +279,12 @@ Definition – die Betriebsmittel (weitere Arten von Objekten folgen), die ein F
 gruppiert: nach der Struktur (`structure`), ein Betriebsmittel auch unter seinen weiteren Kennzeichen, nach dem Typ
 (`type`) oder nach dem Wert eines Formats wie `{"format": "device.location"}`. Ohne Ebenen ist die Ansicht eine
 Liste. `leaf` gibt den Titel eines Objekts an, `sorts` die Reihenfolge und `columns` weitere Texte, alle als
-Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Zwölf Ansichten sind
+Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Dreizehn Ansichten sind
 eingebaut, `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (die Nummerierungseinheiten der Verbindungen,
 Wurzel `wire_unit`, aus der Analyse), `cables`, `messages` (die Meldungen der Prüfung, Wurzel `issue`),
 `comments` (die Kommentare des Reviews, Wurzel `comment`), `plc` (die Kanäle der SPS-Karten, platziert und frei,
 Wurzel `plc_point`), `terminal_strips` (Klemmen und Reserveklemmen, Wurzel `strip_terminal`), `plugs` (Stifte und
-unbenutzte Stifte, Wurzel `plug_contact`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
+unbenutzte Stifte, Wurzel `plug_contact`), `plug_sides` (die Seiten der Stifte, Wurzel `plug_side`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
 speichert eine Ansicht im Projekt (eine gleichen Namens wird ersetzt, der Name einer eingebauten Ansicht wird
 abgelehnt), und `delete_view` löscht eine; der Projektordner hält jede in einer eigenen Datei. `list_views` listet
 alle Ansichten auf, und `run_view` zeigt eine Gruppe einer Ansicht, auch einer als JSON angegebenen, ohne sie zu
@@ -311,6 +353,15 @@ an einem Anschlusspunkt, als dessen Klemmstelle aufnimmt, oder Leiter, die dafü
 oder zu dick sind (Prüfung
 *Leiter an Anschlüssen*, nach den Anschlusspunktdaten der Artikel, z. B. aus
 EDZ-Dateien).
+Ein **Kurzschluss** ist ein Netz, dessen Potenzialsymbole und Unterbrechungspunkte nach
+ihren Definitionen Potenziale verschiedener Spannung sind: zwei Phasen, eine Phase oder
+DC + und N, PE oder DC -, zwei Gleichspannungen. N, PE und DC - dürfen ein Netz teilen
+(ein PEN-Leiter, 0V an PE), ebenso zwei Namen derselben Phase oder Gleichspannung. Auch
+zwei Potenzialsymbole mit anderen Namen sind ein Kurzschluss, wenn die Definitionen nicht
+sagen, ob sie dasselbe sind, Unterbrechungspunkte nicht. Potenzialsymbole in einem Netz,
+die oft versehentlich verbunden werden, ergeben eine **Warnung**: N mit PE oder mit DC -,
+zwei Neutralleiter, zwei Gleichstromversorgungen. Keine gibt es für N und PE, wenn ein
+PEN-Leiter im Netz ist, und für DC - mehrerer Versorgungen an PE.
 **Meldungsverwaltung** (im Sinne der Prüfschemata von EPLAN): Jede Meldung hat
 einen Code je Art (`wires.3f9a1c`, in jeder Sprache derselbe) und einen Fingerabdruck je
 Vorkommen. Ein Rechtsklick auf eine Meldung im Fenster Meldungen akzeptiert sie als
@@ -327,6 +378,9 @@ Einstellungen ist sie wieder offen, sobald sie etwas anderes sagt (ein Gerät od
 umbenannt, ein Wert geändert), und ihr Tooltip sagt, wie sie lautete.
 Die Registerkarte filtert nach Stufe, Seite und Text und exportiert die
 Meldungen als CSV.
+Der Hinweistext einer Meldung sagt, was sie bedeutet und wie man sie behebt. Wo nur eine Behebung richtig ist, bietet
+ihr Menü sie als Schnellkorrektur an, und *Alle … dieser Art beheben* führt die aller offenen Meldungen dieser Art im
+Projekt als einen Rückgängig-Schritt aus; die übrigen Meldungen sagen, warum sie keine Schnellkorrektur haben.
 Die Einstellungen werden mit dem Projekt gespeichert; die abgeschalteten Prüfungen und die
 geänderten
 Stufen werden als **Prüfschema**-Datei (JSON) zwischen Projekten ausgetauscht. Ein Prüfschema
@@ -344,7 +398,8 @@ andere Bearbeitung. Ein Schema kann nur die Prüfungen einiger Gewerke behalten
 (`electrical`, `fluid`, `process`, `installation`, `mechanical`): die Prüfungen der anderen laufen darunter nicht, die
 ohne Gewerk immer. Befehle:
 `list_checks`, `check_settings`, `set_check`, `set_message_level`, `set_message_type`, `accept_message`,
-`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`;
+`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`,
+`set_agent_check_policy`, `suggest_check_change`, `decide_check_suggestion`;
 Werkzeuge `export_check_scheme`, `import_check_scheme`; `check` zeigt Codes und
 Fingerabdrücke.
 

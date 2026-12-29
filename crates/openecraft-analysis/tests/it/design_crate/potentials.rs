@@ -1,14 +1,12 @@
-#![allow(unused_imports)]
 use openecraft_core::potentials::*;
 // uses of the module
-use openecraft_i18n::{tr_const, tr_fmt};
 use openecraft_core::model::*;
-use openecraft_core::netlist::{Net, Netlist};
+use openecraft_core::netlist::Netlist;
 use openecraft_core::model::potentials::{PotentialDef, PotentialKind, Preset, WireDefaults};
 use openecraft_core::geom::p;
 use openecraft_core::analysis::Analysis;
 
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
+pub(crate) fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     let def = prj.symbol(key).unwrap();
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst {
@@ -22,19 +20,19 @@ fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     });
 }
 
-fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32) -> u64 {
+pub(crate) fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32) -> u64 {
     let id = prj.new_id();
     prj.pages[0].wires.push(Wire { id, a: p(x1, y1), b: p(x2, y2), ..Default::default() });
     id
 }
 
-fn wire_mut(prj: &mut Project, id: u64) -> &mut Wire {
+pub(crate) fn wire_mut(prj: &mut Project, id: u64) -> &mut Wire {
     prj.pages[0].wires.iter_mut().find(|w| w.id == id).unwrap()
 }
 
 /// `name` potential at (100, 100) with a wire down to a terminal -X1:1 and a wire
 /// from the terminal on to (100, 140); returns (wire to the terminal, wire behind it).
-fn feed(prj: &mut Project, key: &str, name: &str) -> (u64, u64) {
+pub(crate) fn feed(prj: &mut Project, key: &str, name: &str) -> (u64, u64) {
     sym(prj, key, 100.0, 96.0, "", name);
     let w1 = wire(prj, 100.0, 100.0, 100.0, 116.0);
     sym(prj, "term", 100.0, 120.0, "-X1", "1");
@@ -702,4 +700,36 @@ fn the_wire_colours_of_a_page_are_those_of_the_project() {
         let of_page: std::collections::HashMap<u64, String> = page.wires.iter().filter_map(|w| all.get_key_value(&w.id)).map(|(id, c)| (*id, c.clone())).collect();
         assert_eq!(wire_colors(&prj, &nl, &open, Some(i)), of_page, "page {}", page.name);
     }
+}
+
+#[test]
+fn the_wire_colours_of_a_page_follow_the_project_while_the_netlist_stays() {
+    // As in a drag: the project changes frame by frame under the netlists of the last analysis.
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.wire_colors = true;
+    // No wire sets a value: each page is known to have none until one is set.
+    for w in prj.pages.iter_mut().flat_map(|pg| &mut pg.wires) {
+        (w.color, w.cross_section, w.class) = Default::default();
+    }
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let of_pages = |prj: &Project, nl: &Netlist, open: &Netlist| (0..prj.pages.len()).map(|i| wire_colors(prj, nl, open, Some(i))).collect::<Vec<_>>();
+    let check = |prj: &Project, what: &str| {
+        assert_eq!(of_pages(prj, &nl, &open), of_pages(prj, &nl.clone(), &open.clone()), "{what}");
+        let all = wire_colors(prj, &nl, &open, None);
+        assert_eq!(of_pages(prj, &nl, &open).into_iter().flatten().collect::<std::collections::HashMap<_, _>>(), all, "{what}");
+    };
+    check(&prj, "as built");
+    let net = open.nets.iter().find(|n| n.wires.windows(2).any(|w| w[0].0 != w[1].0)).expect("a net on several pages").clone();
+    let wire = |prj: &mut Project, (page, id): (usize, u64), f: &dyn Fn(&mut Wire)| f(prj.pages[page].wires.iter_mut().find(|w| w.id == id).unwrap());
+    let last = *net.wires.last().unwrap();
+    wire(&mut prj, last, &|w| w.color = "VT".into());
+    check(&prj, "a colour set on another page");
+    assert_eq!(wire_colors(&prj, &nl, &open, Some(last.0))[&last.1], "VT");
+    wire(&mut prj, last, &|w| w.color.clear());
+    check(&prj, "and taken away");
+    prj.potentials.iter_mut().for_each(|d| d.color = "OG".into());
+    check(&prj, "the colours of the potentials");
+    let gone = net.wires[0];
+    prj.pages[gone.0].wires.retain(|w| w.id != gone.1);
+    check(&prj, "a wire deleted");
 }

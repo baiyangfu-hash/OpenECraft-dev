@@ -272,10 +272,10 @@ fn delete(prj: &mut Project, tags: &BTreeSet<String>, mut items: BTreeSet<(usize
             done.symbols += n;
         }
     }
-    for (ei, e) in prj.layout.enclosures.iter_mut().enumerate() {
+    for ei in 0..prj.layout.enclosures.len() {
         let ids: Vec<u64> = items.iter().filter(|g| g.0 == ei).map(|g| g.1).collect();
         if !ids.is_empty() {
-            done.items += panel::remove_items(e, &ids);
+            done.items += panel::remove_items(&mut prj.layout.enclosures[ei], &ids);
         }
     }
     for tag in tags {
@@ -284,6 +284,10 @@ fn delete(prj: &mut Project, tags: &BTreeSet<String>, mut items: BTreeSet<(usize
         let used = switched_off || prj.pages.iter().flat_map(|p| &p.symbols).any(|s| &s.tag == tag) || prj.layout.enclosures.iter().flat_map(|e| &e.items).any(|it| &it.tag == tag);
         if !used {
             prj.devices.remove(tag);
+            // A plug with a definition would stay without its pins.
+            if prj.plugs.get(tag).is_some_and(|d| d.definition.is_some()) {
+                prj.plugs.remove(tag);
+            }
         }
     }
     done

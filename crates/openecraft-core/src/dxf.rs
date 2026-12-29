@@ -7,7 +7,7 @@
 //! coordinates of one of its reference drawings ([`page_dxf_in_reference`]), so that the
 //! other trade takes it into its drawing as an external reference.
 
-use crate::geom::{p, P};
+use crate::geom::{p, GRID, P, R};
 use crate::model::symlib::UserSymbol;
 use crate::model::{Project, SymbolInst};
 use crate::render::ref_drawing::Affine;
@@ -29,10 +29,13 @@ const LAYERS: [(&str, u8); 8] = [
     (HIDDEN_LAYER, 8),
 ];
 
+mod title_block;
+pub use title_block::*;
+
 /// The further layers of the drawing of a symbol ([`symbol_dxf`]).
 const SYMBOL_LAYERS: [(&str, u8); 3] = [(LOGIC_LAYER, 3), (VIRTUAL_LAYER, 2), (BRIDGE_LAYER, 6)];
 
-pub use crate::dxf_header::{header, is_logic_block, BRIDGE_LAYER, HIDDEN_LAYER, LOGIC_LAYER, TEXT_STYLE, VIRTUAL_LAYER};
+pub use crate::dxf_header::{header, is_logic_block, BRIDGE_LAYER, GRID_LAYER, HELP_LAYER, HIDDEN_LAYER, LOGIC_LAYER, TEXT_STYLE, VIRTUAL_LAYER};
 use crate::dxf_geometry::{field_token, is_token, row_token};
 use crate::dxf_header::header_with;
 
@@ -125,6 +128,8 @@ pub struct DxfDraw {
     /// DXF layers with a dashing line type: the lines drawn solid on them are written
     /// CONTINUOUS, since the page draws its dashes itself.
     dashed_layers: HashSet<String>,
+    /// The line type of the graphic of a symbol that is written.
+    line_type: Option<&'static str>,
     /// Placed symbols as block references; otherwise exploded.
     blocks: bool,
     /// Block definitions in the order of their first use: name and entities.
@@ -255,15 +260,20 @@ fn baseline_at(pos: P, st: &TextStyle) -> P {
 }
 
 impl DxfDraw {
-    /// A filled polygon of a symbol with more than four corners as a solid HATCH with straight edges.
-    fn filled_polygon(&mut self, pts: &[P], ink: Ink) {
+    /// A filled polygon with its holes as a solid HATCH with straight edges.
+    fn filled_polygon(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
         self.entity("HATCH", ink, false);
         self.target().push_str("100\nAcDbEntity\n100\nAcDbHatch\n210\n0.0\n220\n0.0\n230\n1.0\n");
-        let _ = write!(self.target(), "2\nSOLID\n70\n1\n71\n0\n91\n1\n92\n3\n72\n0\n73\n1\n93\n{}\n", pts.len());
-        for q in pts {
-            self.pt2(10, *q);
+        let _ = write!(self.target(), "2\nSOLID\n70\n1\n71\n0\n91\n{}\n", holes.len() + 1);
+        for (i, ring) in std::iter::once(pts).chain(holes.iter().map(Vec::as_slice)).enumerate() {
+            // A polyline, the first one the outer boundary.
+            let _ = write!(self.target(), "92\n{}\n72\n0\n73\n1\n93\n{}\n", if i == 0 { 3 } else { 2 }, ring.len());
+            for q in ring {
+                self.pt2(10, *q);
+            }
+            self.target().push_str("97\n0\n");
         }
-        self.target().push_str("97\n0\n75\n0\n76\n1\n98\n0\n");
+        self.target().push_str("75\n0\n76\n1\n98\n0\n");
     }
 
     /// The outline of a polygon.
@@ -298,7 +308,7 @@ impl DxfDraw {
     }
 
     fn new(user_layers: HashMap<String, String>, h: f32, blocks: bool) -> DxfDraw {
-        DxfDraw { out: String::new(), dx: 0.0, h, user_layer: None, user_layers, dashed_layers: HashSet::new(), blocks, defs: Vec::new(), symbol: None, sink: Sink::Out, field: None, place: None, exact_colours: false, objects: String::new() }
+        DxfDraw { out: String::new(), dx: 0.0, h, user_layer: None, user_layers, dashed_layers: HashSet::new(), line_type: None, blocks, defs: Vec::new(), symbol: None, sink: Sink::Out, field: None, place: None, exact_colours: false, objects: String::new() }
     }
 
     fn target(&mut self) -> &mut String {
@@ -351,10 +361,11 @@ impl DxfDraw {
         let name = self.layer_name(ink);
         let solid_on_dashed = !dashed && matches!(kind, "LINE" | "POLYLINE" | "CIRCLE") && self.dashed_layers.contains(&name);
         let colour = colour_codes(ink, self.exact_colours);
+        let line_type = self.line_type.unwrap_or("DASHED");
         let out = self.target();
         let _ = write!(out, "0\n{kind}\n8\n{name}\n{colour}");
         if dashed {
-            out.push_str("6\nDASHED\n");
+            let _ = write!(out, "6\n{line_type}\n");
         } else if solid_on_dashed {
             out.push_str("6\nCONTINUOUS\n");
         }
@@ -517,6 +528,16 @@ impl Draw for DxfDraw {
         self.pt(11, b);
     }
 
+    fn area(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
+        if self.exact_colours {
+            return self.filled_polygon(pts, holes, ink);
+        }
+        // The drawings of pages have no HATCH.
+        let one = crate::model::region::joined(pts, holes);
+        for t in crate::model::region::triangles(&one) {
+            self.poly(&t.map(|k| one[k]), true, 0.0, ink, true);
+        }
+    }
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         if fill && (pts.len() == 3 || pts.len() == 4) {
             // SOLID corners are given in the order 1, 2, 4, 3.
@@ -611,7 +632,7 @@ pub const PIN_FIELDS: [&str; 7] = ["DESIGNATION", "DESIGNATION_SIDE", "CONTACT_D
 /// outlines, circles and texts as such, what these cannot hold as blocks with fields; then its settings, connection
 /// points and bridges ([`logic_objects`]).
 pub fn symbol_dxf(u: &UserSymbol) -> String {
-    symbol_dxf_with(u, &symbol_pictures(u, "symbol", |_, _| false))
+    symbol_dxf_with(u, &symbol_pictures(u, "symbol", |_, _| false), false)
 }
 
 /// A picture of a symbol as the file beside its DXF drawing that an IMAGE object names.
@@ -626,11 +647,20 @@ pub struct PictureFile {
 /// The PNG and JPEG pictures of a symbol, also those its part pictures show without a part, as files `stem_1.png`, …; a name that is `taken` by another file is left out.
 /// Any other picture stays in its block `OEC_IMAGE`.
 pub fn symbol_pictures(u: &UserSymbol, stem: &str, taken: impl Fn(&str, &[u8]) -> bool) -> Vec<PictureFile> {
+    let pictures = u.prims.iter().enumerate().filter_map(|(i, graphic)| match graphic {
+        Prim::Image { name, data, .. } | Prim::PartPicture { name, data, .. } => Some((i, crate::model::document::Document { name: name.clone(), data: data.clone() })),
+        _ => None,
+    });
+    let pictures: Vec<_> = pictures.collect();
+    picture_files(pictures.iter().map(|(i, file)| (*i, file)), stem, taken)
+}
+
+/// The PNG and JPEG files of `pictures` (their positions among the graphics) as files `stem_1.png`, …
+fn picture_files<'a>(pictures: impl Iterator<Item = (usize, &'a crate::model::document::Document)>, stem: &str, taken: impl Fn(&str, &[u8]) -> bool) -> Vec<PictureFile> {
     let mut number = 0;
     let mut files = Vec::new();
-    for (prim, graphic) in u.prims.iter().enumerate() {
-        let (Prim::Image { name, data, .. } | Prim::PartPicture { name, data, .. }) = graphic else { continue };
-        let Ok(bytes) = (crate::model::document::Document { name: name.clone(), data: data.clone() }).bytes() else { continue };
+    for (prim, file) in pictures {
+        let Ok(bytes) = file.bytes() else { continue };
         let Some(pixels) = crate::graphics::image_pixels(&bytes).filter(|[w, h]| *w > 0 && *h > 0) else { continue };
         let kind = if bytes.starts_with(&[0xFF, 0xD8]) { "jpg" } else { "png" };
         let name = loop {
@@ -645,11 +675,27 @@ pub fn symbol_pictures(u: &UserSymbol, stem: &str, taken: impl Fn(&str, &[u8]) -
     files
 }
 
+/// Draws the points of a grid of `step` mm inside `area` on [`GRID_LAYER`], a point `q` at `to(q)`.
+fn grid_points(d: &mut DxfDraw, area: R, step: f32, to: impl Fn(P) -> P) {
+    // Not for an area without a sensible size.
+    if !(area.width() < 3000.0 && area.height() < 3000.0) {
+        return;
+    }
+    let steps = |from: f32, to: f32| (from / step).ceil() as i32..=(to / step).floor() as i32;
+    for y in steps(area.min.y, area.max.y) {
+        for x in steps(area.min.x, area.max.x) {
+            let _ = write!(d.out, "0\nPOINT\n8\n{GRID_LAYER}\n");
+            d.pt(10, to(p(x as f32, y as f32) * step));
+        }
+    }
+}
+
 /// [`symbol_dxf`] with its pictures as IMAGE objects that name the files `pictures`. These objects cannot hold a picture:
 /// the `IMAGES` field of the symbol does, so that the drawing alone gives the whole symbol back.
-pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
+/// `grid`: with the grid of the connection points around it as points on the locked layer [`GRID_LAYER`], which is not read back.
+pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile], grid: bool) -> String {
     let inst = SymbolInst { sym: u.key.clone(), ..Default::default() };
-    let layers: Vec<(&str, u8)> = LAYERS.iter().chain(&SYMBOL_LAYERS).copied().collect();
+    let layers: Vec<(&str, u8)> = LAYERS.iter().chain(&SYMBOL_LAYERS).chain(grid.then_some(&(GRID_LAYER, 8))).copied().collect();
     drawing_on(&layers, 0.0, |d| {
         d.exact_colours = true;
         // The graphics no DXF object holds go to the GRAPHICS field of the symbol, with their position among the
@@ -669,6 +715,11 @@ pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
             at += objects_of(prim);
         }
         logic_objects(d, u, &setting_text(&json), &if images.is_empty() { String::new() } else { setting_text(&images) });
+        if grid {
+            // 64 mm around the symbol, to place further connection points on.
+            let around = crate::symbols::bounds_of(&u.prims, u.pins.iter().map(|pin| pin.pos)).expand(16.0 * GRID);
+            grid_points(d, around, GRID, |q| q);
+        }
     })
 }
 
@@ -723,19 +774,23 @@ fn symbol_graphic(d: &mut DxfDraw, prim: &Prim, inst: &SymbolInst) {
         let flipped = corners.map(|q| p(q.x, -q.y));
         logic_block(d, "OEC_IMAGE", corners[0], &["NAME", "CORNERS", "SOURCE", "DATA"], &[name.to_string(), setting_text(&flipped), source, data.to_string()]);
     };
+    d.line_type = match prim {
+        Prim::Line { dashed, .. } | Prim::Poly { dashed, .. } | Prim::Circle { dashed, .. } => Some(dashed.dxf()),
+        _ => None,
+    };
     match prim {
         Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) => texts_of(prim).iter().for_each(|t| text_object(d, t)),
         Prim::Image { name, data, corners } => image(d, name, data, corners, String::new()),
         Prim::PartPicture { source, name, data, corners } => image(d, name, data, corners, setting_text(source)),
-        Prim::Line { a, b, dashed, color, width } => d.line(*a, *b, *width, look(*color), *dashed),
+        Prim::Line { a, b, dashed, color, width } => d.line(*a, *b, *width, look(*color), !dashed.is_solid()),
         // A fill and the outline drawn over it are two objects, read back as one graphic (`dxf_geometry::merge_fills`).
         Prim::Poly { pts, closed, fill, color, width, dashed, paint } => {
             if *fill {
                 let ink = look(paint.fill_color.or(*color));
-                if pts.len() > 4 { d.filled_polygon(pts, ink) } else { d.poly(pts, true, 0.0, ink, true) }
+                if pts.len() > 4 { d.filled_polygon(pts, &[], ink) } else { d.poly(pts, true, 0.0, ink, true) }
             }
             if !(*fill && paint.no_stroke) {
-                d.polyline(pts, *closed || *fill, *width, look(*color), *dashed);
+                d.polyline(pts, *closed || *fill, *width, look(*color), !dashed.is_solid());
             }
         }
         Prim::Circle { c, r, fill, color, width, dashed, paint } => {
@@ -743,11 +798,12 @@ fn symbol_graphic(d: &mut DxfDraw, prim: &Prim, inst: &SymbolInst) {
                 d.filled_circle(*c, *r, look(paint.fill_color.or(*color)));
             }
             if !(*fill && paint.no_stroke) {
-                d.ring(*c, *r, *width, look(*color), *dashed);
+                d.ring(*c, *r, *width, look(*color), !dashed.is_solid());
             }
         }
         prim => crate::render::draw_prims(d, std::slice::from_ref(prim), inst, Ink::Line),
     }
+    d.line_type = None;
 }
 
 /// The ink of an object of a symbol: its own colour, else the line colour.
@@ -756,16 +812,16 @@ fn look(color: Option<[u8; 3]>) -> Ink {
 }
 
 /// A TEXT object of a symbol.
-struct SymbolText {
-    pos: P,
-    text: String,
-    style: TextStyle,
-    color: Option<[u8; 3]>,
+pub(crate) struct SymbolText {
+    pub pos: P,
+    pub text: String,
+    pub style: TextStyle,
+    pub color: Option<[u8; 3]>,
 }
 
 /// The TEXT objects of a graphic: a text, the token of a dynamic text, the rows of an attribute block. They have the
 /// angle and anchor the model holds: no turn to upright as the page drawing makes.
-fn texts_of(prim: &Prim) -> Vec<SymbolText> {
+pub(crate) fn texts_of(prim: &Prim) -> Vec<SymbolText> {
     let of = |pos, text, size, anchor, angle: f32, color| SymbolText { pos, text, style: TextStyle { angle, ..TextStyle::plain(size, anchor, VAnchor::Middle) }, color };
     match prim {
         Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
@@ -783,7 +839,7 @@ fn texts_of(prim: &Prim) -> Vec<SymbolText> {
 }
 
 /// The corners of the box of a text: its width along the baseline, its capitals above and its descenders below it.
-fn text_corners(t: &SymbolText) -> [P; 4] {
+pub(crate) fn text_corners(t: &SymbolText) -> [P; 4] {
     let (start, size) = (text_start(t.pos, &t.text, &t.style), t.style.size);
     let width = t.style.width * crate::text::drawn_width(&t.text, size, false);
     [p(0.0, -size), p(width, -size), p(width, 0.3 * size), p(0.0, 0.3 * size)].map(|q| start + crate::text::rotate(q, t.style.angle))
@@ -833,6 +889,36 @@ fn marker(name: &str, x: f32, y: f32) -> String {
     out
 }
 
+/// The values of [`SYMBOL_FIELDS`]; `graphics` and `images`: what the drawing cannot hold as objects.
+pub(crate) fn symbol_values(u: &UserSymbol, graphics: &str, images: &str) -> [String; 20] {
+    [
+        setting_text(&u.name), setting_text(&u.library), setting_text(&u.sort_key), setting_text(&u.letter), setting_text(&u.number),
+        setting_text(&u.class), setting_text(&u.func), setting_text(&u.domain), setting_text(&u.show_tag), setting_text(&u.show_pin_labels),
+        setting_text(&u.default_label), setting_text(&u.default_function_text), setting_text(&u.single_line), setting_text(&u.latching),
+        setting_text(&u.directed_junction), setting_text(&u.category), setting_text(&u.function_kind),
+        setting_text(&crate::model::symlib::SymbolProperties {
+            default_values: u.default_values.clone(), auto_number: u.auto_number, plc_point: u.plc_point, plc_channel: u.plc_channel.clone(),
+            plc_channels: u.plc_channels.clone(), based_on: u.based_on.clone(), ema_revision: u.ema_revision.clone(), source_data: u.source_data.clone(),
+            inputs: u.inputs.clone(), bridges: u.bridges.clone(),
+        }),
+        graphics.to_string(),
+        images.to_string(),
+    ]
+}
+
+/// The values of [`PIN_FIELDS`] of the connection point `i`.
+pub(crate) fn pin_values(u: &UserSymbol, i: usize, pin: &crate::model::symlib::UserPin) -> [String; 7] {
+    [
+        pin.label.clone(),
+        u.pin_label_sides.get(&i).map_or(String::new(), setting_text),
+        u.pin_directions.get(&i).map_or(String::new(), |v| v.to_string()),
+        if pin.internal { "1" } else { "0" }.to_string(),
+        u.fluid_ports.get(&i).map_or(String::new(), setting_text),
+        pin.when.clone(),
+        i.to_string(),
+    ]
+}
+
 /// The settings, connection points and bridges of a symbol as DXF objects. A connection point is an `OEC_PIN` INSERT at its
 /// position with ATTRIB fields ([`PIN_FIELDS`]); a bridge is a LINE on [`BRIDGE_LAYER`] between the connection points it
 /// links.
@@ -863,19 +949,7 @@ fn logic_objects(d: &mut DxfDraw, u: &UserSymbol, graphics: &str, images: &str) 
             d.defs.push((name.to_string(), def));
         }
     }
-    let settings = [
-        setting_text(&u.name), setting_text(&u.library), setting_text(&u.sort_key), setting_text(&u.letter), setting_text(&u.number),
-        setting_text(&u.class), setting_text(&u.func), setting_text(&u.domain), setting_text(&u.show_tag), setting_text(&u.show_pin_labels),
-        setting_text(&u.default_label), setting_text(&u.default_function_text), setting_text(&u.single_line), setting_text(&u.latching),
-        setting_text(&u.directed_junction), setting_text(&u.category), setting_text(&u.function_kind),
-        setting_text(&crate::model::symlib::SymbolProperties {
-            default_values: u.default_values.clone(), auto_number: u.auto_number, plc_point: u.plc_point, plc_channel: u.plc_channel.clone(),
-            plc_channels: u.plc_channels.clone(), based_on: u.based_on.clone(), ema_revision: u.ema_revision.clone(), source_data: u.source_data.clone(),
-            inputs: u.inputs.clone(), bridges: u.bridges.clone(),
-        }),
-        graphics.to_string(),
-        images.to_string(),
-    ];
+    let settings = symbol_values(u, graphics, images);
     let _ = write!(d.out, "0\nINSERT\n8\n{LOGIC_LAYER}\n2\nOEC_SYMBOL\n10\n{cx:.4}\n20\n{cy:.4}\n66\n1\n");
     for (i, (tag, value)) in SYMBOL_FIELDS.iter().zip(settings).enumerate() {
         let (x, y) = stack(i);
@@ -885,18 +959,7 @@ fn logic_objects(d: &mut DxfDraw, u: &UserSymbol, graphics: &str, images: &str) 
     let at = |q: P| (q.x, -q.y);
     for (i, pin) in u.pins.iter().enumerate() {
         let (x, y) = at(pin.pos);
-        let side = u.pin_label_sides.get(&i).map_or(String::new(), setting_text);
-        let direction = u.pin_directions.get(&i).map_or(String::new(), |v| v.to_string());
-        let fluid = u.fluid_ports.get(&i).map_or(String::new(), setting_text);
-        let values = [
-            pin.label.clone(),
-            side,
-            direction,
-            if pin.internal { "1" } else { "0" }.to_string(),
-            fluid,
-            pin.when.clone(),
-            i.to_string(),
-        ];
+        let values = pin_values(u, i, pin);
         let _ = write!(d.out, "0\nINSERT\n8\n{LOGIC_LAYER}\n2\nOEC_PIN\n10\n{x:.4}\n20\n{y:.4}\n66\n1\n");
         for (j, (tag, value)) in PIN_FIELDS.iter().zip(values).enumerate() {
             d.out.push_str(&attribs(tag, &value, x + PIN_FIELD_X, y + PIN_FIELD_Y - j as f32 * FIELD_STEP));
@@ -1010,6 +1073,52 @@ pub fn page_dxf_in_reference(prj: &Project, an: &Analysis, page: usize, id: u64,
     let opts = Opts { hide_frame: true, hide_ref_drawings: !with_reference, ..Default::default() };
     draw_page(&mut d, prj, &an.index, an, page, &opts);
     Ok(d.finish(&layers, &attrs))
+}
+
+/// How a DXF file is written, for programs that do not read all of today's: the default is AutoCAD 2004 with true
+/// colours, line weights and ASCII texts. A DWG file has no such choice.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct DxfStyle {
+    /// Every colour is the nearest of the 255 of the colour index.
+    pub index_colors: bool,
+    /// Objects and layers have no line weight of their own.
+    pub no_line_weights: bool,
+    /// Texts are UTF-8, which programs read from AutoCAD 2007 on.
+    pub utf8: bool,
+}
+
+/// A DXF file without the true colours (group code 420) or line weights (370) of its layers and objects.
+pub fn plainer(dxf: &str, style: DxfStyle) -> String {
+    let mut out = String::with_capacity(dxf.len());
+    let mut section = "";
+    let mut object: Vec<(&str, &str)> = Vec::new();
+    let mut lines = dxf.lines();
+    loop {
+        let pair = lines.next().zip(lines.next());
+        if pair.is_none_or(|(code, _)| code.trim() == "0") {
+            if let Some(("2", name)) = object.get(1).filter(|_| object[0].1 == "SECTION").map(|(code, name)| (code.trim(), *name)) {
+                section = name;
+            }
+            let true_color = object.iter().find(|(code, _)| style.index_colors && code.trim() == "420").and_then(|(_, v)| v.trim().parse::<u32>().ok());
+            let index = true_color.map(|c| crate::graphics::aci_of([(c >> 16) as u8, (c >> 8) as u8, c as u8]));
+            // A layer that is off has its colour negated.
+            let off = object.iter().any(|(code, v)| code.trim() == "62" && v.trim().starts_with('-'));
+            let of_drawing = matches!(section, "TABLES" | "BLOCKS" | "ENTITIES");
+            for (code, value) in object.drain(..) {
+                let index = index.filter(|_| of_drawing);
+                match (code.trim(), index) {
+                    ("62", Some(_)) => {}
+                    ("420", Some(index)) => out.push_str(&format!(" 62\n{}{index}\n", if off { "-" } else { "" })),
+                    ("370", _) if of_drawing && style.no_line_weights => {}
+                    _ => out.extend([code, "\n", value, "\n"]),
+                }
+            }
+        }
+        match pair {
+            Some(pair) => object.push(pair),
+            None => return out,
+        }
+    }
 }
 
 #[cfg(test)]

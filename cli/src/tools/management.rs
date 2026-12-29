@@ -190,6 +190,8 @@ pub static TOOLS: &[Tool] = &[
             optional("pages", Kind::Str, tr_const!("Page names, separated by ','")),
             optional("structure", Kind::Str, tr_const!("Pages whose structure starts with this, e.g. =A1+CAB1")),
             optional("after", Kind::Str, tr_const!("Page after which the copies are inserted (default: at the end)")),
+            optional("tag_map", Kind::Str, tr_const!("New device tags for the copies as old=new, separated by ',', e.g. -K1=-K11,-Q2=-Q12")),
+            optional("without_parts", Kind::Bool, tr_const!("Copies the devices and cables without their parts")),
         ],
         needs_project: true,
         run: copy_pages_from_project,
@@ -209,7 +211,7 @@ fn read(path: &Path) -> Result<Vec<u8>, String> {
 }
 
 pub(super) fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    std::fs::write(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+    openecraft_core::fsys::save_file(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
 }
 
 /// Project files of a folder and its subfolders.
@@ -244,7 +246,7 @@ fn index_projects(s: &mut Session, a: &Args) -> Result<Value, String> {
     };
     db.update_folder(&Path::new(folder).display().to_string(), found.clone());
     if let Some(path) = a.str("database") {
-        write(Path::new(path), db.to_json().as_bytes())?;
+        super::write_output(path, db.to_json())?;
     }
     Ok(json!({ "projects": found, "total": db.entries.len() }))
 }
@@ -261,7 +263,7 @@ fn search_projects(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let mut b = Batch::default();
+    let mut b = Batch { program: Some(s.program_name()), ..Default::default() };
     if let Some(Value::Object(set)) = a.value("set") {
         for (k, v) in set {
             let v = match v {
@@ -290,14 +292,26 @@ fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> 
         return Err(tr("Pass files or a folder").into());
     }
     let (query, dry, date) = (a.str("query").unwrap_or_default(), a.flag("dry_run"), today());
+    let by = projects::By { origin: s.origin, author: s.new_writer().author.clone() };
     let mut out = Vec::new();
     for path in files {
         let name = path.display().to_string();
-        if !query.is_empty() && !Entry::load(&name, None).matches(query) {
+        let open = open_folder(s, &path);
+        // The files of the folder open here lag behind its steps.
+        let entry = || if open { s.main().map(|prj| Entry::of(&name, prj, None)).unwrap_or_default() } else { Entry::load(&name, None) };
+        if !query.is_empty() && !entry().matches(query) {
             continue;
         }
-        match b.apply_on_disk(&name, &date, !dry, Some((openecraft_pdf::pdf::document_with, &|p: &openecraft_core::model::Project| s.plugins.reports_of(p)))) {
-            Ok((changes, written)) => out.push(json!({ "file": name, "changes": changes, "written": written.is_some() })),
+        let applied = match open {
+            // The project folder open here: a step of its own history, written as every other one.
+            true => batch_on_open(s, &b, dry),
+            false => b.apply_on_disk(&name, &date, !dry, Some((openecraft_pdf::pdf::document_with, &|p: &openecraft_core::model::Project| s.plugins.reports_of(p))), &by).map(|done| {
+                done.notes.into_iter().for_each(|note| s.warn(note));
+                (done.changes, done.entry.is_some())
+            }),
+        };
+        match applied {
+            Ok((changes, written)) => out.push(json!({ "file": name, "changes": changes, "written": written })),
             Err(e) => {
                 let mut item = json!({ "file": name, "error": e });
                 // A file of an older format is not rewritten: say how to upgrade it here.
@@ -316,11 +330,36 @@ fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> 
     Ok(json!(out))
 }
 
+/// Whether `path` is the manifest of the project folder open here, also while the session is on a branch of it.
+fn open_folder(s: &Session, path: &Path) -> bool {
+    layout::is_manifest(path) && s.branch_manifest().is_some_and(|own| crate::session::same_file(&own, path))
+}
+
+/// The batch as one step of the open project folder; the folder is written with the end of the tool.
+fn batch_on_open(s: &mut Session, b: &Batch, dry: bool) -> Result<(Vec<projects::Change>, bool), String> {
+    if s.path.as_deref() != s.branch_manifest().as_deref() {
+        return Err(tr("The project folder is open here on a branch: switch back to the project first").into());
+    }
+    if dry {
+        return Ok((b.apply(&mut s.project()?.clone())?, false));
+    }
+    if let Some(why) = s.not_written() {
+        return Err(why);
+    }
+    let changes = s.edit_typed(projects::BATCH_COMMAND, |prj| {
+        let mut next = prj.clone();
+        let changes = b.apply(&mut next)?;
+        Ok((next, changes))
+    })?;
+    let written = !changes.is_empty();
+    Ok((changes, written))
+}
+
 /// A step of `run_script`: the tool or command and its parameters.
 type Step = (String, Map<String, Value>);
 
-/// The steps of `run_script` from `steps` or the file `script`, checked before any project is opened.
-fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
+/// The steps given as `steps` or in the file `script`; exactly one of them.
+pub(super) fn listed_steps(a: &Args) -> Result<Vec<Value>, String> {
     // Empty values, as MCP clients send for those not given, are none.
     let steps = a.value("steps").filter(|v| !v.is_null() && v.as_array().is_none_or(|l| !l.is_empty()));
     let script = a.str("script").map(str::trim).filter(|p| !p.is_empty());
@@ -338,6 +377,12 @@ fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
         _ => return Err(tr("Pass either steps or a script").into()),
     };
     let Value::Array(list) = listed else { return Err(tr("The steps are a list: [{\"command\": …, \"args\": {…}}, …]").into()) };
+    Ok(list)
+}
+
+/// The steps of `run_script` from `steps` or the file `script`, checked before any project is opened.
+fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
+    let list = listed_steps(a)?;
     let mut out = Vec::new();
     for (i, step) in list.iter().enumerate() {
         let name = step.get("command").and_then(Value::as_str).unwrap_or_default();
@@ -423,7 +468,7 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
             if let Some(parent) = log.parent() {
                 std::fs::create_dir_all(parent).map_err(|e| tr_fmt!("Cannot write {}: {}", parent.display(), openecraft_i18n::io_error(&e)))?;
             }
-            write(&log, format!("{}\n", lines.join("\n")).as_bytes())?;
+            super::write_output(&log, format!("{}\n", lines.join("\n")))?;
         }
         results.push(result);
     }
@@ -469,10 +514,13 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
     let (mut step, mut opened) = (Value::Null, None);
     let mut ran = || -> Result<(), String> {
         run.open_as(&file.display().to_string(), if upgrade { Upgrade::Agreed } else { Upgrade::Convert })?;
+        // What opening found, before the first step clears it.
+        log.extend(run.take_warnings());
         // A dry run tells what the steps would change.
         if run.dry_run {
             opened = Some(run.project()?.clone());
         }
+        let start = run.state();
         for (i, (name, step_args)) in steps.iter().enumerate() {
             step = json!(i);
             let entry = super::lookup(run, name).ok_or_else(|| openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name)))?;
@@ -488,10 +536,17 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
             answers.push(super::call(run, entry, &args)?);
             log.push(format!("{name}: ok"));
         }
+        // The steps are one batch for the report blocks that are out of date.
+        run.take_warnings();
+        if let Some(start) = start {
+            run.regenerate_after(start);
+        }
+        log.extend(run.take_warnings());
         step = json!("write");
         if !run.dry_run && run.unsaved() {
             run.write_back()?;
             log.push("written".into());
+            log.extend(run.take_warnings());
         }
         Ok(())
     };
@@ -625,6 +680,9 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let format = a.str("format");
     // A project folder converted in place is saved over next; any other source is only read.
     let in_place = layout::is_manifest(path) && matches!(format, None | Some(layout::EXT)) && a.str("output").is_none_or(|o| Path::new(o) == path);
+    if in_place && s.hosted_elsewhere(path) {
+        return Err(tr_fmt!("{} is open in another program: close it there or choose another place", path.display()));
+    }
     // The folder this MCP server hosts is read with the steps of its journal.
     s.files_current(path)?;
     let (prj, conv, is_archive) = if in_place { crate::session::read_project_to_write(path)? } else { crate::session::read_project(path)? };
@@ -651,6 +709,16 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         (None, None) if is_archive => path.with_extension("oec"),
         (None, None) => path.to_path_buf(),
     };
+    // What is open here is what the output will hold, but for its format: only when the open file, unchanged, is written again.
+    let known = crate::session::same_file(&output, path) && s.knows_file(path);
+    // In place the same project is written again; another file is never written over by an agent.
+    if !crate::session::same_file(&output, path) {
+        s.may_replace_other(&output)?;
+        // Nor by anybody who did not name it.
+        if a.str("output").is_none() && output.exists() {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::NameConflict, tr_fmt!("{} exists already: give an output to write over it or to choose another file", output.display())));
+        }
+    }
     // The converted file may replace the original: keep that as a backup (an archive
     // only when it is written over in place).
     if !is_archive || crate::session::same_file(&output, path) {
@@ -695,7 +763,7 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         _ => write(&output, prj.checked_json()?.as_bytes())?,
     }
     // The open project read from that file no longer writes over an older format.
-    s.converted_on_disk(&output);
+    s.converted_on_disk(&output, known);
     Ok(with_left_out(json!({ "from": conv.from.shown(), "to": prj.format.shown(), "steps": conv.steps, "output": output.display().to_string() }), &left_out))
 }
 
@@ -721,7 +789,12 @@ fn reorganize_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "path": path.display().to_string(), "backup": backup.display().to_string(), "from": loaded.conversion.from.shown(), "to": loaded.project.file_format().shown(), "files_changed": saved.changed, "check": check }))
 }
 
-fn merge_project_file(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn merge_project_file(s: &mut Session, a: &Args) -> Result<Value, String> {
+    // One file is no project the gate of the sign-offs could judge. git calls the command line; an agent has the merge of a
+    // branch, which is judged as a whole.
+    if s.origin == openecraft_core::engine::Origin::Mcp {
+        return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr("An AI agent merges no single project file: use branch_merge, or a person merges with git").to_string()));
+    }
     let (ours, name) = (Path::new(a.req("ours")), a.req("name"));
     let theirs = read(Path::new(a.req("theirs")))?;
     let ours_bytes = read(ours)?;
@@ -828,9 +901,45 @@ fn insert_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "name": r.name, "pages_removed": r.pages_removed, "pages_inserted": r.pages_inserted, "devices": r.devices, "parts": r.parts, "renumbered": r.renumbered }))
 }
 
+/// Gives the devices of `prj` the new tags of `map` (`old=new`, separated by commas), all at once,
+/// so that two devices can change places.
+fn map_tags(prj: &mut openecraft_core::model::Project, map: &str) -> Result<(), String> {
+    let tags = openecraft_core::structure::device_tags(prj);
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    for item in map.split(',').map(str::trim).filter(|x| !x.is_empty()) {
+        // A tag can hold `=` itself (`=A1-K1==A2-K1`): the pair is the one whose old tag is a device.
+        let splits: Vec<(&str, &str)> = item.match_indices('=').map(|(at, _)| (item[..at].trim(), item[at + 1..].trim())).filter(|(old, new)| !old.is_empty() && !new.is_empty()).collect();
+        let pair = splits.iter().find(|(old, _)| tags.contains(*old)).or(splits.first());
+        let (old, new) = *pair.ok_or_else(|| tr_fmt!("{} is no pair of tags (old=new)", item))?;
+        openecraft_core::ops::check_tag(new)?;
+        pairs.push((old.into(), new.into()));
+    }
+    for (i, (old, new)) in pairs.iter().enumerate() {
+        if !tags.contains(old) {
+            return Err(tr_fmt!("No device {}", old));
+        }
+        let taken = tags.contains(new) && !pairs.iter().any(|(from, _)| from == new);
+        if taken || pairs[..i].iter().any(|(from, to)| from == old || to == new) {
+            return Err(tr_fmt!("Device {} already exists", new));
+        }
+    }
+    for (i, (old, _)) in pairs.iter().enumerate() {
+        openecraft_core::ops::rename_device(prj, old, &format!("{old}~{i}"));
+    }
+    for (i, (old, new)) in pairs.iter().enumerate() {
+        openecraft_core::ops::rename_device(prj, &format!("{old}~{i}"), new);
+    }
+    Ok(())
+}
+
 fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = Path::new(a.req("path"));
-    let (from, _, _) = crate::session::read_project(path)?;
+    let (mut from, _, _) = crate::session::read_project(path)?;
+    map_tags(&mut from, a.str("tag_map").unwrap_or_default())?;
+    if a.flag("without_parts") {
+        from.devices.values_mut().for_each(|d| d.parts.clear());
+        from.cables.iter_mut().for_each(|c| c.part.clear());
+    }
     // Pages chosen by structure leave those of the panel layout and of buildings out; a
     // page named so is refused by copy_pages.
     let named = subproject::select_pages(&from, &page_list(a), "")?;
@@ -859,7 +968,7 @@ fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let prj = s.project()?;
     let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|p| p.id == *id)).map(|p| p.name.clone()).collect();
     let renamed: Vec<Value> = r.renamed.iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
-    Ok(json!({ "pages": names, "skipped": skipped, "objects": r.objects.len(), "renamed": renamed, "unlinked_reference_drawings": r.unlinked, "unconditioned_options": r.unconditioned, "copied_definitions": { "symbols": r.symbols, "parts": r.parts, "frames": r.frames, "title_blocks": r.title_blocks, "schemes": r.schemes, "report_definitions": r.report_defs, "page_types": r.page_types, "layers": r.layers, "line_types": r.line_types, "connection_classes": r.connection_classes, "options": r.options, "networks": r.networks, "properties": r.properties } }))
+    Ok(json!({ "pages": names, "skipped": skipped, "objects": r.objects.len(), "renamed": renamed, "unlinked_reference_drawings": r.unlinked, "unconditioned_options": r.unconditioned, "copied_definitions": { "macros": r.macros, "symbols": r.symbols, "parts": r.parts, "frames": r.frames, "title_blocks": r.title_blocks, "schemes": r.schemes, "report_definitions": r.report_defs, "page_types": r.page_types, "layers": r.layers, "line_types": r.line_types, "connection_classes": r.connection_classes, "options": r.options, "networks": r.networks, "properties": r.properties } }))
 }
 
 #[cfg(test)]

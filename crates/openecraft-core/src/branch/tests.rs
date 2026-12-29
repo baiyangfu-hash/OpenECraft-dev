@@ -1,6 +1,6 @@
 use super::*;
 use crate::fsys::{FileSystem, MemoryFs};
-use crate::model::{Shape, SymbolInst};
+use crate::model::{Page, PageKind, Shape, SymbolInst};
 use crate::sample::{demo_project, EXAMPLES};
 use std::sync::Arc;
 
@@ -233,6 +233,28 @@ fn a_stored_branch_reads_back_the_same() {
     }
 }
 
+/// The start gets the IDs of the report blocks when it is read; the operations were stored without them.
+#[test]
+fn a_branch_stored_before_the_report_blocks_had_ids_opens() {
+    use crate::report_blocks::{ReportBlock, ReportPart};
+    let mut main = demo_project();
+    let mut page = Page::new(main.new_id(), "R", "", PageKind::Report(crate::model::ReportKind::TerminalDiagram.into()));
+    page.report = Some(ReportPart { block: "Strips".into(), ..Default::default() });
+    main.pages.push(page);
+    main.report_blocks.push(ReportBlock { name: "Strips".into(), ..Default::default() });
+    let mut b = Branch::fork("b", &main, 0);
+    b.leave_ids(&mut main);
+    let mut head = b.head(&main).unwrap();
+    head.report_blocks[0].groups = "-X1".into();
+    head.pages.last_mut().unwrap().report.as_mut().unwrap().groups = "-X1".into();
+    b.record(&head);
+    let read = Branch::from_files("b", &b.to_files().unwrap()).unwrap();
+    let head = read.project().unwrap();
+    let part = head.pages.last().unwrap().report.as_ref().unwrap();
+    assert_eq!((head.report_blocks[0].groups.as_str(), part.groups.as_str()), ("-X1", "-X1"));
+    assert!(head.report_blocks[0].id != 0 && part.block_id == head.report_blocks[0].id);
+}
+
 #[test]
 fn a_branch_that_would_not_read_back_is_not_written() {
     let fs: Arc<MemoryFs> = MemoryFs::shared();
@@ -395,9 +417,10 @@ fn a_branch_discarded_and_made_again_is_another_one() {
     assert_eq!(branches.open("b").unwrap().branch.project().unwrap().pages, other.pages);
 }
 
-/// A file system in memory that lists what it flushes and renames, and puts no ids in place while the flag is set.
+/// A file system in memory that lists what it flushes and renames, and puts no ids in place while the flag is set; with
+/// the second one it does, but its answer is lost.
 #[derive(Debug, Default)]
-struct Order(MemoryFs, std::sync::Mutex<Vec<String>>, std::sync::atomic::AtomicBool);
+struct Order(MemoryFs, std::sync::Mutex<Vec<String>>, std::sync::atomic::AtomicBool, std::sync::atomic::AtomicBool);
 
 impl Order {
     fn note(&self, what: &str, path: &Path) {
@@ -420,7 +443,11 @@ impl FileSystem for Order {
         if self.2.load(std::sync::atomic::Ordering::Relaxed) && to.ends_with(IDS_FILE) {
             return Err(std::io::ErrorKind::PermissionDenied.into());
         }
-        self.0.rename(from, to)
+        self.0.rename(from, to)?;
+        if self.3.load(std::sync::atomic::Ordering::Relaxed) && to.ends_with(IDS_FILE) {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        Ok(())
     }
     fn remove_file(&self, path: &Path) -> std::io::Result<()> {
         self.0.remove_file(path)
@@ -579,6 +606,31 @@ fn an_update_that_cannot_be_written_leaves_the_branch_as_it_was() {
     fs.2.store(false, std::sync::atomic::Ordering::Relaxed);
     stored.write(&after).unwrap();
     assert_eq!(descriptions(&branches.open("b").unwrap().branch.project().unwrap()), ["Branch", "Main"]);
+}
+
+/// The ids on the disk name the new start then, whatever the program heard.
+#[test]
+fn an_update_written_without_an_answer_of_the_share_is_known_by_the_next_write() {
+    for undo in [true, false] {
+        let fs = Arc::new(Order::default());
+        let branches = Branches::new(fs.clone(), Path::new("/plant"));
+        let (mut main, mut stored, before) = apart(&branches);
+        let start = demo_project().pages[1].description.clone();
+        let mut after = stored.update(&before, &mut main, &BTreeMap::new(), branches.ids_end().unwrap()).unwrap().unwrap();
+        let kept = || branches.open("b").unwrap().branch.project().unwrap();
+        fs.3.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert!(stored.write(&after).is_err());
+        assert_eq!(descriptions(&kept()), ["Branch", "Main"]);
+        fs.3.store(false, std::sync::atomic::Ordering::Relaxed);
+        if undo {
+            stored.write(&before).unwrap();
+            assert_eq!(descriptions(&kept()), ["Branch", start.as_str()]);
+        }
+        stored.write(&after).unwrap();
+        after.pages[0].description = "Next".into();
+        stored.write(&after).unwrap();
+        assert_eq!(descriptions(&kept()), ["Next", "Main"]);
+    }
 }
 
 /// What a merge brought is no start of the branch: an undo of the merge would take it from both. Once it is undone the

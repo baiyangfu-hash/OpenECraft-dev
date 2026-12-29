@@ -6,7 +6,7 @@ use crate::model::*;
 use crate::model::released::Refusal;
 use crate::model::structure::Aspect;
 use crate::sections;
-use crate::symlib::Symbols;
+use crate::symlib::{stacked, Order, Symbols};
 use crate::symbols::{ContactKind, Func, PinKind, SymbolDef};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 pub use crate::model::ops::Clip;
@@ -113,14 +113,20 @@ fn next_terminal(prj: &Project, strip: &str) -> String {
     (max + 1).to_string()
 }
 
-/// Next free pin number of a plug for pins of this kind (a pair counts as both).
+/// Next free pin number of a plug for pins of this kind (a pair counts as both): the first pin of
+/// its definition no symbol shows, else the number after the highest one.
 fn next_plug_pin(prj: &Project, plug: &str, kind: PinKind) -> String {
+    if let Some((label, _)) = crate::plugs::open_pins(prj, plug).into_iter().find(|(_, k)| *k == kind || *k == PinKind::Pair) {
+        return label;
+    }
+    let defined = crate::model::plugs::definition(prj, plug).into_iter().flat_map(|d| d.pins.keys()).filter_map(|l| l.parse::<u32>().ok()).max();
     let max = symbols_with_tag(prj, plug)
         .filter(|s| match prj.symbol(&s.sym).map(|d| s.func(&d)) {
             Some(Func::Plug(k)) => k == kind || k == PinKind::Pair || kind == PinKind::Pair,
             _ => false,
         })
         .filter_map(|s| s.label.parse::<u32>().ok())
+        .chain(defined)
         .max()
         .unwrap_or(0);
     (max + 1).to_string()
@@ -313,7 +319,7 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
         sym: def.key.into(), label: def.default_label.into(),
         pins: def.pins.iter().map(|x| x.label.to_string()).collect(), ..Default::default()
     };
-    if let Some(u) = prj.symbols.iter().find(|u| u.key == def.key) {
+    if let Some(u) = crate::symlib::project_symbol(prj, def.key) {
         s.function_text.clone_from(&u.default_function_text);
         s.values = u.default_values.clone().into();
     }
@@ -576,7 +582,9 @@ pub fn set_symbol_scale(prj: &mut Project, page: usize, id: u64, factor: f32) ->
 /// Draws placed symbol `id` of page `page` with symbol `key` instead of its own: its
 /// tag, designation (terminal number, PLC address …), function text, connection point
 /// designations, properties and so its parts stay. The wire ends and junctions at its
-/// connection points move to those of the new symbol, in their order; values of its inputs
+/// connection points move to those of the new symbol: to the point of the same
+/// designation when both symbols have the same ones and the function has no further placement,
+/// in their order otherwise (`crate::routing::replace_symbol` keeps the wires square); values of its inputs
 /// that the new symbol takes too are kept (`crate::symlib::inputs`); connection points
 /// the new symbol has in addition get its designations, those it lacks leave their
 /// wires open. A library symbol given without a scale factor is drawn at the scale of
@@ -605,14 +613,22 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     let old = symbols.get(&s.sym).ok_or_else(|| tr_fmt!("Unknown symbol: {}", s.sym))?;
     let new = symbols.get(&key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
     refuse_replace(prj, page, s, &old, &key, &new)?;
-    let moves: Vec<(P, P)> = (0..old.pins.len().min(new.pins.len()))
-        .map(|i| (old.pin_world(i, s.pos, s.rot, s.mirror), new.pin_world(i, s.pos, s.rot, s.mirror)))
+    let relabelled = if has_further_placements(prj, s) { None } else { pins_by_label(&old, &new) };
+    let from: Vec<usize> = relabelled.clone().unwrap_or_else(|| (0..old.pins.len().min(new.pins.len())).collect());
+    let moves: Vec<(P, P)> = from
+        .iter()
+        .enumerate()
+        .map(|(to, &from)| (old.pin_world(from, s.pos, s.rot, s.mirror), new.pin_world(to, s.pos, s.rot, s.mirror)))
         .filter(|(a, b)| !a.same(*b))
         .collect();
     let pg = &mut prj.pages[page];
     follow_points(pg, &moves);
     let Some(s) = pg.symbols.iter_mut().find(|s| s.id == id) else { return Ok(Vec::new()) };
     s.sym = key;
+    if let Some(from) = &relabelled {
+        let map: Vec<Option<usize>> = from.iter().map(|&pin| Some(pin)).collect();
+        s.map_points(old.pins.len(), &map, &new.pins.iter().map(|pin| pin.label).collect::<Vec<_>>());
+    }
     // A further placement has the points of its function, which keeps them.
     let dropped: Vec<(u32, String)> = match s.is_placement() {
         true => Vec::new(),
@@ -627,6 +643,27 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     s.pin_ends.retain(|pin, _| *pin < new.pins.len());
     drop_misfits(prj, page, id);
     Ok(dropped)
+}
+
+/// For each connection point of `new` the one of `old` with its designation, when both symbols
+/// have the same designations, each once, in another order.
+fn pins_by_label(old: &SymbolDef, new: &SymbolDef) -> Option<Vec<usize>> {
+    let once = |def: &SymbolDef, label: &str| def.pins.iter().filter(|pin| pin.label == label).count() == 1;
+    if old.pins.len() != new.pins.len() {
+        return None;
+    }
+    let from: Vec<usize> = new
+        .pins
+        .iter()
+        .map(|pin| old.pins.iter().position(|o| o.label == pin.label && !pin.label.is_empty() && once(old, pin.label) && once(new, pin.label)))
+        .collect::<Option<_>>()?;
+    from.iter().enumerate().any(|(to, from)| to != *from).then_some(from)
+}
+
+/// Whether the connection points of `s` are shared with another placement of its function,
+/// which knows them by their order.
+fn has_further_placements(prj: &Project, s: &SymbolInst) -> bool {
+    s.is_placement() || prj.pages.iter().flat_map(|pg| &pg.symbols).any(|x| x.id != s.id && x.is_placement() && prj.function_of(x).id == s.id)
 }
 
 /// Why the placed symbol `s` of page `page`, drawn with `old`, is not exchanged for `new` (key `key`) ([`replace_symbol`]).
@@ -649,11 +686,14 @@ pub struct Replacement {
     pub key: String,
     /// The number of its connection points.
     pub pins: usize,
+    /// It stands for functions of the category of every one of them ([`crate::functions::same_category`]).
+    pub same_category: bool,
 }
 
-/// The symbols every one of the placed symbols `ids` of page `page` can be exchanged for ([`replace_symbol`]): the
-/// built-in ones and the user symbols of the project, the one they are all drawn with left out. Ids that are not
-/// symbols of the page are passed over; with none left there are none.
+/// The symbols offered to exchange every one of the placed symbols `ids` of page `page` for ([`replace_symbol`]): the
+/// built-in ones and the user symbols of the project, without the one they are all drawn with, those with more
+/// connection points than one of them and the retired ones ([`crate::symlib::retired_keys`]); an exchange that names
+/// such a symbol is not refused. Ids that are not symbols of the page are passed over; with none left there are none.
 pub fn replacements(prj: &Project, page: usize, ids: &[u64]) -> Vec<Replacement> {
     let placed: Vec<(usize, u64)> = ids.iter().map(|id| (page, *id)).collect();
     replacements_for(prj, &placed)
@@ -670,12 +710,32 @@ pub fn replacements_for(prj: &Project, placed: &[(usize, u64)]) -> Vec<Replaceme
     let Some((_, first, _)) = placed.first() else { return Vec::new() };
     let base = crate::symlib::library_key(&first.sym);
     let same = placed.iter().all(|(_, s, _)| crate::symlib::library_key(&s.sym) == base);
+    let points = placed.iter().map(|(_, _, d)| d.pins.len()).min().unwrap_or_default();
+    let retired = crate::symlib::retired_keys(prj);
+    // Each kind of function once: there can be thousands of placements for hundreds of symbols.
+    let functions: HashMap<(&str, &str), &SymbolInst> = placed.iter().map(|(_, s, _)| ((prj.function_of(s).function_def.as_str(), prj.function_of(s).sym.as_str()), *s)).collect();
+    let categories: BTreeSet<_> = functions.into_values().map(|s| crate::functions::category_of_function(prj, s)).collect();
+    let same_category = |key: &str| {
+        let new = crate::functions::category_of_symbol(prj, key);
+        categories.iter().all(|c| crate::functions::same_category(*c, new))
+    };
     let keys = crate::symbols::library().iter().map(|d| d.key.to_string()).chain(prj.symbols.iter().map(|u| u.key.clone()));
-    keys.filter(|key| !(same && key == base))
+    keys.filter(|key| !(same && key == base) && !retired.contains(key.as_str()))
         .filter_map(|key| symbols.get(&key).map(|new| (key, new)))
+        .filter(|(_, new)| new.pins.len() <= points)
         .filter(|(key, new)| placed.iter().all(|(page, s, old)| refuse_replace(prj, *page, s, old, key, new).is_ok()))
-        .map(|(key, new)| Replacement { pins: new.pins.len(), key })
+        .map(|(key, new)| Replacement { pins: new.pins.len(), same_category: same_category(&key), key })
         .collect()
+}
+
+/// The one of the built-in symbols `keys` the placed symbol `s` is drawn with a copy of, by the
+/// function definition it kept ([`copy_symbol_to_project`]); `None` for a symbol that says nothing about it.
+pub fn copied_from(prj: &Project, s: &SymbolInst, keys: impl IntoIterator<Item = &'static str>) -> Option<&'static str> {
+    let def = prj.function_of(s).function_def.as_str();
+    if def.is_empty() || def == "fn.generic" || !prj.symbols.iter().any(|u| u.key == s.sym) {
+        return None;
+    }
+    keys.into_iter().find(|key| crate::functions::default_for_symbol(prj, key).key == def)
 }
 
 /// Copies the symbol the placed symbols `ids` of page `page` are drawn with into the user symbols of the project and
@@ -839,7 +899,8 @@ pub fn replace_symbol_for_all(prj: &mut Project, key: &str, new: &str, held: &BT
 fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Option<&str>) -> Result<String, String> {
     // The functions keep what they are: the built-in definition the symbol stood for is assigned to them, the copy
     // stands for none.
-    let builtin = !prj.symbols.iter().any(|u| u.key == key);
+    // Also one a standard of the project holds in place of the built-in symbol, whose key it has.
+    let builtin = !key.starts_with(crate::symlib::PREFIX);
     let own: Vec<(u64, String)> = placed
         .iter()
         .filter_map(|(page, id)| prj.pages.get(*page)?.symbols.iter().find(|s| s.id == *id))
@@ -847,11 +908,15 @@ fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Op
         .map(|s| (s.id, crate::functions::default_for_symbol(prj, key).key.clone()))
         .filter(|(_, d)| d != "fn.generic")
         .collect();
-    let mut copy = match prj.symbols.iter().find(|u| u.key == key) {
+    let mut copy = match crate::symlib::project_symbol(prj, key) {
         Some(u) => {
             let mut copy = u.clone();
+            if builtin {
+                copy.based_on = key.to_string();
+            }
             copy.name = format!("{} (copy)", u.name);
             copy.sort_key.clear();
+            copy.retired = false;
             copy
         }
         None => {
@@ -1091,22 +1156,29 @@ pub fn delete(page: &mut Page, sel: &BTreeSet<u64>) {
     page.regions.retain(|s| !sel.contains(&s.id));
 }
 
-/// Brings the placements `sel` (symbols, texts, pictures, shapes, dimensions) to the front
-/// of the others of their kind (`front`) or sends them to the back: items are drawn in the
-/// order of their list. Returns how many moved.
-pub fn restack(page: &mut Page, sel: &BTreeSet<u64>, front: bool) -> usize {
-    fn order<T>(items: &mut Vec<T>, id: impl Fn(&T) -> u64, sel: &BTreeSet<u64>, front: bool) -> usize {
-        let before: Vec<u64> = items.iter().map(&id).collect();
-        let (picked, rest): (Vec<T>, Vec<T>) = std::mem::take(items).into_iter().partition(|t| sel.contains(&id(t)));
-        *items = if front { rest.into_iter().chain(picked).collect() } else { picked.into_iter().chain(rest).collect() };
+/// Moves the placements `sel` (symbols, texts, pictures, shapes, dimensions) in the drawing order of
+/// their kind: to the front, to the back, or a step over or under the next one that overlaps them.
+/// Items are drawn in the order of their list. Returns how many moved.
+pub fn restack(symbols: &Symbols, page: &mut Page, sel: &BTreeSet<u64>, to: Order) -> usize {
+    fn order<T>(items: &mut Vec<T>, id: impl Fn(&T) -> u64, bounds: impl Fn(&T) -> Option<R>, sel: &BTreeSet<u64>, to: Order) -> usize {
+        let chosen: Vec<bool> = items.iter().map(|t| sel.contains(&id(t))).collect();
+        if !chosen.contains(&true) {
+            return 0;
+        }
+        let areas: Vec<Option<R>> = if matches!(to, Order::Forward | Order::Backward) { items.iter().map(bounds).collect() } else { Vec::new() };
+        let overlap = |i: usize, j: usize| matches!((&areas[i], &areas[j]), (Some(a), Some(b)) if a.overlaps(b));
+        let new = stacked(items.len(), |i| chosen[i], overlap, to);
+        let mut old: Vec<Option<T>> = std::mem::take(items).into_iter().map(Some).collect();
+        *items = new.iter().filter_map(|&i| old[i].take()).collect();
         // The selected items that changed their place.
-        before.iter().zip(items.iter()).filter(|(was, t)| sel.contains(&id(t)) && **was != id(t)).count()
+        new.iter().enumerate().filter(|&(at, &i)| chosen[i] && at != i).count()
     }
-    let mut n = order(&mut page.symbols, |s| s.id, sel, front) + order(&mut page.texts, |t| t.id, sel, front);
+    let mut n = order(&mut page.symbols, |s| s.id, |s| symbols.get(&s.sym).map(|d| s.bounds(&d)), sel, to);
+    n += order(&mut page.texts, |t| t.id, |t| Some(text_bounds(t)), sel, to);
     if selects_drawn(page, sel) {
-        n += order(page.graphics_mut().shapes_mut(), |s| s.id, sel, front);
-        n += order(page.graphics_mut().dimensions_mut(), |s| s.id, sel, front);
-        n += order(page.graphics_mut().images_mut(), |s| s.id, sel, front);
+        n += order(page.graphics_mut().shapes_mut(), |s| s.id, |s| Some(crate::graphics::shape_bounds(s)), sel, to);
+        n += order(page.graphics_mut().dimensions_mut(), |d| d.id, |d| Some(crate::graphics::dim_bounds(d)), sel, to);
+        n += order(page.graphics_mut().images_mut(), |i| i.id, |i| Some(crate::graphics::image_bounds(i)), sel, to);
     }
     n
 }
@@ -1334,7 +1406,7 @@ fn paste_cables(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target:
 }
 
 /// Whether an item of a page refers to cable `tag`, switched off or not.
-fn cable_in_use(prj:&Project,tag:&str)->bool {
+pub(crate) fn cable_in_use(prj:&Project,tag:&str)->bool {
     prj.whole_project().pages.iter().any(|pg| pg.wires.iter().any(|w|w.cable==tag) || pg.conn_defs.iter().any(|x|x.cable==tag)
         || pg.cable_defs.iter().any(|x|x.cable==tag) || pg.symbols.iter().any(|s|s.tag==tag || s.values.get("function.cable").is_some_and(|c|c==tag)))
 }
@@ -1360,16 +1432,19 @@ fn paste_symbol_definitions<'a>(prj:&mut Project,clip:&'a Clip)->HashMap<&'a str
 }
 
 /// Installs definitions without replacing local revisions; returns a key per input. The manual
-/// order is the project's: it makes no definition differ, and a new one comes without a place.
+/// order is the project's: it makes no definition differ, and a new one comes without a place. So is whether a symbol it
+/// has is retired; a new one comes as it is defined.
 pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::UserSymbol])->Vec<String> {
     let mut library_keys = Vec::with_capacity(definitions.len());
     for definition in definitions {
         let mut incoming = definition.clone();
         let mut suffix = 0;
         loop {
-            match prj.symbols.iter().find(|s| s.key == incoming.key) {
+            // Also one the project draws from a standard: it is not added to General again.
+            match prj.symbols.iter().find(|s| s.key == incoming.key).or_else(|| crate::symlib::project_symbol(prj, &incoming.key)) {
                 Some(existing) => {
                     incoming.sort_key.clone_from(&existing.sort_key);
+                    incoming.retired = existing.retired;
                     if *existing == incoming {
                         break;
                     }
@@ -1378,6 +1453,8 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
                 }
                 None => {
                     incoming.sort_key.clear();
+                    // Not the state of the different symbol whose key it had.
+                    incoming.retired = definition.retired;
                     prj.symbols.push(incoming.clone());
                     break;
                 }
@@ -1417,6 +1494,29 @@ struct Relabeled {
     tags: HashMap<String, String>,
 }
 
+/// The defined plugs of the target the clip was cut from, or that wait for its pins: the pins join
+/// them instead of making a plug of their own. Each pin of the clip has to be missing there: an open
+/// pin of the definition or, where the clip holds the same definition, one no symbol shows.
+fn joined_plugs(prj: &Project, clip: &Clip, source: &crate::structure::Dt, target: &crate::structure::Dt) -> BTreeSet<String> {
+    if clip.plugs.is_empty() && !prj.plugs.values().any(|d| d.definition.is_some()) {
+        return BTreeSet::new();
+    }
+    let mut pins: BTreeMap<String, Vec<(&str, PinKind)>> = BTreeMap::new();
+    for s in &clip.symbols {
+        if let Some(Func::Plug(kind)) = clip.symbol(prj, &s.sym).map(|d| s.func(&d)) {
+            pins.entry(target.complete(&source.relative(&s.tag))).or_default().push((s.label.as_str(), kind));
+        }
+    }
+    let fits = |tag: &str, pins: &[(&str, PinKind)]| {
+        let Some(definition) = crate::plugs::definition(prj, tag) else { return false };
+        let same = clip.plugs.iter().any(|(t, d)| d.definition.as_ref() == Some(definition) && target.complete(&source.relative(t)) == tag);
+        let (open, placed) = (crate::plugs::open_pins(prj, tag), crate::plugs::pins(prj, tag));
+        let shown = |label: &str, kind: PinKind| placed.iter().any(|p| p.label == label && (p.kind == kind || p.kind == PinKind::Pair || kind == PinKind::Pair));
+        pins.iter().all(|(label, kind)| open.iter().any(|(l, k)| l == label && (k == kind || *k == PinKind::Pair)) || (same && !shown(label, *kind)))
+    };
+    pins.into_iter().filter(|(tag, pins)| fits(tag, pins)).map(|(tag, _)| tag).collect()
+}
+
 /// Next free tag with the letters of `tag` (`-X10` → `-X11`), reserved for the paste.
 fn new_tag(prj: &mut Project, tag: &str, letter: &str, reserved: &mut BTreeSet<String>) -> String {
     let dt = crate::structure::Dt::parse(tag);
@@ -1440,6 +1540,7 @@ fn paste_strip(prj: &mut Project, tag: &str, data: &StripData, ids: impl Fn(u64)
     if new {
         strip.spares = data.spares;
         strip.manual_accessories = data.manual_accessories;
+        strip.external_below = data.external_below;
     }
     // A jumper begun on one terminal is shown by its place in the strip, not the number of the clip.
     strip.links.extend(crate::model::jumper_links::remapped(&data.links, ids).into_iter().map(|l| crate::model::JumperLink { number: 0, ..l }));
@@ -1462,6 +1563,12 @@ fn paste_strip_plug_and_plc_data(prj: &mut Project, clip: &Clip, pasted: &Relabe
     // The pasted terminals and pins come after those there, in the order of the clip.
     for tag in pasted.tags.keys() {
         crate::model::terminal_order::order_pasted(prj, &to(tag), new_ids);
+    }
+    for (tag, data) in clip.plugs.iter().filter(|(_, d)| d.definition.is_some()) {
+        let to = to(tag);
+        if !existing.contains(&to) && crate::model::plugs::definition(prj, &to).is_none() {
+            prj.plugs.entry(to).or_default().definition.clone_from(&data.definition);
+        }
     }
     for (tag, card) in &clip.plc_cards {
         let to = to(tag);
@@ -1515,10 +1622,11 @@ pub struct Pasted {
 /// [`paste`], telling which item became which and which tags changed.
 pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pasted {
     let clip = &*with_main_functions(prj, clip);
-    // An older clip or macro holds the order of its strips and plugs by designation.
+    // An older clip or macro holds the order of its strips and plugs by designation, or the older keys of imported symbols.
     let upgraded;
-    let clip = if clip.has_legacy_order() {
+    let clip = if clip.has_legacy_order() || clip.has_old_dxf_keys() {
         let mut c = clip.clone();
+        c.repair_dxf_keys(prj);
         c.upgrade_terminal_order(prj);
         upgraded = c;
         &upgraded
@@ -1579,9 +1687,11 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
         new_ids.push((old, x.id));
         prj.pages[page_i].regions.push(x);
     }
+    let joins = joined_plugs(prj, clip, &source, &target);
     let mut symbols_out = Vec::new();
     let mut terminal_numbers = PastedTerminals::default();
-    let placed: BTreeSet<String> = prj.all_tags().into_iter().collect();
+    // A plug is there with a placed pin or with a definition.
+    let placed: BTreeSet<String> = prj.all_tags().into_iter().chain(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).map(|(t, _)| t.clone())).collect();
     // Tags and designations the clip's terminals, pins and PLC points got.
     let mut pasted = Relabeled::default();
     for s in &clip.symbols {
@@ -1620,12 +1730,13 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
                 }
                 Func::Plug(kind) => {
                     // A plug is one device: a plug the target has already gets a new tag.
-                    if placed.contains(&s.tag) && !continuing.contains(&s.tag) && !rename.contains_key(&s.tag) {
+                    if placed.contains(&s.tag) && !joins.contains(&s.tag) && !continuing.contains(&s.tag) && !rename.contains_key(&s.tag) {
                         let n = new_tag(prj, &s.tag, def.letter, &mut reserved);
                         rename.insert(s.tag.clone(), n.clone());
                         s.set_tag(n);
                     }
-                    if s.label.chars().all(|c| c.is_ascii_digit()) {
+                    // The pins of a definition keep their designations: it comes with them, or they fill it.
+                    if clip.plugs.get(&clip_tag).is_none_or(|d| d.definition.is_none()) && !joins.contains(&s.tag) && s.label.chars().all(|c| c.is_ascii_digit()) {
                         s.label = next_plug_pin(prj, &s.tag, kind);
                     }
                 }
@@ -1955,6 +2066,51 @@ pub fn delete_page(prj: &mut Project, page: usize) -> Result<Page, &'static str>
     Ok(prj.pages.remove(page))
 }
 
+/// Renames the enclosure or room `ei` with what refers to it by its name: its copper bars and
+/// manufacturing jobs, the rooms of installation plan pages and its place in the plant layout
+/// (unless a device has that tag). Refused when a released page names it.
+pub fn rename_enclosure(prj: &mut Project, ei: usize, name: &str) -> Result<(), String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(tr("An enclosure needs a name").to_string());
+    }
+    let layout = &prj.layout;
+    if layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == name) || layout.buildings.iter().any(|b| b.name == name) {
+        return Err(tr_fmt!("{} exists already", name));
+    }
+    let old = layout.enclosures[ei].name.clone();
+    if old == name {
+        return Ok(());
+    }
+    if old.is_empty() || layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == old) {
+        prj.layout.enclosures[ei].name = name.into();
+        return Ok(());
+    }
+    let shown: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].plan.rooms.contains(&old)).collect();
+    let refusal = crate::model::released::Refusal::of(prj, shown.into_iter().map(|i| prj.pages[i].id));
+    if !refusal.is_empty() {
+        return Err(refusal.refuse());
+    }
+    prj.layout.enclosures[ei].name = name.into();
+    let made = &mut prj.layout.manufacturing;
+    let named = made.bars.iter_mut().map(|b| &mut b.enclosure).chain(made.jobs.iter_mut().map(|j| &mut j.enclosure));
+    named.filter(|n| **n == old).for_each(|n| *n = name.into());
+    for room in prj.whole_pages_mut_if(|page| page.plan.rooms.contains(&old)).flat_map(|page| &mut page.plan.rooms) {
+        if *room == old {
+            *room = name.into();
+        }
+    }
+    if !crate::structure::device_tags(prj).contains(&old) {
+        use crate::structure::tag_fields::{visit, Kind};
+        visit(prj, &mut |kind, text| {
+            if matches!(kind, Kind::Place) && *text == old {
+                *text = name.into();
+            }
+        });
+    }
+    Ok(())
+}
+
 /// Adds a cable with the next free tag (`W`, or the code of cables in the project's
 /// letter codes) in `structure`. Returns its tag.
 pub fn add_cable(prj: &mut Project, structure: &str) -> String {
@@ -2086,7 +2242,7 @@ fn edit_material_owner_references(prj:&mut Project,old:&str,new:&str) {
     for tag in owned {
         crate::properties::put(prj, &crate::properties::Object::Device(tag), "device.material_owner", new);
     }
-    for enclosure in &mut prj.layout.enclosures {
+    for enclosure in prj.layout.enclosures.iter_mut().filter(|e|e.owner_device==old || e.items.iter().any(|i|i.owner_device==old)) {
         if enclosure.owner_device==old {enclosure.set_owner_device(new);}
         for item in &mut enclosure.items {if item.owner_device==old {item.set_owner_device(new);}}
     }

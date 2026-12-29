@@ -3,7 +3,9 @@
 //! inside the enclosures (in front of the mounting plate, behind the door), blocked by
 //! the walls, by devices, rails, busbars and accessories (with a clearance) and by
 //! keep-out reservations. Cable ducts and routing paths are channels: the way through
-//! them is cheaper than through free air; a cable too thick for a duct keeps out of it,
+//! them is cheaper than through free air, through a preferred one cheaper still. A closed
+//! duct blocks the way of every new route. A path with a set length counts with that length
+//! ([`Space::set_lengths`]); a cable too thick for a duct keeps out of it,
 //! one that fits enters and leaves the ducts of a cabinet through the slots of their
 //! walls (never through their base or cover) and keeps off their walls outside them.
 //! A stretch of a duct it would fill above the fill limit costs more.
@@ -36,7 +38,7 @@ use crate::panel::EnclosureExt;
 use super::{Class, PathKind, ReserveMode, RouteKind, RoutingRules};
 use crate::model::Project;
 use crate::panel::{self, Enclosure, ItemKind, PanelItem, PLATE_Z};
-use crate::parts::vec3::{add, dist, dot, norm, scale, segment_in_box, sub, V3};
+use crate::parts::vec3::{add, dist, dot, norm, path_length, scale, segment_in_box, sub, V3};
 use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
@@ -47,6 +49,8 @@ const WALL: u8 = 2;
 const ITEM: u8 = 1;
 /// Cell blocked by the item itself (see `owner`).
 const BODY: u8 = 3;
+/// Cell in a closed cable duct: only a frozen route stays in it ([`Space::still_free`]).
+const CLOSED: u8 = 4;
 /// Cost factor of a channel that is already full.
 const FULL: f32 = 10.0;
 /// Upper limit of cells; a larger line-up gets coarser cells.
@@ -58,8 +62,6 @@ const OPEN: f32 = 10.0;
 /// (see [`Space::measure`]): farther from everything a cell has room for anything.
 const ROOM_CAP: f32 = 300.0;
 const ROOM_CELLS: f32 = 8.0;
-/// How far a bend of radius r rounding a right-angled corner lies inside it: (√2 − 1) r.
-pub const CORNER_CUT: f32 = std::f32::consts::SQRT_2 - 1.0;
 /// Most cells whose costs to the goal a search keeps for searching again.
 const KEEP_COSTS: usize = 400_000;
 /// Cells looked at along the way out of an end for the cell the route leaves it in.
@@ -149,6 +151,20 @@ pub struct PathCells {
     /// Not a routing path of the layout: the cable way of a 19-inch rack beside its
     /// mounting rails.
     pub implied: bool,
+    /// A step along it counts half, once if its duct is preferred too.
+    pub preferred: bool,
+    /// Its set length as a multiple of the one drawn.
+    pub stretch: f32,
+    /// How far from its middle line its cells lie, and that line (none for a closed path).
+    pub reach: f32,
+    pub line: Vec<V3>,
+}
+
+impl PathCells {
+    /// The request may use it as a channel.
+    fn takes(&self, req: &Request) -> bool {
+        self.kind.accepts(req.kind) && (self.classes == 0 || self.classes & req.class.bit() != 0) && (self.implied || !req.avoid.contains(&self.id))
+    }
 }
 
 /// A stretch of a cable duct one cell long: the cross-section the fill limit allows in
@@ -250,6 +266,47 @@ pub struct Request<'a> {
 /// The room of a route taken for now ([`Space::hold`]): the cells and what they held.
 pub struct Held(Vec<(usize, f32, bool, u8, u64)>);
 
+/// How many routes [`Space::route_in_way`] tries the way without.
+const IN_WAY_TRIED: usize = 8;
+
+/// A route laid in a space ([`Space::lay`]).
+#[derive(Clone, Debug)]
+pub struct Laid {
+    pub label: String,
+    pub points: Vec<V3>,
+    pub diameter: f32,
+    pub reach: f32,
+    pub ends: [(V3, f32); 2],
+    pub items: Vec<u64>,
+    /// Later ones may be tied to it ([`Space::lay_strand`]).
+    pub tied: bool,
+}
+
+/// The route in the way of another ([`Space::route_in_way`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct InWay {
+    pub label: String,
+    /// Where it is in the way, in layout coordinates.
+    pub at: V3,
+    /// There is a way without it alone; else it is the first of several.
+    pub alone: bool,
+}
+
+/// What the routes laid in a space took of it, cell by cell ([`Space::swap_taken`]): `taken`, `taken_end`,
+/// `taken_along`, `taken_item`, `strand`, `strand_n` and `strand_d`.
+type Taken = (Vec<f32>, Vec<bool>, Vec<u8>, Vec<u64>, Vec<u8>, Vec<u8>, Vec<f32>);
+
+/// Why a route finds no way ([`Space::why_none`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct NoWay {
+    /// The bend radius a way exists with, mm.
+    pub radius: Option<f32>,
+    /// The item that leaves too little room.
+    pub item: Option<u64>,
+    /// Where the way is narrowest, in layout coordinates.
+    pub at: Option<V3>,
+}
+
 /// A way through the grid.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Way {
@@ -288,6 +345,8 @@ pub struct Space {
     /// The cable duct of a cabinet a cell lies in (index + 1 into `ducts`, 0 for none).
     duct_of: Vec<u16>,
     ducts: Vec<DuctBox>,
+    /// The cells of preferred cable ducts.
+    preferred: std::collections::HashSet<usize>,
     /// Room (mm) from the centre of each cell outside the cable ducts of the cabinets
     /// to the nearest of them (index + 1, 0 for none within reach); empty until
     /// [`Space::measure`].
@@ -332,6 +391,8 @@ pub struct Space {
     strand: Vec<u8>,
     strand_n: Vec<u8>,
     strand_d: Vec<f32>,
+    /// The routes laid, in their order ([`Space::lay`]).
+    laid: Vec<Laid>,
     /// Wires and cables run freely through the cell: its enclosure has no cable duct
     /// and no routing path to lay them in ([`Space::mark_loose`]); 2: at the back or
     /// at a side of the cabinet. Empty: nowhere.
@@ -483,6 +544,7 @@ impl Space {
             duct: vec![0.0; total],
             duct_of: vec![0; total],
             ducts: Vec::new(),
+            preferred: Default::default(),
             duct_room: Vec::new(),
             solids: Vec::new(),
             solid_cells: HashMap::new(),
@@ -498,6 +560,7 @@ impl Space {
             taken_item: vec![0; total],
             fanned: vec![false; total],
             way_out: vec![false; total],
+            laid: Vec::new(),
             strand: vec![0; total],
             strand_n: vec![0; total],
             strand_d: vec![0.0; total],
@@ -639,38 +702,13 @@ impl Space {
                         self.solids.push(Solid::Box { lo: around.0, hi: around.1, owner });
                     }
                 }
-                ItemKind::Duct if e.routes_in_ducts_of(it.face) => {
-                    // Its inside: across and as deep as it is, less its walls.
-                    let size = (it.w.min(it.h).min(it.d) - 4.0).max(1.0);
-                    let cells = self.cells_in(self.widened(bx));
-                    cells.iter().for_each(|&idx| self.duct[idx] = size);
-                    // Its stretches along it, one cell long, for the fill limit (the cells
-                    // inside it, not those beside it that reach into it).
-                    let inner = self.cells_in(bx);
-                    // Along the duct: its longer side on its face.
-                    let frame = panel::face_frame(e, it.face);
-                    let across = |v: V3| (0..3).find(|&k| v[k].abs() > 0.5).unwrap_or(0);
-                    let axis = if e.is_room() { (0..3).max_by(|&a, &b| (bx.1[a] - bx.0[a]).total_cmp(&(bx.1[b] - bx.0[b]))).unwrap_or(0) } else { across(frame[if it.w < it.h { 2 } else { 1 }]) };
-                    let first = inner.iter().map(|&i| self.coords(i)[axis]).min().unwrap_or(0);
-                    let last = inner.iter().map(|&i| self.coords(i)[axis]).max().unwrap_or(0);
-                    let base = self.sections.len();
-                    let capacity = panel::duct_capacity(it) * limit / 100.0;
-                    self.sections.extend((first..=last).map(|_| Section { duct: it.id, capacity, used: 0.0 }));
-                    for idx in inner {
-                        self.section[idx] = (base + self.coords(idx)[axis] - first) as u32 + 1;
-                    }
-                    // In a cabinet its walls bound the routes outside it and the ways
-                    // into it (a tray in a room is open).
-                    if !e.is_room() {
-                        let (rim, top, base) = panel::duct_walls(it);
-                        let depth = across(frame[3]);
-                        self.ducts.push(DuctBox { id: it.id, lo: bx.0, hi: bx.1, axis, depth, down: frame[3][depth] < 0.0, base, rim, top });
-                        let mark = self.ducts.len() as u16;
-                        cells.iter().for_each(|&idx| self.duct_of[idx] = mark);
-                    }
-                }
+                ItemKind::Duct if e.routes_in_ducts_of(it.face) && !it.closed => self.add_duct(e, it, bx, limit),
                 _ => {}
             }
+        }
+        // The closed ducts where nothing else is: an open one that crosses them leads on.
+        for it in e.items.iter().filter(|i| i.kind == ItemKind::Duct && i.closed && e.routes_in_ducts_of(i.face)) {
+            self.add_duct(e, it, shift(panel::item_box(e, it), 0.0), limit);
         }
         for pl in &e.planes {
             for piece in panel::planes::sheet_pieces(e, pl) {
@@ -696,6 +734,10 @@ impl Space {
             if pts.len() < 2 {
                 continue;
             }
+            // At least the cells around the centre line.
+            let r = (p.width / 2.0).max(self.cell * 0.75);
+            let drawn = path_length(&p.points);
+            let stretch = if p.length > 0.0 && drawn > 0.0 { p.length / drawn } else { 1.0 };
             self.paths.push(PathCells {
                 enclosure: k,
                 id: p.id,
@@ -705,19 +747,63 @@ impl Space {
                 used: 0.0,
                 items: 0,
                 implied: false,
+                preferred: p.preferred,
+                stretch,
+                reach: r,
+                line: if p.closed { Vec::new() } else { pts.clone() },
             });
             // Listed, but no way.
             if p.closed {
                 continue;
             }
             let mark = self.paths.len() as u16;
-            // At least the cells around the centre line.
-            let r = (p.width / 2.0).max(self.cell * 0.75);
             for idx in self.cells_near(&pts, r) {
                 if self.path[idx] == 0 {
                     self.path[idx] = mark;
                 }
             }
+        }
+    }
+
+    /// A cable duct of [`Space::add_enclosure`] with the box `bx`, filled up to `limit`
+    /// percent of its inside.
+    fn add_duct(&mut self, e: &Enclosure, it: &PanelItem, bx: (V3, V3), limit: f32) {
+        // Its inside: across and as deep as it is, less its walls.
+        let size = (it.w.min(it.h).min(it.d) - 4.0).max(1.0);
+        let mut cells = self.cells_in(self.widened(bx));
+        if it.closed {
+            cells.retain(|&idx| self.block[idx] == 0 && self.duct[idx] == 0.0);
+            cells.iter().for_each(|&idx| self.block[idx] = CLOSED);
+        } else if it.preferred {
+            self.preferred.extend(&cells);
+        }
+        cells.iter().for_each(|&idx| self.duct[idx] = size);
+        // Its stretches along it, one cell long, for the fill limit (the cells
+        // inside it, not those beside it that reach into it).
+        let mut inner = self.cells_in(bx);
+        if it.closed {
+            inner.retain(|&idx| self.block[idx] == CLOSED);
+        }
+        // Along the duct: its longer side on its face.
+        let frame = panel::face_frame(e, it.face);
+        let across = |v: V3| (0..3).find(|&k| v[k].abs() > 0.5).unwrap_or(0);
+        let axis = if e.is_room() { (0..3).max_by(|&a, &b| (bx.1[a] - bx.0[a]).total_cmp(&(bx.1[b] - bx.0[b]))).unwrap_or(0) } else { across(frame[if it.w < it.h { 2 } else { 1 }]) };
+        let first = inner.iter().map(|&i| self.coords(i)[axis]).min().unwrap_or(0);
+        let last = inner.iter().map(|&i| self.coords(i)[axis]).max().unwrap_or(0);
+        let base = self.sections.len();
+        let capacity = panel::duct_capacity(it) * limit / 100.0;
+        self.sections.extend((first..=last).map(|_| Section { duct: it.id, capacity, used: 0.0 }));
+        for idx in inner {
+            self.section[idx] = (base + self.coords(idx)[axis] - first) as u32 + 1;
+        }
+        // In a cabinet its walls bound the routes outside it and the ways
+        // into it (a tray in a room is open).
+        if !e.is_room() {
+            let (rim, top, base) = panel::duct_walls(it);
+            let depth = across(frame[3]);
+            self.ducts.push(DuctBox { id: it.id, lo: bx.0, hi: bx.1, axis, depth, down: frame[3][depth] < 0.0, base, rim, top });
+            let mark = self.ducts.len() as u16;
+            cells.iter().for_each(|&idx| self.duct_of[idx] = mark);
         }
     }
 
@@ -735,7 +821,7 @@ impl Space {
             if x1 <= x0 {
                 continue;
             }
-            self.paths.push(PathCells { enclosure: k, id: 0, kind: PathKind::Any, classes: 0, capacity: 0.0, used: 0.0, items: 0, implied: true });
+            self.paths.push(PathCells { enclosure: k, id: 0, kind: PathKind::Any, classes: 0, capacity: 0.0, used: 0.0, items: 0, implied: true, preferred: false, stretch: 1.0, reach: 0.0, line: Vec::new() });
             let mark = self.paths.len() as u16;
             for idx in self.cells_in((add(o, [x0, t, PLATE_Z]), add(o, [x1, e.height - t, e.depth - t]))) {
                 if self.path[idx] == 0 {
@@ -1248,7 +1334,7 @@ impl Space {
     /// of the ducts as a route may.
     fn point_room(&self, p: V3, last: &mut Option<(usize, V3)>, req: &Request) -> bool {
         let Some(m) = self.cell_of(p) else { return false };
-        let barred = self.block[m] == WALL || (self.reserved[m] != 0 && self.reserved[m] & req.class.bit() == 0) || (req.kind != RouteKind::Wire && self.duct[m] > 0.0 && self.duct[m] < 2.0 * req.half) || !self.apart(m, req);
+        let barred = self.block[m] == WALL || self.block[m] == CLOSED || (self.reserved[m] != 0 && self.reserved[m] & req.class.bit() == 0) || (req.kind != RouteKind::Wire && self.duct[m] > 0.0 && self.duct[m] < 2.0 * req.half) || !self.apart(m, req);
         if barred {
             return false;
         }
@@ -1452,7 +1538,12 @@ impl Space {
     /// How the request can pass the cell (see [`NO`], [`SQUEEZED`], [`FREE`]), keeping
     /// apart from the other routes where `apart`.
     fn level(&self, idx: usize, req: &Request, apart: bool) -> u8 {
-        let free = match self.block[idx] {
+        self.level_as(self.block[idx], idx, req, apart)
+    }
+
+    /// [`Space::level`] of a cell blocked by `block`.
+    fn level_as(&self, block: u8, idx: usize, req: &Request, apart: bool) -> u8 {
+        let free = match block {
             0 => true,
             ITEM => req.ignore.contains(&self.owner[idx]),
             BODY => req.ignore.contains(&self.owner[idx]) && (req.at.iter().any(|q| dist(self.centre(idx), *q) <= 2.0 * self.cell) || self.out_of_end(idx, req)),
@@ -1511,8 +1602,7 @@ impl Space {
 
     /// The path a cell belongs to, if the request may use it as a channel.
     fn path_for(&self, idx: usize, req: &Request) -> Option<&PathCells> {
-        let p = self.paths.get((self.path[idx] as usize).checked_sub(1)?)?;
-        (p.kind.accepts(req.kind) && (p.classes == 0 || p.classes & req.class.bit() != 0) && (p.implied || !req.avoid.contains(&p.id))).then_some(p)
+        self.paths.get((self.path[idx] as usize).checked_sub(1)?).filter(|p| p.takes(req))
     }
 
     /// The cable ducts a cell lies in: of its stretch, and of the cabinet's duct that reaches into it.
@@ -1586,6 +1676,10 @@ impl Space {
     fn factor(&self, idx: usize, axis: usize, req: &Request, rules: &RoutingRules) -> f32 {
         let channel = self.channel(idx, req);
         let mut f = if channel { 1.0 } else { rules.free_factor.max(1.0) };
+        let path = self.path_for(idx, req);
+        if (req.kind != RouteKind::Tube && self.preferred.contains(&idx)) || path.is_some_and(|p| p.preferred) {
+            f *= panel::PREFERRED;
+        }
         if !channel && axis != 1 {
             f *= self.open_factor(idx);
         }
@@ -1597,8 +1691,11 @@ impl Space {
                 f = 1.0 + (f - 1.0) * TIED;
             }
         }
-        if self.path_for(idx, req).is_some_and(|p| p.capacity > 0.0 && p.used + req.area > p.capacity) {
-            f *= FULL;
+        if let Some(p) = path {
+            f *= p.stretch;
+            if p.capacity > 0.0 && p.used + req.area > p.capacity {
+                f *= FULL;
+            }
         }
         if self.section_of(idx).is_some_and(|s| s.capacity > 0.0 && s.used + req.area > s.capacity) {
             f *= FULL;
@@ -1607,6 +1704,14 @@ impl Space {
             f *= rules.segregation_factor.max(1.0);
         }
         f
+    }
+
+    /// The least a step into any cell costs, in cells: under 1 only with a preferred duct or
+    /// path or a path set shorter than drawn.
+    fn least_step(&self) -> f32 {
+        let preferred = !self.preferred.is_empty() || self.paths.iter().any(|p| p.preferred);
+        let counted = if preferred { panel::PREFERRED } else { 1.0 };
+        counted * self.paths.iter().map(|p| p.stretch).fold(1.0, f32::min)
     }
 
     /// Cost factor of a horizontal step into a cell of a room by how far it lies from
@@ -1766,7 +1871,7 @@ impl Space {
                     break;
                 }
                 // Never through another item to a cell behind it.
-                if self.block[idx] == BODY && !req.ignore.contains(&self.owner[idx]) {
+                if self.block[idx] == CLOSED || self.block[idx] == BODY && !req.ignore.contains(&self.owner[idx]) {
                     break;
                 }
             }
@@ -1812,6 +1917,86 @@ impl Space {
         }
         let (way, full) = best?;
         Some((way, dir, full))
+    }
+
+    /// Why there is no way from `a` to `b`: whether one with tighter bends exists, else where a
+    /// thin line would pass and what stands nearest to its narrowest place.
+    pub fn why_none(&self, a: V3, b: V3, req: &Request, rules: &RoutingRules) -> NoWay {
+        let least = self.cell * 0.5;
+        for turn in [(req.turn * 0.5).max(least), least] {
+            if turn < req.turn && self.route(a, b, &Request { turn, ..*req }, rules).is_some() {
+                return NoWay { radius: Some(turn), ..Default::default() };
+            }
+        }
+        let thin = Request { turn: least, half: 0.0, straight: [0.0; 2], ..*req };
+        let Some(way) = self.route(a, b, &thin, rules) else { return NoWay::default() };
+        let Some(cell) = way.cells.iter().copied().min_by(|x, y| self.room_for(*x, req.ignore).total_cmp(&self.room_for(*y, req.ignore))) else { return NoWay::default() };
+        let near = self.room_owner.get(cell).filter(|&&k| k > 0).map(|&k| self.owners[k as usize - 1]);
+        let item = near.filter(|id| self.room_for(cell, req.ignore) < req.half && !req.ignore.contains(id));
+        NoWay { item, at: Some(self.centre(cell)), ..Default::default() }
+    }
+
+    /// Lays a route: the routes after it keep apart from it ([`Space::take`]) or are tied to it.
+    pub fn lay(&mut self, route: Laid) {
+        self.take_for(&route);
+        self.laid.push(route);
+    }
+
+    fn take_for(&mut self, route: &Laid) {
+        self.take(&route.points, route.diameter / 2.0, route.reach, &route.ends, &route.items);
+        if route.tied {
+            self.lay_strand(&route.points, route.diameter);
+        }
+    }
+
+    /// The route laid before that is in the way from `a` to `b`: the first one along the way there would be
+    /// without any of them that leaves a way when it alone is gone, else the first of them. `None` where there is no
+    /// way without them either.
+    pub fn route_in_way(&mut self, a: V3, b: V3, req: &Request, rules: &RoutingRules) -> Option<InWay> {
+        let laid = std::mem::take(&mut self.laid);
+        let mut kept = self.nothing_taken();
+        self.swap_taken(&mut kept);
+        let found = self.in_way(&laid, a, b, req, rules);
+        self.swap_taken(&mut kept);
+        self.laid = laid;
+        found
+    }
+
+    /// [`Space::route_in_way`] in the space without the routes `laid`.
+    fn in_way(&mut self, laid: &[Laid], a: V3, b: V3, req: &Request, rules: &RoutingRules) -> Option<InWay> {
+        let way: Vec<V3> = self.route(a, b, req, rules)?.cells.iter().map(|&idx| self.centre(idx)).collect();
+        let far = |r: &Laid, q: V3| r.points.windows(2).map(|s| dist_to_segment(q, s[0], s[1])).fold(f32::INFINITY, f32::min);
+        // Those that take room of the way, by the first place they do.
+        let mut near: Vec<(usize, &Laid)> = laid.iter().filter_map(|r| way.iter().position(|&q| far(r, q) < r.diameter / 2.0 + req.half + self.cell).map(|k| (k, r))).collect();
+        near.sort_by_key(|(k, _)| *k);
+        let found = |(k, r): (usize, &Laid), alone: bool| InWay { label: r.label.clone(), at: way[k], alone };
+        for &(k, r) in near.iter().take(IN_WAY_TRIED) {
+            let mut others = self.nothing_taken();
+            self.swap_taken(&mut others);
+            laid.iter().filter(|o| !std::ptr::eq(*o, r)).for_each(|o| self.take_for(o));
+            let free = self.route(a, b, req, rules).is_some();
+            self.swap_taken(&mut others);
+            if free {
+                return Some(found((k, r), true));
+            }
+        }
+        near.first().map(|&n| found(n, false))
+    }
+
+    fn nothing_taken(&self) -> Taken {
+        let n = self.taken.len();
+        (vec![f32::NEG_INFINITY; n], vec![true; n], vec![0; n], vec![0; n], vec![0; n], vec![0; n], vec![0.0; n])
+    }
+
+    /// Exchanges what the routes laid in the space took of it with `other`.
+    fn swap_taken(&mut self, other: &mut Taken) {
+        std::mem::swap(&mut self.taken, &mut other.0);
+        std::mem::swap(&mut self.taken_end, &mut other.1);
+        std::mem::swap(&mut self.taken_along, &mut other.2);
+        std::mem::swap(&mut self.taken_item, &mut other.3);
+        std::mem::swap(&mut self.strand, &mut other.4);
+        std::mem::swap(&mut self.strand_n, &mut other.5);
+        std::mem::swap(&mut self.strand_d, &mut other.6);
     }
 
     /// The cheapest way from `a` to `b`, or `None` if there is none.
@@ -2053,6 +2238,7 @@ impl Space {
         let mut memo = Memo { pass, pass_stamp, runs, run_stamp, turn_known, turn_ok, turn_stamp, jogs, run };
         let mut heap = BinaryHeap::new();
         let gc = self.coords(goal);
+        let least = self.least_step();
         // Lower bound of the rest: the cost of the cells to the goal (at least `reach`
         // where it is not known) and the turns, one fewer than the axes it still lies
         // apart on when heading towards it along one of them.
@@ -2066,7 +2252,7 @@ impl Space {
             };
             let turns = if apart == 0 { 0 } else if dir == 6 || towards { apart - 1 } else { apart };
             let known = if settled[idx] == run { to_goal[idx] } else { reach } - offset;
-            let cells = known.max((0..3).map(|i| c[i].abs_diff(gc[i])).sum::<usize>() as f32 * self.cell);
+            let cells = known.max((0..3).map(|i| c[i].abs_diff(gc[i])).sum::<usize>() as f32 * self.cell * least);
             cells + turns as f32 * req.turn
         };
         let key = |g: f32, state: usize| Reverse(((g + h(state)).to_bits(), state));
@@ -2188,7 +2374,7 @@ impl Space {
                         // came and a run: a lane change with an S-bend.
                         // The run lands `jump` cells on (unless it ends at the goal
                         // before): known cheaper already, it is not looked at.
-                        let floor = ng + req.turn + jump as f32 * self.cell;
+                        let floor = ng + req.turn + jump as f32 * self.cell * least;
                         if self.beyond(at, dir, jump).is_some_and(|end| settled_under!(end * 7 + dir, floor)) && !self.on_line(at, dir, goal, jump) {
                             continue;
                         }
@@ -2347,12 +2533,60 @@ impl Space {
     }
 
     /// A way that was routed before (frozen) is still possible: its cells are passable
-    /// and it does not cross a wall outside the passages.
+    /// (also those of a duct closed since) and it does not cross a wall outside the passages.
     pub fn still_free(&self, points: &[V3], req: &Request) -> bool {
         let cells = self.cells_along(points);
         // The ends may lie in the walls (cable glands) or in their devices.
         let inner = if cells.len() > 2 { &cells[1..cells.len() - 1] } else { &[][..] };
-        inner.iter().all(|&i| self.passable(i, req)) && cells.windows(2).all(|w| self.coords(w[0])[0] == self.coords(w[1])[0] || self.crossing_ok(w[0], w[1], req.half))
+        let passable = |i: usize| self.level_as(if self.block[i] == CLOSED { 0 } else { self.block[i] }, i, req, true) != NO;
+        inner.iter().all(|&i| passable(i)) && cells.windows(2).all(|w| self.coords(w[0])[0] == self.coords(w[1])[0] || self.crossing_ok(w[0], w[1], req.half))
+    }
+
+    /// What the set lengths of the routing paths add to the length of a route along
+    /// `points` (negative where a path is set shorter than drawn), and at which of its
+    /// corners it stays in one such path: its set length holds the bends there. The way
+    /// along a path counts, not the way across it.
+    pub fn set_lengths(&self, points: &[V3], req: &Request) -> (f32, Vec<usize>) {
+        let (mut more, mut corners) = (0.0, Vec::new());
+        if self.paths.iter().all(|p| p.stretch == 1.0) {
+            return (more, corners);
+        }
+        // The path the stretch before ran into its end in.
+        let mut before = None;
+        for (i, s) in points.windows(2).enumerate() {
+            let (d, len) = (sub(s[1], s[0]), dist(s[0], s[1]));
+            if len < 1e-3 {
+                continue;
+            }
+            // The shares of the stretch in the paths, the first path where they overlap (as
+            // with their cells).
+            let mut taken: Vec<(f32, f32)> = Vec::new();
+            let (mut first, mut last) = (None, None);
+            for (pi, path) in self.paths.iter().enumerate() {
+                let set = path.stretch != 1.0 && path.takes(req);
+                for l in path.line.windows(2) {
+                    let Some((t0, t1)) = beside_segment(s[0], d, l[0], l[1], path.reach + 1e-3) else { continue };
+                    let on = sub(l[1], l[0]);
+                    let along = (dot(d, on) / (len * dist(l[0], l[1]))).abs();
+                    if along < 0.05 {
+                        continue;
+                    }
+                    for (a, b) in left_of((t0, t1), &taken) {
+                        if set {
+                            more += (b - a) * len * (along * path.stretch - 1.0);
+                            first = first.or((a * len < self.cell).then_some(pi));
+                            last = last.or(((1.0 - b) * len < self.cell).then_some(pi));
+                        }
+                    }
+                    taken.push((t0, t1));
+                }
+            }
+            if before.is_some() && before == first {
+                corners.push(i);
+            }
+            before = last;
+        }
+        (more, corners)
     }
 
     /// A route laid by hand along the polyline `points` (at any angle, not along the
@@ -2366,7 +2600,12 @@ impl Space {
         if points.len() < 2 || !points.iter().all(|q| inside(*q)) {
             return false;
         }
-        if self.cells_along(points).iter().any(|&i| self.reserved[i] != 0 && self.reserved[i] & req.class.bit() == 0) {
+        let cells = self.cells_along(points);
+        if cells.iter().any(|&i| self.reserved[i] != 0 && self.reserved[i] & req.class.bit() == 0) {
+            return false;
+        }
+        // Not through a closed duct, but where the route ends beside one.
+        if cells.iter().any(|&i| self.block[i] == CLOSED && !self.near_point(self.centre(i), req)) {
             return false;
         }
         let grown = |lo: V3, hi: V3, by: f32| (lo.map(|v| v - by), hi.map(|v| v + by));
@@ -2409,6 +2648,37 @@ impl Space {
             };
             self.solids.iter().all(solid) && self.ducts.iter().enumerate().all(|(i, d)| self.duct_line(i, d, a, b, req))
         })
+    }
+
+    /// The bend radii of the corners of a way laid with `least` where it has no room for `radius` somewhere: at each
+    /// corner as much of `radius` as it has room for, clear of everything and no farther out of the cable ducts.
+    pub(super) fn bend_radii(&self, points: &[V3], least: f32, radius: f32, req: &Request) -> Vec<f32> {
+        let mut radii = corner_radii(points, least);
+        let last = points.len().saturating_sub(1);
+        // How much of the stretches beside it a bend takes for each mm of its radius.
+        let turns: Vec<f32> = (0..=last).map(|i| if i == 0 || i >= last { 0.0 } else { (dot(norm(sub(points[i], points[i - 1])), norm(sub(points[i + 1], points[i]))).clamp(-1.0, 1.0).acos() / 2.0).tan() }).collect();
+        for share in [0.5, 0.75, 1.0] {
+            let wide = share * radius;
+            for i in 1..last {
+                let room = |j: usize| {
+                    let straight = if j == 0 { req.straight[0] } else if j == last { req.straight[1] } else { radii[j] * turns[j] };
+                    dist(points[i], points[j]) - straight
+                };
+                let off = wide * turns[i];
+                if wide <= radii[i] || turns[i] < 1e-3 || turns[i] > 5.0 || off > room(i - 1).min(room(i + 1)) {
+                    continue;
+                }
+                let [a, b] = [i - 1, i + 1].map(|j| add(points[i], scale(norm(sub(points[j], points[i])), off)));
+                let arc = |n: f32| (0..=6).map(|k| k as f32 / 6.0).map(|s| add(add(scale(a, (1.0 - s).powf(n)), scale(points[i], 1.0 - (1.0 - s).powf(n) - s.powf(n))), scale(b, s.powf(n)))).collect::<Vec<V3>>();
+                // (Nearly a circle.)
+                let arc = arc(1.75);
+                let bare = |way: &[V3]| length(way) - self.in_ducts(way);
+                if bare(&arc) <= bare(&[a, points[i], b]) + 1.0 && self.line_clear(&arc, [false; 2], req) {
+                    radii[i] = wide;
+                }
+            }
+        }
+        radii
     }
 
     /// Where a route (half thickness `half`) from `a` to `b` may pass what stands between
@@ -2455,6 +2725,16 @@ impl Space {
     /// Both points lie in the same cable duct.
     pub(super) fn in_one_duct(&self, a: V3, b: V3) -> bool {
         self.ducts.iter().any(|d| d.holds(a, -0.1) && d.holds(b, -0.1))
+    }
+
+    /// How far a route along `points` runs in cable ducts.
+    pub(super) fn in_ducts(&self, points: &[V3]) -> f32 {
+        let inside = |s: &[V3]| {
+            let n = (dist(s[0], s[1]) / self.cell).ceil().max(1.0) as usize;
+            let within = |i: &usize| { let q = add(s[0], scale(sub(s[1], s[0]), (*i as f32 + 0.5) / n as f32)); self.ducts.iter().any(|d| d.holds(q, 0.0)) };
+            dist(s[0], s[1]) * (0..n).filter(within).count() as f32 / n as f32
+        };
+        points.windows(2).map(inside).sum()
     }
 
     /// Where a route (half thickness `half`) from `from` goes into the cable duct its point `q`
@@ -2683,6 +2963,44 @@ fn plan_distance(plan: &[[f32; 2]], q: [f32; 2]) -> f32 {
         best = best.min((q[0] - p[0]).hypot(q[1] - p[1]));
     }
     best
+}
+
+/// The part `t0 .. t1` of the segment from `a` along `d` that lies beside the segment
+/// `p`–`q` (not beyond its ends), within `r` of it, if any.
+fn beside_segment(a: V3, d: V3, p: V3, q: V3, r: f32) -> Option<(f32, f32)> {
+    let (on, l) = (sub(q, p), dist(p, q));
+    if l < 1e-3 {
+        return None;
+    }
+    let on = scale(on, 1.0 / l);
+    let w = sub(a, p);
+    let (mut t0, mut t1) = (0.0f32, 1.0f32);
+    // Between its ends: 0 <= (w + t d) · on <= l.
+    let (at, step) = (dot(w, on), dot(d, on));
+    if step.abs() > 1e-6 {
+        let (u, v) = (-at / step, (l - at) / step);
+        (t0, t1) = (t0.max(u.min(v)), t1.min(u.max(v)));
+    } else if at < 0.0 || at > l {
+        return None;
+    }
+    // Within r of its line: |w' + t d'| <= r, both across it.
+    let (w, d) = (sub(w, scale(on, at)), sub(d, scale(on, step)));
+    let (dd, wd, rest) = (dot(d, d), dot(w, d), dot(w, w) - r * r);
+    if dd > 1e-6 {
+        let root = wd * wd - dd * rest;
+        if root < 0.0 {
+            return None;
+        }
+        (t0, t1) = (t0.max((-wd - root.sqrt()) / dd), t1.min((-wd + root.sqrt()) / dd));
+    } else if rest > 0.0 {
+        return None;
+    }
+    (t1 - t0 > 1e-6).then_some((t0, t1))
+}
+
+/// What of the span `(a, b)` lies in none of the `taken` ones.
+fn left_of((a, b): (f32, f32), taken: &[(f32, f32)]) -> Vec<(f32, f32)> {
+    taken.iter().fold(vec![(a, b)], |left, &(t0, t1)| left.into_iter().flat_map(|(a, b)| [(a, b.min(t0)), (a.max(t1), b)]).filter(|(a, b)| b - a > 1e-6).collect())
 }
 
 /// Unit vector of a direction (axis × 2 + 1 for up).

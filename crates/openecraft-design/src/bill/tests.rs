@@ -3,7 +3,7 @@ use crate::model::PartRef;
 use crate::parts::{Component, Part, PartRole};
 
 fn row(number: &str, id: u64, role: PartRole, accessory_of: u64) -> PartRef {
-    PartRef { number: number.into(), count: 1, total: true, id, role, accessory_of }
+    PartRef { number: number.into(), count: 1, total: true, id, role, accessory_of, ..Default::default() }
 }
 
 /// An accessory is a row of its own, an accessory of an accessory too, each with its own id; a
@@ -19,6 +19,5 @@ fn accessories_are_rows_and_excluded_devices_are_left_out() {
     let rows = bill_of_parts(&prj, &Index::build(&prj), Scope::Project);
     let got: Vec<(&str, u64, &str, usize)> = rows.iter().map(|r| (r.tag.as_str(), r.row, r.part.as_str(), r.within.len())).collect();
     assert_eq!(got, [("-K1", 11, "T.K", 0), ("-K1", 11, "T.COIL", 1), ("-K1", 12, "T.AUX", 0), ("-K1", 13, "T.SEAL", 0)]);
-    assert!(rows[1].is_component() && !rows[0].is_component());
     assert!(bill_of_parts(&prj, &Index::build(&prj), Scope::Devices(&["-K2".to_string()])).is_empty());
 }

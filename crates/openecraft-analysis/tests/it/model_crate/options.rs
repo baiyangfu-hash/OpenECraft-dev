@@ -1,10 +1,8 @@
-#![allow(unused_imports)]
 use openecraft_core::options::*;
 // uses of the module
-use openecraft_i18n::{tr, tr_fmt};
 use openecraft_core::model::*;
 use std::collections::BTreeSet;
-use openecraft_core::model::options::{Item, ModelOption, ModelOptions, Parked};
+use openecraft_core::model::options::{Item, ModelOptions, Parked};
 use openecraft_core::config::ConfigOption;
 use openecraft_core::index::Index;
 use openecraft_core::sample::demo_project;
@@ -89,9 +87,10 @@ fn options_follow_configurator_conditions() {
     define(&mut prj, "Heater", "", "HEATER=yes").unwrap();
     let page = prj.pages[1].id;
     assign(&mut prj, "Heater", &[page]).unwrap();
-    assert!(apply_conditions(&mut prj).unwrap().is_empty());
+    assert!(by_conditions(&prj).unwrap().is_empty());
     prj.configuration.options[0].value = "no".into();
-    assert_eq!(apply_conditions(&mut prj).unwrap(), vec![("Heater".to_string(), false)]);
+    assert_eq!(by_conditions(&prj).unwrap(), vec![("Heater".to_string(), false)]);
+    set_active(&mut prj, "Heater", false).unwrap();
     assert_eq!(prj.pages.len(), 1);
     assert_eq!(page_count(&prj, prj.model_options.get("Heater").unwrap()), 1);
     let text = prj.to_json();
@@ -1082,6 +1081,19 @@ fn a_copied_page_takes_a_switched_off_macro_box_along_with_what_the_macro_placed
     assert_eq!((texts.len(), pg.structure_boxes.len(), pg.graphics().ref_drawings().len(), boxes.len()), (3, 2, 2, 2));
     assert!(pg.macro_boxes.iter().all(|b| b.items.iter().any(|i| texts.contains(i))), "each box names the copies");
     assert!(!page_of(&prj, id).macro_boxes.iter().any(|b| boxes.contains(&b.id)));
+}
+
+#[test]
+fn the_macro_box_of_a_copied_page_knows_its_own_children() {
+    use openecraft_core::model::macro_class::{Child, ChildKind};
+    let (mut prj, id) = with_area();
+    let at = prj.pages.iter().position(|pg| pg.id == id).unwrap();
+    let text = prj.pages[at].texts[0].id;
+    let child = |item| Child { kind: ChildKind::Text, item };
+    prj.pages[at].macro_boxes[0].children = [("note".to_string(), child(text)), ("gone".to_string(), child(999_999))].into();
+    let copy = openecraft_core::transfer::duplicate_pages(&mut prj, &[at], None).unwrap().pages[0];
+    let pg = page_of(&prj, copy);
+    assert_eq!(pg.macro_boxes[0].children, [("note".to_string(), child(pg.texts[0].id))].into());
 }
 
 #[test]

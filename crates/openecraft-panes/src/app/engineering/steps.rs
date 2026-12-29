@@ -16,6 +16,7 @@ use serde_json::{json, Value};
 
 use super::super::plugins_ui::{move_args, run_named};
 use super::super::{edit_copy, stale_list};
+use super::super::replace_symbol::Outside;
 use super::{wiring_off, SchemeClick};
 
 /// A macro box addressed by the position and id of its page and its own id.
@@ -52,9 +53,9 @@ impl Material {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Step {
     /// The macro boxes whose macro changed in the library take its new content: those of
-    /// the macro `name`, of every macro without one; boxes on the pages `held` (ids: locked
-    /// by another user of a shared project) stay as they are.
-    UpdateBoxes { name: Option<String>, held: std::collections::BTreeSet<u64> },
+    /// the macro `name`, of every macro without one; the boxes `held` (their ids, or those of pages locked by
+    /// another user of a shared project) stay as they are, `outside` of them for working sections.
+    UpdateBoxes { name: Option<String>, held: std::collections::BTreeSet<u64>, outside: Option<Outside> },
     /// The content of the box is saved as its macro in the library.
     SaveBox(BoxAt),
     /// The box is removed (its items stay).
@@ -65,6 +66,8 @@ pub enum Step {
     PeRail { strip: String, on: bool },
     /// The wires on both sides of a terminal get one wire number (feed-through terminals), or not.
     SameNumber { strip: String, on: bool },
+    /// The external side of the terminals is the lower one, or the upper one.
+    ExternalBelow { strip: String, on: bool },
     JumperKind { strip: String, jumper: u32, kind: JumperKind },
     RenumberJumpers(String),
     /// A terminal (by its designation) moved before another one (none: to the end).
@@ -95,7 +98,7 @@ pub enum Open {
     Relabel { strip: String, page: usize, sym: usize, id: u64, label: String },
     /// The marking settings with what was typed (materials, the name of a scheme).
     Marking(Settings),
-    PlcPoint { point: plc::Point, address: String, symbolic: String, comment: String },
+    PlcPoint { point: Box<plc::Point>, address: String, symbolic: String, comment: String },
 }
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
@@ -213,7 +216,7 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
     let terminals = |plugins: &Plugins| if terminals_on(plugins) { Ok(()) } else { Err(terminals_off()) };
     let wiring = |plugins: &Plugins| if wiring_on(plugins) { Ok(()) } else { Err(wiring_off().to_string()) };
     match step {
-        Step::UpdateBoxes { name, held } => {
+        Step::UpdateBoxes { name, held, outside } => {
             let mut done = macro_boxes::Updated::default();
             edit_copy(session, "update_macro_boxes", |prj| {
                 done = macro_boxes::update_except(prj, lib, name.as_deref(), &held);
@@ -226,24 +229,35 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             if done.locked > 0 {
                 msg = format!("{msg}\n{}", tr_fmt!("{} on released pages were left as they are", done.locked));
             }
-            if done.held > 0 {
-                msg = format!("{msg}\n{}", tr_fmt!("{} on pages locked by other users were left as they are", done.held));
+            let locked = done.held.saturating_sub(outside.as_ref().map_or(0, |o| o.count));
+            if locked > 0 {
+                msg = format!("{msg}\n{}", tr_fmt!("{} on pages locked by other users were left as they are", locked));
+            }
+            if let Some(outside) = outside {
+                msg = format!("{msg}\n{}", outside.done());
+            }
+            for reason in &done.refused {
+                msg = format!("{msg}\n{reason}");
             }
             Ok(Some(msg))
         }
         // The library takes the macro once the box was read; a page that may not change (protected) keeps its box as
         // it was, the reason shown with the message, as the commit always took that part back.
         Step::SaveBox(at) => {
-            let mut next = None;
+            let (mut next, mut only_here) = (None, false);
             let step = edit_copy(session, "save_macro_box", |prj| {
                 box_page(prj, at)?;
                 let mut saved = lib.clone();
-                macro_boxes::save_to_library(prj, at.page, at.id, &mut saved)?;
-                next = Some(saved);
+                if macro_boxes::save_to_library(prj, at.page, at.id, &mut saved)? {
+                    next = Some(saved);
+                } else {
+                    only_here = true;
+                }
                 Ok(())
             });
             let Some(saved) = next else {
-                return step.map(|()| None);
+                let text = tr("Macro saved in the project only: it is pinned to General, and the macro library has another one of this name");
+                return step.map(|()| only_here.then(|| text.to_string()));
             };
             *lib = saved;
             let msg = tr("Macro saved to the library").to_string();
@@ -272,6 +286,10 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         Step::SameNumber { strip, on } => {
             terminals(plugins)?;
             run_named(session, plugins, "set_strip", json!({ "strip": strip, "same_number": on })).map(|_| None)
+        }
+        Step::ExternalBelow { strip, on } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_strip", json!({ "strip": strip, "external_side": if on { "bottom" } else { "top" } })).map(|_| None)
         }
         Step::JumperKind { strip, jumper, kind } => {
             terminals(plugins)?;

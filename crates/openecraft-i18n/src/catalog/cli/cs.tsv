@@ -29,7 +29,6 @@ CSV content instead of a file	Obsah CSV místo souboru
 CSV file	Soubor CSV
 CSV or Excel file	Soubor CSV nebo Excel
 CSV or JSON file, KiCad netlist (.net) or FreeCAD document (.FCStd)	Soubor CSV nebo JSON, seznam sítí KiCad (.net) nebo dokument FreeCAD (.FCStd)
-CSV, JSON, BMEcat, EPLAN XML or EDZ file	Soubor CSV, JSON, BMEcat, EPLAN XML nebo EDZ
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	Soubor CSV, JSON, BMEcat, EPLAN XML, EDZ nebo ZIP
 Catalog data; without id it is derived from the name	Data katalogu; bez ID se odvodí z názvu
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Změní vlastnosti projektu v mnoha projektových souborech najednou (pole name, description, company, creator, date, revision nebo vlastnosti projektu)
@@ -71,6 +70,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Zahodit neuložené změny otevřeného projektu
 Downloads a file of a part from the parts server	Stáhne soubor artiklu ze serveru artiklů
 Downloads a file version from the vault	Stáhne verzi souboru z trezoru
+Draw the grid points as guides, which are not read back (default false)	Nakreslit body mřížky jako vodítka, která se nenačítají zpět (výchozí false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Nakreslit rámeček stránky a zástupné symboly jako vodítka, která se nenačítají zpět (výchozí true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Vloží soubor (PDF, dokument Office, obrázek …) jako stránku dokumentu; export do PDF jej připojí ke stránce
 Ends the running simulation	Ukončí běžící simulaci
 Error: {}	Chyba: {}
@@ -101,7 +102,8 @@ Folder with project files	Složka s projektovými soubory
 Folder with project files (instead of a database; default: the current folder)	Složka s projektovými soubory (místo databáze; výchozí: aktuální složka)
 Further parameters of the export as name=value, separated by commas	Další parametry exportu jako název=hodnota, oddělené čárkami
 GSDML or ESI file	Soubor GSDML nebo ESI
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Vygeneruje stránku schématu pro každý plánovaný přístroj, který má makro stránky a ještě není ve schématu
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Vygeneruje stránku schématu pro každý plánovaný přístroj, který má makro a ještě není ve schématu
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Vytvoří stránky pravidel konfigurátoru, jejichž podmínka je splněna: vytvořená stránka, jejíž pravidlo dává stále totéž, zůstane beze změny, ostatní se nahradí nebo odstraní
 Git revision of the other side (default: the upstream branch of the current one)	Revize gitu druhé strany (výchozí: upstream větev té aktuální)
 Give a device tag	Zadejte označení přístroje
 Give either template or path	Zadejte buď template, nebo path
@@ -124,9 +126,10 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Nic neimportuje: říká, co je třeba vědět před importem (např. kolik listů se nevejde na svou stránku) a jaké parametry importér má
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importuje segmenty předběžného plánování a plánované přístroje z CSV nebo Excelu (sloupce Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importuje komentáře, které kontrolor vytvořil v exportu PDF projektu (poznámky, textová pole, zvýraznění, tvary, odpovědi), do vrstvy komentářů; dříve importované komentáře se přeskočí
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Vloží makro ze souboru knihovny maker: makro okna na stránku jako rámeček makra, makro stránky jako novou stránku za ní
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Vloží makro ze souboru knihovny maker: na stránku jako rámeček makra, nebo jako novou stránku za ni, pokud obsahuje celou stránku
 Inserts an edited subproject: its pages replace the pages taken out	Vloží upravený podprojekt: jeho stránky nahradí vyčleněné stránky
 Keep the file checked out after the check-in	Ponechat soubor po vrácení se změnami rezervovaný
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Ponechat obrázky ve výkresu s rámečkem na místě každého místo zápisu do souborů vedle něj (výchozí false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Druh serveru: OpenECraft (server artiklů) nebo Eplan (EPLAN Data Portal: pouze vyhledávání a čtení, token je osobní přístupový token účtu EPLAN)
 LDT or IES file	Soubor LDT nebo IES
 Language of the export (a project language)	Jazyk exportu (jazyk projektu)
@@ -148,8 +151,8 @@ Local file to put into the vault	Místní soubor k uložení do trezoru Vault
 Local groups of the user, separated by commas	Místní skupiny uživatele, oddělené čárkami
 Macro library file (JSON, exported by the editor)	Soubor knihovny maker (JSON, exportovaný editorem)
 Macro library file (JSON; created if missing)	Soubor knihovny maker (JSON; vytvoří se, pokud chybí)
-Macro {} is a page macro	Makro {} je makro stránky
-Macro {} is a window macro	Makro {} je makro okna
+Macro {} holds a whole page	Makro {} obsahuje celou stránku
+Macro {} holds items of a page	Makro {} obsahuje prvky stránky
 Manufacturer (wildcards); default * (everything)	Výrobce (zástupné znaky); výchozí * (vše)
 Manufacturer whose parts a manufacturer user maintains	Výrobce, jehož artikly spravuje uživatel s rolí výrobce
 Maximum number of hits (default 50)	Maximální počet výsledků (výchozí 50)
@@ -176,7 +179,6 @@ No role {} defined	Není definována žádná role {}
 No simulation is running: simulation_step starts one	Žádná simulace neběží: simulation_step ji spustí
 No templates folder: pass --templates <folder> or set OPENECRAFT_TEMPLATES	Žádná složka šablon: zadejte --templates <složka> nebo nastavte OPENECRAFT_TEMPLATES
 Not a valid catalog: {}	Není platný katalog: {}
-Not a valid part: {}	Neplatný artikl: {}
 Not connected to a vault: use vault_connect first	Není připojeno k Vault: nejprve použijte vault_connect
 Not in the canonical form ({}): {}	Není v kanonickém tvaru ({}): {}
 Nothing to change: pass set, remove, replace or rename	Není co měnit: zadejte set, remove, replace nebo rename
@@ -201,6 +203,7 @@ Outputs report pages as fixed pages into another project file; pages output from
 PDF file with comments	Soubor PDF s komentáři
 Page after which the copies are inserted (default: at the end)	Stránka, za kterou se kopie vloží (výchozí: na konec)
 Page of the export	Stránka exportu
+Page whose frame, placeholders and grid the guides show (default: the first)	Stránka, jejíž rámeček, zástupné symboly a mřížku ukazují vodítka (výchozí: první)
 Page {} has no embedded document	Stránka {} nemá vložený dokument
 Pages whose structure starts with this, e.g. =A1+CAB1	Stránky, jejichž struktura tímto začíná, např. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Parametry importéru jako název=hodnota, oddělené čárkami, např. fit=true
@@ -248,7 +251,6 @@ Replace the file at path if it exists	Nahradit soubor v path, pokud existuje
 Replace the project parts by their newer server versions	Nahradit artikly projektu jejich novějšími verzemi ze serveru
 Replacement text	Náhradní text
 Replaces the content of the macro boxes whose macro changed in a macro library file	Nahradí obsah rámečků maker, jejichž makro se změnilo v souboru knihovny maker
-Replaces the pages generated before by the page macros of the rules whose condition holds	Nahradí dříve vytvořené stránky makry stránek z pravidel, jejichž podmínka je splněna
 Return all part data instead of a summary	Vrátit všechna data artiklu místo souhrnu
 Revision of the change; returns the part as it was	Revize změny; vrátí artikl v tomto stavu
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Práva oddělená čárkami: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -256,7 +258,7 @@ Role name	Název role
 Role of requests without sign-in; none: sign-in needed for reading	Role požadavků bez přihlášení; none: pro čtení je nutné přihlášení
 Role: reader, manufacturer, editor, admin or a defined role	Role: reader, manufacturer, editor, admin nebo definovaná role
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Uloží pracovní prostor do souboru pracovních prostorů (vytvoří ho, pokud chybí): nový nebo přepsaný ze souboru, v uspořádání vestavěného pracovního prostoru jako šablony
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Uloží prvky stránky (makro okna) nebo celou stránku (makro stránky) s daty projektu, která používají, jako makro nebo variantu makra do souboru knihovny maker
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Uloží prvky stránky nebo celou stránku s daty projektu, která používají, jako makro nebo variantu makra do souboru knihovny maker
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Uloží projekt jako šablonu do složky šablon, s jeho parametry, vzorci a podmínkami stránek; šablona uživatele s názvem dodávané šablony nastoupí na její místo
 Saves the project to its file or to a new path	Uloží projekt do jeho souboru nebo do nové cesty
 Scale drawings down that do not fit on the page (default: true)	Zmenšit výkresy, které se nevejdou na stránku (výchozí: true)
@@ -278,7 +280,6 @@ Sign in in the web browser: {}	Přihlaste se ve webovém prohlížeči: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Přihlásí se k serveru dílů za Cloudflare Access ve webovém prohlížeči (spravovaný OAuth) a uloží přihlášení pro tohoto uživatele Windows; OpenECraft, příkazový řádek a MCP ho používají
 Start anew at rest before the steps	Před kroky spustit znovu v klidu
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Začít ze šablony projektu (list_project_templates: dodávané jako Machine nebo Motor starter direct on line a ty ze složky šablon) nebo ze souboru šablony
-Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Začít ze šablony projektu: vestavěné (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) nebo projektového souboru
 Start from an example project (names: list_examples)	Začít z ukázkového projektu (názvy: list_examples)
 Start from the demo project	Začít z ukázkového projektu
 Step {}: unknown command {}	Krok {}: neznámý příkaz {}
@@ -299,7 +300,6 @@ Text to replace	Text k nahrazení
 Text to search for	Hledaný text
 The catalog needs a name	Katalog potřebuje název
 The open project has unsaved changes: save it first or pass discard	Otevřený projekt obsahuje neuložené změny: nejprve jej uložte nebo zadejte discard
-The part number must not be empty	Číslo artiklu nesmí být prázdné
 The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Díly jsou určeny pro sdílené díly OpenECraft: každý potřebuje svou licenci, objednací číslo a typové číslo
 The parts server has no form library yet	Server dílů zatím nemá knihovnu formulářů
 The project has no file yet: pass a path	Projekt zatím nemá soubor: zadejte cestu
@@ -313,7 +313,6 @@ This project is from before text sizes were heights of the capitals (ISO 3098): 
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Zkrátí historii všech artiklů na serveru artiklů, odstraní již nepoužívané soubory a zkomprimuje databázi (jen správci)
 Unknown command: {}. Run openecraft-cli help for a list.	Neznámý příkaz: {}. Seznam zobrazí openecraft-cli help.
 Unknown example {}: see list_examples	Neznámý příklad {}: viz list_examples
-Unknown format {}: give oec, oecp or oecz	Neznámý formát {}: zadejte oec, oecp nebo oecz
 Unknown letter code scheme: {}	Neznámý systém písmenných kódů: {}
 Unknown pane: {}	Neznámý panel: {}
 Unknown plugin: {}	Neznámý plugin: {}
@@ -331,7 +330,6 @@ Values to set (name: value; an empty value removes a property)	Hodnoty k nastave
 Variant (default A): another variant of a macro of this name	Varianta (výchozí A): další varianta makra s tímto názvem
 Vault user name (signs in)	Uživatelské jméno Vault (přihlásí se)
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	Co kopie obsahuje: full (výchozí), without_reports, header (pouze data záhlaví) nebo interactive (data záhlaví a interaktivní stránky)
-What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Co se zapisuje: oec (soubor projektu), oecp (rozdělený projekt ve vlastní složce) nebo oecz (archiv); výchozí: podle přípony výstupu
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Co se zapisuje: oec (soubor projektu), oecproj (složka projektu ve vlastní složce), oecp (rozdělený projekt ve vlastní složce) nebo oecz (archiv); výchozí: podle přípony výstupu
 Who creates the project (Created by)	Kdo projekt vytváří (Vytvořil)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Vypočítá hodnoty šablony projektu pro zadané parametry (jmenovitý proud, rozsahy nastavení, artikly), aniž by založil projekt
@@ -356,6 +354,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo a redo fungují jen v relaci MCP: příkazový řádek otevírá projekt pro každý příkaz znovu
 user or group	user nebo group
 user, workstation or company	user, workstation nebo company
+{} exists already: give an output to write over it or to choose another file	{} už existuje: zadejte output, chcete-li jej přepsat nebo zvolit jiný soubor
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} je sdílený projekt: příkazový řádek neposílá změny na projektový server, nic nebylo změněno. Změňte jej v editoru
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} je archiv a zůstává beze změny: uložte projekt jako projektový soubor (save_project --path <file>.oec) nebo archiv převeďte (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} je archiv: zadejte cestu pro uložení projektu jako projektového souboru

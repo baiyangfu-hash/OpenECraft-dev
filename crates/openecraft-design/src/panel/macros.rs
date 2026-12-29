@@ -137,7 +137,8 @@ pub fn macro_from_items(e: &super::Enclosure, ids: &[u64], name: &str) -> Option
             let mut it = PanelItem { id: if has_mounts {local[&i.id]} else {0}, group: 0, ..i.clone() };
             it.set_tag("");
             it.set_owner_device("");
-            if it.mounted_on!=0 {it.mounted_on=local.get(&it.mounted_on).copied().unwrap_or(0);it.mounting_explicit=true;it.unpair_loose();}
+            if it.mounted_on!=0 {it.mounted_on=local.get(&it.mounted_on).copied().unwrap_or(0);it.mounting_explicit=true;}
+            it.unpair_loose();
             if it.face == face {
                 it.x -= if it.anchor.x == Align::Free { min_x } else { 0.0 };
                 it.y -= if it.anchor.y == Align::Free { min_y } else { 0.0 };
@@ -165,6 +166,57 @@ pub fn insert_macro(prj: &mut Project, enc: usize, m: &PanelMacro, face: Face, a
     fill(prj, enc, m, face, at, group, &[])
 }
 
+/// Puts the items of `m` around the item `id`, which stands for the first item of `m` of the same
+/// part and takes the items mounted on that; as accessories, all in one group. One the device
+/// has among its parts already is not billed twice. Returns the ids of the new items.
+pub fn insert_around(prj: &mut Project, enc: usize, id: u64, m: &PanelMacro) -> Vec<u64> {
+    let Some(placed) = prj.layout.enclosures.get(enc).and_then(|e| e.item(id)).cloned() else { return Vec::new() };
+    let Some(n) = m.items.iter().position(|i| i.part == placed.part).filter(|_| m.items.len() > 1) else { return Vec::new() };
+    let mut rest = m.clone();
+    let main = rest.items.remove(n);
+    // What the item carries is as high above it as in the macro, also on another rail.
+    let mut carried: Vec<u64> = std::iter::once(main.id).filter(|id| *id != 0).collect();
+    while let Some(i) = rest.items.iter().find(|i| i.id != 0 && carried.contains(&i.mounted_on) && !carried.contains(&i.id)) {
+        carried.push(i.id);
+    }
+    // What stood beside it on a rail or plate the macro has not goes beside it on its support.
+    let beside = |i: &PanelItem| main.mounted_on != 0 && i.mounted_on == main.mounted_on && m.items.iter().all(|s| s.id != main.mounted_on);
+    // How many of each part the device has besides the item placed.
+    let mut own: std::collections::HashMap<String, u32> = Default::default();
+    for r in prj.devices.get(&placed.tag).iter().flat_map(|d| &d.parts) {
+        *own.entry(r.number.clone()).or_default() += r.count;
+    }
+    own.entry(placed.part.clone()).and_modify(|n| *n = n.saturating_sub(1));
+    for i in &mut rest.items {
+        if carried.contains(&i.mounted_on) || beside(i) {
+            i.z += placed.z - main.z;
+        }
+        if i.kind == ItemKind::Device {
+            i.kind = ItemKind::Accessory;
+        }
+        if let Some(n) = own.get_mut(&i.part).filter(|n| **n > 0 && !i.bom_excluded) {
+            *n -= 1;
+            i.bom_excluded = true;
+        }
+    }
+    rest.face = main.face;
+    let group = prj.new_id();
+    prj.layout.enclosures[enc].groups.push(ItemGroup { id: group, name: m.name.clone(), source: String::new() });
+    let ids = fill(prj, enc, &rest, placed.face, P { x: placed.x - main.x, y: placed.y - main.y }, group, &[]);
+    for it in &mut prj.layout.enclosures[enc].items {
+        if it.id == id {
+            it.group = group;
+        }
+        let Some(src) = ids.iter().position(|k| *k == it.id).map(|k| &rest.items[k]) else { continue };
+        if src.mounted_on != 0 && src.mounted_on == main.id {
+            (it.mounted_on, it.pair) = (id, src.pair.clone());
+        } else if beside(src) {
+            it.mounted_on = placed.mounted_on;
+        }
+    }
+    ids
+}
+
 /// The items of `m` placed into the group `group` of the enclosure `enc`; a new item that
 /// matches one of `old` ([`same_item`], in order) keeps its id, tag and device.
 fn fill(prj: &mut Project, enc: usize, m: &PanelMacro, face: Face, at: P, group: u64, old: &[(usize, &PanelItem)]) -> Vec<u64> {
@@ -174,7 +226,8 @@ fn fill(prj: &mut Project, enc: usize, m: &PanelMacro, face: Face, at: P, group:
     let mapping:std::collections::HashMap<_,_>=m.items.iter().zip(&new_ids).filter(|(src,_)|src.id!=0).map(|(src,id)|(src.id,*id)).collect();
     for (n, (src, id)) in m.items.iter().zip(new_ids).enumerate() {
         let mut it = PanelItem { id, group, ..src.clone() };
-        if it.mounted_on!=0 {it.mounted_on=mapping.get(&it.mounted_on).copied().unwrap_or(0);it.mounting_explicit=true;it.unpair_loose();}
+        if it.mounted_on!=0 {it.mounted_on=mapping.get(&it.mounted_on).copied().unwrap_or(0);it.mounting_explicit=true;}
+        it.unpair_loose();
         if it.face == m.face {
             it.face = face;
             if it.anchor.x == Align::Free {
@@ -203,7 +256,7 @@ fn fill(prj: &mut Project, enc: usize, m: &PanelMacro, face: Face, at: P, group:
                 }
                 None => {
                     it.kind = ItemKind::Accessory;
-                    // Only a device is held by a pair.
+                    // The pair was the device's.
                     it.pair = Default::default();
                     it.set_tag("");
                 }

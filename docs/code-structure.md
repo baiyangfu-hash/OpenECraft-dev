@@ -39,6 +39,8 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-model/src/mounting.rs` | Mounting assistant: mounting order, mounted / problem marks, progress, CSV |
 | `crates/openecraft-integration/src/integration.rs` | Integration layer: neutral fields, connectors (ERP, PDM, PLM, ECAD, MCAD, procurement, wiring machine), profiles, import preview, conflicts, exchange log |
 | `crates/openecraft-design/src/fluid.rs` | Hoses and pipes between fluid ports: media, defaults, configuration, fluid netlist (port and line kinds), tube routing, tubing, checks |
+| `crates/openecraft-design/src/flow.rs` | Direction of a pipe on a page from the ports on it, rotation of a symbol put on it |
+| `crates/openecraft-design/src/placing.rs` | Placing aids: pitch and points of a row of symbols, refusal of a symbol on the points of another |
 | `crates/openecraft-design/src/electrofluid.rs` | Fluid device groups and the links between fluid and electrical devices: cross references, checks, synchronization |
 | `crates/openecraft-core/src/process.rs` | Pre-planning: PCT loops, P&ID instruments, engineering status |
 | `crates/openecraft-core/src/preplanning.rs` | Pre-planning: segments, planned devices, templates, power budget, page generation, CSV / Excel |
@@ -56,6 +58,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-design/src/potentials.rs` | Potential definitions, presets, automatic wire colour and cross-section |
 | `crates/openecraft-design/src/climate.rs` | Enclosure climate (IEC/TR 60890): power loss, surface, cooling and heating |
 | `crates/openecraft-design/src/climate/rise.rs` | Temperature-rise verification (IEC 61439-1, 10.10.4): permissible power loss, IEC/TR 60890 air temperature rise |
+| `crates/openecraft-design/src/ratings.rs` | Rated current and power of a device for the calculations: those set for the device before those of its part; the main part of a device |
 | `crates/openecraft-design/src/sizing.rs` | Electrical sizing: current-carrying capacity behind protective devices (fuse links set the rating of fuse switches), sizing of the wires behind them, voltage drop |
 | `crates/openecraft-design/src/electrical.rs` | Supply, installation conditions, circuits of the mains |
 | `crates/openecraft-design/src/protection.rs` | Protective devices: characteristics, time-current bands, let-through energy |
@@ -67,7 +70,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-core/src/tables.rs` | Editing devices, connections and terminals in tables, CSV round trip |
 | `crates/openecraft-core/src/config.rs` | Configurator: options, rules, page generation from macros |
 | `crates/openecraft-design/src/wirenum.rs` | Wire numbers per connection and automatic numbering |
-| `crates/openecraft-design/src/macros.rs` | Window / page macros, placeholders and value sets |
+| `crates/openecraft-design/src/macros.rs` | Macros of a selection or a whole page, placeholders and value sets |
 | `crates/openecraft-pdf/src/pdf_comments.rs` | Import of PDF comments (annotations) into the review layer; minimal PDF object reader |
 | `crates/openecraft-core/src/marking.rs` | Device, terminal, wire and cable markers, labeling schemes, marking CSV / Excel |
 | `crates/openecraft-design/src/strips.rs` | Terminal strips: order, renumbering, jumpers, spare terminals, part per terminal, strip layout with accessories, jumper parts |

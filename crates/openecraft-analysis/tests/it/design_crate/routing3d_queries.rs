@@ -1,12 +1,10 @@
-#![allow(unused_imports)]
 use openecraft_core::routing3d::queries::*;
 // uses of the module
-use openecraft_core::routing3d::{Job, Routing, RoutedItem, RouteKind, ROUTING_THREADS};
+use openecraft_core::routing3d::{Job, Routing, ROUTING_THREADS};
 use openecraft_core::model::Project;
 use openecraft_core::panel::{self, RoutedWire};
-use openecraft_query::{Db, Durability, Error, Query};
-use std::cell::Cell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use openecraft_query::{Db, Error, Query};
+use std::collections::{BTreeMap, BTreeSet};
 use openecraft_core::netlist::{Connection, NetQueries, Netlist};
 use openecraft_core::sample::EXAMPLES;
 
@@ -16,7 +14,7 @@ fn inputs(prj: &Project) -> (Vec<RoutedWire>, Vec<Connection>, Netlist) {
     let (nl, open) = q.netlists(prj);
     let conns = Vec::clone(&q.connections(prj, &nl, &open));
     let (wiring, _) = panel::virtual_wiring(prj, &conns);
-    (wiring, conns, open)
+    (wiring, conns, Netlist::clone(&open))
 }
 
 /// The routing by components and by the router on the whole project, with the wires.
@@ -228,6 +226,51 @@ fn a_route_that_stays_as_it_is_stops_what_reads_its_length() {
     assert!(differs <= changed);
 }
 
+/// A symbol moved with its wires, moved off them or given another tag, one after the other: the routing is kept
+/// exactly where everything to be routed is the same, and for some of them that is told without listing it.
+#[test]
+fn the_routing_is_kept_while_what_is_routed_stays_the_same() {
+    use openecraft_core::ops;
+    use openecraft_core::routing3d::{analyse_cached, jobs, kept, Cache};
+    use std::sync::Arc;
+    let (mut spared, mut listed, mut other) = (0, 0, 0);
+    for key in ["pneumatic_press", "conveyor"] {
+        let start = openecraft_core::sample::example(key).unwrap();
+        let (wiring, conns, open) = inputs(&start);
+        let (conns, open) = (Arc::new(conns), Arc::new(open));
+        let before = jobs(&start, &wiring, &conns, &open);
+        let mut cache = Cache::default();
+        let routing = analyse_cached(&start, &mut wiring.clone(), &conns, &open, &mut cache, &|_, _| {});
+        assert_eq!(cache.recomputed("route_jobs"), 1, "{key}");
+        let symbols: Vec<(usize, usize)> = start.pages.iter().enumerate().flat_map(|(pi, pg)| (0..pg.symbols.len()).map(move |si| (pi, si))).step_by(5).collect();
+        for (n, (pi, si)) in symbols.into_iter().enumerate() {
+            let mut prj = start.clone();
+            match n % 4 {
+                3 => prj.pages[pi].symbols[si].set_tag("-Q987".to_string()),
+                2 => prj.pages[pi].symbols[si].pos.x += 10.0,
+                _ => {
+                    let sel = BTreeSet::from([prj.pages[pi].symbols[si].id]);
+                    let ends = ops::attached_wire_ends(&prj.symbol_table(), &prj.pages[pi], &sel);
+                    ops::translate(&mut prj.pages[pi], &sel, &ends, openecraft_core::geom::p(2.0, 0.0));
+                }
+            }
+            let (now, conns, open) = inputs(&prj);
+            let (conns, open) = (Arc::new(conns), Arc::new(open));
+            let same = now == wiring && jobs(&prj, &now, &conns, &open) == before;
+            let ran = cache.recomputed("route_jobs");
+            let given = kept(&prj, &mut now.clone(), &conns, &open, &mut cache);
+            assert_eq!(given.is_some(), same, "{key}: symbol {si} on page {pi}");
+            assert!(given.is_none_or(|r| r == routing), "{key}: symbol {si} on page {pi}");
+            match (same, cache.recomputed("route_jobs") - ran) {
+                (true, 0) => spared += 1,
+                (true, _) => listed += 1,
+                (false, _) => other += 1,
+            }
+        }
+    }
+    assert!(spared > 0, "kept without a list {spared}, after listing {listed}, not kept {other}");
+}
+
 #[test]
 fn the_routing_is_the_same_on_every_build() {
     let prj = split(&openecraft_core::sample::example("industrial_main_distribution").unwrap());
@@ -281,7 +324,7 @@ fn beside_two() -> (Project, [&'static str; 3]) {
     use openecraft_core::routing3d::manual;
     let (lead, first, second) = ("-K1:2|-X1:1", "-K1:4|-X1:2", "-K1:6|-X1:3");
     let mut prj = openecraft_core::sample::demo_project();
-    let plate = |prj: &Project, x: f32, y: f32| ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(panel::Face::Plate)), slant: false, joint: None };
+    let plate = |prj: &Project, x: f32, y: f32| ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(panel::Face::Plate)), slant: false, auto: false, joint: None };
     for (key, points) in [(lead, &[(140.0, 460.0), (300.0, 460.0), (300.0, 560.0)][..]), (second, &[(420.0, 460.0), (420.0, 560.0)])] {
         let an = Analysis::build(&prj);
         for (n, &(x, y)) in points.iter().enumerate() {

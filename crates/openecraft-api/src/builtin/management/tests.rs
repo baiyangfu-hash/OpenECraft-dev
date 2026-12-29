@@ -46,6 +46,37 @@ fn compress_project_lists_first_and_is_one_undo_step() {
 }
 
 #[test]
+fn compress_project_takes_a_structure_and_completed_planning_data() {
+    use crate::builtin::step_testing::{attempt, setup, step};
+    use openecraft_core::preplanning as pp;
+    let (p, mut prj) = setup();
+    prj.structures.define(openecraft_core::structure::Aspect::Function, "Z9.OLD", "");
+    prj.structures.define(openecraft_core::structure::Aspect::Function, "Z8", "");
+    prj.parts.push(openecraft_core::model::Part { number: "OLD-1".into(), ..Default::default() });
+    let tag = prj.devices.keys().next().unwrap().clone();
+    let segment = pp::add_segment(&mut prj, 0, "Plant");
+    let planned = |tag: &str| openecraft_core::preplanning::PlannedDevice { tag: tag.into(), ..Default::default() };
+    let s = pp::segment_mut(&mut prj, segment).unwrap();
+    s.function = "Z9".into();
+    s.devices = vec![planned("-M1"), planned("-M2")];
+    assert!(pp::refine(&mut prj, segment, 0, &tag, ""));
+    // As a loaded project has them: the rows and ids of the structure levels (`=Z9` above `=Z9.OLD`), which every command run syncs.
+    prj.sync_device_ids();
+    let (out, after, steps) = attempt(&p, &prj, "compress_project", json!({ "within": "=Z9", "planning": true }));
+    let out = out.unwrap();
+    assert!(after == prj, "the dry run changes nothing");
+    assert_eq!(steps, 0, "the dry run makes no step");
+    assert_eq!((out["within"].clone(), out["removed"]["structure"].clone(), out["removed"]["parts"].clone()), (json!("=Z9"), json!(["=Z9.OLD"]), json!([])));
+    assert_eq!(out["removed"]["planning"], json!(["Plant: =Z9-M1"]));
+    let done = step(&p, &prj, "compress_project", json!({ "within": "=Z9", "planning": true, "dry_run": false }), true, &[]);
+    assert_eq!(pp::segment(&done, segment).unwrap().devices.iter().map(|d| d.tag.as_str()).collect::<Vec<_>>(), ["-M2"]);
+    assert!(done.devices == prj.devices && done.pages == prj.pages && done.parts == prj.parts);
+    // A filter that is no structure changes nothing instead of everything.
+    let (refused, _, steps) = attempt(&p, &prj, "compress_project", json!({ "within": "Z9", "dry_run": false }));
+    assert!(refused.is_err() && steps == 0);
+}
+
+#[test]
 fn remove_unused_library_items_lists_first_and_is_one_undo_step() {
     use crate::builtin::step_testing::{attempt, setup, step};
     let (p, mut prj) = setup();
@@ -98,6 +129,7 @@ fn the_management_reads_run_through_a_context_and_change_nothing() {
         ("list_subprojects", json!({})),
         ("list_model_options", json!({})),
         ("compare_projects", json!({ "revision": "B1" })),
+        ("list_comparison_schemes", json!({})),
         ("revision_changes", json!({ "revision": "A" })),
         ("verify_incoming", json!({ "baseline": "B1" })),
     ];
@@ -545,4 +577,81 @@ fn devices_follow_a_structure_box_that_is_switched_off_and_on_again() {
     let on = step(&p2, &off, "set_model_option", json!({ "name": "Cabinet", "active": true }), true, &[]);
     assert_eq!(tags(&on), ["+CAB-M1", "+CAB-M2"]);
     assert!(on.pages == prj.pages);
+}
+
+/// Plan 2.25 PR 2b: a project keeps comparison schemes of its own, a library kind.
+#[test]
+fn a_comparison_scheme_of_the_project_is_defined_used_and_removed() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    for name in ["list_comparison_schemes", "set_comparison_scheme"] {
+        assert!(crate::builtin::TYPED.contains(&name) && p.command(name).unwrap().ctx.is_some(), "{name}");
+    }
+    let run = |prj: &openecraft_core::model::Project, name: &str, args: serde_json::Value| p.run(p.command(name).unwrap(), &mut prj.clone(), args.as_object().unwrap());
+    let names = |prj: &openecraft_core::model::Project| -> Vec<(serde_json::Value, serde_json::Value)> {
+        run(prj, "list_comparison_schemes", json!({})).unwrap()["schemes"].as_array().unwrap().iter().map(|s| (s["name"].clone(), s["standard"].clone())).collect()
+    };
+    assert_eq!(names(&prj), [(json!("standard"), json!(null))]);
+    let cables = json!([{ "kind": "cable", "keys": [{ "format": "cable.tag" }], "properties": ["cable.type"] }]);
+    let own = step(&p, &prj, "set_comparison_scheme", json!({ "name": " Cables ", "kinds": cables, "settings": false }), true, &[]);
+    assert_eq!(names(&own), [(json!("standard"), json!(null)), (json!("Cables"), json!("general"))]);
+    assert_eq!(own.library_keys().iter().find(|(kind, _)| *kind == "comparison_scheme").unwrap().1, ["Cables"]);
+    // It decides what is paired and compared: cables alone.
+    let mut other = own.clone();
+    other.cables[0].cable_type = "Another type".into();
+    let compared = run(&own, "compare_projects", json!({ "other": serde_json::to_value(&other).unwrap(), "scheme": "Cables" })).unwrap();
+    assert_eq!(compared["paired"], json!({ "Cable": own.cables.len() }));
+    assert_eq!((compared["changes"].as_array().unwrap().len(), &compared["changes"][0]["old"]), (1, &json!("Another type")));
+    // Without kinds a new scheme is a copy of the shipped one, a changed one keeps its own.
+    let copy = step(&p, &own, "set_comparison_scheme", json!({ "name": "Copy" }), true, &[]);
+    assert_eq!(copy.comparison_schemes[1].kinds, openecraft_core::model::comparison::ComparisonScheme::standard().kinds);
+    let changed = step(&p, &own, "set_comparison_scheme", json!({ "name": "Cables", "settings": true }), true, &[]);
+    assert!(changed.comparison_schemes[0].settings && changed.comparison_schemes[0].kinds == own.comparison_schemes[0].kinds);
+    // One named as the shipped scheme goes before it.
+    let before = step(&p, &prj, "set_comparison_scheme", json!({ "name": "standard", "kinds": cables }), true, &[]);
+    assert_eq!(names(&before), [(json!("standard"), json!("general"))]);
+    for (args, why) in [
+        (json!({ "name": " " }), "no name"),
+        (json!({ "name": "Q", "kinds": [{ "kind": "cable", "keys": [] }] }), "a kind without a key"),
+        (json!({ "name": "Q", "kinds": [{ "kind": "wheel", "keys": [{ "format": "x" }] }] }), "an unknown kind"),
+        (json!({ "name": "Q", "kinds": [{ "kind": "cable", "keys": [{ "format": "cable.tag" }], "properties": ["cable.none"] }] }), "an unknown property"),
+        (json!({ "name": "Q", "kinds": [{ "kind": "cable", "keys": [{ "format": "cable.tga" }] }] }), "a key of an unknown property"),
+        (json!({ "name": "Q", "remove": true }), "removing a scheme the project does not have"),
+        (json!({ "name": "standard", "remove": true }), "removing the shipped scheme"),
+    ] {
+        assert!(run(&own, "set_comparison_scheme", args).is_err(), "{why}");
+    }
+    let removed = step(&p, &own, "set_comparison_scheme", json!({ "name": "Cables", "remove": true }), true, &[]);
+    assert!(removed.comparison_schemes.is_empty());
+}
+
+/// Renaming a property keeps the schemes that compare it usable, also against a project that does not have it.
+#[test]
+fn a_comparison_scheme_follows_the_rename_of_its_property() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, plain) = setup();
+    let defined = step(&p, &plain, "define_property", json!({ "key": "user.asset", "name": "Asset", "class": "cable" }), true, &[]);
+    let kinds = json!([{ "kind": "cable", "keys": [{ "format": "cable.tag" }], "properties": ["user.asset"] }]);
+    let own = step(&p, &defined, "set_comparison_scheme", json!({ "name": "Assets", "kinds": kinds, "settings": false }), true, &[]);
+    // `step` also undoes and redoes the rename.
+    let renamed = step(&p, &own, "rename_property", json!({ "property": "user.asset", "key": "user.asset_no" }), true, &[]);
+    assert_eq!(renamed.comparison_schemes[0].kinds[0].properties, ["user.asset_no"]);
+    let compared = p.run(p.command("compare_projects").unwrap(), &mut renamed.clone(), json!({ "other": serde_json::to_value(&plain).unwrap(), "scheme": "Assets" }).as_object().unwrap()).unwrap();
+    assert_eq!((&compared["paired"], &compared["changes"]), (&json!({ "Cable": plain.cables.len() }), &json!([])));
+}
+
+/// A scheme of a standard is found by its name and not edited in the project's own.
+#[test]
+fn a_comparison_scheme_of_a_standard_decides() {
+    use crate::builtin::step_testing::setup;
+    let (p, mut prj) = setup();
+    let scheme = openecraft_core::model::comparison::ComparisonScheme { name: "Client".into(), ..openecraft_core::model::comparison::ComparisonScheme::standard() };
+    prj.standards.order = vec!["acme".into()];
+    prj.standards.libraries.entry("acme".into()).or_default().comparison_scheme.push(scheme);
+    let run = |name: &str, args: serde_json::Value| p.run(p.command(name).unwrap(), &mut prj.clone(), args.as_object().unwrap());
+    assert_eq!(run("list_comparison_schemes", json!({})).unwrap()["schemes"][1]["standard"], "acme");
+    let same = run("compare_projects", json!({ "other": serde_json::to_value(&prj).unwrap(), "scheme": "Client" })).unwrap();
+    assert_eq!(same["changes"], json!([]));
+    let refused = run("set_comparison_scheme", json!({ "name": "Client", "remove": true })).unwrap_err();
+    assert!(refused.starts_with("The comparison scheme Client comes from the standard acme"), "{refused}");
 }

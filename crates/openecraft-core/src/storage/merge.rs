@@ -188,9 +188,11 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8], taken: &B
     let through = through_of(path);
     let typed = read_typed(through, base_bytes.zip(base_node.as_mut()).into_iter().chain([(ours, &mut ours_node), (theirs, &mut theirs_node)]).collect());
     // A group file new on both sides holds the records each side added to its range; the file of a
-    // library item of which a project has one (the dictionary) is the same item on both sides.
+    // library item of which a project has one (the dictionary) is the same item on both sides, and so is
+    // that of the configurator, which both sides may write with their first configuration.
     let group = group_file(path);
-    let base_node = base_node.or_else(|| (group || super::library::one_item_file(path)).then(|| Node::Map(Vec::new())));
+    let one = super::library::one_item_file(path) || path.replace('\\', "/").ends_with("data/configuration.json");
+    let base_node = base_node.or_else(|| (group || one).then(|| Node::Map(Vec::new())));
     let (mut base, mut ours, mut theirs) = (base_node, ours_node, theirs_node);
     // The order of a grouped kind of a side before layout 5 names the records by the number of
     // their id: in the form of this layout (`client.counter`) for the merge.
@@ -221,6 +223,10 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8], taken: &B
     }
     if path.replace('\\', "/").ends_with("data/layout.json") {
         one_rule_per_route(base.iter_mut().chain([&mut ours, &mut theirs]).collect());
+    }
+    if path.replace('\\', "/").ends_with("data/report_blocks.json") {
+        let known: Vec<(String, u64)> = base.iter().chain([&ours, &theirs]).flat_map(block_ids).collect();
+        base.iter_mut().chain([&mut ours, &mut theirs]).for_each(|side| name_block_ids(side, &known));
     }
     let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
     // The order of a list, also that of a kind of the library (`library/general/part.order.json`).
@@ -395,6 +401,38 @@ fn one_rule_per_route(mut sides: Vec<&mut Node>) {
                     *value = Node::Value((*id).into());
                 }
             }
+        }
+    }
+}
+
+/// The names and IDs of the report blocks `side` that have one.
+fn block_ids(side: &Node) -> Vec<(String, u64)> {
+    let Node::List(blocks) = side else { return Vec::new() };
+    blocks.iter().map(|b| (block_name(b), number(b, "id"))).filter(|(_, id)| *id != 0).collect()
+}
+
+fn block_name(block: &Node) -> String {
+    match field_named(block, "name") {
+        Some(Node::Value(Value::String(name))) => name.clone(),
+        _ => String::new(),
+    }
+}
+
+/// The report blocks `side` of an older file with the IDs opening it gives them
+/// ([`crate::model::Project::settle_report_blocks`]), so that the blocks of all sides merge one by one. A block whose ID
+/// an older version dropped takes the one the block of its name has on another side (`known`).
+fn name_block_ids(side: &mut Node, known: &[(String, u64)]) {
+    let Node::List(blocks) = side else { return };
+    let mut taken: BTreeSet<u64> = blocks.iter().map(|b| number(b, "id")).collect();
+    for block in blocks.iter_mut().filter(|b| number(b, "id") == 0) {
+        let name = block_name(block);
+        let named = crate::model::report_blocks::id_by_name(&name, |id| taken.contains(&id));
+        let other = known.iter().find(|(n, id)| *n == name && !taken.contains(id)).map(|(_, id)| *id);
+        let id = if known.iter().any(|(_, id)| *id == named) { named } else { other.unwrap_or(named) };
+        taken.insert(id);
+        if let Node::Map(fields) = block {
+            fields.retain(|(key, _)| key != "id");
+            fields.insert(0, ("id".into(), Node::Value(id.into())));
         }
     }
 }

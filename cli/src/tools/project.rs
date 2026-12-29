@@ -84,7 +84,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "save_project",
         help: tr_const!("Saves the project to its file or to a new path"),
-        params: &[optional("path", Kind::Str, tr_const!("New file name (save as)")), optional("upgrade", Kind::Bool, tr_const!("Agree that a project of an older file format is written over in the current one; the original is kept beside it; older versions of OpenECraft, also those of colleagues, cannot open the upgraded project"))],
+        params: &[optional("path", Kind::Str, tr_const!("New file name (save as)")), optional("upgrade", Kind::Bool, tr_const!("Agree that a project of an older file format is written over in the current one; the original is kept beside it; older versions of OpenECraft, also those of colleagues, cannot open the upgraded project")), optional("overwrite_changed", Kind::Bool, tr_const!("Write over a project file (.oec) although another program changed it after it was opened here; what that program had written is kept beside it as <file>.replaced-<n>"))],
         needs_project: true,
         run: save_project,
     },
@@ -106,14 +106,14 @@ pub static TOOLS: &[Tool] = &[
     },
     Tool {
         name: "take_replayed",
-        help: tr_const!("Decides the conflicts of the replay of the operation journal (replay_conflicts): the ones picked take the journal's value as one step that can be undone, the others keep the files' value; the list is empty afterwards"),
+        help: tr_const!("Decides the conflicts of the replay of the operation journal (replay_conflicts): the ones picked take the journal's value as one step that can be undone, the others keep the files' value. A change of a released page cannot be taken before the next revision is started, and waits on when others are taken"),
         params: &[optional("take", Kind::Str, tr_const!("Indices of the conflicts that take the journal's value, separated by ','; none: all keep the files' value")).no_file()],
         needs_project: true,
         run: take_replayed,
     },
     Tool { name: UNDO.name, help: UNDO.help, params: UNDO.params, needs_project: true, run: undo },
     Tool { name: REDO.name, help: REDO.help, params: REDO.params, needs_project: true, run: redo },
-    Tool { name: BATCH.name, help: BATCH.help, params: BATCH.params, needs_project: true, run: batch },
+    Tool { name: BATCH.name, help: BATCH.help, params: BATCH_PARAMS, needs_project: true, run: batch },
     Tool { name: RUN_CODE.name, help: RUN_CODE.help, params: RUN_CODE.params, needs_project: true, run: run_code },
 ];
 
@@ -140,6 +140,10 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     ensure_unsaved_ok(s, a)?;
     if let Some(path) = a.str("path").filter(|p| std::path::Path::new(p).exists() && !a.flag("overwrite")) {
         return Err(tr_fmt!("{} exists already: pass overwrite to replace it", path));
+    }
+    if let Some(path) = a.str("path") {
+        // With the extension it gets below.
+        s.may_replace_other(std::path::Path::new(&new_file(path)))?;
     }
     let mut prj = if a.flag("demo") {
         sample::demo_project()
@@ -175,12 +179,15 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     s.replace(prj, None);
     if let Some(path) = a.str("path") {
-        // A new project is a project folder unless the name asks for a file (a project
-        // extension or `.json`); a dot in a name is no extension.
-        let path = if path.to_lowercase().ends_with(".json") { path.to_string() } else { openecraft_core::projects::with_ext(path, openecraft_core::store::layout::EXT) };
-        s.save(Some(&path))?;
+        s.save(Some(&new_file(path)))?;
     }
     summary(s)
+}
+
+/// The file of a new project named `path`: a project folder unless the name asks for a file (a project extension or `.json`);
+/// a dot in a name is no extension.
+fn new_file(path: &str) -> String {
+    if path.to_lowercase().ends_with(".json") { path.to_string() } else { openecraft_core::projects::with_ext(path, openecraft_core::store::layout::EXT) }
 }
 
 fn list_examples(_: &mut Session, _: &Args) -> Result<Value, String> {
@@ -400,7 +407,11 @@ fn save_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     if a.str("path").is_some_and(|p| s.path.as_deref() != Some(std::path::Path::new(p))) {
         s.plugins.may_export()?;
     }
-    let path = s.save(a.str("path"))?;
+    let before = s.overwrite_changed;
+    s.overwrite_changed |= a.flag("overwrite_changed");
+    let saved = s.save(a.str("path"));
+    s.overwrite_changed = before;
+    let path = saved?;
     let mut out = json!({ "path": path.display().to_string() });
     // Files another program changed meanwhile were kept and read in.
     add_changed(s, &mut out)?;
@@ -437,7 +448,11 @@ fn replay_conflicts(s: &mut Session, _: &Args) -> Result<Value, String> {
         .into_iter()
         .map(|r| json!({ "index": r.index, "seq": r.seq, "object": r.subject, "property": r.property, "files": r.files, "journal": r.journal, "takes": r.takes }))
         .collect();
-    Ok(json!({ "conflicts": rows }))
+    let mut out = json!({ "conflicts": rows });
+    if s.follows_host() {
+        out["note"] = json!(tr("Another program has the project open and keeps its conflicts: list and decide them there"));
+    }
+    Ok(out)
 }
 
 fn take_replayed(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -454,7 +469,13 @@ fn take_replayed(s: &mut Session, a: &Args) -> Result<Value, String> {
     let picked: Vec<usize> = picked.into_iter().collect();
     let all = s.replay_conflicts().len();
     s.take_replayed(&picked)?;
-    Ok(json!({ "taken": picked.len(), "kept": all - picked.len() }))
+    let waiting = s.replay_conflicts().len();
+    let mut out = json!({ "taken": picked.len(), "kept": all - picked.len() - waiting });
+    // Of a released page, or a person's where an agent asks.
+    if waiting > 0 {
+        out["waiting"] = json!(waiting);
+    }
+    Ok(out)
 }
 
 fn undo(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -467,8 +488,24 @@ fn redo(s: &mut Session, _: &Args) -> Result<Value, String> {
     Ok(json!({ "redone": done, "can_undo": s.can_undo(), "can_redo": s.can_redo() }))
 }
 
+/// Those of [`BATCH`], and the file a front end with files can take the steps from.
+const BATCH_PARAMS: &[Param] = &[
+    optional("steps", Kind::List, tr_const!("The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]")),
+    optional("script", Kind::Str, tr_const!("Script file with the steps as JSON: a list of steps or an object with steps")),
+    optional("dry_run", Kind::Bool, tr_const!("Change nothing: run the commands on a copy and answer with the changes they would make to each object")),
+];
+
 fn batch(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let batch = openecraft_api::output::batch_steps(&s.plugins, s.project().ok(), a.0)?;
+    let mut args = a.0.clone();
+    args.insert("steps".into(), Value::Array(super::management::listed_steps(a)?));
+    // The steps of a file are looked at like those of the call.
+    if a.str("script").is_some_and(|f| !f.trim().is_empty()) {
+        if let Some(limits) = s.mcp_limits() {
+            crate::mcp::confine_files(s, &limits, BATCH.name, &mut args)?;
+        }
+        crate::mcp::check_step(s, BATCH.name, &args)?;
+    }
+    let batch = openecraft_api::output::batch_steps(&s.plugins, s.project().ok(), &args)?;
     if a.flag("dry_run") {
         return openecraft_api::output::preview_batch(&s.plugins, s.project()?, &batch, s.origin, s.is_folder());
     }

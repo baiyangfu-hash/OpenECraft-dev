@@ -731,7 +731,6 @@ Reference designations	Viitetunnukset
 Reference designations after IEC 81346	Viitetunnukset IEC 81346:n mukaan
 Reference designations after IEC 81346 – OpenECraft	Viitetunnukset IEC 81346:n mukaan – OpenECraft
 Reference tables for electrical documentation: IEC 81346-2 letter codes, wire colours, IP ratings, trip curves, utilisation categories, cable codes and AWG.	Viitetaulukot sähködokumentaatioon: IEC 81346-2 -kirjaintunnukset, johdinvärit, IP-kotelointiluokat, laukaisukäyrät, käyttöluokat, kaapelimerkinnät ja AWG.
-Reference tables for electrical documentation: the letter codes of IEC 81346-2, the wire colours of IEC 60204-1 and the IP ratings of IEC 60529.	Viitetaulukot sähködokumentaatioon: IEC 81346-2 -kirjaintunnukset, IEC 60204-1 -johdinvärit ja IEC 60529 -IP-kotelointiluokat.
 Reference tables for electrical engineering – OpenECraft	Sähkötekniikan viitetaulukot – OpenECraft
 Report a problem	Ilmoita ongelmasta
 Reports and checks	Raportit ja tarkistukset
@@ -1172,6 +1171,7 @@ within the limit	raja-arvon sisällä
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} sähkösymbolia luokasta {}, piirtänyt OpenECraft, ilmainen avoimen lähdekoodin sähkö-CAE: {}
 {} pages	{} sivua
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	{} OpenECraftin mukana tulevaa projektia lamppupiiristä kokonaiseen rakennukseen. Jokaisella on lehtensä, PDF ja linkki, joka avaa sen live-demossa.
+{} symbols	Symboleja: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} symbolia luokasta {} piirroksineen, tunnuskirjaimineen ja liitäntäpisteineen. Ne tulevat OpenECraftin mukana ja ovat vapaasti käytettävissä piirikaavioissasi.
 {} – OpenECraft documentation	{} – OpenECraft-dokumentaatio
 {} – electrical symbol, SVG, DXF and KiCad | OpenECraft	{} – sähkösymboli, SVG, DXF ja KiCad | OpenECraft

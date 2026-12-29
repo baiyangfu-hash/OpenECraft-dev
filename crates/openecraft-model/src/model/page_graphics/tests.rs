@@ -132,6 +132,7 @@ fn every_page_field_has_a_side() {
         designation: "engineering",
         locked: "engineering",
         generated: "engineering",
+        made_by: "engineering",
         condition: "engineering",
         title_block: "engineering",
         frame: "engineering",
@@ -820,4 +821,21 @@ fn a_deferred_source_loads_between_frames_what_drawing_asked_for() {
     assert_eq!(on_disk(&at_once).graphics_ready(), Some(drawn().graphics()));
     assert_eq!(at_once.loads(), 1);
     assert!(!loads_requested());
+}
+
+#[test]
+fn a_renamed_layer_is_renamed_in_the_page_templates_and_arrangements_of_the_standards() {
+    use crate::model::{page_templates::PageTemplate, props::Scheme, PlacedProp, Project, TextItem};
+    let mut prj = Project::default();
+    let mut template = PageTemplate::default();
+    template.content.texts.push(TextItem { layer: "Walls".into(), ..Default::default() });
+    let mut entry = PlacedProp::default();
+    entry.text.layer = "Walls".into();
+    let library = prj.standards.libraries.entry("acme".into()).or_default();
+    library.page_template.push(template);
+    library.property_scheme.push(Scheme { entries: vec![entry], ..Default::default() });
+    crate::graphics::rename_layer(&mut prj, "Walls", "Outer walls");
+    let library = &prj.standards.libraries["acme"];
+    assert_eq!(library.page_template[0].content.texts[0].layer, "Outer walls");
+    assert_eq!(library.property_scheme[0].entries[0].text.layer, "Outer walls");
 }

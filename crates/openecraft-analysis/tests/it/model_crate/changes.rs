@@ -1,13 +1,8 @@
-#![allow(unused_imports)]
 use openecraft_core::changes::*;
 // uses of the module
-use std::collections::{BTreeSet, HashMap};
-use openecraft_query::Key;
-use openecraft_core::engine::{Change, FieldValue, Object, Op, Patch, TypedOp, PROJECT};
-use openecraft_core::model::options::Item;
-use openecraft_core::model::structure::{Aspect, Dt};
-use openecraft_core::model::structure_levels::at_or_below;
-use openecraft_core::model::{Layout, Page, Project};
+use std::collections::BTreeSet;
+use openecraft_core::engine::{Change, FieldValue, Object, Patch};
+use openecraft_core::model::Project;
 use openecraft_core::history::History;
 use openecraft_core::sample::demo_project;
 
@@ -111,7 +106,7 @@ fn keys_differ_by_input_and_are_stable() {
 #[test]
 fn enclosures_and_pages_without_ids_still_report_an_edit() {
     let (mut prj, mut h, _) = setup();
-    prj.layout.enclosures = vec![Default::default(), Default::default()];
+    prj.layout.enclosures = vec![Default::default(), Default::default()].into();
     super::commit(&mut h, &prj);
     let rev = h.rev;
     prj.layout.enclosures[0].name = "+A".into();

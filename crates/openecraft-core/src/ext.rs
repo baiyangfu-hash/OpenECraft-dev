@@ -11,8 +11,9 @@ use crate::params::{Args, Param, Text};
 use crate::analysis::Analysis;
 use crate::charset::{Changed, Charset};
 use crate::interchange::Proposal;
-use crate::issue::Issue;
+use crate::issue::{Issue, IssueText};
 use crate::model::forms::ViewDef;
+use crate::model::numbering_schemes::ItemScheme;
 use crate::report_queries::{Area, Reader};
 use crate::simulation::plc::{PlcError, PlcLink, PlcProgram, PlcSetup};
 use crate::simulation::Model;
@@ -208,6 +209,11 @@ pub struct Check {
     pub pages: Option<Arc<PageCheckFn>>,
     /// What its messages mean and how to fix them (roadmap 6.10), shown beside each message.
     pub explanation: Option<Text>,
+    /// The explanations of single kinds of its messages, for a check that finds several; [`Check::explanation`] is
+    /// the one of the others.
+    pub kinds: Kinds,
+    /// Why its messages have no quick fix, shown with the explanation of a message without one.
+    pub unfixed: Option<Text>,
     /// The trade of the check (F15.2): `electrical`, `fluid`, `installation`, `process`, …; empty: every trade. A
     /// check scheme that keeps other trades only ([`CheckScheme::trades`](crate::model::checks::CheckScheme::trades))
     /// does not run it.
@@ -215,9 +221,21 @@ pub struct Check {
     /// The findings may be kept in the project folder and taken at the next open of the same
     /// project (roadmap 2.11, `store::results`). Only for a check known to read nothing but the
     /// project, its analysis, the settings and the dictionary of this computer and the language:
-    /// a built-in one. Never that of an external plugin, whose code may change or read anything.
+    /// a built-in one. Never that of an external plugin, whose code may change or read anything; one of a
+    /// module in the sandbox is kept by [`Declared::content`] instead.
     pub stored: bool,
+    /// For a stored check that reads something else too (the device models of the simulation): the number of
+    /// what it reads now while that is the build's own, none while it is not. Findings are taken only while there is
+    /// one, and kept only when it was the same before and after the run.
+    pub stored_while: Option<Arc<StoredWhileFn>>,
 }
+
+/// Explanations by kind of message: the English templates of the messages (`issue!`), so their codes
+/// ([`Issue::code`]), and the catalog text that explains them.
+pub type Kinds = &'static [(&'static [&'static str], &'static str)];
+
+/// [`Check::stored_while`].
+pub type StoredWhileFn = dyn Fn() -> Option<u64> + Send + Sync;
 
 /// What a check run covers (roadmap F15.3): the whole project, pages, or objects on
 /// pages (a selection, the objects of a function); the front ends turn a structure node
@@ -316,7 +334,15 @@ pub struct Declared {
     /// the reader (`Reader::slice`, inside this crate only): finer than the areas.
     pub slice: Option<Arc<SliceFn>>,
     pub run: Arc<DeclaredFn>,
+    /// Names everything `run` makes its issues of, by content: equal names, equal issues, in every session with the
+    /// same language and settings. The findings are then kept in the project folder by that name (roadmap 2.13), so
+    /// that a check of the same content is not run again. None: not known now. Only for code that can read nothing
+    /// else: a module in the sandbox, named with its hash.
+    pub content: Option<Arc<ContentFn>>,
 }
+
+/// [`Declared::content`].
+pub type ContentFn = dyn Fn(&Reader) -> Option<String> + Send + Sync;
 
 /// The part of the project a declared check reads, compared by value.
 #[derive(Clone)]
@@ -342,6 +368,12 @@ impl PartialEq for Slice {
 }
 
 impl Check {
+    /// Whether its findings may be taken from the project folder and kept there now, as a number of what
+    /// they are made with ([`Check::stored_while`]).
+    pub(crate) fn storable(&self) -> Option<u64> {
+        self.stored.then(|| self.stored_while.as_ref().map_or(Some(0), |now| now())).flatten()
+    }
+
     /// A check that reads `read` of the project and nothing else: `run` gets only that.
     pub fn declared<V: PartialEq + Send + Sync + 'static>(name: &str, title: impl Into<Text>, read: impl Fn(&Project) -> V + Send + Sync + 'static, run: impl Fn(&V) -> Vec<Issue> + Send + Sync + 'static) -> Check {
         let (read, run) = (Arc::new(read), Arc::new(run));
@@ -352,10 +384,11 @@ impl Check {
             run: Arc::new(move |prj, _| Ok(whole_run(&whole_read(prj)))),
             scope: Scope::Global,
             pages: None,
-            explanation: None,
+            explanation: None, kinds: &[], unfixed: None,
             trade: String::new(),
             stored: false,
-            reads: Reads::Declared(Declared { areas: Vec::new(), slice: Some(Arc::new(move |prj| Slice::new(read(prj)))), run: Arc::new(move |rd| Ok(run(rd.slice::<V>()))) }),
+            stored_while: None,
+            reads: Reads::Declared(Declared { areas: Vec::new(), slice: Some(Arc::new(move |prj| Slice::new(read(prj)))), run: Arc::new(move |rd| Ok(run(rd.slice::<V>()))), content: None }),
         }
     }
 
@@ -369,10 +402,11 @@ impl Check {
             run: Arc::new(move |prj, an| whole(&Reader::plain(prj, an))),
             scope: Scope::Global,
             pages: None,
-            explanation: None,
+            explanation: None, kinds: &[], unfixed: None,
             trade: String::new(),
             stored: false,
-            reads: Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run }),
+            stored_while: None,
+            reads: Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run, content: None }),
         }
     }
 
@@ -391,6 +425,27 @@ impl Check {
         self
     }
 
+    /// Gives kinds of its messages explanations of their own ([`Check::kinds`]).
+    pub fn explain_kinds(mut self, kinds: Kinds) -> Check {
+        self.kinds = kinds;
+        self
+    }
+
+    /// Says why messages of the check have no quick fix ([`Check::unfixed`]).
+    pub fn without_fix(mut self, reason: impl Into<Text>) -> Check {
+        self.unfixed = Some(reason.into());
+        self
+    }
+
+    /// The explanation of a message of the check: that of its kind, else that of the check.
+    pub fn explanation_of(&self, issue: &Issue) -> Option<Text> {
+        let own = match &issue.text {
+            IssueText::Template { key, .. } => self.kinds.iter().find(|(keys, _)| keys.contains(key)).map(|(_, text)| Text::from(*text)),
+            IssueText::Plain(_) => None,
+        };
+        own.or_else(|| self.explanation.clone())
+    }
+
     /// Gives the check its trade ([`Check::trade`]).
     pub fn of_trade(mut self, trade: &str) -> Check {
         self.trade = trade.into();
@@ -399,7 +454,10 @@ impl Check {
 
     /// The check runs on `prj`: switched on in its check scheme, and of a trade the scheme keeps.
     pub fn runs(&self, prj: &Project) -> bool {
-        prj.check_settings.is_enabled(&self.name) && prj.check_settings.keeps_trade(&self.trade)
+        {
+            let checks = prj.checks();
+            checks.is_enabled(&self.name) && checks.keeps_trade(&self.trade)
+        }
     }
 
     /// Marks the check as local.
@@ -473,6 +531,9 @@ pub struct Exporter {
     /// block names); `None` if it takes every name as it is. The export maps the rest
     /// and lists every name it changed ([`Exported::changed`]).
     pub accepts: Option<Charset>,
+    /// The export reads the project texts in their source language: a host gives it the project untranslated whatever
+    /// language is asked for.
+    pub source_texts: bool,
     pub run: Arc<ExportFn>,
 }
 
@@ -786,6 +847,18 @@ impl PlcBackend {
     }
 }
 
+/// A numbering scheme of the item numbers of a kind that a project can take
+/// (`set_numbering_scheme`): the project keeps a copy, so it needs the plugin no longer.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NumberingScheme {
+    pub name: String,
+    pub title: String,
+    pub description: String,
+    #[serde(flatten)]
+    pub scheme: ItemScheme,
+}
+
 /// What one plugin adds. Names are snake_case and unique among all plugins (commands
 /// also among the built-in commands of the front ends), see `openecraft_api::Plugins::add`.
 #[derive(Clone, Default)]
@@ -804,6 +877,8 @@ pub struct Registry {
     pub mergers: Vec<Merger>,
     /// Letter codes of device tags a project can choose (`crate::letter_codes`).
     pub letter_schemes: Vec<LetterScheme>,
+    /// Numbering schemes of item numbers a project can take (roadmap 3.7).
+    pub numbering_schemes: Vec<NumberingScheme>,
     /// Navigators and lists of objects, listed before those of the project by
     /// `openecraft_api::Plugins::views_of`.
     pub views: Vec<ViewDef>,
@@ -821,6 +896,8 @@ pub struct Registry {
     pub events: Vec<EventHandler>,
     /// Machine translations of the project texts.
     pub translators: Vec<Translator>,
+    /// Premade properties for the property gallery: part of a project only once the user adds one.
+    pub gallery: Vec<crate::property_gallery::Entry>,
     /// Kinds of records the plugin keeps in the project, by name (key in the project: `<plugin>.<name>`).
     pub record_kinds: Vec<(String, crate::model::records::RecordKind)>,
     /// Checks asked before objects are deleted.
@@ -891,7 +968,7 @@ impl Registry {
     }
 
     pub fn check(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
-        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, trade: String::new(), stored: false });
+        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, kinds: &[], unfixed: None, trade: String::new(), stored: false, stored_while: None });
         self
     }
 
@@ -903,12 +980,37 @@ impl Registry {
         self
     }
 
+    /// Says why messages of the check added last have no quick fix ([`Check::unfixed`]).
+    pub fn without_fix(&mut self, reason: impl Into<Text>) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.unfixed = Some(reason.into());
+        }
+        self
+    }
+
+    /// Gives kinds of the messages of the check added last explanations of their own ([`Check::kinds`]).
+    pub fn explain_kinds(&mut self, kinds: Kinds) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.kinds = kinds;
+        }
+        self
+    }
+
     /// Makes the check added last a query that declares what it reads: `reads` finds its issues from the
     /// `areas` of its [`Reader`], and they are kept while those and the language stay as they are. Without
     /// this a check added with [`Registry::check`] reads everything. (The reports have [`Registry::reads`].)
     pub fn check_reads(&mut self, areas: &[Area], reads: impl Fn(&Reader) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
         if let Some(c) = self.checks.last_mut() {
-            c.reads = Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run: Arc::new(reads) });
+            c.reads = Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run: Arc::new(reads), content: None });
+        }
+        self
+    }
+
+    /// Lets the findings of the check added last, which declares its reads ([`Registry::check_reads`]), be kept in the
+    /// project folder by what `content` names ([`Declared::content`]).
+    pub fn check_content(&mut self, content: impl Fn(&Reader) -> Option<String> + Send + Sync + 'static) -> &mut Self {
+        if let Some(Check { reads: Reads::Declared(d), .. }) = self.checks.last_mut() {
+            d.content = Some(Arc::new(content));
         }
         self
     }
@@ -1016,7 +1118,7 @@ impl Registry {
         run: impl Fn(&Project, &Analysis, &Args) -> Result<R, String> + Send + Sync + 'static,
     ) -> &mut Self {
         let run = move |prj: &Project, an: &Analysis, args: &Args| run(prj, an, args).map(Into::into);
-        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, run: Arc::new(run) });
+        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, source_texts: false, run: Arc::new(run) });
         self
     }
 
@@ -1024,6 +1126,14 @@ impl Registry {
     pub fn accepts(&mut self, charset: Charset) -> &mut Self {
         if let Some(e) = self.exporters.last_mut() {
             e.accepts = Some(charset);
+        }
+        self
+    }
+
+    /// Makes the exporter added last read the project texts in their source language ([`Exporter::source_texts`]).
+    pub fn source_texts(&mut self) -> &mut Self {
+        if let Some(e) = self.exporters.last_mut() {
+            e.source_texts = true;
         }
         self
     }
@@ -1060,6 +1170,13 @@ impl Registry {
     /// (`crate::letter_codes::CLASSES`), alternatives after `|`.
     pub fn letter_scheme(&mut self, scheme: LetterScheme) -> &mut Self {
         self.letter_schemes.push(scheme);
+        self
+    }
+
+    /// A numbering scheme of item numbers a project can take ([`NumberingScheme`]); `Plugins::add`
+    /// refuses one of a kind that keeps no numbers or without valid segments.
+    pub fn numbering_scheme(&mut self, scheme: NumberingScheme) -> &mut Self {
+        self.numbering_schemes.push(scheme);
         self
     }
 
@@ -1194,6 +1311,13 @@ impl Registry {
         self
     }
 
+    /// A premade property for the property gallery; refused when a project could not take it.
+    pub fn gallery_property(&mut self, entry: crate::property_gallery::Entry) -> Result<&mut Self, String> {
+        entry.check()?;
+        self.gallery.push(entry);
+        Ok(self)
+    }
+
     /// Names of everything registered, with the kind (for the uniqueness check).
     pub fn names(&self) -> impl Iterator<Item = (&'static str, &str)> {
         let c = self.commands.iter().map(|x| ("command", x.name.as_str()));
@@ -1201,7 +1325,7 @@ impl Registry {
         let r = self.reports.iter().map(|x| ("report", x.name.as_str()));
         let e = self.exporters.iter().map(|x| ("exporter", x.name.as_str()));
         let i = self.importers.iter().map(|x| ("importer", x.name.as_str())).chain(self.mergers.iter().map(|x| ("merger", x.name.as_str())));
-        let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str()));
+        let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str())).chain(self.numbering_schemes.iter().map(|x| ("numbering_scheme", x.name.as_str())));
         let w = self.views.iter().map(|x| ("view", x.name.as_str()));
         let p = self.prompts.iter().map(|x| ("prompt", x.name.as_str()));
         let m = self.device_models.iter().map(|x| ("device_model", x.name.as_str()));
@@ -1209,15 +1333,16 @@ impl Registry {
         let h = self.events.iter().map(|x| ("event", x.name.as_str()));
         let s = self.report_steps.iter().map(|x| ("report_step", x.name.as_str()));
         let t = self.translators.iter().map(|x| ("translator", x.name.as_str()));
+        let g = self.gallery.iter().map(|x| ("gallery property", x.key.as_ref()));
         let b = self.plc_backends.iter().map(|x| ("plc_backend", x.name.as_str()));
         let d = self.removal_checks.iter().map(|x| ("removal_check", x.name.as_str()));
-        c.chain(k).chain(r).chain(e).chain(i).chain(l).chain(w).chain(p).chain(m).chain(v).chain(h).chain(s).chain(t).chain(b).chain(d)
+        c.chain(k).chain(r).chain(e).chain(i).chain(l).chain(w).chain(p).chain(m).chain(v).chain(h).chain(s).chain(t).chain(g).chain(b).chain(d)
     }
 }
 
 pub mod cancel;
 mod queries;
-pub use queries::CheckQueries;
+pub use queries::{CheckQueries, Findings};
 
 #[cfg(test)]
 mod tests;

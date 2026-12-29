@@ -209,3 +209,89 @@ fn the_confirmation_of_a_bulk_delete_is_drawn_in_the_pane() {
     let at = at.expect("confirmation shown");
     assert!(pane.contains(at), "{at:?} outside {pane:?}");
 }
+
+#[test]
+fn the_tree_marks_the_parts_of_the_project_with_findings() {
+    use openecraft_core::issue::Severity;
+    let part = |number: &str| Part { number: number.into(), group: "Relays, contactors".into(), ..Default::default() };
+    let (mut prj, mut db) = (Project { parts: vec![part("ACME.1"), part("ACME.2")], ..Default::default() }, PartsDb::new(vec![part("ACME.1")]));
+    let color = format!("{:?}", crate::style::warning());
+    let mut marked = |source, marks: &[&str]| {
+        let mut ui = PartsUi { source, marks: marks.iter().map(|n| (n.to_string(), (Severity::Warning, vec!["Faulty".to_string()]))).collect(), ..Default::default() };
+        // A filter opens the groups.
+        ui.filter.text = "ACME".into();
+        let ctx = egui::Context::default();
+        let mut shapes = 0;
+        for _ in 0..3 {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1400., 900.))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |root| _ = ui.manager(root, &mut db, &mut prj, None));
+            assert!(text_at(&out.shapes, "ACME.1").is_some() || shapes == 0);
+            shapes = out.shapes.iter().filter(|s| format!("{:?}", s.shape).contains(&color)).count();
+            out.textures_delta.clear();
+        }
+        shapes
+    };
+    let (none, one, two) = (marked(Source::Project, &[]), marked(Source::Project, &["ACME.1"]), marked(Source::Project, &["ACME.1", "ACME.2"]));
+    assert!(none < one && one < two, "{none} {one} {two}");
+    assert_eq!(marked(Source::Database, &["ACME.1"]), marked(Source::Database, &[]), "the findings are about the parts of the project");
+}
+
+#[test]
+fn a_collected_datasheet_opens_for_a_part_of_the_project_and_not_for_one_of_the_database() {
+    let (mut prj, mut db) = (demo_project(), PartsDb::default());
+    let part = Part { number: "TEST.SHEET".into(), datasheet: "document:manual.pdf".into(), ..Default::default() };
+    prj.parts.push(part.clone());
+    let ctx = egui::Context::default();
+    openecraft_ui::links::offer(&ctx, 0);
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1400., 900.));
+    let input = || egui::RawInput { screen_rect: Some(screen), ..Default::default() };
+    let drawn = |out: egui::FullOutput, text: &str| {
+        let at = text_at(&out.shapes, text);
+        out.drop_without_applying_deltas();
+        at.is_some()
+    };
+    let in_manager = |source: Source, db: &mut PartsDb, prj: &mut Project| {
+        let mut parts_ui = PartsUi { source, selected: Some(part.number.clone()), ..Default::default() };
+        parts_ui.editor.tab = PartTab::Links;
+        (0..3).map(|_| drawn(ctx.run_ui(input(), |ui| _ = parts_ui.manager(ui, db, prj, None)), "Open datasheet")).last().unwrap()
+    };
+    let in_selection = |db: &PartsDb, prj: &Project| {
+        let mut parts_ui = PartsUi::default();
+        parts_ui.select_for("-K1");
+        parts_ui.sel_part = Some(part.number.clone());
+        (0..3).map(|_| drawn(ctx.run_ui(input(), |ui| _ = parts_ui.selector(&ui.ctx().clone(), db, prj)), "Links")).last().unwrap()
+    };
+    assert!(in_manager(Source::Project, &mut db, &mut prj) && in_selection(&db, &prj));
+    // Transferred to the database it names a file of the project it came from, not of the one in front.
+    assert!(parts::transfer_project_to_db(&prj, &mut db) > 0 && db.get(&part.number).is_some());
+    assert!(!in_manager(Source::Database, &mut db, &mut prj) && !in_selection(&db, &prj));
+    assert!(in_manager(Source::Project, &mut db, &mut prj));
+}
+
+/// Without the network: the details of the part selected are asked for already, and the search for the successor goes to
+/// an address without encryption, which is refused before anything is sent (`openecraft_client::encryption`).
+#[test]
+fn the_menu_of_a_part_of_the_data_portal_selects_it_and_goes_to_its_successor() {
+    use crate::test_steps::{choose, row_menu};
+    use openecraft_parts::portal::SearchResult;
+    let part = |number: &str, successor: &str| Part { number: number.into(), description: "Relay".into(), successor: successor.into(), ..Default::default() };
+    let mut b = portal::Browser::default();
+    b.result = Some(SearchResult { total: 2, parts: vec![part("A.1", "B.1"), part("A.2", "B.2")], ..Default::default() });
+    b.detail = Some(("A.2".into(), None));
+    let (mut client, ctx) = (ServerClient::default(), egui::Context::default());
+    client.url = "http://parts.invalid".into();
+    assert!(openecraft_client::encryption::refused(&client.url).is_some());
+    let mut pane = |ui: &mut egui::Ui| {
+        _ = portal::browser(ui, &mut b, &mut client, &[]);
+        client.busy()
+    };
+    let menu = row_menu(&ctx, "A.2  Relay", 0, &mut pane);
+    // Once beside the details and once in the menu.
+    for entry in [tr("Add to the parts database").to_string(), tr_fmt!("Successor {}", "B.2")] {
+        assert_eq!(menu.iter().filter(|t| **t == entry).count(), 2, "{menu:?}");
+    }
+    let busy = choose(&ctx, &tr_fmt!("Successor {}", "B.2"), &mut pane);
+    assert_eq!(busy.last(), Some(&true));
+    assert_eq!((b.text.as_str(), b.selected.as_deref()), ("B.2", Some("B.2")));
+    assert_eq!(client.status, tr("Searching…"));
+}

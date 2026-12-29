@@ -15,15 +15,17 @@ use crate::model::standards::Standards;
 use crate::model::graphics::{DefaultLayers, Layer};
 use crate::model::revision::Revision;
 use crate::model::revision_style::RevisionMarking;
-use crate::model::{Layout, Project, ProjectInfo, Section};
+use crate::model::{Layout, Project, ProjectInfo, ReportId, Section};
 use crate::netlist::{Connection, Netlist};
 use crate::parts::Part;
 use crate::production::Ends;
 use crate::table::Table;
 use openecraft_query::{Db, Durability, Error, Query};
 use std::cell::{Cell, RefCell};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
+
+pub mod sent;
 
 /// A part of the project or of its analysis a report or a check can declare to read ([`Report::areas`],
 /// [`crate::ext::Declared::areas`]).
@@ -31,14 +33,15 @@ use std::sync::{Arc, Mutex};
 pub enum Area {
     /// The panel layout (`Project::layout`), with the standards its macros resolve through (`Project::standards`).
     Layout,
-    /// The parts of the project (`Project::parts`).
+    /// The parts of the project (`Project::parts`) with the language and the currency they are shown in
+    /// (`Languages::source`, `settings::PART_CURRENCY`).
     Parts,
     /// The pages and the sections of the project, with the page types that say how their pages are analysed.
     Pages,
     /// The project without its pages and sections, without what only presents it (info, the forms but
     /// the plot frames and the default frame, General's and those of the standards, report blocks, revisions, review, baselines, workflow,
     /// templates, layers, subprojects, imported sources, check settings) and without the counter of new
-    /// ids: [`Reader::view`] gives these empty. The plot frames stay: they place the cross references.
+    /// ids: [`Reader::view`] gives these empty, but for the currency of the part prices. The plot frames stay: they place the cross references.
     Rest,
     /// `Analysis::netlist`.
     Netlist,
@@ -73,6 +76,10 @@ pub enum Area {
     /// `Analysis::issues`: what the checks found, for a report. The host sets it after the analysis was built, so it
     /// is compared each time a report that declares it is asked for.
     Issues,
+    /// `Analysis::connections` with the names of their ends, as external plugins get them ([`sent`]).
+    SentConnections,
+    /// The nets of `Analysis::netlist` with the names of their points, as external plugins get them ([`sent`]).
+    SentNets,
 }
 
 /// The pages, the sections and the page types, one input.
@@ -85,11 +92,15 @@ fn rest(prj: &Project) -> Project {
     r.page_types.clear();
     r.scripts.clear();
     r.numbering_schemes.clear();
+    r.comparison_schemes.clear();
+    r.collected_files.clear();
+    r.component_classes.clear();
     r.info = Default::default();
+    keep_currency(&mut r, prj);
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
-    // The standards hold items of the forms left out here too.
-    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition", "numbering_scheme"]);
+    // The standards hold items of the kinds left out here too.
+    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition", "numbering_scheme", "comparison_scheme", "check_scheme", "revision_style", "revision_index_scheme", "component_class"]);
     r.report_blocks.clear();
     r.revisions.clear();
     r.review = Default::default();
@@ -105,6 +116,14 @@ fn rest(prj: &Project) -> Project {
     r.revision_marking = Default::default();
     r.next_id = 0;
     r
+}
+
+/// Gives `view` the currency `prj` shows its prices in: a view without it would show each part's own.
+fn keep_currency(view: &mut Project, prj: &Project) {
+    let currency = crate::parts::currency(prj);
+    if !currency.is_empty() {
+        view.info.properties.insert(crate::settings::PART_CURRENCY.into(), currency);
+    }
 }
 
 /// What a report that declares its reads gets: the project and its analysis, with the reads recorded.
@@ -194,7 +213,11 @@ impl<'a> Reader<'a> {
         for a in areas {
             match a {
                 Area::Layout => (view.layout, view.standards) = (self.prj.layout.clone(), self.prj.standards.clone()),
-                Area::Parts => view.parts = self.prj.parts.clone(),
+                Area::Parts => {
+                    view.parts = self.prj.parts.clone();
+                    view.languages.source.clone_from(&self.prj.languages.source);
+                    keep_currency(&mut view, self.prj);
+                }
                 Area::Pages => (view.pages, view.sections, view.page_types) = (self.prj.pages.clone(), self.prj.sections.clone(), self.prj.page_types.clone()),
                 Area::Forms => (view.forms, view.standards) = (self.prj.forms.clone(), self.prj.standards.clone()),
                 Area::Template => view.template = self.prj.template.clone(),
@@ -202,11 +225,18 @@ impl<'a> Reader<'a> {
                 Area::Printing => {
                     (view.layers, view.default_layers, view.revisions) = (self.prj.layers.clone(), self.prj.default_layers.clone(), self.prj.revisions.clone());
                     view.revision_marking = self.prj.revision_marking.clone();
+                    // The revision style and the numbering of the index may come from a standard.
+                    view.standards = self.prj.standards.clone();
                 }
-                Area::Rest | Area::Netlist | Area::Open | Area::Connections | Area::Index | Area::Ends | Area::Routing | Area::Field | Area::Wiring | Area::OpenWires | Area::DuctFill | Area::Issues => {}
+                Area::Rest | Area::Netlist | Area::Open | Area::Connections | Area::Index | Area::Ends | Area::Routing | Area::Field | Area::Wiring | Area::OpenWires | Area::DuctFill | Area::Issues | Area::SentConnections | Area::SentNets => {}
             }
         }
         view
+    }
+
+    /// The analysis, for its kept results; the caller names the areas they read ([`Reader::project`]).
+    pub(crate) fn analysis(&self) -> &'a Analysis {
+        self.an
     }
 
     /// The netlist of the analysis.
@@ -273,6 +303,18 @@ impl<'a> Reader<'a> {
     pub fn issues(&self) -> &'a [crate::issue::Issue] {
         self.read(Area::Issues);
         &self.an.issues
+    }
+
+    /// The connections as an external plugin gets them.
+    pub fn sent_connections(&self) -> &'a [sent::Connection] {
+        self.read(Area::SentConnections);
+        self.an.sent.connections(self.prj, self.an)
+    }
+
+    /// The nets as an external plugin gets them.
+    pub fn sent_nets(&self) -> &'a [sent::Net] {
+        self.read(Area::SentNets);
+        self.an.sent.nets(self.prj, self.an)
     }
 
     /// The part of the project a check made with [`crate::ext::Check::declared`] reads.
@@ -362,7 +404,7 @@ struct Copies {
     // The macros of the layout, the plot frames and the title blocks of the forms resolve through the standards
     // (`Project::resolve_with`): they are compared with them.
     layout: Option<Arc<(Layout, Standards)>>,
-    parts: Option<Arc<Vec<Part>>>,
+    parts: Option<Arc<(Vec<Part>, String, String)>>,
     pages: Option<Arc<Pages>>,
     rest: Option<Arc<Project>>,
     netlist: Option<Arc<Netlist>>,
@@ -380,10 +422,12 @@ struct Copies {
     open_wires: Option<Arc<Vec<crate::panel::OpenWire>>>,
     duct_fill: Option<Arc<Vec<crate::panel::DuctFill>>>,
     issues: Option<Arc<Vec<crate::issue::Issue>>>,
+    sent_connections: Option<Arc<Vec<sent::Connection>>>,
+    sent_nets: Option<Arc<Vec<sent::Net>>>,
 }
 
 /// What [`Area::Printing`] holds: the layers, the default layers, the revisions and their marking.
-type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>, RevisionMarking);
+type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>, RevisionMarking, Standards);
 
 /// Takes a new copy when `same` says the held one is not what the project has now; true when it did.
 fn keep<V>(held: &mut Option<Arc<V>>, same: impl FnOnce(&V) -> bool, now: impl FnOnce() -> V) -> bool {
@@ -405,6 +449,7 @@ fn keep_shared<V: PartialEq>(held: &mut Option<Arc<V>>, now: &Arc<V>) -> bool {
     *held = Some(now.clone());
     changed
 }
+
 
 /// The areas of a project and its analysis as inputs of a query database: each area is the input
 /// `area(n)`, a number raised whenever the area differs from the copy compared last.
@@ -430,7 +475,10 @@ impl Areas {
             }
             let new = match area {
                 Area::Layout => keep(&mut c.layout, |(l, s)| *l == prj.layout && *s == prj.standards, || (prj.layout.clone(), prj.standards.clone())),
-                Area::Parts => keep(&mut c.parts, |p| *p == prj.parts, || prj.parts.clone()),
+                Area::Parts => {
+                    let currency = crate::parts::currency(prj);
+                    keep(&mut c.parts, |(p, l, c)| *p == prj.parts && *l == prj.languages.source && *c == currency, || (prj.parts.clone(), prj.languages.source.clone(), currency.clone()))
+                }
                 Area::Pages => keep(&mut c.pages, |(p, s, t)| *p == prj.pages && *s == prj.sections && *t == prj.page_types, || (prj.pages.clone(), prj.sections.clone(), prj.page_types.clone())),
                 Area::Rest => {
                     let now = rest(prj);
@@ -439,16 +487,16 @@ impl Areas {
                 }
                 Area::Forms => keep(&mut c.forms, |(f, s)| *f == prj.forms && *s == prj.standards, || (prj.forms.clone(), prj.standards.clone())),
                 Area::Template => keep(&mut c.template, |t| *t == prj.template, || prj.template.clone()),
-                Area::Netlist => keep(&mut c.netlist, |v| *v == an.netlist, || an.netlist.clone()),
-                Area::Open => keep(&mut c.open, |v| *v == an.open, || an.open.clone()),
+                Area::Netlist => keep_shared(&mut c.netlist, &an.netlist),
+                Area::Open => keep_shared(&mut c.open, &an.open),
                 Area::Connections => keep_shared(&mut c.connections, &an.connections),
                 Area::Index => keep(&mut c.index, |v| *v == an.index, || an.index.clone()),
-                Area::Ends => keep(&mut c.ends, |v| *v == an.ends, || an.ends.clone()),
+                Area::Ends => keep_shared(&mut c.ends, &an.ends),
                 Area::Info => keep(&mut c.info, |i| *i == prj.info, || prj.info.clone()),
                 Area::Printing => keep(
                     &mut c.printing,
-                    |(l, d, r, m)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions && *m == prj.revision_marking,
-                    || (prj.layers.clone(), prj.default_layers.clone(), prj.revisions.clone(), prj.revision_marking.clone()),
+                    |(l, d, r, m, s)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions && *m == prj.revision_marking && *s == prj.standards,
+                    || (prj.layers.clone(), prj.default_layers.clone(), prj.revisions.clone(), prj.revision_marking.clone(), prj.standards.clone()),
                 ),
                 Area::Routing => keep(&mut c.routing, |v| *v == an.routing, || an.routing.clone()),
                 Area::Field => keep(&mut c.field, |v| *v == an.field, || an.field.clone()),
@@ -456,6 +504,8 @@ impl Areas {
                 Area::OpenWires => keep(&mut c.open_wires, |v| *v == an.open_wires, || an.open_wires.clone()),
                 Area::DuctFill => keep(&mut c.duct_fill, |v| *v == an.duct_fill, || an.duct_fill.clone()),
                 Area::Issues => keep(&mut c.issues, |v| *v == an.issues, || an.issues.clone()),
+                Area::SentConnections => keep_shared(&mut c.sent_connections, an.sent.connections(prj, an)),
+                Area::SentNets => keep_shared(&mut c.sent_nets, an.sent.nets(prj, an)),
             };
             if new {
                 *self.numbers.entry(*area).or_default() += 1;
@@ -509,7 +559,7 @@ struct Inner {
 /// with the same [`crate::analysis::QueryDb`]. A clone is a handle to the same queries: a table one
 /// analysis computed is kept for the analyses built on a copy of its `QueryDb` (beside the window).
 #[derive(Default)]
-pub struct ReportDb(Arc<Mutex<Inner>>);
+pub struct ReportDb(Arc<Mutex<Inner>>, Arc<Mutex<HashMap<ReportId, Arc<Table>>>>);
 
 impl Clone for ReportDb {
     fn clone(&self) -> Self {
@@ -533,7 +583,24 @@ fn function(r: &Report) -> (usize, usize, u64) {
 impl ReportDb {
     /// A handle to the same queries.
     pub fn share(&self) -> ReportDb {
-        ReportDb(self.0.clone())
+        ReportDb(self.0.clone(), self.1.clone())
+    }
+
+    /// The table report `id` had last, of whichever analysis ([`Analysis::behind`]).
+    pub(crate) fn last(&self, id: ReportId) -> Option<Arc<Table>> {
+        self.1.lock().ok()?.get(&id).cloned()
+    }
+
+    pub(crate) fn forget_last(&self) {
+        if let Ok(mut last) = self.1.lock() {
+            last.clear();
+        }
+    }
+
+    pub(crate) fn keep_last(&self, id: ReportId, table: &Arc<Table>) {
+        if let Ok(mut last) = self.1.lock() {
+            last.insert(id, table.clone());
+        }
     }
 
     /// Tells the queries which functions the reports of the registry run now (the plugin

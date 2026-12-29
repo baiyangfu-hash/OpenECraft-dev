@@ -42,7 +42,45 @@ object that stays still is drawn from (its neighbours, references, structure box
 of the page) is not a set known for sure, and a missed one is drawn stale. The rest of the frame, by the profile: about
 half still the recording, 4 ms finding and writing the changed objects as ops (`TypedOp::apply` looks for each on all
 pages), 3 ms the cores of the page (`wire_cores_on_page` walks all connections in every frame although a drag keeps
-the analysis). The last two are the next to take for the 16 ms.
+the analysis).
+The budget of a drag built after that: what a frame read of all pages is kept, each with an owner that drops it. The
+analysis keeps the cores of the wires by page (`Analysis::wire_cores`), the netlist its nets by page and what the
+wires and points of a page give (`Netlist::nets_on`, `KeptPages`); both go with the next analysis. The index keeps the
+pages of each device tag (`Index::pages_of`), for the contact image of a coil, which read all pages; the session keeps
+the ids on each page (`engine::PageIds`), so that a step is applied to its own pages alone. What is kept of a page is
+read again when the page changed, which its address tells. A step that takes an ID (a drag that splits a wire, one
+frame in ten) no longer settles the devices of the whole project. The canvas of a drag frame went from a median of 9
+to 11 ms to 2 to 3 ms on the 1,000 pages (95th percentile 20 to 24 ms, now 3 ms) and from 57 to 77 ms to 5 to 7 ms on
+the 5,000 pages (132 to 187 ms, now 7 to 9 ms), four runs each with and without the scene. These runs had the checks
+of the project switched off, which are no part of a frame: with them the 5,000 pages take over two hours to open. The
+canvas of a drag is under the 16 ms on both. Left of it: a potential on many pages, one of
+which has any wire with a colour, cross-section or class of its own: it is still read whole for its colours in a project
+that draws the wires in them.
+The session's part of a drag frame built after that (#2231). The benchmark splits it into the commit, the look for a new
+analysis and the device index, and checks canvas and session together against the 16 ms (`drag, whole frame`); the
+project of 5,000 pages is opened without the checks. While the mouse is down nothing is committed or analysed: the time
+was the device index, which every frame brought up to date and then copied whole. The maps of the index are shared now
+(`index::Shared`), and the session gives up its index before the next one is built, so a step is written into the index
+kept; one that is still held elsewhere stays as it was. On the 5,000 pages the session's part went from a median of
+20.3 to 0.8 ms (95th percentile 25.2 to 1.1 ms), nearly all of it the device index, and the whole frame from 24.4 to
+3.4 ms (95th percentile 30.0 to 4.4 ms): one round each, Windows desktop, no other build running, before master
+3192a6c01 was merged. On the 1,000 pages the whole frame went from 3.0 to 1.2 ms. So a drag on the 5,000 pages is under the 16 ms as a whole. The frame that releases the mouse,
+which commits the drag and starts the analysis, is one of the 121 and does not show in these numbers.
+PR 6 built: on by default, in the editor and on the website; *Settings › Appearance › Graphics card* (`shell.gpu_3d`,
+the stored name unchanged) governs the pages and the 3D views, `OEC_GPU_PAGES` (1 or 0) overrides it for the pages in
+tests. The pages shown before are kept up to 64 MB per editor, 16 MB in the browser, also on phones and tablets.
+Buffers are made and filled while the UI runs, so a frame whose shader or buffers the graphics card refuses is the painter's
+(after an error of the draw call itself, the next one), and the renderer stays off until the next start with one line in the log. Measured on a busy desktop (scene, painter in brackets; 95th
+percentile, on the big page the median): a pan frame of the 1,000 pages 0.3 ms (12.5), of the 5,000 pages 0.4 ms (75),
+of the 100,000 entities 1.2 ms; turning back to a page of the 5,000 pages 16 ms (88). Memory of the scene and its
+buffers: 420 KB for a page of the benchmark project (1.7 MB the largest), 183 MB for the 100,000 entities, six times the
+estimate of [9](#9-memory-browsers-phones-and-tablets): such a page is not kept when another one is shown. With the
+budget of a drag above, the canvas of a drag takes 5 ms on the 1,000 pages and 10 ms on the 5,000 pages. On the 100,000
+entities, measured before it, a drag frame takes 223 s (258), and the page about as long to record once when it is opened. PR 5 is not needed for the memory of ordinary
+pages. After that the drag on the 100,000 entities no longer compares all pairs of wires in every step, and drawing a page
+finds the wires and symbols near a symbol through a lookup of the page (`model/lookup.rs`): the median canvas part of a
+frame went from 167 s (a busy Windows desktop) to 1.0 s (a Linux server). What is left is recording the whole page in every
+frame (PR 7). Still open of the plan: this drag under 16 ms, the GL test in both contexts, the GPU time in `frame_stats`.
 
 ## Goal and done-when
 
@@ -261,7 +299,7 @@ repaints with the painter.
   tooltip names pages and the 3D view, and the warning shows when either renderer's `failed()` is set (catalog entries
   in the four required and the further languages). The website sets the editor's flag from `gl` beside
   `studio.panel.gpu_3d = gl`. Users who turned the setting off for the 3D view keep the painter for pages too; the
-  changelog fragment says so.
+  changelog fragment says so. Built so.
 
 ### 9. Memory, browsers, phones and tablets
 
@@ -411,7 +449,8 @@ where `gl` is set; the done-when numbers. Every PR:
 
 1. **Drag and 1.2:** a drag frame changes the project, so at 5,000 pages its time includes the history and analysis
    of the session. Default: 1.4 is done when the canvas part of the drag frame meets 16 ms; the whole drag frame at
-   5,000 pages is checked again when 1.2 lands, and row 1.4's "Needs" stays "–".
+   5,000 pages is checked again when 1.2 lands, and row 1.4's "Needs" stays "–". Checked since 1.2: the benchmark holds
+   the whole frame to a limit of its own (Status above).
 2. **Picture tolerance:** default as in [11](#11-picture-tests) (0.5 % over 24, no 3 × 3 block over 64).
 3. **Glyph atlas:** default egui's atlas; an own SDF atlas only if PR 6's zoom scenario shows atlas rebuilds costing
    more than a frame.

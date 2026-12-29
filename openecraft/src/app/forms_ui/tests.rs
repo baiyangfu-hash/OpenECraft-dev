@@ -130,7 +130,7 @@ fn opened(app: &mut App) {
 fn pane(app: &mut App, ui: &mut egui::Ui) {
     let reports = super::super::windows::report_list(&app.session, "");
     let env = FormsEnv { project: app.current, reports: &reports, server_ok: false };
-    let out = forms_pane(&mut app.session, &app.plugins, &mut app.forms_ui, &mut app.pages_ui, &env, ui);
+    let out = forms_pane(&mut app.session, &app.plugins, &mut app.forms_ui, &mut app.pages_ui, &env, &mut app.shell.drawing_export, ui);
     app.forms_asked(ui.ctx(), out);
 }
 
@@ -399,19 +399,19 @@ fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
     let mut session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
     let (mut fu, mut pu) = (FormsUi::default(), openecraft_panes::app::pages_ui::PagesUi::default());
     let env = FormsEnv { project: 0, reports: &[], server_ok: true };
-    let out = one_step(&mut session, "new_title_block", |s| click(&ctx, tr("New empty"), |ui| forms_pane(s, &plugins, &mut fu, &mut pu, &env, ui)));
+    let out = one_step(&mut session, "new_title_block", |s| click(&ctx, tr("New empty"), |ui| forms_pane(s, &plugins, &mut fu, &mut pu, &env, &mut Default::default(), ui)));
     assert!(out.errors.is_empty() && out.action.is_none());
     assert_eq!(fu.form, "My title block");
     let (before, rev) = (project(&session), session.history.rev);
-    let out = click(&ctx, tr("Load"), |ui| forms_pane(&mut session, &plugins, &mut fu, &mut pu, &env, ui));
+    let out = click(&ctx, tr("Load"), |ui| forms_pane(&mut session, &plugins, &mut fu, &mut pu, &env, &mut Default::default(), ui));
     assert!(matches!(out.action, Some(Action::LoadCompany)));
     fu.tab = Tab::PageTemplates;
-    let out = click(&ctx, tr("Insert page"), |ui| forms_pane(&mut session, &plugins, &mut fu, &mut pu, &env, ui));
+    let out = click(&ctx, tr("Insert page"), |ui| forms_pane(&mut session, &plugins, &mut fu, &mut pu, &env, &mut Default::default(), ui));
     assert!(out.templates.insert.is_some());
     assert_eq!((project(&session), session.history.rev), (before, rev), "the window inserts the page");
     fu.tab = Tab::Frames;
     let frames = session.prj.forms.frames.len();
-    click(&ctx, tr("Copy as new"), |ui| forms_pane(&mut session, &plugins, &mut fu, &mut pu, &env, ui));
+    click(&ctx, tr("Copy as new"), |ui| forms_pane(&mut session, &plugins, &mut fu, &mut pu, &env, &mut Default::default(), ui));
     assert_eq!((session.prj.forms.frames.len(), session.history.rev), (frames + 1, rev + 1));
 }
 
@@ -467,4 +467,75 @@ fn a_report_scheme_of_a_standard_is_shown_read_only_and_a_new_scheme_changes_it(
     one_step(&mut app, Step::NewScheme(kind, "Compact".into()));
     let name = app.forms_ui.scheme.clone();
     assert_eq!(app.session.prj.forms.schemes.iter().find(|s| s.name == name).unwrap().form, form("acme"));
+}
+
+#[test]
+fn an_imported_drawing_replaces_the_title_block_shown_or_is_a_new_one() {
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.forms.title_blocks = vec![openecraft_core::forms::Form { name: "Firm".into(), items: vec![FormItem::line(p(0.0, 5.0), p(50.0, 5.0), 0.25)] }];
+    let (ctx, mut app) = app(prj);
+    let drawing = [FormItem::line(p(0.0, 9.0), p(70.0, 9.0), 0.25)];
+    let dxf = openecraft_core::dxf::title_block_dxf(&drawing, &[], None);
+    let names = |app: &App| app.session.prj.forms.title_blocks.iter().map(|f| f.name.clone()).collect::<Vec<_>>();
+
+    // A built-in one is shown: nothing is asked.
+    app.forms_ui.form = openecraft_core::forms::STANDARD.into();
+    app.import_title_block_drawing(&ctx, "cad.dxf", dxf.as_bytes());
+    assert!(app.forms_ui.import_ask.is_none());
+    assert_eq!((names(&app), app.forms_ui.form.as_str()), (vec!["Firm".to_string(), "cad".into()], "cad"));
+
+    app.forms_ui.form = "Firm".into();
+    app.import_title_block_drawing(&ctx, "cad.dxf", dxf.as_bytes());
+    let drawn = app.forms_ui.import_ask.take().expect("asks");
+    app.add_drawn_title_block(&ctx, drawn, true);
+    assert_eq!(names(&app), ["Firm", "cad"]);
+    assert_eq!(app.session.prj.forms.title_blocks[0].items, drawing);
+    app.session.undo();
+    assert_ne!(app.session.prj.forms.title_blocks[0].items, drawing, "one step");
+
+    app.import_title_block_drawing(&ctx, "cad.dxf", dxf.as_bytes());
+    let drawn = app.forms_ui.import_ask.take().expect("asks");
+    app.add_drawn_title_block(&ctx, drawn, false);
+    assert_eq!(names(&app).len(), 3);
+
+    // Any other drawing is refused.
+    app.import_title_block_drawing(&ctx, "other.dxf", dxf.replace("OEC_TITLE_BLOCK", "OTHER").as_bytes());
+    assert!(app.forms_ui.import_ask.is_none() && names(&app).len() == 3);
+
+    // An SVG drawing goes the same way.
+    let svg = title_block_svg::title_block_svg("Firm", &drawing);
+    app.import_title_block_drawing(&ctx, "draw.svg", b"<svg><line x2=\"9\"/></svg>");
+    assert!(app.forms_ui.import_ask.is_none());
+    app.import_title_block_drawing(&ctx, "draw.svg", svg.as_bytes());
+    let drawn = app.forms_ui.import_ask.take().expect("asks");
+    assert_eq!(drawn.name, "draw");
+    assert_eq!(drawn.items, drawing);
+}
+
+/// Another user deletes an element above the selected one while its menu is open: the selection is a place in the list.
+#[test]
+fn the_menu_of_an_element_closes_when_another_one_takes_its_place() {
+    use super::super::test_steps::{choose, row_menu, shown_now};
+    let texts = ["first", "second", "third"].map(|t| FormItem::text(p(0.0, 0.0), t, 2.5, Anchor::Left));
+    let items = std::cell::RefCell::new(texts.to_vec());
+    let mut fu = FormsUi::default();
+    let mut pane = |ui: &mut egui::Ui| {
+        let mut items = items.borrow_mut();
+        if let Some(i) = item_list(ui, "items", &items, fu.item) {
+            fu.item = Some(i);
+        }
+        _ = item_properties(ui, &mut fu, &mut items);
+        items.clone()
+    };
+    let ctx = Context::default();
+    let row = format!("{}: second", texts[1].kind_name());
+    let shown = row_menu(&ctx, &row, 0, &mut pane);
+    assert!(shown.iter().any(|t| t == tr("Delete")), "{shown:?}");
+    items.borrow_mut().remove(0);
+    let left = items.borrow().clone();
+    assert_eq!(shown_now(&ctx, &mut pane).iter().filter(|t| *t == tr("Delete")).count(), 1, "the button of the pane only");
+    assert_eq!(*items.borrow(), left);
+    let row = format!("{}: third", texts[2].kind_name());
+    row_menu(&ctx, &row, 0, &mut pane);
+    assert_eq!(choose(&ctx, tr("Delete"), &mut pane).last(), Some(&left[..1].to_vec()));
 }

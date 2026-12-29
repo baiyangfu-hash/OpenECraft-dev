@@ -84,8 +84,8 @@ fn an_item_has_its_pose_on_what_it_is_mounted_on() {
     let rails = [item(1, ItemKind::Rail, [50.0, 100.0, 400.0, 35.0, 7.5]), item(2, ItemKind::Rail, [500.0, 50.0, 35.0, 600.0, 7.5])];
     let device = |id| item(id, ItemKind::Device, [200.0, 300.0, 40.0, 90.0, 60.0]);
     let mut e = Enclosure { id: 9, items: rails.into_iter().chain([device(3), device(4), device(5)]).collect(), ..Default::default() };
-    pairs::mount(&mut e, 3, Some(1), pairs::START, pairs::START, None).unwrap();
-    pairs::mount(&mut e, 4, Some(2), pairs::START, pairs::START, None).unwrap();
+    pairs::mount(&mut e, &[], 3, Some(1), pairs::START, pairs::START, None).unwrap();
+    pairs::mount(&mut e, &[], 4, Some(2), pairs::START, pairs::START, None).unwrap();
     let on = |e: &Enclosure, id: u64| {
         let it = e.item(id).unwrap();
         let found = pose_on_support(&prj, e, it)?;
@@ -122,7 +122,7 @@ fn a_line_up_in_a_room_has_its_poses_in_the_room() {
     (first.room, first.site, first.build.plinth) = (room.id, Some(SitePlace { x: 1000.0, z: 2000.0, angle: 90.0 }), 100.0);
     let mut second = cabinet(12, 11, vec![device]);
     second.build.plinth = 100.0;
-    prj.layout.enclosures = vec![room, first, second, cabinet(13, 0, Vec::new())];
+    prj.layout.enclosures = vec![room, first, second, cabinet(13, 0, Vec::new())].into();
     let sites = site_poses(&prj);
     let (e, it) = (&prj.layout.enclosures[2], &prj.layout.enclosures[2].items[0]);
     let own = pose(&prj, e, it).0;

@@ -1548,6 +1548,49 @@ fn texts_that_are_not_translated_survive_the_folder_and_two_branches_that_add_so
     assert_eq!(merged.languages.keep.keys().collect::<Vec<_>>(), ["OEC-%0", "Phoenix"]);
 }
 
+/// A project with the configuration `name` of a station, made as `client`.
+fn with_configuration(prj: &Project, client: u16, name: &str) -> Project {
+    let lib = serde_json::from_str(r#"{"macros": [{"name": "Station", "parameters": [{"name": "pumps", "kind": "number", "default": "2"}], "components": [{"key": "pump", "macro": "Pump", "count": "pumps"}]},
+        {"name": "Pump", "kind": "Page", "clip": {"texts": [{"id": 1, "text": "P", "size": 2.5}]}}]}"#).unwrap();
+    let mut prj = prj.clone();
+    prj.client = client;
+    crate::macro_class::instances::create(&mut prj, &lib, name, "Station").unwrap();
+    prj
+}
+
+#[test]
+fn configurations_added_on_both_sides_are_both_there_and_resolve() {
+    // Also where the base has a configuration already, and options.
+    let mut later = with_configuration(&demo_project(), 0, "First");
+    later.sync_library_ids(&Project::default());
+    let mut without = later.clone();
+    without.configuration = Default::default();
+    later.configuration.options.push(crate::config::ConfigOption { name: "LINE".into(), ..Default::default() });
+    for base in [without, later] {
+        let (ours, theirs) = (with_configuration(&base, 5, "Ours"), with_configuration(&base, 6, "Theirs"));
+        let files = |prj: &Project| {
+            let mut files = split(prj).unwrap();
+            crate::storage::library::extract(&mut files).unwrap();
+            files
+        };
+        assert_eq!(files(&base).contains_key("data/configuration.json"), !base.configuration.is_empty());
+        let (mut out, conflicts) = merge_files(&files(&base), &files(&ours), &files(&theirs));
+        // The counters of the two clients aside.
+        let conflicts: Vec<_> = conflicts.iter().filter(|c| !c.ends_with(": client") && !c.contains("next_id")).collect();
+        assert!(conflicts.is_empty(), "{conflicts:?}");
+        let library = out.iter().filter(|(p, _)| crate::storage::library::is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+        out.retain(|p, _| !crate::storage::library::is_file(p));
+        crate::storage::library::restore(&mut out, &library).unwrap();
+        let merged = join(&out).unwrap().0;
+        let names: Vec<&str> = merged.configuration.instances.iter().map(|i| i.name.as_str()).collect();
+        assert_eq!((names.len(), names.contains(&"Ours"), names.contains(&"Theirs")), (base.configuration.instances.len() + 2, true, true));
+        assert_eq!((merged.component_classes.len(), merged.configuration.options.len()), (2, base.configuration.options.len()));
+        for i in &merged.configuration.instances {
+            assert_eq!(crate::macro_class::instances::tree(&merged, i).unwrap().len(), 3);
+        }
+    }
+}
+
 #[test]
 fn crossings_two_branches_change_on_one_door_merge_by_their_id() {
     use crate::routing3d::DoorCrossing;
@@ -1695,4 +1738,164 @@ fn an_item_of_a_standard_one_branch_removed_while_the_other_moved_it_into_a_file
     }
     // The index whose items are in files still counts as one with standards.
     assert!(holds_standards(&serde_json::from_slice(&moved).unwrap()));
+}
+
+/// Two branches that change different pins of one plug's definition merge; the same pin changed on
+/// both is a conflict. The comparison shows the plug as changed.
+#[test]
+fn the_pins_of_a_plug_definition_merge_one_by_one() {
+    use crate::plugs::{add_pins, define, definition, remove_pins, Definition};
+    use crate::symbols::PinKind;
+    let mut base = demo_project();
+    define(&mut base, "-X90", Definition::default()).unwrap();
+    add_pins(&mut base, "-X90", &["1".into(), "2".into()], None).unwrap();
+    base.normalize();
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    add_pins(&mut ours, "-X90", &["3".into()], Some(PinKind::Male)).unwrap();
+    add_pins(&mut theirs, "-X90", &["4".into()], None).unwrap();
+    remove_pins(&mut theirs, "-X90", &["1".into()]).unwrap();
+    let (both, conflicts) = merge_projects(&base, &ours, &theirs);
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let pins = &definition(&both, "-X90").unwrap().pins;
+    assert_eq!(pins.iter().map(|(l, k)| (l.as_str(), *k)).collect::<Vec<_>>(), [("2", PinKind::Pair), ("3", PinKind::Male), ("4", PinKind::Pair)]);
+    assert!(crate::compare::diff(&ours, &base).iter().any(|d| d.item == crate::compare::Item::Plug("-X90".into())));
+    add_pins(&mut theirs, "-X90", &["3".into()], Some(PinKind::Female)).unwrap();
+    assert!(!merge_projects(&base, &ours, &theirs).1.is_empty());
+}
+
+#[test]
+fn the_outline_of_a_device_box_merges_as_one_value() {
+    use crate::device_boxes;
+    use crate::geom::p;
+    let mut base = demo_project();
+    let corners = vec![p(40.0, 40.0), p(80.0, 40.0), p(80.0, 60.0), p(120.0, 60.0), p(120.0, 100.0), p(40.0, 100.0)];
+    let id = device_boxes::add_outline_box(&mut base, 0, &corners, "-A77", "").unwrap();
+    let with = |x: f32, text: &str| {
+        let mut prj = base.clone();
+        let mut to = corners.clone();
+        to[3].x = x;
+        to[4].x = x;
+        device_boxes::set_outline(&mut prj, 0, id, &to).unwrap();
+        prj.pages[0].symbols.iter_mut().find(|s| s.id == id).unwrap().function_text = text.into();
+        prj
+    };
+    let outline = |prj: &Project| device_boxes::corners(prj, prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap()).unwrap()[3].x;
+    // One side moves corners, the other writes the text: both are kept.
+    let (out, conflicts) = merge_projects(&base, &with(160.0, ""), &with(120.0, "Pump"));
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    assert_eq!(outline(&out), 160.0);
+    assert_eq!(out.pages[0].symbols.iter().find(|s| s.id == id).unwrap().function_text, "Pump");
+    // Both move corners: a conflict, ours is kept whole.
+    let (out, conflicts) = merge_projects(&base, &with(160.0, ""), &with(200.0, ""));
+    assert!(!conflicts.is_empty());
+    assert_eq!(outline(&out), 160.0);
+}
+
+/// A project with the report blocks `names`, a page for each, as `format` before the IDs has them when `old`.
+fn with_blocks(names: &[&str], old: bool) -> Project {
+    use crate::model::report_blocks::{ReportBlock, ReportPart};
+    let mut prj = demo_project();
+    for name in names {
+        let mut page = Page::new(prj.new_id(), name, "", crate::model::PageKind::Report(crate::model::ReportKind::TerminalDiagram.into()));
+        page.report = Some(ReportPart { block: (*name).into(), ..Default::default() });
+        prj.pages.push(page);
+        prj.report_blocks.push(ReportBlock { name: (*name).into(), ..Default::default() });
+    }
+    if !old {
+        prj.settle_report_blocks();
+    }
+    prj
+}
+
+/// The names of the blocks, and for each page of a block the name of the page and its block.
+fn blocks_of(prj: &Project) -> (Vec<String>, Vec<(String, String)>) {
+    let of = |pg: &Page| pg.report.as_ref().and_then(|r| prj.report_blocks.iter().find(|b| r.is_of(b))).map(|b| (pg.name.clone(), b.name.clone()));
+    (prj.report_blocks.iter().map(|b| b.name.clone()).collect(), prj.pages.iter().filter_map(of).collect())
+}
+
+#[test]
+fn report_blocks_of_two_branches_merge_one_by_one_and_keep_their_pages() {
+    // The base also as an older version wrote it: both sides gave its blocks the same IDs.
+    for old in [false, true] {
+        let base = with_blocks(&["A", "B"], old);
+        let (mut ours, mut theirs) = (with_blocks(&["A", "B"], false), with_blocks(&["A", "B"], false));
+        ours.use_client(1);
+        theirs.use_client(2);
+        assert!(crate::report_blocks::rename_block(&mut ours, "A", "Strips"));
+        theirs.report_blocks[1].groups = "-X1".into();
+        // A page more of the renamed block, and a block of its new name.
+        let mut page = theirs.pages.iter().find(|pg| pg.name == "A").unwrap().clone();
+        (page.id, page.name) = (theirs.new_id(), "A.1".into());
+        theirs.pages.push(page);
+        let id = theirs.new_id();
+        theirs.report_blocks.push(crate::report_blocks::ReportBlock { id, name: "Strips".into(), ..Default::default() });
+        let (mut merged, conflicts) = merge_projects(&base, &ours, &theirs);
+        assert!(conflicts.iter().all(|c| !c.contains("report_blocks") && !c.contains("pages/")), "{conflicts:?}");
+        merged.normalize();
+        let (names, mut pages) = blocks_of(&merged);
+        pages.sort();
+        assert_eq!(names, ["Strips", "B", "Strips (2)"], "older base: {old}");
+        assert_eq!(pages, [("A".into(), "Strips".into()), ("A.1".into(), "Strips".into()), ("B".into(), "B".to_string())]);
+        assert_eq!(merged.report_blocks[1].groups, "-X1");
+    }
+}
+
+/// A version that does not know the IDs saved one side: its blocks keep the IDs the other side has.
+#[test]
+fn a_side_that_lost_the_ids_of_its_report_blocks_merges_with_the_other() {
+    let mut base = with_blocks(&["A"], true);
+    let id = base.new_id();
+    base.report_blocks[0].id = id;
+    base.settle_report_blocks();
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    ours.report_blocks[0].id = 0;
+    ours.report_blocks[0].groups = "-X1".into();
+    theirs.report_blocks[0].function = "=F1".into();
+    let (mut merged, _) = merge_projects(&base, &ours, &theirs);
+    merged.normalize();
+    assert_eq!(blocks_of(&merged), (vec!["A".to_string()], vec![("A".to_string(), "A".to_string())]));
+    let block = &merged.report_blocks[0];
+    assert_eq!((block.id, block.groups.as_str(), block.function.as_str()), (id, "-X1", "=F1"));
+}
+
+/// Both branches added rows and generated the block: its next generation leaves one page for each part of the report.
+#[test]
+fn pages_generated_on_both_branches_are_there_once_after_the_next_generation() {
+    use crate::forms::ReportForm;
+    use crate::report_blocks::{generate_all_with, outdated, report_pages, ReportBlock};
+    let reports = |rows: usize| {
+        let mut reg = crate::ext::Registry::default();
+        reg.report("of_plugin", "Of a plugin", move |_: &Project, _: &crate::analysis::Analysis| {
+            let mut t = crate::table::Table::new(["Row"]);
+            (0..rows).for_each(|i| t.push(vec![i.to_string()], None));
+            Ok(t)
+        });
+        reg.reports
+    };
+    let kind = crate::model::ReportId::new("of_plugin");
+    let mut base = demo_project();
+    base.forms.reports.insert(kind, ReportForm { rows: 10, ..Default::default() });
+    let id = base.new_id();
+    base.report_blocks.push(ReportBlock { id, name: "List".into(), kind, per_group: false, auto: true, ..Default::default() });
+    generate_all_with(&mut base, reports(5)).unwrap();
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    ours.use_client(1);
+    theirs.use_client(2);
+    generate_all_with(&mut ours, reports(15)).unwrap();
+    generate_all_with(&mut theirs, reports(25)).unwrap();
+    let (mut merged, _) = merge_projects(&base, &ours, &theirs);
+    merged.normalize();
+    let pages = |prj: &Project| report_pages(prj, Some("List")).into_iter().map(|i| (prj.pages[i].id, prj.pages[i].report.as_ref().unwrap().first)).collect::<Vec<_>>();
+    let before = pages(&merged);
+    assert_eq!(before.len(), 4, "the second page twice: {before:?}");
+    let stale = |prj: &Project| {
+        let mut an = crate::analysis::Analysis::build(prj);
+        an.set_reports(reports(25));
+        outdated(prj, &an)
+    };
+    assert!(stale(&merged));
+    assert_eq!(generate_all_with(&mut merged, reports(25)), Ok(3));
+    let after = pages(&merged);
+    assert_eq!(after.iter().map(|p| p.1).collect::<Vec<_>>(), [0, 10, 20]);
+    assert!(after.iter().all(|p| before.contains(p)) && !stale(&merged));
 }

@@ -214,6 +214,26 @@ impl Dt {
         dt.tag()
     }
 
+    /// A filter by structure as entered: `=A1+CAB1` takes the levels at and below both, `=A*` those
+    /// that begin so ([`matches`]). Nothing entered: none. An error for a text that is no structure.
+    pub fn filter(entered: &str) -> Result<Option<Dt>, String> {
+        let text: String = entered.chars().filter(|c| !c.is_whitespace()).collect();
+        if text.is_empty() {
+            return Ok(None);
+        }
+        let dt = Dt::parse_structure(&text);
+        // What the parser drops (a name without a sign, an aspect given twice) would widen the filter unseen.
+        if dt.structure().len() != text.len() || Aspect::ALL.into_iter().any(|a| !dt.get(a).is_empty() && clean_aspect(dt.get(a)).is_empty()) {
+            return Err(tr_fmt!("{} is no structure: enter it as =A1+CAB1", entered.trim()));
+        }
+        Ok(Some(dt))
+    }
+
+    /// Whether the structure `dt` lies within this filter; an empty aspect of it takes any.
+    pub fn accepts(&self, dt: &Dt) -> bool {
+        Aspect::ALL.into_iter().all(|a| matches(self.get(a), dt.get(a)))
+    }
+
     /// Shortest form of a complete tag in this structure: equal aspects are left out.
     pub fn relative(&self, tag: &str) -> String {
         let mut dt = Dt::parse(tag);
@@ -313,7 +333,7 @@ pub fn type_designation(prj: &Project, tag: &str) -> Option<String> {
 /// The type of the part of a device as type designation: the type number of its first
 /// part, else its part number; None without a part.
 pub fn part_type(prj: &Project, tag: &str) -> Option<String> {
-    let number = &prj.devices.get(tag)?.parts.first()?.number;
+    let number = &prj.devices.get(tag)?.first_part()?.number;
     // A variant takes the type number of its base (roadmap 2.22).
     let find = |n: &str| prj.parts.iter().find(|p| p.number == n);
     let part = find(number).map(|p| openecraft_parts::variant::resolve(p, &find));
@@ -579,6 +599,12 @@ pub fn find_page(prj: &Project, name: &str) -> Result<Option<usize>, PageNameErr
     Err(PageNameError::Ambiguous { name: name.into(), pages: several.iter().map(|&i| page_full_name(&prj.pages[i])).collect() })
 }
 
+/// The full name of page `pi` when it finds that page ([`find_page`]), as a command takes it; none when another page has it too.
+pub fn name_of_page(prj: &Project, pi: usize) -> Option<String> {
+    let name = page_full_name(&prj.pages[pi]);
+    matches!(find_page(prj, &name), Ok(Some(i)) if i == pi).then_some(name)
+}
+
 /// Complete tag of a tag entered on a page: missing aspects come from the page.
 pub fn complete(page: &Page, entered: &str) -> String {
     Dt::of_page(page).complete(entered)
@@ -668,15 +694,9 @@ pub fn scope(page: &Page, q: Pt) -> Dt {
     Here::at(page, q).scope
 }
 
-/// The innermost structure box or region at `q` that gives a structure identifier: the one a
-/// device whose main function lies at `q` belongs to.
-pub fn innermost_giver(page: &Page, q: Pt) -> Option<Giver> {
-    givers_at(page, q).into_iter().find(|(_, dt)| !dt.structure().is_empty()).map(|(g, _)| g)
-}
-
 /// The innermost structure box or region at `q` a device whose main function lies there is listed
-/// under: [`innermost_giver`], except that a box counts before it gives identifiers (a new box
-/// lists what it will take in while its identifiers are still to be set).
+/// under: one that gives a structure identifier, or a box, which counts before it gives any (a new
+/// box lists what it will take in while its identifiers are still to be set).
 pub fn listed_under(page: &Page, q: Pt) -> Option<Giver> {
     givers_at(page, q).into_iter().find(|(g, dt)| matches!(g, Giver::Box(_)) || !dt.structure().is_empty()).map(|(g, _)| g)
 }
@@ -1053,7 +1073,7 @@ impl Structures {
 
 impl WorkArea {
     pub fn contains(&self, dt: &Dt) -> bool {
-        Aspect::ALL.into_iter().all(|a| matches(self.filter.get(a), dt.get(a)))
+        self.filter.accepts(dt)
     }
 
     /// Schematic pages in the work area; other pages (cover, reports, mounting

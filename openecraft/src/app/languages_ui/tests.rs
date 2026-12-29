@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::{one_step_of_any_name, project};
 // uses of the module
 use crate::session::Session;
 use openecraft_core::model::Project;
@@ -28,29 +29,11 @@ fn drawing_the_languages_of_a_session_asks_for_nothing_and_changes_nothing() {
     assert_eq!(session.prj.languages, langs);
 }
 
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
 fn session_with_dictionary() -> Session {
     let mut prj = openecraft_core::sample::demo_project();
     prj.languages.targets.push("de".into());
     prj.languages.dictionary.insert("Unused line".into(), [("de".to_string(), "Unbenutzt".to_string())].into());
     Session::new(prj, None)
-}
-
-/// Runs `f`, checks that it wrote one undo step that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let (before, rev) = (project(session), session.history.rev);
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
 }
 
 #[test]
@@ -69,10 +52,10 @@ fn drawing_twice_writes_nothing() {
 fn a_target_language_is_added_and_removed_in_one_step_each() {
     let mut session = session_with_dictionary();
     let mut st = LanguagesUi { new_lang: "fr".into(), ..Default::default() };
-    assert_eq!(one_step(&mut session, |s| languages_step(s, &mut st, Step::AddTarget("fr".into()))), Ok(None));
+    assert_eq!(one_step_of_any_name(&mut session, |s| languages_step(s, &mut st, Step::AddTarget("fr".into()))), Ok(None));
     assert_eq!(session.prj.languages.targets, ["de", "fr"]);
     assert!(st.new_lang.is_empty(), "the field is emptied once the language is in");
-    one_step(&mut session, |s| languages_step(s, &mut st, Step::RemoveTarget("de".into()))).unwrap();
+    one_step_of_any_name(&mut session, |s| languages_step(s, &mut st, Step::RemoveTarget("de".into()))).unwrap();
     assert_eq!(session.prj.languages.targets, ["fr"]);
     assert!(session.prj.languages.dictionary.contains_key("Unused line"), "the translations stay");
 }
@@ -95,10 +78,10 @@ fn collecting_and_cleaning_the_dictionary_are_one_step_each_with_their_counts() 
     let mut session = session_with_dictionary();
     let mut st = LanguagesUi::default();
     let n = translation::missing(&session.prj, "de").len();
-    let new = one_step(&mut session, |s| languages_step(s, &mut st, Step::Collect)).unwrap();
+    let new = one_step_of_any_name(&mut session, |s| languages_step(s, &mut st, Step::Collect)).unwrap();
     assert_eq!(new, Some(tr_fmt!("{} new texts in the dictionary", n)));
     assert!(n > 0 && session.prj.languages.dictionary.contains_key("Unused line"));
-    let cleaned = one_step(&mut session, |s| languages_step(s, &mut st, Step::RemoveUnused)).unwrap();
+    let cleaned = one_step_of_any_name(&mut session, |s| languages_step(s, &mut st, Step::RemoveUnused)).unwrap();
     assert_eq!(cleaned, Some(tr_fmt!("{} unused entries removed", 1)));
     assert!(!session.prj.languages.dictionary.contains_key("Unused line"));
     // Nothing left to do: the message says so and no step is recorded.
@@ -255,4 +238,40 @@ fn a_placeholder_is_typed_digit_by_digit_and_one_the_line_lacks_is_refused_when_
     assert_eq!(kept, Some("M %12".into()));
     assert!(errors.len() == 1 && errors[0].contains("%3"), "{errors:?}");
     assert_eq!(frame("").1, Vec::<String>::new(), "told once");
+}
+
+#[test]
+fn a_run_is_shown_first_and_applied_as_one_step() {
+    let mut session = session_with_dictionary();
+    let before = project(&session);
+    let rev = session.history.rev;
+    let args = serde_json::json!({ "pages": openecraft_core::structure::page_full_name(&session.prj.pages[session.page]) });
+    let mut plan = start_run(&session, args.as_object().unwrap(), None, &egui::Context::default()).unwrap();
+    assert!(plan.job.is_none(), "without a translator nothing is waited for");
+    let open = plan.plan.open(&session.prj, "de");
+    assert!(!open.is_empty());
+    plan.plan.add_machine(&session.prj, "de", open.iter().map(|l| (l.clone(), format!("[de] {l}"))).collect());
+    let mut st = LanguagesUi { run: Some(plan), ..Default::default() };
+    // Drawn, not applied.
+    frame(&mut session, &mut st);
+    assert_eq!((project(&session), session.history.rev), (before.clone(), rev));
+    let notice = apply_run(&mut session, &mut st).unwrap();
+    assert!(notice.starts_with(&format!("{} ", open.len())), "{notice}");
+    assert!(st.run.is_none());
+    session.commit(true);
+    assert_eq!(session.history.rev, rev + 1, "one undo step");
+    assert!(start_run(&session, args.as_object().unwrap(), None, &egui::Context::default()).unwrap().plan.open(&session.prj, "de").is_empty());
+    session.undo();
+    assert_eq!(project(&session), before);
+    assert!(apply_run(&mut session, &mut st).is_err());
+}
+
+#[test]
+fn a_language_removed_with_its_translations_is_one_step() {
+    let mut session = session_with_dictionary();
+    let mut st = LanguagesUi::default();
+    let told = one_step_of_any_name(&mut session, |s| languages_step(s, &mut st, Step::DeleteLanguage("de".into()))).unwrap();
+    assert_eq!(told, Some(tr_fmt!("{} translations into {} removed", 1, translation::language_name("de"))));
+    assert!(session.prj.languages.targets.is_empty() && session.prj.languages.dictionary["Unused line"].is_empty());
+    assert!(languages_step(&mut session, &mut st, Step::DeleteLanguage("de".into())).is_err());
 }

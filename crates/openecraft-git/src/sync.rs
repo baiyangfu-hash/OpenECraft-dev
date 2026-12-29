@@ -2,11 +2,12 @@
 //! fetches and checks what a merge would find, [`merge`] changes the files. Nothing is ever forced, no text of a repository
 //! is read as an option, only the transports of [`TRANSPORTS`] are used, and nothing waits for an answer in a terminal.
 
+use crate::clone::Address;
 use crate::commit::has_author;
 use crate::foreign::{foreign, hooks_can_change, keeps_settings, Answers, Question};
 use crate::merge_check;
 use crate::repo::{commit_of, git, git_command, git_path, git_status, merge_bases, no_hooks, offline, repository_git, rev_parse};
-use crate::run::{cannot_write, Ended, Scratch};
+use crate::run::{cannot_write, remove_lock, Ended, Scratch};
 use crate::setup::{has_driver, Program};
 use crate::status::{of_project, save_under_way, status, FileChange, Status, UnderWay};
 use openecraft_core::fsys::{display_path, resolved_path};
@@ -42,6 +43,8 @@ pub struct Remotes {
     pub upstream: Option<(String, String)>,
     /// The remote the settings send the branch to, where that is another one.
     push: Option<String>,
+    /// `origin` is the only one, and nothing was fetched from it or pushed to it.
+    pub unused: bool,
 }
 
 /// The remotes of the repository of `dir`, for its branch `branch`.
@@ -49,6 +52,7 @@ pub fn remotes(dir: &Path, branch: Option<&str>) -> Result<Remotes, String> {
     let setting = |key: &str| repository_git(dir, &["config", "--get", key]).map(|(set, value)| set.then_some(value).filter(|value| !value.is_empty()));
     let names = git(dir, &["remote"], None)?;
     let mut found = Remotes { names: String::from_utf8_lossy(&names).lines().map(str::to_string).collect(), ..Default::default() };
+    found.unused = found.names == ["origin"] && git(dir, &["for-each-ref", "--count=1", "refs/remotes/origin/"], None)?.is_empty();
     let Some(branch) = branch else { return Ok(found) };
     found.upstream = setting(&format!("branch.{branch}.remote"))?.zip(setting(&format!("branch.{branch}.merge"))?);
     found.push = match setting(&format!("branch.{branch}.pushRemote"))? {
@@ -62,7 +66,7 @@ impl Remotes {
     /// The remote for a branch without an upstream branch: the only one, or the one the user chose.
     fn chosen(&self, chosen: Option<&str>) -> Result<String, String> {
         match (&self.names[..], chosen.filter(|name| self.names.iter().any(|n| n == name))) {
-            ([], _) => Err(tr("The repository has no remote, which is the place its commits are shared at. Add one with: git remote add origin <address>").into()),
+            ([], _) => Err(tr("The repository has no remote, which is the place its commits are shared at: add one first").into()),
             (_, Some(name)) => Ok(name.to_string()),
             ([only], None) => Ok(only.clone()),
             _ => Err(tr("The repository has several remotes: choose one").into()),
@@ -206,7 +210,7 @@ fn abort(dir: &Path) -> Result<(), String> {
         Some(ended) if ended.ok => Ok(()),
         Some(ended) => Err(ended.failed(&args)),
         None => {
-            let _ = std::fs::remove_file(git_path(dir, "index.lock")?);
+            remove_lock(&git_path(dir, "index.lock")?);
             Err(tr("Git did not end within ten minutes and was stopped while it took the merge back: some files can still be as merged").into())
         }
     }
@@ -214,6 +218,22 @@ fn abort(dir: &Path) -> Result<(), String> {
 
 fn fetch_from(dir: &Path, remote: &str, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
     succeed(dir, &["fetch", "-q", "--no-recurse-submodules", "--", remote], cancelled)
+}
+
+/// Adds the remote `origin` at `address` to a repository, or gives the one there (`change`) this address, unless
+/// something was sent to it or fetched from it. Nothing is fetched or sent.
+pub fn set_remote(order: &Order, address: &Address, change: bool) -> Result<Asked<()>, String> {
+    if let Some(question) = asks(order)? {
+        return Ok(Asked::Asks(question));
+    }
+    // The pane can show a state from before a push.
+    if change && !remotes(order.dir, None)?.unused {
+        return Err(tr("Something was pushed to the remote or fetched from it meanwhile: change its address with git").into());
+    }
+    match repository_git(order.dir, &["remote", if change { "set-url" } else { "add" }, "origin", &address.text])? {
+        (true, _) => Ok(Asked::Done(())),
+        (false, said) => Err(tr_fmt!("git {} failed: {}", "remote", said)),
+    }
 }
 
 /// Fetches from the remote of the upstream branch, else from the only one or the one `chosen`.
@@ -340,7 +360,7 @@ pub fn merge(order: &Order, ready: &Ready, cancelled: &dyn Fn() -> bool) -> Resu
     if said.is_none() || commit != ready.head {
         if ended.is_none() {
             // Stopped in a hook that runs after the merge.
-            let _ = std::fs::remove_file(&lock);
+            remove_lock(&lock);
         }
         return Ok(Asked::Done(Merged::Done { commit: commit.get(..8).unwrap_or(&commit).to_string(), note: said }));
     }
@@ -350,7 +370,7 @@ pub fn merge(order: &Order, ready: &Ready, cancelled: &dyn Fn() -> bool) -> Resu
 /// What became of a merge that made no commit: cancelled it is taken back, else git refused it or it is under way.
 fn not_merged(dir: &Path, top: &Path, (names, others): (&BTreeSet<String>, &BTreeMap<String, FileChange>), cancelled: bool, said: String) -> Result<Asked<Merged>, String> {
     if cancelled {
-        let _ = std::fs::remove_file(git_path(dir, "index.lock")?);
+        remove_lock(&git_path(dir, "index.lock")?);
         restore(top, names, others).map_err(|e| tr_fmt!("The pull was cancelled, but not every file could be put back: {}", e))?;
         return Err(said);
     }

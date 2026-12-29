@@ -136,11 +136,6 @@ impl PropRows {
         out
     }
 
-    /// Whether a row has a property `pick` takes.
-    pub fn any_prop(&self, pick: impl Fn(PropId) -> bool) -> bool {
-        self.rows.keys().any(|k| pick(k.1))
-    }
-
     /// The first counter of a custom property of `client` after those of rows.
     pub fn next_prop_of(&self, client: u16) -> u64 {
         self.rows.keys().map(|k| k.1).filter(|p| !p.is_builtin() && !p.is_none() && p.client() == client).map(|p| p.counter() + 1).max().unwrap_or(0)
@@ -160,6 +155,18 @@ impl PropRows {
         before - self.len()
     }
 
+    /// The rows [`PropRows::unknown`] counts of the objects `pick` takes; those without a key are of none.
+    pub fn unknown_of(&self, known: impl Fn(PropId) -> bool, pick: impl Fn(ObjectId) -> bool) -> usize {
+        self.rows.iter().filter(|(k, c)| (matches!(c, Cell::Raw(_)) || !known(k.1)) && pick(k.0)).count()
+    }
+
+    /// Removes the rows [`PropRows::unknown_of`] counts. Returns how many.
+    pub fn remove_unknown_of(&mut self, known: impl Fn(PropId) -> bool, pick: impl Fn(ObjectId) -> bool) -> usize {
+        let before = self.rows.len();
+        self.rows.retain(|k, c| !pick(k.0) || (!matches!(c, Cell::Raw(_)) && known(k.1)));
+        before - self.rows.len()
+    }
+
     /// Removes the rows of the properties `pick` takes. Returns how many.
     pub fn remove_props(&mut self, pick: impl Fn(PropId) -> bool) -> usize {
         let before = self.rows.len();
@@ -174,6 +181,16 @@ impl PropRows {
         let before = self.rows.len();
         self.rows.retain(|k, c| live(k.0) || matches!(c, Cell::Raw(_)) || !known(k.1));
         before - self.rows.len()
+    }
+
+    /// [`PropRows::retain_objects`] for the objects `gone`, none of which is live: only their rows are looked at.
+    pub fn remove_objects(&mut self, gone: impl IntoIterator<Item = ObjectId>, known: impl Fn(PropId) -> bool) {
+        for id in gone {
+            let dead: Vec<RowKey> = self.rows.range(object_range(id)).filter(|(k, c)| !matches!(c, Cell::Raw(_)) && known(k.1)).map(|(k, _)| *k).collect();
+            for key in dead {
+                self.rows.remove(&key);
+            }
+        }
     }
 
     /// Whether `retain_objects` would remove a row.

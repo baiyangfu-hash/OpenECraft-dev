@@ -1,18 +1,9 @@
-#![allow(unused_imports)]
 use openecraft_core::model::structure_refs::*;
 // uses of the module
-use openecraft_core::model::structure::{Aspect, Dt, Structures};
-use openecraft_core::model::structure_levels::Held;
+use openecraft_core::model::structure::{Aspect, Dt};
 use openecraft_core::model::preplanning::Segment;
 use openecraft_core::model::report_blocks::ReportBlock;
 use openecraft_core::model::{Page, Project};
-use openecraft_core::model::names::ObjectName;
-use serde::de::{Deserializer, MapAccess, Visitor};
-use serde::ser::{SerializeStruct, Serializer};
-use serde::{Deserialize, Serialize};
-use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
-use std::rc::Rc;
 use openecraft_core::model::structure::{split_level, StructureBox};
 use openecraft_core::model::PageKind;
 use openecraft_core::sample::{demo_project, EXAMPLES};
@@ -356,7 +347,7 @@ fn a_clip_and_a_macro_bind_by_text_in_another_project() {
     other.normalize();
     let before = other.structures.segment(Aspect::Function, "A1").unwrap().id;
     let m = lib.get("Pump page").unwrap().clone();
-    let at = openecraft_core::macros::insert_page(&mut other, 0, &m, &Default::default());
+    let at = openecraft_core::macros::insert_page(&mut other, 0, &m, &Default::default()).unwrap();
     other.normalize();
     let pg = &other.pages[at];
     assert_eq!((pg.function.as_str(), pg.location.as_str()), ("A1.P3.M", "CAB1.L"));

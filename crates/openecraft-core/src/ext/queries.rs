@@ -30,17 +30,28 @@ impl PartialEq for FnIn {
     }
 }
 
-type Context = (*const Project, *const Analysis);
+/// The issues of a check by the name of what they were made of ([`Declared::content`]).
+type ByContent = BTreeMap<String, Vec<Issue>>;
+
+type Context = (*const Project, *const Analysis, Option<*const ByContent>);
 
 thread_local! {
-    /// The project and analysis of the check being computed (a query is a plain function of the
-    /// database, so they are handed over here).
+    /// The project and analysis of the check being computed and, in a run whose findings are kept, those known
+    /// by content (a query is a plain function of the database, so they are handed over here).
     static CONTEXT: Cell<Option<Context>> = const { Cell::new(None) };
 }
 
-const CHECK: Query<(), Result<Vec<Issue>, String>> = Query { name: "check", run: check_query };
+/// The result of the query of a check.
+#[derive(Clone, PartialEq)]
+struct Checked {
+    issues: Result<Vec<Issue>, String>,
+    /// What they were made of ([`Declared::content`]), when the run they come from was one whose findings are kept.
+    content: Option<String>,
+}
 
-fn check_query(db: &Db, _: ()) -> Result<Result<Vec<Issue>, String>, Error> {
+const CHECK: Query<(), Checked> = Query { name: "check", run: check_query };
+
+fn check_query(db: &Db, _: ()) -> Result<Checked, Error> {
     // Issues with a finished text are made in the language of the run.
     db.input::<_, String>("lang", &())?;
     let f = db.input::<_, FnIn>("check_fn", &())?;
@@ -53,15 +64,27 @@ fn check_query(db: &Db, _: ()) -> Result<Result<Vec<Issue>, String>, Error> {
         // Declares reads but no areas: nothing is synced for it, so every run is a change.
         db.input::<_, u64>("analysis", &())?;
     }
-    let (prj, an) = CONTEXT.with(Cell::get).expect("a check query runs inside CheckQueries::issues");
+    let (prj, an, known) = CONTEXT.with(Cell::get).expect("a check query runs inside CheckQueries::issues");
     // SAFETY: `CheckQueries::ask` sets the context from references that outlive the call and clears it before returning.
-    let (prj, an) = unsafe { (&*prj, &*an) };
-    let found = (d.run)(&Reader::recording(prj, an, db, &d.areas, slice.as_deref()));
+    let (prj, an, known) = unsafe { (&*prj, &*an, known.map(|known| &*known)) };
+    let rd = Reader::recording(prj, an, db, &d.areas, slice.as_deref());
+    // Before the name: checks that run at the same time read the same drawings, so a file may show as changed
+    // while this one is still being named.
+    let files = known.and(d.content.as_ref()).map(|_| prj.drawing_files());
+    // Named only where the check would run: an edit it does not read costs nothing.
+    let content = known.and(d.content.as_ref()).and_then(|name| name(&rd));
+    let taken = known.zip(content.as_ref()).and_then(|(known, name)| known.get(name));
+    if let Some(issues) = taken {
+        return Ok(Checked { issues: Ok(issues.clone()), content });
+    }
+    let issues = (d.run)(&rd);
     // Ended before it was done: nothing to keep.
     if super::cancel::seen() {
         return Err(Error::Cancelled);
     }
-    Ok(found)
+    // A drawing read from its file only now may be another than the one named: compared, without naming all again.
+    let content = content.filter(|_| files.is_some_and(|files| files == prj.drawing_files()));
+    Ok(Checked { issues, content })
 }
 
 /// The issues of the checks that declare their reads, kept from run to run. A clone goes on
@@ -79,13 +102,26 @@ pub struct CheckQueries {
     kept: Option<Kept>,
 }
 
-/// The findings of the checks that may be stored ([`Check::stored`]), by check, as the check gave them.
+/// Findings of checks to keep in the project folder, as the checks gave them.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Findings {
+    /// Those of the checks that may be stored ([`Check::stored`]), by check: of one state of the whole project.
+    pub checks: BTreeMap<String, Vec<Issue>>,
+    /// Those of the checks that name what they are made of, by that name ([`Declared::content`]): of any project.
+    pub content: BTreeMap<String, Vec<Issue>>,
+}
+
+/// A run whose findings are kept.
 #[derive(Default)]
 struct Kept {
-    /// Those of an earlier run of the same project, taken instead of running the check.
-    known: BTreeMap<String, Vec<Issue>>,
-    /// Those of this run.
+    /// Those of an earlier run, taken instead of running the check.
+    known: Findings,
+    /// [`Check::storable`] of the checks before this run.
+    storable: BTreeMap<String, u64>,
+    /// Those of this run ([`Findings::checks`]).
     found: BTreeMap<String, Vec<Issue>>,
+    /// Those of this run ([`Findings::content`]), noted by the checks as they end, on any thread.
+    content: Mutex<ByContent>,
 }
 
 impl Clone for CheckQueries {
@@ -97,24 +133,25 @@ impl Clone for CheckQueries {
 }
 
 impl CheckQueries {
-    /// Has the next run take the findings `known` of its checks that may be stored
-    /// ([`Check::stored`]) instead of running them, and note those of every one of them for
-    /// [`CheckQueries::take_found`]. The caller knows that `known` was found in the same project,
-    /// language, settings and build: [`CheckQueries::take_found`] ends it before another is checked.
-    pub fn adopt(&mut self, known: BTreeMap<String, Vec<Issue>>) {
-        self.kept = Some(Kept { known, found: BTreeMap::new() });
+    /// Has the next run take the findings `known` of its checks that may be kept instead of running them, and
+    /// note those of every one of them for [`CheckQueries::take_found`]. The caller knows that `known` was
+    /// found in the same language, settings and build, and [`Findings::checks`] in the same project:
+    /// [`CheckQueries::take_found`] ends it before another is checked.
+    pub fn adopt(&mut self, known: Findings) {
+        self.kept = Some(Kept { known, ..Default::default() });
     }
 
     /// Notes what the checks that may be stored found in a run after [`CheckQueries::adopt`].
     pub fn note<'a>(&mut self, found: impl IntoIterator<Item = (&'a Check, &'a Vec<Issue>)>) {
         if let Some(kept) = &mut self.kept {
-            kept.found.extend(found.into_iter().filter(|(c, _)| c.stored).map(|(c, issues)| (c.name.clone(), issues.clone())));
+            let Kept { storable, found: kept, .. } = kept;
+            kept.extend(found.into_iter().filter(|(c, _)| c.storable().is_some_and(|now| storable.get(&c.name) == Some(&now))).map(|(c, issues)| (c.name.clone(), issues.clone())));
         }
     }
 
-    /// What the checks that may be stored found in the run after [`CheckQueries::adopt`], which ends here.
-    pub fn take_found(&mut self) -> BTreeMap<String, Vec<Issue>> {
-        self.kept.take().map(|kept| kept.found).unwrap_or_default()
+    /// What the checks that may be kept found in the run after [`CheckQueries::adopt`], which ends here.
+    pub fn take_found(&mut self) -> Findings {
+        self.kept.take().map(|kept| Findings { checks: kept.found, content: kept.content.into_inner().unwrap_or_default() }).unwrap_or_default()
     }
 
     /// Brings what `checks` read up to date with `prj` and `an`; then [`CheckQueries::ask`]
@@ -123,6 +160,9 @@ impl CheckQueries {
         self.runs += 1;
         let mut areas: Vec<Area> = Vec::new();
         for c in checks {
+            if let (Some(kept), Some(now)) = (&mut self.kept, c.storable()) {
+                kept.storable.insert(c.name.clone(), now);
+            }
             let Reads::Declared(d) = &c.reads else { continue };
             for a in &d.areas {
                 if !areas.contains(a) {
@@ -138,8 +178,8 @@ impl CheckQueries {
     /// [`CheckQueries::prepare`] for it; `None` for a check that reads everything (or when the
     /// run was cancelled) and whose findings are not known ([`CheckQueries::adopt`]): the caller runs it.
     pub fn ask(&self, check: &Check, prj: &Project, an: &Analysis) -> Option<Vec<Issue>> {
-        let known = self.kept.as_ref().filter(|_| check.stored).and_then(|kept| kept.known.get(&check.name));
-        let Reads::Declared(d) = &check.reads else { return known.cloned() };
+        let known = || self.kept.as_ref().filter(|_| check.storable().is_some()).and_then(|kept| kept.known.checks.get(&check.name));
+        let Reads::Declared(d) = &check.reads else { return known().cloned() };
         let mut db = self.dbs.get(&check.name)?.lock().ok()?;
         db.set_input("lang", &(), openecraft_i18n::lang().code().to_string(), Durability::High);
         db.set_input("check_fn", &(), FnIn(d.clone()), Durability::High);
@@ -148,7 +188,9 @@ impl CheckQueries {
             db.set_input("check_slice", &(), slice(prj), Durability::Low);
         }
         self.areas.set(&mut db, &d.areas);
-        if let Some(known) = known {
+        // After the slice is read: what `stored_while` numbers may change on another thread, and a slice of before
+        // is another one at the next run.
+        if let Some(known) = known() {
             // Kept from edit to edit while what it declared stays equal, as if it had run.
             let mut reads = vec![Key::new("lang", &()), Key::new("check_fn", &())];
             if d.slice.is_some() {
@@ -157,9 +199,9 @@ impl CheckQueries {
                 reads.push(Key::new("analysis", &()));
             }
             reads.extend(d.areas.iter().map(|area| Key::new("area", &(*area as u64))));
-            db.seed(&CHECK, (), Ok(known.clone()), &reads);
+            db.seed(&CHECK, (), Checked { issues: Ok(known.clone()), content: None }, &reads);
         }
-        CONTEXT.with(|c| c.set(Some((prj, an))));
+        CONTEXT.with(|c| c.set(Some((prj, an, self.kept.as_ref().map(|kept| &raw const kept.known.content)))));
         let found = db.get(&CHECK, ());
         CONTEXT.with(|c| c.set(None));
         let undeclared = take_undeclared();
@@ -168,7 +210,14 @@ impl CheckQueries {
                 undeclared.into_iter().for_each(|a| u.record(&check.name, a));
             }
         }
-        Some(match (*found.ok()?).clone() {
+        let Checked { issues, content } = (*found.ok()?).clone();
+        // One that failed is asked again at the next open.
+        if let (Some(kept), Some(name), Ok(issues)) = (&self.kept, content, &issues) {
+            if let Ok(mut noted) = kept.content.lock() {
+                noted.insert(name, issues.clone());
+            }
+        }
+        Some(match issues {
             Ok(issues) => issues,
             Err(e) => vec![crate::issue!(Severity::Error, None, "Check {} failed: {}", check.name, e)],
         })

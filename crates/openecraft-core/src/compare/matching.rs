@@ -7,7 +7,7 @@
 use super::changes::{self, Kind, ObjectChange};
 use crate::block_format;
 use crate::format_lang::Value;
-use crate::model::comparison::{Compared, ComparisonScheme, KindRule};
+use crate::model::comparison::{Compared, ComparisonScheme, KindRule, STANDARD};
 use crate::model::Project;
 use crate::properties::{self, Object};
 use openecraft_i18n::{tr, tr_fmt};
@@ -66,12 +66,21 @@ fn title(kind: Compared) -> &'static str {
 /// The changes that turn `a` into `b`, two projects without common ids, as `scheme` pairs and compares them. An error
 /// names a format or a property of the scheme that does not hold.
 pub fn matched(a: &Project, b: &Project, scheme: &ComparisonScheme) -> Result<Matched, String> {
+    matched_by_steps(a, b, scheme, |_, _| true)
+}
+
+/// [`matched`] for a job: `next` hears before each kind what comes (its title, English) and may take the changes found so
+/// far out of the list; `false` ends the comparison there.
+pub fn matched_by_steps(a: &Project, b: &Project, scheme: &ComparisonScheme, mut next: impl FnMut(&'static str, &mut Vec<ObjectChange>) -> bool) -> Result<Matched, String> {
     check(a, b, scheme)?;
     let mut out = Matched::default();
     let mut parents = Parents::default();
     let mut rules: Vec<&KindRule> = scheme.kinds.iter().collect();
     rules.sort_by_key(|r| r.kind);
     for rule in rules {
+        if !next(title(rule.kind), &mut out.changes) {
+            return Ok(out);
+        }
         let sides = [items(a, rule.kind, &parents, 0), items(b, rule.kind, &parents, 1)];
         let (pairs, ambiguous) = pair(a, b, rule, &sides)?;
         report(a, b, rule, &sides, &pairs, &ambiguous, &parents, &mut out);
@@ -87,14 +96,32 @@ pub fn matched(a: &Project, b: &Project, scheme: &ComparisonScheme) -> Result<Ma
         out.paired.push((title(rule.kind), pairs.len()));
         out.ambiguous.extend(ambiguous.into_iter().map(|g| g.shown));
     }
-    if scheme.settings {
-        out.changes.extend(changes::step(a, b, changes::STEPS.len() - 1));
+    let settings = changes::STEPS.len() - 1;
+    if scheme.settings && next(changes::STEPS[settings], &mut out.changes) {
+        out.changes.extend(changes::step(a, b, settings));
     }
     Ok(out)
 }
 
-/// Refuses a scheme with a kind twice, a kind without a key, a key within nothing, a format that cannot be read or a
-/// property neither project knows.
+/// The comparison scheme `name`: that of the project or of a standard of it, else the shipped one of the name.
+pub fn scheme(prj: &Project, name: &str) -> Option<ComparisonScheme> {
+    prj.library_comparison_scheme(name).cloned().or_else(|| (name == STANDARD).then(ComparisonScheme::standard))
+}
+
+/// The comparison schemes [`scheme`] finds: those of the project and its standards, before them the shipped one unless one
+/// of its name takes its place.
+pub fn schemes(prj: &Project) -> Vec<ComparisonScheme> {
+    let shipped = prj.library_comparison_scheme(STANDARD).is_none().then(ComparisonScheme::standard);
+    shipped.into_iter().chain(prj.resolved_items(crate::model::comparison::KIND, |s| s.comparison_scheme).into_iter().cloned()).collect()
+}
+
+/// Why `prj` could not keep `scheme`: a comparison would refuse it.
+pub fn check_scheme(prj: &Project, scheme: &ComparisonScheme) -> Result<(), String> {
+    check(prj, prj, scheme)
+}
+
+/// Refuses a scheme with a kind twice, a kind without a key, a key within nothing, a format that cannot be read or that
+/// neither project can compute, or a property neither project knows.
 fn check(a: &Project, b: &Project, scheme: &ComparisonScheme) -> Result<(), String> {
     for (i, rule) in scheme.kinds.iter().enumerate() {
         let kind = tr(title(rule.kind));
@@ -105,7 +132,10 @@ fn check(a: &Project, b: &Project, scheme: &ComparisonScheme) -> Result<(), Stri
             return Err(tr_fmt!("The comparison scheme {} has no usable matching key for the kind {}", scheme.name, kind));
         }
         for key in &rule.keys {
-            block_format::parse(&key.format).map_err(|e| block_format::describe(&key.format, &e))?;
+            let errors = |prj: &Project| block_format::check(prj, rule.kind.class(), &key.format).errors;
+            if let Some(e) = errors(a).into_iter().next().filter(|_| !errors(b).is_empty()) {
+                return Err(e);
+            }
         }
         if let Some(p) = rule.properties.iter().find(|p| properties::def(a, p).is_none() && properties::def(b, p).is_none()) {
             return Err(tr_fmt!("Unknown property: {}", p));

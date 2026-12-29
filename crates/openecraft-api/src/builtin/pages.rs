@@ -183,9 +183,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "delete_page",
-        help: tr_const!("Deletes a page"),
+        help: tr_const!("Deletes a page; with the first page of a report also the pages the report continues on"),
         params: &[PAGE],
         run: delete_page,
+    },
+    CtxSpec {
+        name: "renumber_page",
+        help: tr_const!("Gives one page the next free page number of its section and designation, e.g. a page whose name another page has too"),
+        params: &[param("id", Kind::Int, tr_const!("Page id"))],
+        run: renumber_page,
     },
     CtxSpec {
         name: "renumber_pages",
@@ -784,6 +790,20 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
     Ok(rows.into())
 }
 
+fn renumber_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let id = a.int("id").unwrap_or_default() as u64;
+    let i = prj.pages.iter().position(|pg| pg.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page with id {}", id)))?;
+    if prj.pages[i].locked {
+        return Err(openecraft_core::model::released::Refusal::of(prj, [id]).refuse());
+    }
+    let name = openecraft_core::sections::next_name_like(prj, i);
+    let name = structure::page_name::check(prj, Some(i), &name, &structure::page_designation(&prj.pages[i]))?;
+    let before = prj.pages[i].name.clone();
+    ctx.set(id, PropRef::PageName, Prop::Text(name.clone()))?;
+    Ok(json!({ "id": id, "before": before, "page": name }))
+}
+
 fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let defaults = PageNumbering::default();
     let start = a.int("start").unwrap_or(defaults.start.into());
@@ -831,8 +851,43 @@ fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if out_in_subproject(prj, i).is_some() {
         return Err(openecraft_core::model::released::Refusal::of(prj, [prj.pages[i].id]).refuse());
     }
-    let pg = ctx.edit(|p| ops::delete_page(p, i).map_err(|e| tr(e).to_string()))?;
-    Ok(json!({ "deleted": pg.name }))
+    let more = continuation(prj, i);
+    if let Some(id) = more.iter().find(|id| prj.pages.iter().position(|p| p.id == **id).is_some_and(|k| out_in_subproject(prj, k).is_some())) {
+        return Err(openecraft_core::model::released::Refusal::of(prj, [*id]).refuse());
+    }
+    let (page, continued) = ctx.edit(|p| {
+        let delete = |p: &mut Project, k: usize| ops::delete_page(p, k).map_err(|e| tr(e).to_string());
+        let mut names = Vec::new();
+        for id in &more {
+            if let Some(k) = p.pages.iter().position(|page| page.id == *id) {
+                names.push(delete(p, k)?.name);
+            }
+        }
+        let i = page_index(p, a.req("page"))?;
+        let page = delete(p, i)?;
+        // A block that follows the project would make its pages again.
+        let block = page.report.as_ref().and_then(|r| p.report_blocks.iter().position(|b| b.auto && r.is_of(b)));
+        if let Some(k) = block {
+            if !p.pages.iter().any(|page| page.report.as_ref().is_some_and(|r| r.is_of(&p.report_blocks[k]))) {
+                p.report_blocks.remove(k);
+            }
+        }
+        Ok::<_, String>((page, names))
+    })?;
+    let mut out = json!({ "deleted": page.name });
+    if !continued.is_empty() {
+        out["continuation_pages"] = json!(continued);
+    }
+    Ok(out)
+}
+
+/// The ids of the pages the report of page `i` continues on, when it is the first of them. Pages output from
+/// another project belong to no block here.
+fn continuation(prj: &Project, i: usize) -> Vec<u64> {
+    let own = |r: &openecraft_core::report_blocks::ReportPart| !r.block.is_empty() && (r.held || r.frozen.is_none());
+    let Some(first) = prj.pages[i].report.as_ref().filter(|r| own(r) && r.first == 0) else { return Vec::new() };
+    let follows = |r: &openecraft_core::report_blocks::ReportPart| own(r) && r.block_id == first.block_id && r.block == first.block && r.group == first.group && r.first > 0;
+    prj.pages.iter().filter(|page| page.report.as_ref().is_some_and(follows)).map(|page| page.id).collect()
 }
 
 fn page_type_json(t: &page_types::PageType) -> Value {

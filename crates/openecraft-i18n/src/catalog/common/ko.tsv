@@ -4,6 +4,7 @@
 (no structure)	(구조 없음)
 (none)	(없음)
 (optional)	(선택 사항)
+(several)	(여러 개)
 --json needs a JSON object	--json에는 JSON 개체가 필요합니다
 3D	3D
 3D model	3D 모델
@@ -58,8 +59,10 @@ Bridge	브리지
 Buildings	건물
 Built-in scheme: copy it to change it.	기본 제공 스키마: 변경하려면 복사하세요.
 Bundles	번들
+Bus coupler	버스 커플러
 Busbar	부스바
 Busbar holder	부스바 홀더
+CPU	CPU
 Cable	케이블
 Cable clamp rail	케이블 고정 레일
 Cable core	케이블 심선
@@ -74,6 +77,7 @@ Cancel	취소
 Cannot read {}: {}	{0}을(를) 읽을 수 없음: {1}
 Cannot start {}: {}	{}을(를) 시작할 수 없습니다: {}
 Cannot write {}: {}	{0}을(를) 쓸 수 없음: {1}
+Card	카드
 Catalog	카탈로그
 Catalog id	카탈로그 ID
 Category	범주
@@ -118,6 +122,7 @@ Conductor	도체
 Conductor material	도체 재질
 Configurator	컨피규레이터
 Connect	연결
+Connected devices	연결된 장치
 Connected to	연결 대상
 Connecting…	연결 중…
 Connection class	연결 클래스
@@ -167,6 +172,7 @@ Date	날짜
 Daylight factor	주광률
 Default	기본
 Default value	기본값
+Definition	정의
 Degree of protection	보호 등급
 Delete	삭제
 Density	밀도
@@ -174,7 +180,7 @@ Deny	거부
 Depth	깊이
 Descending	내림차순
 Description	설명
-Description (page macros: default the page description)	설명(페이지 매크로: 기본값은 페이지 설명)
+Description (for a whole page: default the page description)	설명(페이지 전체: 기본값은 페이지 설명)
 Designation	명칭
 Device	장치
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	모듈이 속한 장치(태양광 발전기); 그 부품이 자재 명세서에서 모듈을 셉니다
@@ -184,6 +190,7 @@ Device description	장치 설명
 Device tag	장치 태그
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	가대의 접지 도체가 연결되는 장치 (접지 또는 등전위 본딩 부스바); 비어 있음: 없음
 Device {}	장치 {}
+Device {} already exists	장치 {}이(가) 이미 있습니다
 Devices	장치
 Diameter (mm)	직경(mm)
 Dimensions	치수
@@ -210,6 +217,7 @@ Drive	드라이브
 Drives	드라이브
 EMC clearance	EMC 이격 거리
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal 및 기타 이름은 해당 소유자의 상표입니다. OpenECraft는 독립적인 프로젝트입니다.
+ERP number	ERP 번호
 Earth electrode resistance RA (Ω)	접지 전극 저항 RA (Ω)
 Edit	편집
 Editor	편집자
@@ -332,7 +340,7 @@ Invalid item number: {}	잘못된 항목 번호: {}
 Invalid segment name: {}	잘못된 세그먼트 이름: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	이 이름들의 소유자와 제휴하지 않았으며 그들의 승인이나 후원을 받지 않았습니다.
 Italic	기울임꼴
-Item ids (default: the whole page as a page macro)	항목 ID(기본값: 페이지 전체를 페이지 매크로로)
+Item ids (default: the whole page)	항목 ID(기본값: 페이지 전체)
 Items	항목
 Its MPP tracker (input), from 1	해당 MPP 트래커 (입력), 1부터
 Job	작업
@@ -358,7 +366,7 @@ Legal and privacy	법적 고지 및 개인정보 보호
 Legal notice	법적 고지
 Legal notice of the operator, disclaimer and privacy notice	운영자의 법적 고지, 면책 조항 및 개인정보 처리방침
 Length	길이
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	배선 덕트 사이의 전선과 호스에 적용되는 길이(mm, 0: 그린 대로)
+Length counted for what runs along it, in mm (0: as drawn)	이 경로를 지나는 모든 것에 적용되는 길이(mm, 0: 그린 대로)
 Letter-code class	문자 코드 클래스
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A부터 Z까지의 문자, 추가로 허용되는 코드는 | 뒤에(QA|FC). 비우면: 기호의 문자
 Level	레벨
@@ -396,6 +404,7 @@ Machine	기계
 Macro	매크로
 Macro name	매크로 이름
 Macro of the library (default: its only macro)	라이브러리의 매크로(기본값: 유일한 매크로)
+Macros	매크로
 Main	주
 Main earthing busbar (device) it is connected to; empty: none	연결된 주 접지 부스바 (장치); 비어 있음: 없음
 Main earthing terminal	주 접지 단자
@@ -441,6 +450,7 @@ Name of the copy	사본 이름
 Name of the plot, e.g. the cadastral parcel	부지 이름 (예: 지번)
 Name of the point, e.g. a survey point	점 이름 (예: 측량점)
 Name of the template	템플릿 이름
+Name of the title block	표제란 이름
 Net	네트
 Never	안 함
 New group	새 그룹
@@ -518,13 +528,16 @@ Not a macro file: {}	매크로 파일이 아님: {}
 Not a settings file: {}	설정 파일이 아님: {}
 Not a symbol id: {}	심볼 ID가 아닙니다: {}
 Not a title block file: {}	표제란 파일이 아님: {}
+Not a valid part: {}	유효한 부품이 아님: {}
 Not a valid rule set file: {}	유효한 규칙 세트 파일이 아님: {}
 Not applicable	해당 없음
 Not in the schematic	회로도에 없음
 Not passed	불합격
+Not placed	배치 안 됨
 Not rated	평가 안 함
 Not signed	서명 안 됨
 Not tested	시험 안 함
+Not verified	미검증
 Note	참고
 Notes	메모
 Number	번호
@@ -539,6 +552,8 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	켜기
 Only rows containing this text	이 텍스트가 포함된 행만
 Only web and e-mail addresses (http, https, mailto) are links	웹 주소와 이메일 주소(http, https, mailto)만 링크가 될 수 있습니다
+Open	미완료
+Open link	링크 열기
 Open the dialogs again that were open at exit in the reopened project	다시 연 프로젝트에서 종료 시 열려 있던 대화 상자 다시 열기
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft는 보증 없이 제공됩니다. 계산과 검사는 설계를 지원하는 것이며, 자격을 갖춘 사람이 적용되는 표준과 규정에 따라 결과를 확인해야 합니다.
@@ -558,6 +573,7 @@ Overview	개요
 Own item of the visual inspection	외관 검사의 자체 항목
 PCT loop	PCT 루프
 PCT loop overview	PCT 루프 개요
+PDM number	PDM 번호
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -579,6 +595,7 @@ Page templates	페이지 템플릿
 Page to put it under	아래에 놓을 페이지
 Page type	페이지 유형
 Page {}	페이지 {}
+Page {} is generated and cannot be edited	페이지 {}은(는) 생성된 페이지이므로 편집할 수 없습니다
 Page {} of {}	{}/{} 페이지
 Page {}: {}	{} 페이지: {}
 Pages	페이지
@@ -607,8 +624,8 @@ Picture	이미지
 Pieces	개수
 Pin	핀
 Pin layout: {}	핀 배치: {}
-Pin side	핀 측
 Place	자리
+Placed	배치됨
 Placement	배치
 Placement scheme	배치 스키마
 Plate on stand-offs	스페이서 위의 판
@@ -634,8 +651,10 @@ Potentials	전위
 Power	전력
 Power (kW)	전력(kW)
 Power loss	전력 손실
+Power supply	전원 공급
 Power supply unit	전원 장치
 Pre-planning	사전 계획
+Preferred: the routing takes a longer way along it	우선: 더 길어지더라도 이 경로를 따라 배선함
 Press	프레스
 Previous page	이전 페이지
 Price	가격
@@ -735,11 +754,11 @@ Rework	재작업
 Right	오른쪽
 Right side	오른쪽 측면
 Role	역할
+Roles	역할
 Roof	지붕
 Room	방
 Room (location, e.g. +ROOM1); without: every room	방 (위치, 예: +ROOM1); 없으면: 모든 방
 Rooms	방
-Rotation	회전
 Round	원형
 Route	경로 설정
 Routing	배선 경로
@@ -756,6 +775,7 @@ Saved catalog {}	카탈로그 {}을(를) 저장했습니다
 Saved user {}	사용자 {}을(를) 저장했습니다
 Saved {}	{} 저장됨
 Scale	배율
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	도면의 축척: 표제란이 20배 크기로 그려진 1:20 도면은 20(기본값: 1)
 Scenarios	시나리오
 Schematic	회로도
 Screw	나사
@@ -788,6 +808,7 @@ Sign in with Cloudflare Access in the web browser…	웹 브라우저에서 Clou
 Sign out	로그아웃
 Sign the report	보고서 서명
 Signal lamp	표시등
+Signal range	신호 범위
 Signal type	신호 유형
 Signature	서명
 Signed	서명됨
@@ -803,8 +824,8 @@ Single-line diagram	단선도
 Site	부지
 Site plan	부지 계획
 Size	크기
+Slot	슬롯
 Smallest illuminance	최소 조도
-Socket side	소켓 측
 Solenoid not linked	솔레노이드 연결되지 않음
 Sort by	정렬 기준
 Source	원본
@@ -816,6 +837,7 @@ Standards	표준
 Start	시작
 Started	시작됨
 State	상태
+Station	스테이션
 Status	상태
 Step {} of the batch ({}) failed, the batch was taken back: {}	배치의 단계 {} ({})이(가) 실패하여 배치 전체를 취소했습니다: {}
 Stop	정지
@@ -862,6 +884,7 @@ Text to find	찾을 텍스트
 Texts	텍스트
 The PLC plugin is switched off	PLC 플러그인이 꺼져 있습니다
 The change could not be made an undo step and was not made	이 변경을 실행 취소 단계로 만들 수 없어 적용하지 않았습니다
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	순서대로 나열한 명령: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	문을 닫힌 상태로 표시(그렇지 않으면 생략되어 내부가 보임)
 The first {} of {} rows	처음 {}개 행 (전체 {}개)
 The freestanding PV array {} stands outside the plot boundary	지상형 태양광 어레이 {}이(가) 부지 경계 밖에 있습니다
@@ -872,17 +895,21 @@ The long side of the modules along the rows	모듈의 긴 변을 열 방향으�
 The macro needs a name	매크로에 이름이 필요합니다
 The month is 1 to 12 and the day one of that month	월은 1~12이고 일은 그 달의 날짜여야 합니다
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	전체 폭과 높이 치수 표시(평면도에서는 깊이, 등각 뷰에서는 표시 안 함)
+The part number must not be empty	부품 번호는 비워 둘 수 없습니다
 The plugin Project management is switched off	플러그인 프로젝트 관리가 꺼져 있습니다
 The plugin Sheets is switched off	플러그인 시트가 꺼져 있습니다
 The plugin of the lighting calculation is switched off	조명 계산 플러그인이 꺼져 있습니다
+The price refers to this many units	가격 기준 단위 수량
 The project changed: the simulation starts at rest again	프로젝트가 변경되었습니다: 시뮬레이션이 초기 상태에서 다시 시작됩니다
 The project has no circuits fed from the mains	프로젝트에 전원에서 공급되는 회로가 없습니다
+The project has no collected file {}	프로젝트에 수집된 파일 {}이(가) 없습니다
 The project name is empty	프로젝트 이름이 비어 있습니다
 The reference drawing {} has no linked file	참조 도면 {}에 연결된 파일이 없습니다
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	부지의 기준점에 위도와 경도가 없어 태양의 위치를 정할 수 없습니다
 The required values are not reached	필요한 값에 도달하지 못했습니다
 The required values are reached	필요한 값에 도달했습니다
 The sign-in was cancelled	로그인이 취소되었습니다
+The symbol is placed in the project	심볼이 프로젝트에 배치되어 있습니다
 The template has no parameter {}	템플릿에 매개 변수 {}이(가) 없습니다
 There is a connection symbol at this point already	이 지점에는 이미 연결 기호가 있습니다
 Thermal	열
@@ -924,6 +951,7 @@ Unknown macro	알 수 없는 매크로
 Unknown macro box	알 수 없는 매크로 박스
 Unknown name {} in the formula	수식에 알 수 없는 이름 {}이(가) 있습니다
 Unknown node: {}	알 수 없는 노드: {}
+Unknown object class: {}	알 수 없는 개체 클래스: {}
 Unknown option {}	알 수 없는 옵션 {}
 Unknown parameter: {}	알 수 없는 매개 변수: {}
 Unknown part: {}	알 수 없는 부품: {}
@@ -978,17 +1006,19 @@ Wires	전선
 Wiring	배선 작업
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	어둠 속에서 위험한 작업을 하는 곳: 이 영역은 비상 운전 시 조도의 10분의 1, 최소 15 lx를 유지합니다
 Working plane	작업면
-X position in mm (window macros)	X 위치(mm, 창 매크로)
-Y position in mm, downwards (window macros)	Y 위치(mm, 아래쪽 방향, 창 매크로)
+X position in mm (not for a whole page)	X 위치(mm, 페이지 전체에는 사용 안 함)
+Y position in mm, downwards (not for a whole page)	Y 위치(mm, 아래쪽 방향, 페이지 전체에는 사용 안 함)
 Yes	예
 Yes / no	예 / 아니요
 Zs max (Ω)	Zs 최대 (Ω)
 access denied	액세스가 거부되었습니다
 approved	승인됨
 bonded	본딩됨
+female	암
 file or folder not found	파일 또는 폴더를 찾을 수 없습니다
 landscape	가로
 left	왼쪽
+male	수
 missing	누락됨
 mm	mm
 not bonded	본딩 안 됨
@@ -1026,11 +1056,10 @@ yes	예
 {} on page {}	페이지 {1}의 {0}
 {} parts	부품 {}개
 {} projects	프로젝트 {}개
-{} symbols	심볼 {}개
 {} users	사용자 {}개
-{} wires	전선 {}개
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, {}(으)로 가는 전선과 함께
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {}은(는) 바닥 설치형이 아닙니다. 바닥 설치형 부품을 선택하십시오
+{}: {} is too large	{}: {}이(가) 너무 큽니다
 ➕ Add accessory	➕ 부속품 추가

@@ -110,9 +110,9 @@ símbolos del proyecto, dibuja los símbolos seleccionados con la copia y la abr
 (`copy_symbol_to_project`); conservan la definición de función del símbolo integrado, de modo que las comprobaciones, los informes y
 la simulación los tratan como antes. Para todas las colocaciones a la vez, el editor de símbolos lista los símbolos integrados
 que usan las páginas: **Copiar en el proyecto y editar las N colocaciones** las dibuja todas con una sola copia, en un solo paso
-de deshacer (`copy_symbol_for_all`); las colocaciones en páginas liberadas y en páginas que tiene otro usuario se quedan como
-están.
-**Desde dibujo o imagen…** importa un dibujo (DXF, DWG, SVG) o una imagen (PNG, JPEG): un diálogo pregunta por su
+de deshacer (`copy_symbol_for_all`); las colocaciones en páginas liberadas, en páginas que tiene otro usuario y en páginas que retiene una sección de trabajo se quedan como
+están; el editor dice antes cuántas retiene una sección.
+**Importar… › Dibujo o imagen (DXF, DWG, SVG, PNG, JPEG)…** importa un dibujo (DXF, DWG, SVG) o una imagen (PNG, JPEG): un diálogo pregunta por su
 tamaño (escala, ancho o alto; las proporciones se conservan) y si se convierte en un símbolo nuevo, con el nombre del
 archivo, o se añade al abierto. Una imagen se convierte en una imagen, de 40 mm de ancho si no se cambia, un dibujo
 en sus líneas, formas y textos; la esquina superior
@@ -120,20 +120,32 @@ izquierda es el punto de inserción, y los puntos de conexión se colocan despu�
 El comando `create_symbol_from_image` hace lo mismo (salvo para DWG) con un tamaño propio y puntos de
 conexión con nombre (`pins` como `VIN:0,8;GND:40,8`, en mm desde la esquina superior
 izquierda, y hacia abajo, en la rejilla de 4 mm, cada uno con un nombre y un punto
-propios); su respuesta indica lo que aún le falta al símbolo. Las formas rellenas de un
-dibujo solo siguen rellenas si son negras o casi negras; las más claras se convierten en
-contornos. Un archivo de imagen puede ocupar hasta 4 MiB.
+propios); su respuesta indica lo que aún le falta al símbolo. Las formas de un
+dibujo conservan sus colores, anchos y tipos de línea. Un archivo de imagen puede ocupar hasta 4 MiB.
 **DXF:** *Exportar… › El símbolo seleccionado como dibujo DXF* escribe el símbolo entero
 para otros programas CAD: líneas, contornos, círculos, rellenos y textos con sus colores y anchos
 de línea, un texto dinámico y cada fila de un bloque de atributos como un texto del tipo `<LABEL>`,
 los puntos de conexión como bloques `OEC_PIN` con campos y los puentes como líneas de la capa
 `OEC_BRIDGE`; lo que ningún objeto de un dibujo contiene, como las condiciones, se guarda en campos
 ocultos. En un símbolo con imágenes PNG o JPEG, un diálogo pregunta si se escriben como archivos
-junto al dibujo o si el dibujo es un solo archivo con marcadores de posición.
+junto al dibujo o si el dibujo es un solo archivo con marcadores de posición. El diálogo ofrece
+también los **puntos de la cuadrícula** alrededor del símbolo, para alinear puntos de conexión en el
+programa CAD: están en la capa bloqueada `OEC_GRID` y nunca se vuelven a leer.
 *Importar…* vuelve a leer un dibujo así, también tras cambiarlo en un programa CAD, y el
 dibujo de cualquier otro programa como gráfico de un símbolo nuevo; si el símbolo abierto
 tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hasta 5 MB y
 50.000 objetos.
+**SVG:** *Exportar… › El símbolo seleccionado como dibujo SVG* escribe el símbolo para programas de dibujo
+y páginas web, con sus imágenes en el archivo. *Importar… › Dibujo o imagen (DXF, DWG, SVG, PNG, JPEG)…* vuelve a leer ese dibujo como símbolo
+entero, con sus puntos de conexión y ajustes, también si otro programa lo ha cambiado. Los textos junto a un punto de
+conexión son su designación y sus campos; al cambiarlos cambia el punto de conexión: `DESIGNATION_SIDE` (`auto`,
+`left`, `right`, `above`, `below`), `CONTACT_DIRECTION` (`all` o algunos de `up right down left`), `INTERNAL` (`yes`,
+`no`), `FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`, `return`, `pilot`, `suction`, `leakage`,
+`measuring`, `passage`) y `WHEN` (su condición). Un grupo copiado es un punto de conexión nuevo.
+Inkscape muestra las capas *Graphics*, *Bridges* y *Connection points*; una línea en *Bridges* de un punto de conexión
+a otro es un puente. Con *Puntos de la cuadrícula* la exportación añade la cuadrícula en una capa bloqueada, que no se importa.
+De otros dibujos, los degradados llegan
+como contornos; la transparencia, los filtros y las máscaras no se leen.
 Un elemento seleccionado muestra **tiradores** como las formas de una página: las
 esquinas y los puntos medios de los bordes de los rectángulos, las esquinas de las
 imágenes (se conserva la relación de aspecto), los extremos y vértices de líneas y
@@ -166,7 +178,8 @@ Un símbolo colocado se puede **sustituir** por otro símbolo de la biblioteca:
 **Reemplazar símbolo…** en el menú contextual de los símbolos seleccionados, o el botón
 junto al nombre en sus propiedades, abre un selector con una vista previa de cada símbolo
 que encaja, primero los de la misma categoría y, salvo que se desactive, los que tienen
-tantos puntos de conexión; una búsqueda con `*` y `?` lo acota, un doble clic o Intro
+tantos puntos de conexión y son de la misma categoría de función (contactos para un
+contacto); los símbolos con más puntos de conexión y los retirados no se ofrecen; una búsqueda con `*` y `?` lo acota, un doble clic o Intro
 reemplaza, todos los símbolos seleccionados en un solo paso de deshacer
 (`update_symbol` con `symbol`, `list_symbol_replacements` enumera los símbolos que
 encajan). Su identificador del equipo, su designación (dirección de PLC, número de borne), su texto
@@ -179,10 +192,18 @@ símbolo se elimina. Los potenciales, puntos de interrupción, nodos de conexió
 gráficos solo se intercambian con símbolos de su propio tipo, ya que su designación
 nombra la red; las cajas de dispositivo y los símbolos cuyo propio símbolo de biblioteca
 falta no se intercambian.
+Un símbolo que ya no se debe usar se **retira**: **Retirado: ya no se ofrece para nuevas colocaciones** en sus propiedades
+en el editor de símbolos (comando `retire_symbol_definition`, con `retired` en false para volver a ofrecerlo). El centro de
+inserción, sus favoritos y Reemplazar símbolo lo omiten, también cuando se busca su nombre exacto; el editor de símbolos lo
+sigue mostrando. Las páginas que lo contienen quedan como están y se copian y pegan; un comando que nombra su clave lo
+coloca, igual que los artículos y macros que lo usan. `list_symbols` lo nombra solo al buscar su clave o nombre exacto, con
+`retired`. Un símbolo retirado en la biblioteca maestra queda retirado en el proyecto con la siguiente sincronización; una
+copia de él (*Duplicar*) no.
 **Reemplazar los N símbolos de este tipo** en ese selector reemplaza todas las
 colocaciones de ese tipo de símbolo en el proyecto (se ignora el factor de escala),
 cada una conserva su escala, en un solo paso de deshacer (`replace_symbol_for_all`); las colocaciones en páginas
-liberadas y en páginas bloqueadas por otros usuarios permanecen como estaban.
+liberadas, en páginas bloqueadas por otros usuarios y en páginas que retiene una sección de trabajo permanecen como estaban; el
+selector dice antes cuántas retiene una sección.
 Sin seleccionar nada en las páginas, el panel **Reemplazar símbolos en bloque** (cinta
 **Datos maestros**, grupo **Símbolos**, o **Ver › Paneles**) enumera cada símbolo colocado
 en el proyecto con el número de sus colocaciones (`list_symbol_types`). Al elegir uno se
@@ -206,6 +227,27 @@ de propiedad para una propiedad y botones para moverla o eliminarla; **Añadir p
 añade una propiedad como parte nueva, y **Añadir** ofrece textos, funciones,
 condiciones, un **Texto separador** (en un join) y variables. Los errores y los pasos
 estimados se muestran con cada cambio; un guardado es un solo paso de deshacer.
+
+Un formato también puede definir una **lista**, por ejemplo los puntos de E/S de una tarjeta o los puntos de conexión de
+un aparato: empieza por `each point in connection_points`, y cada línea siguiente es una parte de una entrada
+(`name: point.name`). Cada entrada tiene entonces sus propios textos (`user.points[2].name`). La cuadrícula de propiedades
+muestra la lista en una línea que se abre a sus entradas, y **Colocar todo** en **Colocación de propiedades** pone todos
+los textos en filas junto al símbolo. La pestaña **Galería** de la **Base de propiedades** tiene formatos prediseñados,
+como una tabla de E/S de PLC, una lista de E/S de PLC o el cableado de un aparato, con una vista previa; uno forma parte
+del proyecto solo después de **Añadir al proyecto**.
+
+El texto de función contiene solo lo que se ha escrito. **Texto de función automático** muestra ese texto y, donde no se ha
+escrito ninguno, lo que da un formato; sin formato es el texto de función de ruta de la columna. **Formato del texto de
+función automático** se fija para el proyecto, en una definición de función o para una sola función. Con
+`connection_points.signal_target` sigue la señal a través de bornes, conectores y puntos de interrupción, también a otras
+páginas, hasta el primer aparato que la interrumpe: una entrada de PLC muestra entonces el texto de su sensor.
+`enter_automatic_function_texts` introduce los textos donde no hay ninguno, para que se mantengan cuando cambia el
+circuito.
+
+El editor de símbolos muestra también las entradas de una lista: elija una para una fila de un bloque de atributos, y
+**Repetir** copia los textos, marcos y líneas seleccionados para las entradas siguientes, como más abajo para los puntos
+de E/S. **Posición como referencia cruzada** es la ubicación de una función tan corta como una referencia cruzada en la
+página que la muestra (`/4.2`).
 
 El símbolo de una tarjeta de PLC o su vista general puede mostrar los puntos de E/S del dispositivo: **Dirección del
 punto de E/S [n]**, **Descripción del punto de E/S [n]** y **Ubicación del punto de E/S [n]** son la dirección, el

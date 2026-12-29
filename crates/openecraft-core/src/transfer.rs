@@ -46,6 +46,8 @@ pub struct Copied {
     pub layers: Vec<String>,
     /// Names of the line types that came along with shapes and layers that use them.
     pub line_types: Vec<String>,
+    /// Names of the macros with parameters that came along with their macro boxes.
+    pub macros: Vec<String>,
     /// Names of the connection classes that came along with wires of the class.
     pub connection_classes: Vec<String>,
     /// Names of the project options that came along with content of the pages.
@@ -68,7 +70,7 @@ pub struct Copied {
 impl Copied {
     /// How many definitions were copied because the target lacked them.
     pub fn definitions(&self) -> usize {
-        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.report_defs.len() + self.page_types.len() + self.layers.len() + self.line_types.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
+        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.report_defs.len() + self.page_types.len() + self.layers.len() + self.line_types.len() + self.macros.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
     }
 }
 
@@ -125,6 +127,20 @@ fn copy_classes<'a>(from: &Project, to: &mut Project, used: impl Iterator<Item =
         if let Some(class) = from.connection_class(name) {
             to.connection_classes.push(class.clone());
             copied.connection_classes.push(name.clone());
+        }
+    }
+}
+
+/// Copies the macros with parameters of `from` placed on `page` that `to` lacks, each as the standards of `from` give
+/// it. One a standard of `to` has is that of `to`.
+fn copy_macros(from: &Project, to: &mut Project, page: &Page, copied: &mut Copied) {
+    for b in &page.macro_boxes {
+        if to.library_component_class(&b.name).is_none() {
+            // One without parameters is only kept for a configuration, which does not come along.
+            if let Some(m) = from.library_component_class(&b.name).filter(|m| m.is_class()) {
+                to.component_classes.push(m.clone().into());
+                copied.macros.push(b.name.clone());
+            }
         }
     }
 }
@@ -211,7 +227,8 @@ fn copy_library(from: &Project, to: &mut Project, pages: &crate::model::PageList
         if to.symbol(key).is_some() {
             continue;
         }
-        if let Some(def) = from.symbols.iter().find(|s| s.key == key) {
+        // Also one that only a standard of the source holds; a shipped key is drawn by the standards of the target.
+        if let Some(def) = crate::symlib::project_symbol(from, key).filter(|s| s.key.starts_with(crate::symlib::PREFIX)) {
             // Its place in the order of the source says nothing here.
             to.symbols.push(crate::symlib::UserSymbol { sort_key: String::new(), ..def.clone() });
             copied.symbols.push(key.to_string());
@@ -563,6 +580,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         copy_page_type(&stage, to, pg, &mut copied);
         copy_layers(&stage, to, page_layers(pg), &mut copied);
         copy_line_types(&stage, to, pg.graphics().shapes().iter().map(|s| &s.line_type), &mut copied);
+        copy_macros(&stage, to, pg, &mut copied);
         copy_classes(&stage, to, pg.wires.iter().map(|w| &w.class).chain(pg.conn_defs.iter().map(|c| &c.class)), &mut copied);
         let mut page = pg.clone();
         new.clear();
@@ -575,10 +593,12 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         crate::options::item_ids_mut(&mut page, renew);
         let (name, given) = page_name(to, at, crate::sections::local_name(from, i), &page);
         page.name = name;
+        page.drop_provenance();
         // The boxes of window macros and the open line ends name the items by their ids.
         for b in &mut page.macro_boxes {
             b.id = to.new_id();
             b.items = b.items.iter().filter_map(|id| new.get(id)).copied().collect();
+            b.children.retain(|_, c| new.get(&c.item).map(|id| c.item = *id).is_some());
         }
         page.macro_boxes.retain(|b| !b.items.is_empty());
         // Those take the new ids with the placements below (`placements::remap`).
@@ -587,7 +607,6 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
             (l.symbol, l.point) = (0, 0);
         }
         page.locked = false;
-        page.generated = false;
         // A fixed number the target uses already (a copy within the project) would name two
         // potentials: it goes, as with pasted objects; an automatic one goes anyway.
         page.conn_defs.retain(|c| !c.hidden || (c.fixes_number() && !numbers.contains(&c.number)));
@@ -605,6 +624,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         // A report block of the source is no block of the target.
         if let Some(r) = &mut page.report {
             r.block.clear();
+            r.block_id = 0;
             r.held = false;
             // The page ids its rows lead to are those of the source.
             if let Some(table) = r.frozen.as_mut().filter(|_| folders.is_some()) {

@@ -1,17 +1,8 @@
-#![allow(unused_imports)]
 use openecraft_core::props::layout::*;
 // uses of the module
-use openecraft_core::props::*;
-use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_core::model::*;
-use openecraft_core::symlib::Symbols;
-use std::sync::OnceLock;
-use openecraft_core::props::*;
-use openecraft_core::frame;
 use openecraft_core::geom::R;
-use openecraft_core::symbols::{Anchor, SymbolDef};
-use openecraft_core::text::{est_width, rotate, TextStyle};
-use std::collections::HashMap;
+use openecraft_core::symbols::Anchor;
 use openecraft_core::geom::{p, P};
 use openecraft_core::properties::{self, DataType, ObjectClass, PropDef};
 use openecraft_core::render::{Draw, Ink};
@@ -656,7 +647,8 @@ fn the_bounds_of_all_texts_come_from_one_layout() {
     let all = openecraft_core::render::props_bounds(&prj, 0, s, None);
     assert_eq!(all.len(), 2);
     for (i, r) in all.iter().enumerate() {
-        assert_eq!(*r, openecraft_core::render::prop_bounds(&prj, 0, s, &s.props[i]));
+        let alone = SymbolInst { props: vec![s.props[i].clone()], ..s.clone() };
+        assert_eq!([*r], *openecraft_core::render::props_bounds(&prj, 0, &alone, None));
     }
     assert!(all[0].max.x - all[0].min.x > 5.0);
 }

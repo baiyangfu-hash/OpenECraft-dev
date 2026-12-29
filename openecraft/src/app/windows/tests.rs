@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 
 #[test]
@@ -34,10 +35,6 @@ use openecraft_core::model::forms::Picture;
 use openecraft_panes::app::report_page_ui::{self, ReportAction};
 use openecraft_core::model::report_blocks::ReportPart;
 
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
 fn plugins() -> openecraft_api::Plugins {
     openecraft_api::Plugins::new(Vec::<String>::new())
 }
@@ -51,6 +48,9 @@ fn rich_project(nan: bool) -> Project {
     prj.info.cover_logo = Some(openecraft_core::model::CoverLogo { x: if nan { f32::NAN } else { 15.0 }, y: 20.0, width: 40.0, height: 20.0 });
     prj.info.properties.insert("Drawing number".into(), "12345".into());
     prj.grid.country = "DE".into();
+    prj.configuration.rules.push(openecraft_core::config::Rule { macro_name: "Motor".into(), ..Default::default() });
+    let lib = openecraft_core::macros::MacroLibrary { macros: vec![openecraft_core::macros::from_page(&prj.pages[1], "Motor")] };
+    openecraft_core::config::generate(&mut prj, &lib).unwrap();
     let enclosure = prj.layout.enclosures.first().map_or(1, |e| e.id);
     for kind in [PageKind::Model(enclosure), PageKind::InstallationPlan(77), PageKind::Graphic] {
         let end = prj.pages.len() - 1;
@@ -243,9 +243,10 @@ fn every_click_and_choice_of_the_page_properties_is_one_named_step() {
     assert_eq!(session.prj.pages[1].frame, frame);
     one_step(&mut session, "set_page_scale", |s| page_step(s, page, PageStep::Scale(50.0)));
     assert_eq!(session.prj.pages[1].scale, 50.0);
-    let generated = PageAt::of(&session.prj, session.prj.pages.iter().position(|p| p.generated).unwrap());
+    let generated = PageAt::of(&session.prj, session.prj.pages.iter().position(|p| p.made_by.is_some()).unwrap());
     one_step(&mut session, "set_page_generated", |s| page_step(s, generated, PageStep::Generated(false)));
-    assert!(!session.prj.pages[generated.index].generated);
+    let kept = &session.prj.pages[generated.index];
+    assert!(!kept.generated && kept.made_by.is_none() && kept.macro_boxes.is_empty() && !kept.symbols.is_empty());
     let dt = openecraft_core::structure::Dt { function: "A9".into(), location: "CAB2".into(), ..Default::default() };
     one_step(&mut session, "set_page_structure", |s| page_step(s, page, PageStep::Structure(dt.clone(), true)));
     assert_eq!(openecraft_core::structure::Dt::of_page(&session.prj.pages[1]), dt);
@@ -476,12 +477,29 @@ fn a_part_chosen_in_the_part_selection_is_the_step_assign_part() {
     let tag = session.prj.all_tags().into_iter().next().unwrap();
     let number = db.summaries()[0].number.clone();
     let had = session.prj.devices.get(&tag).map_or(0, |d| d.parts.len());
-    one_step(&mut session, "assign_part", |s| assign_part(s, &db, &tag, &number));
+    one_step(&mut session, "assign_part", |s| assign_part(s, &db, &tag, &number, &[]));
     assert_eq!(session.prj.devices[&tag].parts.len(), had + 1);
     assert!(session.prj.devices[&tag].parts.iter().any(|r| r.number == number));
     // The device is gone by the time of the choice: nothing changes.
-    let e = refused(&mut session, |s| assign_part(s, &db, "-GONE", &number));
+    let e = refused(&mut session, |s| assign_part(s, &db, "-GONE", &number, &[]));
     assert!(e.contains("-GONE"), "{e}");
+}
+
+/// Roadmap F13.4: the accessories chosen beside the part, a whole list among them, come in its step, each once.
+#[test]
+fn the_accessories_chosen_with_a_part_come_in_its_step() {
+    use openecraft_core::parts::{accessory, Component, Part, PartsDb};
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let mut db = PartsDb::default();
+    let numbers = |n: &[&str]| n.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+    db.upsert(Part { number: "T.M".into(), accessories: numbers(&["LIST.1", "T.C"]), ..Default::default() });
+    db.upsert(Part { components: ["T.A", "T.B"].map(|n| Component { number: n.into(), quantity: 1.0 }).to_vec(), ..accessory::new_list("LIST.1".into(), "Contacts") });
+    ["T.A", "T.B", "T.C"].into_iter().for_each(|n| db.upsert(Part { number: n.into(), accessory: true, ..Default::default() }));
+    let tag = session.prj.all_tags().into_iter().next().unwrap();
+    let had = session.prj.devices.get(&tag).map_or(0, |d| d.parts.len());
+    one_step(&mut session, "assign_part", |s| assign_part(s, &db, &tag, "T.M", &numbers(&["LIST.1", "T.A", "T.C"])));
+    let added: Vec<&str> = session.prj.devices[&tag].parts[had..].iter().map(|r| r.number.as_str()).collect();
+    assert_eq!(added, ["T.M", "T.A", "T.B", "T.C"]);
 }
 
 #[test]
@@ -532,6 +550,50 @@ fn a_viewer_of_a_shared_project_is_not_asked_about_its_text_heights() {
     app.text_heights_window(&ctx);
     // The question of another project stays.
     assert_eq!(app.text_heights, [app.current + 1].into());
+}
+
+/// The question is drawn in the main window, which a click there brings to the front.
+#[test]
+fn the_text_heights_of_a_project_window_are_answered_in_the_main_window() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.own_windows = true;
+    app.text_heights.clear();
+    let mut old = Project::new_default();
+    old.info.name = "Older".into();
+    old.info.properties.remove(openecraft_core::text_sizes::ISO_TEXT_HEIGHTS);
+    app.open_project_window(old, None);
+    let n = *app.projects.ids().last().unwrap();
+    assert_eq!((app.current, app.text_heights.clone()), (crate::projects::MAIN, [n].into()));
+    let before = app.session.history.rev;
+    let frame = |app: &mut App, events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 800.))), events, ..Default::default() };
+        let output = ctx.run_ui(input, |ui| app.text_heights_window(ui.ctx()));
+        let mut texts = Vec::new();
+        output.shapes.iter().for_each(|clipped| placed(&clipped.shape, &mut texts));
+        output.drop_without_applying_deltas();
+        texts
+    };
+    frame(&mut app, Vec::new());
+    let texts = frame(&mut app, Vec::new());
+    assert!(texts.iter().any(|(text, _)| text == "Older"), "names the project: {texts:?}");
+    let pos = texts.iter().find(|(text, _)| text == "Keep the values").expect("asked").1;
+    let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame(&mut app, vec![egui::Event::PointerMoved(pos)]);
+    frame(&mut app, vec![button(true)]);
+    frame(&mut app, vec![button(false)]);
+    assert!(app.text_heights.is_empty(), "answered");
+    assert!(openecraft_core::text_sizes::is_iso(&app.session_of(n).unwrap().prj));
+    assert_eq!((app.current, app.session.history.rev), (crate::projects::MAIN, before), "the main project is as it was");
+}
+
+/// The texts `shape` draws and the middle of each.
+fn placed(shape: &egui::Shape, texts: &mut Vec<(String, egui::Pos2)>) {
+    match shape {
+        egui::Shape::Text(text) => texts.push((text.galley.text().to_string(), text.visual_bounding_rect().center())),
+        egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| placed(shape, texts)),
+        _ => {}
+    }
 }
 
 #[test]
@@ -603,4 +665,27 @@ fn the_parts_pane_runs_without_the_app() {
         assert_eq!(parts_ui.no_project, closed);
     }
     assert_eq!((project(&session), session.history.rev), (before, rev));
+}
+
+#[test]
+fn parts_that_working_sections_keep_say_why() {
+    let ctx = egui::Context::default();
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let mut db = openecraft_core::parts::PartsDb::new(openecraft_core::parts::default_catalog());
+    let mut copy = ViewCopy::default();
+    let part = session.prj.parts[0].number.clone();
+    for kept in [None, Some("kept by a branch".to_string())] {
+        let mut parts_ui = PartsUi::default();
+        parts_ui.kept = kept.clone();
+        parts_ui.show_part(&part, true);
+        let mut texts = Vec::new();
+        for _ in 0..2 {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() };
+            let output = ctx.run_ui(input, |ui| _ = parts_pane(&mut session, &mut copy, &mut parts_ui, &mut db, false, ui));
+            texts.clear();
+            output.shapes.iter().for_each(|clipped| drawn(&clipped.shape, &mut texts));
+            output.drop_without_applying_deltas();
+        }
+        assert_eq!(texts.iter().any(|t| t.contains("kept by a branch")), kept.is_some(), "{texts:?}");
+    }
 }

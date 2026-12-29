@@ -5,21 +5,24 @@
 //! device by the tag only, so the lines are read from the newest to the oldest with the tags as they were at each line,
 //! starting from those of the project now: a renamed device keeps the changes made under its old tag, and a symbol
 //! counts for the device it belonged to then.
+//!
+//! [`deletions`] tells who deleted the objects a comparison misses, and when (roadmap 2.25).
 
 use crate::compare::changes::{fields, Kind};
 use crate::compare::page_name;
-use crate::engine::journal::LineOp;
+use crate::engine::journal::{Line, LineOp};
 use crate::engine::object::{Object, ObjectKind, Place, PropRef, Value};
 use crate::engine::op::FieldValue;
-use crate::engine::TypedOp;
+use crate::engine::{objects_on, Origin, TypedOp};
 use crate::fsys::FileSystem;
 use crate::model::structure::{Aspect, Dt};
 use crate::model::structure_levels::{at_or_below, renamed};
 use crate::model::{Page, Project, SymbolInst};
 use crate::revision::{symbol_details, text_details, wire_details};
-use crate::store::journal_history::{files, order, parse, touches, Segment};
+use crate::store::history::parse_time;
+use crate::store::journal_history::{files, order, ordered, parse, read_checked, touches, Segment};
 use openecraft_i18n::tr_const;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 
 /// The changes of a line that are named; an import can have thousands.
@@ -391,6 +394,125 @@ pub fn about(fs: &dyn FileSystem, project_dir: &Path, mut names: Names, subject:
         found.entries.push(Entry { segment: segment.id(), key: line_key(&whole[start..]), time, author, command, changes, more });
     }
     found
+}
+
+/// The line of the history that deleted an object.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Deletion {
+    /// UTC, as the line has it.
+    pub time: String,
+    /// Empty in a line written before the history kept it.
+    pub author: String,
+    pub client: String,
+    pub session: String,
+    pub front_end: Origin,
+    pub command: String,
+}
+
+/// What [`deletions`] finds.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Deletions {
+    /// By the id of the object.
+    pub found: BTreeMap<u64, Deletion>,
+    /// The day before which a clean-up dropped the lines.
+    pub cleaned: Option<String>,
+    /// A part of the history is damaged or cannot be read: a later deletion can be in it, so the ones found are uncertain.
+    pub incomplete: bool,
+}
+
+/// The lines in the order of their times: two computers number their lines alike, so after a merge the number does not
+/// say which was last. The lines of one computer stay in their order, whatever its clock did, and a line without a time
+/// stays behind the one before it.
+fn by_time(lines: Vec<&Line>) -> Vec<&Line> {
+    let (mut latest, mut last) = (HashMap::new(), i64::MIN);
+    let mut timed: Vec<(i64, &Line)> = Vec::with_capacity(lines.len());
+    for line in lines {
+        let of_client = latest.entry(line.client.as_str()).or_insert(i64::MIN);
+        last = parse_time(&line.time).unwrap_or(last).max(*of_client);
+        *of_client = last;
+        timed.push((last, line));
+    }
+    timed.sort_by_key(|(time, _)| *time);
+    timed.into_iter().map(|(_, line)| line).collect()
+}
+
+/// The ids an op takes out of the project and those it puts in: a page with everything on it. An op that sets a list
+/// whole, as that of the cables, names the ids only one side of it has.
+fn gone_and_come(op: &TypedOp) -> (Vec<u64>, Vec<u64>) {
+    let within = |object: &Object| {
+        let mut ids = vec![object.id()];
+        if let Object::Page(page) = object {
+            objects_on(page, |_, id| ids.push(id));
+        }
+        ids
+    };
+    let differ = |before: Vec<u64>, after: Vec<u64>| {
+        let (old, new): (HashSet<u64>, HashSet<u64>) = (before.iter().copied().collect(), after.iter().copied().collect());
+        (before.into_iter().filter(|id| !new.contains(id)).collect(), after.into_iter().filter(|id| !old.contains(id)).collect())
+    };
+    match op {
+        TypedOp::Create { object, .. } => (Vec::new(), within(object)),
+        TypedOp::Delete { object, .. } => (within(object), Vec::new()),
+        TypedOp::Update { before, after, .. } => differ(within(before), within(after)),
+        TypedOp::DeviceId { before, after, .. } => differ(before.iter().copied().collect(), after.iter().copied().collect()),
+        TypedOp::SetField { before, after } => match (&**before, &**after) {
+            (FieldValue::cables(a), FieldValue::cables(b)) => differ(a.iter().map(|c| c.id).collect(), b.iter().map(|c| c.id).collect()),
+            (FieldValue::harnesses(a), FieldValue::harnesses(b)) => differ(a.iter().map(|h| h.id).collect(), b.iter().map(|h| h.id).collect()),
+            (FieldValue::layout(a), FieldValue::layout(b)) => differ(a.enclosures.iter().map(|e| e.id).collect(), b.enclosures.iter().map(|e| e.id).collect()),
+            _ => Default::default(),
+        },
+        _ => Default::default(),
+    }
+}
+
+/// The fields of the project that hold the objects of the kind `object`, as [`crate::compare::changes::ObjectChange`]
+/// names it.
+fn fields_of(object: &str) -> &'static [&'static str] {
+    match object {
+        "Device" | "Terminal strip" | "Plug" | "PLC card" => &["devices", "names"],
+        "Cable" => &["cables"],
+        "Harness" => &["harnesses"],
+        "Enclosure" => &["layout"],
+        // The pages and what is on them.
+        _ => &["pages"],
+    }
+}
+
+/// Who deleted each of `removed`, objects the project no longer has by id and kind (as
+/// [`crate::compare::changes::ObjectChange::object`]), and when: the last line of the history of `project_dir` that took
+/// it away. An object is left out when the history does not say so: its line was cleaned up, a later line put the object
+/// back, so that something else took it away, or a later line set the field that holds it whole or replaced the project,
+/// which may have done either. Once `cancelled` says so, the history is read no further and what is given means nothing.
+pub fn deletions<'a>(fs: &dyn FileSystem, project_dir: &Path, removed: impl IntoIterator<Item = (u64, &'a str)>, cancelled: &dyn Fn() -> bool) -> Deletions {
+    let mut wanted: HashMap<u64, &[&str]> = removed.into_iter().map(|(id, object)| (id, fields_of(object))).collect();
+    let (segments, whole) = read_checked(fs, project_dir, cancelled);
+    let mut out = Deletions { cleaned: segments.iter().map(|s| &s.cleaned).filter(|day| !day.is_empty()).max().cloned(), incomplete: !whole, ..Default::default() };
+    for line in by_time(ordered(&segments)).into_iter().rev() {
+        if wanted.is_empty() || cancelled() {
+            break;
+        }
+        // Conflicts kept for the user, no change of the project.
+        if line.command == crate::store::replay::UNDECIDED {
+            continue;
+        }
+        for op in line.ops.iter().rev() {
+            let op = match op {
+                LineOp::Typed(op) => op,
+                LineOp::Fields(set) => {
+                    wanted.retain(|_, held| !set.iter().any(|field| held.contains(&field.as_str())));
+                    continue;
+                }
+                LineOp::ReplaceProject => return out,
+            };
+            let (gone, come) = gone_and_come(op);
+            for id in gone.into_iter().filter(|id| wanted.remove(id).is_some()) {
+                let (time, author, client) = (line.time.clone(), line.author.clone(), line.client.clone());
+                out.found.insert(id, Deletion { time, author, client, session: line.session.clone(), front_end: line.front_end, command: line.command.clone() });
+            }
+            come.iter().for_each(|id| _ = wanted.remove(id));
+        }
+    }
+    out
 }
 
 #[cfg(test)]

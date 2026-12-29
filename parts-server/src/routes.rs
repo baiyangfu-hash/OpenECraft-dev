@@ -4,7 +4,7 @@ use crate::auth::{hash_password, sha256_hex, verify_account_password, Account};
 use crate::bundled;
 use crate::cloudflare;
 use crate::groups;
-use crate::storage::{now, now_nanos, Store};
+use crate::storage::{now_nanos, Store};
 use crate::web;
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
@@ -15,7 +15,7 @@ use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use openecraft_auth::admin::{self, DirectoryEntry, DirectoryTestRequest};
 use openecraft_auth::cloudflare::Verifier;
-use openecraft_auth::{log_text, AccessConfig, AccessFile, ClientIp, Directory, SignInError, Throttle, TrustedProxies};
+use openecraft_auth::{log_text, unix_now, AccessConfig, AccessFile, ClientIp, Directory, SignInError, Throttle, TrustedProxies};
 use openecraft_parts::access::{groups_of, with_groups, Access, Grant, Group, Policy, Right, Settings, Subject, SERVER};
 use openecraft_parts::api::error_codes;
 use openecraft_parts::api::{
@@ -471,6 +471,8 @@ fn check_part(part: &Part) -> Result<()> {
         ("product group", &part.group),
         ("product subgroup", &part.subgroup),
         ("identifier", &part.identifier),
+        ("ERP number", &part.erp_number),
+        ("PDM number", &part.pdm_number),
         ("currency", &part.currency),
         ("quantity unit", &part.quantity_unit),
         ("voltage", &part.voltage),
@@ -485,6 +487,11 @@ fn check_part(part: &Part) -> Result<()> {
         if let Some((name, _)) = fields.iter().find(|(_, v)| v.chars().count() > max) {
             return Err(bad(format!("the {name} of part '{}' is longer than {max} characters", part.number)));
         }
+    }
+    let more = part.descriptions.iter().chain(&part.notes).map(|(k, t)| ("text", k, t.chars().count()));
+    let more = more.chain(part.prices.keys().map(|k| ("price", k, 0))).chain([("variant rule", &part.variant, part.variant_rule.chars().count())]);
+    if let Some((name, ..)) = more.into_iter().find(|(_, k, n)| k.chars().count() > MAX_FIELD_LEN || *n > MAX_TEXT_LEN) {
+        return Err(bad(format!("a {name} of part '{}' is too long", part.number)));
     }
     openecraft_parts::check_links(&part.links).map_err(|e| bad(format!("part '{}': {e}", part.number)))
 }
@@ -743,7 +750,7 @@ async fn export_catalog_zip(State(state): State<AppState>, headers: HeaderMap, P
         }
         (catalog, parts, files)
     };
-    let date = openecraft_parts::date_from_unix(now());
+    let date = openecraft_parts::date_from_unix(unix_now());
     let bytes = crate::folder_zip::pack(&catalog, parts, &|id| files.get(id).cloned(), &date).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?;
     let name: String = catalog.id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
     Ok((export_headers("application/zip", &format!("{name}.zip")), bytes))
@@ -923,7 +930,7 @@ async fn upload(State(state): State<AppState>, headers: HeaderMap, Query(q): Que
 
 /// Who writes an export: this server, its version and the revision of the database.
 fn export_info(store: &Store) -> ExportInfo {
-    ExportInfo::new(SERVER_NAME, env!("CARGO_PKG_VERSION"), store.revision, now())
+    ExportInfo::new(SERVER_NAME, env!("CARGO_PKG_VERSION"), store.revision, unix_now())
 }
 
 /// Headers of an export: its type, its file name and the version of the server.
@@ -1443,7 +1450,7 @@ async fn add_submission(State(state): State<AppState>, headers: HeaderMap, Json(
     let (user, _) = user(&state, &headers)?;
     // The stored submission names the submitter and the time of the request.
     submission.user = user.name.clone();
-    submission.time = now();
+    submission.time = unix_now();
     let hash = sha256_hex(format!("{}|{:?}|{}|{}|{}", user.name, submission.kind, submission.number, now_nanos(), std::process::id()).as_bytes());
     submission.id = hash[..24].to_string();
     let mut store = store(&state);
@@ -1852,7 +1859,7 @@ async fn dashboard(State(state): State<AppState>, headers: HeaderMap) -> Result<
     }
     let admin = caller(&state, &headers).access.allows(SERVER, PartsRight::Administer);
     let store = store(&state);
-    let mut d = store.dashboard(now())?;
+    let mut d = store.dashboard(unix_now())?;
     d.catalogs = store.catalogs()?.len();
     d.revision = store.revision;
     if admin {

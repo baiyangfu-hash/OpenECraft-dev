@@ -106,9 +106,9 @@ Symbole des Projekts, zeichnet die ausgewählten Symbole mit der Kopie und öffn
 (`copy_symbol_to_project`); sie behalten die Funktionsdefinition des eingebauten Symbols, sodass Prüfungen, Auswertungen und
 die Simulation sie wie zuvor behandeln. Für alle Platzierungen auf einmal listet der Symboleditor die eingebauten Symbole,
 die die Seiten verwenden: **In das Projekt kopieren und alle N Platzierungen bearbeiten** zeichnet jede von ihnen mit einer
-Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten und auf Seiten, die ein anderer
-Benutzer hält, bleiben, wie sie sind.
-**Aus Zeichnung oder Bild…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
+Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten, auf Seiten, die ein anderer
+Benutzer hält, und auf Seiten, die ein Arbeitsabschnitt behält, bleiben, wie sie sind; der Editor nennt vorher, wie viele ein Abschnitt behält.
+**Importieren… › Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
 fragt nach der Größe (Maßstab, Breite oder Höhe; die Proportionen bleiben) und ob daraus ein neues, nach der Datei
 benanntes Symbol wird oder ob sie an das geöffnete angehängt wird. Ein Bild wird zu einem Bild von 40 mm Breite,
 wenn nichts anderes gewählt ist, eine Zeichnung zu ihren Linien, Formen und Texten; die linke obere
@@ -116,8 +116,8 @@ Ecke ist der Einfügepunkt, die Anschlusspunkte werden danach darauf gesetzt. De
 `create_symbol_from_image` tut dasselbe (nicht für DWG) mit einer eigenen Größe und benannten
 Anschlusspunkten (`pins` als `VIN:0,8;GND:40,8`, in mm von der linken oberen Ecke, y nach
 unten, im 4-mm-Raster, jeder mit eigenem Namen und eigenem Punkt); er antwortet mit dem,
-was dem Symbol noch fehlt. Gefüllte Formen einer Zeichnung bleiben nur gefüllt, wenn sie
-schwarz oder fast schwarz sind; hellere werden zu Umrissen. Eine Bilddatei darf bis zu
+was dem Symbol noch fehlt. Die Formen einer Zeichnung behalten
+ihre Farben, Linienbreiten und Linienarten. Eine Bilddatei darf bis zu
 4 MiB groß sein.
 **DXF:** *Exportieren… › Das ausgewählte Symbol als DXF-Zeichnung* schreibt das ganze
 Symbol für andere CAD-Programme: Linien, Umrisse, Kreise, Füllungen und Texte mit ihren Farben und
@@ -125,11 +125,25 @@ Linienbreiten, einen dynamischen Text und jede Zeile eines Attributblocks als Te
 die Anschlusspunkte als Blöcke `OEC_PIN` mit Feldern und die Brücken als Linien der Ebene
 `OEC_BRIDGE`; was kein Objekt einer Zeichnung aufnimmt, etwa Bedingungen, steht in verborgenen
 Feldern. Bei einem Symbol mit PNG- oder JPEG-Bildern fragt ein Dialog, ob sie als Dateien neben der
-Zeichnung geschrieben werden oder die Zeichnung eine Datei mit Platzhaltern ist. *Importieren…*
+Zeichnung geschrieben werden oder die Zeichnung eine Datei mit Platzhaltern ist. Der Dialog bietet
+auch die **Rasterpunkte** um das Symbol an, um Anschlusspunkte im CAD-Programm auszurichten: Sie
+liegen auf dem gesperrten Layer `OEC_GRID` und werden nie zurückgelesen. *Importieren…*
 liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm, und die
 Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
 Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung
 darf bis zu 5 MB und 50.000 Objekte haben.
+**SVG:** *Exportieren… › Das ausgewählte Symbol als SVG-Zeichnung* schreibt das Symbol für Zeichenprogramme
+und Webseiten, seine Bilder in der Datei. *Importieren… › Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…* liest eine solche Zeichnung als ganzes
+Symbol zurück, mit Anschlusspunkten und Einstellungen, auch wenn ein anderes Programm sie geändert hat. Die Texte
+neben einem Anschlusspunkt sind seine Bezeichnung und seine Felder; wer sie ändert, ändert den Anschlusspunkt:
+`DESIGNATION_SIDE` (`auto`, `left`, `right`, `above`, `below`), `CONTACT_DIRECTION` (`all` oder einige von
+`up right down left`), `INTERNAL` (`yes`, `no`), `FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`,
+`return`, `pilot`, `suction`, `leakage`, `measuring`, `passage`) und `WHEN` (seine Bedingung). Eine kopierte Gruppe
+ist ein neuer Anschlusspunkt. Inkscape zeigt die Ebenen *Graphics*, *Bridges* und *Connection points*; eine Linie auf
+*Bridges* von einem Anschlusspunkt zu einem anderen ist eine Brücke. Mit *Rasterpunkte* kommt das
+Raster als gesperrte Ebene dazu, die nicht importiert wird.
+Aus anderen Zeichnungen
+kommen Verläufe als Umrisse; Transparenz, Filter und Masken werden nicht gelesen.
 Ein ausgewähltes Element zeigt **Griffe** wie die Formen einer Seite: die Ecken und
 Kantenmitten von Rechtecken, die Ecken von Bildern (das Seitenverhältnis bleibt), die
 Enden und Eckpunkte von Linien und Polylinien, Enden und Mitte eines Bogens, vier Punkte eines Kreises für seinen
@@ -162,7 +176,8 @@ Ein platziertes Symbol lässt sich durch ein anderes Symbol der Bibliothek **ers
 **Symbol ersetzen…** im Kontextmenü der ausgewählten Symbole oder die Schaltfläche neben
 dem Namen in ihren Eigenschaften öffnet eine Auswahl mit einer Vorschau jedes passenden
 Symbols, die der gleichen Kategorie zuerst und, sofern nicht abgeschaltet, die mit gleich
-vielen Anschlüssen; eine Suche mit `*` und `?` grenzt sie ein, ein Doppelklick oder die
+vielen Anschlüssen und der gleichen Funktionskategorie (Kontakte für einen Kontakt);
+Symbole mit mehr Anschlüssen und zurückgezogene werden nicht angeboten; eine Suche mit `*` und `?` grenzt sie ein, ein Doppelklick oder die
 Eingabetaste ersetzt, alle ausgewählten Symbole in einem Rückgängig-Schritt
 (`update_symbol` mit `symbol`, `list_symbol_replacements` listet die passenden Symbole). Sein
 Betriebsmittelkennzeichen, seine Bezeichnung (SPS-Adresse, Klemmennummer), sein
@@ -175,10 +190,18 @@ nicht zum neuen Symbol passt, wird entfernt. Potenziale, Unterbrechungsstellen,
 Verbindungsknoten und Grafiken werden nur mit Symbolen ihrer eigenen Art getauscht, da
 ihre Bezeichnung das Netz benennt; Geräteboxen und Symbole, deren eigenes
 Bibliothekssymbol fehlt, werden nicht getauscht.
+Ein Symbol, das nicht mehr verwendet werden soll, wird **zurückgezogen**: **Zurückgezogen: nicht mehr zum Platzieren
+angeboten** in seinen Eigenschaften im Symboleditor (Befehl `retire_symbol_definition`, mit `retired` false wird es wieder
+angeboten). Das Einfügezentrum, seine Favoriten und Symbol ersetzen lassen es weg, auch wenn genau sein Name gesucht wird;
+der Symboleditor führt es weiterhin auf. Die Seiten, auf denen es platziert ist, bleiben, wie sie sind, und werden kopiert
+und eingefügt; ein Befehl, der seinen Schlüssel nennt, platziert es, ebenso die Artikel und Makros, die es verwenden.
+`list_symbols` nennt es nur bei der Suche nach genau seinem Schlüssel oder Namen, mit `retired`. Ein in der Stammbibliothek
+zurückgezogenes Symbol ist mit dem nächsten Abgleich auch im Projekt zurückgezogen; eine Kopie davon (*Duplizieren*) ist es nicht.
 **Alle N Symbole dieses Typs ersetzen** in dieser Auswahl ersetzt stattdessen alle
 Platzierungen dieses Symboltyps im Projekt (ein Maßstab wird übergangen), jede
 behält ihren Maßstab, in einem Rückgängig-Schritt (`replace_symbol_for_all`); Platzierungen auf freigegebenen
-Seiten und auf Seiten, die von anderen Benutzern gesperrt sind, bleiben unverändert.
+Seiten, auf Seiten, die von anderen Benutzern gesperrt sind, und auf Seiten, die ein Arbeitsabschnitt hält, bleiben
+unverändert; die Auswahl nennt vorher, wie viele ein Abschnitt hält.
 Ohne etwas auf den Seiten zu markieren, listet der Bereich **Symbole massenweise ersetzen**
 (Menüband **Stammdaten**, Gruppe **Symbole**, oder **Ansicht › Fenster**) jedes im Projekt
 platzierte Symbol mit der Anzahl seiner Platzierungen (`list_symbol_types`). Wird eines
@@ -203,6 +226,27 @@ eine Eigenschaftsauswahl für eine Eigenschaft und Knöpfe zum Verschieben und L
 **Eigenschaft hinzufügen** fügt eine Eigenschaft als neuen Teil an, und **Hinzufügen** bietet
 Texte, Funktionen, Bedingungen, einen **Trenntext** (in einem Join) und Variablen. Fehler und
 die geschätzten Schritte erscheinen bei jeder Änderung; ein Speichern ist ein Rückgängig-Schritt.
+
+Ein Format kann auch eine **Liste** definieren, etwa die E/A-Punkte einer Karte oder die Anschlusspunkte eines
+Betriebsmittels: Es beginnt mit `each point in connection_points`, und jede weitere Zeile ist ein Teil eines Eintrags
+(`name: point.name`). Jeder Eintrag hat dann eigene Texte (`user.points[2].name`). Das Eigenschaftsraster zeigt die Liste
+in einer Zeile, die sich zu ihren Einträgen öffnet, und **Alle platzieren** unter **Eigenschaftsplatzierung** setzt alle Texte in Zeilen
+neben das Symbol. Die Registerkarte **Galerie** der **Eigenschaftsdatenbank** hat vorgefertigte Formate, etwa eine
+SPS-E/A-Tabelle, eine SPS-E/A-Liste oder die Verdrahtung eines Betriebsmittels, mit einer Vorschau; eines gehört erst
+nach **Zum Projekt hinzufügen** zum Projekt.
+
+Der Funktionstext enthält nur, was eingegeben wurde. **Automatischer Funktionstext** zeigt diesen Text und, wo keiner
+eingegeben wurde, was ein Format ergibt; ohne Format ist es der Pfadfunktionstext der Spalte. **Format des automatischen
+Funktionstexts** wird für das Projekt, in einer Funktionsdefinition oder für eine einzelne Funktion gesetzt. Mit
+`connection_points.signal_target` folgt es dem Signal durch Klemmen, Stecker und Abbruchstellen, auch auf andere Seiten,
+bis zum ersten Betriebsmittel, das es unterbricht: Ein SPS-Eingang zeigt dann den Text seines Sensors.
+`enter_automatic_function_texts` trägt die Texte ein, wo keiner eingegeben ist, damit sie bei Änderungen der Schaltung
+bleiben.
+
+Auch der Symboleditor zeigt die Einträge einer Liste: Wählen Sie einen für eine Zeile eines Attributblocks, und
+**Wiederholen** kopiert die ausgewählten Texte, Rahmen und Linien für die folgenden Einträge, wie unten für die
+E/A-Punkte. **Position als Querverweis** ist der Ort einer Funktion so kurz wie ein Querverweis auf der Seite, die ihn
+zeigt (`/4.2`).
 
 Das Symbol einer SPS-Karte oder ihre Übersicht kann die E/A-Punkte des Betriebsmittels zeigen: **E/A-Punkt: Adresse
 [n]**, **E/A-Punkt: Beschreibung [n]** und **E/A-Punkt: Position [n]** sind die Adresse, der Funktionstext und der

@@ -19,6 +19,18 @@ pub struct BatchMark {
     ids: Vec<u64>,
 }
 
+/// The program that makes the steps no person makes, as the record of its changes names it, and its clock.
+#[derive(Clone, Debug, Default)]
+pub struct Program {
+    /// Empty: only the front end is known.
+    pub name: String,
+    /// The person of this computer by its settings, who signs what they confirm at the terminal.
+    pub person: String,
+    pub today: Option<fn() -> String>,
+    /// Check schemes changed outside the program, which who releases at the terminal is told.
+    pub outside: Vec<String>,
+}
+
 pub struct History {
     /// Owns the committed project, the steps and the log.
     engine: Engine,
@@ -39,12 +51,16 @@ pub struct History {
     pub origin: Origin,
     /// Set while the commands an event handler answered, or those of a stored script, run.
     pub cause: Option<crate::engine::Cause>,
+    /// Who makes the steps that are no person's.
+    pub program: Program,
     /// Set while a step of an operation kind of a plugin is recorded.
     pub operation: Option<crate::engine::Operation>,
     /// Set while steps are made that no event handler here answers (`Txn::told_only`).
     pub told_only: bool,
     /// Set while the step of a transaction another program sent is made (`Txn::sent`).
     pub sent: String,
+    /// Set while the step another person made in another program is recorded (`Txn::author`).
+    pub author: String,
     /// The core has no clock on wasm: the front end sets the time of the next steps.
     pub time_ms: u64,
     /// The working project holds nothing but the next ops beyond the committed one, apart from
@@ -77,9 +93,11 @@ impl History {
             client: ClientId::default(),
             origin: Origin::default(),
             cause: None,
+            program: Program::default(),
             operation: None,
             told_only: false,
             sent: String::new(),
+            author: String::new(),
             time_ms: 0,
             known: false,
             limit: MAX_STEPS,
@@ -161,12 +179,22 @@ impl History {
         self.try_track_ops(prj, ops, command).unwrap_or(false)
     }
 
+    /// [`History::track_ops`] for a change that has to be a step: why it is none, for the user. A number that is not finite is
+    /// named with its place.
+    pub fn track_told(&mut self, prj: &Project, ops: Vec<Op>, command: &str) -> Result<(), String> {
+        match self.try_track_ops(prj, ops, command) {
+            Ok(true) => Ok(()),
+            Err(crate::engine::EngineError::NotFinite(message)) => Err(message),
+            _ => Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string()),
+        }
+    }
+
     /// [`History::track_ops`] that tells a step that does not fit (its ops are stale for the committed
     /// project) from one that changes nothing (`Ok(false)`).
     pub fn try_track_ops(&mut self, prj: &Project, ops: Vec<Op>, command: &str) -> Result<bool, crate::engine::EngineError> {
         let known = std::mem::take(&mut self.known);
         let pages = known.then(|| ChangeSet::of_ops_in(&ops, prj).only_pages()).flatten();
-        let txn = Txn { cause: self.cause.clone(), operation: self.operation.clone(), sent: self.sent.clone(), told_only: self.told_only, ..Txn::new(self.client, self.origin, command, self.time_ms, ops) };
+        let txn = Txn { cause: self.cause.clone(), operation: self.operation.clone(), sent: self.sent.clone(), told_only: self.told_only, author: self.author.clone(), ..Txn::new(self.client, self.origin, command, self.time_ms, ops) };
         let done = self.engine.apply_over_in(txn, prj, pages.as_deref())?.is_some();
         Ok(self.stepped(done))
     }
@@ -545,9 +573,11 @@ impl History {
         true
     }
 
-    /// The committed project when it protects something (a copy only then): what undo and redo are held to.
+    /// The committed project when it protects something or has released pages (a copy only then): what undo and redo are
+    /// held to.
     fn protected_before(&self) -> Option<Project> {
-        (!self.engine.project().protection.is_empty()).then(|| self.engine.project().clone())
+        let p = self.engine.project();
+        (!p.protection.is_empty() || p.pages.iter().any(|pg| pg.locked)).then(|| p.clone())
     }
 
     /// Drops what was changed in `prj` since the last commit, as an undo does: `prj` back to the
@@ -563,7 +593,7 @@ impl History {
     /// Puts `prj` back to the committed project, dropping what was changed since.
     pub fn revert(&self, prj: &mut Project) {
         // Undo takes objects away, not their ids: the counter goes on after them.
-        let floor = crate::model::IdFloor(prj.id_floor.0.max(prj.next_id), prj.id_floor.1.clone());
+        let floor = crate::model::IdFloor(prj.id_floor.0.max(prj.next_id), prj.id_floor.1.clone(), prj.id_floor.2.clone());
         let (cache, client, clients) = (prj.symbol_cache.clone(), prj.client, std::mem::take(&mut prj.clients));
         *prj = self.engine.project().clone();
         (prj.id_floor, prj.symbol_cache, prj.client) = (floor, cache, client);
@@ -591,12 +621,18 @@ impl History {
     }
 }
 
-/// Why an undo or redo from `before` to `after` is refused for what is protected. One that gives a branch another start takes
+/// Why an undo or redo from `before` to `after` is refused for what is protected or released: a page another program
+/// released since the step was made (an own release is a later step, undone first). One that gives a branch another start takes
 /// back or repeats an update of the branch, which brings the project with what was protected and changed there.
 fn step_refused(before: &Project, after: &Project) -> Option<String> {
     use crate::model::protection::{refused, SET_PROTECTION};
     if before.subprojects.start != after.subprojects.start {
         return None;
     }
-    refused(before, after, SET_PROTECTION)
+    refused(before, after, SET_PROTECTION).or_else(|| {
+        use openecraft_base::error_kind::{coded, ErrorKind};
+        let names = crate::model::released::changed(before, after, |now| now.is_none_or(|now| now.locked));
+        let text = || openecraft_i18n::tr_fmt!("The pages {} were released meanwhile: start the next revision to change them, or leave the step as it is", names.join(", "));
+        (!names.is_empty()).then(|| coded(ErrorKind::Locked, text()))
+    })
 }

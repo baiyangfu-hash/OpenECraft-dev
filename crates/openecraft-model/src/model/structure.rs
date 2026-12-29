@@ -415,6 +415,13 @@ impl From<Stored> for Structures {
     }
 }
 
+impl super::Page {
+    /// The name of the page with its designation, e.g. `=A1+CAB1/3` ([`crate::structure::page_full_name`]).
+    pub fn full_name(&self) -> String {
+        crate::structure::page_full_name(self)
+    }
+}
+
 fn notation_rows(n: &crate::structure::notation::Notation) -> Vec<NotationRow> {
     n.aspects.iter().map(|a| NotationRow { aspect: AspectRef::Id(a.aspect.reserved_id()), prefix: a.prefix.clone(), separator: a.separator.clone() }).collect()
 }
@@ -463,15 +470,6 @@ impl Structures {
             notation: notation_rows(&self.notation),
             segments: Vec::new(),
         }
-    }
-
-    /// Does the project use what older versions cannot keep (the functional assignment
-    /// or the other aspect, letter codes)? Then it is written in the newer file format.
-    pub fn uses_newer_data(&self) -> bool {
-        self.letters.is_some()
-            || !self.notation.is_empty()
-            || self.aspects.iter().chain(self.segments.iter().map(|e| &e.aspect)).any(|a| more_key(*a).is_some())
-            || self.work_areas.iter().any(|w| !w.filter.assignment.is_empty() || !w.filter.other.is_empty())
     }
 }
 

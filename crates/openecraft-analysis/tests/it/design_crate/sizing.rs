@@ -1,32 +1,16 @@
-#![allow(unused_imports)]
 use openecraft_core::sizing::*;
 // uses of the module
-use openecraft_core::electrical::ConditionsExt;
-
-use openecraft_i18n::tr_fmt;
-
 use openecraft_core::model::*;
-
 use openecraft_core::units::{check_rating, parse_current, parse_voltage};
-
-use openecraft_core::netlist::{Connection, Netlist, PinRef};
-
-use openecraft_core::parts::{kind_of_symbol, FnKind, Part};
-
-use openecraft_core::potentials::props_of;
-
-use openecraft_core::issue::{Issue, Severity};
-
-use openecraft_core::symbols::{ContactKind, Func};
-
-use std::collections::{BTreeSet, HashSet, VecDeque};
-
-use openecraft_core::model::rules::VOLTAGE_DROP_LIMIT;
+use openecraft_core::netlist::Netlist;
+use openecraft_core::parts::{FnKind, Part};
+use std::collections::BTreeSet;
 use openecraft_core::geom::p;
 use openecraft_core::parts::{FunctionTemplate, PartRef};
 use openecraft_core::analysis::Analysis;
+use openecraft_core::issue::Severity;
 
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
+pub(crate) fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     let def = prj.symbol(key).unwrap();
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst {
@@ -40,13 +24,13 @@ fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     });
 }
 
-fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32, cs: &str) -> u64 {
+pub(crate) fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32, cs: &str) -> u64 {
     let id = prj.new_id();
     prj.pages[0].wires.push(Wire { id, a: p(x1, y1), b: p(x2, y2), cross_section: cs.into(), ..Default::default() });
     id
 }
 
-fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, current: &str, voltage: &str) {
+pub(crate) fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, current: &str, voltage: &str) {
     let part = Part {
         number: number.into(),
         current: current.into(),
@@ -59,7 +43,7 @@ fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, 
 }
 
 /// L1 → -F1 (1/2) → -K1 main contact (1/2) → lamp -P1.
-fn circuit(cs_feed: &str, cs_load: &str, breaker: &str) -> (Project, u64, u64) {
+pub(crate) fn circuit(cs_feed: &str, cs_load: &str, breaker: &str) -> (Project, u64, u64) {
     let mut prj = Project::default();
     sym(&mut prj, "pot_l1", 100.0, 76.0, "", "L1");
     wire(&mut prj, 100.0, 80.0, 100.0, 96.0, "2.5 mm²");
@@ -208,7 +192,7 @@ fn a_device_fed_at_its_even_connection_points_protects_its_odd_ones() {
     let id = f1.id;
     let nl = Netlist::build(&prj, true);
     let turned = fed_at_even(&prj, &nl);
-    assert_eq!(turned, BTreeSet::from([id]));
+    assert_eq!(turned.at_even(), &BTreeSet::from([id]));
     let (f1, f2) = (&prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap(), prj.pages[0].symbols.iter().find(|s| s.tag == "-F2").unwrap());
     assert_eq!((on_line_side(f1, 0, &turned), on_line_side(f1, 1, &turned)), (Some(true), Some(false)));
     assert_eq!((on_line_side(f2, 0, &turned), on_line_side(f2, 1, &turned)), (Some(true), Some(false)));
@@ -219,7 +203,7 @@ fn a_device_fed_at_its_even_connection_points_protects_its_odd_ones() {
     assert!(overloaded_by(&tap("1.5 mm²", "10 A")).is_empty());
     // Fed at 1 again, nothing is turned.
     let prj = tap("1.5 mm²", "16 A");
-    assert!(fed_at_even(&prj, &Netlist::build(&prj, true)).is_empty());
+    assert!(fed_at_even(&prj, &Netlist::build(&prj, true)).at_even().is_empty());
 }
 
 #[test]
@@ -305,6 +289,16 @@ fn an_auxiliary_switch_without_templates_does_not_protect() {
     let prj = device("mps3", "-Q1", &[("PORTAL.AUX", "6 A", None, true), ("PORTAL.MPS", "1.6 - 2.5 A", None, false)]);
     assert_eq!(protective_current(&prj, "-Q1"), Some(2.5));
     assert_eq!(openecraft_core::protection::of_device(&prj, "-Q1").unwrap().part, "PORTAL.MPS");
+}
+
+#[test]
+fn the_part_with_the_main_role_protects_whatever_its_place() {
+    // The breaker was removed and added again: it stands behind its auxiliary contact,
+    // which has no rated current, and is still the main part (#1842).
+    let mut prj = device("cb1", "-F1", &[("PORTAL.AUX", "", None, false), ("PORTAL.MCB", "16 A", None, false)]);
+    prj.devices.get_mut("-F1").unwrap().parts[0].role = openecraft_parts::PartRole::Further;
+    assert_eq!(protective_current(&prj, "-F1"), Some(16.0));
+    assert_eq!(openecraft_core::protection::of_device(&prj, "-F1").unwrap().part, "PORTAL.MCB");
 }
 
 #[test]
@@ -430,7 +424,7 @@ fn a_cross_section_the_table_does_not_have_is_not_verified() {
     let messages = |cs: &str, breaker: &str| -> Vec<(Severity, String)> {
         let (prj, _, _) = circuit("300 mm²", cs, breaker);
         let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
-        problems(&prj, &nl, &open, &openecraft_core::netlist::connections(&prj, &nl, &open)).into_iter().map(|i| (i.severity, i.message())).collect()
+        problems(&prj, &nl, &open, &openecraft_core::netlist::connections(&prj, &nl, &open)).into_iter().filter(|i| i.severity != Severity::Info).map(|i| (i.severity, i.message())).collect()
     };
     let not = |text: &str| (Severity::Warning, format!("-F1: not verified, {text}"));
     // 300 mm² carry more than the 208 A of the last cross-section of the table.
@@ -463,9 +457,9 @@ fn a_cable_with_a_load_names_the_data_its_checks_need() {
     assert_eq!(drop(&prj).verdict(5.0), Some(openecraft_core::issue::Verdict::Pass));
     prj.cables[0].length = 5000.0;
     assert_eq!(drop(&prj).verdict(5.0), Some(openecraft_core::issue::Verdict::Fail));
-    // Without a load of a known current there is nothing to compare.
+    // A load without a rated current is named.
     prj.parts[0].current.clear();
-    assert_eq!(drop(&prj).verdict(5.0), None);
+    assert_eq!(drop(&prj).verdict(5.0), Some(openecraft_core::issue::Verdict::NotVerified));
 }
 
 #[test]

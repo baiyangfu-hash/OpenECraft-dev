@@ -64,7 +64,7 @@ fn unnamed_rows(prj:&Project)->Vec<(CoreName,ConnectionKey)> {
     out
 }
 
-#[derive(PartialEq)]
+#[derive(Clone, PartialEq)]
 struct Attachment {
     page: usize,
     point: P,
@@ -102,6 +102,8 @@ impl Paths {
                 }
             }
         }
+        // Without a traced net nothing is attached to one.
+        if nets.is_empty() {return Self::of_cores(unnamed_rows(prj));}
         let mut attachments:HashMap<usize,Vec<Attachment>>=HashMap::new();
         let shown=super::shown_keys(prj,open.nets.iter().flat_map(|n|n.view_pins.iter()));
         for (page,pg) in prj.pages.iter().enumerate() {
@@ -121,13 +123,38 @@ impl Paths {
                 }
             }
         }
-        let cores=unnamed_rows(prj);
-        let (mut rows,mut by_end)=(Rows::new(),HashMap::new());
-        for (i,(core,key)) in cores.iter().enumerate() {
-            rows.entry(*key).or_insert_with(||core.clone());
+        Self { nets,attachments,..Self::of_cores(unnamed_rows(prj)) }
+    }
+
+    /// Whether a core row carries a connection: only then [`Paths::of_nets`] asks for symbols.
+    pub fn carries(&self) -> bool {
+        !self.cores.is_empty()
+    }
+
+    /// What [`Paths::trace`] and the pairs read of these for the nets `nets` of `open` alone, by their place in `nets`;
+    /// `symbol`: the ID of the symbol of a connection point.
+    pub fn of_nets(&self, symbol: impl Fn(&PinRef) -> u64, open: &Netlist, nets: &[usize]) -> Self {
+        let mut at: Vec<usize> = Vec::new();
+        if !self.cores.is_empty() {
+            let ends = nets.iter().flat_map(|&ni| &open.nets[ni].pins).map(|p| (symbol(p), p.pin));
+            at = ends.filter_map(|end| self.by_end.get(&end)).flatten().copied().collect();
+            at.sort_unstable();
+            at.dedup();
+        }
+        let of = |i: usize| nets.get(i).copied();
+        let mut out = Self::of_cores(at.into_iter().map(|i| self.cores[i].clone()).collect());
+        out.nets = (0..nets.len()).filter_map(|i| Some((i, self.nets.get(&of(i)?)?.clone()))).collect();
+        out.attachments = (0..nets.len()).filter_map(|i| Some((i, self.attachments.get(&of(i)?)?.clone()))).collect();
+        out
+    }
+
+    fn of_cores(cores: Vec<(CoreName, ConnectionKey)>) -> Self {
+        let (mut rows, mut by_end) = (Rows::new(), HashMap::new());
+        for (i, (core, key)) in cores.iter().enumerate() {
+            rows.entry(*key).or_insert_with(|| core.clone());
             by_end.entry(key.ends()[0]).or_insert_with(Vec::new).push(i);
         }
-        Self { nets,attachments,rows,cores,by_end }
+        Self { nets: HashMap::new(), attachments: HashMap::new(), rows, cores, by_end }
     }
 
     /// The connections between connection points of `net` the core rows carry, with their cable

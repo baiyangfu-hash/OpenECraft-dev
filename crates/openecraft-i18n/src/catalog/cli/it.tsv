@@ -29,7 +29,6 @@ CSV content instead of a file	Contenuto CSV invece di un file
 CSV file	File CSV
 CSV or Excel file	File CSV o Excel
 CSV or JSON file, KiCad netlist (.net) or FreeCAD document (.FCStd)	File CSV o JSON, netlist KiCad (.net) o documento FreeCAD (.FCStd)
-CSV, JSON, BMEcat, EPLAN XML or EDZ file	File CSV, JSON, BMEcat, EPLAN XML o EDZ
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	File CSV, JSON, BMEcat, EPLAN XML, EDZ o ZIP
 Catalog data; without id it is derived from the name	Dati del catalogo; senza ID viene derivato dal nome
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Modifica le proprietà di progetto in molti file di progetto contemporaneamente (campi name, description, company, creator, date, revision o proprietà di progetto)
@@ -71,6 +70,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Ignora le modifiche non salvate del progetto aperto
 Downloads a file of a part from the parts server	Scarica un file di un articolo dal server articoli
 Downloads a file version from the vault	Scarica una versione di file dal vault
+Draw the grid points as guides, which are not read back (default false)	Disegna i punti della griglia come guide, che non vengono rilette (predefinito false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Disegna la cornice della pagina e i segnaposto come guide, che non vengono rilette (predefinito true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Incorpora un file (PDF, documento Office, immagine …) come pagina documento; l'esportazione PDF lo allega alla pagina
 Ends the running simulation	Termina la simulazione in corso
 Error: {}	Errore: {}
@@ -101,7 +102,8 @@ Folder with project files	Cartella con i file di progetto
 Folder with project files (instead of a database; default: the current folder)	Cartella con i file di progetto (invece di un database; predefinita: la cartella corrente)
 Further parameters of the export as name=value, separated by commas	Altri parametri dell'esportazione come nome=valore, separati da virgole
 GSDML or ESI file	File GSDML o ESI
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Genera una pagina di schema per ogni dispositivo pianificato che ha una macro di pagina e non è ancora nello schema
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Genera una pagina di schema per ogni dispositivo pianificato che ha una macro e non è ancora nello schema
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Genera le pagine delle regole del configuratore la cui condizione è soddisfatta: una pagina generata la cui regola dà ancora lo stesso risultato resta com'è, le altre vengono sostituite o rimosse
 Git revision of the other side (default: the upstream branch of the current one)	Revisione git dell'altro lato (predefinita: il ramo upstream di quello attuale)
 Give a device tag	Indicare una sigla di dispositivo
 Give either template or path	Indica template oppure path
@@ -124,9 +126,10 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Non importa nulla: dice che cosa sapere prima dell'importazione (ad es. quanti fogli non entrano nella loro pagina) e quali parametri ha l'importatore
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importa segmenti di preprogettazione e dispositivi pianificati da CSV o Excel (colonne Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importa nel livello di riesame i commenti che un revisore ha inserito in un'esportazione PDF del progetto (note, caselle di testo, evidenziazioni, forme, risposte); i commenti già importati vengono ignorati
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Inserisce una macro di un file di libreria di macro: una macro finestra su una pagina come riquadro macro, una macro di pagina come nuova pagina dopo di essa
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Inserisce una macro di un file di libreria di macro: su una pagina come riquadro macro, o come nuova pagina dopo di essa se contiene una pagina intera
 Inserts an edited subproject: its pages replace the pages taken out	Inserisce un sottoprogetto modificato: le sue pagine sostituiscono le pagine estratte
 Keep the file checked out after the check-in	Mantieni il check-out del file dopo il check-in
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Mantiene le immagini nel disegno, con un riquadro al posto di ciascuna, invece di scriverle come file accanto (predefinito false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Tipo di server: OpenECraft (server articoli) o Eplan (EPLAN Data Portal: solo ricerca e lettura, il token è il token di accesso personale dell'account EPLAN)
 LDT or IES file	File LDT o IES
 Language of the export (a project language)	Lingua dell'esportazione (una lingua del progetto)
@@ -148,8 +151,8 @@ Local file to put into the vault	File locale da inserire nel vault
 Local groups of the user, separated by commas	Gruppi locali dell'utente, separati da virgole
 Macro library file (JSON, exported by the editor)	File di libreria macro (JSON, esportato dall'editor)
 Macro library file (JSON; created if missing)	File di libreria delle macro (JSON; creato se mancante)
-Macro {} is a page macro	La macro {} è una macro di pagina
-Macro {} is a window macro	La macro {} è una macro finestra
+Macro {} holds a whole page	La macro {} contiene una pagina intera
+Macro {} holds items of a page	La macro {} contiene elementi di una pagina
 Manufacturer (wildcards); default * (everything)	Produttore (caratteri jolly); predefinito * (tutto)
 Manufacturer whose parts a manufacturer user maintains	Produttore i cui articoli sono gestiti da un utente produttore
 Maximum number of hits (default 50)	Numero massimo di risultati (predefinito 50)
@@ -176,7 +179,6 @@ No role {} defined	Nessun ruolo {} definito
 No simulation is running: simulation_step starts one	Nessuna simulazione in corso: simulation_step ne avvia una
 No templates folder: pass --templates <folder> or set OPENECRAFT_TEMPLATES	Nessuna cartella dei modelli: indica --templates <cartella> o imposta OPENECRAFT_TEMPLATES
 Not a valid catalog: {}	Non è un catalogo valido: {}
-Not a valid part: {}	Articolo non valido: {}
 Not connected to a vault: use vault_connect first	Non connesso a un vault: usa prima vault_connect
 Not in the canonical form ({}): {}	Non nella forma canonica ({}): {}
 Nothing to change: pass set, remove, replace or rename	Niente da modificare: indica set, remove, replace o rename
@@ -201,6 +203,7 @@ Outputs report pages as fixed pages into another project file; pages output from
 PDF file with comments	File PDF con commenti
 Page after which the copies are inserted (default: at the end)	Pagina dopo la quale vengono inserite le copie (predefinito: alla fine)
 Page of the export	Pagina dell'esportazione
+Page whose frame, placeholders and grid the guides show (default: the first)	Pagina di cui le guide mostrano cornice, segnaposto e griglia (predefinito: la prima)
 Page {} has no embedded document	La pagina {} non ha un documento incorporato
 Pages whose structure starts with this, e.g. =A1+CAB1	Pagine la cui struttura inizia con questo, ad es. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Parametri dell'importatore come nome=valore, separati da virgole, ad es. fit=true
@@ -248,7 +251,6 @@ Replace the file at path if it exists	Sostituire il file in path se esiste
 Replace the project parts by their newer server versions	Sostituisci gli articoli del progetto con le loro versioni più recenti del server
 Replacement text	Testo sostitutivo
 Replaces the content of the macro boxes whose macro changed in a macro library file	Sostituisce il contenuto dei riquadri macro la cui macro è cambiata in un file di libreria delle macro
-Replaces the pages generated before by the page macros of the rules whose condition holds	Sostituisce le pagine generate in precedenza con le macro di pagina delle regole la cui condizione è soddisfatta
 Return all part data instead of a summary	Restituisci tutti i dati dell'articolo invece di un riepilogo
 Revision of the change; returns the part as it was	Revisione della modifica; restituisce l'articolo com'era
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Diritti separati da virgole: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -256,7 +258,7 @@ Role name	Nome del ruolo
 Role of requests without sign-in; none: sign-in needed for reading	Ruolo delle richieste senza accesso; none: accesso necessario per la lettura
 Role: reader, manufacturer, editor, admin or a defined role	Ruolo: reader, manufacturer, editor, admin o un ruolo definito
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Salva un'area di lavoro in un file di aree di lavoro (creato se manca): una nuova, o una del file sovrascritta, nella disposizione di un'area di lavoro integrata come modello
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Salva elementi di una pagina (macro finestra) o l'intera pagina (macro di pagina) con i dati di progetto che utilizzano come macro o come variante di una macro in un file di libreria delle macro
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Salva elementi di una pagina o l'intera pagina con i dati di progetto che utilizzano come macro o come variante di una macro in un file di libreria delle macro
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Salva il progetto come modello nella cartella dei modelli, con i relativi parametri, formule e condizioni di pagina; un modello dell'utente con il nome di uno incluso ne prende il posto
 Saves the project to its file or to a new path	Salva il progetto nel suo file o in un nuovo percorso
 Scale drawings down that do not fit on the page (default: true)	Riduci i disegni che non entrano nella pagina (predefinito: true)
@@ -278,7 +280,6 @@ Sign in in the web browser: {}	Accedi nel browser web: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Accede al server dei componenti dietro Cloudflare Access nel browser web (OAuth gestito) e salva l'accesso per questo utente Windows; OpenECraft, la riga di comando e MCP lo usano
 Start anew at rest before the steps	Riavviare a riposo prima dei passi
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Inizia da un modello di progetto (list_project_templates: quelli inclusi come Machine o Motor starter direct on line e quelli della cartella dei modelli) o da un file di modello
-Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Inizia da un modello di progetto: uno predefinito (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) o un file di progetto
 Start from an example project (names: list_examples)	Partire da un progetto di esempio (nomi: list_examples)
 Start from the demo project	Parti dal progetto demo
 Step {}: unknown command {}	Passo {}: comando sconosciuto {}
@@ -299,7 +300,6 @@ Text to replace	Testo da sostituire
 Text to search for	Testo da cercare
 The catalog needs a name	Il catalogo richiede un nome
 The open project has unsaved changes: save it first or pass discard	Il progetto aperto contiene modifiche non salvate: salvalo prima o indica discard
-The part number must not be empty	Il codice articolo non può essere vuoto
 The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Gli articoli sono destinati agli articoli condivisi di OpenECraft: ognuno ha bisogno della sua licenza, del suo codice d'ordine e del suo codice tipo
 The parts server has no form library yet	Il server articoli non ha ancora una libreria dei moduli
 The project has no file yet: pass a path	Il progetto non ha ancora un file: indica un percorso
@@ -313,7 +313,6 @@ This project is from before text sizes were heights of the capitals (ISO 3098): 
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Riduce la cronologia di tutti gli articoli sul server degli articoli, rimuove i file non più usati e compatta il database (solo amministratori)
 Unknown command: {}. Run openecraft-cli help for a list.	Comando sconosciuto: {}. Esegui openecraft-cli help per un elenco.
 Unknown example {}: see list_examples	Esempio sconosciuto {}: vedere list_examples
-Unknown format {}: give oec, oecp or oecz	Formato {} sconosciuto: indicare oec, oecp o oecz
 Unknown letter code scheme: {}	Schema di codici letterali sconosciuto: {}
 Unknown pane: {}	Riquadro sconosciuto: {}
 Unknown plugin: {}	Plugin sconosciuto: {}
@@ -331,7 +330,6 @@ Values to set (name: value; an empty value removes a property)	Valori da imposta
 Variant (default A): another variant of a macro of this name	Variante (predefinito A): un'altra variante di una macro con questo nome
 Vault user name (signs in)	Nome utente Vault (esegue l'accesso)
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	Cosa contiene la copia: full (predefinito), without_reports, header (solo dati di intestazione) o interactive (dati di intestazione e pagine interattive)
-What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Che cosa viene scritto: oec (file di progetto), oecp (progetto suddiviso in una cartella propria) o oecz (archivio); predefinito: in base all'estensione dell'output
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Che cosa viene scritto: oec (file di progetto), oecproj (cartella di progetto in una cartella propria), oecp (progetto suddiviso in una cartella propria) o oecz (archivio); predefinito: in base all'estensione dell'output
 Who creates the project (Created by)	Chi crea il progetto (Creato da)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calcola i valori di un modello di progetto per i parametri indicati (corrente nominale, campi di regolazione, articoli) senza avviare un progetto
@@ -356,6 +354,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo e redo funzionano solo in una sessione MCP: la riga di comando riapre il progetto a ogni comando
 user or group	user o group
 user, workstation or company	user, workstation o company
+{} exists already: give an output to write over it or to choose another file	{} esiste già: indicare output per sovrascriverlo o scegliere un altro file
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} è un progetto condiviso: la riga di comando non invia modifiche al server dei progetti, nulla è stato modificato. Modificarlo nell'editor
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} è un archivio e resta invariato: salva il progetto come file di progetto (save_project --path <file>.oec) o converti l'archivio (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} è un archivio: indica un percorso per salvare il progetto come file di progetto

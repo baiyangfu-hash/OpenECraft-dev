@@ -6948,6 +6948,8 @@
                     "DO",
                     "AI",
                     "AO",
+                    "DI/DO",
+                    "AI/AO",
                     "F-DI",
                     "F-DO"
                   ]
@@ -8417,38 +8419,17 @@
           "description": "Drive: device type",
           "title": "function.drive_device_type"
         },
-        "0.535": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "bool": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "bool"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "The motors behind it run together",
-          "title": "device.motors_together"
-        },
         "0.536": {
           "anyOf": [
             {
               "additionalProperties": false,
               "properties": {
-                "bool": {
-                  "type": "boolean"
+                "text": {
+                  "type": "string"
                 }
               },
               "required": [
-                "bool"
+                "text"
               ],
               "type": "object"
             },
@@ -8456,8 +8437,29 @@
               "$ref": "#/$defs/value"
             }
           ],
-          "description": "The motors behind a protective device run together",
-          "title": "project.motors_together"
+          "description": "Format of the automatic function text",
+          "title": "function.automatic_text_format"
+        },
+        "0.539": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Channel designation",
+          "title": "plc.channel_designation"
         },
         "0.54": {
           "anyOf": [
@@ -8482,6 +8484,48 @@
           ],
           "description": "EMC environment",
           "title": "project.emc"
+        },
+        "0.543": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "The motors behind it run together",
+          "title": "device.motors_together"
+        },
+        "0.544": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "The motors behind a protective device run together",
+          "title": "project.motors_together"
         },
         "0.76": {
           "anyOf": [

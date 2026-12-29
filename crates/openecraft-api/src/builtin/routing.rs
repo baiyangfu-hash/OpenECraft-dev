@@ -3,7 +3,7 @@
 //! production, and how they are laid in rooms (surface- or flush-mounted, the
 //! installation zones).
 
-use openecraft_core::panel::{self, EnclosureExt};
+use openecraft_core::panel::{self, Enclosure, EnclosureExt, Face};
 use crate::builtin::common::{enclosure_index, num_in, NO_MAX};
 use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
@@ -130,6 +130,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("classes", Kind::Str, tr_const!("Allowed classes, comma separated: power, control, signal, fluid (default all)")),
             optional("reserve", Kind::Num, tr_const!("Share of the capacity kept free in percent")),
             optional("name", Kind::Str, tr_const!("Name")),
+            optional("face", Kind::Str, super::panel::FACE),
         ],
         run: add_routing_path,
     },
@@ -147,7 +148,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("reserve", Kind::Num, tr_const!("Share of the capacity kept free in percent")),
             optional("name", Kind::Str, tr_const!("Name")),
             optional("closed", Kind::Bool, tr_const!("Closed: nothing is routed along it")),
-            optional("length", Kind::Num, tr_const!("Length counted for wires and hoses between cable ducts, in mm (0: as drawn)")),
+            optional("length", Kind::Num, tr_const!("Length counted for what runs along it, in mm (0: as drawn)")),
+            optional("preferred", Kind::Bool, tr_const!("Preferred: the routing takes a longer way along it")),
+            optional("face", Kind::Str, super::panel::FACE),
         ],
         run: edit_routing_path,
     },
@@ -203,13 +206,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_door_crossings",
-        help: tr_const!("Lists the crossings of the door leaves, where wires, cables and tubes cross the hinge, and what is wrong with them. Nothing is routed through them yet"),
+        help: tr_const!("Lists the crossings of the door leaves, where wires, cables and tubes cross the hinge, and what is wrong with them"),
         params: &[optional("enclosure", Kind::Str, tr_const!("Enclosure (all if missing)"))],
         run: |c, a| list_door_crossings(c.project(), a),
     },
     CtxSpec {
         name: "add_door_crossing",
-        help: tr_const!("Adds a crossing to a door leaf: where wires, cables and tubes are to cross the hinge from the door to the cabinet. It is stored and checked only: nothing is routed through it yet"),
+        help: tr_const!("Adds a crossing to a door leaf: where wires, cables and tubes are to cross the hinge from the door to the cabinet"),
         params: &[
             param("enclosure", Kind::Str, ENCLOSURE),
             param("y", Kind::Num, CROSSING_Y),
@@ -224,7 +227,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "edit_door_crossing",
-        help: tr_const!("Changes a crossing of a door leaf; what is not given stays. It is stored and checked only: nothing is routed through it yet"),
+        help: tr_const!("Changes a crossing of a door leaf; what is not given stays"),
         params: &[
             param("enclosure", Kind::Str, ENCLOSURE),
             param("id", Kind::Int, CROSSING_ID),
@@ -267,9 +270,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Lays a wire, cable or tube by hand in one step: through the points given in their order, with two bends at most from one to the next, and others beside it that follow it. Replaces the control points it had. The answer shows the way that came out and the points and stretches that could not be laid like that"),
         params: &[
             param("key", Kind::Str, ROUTE_KEY),
-            param("points", Kind::List, tr_const!("The points from the first end of the route on: [{\"face\": \"plate\", \"x\": 300, \"y\": 460}, {\"duct\": 12, \"side\": 1, \"x\": 120}, …] with enclosure, x, y, z, face, duct, side and slant as in add_control_point; without face, duct and z on the mounting plate, without y in the slot of a duct at the height of the nearer end of the route")),
+            param("points", Kind::List, tr_const!("The points from the first end of the route on: [{\"face\": \"plate\", \"x\": 300, \"y\": 460}, {\"duct\": 12, \"side\": 1, \"x\": 120}, …] with enclosure, x, y, z, face, duct, side and slant as in add_control_point, and auto (true: the automatic routing lays the stretch to the point); without face, duct and z on the mounting plate, without y in the slot of a duct at the height of the nearer end of the route")),
             optional("enclosure", Kind::Str, tr_const!("Enclosure of the points that name none (if missing the first one the route runs through)")),
             optional("slant_end", Kind::Bool, tr_const!("The stretch from the last point to the end runs straight at any angle")),
+            optional("auto_end", Kind::Bool, tr_const!("The automatic routing lays the stretch from the last point to the end, through the cable ducts where it takes them")),
             optional("exact", Kind::Bool, tr_const!("Leave the points where they are given instead of putting them on the control point grid")),
             optional("followers", Kind::List, tr_const!("Keys of the routes laid beside it, which go along with it from now on")),
         ],
@@ -394,6 +398,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_cable,
     },
     CtxSpec {
+        name: "delete_cable",
+        help: tr_const!("Deletes a cable; its wires stay and lose cable and core"),
+        params: &[
+            param("cable", Kind::Str, tr_const!("Cable tag")),
+            optional("id", Kind::Int, tr_const!("Id of the cable, for cables that share the tag (old files)")),
+        ],
+        run: delete_cable,
+    },
+    CtxSpec {
         name: "list_cable_cores",
         help: tr_const!("Lists the cores of a cable with their ids, the connections they carry, spare marks and shields"),
         params: &[param("cable", Kind::Str, tr_const!("Cable tag"))],
@@ -508,8 +521,8 @@ const RULE_WIRE: &str = tr_const!("The two ends of the wire, from|to, e.g. -K1:2
 const RULE_POTENTIAL: Param = optional("potential", Kind::Str, tr_const!("Potential whose wires the rule applies to, e.g. 24V (and the cables all of whose cores carry it)"));
 const RULE_CLASS: Param = optional("class", Kind::Str, tr_const!("Class whose wires and cables the rule applies to: power, control or signal"));
 const RULE_ALL: Param = optional("all", Kind::Str, tr_const!("cables or wires: the rule applies to all of them"));
-const RULE_THROUGH: Param = optional("through", Kind::Str, tr_const!("Ids of the cable ducts and routing paths to run through, in order, comma separated"));
-const RULE_AVOID: Param = optional("avoid", Kind::Str, tr_const!("Ids of the cable ducts and routing paths to avoid, comma separated"));
+const RULE_THROUGH: Param = optional("through", Kind::Str, tr_const!("Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated"));
+const RULE_AVOID: Param = optional("avoid", Kind::Str, tr_const!("Ids of the cable ducts, routing paths and door crossings to avoid, comma separated"));
 const CONTROL_X: &str = tr_const!("X of the point in mm from the left of the enclosure");
 const CONTROL_Y: &str = tr_const!("Y of the point in mm from the top of the enclosure");
 const CONTROL_Z: &str = tr_const!("Z of the point in mm from the rear wall of the enclosure; on a face: how far it is lifted off it (0 if missing)");
@@ -634,6 +647,25 @@ fn kind_arg(a: &Args) -> Result<Option<PathKind>, String> {
     a.str("kind").map(|k| PathKind::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown path kind: {}", k)))).transpose()
 }
 
+/// The face the points of a routing path are given on: the mounting plate by default.
+fn path_face(e: &Enclosure, a: &Args) -> Result<Face, String> {
+    Ok(super::panel::face_arg(e, a, "face")?.unwrap_or(Face::Plate))
+}
+
+/// Where the point `x`, `y` of the face, `z` above it, lies in the enclosure.
+fn from_face(e: &Enclosure, face: Face, [x, y, z]: [f32; 3]) -> [f32; 3] {
+    if face == Face::Plate { e.plate_point(openecraft_core::geom::p(x, y), z) } else { panel::face_point(e, face, [x, y, z]) }
+}
+
+/// The inverse of [`from_face`].
+fn onto_face(e: &Enclosure, face: Face, q: [f32; 3]) -> [f32; 3] {
+    if face != Face::Plate {
+        return panel::point_on_face(e, face, q);
+    }
+    let (at, above) = e.over_plate(q);
+    [at.x, at.y, above]
+}
+
 fn add_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei = enclosure_index(prj, a.req("enclosure"))?;
@@ -641,7 +673,8 @@ fn add_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let classes = classes_arg(a)?;
         let height = a.num("height").unwrap_or(50.0);
         let e = &prj.layout.enclosures[ei];
-        let points: Vec<[f32; 3]> = a.points("points").into_iter().map(|[x, y]| e.plate_point(openecraft_core::geom::p(x, y), height)).collect();
+        let face = path_face(e, a)?;
+        let points: Vec<[f32; 3]> = a.points("points").into_iter().map(|[x, y]| from_face(e, face, [x, y, height])).collect();
         if points.len() < 2 {
             return Err(tr_fmt!("A routing path needs {} points at least", 2));
         }
@@ -666,14 +699,18 @@ fn edit_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             if path.face.is_some() {
                 return Err(tr("A pipe run keeps its corners: remove it and add it anew").into());
             }
+            let face = path_face(e, a)?;
             if a.value("points").is_some() {
                 if corners.len() < 2 {
                     return Err(tr_fmt!("A routing path needs {} points at least", 2));
                 }
-                let height = height.unwrap_or_else(|| path.points.first().map_or(50.0, |q| e.over_plate(*q).1));
-                path.points = corners.into_iter().map(|[x, y]| e.plate_point(openecraft_core::geom::p(x, y), height)).collect();
+                let height = height.unwrap_or_else(|| path.points.first().map_or(50.0, |q| onto_face(e, face, *q)[2]));
+                path.points = corners.into_iter().map(|[x, y]| from_face(e, face, [x, y, height])).collect();
             } else if let Some(height) = height {
-                path.points.iter_mut().for_each(|q| *q = e.plate_point(e.over_plate(*q).0, height));
+                path.points.iter_mut().for_each(|q| {
+                    let [x, y, _] = onto_face(e, face, *q);
+                    *q = from_face(e, face, [x, y, height]);
+                });
             }
         }
         path.width = num_in(a, "width", 1.0, NO_MAX)?.unwrap_or(path.width);
@@ -687,6 +724,9 @@ fn edit_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(closed) = a.value("closed").and_then(Value::as_bool) {
             path.closed = closed;
+        }
+        if let Some(preferred) = a.value("preferred").and_then(Value::as_bool) {
+            path.preferred = preferred;
         }
         path.length = num_in(a, "length", 0.0, NO_MAX)?.unwrap_or(path.length);
         let out = serde_json::to_value(&path).unwrap_or(Value::Null);
@@ -767,6 +807,13 @@ fn list_routing(prj: &Project, a: &Args) -> Result<Value, String> {
                 "missed_points": i.missed.iter().map(|n| n + 1).collect::<Vec<_>>(),
                 "problem": i.control_error,
             });
+            if let Some(o) = &i.obstacle {
+                v["obstacle"] = json!({
+                    "possible_bend_radius_mm": o.radius,
+                    "item": o.item.as_ref().map(|(name, id)| json!({ "name": name, "id": id })),
+                    "at": o.at.as_ref().map(|(e, q)| json!({ "enclosure": e, "x": q[0].round(), "y": q[1].round(), "z": q[2].round() })),
+                });
+            }
             if a.flag("ways") {
                 v["way"] = json!(way_json(prj, i));
                 v["on_door"] = json!(door_ways(prj, &an, i));
@@ -785,7 +832,8 @@ fn list_routing(prj: &Project, a: &Args) -> Result<Value, String> {
         .iter()
         .map(|s| json!({ "cable": s.cable, "bus": s.bus, "ends": s.ends.iter().map(|e| json!({ "at": e.tag, "termination": e.termination.text() })).collect::<Vec<_>>() }))
         .collect();
-    let paths: Vec<Value> = r.paths.iter().map(|p| json!({ "enclosure": name(p.enclosure), "id": p.path, "closed": prj.layout.enclosures.get(p.enclosure).is_some_and(|e| e.paths.iter().any(|x| x.id == p.path && x.closed)), "items": p.items, "area_mm2": p.area.round(), "capacity_mm2": p.capacity.round() })).collect();
+    let is = |p: &openecraft_core::routing3d::PathUse, on: fn(&RoutingPath) -> bool| prj.layout.enclosures.get(p.enclosure).is_some_and(|e| e.paths.iter().any(|x| x.id == p.path && on(x)));
+    let paths: Vec<Value> = r.paths.iter().map(|p| json!({ "enclosure": name(p.enclosure), "id": p.path, "closed": is(p, |x| x.closed), "preferred": is(p, |x| x.preferred), "items": p.items, "area_mm2": p.area.round(), "capacity_mm2": p.capacity.round() })).collect();
     let changes: Vec<Value> = r.changes.iter().map(|c| json!({ "key": c.key, "label": c.label, "frozen_mm": c.before.round(), "now_mm": c.after.map(f32::round) })).collect();
     let problems: Vec<&str> = r.problems.iter().map(|p| p.message.as_str()).collect();
     Ok(json!({ "items": items, "bundles": bundles, "branches": branches, "shields": shields, "paths": paths, "frozen": prj.layout.frozen.len(), "changes": changes, "problems": problems }))
@@ -812,6 +860,9 @@ fn rule_json(prj: &Project, n: usize, r: &RouteRule) -> Value {
     let mut v = json!({ "position": n + 1, "id": r.id, "steps": steps });
     if r.slant_end {
         v["slant_end"] = json!(true);
+    }
+    if r.auto_end {
+        v["auto_end"] = json!(true);
     }
     let (key, value) = match &r.applies_to {
         RuleTarget::Route(key) => (if r.lays() { "route" } else { "wire" }, key.as_str()),
@@ -879,14 +930,14 @@ fn rule_steps(prj: &Project, a: &Args, name: &str, take: Take) -> Result<Option<
     let Some(list) = a.value(name).and_then(Value::as_str) else { return Ok(None) };
     let step = |w: &str| {
         let object = w.parse::<u64>().ok().filter(|&id| openecraft_core::panel::route_rules::object_name(&prj.layout, id).is_some());
-        object.map(|object| RouteStep::Object { take, object }).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable duct or routing path {}", w)))
+        object.map(|object| RouteStep::Object { take, object }).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable duct, routing path or door crossing {}", w)))
     };
     crate::builtin::common::words(list).into_iter().map(step).collect::<Result<_, _>>().map(Some)
 }
 
 fn checked_steps(steps: Vec<RouteStep>) -> Result<Vec<RouteStep>, String> {
     if steps.is_empty() {
-        return Err(tr("A routing rule needs a cable duct or routing path to run through or to avoid").into());
+        return Err(tr("A routing rule needs a cable duct, routing path or door crossing to run through or to avoid").into());
     }
     let objects: Vec<u64> = steps.iter().filter_map(|s| if let RouteStep::Object { object, .. } = s { Some(*object) } else { None }).collect();
     match objects.iter().enumerate().find(|(n, o)| objects[..*n].contains(o)) {
@@ -1097,6 +1148,9 @@ fn point_json(prj: &Project, p: &ControlPoint) -> Value {
     if p.slant {
         v["slant"] = json!(true);
     }
+    if p.auto {
+        v["auto"] = json!(true);
+    }
     if let Some(j) = p.joint {
         v["follows"] = json!(match j {
             Joint::From => "from",
@@ -1253,10 +1307,10 @@ fn show_route(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 /// The fields of a point of `lay_route`.
-const POINT_FIELDS: [&str; 11] = ["enclosure", "x", "y", "z", "at", "face", "duct", "side", "slant", "in_enclosure", "follows"];
+const POINT_FIELDS: [&str; 12] = ["enclosure", "x", "y", "z", "at", "face", "duct", "side", "slant", "auto", "in_enclosure", "follows"];
 
 /// The types of those a caller gives.
-const POINT_TYPES: [Param; 9] = [
+const POINT_TYPES: [Param; 10] = [
     optional("enclosure", Kind::Str, ""),
     optional("x", Kind::Num, ""),
     optional("y", Kind::Num, ""),
@@ -1266,6 +1320,7 @@ const POINT_TYPES: [Param; 9] = [
     optional("duct", Kind::Int, ""),
     optional("side", Kind::Int, ""),
     optional("slant", Kind::Bool, ""),
+    optional("auto", Kind::Bool, ""),
 ];
 
 /// The coordinate `name` of a point, 0 where it is left out.
@@ -1324,9 +1379,10 @@ fn point_of(prj: &Project, v: &Value, home: &str, ends: &[[f32; 3]], exact: bool
         Some(point) => point,
         None => {
             let at = [coordinate(&args, "x")?, coordinate(&args, "y")?, coordinate(&args, "z")?];
-            ControlPoint { enclosure: e.id, at, on: None, slant: args.flag("slant"), joint: None }
+            ControlPoint { enclosure: e.id, at, on: None, slant: args.flag("slant"), ..Default::default() }
         }
     };
+    let point = ControlPoint { auto: args.flag("auto") && !point.slant, ..point };
     if exact {
         return Ok(point);
     }
@@ -1365,6 +1421,9 @@ fn lay_route(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let ends = ways_out(prj, an, it);
         let laid = points.iter().enumerate().map(|(n, v)| point_of(prj, v, home, &ends, a.flag("exact")).map_err(|e| tr_fmt!("Point {}: {}", n + 1, e))).collect::<Result<Vec<_>, _>>()?;
         routing3d::manual::lay(prj, &an.routing, key, laid, a.flag("slant_end"))?;
+        if a.flag("auto_end") && !a.flag("slant_end") {
+            prj.edit_control(key, |c| c.auto_end = true);
+        }
         let beside = followers.iter().map(|f| key_of(an, f.as_str().unwrap_or_default())).collect::<Result<Vec<_>, _>>()?;
         for f in &beside {
             routing3d::manual::follow(prj, &an.routing, &an.wiring, f, key)?;
@@ -1419,11 +1478,11 @@ fn control_on(prj: &Project, a: &Args) -> Result<Option<ControlPoint>, String> {
                 return Ok(Some(ControlPoint { slant: a.flag("slant"), ..routing3d::manual::in_door_duct(e, duct, side, x) }));
             }
             let along = routing3d::manual::slot_near(length, x);
-            return Ok(Some(ControlPoint { enclosure: e.id, at: [along, y, 0.0], on: Some(Surface::Duct(duct.id, side)), slant: a.flag("slant"), joint: None }));
+            return Ok(Some(ControlPoint { enclosure: e.id, at: [along, y, 0.0], on: Some(Surface::Duct(duct.id, side)), slant: a.flag("slant"), ..Default::default() }));
         }
         (None, None) => return Ok(None),
     };
-    Ok(Some(ControlPoint { enclosure: e.id, at: [x, y, z], on: Some(on), slant: a.flag("slant"), joint: None }))
+    Ok(Some(ControlPoint { enclosure: e.id, at: [x, y, z], on: Some(on), slant: a.flag("slant"), ..Default::default() }))
 }
 
 /// The number (from 1) of `index`.
@@ -1682,6 +1741,9 @@ fn add_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if !tag.is_empty() {
             prj.cables[index].tag = tag.into();
         }
+        // What nobody gave stays unknown.
+        prj.cables[index].cores.clear();
+        prj.cables[index].cross_section.clear();
         if let Some(number) = a.str("part") {
             let part = cable_part(prj, number)?;
             openecraft_core::ops::apply_project_cable_part(prj, index, &part);
@@ -1696,7 +1758,31 @@ fn set_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let tag = a.req("cable");
         let index = prj.cables.iter().position(|c| c.tag == tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", tag)))?;
         edit_cable(prj, index, a)?;
-        Ok(cable_json(prj, &prj.cables[index]))
+        let mut answer = cable_json(prj, &prj.cables[index]);
+        if a.str("cores").is_some() {
+            let left = prj.cables[index].drop_removed_core_rows();
+            if !left.is_empty() {
+                answer["removed_cores_in_use"] = json!(left);
+            }
+        }
+        Ok(answer)
+    })
+}
+
+fn delete_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let tag = a.req("cable");
+        let index = match a.int("id") {
+            Some(id) => prj.cables.iter().position(|c| i64::try_from(c.id) == Ok(id) && c.tag == tag),
+            None => prj.cables.iter().position(|c| c.tag == tag),
+        }
+        .ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", tag)))?;
+        let before = prj.pages.clone();
+        let wires = before.iter().flat_map(|page| &page.wires).filter(|w| w.cable == tag).count();
+        let cable = openecraft_core::ops::remove_cable(prj, index);
+        let changed: Vec<usize> = (0..before.len()).filter(|i| prj.pages[*i] != before[*i]).collect();
+        openecraft_core::placement_ops::released(prj, changed)?;
+        Ok(json!({ "deleted": cable.tag, "id": cable.id, "wires_released": wires }))
     })
 }
 

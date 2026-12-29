@@ -12,7 +12,10 @@
 //! - A save is one step: the changed files are written next to the old ones, a
 //!   journal names them, and only then they take their places. A crash before the
 //!   journal leaves the project as it was; after it, the next access finishes the
-//!   save. (A power failure can still lose what the system had not written yet.)
+//!   save. What a step needs is flushed to the disk before the next one: the new files
+//!   before the journal, the journal before the renames, the folders of the renames and
+//!   removals before the journal goes. So a power cut is as a crash, and a save that
+//!   returned is on the disk (folders as far as the file system can flush them).
 //! - Files are found with the times and sizes the folder listing gives ([`stamps`]), and
 //!   read and written on all threads.
 
@@ -98,11 +101,6 @@ pub fn pick(index: &str, paths: &[String]) -> Result<Vec<(usize, String)>, Strin
     Ok(picked)
 }
 
-/// The project of the files of a picked folder (path and content, see [`pick`]).
-pub fn open_picked(index: &str, files: Vec<(String, Vec<u8>)>) -> Result<(Project, Conversion), String> {
-    join(&read_picked(index, files)?.1)
-}
-
 /// The path of the index among the files of a picked folder and the files of its
 /// project (see [`pick`]).
 pub fn read_picked(index: &str, files: Vec<(String, Vec<u8>)>) -> Result<(String, Files), String> {
@@ -121,7 +119,8 @@ pub fn save_stopped() -> String {
 /// Files that another program changed in the folder and the open project changed too.
 pub fn changed_by_both(names: &[&str]) -> String {
     let more = if names.len() > 5 { ", \u{2026}" } else { "" };
-    tr_fmt!("Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes", names.iter().take(5).copied().collect::<Vec<_>>().join(", "), more)
+    let text = tr_fmt!("Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes", names.iter().take(5).copied().collect::<Vec<_>>().join(", "), more);
+    crate::error_kind::coded(crate::error_kind::ErrorKind::ChangedElsewhere, text)
 }
 
 /// The files this version writes of the project of `files` if they differ from them in their
@@ -179,6 +178,15 @@ pub struct Tracked {
     /// The files another program had changed at the last save.
     #[serde(skip)]
     foreign: BTreeSet<String>,
+    /// The files both had changed that the last save replaced ([`Tracked::replaced`]).
+    #[serde(skip)]
+    replaced: BTreeSet<String>,
+    /// Why the last save is recorded in its journal but not finished ([`Tracked::pending`]).
+    #[serde(skip)]
+    pending: Option<String>,
+    /// What the last read or save found out of order and dealt with ([`Tracked::notes`]).
+    #[serde(skip)]
+    notes: Vec<String>,
     /// Files of an older layout that were read without a conversion (`storage::form_only`):
     /// the hashes of the files this version writes of the project as it was read. A file the
     /// first save changes only in its form was not changed by the user. Stored with the
@@ -188,6 +196,38 @@ pub struct Tracked {
     /// `reformed` of a version before, with SHA-256 hashes.
     #[serde(rename = "reformed", skip_serializing_if = "BTreeMap::is_empty")]
     reformed_sha256: BTreeMap<String, String>,
+    /// The files of the last save that did not take their place while it is [`Tracked::pending`]. Stored with the stamps:
+    /// a later run may finish it.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    unfinished: BTreeMap<String, Unfinished>,
+    /// The files a save that was pending did not put in place, which `last` has all the same, each with the content its
+    /// changes count from where that is known (group files).
+    #[serde(skip)]
+    unplaced: BTreeMap<String, Option<Vec<u8>>>,
+}
+
+/// A file that did not take its place yet in a save that is recorded: another program may write it before.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+struct Unfinished {
+    /// The hash of the file the save wrote; none for one it removes.
+    wrote: Option<String>,
+    /// What was known of the file before the save.
+    was: Option<Stamp>,
+    /// The content of a group file the save was made from.
+    #[serde(skip)]
+    before: Option<Vec<u8>>,
+}
+
+impl Unfinished {
+    /// The file `name` at `path` is as the save wrote it, or gone if it removes it.
+    fn is_in_place(&self, fs: &dyn FileSystem, path: &Path, name: &str) -> Result<bool, String> {
+        match fs.read(path) {
+            Ok(content) => Ok(self.wrote.as_ref() == Some(&hash(name, &content))),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(self.wrote.is_none()),
+            Err(e) => Err(cannot_read(path, &e)),
+        }
+    }
 }
 
 impl Tracked {
@@ -207,6 +247,68 @@ impl Tracked {
     /// what [`super::take_over`] takes from the project read again.
     pub fn foreign(&self) -> &BTreeSet<String> {
         &self.foreign
+    }
+
+    /// The files changed by both that the last save replaced ([`save_replacing_in`]).
+    pub fn replaced(&self) -> &BTreeSet<String> {
+        &self.replaced
+    }
+
+    /// A save that was [`Tracked::pending`] ended without some of its files: another program changed them before.
+    pub fn lacks_files(&self) -> bool {
+        !self.unplaced.is_empty()
+    }
+
+    /// The last save is recorded and on the disk, but a file did not take its place (another program holds it): why.
+    /// The next access to the folder finishes it; the files known are those it leaves.
+    pub fn pending(&self) -> Option<&str> {
+        self.pending.as_deref()
+    }
+
+    /// What the last read or save found out of order and dealt with, for the user: a stopped save finished without the
+    /// files another program changed or given up, a file beside the project that could not be written.
+    pub fn notes(&self) -> &[String] {
+        &self.notes
+    }
+
+    /// [`Tracked::notes`], each told once.
+    pub fn take_notes(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.notes)
+    }
+
+    /// Once [`recover`] ended a save that was pending: a file that is not as the save wrote it (another program's, or
+    /// the one of before after a save given up) is known as it was before the save, so that what the save
+    /// changed in it still counts as changed here.
+    fn settle(&mut self, fs: &dyn FileSystem) -> Result<(), String> {
+        let mut unplaced = Vec::new();
+        for (name, file) in &self.unfinished {
+            if !file.is_in_place(fs, &file_path(folder(&self.index), &self.index, name), name)? {
+                unplaced.push(name.clone());
+            }
+        }
+        for name in unplaced {
+            let Unfinished { was, before, .. } = self.unfinished.remove(&name).unwrap_or_default();
+            match was {
+                Some(stamp) => self.files.insert(name.clone(), stamp),
+                None => self.files.remove(&name),
+            };
+            self.unplaced.insert(name, before);
+        }
+        self.unfinished.clear();
+        self.pending = None;
+        Ok(())
+    }
+
+    /// Puts `notes` of a step before the read ([`ready`]) before its own.
+    pub(crate) fn note_first(&mut self, mut notes: Vec<String>) {
+        notes.append(&mut self.notes);
+        self.notes = notes;
+    }
+
+    /// Tells the content of the files known from any other: a hash of their names and hashes.
+    pub fn fingerprint(&self) -> String {
+        let all: String = self.files.iter().map(|(name, stamp)| format!("{name}\n{}\n", stamp.hash)).collect();
+        stamps::hash(all.as_bytes())
     }
 
     /// The stamps of a version before BLAKE3 as stamps of this one, against the files as
@@ -235,7 +337,7 @@ impl Tracked {
             };
             files.insert(name.clone(), Stamp { hash, taken: None, ..old.clone() });
         }
-        Ok(Tracked { index: self.index.clone(), files, sha256: Table::new(), last: self.last.clone(), foreign: self.foreign.clone(), reformed: self.reformed.clone(), reformed_sha256: self.reformed_sha256.clone() })
+        Ok(Tracked { index: self.index.clone(), files, sha256: Table::new(), last: self.last.clone(), foreign: self.foreign.clone(), reformed: self.reformed.clone(), reformed_sha256: self.reformed_sha256.clone(), ..Default::default() })
     }
 }
 
@@ -265,7 +367,7 @@ pub fn open_tracked(index: &Path) -> Result<(Project, Conversion, Tracked), Stri
 }
 
 pub(crate) fn open_tracked_in(fs: &dyn FileSystem, index: &Path) -> Result<(Project, Conversion, Tracked), String> {
-    recover(fs, index)?;
+    let notes = recover(fs, index)?;
     // A read writes nothing: the stamps have no time and are hashed at the first save.
     let (listed, _) = list(fs, index)?;
     let read = par_map(&listed, |file| read_own(fs, file).map(|content| (file.stamp(fs, hash(&file.name, content.as_deref().unwrap_or_default()), None), content)));
@@ -288,7 +390,7 @@ pub(crate) fn open_tracked_in(fs: &dyn FileSystem, index: &Path) -> Result<(Proj
     } else {
         BTreeMap::new()
     };
-    Ok((prj, conv, Tracked { index: index.to_path_buf(), files: stamps, reformed, ..Default::default() }))
+    Ok((prj, conv, Tracked { index: index.to_path_buf(), files: stamps, reformed, notes, ..Default::default() }))
 }
 
 /// Writes the project into the folder of the index file. Returns the number of
@@ -309,9 +411,10 @@ pub(crate) fn read_in(fs: &dyn FileSystem, index: &Path) -> Result<Files, String
 }
 
 /// Finishes a save of the project of `index` that was stopped; an error without an index to read.
-pub(crate) fn ready(fs: &dyn FileSystem, index: &Path) -> Result<(), String> {
-    recover(fs, index)?;
-    if fs.is_file(index) { Ok(()) } else { read_file(fs, index).map(|_| ()) }
+/// What it noted ([`Tracked::notes`]).
+pub(crate) fn ready(fs: &dyn FileSystem, index: &Path) -> Result<Vec<String>, String> {
+    let notes = recover(fs, index)?;
+    if fs.is_file(index) { Ok(notes) } else { read_file(fs, index).map(|_| notes) }
 }
 
 /// The names of the files of the project of `index` ([`Files`]) as they are now.
@@ -373,12 +476,25 @@ pub fn save_tracked(index: &Path, prj: &Project, tracked: &mut Option<Tracked>) 
 
 /// [`save_tracked`] on the file system `fs`.
 pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>) -> Result<Saved, String> {
-    recover(fs, index)?;
+    save_changes(fs, index, prj, tracked, false)
+}
+
+/// [`save_tracked_in`] for a project that counts before its files (the one of a project server): a file changed by both is
+/// replaced and named ([`Tracked::replaced`]); one only another program changed stays as it is.
+pub(crate) fn save_replacing_in(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>) -> Result<Saved, String> {
+    save_changes(fs, index, prj, tracked, true)
+}
+
+fn save_changes(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>, replace: bool) -> Result<Saved, String> {
+    let mut notes = recover(fs, index)?;
+    settled(fs, index, tracked, &notes)?;
     super::refuse_newer_index(fs.read(index).ok().as_deref())?;
     let Some(base) = tracked.as_ref().filter(|t| t.index == index) else {
         let files = split_in(prj, &|name| fs.is_file(&folder(index).join(name)))?;
         let (changed, seen) = write_whole(fs, index, &files)?;
-        *tracked = Some(Tracked { last: Some(prj.clone()), ..seen });
+        let mut seen = Tracked { last: Some(prj.clone()), ..seen };
+        seen.note_first(notes);
+        *tracked = Some(seen);
         return Ok(Saved { changed, foreign: 0 });
     };
     let migrated;
@@ -393,7 +509,8 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
     // Only what differs from the project saved before is serialized. A large record keeps the
     // file of its own the folder has (`storage::split_in`), also one the stamps do not know.
     let present = |name: &str| base.files.contains_key(name) || disk.contains_key(name);
-    let (new, kept) = split_since_in(prj, base.last.as_ref(), false, &present)?;
+    // After a save that left files unplaced all of it: `last` has what they lack.
+    let (new, kept) = split_since_in(prj, base.last.as_ref().filter(|_| base.unplaced.is_empty()), false, &present)?;
     let names: BTreeSet<&String> = base.files.keys().chain(disk.keys()).chain(new.keys()).collect();
     // The graphics file of a page that stays stays too ([`graphics::stay`]).
     let (empty, empty_hash) = (graphics::empty_file(), stamps::hash(&graphics::empty_file()));
@@ -413,7 +530,13 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
         Some(last) if new.keys().any(|name| super::group_kind(name).is_some()) => Some(split_in(last, &present)?),
         _ => None,
     };
+    let before_of = |name: &str| match base.unplaced.get(name) {
+        Some(content) => content.as_deref(),
+        None => before.as_ref().map(|before| before.get(name).map(Vec::as_slice).unwrap_or_default()),
+    };
+    let whole: Files;
     let mut merged: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut partners: Vec<(String, Option<&Vec<u8>>)> = Vec::new();
     // What to write (content) or remove (none), files of others, files of both.
     let (mut ours, mut foreign, mut both) = (Vec::new(), BTreeSet::new(), Vec::new());
     let mut files = BTreeMap::new();
@@ -439,7 +562,7 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
             // Another program's record file of an older layout: it goes if its group file holds
             // the same record, and is changed by both if that holds other values.
             (_, true) if old_record == Some(super::Ungrouped::Same) => ours.push((name, None, None)),
-            (_, true) if old_record == Some(super::Ungrouped::Other) => both.push(&name[..]),
+            (_, true) if old_record == Some(super::Ungrouped::Other) => both.push((name, None, None)),
             (true, false) => ours.push((name, content, wanted.clone())),
             (false, true) => {
                 foreign.insert(name.clone());
@@ -452,17 +575,17 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
             // A group file both changed: merged record by record from the file as we saved it;
             // the project takes theirs over when it is read again.
             (true, true) if content.is_some() && super::group_kind(name).is_some() => {
-                let base_file = before.as_ref().and_then(|before| before.get(name)).map(Vec::as_slice).unwrap_or_default();
+                let base_file = before_of(name);
                 let theirs = fs.read(&file_path(dir, index, name)).unwrap_or_default();
-                match super::merge::merge_file(name, base_file, content.unwrap_or(&empty), &theirs) {
-                    Ok(m) if m.conflicts.is_empty() && before.is_some() => {
+                match super::merge::merge_file(name, base_file.unwrap_or_default(), content.unwrap_or(&empty), &theirs) {
+                    Ok(m) if m.conflicts.is_empty() && base_file.is_some() => {
                         merged.push((name.clone(), m.content));
                         foreign.insert(name.clone());
                     }
-                    _ => both.push(&name[..]),
+                    _ => both.push((name, content, wanted.clone())),
                 }
             }
-            (true, true) => both.push(&name[..]),
+            (true, true) => both.push((name, content, wanted.clone())),
             (false, false) => {}
         }
         // Files of others stay unknown, so that the next save leaves them again.
@@ -471,8 +594,29 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
             files.insert(name.clone(), stamp.clone());
         }
     }
+    let mut replaced = BTreeSet::new();
     if !both.is_empty() {
-        return Err(changed_by_both(&both));
+        if !replace {
+            return Err(changed_by_both(&both.iter().map(|(name, ..)| name.as_str()).collect::<Vec<_>>()));
+        }
+        // A page and its graphics are of one side: what is drawn of the other's page does not fit.
+        let page = |name: &str| graphics::page_file(name).unwrap_or_else(|| name.to_string());
+        let pages: BTreeSet<String> = both.iter().map(|(name, ..)| page(name)).filter(|name| name.starts_with("pages/")).collect();
+        let others: Vec<String> = foreign.iter().filter(|name| pages.contains(&page(name))).cloned().collect();
+        if !others.is_empty() {
+            whole = split_in(prj, &present)?;
+            for name in &others {
+                let name = foreign.take(name).unwrap_or_default();
+                let content = whole.get(&name).or_else(|| (graphics::page_file(&name).is_some_and(|page| whole.contains_key(&page))).then_some(&empty));
+                partners.push((name, content));
+            }
+        }
+        replaced.extend(both.iter().map(|(name, ..)| name.to_string()));
+        ours.append(&mut both);
+        for (name, content) in &partners {
+            replaced.insert(name.clone());
+            ours.push((name, *content, content.map(|content| hash(name, content))));
+        }
     }
     check_folder(fs, dir, index)?;
     let (mut writes, mut removes) = (Vec::new(), Vec::new());
@@ -490,23 +634,41 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
             None => removes.push(name.clone()),
         }
     }
-    commit(fs, dir, index, &writes.iter().map(|(name, content, _)| (name.as_str(), *content)).collect::<Vec<_>>(), &removes)?;
+    let recorded = commit(fs, dir, index, &writes.iter().map(|(name, content, _)| (name.as_str(), *content)).collect::<Vec<_>>(), &removes)?;
+    let (pending, mut unfinished) = Recorded::parts(recorded);
+    for (name, file) in &mut unfinished {
+        file.was = base.files.get(name).cloned();
+        file.before = before_of(name).filter(|_| super::group_kind(name).is_some()).map(<[u8]>::to_vec);
+    }
     for name in &removes {
         files.remove(name);
     }
     for (name, _, hash) in writes.iter().filter(|(name, _, _)| !merged_hashes.contains(name)) {
-        let path = file_path(dir, index, name);
-        let stat = fs.stat(&path).map_err(|e| cannot_read(&path, &e))?;
-        files.insert(name.clone(), Stamp::written(&stat, hash.clone()));
+        files.insert(name.clone(), written_stamp(fs, &file_path(dir, index, name), hash.clone(), &pending));
     }
     if !removes.is_empty() {
         tidy(fs, dir);
     }
-    write_attributes(fs, dir)?;
+    notes.extend(write_attributes(fs, dir));
     let changed = writes.len() + removes.len();
     let saved = Saved { changed, foreign: foreign.len() };
-    *tracked = Some(Tracked { index: index.to_path_buf(), files, last: Some(prj.clone()), foreign, ..Default::default() });
+    *tracked = Some(Tracked { index: index.to_path_buf(), files, last: Some(prj.clone()), foreign, replaced, pending, notes, unfinished, ..Default::default() });
     Ok(saved)
+}
+
+/// Before a save or commit, after [`recover`]: what `tracked` knows of the files once a pending save ended
+/// ([`Tracked::settle`]), and the `notes` of its end, which are told when the save fails too.
+fn settled(fs: &dyn FileSystem, index: &Path, tracked: &mut Option<Tracked>, notes: &[String]) -> Result<(), String> {
+    let Some(seen) = tracked.as_mut().filter(|t| t.index == index) else { return Ok(()) };
+    // Before anything that can fail: the save that ended is not found again.
+    seen.notes = notes.to_vec();
+    seen.settle(fs)
+}
+
+/// Finishes a save that is [`Tracked::pending`], without a new one. After an error it still is.
+pub(crate) fn finish_in(fs: &dyn FileSystem, index: &Path, tracked: &mut Option<Tracked>) -> Result<(), String> {
+    let notes = recover(fs, index)?;
+    settled(fs, index, tracked, &notes)
 }
 
 /// [`write`] with the stamps of the files written.
@@ -514,17 +676,24 @@ pub(crate) fn write_whole(fs: &dyn FileSystem, index: &Path, files: &Files) -> R
     // Taken before the files are compared and written: never after what it stamps.
     let _ = fs.create_dir_all(folder(index));
     let taken = stamps::now(fs, folder(index));
-    let changed = write_in(fs, index, files)?;
-    let (listed, _) = list(fs, index)?;
-    let stamps = listed.into_iter().filter_map(|file| Some((file.name.clone(), file.stamp(fs, hash(&file.name, files.get(&file.name)?), taken)))).collect();
-    Ok((changed, Tracked { index: index.to_path_buf(), files: stamps, ..Default::default() }))
+    let (changed, recorded, notes) = write_recorded(fs, index, files)?;
+    let (pending, unfinished) = Recorded::parts(recorded);
+    // The save is made: files that cannot be listed now are known by their content alone.
+    let listed = if pending.is_none() { list(fs, index).ok() } else { None };
+    let stamps = match listed {
+        Some((listed, _)) => listed.into_iter().filter_map(|file| Some((file.name.clone(), file.stamp(fs, hash(&file.name, files.get(&file.name)?), taken)))).collect(),
+        None => files.iter().map(|(name, content)| (name.clone(), Stamp { hash: hash(name, content), ..Stamp::default() })).collect(),
+    };
+    Ok((changed, Tracked { index: index.to_path_buf(), files: stamps, pending, notes, unfinished, ..Default::default() }))
 }
 
 /// Writes the files `write` and removes those named in `remove` in the folder of the index file, as
 /// one step. Without `tracked` for this index the files count as they are now. A file another program
-/// changed since stays as it is ([`Saved::foreign`]), the others are written.
+/// changed since stays as it is ([`Saved::foreign`]), the others are written. A file the save before could not put in
+/// place has to be among them: the changes given count from the project of that save.
 pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Files], remove: &BTreeSet<String>, tracked: &mut Option<Tracked>) -> Result<Saved, String> {
-    recover(fs, index)?;
+    let mut notes = recover(fs, index)?;
+    settled(fs, index, tracked, &notes)?;
     super::refuse_newer_index(fs.read(index).ok().as_deref())?;
     let dir = folder(index);
     let base = match tracked.as_ref().filter(|t| t.index == index) {
@@ -534,6 +703,14 @@ pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Fil
         None => track_in(fs, index)?,
     };
     let disk = on_disk(fs, index, Some(&base), stamps::now(fs, dir))?;
+    let left = base.unplaced.keys().filter(|name| !remove.contains(*name) && !write.iter().any(|files| files.contains_key(*name)));
+    let (lost, both): (Vec<&str>, Vec<&str>) = left.map(String::as_str).partition(|name| disk.get(*name).map(|now| &now.hash) == base.files.get(*name).map(|was| &was.hash));
+    if !both.is_empty() {
+        return Err(changed_by_both(&both));
+    }
+    if !lost.is_empty() {
+        return Err(save_lost(&lost));
+    }
     let empty_hash = stamps::hash(&graphics::empty_file());
     let mut files = base.files.clone();
     files.extend(disk.iter().filter(|(name, now)| base.files.get(*name).is_some_and(|was| was.hash == now.hash)).map(|(name, now)| (name.clone(), now.clone())));
@@ -563,22 +740,23 @@ pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Fil
         removes.retain(|name| !embedded(name));
     }
     check_folder(fs, dir, index)?;
-    commit(fs, dir, index, &writes, &removes)?;
+    let (pending, mut unfinished) = Recorded::parts(commit(fs, dir, index, &writes, &removes)?);
+    for (name, file) in &mut unfinished {
+        file.was = base.files.get(name).cloned();
+    }
     for name in &removes {
         files.remove(name);
     }
     for (name, content) in &writes {
-        let path = file_path(dir, index, name);
-        let stat = fs.stat(&path).map_err(|e| cannot_read(&path, &e))?;
-        files.insert(name.to_string(), Stamp::written(&stat, hash(name, content)));
+        files.insert(name.to_string(), written_stamp(fs, &file_path(dir, index, name), hash(name, content), &pending));
     }
     if !removes.is_empty() {
         tidy(fs, dir);
     }
-    write_attributes(fs, dir)?;
+    notes.extend(write_attributes(fs, dir));
     let saved = Saved { changed: writes.len() + removes.len(), foreign: foreign.len() };
     let reformed = base.reformed.iter().filter(|(name, _)| !writes.iter().any(|(written, _)| written == name)).map(|(name, hash)| (name.clone(), hash.clone())).collect();
-    *tracked = Some(Tracked { index: index.to_path_buf(), files, foreign, reformed, ..Default::default() });
+    *tracked = Some(Tracked { index: index.to_path_buf(), files, foreign, reformed, pending, notes, unfinished, ..Default::default() });
     Ok(saved)
 }
 
@@ -590,9 +768,31 @@ pub fn write(index: &Path, files: &Files) -> Result<usize, String> {
 
 /// [`write`] on the file system `fs`.
 pub(crate) fn write_in(fs: &dyn FileSystem, index: &Path, files: &Files) -> Result<usize, String> {
+    match write_recorded(fs, index, files)? {
+        (changed, None, _) => Ok(changed),
+        (_, Some(left), _) => Err(recorded(&left.why)),
+    }
+}
+
+/// The message of a save that is recorded but not finished ([`Tracked::pending`]) because of `error`.
+pub(crate) fn recorded(error: &str) -> String {
+    tr_fmt!("{}. The save is recorded and is finished when the project is next opened or saved: close the other program that uses the file first", error)
+}
+
+/// The stamp of the file `path` a save wrote with the hash `hash`; one without a time while the save is not finished, or
+/// when the file does not tell it: the save is made all the same.
+fn written_stamp(fs: &dyn FileSystem, path: &Path, hash: String, pending: &Option<String>) -> Stamp {
+    match fs.stat(path) {
+        Ok(stat) if pending.is_none() => Stamp::written(&stat, hash),
+        _ => Stamp { hash, ..Stamp::default() },
+    }
+}
+
+/// [`write_in`], with why the save is not finished if it is only recorded, and the notes ([`Tracked::notes`]).
+fn write_recorded(fs: &dyn FileSystem, index: &Path, files: &Files) -> Result<(usize, Option<Recorded>, Vec<String>), String> {
     let dir = folder(index);
     check_folder(fs, dir, index)?;
-    recover(fs, index)?;
+    let mut notes = recover(fs, index)?;
     let (listed, left) = list(fs, index)?;
     // Without an index the folder holds no project: files in `pages`, `data` and
     // `files` are someone else's and must neither be replaced nor removed. (Unless
@@ -618,12 +818,12 @@ pub(crate) fn write_in(fs: &dyn FileSystem, index: &Path, files: &Files) -> Resu
     let changed = par_map(&candidates, differs);
     let writes: Vec<(&str, &[u8])> = candidates.iter().zip(changed).filter(|(_, changed)| *changed).map(|((name, content), _)| (name.as_str(), content.as_slice())).collect();
     let removes: Vec<String> = listed.iter().filter(|file| !files.contains_key(&file.name) && !stay.contains_key(&file.name)).map(|file| file.name.clone()).collect();
-    commit(fs, dir, index, &writes, &removes)?;
+    let pending = commit(fs, dir, index, &writes, &removes)?;
     if !removes.is_empty() {
         tidy(fs, dir);
     }
-    write_attributes(fs, dir)?;
-    Ok(writes.len() + removes.len())
+    notes.extend(write_attributes(fs, dir));
+    Ok((writes.len() + removes.len(), pending, notes))
 }
 
 fn folder(index: &Path) -> &Path {
@@ -755,64 +955,141 @@ struct Journal {
     new: bool,
     write: Vec<String>,
     remove: Vec<String>,
+    /// The hashes ([`stamps::hash`]) of the new files of `write`, of those in their places before the save (empty:
+    /// there was none) and of the files of `remove`. None in the journal of an earlier version.
+    blake3: Vec<String>,
+    before: Vec<String>,
+    removed: Vec<String>,
+}
+
+impl Journal {
+    /// Whether every file of the save has its hashes.
+    fn hashed(&self) -> bool {
+        self.blake3.len() == self.write.len() && self.before.len() == self.write.len() && self.removed.len() == self.remove.len()
+    }
+
+    /// Its files as [`Tracked`] keeps them until it is finished.
+    fn unfinished(&self) -> BTreeMap<String, Unfinished> {
+        // An embedded file is known by its name ([`hash`]).
+        let known = |name: &str, hash: &str| if embedded(name) { String::new() } else { hash.to_string() };
+        let was = |name: &str, hash: &str| (!hash.is_empty()).then(|| Stamp { hash: known(name, hash), ..Stamp::default() });
+        let written = self.write.iter().zip(&self.blake3).zip(&self.before).map(|((name, new), before)| (name.clone(), Unfinished { wrote: Some(known(name, new)), was: was(name, before), before: None }));
+        let removed = self.remove.iter().zip(&self.removed).map(|(name, before)| (name.clone(), Unfinished { wrote: None, was: was(name, before), before: None }));
+        written.chain(removed).collect()
+    }
+}
+
+/// A save whose journal is on the disk while a file did not take its place.
+struct Recorded {
+    why: String,
+    /// Those not in their places: what another program makes of the others comes after the save.
+    files: BTreeMap<String, Unfinished>,
+}
+
+impl Recorded {
+    fn parts(recorded: Option<Recorded>) -> (Option<String>, BTreeMap<String, Unfinished>) {
+        recorded.map_or_else(Default::default, |r| (Some(r.why), r.files))
+    }
 }
 
 /// Writes and removes files of the project as one step: all of it happens, also
-/// after a crash, or nothing. The index takes its place last.
-fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])], removes: &[String]) -> Result<(), String> {
+/// after a crash, or nothing. The index takes its place last. Once the journal of the step is on
+/// the disk the save counts: the answer then is why a file did not take its place, if one did not,
+/// and the next access finishes the step ([`recover`]).
+fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])], removes: &[String]) -> Result<Option<Recorded>, String> {
     if writes.is_empty() && removes.is_empty() {
-        return Ok(());
+        return Ok(None);
     }
     let folders: BTreeSet<PathBuf> = writes.iter().filter_map(|(name, _)| placed(fs, dir, index, name).parent().map(Path::to_path_buf)).collect();
     for folder in &folders {
         fs.create_dir_all(folder).map_err(|e| cannot_write(folder, &e))?;
     }
     // A folder without an index holds no project yet: there is nothing to keep
-    // whole, the files are written to their places and the index last.
+    // whole, the files are written to their places and the index last, once they are on the disk.
     if !fs.exists(index) && removes.is_empty() {
         let started = Journal { index: index.file_name().unwrap_or_default().to_string_lossy().into_owned(), new: true, ..Default::default() };
         let journal = dir.join(JOURNAL);
-        fs.write(&journal, &serde_json::to_vec(&started).unwrap_or_default()).map_err(|e| cannot_write(&journal, &e))?;
+        fsys::write_durable(fs, &journal, &serde_json::to_vec(&started).unwrap_or_default()).map_err(|e| cannot_write(&journal, &e))?;
         let (last, first): (Vec<_>, Vec<_>) = writes.iter().partition(|(name, _)| *name == INDEX);
         let put = |(name, content): &&(&str, &[u8])| {
             let path = placed(fs, dir, index, name);
-            fs.write(&path, content).map_err(|e| cannot_write(&path, &e))
+            fs.write(&path, content).and_then(|()| fs.flush(&path)).map_err(|e| cannot_write(&path, &e))
         };
         par_map(&first, put).into_iter().collect::<Result<Vec<()>, String>>()?;
-        last.iter().try_for_each(put)?;
-        return fs.remove_file(&journal).map_err(|e| cannot_write(&journal, &e));
+        fsys::flush_folders(fs, dir, folders);
+        for (name, content) in last {
+            let path = placed(fs, dir, index, name);
+            fsys::write_durable(fs, &path, content).map_err(|e| cannot_write(&path, &e))?;
+        }
+        fsys::flush_above(fs, dir);
+        // The project is there with its index; a journal that stays is dropped by the next access.
+        let _ = drop_journal(fs, dir, &journal);
+        return Ok(None);
     }
     // Next to their places first: the project stays as it was until all are written.
     let staged = par_map(writes, |(name, content)| {
         let path = placed(fs, dir, index, name);
-        fs.write(&tmp_path(&path), content).map_err(|e| cannot_write(&path, &e))
+        let tmp = tmp_path(&path);
+        fs.write(&tmp, content).and_then(|()| fs.flush(&tmp)).map_err(|e| cannot_write(&path, &e))
     });
-    if let Some(error) = staged.into_iter().find_map(Result::err) {
+    // A save that did not begin leaves nothing beside the files.
+    let unstage = |error: String| {
         for (name, _) in writes {
             let _ = fs.remove_file(&tmp_path(&placed(fs, dir, index, name)));
         }
-        return Err(error);
+        error
+    };
+    if let Some(error) = staged.into_iter().find_map(Result::err) {
+        return Err(unstage(error));
     }
+    let names: Vec<&str> = writes.iter().map(|(name, _)| *name).collect();
     // One file needs no journal: it takes its place in one step.
-    let journal = (writes.len() + removes.len() > 1).then(|| dir.join(JOURNAL));
-    if let Some(path) = &journal {
-        let entry = Journal { index: index.file_name().unwrap_or_default().to_string_lossy().into_owned(), new: false, write: writes.iter().map(|(name, _)| name.to_string()).collect(), remove: removes.to_vec() };
-        let tmp = tmp_path(path);
-        fs.write(&tmp, &serde_json::to_vec(&entry).unwrap_or_default()).and_then(|()| fs.rename(&tmp, path)).map_err(|e| cannot_write(path, &e))?;
+    if writes.len() + removes.len() == 1 {
+        return apply(fs, dir, index, &names, removes).map(|()| None).map_err(unstage);
     }
-    apply(fs, dir, index, &writes.iter().map(|(name, _)| *name).collect::<Vec<_>>(), removes)?;
-    if let Some(path) = &journal {
-        fs.remove_file(path).map_err(|e| cannot_write(path, &e))?;
-    }
-    Ok(())
+    // The names of the new files too: the journal counts on them.
+    fsys::flush_folders(fs, dir, folders);
+    let path = dir.join(JOURNAL);
+    let journal = || -> Result<Journal, String> {
+        let before: Vec<PathBuf> = names.iter().map(|name| placed(fs, dir, index, name)).collect();
+        let gone: Vec<PathBuf> = removes.iter().map(|name| file_path(dir, index, name)).collect();
+        let hashes = |paths: &[PathBuf]| par_map(paths, |path| hash_of(fs, path)).into_iter().collect::<Result<Vec<_>, _>>();
+        let entry = Journal {
+            index: index.file_name().unwrap_or_default().to_string_lossy().into_owned(),
+            new: false,
+            write: names.iter().map(|name| name.to_string()).collect(),
+            remove: removes.to_vec(),
+            blake3: writes.iter().map(|(_, content)| stamps::hash(content)).collect(),
+            before: hashes(&before)?,
+            removed: hashes(&gone)?,
+        };
+        fsys::write_durable(fs, &path, &serde_json::to_vec(&entry).map_err(|e| e.to_string())?).map_err(|e| cannot_write(&path, &e))?;
+        Ok(entry)
+    };
+    let entry = journal().map_err(unstage)?;
+    Ok(apply(fs, dir, index, &names, removes).and_then(|()| drop_journal(fs, dir, &path)).err().map(|why| {
+        let mut files = entry.unfinished();
+        files.retain(|name, file| !file.is_in_place(fs, &placed(fs, dir, index, name), name).unwrap_or(false));
+        Recorded { why, files }
+    }))
 }
 
-/// Moves the written files to their places and removes the others (the second part
-/// of a save; it may be repeated).
+/// The hash of the file `path`, empty when there is none.
+fn hash_of(fs: &dyn FileSystem, path: &Path) -> Result<String, String> {
+    match fs.read(path) {
+        Ok(bytes) => Ok(stamps::hash(&bytes)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(e) => Err(cannot_read(path, &e)),
+    }
+}
+
+/// Moves the written files to their places and removes the others, then flushes their
+/// folders (the second part of a save; it may be repeated).
 fn apply(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[&str], removes: &[String]) -> Result<(), String> {
+    let patience = Patience::default();
     let place = |name: &&str| {
         let path = placed(fs, dir, index, name);
-        match fs.rename(&tmp_path(&path), &path) {
+        match patience.run(|| fs.rename(&tmp_path(&path), &path)) {
             // Moved before the crash.
             Err(e) if e.kind() == std::io::ErrorKind::NotFound && fs.exists(&path) => Ok(()),
             result => result.map_err(|e| cannot_write(&path, &e)),
@@ -822,12 +1099,44 @@ fn apply(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[&str], removes
     par_map(&first, place).into_iter().collect::<Result<Vec<()>, String>>()?;
     for name in removes {
         let path = file_path(dir, index, name);
-        match fs.remove_file(&path) {
+        match patience.run(|| fs.remove_file(&path)) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(cannot_write(&path, &e)),
             _ => {}
         }
     }
-    last.iter().try_for_each(place)
+    last.iter().try_for_each(place)?;
+    let changed = writes.iter().map(|name| placed(fs, dir, index, name)).chain(removes.iter().map(|name| file_path(dir, index, name)));
+    fsys::flush_folders(fs, dir, changed.filter_map(|path| path.parent().map(Path::to_path_buf)));
+    Ok(())
+}
+
+/// How long a save waits in all, in milliseconds, for files another program holds for a moment (a virus scanner, a sync
+/// client), however many they are. Counted, not measured: the browser has no clock here.
+struct Patience(std::sync::atomic::AtomicU32);
+
+impl Default for Patience {
+    fn default() -> Patience {
+        Patience(600.into())
+    }
+}
+
+impl Patience {
+    /// Runs `f` again while the file is held and there is time left. A plain refusal is no such file but on Windows.
+    fn run(&self, mut f: impl FnMut() -> std::io::Result<()>) -> std::io::Result<()> {
+        use std::sync::atomic::Ordering::Relaxed;
+        const WAIT: u32 = 20;
+        loop {
+            match f() {
+                Err(e) if fsys::held(&e) && (cfg!(windows) || e.kind() != std::io::ErrorKind::PermissionDenied) => {
+                    if self.0.fetch_update(Relaxed, Relaxed, |left| left.checked_sub(WAIT)).is_err() {
+                        return Err(e);
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(WAIT.into()));
+                }
+                done => return done,
+            }
+        }
+    }
 }
 
 /// Finishes a save that a crash stopped after its files were written.
@@ -835,26 +1144,107 @@ fn apply(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[&str], removes
 /// A journal is a file like any other: it can come with a repository. Only the
 /// files of the format in this folder are touched, whatever it names; a journal
 /// that names anything else is dropped.
-fn recover(fs: &dyn FileSystem, index: &Path) -> Result<(), String> {
+///
+/// A file another program changed since stays as it is. When a new file of the save is
+/// lost (its bytes do not have their hash), the save is given up while no file took its
+/// place; afterwards the folder holds files of both, and is refused.
+/// What it left or gave up is in the answer, for the user. A journal that cannot be read is refused: it was whole
+/// before the save took its first file into place, so nothing tells what is missing.
+fn recover(fs: &dyn FileSystem, index: &Path) -> Result<Vec<String>, String> {
     let dir = folder(index);
     let path = dir.join(JOURNAL);
-    let Ok(bytes) = fs.read(&path) else { return Ok(()) };
-    if let Ok(journal) = serde_json::from_slice::<Journal>(&bytes) {
+    let bytes = match fs.read(&path) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(cannot_read(&path, &e)),
+    };
+    let mut notes = Vec::new();
+    let Ok(journal) = serde_json::from_slice::<Journal>(&bytes) else {
+        return Err(tr_fmt!("The record of a stopped save of this project ({}) cannot be read: its files may be of two states. Restore the project from a backup, or delete the record when the project is complete", path.display()));
+    };
+    {
         let named = dir.join(&journal.index);
         let index_name = Path::new(&journal.index).file_name().is_some_and(|name| name == journal.index.as_str()) && is_index(&named);
         if journal.new {
             // A first save that was stopped: the next save finishes it (`write`).
             if !index_name || !fs.exists(&named) {
-                return Ok(());
+                return Ok(notes);
             }
         } else if index_name && journal.write.iter().chain(&journal.remove).all(|name| confined(name)) {
             // Nor through a link that leads out of it.
             let names = journal.write.iter().chain(&journal.remove).filter(|name| !embedded(name));
             super::refuse_links(fs, dir, names.map(|name| if name == INDEX { journal.index.as_str() } else { name }))?;
-            apply(fs, dir, &named, &journal.write.iter().map(String::as_str).collect::<Vec<_>>(), &journal.remove)?;
+            let (writes, removes) = left_to_do(fs, dir, &named, &journal, &mut notes)?;
+            apply(fs, dir, &named, &writes, &removes).map_err(|e| tr_fmt!("A save of this project is not finished yet: {}. Close the other program that uses the file", e))?;
         }
     }
-    fs.remove_file(&path).map_err(|e| cannot_write(&path, &e))
+    drop_journal(fs, dir, &path)?;
+    Ok(notes)
+}
+
+/// The message of a recorded save that was given up: its new files `lost` were gone.
+fn save_lost(lost: &[&str]) -> String {
+    tr_fmt!("A recorded save of this project was lost, the project is as it was before it: new files were gone ({})", lost.join(", "))
+}
+
+/// What is left to do of the save `journal`: the files to put in place and those to remove.
+fn left_to_do<'a>(fs: &dyn FileSystem, dir: &Path, index: &Path, journal: &'a Journal, notes: &mut Vec<String>) -> Result<(Vec<&'a str>, Vec<String>), String> {
+    if !journal.hashed() {
+        return Ok((journal.write.iter().map(String::as_str).collect(), journal.remove.clone()));
+    }
+    let (mut writes, mut lost, mut theirs, mut begun) = (Vec::new(), Vec::new(), BTreeSet::new(), false);
+    for ((name, new), before) in journal.write.iter().zip(&journal.blake3).zip(&journal.before) {
+        let path = placed(fs, dir, index, name);
+        // The staged file first: a program that still runs may move it meanwhile.
+        let whole = hash_of(fs, &tmp_path(&path))? == *new;
+        let now = hash_of(fs, &path)?;
+        if now == *new {
+            begun = true;
+        } else if now != *before {
+            theirs.insert(name.as_str());
+        } else if whole {
+            writes.push(name.as_str());
+        } else {
+            lost.push(name.as_str());
+        }
+    }
+    let mut removes = Vec::new();
+    for (name, before) in journal.remove.iter().zip(&journal.removed) {
+        let now = hash_of(fs, &file_path(dir, index, name))?;
+        begun |= now.is_empty() && !before.is_empty();
+        if now == *before && !now.is_empty() {
+            removes.push(name.clone());
+        } else if !now.is_empty() {
+            theirs.insert(name.as_str());
+        }
+    }
+    if !lost.is_empty() {
+        if begun {
+            return Err(tr_fmt!("A save of this project was stopped and new files of it are lost ({}): the folder holds files of two states. Restore it from a backup", lost.join(", ")));
+        }
+        notes.push(save_lost(&lost));
+        return Ok((Vec::new(), Vec::new()));
+    }
+    if !theirs.is_empty() {
+        notes.push(tr_fmt!("Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}", theirs.iter().copied().collect::<Vec<_>>().join(", ")));
+    }
+    // The page and its graphics stay together.
+    let page = |name: &str| graphics::page_file(name).unwrap_or_else(|| name.to_string());
+    let pages: BTreeSet<String> = theirs.iter().filter(|name| name.starts_with("pages/")).map(|name| page(name)).collect();
+    writes.retain(|name| !pages.contains(&page(name)));
+    Ok((writes, removes))
+}
+
+/// Removes the journal of a save that is in place. A power cut must not bring it back: it would
+/// remove files that a later save writes.
+fn drop_journal(fs: &dyn FileSystem, dir: &Path, path: &Path) -> Result<(), String> {
+    match Patience::default().run(|| fs.remove_file(path)) {
+        // Another program finished the save meanwhile.
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(cannot_write(path, &e)),
+        _ => {}
+    }
+    let _ = fs.flush(dir);
+    Ok(())
 }
 
 /// The name is the index or a file of the format inside the project folder: a
@@ -899,14 +1289,11 @@ fn tidy(fs: &dyn FileSystem, dir: &Path) {
     }
 }
 
-fn write_attributes(fs: &dyn FileSystem, dir: &Path) -> Result<(), String> {
-    for (name, content) in [(ATTRIBUTES_FILE, ATTRIBUTES), (IGNORE_FILE, IGNORE)] {
-        let path = dir.join(name);
-        if !fs.exists(&path) {
-            fs.write(&path, content.as_bytes()).map_err(|e| cannot_write(&path, &e))?;
-        }
-    }
-    Ok(())
+/// Writes the files for git a project folder has none of. They are no part of the project: one that cannot be written
+/// is told, and is tried again by the next save.
+fn write_attributes(fs: &dyn FileSystem, dir: &Path) -> Vec<String> {
+    let missing = [(ATTRIBUTES_FILE, ATTRIBUTES), (IGNORE_FILE, IGNORE)].map(|(name, content)| (dir.join(name), content)).into_iter().filter(|(path, _)| !fs.exists(path));
+    missing.filter_map(|(path, content)| fsys::write_durable(fs, &path, content.as_bytes()).err().map(|e| cannot_write(&path, &e))).collect()
 }
 
 #[cfg(test)]

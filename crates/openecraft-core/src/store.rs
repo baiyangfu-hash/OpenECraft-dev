@@ -7,6 +7,7 @@
 
 use crate::archive::Conversion;
 use crate::changes::{ChangeSet, Input};
+use crate::error_kind::{coded, ErrorKind};
 use crate::fsys::{self, Fs};
 use crate::model::{FileFormat, Page, Project, FORMAT, NEWEST_FORMAT};
 use crate::storage::{self, folder, Files};
@@ -25,16 +26,19 @@ pub mod integrity;
 pub mod journal;
 pub mod layout;
 pub mod lease;
+pub mod library_send;
 pub mod library_sync;
 pub mod local;
 pub mod library_watch;
 pub mod parts_folder;
 pub mod parts_index;
 pub mod parts_zip;
+pub mod redo;
 pub mod repair;
 pub mod replay;
 pub mod results;
 pub mod share;
+pub mod undecided;
 
 pub use crate::storage::folder::{Saved, Tracked};
 pub use archive_store::ArchiveStore;
@@ -260,7 +264,9 @@ impl Changeset {
     /// The changeset of the files `changed` of `new` (the others `kept`) over those `before` of
     /// `old` that the split of `old` gave for them.
     fn assemble(old: Option<&Project>, new: &Project, mut changed: Files, kept: &storage::Kept, before: Files, present: storage::Present) -> Changeset {
-        let mut gone: BTreeSet<String> = before.keys().filter(|name| !changed.contains_key(*name) && !kept.covers(name)).cloned().collect();
+        // The counter of ids is a file of client 0 only, and files read again give client 0: a working copy of another
+        // number has none, which is no removal.
+        let mut gone: BTreeSet<String> = before.keys().filter(|name| !changed.contains_key(*name) && !kept.covers(name) && *name != storage::NEXT_ID_FILE).cloned().collect();
         // Files of the grouped kinds the store has that the split of `old` does not name: a copy of a
         // record a merge left in another file, a record file of an older layout.
         let projects: Vec<&Project> = old.into_iter().chain([new]).collect();
@@ -347,7 +353,15 @@ pub trait ProjectStore {
     /// The page with this id, if the store has it.
     fn read_page(&self, id: u64) -> Result<Option<Page>, String>;
     /// Stores an embedded file; returns its hash (SHA-256, hex).
-    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String>;
+    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
+        let (hash, path) = storage::embedded_path(ext, bytes);
+        if self.get_file(&hash)?.is_none() {
+            let mut set = Changeset::default();
+            set.files.insert(path, bytes.to_vec());
+            self.commit(&set)?;
+        }
+        Ok(hash)
+    }
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String>;
     /// The content of a stored file by its path in the split format.
     fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String>;
@@ -404,10 +418,20 @@ pub trait ProjectStore {
 /// [`ProjectStore::commit_counted`] says, any other is a new revision.
 fn finished(saved: Saved, revision: &mut Revision) -> Result<Revision, String> {
     if saved.foreign > 0 {
-        return Err(tr_fmt!("{} files were changed by another program and kept as they are", saved.foreign));
+        return Err(kept_as_they_are(saved.foreign));
     }
     *revision += 1;
     Ok(*revision)
+}
+
+/// An error for a save that is recorded but not finished.
+fn pending(seen: Option<&Tracked>) -> Result<(), String> {
+    seen.and_then(Tracked::pending).map_or(Ok(()), |error| Err(folder::recorded(error)))
+}
+
+/// The error for `n` files of another program a save or commit kept.
+fn kept_as_they_are(n: usize) -> String {
+    coded(ErrorKind::ChangedElsewhere, tr_fmt!("{} files were changed by another program and kept as they are", n))
 }
 
 fn counted(result: Result<Revision, String>, saved: Saved) -> Result<Saved, String> {
@@ -506,6 +530,8 @@ pub struct FolderStore {
     index: PathBuf,
     /// The files as [`ProjectStore::load`] read them or the last save left them.
     seen: Mutex<Option<Tracked>>,
+    /// What opening the folder noted ([`Tracked::notes`]).
+    notes: Vec<String>,
     revision: Revision,
     last: Saved,
 }
@@ -518,12 +544,12 @@ impl FolderStore {
 
     /// [`FolderStore::open`] on the file system `fs`.
     pub fn open_in(fs: &Fs, index: &Path) -> Result<FolderStore, String> {
-        folder::ready(&**fs, index)?;
-        Ok(FolderStore::with(fs, index, None))
+        let notes = folder::ready(&**fs, index)?;
+        Ok(FolderStore { notes, ..FolderStore::with(fs, index, None) })
     }
 
     fn with(fs: &Fs, index: &Path, seen: Option<Tracked>) -> FolderStore {
-        FolderStore { fs: fs.clone(), index: index.to_path_buf(), seen: Mutex::new(seen), revision: 0, last: Saved::default() }
+        FolderStore { fs: fs.clone(), index: index.to_path_buf(), seen: Mutex::new(seen), notes: Vec::new(), revision: 0, last: Saved::default() }
     }
 
     /// Writes the project into the folder of the index file and opens it.
@@ -541,11 +567,28 @@ impl FolderStore {
     /// (`seen`, [`FolderStore::into_seen`]) between its saves: files another program changed since
     /// are kept and counted, a file changed by both is an error and nothing is written. What was
     /// seen of another project, or nothing, makes the folder hold `prj`.
+    /// A save that is recorded but not finished ([`Tracked::pending`]) is an error that says so.
     pub fn save_to(index: &Path, prj: &Project, seen: &mut Option<Tracked>) -> Result<Saved, String> {
-        let mut store = FolderStore::with(&fsys::native(), index, seen.take());
-        let result = store.save_counted(prj);
-        *seen = store.into_seen();
-        result
+        let saved = FolderStore::save_recorded(index, prj, seen)?;
+        pending(seen.as_ref())?;
+        Ok(saved)
+    }
+
+    /// [`FolderStore::save_to`] that counts a save as done once it is recorded: `seen` then tells why it is not
+    /// finished ([`Tracked::pending`]).
+    pub fn save_recorded(index: &Path, prj: &Project, seen: &mut Option<Tracked>) -> Result<Saved, String> {
+        folder::save_tracked_in(&fsys::Native, index, prj, seen)
+    }
+
+    /// [`FolderStore::save_recorded`] for the project of a server, which counts before its files: those changed by both are
+    /// replaced and named in `seen` ([`Tracked::replaced`]). An error is never such a file: nothing was written.
+    pub fn save_replacing(index: &Path, prj: &Project, seen: &mut Option<Tracked>) -> Result<Saved, String> {
+        folder::save_replacing_in(&fsys::Native, index, prj, seen)
+    }
+
+    /// Finishes a save that is recorded only ([`Tracked::pending`]) without another one; after an error it still is.
+    pub fn finish_recorded(index: &Path, seen: &mut Option<Tracked>) -> Result<(), String> {
+        folder::finish_in(&fsys::Native, index, seen)
     }
 
     /// The project as [`ProjectStore::load`] reads it, without remembering its files for a save:
@@ -607,7 +650,8 @@ impl ProjectStore for MemoryStore {
 
 impl ProjectStore for FolderStore {
     fn load(&self) -> Result<Loaded, String> {
-        let (project, conversion, seen) = folder::open_tracked_in(&*self.fs, &self.index)?;
+        let (project, conversion, mut seen) = folder::open_tracked_in(&*self.fs, &self.index)?;
+        seen.note_first(self.notes.clone());
         *self.seen.lock().unwrap_or_else(|e| e.into_inner()) = Some(seen);
         Ok(Loaded { project, conversion, changed: Vec::new() })
     }
@@ -619,12 +663,14 @@ impl ProjectStore for FolderStore {
         let seen = self.seen.get_mut().unwrap_or_else(|e| e.into_inner());
         let writes = [&changes.pages, &changes.records, &changes.files];
         self.last = folder::commit_tracked_in(&*self.fs, &self.index, &writes, &removed, seen).map_err(|e| tr_fmt!("The commit failed: {}", e))?;
+        pending(seen.as_ref())?;
         finished(self.last, &mut self.revision)
     }
     fn save(&mut self, prj: &Project) -> Result<Revision, String> {
         self.last = Saved::default();
         let seen = self.seen.get_mut().unwrap_or_else(|e| e.into_inner());
         self.last = folder::save_tracked_in(&*self.fs, &self.index, prj, seen)?;
+        pending(seen.as_ref())?;
         finished(self.last, &mut self.revision)
     }
     fn changes(&self, old: Option<&Project>, new: &Project, upgrade: bool) -> Result<Changeset, String> {
@@ -636,15 +682,6 @@ impl ProjectStore for FolderStore {
     // shortcut: reads the whole project for one page, as the project folder does
     fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
         Ok(self.peek()?.project.pages.into_iter().find(|pg| pg.id == id))
-    }
-    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
-        let (hash, path) = storage::embedded_path(ext, bytes);
-        if self.get_file(&hash)?.is_none() {
-            let mut set = Changeset::default();
-            set.files.insert(path, bytes.to_vec());
-            self.commit(&set)?;
-        }
-        Ok(hash)
     }
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
         let prefix = format!("{}{hash}.", storage::EMBEDDED);

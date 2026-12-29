@@ -4,6 +4,7 @@
 (no structure)	（无结构）
 (none)	（无）
 (optional)	（可选）
+(several)	（多个）
 --json needs a JSON object	--json 需要一个 JSON 对象
 3D	3D
 3D model	3D 模型
@@ -58,8 +59,10 @@ Bridge	桥接
 Buildings	建筑
 Built-in scheme: copy it to change it.	内置方案：复制后才能更改。
 Bundles	线缆束
+Bus coupler	总线耦合器
 Busbar	母线
 Busbar holder	母线支架
+CPU	CPU
 Cable	电缆
 Cable clamp rail	电缆夹紧导轨
 Cable core	电缆芯线
@@ -74,6 +77,7 @@ Cancel	取消
 Cannot read {}: {}	无法读取 {}：{}
 Cannot start {}: {}	无法启动 {}：{}
 Cannot write {}: {}	无法写入 {}：{}
+Card	卡件
 Catalog	目录
 Catalog id	目录 ID
 Category	类别
@@ -118,6 +122,7 @@ Conductor	导体
 Conductor material	导体材料
 Configurator	配置器
 Connect	连接
+Connected devices	已连接的设备
 Connected to	连接到
 Connecting…	正在连接…
 Connection class	连接类别
@@ -167,6 +172,7 @@ Date	日期
 Daylight factor	采光系数
 Default	默认
 Default value	默认值
+Definition	定义
 Degree of protection	防护等级
 Delete	删除
 Density	密度
@@ -174,7 +180,7 @@ Deny	拒绝
 Depth	深度
 Descending	降序
 Description	描述
-Description (page macros: default the page description)	描述（页宏：默认为页描述）
+Description (for a whole page: default the page description)	描述（整页：默认为页描述）
 Designation	标识
 Device	设备
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	组件所属的设备（光伏发电机）；其部件在物料清单中计算组件数量
@@ -184,6 +190,7 @@ Device description	设备描述
 Device tag	设备标识符
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	支架接地导体所连接的设备（接地母线或等电位连接母线）；空：无
 Device {}	设备 {}
+Device {} already exists	设备 {} 已存在
 Devices	设备
 Diameter (mm)	直径 (mm)
 Dimensions	尺寸
@@ -210,6 +217,7 @@ Drive	驱动器
 Drives	驱动
 EMC clearance	EMC 间距
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN、TIA Portal 和其他名称是其所有者的商标。OpenECraft 是一个独立项目。
+ERP number	ERP 编号
 Earth electrode resistance RA (Ω)	接地电极电阻 RA (Ω)
 Edit	编辑
 Editor	编辑者
@@ -332,7 +340,7 @@ Invalid item number: {}	无效的条目编号：{}
 Invalid segment name: {}	无效的规划段名称：{}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	它与这些名称的所有者没有关联，也未获其认可或赞助。
 Italic	斜体
-Item ids (default: the whole page as a page macro)	元素 ID（默认：整页作为页宏）
+Item ids (default: the whole page)	元素 ID（默认：整页）
 Items	元素
 Its MPP tracker (input), from 1	其 MPP 跟踪器（输入），从 1 开始
 Job	作业
@@ -358,7 +366,7 @@ Legal and privacy	法定信息与隐私
 Legal notice	法定信息
 Legal notice of the operator, disclaimer and privacy notice	运营者的法定信息、免责声明和隐私声明
 Length	长度
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	线槽之间的导线和软管所计的长度，单位 mm（0：按绘制）
+Length counted for what runs along it, in mm (0: as drawn)	沿此路径布设的所有线缆所计的长度，单位 mm（0：按绘制）
 Letter-code class	字母代码类别
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	字母 A 到 Z，其他可接受的代码写在 | 之后（QA|FC）；留空：符号的字母
 Level	液位
@@ -396,6 +404,7 @@ Machine	机器
 Macro	宏
 Macro name	宏名称
 Macro of the library (default: its only macro)	库中的宏（默认：库中仅有的宏）
+Macros	宏
 Main	主
 Main earthing busbar (device) it is connected to; empty: none	所连接的总接地母线（设备）；空：无
 Main earthing terminal	总接地端子
@@ -441,6 +450,7 @@ Name of the copy	副本名称
 Name of the plot, e.g. the cadastral parcel	场地名称，例如地籍宗地
 Name of the point, e.g. a survey point	点的名称，例如测量点
 Name of the template	模板名称
+Name of the title block	标题栏名称
 Net	网络
 Never	从不
 New group	新建组
@@ -518,13 +528,16 @@ Not a macro file: {}	不是宏文件：{}
 Not a settings file: {}	不是设置文件：{}
 Not a symbol id: {}	不是符号 ID：{}
 Not a title block file: {}	不是标题栏文件：{}
+Not a valid part: {}	不是有效的部件：{}
 Not a valid rule set file: {}	不是有效的规则集文件：{}
 Not applicable	不适用
 Not in the schematic	不在原理图中
 Not passed	未通过
+Not placed	未放置
 Not rated	未评定
 Not signed	未签名
 Not tested	未测试
+Not verified	未验证
 Note	注释
 Notes	备注
 Number	编号
@@ -539,6 +552,8 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	开
 Only rows containing this text	仅包含此文本的行
 Only web and e-mail addresses (http, https, mailto) are links	只有网址和电子邮件地址（http、https、mailto）可作为链接
+Open	待完成
+Open link	打开链接
 Open the dialogs again that were open at exit in the reopened project	在重新打开的项目中重新打开退出时打开的对话框
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft 不提供任何担保。其计算和检查用于辅助设计；必须由具备资质的人员对照适用的标准和法规核实结果。
@@ -558,6 +573,7 @@ Overview	概览
 Own item of the visual inspection	目视检查的自定义项目
 PCT loop	PCT 回路
 PCT loop overview	PCT 回路概览
+PDM number	PDM 编号
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -579,6 +595,7 @@ Page templates	页模板
 Page to put it under	放置在其下方的页
 Page type	页类型
 Page {}	页 {}
+Page {} is generated and cannot be edited	页 {} 是生成的页，无法编辑
 Page {} of {}	第 {} 页，共 {} 页
 Page {}: {}	页 {}：{}
 Pages	页
@@ -607,8 +624,8 @@ Picture	图片
 Pieces	件数
 Pin	插针
 Pin layout: {}	引脚布局：{}
-Pin side	插针侧
 Place	位置
+Placed	已放置
 Placement	放置
 Placement scheme	放置方案
 Plate on stand-offs	支座上的板
@@ -634,8 +651,10 @@ Potentials	电位
 Power	功率
 Power (kW)	功率 (kW)
 Power loss	功率损耗
+Power supply	供电
 Power supply unit	电源
 Pre-planning	预规划
+Preferred: the routing takes a longer way along it	优先：即使路线更长也沿此路径布线
 Press	压力机
 Previous page	上一页
 Price	价格
@@ -735,11 +754,11 @@ Rework	返工
 Right	右
 Right side	右侧
 Role	角色
+Roles	角色
 Roof	顶板
 Room	房间
 Room (location, e.g. +ROOM1); without: every room	房间（位置，如 +ROOM1）；不给出：每个房间
 Rooms	房间
-Rotation	旋转
 Round	圆形
 Route	布线
 Routing	布线
@@ -756,6 +775,7 @@ Saved catalog {}	已保存目录 {}
 Saved user {}	已保存用户 {}
 Saved {}	已保存 {}
 Scale	比例
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	图纸比例：1:20 的图纸填 20，其标题栏按 20 倍大小绘制（默认：1）
 Scenarios	场景
 Schematic	原理图
 Screw	螺钉
@@ -788,6 +808,7 @@ Sign in with Cloudflare Access in the web browser…	正在网页浏览器中使
 Sign out	注销
 Sign the report	在报告上签名
 Signal lamp	信号灯
+Signal range	信号范围
 Signal type	信号类型
 Signature	签名
 Signed	已签名
@@ -803,8 +824,8 @@ Single-line diagram	单线图
 Site	场地
 Site plan	场地平面图
 Size	大小
+Slot	槽
 Smallest illuminance	最小照度
-Socket side	插孔侧
 Solenoid not linked	电磁线圈未关联
 Sort by	排序方式
 Source	来源
@@ -816,6 +837,7 @@ Standards	标准
 Start	开始
 Started	已开始
 State	状态
+Station	站
 Status	状态
 Step {} of the batch ({}) failed, the batch was taken back: {}	批处理的第 {} 步（{}）失败，整个批处理已撤回：{}
 Stop	停止
@@ -862,6 +884,7 @@ Text to find	要查找的文本
 Texts	文本
 The PLC plugin is switched off	PLC 插件已关闭
 The change could not be made an undo step and was not made	无法将此更改记录为撤销步骤，因此未执行
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	按顺序排列的命令：[{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	显示关闭的门（否则省略门，可看到内部）
 The first {} of {} rows	前 {} 行，共 {} 行
 The freestanding PV array {} stands outside the plot boundary	地面光伏阵列 {} 位于场地边界之外
@@ -872,17 +895,21 @@ The long side of the modules along the rows	组件长边沿行方向
 The macro needs a name	宏需要名称
 The month is 1 to 12 and the day one of that month	月份为 1 到 12，日期为该月中的一天
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	标注总宽度和总高度（顶视图中为深度；等轴测视图中不标注）
+The part number must not be empty	部件编号不能为空
 The plugin Project management is switched off	项目管理插件已关闭
 The plugin Sheets is switched off	插件图纸已关闭
 The plugin of the lighting calculation is switched off	照明计算的插件已关闭
+The price refers to this many units	价格对应的单位数量
 The project changed: the simulation starts at rest again	项目已更改：仿真重新从初始状态开始
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
+The project has no collected file {}	项目中没有已收集的文件 {}
 The project name is empty	项目名称为空
 The reference drawing {} has no linked file	参考图纸 {} 没有关联文件
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	场地的参考点没有纬度和经度：无法确定太阳的位置
 The required values are not reached	未达到要求值
 The required values are reached	已达到要求值
 The sign-in was cancelled	登录已取消
+The symbol is placed in the project	该符号已在项目中使用
 The template has no parameter {}	模板没有参数 {}
 There is a connection symbol at this point already	此处已有连接符号
 Thermal	热
@@ -924,6 +951,7 @@ Unknown macro	未知宏
 Unknown macro box	未知宏边框
 Unknown name {} in the formula	公式中有未知名称 {}
 Unknown node: {}	未知节点：{}
+Unknown object class: {}	未知对象类别：{}
 Unknown option {}	未知选项 {}
 Unknown parameter: {}	未知参数：{}
 Unknown part: {}	未知部件：{}
@@ -978,17 +1006,19 @@ Wires	导线
 Wiring	接线
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	在那里进行在黑暗中危险的工作：应急运行时该区域保持其照度的十分之一，至少 15 lx
 Working plane	工作面
-X position in mm (window macros)	X 位置 (mm)（窗口宏）
-Y position in mm, downwards (window macros)	Y 位置 (mm)，向下（窗口宏）
+X position in mm (not for a whole page)	X 位置 (mm)（不用于整页）
+Y position in mm, downwards (not for a whole page)	Y 位置 (mm)，向下（不用于整页）
 Yes	是
 Yes / no	是 / 否
 Zs max (Ω)	Zs 最大值 (Ω)
 access denied	拒绝访问
 approved	已批准
 bonded	已联结
+female	插孔
 file or folder not found	未找到文件或文件夹
 landscape	横向
 left	向左
+male	插针
 missing	缺失
 mm	mm
 not bonded	未联结
@@ -1026,11 +1056,10 @@ yes	是
 {} on page {}	页 {1} 上的 {0}
 {} parts	{} 个部件
 {} projects	{} 个项目
-{} symbols	{} 个符号
 {} users	{} 个用户
-{} wires	{} 条导线
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}，与通往 {} 的导线共用
 {}: {}	{}：{}
 {}: {} does not stand on the floor, choose a floor-standing part	{}：{} 不是落地式，请选择落地式部件
+{}: {} is too large	{}：{} 过大
 ➕ Add accessory	➕ 添加附件

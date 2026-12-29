@@ -13,8 +13,10 @@ use egui::RichText;
 use openecraft_core::collab::{restore, valid_name, CopySource, Grant, Kept, KeptReason, ProjectMeta, ProjectRight, ReadOnly, Right, Shared, Subject, Target};
 use openecraft_core::model::Project;
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_parts::date_time_from_unix;
 use openecraft_i18n::{tr, tr_fmt};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 /// What the dialog of a server project's properties asks for.
@@ -174,6 +176,8 @@ pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&st
                             ui.selectable_label(selected == Some(p.name.as_str()), &p.name).interact(egui::Sense::drag())
                         })
                         .inner;
+                    // Where the projects lie in folders the row has a menu of its own.
+                    let r = if organize { r } else { r.opens("server_project", &p.name, selected == Some(p.name.as_str())) };
                     if r.clicked() {
                         actions.push(TreeAction::Select(p.name.clone(), false));
                     }
@@ -183,6 +187,9 @@ pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&st
                     if organize {
                         r.dnd_set_drag_payload(Dragged::Project(p.name.clone()));
                         r.context_menu(|ui| {
+                            if ui.add_enabled(has_user, egui::Button::new(tr("Open project"))).clicked() {
+                                actions.push(TreeAction::Select(p.name.clone(), true));
+                            }
                             ui.menu_button(tr("Move to"), |ui| {
                                 if !p.folder.is_empty() && ui.button(tr("Top level")).clicked() {
                                     actions.push(TreeAction::Move(p.name.clone(), String::new()));
@@ -450,15 +457,17 @@ fn projects_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::U
     }
     // What is done with the selected project.
     let mut show = None;
+    let menu = row_menu::actions(ui, "server_project");
     ui.horizontal_wrapped(|ui| {
         let none = tr("Select a project in the list");
-        if ui.add_enabled(has_user && selected.is_some(), egui::Button::new(tr("Open project"))).on_disabled_hover_text(none).clicked() {
+        if ui.add_enabled(has_user && selected.is_some(), egui::Button::new(tr("Open project"))).offered(tr("Open project")).refused(none).clicked() {
             open = selected.clone();
         }
         if ui
             .add_enabled(selected.is_some(), egui::Button::new(tr("Properties…")))
             .on_hover_text(tr("Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data"))
-            .on_disabled_hover_text(none)
+            .offered(tr("Properties…"))
+            .refused(none)
             .clicked()
         {
             show = Some(false);
@@ -466,12 +475,14 @@ fn projects_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::U
         if ui
             .add_enabled(has_user && selected.is_some(), egui::Button::new(tr("Copy project…")))
             .on_hover_text(tr("Creates a new project on the server from the saved state of this one; you set its name and properties first"))
-            .on_disabled_hover_text(none)
+            .offered(tr("Copy project…"))
+            .refused(none)
             .clicked()
         {
             show = Some(true);
         }
     });
+    menu.end_actions(ui.ctx());
     if select.is_some() {
         remote.selected = select;
     }
@@ -574,6 +585,7 @@ fn kept_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::Ui, h
     let mut action = None;
     for &i in list.iter().rev() {
         let k = &remote.kept[i];
+        let menu = row_menu::begin(ui, ("kept", &k.time, k.revision, &k.targets));
         let what: Vec<String> = k.targets.iter().map(|t| Remote::describe(&k.project, *t)).collect();
         let reason = match k.reason {
             KeptReason::NotSaved => tr("Not saved, locked or changed by another user"),
@@ -589,7 +601,7 @@ fn kept_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::Ui, h
             ui.weak(tr_fmt!("{} – revision {}, {}", reason, k.revision, k.time));
             ui.horizontal_wrapped(|ui| {
                 if let Some(sh) = remote.shared.as_ref().filter(|_| here) {
-                    if ui.button(tr("Compare")).on_hover_text(tr("Shows the differences of your version to the open project; selected ones can be taken over")).clicked() {
+                    if ui.button(tr("Compare")).on_hover_text(tr("Shows the differences of your version to the open project; selected ones can be taken over")).offered(tr("Compare")).clicked() {
                         action = Some((i, KeptAction::Compare));
                     }
                     let differing = k.differing(&session.prj);
@@ -602,11 +614,11 @@ fn kept_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::Ui, h
                         tr("Replaces the current version with yours as a change you can undo; the next save stores it").to_string()
                     };
                     let can = !differing.is_empty() && held.is_empty() && !remote.viewer();
-                    if ui.add_enabled(can, egui::Button::new(tr("Take over again"))).on_hover_text(&hover).on_disabled_hover_text(&hover).clicked() {
+                    if ui.add_enabled(can, egui::Button::new(tr("Take over again"))).on_hover_text(&hover).offered(tr("Take over again")).refused(&hover).clicked() {
                         action = Some((i, KeptAction::TakeOver));
                     }
                 }
-                if ui.button(tr("Export…")).on_hover_text(tr("Saves your version of the whole project as a project file")).clicked() {
+                if ui.button(tr("Export…")).on_hover_text(tr("Saves your version of the whole project as a project file")).offered(tr("Export…")).clicked() {
                     action = Some((i, KeptAction::Export));
                 }
                 if icons::text_button(ui, Icon::Delete, tr("Discard")).on_hover_text(tr("Deletes this copy of your changes for good")).clicked() {
@@ -614,6 +626,7 @@ fn kept_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::Ui, h
                 }
             });
         });
+        menu.end(ui);
     }
     let (i, action) = action?;
     match action {
@@ -668,15 +681,17 @@ fn shared_section(session: &mut Session, remote: &mut Remote, autosave: &mut Set
     }
     let mut revert = None;
     for t in &mine {
+        let menu = row_menu::begin(ui, ("lock", t));
         ui.horizontal(|ui| {
             ui.label(format!("✏ {}", Remote::describe(&session.prj, *t)));
-            if ui.small_button(tr("Save and release")).clicked() {
+            if ui.small_button(tr("Save and release")).offered(tr("Save and release")).clicked() {
                 out.save = Some(vec![*t]);
             }
-            if ui.small_button(tr("Release without saving")).on_hover_text(tr("Your unsaved changes of it are taken back")).clicked() {
+            if ui.small_button(tr("Release without saving")).on_hover_text(tr("Your unsaved changes of it are taken back")).offered(tr("Release without saving")).clicked() {
                 revert = Some(*t);
             }
         });
+        menu.end(ui);
     }
     // The lock is released once its changes are taken back.
     let mut step = revert.map(RemoteStep::RevertShared);
@@ -803,6 +818,7 @@ fn access_section(remote: &mut Remote, ui: &mut egui::Ui) {
         }
         ui.end_row();
         for (i, g) in access.grants.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("grant", row_menu::content(g)));
             let group = matches!(g.subject, Subject::Group(_));
             let mut kind = group;
             egui::ComboBox::from_id_salt(("grant_kind", i)).selected_text(if group { tr("Group") } else { tr("User") }).show_ui(ui, |ui| {
@@ -822,6 +838,7 @@ fn access_section(remote: &mut Remote, ui: &mut egui::Ui) {
                 remove = Some(i);
             }
             ui.end_row();
+            menu.end(ui);
         }
     });
     if let Some(i) = remove {
@@ -883,6 +900,50 @@ impl PageLimits<'_> {
     }
 }
 
+/// Why the judges of `sections` refuse what `ask` asks each of them about, for the lists beside the pages.
+pub fn kept<'a>(sections: &'a [Arc<ReadOnly>], ask: impl Fn(&'a ReadOnly) -> Option<&'a str>) -> Option<&'a str> {
+    sections.iter().find_map(|l| ask(l))
+}
+
+/// Answers of `sections` that take more than a look, by what was asked: kept while the project, its analysis and the
+/// sections stay the same, so that a pane asks once and not in every frame.
+#[derive(Default)]
+pub struct Answers {
+    state: (u64, u64),
+    sections: Vec<Arc<ReadOnly>>,
+    known: HashMap<String, Vec<Option<String>>>,
+}
+
+impl Answers {
+    /// What `ask` tells about `key`.
+    pub fn of(&mut self, session: &Session, sections: &[Arc<ReadOnly>], key: &str, ask: impl FnOnce() -> Vec<Option<String>>) -> &[Option<String>] {
+        let state = (session.prj.generation(), session.analysis.id);
+        let same = self.state == state && self.sections.len() == sections.len() && self.sections.iter().zip(sections).all(|(a, b)| Arc::ptr_eq(a, b));
+        if !same {
+            *self = Answers { state, sections: sections.to_vec(), known: HashMap::new() };
+        }
+        if !self.known.contains_key(key) {
+            self.known.insert(key.to_string(), ask());
+        }
+        &self.known[key]
+    }
+
+    /// The one answer of [`kept`] about `key`; nothing is asked without sections.
+    pub fn kept(&mut self, session: &Session, sections: &[Arc<ReadOnly>], key: &str, ask: impl Fn(&ReadOnly) -> Option<&str>) -> Option<String> {
+        if sections.is_empty() {
+            return None;
+        }
+        self.of(session, sections, key, || vec![sections.iter().find_map(|l| ask(l)).map(str::to_string)])[0].clone()
+    }
+}
+
+/// Why what a pane shows is read only, on top of it.
+pub fn kept_note(ui: &mut egui::Ui, why: Option<&str>) {
+    if let Some(why) = why {
+        ui.colored_label(crate::style::lock(), format!("🔒 {why}"));
+    }
+}
+
 /// Text and colour of a page's lock in the page list; a page working sections keep is marked as a locked one.
 pub fn page_lock_mark(limits: &PageLimits<'_>, id: u64) -> Option<(String, egui::Color32)> {
     if let Some(user) = limits.holder(id) {
@@ -907,3 +968,6 @@ pub fn page_lock_menu(shared: Option<&Shared>, ui: &mut egui::Ui, id: u64) -> Op
         None
     }
 }
+
+#[cfg(test)]
+mod tests;

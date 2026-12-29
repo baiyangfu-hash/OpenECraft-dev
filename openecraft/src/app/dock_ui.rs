@@ -1,4 +1,5 @@
 use super::*;
+use super::after_files::Need;
 use crate::dock::{self, Pane, ToolPane};
 use crate::page_views::Place;
 use openecraft_core::engine::Origin;
@@ -369,7 +370,8 @@ impl App {
                 self.reports_asked(ui.ctx(), out);
             }
             T::Tables => {
-                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, ui);
+                let sections = self.sections();
+                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, &sections, ui);
                 let ctx = ui.ctx().clone();
                 if let Some((name, csv)) = out.csv {
                     self.export(&ctx, name, ("CSV", "csv"), csv);
@@ -406,7 +408,8 @@ impl App {
                 self.page_properties_asked(ui.ctx(), out);
             }
             T::Cables => {
-                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
+                let sections = self.sections();
+                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, &sections, ui);
                 let ctx = ui.ctx().clone();
                 for e in out.errors {
                     self.notify_error(&ctx, e);
@@ -417,7 +420,8 @@ impl App {
                 }
             }
             T::Potentials => {
-                if super::potentials_ui::potentials_pane(&mut self.session, ui) {
+                let sections = self.sections();
+                if super::potentials_ui::potentials_pane(&mut self.session, &sections, ui) {
                     self.report_kind = ReportKind::PotentialList.into();
                     self.show_reports = true;
                 }
@@ -431,7 +435,8 @@ impl App {
             }
             T::TerminalStrips => {
                 let can_add = self.cmd_enabled(Cmd::NewTerminalStrip);
-                let out = super::engineering::strips_pane(&mut self.session, &self.plugins, &mut self.eng, can_add, ui);
+                let sections = self.sections();
+                let out = super::engineering::strips_pane(&mut self.session, &self.plugins, &mut self.eng, can_add, &sections, ui);
                 let ctx = ui.ctx().clone();
                 for e in out.errors {
                     self.notify_error(&ctx, e);
@@ -447,20 +452,20 @@ impl App {
                 }
             }
             T::Plugs => {
-                let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.plugs_ui, ui);
+                let sections = self.sections();
+                let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.shell.pane_views, &mut self.plugs_ui, &sections, ui);
                 if out.diagram {
                     self.report_kind = ReportKind::PlugDiagram.into();
                     self.show_reports = true;
                 }
-                if let Some((page, id)) = out.jump {
-                    self.goto(page, id);
-                }
+                self.places_action(openecraft_panes::app::plc_pane::PlacesOut { jump: out.jump, place: out.place });
                 if let Some(e) = out.error {
                     self.notify_error(ui.ctx(), e);
                 }
             }
             T::PlcOverview => {
-                let out = super::engineering::plc_overview_pane(&mut self.session, &self.plugins, &mut self.eng, ui);
+                let sections = self.sections();
+                let out = super::engineering::plc_overview_pane(&mut self.session, &self.plugins, &mut self.eng, &sections, ui);
                 let ctx = ui.ctx().clone();
                 if let Some(e) = out.error {
                     self.notify_error(&ctx, e);
@@ -474,6 +479,12 @@ impl App {
                 if let Some(csv) = out.csv {
                     self.export(&ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
                 }
+                if out.csv_later {
+                    self.when_analysed(&ctx, "plc_symbols", Vec::new(), |app, ctx| {
+                        let csv = super::engineering::symbol_table(&mut app.session, &app.plugins);
+                        app.export(ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
+                    });
+                }
                 if out.import {
                     self.io.open(&ctx, Purpose::PlcTable);
                 }
@@ -485,13 +496,15 @@ impl App {
                 }
             }
             T::PlcHardware => {
-                let out = super::plc_ui::plc_hw_pane(&mut self.session, &self.plugins, &mut self.plc_ui, ui);
+                let sections = self.sections();
+                let out = super::plc_ui::plc_hw_pane(&mut self.session, &self.plugins, &mut self.plc_ui, &sections, ui);
                 self.plc_asked(ui.ctx(), out);
             }
             T::Macros => {
                 let selection = !self.editor.selection.is_empty();
                 let source = self.representation_source();
-                let out = super::engineering::macros_pane(&self.session, &mut self.macro_lib, &mut self.eng, selection, &source, ui);
+                let sections = self.sections();
+                let out = super::engineering::macros_pane(&self.session, &mut self.macro_lib, &mut self.eng, selection, &source, &sections, ui);
                 self.macros_asked(ui.ctx(), out);
             }
             T::Harnesses => {
@@ -544,6 +557,7 @@ impl App {
             }
             T::Revisions => {
                 let user = self.user_name();
+                self.count_weak_checks(ui.ctx());
                 let out = super::revisions_ui::revisions_pane(&mut self.session, &mut self.revisions_ui, &user, &mut self.editor.show_revision_marks, ui);
                 let ctx = ui.ctx().clone();
                 match out.notice {
@@ -611,30 +625,11 @@ impl App {
                 }
             }
             T::Branches => {
+                let open: Vec<_> = self.parked.iter().map(|p| &p.session).chain([&self.session]).filter_map(|s| s.branches_manifest()).collect();
+                self.branches_ui.keep_only(|of| open.iter().any(|open| open == of));
+                self.branches_ui.waits = self.waits_for_files(Need::Branches);
                 let out = super::branches_ui::branches_pane(&mut self.session, &mut self.branches_ui, ui);
-                let ctx = ui.ctx().clone();
-                for e in out.errors {
-                    self.notify_error(&ctx, e);
-                }
-                for n in out.notes {
-                    self.notify_ok(&ctx, n);
-                }
-                if let Some(target) = out.switch {
-                    if let Err(e) = self.switch_branch(&ctx, target.as_deref()) {
-                        self.notify_error(&ctx, e);
-                    }
-                }
-                // The review compares the branch shown with its start.
-                if let Some(name) = out.review {
-                    let shown = if self.session.branch_name() == Some(name.as_str()) { Ok(()) } else { self.switch_branch(&ctx, Some(&name)) };
-                    match shown.and_then(|()| self.session.read_branch(&name)) {
-                        Ok(b) => {
-                            self.compare_ui.set_kept(openecraft_i18n::tr_fmt!("Start of the branch {}", name), b.base);
-                            self.show_pane(Pane::Tool(T::Compare));
-                        }
-                        Err(e) => self.notify_error(&ctx, e),
-                    }
-                }
+                self.branches_asked(ui.ctx(), out);
             }
             T::Git => {
                 if self.git_ui.runner.is_none() {
@@ -643,10 +638,14 @@ impl App {
                     self.git_ui.gh = Some(super::git_ui::Gh::on_path());
                 }
                 self.git_ui.beside = self.parked.iter().filter_map(|p| p.session.file_name.as_ref()).map(std::path::PathBuf::from).collect();
+                self.git_ui.waits = self.waits_for_files(Need::Git);
                 let selection = &self.editor.selection;
                 self.git_ui.shown = (self.session.page, selection.first().copied().filter(|_| selection.len() == 1));
                 let out = super::git_ui::git_pane(&mut self.session, &self.plugins, &mut self.git_ui, ui);
                 let ctx = ui.ctx().clone();
+                if let Some(wish) = out.wish {
+                    self.after_files(&ctx, Need::Git, |app, ctx| app.git_wish(ctx, wish));
+                }
                 if let Some(e) = out.error {
                     self.notify_error(&ctx, e);
                 }
@@ -759,6 +758,12 @@ impl App {
                 if out.import_csv {
                     self.io.open(&ctx, Purpose::Dictionary);
                 }
+                if out.import_missing {
+                    self.io.open(&ctx, Purpose::MissingWords);
+                }
+                if let Some((e, args)) = out.missing_words.and_then(|(name, args)| Some((self.plugins.exporter(name)?.clone(), args))) {
+                    self.run_exporter_with(&ctx, &e, None, args);
+                }
                 if let Some(l) = out.pdf {
                     self.export_pdf_in(&ctx, &l);
                 }
@@ -796,6 +801,10 @@ impl App {
                 }
             }
             T::PropertyDatabase => {
+                if self.properties_ui.project != self.current {
+                    // The preview of the gallery is of an object of the other project.
+                    self.properties_ui.gallery = None;
+                }
                 self.properties_ui.project = self.current;
                 let out = super::properties_ui::property_db_pane(&mut self.session, &self.plugins, &mut self.properties_ui, ui);
                 let ctx = ui.ctx().clone();
@@ -807,13 +816,15 @@ impl App {
                 }
             }
             T::SymbolEditor => {
-                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.symbol_pictures_inside, ui);
+                let sections = self.sections();
+                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.drawing_export, &sections, ui);
                 self.symbols_asked(ui.ctx(), out);
             }
             T::BulkReplace => {
                 let can_replace = !self.view_only() && self.plugins.command("update_symbol").is_some();
-                let held = self.pages_held_by_others();
-                let out = openecraft_panes::app::bulk_replace::bulk_replace_pane(ui, &mut self.session, &self.plugins, &mut self.bulk_replace, can_replace, &held);
+                let sections = self.sections();
+                let held = self.pages_left_out(&sections);
+                let out = openecraft_panes::app::bulk_replace::bulk_replace_pane(ui, &mut self.session, &self.plugins, &mut self.bulk_replace, can_replace, &held, &sections);
                 let ctx = ui.ctx().clone();
                 if let Some(n) = out.notice {
                     self.notify(&ctx, n);
@@ -829,7 +840,7 @@ impl App {
                 let reports = super::windows::report_list(&self.session, "");
                 let server_ok = !self.parts_ui.server.read_only() && !self.parts_ui.server.busy();
                 let env = super::forms_ui::FormsEnv { project: self.current, reports: &reports, server_ok };
-                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, ui);
+                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, &mut self.shell.drawing_export, ui);
                 self.forms_asked(ui.ctx(), out);
             }
             T::ReportDesigner => {
@@ -847,17 +858,19 @@ impl App {
                 let stale = self.session.outdated_blocks(&self.plugins);
                 let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, &stale, ui);
                 let ctx = ui.ctx().clone();
-                let notice = out.notice.or_else(|| out.generate.map(|i| self.generate_report_block(i))).or_else(|| out.generate_level.as_ref().map(|l| self.generate_report_level(l)));
-                match notice {
-                    Some(Ok(msg)) => self.notify(&ctx, msg),
-                    Some(Err(e)) => self.notify_error(&ctx, e),
-                    None => {}
+                match out.notice {
+                    Some(notice) => self.notify_result(&ctx, notice),
+                    None => match (out.generate, out.generate_level) {
+                        (Some(i), _) => self.request_report_block(&ctx, i),
+                        (None, Some(level)) => self.request_report_level(&ctx, level),
+                        (None, None) => {}
+                    },
                 }
-                if let Some(Err(e)) = out.freeze.map(|(i, frozen)| self.freeze_report_block(i, frozen)) {
-                    self.notify_error(&ctx, e);
+                if let Some((i, frozen)) = out.freeze {
+                    self.request_on_block(&ctx, i, "freeze_block", move |app, i| app.freeze_report_block(i, frozen).map(|()| None));
                 }
-                if let Some(Err(e)) = out.follow.map(|(i, auto)| self.follow_report_block(i, auto)) {
-                    self.notify_error(&ctx, e);
+                if let Some((i, auto)) = out.follow {
+                    self.request_on_block(&ctx, i, "follow_block", move |app, i| app.follow_report_block(i, auto).map(|()| None));
                 }
                 if out.generate_all {
                     self.generate_report_blocks(&ctx);
@@ -867,6 +880,7 @@ impl App {
                 }
             }
             T::Parts => {
+                self.parts_ui.kept = self.limits().find_map(|l| l.parts().map(String::from));
                 let (actions, refused) = super::windows::parts_pane(&mut self.session, &mut self.view_copy, &mut self.parts_ui, &mut self.parts_db, self.closed, ui);
                 if let Some(e) = refused {
                     self.notify_error(ui.ctx(), e);
@@ -1019,7 +1033,7 @@ impl App {
             self.open_properties(&ctx);
         }
         if let Some(url) = out.open_url {
-            ctx.open_url(egui::OpenUrl::new_tab(url));
+            openecraft_ui::links::open(&ctx, &url);
         }
         if let Some((page, id)) = out.goto {
             self.goto(page, id);
@@ -1097,6 +1111,17 @@ impl App {
     pub(super) fn placed(&mut self, ctx: &egui::Context, page_i: usize, id: u64, number: &str) {
         let assigned = assign_placed_part(&mut self.session, &self.parts_db, page_i, id, number);
         self.follow_up_of_placing(ctx, assigned);
+        self.offer_accessories(ctx, page_i, id);
+    }
+
+    /// Tells that accessories fit the parts of the device just placed as symbol `id`, which has its required
+    /// ones; they are chosen in its properties (roadmap F13.4).
+    pub(super) fn offer_accessories(&mut self, ctx: &egui::Context, page_i: usize, id: u64) {
+        let Some(tag) = self.session.prj.pages.get(page_i).and_then(|p| p.symbols.iter().find(|s| s.id == id)).map(|s| s.tag.clone()) else { return };
+        let n = parts::accessory_choices(&self.session.prj, Some(&self.parts_db), &tag).iter().filter(|(p, _)| !p.is_accessory_list()).count();
+        if n > 0 {
+            self.notify(ctx, tr_fmt!("{} placed; {} more accessories fit its parts: choose them in the properties, tab Parts", tag, n));
+        }
     }
 
     /// The part or card link of a placed symbol that could not be written: the symbol stays placed.
@@ -1202,6 +1227,9 @@ impl App {
             }
             if editable && self.cmd_enabled(Cmd::TextMode) {
                 self.cmd_button(ui, Cmd::TextMode);
+                if self.cmd_enabled(Cmd::ResetTextPosition) {
+                    self.cmd_button(ui, Cmd::ResetTextPosition);
+                }
                 ui.separator();
             }
             if self.cmd_enabled(Cmd::ExchangeConnectionEnds) {
@@ -1212,8 +1240,16 @@ impl App {
                 self.cmd_button(ui, c);
             }
             if editable {
-                ui.menu_button(tr("Align"), |ui| self.cmd_menu(ui, Cmd::Align));
-                ui.menu_button(tr("Distribute"), |ui| self.cmd_menu(ui, Cmd::Distribute));
+                for (cmd, title) in [(Cmd::Align, tr("Align")), (Cmd::Distribute, tr("Distribute"))] {
+                    let menu = ui.menu_button((icons::room(ui), title), |ui| self.cmd_menu(ui, cmd));
+                    icons::before_text(ui, &menu.response, crate::commands::def(cmd).icon, false);
+                }
+                let menu = ui.menu_button((icons::room(ui), tr("Order")), |ui| {
+                    for c in [Cmd::BringToFront, Cmd::BringForward, Cmd::SendBackward, Cmd::SendToBack] {
+                        self.cmd_button(ui, c);
+                    }
+                });
+                icons::before_text(ui, &menu.response, Icon::ToFront, false);
             }
             for c in [Cmd::MoveBy, Cmd::MultipleCopy, Cmd::AutoConnectSelection, Cmd::SaveSelectionAsMacro].into_iter().filter(|c| shown(*c)) {
                 self.cmd_button(ui, c);

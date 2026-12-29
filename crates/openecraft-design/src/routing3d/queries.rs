@@ -166,7 +166,7 @@ fn view(prj: &Project, k: u64, of_enclosure: &[u64], keys: &BTreeSet<&str>) -> P
         .pages
         .iter()
         .map(|p| {
-            let symbols = p.symbols.iter().map(|s| crate::model::SymbolInst { pos: Default::default(), rot: 0, mirror: false, size: None, label_place: None, xref_place: None, ..s.clone() }).collect();
+            let symbols = p.symbols.iter().map(|s| crate::model::SymbolInst { pos: Default::default(), rot: 0, mirror: false, size: None, outline: Vec::new(), label_place: None, xref_place: None, ..s.clone() }).collect();
             let mut pg = crate::model::Page::new(0, "1", "", p.kind);
             pg.type_key = p.type_key.clone();
             pg.symbols = symbols;
@@ -174,8 +174,8 @@ fn view(prj: &Project, k: u64, of_enclosure: &[u64], keys: &BTreeSet<&str>) -> P
         })
         .collect();
     v.next_id = 0; // nothing the router reads, and every new object raises it
-    for (e, &c) in v.layout.enclosures.iter_mut().zip(of_enclosure) {
-        if c != k {
+    for (ei, _) in of_enclosure.iter().enumerate().filter(|(_, c)| **c != k) {
+        if let Some(e) = v.layout.enclosures.get_mut(ei) {
             e.items.clear();
             e.paths.clear();
             e.reservations.clear();

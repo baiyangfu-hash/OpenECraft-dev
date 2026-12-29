@@ -1,5 +1,6 @@
 //! Branches of the open project folder (roadmap 3.12, `openecraft_core::branch`). On a branch the session shows the
-//! branch's project, unattached to the folder, and writes the branch's operations after every committed step; the
+//! branch's project, unattached to the folder, and writes the branch's operations after every committed step, as a job
+//! beside the window where the session has a runner (roadmap 3.14): the newest state once the write before is over; the
 //! project stays in its folder and is read from it again when the branch is left. Merging is one undo step of the
 //! project, and taking what the project changed since into the branch shown is one of the branch.
 
@@ -8,20 +9,35 @@ use openecraft_core::branch::{Branch, Branches, Conflict, Side, Stored};
 use openecraft_core::collab::{held, Right as _};
 use openecraft_core::compare::changes::ObjectChange;
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_jobs::Handle;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The branch the session shows, with where the project it left is.
 pub struct OnBranch {
-    branch: Stored,
+    branch: Arc<Stored>,
     manifest: PathBuf,
-    fs: Option<Fs>,
-    /// The state of the history the branch was last written at.
-    pub(super) written: u64,
+    pub(super) fs: Option<Fs>,
+    /// The state of the history the branch was last written at; none after a write that failed: what the disk holds is
+    /// not known then.
+    pub(super) written: Option<u64>,
     /// The state that could not be written: tried again with the next step or when the branch is left.
     failed: Option<u64>,
+    /// The last entry of the history's log when the user discarded the changes in the question about them: they are not
+    /// written when the branch is left for that. A step, an undo or a redo since ends it.
+    pub(super) discarded: Option<u64>,
+    /// The write beside the window ([`Session::flush_branch`]).
+    pub(super) writing: Option<Writing>,
     /// The conflicts of the project that waits, if the user has some to decide.
     undecided: Option<Undecided>,
+}
+
+/// A write of the branch beside the window.
+pub(super) struct Writing {
+    /// The state of the history it writes.
+    state: u64,
+    /// Gives the branch as it is after the write.
+    pub(super) job: Handle<(Stored, Result<(), String>)>,
 }
 
 /// The conflicts of the replay of the journal ([`Session::replay_conflicts`]) of the project a branch left: they are not
@@ -32,9 +48,6 @@ struct Undecided {
     list: u64,
     /// The project they were left with.
     project: Project,
-    /// They go into the journal as the session ends ([`Session::keep_undecided`]), and went there with the switch: a
-    /// session that ends on the branch leaves them to the next open.
-    keep: bool,
 }
 
 impl OnBranch {
@@ -94,7 +107,7 @@ impl Session {
     /// The folder has the project as it is shown: a branch starts from it, and it is read from there again.
     fn folder_written(&mut self) -> Result<(), String> {
         self.commit(true);
-        self.fold_now();
+        self.fold_settled();
         if self.lost || self.in_folder() != Some(self.history.state()) {
             return Err(tr("Save the project first: its folder does not have the last changes").into());
         }
@@ -115,6 +128,9 @@ impl Session {
     fn make_branch(&mut self, name: &str, section: Option<&str>) -> Result<(), String> {
         self.not_shown()?;
         self.may_edit()?;
+        // A Save as moves the project to another folder.
+        self.finish_fold();
+        self.not_moving()?;
         let branches = self.branches()?;
         self.folder_written()?;
         // Only the floor of the ids changes, which is never compared.
@@ -159,6 +175,9 @@ impl Session {
         if self.branch_name() == Some(name) {
             return Ok(());
         }
+        self.keep_discarded();
+        self.finish_fold();
+        self.not_moving()?;
         let branch = self.branches()?.open(name)?;
         // The branch shown before creates its objects as the same working copy.
         let head = branch.branch.head(&self.prj.project)?;
@@ -173,16 +192,21 @@ impl Session {
         let undecided = match &mut self.on_branch {
             Some(on) => on.undecided.take(),
             None if self.replay_conflicts.is_empty() => None,
-            None => Some(Undecided { conflicts: self.replay_conflicts.clone(), list: self.replay_list, project: self.prj.project.clone(), keep: self.undecided }),
+            None => Some(Undecided { conflicts: self.replay_conflicts.clone(), list: self.replay_list, project: self.prj.project.clone() }),
         };
         self.replace_in(None, head, None, None);
-        self.on_branch = Some(OnBranch { branch, manifest, fs, written: self.history.state(), failed: None, undecided });
+        self.on_branch = Some(OnBranch { branch: Arc::new(branch), manifest, fs, written: Some(self.history.state()), failed: None, discarded: None, writing: None, undecided });
         Ok(())
     }
 
     /// Back on the project the branch left, read from its folder; the branch is written once more. Stays on a branch
     /// that cannot be written (its last changes would be lost) or whose project cannot be read. Gives the branch's name.
     pub fn leave_branch(&mut self) -> Result<Option<String>, String> {
+        if self.saving_to().is_some() {
+            // The branch is saved as a project: shown from then on.
+            self.finish_fold();
+            self.not_moving()?;
+        }
         self.write_branch()?;
         let Some(on) = &self.on_branch else { return Ok(None) };
         let (name, manifest, fs) = (on.branch.branch.name.clone(), on.manifest.clone(), on.fs.clone());
@@ -199,7 +223,6 @@ impl Session {
     /// list keeps its number when nothing changed meanwhile, so that the dialog does not open again.
     fn wait_again(&mut self, left: Undecided) {
         let found = std::mem::take(&mut self.replay_conflicts);
-        self.undecided = left.keep;
         // Read back from the journal they have other numbers.
         let known = |f: &openecraft_core::engine::replay::Conflict| left.conflicts.iter().any(|c| (&c.target, &c.property, &c.line) == (&f.target, &f.property, &f.line));
         if found.iter().all(known) && left.project == self.prj.project {
@@ -212,27 +235,140 @@ impl Session {
 
     /// Writes the committed steps of the branch shown, if any; an error leaves them unsaved ([`Session::dirty`]).
     fn write_branch(&mut self) -> Result<(), String> {
+        // Before an edit still open is committed: it is discarded too.
+        let last = self.last_entry();
+        if self.on_branch.as_ref().is_some_and(|on| on.discarded == Some(last)) {
+            return Ok(());
+        }
         if self.on_branch.is_some() && self.has_open_ops() {
             // Comes back here, with nothing open.
             self.commit(true);
         }
+        // An error of the job is of a state written again here.
+        _ = self.take_written(true);
         let state = self.history.state();
-        let Some(on) = self.on_branch.as_mut().filter(|on| on.written != state) else { return Ok(()) };
-        on.failed = Some(state);
-        on.branch.write(self.history.committed())?;
-        (on.written, on.failed) = (state, None);
+        let Some(on) = self.on_branch.as_mut().filter(|on| on.written != Some(state)) else { return Ok(()) };
+        (on.written, on.failed) = (None, Some(state));
+        if let Err(e) = Arc::make_mut(&mut on.branch).write(self.history.committed()) {
+            // Told by the caller.
+            self.refused.retain(|told| *told != e);
+            return Err(e);
+        }
+        (on.written, on.failed) = (Some(state), None);
         Ok(())
     }
 
-    /// [`Session::write_branch`] after a step: an error is shown once ([`Session::take_notes`]).
-    pub(super) fn flush_branch(&mut self) {
-        let state = self.history.state();
-        if self.has_open_ops() || self.on_branch.as_ref().is_none_or(|on| on.failed == Some(state)) {
-            return;
+    /// Takes what came of the write beside the window once it is over, or waits for it (`wait`).
+    fn take_written(&mut self, wait: bool) -> Result<(), String> {
+        let Some(on) = &mut self.on_branch else { return Ok(()) };
+        let Some(Writing { state, job }) = &on.writing else { return Ok(()) };
+        if wait {
+            job.wait();
         }
-        if let Err(e) = self.write_branch() {
+        let Some(outcome) = job.take() else { return Ok(()) };
+        let state = *state;
+        on.writing = None;
+        let result = match outcome {
+            Outcome::Done((branch, result)) => {
+                on.branch = Arc::new(branch);
+                result
+            }
+            Outcome::Cancelled => Err(tr("Cancelled").into()),
+            Outcome::Failed(why) => Err(why),
+        };
+        if let Err(e) = result {
+            (on.written, on.failed) = (None, Some(state));
+            return Err(e);
+        }
+        (on.written, on.failed) = (Some(state), None);
+        Ok(())
+    }
+
+    /// Writes the branch after a step, beside the window where there is a runner: one write at a time, of the newest
+    /// state. An error is shown once ([`Session::take_notes`]).
+    pub(super) fn flush_branch(&mut self) {
+        if let Err(e) = self.take_written(false) {
             self.refused.push(e);
         }
+        let (state, open) = (self.history.state(), self.has_open_ops());
+        let Some(on) = self.on_branch.as_mut().filter(|on| !open && on.writing.is_none() && on.failed != Some(state) && on.written != Some(state)) else { return };
+        let Some(runner) = &self.runner else {
+            if let Err(e) = self.write_branch() {
+                self.refused.push(e);
+            }
+            return;
+        };
+        let (branch, head, lang) = (on.branch.clone(), self.history.committed().clone(), openecraft_i18n::lang());
+        let job = runner.start("", move |_| {
+            openecraft_i18n::with_lang(lang, || {
+                let mut branch = Arc::unwrap_or_clone(branch);
+                let result = branch.write(&head);
+                (branch, result)
+            })
+        });
+        on.writing = Some(Writing { state, job });
+        // Over already with a runner without threads.
+        if let Err(e) = self.take_written(false) {
+            self.refused.push(e);
+        }
+    }
+
+    /// Waits until the branch shown has every committed step: before it is left, replaced or closed. An error is shown
+    /// once, and the steps stay unsaved. Without a limit, as for every fold: a share that stops answering during the
+    /// write holds the window that long.
+    pub(super) fn finish_branch(&mut self) {
+        while self.on_branch.is_some() {
+            if let Err(e) = self.take_written(true) {
+                self.refused.push(e);
+            }
+            self.flush_branch();
+            if !self.is_writing_branch() {
+                return;
+            }
+        }
+    }
+
+    fn last_entry(&self) -> u64 {
+        self.history.log().entries().last().map_or(0, |e| e.seq)
+    }
+
+    /// The user discarded the changes of the branch ([`Session::discard_unfolded`]).
+    pub(super) fn discard_shown(&mut self) {
+        let last = self.last_entry();
+        if let Some(on) = &mut self.on_branch {
+            on.discarded = Some(last);
+        }
+    }
+
+    /// The user goes on with the branch after all, as the project it was discarded for did not open: its changes are
+    /// written when it is left.
+    pub fn keep_discarded(&mut self) {
+        if let Some(on) = &mut self.on_branch {
+            on.discarded = None;
+        }
+    }
+
+    /// The branch is left for good: waits for it, and tries once more what could not be written,
+    /// unless the user discarded it.
+    pub(super) fn close_branch(&mut self) {
+        self.finish_branch();
+        let state = self.history.state();
+        if self.on_branch.as_ref().is_some_and(|on| on.failed == Some(state)) {
+            if let Err(e) = self.write_branch() {
+                self.refused.push(e);
+            }
+        }
+    }
+
+    /// The steps of the branch shown are being written beside the window.
+    pub(super) fn is_writing_branch(&self) -> bool {
+        self.on_branch.as_ref().is_some_and(|on| on.writing.is_some())
+    }
+
+    /// Every step of the branch shown is in its file, or could not be written: that is tried again when it is left.
+    pub(super) fn is_branch_settled(&self) -> bool {
+        let (state, last) = (Some(self.history.state()), self.last_entry());
+        self.on_branch.as_ref().is_none_or(|on| on.writing.is_none() && (on.written == state || on.failed == state || on.discarded == Some(last)))
     }
 
     /// Takes what the project changed since the start of the branch shown into it, as one undo step of the branch
@@ -240,6 +376,7 @@ impl Session {
     /// unless `take` names a side for every file with conflicts. Gives whether there was something new.
     pub fn update_branch(&mut self, take: &BTreeMap<String, Side>) -> Result<bool, Vec<Conflict>> {
         let one = |place: String| vec![Conflict { file: String::new(), place }];
+        self.keep_discarded();
         // What is still open is a step of its own, not lost.
         self.write_branch().map_err(one)?;
         let above = self.branches().and_then(|b| b.ids_end()).map_err(one)?;
@@ -248,7 +385,7 @@ impl Session {
         main.normalize();
         openecraft_core::line::migrate(&mut main);
         main.go_on_as(&self.prj.working_copy());
-        let Some(head) = on.branch.update(&self.prj, &mut main, take, above)? else { return Ok(false) };
+        let Some(head) = Arc::make_mut(&mut on.branch).update(&self.prj, &mut main, take, above)? else { return Ok(false) };
         let fs = on.fs.clone().unwrap_or_else(openecraft_core::fsys::native);
         if let Some(key) = layout::project_key_in(&fs, &on.manifest) {
             working_copy::keep_here(&main, &key).map_err(one)?;
@@ -260,6 +397,14 @@ impl Session {
         Ok(true)
     }
 
+    /// The releases and sign-offs a merge of the branch `name` would bring, with who made them; none when it stops on
+    /// conflicts, which come first.
+    pub fn merge_brings(&self, name: &str, take: &BTreeMap<String, Side>) -> Vec<String> {
+        let Ok(merged) = self.read_branch(name).map_err(|_| ()).and_then(|b| b.merge(&self.prj.project, take).map_err(|_| ())) else { return Vec::new() };
+        let ops: Vec<_> = openecraft_core::engine::diff(&self.prj, &merged).into_iter().map(openecraft_core::engine::Op::Typed).collect();
+        openecraft_core::signoff::brought(&self.prj, &merged, &ops)
+    }
+
     /// Merges the branch `name` into the project as one undo step. Conflicts refuse it unless `take` names a side for
     /// every file with conflicts; a branch merged before is refused unless `again` (also after an undo of the merge).
     pub fn merge_branch(&mut self, name: &str, take: &BTreeMap<String, Side>, again: bool) -> Result<(), Vec<Conflict>> {
@@ -267,6 +412,8 @@ impl Session {
         self.not_shown().map_err(one)?;
         // What is still open is a step of its own, not lost.
         self.commit(true);
+        self.finish_fold();
+        self.not_moving().map_err(one)?;
         let branch = self.read_branch(name).map_err(one)?;
         if !again {
             branch.first_merge().map_err(one)?;
@@ -291,6 +438,7 @@ impl Session {
             return self.not_shown();
         }
         self.may_edit()?;
+        self.finish_fold();
         // A branch shown does not tell what the project holds.
         let left = self.on_branch.as_ref().map(OnBranch::left).transpose()?;
         let holds = left.as_ref().unwrap_or(&self.prj.project).held_sections().any(|h| h.branch == name);

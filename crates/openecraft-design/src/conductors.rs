@@ -579,7 +579,18 @@ impl Tables {
 
     /// Full-load current of a motor by its horsepower and voltage, and the table it is from.
     pub fn motor_current(&self, phases: u8, hp: f32, volts: f32) -> Option<(f32, &'static str)> {
-        let t = self.rules().motor_current.iter().find(|t| t.phases == phases)?;
+        let t = self.motor_table(phases)?;
+        t.current(hp, volts, 0.01).map(|i| (i, t.table.as_str()))
+    }
+
+    /// The full-load currents of motors with so many phases.
+    pub fn motor_table(&self, phases: u8) -> Option<&'static MotorCurrent> {
+        self.rules().motor_current.iter().find(|t| t.phases == phases)
+    }
+}
+
+impl MotorCurrent {
+    fn column(&self, volts: f32) -> Option<usize> {
         // Motors are named by the voltage at their terminals, below that of the supply.
         let volts = match volts.round() as u32 {
             110..=120 => 115.0,
@@ -588,9 +599,20 @@ impl Tables {
             550..=600 => 575.0,
             other => other as f32,
         };
-        let column = t.volts.iter().position(|v| *v == volts)?;
-        let row = t.rows.iter().find(|r| horsepower(&r.key).is_some_and(|h| (h - hp).abs() < 0.01))?;
-        row.values.get(column).copied().flatten().map(|i| (i, t.table.as_str()))
+        self.volts.iter().position(|v| *v == volts)
+    }
+
+    /// The current of the row no further than `within` from `hp`, A.
+    pub fn current(&self, hp: f32, volts: f32, within: f32) -> Option<f32> {
+        let column = self.column(volts)?;
+        let row = self.rows.iter().find(|r| horsepower(&r.key).is_some_and(|h| (h - hp).abs() <= within))?;
+        row.values.get(column).copied().flatten()
+    }
+
+    /// The horsepower of the largest motor with a current at the voltage.
+    pub fn largest(&self, volts: f32) -> Option<f32> {
+        let column = self.column(volts)?;
+        self.rows.iter().filter(|r| r.values.get(column).copied().flatten().is_some()).filter_map(|r| horsepower(&r.key)).reduce(f32::max)
     }
 }
 

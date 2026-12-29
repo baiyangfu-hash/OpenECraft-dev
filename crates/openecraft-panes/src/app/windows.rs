@@ -3,6 +3,7 @@
 //! keyboard shortcuts.
 
 use super::*;
+use openecraft_ui::row_menu::{self, Offered};
 use super::report_page_ui::ReportAction;
 use openecraft_core::parts::PartsDb;
 use crate::parts_ui::{PartsAction, PartsUi};
@@ -470,13 +471,23 @@ fn fits(session: &Session) -> Result<(), String> {
 }
 
 /// Adds the part `number` chosen in the part selection to the device `tag` as the step `assign_part` of the command
-/// line; a device no longer in the project is refused.
-pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, tag: &str, number: &str) -> Result<(), String> {
+/// line, with its required accessories and the `accessories` (also lists) chosen with it; a device no longer in the
+/// project is refused.
+pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, tag: &str, number: &str, accessories: &[String]) -> Result<(), String> {
     if !session.prj.all_tags().iter().any(|t| t == tag) {
         return Err(tr_fmt!("No device {}", tag));
     }
     edit_copy(session, "assign_part", |prj| {
-        parts::add_to_device(prj, db, tag, number, 1);
+        let had: Vec<u64> = prj.devices.get(tag).map(|d| d.parts.iter().map(|r| r.id).collect()).unwrap_or_default();
+        let number = &openecraft_core::variant_rules::by_rule(prj, Some(db), tag, number)?;
+        parts::assign_part(prj, db, tag, number, 1)?;
+        // Lists first: an accessory chosen that came with one is there already.
+        let (lists, single): (Vec<&String>, Vec<&String>) = accessories.iter().partition(|a| parts::find_part(prj, Some(db), a).is_some_and(|p| p.is_accessory_list()));
+        for a in lists.into_iter().chain(single) {
+            if !prj.devices[tag].parts.iter().any(|r| r.number == *a && !had.contains(&r.id)) {
+                parts::add_accessory(prj, db, tag, a, 1)?;
+            }
+        }
         Ok(())
     })
 }
@@ -485,7 +496,7 @@ pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, 
 /// `replace_part` of the command line.
 pub fn replace_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, tag: &str, old: &str, number: &str) -> Result<(), String> {
     edit_copy(session, "replace_part", |prj| {
-        let required = !openecraft_core::settings::get_bool(prj, openecraft_core::settings::SKIP_REQUIRED_ACCESSORIES);
+        let required = parts::adds_required_accessories(prj);
         parts::replace_part(prj, db, tag, old, number, required)
     })
 }
@@ -718,7 +729,8 @@ pub fn page_step(session: &mut Session, page: PageAt, step: PageStep) -> Result<
         PageStep::Frame(name) => set(session, "set_page_frame", &|pg| pg.frame.clone_from(&name)),
         PageStep::Scale(scale) => set(session, "set_page_scale", &|pg| pg.scale = scale),
         PageStep::Grid(grid) => set(session, "set_page_grid", &|pg| pg.grid = grid),
-        PageStep::Generated(on) => set(session, "set_page_generated", &|pg| pg.generated = on),
+        PageStep::Generated(true) => set(session, "set_page_generated", &|pg| pg.generated = true),
+        PageStep::Generated(false) => set(session, "set_page_generated", &Page::drop_provenance),
         PageStep::Structure(dt, move_devices) => edit_copy(session, "set_page_structure", |prj| {
             let pi = page.find(prj)?;
             ops::set_page_structure(prj, pi, &dt, move_devices);
@@ -764,6 +776,7 @@ pub fn page_step(session: &mut Session, page: PageAt, step: PageStep) -> Result<
 /// `closed`: no project is open.
 pub fn parts_pane(session: &mut Session, copy: &mut ViewCopy, parts_ui: &mut PartsUi, db: &mut PartsDb, closed: bool, ui: &mut egui::Ui) -> (Vec<PartsAction>, Option<String>) {
     parts_ui.no_project = closed;
+    parts_ui.marks = crate::parts_ui::part_marks(&session.analysis.issues);
     // Built only for a search, so that an edit does not read the part files.
     // Kept per state, built again when the pane edited the text of a part between commits.
     let narrowing = if parts_ui.filters_project_text() { session.parts_narrowing() } else { None };
@@ -806,6 +819,9 @@ pub struct ReportsOut {
     /// File name and content.
     pub csv: Option<(String, String)>,
     pub xlsx: Option<(String, Vec<u8>)>,
+    /// The file that waits for the table of its report: the report, the working section and whether it is an Excel file
+    /// ([`export_report`]).
+    pub later: Option<(ReportId, String, bool)>,
     /// Why a file could not be made.
     pub failure: Option<String>,
 }
@@ -817,6 +833,35 @@ pub fn report_to_export(session: &mut Session, plugins: &openecraft_api::Plugins
     // A section deleted meanwhile is shown as the entire project.
     let Ok(section) = openecraft_core::working_sections::find(prj, section) else { return Ok(an.report(prj, kind)) };
     openecraft_core::working_sections::limited_report(prj, an, &plugins.reports_of(prj), kind, section).map(|t| Some(std::sync::Arc::new(t)))
+}
+
+/// The reports whose tables a file of `kind` limited to `section` is made from ([`report_to_export`] limits a table itself).
+pub fn tables_to_export(kind: ReportId, section: &str) -> Vec<ReportId> {
+    if section.is_empty() { vec![kind] } else { Vec::new() }
+}
+
+/// Makes the file of report `kind`, limited to `section`, once its table is there; until then the window waits
+/// ([`ReportsOut::later`]).
+pub fn export_report(session: &mut Session, plugins: &openecraft_api::Plugins, kind: ReportId, section: &str, excel: bool, out: &mut ReportsOut) {
+    if !session.reports_ready(&tables_to_export(kind, section)) {
+        out.later = Some((kind, section.to_string(), excel));
+        return;
+    }
+    let table = match report_to_export(session, plugins, kind, section) {
+        Ok(Some(t)) => t,
+        Ok(None) => return,
+        Err(e) => {
+            out.failure = Some(e);
+            return;
+        }
+    };
+    let title = report_title(session, plugins, kind);
+    let name = title.replace(' ', "_").to_lowercase();
+    if excel {
+        out.xlsx = Some((format!("{name}.xlsx"), openecraft_core::xlsx::write(&[(title, table.sheet_rows())])));
+    } else {
+        out.csv = Some((format!("{name}.csv"), table.to_csv_bom()));
+    }
 }
 
 /// The Reports pane: the reports of the registry on the left, the table on the right. `section`: the working section
@@ -833,13 +878,17 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
             let reports = report_list(session, filter);
             egui::ScrollArea::vertical().id_salt("report_list").auto_shrink([false, false]).show(ui, |ui| {
                 for (k, title) in &reports {
-                    ui.selectable_value(shown, *k, title);
+                    let here = *shown == *k;
+                    if ui.selectable_label(here, title).opens("report", k, here).clicked() {
+                        *shown = *k;
+                    }
                 }
             });
         });
     });
     egui::CentralPanel::default().frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 6, ..Default::default() })).show(ui, |ui| {
         let kind = *shown;
+        let menu = row_menu::actions(ui, "report");
         openecraft_ui::ui_kit::toolbar(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 openecraft_ui::ui_kit::card_header(ui, &report_title(session, plugins, kind));
@@ -865,6 +914,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                 }
             });
         });
+        menu.end_actions(ui.ctx());
         let Some(table) = session.report(kind) else {
             if session.report_pending(kind) {
                 ui.spinner();
@@ -887,6 +937,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                     // `integration::bom` leaves out the rows without a part: count the lines it keeps.
                     let mut line = 0;
                     for (row, target) in table.rows.iter().zip(&table.targets) {
+                        let menu = row_menu::begin(ui, (target, row));
                         let index = (is_bom && row.len() > 7 && !row[3].is_empty()).then(|| {
                             line += 1;
                             line - 1
@@ -899,7 +950,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                                     out.probe_row = index;
                                 }
                             } else if i == 0 && target.is_some() {
-                                if ui.link(cell).clicked() {
+                                if ui.link(cell).offered(tr("Show")).clicked() {
                                     out.jump = *target;
                                 }
                             } else {
@@ -907,6 +958,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                             }
                         }
                         ui.end_row();
+                        menu.end(ui);
                     }
                 });
                 if table.rows.is_empty() {
@@ -916,22 +968,10 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
         });
     });
     if let Some(kind) = export_xlsx {
-        match report_to_export(session, plugins, kind, section) {
-            Ok(Some(t)) => {
-                let title = report_title(session, plugins, kind);
-                let bytes = openecraft_core::xlsx::write(&[(title.clone(), t.sheet_rows())]);
-                out.xlsx = Some((format!("{}.xlsx", title.replace(' ', "_").to_lowercase()), bytes));
-            }
-            Ok(None) => {}
-            Err(e) => out.failure = Some(e),
-        }
+        export_report(session, plugins, kind, section, true, &mut out);
     }
     if let Some(kind) = export {
-        match report_to_export(session, plugins, kind, section) {
-            Ok(Some(t)) => out.csv = Some((format!("{}.csv", report_title(session, plugins, kind).replace(' ', "_").to_lowercase()), t.to_csv_bom())),
-            Ok(None) => {}
-            Err(e) => out.failure = Some(e),
-        }
+        export_report(session, plugins, kind, section, false, &mut out);
     }
     out
 }
@@ -962,7 +1002,10 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
     let mut steps = Vec::new();
     let mut move_to = None;
     let mut edited = None;
+    // As the page itself: from the table shown last while the project is analysed again.
+    session.analysis.behind = !session.analysis_current();
     let report_info = report_page_ui::report_info(&session.prj, &session.analysis, pi);
+    session.analysis.behind = false;
     if pi < session.prj.pages.len() {
         let tb_names = openecraft_core::forms::names(&session.prj);
         let frame_names = openecraft_core::frame::names(&session.prj);
@@ -1089,7 +1132,7 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
                     openecraft_ui::ui_kit::hairline(ui);
                     let mut generated = true;
                     ui.checkbox(&mut generated, tr("Generated by the configurator"))
-                        .on_hover_text(tr("Replaced when the configurator generates again; switch off to keep the page"));
+                        .on_hover_text(tr("Replaced when the configurator generates again and its rule gives something else; switch off to keep the page"));
                     if !generated {
                         steps.push(PageStep::Generated(false));
                     }

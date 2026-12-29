@@ -112,6 +112,10 @@ expect -K1 current > 0.05
 
 Les étapes sont séparées par `;` ou des retours à la ligne ; une ligne qui commence
 par `#` est un commentaire.
+Les attentes d'un scénario, et celles d'un appel de la ligne de commande, durent
+ensemble au plus 3600 s de temps simulé. Un scénario qui va au-delà, ou dont le circuit
+et le programme de l'automate ont trop à calculer, se termine à l'étape concernée, et
+le contrôle du projet la nomme.
 
 ## L'automate et son programme
 
@@ -190,7 +194,8 @@ déclenché à quel courant.
 
 Un chemin sans résistance entre deux potentiels de tension différente, ou aux bornes
 d'une alimentation ou d'un transformateur, est un court-circuit : un bouton-poussoir
-entre deux phases, un contact qui relie +24V et 0V, un appareil avec un défaut.
+entre deux phases, un contact qui relie +24V et 0V, un appareil avec un défaut,
+ou des fils seuls, qui en sont un dès le début.
 L'éditeur le signale avec les potentiels qu'il relie et les appareils qui le forment,
 et la page montre ces appareils en magenta tant qu'il dure. Un appareil de protection
 sur le chemin déclenche ; sans lui le court-circuit dure jusqu'à ce que le chemin

@@ -1,13 +1,10 @@
-#![allow(unused_imports)]
 use openecraft_core::props::*;
 // uses of the module
-use openecraft_i18n::{tr, tr_const, tr_fmt};
-use openecraft_core::geom::{p, P};
+use openecraft_core::geom::p;
 use openecraft_core::model::*;
 use openecraft_core::properties;
 use openecraft_core::symlib::Symbols;
-use std::sync::OnceLock;
-use openecraft_core::model::{default_anchor, is_left, migrate};
+use openecraft_core::model::migrate;
 use openecraft_core::model::props::Scheme;
 
 #[test]
@@ -15,10 +12,10 @@ fn unbound_core_marker_values_remain_individually_editable() {
     let mut prj=Project::default();
     prj.pages[0].symbols=vec![SymbolInst {id:10,values:[("function.cable_core[1]".into(),"BN".into())].into(),..Default::default()}];
     let object=properties::Object::Function(10);
-    assert_eq!(function_property_text(&prj,10,"function.cable_core[1]"),"BN");
+    assert_eq!(properties::display(&prj,&object,"function.cable_core[1]"),"BN");
     properties::set(&mut prj,&object,"function.cable_core[1]","BU").unwrap();
     let reopened=Project::from_json(&prj.to_json()).unwrap();
-    assert_eq!(function_property_text(&reopened,10,"function.cable_core[1]"),"BU");
+    assert_eq!(properties::display(&reopened,&object,"function.cable_core[1]"),"BU");
 }
 
 #[test]
@@ -212,7 +209,7 @@ fn id(prj: &Project, name: &str) -> String {
     prj.library_id(KIND, name)
 }
 
-fn arrangement(name: &str) -> Scheme {
+pub(crate) fn arrangement(name: &str) -> Scheme {
     Scheme {
         name: name.into(),
         entries: vec![PlacedProp { key: "device.description".into(), offset: p(1.0, 2.0), ..Default::default() }],
@@ -306,6 +303,34 @@ fn many_schemes_are_edited_together_and_placed_again_all_or_none() {
     assert!(prj.property_db.schemes.iter().all(|s| s.entries[0].text.bold));
     let (changed, _) = edit_many(&mut prj, &["B".into()], |s| Ok(s.name == "A")).unwrap();
     assert!(changed.is_empty());
+}
+
+/// A scheme may place a property twice; its texts changed at a symbol take the place of both.
+#[test]
+fn two_texts_of_a_property_are_left_when_all_schemes_take_the_settings_of_one() {
+    let mut prj = project();
+    let entry = |y: f32, key: &str| PlacedProp { offset: p(0.0, y), ..placed(key) };
+    let entries = vec![entry(0.0, "device.description"), entry(3.0, "device.description"), entry(6.0, "device.parts")];
+    define_scheme(&mut prj, Scheme { name: "Twice".into(), entries, ..Default::default() }).unwrap();
+    apply_to(&mut prj, "Twice", &[50]).unwrap();
+    let before = prj.pages[0].symbols[0].clone();
+    let s = &mut prj.pages[0].symbols[0];
+    s.props[0].size = 6.5;
+    mark_changes(&before, s);
+    let marks = |prj: &Project| prj.pages[0].symbols[0].props.iter().map(|pp| (pp.key.clone(), pp.offset, pp.local)).collect::<Vec<_>>();
+    let mut kept = marks(&prj);
+    assert_eq!(kept.iter().map(|m| m.2).collect::<Vec<_>>(), [true, false, false]);
+    let from = prj.pages[0].symbols[0].props[0].clone();
+    let (schemes, symbols) = edit_many(&mut prj, &[], |sc| Ok(take_settings(sc, &from))).unwrap();
+    assert_eq!((schemes, symbols), (vec!["Twice".to_string()], 1));
+    // The other text of the property is kept with it, and marked.
+    kept[1].2 = true;
+    assert_eq!(marks(&prj), kept);
+    // Without a scheme there is nothing to keep them from.
+    let mut free = SymbolInst { scheme: String::new(), ..before.clone() };
+    free.props[0].size = 6.5;
+    mark_changes(&before, &mut free);
+    assert!(free.props.iter().all(|pp| !pp.local));
 }
 
 #[test]

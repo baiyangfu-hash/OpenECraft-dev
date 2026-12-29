@@ -14,10 +14,12 @@ use openecraft_core::table::Table;
 use openecraft_core::render::Ink;
 use openecraft_core::params::Text;
 use openecraft_core::symbols::Anchor;
+use super::symbol_editor::{drawing_ask, DrawingExport};
 use super::pages_ui::{frame_tab, template_tab, PagesUi, TemplatesOut};
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_ui::ui_kit::{card, card_column, card_header, segmented_tabs, toolbar};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::handles::{Handle, Handles, Turn};
 use openecraft_canvas::text_host::{Screen, TextHost};
 use openecraft_core::text_fields::{self, Format, TextField};
@@ -63,6 +65,19 @@ pub struct FormsUi {
     pub typed_seen: bool,
     /// Text mode of the title block being edited (`openecraft_canvas::text_host`); None: off.
     pub texts: Option<openecraft_canvas::text_host::TextMode>,
+    /// The title block shown is to be exported as a drawing (true: DWG) and its pictures are asked for.
+    pub export_ask: Option<bool>,
+    /// A title block read from a drawing: whether it replaces the one shown is asked for.
+    pub import_ask: Option<DrawnTitleBlock>,
+}
+
+/// A title block read from a drawing.
+pub struct DrawnTitleBlock {
+    /// The name of a new one: that of the file.
+    pub name: String,
+    pub items: Vec<FormItem>,
+    /// What was not imported.
+    pub skipped: Vec<String>,
 }
 
 /// The text typed into the name field `field` of the project `project` (its window) over the stored name `old`: the
@@ -234,6 +249,10 @@ impl FormsUi {
 pub enum Action {
     Import,
     Export,
+    /// The title block shown as a drawing: DWG, else DXF.
+    ExportDrawing { dwg: bool },
+    /// The title block shown as an SVG drawing.
+    ExportSvg,
     /// Load the company's form library of the parts server.
     LoadCompany,
     /// Store the project's own forms as the company's form library.
@@ -299,6 +318,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
     let n = shown.len();
     let mut step = None;
     for (pos, (c, on)) in order.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("column", headers[*c]));
         ui.horizontal(|ui| {
             if ui.add_enabled_ui(pos > 0 && pos < n, |ui| icons::button(ui, Icon::Upload, tr("Move up"))).inner.clicked() {
                 step = Some((pos, true));
@@ -344,8 +364,9 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
                     form.totals.push(h.to_string());
                 }
             }
-            changed |= ui.checkbox(on, titles[*c]).changed();
+            changed |= ui.checkbox(on, titles[*c]).offered_switch(tr("Shown"), on).changed();
         });
+        menu.end(ui);
     }
     edit.changed(changed);
     if let Some((column, before)) = step.and_then(|(pos, up)| openecraft_core::model::list_step(&shown, pos, up)) {
@@ -375,6 +396,7 @@ pub fn filter_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str],
     let mut edit = Edit::None;
     let mut remove = None;
     for (i, f) in form.filters.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("filter", row_menu::content(f)));
         ui.horizontal(|ui| {
             let mut changed = column_combo(ui, ("rffcol", i), &mut f.column, headers, titles);
             egui::ComboBox::from_id_salt(("rffop", i)).selected_text(f.op.title()).width(120.0).show_ui(ui, |ui| {
@@ -390,6 +412,7 @@ pub fn filter_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str],
                 remove = Some(i);
             }
         });
+        menu.end(ui);
     }
     if let Some(i) = remove {
         form.filters.remove(i);
@@ -407,6 +430,7 @@ pub fn sort_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], t
     let mut edit = Edit::None;
     let mut remove = None;
     for (i, k) in form.sort.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("sort", row_menu::content(k)));
         ui.horizontal(|ui| {
             edit.changed(column_combo(ui, ("rfscol", i), &mut k.column, headers, titles));
             edit.changed(ui.checkbox(&mut k.descending, tr("Descending")).changed());
@@ -414,6 +438,7 @@ pub fn sort_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], t
                 remove = Some(i);
             }
         });
+        menu.end(ui);
     }
     if let Some(i) = remove {
         form.sort.remove(i);
@@ -634,8 +659,17 @@ pub fn item_list(ui: &mut egui::Ui, id: &str, items: &[FormItem], selected: Opti
             let summary = match it {
                 FormItem::Text { text, .. } | FormItem::Qr { text, .. } => format!("{}: {text}", it.kind_name()),
                 FormItem::Line { a, b, .. } | FormItem::Rect { a, b, .. } | FormItem::Image { a, b, .. } => format!("{}: {:.1},{:.1} – {:.1},{:.1}", it.kind_name(), a.x, a.y, b.x, b.y),
+                FormItem::Area { .. } => {
+                    let (a, b) = forms::items_bounds(std::slice::from_ref(it)).unwrap_or_default();
+                    format!("{}: {:.1},{:.1} – {:.1},{:.1}", it.kind_name(), a.x, a.y, b.x, b.y)
+                }
             };
-            if ui.selectable_label(selected == Some(i), summary).clicked() {
+            // What the element holds, without the bytes of a picture.
+            let object = match it {
+                FormItem::Image { picture, .. } => row_menu::content(&(&summary, picture.as_ref().map(|p| (&p.file.name, p.file.data.len())))),
+                _ => row_menu::content(it),
+            };
+            if ui.selectable_label(selected == Some(i), summary).opens("form_item", object, selected == Some(i)).clicked() {
                 clicked = Some(i);
             }
         }
@@ -692,6 +726,10 @@ pub fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut Vec<Form
             ui.label(tr("Dashed"));
             changed |= ui.checkbox(dashed, "").changed();
             ui.end_row();
+        }
+        FormItem::Area { pts, holes, color, .. } => {
+            changed |= move_area(pts, holes, |corner| pt(ui, tr("Corner"), corner));
+            changed |= color_row(ui, color);
         }
         FormItem::Qr { a, size, text, .. } => {
             ui.label(tr("Text"));
@@ -772,10 +810,12 @@ pub fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut Vec<Form
     });
     changed |= show_editor(ui, items[i].show_mut());
     edit.changed(changed);
+    let menu = row_menu::actions(ui, "form_item").named(items[i].kind_name());
     ui.horizontal(|ui| {
-        duplicate = ui.button(tr("Duplicate")).clicked();
+        duplicate = ui.button(tr("Duplicate")).offered(tr("Duplicate")).clicked();
         delete = icons::text_button(ui, Icon::Delete, tr("Delete")).clicked();
     });
+    menu.end_actions(ui.ctx());
     if duplicate {
         let mut copy = items[i].clone();
         copy.translate(p(2.0, 2.0));
@@ -789,6 +829,17 @@ pub fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut Vec<Form
         edit.clicked(true, "delete_form_element");
     }
     edit
+}
+
+/// Moves an area with its holes by its upper left corner, which `edit` changes; gives whether it did.
+fn move_area(pts: &mut [P], holes: &mut [Vec<P>], edit: impl FnOnce(&mut P) -> bool) -> bool {
+    let first = pts.iter().copied().reduce(|a, b| p(a.x.min(b.x), a.y.min(b.y))).unwrap_or_default();
+    let mut to = first;
+    let moved = edit(&mut to);
+    if moved {
+        pts.iter_mut().chain(holes.iter_mut().flatten()).for_each(|q| *q = *q + (to - first));
+    }
+    moved
 }
 
 /// Own colour of an element instead of the frame or text colour; gives whether it changed.
@@ -1095,12 +1146,17 @@ pub struct FormsOut {
     /// What the name field shown gave ([`name_field`]).
     pub typed: (Option<TypedName>, bool),
     pub action: Option<Action>,
+    /// The title block shown is to be exported as a drawing (true: DWG), as chosen in the dialog.
+    pub export_drawing: Option<bool>,
+    /// The title block read from a drawing and whether it replaces the one shown.
+    pub drawn: Option<(DrawnTitleBlock, bool)>,
     pub templates: TemplatesOut,
 }
 
-/// The title blocks, report forms, plot frames and page templates of the project.
-pub fn forms_pane(session: &mut Session, plugins: &Plugins, fu: &mut FormsUi, pu: &mut PagesUi, env: &FormsEnv, ui: &mut egui::Ui) -> FormsOut {
-    let mut out = FormsOut::default();
+/// The title blocks, report forms, plot frames and page templates of the project. `drawing`: the choices of the last
+/// export as a drawing.
+pub fn forms_pane(session: &mut Session, plugins: &Plugins, fu: &mut FormsUi, pu: &mut PagesUi, env: &FormsEnv, drawing: &mut DrawingExport, ui: &mut egui::Ui) -> FormsOut {
+    let mut out = FormsOut { drawn: title_block_import_ask(fu, ui.ctx()), export_drawing: title_block_export_ask(&session.prj, fu, drawing, ui.ctx()), ..Default::default() };
     ui.scope(|ui| {
         segmented_tabs(
             ui,
@@ -1122,6 +1178,54 @@ pub fn forms_pane(session: &mut Session, plugins: &Plugins, fu: &mut FormsUi, pu
         }
     });
     out
+}
+
+/// Whether the project has a title block `name` of its own that can be edited: a standard that has it too comes first.
+pub fn is_own_title_block(prj: &Project, name: &str) -> bool {
+    prj.shadowed("title_block", name).is_none() && prj.forms.title_blocks.iter().any(|f| f.name == name)
+}
+
+/// Gives the title block `name` of the project the elements `items`, adding it when there is none.
+pub fn put_title_block(prj: &mut Project, name: &str, items: Vec<FormItem>) {
+    match prj.forms.title_blocks.iter_mut().find(|f| f.name == name) {
+        Some(form) => form.items = items,
+        None => prj.forms.title_blocks.push(Form { name: name.into(), items }),
+    }
+}
+
+/// Asks how the drawing of the title block shown holds its pictures and with which guides it comes. Gives the kind
+/// of drawing (true: DWG) once it is answered.
+fn title_block_export_ask(prj: &Project, fu: &mut FormsUi, choice: &mut DrawingExport, ctx: &egui::Context) -> Option<bool> {
+    let dwg = fu.export_ask?;
+    let pictures = forms::find(prj, &fu.form).items.iter().any(|i| matches!(i, FormItem::Image { picture: Some(_), .. }));
+    let title = if pictures { tr("Pictures of the title block") } else { tr("Title block") };
+    let export = drawing_ask(ctx, title, pictures, true, !dwg, choice)?;
+    fu.export_ask.take().filter(|_| export)
+}
+
+/// Asks whether a title block read from a drawing replaces the one shown (true) or is a new one.
+fn title_block_import_ask(fu: &mut FormsUi, ctx: &egui::Context) -> Option<(DrawnTitleBlock, bool)> {
+    fu.import_ask.as_ref()?;
+    let (mut replace, mut cancel) = (None, false);
+    egui::Modal::new(egui::Id::unique("title_block_import")).show(ctx, |ui| {
+        ui.set_width(380.0);
+        ui.label(RichText::new(tr("Import title block")).strong());
+        ui.add_space(8.0);
+        ui.horizontal_wrapped(|ui| {
+            if ui.button(tr_fmt!("Replace {}", fu.form)).clicked() {
+                replace = Some(true);
+            }
+            if ui.button(tr("New title block")).clicked() {
+                replace = Some(false);
+            }
+            cancel = ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape));
+        });
+    });
+    if cancel {
+        fu.import_ask = None;
+    }
+    let replace = replace?;
+    Some((fu.import_ask.take()?, replace))
 }
 
 #[allow(clippy::too_many_lines)]
@@ -1171,9 +1275,25 @@ fn title_block_tab(session: &mut Session, fu: &mut FormsUi, env: &FormsEnv, ui: 
             if icons::text_button(ui, Icon::Upload, tr("Import…")).clicked() {
                 out.action = Some(Action::Import);
             }
-            if ui.add_enabled_ui(!prj.forms.title_blocks.is_empty(), |ui| icons::text_button(ui, Icon::Download, tr("Export…"))).inner.on_hover_text(tr("The project's own title blocks")).clicked() {
-                out.action = Some(Action::Export);
-            }
+            let export = icons::text_button(ui, Icon::Download, tr("Export…"));
+            egui::Popup::menu(&export).show(|ui| {
+                if ui.add_enabled(!prj.forms.title_blocks.is_empty(), egui::Button::new(tr("All own title blocks as library file"))).on_hover_text(tr("The project's own title blocks")).clicked() {
+                    out.action = Some(Action::Export);
+                    ui.close();
+                }
+                if ui.button(tr("The selected title block as DXF drawing")).clicked() {
+                    out.action = Some(Action::ExportDrawing { dwg: false });
+                    ui.close();
+                }
+                if ui.button(tr("The selected title block as DWG drawing")).clicked() {
+                    out.action = Some(Action::ExportDrawing { dwg: true });
+                    ui.close();
+                }
+                if ui.button(tr("The selected title block as SVG drawing")).clicked() {
+                    out.action = Some(Action::ExportSvg);
+                    ui.close();
+                }
+            });
             ui.separator();
             ui.label(tr("Company library"));
             let tip = tr("Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)");
@@ -1236,6 +1356,7 @@ fn title_block_tab(session: &mut Session, fu: &mut FormsUi, env: &FormsEnv, ui: 
                 });
             }
             Some(ci) => {
+                let _parent = row_menu::within(("title block", &fu.form));
                 let mut form = prj.forms.title_blocks[ci].clone();
                 let mut edit = Edit::None;
                 card(ui, |ui| {
@@ -1424,6 +1545,7 @@ fn report_form_tab(session: &mut Session, plugins: &Plugins, fu: &mut FormsUi, e
             });
         });
         ui.add_space(6.0);
+        let _parent = row_menu::within(("report form", kind, &fu.scheme));
         if let Some(layout) = &mut form.layout {
             card(ui, |ui| {
                 let page = session.page.min(prj.pages.len().saturating_sub(1));

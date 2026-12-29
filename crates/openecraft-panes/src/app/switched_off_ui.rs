@@ -3,6 +3,7 @@
 //! among the pages of the project, so the page worked in never is one: a command cannot reach it.
 
 use super::navigator::{page_icon, PageAction};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::editor::Editor;
 use egui::RichText;
 use openecraft_core::analysis::{Analysis, QueryDb};
@@ -84,15 +85,17 @@ impl PageRows {
 pub fn switched_off_rows(prj: &Project, hide: bool, rows: &[PageRow], ui: &mut egui::Ui) -> PageAction {
     let mut action = PageAction::None;
     for row in rows.iter().filter(|_| !hide) {
+        let menu = row_menu::begin(ui, ("switched off", row.id));
         let text = RichText::new(format!("{}   {}", row.name, row.description)).weak().italics();
         let r = ui.push_id(("switched_off", row.id), |ui| ui.add(egui::Button::selectable(false, (page_icon(row.kind), text)))).inner;
         let r = match prj.switched_off_by(row.id) {
             Some(o) => r.on_hover_text(tr_fmt!("Page {} belongs to option {}, which is switched off.", row.name, o.name)),
             None => r,
         };
-        if r.clicked() {
+        if r.offered(tr("Open")).clicked() {
             action = PageAction::SwitchedOff(row.id);
         }
+        menu.end(ui);
     }
     action
 }
@@ -138,8 +141,9 @@ impl OffPage {
         &self.prj.pages[0]
     }
 
-    /// Draws the page; what the view would write is dropped.
-    pub fn ui(&mut self, ui: &mut egui::Ui, faint: bool) {
+    /// Draws the page, with the graphics card as `settings` does; what the view would write is dropped.
+    pub fn ui(&mut self, ui: &mut egui::Ui, faint: bool, settings: &Editor) {
+        self.editor.share_graphics_card(settings);
         self.editor.show_switched_off = faint;
         self.editor.read_only_reason = tr("The page belongs to a switched-off option – read only").to_string();
         self.editor.ui(ui, &mut CopyOnWrite::with_copy(&self.prj, None), 0, &self.analysis.index, &self.analysis);

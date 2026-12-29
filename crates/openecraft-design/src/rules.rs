@@ -11,18 +11,12 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::conductors::Size;
 use crate::electrical::net_kind;
 use crate::model::*;
+use crate::parts::cabinet::number;
 use crate::netlist::{pin_designation, Connection, Netlist};
 use crate::potentials::PotentialKind;
 use crate::issue::{Issue, Severity};
 use std::collections::{BTreeMap, BTreeSet};
 pub use crate::model::rules::{Check, Condition, Level, LimitOverrides, Limits, Op, RuleSet, Scope};
-
-/// First number of a text ("1.5 mm²" → 1.5).
-fn number(text: &str) -> Option<f32> {
-    let start = text.find(|c: char| c.is_ascii_digit())?;
-    let num: String = text[start..].chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect();
-    num.replace(',', ".").parse().ok()
-}
 
 /// Built-in rule libraries.
 pub fn library() -> Vec<RuleSet> {
@@ -217,9 +211,10 @@ pub fn items(prj: &Project, conns: &[Connection], scope: Scope) -> Vec<Item> {
                     let mut it = Item { label: s.tag.clone(), target: Some((pi, s.id)), ..Default::default() };
                     it.set("tag", s.tag.clone());
                     it.set("description", d.map(|d| d.description.clone()).unwrap_or_default());
-                    it.set("part", parts.first().copied().unwrap_or(""));
+                    let first = d.and_then(|d| d.first_part()).map(|r| r.number.as_str());
+                    it.set("part", first.unwrap_or(""));
                     it.set("parts", parts.len().to_string());
-                    it.set("manufacturer", parts.first().and_then(|n| crate::sizing::part(prj, n)).map(|p| p.manufacturer.clone()).unwrap_or_default());
+                    it.set("manufacturer", first.and_then(|n| crate::sizing::part(prj, n)).map(|p| p.manufacturer.clone()).unwrap_or_default());
                     out.push(it);
                 }
             }

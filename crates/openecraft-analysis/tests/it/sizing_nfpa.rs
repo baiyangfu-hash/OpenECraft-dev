@@ -18,11 +18,11 @@ fn us() -> Kit {
     k
 }
 
-/// The findings but the one that stands in every US project.
+/// The findings but the one that stands in every US project and what is said of the preset conditions and feed sides.
 fn all_found(k: &Kit) -> Vec<(Severity, String)> {
     let (nl, open) = (Netlist::build(&k.prj, true), Netlist::build(&k.prj, false));
     let mut all: Vec<_> = problems(&k.prj, &nl, &open, &connections(&k.prj, &nl, &open)).into_iter().map(|i| (i.severity, i.message())).collect();
-    all.retain(|i| !i.1.starts_with("Neutral and other return conductors"));
+    all.retain(|i| !["Neutral and other return conductors", "No potential is drawn that feeds", "Current-carrying capacities: the preset"].iter().any(|x| i.1.starts_with(x)));
     all
 }
 
@@ -251,9 +251,10 @@ fn a_motor_branch_without_its_data_is_not_verified() {
     size_all(&mut k, "6 AWG");
     assert_eq!(found(&k).len(), 1);
     size_all(&mut k, "12 AWG");
-    // Without horsepower the current of the part counts: 13 A.
+    // Without horsepower the current of the part counts, and is not the one the standard asks for.
     set_current(&mut k, "-M1", "13 A");
-    assert_eq!(found(&k), []);
+    let amperes = |i: &str| (Severity::Warning, format!("-M1: not verified, its horsepower is missing: calculated with the {i} A of its nameplate, not with NFPA 70:2026, table 430.250"));
+    assert_eq!(found(&k), [amperes("13")]);
 
     let mut k = us();
     let q = k.sym("cb3", 100.0, 40.0, "-Q1", "");
@@ -264,7 +265,7 @@ fn a_motor_branch_without_its_data_is_not_verified() {
     k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "35 A".into());
     k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| p.current = "14 A".into());
     size_all(&mut k, "12 AWG");
-    assert_eq!(found(&k), [(Severity::Warning, "-Q1: not verified, no overload protection found between it and -M1".into())]);
+    assert_eq!(found(&k), [(Severity::Warning, "-Q1: not verified, no overload protection found between it and -M1".into()), amperes("14")]);
 }
 
 /// 14 A with fuses: 1.75 × 14 = 24.5 A, the next standard size is 25 A; class CC time-delay and
@@ -431,6 +432,7 @@ fn an_iec_circuit_does_not_change() {
     let mut k = Kit::new();
     branch(&mut k, 1, 100.0, 40.0, "10 hp", "16 A");
     size_all(&mut k, "1.5 mm²");
+    let found = |k: &Kit| found(k).into_iter().filter(|i| !i.1.starts_with("-F1: not verified, rated current of the motor -M1 missing")).collect::<Vec<_>>();
     assert!(found(&k).iter().all(|i| *i == (Severity::Error, "Cross-section 1.5 mm² carries 13.5 A, less than the 16 A of -Q1".into())));
     assert_eq!(size_wires(&mut k.prj), 9);
     assert!(k.prj.pages[0].wires.iter().all(|w| w.cross_section == "2.5 mm²"));
@@ -653,6 +655,7 @@ fn the_cores_of_a_cable_count() {
     let cores = (1..=24).map(|i| i.to_string()).chain(["GNYE".to_string()]).collect::<Vec<_>>().join(" ");
     k.cable("-W1", &cores, "14 AWG", 10.0);
     k.part("-F1", FnKind::Breaker1, "1 2", |p| p.current = "15 A".into());
+    k.part("-P1", FnKind::Signal, "", |p| (p.voltage, p.tech_data) = ("230 V AC".into(), "Current consumption: 0.1 A".into()));
     size_all(&mut k, "14 AWG");
     let all = found(&k);
     assert!(all.len() == 1 && all[0].1.contains("number of current-carrying conductors together missing"), "{all:?}");
@@ -769,14 +772,14 @@ fn an_output_limit_does_not_change_the_rules_for_motors() {
     }
 }
 
-/// A setting outside the range of the relay is no setting.
+/// A setting outside the range of the relay is no setting: the nearest end of the range counts.
 #[test]
 fn the_setting_lies_in_the_range_of_the_relay() {
     use openecraft_core::properties::{set, Object};
     let mut k = group("15 A", &[("3 hp", "25 - 40 A")]);
     size_all(&mut k, "14 AWG");
     set(&mut k.prj, &Object::Device("-F1".into()), "device.current_setting", "5").unwrap();
-    assert_eq!(found(&k), [(Severity::Error, "-F1: current setting 5 A is outside the setting range 25 to 40 A of its part".into())]);
+    assert_eq!(found(&k), [(Severity::Error, "-F1: set to 25 A or more, above the 6.7 A for the overload protection of -M1 with 4.8 A (NFPA 70:2026, 430.32)".into())]);
     // 130 to 140 % is only for a motor that does not start: 6.5 A of 4.8 A.
     let mut k = group("15 A", &[("3 hp", "6.5 - 9 A")]);
     size_all(&mut k, "14 AWG");
@@ -829,4 +832,109 @@ fn small_motor_conductors_need_a_fast_relay() {
             }
         }
     }
+}
+
+/// -M1 behind 35 A on `size`: its part, its rated current, speed and power, its relay.
+fn one_motor(size: &str, part: (&str, &str, &str), set: &[(&str, &str)], relay: &str) -> Kit {
+    use openecraft_core::properties::{set as put, Object};
+    let mut k = us();
+    branch(&mut k, 1, 100.0, 40.0, part.0, "35 A");
+    let number = k.prj.devices["-M1"].parts[0].number.clone();
+    k.prj.parts.iter_mut().filter(|p| p.number == number).for_each(|p| (p.voltage, p.current) = (part.1.into(), part.2.into()));
+    set.iter().for_each(|(key, value)| put(&mut k.prj, &Object::Device("-M1".into()), key, value).unwrap());
+    set_current(&mut k, "-F1", relay);
+    size_all(&mut k, size);
+    k
+}
+
+/// NFPA 70, 430.6: 10 hp at 460 V are 14 A for the wires (17.5 A) and the breaker (35 A), whatever is less on
+/// the nameplate; the relay is set by the nameplate.
+#[test]
+fn the_nameplate_sets_the_relay_and_never_shrinks_the_wires() {
+    // 12.5 A: 14 AWG (15 A) would do for 1.25 × 12 A.
+    let thin = found(&one_motor("14 AWG", ("10 hp", "460 V", "12 A"), &[], "9 - 13 A"));
+    assert!(!thin.is_empty() && thin.iter().all(|i| i.0 == Severity::Error && i.1.contains("-M1 behind -Q1 needs 17.5 A")), "{thin:?}");
+    assert_eq!(found(&one_motor("12 AWG", ("10 hp", "460 V", "12 A"), &[], "9 - 13 A")), []);
+    // The current only at the device, the horsepower at the part.
+    assert_eq!(found(&one_motor("12 AWG", ("10 hp", "460 V", ""), &[("device.rated_current", "12")], "9 - 13 A")), []);
+    // 1.4 × 12 = 16.8 A, which the 14 A of the table would allow up to 19.6 A.
+    let high = found(&one_motor("12 AWG", ("10 hp", "460 V", "12 A"), &[], "17 - 25 A"));
+    assert_eq!(high, [(Severity::Error, "-F1: set to 17 A or more, above the 16.8 A for the overload protection of -M1 with 12 A (NFPA 70:2026, 430.32)".into())]);
+}
+
+/// 17 A on the nameplate, 14 A in the table: the wires carry 1.25 × 17 = 21.3 A, the breaker stays at 35 A.
+#[test]
+fn a_nameplate_above_the_table_counts_for_the_wires_alone() {
+    let k = one_motor("12 AWG", ("10 hp", "460 V", "17 A"), &[], "14 - 20 A");
+    let thin = found(&k);
+    assert!(!thin.is_empty() && thin.iter().all(|i| i.1.contains("needs 21.3 A") && i.1.contains("17 A of its nameplate, above the 14 A of NFPA 70:2026, table 430.250")), "{thin:?}");
+    let mut k = one_motor("10 AWG", ("10 hp", "460 V", "17 A"), &[], "14 - 20 A");
+    assert_eq!(found(&k), []);
+    set_current(&mut k, "-Q1", "40 A");
+    let all = found(&k);
+    assert!(all.len() == 1 && all[0].1.contains("above 35 A only if"), "{all:?}");
+}
+
+/// Below 1200 rpm the larger current counts for the wires, the smaller for the breaker.
+#[test]
+fn a_slow_motor_takes_the_worse_of_nameplate_and_table() {
+    for speed in ["1160", "900"] {
+        // Nameplate 18 A: 22.5 A for the wires, 2.5 × 14 = 35 A for the breaker.
+        let thin = found(&one_motor("12 AWG", ("10 hp", "460 V", "18 A"), &[("device.speed", speed)], "14 - 20 A"));
+        let basis = format!("at {speed} rpm the larger of its nameplate, 18 A, and NFPA 70:2026, table 430.250, 14 A, for the conductors, the smaller for the protective device");
+        assert!(!thin.is_empty() && thin.iter().all(|i| i.1.contains("needs 22.5 A") && i.1.contains(&basis)), "{thin:?}");
+        assert_eq!(found(&one_motor("10 AWG", ("10 hp", "460 V", "18 A"), &[("device.speed", speed)], "14 - 20 A")), []);
+        // Nameplate 12 A: 17.5 A for the wires, 2.5 × 12 = 30 A for the breaker of 35 A.
+        let device = found(&one_motor("12 AWG", ("10 hp", "460 V", "12 A"), &[("device.speed", speed)], "9 - 13 A"));
+        assert!(device.len() == 1 && device[0].1.contains("above 30 A only if"), "{device:?}");
+        let open = found(&one_motor("12 AWG", ("10 hp", "460 V", ""), &[("device.speed", speed)], "9 - 13 A"));
+        assert_eq!(open, [(Severity::Warning, format!("-M1: not verified, its rated current is missing: at {speed} rpm that of NFPA 70:2026, table 430.250 may not be enough"))]);
+    }
+    assert_eq!(found(&one_motor("12 AWG", ("10 hp", "460 V", "12 A"), &[("device.speed", "1750")], "9 - 13 A")), []);
+}
+
+/// 7.5 kW are 10.06 hp and 400 V no column: never taken as 10 hp at 460 V, and never silent.
+#[test]
+fn a_motor_the_tables_do_not_have_is_not_verified() {
+    let open = |power: &str, volts: &str| [(Severity::Warning, format!("-M1: not verified, {power} at {volts} V is not in NFPA 70:2026, table 430.250: calculated with the 14.8 A of its nameplate"))];
+    for (power, volts) in [("7.5 kW", "400"), ("7.5 kW", "460"), ("10 hp", "400")] {
+        let k = one_motor("12 AWG", (power, &format!("{volts} V"), "14.8 A"), &[], "11 - 16 A");
+        assert_eq!(found(&k), open(power, volts), "{power} {volts}");
+    }
+    // Set for the device: its own power without a current says nothing of the current of its part.
+    let k = one_motor("12 AWG", ("", "460 V", ""), &[("device.rated_power", "7500"), ("device.rated_current", "14.8")], "11 - 16 A");
+    assert_eq!(found(&k), open("7.5 kW", "460"));
+    // The breaker is too large for 14.8 A, but another current may be the right one.
+    let mut k = one_motor("12 AWG", ("7.5 kW", "400 V", "14.8 A"), &[], "11 - 16 A");
+    set_current(&mut k, "-Q1", "175 A");
+    let all = found(&k);
+    assert!(all.iter().all(|i| i.0 == Severity::Warning) && all.iter().any(|i| i.1.contains("whether its 175 A are right for the motors")), "{all:?}");
+}
+
+/// 7457 W set for the device are 10 hp; a motor above 500 hp counts with its nameplate.
+#[test]
+fn the_power_of_the_device_finds_its_row() {
+    let thin = found(&one_motor("14 AWG", ("5 hp", "460 V", ""), &[("device.rated_power", "7457")], "9 - 13 A"));
+    assert!(!thin.is_empty() && thin.iter().all(|i| i.1.contains("needs 17.5 A")), "{thin:?}");
+    let large = found(&one_motor("14 AWG", ("900 hp", "460 V", "1000 A"), &[], "900 - 1100 A"));
+    assert!(!large.is_empty() && large.iter().all(|i| i.0 == Severity::Error && i.1.contains("needs 1250 A") && i.1.contains("its power is above NFPA 70:2026, table 430.250")), "{large:?}");
+}
+
+/// A cable carries the same motor by the same current, and says the same about it once.
+#[test]
+fn a_cable_reads_the_motor_as_the_wires_do() {
+    let mut k = us();
+    let q = k.sym("cb3", 100.0, 40.0, "-Q1", "");
+    let m = k.sym("motor3", 100.0, 80.0, "-M1", "");
+    for (((_, load), u), core) in POLES.into_iter().zip(["U1", "V1", "W1"]).zip(["1", "2", "3"]) {
+        k.core((q, load), (m, u), "-W1", core);
+    }
+    k.cable("-W1", "1 2 3 GNYE", "12 AWG", 5.0);
+    k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "35 A".into());
+    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage, p.current) = ("7.5 kW".into(), "400 V".into(), "14.8 A".into()));
+    k.prj.electrical.supply.voltage = 400.0;
+    let (nl, open) = (Netlist::build(&k.prj, true), Netlist::build(&k.prj, false));
+    let d = cable_drops(&k.prj, &connections(&k.prj, &nl, &open)).remove(0);
+    assert_eq!((d.current, d.need, d.carries, d.verdict(3.0)), (Some(14.8), Some(18.5), Some(true), Some(Verdict::NotVerified)));
+    assert_eq!(found(&k).iter().filter(|i| i.1.contains("7.5 kW at 400 V is not in")).count(), 1);
 }

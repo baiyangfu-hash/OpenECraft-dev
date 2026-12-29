@@ -45,10 +45,12 @@ impl App {
         Some([openecraft_core::netlist::pin_designation(prj, c.a), openecraft_core::netlist::pin_designation(prj, c.b)])
     }
 
-    /// The right the user lacks for a command on the open project (roadmap 4.11), as text.
+    /// The right the user lacks for a command on the open project (roadmap 4.11), as text, or why working sections keep the
+    /// panel layout it changes.
     pub(super) fn cmd_refusal(&self, cmd: Cmd) -> Option<String> {
         let layout = matches!(self.active_doc, Pane::LayoutView | Pane::LightingView);
-        missing_right(cmd, layout, self.plugins.rights()).map(openecraft_core::collab::needs)
+        let missing = missing_right(cmd, layout, self.plugins.rights()).map(openecraft_core::collab::needs);
+        missing.or_else(|| changes_layout(cmd, layout).then(|| self.layout_outside()).flatten())
     }
 
     /// Whether a command can run now.
@@ -78,7 +80,7 @@ impl App {
             Cmd::Rotate => has_sel || matches!(self.editor.tool, Tool::Place(_) | Tool::Junction(_)),
             // In the lighting view Delete takes the furniture or the task area picked.
             Cmd::Delete if self.active_doc == Pane::LightingView => self.lighting.can_delete(),
-            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
+            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::BringForward | Cmd::SendBackward | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
             Cmd::Paste => self.editor.clip.is_some(),
             Cmd::CopyToProject => self.active_doc != Pane::LayoutView && !self.copy_targets().is_empty() && self.copy_source_ok(),
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
@@ -152,6 +154,7 @@ impl App {
             Cmd::LayoutBusbar | Cmd::LayoutCutout | Cmd::LayoutRoutingPath | Cmd::LayoutReservation | Cmd::LayoutHeat | Cmd::LayoutNcData => !self.panel_ui.in_room,
             Cmd::LayoutPlatePlane | Cmd::LayoutPartition | Cmd::LayoutBarrier | Cmd::LayoutSwingFrame => !self.panel_ui.in_room,
             Cmd::LayoutRouteAutomatically => self.panel_ui.route_selected() && self.panel_ui.view != crate::panel_ui::View::Plan,
+            Cmd::LayoutRouteByHand | Cmd::LayoutFollowRoute => self.panel_ui.can_lay(),
             Cmd::LayoutSlantRoute => self.panel_ui.view != crate::panel_ui::View::Plan,
             Cmd::LayoutWallPart | Cmd::LayoutInstallation | Cmd::LayoutFloorPart | Cmd::LayoutPipeRun | Cmd::LayoutDrawWalls | Cmd::LayoutInnerWalls | Cmd::LayoutRoomDoor | Cmd::LayoutRoomWindow | Cmd::LayoutRoomPenetration | Cmd::LayoutRoomEntry => self.panel_ui.in_room,
             Cmd::LayoutFloorPlan => self.panel_ui.in_room || self.panel_ui.site,
@@ -175,6 +178,7 @@ impl App {
                 let view = self.panel_ui.view;
                 ((view == crate::panel_ui::View::Front && !self.panel_ui.in_room) || (view == crate::panel_ui::View::Plan && self.panel_ui.in_room)) && !self.closed
             }
+            Cmd::ResetTextPosition => self.active_doc.is_page() && self.session.prj.pages.get(page).is_some_and(|pg| pg.symbols.iter().any(|s| self.editor.selection.contains(&s.id) && openecraft_core::text_fields::has_places(s))),
             Cmd::TextMode => pages > 0 && self.active_doc.is_page() && !self.closed,
             _ => true,
         }
@@ -296,6 +300,7 @@ impl App {
             Cmd::LineTool => *tool == Tool::Line,
             Cmd::RectTool => *tool == Tool::Rect,
             Cmd::DeviceBoxTool => *tool == Tool::DeviceBox,
+            Cmd::DeviceBoxOutlineTool => *tool == Tool::DeviceBoxOutline,
             Cmd::DeviceConnectionTool => *tool == Tool::Place(openecraft_core::symbols::DEVICE_POINT),
             Cmd::CircleTool => *tool == Tool::Circle,
             Cmd::EllipseTool => *tool == Tool::Ellipse,
@@ -428,6 +433,42 @@ impl App {
         self.session.refresh_analysis(&self.plugins);
     }
 
+    /// The reports the report pages among `pages` show.
+    pub(super) fn reports_on(&self, pages: &[usize]) -> Vec<openecraft_core::model::ReportId> {
+        let mut out: Vec<_> = pages
+            .iter()
+            .filter_map(|&i| self.session.prj.pages.get(i))
+            .filter(|p| p.report.as_ref().is_none_or(|r| r.frozen.is_none()))
+            .filter_map(|p| match p.kind {
+                PageKind::Report(kind) => Some(kind),
+                _ => None,
+            })
+            .collect();
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    /// Prints the page `id`, or `all` pages with that one as the current page.
+    fn print(&mut self, ctx: &egui::Context, all: bool, id: u64) {
+        self.session.analysis_now(&self.plugins);
+        let (prj, an) = (&self.session.prj, &self.session.analysis);
+        let page = prj.pages.iter().position(|p| p.id == id);
+        let sel: Vec<usize> = if all { (0..prj.pages.len()).collect() } else { page.into_iter().collect() };
+        if sel.is_empty() {
+            return;
+        }
+        let svg = |i: usize| drawings_read(|| (openecraft_core::svg::page_svg_with(prj, an, i), openecraft_core::frame::of_page(prj, i).size()));
+        let pdf = || drawings_read(|| openecraft_pdf::pdf::document_pages_with(prj, an, &sel, Default::default()).into_bytes());
+        let html = || drawings_read(|| openecraft_core::svg::print_document_pages(prj, an, &sel, Default::default()));
+        let current = sel.iter().position(|&i| Some(i) == page).unwrap_or(0);
+        let title = if prj.info.name.is_empty() { "OpenECraft".to_string() } else { prj.info.name.clone() };
+        let job = openecraft_ui::io::PrintJob { title, pages: sel.clone(), current, svg: &svg, pdf: &pdf, html: &html };
+        if let Err(e) = self.io.print(ctx, &job) {
+            self.notify_error(ctx, tr_fmt!("Printing failed: {}", e));
+        }
+    }
+
     /// Redoes a step, analysed like [`Self::undo`].
     pub(super) fn redo(&mut self) {
         self.editor.cancel();
@@ -554,18 +595,10 @@ impl App {
                 if !self.may_export(ctx) {
                     return;
                 }
-                let sel: Vec<usize> = if cmd == Cmd::PrintAll { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
-                self.session.analysis_now(&self.plugins);
-                let (prj, an) = (&self.session.prj, &self.session.analysis);
-                let svg = |i: usize| drawings_read(|| (openecraft_core::svg::page_svg_with(prj, an, i), openecraft_core::frame::of_page(prj, i).size()));
-                let pdf = || drawings_read(|| openecraft_pdf::pdf::document_pages_with(prj, an, &sel, Default::default()).into_bytes());
-                let html = || drawings_read(|| openecraft_core::svg::print_document_pages(prj, an, &sel, Default::default()));
-                let current = sel.iter().position(|&i| i == page).unwrap_or(0);
-                let title = if prj.info.name.is_empty() { "OpenECraft".to_string() } else { prj.info.name.clone() };
-                let job = openecraft_ui::io::PrintJob { title, pages: sel.clone(), current, svg: &svg, pdf: &pdf, html: &html };
-                if let Err(e) = self.io.print(ctx, &job) {
-                    self.notify_error(ctx, tr_fmt!("Printing failed: {}", e));
-                }
+                let (all, id) = (cmd == Cmd::PrintAll, self.session.prj.pages[page].id);
+                let pages: Vec<usize> = if all { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
+                let reports = self.reports_on(&pages);
+                self.when_analysed(ctx, format!("print {all} {id}"), reports, move |app, ctx| app.print(ctx, all, id));
             }
             Cmd::ProjectProperties => self.show_project = true,
             Cmd::ProjectMaintenance => self.open_maintenance(),
@@ -722,11 +755,17 @@ impl App {
                     }
                 }
             }
-            Cmd::BringToFront | Cmd::SendToBack => {
-                let (front, name) = if cmd == Cmd::BringToFront { (true, "bring_to_front") } else { (false, "send_to_back") };
+            Cmd::BringToFront | Cmd::BringForward | Cmd::SendBackward | Cmd::SendToBack => {
+                let (to, name) = match cmd {
+                    Cmd::BringToFront => (symlib::Order::Front, "bring_to_front"),
+                    Cmd::BringForward => (symlib::Order::Forward, "bring_forward"),
+                    Cmd::SendBackward => (symlib::Order::Backward, "send_backward"),
+                    _ => (symlib::Order::Back, "send_to_back"),
+                };
                 let sel = self.editor.selection.clone();
                 if let Err(e) = step(&mut self.session, name, |prj| {
-                    ops::restack(&mut prj.pages[page], &sel, front);
+                    let symbols = prj.symbol_table();
+                    ops::restack(&symbols, &mut prj.pages[page], &sel, to);
                     Ok(())
                 }) {
                     self.notify_error(ctx, e);
@@ -763,6 +802,7 @@ impl App {
             Cmd::InterruptionPoint => self.set_tool(Tool::Place("intr")),
             Cmd::PotentialPoint => self.set_tool(Tool::Place("pot")),
             Cmd::DeviceBoxTool => self.set_tool(Tool::DeviceBox),
+            Cmd::DeviceBoxOutlineTool => self.set_tool(Tool::DeviceBoxOutline),
             Cmd::DeviceConnectionTool => self.set_tool(Tool::Place(openecraft_core::symbols::DEVICE_POINT)),
             Cmd::InsertMacro => self.show_pane(Pane::Tool(ToolPane::Macros)),
             Cmd::SaveSelectionAsMacro => self.save_as_macro(false),
@@ -807,6 +847,12 @@ impl App {
             }
             Cmd::TextMode => {
                 self.editor.set_text_mode(!self.editor.text_mode);
+            }
+            Cmd::ResetTextPosition => {
+                let ids = self.editor.selection.clone();
+                if let Err(e) = step(&mut self.session, "reset_text", |prj| Ok(openecraft_core::text_fields::reset_places(prj, page, &ids))) {
+                    self.notify_error(ctx, e);
+                }
             }
             Cmd::KeepConnections => self.editor.keep_connections = !self.editor.keep_connections,
             Cmd::Route => {
@@ -1545,16 +1591,19 @@ impl App {
         }
     }
 
-    /// A button that runs a command (with its shortcut and tooltip).
+    /// A button that runs a command (with its icon, shortcut and tooltip).
     pub(super) fn cmd_button(&mut self, ui: &mut egui::Ui, cmd: Cmd) {
         let def = commands::def(cmd);
         let keys = self.editor.shortcuts.cmd_text(cmd);
         let enabled = self.cmd_enabled(cmd);
         let title = tr(def.title);
-        let r = match self.cmd_checked(cmd) {
-            Some(on) => ui.add_enabled(enabled, egui::Button::selectable(on, title).shortcut_text(keys)),
-            None => ui.add_enabled(enabled, egui::Button::new(title).shortcut_text(keys)),
+        let checked = self.cmd_checked(cmd);
+        let content = (icons::room(ui), title);
+        let r = match checked {
+            Some(on) => ui.add_enabled(enabled, egui::Button::selectable(on, content).shortcut_text(keys)),
+            None => ui.add_enabled(enabled, egui::Button::new(content).shortcut_text(keys)),
         };
+        icons::before_text(ui, &r, def.icon, checked == Some(true));
         let tip = self.cmd_tip(cmd);
         let r = if tip.is_empty() { r } else { r.on_hover_text(tip) };
         let r = self.refusal_tip(r, cmd);

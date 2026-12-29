@@ -330,6 +330,9 @@ impl PropDef {
         if v.is_empty() {
             return Ok(());
         }
+        if self.key == AUTOMATIC_TEXT_FORMAT {
+            crate::block_format::parse(v).map_err(|e| crate::block_format::describe(v, &e))?;
+        }
         if let Some(b) = self.bounds {
             // A quantity is compared in SI, as it is stored and as its bounds are given.
             let number = match self.ty {
@@ -879,6 +882,23 @@ pub fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<Bound
     }
     // The table of a standard is the one the formats read: one of its name would change nothing.
     lib.replacements.retain(|t| prj.shadowed("table", &t.name).is_none());
+    // So is the arrangement of a standard the one the symbols are placed by.
+    lib.schemes.retain(|s| prj.shadowed(crate::props::KIND, &s.name).is_none());
+    // What the library places by an arrangement only a standard of the project has refers to that one: by its ID, for the
+    // library holds the name or the ID derived from it.
+    let of_standard: BTreeMap<String, String> = crate::props::all_schemes(prj)
+        .filter(|s| !s.builtin && !prj.property_db.schemes.iter().chain(&lib.schemes).any(|x| x.name == s.name))
+        .flat_map(|s| {
+            let id = crate::props::scheme_id(prj, s);
+            [(s.name.clone(), id.clone()), (Project::derived_library_id(crate::props::KIND, &s.name), id)]
+        })
+        .collect();
+    for f in &mut lib.functions {
+        if let Some(id) = of_standard.get(&f.scheme) {
+            f.scheme = id.clone();
+        }
+    }
+    let defaults: Vec<(String, String)> = lib.symbol_schemes.iter().filter_map(|(symbol, r)| Some((symbol.clone(), of_standard.get(r)?.clone()))).collect();
     // An id with rows but no definition is a removed property's: its rows stay hidden.
     for d in &mut lib.properties {
         if !d.id.is_none() && prj.property_rows.has_prop(d.id) && !prj.property_db.properties.iter().any(|x| x.id == d.id) {
@@ -887,7 +907,13 @@ pub fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<Bound
     }
     let floor = prj.property_rows.next_prop_of(prj.client);
     let client = prj.client;
-    let n = prj.property_db.merge_above(lib, client, floor);
+    let mut n = prj.property_db.merge_above(lib, client, floor);
+    for (symbol, id) in defaults {
+        if let std::collections::btree_map::Entry::Vacant(e) = prj.property_db.symbol_schemes.entry(symbol) {
+            e.insert(id);
+            n += 1;
+        }
+    }
     crate::props::claim_ids(prj);
     prj.property_db.rebind_formats(bound, false);
     for (i, f) in crate::block_format::refreshed(prj) {
@@ -981,7 +1007,7 @@ impl Project {
             pg.values.retain(|k, _| !gone(k));
             pg.symbols.iter_mut().for_each(|s| s.values.retain(|k, _| !gone(k)));
         });
-        self.devices.values_mut().for_each(|d| d.values.retain(|k, _| !gone(k)));
+        self.devices.update(|_, d| d.values.retain(|k, _| !gone(k)));
         self.cables.iter_mut().for_each(|c| c.values.retain(|k, _| !gone(k)));
         moved
     }
@@ -1078,6 +1104,19 @@ pub fn remove_unknown_rows(prj: &mut Project) -> usize {
     prj.property_rows.remove_unknown(|id| known.contains(&id))
 }
 
+/// [`unknown_rows`] of the objects `pick` takes alone.
+pub fn unknown_rows_of(prj: &Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows.unknown_of(|id| schema.by_id(id).is_some(), pick)
+}
+
+/// Removes the rows [`unknown_rows_of`] counts. Returns how many.
+pub fn remove_unknown_rows_of(prj: &mut Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    let known: std::collections::BTreeSet<_> = prj.property_rows.props().into_iter().filter(|id| schema.by_id(*id).is_some()).collect();
+    prj.property_rows.remove_unknown_of(|id| known.contains(&id), pick)
+}
+
 /// Values of user defined properties kept at a level their definition no longer allows (roadmap 2.14):
 /// key, level and number of values. The walk does not read them ([`provide`]); they apply again when the
 /// level is allowed again. Region values count as the object level, which they stand in for.
@@ -1143,7 +1182,7 @@ pub fn remove_disallowed_values(prj: &mut Project) -> usize {
         prj.whole_pages_mut().for_each(|pg| pg.values.edit(purge));
         prj.each_symbol_mut(&mut |s| s.values.edit(purge));
         prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| purge(&mut r.values));
-        prj.devices.values_mut().for_each(|d| purge(&mut d.values));
+        prj.devices.update(|_, d| purge(&mut d.values));
         prj.cables.iter_mut().for_each(|c| purge(&mut c.values));
     }
     found.iter().map(|(.., n)| n).sum()
@@ -1171,7 +1210,7 @@ pub fn undefine(prj: &mut Project, key: &str) -> Result<usize, String> {
     purge(&mut prj.property_db.project_defaults);
     prj.whole_pages_mut().for_each(|pg| pg.values.edit(&mut purge));
     prj.each_symbol_mut(&mut |s| s.values.edit(&mut purge));
-    prj.devices.values_mut().for_each(|d| purge(&mut d.values));
+    prj.devices.update(|_, d| purge(&mut d.values));
     prj.cables.iter_mut().for_each(|c| purge(&mut c.values));
     prj.each_symbol_mut(&mut |s| s.props.retain(|pp| split_key(&pp.key).0 != key));
     Ok(n + hidden)
@@ -1208,7 +1247,7 @@ pub enum Object {
     /// A place of a PLC card, a terminal strip or a plug, with or without a symbol: the kind, the tag and what the
     /// place is called there (`plc:-A1:I0.3`, `terminal:-X1:5`, `pin:-XP1:4`), so that a free channel keeps its key
     /// when it is placed; also a function of a part or a potential not placed yet (`function:-K1:no 13-14`,
-    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `unplaced`).
+    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `plug_side`, `unplaced`).
     /// It has no properties.
     Place(String),
     /// An object of an analysis (a net, a PLC channel, a hose, a PCT loop, a marker, a connection, a terminal, a plug pin, a connection point, a core, a route, a bundle, a field cable, a bonding conductor or point, a row of the safety functions, a rule check, a circuit, source or item of the inspection and test report, a row of the load calculation or of a power supply, a switchgear assembly): its kind and its index among the rows of one
@@ -1518,7 +1557,6 @@ fn data_object<'a>(prj: &Project, obj: &'a Object, key: &str) -> std::borrow::Co
     }
 }
 
-#[cfg(test)]
 thread_local! {
     /// How often a read went through all symbols of a project on this thread.
     static WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -1526,19 +1564,28 @@ thread_local! {
 
 /// Counts a read that goes through all symbols of a project, for the tests.
 fn walked() {
-    #[cfg(test)]
     WALKS.with(|n| n.set(n.get() + 1));
+}
+
+/// How often reads of properties and objects went through all symbols of a project on this thread, for tests that count
+/// the work of a report.
+pub fn walks() -> usize {
+    WALKS.with(std::cell::Cell::get)
 }
 
 /// The symbols of one project (page, position on it): of every device by tag (an empty list for a
 /// tag with only further placements), main functions first and without further placements, and by id;
-/// the position of its parts by number. `bound`: the symbols with linked PLC channels by tag.
+/// the position of its parts by number. `bound`: the symbols with linked PLC channels by tag; `pages`: the
+/// pages with a symbol of the tag, further placements included.
 struct DeviceSymbols {
     project: *const Project,
     places: HashMap<String, Vec<(usize, usize)>>,
     by_id: HashMap<u64, (usize, usize)>,
     bound: HashMap<String, Vec<(usize, usize)>>,
+    pages: HashMap<String, Vec<usize>>,
     parts: HashMap<String, usize>,
+    /// The interruption points by what they are joined by ([`SymbolInst::interruption_key`]).
+    interruptions: HashMap<String, Vec<(usize, usize)>>,
 }
 
 thread_local! {
@@ -1574,29 +1621,43 @@ fn kept_symbols<T>(prj: &Project, read: impl FnOnce(&DeviceSymbols) -> T) -> Opt
     })
 }
 
+/// The symbols of the devices of `prj` are kept ([`keep_device_symbols`]).
+pub fn device_symbols_kept(prj: &Project) -> bool {
+    kept_symbols(prj, |_| ()).is_some()
+}
+
 /// For a list that reads properties of every device or function of `prj`: until the result is dropped, they find
 /// the symbols of a device, a symbol by its id and a part by its number (on this thread) without going through all
 /// pages or parts for each.
 /// Already kept for `prj`, it keeps them as they are.
 pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
-    if kept_symbols(prj, |_| ()).is_some() {
+    if device_symbols_kept(prj) {
         return KeptDeviceSymbols { before: None, again: true, _lists: crate::block_format::lists::keep(prj) };
     }
     let table = prj.symbol_table();
     let mut places: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
     let mut by_id: HashMap<u64, (usize, usize)> = HashMap::new();
     let mut bound: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
+    let mut pages: HashMap<String, Vec<usize>> = HashMap::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for (i, s) in pg.symbols.iter().enumerate() {
             let place = places.entry(s.tag.clone()).or_default();
             if !s.is_placement() {
                 place.push((pi, i));
             }
+            let on = pages.entry(s.tag.clone()).or_default();
+            if on.last() != Some(&pi) {
+                on.push(pi);
+            }
             by_id.entry(s.id).or_insert((pi, i));
             if !s.plc_bindings.is_empty() {
                 bound.entry(s.tag.clone()).or_default().push((pi, i));
             }
         }
+    }
+    let mut interruptions: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
+    for (pi, i, key) in all_interruptions(prj) {
+        interruptions.entry(key).or_default().push((pi, i));
     }
     let mut parts: HashMap<String, usize> = HashMap::new();
     for (i, p) in prj.parts.iter().enumerate() {
@@ -1608,18 +1669,42 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
             !matches!(table.get(&s.sym).map(|d| s.func(&d)), Some(Func::Main { .. }))
         });
     }
-    let kept = DeviceSymbols { project: prj, places, by_id, bound, parts };
+    let kept = DeviceSymbols { project: prj, places, by_id, bound, pages, parts, interruptions };
     KeptDeviceSymbols { before: DEVICE_SYMBOLS.with(|k| k.borrow_mut().replace(kept)), again: false, _lists: crate::block_format::lists::keep(prj) }
 }
 
+/// The pages to look at for the symbols of the device `only` (`None`: of every device), in the order of the project:
+/// those with one when they are kept ([`keep_device_symbols`]), else all.
+pub(crate) fn device_pages(prj: &Project, only: Option<&str>) -> Vec<usize> {
+    if let Some(pages) = only.and_then(|tag| kept_symbols(prj, |k| k.pages.get(tag).cloned().unwrap_or_default())) {
+        return pages;
+    }
+    walked();
+    (0..prj.pages.len()).collect()
+}
+
 /// The symbols of a device in the order of the project, without further placements of its functions.
-pub(crate) fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
+pub fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
     if let Some(mut places) = kept_symbols(prj, |k| k.places.get(tag).cloned().unwrap_or_default()) {
         places.sort_unstable();
         return places.into_iter().map(|(pi, i)| &prj.pages[pi].symbols[i]).collect();
     }
     walked();
     prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| s.tag == tag && !s.is_placement()).collect()
+}
+
+fn all_interruptions(prj: &Project) -> impl Iterator<Item = (usize, usize, String)> + '_ {
+    let points = |pg: &crate::model::Page| pg.symbols.iter().enumerate().filter(|(_, s)| !s.label.is_empty() && prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Interruption)).map(|(i, s)| (i, s.interruption_key())).collect::<Vec<_>>();
+    prj.pages.iter().enumerate().filter(|(_, pg)| prj.analysed(pg)).flat_map(move |(pi, pg)| points(pg).into_iter().map(move |(i, key)| (pi, i, key)))
+}
+
+/// The interruption points with a key, the page and the position on it.
+pub(crate) fn interruptions(prj: &Project, key: &str) -> Vec<(usize, usize)> {
+    if let Some(places) = kept_symbols(prj, |k| k.interruptions.get(key).cloned().unwrap_or_default()) {
+        return places;
+    }
+    walked();
+    all_interruptions(prj).filter(|(_, _, k)| k == key).map(|(pi, i, _)| (pi, i)).collect()
 }
 
 /// The symbols of a device with linked PLC channels (page, position on it), further placements included.
@@ -1822,11 +1907,6 @@ pub fn map_text<'a, V: ValueMap + ?Sized>(prj: &Project, values: &'a V, key: &st
 pub fn no_values() -> &'static Values {
     static NONE: OnceLock<Values> = OnceLock::new();
     NONE.get_or_init(Values::new)
-}
-
-/// Whether the own value of a yes / no property ([`own`]) is yes.
-pub fn own_flag<V: ValueMap + ?Sized>(prj: &Project, object: rows::ObjectId, values: &V, key: &str) -> bool {
-    own(prj, object, values, key).is_some_and(|v| v == "true")
 }
 
 /// Writes the own value of a property without the checks of [`set`], for the bookkeeping of
@@ -2333,6 +2413,31 @@ pub fn undefined_values(prj: &Project, obj: &Object) -> Vec<(String, String)> {
     values(prj, obj).map(|v| v.entries().into_iter().filter(|(k, _)| valid_key(prj, k).is_none()).collect()).unwrap_or_default()
 }
 
+/// Enters the automatic function text of the functions `ids` (all of the project without any) that have none of their
+/// own as their function text, where it can be computed and their page can be changed. Returns those changed. One of
+/// `ids` without a text on a released page is refused.
+pub fn enter_automatic_texts(prj: &mut Project, ids: &[u64]) -> Result<Vec<u64>, String> {
+    let asked = |s: &SymbolInst| ids.contains(&s.id) && prj.function_of(s).function_text.trim().is_empty();
+    let released: Vec<u64> = prj.pages.iter().filter(|pg| pg.locked && pg.symbols.iter().any(asked)).map(|pg| pg.id).collect();
+    if !released.is_empty() {
+        return Err(crate::model::released::Refusal::of(prj, released).refuse());
+    }
+    let texts: Vec<(u64, String)> = {
+        let _kept = keep_device_symbols(prj);
+        let functions = prj.pages.iter().filter(|pg| pg.is_editable()).flat_map(|pg| pg.symbols.iter()).filter(|s| !s.is_placement() && prj.function_of(s).function_text.trim().is_empty() && (ids.is_empty() || ids.contains(&s.id)));
+        functions
+            .filter(|s| prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag()))
+            .filter(|s| automatic_text_error(prj, &Object::Function(s.id)).is_none())
+            .map(|s| (s.id, get(prj, &Object::Function(s.id), AUTOMATIC_TEXT)))
+            .filter(|(_, t)| !t.trim().is_empty())
+            .collect()
+    };
+    for (id, text) in &texts {
+        set(prj, &Object::Function(*id), "function.function_text", text)?;
+    }
+    Ok(texts.into_iter().map(|(id, _)| id).collect())
+}
+
 /// Copies all stored values of one object to others (of the same kind).
 pub fn copy_values(prj: &mut Project, from: &Object, to: &[Object]) -> usize {
     let from = &data_object(prj, from, "").into_owned();
@@ -2407,6 +2512,38 @@ pub fn shown_function_text<'a>(prj: &'a Project, page: usize, s: &'a SymbolInst)
     crate::text::function_text(prj, page, s)
 }
 
+/// The function text of a function that need not be entered: the one entered, else what its format gives.
+pub const AUTOMATIC_TEXT: &str = "function.automatic_text";
+/// The format of [`AUTOMATIC_TEXT`], set for the project, a function definition or one function; without one it is the
+/// path function text of the column.
+pub const AUTOMATIC_TEXT_FORMAT: &str = "function.automatic_text_format";
+
+fn automatic_text(prj: &Project, page: usize, s: &SymbolInst, id: u64) -> String {
+    let own = &prj.function_of(s).function_text;
+    if !own.trim().is_empty() {
+        return own.clone();
+    }
+    let obj = Object::Function(id);
+    let format = get(prj, &obj, AUTOMATIC_TEXT_FORMAT);
+    if format.trim().is_empty() {
+        return shown_function_text(prj, page, s).to_owned();
+    }
+    let d = PropDef { key: AUTOMATIC_TEXT.into(), format: FormatDef { text: format, ..Default::default() }, ..Default::default() };
+    crate::block_format::stored_text(&d, &crate::block_format::compute(prj, &obj, &d, AUTOMATIC_TEXT).value)
+}
+
+/// Why the automatic function text of a function cannot be computed.
+pub fn automatic_text_error(prj: &Project, obj: &Object) -> Option<String> {
+    let Object::Function(id) = obj else { return None };
+    let (_, s) = find_symbol(prj, *id)?;
+    let format = get(prj, obj, AUTOMATIC_TEXT_FORMAT);
+    if !prj.function_of(s).function_text.trim().is_empty() || format.trim().is_empty() {
+        return None;
+    }
+    let d = PropDef { key: AUTOMATIC_TEXT.into(), format: FormatDef { text: format, ..Default::default() }, ..Default::default() };
+    crate::block_format::text_of(&d, &crate::block_format::compute(prj, obj, &d, AUTOMATIC_TEXT).value).err()
+}
+
 /// The value of a property that needs the device index of the netlist layer above the model, which installs it
 /// ([`set_reference_text`]): the cross references of a symbol on a page and the I/O points of its device.
 static REFERENCE_TEXT: std::sync::OnceLock<ReferenceText> = std::sync::OnceLock::new();
@@ -2446,7 +2583,10 @@ pub fn part_value(prj: &Project, obj: &Object, key: &str) -> String {
         Object::Function(id) => find_symbol(prj, *id).and_then(|(_, s)| selected_part_number(prj, s)).and_then(|number| project_part(prj, number)).into_iter().collect(),
         _ => Vec::new(),
     };
-    let values: Vec<String> = parts.iter().map(|p| part_field(p, key)).collect();
+    let own = matches!(key, "part.description" | "part.note" | "part.price" | "part.currency" | "part.price_unit");
+    // An accessory list is shown by its name, not by its key (roadmap F13.4).
+    let listed = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
+    let values: Vec<String> = parts.into_iter().map(|p| if own { crate::parts::shown(prj, p) } else { p }).map(|p| if key == "part.accessories" { p.accessories.iter().map(listed).collect::<Vec<_>>().join(", ") } else { part_field(&p, key) }).collect();
     join(values.iter().map(String::as_str).collect())
 }
 
@@ -2464,6 +2604,8 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.group" => p.group.clone(),
         "part.subgroup" => p.subgroup.clone(),
         "part.identifier" => p.identifier.clone(),
+        "part.erp_number" => p.erp_number.clone(),
+        "part.pdm_number" => p.pdm_number.clone(),
         "part.price" => n(p.price),
         "part.currency" => p.currency.clone(),
         "part.price_unit" => p.price_unit.to_string(),
@@ -2486,6 +2628,13 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.drive_device_type" => p.drive_device_type.clone(),
         _ => String::new(),
     }
+}
+
+/// The price of the parts of a device in the currency of the project; none when one of them has no
+/// price in the chosen currency: a sum without it would be a wrong price.
+fn device_price(prj: &Project, parts: Vec<(std::borrow::Cow<crate::parts::Part>, u32)>) -> Option<f64> {
+    let price = |(p, n)| Some(crate::parts::shown(prj, p)).filter(|p| !crate::parts::price_missing(prj, p)).map(|p| p.total_price(n as f32) as f64);
+    parts.into_iter().map(price).sum()
 }
 
 pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
@@ -2554,13 +2703,13 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 let losses = dev.into_iter().flat_map(|d| &d.parts).filter_map(|r| Some((part(&r.number)?.power_loss()? * r.quantity() as f32) as f64));
                 return Some(losses.reduce(|a, b| a + b).map(num).unwrap_or_default());
             }
-            let parts: Vec<(std::borrow::Cow<Part>, u32)> = dev.map(|d| d.parts.iter().filter_map(|r| project_part(prj, &r.number).map(|p| (p, r.count))).collect()).unwrap_or_default();
+            let parts: Vec<(std::borrow::Cow<Part>, u32)> = dev.map(|d| d.parts.iter().filter_map(|r| project_part(prj, &r.number).map(|p| (p, r.pieces()))).collect()).unwrap_or_default();
             let syms = device_symbols(prj, tag);
             let dt = crate::structure::Dt::parse(tag);
             Some(match key {
                 "device.tag" => tag.clone(),
                 "device.description" => dev.map(|d| d.description.clone()).unwrap_or_default(),
-                "device.function_text" => syms.first().map(|(_, s)| s.function_text.clone()).unwrap_or_default(),
+                "device.function_text" => syms.first().map(|(_, s)| s.function_text.clone()).or_else(|| crate::model::plugs::definition(prj, tag).map(|d| d.text.clone())).unwrap_or_default(),
                 "device.letter" => dt.name.trim_start_matches('-').chars().take_while(|c| c.is_alphabetic()).collect(),
                 "device.structure" => dt.structure(),
                 "device.assignment" => dt.assignment.clone(),
@@ -2585,8 +2734,8 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "device.order_numbers" => join(parts.iter().map(|(p, _)| p.order_number.as_str()).collect()),
                 "device.manufacturers" => join(parts.iter().map(|(p, _)| p.manufacturer.as_str()).collect()),
                 "device.suppliers" => join(parts.iter().map(|(p, _)| p.supplier.as_str()).collect()),
-                "device.part_count" => dev.map(|d| d.parts.iter().map(|r| r.count).sum::<u32>().to_string()).unwrap_or_else(|| "0".into()),
-                "device.price" => num(parts.iter().map(|(p, n)| p.total_price(*n as f32) as f64).sum()),
+                "device.part_count" => dev.map(|d| d.parts.iter().map(|r| r.pieces()).sum::<u32>().to_string()).unwrap_or_else(|| "0".into()),
+                "device.price" => device_price(prj, parts).map(num).unwrap_or_default(),
                 "device.total_weight" => num(parts.iter().map(|(p, n)| (p.weight * *n as f32) as f64).sum()),
                 _ => return None,
             })
@@ -2600,6 +2749,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "terminal.number" => prj.terminal_key(f),
                 "function.label" | "plc.address" => f.label.clone(),
                 "function.function_text" => f.function_text.clone(),
+                AUTOMATIC_TEXT => automatic_text(prj, pi, s, *id),
                 "function.part_index" => match selected_part_number(prj, s) {
                     Some(number) => prj.devices.get(&s.tag).and_then(|d| d.parts.iter().position(|p| p.number == number)).map(|i| (i+1).to_string()).unwrap_or_else(|| "1".into()),
                     None if f.values.contains_key("function.part_number") => "0".into(),
@@ -2610,6 +2760,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "function.symbol" => sd.map(|d| tr(d.name).to_string()).unwrap_or_default(),
                 "function.symbol_key" => s.sym.clone(),
                 "function.position" => position(prj, pi, s),
+                "function.short_position" => short_position(prj, pi, s),
                 "function.page" => prj.pages[pi].name.clone(),
                 _ if key == CROSS_REFERENCES || io_point(key).is_some() => REFERENCE_TEXT.get().map(|f| f(prj, pi, s, key)).unwrap_or_default(),
                 "function.definition" => functions::of_symbol(prj, s).map(|f| f.title()).unwrap_or_default(),
@@ -2721,6 +2872,95 @@ fn listed_functions<'a>(prj: &Project, symbols: &[(usize, &'a SymbolInst)]) -> V
     v
 }
 
+thread_local! {
+    /// The page a text is drawn on ([`seen_from`]).
+    static SEEN_FROM: std::cell::Cell<Option<(*const Project, usize)>> = const { std::cell::Cell::new(None) };
+}
+
+/// A page texts are drawn on while it lives ([`seen_from`]).
+#[must_use]
+pub struct SeenFrom(Option<(*const Project, usize)>);
+
+impl Drop for SeenFrom {
+    fn drop(&mut self) {
+        SEEN_FROM.with(|p| p.set(self.0));
+    }
+}
+
+/// Until the result is dropped, the values read of `prj` are shown on this page: `function.short_position` leaves out
+/// what the page has in common with the function.
+pub(crate) fn seen_from(prj: &Project, page: usize) -> SeenFrom {
+    SeenFrom(SEEN_FROM.with(|p| p.replace(Some((prj, page)))))
+}
+
+/// The place `pos` of the page `page` as a cross reference shows it on page `from` (without column outside the plot
+/// frame): the designation is left out if both pages have the same; with [`XrefPage::LocalInSection`] the page is named
+/// by its number within the section if both pages are in the same section and no page has that number as its full name
+/// (a top-level page `19` beside `1.4.19`).
+pub fn position_from(prj: &Project, page: usize, pos: crate::geom::P, from: usize) -> String {
+    PositionsFrom::new(prj, from).text(page, pos)
+}
+
+/// [`position_from`] for many places seen from one page: what they share is looked up once (an interruption point
+/// refers to hundreds of places).
+pub struct PositionsFrom<'a> {
+    prj: &'a Project,
+    from: usize,
+    /// The designation of the page `from`, where the references compare with it.
+    here: Option<String>,
+    frames: crate::frame::KeptFrames<'a>,
+    /// Whether a page name was asked for, and from the second time on the names of all pages.
+    asked: bool,
+    names: Option<std::collections::HashSet<&'a str>>,
+}
+
+impl<'a> PositionsFrom<'a> {
+    pub fn new(prj: &'a Project, from: usize) -> Self {
+        let here = (prj.xref.structure == crate::model::XrefStructure::Different).then(|| crate::structure::page_designation(&prj.pages[from]));
+        PositionsFrom { prj, from, here, frames: Default::default(), asked: false, names: None }
+    }
+
+    /// The place `pos` of the page `page`.
+    pub fn text(&mut self, page: usize, pos: crate::geom::P) -> String {
+        use crate::model::{XrefPage, XrefStructure};
+        let prj = self.prj;
+        let there = &prj.pages[page];
+        let designation = match prj.xref.structure {
+            XrefStructure::Never => None,
+            XrefStructure::Always | XrefStructure::Different => Some(crate::structure::page_designation(there)).filter(|d| self.here.as_ref() != Some(d)),
+        };
+        let mut name = there.name.as_str();
+        if prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, self.from) {
+            let local = crate::sections::local_name(prj, page);
+            if !self.is_page(local) {
+                name = local;
+            }
+        }
+        let reference = crate::frame::cross_reference_in(prj, self.frames.of(prj, page), page, name, pos);
+        match designation {
+            Some(d) => d + &reference,
+            None => reference,
+        }
+    }
+
+    /// Whether a page has the full name `name`.
+    fn is_page(&mut self, name: &str) -> bool {
+        let prj = self.prj;
+        if !std::mem::replace(&mut self.asked, true) {
+            return prj.pages.iter().any(|p| p.name == name);
+        }
+        self.names.get_or_insert_with(|| prj.pages.iter().map(|p| p.name.as_str()).collect()).contains(name)
+    }
+}
+
+/// The position of a function as a cross reference on the page it is shown on; in full where there is none, as in a report.
+fn short_position(prj: &Project, page: usize, s: &SymbolInst) -> String {
+    match SEEN_FROM.with(std::cell::Cell::get).filter(|(p, from)| std::ptr::eq(*p, prj) && *from < prj.pages.len()) {
+        Some((_, from)) => position_from(prj, page, s.pos, from),
+        None => position(prj, page, s),
+    }
+}
+
 fn position(prj: &Project, page_i: usize, s: &SymbolInst) -> String {
     format!("{}{}", crate::structure::page_designation(&prj.pages[page_i]), crate::frame::reference(prj, page_i, s.pos))
 }
@@ -2770,7 +3010,13 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                 prj.devices.entry(tag.clone()).or_default().description = v;
             }
             "device.function_text" => {
-                let id = device_symbols(prj, tag).first().map(|(_, s)| s.id).ok_or_else(missing)?;
+                let first = device_symbols(prj, tag).first().map(|(_, s)| s.id);
+                // A plug without a placed pin has the text on its definition.
+                if let (None, Some(d)) = (first, crate::model::plugs::definition(prj, tag).is_some().then(|| prj.plugs.get_mut(tag)).flatten().and_then(|d| d.definition.as_mut())) {
+                    d.text = v;
+                    return Ok(());
+                }
+                let id = first.ok_or_else(missing)?;
                 find_symbol_mut(prj, id).ok_or_else(missing)?.function_text = v;
             }
             _ => return Err(missing()),
@@ -2795,7 +3041,10 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                         _ => return Err(tr_fmt!("{}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor", v)),
                     }
                 }
-                "function.label" | "terminal.number" | "plc.address" => s.label = v,
+                "function.label" | "terminal.number" | "plc.address" => {
+                    let old = std::mem::replace(&mut s.label, v);
+                    crate::model::plugs::relabelled(prj, *id, &old);
+                }
                 "function.function_text" => s.function_text = v,
                 _ => return Err(missing()),
             }

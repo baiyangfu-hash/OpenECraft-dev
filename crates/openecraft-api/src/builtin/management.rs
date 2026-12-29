@@ -8,11 +8,12 @@ use openecraft_core::engine::TypedOp;
 use openecraft_core::issue::Severity;
 use openecraft_core::model::Project;
 use openecraft_core::{maintenance, options, subproject, unused_items, verify};
+use openecraft_core::structure::Dt;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use openecraft_core::compare::changes::{changes, Kind as ChangeKind, ObjectChange};
-use openecraft_core::compare::matching::{matched, Matched};
-use openecraft_core::model::comparison::ComparisonScheme;
+use openecraft_core::compare::matching::{self, matched, Matched};
+use openecraft_core::model::comparison::{self, ComparisonScheme};
 use std::sync::Arc;
 
 pub struct Management;
@@ -23,7 +24,8 @@ impl Plugin for Management {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_ctx_commands(reg, CTX_COMMANDS)
+        add_ctx_commands(reg, CTX_COMMANDS)?;
+        add_ctx_commands(reg, super::collected_files::CTX_COMMANDS)
     }
 }
 
@@ -76,6 +78,23 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("scheme", Kind::Str, tr_const!("Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)")),
         ],
         run: |c, a| compare_projects(c.project(), a),
+    },
+    CtxSpec {
+        name: "list_comparison_schemes",
+        help: tr_const!("Lists the comparison schemes compare_projects and verify_incoming can take: those of the project and of its standards and the shipped one, with the matching keys and compared properties of each kind of object and the standard the scheme comes from (general: the project's own, null: shipped)"),
+        params: &[],
+        run: |c, _| Ok(comparison_schemes(c.project())),
+    },
+    CtxSpec {
+        name: "set_comparison_scheme",
+        help: tr_const!("Adds or replaces a comparison scheme of the project, a library item: how the objects of two projects without a common history pair and what is compared; with remove it removes the scheme of the name. A scheme named standard goes before the shipped one"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the scheme")),
+            optional("kinds", Kind::List, tr_const!("The kinds of object compared: objects with kind (page, device, function, cable or part), keys (matching keys tried in order: objects with format, and within to pair only inside the paired page or device), properties (the keys of the properties compared) and added_removed (whether an object only one project has counts, default true); left out: those of the scheme it replaces, else of the shipped one")),
+            optional("settings", Kind::Bool, tr_const!("Compare the project settings too (default: as in the scheme it replaces, else true)")),
+            optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
+        ],
+        run: |c, a| c.beside_pages().edit(|p| set_comparison_scheme(p, a)),
     },
     CtxSpec {
         name: "revision_changes",
@@ -221,6 +240,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("translations", Kind::Bool, tr_const!("Dictionary entries of texts that are gone (default: true)")),
             optional("schemes", Kind::Bool, tr_const!("Property arrangements nothing uses (default: true)")),
             optional("unknown", Kind::Bool, tr_const!("Property values no definition explains, also those of a newer version and of removed properties (default: true)")),
+            optional("planning", Kind::Bool, tr_const!("Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)")),
+            optional("within", Kind::Str, tr_const!("Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay")),
         ],
         run: compress_project,
     },
@@ -301,6 +322,17 @@ fn other_state(prj: &Project, a: &Args, param: &str) -> Result<(String, Arc<Proj
     }
 }
 
+/// [`other_state`] with the last released revision when the arguments name none.
+pub(crate) fn earlier_state(prj: &Project, a: &Args) -> Result<(String, Arc<Project>), String> {
+    use openecraft_core::{compare, revision};
+    let named = a.value("other").is_some_and(|v| !v.is_null()) || a.str("revision").is_some_and(|r| !r.trim().is_empty());
+    if named {
+        return other_state(prj, a, "other");
+    }
+    let last = revision::last_released_index(prj).and_then(|i| Some((prj.revisions[i].name.clone(), compare::at_revision(prj, i)?)));
+    last.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr("No revision is released yet").to_string()))
+}
+
 pub(crate) fn changes_json(prj: &Project, other: &Project, changes: &[ObjectChange]) -> Value {
     list_json(prj, other, changes, true)
 }
@@ -329,10 +361,47 @@ fn list_json(prj: &Project, other: &Project, changes: &[ObjectChange], common_id
 /// The changes from `other` to `prj` by the comparison scheme the arguments name; `None` without one.
 fn by_scheme(prj: &Project, other: &Project, a: &Args) -> Result<Option<Matched>, String> {
     let Some(name) = a.str("scheme").map(str::trim).filter(|s| !s.is_empty()) else { return Ok(None) };
-    if name != openecraft_core::model::comparison::STANDARD {
-        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No comparison scheme {}", name)));
+    let scheme = matching::scheme(prj, name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No comparison scheme {}", name)))?;
+    matched(other, prj, &scheme).map(Some)
+}
+
+/// A comparison scheme with the standard it comes from; none: it is the shipped one.
+fn scheme_json(prj: &Project, scheme: &ComparisonScheme) -> Value {
+    let mut out = json!(scheme);
+    out["standard"] = json!(prj.library_comparison_scheme(&scheme.name).and_then(|_| prj.resolve(comparison::KIND, &scheme.name)).map(|r| r.standard));
+    out
+}
+
+fn comparison_schemes(prj: &Project) -> Value {
+    json!({ "schemes": matching::schemes(prj).iter().map(|s| scheme_json(prj, s)).collect::<Vec<_>>() })
+}
+
+fn set_comparison_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let name = a.req("name").trim();
+    if name.is_empty() {
+        return Err(tr("A comparison scheme needs a name").to_string());
     }
-    matched(other, prj, &ComparisonScheme::standard()).map(Some)
+    prj.refuse_shadowed(comparison::KIND, name)?;
+    let at = prj.comparison_schemes.iter().position(|s| s.name == name);
+    if a.flag("remove") {
+        let i = at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no comparison scheme {}", name)))?;
+        prj.comparison_schemes.remove(i);
+        prj.drop_general_pin(comparison::KIND, name);
+    } else {
+        let mut scheme = ComparisonScheme { name: name.to_string(), ..at.map_or_else(ComparisonScheme::standard, |i| prj.comparison_schemes[i].clone()) };
+        if let Some(kinds) = a.value("kinds").filter(|v| !v.is_null()) {
+            scheme.kinds = serde_json::from_value(kinds.clone()).map_err(|e| tr_fmt!("Kinds of the comparison scheme: {}", e))?;
+        }
+        if a.value("settings").is_some_and(|v| !v.is_null()) {
+            scheme.settings = a.flag("settings");
+        }
+        matching::check_scheme(prj, &scheme)?;
+        match at {
+            Some(i) => prj.comparison_schemes[i] = scheme,
+            None => prj.comparison_schemes.push(scheme),
+        }
+    }
+    Ok(comparison_schemes(prj))
 }
 
 /// Adds what only a comparison by a scheme tells: how many objects it paired and the keys it could not pair by.
@@ -378,7 +447,7 @@ fn set_revision_marking(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_core::revision;
     use openecraft_core::model::revision_style::MarkerLook;
     let report = |prj: &Project| {
-        let styles: Vec<&str> = prj.revision_marking.styles.iter().map(|s| s.name.as_str()).collect();
+        let styles: Vec<&str> = prj.resolved_items("revision_style", |s| s.revision_style.as_slice()).into_iter().map(|s| s.name.as_str()).collect();
         let look = &prj.revision_marking.marker;
         let marker = json!({ "shown": !look.hidden, "color": look.color.map(|[r, g, b]| format!("#{r:02x}{g:02x}{b:02x}")), "size": (f64::from(look.height()) * 100.0).round() / 100.0 });
         json!({ "style": prj.revision_style().name, "since": revision::marked_index(prj).map(|i| prj.revisions[i].name.clone()), "styles": styles, "marker": marker })
@@ -440,7 +509,7 @@ fn delete_revision(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 /// The numbering of the revision index as `revision_index` and `set_revision_index_scheme` report it.
 fn index_report(prj: &Project, count: usize) -> Value {
     use openecraft_core::revision;
-    let schemes: Vec<&str> = prj.revision_marking.index_schemes.iter().map(|s| s.name.as_str()).collect();
+    let schemes: Vec<&str> = prj.resolved_items("revision_index_scheme", |s| s.revision_index_scheme.as_slice()).into_iter().map(|s| s.name.as_str()).collect();
     let scheme = prj.revision_index_scheme();
     json!({
         "scheme": scheme.map(|s| s.name.as_str()).unwrap_or_default(),
@@ -485,6 +554,7 @@ fn set_revision_index_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         Some(scheme)
     };
     ctx.beside_pages().edit(|prj| {
+        prj.refuse_shadowed(openecraft_core::model::revision_index::KIND, &name)?;
         let id = prj.library_id(openecraft_core::model::revision_index::KIND, &name);
         let marking = &mut prj.revision_marking;
         let at = marking.index_schemes.iter().position(|s| s.name == name);
@@ -504,6 +574,7 @@ fn set_revision_index_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             }
             (Some(scheme), None) => schemes.push(scheme),
         }
+        prj.drop_general_pin(openecraft_core::model::revision_index::KIND, &name);
         Ok(index_report(prj, 5))
     })
 }
@@ -737,11 +808,13 @@ fn apply_model_options(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
 
 fn compress_project(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let on = |name: &str| a.value(name).and_then(Value::as_bool).unwrap_or(true);
-    let opts = maintenance::Opts { parts: on("parts"), structure: on("structure"), translations: on("translations"), schemes: on("schemes"), unknown: on("unknown") };
+    let opts = maintenance::Opts { parts: on("parts"), structure: on("structure"), translations: on("translations"), schemes: on("schemes"), unknown: on("unknown"), planning: a.flag("planning"), within: Dt::filter(a.str("within").unwrap_or_default())? };
     let dry_run = on("dry_run");
     let p = if dry_run { maintenance::plan(ctx.project(), &opts) } else { ctx.beside_pages().edit(|prj| Ok(maintenance::compress(prj, &opts)))? };
     let items = |i: &maintenance::Items| json!({ "parts": i.parts, "structure": i.structure, "translations": i.translations, "schemes": i.schemes });
-    Ok(json!({ "dry_run": dry_run, "removed": items(&p.remove), "unknown_values": p.unknown, "kept_for_revisions": items(&p.kept) }))
+    let mut removed = items(&p.remove);
+    removed["planning"] = json!(p.remove.planning);
+    Ok(json!({ "dry_run": dry_run, "within": opts.within.as_ref().map(Dt::structure), "removed": removed, "unknown_values": p.unknown, "kept_for_revisions": items(&p.kept) }))
 }
 
 fn remove_unused_library_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
