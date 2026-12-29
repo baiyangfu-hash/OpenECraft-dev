@@ -410,7 +410,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("text", Kind::Str, tr_const!("AutomationML content")),
             optional("dry_run", Kind::Bool, tr_const!("Only shows what would change")),
-            optional("language", Kind::Str, tr_const!("Language of the project the function texts are in where the file does not say it (default: the source language)")),
+            optional("language", Kind::Str, tr_const!("Language of the project the function texts are in where the file does not say it (default: the source language)")).no_file(),
         ],
         run: import_automationml,
     },
