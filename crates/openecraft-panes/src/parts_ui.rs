@@ -601,7 +601,7 @@ impl PartsUi {
                             }
                             if part.number != selected {
                                 self.selected = Some(part.number.clone());
-                                renamed = Some(part.number.clone()).filter(|_| source == Source::Project);
+                                renamed = (source == Source::Project).then(|| part.number.clone());
                             }
                         }
                         None => {
