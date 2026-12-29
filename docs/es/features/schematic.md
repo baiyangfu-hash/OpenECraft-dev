@@ -329,6 +329,11 @@ proyecto). *Nunca* omite también la imagen de contactos de una función princip
 referencia cruzada de un punto de interrupción. Comandos: `set_cross_references --first_only`,
 `set_properties`.
 
+*Referencia cruzada manual* (`function.manual_cross_reference`) en la pestaña *Propiedades* de una función es un texto
+de una o varias líneas escrito antes de las referencias automáticas, por ejemplo el lugar en un documento fuera del
+proyecto. También se muestra donde estas están desactivadas con *Nunca*; un punto de interrupción tiene en su lugar su
+propio texto. Comando: `set_properties`.
+
 *Qué tipos de representación se refieren entre sí* es una tabla de las formas de dibujar una función: una casilla
 vacía desactiva las referencias cruzadas de las funciones dibujadas como su fila (unifilar, por ejemplo) a las
 dibujadas como su columna (multifilar), solo en ese sentido. Comando:
@@ -410,6 +415,17 @@ el borne `3@2`, con su punto de conexión `1:a`). `{device.short}:{pin} {ref}` m
 un punto cuyo conductor no llega a ningún dispositivo solo muestra `/3.2`. Un punto de
 interrupción puede tener un texto propio en su propiedad *Texto de la referencia
 cruzada*. Comando: `set_cross_references --interruption_text`.
+
+Un punto de interrupción es *entrante* o *saliente*. Las propiedades muestran ambos tipos
+como imágenes, para el punto que se coloca (Tab: el otro tipo) y para los colocados, uno o
+varios a la vez. El símbolo incluido los dibuja con una flecha rellena en el sentido del
+flujo: un punto entrante tiene su punto de conexión en la punta de la flecha y uno saliente
+detrás, de modo que uno entrante en el extremo izquierdo de un conductor y uno saliente en
+el derecho apuntan ambos a la derecha y se conectan. Cambiar el tipo conserva el nombre,
+los hilos y el punto de conexión. *Según la flecha* quita el tipo. Comando:
+`set_interruption_direction`.
+Con varios puntos seleccionados, las propiedades dan un nombre a todos o a cada uno el
+suyo (Intro: el siguiente). Comando: `rename_interruption_points`.
 
 El nombre y la referencia cruzada de un punto de interrupción siguen a la flecha: en los
 puntos horizontales, el nombre encima y la referencia cruzada debajo del conductor,
@@ -508,7 +524,8 @@ selección…* y *Copia múltiple…* (n copias a una distancia fija, identifica
 números de borne nuevos); los extremos de hilo unidos siguen. Comandos: `align_items`,
 `distribute_items`, `copy_items`. *Inicio › Traer al frente* y *Enviar al fondo* dibujan
 los símbolos, textos, imágenes y formas seleccionados sobre o debajo de los demás de su
-tipo (comandos `bring_to_front`, `send_to_back`).
+tipo (comandos `bring_to_front`, `send_to_back`); *Traer adelante* y *Enviar atrás* solo pasan el siguiente que se
+solapa con ellos (`bring_forward`, `send_backward`). El menú contextual de la página tiene los cuatro en *Orden*.
 
 **Coordenadas** (*Edición › Coordenadas*): *Introducir coordenadas…* (F8) abre una
 pequeña ventana mientras una herramienta de colocar o dibujar, o *Fijar punto base*,
@@ -621,6 +638,11 @@ fluidos, cajas de dispositivo, regletas de bornes, conectores y tarjetas PLC. Un
 su identificador al pegarlo y recibe uno para numerar después (`-K1?`) al colocarlo. *Pegar con identificadores
 nuevos* y los identificadores elegidos junto a una macro o en un comando tienen prioridad. Comando: `device_tags` con
 `not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
+Cuando los identificadores llevan un número delante de las letras (`-3M1`, `-1CR`), el mismo cuadro de diálogo puede
+hacer que las copias con identificadores nuevos cuenten ese número: `-3M1` pasa a `-4M1` y `-3M2` a su lado a `-4M2`, en
+lugar del siguiente identificador `-M` sin él. Los identificadores sin ese número se numeran como antes. Comando:
+`device_tags` con `paste_prefix`.
 
 ## Textos
 
