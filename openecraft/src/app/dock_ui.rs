@@ -1242,6 +1242,9 @@ impl App {
             }
             if editable && self.cmd_enabled(Cmd::TextMode) {
                 self.cmd_button(ui, Cmd::TextMode);
+                if self.cmd_enabled(Cmd::ResetTextPosition) {
+                    self.cmd_button(ui, Cmd::ResetTextPosition);
+                }
                 ui.separator();
             }
             if self.cmd_enabled(Cmd::ExchangeConnectionEnds) {
@@ -1252,8 +1255,16 @@ impl App {
                 self.cmd_button(ui, c);
             }
             if editable {
-                ui.menu_button(tr("Align"), |ui| self.cmd_menu(ui, Cmd::Align));
-                ui.menu_button(tr("Distribute"), |ui| self.cmd_menu(ui, Cmd::Distribute));
+                for (cmd, title) in [(Cmd::Align, tr("Align")), (Cmd::Distribute, tr("Distribute"))] {
+                    let menu = ui.menu_button((icons::room(ui), title), |ui| self.cmd_menu(ui, cmd));
+                    icons::before_text(ui, &menu.response, crate::commands::def(cmd).icon, false);
+                }
+                let menu = ui.menu_button((icons::room(ui), tr("Order")), |ui| {
+                    for c in [Cmd::BringToFront, Cmd::BringForward, Cmd::SendBackward, Cmd::SendToBack] {
+                        self.cmd_button(ui, c);
+                    }
+                });
+                icons::before_text(ui, &menu.response, Icon::ToFront, false);
             }
             for c in [Cmd::MoveBy, Cmd::MultipleCopy, Cmd::AutoConnectSelection, Cmd::SaveSelectionAsMacro].into_iter().filter(|c| shown(*c)) {
                 self.cmd_button(ui, c);

@@ -330,6 +330,17 @@ emporte le texte jusqu'au suivant, de sorte qu'un point dont le conducteur n'att
 aucun appareil n'affiche que `/3.2`. Un point d'interruption peut avoir son propre texte
 dans sa propriété *Texte du renvoi*. Commande : `set_cross_references --interruption_text`.
 
+Un point d'interruption est *entrant* ou *sortant*. Les propriétés montrent les deux types
+en images, pour le point à placer (Tab : l'autre type) et pour les points placés, un ou
+plusieurs à la fois. Le symbole fourni les dessine avec une flèche pleine dans le sens du
+flux : un point entrant a son point de connexion à la pointe de la flèche, un point sortant
+derrière elle, si bien qu'un point entrant à l'extrémité gauche d'un conducteur et un point
+sortant à droite pointent tous deux vers la droite et se relient. Changer le type garde le
+nom, les fils et le point de connexion. *Selon la flèche* retire le type. Commande :
+`set_interruption_direction`.
+Avec plusieurs points sélectionnés, les propriétés donnent un nom à tous ou à chacun le
+sien (Entrée : le suivant). Commande : `rename_interruption_points`.
+
 Le nom et le renvoi d'un point d'interruption suivent la flèche : pour les points
 horizontaux, le nom au-dessus et le renvoi au-dessous du conducteur, se terminant au
 point de connexion, de sorte qu'ils restent à l'intérieur de la page à son bord ; pour
@@ -429,7 +440,8 @@ numéros de bornes) ;
 les extrémités de fil attachées suivent. Commandes : `align_items`, `distribute_items`,
 `copy_items`. *Accueil › Mettre au premier plan* et *Mettre à l'arrière-plan* dessinent
 les symboles, textes, images et formes sélectionnés au-dessus ou en dessous des autres de
-leur type (commandes `bring_to_front`, `send_to_back`).
+leur type (commandes `bring_to_front`, `send_to_back`) ; *Avancer* et *Reculer* ne dépassent que le
+prochain qui les chevauche (`bring_forward`, `send_backward`). Le menu contextuel de la page a les quatre sous *Ordre*.
 
 **Coordonnées** (*Édition › Coordonnées*) : *Saisir des coordonnées…* (F8) ouvre une
 petite fenêtre pendant qu'un outil de placement ou de dessin, ou *Définir le point de
@@ -693,6 +705,15 @@ Les entrées et sorties API écrivent leur repère de carte et leur adresse dans
 à elles ; leur bloc de repère contient leur texte de fonction et se place, se déplace et
 se règle dans *Placement des propriétés* (*Affichage* dans les propriétés) comme celui
 des autres symboles.
+
+Le repère de bornier et le numéro d'une borne, le repère de carte et l'adresse d'un point API
+se font glisser comme le repère d'une bobine : sélectionnez le symbole, puis faites glisser le
+texte. *Édition › Réinitialiser la position du texte* (aussi dans le menu contextuel) remet le
+repère, la désignation ou le nom et la référence croisée des symboles sélectionnés à leur place
+automatique, un texte du symbole dans son champ ; commandes : `move_text`, `reset_text`. Dans
+le fichier de page, `tag_offset` et `label_place` placent aussi ces textes. Quand le bloc de
+repère d'un point API montre un texte de fonction, `tag_offset` place ce bloc et le repère de
+carte reste dans son champ ; on le déplace alors en le faisant glisser ou avec `move_text`.
 
 ## Mode texte
 
