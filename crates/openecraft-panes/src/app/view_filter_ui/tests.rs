@@ -62,7 +62,7 @@ fn a_bracket_and_a_line_switched_off_are_kept_with_the_view() {
 fn the_values_of_a_property_are_offered_and_taken_into_the_line() {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
-    session.refresh(&plugins);
+    session.refresh(&plugins, false);
     let def = ViewDef { name: "x".into(), root: ReportRoot::Device, filter: "ilike(device.tag, \"-Q1\")".into(), ..Default::default() };
     let mut line = Criterion { property: "device.tag".into(), operator: Operator::Is, ..Default::default() };
     let ctx = egui::Context::default();
