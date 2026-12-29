@@ -683,7 +683,6 @@ fn the_paste_key_follows_the_setting_of_the_project() {
     }
 }
 
-<<<<<<< HEAD
 /// F25.8: with the question on, Ctrl+V and Paste change nothing until it is answered; the answer pastes where the paste
 /// was asked for, and "always" writes it into the project as a step of its own.
 #[test]
@@ -729,7 +728,8 @@ fn a_paste_asks_for_the_tags_when_the_project_says_so() {
     let rev = app.session.history.rev;
     app.answer_paste(&ctx, &numbering_ui::PasteQuestion { page: u64::MAX, ..question });
     assert_eq!(app.session.history.rev, rev);
-=======
+}
+
 /// A frame of 0.4 s of `pane` alone in the window with `events`.
 fn pane_frame(app: &mut App, ctx: &egui::Context, pane: Pane, events: Vec<egui::Event>) -> Vec<String> {
     app.session.commit(true);
@@ -897,5 +897,4 @@ fn a_right_click_opens_a_menu_in_every_pane_with_rows() {
         }
     }
     assert!(wrong.is_empty(), "a menu of a right click is missing, or there is one now (true) although `no_menu` tells why not:\n{}", wrong.join("\n"));
->>>>>>> fix/f25-8-paste-key
 }
