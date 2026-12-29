@@ -115,8 +115,8 @@ fn a_chain_leads_through_every_symbol_of_a_device_and_back() {
     let chain = links(&prj, &an, &sel, &[], true);
     // The main function has no page to lead to in the middle.
     assert_eq!(at(&prj, &chain, locs[0]), [place(1), place(n - 1)]);
-    for i in 1..n {
-        assert_eq!(at(&prj, &chain, locs[i]), [place(i + 1), place(0), place(i + n - 1)], "{i}");
+    for (i, l) in locs.iter().enumerate().skip(1) {
+        assert_eq!(at(&prj, &chain, l), [place(i + 1), place(0), place(i + n - 1)], "{i}");
     }
     // With the pages of the devices the main function leads to its own, the others still to the main function.
     let pages = pages(&prj, &an, &sel, "");
