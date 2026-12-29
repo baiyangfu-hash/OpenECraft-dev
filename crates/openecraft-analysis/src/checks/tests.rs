@@ -2093,7 +2093,7 @@ fn a_value_left_unknown_in_a_rescue_copy_is_a_finding() {
     prj.pages[1].wires[0].length = 2.0;
     prj.cables[0].diameter = 9.0;
     prj.parts[0].mounting_data.power_loss = 4000.0;
-    prj.parts[0].connection_points = vec![openecraft_core::parts::ConnectionPoint { name: "1".into(), min_cross_section: 1.0, max_cross_section: 4.0, ..Default::default() }];
+    prj.parts[0].connection_points = vec![openecraft_core::parts::ConnectionPoint { pin: "1".into(), min_cross_section: 1.0, max_cross_section: 4.0, ..Default::default() }];
     let odd: [(&str, fn(&mut Project) -> &mut f32); 9] = [
         ("electrical.supply.ik_min", |p| &mut p.electrical.supply.ik_min),
         ("electrical.supply.transformer.losses", |p| &mut p.electrical.supply.transformer.as_mut().unwrap().losses),

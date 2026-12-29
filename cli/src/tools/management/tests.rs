@@ -1239,6 +1239,7 @@ fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
     assert!(run(&mut s, "rescue_project", args).is_err(), "never over a file");
     let copy = openecraft_core::projects::peek_path(&dir.join("Second.oec")).unwrap().0;
     assert!(copy.checked_json().is_ok() && copy.parts[0].model_2d.is_some());
+}
 
 /// The project `prj` as a project file, a split project and a project folder below `dir`.
 fn in_every_form(dir: &Path, prj: &Project) -> Vec<PathBuf> {

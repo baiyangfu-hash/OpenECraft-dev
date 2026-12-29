@@ -165,7 +165,7 @@ fn numbers_calculations_take_are_found_wherever_they_stand() {
 fn a_null_in_an_optional_field_is_never_silent() {
     let mut prj = project();
     prj.electrical.rule_sets.push(crate::model::rules::RuleSet { name: "Plant".into(), active: true, ..Default::default() });
-    prj.parts[0].eplan_variants.push(json!({ "symbol": null }).into());
+    prj.parts[0].eplan_variants.push(serde_json::json!({ "symbol": null }).into());
     let sound = prj.to_json();
     let (back, told) = Project::read_json_told(&sound).unwrap();
     assert!(told.is_empty() && back.parts[0].eplan_variants == prj.parts[0].eplan_variants, "{told:?}");
@@ -180,7 +180,7 @@ fn a_null_in_an_optional_field_is_never_silent() {
     other["pages"][0]["symbols"][0]["level"] = Value::Null;
     let (_, told) = Project::read_json_told(&other.to_string()).unwrap();
     assert!(told.len() == 1 && told[0].contains("pages[0].symbols[0].level") && told[0].contains("not set"), "{told:?}");
-    other["pages"][0]["symbols"][0]["level"] = json!(-3);
+    other["pages"][0]["symbols"][0]["level"] = serde_json::json!(-3);
     let (_, told) = Project::read_json_told(&other.to_string()).unwrap();
     assert!(told.len() == 1 && told[0].contains("1 terminal levels"), "{told:?}");
 }

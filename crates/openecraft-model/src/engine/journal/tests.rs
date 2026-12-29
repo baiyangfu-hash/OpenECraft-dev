@@ -184,9 +184,9 @@ fn a_device_row_op_is_written_with_its_id_and_a_line_of_version_1_reads_without(
 /// The change of an object that holds such a number from its file is a line all the same, and comes back with its sign.
 #[test]
 fn a_line_keeps_a_number_that_was_not_finite_before() {
-    let part = |width: f32, price: f32| Some(Box::new(openecraft_parts::Part { number: "P".into(), width, price, ..Default::default() }));
+    let part = |width: f32, height: f32| Some(Box::new(openecraft_parts::Part { number: "P".into(), width, height, ..Default::default() }));
     for x in [f32::INFINITY, f32::NEG_INFINITY] {
-        let op = Op::Typed(TypedOp::Part { index: 0, before: part(20.0, x), after: part(30.0, x) });
+        let op = Op::Typed(TypedOp::PartRow { at: 0, before: part(20.0, x), after: part(30.0, x) });
         let line = line_of(2, 0, "s", &txn(vec![op]));
         for text in [line.encode().unwrap(), line.to_json()] {
             assert!(!text.contains("null"), "{text}");
