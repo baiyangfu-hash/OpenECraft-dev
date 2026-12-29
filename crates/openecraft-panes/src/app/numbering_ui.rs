@@ -36,7 +36,7 @@ pub struct NumberingUi {
 /// What waits for the answer to the question.
 #[derive(Clone, Debug)]
 pub enum Asked {
-    Clip { clip: Clip, at: P },
+    Clip { clip: Box<Clip>, at: P },
     /// A macro with its values; `listed`: from the Macros pane, else from the insert center.
     Macro { m: Box<Macro>, values: BTreeMap<String, String>, listed: bool },
     /// Multiple copy of items, each copy a distance (mm) further.

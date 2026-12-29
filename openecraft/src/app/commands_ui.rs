@@ -780,7 +780,7 @@ impl App {
                         _ => self.session.prj.device_tags.paste_rule(),
                     };
                     if cmd == Cmd::Paste && ops::asks_for_tags(&self.session.prj, &clip) {
-                        self.numbering_ui.paste = Some(super::numbering_ui::PasteQuestion::new(&self.session.prj, page, super::numbering_ui::Asked::Clip { clip, at }));
+                        self.numbering_ui.paste = Some(super::numbering_ui::PasteQuestion::new(&self.session.prj, page, super::numbering_ui::Asked::Clip { clip: Box::new(clip), at }));
                         return;
                     }
                     self.paste_clip(ctx, page, &clip, at, tags);
