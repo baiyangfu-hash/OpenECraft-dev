@@ -691,26 +691,20 @@ impl Parsed {
 
 /// The station `file` with what the file leaves empty taken from `own`, the station of the project: it overwrites
 /// nothing with nothing.
-fn with_own(own: &Station, mut file: Station, scheme: bool) -> Station {
-    if file.tag.is_empty() {
-        file.tag = own.tag.clone();
+fn with_own(own: &Station, file: Station, scheme: bool) -> Station {
+    let text = |file: &String, own: &String| if file.is_empty() { own.clone() } else { file.clone() };
+    let (controller, controller_name) = if file.controller_name.is_empty() { (own.controller, own.controller_name.clone()) } else { (file.controller, file.controller_name.clone()) };
+    Station {
+        tag: if file.tag.is_empty() { own.tag.clone() } else { file.tag.clone() },
+        address: text(&file.address, &own.address),
+        comment: text(&file.comment, &own.comment),
+        device: text(&file.device, &own.device),
+        device_number: if file.device_number == 0 { own.device_number } else { file.device_number },
+        scheme: if scheme { file.scheme } else { own.scheme },
+        controller,
+        controller_name,
+        ..file
     }
-    for (to, from) in [(&mut file.address, &own.address), (&mut file.comment, &own.comment), (&mut file.device, &own.device)] {
-        if to.is_empty() {
-            to.clone_from(from);
-        }
-    }
-    if file.device_number == 0 {
-        file.device_number = own.device_number;
-    }
-    if file.controller_name.is_empty() {
-        file.controller = own.controller;
-        file.controller_name = own.controller_name.clone();
-    }
-    if !scheme {
-        file.scheme = own.scheme;
-    }
-    file
 }
 
 /// The network data of a station after an import: what the file gives, otherwise what the station has.
@@ -933,7 +927,8 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
             }
             d
         });
-        let from_parts = plc_hw::description_of(prj, tag).map(|d| d.order_number);
+        // One an earlier import made of the file gives way to a part.
+        let from_parts = plc_hw::description_of(prj, tag).filter(|d| d.source != FROM_FILE).map(|d| d.order_number);
         let station = prj.plc.station_id(station);
         let c = prj.plc_cards.entry(tag.clone()).or_default();
         let old = c.clone();
