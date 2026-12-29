@@ -635,22 +635,26 @@ pub(super) fn device(
             found => tell(found, wire),
         }
     }
-    // What a result rests on that only a person can know.
+    rests_on(&circuit, first, out);
+}
+
+/// What the results of a circuit rest on that only a person can know. `first`: a wire of it.
+fn rests_on(circuit: &Circuit, first: (usize, u64), out: &mut Loading) {
     if circuit.contradicted {
-        out.not_verified(IssueText::new(tr_const!("{}: stated that the motors behind it do not run together, but no contactor or switch separates them: they count together"), &[&s.tag]), first);
+        out.not_verified(IssueText::new(tr_const!("{}: stated that the motors behind it do not run together, but no contactor or switch separates them: they count together"), &[&circuit.tag()]), first);
     } else if let Some((runs, at_device)) = circuit.together {
         let text = match (runs, at_device) {
             (true, true) => tr_const!("{}: the result rests on the statement at the device that the motors behind it run together"),
             (false, _) => tr_const!("{}: the result rests on the statement at the device that the motors behind it do not all run together"),
             (true, false) => tr_const!("{}: the result rests on the statement for the project that the motors behind a protective device run together"),
         };
-        out.notes.push((IssueText::new(text, &[&s.tag]), first));
+        out.notes.push((IssueText::new(text, &[&circuit.tag()]), first));
     }
     if let Some(limit) = circuit.output {
-        out.notes.push((IssueText::new(tr_const!("{}: the result for its wires rests on the output limit of {} A its part states"), &[&s.tag, &amps(limit)]), first));
+        out.notes.push((IssueText::new(tr_const!("{}: the result for its wires rests on the output limit of {} A its part states"), &[&circuit.tag(), &amps(limit)]), first));
     }
-    if circuit.motor_switch && any_motor(&circuit) {
-        out.switches.push((s.id, s.tag.clone(), first));
+    if circuit.motor_switch && any_motor(circuit) {
+        out.switches.push((circuit.symbol.id, circuit.symbol.tag.clone(), first));
     }
 }
 
