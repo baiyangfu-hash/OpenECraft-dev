@@ -93,6 +93,15 @@ used, so a large database opens quickly.
   them) and CSV column `Archive links` (`address archive`, ` | ` between them, only
   links that have an archived copy); BMEcat documents with a web address and the EPLAN external documents
   (`P_ARTICLE_EXTERNAL_DOCUMENT_1` …) are read and written as links.
+- **Source discrepancies**: manufacturers and distributors sometimes publish
+  contradictory specs for the same part. The part keeps the canonical value in its
+  usual field (`description`, `tech_data`, `mounting_data.hole_thread`, …) and may
+  also list `discrepancies`: each names the field, why that value is kept (`reason`)
+  and what each source says (`sources`: `value`, `source`, `url`, optional
+  `archive_url`, `retrieved` as `YYYY-MM-DD`). The part details, the data portal and
+  the parts server's web page show them under the links. JSON part files carry them;
+  CSV column `Discrepancies` holds them as a JSON array. Older catalog files and CSV
+  files without `discrepancies` stay readable.
 - **Assemblies**: a part can consist of component parts with quantities (tab
   *Accessories*, CSV column `Components`: `NUM:2|NUM2`); the bill of materials lists
   them under the assembly (nested assemblies resolved at any depth, priced as included).
@@ -234,6 +243,7 @@ other imported ones take the colour the 3D view gives the device. Floor-standing
 - Function templates drive **reserve contacts** in the contact image, "Apply
   designations" (connection point numbers from the part) and the project check (more
   functions placed than the parts provide, parts missing in the project).
+  A symbol of the project counts as the built-in one it is a copy of, a contact drawn by hand as a contact of its kind.
 - **Device selection on the command line / MCP:** `select_part` makes a part the main
   part of a device and pairs its function templates with the placed functions: a
   function keeps the template of its connection point designations, the others take

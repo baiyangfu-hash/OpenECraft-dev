@@ -110,6 +110,17 @@ rápido.
   los documentos BMEcat con
   dirección web y los documentos externos de EPLAN (`P_ARTICLE_EXTERNAL_DOCUMENT_1` …)
   se leen y escriben como enlaces.
+- **Discrepancias de fuentes**: fabricantes y distribuidores publican a veces
+  especificaciones contradictorias del mismo artículo. El artículo conserva el valor
+  canónico en su campo habitual (`description`, `tech_data`,
+  `mounting_data.hole_thread`, …) y puede listar además `discrepancies`: cada una
+  nombra el campo, por qué se conserva ese valor (`reason`) y lo que dice cada
+  fuente (`sources`: `value`, `source`, `url`, `archive_url` opcional, `retrieved`
+  como `YYYY-MM-DD`). Los detalles del artículo, el portal de datos y la página web
+  del servidor de artículos las muestran bajo los enlaces. Los archivos de artículo
+  JSON las llevan; la columna CSV `Discrepancies` las guarda como un arreglo JSON.
+  Los archivos de catálogo antiguos y los CSV sin `discrepancies` siguen siendo
+  legibles.
 - **Conjuntos**: un artículo puede constar de artículos componentes con cantidades
   (pestaña *Accesorios*, columna CSV `Components`: `NUM:2|NUM2`); la lista de materiales
   los lista bajo el conjunto (los conjuntos anidados se resuelven a cualquier profundidad,
@@ -270,6 +281,7 @@ una sala.
   contactos, «Aplicar designaciones» (números de los puntos de conexión tomados del
   artículo) y la comprobación del proyecto (más funciones colocadas de las que
   proporcionan los artículos, artículos que faltan en el proyecto).
+  Un símbolo del proyecto cuenta como el integrado del que es copia, un contacto dibujado por uno mismo como un contacto de su tipo.
 - **Selección de dispositivo en la línea de comandos / MCP:** `select_part` hace de un
   artículo el artículo principal de un dispositivo y asigna sus plantillas de función a
   las funciones colocadas: una función conserva la plantilla de sus designaciones de
