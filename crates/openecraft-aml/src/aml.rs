@@ -8,8 +8,10 @@ use crate::model::*;
 use crate::netlist::Netlist;
 use crate::plc_hw::{self, BusKind, BusPort, BusSystem, DescPort, DeviceDescription, ModuleKind, PortNet, PortRef, Scheme, Station, StationKind};
 use crate::xml::{self, Element, Writer};
+use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::interchange::{Action, FieldChange, Kind, Matched, Proposal, Row};
-use std::collections::{BTreeSet, HashMap};
+use openecraft_i18n::tr_fmt;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// The system of the foreign keys of AutomationML: the IDs of the elements of the file.
 pub const SYSTEM: &str = "automationml";
@@ -148,8 +150,119 @@ fn interface_id(st: &Station) -> String {
     guid(&format!("{}/interface", st.name))
 }
 
-/// Exports stations, modules, bus systems, the bus ports of other devices and the PLC tags.
+/// The versions of the application recommendation a file can name. What is written is part of each of them.
+pub const VERSIONS: [&str; 4] = ["1.0.0", "1.1.0", "1.2.0", "1.3.0"];
+
+/// What an export holds (roadmap F10.8).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Options {
+    /// Only the stations of this configuration project, with what is on their bus systems; empty: all.
+    pub configuration: String,
+    /// The version of the application recommendation the file names ([`VERSIONS`]).
+    pub version: &'static str,
+    /// The connections from port to port, not only which devices are on a bus system.
+    pub port_links: bool,
+}
+
+impl Default for Options {
+    fn default() -> Options {
+        Options { configuration: String::new(), version: "1.2.0", port_links: true }
+    }
+}
+
+impl Options {
+    /// The hardware the export holds.
+    fn hardware(&self, prj: &Project) -> Result<plc_hw::Hardware, String> {
+        let mut hw = prj.plc.clone();
+        if !self.configuration.is_empty() {
+            if !hw.configurations.iter().any(|c| c.name == self.configuration) {
+                return Err(openecraft_core::error_kind::coded(openecraft_core::error_kind::ErrorKind::NotFound, tr_fmt!("No configuration project {}", self.configuration)));
+            }
+            hw.stations.retain(|s| prj.plc.station_configuration(s) == self.configuration);
+            let used: BTreeSet<u64> = hw.stations.iter().map(|s| s.bus).collect();
+            hw.networks.retain(|n| used.contains(&n.id));
+            hw.ports.retain(|p| p.bus != 0 && used.contains(&p.bus));
+            let ends: BTreeSet<(u64, u64)> = hw.stations.iter().map(|s| (s.id, 0)).chain(hw.ports.iter().map(|p| (0, p.id))).collect();
+            let there = |p: &PortRef| ends.contains(&(if p.device_port == 0 { p.station } else { 0 }, p.device_port));
+            hw.connections.retain(|c| there(&c.a) && there(&c.b));
+        }
+        if !self.port_links {
+            hw.connections.clear();
+        }
+        Ok(hw)
+    }
+}
+
+/// The names of the modules of a station in the file, by card: the card name, else the tag. The names on a rack have
+/// to differ: one used again gets a number (`Inputs_1`, `Inputs_2`).
+fn module_names(prj: &Project, modules: &[plc_hw::Module]) -> HashMap<String, String> {
+    let name = |m: &plc_hw::Module| prj.plc_cards.get(&m.card).map(|c| c.description.trim()).filter(|d| !d.is_empty()).unwrap_or(&m.card).to_string();
+    let mut taken: BTreeSet<(u32, String)> = BTreeSet::new();
+    let mut uses: BTreeMap<(u32, String), usize> = BTreeMap::new();
+    for m in modules {
+        *uses.entry((m.rack, name(m))).or_default() += 1;
+    }
+    taken.extend(uses.iter().filter(|(_, n)| **n == 1).map(|(k, _)| k.clone()));
+    let mut out = HashMap::new();
+    for m in modules {
+        let own = name(m);
+        let shown = if uses[&(m.rack, own.clone())] == 1 { own } else { (1..).map(|i| format!("{own}_{i}")).find(|n| !taken.contains(&(m.rack, n.clone()))).unwrap_or(own) };
+        taken.insert((m.rack, shown.clone()));
+        out.insert(m.card.clone(), shown);
+    }
+    out
+}
+
+/// What another program may miss in a file exported with `options`: devices without a type designation, names of
+/// modules used twice on a rack, points without a symbolic address or with one another point of the station has.
+pub fn problems(prj: &Project, nl: &Netlist, options: &Options) -> Result<Vec<Issue>, String> {
+    let hw = options.hardware(prj)?;
+    let points = crate::plc::points(prj, nl);
+    let mut v = Vec::new();
+    for st in &hw.stations {
+        if type_identifier(plc_hw::station_description(prj, st).as_ref()).is_none() {
+            v.push(openecraft_core::issue!(Severity::Warning, None, "Station {} has no type designation: choose a device description or a part", st.name));
+        }
+        let modules = plc_hw::modules(prj, st.id);
+        let mut names: BTreeMap<(u32, &str), Vec<&str>> = BTreeMap::new();
+        for m in &modules {
+            if type_identifier(m.description.as_ref()).is_none() {
+                v.push(openecraft_core::issue!(Severity::Warning, None, "PLC card {} has no type designation: choose a device description or a part", m.card));
+            }
+            if let Some(name) = prj.plc_cards.get(&m.card).map(|c| c.description.trim()).filter(|d| !d.is_empty()) {
+                names.entry((m.rack, name)).or_default().push(&m.card);
+            }
+        }
+        for ((_, name), cards) in names.into_iter().filter(|(_, c)| c.len() > 1) {
+            v.push(openecraft_core::issue!(Severity::Warning, None, "The PLC cards {} of station {} have the same name {}: the file numbers them", cards.join(", "), st.name, name));
+        }
+        let mut open: BTreeMap<&str, usize> = BTreeMap::new();
+        let mut symbolic: BTreeMap<String, Vec<&crate::plc::Point>> = BTreeMap::new();
+        for p in points.iter().filter(|p| p.direction.is_some() && !p.address.is_empty() && plc_hw::station_of(prj, &p.card).is_some_and(|s| s.id == st.id)) {
+            match p.symbolic.trim() {
+                "" => *open.entry(&p.card).or_default() += 1,
+                name => symbolic.entry(name.to_lowercase()).or_default().push(p),
+            }
+        }
+        for (card, n) in open {
+            v.push(openecraft_core::issue!(Severity::Info, None, "PLC card {}: {} points without a symbolic address, the file names them after their function text or address", card, n));
+        }
+        for p in symbolic.values().filter(|p| p.len() > 1) {
+            let addresses: Vec<&str> = p.iter().map(|p| p.address.as_str()).collect();
+            v.push(openecraft_core::issue!(Severity::Error, Some((p[1].page, p[1].id)), "Symbolic address {} used by {} points: {}", p[0].symbolic.trim(), p.len(), addresses.join(", ")));
+        }
+    }
+    Ok(v)
+}
+
+/// [`export_with`] with everything.
 pub fn export(prj: &Project, nl: &Netlist) -> String {
+    export_with(prj, nl, &Options::default()).unwrap_or_default()
+}
+
+/// Exports stations, modules, bus systems, the bus ports of other devices and the PLC tags.
+pub fn export_with(prj: &Project, nl: &Netlist, options: &Options) -> Result<String, String> {
+    let hw = &options.hardware(prj)?;
     let mut w = Writer::new();
     let file = format!("{}.aml", prj.info.name);
     w.open(
@@ -158,7 +271,7 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
     );
     w.empty("AdditionalInformation", &[("AutomationMLVersion", "2.0")]);
     w.open("AdditionalInformation", &[("DocumentVersions", "Recommendations")]);
-    w.empty("Document", &[("DocumentIdentifier", "AR_APC"), ("Version", "1.2.0")]);
+    w.empty("Document", &[("DocumentIdentifier", "AR_APC"), ("Version", options.version)]);
     w.close("AdditionalInformation");
     w.open("AdditionalInformation", &[]);
     w.open("WriterHeader", &[]);
@@ -170,7 +283,6 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
     w.close("WriterHeader");
     w.close("AdditionalInformation");
 
-    let hw = &prj.plc;
     let tags = crate::plc::tags(prj, nl);
     w.open("InstanceHierarchy", &[("Name", &prj.info.name)]);
     for st in &hw.stations {
@@ -186,6 +298,7 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
             attribute(&mut w, "Comment", "xs:string", &st.comment);
         }
         let modules = plc_hw::modules(prj, st.id);
+        let names = module_names(prj, &modules);
         let mut racks: BTreeSet<u32> = modules.iter().map(|m| m.rack).collect();
         racks.insert(0);
         for rack in racks {
@@ -224,7 +337,7 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
                 // A card is a device: its GUID stays when it or its station is renamed. A project
                 // without an ID keeps the name based one: its GUIDs would be those of every such project.
                 let id = prj.device_id(&m.card).filter(|_| !prj.info.id.is_empty()).map_or_else(|| guid(&format!("{}/{}", st.name, m.card)), |id| prj.guid(id));
-                w.open("InternalElement", &[("ID", &id), ("Name", &m.card)]);
+                w.open("InternalElement", &[("ID", &id), ("Name", &names[&m.card])]);
                 attribute(&mut w, "PositionNumber", "xs:int", &m.slot.to_string());
                 if let Some(t) = type_identifier(m.description.as_ref()) {
                     attribute(&mut w, "TypeIdentifier", "xs:string", &t);
@@ -281,7 +394,7 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
     }
     w.close("RoleClassLib");
     w.close("CAEXFile");
-    w.out
+    Ok(w.out)
 }
 
 // ------------------------------------------------------------------ import
@@ -367,6 +480,8 @@ struct ParsedModule {
     /// The ID of the element in the file.
     id: String,
     tag: String,
+    /// The name of the card, where the file has one beside its tag.
+    name: String,
     station: String,
     rack: u32,
     slot: u32,
@@ -475,8 +590,10 @@ impl Parsed {
                 let n = pos.or_else(|| item.attr("Name")?.rsplit('_').next()?.parse().ok()).unwrap_or(0);
                 self.device_items(item, st, Some(n), ports);
             } else if !ranges.is_empty() {
-                let tag = value(item, "DeviceTag").unwrap_or_else(|| item.attr("Name").unwrap_or("").to_string());
-                self.modules.push(ParsedModule { id: item.attr("ID").unwrap_or("").to_string(), tag, station: st.name.clone(), rack: rack.unwrap_or(0), slot: pos.unwrap_or(0), order: order_number(item), ranges });
+                let own = item.attr("Name").unwrap_or("").trim().to_string();
+                let tag = value(item, "DeviceTag");
+                let name = if tag.as_ref().is_some_and(|t| *t != own) { own.clone() } else { String::new() };
+                self.modules.push(ParsedModule { id: item.attr("ID").unwrap_or("").to_string(), tag: tag.unwrap_or(own), name, station: st.name.clone(), rack: rack.unwrap_or(0), slot: pos.unwrap_or(0), order: order_number(item), ranges });
             } else if let Some(order) = order_number(item).filter(|_| !self.heads.contains_key(&st.name)) {
                 if let Some(t) = value(item, "DeviceTag") {
                     st.tag.set(t);
@@ -663,10 +780,10 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     // A bus system of the project keeps its ID, a new one gets one; the stations take them by name.
     for net in p.networks.clone() {
         let id = prj.plc.bus_id(&net.name);
-        // The connections to bus ports of devices that are not in the file stay.
+        // The connections to bus ports of devices that are not in the file stay, and all where it says nothing of ports.
         let hw = &mut prj.plc;
         let missing: BTreeSet<u64> = hw.ports.iter().filter(|q| !p.ports.iter().any(|f| f.device == q.device)).map(|q| q.id).collect();
-        hw.connections.retain(|c| id == 0 || c.bus != id || missing.contains(&c.a.device_port) || missing.contains(&c.b.device_port));
+        hw.connections.retain(|c| connections.is_empty() || id == 0 || c.bus != id || missing.contains(&c.a.device_port) || missing.contains(&c.b.device_port));
         match prj.plc.networks.iter_mut().find(|n| n.name == net.name) {
             Some(n) => *n = BusSystem { id, ..net },
             None => {
@@ -728,7 +845,7 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
         .collect();
 
     // Modules.
-    for ParsedModule { tag, station, rack, slot, order, ranges, .. } in &p.modules {
+    for ParsedModule { tag, name, station, rack, slot, order, ranges, .. } in &p.modules {
         let range = |input: bool| ranges.iter().find(|r| r.0 == input).copied();
         let (ri, ro) = (range(true), range(false));
         let device = order.as_ref().map(|order| {
@@ -760,6 +877,10 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
         let station = prj.plc.station_id(station);
         let c = prj.plc_cards.entry(tag.clone()).or_default();
         let old = c.clone();
+        // A name the project has already stays: the file may have numbered it.
+        if c.description.trim().is_empty() {
+            c.description.clone_from(name);
+        }
         c.station = station;
         c.station_name.clear();
         c.rack = 0;
