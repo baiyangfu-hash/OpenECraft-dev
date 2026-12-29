@@ -103,10 +103,10 @@ pub fn core_notation(text: &str) -> Result<Option<(String, String)>, String> {
     Ok(Some((numbered_cores(cores - usize::from(pe), pe), format!("{value} {unit}"))))
 }
 
-/// The pair index of each of `cores` twisted in groups of `size` in their order. Protective conductors and the cores
-/// left over by whole groups are in none.
-pub fn core_groups(cores: &[String], size: usize) -> Vec<String> {
-    let twisted = |c: &&String| !crate::cablegen::is_protective_core(c);
+/// The pair index of each of `cores` twisted in groups of `size` in their order. Those `alone` names (the protective
+/// conductors) and the cores left over by whole groups are in none.
+pub fn core_groups(cores: &[String], size: usize, alone: impl Fn(&str) -> bool) -> Vec<String> {
+    let twisted = |c: &&String| !alone(c);
     let whole = cores.iter().filter(twisted).count() / size.max(1) * size;
     let mut at = 0;
     cores.iter().map(|c| {
@@ -132,7 +132,7 @@ pub fn enter_cores(cable: &mut Cable, text: &str) -> Result<(), String> {
     match core_notation(text)? {
         Some((cores, cross_section)) => {
             cable.cores = cores;
-            let pairs = core_groups(&cable.core_list(), group_size(text));
+            let pairs = core_groups(&cable.core_list(), group_size(text), |_| false);
             cable.set_pairs(pairs.iter().map(String::as_str));
             if !cross_section.is_empty() {
                 cable.cross_section = cross_section;

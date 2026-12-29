@@ -2380,7 +2380,7 @@ fn set_core_pairs(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         (Some(text), None) => text.split_whitespace().map(String::from).collect(),
         (None, Some(size)) => {
             let size = usize::try_from(size).ok().filter(|n| *n >= 2).ok_or_else(|| tr("A group has at least two cores").to_string())?;
-            openecraft_core::cabledef::core_groups(&cores, size)
+            openecraft_core::cabledef::core_groups(&cores, size, openecraft_core::cablegen::is_protective_core)
         }
         _ => return Err(tr("Give either the pair indexes or the size of the groups").into()),
     };
