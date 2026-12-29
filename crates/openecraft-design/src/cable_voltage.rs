@@ -7,7 +7,7 @@ use crate::units::{cable_rating, parse_voltage};
 use std::collections::{BTreeSet, HashMap};
 
 /// Property of a cable: its rated voltage where it is not that of its part.
-pub const PROPERTY: &str = "cable.voltage_rating";
+pub const PROPERTY: &str = Cable::RATED_VOLTAGE;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {

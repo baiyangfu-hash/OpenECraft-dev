@@ -1,5 +1,6 @@
 use openecraft_core::cable_voltage::{cables, problems, rating, CableVoltage, Status, PROPERTY};
 use openecraft_core::issue::Severity;
+use openecraft_core::model::potentials::{PotentialDef, PotentialKind};
 use openecraft_core::model::*;
 use openecraft_core::netlist::{connections, Connection, Netlist};
 use openecraft_core::parts::Part;
@@ -13,6 +14,9 @@ fn cable(names: &[&str], volts: &str) -> Project {
         let x = 60.0 + 30.0 * i as f32;
         let (pot, term) = (k.sym("pot_l1", x, 40.0, "", name), k.sym("term", x, 60.0, "-X1", &cores[i]));
         let load = k.sym("term", x, 160.0, "-X2", &cores[i]);
+        for t in k.prj.pages[0].symbols.iter_mut().filter(|s| s.id == term || s.id == load) {
+            t.pins = vec!["in".into(), "out".into()];
+        }
         k.wire((pot, ""), (term, "in"));
         k.core((term, "out"), (load, "in"), "-W1", &cores[i]);
     }

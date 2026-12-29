@@ -2542,7 +2542,7 @@ pub fn apply_cable_part(cable: &mut Cable, part: &Part) {
     cable.diameter = part.dimension_mm("Outer diameter").filter(|d| *d > 0.0).unwrap_or(0.0);
     // The rated voltage entered was that of the cable before; that of the part shows where none is entered.
     if !part.voltage.trim().is_empty() {
-        cable.values.remove(crate::cable_voltage::PROPERTY);
+        cable.values.remove(Cable::RATED_VOLTAGE);
     }
 }
 
