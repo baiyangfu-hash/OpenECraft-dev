@@ -4556,13 +4556,15 @@ impl ConnDef {
         self.cable_ref = Default::default();
     }
 
-    /// Takes off every value of its connection but the number (a wiring order stays: it is of the net).
+    /// Makes it a point for the number only: every other value of its connection goes (a wiring order stays: it is of the net).
     pub fn keep_number_only(&mut self) {
-        for value in [&mut self.color, &mut self.cross_section, &mut self.class, &mut self.wire_type, &mut self.part, &mut self.layer, &mut self.core, &mut self.description] {
-            value.clear();
-        }
-        self.length = 0.0;
-        self.set_cable("");
+        let c = std::mem::take(self);
+        *self = ConnDef {
+            id: c.id, pos: c.pos, line: c.line, t: c.t, targets: c.targets, from: c.from, to: c.to,
+            order: c.order, star: c.star, worked_out: c.worked_out,
+            number: c.number, fixed: c.fixed, hidden: c.hidden, number_only: true,
+            ..Default::default()
+        };
     }
 
     /// Binds the point to the wire of `wires` under its place: its own line while it lies

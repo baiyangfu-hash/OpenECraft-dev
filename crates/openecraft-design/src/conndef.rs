@@ -27,6 +27,14 @@ fn net_of<'a>(page: &Page, open: &'a Netlist, cd: &ConnDef) -> Option<&'a Net> {
     wire_of(page, cd).and_then(|w| open.net_of_wire(w.id))
 }
 
+/// Gives a point without a cable the cable core its wire has: applied without it, it would free that core ([`apply`]).
+pub fn adopt_core(prj: &Project, open: &Netlist, page: usize, cd: &mut ConnDef) {
+    if let Some(w) = wire_of(&prj.pages[page], cd).filter(|_| cd.cable.is_empty()) {
+        cd.set_cable(w.cable.clone());
+        cd.core = open.net_of_wire(w.id).map_or_else(|| w.core.clone(), |net| crate::potentials::row_core(prj, net, w));
+    }
+}
+
 /// A new point at `pos` that shows the current values of the connection there; the
 /// number only when set by hand, so that placing a point does not fix an automatic one.
 pub fn adopt(prj: &Project, open: &Netlist, page: usize, pos: P) -> ConnDef {
@@ -43,8 +51,7 @@ pub fn adopt_on(prj: &Project, open: &Netlist, page: usize, line: u64, pos: P) -
         cd.cross_section = w.cross_section.clone();
         cd.class = w.class.clone();
         cd.wire_type = w.wire_type.clone();
-        cd.set_cable(w.cable.clone());
-        cd.core = open.net_of_wire(w.id).map_or_else(|| w.core.clone(), |net| crate::potentials::row_core(prj, net, w));
+        adopt_core(prj, open, page, &mut cd);
         if let Some(unit) = crate::wirenum::unit_of_wire(prj, open, w.id) {
             let index = Index::new(prj, unit.wires.iter().map(|w| w.0));
             if crate::wirenum::fixed_in(prj, &index, &unit) {
@@ -236,9 +243,10 @@ pub fn set_values(prj: &mut Project, open: &Netlist, line: u64, change: &Change)
             let at = crate::wirenum::label_wire(&prj.pages[first], first, &unit).map(|w| (w.id, w.at_share(0.5)));
             if let Some((on, pos)) = at {
                 let id = prj.new_id();
-                // Only what is given: the values the wires have stay theirs.
+                // Only what is given: the values the wires have stay theirs, the cable core too.
                 let mut cd = ConnDef { id, pos, line: on, ..Default::default() };
                 cd.bind(&prj.pages[first].wires);
+                adopt_core(prj, open, first, &mut cd);
                 prj.pages[first].conn_defs.push(cd);
                 points.push((first, id));
             }
@@ -278,8 +286,17 @@ const SAME_PLACE: f32 = 0.5;
 /// points say then ([`apply`]). Returns the number of wires changed.
 pub fn change_points(prj: &mut Project, open: &Netlist, page: usize, ids: &[u64], change: &Change) -> usize {
     let before = prj.clone();
-    for cd in prj.pages[page].conn_defs.iter_mut().filter(|c| ids.contains(&c.id)) {
-        change.put(cd);
+    for i in 0..prj.pages[page].conn_defs.len() {
+        let mut cd = prj.pages[page].conn_defs[i].clone();
+        if !ids.contains(&cd.id) {
+            continue;
+        }
+        let was = cd.number_only;
+        change.put(&mut cd);
+        if was && !cd.number_only {
+            adopt_core(prj, open, page, &mut cd);
+        }
+        prj.pages[page].conn_defs[i] = cd;
     }
     let mut cores = Vec::new();
     for &id in ids {
@@ -434,6 +451,9 @@ pub fn merged(prj: &Project, open: &Netlist, wires: Option<&[u64]>) -> Vec<Merge
                 if order == Some(c.id) {
                     (point.order, point.star, point.worked_out) = (c.order.clone(), c.star, c.worked_out);
                 }
+            }
+            if first.number_only && !point.number_only {
+                adopt_core(prj, open, page_of[&point.id], &mut point);
             }
             let left: Vec<&ConnDef> = all.iter().map(|c| if c.id == point.id { &point } else { c }).filter(|c| !gone.iter().any(|g| g.id == c.id)).collect();
             if texts(&left) == texts(&all) {
@@ -718,6 +738,8 @@ pub fn place(prj: &mut Project, open: &Netlist, id: u64, page: usize, line: u64,
     cd.number_only = planned.as_ref().is_some_and(|(_, c)| c.number_only);
     if cd.number_only {
         cd.keep_number_only();
+    } else {
+        adopt_core(prj, open, page, &mut cd);
     }
     if planned.is_some() {
         cd.length = given.length;
