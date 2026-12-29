@@ -50,6 +50,7 @@
 1 page copied to {}	1 sida kopierad till {}
 1 page copied to {}, with 1 definition it lacked	1 sida kopierad till {}, med 1 definition som saknades
 1 page copied to {}, with {} definitions it lacked	1 sida kopierad till {}, med {} definitioner som saknades
+1 page created	1 sida skapad
 1 project on the server	1 projekt på servern
 1 rail	1 skena
 1 reference drawing lost the link to its file: link it again.	1 referensritning förlorade länken till sin fil: länka den igen.
@@ -513,6 +514,7 @@ Class {}	Klass {}
 Classification	Klassificering
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor och andra agenter kan använda projektet som är öppet i redigeraren via Model Context Protocol. Bara program på den här datorn som har token når det.
 Clear	Rensa
+Clear fields	Töm fälten
 Clear the search	Rensa sökningen
 Clearance	Frigång
 Click	Klick
@@ -707,9 +709,11 @@ Create	Skapa
 Create a building with rooms in the layout first.	Skapa först en byggnad med rum i monteringsutrymmet.
 Create an enclosure in the panel layout first.	Skapa först en kapsling i skåplayouten.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Skapa en kapsling eller ett rum (Monteringsutrymme › Ny kapsling, Nytt rum) för att börja montagelayouten.
+Create and continue	Skapa och fortsätt
 Create and open	Skapa och öppna
 Create bus cables	Skapa busskablar
 Create draft	Skapa utkast
+Create page	Skapa sida
 Create revision	Skapa revision
 Created	Skapad
 Created on the server	Skapat på servern
@@ -1823,6 +1827,8 @@ New page	Ny sida
 New page after the current one	Ny sida efter den aktuella
 New page from template	Ny sida från mall
 New page in this section	Ny sida i detta avsnitt
+New page with properties	Ny sida med egenskaper
+New page with properties…	Ny sida med egenskaper…
 New pages for every group (strip, plug, cable, device …)	Nya sidor för varje grupp (plintrad, kontaktdon, kabel, apparat …)
 New partition	Ny skiljevägg
 New plate on stand-offs	Ny plåt på distanser
@@ -1865,6 +1871,7 @@ Newer in the project	Nyare i projektet
 Newer in the target	Nyare i målet
 Newer version: {}	Nyare version: {}
 Next free contact numbers on this device	Nästa lediga kontaktnummer på den här apparaten
+Next free name	Nästa lediga namn
 Next handle of the layout item being moved or placed	Nästa greppunkt för layoutelementet som flyttas eller placeras
 Next item	Nästa objekt
 Next multiple of	Nästa multipel av
@@ -4024,6 +4031,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	{} sidor kopierade till {}
 {} pages copied to {}, with 1 definition it lacked	{} sidor kopierade till {}, med 1 definition som saknades
 {} pages copied to {}, with {} definitions it lacked	{} sidor kopierade till {}, med {} definitioner som saknades
+{} pages created	{} sidor skapade
 {} pages generated	{} sidor genererade
 {} pages generated; macros not found: {}	{} sidor genererade; makron som inte hittades: {}
 {} pages get a new name	{} sidor får ett nytt namn

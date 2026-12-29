@@ -50,6 +50,7 @@
 1 page copied to {}	1 sayfa {} projesine kopyalandı
 1 page copied to {}, with 1 definition it lacked	1 sayfa {} projesine kopyalandı; eksik olan 1 tanım da eklendi
 1 page copied to {}, with {} definitions it lacked	1 sayfa {} projesine kopyalandı; eksik olan {} tanım da eklendi
+1 page created	1 sayfa oluşturuldu
 1 project on the server	Sunucuda 1 proje
 1 rail	1 ray
 1 reference drawing lost the link to its file: link it again.	1 referans çizimi dosyasıyla bağlantısını kaybetti: yeniden bağlayın.
@@ -519,6 +520,7 @@ Class {}	Sınıf {}
 Classification	Sınıflandırma
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor ve diğer ajanlar, düzenleyicide açık olan projeyi Model Context Protocol üzerinden kullanabilir. Ona yalnızca bu bilgisayarda belirtece sahip programlar erişir.
 Clear	Temizle
+Clear fields	Alanları temizle
 Clear the search	Aramayı temizle
 Clearance	Açıklık mesafesi
 Click	Tıklama
@@ -716,9 +718,11 @@ Create	Oluştur
 Create a building with rooms in the layout first.	Önce montaj alanında odaları olan bir bina oluşturun.
 Create an enclosure in the panel layout first.	Önce pano yerleşiminde bir pano oluşturun.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Montaj yerleşimine başlamak için bir pano veya oda oluşturun (Montaj alanı › Yeni pano, Yeni oda).
+Create and continue	Oluştur ve devam et
 Create and open	Oluştur ve aç
 Create bus cables	Bus kabloları oluştur
 Create draft	Taslak oluştur
+Create page	Sayfa oluştur
 Create revision	Revizyon oluştur
 Created	Oluşturuldu
 Created on the server	Sunucuda oluşturuldu
@@ -1836,6 +1840,8 @@ New page	Yeni sayfa
 New page after the current one	Geçerli sayfadan sonra yeni sayfa
 New page from template	Şablondan yeni sayfa
 New page in this section	Bu bölümde yeni sayfa
+New page with properties	Özelliklerle yeni sayfa
+New page with properties…	Özelliklerle yeni sayfa…
 New pages for every group (strip, plug, cable, device …)	Her grup (şerit, fiş, kablo, cihaz …) için yeni sayfalar
 New partition	Yeni bölme
 New plate on stand-offs	Mesafe parçalı yeni plaka
@@ -1878,6 +1884,7 @@ Newer in the project	Projede daha yeni
 Newer in the target	Hedefte daha yeni
 Newer version: {}	Daha yeni sürüm: {}
 Next free contact numbers on this device	Bu cihazdaki sonraki boş kontak numaraları
+Next free name	Sonraki boş ad
 Next handle of the layout item being moved or placed	Taşınan veya yerleştirilen yerleşim öğesinin sonraki tutma noktası
 Next item	Sonraki öğe
 Next multiple of	Sonraki katı
@@ -4048,6 +4055,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	{} sayfa {} projesine kopyalandı
 {} pages copied to {}, with 1 definition it lacked	{} sayfa {} projesine kopyalandı; eksik olan 1 tanım da eklendi
 {} pages copied to {}, with {} definitions it lacked	{} sayfa {} projesine kopyalandı; eksik olan {} tanım da eklendi
+{} pages created	{} sayfa oluşturuldu
 {} pages generated	{} sayfa oluşturuldu
 {} pages generated; macros not found: {}	{} sayfa oluşturuldu; bulunamayan makrolar: {}
 {} pages get a new name	{} sayfa yeni ad alıyor

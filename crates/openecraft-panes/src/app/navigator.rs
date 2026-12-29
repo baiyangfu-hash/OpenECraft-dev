@@ -403,6 +403,7 @@ impl PageTree<'_> {
             let copies = openecraft_core::transfer::copies(pg.kind);
             let commands = [
                 (Cmd::NewSchematicPage, true),
+                (Cmd::NewPageWithProperties, true),
                 (Cmd::RenumberPages, true),
                 (Cmd::DuplicatePage, copies),
                 (Cmd::CopyPages, copies),

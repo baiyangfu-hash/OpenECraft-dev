@@ -50,6 +50,7 @@
 1 page copied to {}	1 pagina copiata in {}
 1 page copied to {}, with 1 definition it lacked	1 pagina copiata in {}, con 1 definizione che gli mancava
 1 page copied to {}, with {} definitions it lacked	1 pagina copiata in {}, con {} definizioni che gli mancavano
+1 page created	1 pagina creata
 1 project on the server	1 progetto sul server
 1 rail	1 guida
 1 reference drawing lost the link to its file: link it again.	1 disegno di riferimento ha perso il collegamento al suo file: collegalo di nuovo.
@@ -513,6 +514,7 @@ Class {}	Classe {}
 Classification	Classificazione
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor e altri agenti possono usare il progetto aperto nell'editor tramite il Model Context Protocol. Vi accedono solo i programmi di questo computer che hanno il token.
 Clear	Cancella
+Clear fields	Svuota i campi
 Clear the search	Cancella la ricerca
 Clearance	Distanza minima
 Click	Clic
@@ -707,9 +709,11 @@ Create	Crea
 Create a building with rooms in the layout first.	Creare prima un edificio con locali nello spazio di montaggio.
 Create an enclosure in the panel layout first.	Crea prima un armadio nel layout quadro.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Crea un armadio o un locale (Spazio di montaggio › Nuovo armadio, Nuovo locale) per iniziare il layout di montaggio.
+Create and continue	Crea e continua
 Create and open	Crea e apri
 Create bus cables	Crea cavi bus
 Create draft	Crea bozza
+Create page	Crea pagina
 Create revision	Crea revisione
 Created	Creato
 Created on the server	Creato sul server
@@ -1823,6 +1827,8 @@ New page	Nuova pagina
 New page after the current one	Nuova pagina dopo quella corrente
 New page from template	Nuova pagina da modello
 New page in this section	Nuova pagina in questa sezione
+New page with properties	Nuova pagina con proprietà
+New page with properties…	Nuova pagina con proprietà…
 New pages for every group (strip, plug, cable, device …)	Nuove pagine per ogni gruppo (morsettiera, connettore, cavo, dispositivo …)
 New partition	Nuovo divisorio
 New plate on stand-offs	Nuova piastra su distanziali
@@ -1865,6 +1871,7 @@ Newer in the project	Più recente nel progetto
 Newer in the target	Più recente nella destinazione
 Newer version: {}	Versione più recente: {}
 Next free contact numbers on this device	Prossimi numeri di contatto liberi su questo dispositivo
+Next free name	Prossimo nome libero
 Next handle of the layout item being moved or placed	Punto di presa successivo dell'elemento del layout spostato o posizionato
 Next item	Elemento successivo
 Next multiple of	Multiplo successivo di
@@ -4024,6 +4031,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	{} pagine copiate in {}
 {} pages copied to {}, with 1 definition it lacked	{} pagine copiate in {}, con 1 definizione che gli mancava
 {} pages copied to {}, with {} definitions it lacked	{} pagine copiate in {}, con {} definizioni che gli mancavano
+{} pages created	{} pagine create
 {} pages generated	{} pagine generate
 {} pages generated; macros not found: {}	{} pagine generate; macro non trovate: {}
 {} pages get a new name	{} pagine ricevono un nuovo nome

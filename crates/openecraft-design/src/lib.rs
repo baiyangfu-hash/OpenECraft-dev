@@ -44,6 +44,7 @@ pub mod manufacturing;
 pub mod member_numbers;
 pub mod member_order;
 pub mod netlist;
+pub mod new_page;
 pub mod ops;
 pub mod panel;
 pub mod placement_ops;
