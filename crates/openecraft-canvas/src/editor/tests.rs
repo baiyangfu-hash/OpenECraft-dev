@@ -5363,11 +5363,11 @@ fn incoming_and_outgoing_points_with_arrows_to_the_right_connect() {
     editor.place_rot = 2;
     editor.set_tool(Tool::Place(interruption::POINT));
     assert!(editor.places_point() && editor.place_outgoing);
-    editor.next_routing();
+    editor.next_routing(&prj);
     assert!(!editor.place_outgoing);
     let mut out = CanvasOutput::default();
     editor.place_at(&mut prj, page, interruption::POINT, &[p(40.0, 40.0)], &mut out);
-    editor.next_routing();
+    editor.next_routing(&prj);
     editor.place_at(&mut prj, page, interruption::POINT, &[p(200.0, 40.0)], &mut out);
     let types: Vec<_> = prj.pages[page].symbols.iter().map(|s| references::chain_direction(&prj, s)).collect();
     assert_eq!(types, [Some(false), Some(true)]);

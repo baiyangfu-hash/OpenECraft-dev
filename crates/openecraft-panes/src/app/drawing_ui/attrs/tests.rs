@@ -259,7 +259,7 @@ fn a_point_placed_for_a_number_is_left_out() {
     let mut kit = points(&[920, 921, 922]);
     let (_, texts) = frame(&egui::Context::default(), Vec::new(), &mut |ui| pane(&mut kit, ui));
     assert!(texts.iter().any(|(t, _)| t == "Wire type"), "{texts:?}");
-    assert_eq!(kinds(page(&kit), &kit.editor.selection)["Connection definition point"], [920, 921]);
+    assert_eq!(kinds(&kit.session.prj, page(&kit), &kit.editor.selection)["Connection definition point"], [920, 921]);
 }
 
 #[test]
