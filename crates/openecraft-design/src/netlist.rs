@@ -15,6 +15,8 @@ pub mod landing;
 pub use landing::landings;
 pub mod order;
 mod page_edit;
+mod read_alike;
+pub use read_alike::pages_read_alike;
 mod supply;
 pub(crate) use supply::{name_given, on_definition_point, on_potential_symbol};
 pub use supply::supply_connections;
