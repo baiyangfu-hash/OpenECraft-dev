@@ -57,10 +57,20 @@ impl App {
         }
     }
 
-    /// Inserts the macro `i` of the library with the values typed in the list; the question about its property
-    /// definitions keeps them.
+    /// Inserts the macro `i` of the library, or the one the standards of the project have under its name, with the
+    /// values typed in the list; the question about its property definitions keeps them.
     fn insert_listed_macro(&mut self, ctx: &egui::Context, i: usize) {
-        let m = self.macro_lib.macros[i].with_variant(&self.eng.macro_variant).unwrap_or_else(|| self.macro_lib.macros[i].clone());
+        let listed = &self.macro_lib.macros[i];
+        let m = macros::find(&self.session.prj, &self.macro_lib, &listed.name).unwrap_or(listed);
+        // That of a standard may lack the variant chosen in the list.
+        let picked = macros::MacroLibrary { macros: vec![m.clone()] }.pick(None, &self.eng.macro_variant);
+        let m = match picked {
+            Ok(m) => m,
+            Err(e) => {
+                self.notify_warning(ctx, e);
+                return;
+            }
+        };
         let page = self.session.page;
         let tags = self.macro_tags();
         match insert_center_step(&mut self.session, InsertStep::Macro(page, m.clone(), self.eng.macro_values.clone(), tags)) {
@@ -80,9 +90,9 @@ impl App {
         if self.place_on_mounting(ctx, &m, &self.eng.macro_values.clone()) {
             return;
         }
-        // The macro of the library has the other variants to change to while it is placed.
+        // The macro of the library or of a standard has the other variants to change to while it is placed.
         let variant = if m.is_class() { m.wanted.clone() } else { m.main_variant().to_string() };
-        let whole = self.macro_lib.get(&m.name).filter(|w| w.with_variant(&variant).as_ref() == Some(&m)).cloned().unwrap_or(m);
+        let whole = macros::find(&self.session.prj, &self.macro_lib, &m.name).filter(|w| w.with_variant(&variant).as_ref() == Some(&m)).cloned().unwrap_or(m);
         if let Err(e) = self.editor.start_macro(&self.session.prj, self.session.page, whole, &variant, self.eng.macro_values.clone(), self.macro_tags()) {
             self.notify_warning(ctx, e);
             return;

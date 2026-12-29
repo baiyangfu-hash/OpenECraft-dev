@@ -18,6 +18,7 @@ pub struct ChannelBinding {
 }
 
 pub mod bindings;
+pub mod numbering;
 
 fn is_zero(n: &u64) -> bool {
     *n == 0

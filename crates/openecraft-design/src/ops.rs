@@ -24,6 +24,7 @@ pub struct PlaceCtx {
     pub last_plc: HashMap<String, String>,
     pub plc_article: Option<String>,
     pub last_plug: Option<String>,
+    pub last_bar: Option<String>,
     /// The tag was given (a tag typed for the insert, the command's `tag`): it wins over the
     /// search direction, and [`new_symbol`] marks no tag as given automatically.
     pub tag_given: bool,
@@ -40,6 +41,7 @@ impl PlaceCtx {
             }
             Func::Terminal => ctx.last_strip = Some(tag.into()),
             Func::Plug(_) => ctx.last_plug = Some(tag.into()),
+            Func::Busbar => ctx.last_bar = Some(tag.into()),
             Func::Plc => {
                 ctx.last_plc.insert(def.key.into(), tag.into());
             }
@@ -64,6 +66,7 @@ impl PlaceCtx {
                 }
             }
             Func::Plug(_) => self.last_plug = Some(s.tag.clone()),
+            Func::Busbar => self.last_bar = Some(s.tag.clone()),
             Func::Connection => {
                 self.last_main.insert(def.letter.to_string(), s.tag.clone());
             }
@@ -359,7 +362,7 @@ pub fn preview_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P) -> Optio
     if let Some(tag) = crate::device_boxes::tag_at(prj, page, pos).filter(|_| def.func == Func::Connection) {
         return Some(tag);
     }
-    if adopted.is_none() && prj.device_tags.insertion_of(def, false) == Insertion::Empty && !matches!(def.func, Func::Terminal | Func::Plug(_) | Func::Splice) {
+    if adopted.is_none() && prj.device_tags.insertion_of(def, false) == Insertion::Empty && !matches!(def.func, Func::Terminal | Func::Plug(_) | Func::Splice | Func::Busbar) {
         return None;
     }
     Some(adopted.unwrap_or_else(|| {
@@ -422,6 +425,8 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
     match def.func {
         Func::Main { .. } if empty => {}
         Func::Main { .. } | Func::Splice => s.set_tag(new_tag(prj)),
+        // The points of one bar are drawn one after another; a point without a tag would belong to no bar.
+        Func::Busbar => s.set_tag(last(ctx.last_bar.as_ref()).unwrap_or_else(|| new_tag(prj))),
         Func::Overview | Func::Auxiliary => s.set_tag(own(prj, ctx.last_main.get(def.letter))),
         Func::Aux(kind) => {
             s.set_tag(own(prj, ctx.last_main.get(def.letter)));

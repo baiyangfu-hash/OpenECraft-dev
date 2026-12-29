@@ -255,11 +255,13 @@ struct PageScan {
     /// (symbol index, symbol id, pin, node, fluid port, touches nothing else)
     pins: Vec<(usize, u64, usize, usize, bool, bool)>,
     connection_points: Vec<(u64, usize, usize)>,
+    /// (symbol index, symbol id, pin) where a conductor that runs through a device ([`passed`]) meets nothing.
+    passed_open: Vec<(usize, u64, usize)>,
     /// (wire id, node)
     wires: Vec<(u64, usize)>,
     /// (strip, terminal designation) -> node
     terminals: Vec<((String, String), usize)>,
-    /// (plug, pin designation) -> node
+    /// (plug, pin designation) -> node; the points of a busbar under its tag and [`BAR`]
     plug_pins: Vec<((String, String), usize)>,
     /// `pot:` / `int:` names -> node
     named: Vec<(String, usize)>,
@@ -268,6 +270,9 @@ struct PageScan {
     /// (device, designation) -> node of the connection points a pin view can show.
     device_pins: Vec<((String, String), usize)>,
 }
+
+/// In place of a pin designation: the points of a busbar, which are one conductor.
+const BAR: &str = "\0bar";
 
 /// The connection points a symbol joins inside: the bridges of its definition, those of a terminal or plug pin only where
 /// `sides_join`, and the pairs a conductor runs through ([`crate::model::SymbolInst::passages`]).
@@ -279,6 +284,12 @@ pub(crate) fn inner_links<'a>(def: &'a crate::symbols::SymbolDef, s: &crate::mod
 /// The connection point `pin` only shows where a conductor runs through its symbol: no wire ends at it.
 fn passed(passages: &[(usize, usize)], pin: usize) -> bool {
     passages.iter().any(|(a, b)| pin == *a || pin == *b)
+}
+
+/// Whether the connection point `pin` is left free on purpose (`function.unused_pins`, the spare traveller of a two-way
+/// switch): it is not open.
+fn left_free(s: &crate::model::SymbolInst, pin: usize) -> bool {
+    s.pins.get(pin).is_some_and(|d| s.values.unused_pins().split_whitespace().any(|u| u == d))
 }
 
 impl PageScan {
@@ -293,6 +304,7 @@ impl PageScan {
         let mut degree: HashMap<usize, usize> = HashMap::new();
         let mut pins = Vec::new();
         let mut wires = Vec::new();
+        let mut passed_pins = Vec::new();
         let mut scan = PageScan::default();
         let mut ends = wire_ends(page);
         // Crossings and bridges connect the wires passing through their point.
@@ -354,12 +366,16 @@ impl PageScan {
             for (x, y) in inner_links(&def, s, sides.joins(s)) {
                 uf.union(nodes[x], nodes[y]);
             }
+            passed_pins.extend(passages.iter().flat_map(|(a, b)| [*a, *b]).map(|i| (si, s.id, i, nodes[i])));
             if def.func == Func::Terminal && !nodes.is_empty() {
                 let base = bases.get(&s.block).filter(|(tag, _)| s.block != s.id && *tag == s.tag).map(|(_, label)| label.as_str());
                 scan.terminals.push(((s.tag.clone(), crate::model::terminal_blocks::key(s, base)), nodes[0]));
             }
             if matches!(def.func, Func::Plug(_)) && !nodes.is_empty() && !s.tag.is_empty() {
                 scan.plug_pins.push(((s.tag.clone(), s.label.clone()), nodes[0]));
+            }
+            if def.func == Func::Busbar && !nodes.is_empty() && !s.tag.is_empty() {
+                scan.plug_pins.push(((s.tag.clone(), BAR.into()), nodes[0]));
             }
             // A user symbol may have no pin at all.
             match (def.func, nodes.first()) {
@@ -368,6 +384,7 @@ impl PageScan {
                 _ => {}
             }
         }
+        scan.passed_open = passed_pins.into_iter().filter(|(.., n)| degree.get(n).copied().unwrap_or(0) <= 1).map(|(si, id, i, _)| (si, id, i)).collect();
         // Local nodes: one per group of connected points.
         let mut local: HashMap<usize, usize> = HashMap::new();
         let mut node = |uf: &mut Uf, n: usize| {
@@ -645,7 +662,7 @@ impl Netlist {
         let mut offsets = Vec::with_capacity(pages.len());
         // (strip, terminal designation) -> node, for jumpers
         let mut terminals: HashMap<(String, String), usize> = HashMap::new();
-        // (plug, pin designation) -> nodes of its pins (male and female are mated)
+        // (plug, pin designation) -> nodes of its pins (male and female are mated), and those of a busbar
         let mut plug_pins: HashMap<(String, String), Vec<usize>> = HashMap::new();
         for (pi, scan) in pages {
             let first = uf.parent.len();
@@ -719,13 +736,12 @@ impl Netlist {
                 }
                 nl.pin_net.insert((sym_id, pin), ni);
                 let s = &page_at(*pi).symbols[si];
-                // Connection points left free on purpose (`function.unused_pins`, the
-                // spare traveller of a two-way switch) are not open.
-                let unused = s.pins.get(pin).is_some_and(|d| s.values.unused_pins().split_whitespace().any(|u| u == d));
-                if unconnected && !unused && !s.pins.get(pin).is_some_and(|d| wired_views.contains(&(s.tag.as_str(), d.as_str()))) {
+                if unconnected && !left_free(s, pin) && !s.pins.get(pin).is_some_and(|d| wired_views.contains(&(s.tag.as_str(), d.as_str()))) {
                     nl.unconnected.push((*pi, sym_id, pin));
                 }
             }
+            let symbols = &page_at(*pi).symbols;
+            nl.unconnected.extend(scan.passed_open.iter().filter(|(si, _, pin)| !left_free(&symbols[*si], *pin)).map(|&(_, id, pin)| (*pi, id, pin)));
         }
         for (pi, scan, first) in &offsets {
             for v in &scan.shown {

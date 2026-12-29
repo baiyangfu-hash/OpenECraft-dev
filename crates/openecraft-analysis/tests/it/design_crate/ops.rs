@@ -1575,6 +1575,40 @@ fn the_project_says_which_tag_a_placed_symbol_gets() {
     assert_eq!(place(&mut prj, &PlaceCtx::of_tag(&def, "-K7"), "no"), "-K7");
 }
 
+/// A busbar point without a tag would belong to no bar and lose its potential: it gets one whatever the project says, that of
+/// its bar or, where there is none yet, a new one.
+#[test]
+fn a_busbar_point_always_gets_a_tag() {
+    use openecraft_core::allocation::Insertion;
+    for (insertion, tag) in [(Insertion::Number, "-W1"), (Insertion::Later, "-W1?"), (Insertion::Empty, "-W1")] {
+        let mut prj = Project::default();
+        prj.device_tags.insertion = insertion;
+        let def = prj.symbol("busbar_point").unwrap();
+        let mut ctx = PlaceCtx::default();
+        let mut points = Vec::new();
+        for x in [2, 4, 6] {
+            let at = cell(&prj, 0, x, 2);
+            // The third is of a bar given by hand.
+            let given = PlaceCtx::of_tag(&def, "-W9");
+            let s = new_symbol(&mut prj, 0, if x == 6 { &given } else { &ctx }, &def, at, 0, false);
+            ctx.last_bar = Some(s.tag.clone());
+            points.push(s.id);
+            prj.pages[0].symbols.push(s);
+        }
+        let tags: Vec<&str> = prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect();
+        assert_eq!(tags, [tag, tag, "-W9"], "{insertion:?}");
+        let nl = openecraft_core::netlist::Netlist::build(&prj, true);
+        let net = |i: usize| nl.pin_net[&(points[i], 0)];
+        assert_eq!(net(0), net(1), "{insertion:?}: one bar");
+        assert_ne!(net(0), net(2), "{insertion:?}: another bar");
+        // To be numbered later, the bar gets its number as one device.
+        let run = openecraft_core::numbering::DeviceNumbering { only_open: true, ..Default::default() };
+        openecraft_core::numbering::renumber_devices(&mut prj, &run);
+        let tags: Vec<&str> = prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect();
+        assert_eq!(tags, ["-W1", "-W1", "-W9"], "{insertion:?}");
+    }
+}
+
 #[test]
 fn a_group_that_is_not_numbered_gets_no_number_when_placed() {
     use openecraft_core::allocation::DeviceGroup;

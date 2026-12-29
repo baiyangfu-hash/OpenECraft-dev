@@ -11,7 +11,7 @@ fn import(prj: &Project, list: &str, args: Value) -> Result<(Proposal, Project),
     let Merge::Own { propose, apply } = &merger.run else { panic!("it compares the file itself") };
     let args: Map<String, Value> = args.as_object().cloned().unwrap();
     let mut an = Analysis::default();
-    an.netlist = openecraft_core::netlist::Netlist::build(prj, true);
+    an.netlist = std::sync::Arc::new(openecraft_core::netlist::Netlist::build(prj, true));
     let p = propose(prj, &an, list.as_bytes(), &Args(&args))?;
     let mut after = prj.clone();
     apply(&mut after, &an, &p, &Args(&args))?;

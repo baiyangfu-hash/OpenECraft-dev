@@ -49,6 +49,7 @@ pub mod placement_ops;
 pub mod placing;
 pub mod plc;
 pub mod plc_hw;
+pub mod plc_numbering;
 pub mod plugs;
 pub mod potentials;
 pub mod production;
