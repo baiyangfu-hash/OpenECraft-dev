@@ -1674,7 +1674,7 @@ fn cable_sizing(prj: &Project, conns: &[Connection]) -> Table {
                 d.cable,
                 format!("{:.1}", unit.from_metres(d.length)),
                 d.cross_section,
-                d.load,
+                d.idle.map_or(d.load, |i| i.title().to_string()),
                 num(d.current, 1),
                 num(d.voltage, 0),
                 num(d.drop.map(|x| x.0), 2),

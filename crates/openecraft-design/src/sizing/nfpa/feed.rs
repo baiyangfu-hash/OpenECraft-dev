@@ -158,7 +158,7 @@ pub(super) struct Feed {
 
 impl Feed {
     /// Behind symbol `sym` of page `page`, away from the supply.
-    pub fn new(prj: &Project, nl: &Netlist, tables: &Tables, (page, sym): At, turned: &BTreeSet<u64>) -> Feed {
+    pub fn new(prj: &Project, nl: &Netlist, tables: &Tables, (page, sym): At, turned: &FeedSides) -> Feed {
         let s = &prj.pages[page].symbols[sym];
         let mut entries: HashMap<usize, Vec<PinRef>> = HashMap::new();
         for pin in (0..s.pins.len()).filter(|&i| on_line_side(s, i, turned) == Some(false)) {
