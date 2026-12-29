@@ -193,9 +193,8 @@ fn terminal_diagram(d: &mut dyn Draw, t: &PageTable, frame: &PlotFrame) {
             d.circle(p(box_l, mid), 0.5, 0.0, Ink::Line, true);
             d.circle(p(box_r, mid), 0.5, 0.0, Ink::Line, true);
         }
-        let full = |c: usize| t.full_rows.get(ri).map(|r| cell(r, c));
-        targets(d, t, p(ext_r, mid), &fit(ext, ext_chars), full(4), Anchor::Right);
-        targets(d, t, p(int_l, mid), &fit(int, int_chars), full(5), Anchor::Left);
+        targets(d, t, p(ext_r, mid), &fit(ext, ext_chars), t.full_rows.get(ri).map(|r| cell(r, 4)), Anchor::Right);
+        targets(d, t, p(int_l, mid), &fit(int, int_chars), t.full_rows.get(ri).map(|r| cell(r, 5)), Anchor::Left);
         d.text(p(pot_x, mid), &fit(pot, 10), SIZE, Anchor::Left, VAnchor::Middle, Ink::Text);
         d.text(p(ft_l, mid), &fit(ft, ft_chars), SIZE, Anchor::Left, VAnchor::Middle, Ink::Text);
         if !loc.is_empty() {

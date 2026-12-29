@@ -176,6 +176,24 @@ pub fn matches(pattern: &str, text: &str) -> bool {
     !any
 }
 
+/// The names of the potentials, which look like tags but are none (`+24V-1`).
+fn potential_names(an: &Analysis) -> std::collections::HashSet<&str> {
+    an.netlist.nets.iter().filter(|n| n.named).map(|n| n.name.as_str()).collect()
+}
+
+/// Shortens the tags of the tag columns among `cols`, the columns of `rows`. Gives the rows with
+/// the full tags, none when no tag became shorter.
+fn shorten_rows(rows: &mut [Vec<String>], table: &Table, cols: &[usize], parts: &crate::model::TagParts, keep: &std::collections::HashSet<&str>) -> Vec<Vec<String>> {
+    let short: Vec<usize> = (0..cols.len()).filter(|&i| table.all_tag_columns().any(|c| c == cols[i])).collect();
+    let full = rows.to_vec();
+    for row in &mut *rows {
+        for &i in &short {
+            row[i] = shorten_tags(&row[i], parts, keep);
+        }
+    }
+    if full == *rows { Vec::new() } else { full }
+}
+
 /// The rows of a report as a page shows them, the device tags still in full
 /// ([`shorten_tags`]): its tree only when the view asks for it.
 pub fn view_table(table: &Table, view: &crate::model::report_blocks::ReportView) -> Table {
@@ -196,7 +214,7 @@ fn shorten_tags(cell: &str, parts: &crate::model::TagParts, keep: &std::collecti
     let flush = |word: &mut String, out: &mut String| {
         let (tag, point) = word.split_at(word.find(':').unwrap_or(word.len()));
         let signed = ["==", "++", "=", "+", "#", "-"].iter().find_map(|s| tag.strip_prefix(s));
-        if signed.is_some_and(|t| t.starts_with(char::is_alphanumeric)) && !keep.contains(word.as_str()) && !crate::structure::Dt::parse(tag).name.is_empty() {
+        if signed.is_some_and(|t| t.starts_with(char::is_alphanumeric)) && !keep.contains(word.as_str()) && !crate::model::structure::Dt::parse(tag).name.is_empty() {
             out.push_str(&parts.apply(tag));
             out.push_str(point);
         } else {
@@ -362,11 +380,7 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     }
     let langs = &prj.languages;
     let tag_parts = part.view.tag_parts.filter(|t| !t.is_all());
-    let potentials: std::collections::HashSet<&str> = if tag_parts.is_some() { an.netlist.nets.iter().filter(|n| n.named).map(|n| n.name.as_str()).collect() } else { Default::default() };
-    let group = part.group.as_ref().map(|g| match &tag_parts {
-        Some(parts) if table.all_tag_columns().any(|c| c == gc) => shorten_tags(g, parts, &potentials),
-        _ => g.clone(),
-    });
+    let group = part.group.as_ref().map(|g| tag_parts.filter(|_| table.all_tag_columns().any(|c| c == gc)).map_or_else(|| g.clone(), |parts| shorten_tags(g, &parts, &potential_names(an))));
     let title_in = |lang: &str| title_in(prj, form, &kind, group.as_deref(), lang);
     // Graphical and drawn forms have room for one line of title and place the header texts themselves.
     let stacks = !graphic && layout.is_none();
@@ -393,19 +407,7 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     };
     let layout_kept = layout.is_some();
     // Last: up to here the full tags tell the rows apart, and the drawing finds devices by them.
-    let mut full_rows = Vec::new();
-    if let Some(parts) = &tag_parts {
-        let short: Vec<usize> = (0..cols.len()).filter(|&i| table.all_tag_columns().any(|c| c == cols[i])).collect();
-        let full = out_rows.clone();
-        for row in &mut out_rows {
-            for &i in &short {
-                row[i] = shorten_tags(&row[i], parts, &potentials);
-            }
-        }
-        if full != out_rows {
-            full_rows = full;
-        }
-    }
+    let full_rows = tag_parts.map(|parts| shorten_rows(&mut out_rows, &table, &cols, &parts, &potential_names(an))).unwrap_or_default();
     Some(PageTable {
         title,
         // A column the graphic leaves out has no header either.
