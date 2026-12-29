@@ -74,7 +74,7 @@ fn a_piece_carries_the_potential_and_the_strip_has_one_terminal() {
 
 #[test]
 fn an_opened_terminal_parts_its_pieces_too() {
-    let (mut prj, x1, _) = distributed();
+    let (mut prj, x1, piece) = distributed();
     let sym = prj.pages[0].symbols.iter().position(|s| s.id == x1).unwrap();
     let k = |prj: &Project, tag: &str, pin: usize| {
         let id = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == tag).unwrap().id;
@@ -83,6 +83,12 @@ fn an_opened_terminal_parts_its_pieces_too() {
     assert_eq!(k(&prj, "-K1", 1), k(&prj, "-K2", 0));
     prj.pages[0].symbols[sym].opened = true;
     assert_ne!(k(&prj, "-K1", 1), k(&prj, "-K2", 0));
+    // Each side is one net on both pages, and the two sides are apart on either.
+    let closed = Netlist::build(&prj, true);
+    let nl = openecraft_core::netlist::as_drawn(&prj, &closed);
+    let net = |id: u64, pin: usize| nl.pin_net[&(id, pin)];
+    assert_eq!((net(x1, 0), net(x1, 1)), (net(piece, 0), net(piece, 1)));
+    assert_ne!(net(piece, 0), net(piece, 1));
 }
 
 #[test]
