@@ -328,6 +328,11 @@ Geräts (die Eigenschaften `function.xref_display` und
 Querverweis eines Unterbrechungspunkts weg. Befehle: `set_cross_references --first_only`,
 `set_properties`.
 
+*Manueller Querverweis* (`function.manual_cross_reference`) im Reiter *Eigenschaften* einer Funktion ist ein Text aus
+einer oder mehreren Zeilen vor den automatischen Querverweisen, etwa die Stelle in einem Dokument außerhalb des
+Projekts. Er erscheint auch, wo diese mit *Nie* abgeschaltet sind; ein Unterbrechungspunkt hat stattdessen seinen
+eigenen Text. Befehl: `set_properties`.
+
 *Welche Darstellungsarten aufeinander verweisen* ist eine Tabelle der Arten, wie eine Funktion gezeichnet ist: Ein
 leeres Kästchen schaltet die Querverweise von Funktionen in der Art seiner Zeile (etwa einpolig) auf solche in der
 Art seiner Spalte (mehrpolig) ab, nur in dieser Richtung. Befehl:
@@ -409,6 +414,17 @@ ohne die Struktur, die der des Punkts gleicht, `{pin}` sein Anschluss (`A1`, die
 ein Punkt, dessen Leiter kein Betriebsmittel erreicht, nur `/3.2` zeigt. Ein
 Unterbrechungspunkt kann in seiner Eigenschaft *Querverweistext* einen eigenen Text
 haben. Befehl: `set_cross_references --interruption_text`.
+
+Ein Unterbrechungspunkt ist *ankommend* oder *abgehend*. Die Eigenschaften zeigen beide
+Typen als Bilder, für den Punkt, der platziert wird (Tab: der andere Typ), und für
+platzierte, einen oder mehrere zugleich. Das mitgelieferte Symbol zeichnet sie mit einem
+gefüllten Pfeil in Flussrichtung: ein ankommender Punkt hat seinen Anschlusspunkt an der
+Pfeilspitze, ein abgehender dahinter, sodass ein ankommender am linken Ende eines Leiters
+und ein abgehender am rechten beide nach rechts zeigen und sich verbinden. Ein Wechsel des
+Typs behält Name, Drähte und Anschlusspunkt. *Nach dem Pfeil* nimmt den Typ wieder weg.
+Befehl: `set_interruption_direction`.
+Sind mehrere Punkte ausgewählt, geben die Eigenschaften allen einen Namen oder jedem
+seinen eigenen (Enter: der nächste). Befehl: `rename_interruption_points`.
 
 Der Name und der Querverweis eines Unterbrechungspunkts folgen dem Pfeil: bei
 waagerechten Punkten der Name über und der Querverweis unter dem Leiter, am
@@ -510,7 +526,8 @@ Kennzeichen und Klemmennummern);
 angehängte Leitungsenden folgen. Befehle: `align_items`, `distribute_items`, `copy_items`.
 *Start › In den Vordergrund* und *In den Hintergrund* zeichnen die ausgewählten Symbole,
 Texte, Bilder und Formen über oder unter die anderen ihrer Art (Befehle `bring_to_front`,
-`send_to_back`).
+`send_to_back`); *Eine Ebene nach vorn* und *Eine Ebene nach hinten* gehen nur an dem nächsten vorbei, das sie überdeckt
+(`bring_forward`, `send_backward`). Das Kontextmenü der Seite hat alle vier unter *Reihenfolge*.
 
 **Koordinaten** (*Bearbeiten › Koordinaten*): *Koordinaten eingeben…* (F8) öffnet ein
 kleines Fenster, während ein Werkzeug zum Platzieren oder Zeichnen oder *Basispunkt
@@ -592,7 +609,7 @@ stehen je in einer eigenen Spalte. Eine Zelle benennt das Betriebsmittel oder da
 Funktion wechselt nur diese zum Betriebsmittel ihres neuen Kennzeichens, wie bei *Teile des
 Kennzeichens…*. Der Pfeil gibt allen Zeilen den Teil oder keiner, wenn eine ihn nicht haben kann: Ein
 Betriebsmittel geht so nie in einem anderen auf. Ein Doppelklick auf eine Überschrift benennt die
-Spalte. Befehl: `set_tag_part`; `list_property_table` nimmt
+Spalte, und die Pfeile daneben verschieben sie nach links oder rechts. Befehl: `set_tag_part`; `list_property_table` nimmt
 `tag.letters` und dergleichen.
 
 *Schema speichern* hält die Spalten der Tabelle und ihre Namen unter dem eingegebenen Namen im Projekt fest;
@@ -613,6 +630,27 @@ mit `tags` und `to_page`.
 Fragezeichen* nummeriert sie in einem Lauf und lässt alle anderen Kennzeichen. Bis dahin nennt
 sie die Prüfung `open_tags`, ebenso Kabel mit einem solchen Kennzeichen. Befehle: `copy_items`
 mit `tags` `later`, `renumber_devices` mit `only_open`.
+
+*Betriebsmittelkennzeichen…* legt für das Projekt fest, was *Einfügen*, *Mehrfach kopieren…* und Makros mit
+Betriebsmitteln tun, die es schon hat: neue Kennzeichen (Standard), Kennzeichen behalten oder später zu nummerierende
+Kennzeichen. *Einfügen mit neuen Kennzeichen* und die beiden Befehle oben gehen dem vor. Befehle: `device_tags` mit
+`paste`; `copy_items` und `insert_macro` ohne `tags` folgen der Einstellung.
+
+Klemmen mit Nummern folgen derselben Wahl: Bei neuen Kennzeichen bekommen sie die nächsten freien Nummern ihrer Leiste
+oder die des unter *Eingefügte Klemmen und Pins* gewählten Nummerierungsschemas, das auch die Pins eines neuen Steckers
+nummeriert; bleiben die Kennzeichen, bleiben ihre Bezeichnungen; später zu nummerieren bekommen sie ein `?` statt der
+Nummer, das *Nach Regel nummerieren…* mit *Nur Bezeichnungen mit ?* nummeriert. Befehl: `device_tags` mit `member_scheme`.
+
+Derselbe Dialog schaltet die automatische Nummerierung für Gruppen von Betriebsmitteln ab: allgemeine Betriebsmittel,
+Fluid-Betriebsmittel, Geräteboxen, Klemmenleisten, Stecker und SPS-Karten. Ein Betriebsmittel einer solchen Gruppe
+behält beim Einfügen sein Kennzeichen und bekommt beim Platzieren eines zum späteren Nummerieren (`-K1?`). *Einfügen
+mit neuen Kennzeichen* und die neben einem Makro oder in einem Befehl gewählten Kennzeichen gehen dem vor. Befehl:
+`device_tags` mit `not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
+Wo Kennzeichen eine Zahl vor den Kennbuchstaben haben (`-3M1`, `-1CR`), kann derselbe Dialog Kopien mit neuen
+Kennzeichen diese Zahl hochzählen lassen: Aus `-3M1` wird `-4M1` und aus `-3M2` daneben `-4M2`, statt des nächsten
+Kennzeichens `-M` ohne sie. Kennzeichen ohne eine solche Zahl werden wie bisher nummeriert. Befehl: `device_tags` mit
+`paste_prefix`.
 
 ## Texte
 
@@ -958,7 +996,8 @@ Befehle: `create_devices`, `list_unplaced_devices`, `delete_device`.
 Registerkarte *Nicht platziert* unter *Mit ihren Daten aufbewahrt* auf: Kennzeichen, Funktionstext,
 Anschlusspunkte, Eigenschaften und Id bleiben, und ein Klick oder Ziehen platziert dieselbe Funktion
 wieder. Klemmen, Steckerstifte und SPS-Punkte bleiben bei ihrer Leiste, ihrem Stecker oder ihrer
-Karte. Die Eigenschaften einer aufbewahrten Funktion werden bearbeitet, sobald sie platziert ist. Das Löschen eines Symbols löscht weiterhin seine Funktion. Befehle: `unplace_function`,
+Karte. Sind mehrere Symbole gewählt, verlassen alle ihre Funktionen die Seite in einem Schritt; was nicht aufbewahrt werden
+kann, bleibt gewählt dort; der Mauszeiger auf der Meldung zeigt, warum. Die Eigenschaften einer aufbewahrten Funktion werden bearbeitet, sobald sie platziert ist. Das Löschen eines Symbols löscht weiterhin seine Funktion. Befehle: `unplace_function`,
 `place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
 
 *Funktionen erzeugen…* (Kontextmenü eines Betriebsmittels in der Registerkarte *Betriebsmittel*) legt

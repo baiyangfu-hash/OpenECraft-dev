@@ -213,3 +213,108 @@ fn the_own_export_of_a_project_finds_its_renamed_cards_without_stored_keys() {
     assert!(prj.plc_cards.contains_key("-A9") && !prj.plc_cards.contains_key("-A1"));
     assert_eq!(prj.foreign_keys, keys, "its own IDs are no keys to store");
 }
+
+/// Roadmap F10.3: drives and valve terminals on a bus, the network data and every bus connection are in the file.
+#[test]
+fn the_network_goes_out_with_its_bus_ports_and_comes_back() {
+    let mut prj = configured();
+    let bus = prj.plc.networks[0].id;
+    let (cpu, tag) = (prj.plc.stations[0].id, prj.all_tags().into_iter().find(|t| !["-A0", "-A1", "-A2"].contains(&t.as_str())).unwrap().to_string());
+    prj.plc.stations[0].net = PortNet { subnet_mask: "255.255.255.0".into(), logical_network: "IO system 1".into(), master: true, ..Default::default() };
+    for (name, address) in [("P1", "192.168.0.70"), ("P2", "")] {
+        let id = prj.new_id();
+        let net = PortNet { interface: "X1".into(), ..Default::default() };
+        prj.plc.ports.push(BusPort { id, device: tag.as_str().into(), name: name.into(), bus, address: address.into(), net, ..Default::default() });
+    }
+    let first = prj.plc.port_of(&tag, "P1").unwrap().id;
+    prj.plc.connect(PortRef::new(cpu, "X1 P1"), PortRef::of_device(first), "").unwrap();
+    let text = export(&prj, &Netlist::build(&prj, true));
+    let mut copy = demo_project();
+    let proposal = propose(&copy, &text).unwrap();
+    assert_eq!(proposal.rows.iter().filter(|r| r.kind == Kind::PlcBusPort && r.action == Action::Add).count(), 2);
+    let res = import(&mut copy, &text).unwrap();
+    assert_eq!((res.stations, res.ports, res.connections), (2, 2, 2));
+    let plain = |hw: &plc_hw::Hardware| hw.ports.iter().map(|p| (p.text(), p.kind, hw.bus_name(p.bus).to_string(), p.address.clone(), p.net.clone())).collect::<Vec<_>>();
+    assert_eq!(plain(&copy.plc), plain(&prj.plc));
+    assert_eq!(copy.plc.stations[0].net, prj.plc.stations[0].net);
+    let ends = |hw: &plc_hw::Hardware| hw.connections.iter().map(|c| (hw.port_text(&c.a), hw.port_text(&c.b), c.cable.to_string())).collect::<BTreeSet<_>>();
+    assert_eq!(ends(&copy.plc), ends(&prj.plc));
+    // Again into the same project: nothing doubled, nothing to change.
+    import(&mut copy, &text).unwrap();
+    assert_eq!((copy.plc.ports.len(), ends(&copy.plc)), (2, ends(&prj.plc)));
+    assert!(propose(&copy, &text).unwrap().rows.iter().all(|r| r.kind != Kind::PlcBusPort));
+}
+
+#[test]
+fn a_file_without_network_data_leaves_that_of_the_station_and_the_bus_ports() {
+    let mut prj = Project::default();
+    import(&mut prj, TIA_EXPORT).unwrap();
+    let net = PortNet { subnet_mask: "255.255.0.0".into(), master: true, ..Default::default() };
+    (prj.plc.stations[0].net, prj.plc.stations[0].address_scheme) = (net.clone(), "Mine".into());
+    let (id, bus, station) = (prj.new_id(), prj.plc.networks[0].id, prj.plc.stations[0].id);
+    prj.plc.ports.push(BusPort { id, device: "-T1".into(), name: "X1".into(), bus, ..Default::default() });
+    prj.plc.connect(PortRef::new(station, "Port_1"), PortRef::of_device(id), "").unwrap();
+    import(&mut prj, TIA_EXPORT).unwrap();
+    assert_eq!((&prj.plc.stations[0].net, prj.plc.stations[0].address_scheme.as_str()), (&net, "Mine"));
+    assert_eq!((prj.plc.ports.len(), prj.plc.connections.len()), (1, 1));
+}
+
+/// Roadmap F10.8: the file holds one configuration project, names its version and leaves the ports out when asked.
+#[test]
+fn the_options_choose_the_stations_the_version_and_the_port_links() {
+    let mut prj = configured();
+    let id = prj.new_id();
+    prj.plc.configurations.push(plc_hw::Configuration { id, name: "Line 1".into(), ..Default::default() });
+    prj.plc.stations[0].configuration = id;
+    let nl = Netlist::build(&prj, true);
+    let of = |options: &Options| export_with(&prj, &nl, options).unwrap();
+    let devices = |text: &str| xml::parse(text).unwrap().descendants("InternalElement").into_iter().filter(|e| role_of(e) == "Device").map(|d| d.attr("Name").unwrap().to_string()).collect::<Vec<_>>();
+    assert_eq!(of(&Options::default()), export(&prj, &nl));
+    let one = of(&Options { configuration: "Line 1".into(), version: "1.1.0", ..Default::default() });
+    assert_eq!(devices(&one), ["CPU"]);
+    assert!(one.contains("Version=\"1.1.0\"") && !one.contains("ET1") && !one.contains("-W10"), "nothing names the other station");
+    assert!(export_with(&prj, &nl, &Options { configuration: "Line 2".into(), ..Default::default() }).is_err());
+    let plain = of(&Options { port_links: false, ..Default::default() });
+    assert!(devices(&plain) == ["CPU", "ET1"] && !plain.contains("-W10"));
+    // Such a file says nothing of the connections: those of the project stay.
+    let before = prj.plc.connections.len();
+    let mut copy = prj.clone();
+    import(&mut copy, &plain).unwrap();
+    assert_eq!((copy.plc.connections.len(), before), (1, 1));
+}
+
+#[test]
+fn modules_are_named_after_their_cards_and_differ_on_a_rack() {
+    let mut prj = configured();
+    let station = prj.plc.stations[0].id;
+    prj.plc_cards.insert("-A2".into(), PlcCard { station, slot: "7".into(), description: "Inputs".into(), start_byte: 40, ..Default::default() });
+    prj.plc_cards.get_mut("-A1").unwrap().description = "Inputs".into();
+    prj.settle_racks();
+    let nl = Netlist::build(&prj, true);
+    let text = export(&prj, &nl);
+    assert!(text.contains("Name=\"Inputs_1\"") && text.contains("Name=\"Inputs_2\""));
+    let found: Vec<String> = problems(&prj, &nl, &Options::default()).unwrap().iter().map(|i| i.message()).collect();
+    assert_eq!(found.iter().filter(|m| m.contains("Inputs")).count(), 1, "{found:?}");
+    let mut copy = prj.clone();
+    import(&mut copy, &text).unwrap();
+    assert_eq!((copy.plc_cards["-A1"].description.as_str(), copy.plc_cards.len()), ("Inputs", prj.plc_cards.len()), "found by their tags, the names stay");
+    copy.plc_cards.get_mut("-A1").unwrap().description.clear();
+    import(&mut copy, &text).unwrap();
+    assert_eq!(copy.plc_cards["-A1"].description, "Inputs_1", "a card without a name takes that of the file");
+}
+
+#[test]
+fn what_another_program_may_miss_is_listed() {
+    let mut prj = Project::default();
+    prj.plc.stations.push(Station { id: 5, name: "PLC1".into(), device: "unknown".into(), ..Default::default() });
+    prj.next_id = 100;
+    for (id, label, symbolic) in [(10, "I0.0", "Start"), (11, "I0.1", "start"), (12, "I0.2", "")] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), label: label.into(), pos: openecraft_core::geom::p(id as f32 * 10.0, 40.0), ..Default::default() });
+        prj.put_function_value(id, "plc.symbolic", symbolic);
+    }
+    prj.plc_cards.insert("-A1".into(), PlcCard { station: 5, ..Default::default() });
+    let found = problems(&prj, &Netlist::build(&prj, true), &Options::default()).unwrap();
+    let text: Vec<String> = found.iter().map(|i| i.message()).collect();
+    assert_eq!(found.len(), 4, "{text:?}");
+    assert!(text[0].contains("PLC1") && text[1].contains("-A1") && text[2].contains("1 points") && text[3].contains("Start"), "{text:?}");
+}

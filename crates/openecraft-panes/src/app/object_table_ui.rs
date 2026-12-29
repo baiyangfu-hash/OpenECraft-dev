@@ -12,6 +12,7 @@ use openecraft_core::tables::scheme;
 use openecraft_core::tag_form::{self, Part};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -219,7 +220,7 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
         ui.weak(tr("Select functions or wires on a page and add them; then go to the next page and add more."));
         return None;
     }
-    let (mut gone, mut dropped) = (None, None);
+    let (mut gone, mut dropped, mut moved) = (None, None, None);
     let editing = &mut st.editing;
     let (names, naming) = (&mut st.names, &mut st.naming);
     let prj = &session.prj;
@@ -236,6 +237,12 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
                         if let (true, Some((value, to))) = (b.clicked(), fill) {
                             write = Some((to, key.clone(), value));
                         }
+                        if ui.add_enabled_ui(c > 0, |ui| icons::button(ui, Icon::ChevronLeft, tr("Move left"))).inner.clicked() {
+                            moved = Some((c, c - 1));
+                        }
+                        if ui.add_enabled_ui(c + 1 < columns.len(), |ui| icons::button(ui, Icon::ChevronRight, tr("Move right"))).inner.clicked() {
+                            moved = Some((c, c + 1));
+                        }
                         if icons::button(ui, Icon::Delete, tr("Remove the column")).clicked() {
                             dropped = Some(c);
                         }
@@ -244,6 +251,7 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
             }
             ui.end_row();
             for ((row, object), values) in objects.iter().zip(cells) {
+                let menu = row_menu::begin(ui, ("object", row_salt(*row)));
                 if icons::button(ui, Icon::Delete, tr("Take the row out of the table")).clicked() {
                     gone = Some(*row);
                 }
@@ -281,11 +289,15 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
                     }
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });
     if let Some(row) = gone {
         st.rows.retain(|r| *r != row);
+    }
+    if let Some((a, b)) = moved {
+        st.columns.swap(a, b);
     }
     if let Some(c) = dropped {
         st.columns.remove(c);

@@ -680,4 +680,17 @@ pub(super) const ROWS: &[Row] = &[
     // New PLC points and cards take addresses freed between the others (F10.5, `plc_hw::space`).
     r("project.plc_reuse_addresses", tr_const!("New PLC points and cards take free addresses between the others"), Project, Plc, Bool, ""),
     r("project.plc_manual_addresses", tr_const!("PLC points are placed without an address"), Project, Plc, Bool, ""),
+    // A current transformer the conductor of its primary runs through in one piece (F06.10).
+    r("function.conductor_passes", tr_const!("The conductor passes through"), Function, Electrical, Bool, ""),
+    // The pairs of connection points of a splice a conductor runs through uncut (F06.10).
+    r("function.continuous_points", tr_const!("Continuous connections"), Function, Electrical, Text, ""),
+    // Numbering with the data of PLC points (F10.11, `plc_numbering`).
+    r("function.plc_numbered", tr_const!("Numbered with PLC data"), Function, Plc, Bool, ""),
+    r("function.plc_numbering_beyond", tr_const!("Number with PLC data beyond this function"), Function, Plc, Bool, ""),
+    r("plc.no_numbering", tr_const!("Number nothing with the data of this point"), PlcPoint, Plc, Bool, ""),
+    r("project.new_main_terminals", tr_const!("New terminals are main terminals"), Project, General, Bool, "").setting(),
+    // The cores of a cable twisted with each other (F06.6, `Cable::pair_of`).
+    r("cable.core_pairs", tr_const!("Core pairs"), Cable, General, Text, "").field(),
+    // A text typed before the automatic cross references of a function (F07.5, `references::manual`).
+    r("function.manual_cross_reference", tr_const!("Manual cross reference"), Function, General, MultiLine, ""),
 ];

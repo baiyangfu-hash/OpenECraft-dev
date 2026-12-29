@@ -50,6 +50,7 @@
 1 page copied to {}	1 сторінку скопійовано до {}
 1 page copied to {}, with 1 definition it lacked	1 сторінку скопійовано до {} разом з 1 визначенням, якого там не було
 1 page copied to {}, with {} definitions it lacked	1 сторінку скопійовано до {} разом з визначеннями, яких там не було ({})
+1 page created	Створено 1 сторінку
 1 project on the server	1 проєкт на сервері
 1 rail	1 рейка
 1 reference drawing lost the link to its file: link it again.	1 опорне креслення втратило зв’язок зі своїм файлом: зв’яжіть його знову.
@@ -513,6 +514,7 @@ Class {}	Клас {}
 Classification	Класифікація
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor та інші агенти можуть працювати з проєктом, відкритим у редакторі, через Model Context Protocol. Доступ мають лише програми на цьому комп'ютері, що мають токен.
 Clear	Очистити
+Clear fields	Очистити поля
 Clear the search	Очистити пошук
 Clearance	Відступ
 Click	Клацання
@@ -680,7 +682,6 @@ Copies the symbols of the plugins into the project library, where the Insert cen
 Copies to {}	Копіює до {}
 Copper busbar system: click start and end point	Система мідних збірних шин: клацніть початкову й кінцеву точки
 Copy	Копіювати
-Copy / cut / paste (devices get new tags)	Копіювати / вирізати / вставити (пристрої отримують нові позначення)
 Copy as new	Копіювати як новий
 Copy built-in…	Копіювати вбудований…
 Copy of	Копія проєкту
@@ -707,9 +708,11 @@ Create	Створити
 Create a building with rooms in the layout first.	Спочатку створіть будівлю з приміщеннями в монтажному просторі.
 Create an enclosure in the panel layout first.	Спочатку створіть корпус у компонуванні шафи.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Створіть корпус або приміщення (Монтажний простір › Новий корпус, Нове приміщення), щоб почати компонування.
+Create and continue	Створити й продовжити
 Create and open	Створити й відкрити
 Create bus cables	Створити шинні кабелі
 Create draft	Створити чернетку
+Create page	Створити сторінку
 Create revision	Створити ревізію
 Created	Створено
 Created on the server	Створено на сервері
@@ -869,7 +872,6 @@ Digits	Цифри
 Dimension	Розмір
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Спрямований Т-подібний вузол: де сходяться три проводи, задає пристрій, від якого йдуть два проводи з'єднання, і порядок їхніх цілей
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Спрямоване перехрестя: з'єднує два проводи, що там перехрещуються; кожен кінець його лінії з'єднується спочатку прямо, потім упоперек
-Direction in a chain	Напрямок у ланцюжку
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Напрямок півночі сітки, проти годинникової стрілки при погляді згори від задньої сторони установки (-z)
 Direction of view	Напрямок погляду
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Напрямок, у який спрямовані модулі, проти годинникової стрілки при погляді згори (0: вперед)
@@ -962,6 +964,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Мал�
 Drawing (DXF, DWG)	Креслення (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Область креслення {} x {} мм, ширина стовпця {} мм
 Drawing as new page	Креслення як нова сторінка
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Креслення або зображення (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Креслення та зображення (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Малюється як точка з'єднання; маршрут зберігається
 Drawn form	Накреслена форма
@@ -1128,6 +1131,7 @@ File {}	Файл {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Файли інших систем (CSV, JSON, KiCad, FreeCAD)
 Fill	Заповнити
 Fill and stroke	Заповнення та штрих
+Fill in the page names	Заповнити назви сторінок
 Fill:	Заповнення:
 Filled	Заповнений
 Filled arrow	Залита стрілка
@@ -1203,7 +1207,6 @@ Freeze route	Зафіксувати трасу
 From / to	Від / до
 From a region that contains it	З області, що його містить
 From a template file…	Із файлу шаблону…
-From drawing or image…	З креслення або зображення…
 From row to row; 0: free of shade in winter	Від ряду до ряду; 0: без затінення взимку
 From the 3D routing	З 3D-трасування
 From the arrow	За стрілкою
@@ -1423,6 +1426,7 @@ In the middle of the first wire	Посередині першого провод
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Посередині переднього або правого схилу, на плоскому даху з нахилом вперед; перемістіть його на місце
 In the project	У проєкті
 In the structure of the current page	У структурі поточної сторінки
+Include manually set numbers	Враховувати вручну задані номери
 Incoming point	Вхідна точка
 Increment	Крок переміщення
 Index	Індекс
@@ -1468,6 +1472,7 @@ Inverter or charge controller (devices with PV input data)	Інвертор аб
 Isolines	Ізолінії
 It stands through the working plane: the points in it are no part of the plane	Він проходить крізь робочу площину: точки в ньому не належать площині
 It takes the place of the bundled template of this name.	Він замінює вбудований шаблон із цією назвою.
+Item number	Номер елемента
 Items copied: {}	Скопійовано елементів: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Скопійовано елементів: {} (пропущено пристроїв: {}, пристрій розміщується лише один раз)
 Items cut: {}	Вирізано елементів: {}
@@ -1643,6 +1648,7 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Machining	Обробка
 Macro boxes	Рамки макросів
 Macro boxes ({})	Рамки макросів ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Макрос збережено лише в проєкті: його закріплено за General, а в бібліотеці макросів є інший із цією назвою
 Macro saved to the library	Макрос збережено в бібліотеці
 Macro {} inserted as page {}	Макрос {} вставлено як сторінку {}
 Macro {} saved	Макрос {} збережено
@@ -1820,6 +1826,8 @@ New page	Нова сторінка
 New page after the current one	Нова сторінка після поточної
 New page from template	Нова сторінка із шаблону
 New page in this section	Нова сторінка в цьому розділі
+New page with properties	Нова сторінка з властивостями
+New page with properties…	Нова сторінка з властивостями…
 New pages for every group (strip, plug, cable, device …)	Нові сторінки для кожної групи (колодка, штекер, кабель, пристрій …)
 New partition	Нова перегородка
 New plate on stand-offs	Нова панель на стійках
@@ -1862,6 +1870,7 @@ Newer in the project	Новіший у проєкті
 Newer in the target	Новіший у цільовій папці
 Newer version: {}	Новіша версія: {}
 Next free contact numbers on this device	Наступні вільні номери контактів на цьому пристрої
+Next free name	Наступне вільне ім'я
 Next handle of the layout item being moved or placed	Наступна точка захоплення елемента компонування, який переміщують або розміщують
 Next item	Наступний елемент
 Next multiple of	Наступне кратне
@@ -1992,6 +2001,7 @@ Number cores	Нумерувати жили
 Number devices	Нумерувати пристрої
 Number of points	Кількість точок
 Number prefix	Префікс номера
+Number the copies…	Нумерувати копії…
 Number the legend	Пронумерувати легенду
 Number the pages with every generation	Нумерувати сторінки при кожному створенні
 Number wires	Нумерувати проводи
@@ -2122,7 +2132,6 @@ Otherwise from the plant layout, or next to the other line-ups	Інакше – 
 Out since {} (pages locked)	Винесено з {} (сторінки заблоковано)
 Outer diameter (e.g. 8 mm) or DN	Зовнішній діаметр (напр. 8 мм) або DN
 Outer walls	Зовнішні стіни
-Outgoing point	Вихідна точка
 Outlets	Розетки
 Outlets, switches, heating	Розетки, вимикачі, опалення
 Outlines	Контури
@@ -3238,6 +3247,7 @@ The macro library has no macro of a whole page (Macros › Save page as macro…
 The macro wrote over values changed by hand: {}	Макрос перезаписав значення, змінені вручну: {}
 The macro {} does not hold a whole page	Макрос {} не містить усієї сторінки
 The main project is closed: nothing can be copied into it.	Основний проєкт закрито: до нього нічого не можна скопіювати.
+The merge or update of a branch of {} needs your answer in the Project branches pane	Злиття або оновлення гілки проєкту {} потребує вашої відповіді на панелі Project branches
 The messages are those of an earlier state: check the project again before exporting them	Повідомлення стосуються попереднього стану: перед експортом перевірте проєкт знову
 The messages of the project check go along with the request	Повідомлення перевірки проєкту додаються до запиту
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Середина вигляду на сторінці в мм від лівого верхнього кута області креслення; інакше поруч з іншими виглядами
@@ -3370,6 +3380,7 @@ The share of the light the slats reflect	Частка світла, яку ві�
 The share of the opening its frame and bars take	Частка отвору, яку займають його рама та перехрестя
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Частка робочої площини, на якій одного денного світла вистачає щонайменше в половині годин використання
 The side of {} is open	Сторона {} відкрита
+The standard {} has a macro of this name: that one is inserted.	У стандарті {} є макрос із такою назвою: вставляється він.
 The standard {} has a template of this name: choose another name	У стандарті {} є шаблон із цією назвою: виберіть іншу назву
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Стан збереження показано в рядку стану та на панелі «Сервер проєктів»: збережено, ще не збережено, збереження, очікування сервера, помилка або збережено частково. Локальна копія відновлення ведеться додатково; вона не є збереженням на сервері проєктів.
 The states of the devices and the values at the probes over the time of the simulation	Стани пристроїв і значення в точках вимірювання за часом симуляції
@@ -3443,7 +3454,7 @@ Timing diagram	Часова діаграма
 Timing diagram (SVG)	Часова діаграма (SVG)
 Title block by page type	Основний напис за типом сторінки
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Основний напис сторінок із цією рамкою, які не вибирають власний, наприклад вужчий для A4 книжкової
-Title blocks and report schemes (JSON, DXF, DWG)	Основні написи та схеми звітів (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Основні написи та схеми звітів (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Основні написи, рамки аркушів і шаблони сторінок
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основні написи, схеми звітів і рамки, спільні для всіх проєктів на сервері виробів (Вироби › Сервер виробів)
 Title or standard, e.g. VDE 0100-600	Назва або стандарт, наприклад VDE 0100-600
@@ -3593,6 +3604,8 @@ What it may do	Що йому дозволено
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Для чого служать його пристрої (IEC 81346-2): дає їм літери схеми проєкту й дозволяє перевірці порівнювати їхні позначення
 What should be checked or changed?	Що слід перевірити або змінити?
 What the copy holds	Що містить копія
+What waited for the files of the project was not done: another project or branch is shown there now	Те, що очікувало на файли проєкту, не виконано: там тепер показано інший проєкт або іншу гілку
+What waited for the files of the project was not done: the window closes	Те, що очікувало на файли проєкту, не виконано: вікно закривається
 What's new in OpenECraft {}	Що нового в OpenECraft {}
 Wheel and touch	Коліщатко та дотик
 Wheel: zoom · drag: move · click on a room: its floor plan	Коліщатко: масштаб · перетягування: зсув · клац по приміщенню: його план
@@ -3682,6 +3695,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Імпортовано робочі простори: {}
 Wrap width (mm)	Ширина перенесення (мм)
 Write the file for the other system; later imports detect conflicts against this export	Записати файл для іншої системи; подальші імпорти виявлятимуть конфлікти щодо цього експорту
+Writes the names of the numbering into the table, where each can still be changed	Записує назви нумерації до таблиці, де кожну ще можна змінити
 Writes the program into the project; a running simulation starts at rest with it	Записує програму в проєкт; запущена симуляція починається з нею заново зі стану спокою
 Writes the saved workspaces to a file for another computer	Записує збережені робочі простори у файл для іншого комп'ютера
 Writing the cache of the project folder	Запис кешу папки проєкту
@@ -4018,6 +4032,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	Сторінки ({}) скопійовано до {}
 {} pages copied to {}, with 1 definition it lacked	Сторінки ({}) скопійовано до {} разом з 1 визначенням, якого там не було
 {} pages copied to {}, with {} definitions it lacked	Сторінки ({}) скопійовано до {} разом з визначеннями, яких там не було ({})
+{} pages created	Створено сторінок: {}
 {} pages generated	Згенеровано сторінок: {}
 {} pages generated; macros not found: {}	Згенеровано сторінок: {}; не знайдено макросів: {}
 {} pages get a new name	Сторінок, що отримають нову назву: {}

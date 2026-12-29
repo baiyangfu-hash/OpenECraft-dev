@@ -16,7 +16,7 @@ use openecraft_core::model::cable_selection::{CableChoice, CableSelection};
 use openecraft_core::model::connection::ConnectionKey;
 use openecraft_core::model::line::{LineMedia, Shield, ShieldExtent};
 use openecraft_core::model::routing3d::{ControlPoint, Joint, Surface};
-use openecraft_core::model::{Cable, ConnectionEnd, Project};
+use openecraft_core::model::{Cable, CableLengthUnit, ConnectionEnd, CoreOrder, Project};
 use openecraft_core::netlist::{Connection, Netlist};
 use openecraft_core::parts::Part;
 use openecraft_core::routing3d::{self, Class, DoorCrossing, InstallationZone, Laying, PathKind, ReserveMode, Reservation, RouteRule, RouteStep, RoutingPath, RuleTarget, ShieldEnds, Take, ZoneKind};
@@ -415,7 +415,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "set_cable",
         help: tr_const!("Changes type, cores, cross-section, length, description or medium of a cable; wires keep their place when the cores are renamed"),
-        params: &[param("cable", Kind::Str, tr_const!("Cable tag")), CABLE_TYPE, CORES, CROSS_SECTION, LENGTH, DESCRIPTION, MEDIA, MANUAL_PART, EXCHANGE_ENDS],
+        params: &[param("cable", Kind::Str, tr_const!("Cable tag")), CABLE_TYPE, CORES, CROSS_SECTION, LENGTH, DESCRIPTION, MEDIA, MANUAL_PART, EXCHANGE_ENDS, CONNECTED_DEVICES],
         run: set_cable,
     },
     CtxSpec {
@@ -472,7 +472,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Puts the connections of a cable on its cores by rule: protective conductors on protective cores, shields on shields, and only cores that state the colour and cross-section a connection asks for. Names the connections no core fits, which stay where they are"),
         params: &[
             param("cable", Kind::Str, tr_const!("Cable tag")),
-            optional("all", Kind::Bool, tr_const!("Reassign all in the order of the drawing; otherwise a connection on a core that fits stays there unless another one needs it")),
+            optional("all", Kind::Bool, tr_const!("Reassign all in the order set in the project (core_order of cable_end_rules); otherwise a connection on a core that fits stays there unless another one needs it")),
             optional("dry_run", Kind::Bool, tr_const!("Only list the cores, change nothing")),
         ],
         run: reassign_cores,
@@ -548,6 +548,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_core_values,
     },
     CtxSpec {
+        name: "set_core_pairs",
+        help: tr_const!("Says which cores of a cable are twisted with each other: the pair index of each core, or groups of a size in the order of the cores, protective conductors left out"),
+        params: &[
+            param("cable", Kind::Str, tr_const!("Cable tag")),
+            optional("pairs", Kind::Str, tr_const!("Pair index of each core in their order, separated by blanks, - for none, e.g. 1 1 2 2; empty: no pairs")),
+            optional("size", Kind::Int, tr_const!("Cores of a group instead of pairs: 2 for pairs, 4 for star quads")),
+        ],
+        run: set_core_pairs,
+    },
+    CtxSpec {
         name: "unused_cores",
         help: tr_const!("Lists the cores of a cable that carry no connection, with their spare marks"),
         params: &[param("cable", Kind::Str, tr_const!("Cable tag"))],
@@ -595,8 +605,22 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             optional("rules", Kind::List, tr_const!("The rules in their order: objects with by (terminal: the end at a terminal or plug; structure: the end whose structure identifiers come first; letters: the end whose device has one of the letters; tag: the end whose device tag comes first), letters (identifying letters separated by blanks) and end (source or target: what that end is)")),
             optional("default", Kind::Bool, tr_const!("Takes the rules of a new project")),
+            optional("superior_devices", Kind::Bool, tr_const!("Cables lead to the outermost device their ends are nested in: to the box -U1 instead of its strip -U1-X1. Holds for generated cables, their numbering by ends and the reports of cables")),
+            optional("core_order", Kind::Str, tr_const!("The order in which connections take the cores of a cable where they are given by rule: drawing, source (device by device at the source, a strip or plug in its own order) or plug_pins (as source, but by the pins of the plug where only the target is one)")),
         ],
         run: cable_end_rules,
+    },
+    CtxSpec {
+        name: "standard_cable",
+        help: tr_const!("Shows the standard cable of the project, or sets it: the connections crossed by a cable definition line drawn by hand get those of its cores that fit their kind, colour and cross-section. The new cable takes neither the part nor its type"),
+        params: &[optional("part", Kind::Str, tr_const!("Part number of a cable, which comes into the project; empty: no standard cable, the cores are numbered"))],
+        run: standard_cable,
+    },
+    CtxSpec {
+        name: "cable_length_unit",
+        help: tr_const!("Shows the unit the lengths of cables are entered and reported in, or sets it. The lengths stay stored in metres, and the commands take and give metres"),
+        params: &[optional("unit", Kind::Str, tr_const!("m (metres) or ft (feet)"))],
+        run: cable_length_unit,
     },
     CtxSpec {
         name: "select_cable_parts",
@@ -655,6 +679,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 
 const MANUAL_PART: Param = optional("manual_part", Kind::Bool, tr_const!("The part is chosen by hand only: the automatic selection leaves the cable alone"));
 const EXCHANGE_ENDS: Param = optional("exchange_ends", Kind::Bool, tr_const!("Source and target of the cable are the other way round than cable_end_rules says"));
+const CONNECTED_DEVICES: Param = optional("connected_devices", Kind::Bool, tr_const!("The reports of the cable show the devices behind the plugs at its ends instead of the plug pins"));
 const GENERATED: Param = optional("cables", Kind::Str, tr_const!("Only these cables (tags, separated by blanks)"));
 const MEDIA: Param = optional("media", Kind::Str, tr_const!("What the line bundles: cable, conduit, pipe, hose or busbar; the cores of a pipe or hose line carry hoses"));
 const CABLE_TYPE: Param = optional("cable_type", Kind::Str, tr_const!("Cable type, e.g. H07RN-F"));
@@ -1852,7 +1877,8 @@ fn cable_part(prj: &mut Project, number: &str) -> Result<Part, String> {
 fn cable_json(prj: &Project, c: &Cable) -> Value {
     let wires = prj.pages.iter().flat_map(|page| &page.wires).filter(|w| w.cable == c.tag).count();
     json!({ "cable": c.tag, "cable_type": c.cable_type, "cores": c.cores, "cross_section": c.cross_section, "length_m": c.length,
-            "part": c.part, "description": c.description, "media": c.media.key(), "wires": wires, "generated": c.generated, "manual_part": c.manual_part, "exchange_ends": c.exchange_ends })
+            "part": c.part, "description": c.description, "media": c.media.key(), "wires": wires, "generated": c.generated, "manual_part": c.manual_part, "exchange_ends": c.exchange_ends,
+            "connected_devices": c.connected_devices })
 }
 
 fn list_cables(prj: &Project, _a: &Args) -> Result<Value, String> {
@@ -1861,11 +1887,12 @@ fn list_cables(prj: &Project, _a: &Args) -> Result<Value, String> {
     for c in &conns {
         of.entry(&c.cable).or_default().push(c);
     }
+    let shown = cable_ends::Shown::new(prj, &conns);
     let unplaced = openecraft_core::line::unplaced(prj);
     Ok(prj.cables.iter().map(|c| {
         let mut out = cable_json(prj, c);
         let list = cable_ends::connections_of(prj, of.get(c.tag.as_str()).into_iter().flatten().copied(), &c.tag);
-        let [source, target] = if list.is_empty() { spare_ends::devices(prj, &unplaced, &c.tag) } else { cable_ends::devices(prj, &list) };
+        let [source, target] = if list.is_empty() { spare_ends::devices(prj, &unplaced, &c.tag) } else { shown.devices(&c.tag, &list) };
         (out["source"], out["target"]) = (json!(source), json!(target));
         out
     }).collect())
@@ -1878,6 +1905,9 @@ fn edit_cable(prj: &mut Project, index: usize, a: &Args) -> Result<(), String> {
     }
     if let Some(on) = a.value("exchange_ends").and_then(Value::as_bool) {
         prj.cables[index].exchange_ends = on;
+    }
+    if let Some(on) = a.value("connected_devices").and_then(Value::as_bool) {
+        prj.cables[index].connected_devices = on;
     }
     let length = num_in(a, "length", 0.0, NO_MAX)?;
     let media = a.str("media").map(|m| LineMedia::from_key(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown line medium: {}", m)))).transpose()?;
@@ -1997,7 +2027,7 @@ fn list_cable_cores(prj: &Project, a: &Args) -> Result<Value, String> {
     let cores: Vec<Value> = c.core_list().iter().map(|name| {
         let row = c.core_row(name);
         let ends = unplaced.iter().find(|u| u.cable == c.tag && u.core == *name).map(|u| &u.names);
-        json!({ "core": name, "id": row.map(|r| r.id), "connection": row.and_then(|r| r.connection).map(|k| k.to_string()), "spare_terminals": ends, "spare": row.is_some_and(|r| r.spare),
+        json!({ "core": name, "pair": c.pair_of(name), "id": row.map(|r| r.id), "connection": row.and_then(|r| r.connection).map(|k| k.to_string()), "spare_terminals": ends, "spare": row.is_some_and(|r| r.spare),
                 "color": row.map_or("", |r| r.color.as_str()), "cross_section": row.map_or("", |r| r.cross_section.as_str()) })
     }).collect();
     let shields: Vec<Value> = c.shields.iter().map(|s| {
@@ -2357,6 +2387,28 @@ fn set_core_values(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn set_core_pairs(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let cable = &ctx.project().cables[cable_index(ctx.project(), a.req("cable"))?];
+    let cores = cable.core_list();
+    let pairs: Vec<String> = match (a.str("pairs"), a.int("size")) {
+        (Some(text), None) => text.split_whitespace().map(String::from).collect(),
+        (None, Some(size)) => {
+            let size = usize::try_from(size).ok().filter(|n| *n >= 2).ok_or_else(|| tr("A group has at least two cores").to_string())?;
+            openecraft_core::cabledef::core_groups(&cores, size, openecraft_core::cablegen::is_protective_core)
+        }
+        _ => return Err(tr("Give either the pair indexes or the size of the groups").into()),
+    };
+    if pairs.len() > cores.len() {
+        return Err(tr_fmt!("{} pair indexes for {} cores", pairs.len(), cores.len()));
+    }
+    ctx.edit(|prj| {
+        let index = cable_index(prj, a.req("cable"))?;
+        let cable = &mut prj.cables[index];
+        cable.set_pairs(pairs.iter().map(String::as_str));
+        Ok(json!({ "cable": cable.tag, "cores": cable.cores, "pairs": cable.core_pairs }))
+    })
+}
+
 fn unused_cores(prj: &Project, a: &Args) -> Result<Value, String> {
     let c = &prj.cables[cable_index(prj, a.req("cable"))?];
     let used = used_cores(c, &drawn(prj));
@@ -2496,7 +2548,12 @@ fn selection_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn cable_end_rules(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    let now = &ctx.project().wire_settings.cable_ends;
+    let settings = &ctx.project().wire_settings;
+    let (now, superior) = (&settings.cable_ends, a.value("superior_devices").and_then(Value::as_bool).unwrap_or(settings.superior_ends));
+    let order = match a.str("core_order") {
+        Some(k) => CoreOrder::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown order of the cores: {} (drawing, source or plug_pins)", k)))?,
+        None => settings.core_order,
+    };
     let mut rules = if a.flag("default") { EndRules::standard() } else { now.clone() };
     if let Some(list) = a.value("rules").and_then(Value::as_array) {
         rules.0 = list.iter().map(|v| {
@@ -2518,14 +2575,51 @@ fn cable_end_rules(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         out
     });
-    let answer = json!({ "rules": list.collect::<Vec<_>>() });
-    if rules == *now {
+    let answer = json!({ "rules": list.collect::<Vec<_>>(), "superior_devices": superior, "core_order": order.key() });
+    if rules == *now && superior == settings.superior_ends && order == settings.core_order {
         return Ok(answer);
     }
     ctx.edit(|prj| {
-        prj.wire_settings.cable_ends = rules;
+        let set = &mut prj.wire_settings;
+        (set.cable_ends, set.superior_ends, set.core_order) = (rules, superior, order);
         Ok(answer)
     })
+}
+
+fn standard_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let now = &ctx.project().wire_settings.standard_cable;
+    let number = a.value("part").and_then(Value::as_str).map_or(now.as_str(), str::trim).to_string();
+    let part = if number.is_empty() || number == *now { None } else { Some(cable_part_named(ctx.project(), &number)?) };
+    if part.as_ref().is_some_and(|p| part_cores(p) == 0) {
+        return Err(tr_fmt!("Part {} states no cores", number));
+    }
+    if number != *now {
+        ctx.edit(|prj| {
+            if part.is_some() {
+                cable_part(prj, &number)?;
+            }
+            prj.wire_settings.standard_cable = number.clone();
+            Ok(())
+        })?;
+    }
+    let found = core_rules::standard_cable(ctx.project());
+    let tech = |k: &str| found.and_then(|p| p.tech_value(k)).unwrap_or_default();
+    Ok(json!({ "part": number, "found": found.is_some(), "cores": tech("Cores"), "cross_section": tech("Cross-section") }))
+}
+
+fn cable_length_unit(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let now = ctx.project().wire_settings.cable_length_unit;
+    let unit = match a.str("unit") {
+        Some(k) => CableLengthUnit::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown unit of cable lengths: {} (m or ft)", k)))?,
+        None => now,
+    };
+    if unit != now {
+        ctx.edit(|prj| {
+            prj.wire_settings.cable_length_unit = unit;
+            Ok(())
+        })?;
+    }
+    Ok(json!({ "unit": unit.key() }))
 }
 
 /// The needs of a cable and the part found for it, or why there is none.

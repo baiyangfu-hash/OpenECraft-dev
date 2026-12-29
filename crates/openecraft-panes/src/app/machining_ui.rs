@@ -19,6 +19,7 @@ use openecraft_core::zip::ZipWriter;
 use openecraft_harness_formats::wire_record::{self, Removal};
 use openecraft_i18n::{lang, tr, tr_fmt, Lang};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_ui::ui_kit;
 use serde_json::{json, Value};
 use std::rc::Rc;
@@ -363,6 +364,7 @@ fn sheets_table(ui: &mut egui::Ui, rows: &[SheetRow], all: &[Machine], out: &mut
             }
             ui.end_row();
             for (i, r) in rows.iter().enumerate() {
+                let menu = row_menu::begin(ui, ("machined face", &r.title));
                 ui.label(&r.title);
                 let shown = all.iter().find(|m| m.id == r.machine).map_or(r.machine.as_str(), |m| m.name.as_str());
                 match r.face {
@@ -391,13 +393,14 @@ fn sheets_table(ui: &mut egui::Ui, rows: &[SheetRow], all: &[Machine], out: &mut
                 }
                 ui.horizontal(|ui| {
                     for ((file, content), tip) in r.program.iter().map(|p| (p, tr("Save this program"))).chain(r.rework.iter().map(|p| (p, tr("Save the program that mills the holding tabs away once the pieces are broken out")))) {
-                        if ui.link(file).on_hover_text(tip).clicked() {
+                        if ui.link(file).on_hover_text(tip).offered(tip).clicked() {
                             let ext = file.rsplit('.').next().unwrap_or_default();
                             out.save = Some((file.clone(), ext.into(), content.clone().into_bytes()));
                         }
                     }
                 });
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });

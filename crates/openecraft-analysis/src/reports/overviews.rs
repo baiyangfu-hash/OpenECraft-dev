@@ -1,5 +1,5 @@
 //! The report types of roadmap F14.1 that list what a project holds: its parts per device,
-//! plugs, companies, symbols, forms, plot frames, options and placed macros.
+//! plugs, companies, symbols, forms, plot frames, options, placed macros and its own data.
 
 use openecraft_core::bill::{self, Scope};
 use openecraft_core::index::Index;
@@ -7,6 +7,7 @@ use openecraft_core::model::*;
 use openecraft_core::netlist::{Connection, Netlist};
 use openecraft_core::panel::RoutedWire;
 use openecraft_core::parts::Part;
+use openecraft_core::properties::{self, Object};
 use openecraft_core::table::Table;
 use openecraft_core::{forms, frame, macro_boxes, macros, options, plc, plc_hw, plugs};
 use openecraft_i18n::{tr, tr_const};
@@ -120,7 +121,7 @@ pub(super) fn plug_overview(prj: &Project, nl: &Netlist, open: &Netlist) -> Tabl
         (tr_const!("Parts"), 1.6),
         (tr_const!("Pages"), 1.0),
     ]);
-    for (plug, rows) in plugs::all_rows(prj, nl, open) {
+    for (plug, rows) in plugs::all_rows(prj, &openecraft_core::netlist::as_drawn(prj, nl), open) {
         let connected = rows.iter().filter(|r| !r.socket.is_empty() || !r.pin.is_empty()).count();
         let unused = rows.iter().filter(|r| r.pins.is_empty()).count();
         let pages: BTreeSet<usize> = rows.iter().flat_map(|r| &r.pins).map(|p| p.page).collect();
@@ -409,6 +410,21 @@ pub(super) fn placed_macros(prj: &Project) -> Table {
         let values = b.values.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; ");
         let item = macro_boxes::live_items(&prj.pages[page], b).first().copied().unwrap_or(0);
         t.push(vec![b.name.clone(), kept.map(|m| m.description.clone()).unwrap_or_default(), b.variant.clone(), set.unwrap_or_default(), values, prj.pages[page].name.clone()], Some((page, item)));
+    }
+    t
+}
+
+/// The properties of the project that have a value, in the order of their definitions, and its free ones by name. No settings.
+pub(super) fn title_page(prj: &Project) -> Table {
+    let mut t = Table::with_widths(&[(tr_const!("Property"), 1.2), (tr_const!("Value"), 2.4)]);
+    for (key, def) in properties::keys_of(prj, &Object::Project, true, true).into_iter().filter(|(_, d)| !d.setting) {
+        let value = properties::display(prj, &Object::Project, &key);
+        if !value.trim().is_empty() {
+            t.push(vec![def.title_of(&key), value], None);
+        }
+    }
+    for (name, value) in prj.info.properties.iter().filter(|(k, v)| !v.trim().is_empty() && properties::def(prj, k).is_none()) {
+        t.push(vec![name.clone(), value.clone()], None);
     }
     t
 }

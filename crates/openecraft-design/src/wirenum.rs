@@ -54,7 +54,7 @@ pub fn through(prj: &Project, units: &[Cow<Net>]) -> Vec<Through> {
     for (u, unit) in units.iter().enumerate() {
         for p in &unit.pins {
             let Some(s) = prj.pages.get(p.page).and_then(|pg| pg.symbols.get(p.sym)) else { continue };
-            if s.opened || !prj.strips.get(&s.tag).is_some_and(|d| d.same_number) || !prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_feedthrough()) {
+            if !prj.strips.get(&s.tag).is_some_and(|d| d.same_number) || !prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_feedthrough()) {
                 continue;
             }
             let pin = at.entry((p.page, p.sym)).or_default().entry(p.pin).or_default();
@@ -154,6 +154,13 @@ pub fn split(prj: &Project, net: &Net) -> Vec<Net> {
     }
     let elsewhere: Vec<usize> = (0..wires.len()).filter(|&i| pins.iter().any(|(p, dev, q)| !dev && p.page == wires[i].0 && touches(wires[i].2, *q))).collect();
     join(&mut parent, &elsewhere);
+    // A conductor that runs through a device is one wire on both sides of it.
+    for pi in wires.iter().map(|w| w.0).collect::<HashSet<_>>() {
+        for (a, b) in crate::netlist::junctions::passages(prj, &prj.pages[pi]) {
+            let at: Vec<usize> = (0..wires.len()).filter(|&i| wires[i].0 == pi && (touches(wires[i].2, a) || touches(wires[i].2, b))).collect();
+            join(&mut parent, &at);
+        }
+    }
     let mut groups: Vec<(usize, Net)> = Vec::new();
     for (i, &(pi, id, _)) in wires.iter().enumerate() {
         let r = root(&mut parent, i);
@@ -251,12 +258,17 @@ pub fn wires_of<'a>(prj: &'a Project, net: &Net) -> Vec<&'a Wire> {
 /// The wire segments `wires` of a net in its order. That is mostly the order on the pages, so that each is
 /// looked for after the one before: a potential has wires on every page and is read in every frame.
 pub(crate) fn found<'a, 'n>(prj: &'a Project, wires: &'n [(usize, u64)]) -> impl Iterator<Item = &'a Wire> + use<'a, 'n> {
-    let (mut page, mut next) = (usize::MAX, 0);
+    found_on(move |pi| &prj.pages[pi], wires)
+}
+
+/// [`found`] on the pages `page` gives by their index.
+pub(crate) fn found_on<'a, 'n, F: Fn(usize) -> &'a Page>(page: F, wires: &'n [(usize, u64)]) -> impl Iterator<Item = &'a Wire> + use<'a, 'n, F> {
+    let (mut on, mut next) = (usize::MAX, 0);
     wires.iter().filter_map(move |&(pi, id): &(usize, u64)| {
-        if pi != page {
-            (page, next) = (pi, 0);
+        if pi != on {
+            (on, next) = (pi, 0);
         }
-        let wires = &prj.pages[pi].wires;
+        let wires = &page(pi).wires;
         let at = (next.min(wires.len())..wires.len()).chain(0..next.min(wires.len())).find(|&i| wires[i].id == id)?;
         next = at + 1;
         Some(&wires[at])
@@ -732,6 +744,21 @@ pub fn plan<'a>(prj: &Project, open: &'a Netlist, bridged: &Netlist, run: &Run) 
     let mut per_column: HashMap<(usize, usize), u32> = HashMap::new();
     let mut numbers = Vec::new();
     let mut hoses = 0;
+    let at_points = crate::plc_numbering::wire_texts(prj, &units, bridged);
+    // Counted per text of the rest; without a counter the connections with the same text share it.
+    let mut count = |base: String, used: &HashSet<String>| {
+        if !base.contains("{n}") {
+            return base;
+        }
+        let c = groups.entry(base.clone()).or_insert(start);
+        loop {
+            let n = base.replace("{n}", &count_text(*c));
+            *c += step;
+            if !used.contains(&n) {
+                return n;
+            }
+        }
+    };
     for st in todo {
         let net = &units[st.net];
         if let Some(number) = group_of.get(&st.net).and_then(|g| group_number.get(g)) {
@@ -746,6 +773,7 @@ pub fn plan<'a>(prj: &Project, open: &'a Netlist, bridged: &Netlist, run: &Run) 
                     break n;
                 }
             },
+            _ if at_points.contains_key(&st.net) => count(at_points[&st.net].clone(), &used),
             NumberScheme::Sequential => next_counted(&used),
             NumberScheme::PageColumn => loop {
                 let k = per_column.entry((st.page, st.col)).or_insert(0);
@@ -776,20 +804,7 @@ pub fn plan<'a>(prj: &Project, open: &'a Netlist, bridged: &Netlist, run: &Run) 
                     .replace("{kind}", def.map(|d| kind_code(d.kind)).unwrap_or(""))
                     .replace("{color}", color)
                     .replace("{cross_section}", &cs.replace(' ', ""));
-                let base = format!("{}{base}", settings.prefix);
-                if base.contains("{n}") {
-                    let c = groups.entry(base.clone()).or_insert(start);
-                    loop {
-                        let n = base.replace("{n}", &count_text(*c));
-                        *c += step;
-                        if !used.contains(&n) {
-                            break n;
-                        }
-                    }
-                } else {
-                    // Shared by all connections with the same text.
-                    base
-                }
+                count(format!("{}{base}", settings.prefix), &used)
             }
         };
         used.insert(number.clone());

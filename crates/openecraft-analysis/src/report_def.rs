@@ -214,7 +214,7 @@ fn run_in(rd: &Reader, def: &ReportDef) -> Result<Table, String> {
 }
 
 /// What checking the targets of the rows of `step` reads: the pages, but nothing for a definition that is only a step
-/// that does not read them. Its targets come from the analysis (the index has the pages of the devices), which is
+/// that does not read them, or reads them without the places ([`Area::PagesRead`], another when a page comes or goes). Its targets come from the analysis (the index has the pages of the devices), which is
 /// another when these pages move, and the definition is not to be computed again for the other edits of a page.
 fn target_reads(def: &ReportDef, step: &StepReads) -> &'static [Area] {
     if def.is_step() && !step.areas.contains(&Area::Pages) { &[] } else { &[Area::Pages] }
@@ -501,6 +501,7 @@ impl DerivedRows {
     fn read(prj: &Project, rd: &Reader, root: &ReportRoot) -> Option<Self> {
         // What shows nets sees the terminals drawn open; the calculations below do not.
         let drawn = |nl| openecraft_core::netlist::as_drawn(prj, nl);
+        let connections = || openecraft_core::netlist::connections_as_drawn(prj, rd.connections());
         Some(match root.derived()? {
             DerivedKind::Net => Self::nets(prj, &drawn(rd.netlist())),
             DerivedKind::PlcChannel => Self::plc(prj, &drawn(rd.netlist())),
@@ -508,11 +509,11 @@ impl DerivedRows {
             DerivedKind::Tubing => Self::tubing(prj, rd.open()),
             DerivedKind::Loop => Self::loops(prj, rd.index()),
             DerivedKind::Marker => Self::markers(prj, rd.index(), rd.connections()),
-            DerivedKind::Connection => Self::connections(prj, &openecraft_core::netlist::connections_as_drawn(prj, rd.connections()), rd.ends()),
-            DerivedKind::Terminal => points::terminals(prj, rd.connections(), &drawn(rd.netlist())),
-            DerivedKind::PlugPin => points::plug_pins(prj, rd.connections(), &drawn(rd.netlist())),
-            DerivedKind::ConnectionPoint => points::connection_points(prj, rd.connections()),
-            DerivedKind::CableCore => points::cores(prj, rd.connections()),
+            DerivedKind::Connection => Self::connections(prj, &connections(), rd.ends()),
+            DerivedKind::Terminal => points::terminals(prj, &connections(), &drawn(rd.netlist())),
+            DerivedKind::PlugPin => points::plug_pins(prj, &connections(), &drawn(rd.netlist())),
+            DerivedKind::ConnectionPoint => points::connection_points(prj, &connections()),
+            DerivedKind::CableCore => points::cores(prj, &connections()),
             DerivedKind::TerminalStrip => strips::strips(prj, &drawn(rd.netlist()), rd.open()),
             DerivedKind::StripElement => strips::strip_elements(prj),
             DerivedKind::Safety => electrical::safety(prj),
@@ -751,6 +752,8 @@ impl DerivedRows {
                 // A twin ferrule is counted at one of its two wires.
                 values.extend(made.map(|e| text_value(&e.filter(|e| !e.shared).map_or(String::new(), |e| e.part()))));
                 values.push(text_value(&c.description));
+                values.push(list_value(&c.feedthroughs));
+                values.push(text_value(prj.cable(&c.cable).map_or("", |cable| cable.pair_of(&c.core))));
                 (values, crate::reports::connection_target(prj, c))
             })
             .collect();

@@ -174,7 +174,7 @@ cables desconocidos y de conductores usados dos veces o que no están en el cabl
 
 Los conductores de un cable se introducen como designaciones separadas por espacios (`BN BK GY GNYE`) o en
 notación abreviada: `4x1.5` da los conductores 1 a 4 de 1,5 mm², `4G1.5` tres conductores y el conductor de
-protección GNYE, `2x2x0.5` dos pares, `3x14 AWG` un tamaño en AWG y `4G` solo los conductores. Los hilos
+protección GNYE, `2x2x0.5` dos pares trenzados, `3x14 AWG` un tamaño en AWG y `4G` solo los conductores. Los hilos
 siguen en los conductores de su lugar. Intro o salir del campo toma los conductores; una notación que no da
 un cable (`3x120+70`, `0x1.5`) se rechaza con el motivo. `add_cable` y `set_cable` toman lo mismo en `cores`.
 
@@ -217,6 +217,18 @@ conexión que pide una. Las conexiones que sirven se quedan; *Reasignar todos lo
 toma de nuevo en el orden del dibujo. Lo que no encaja en ninguno queda donde está y se indica. Los
 conductores de reserva quedan libres.
 
+*Orden de los conductores de los cables* en *Conexiones › Cruces de cables…* (`cable_end_rules --core_order plug_pins`) dice
+en qué orden toman las conexiones los conductores donde se asignan por regla, también en los cables generados. *Según el
+origen* va aparato por aparato, los bornes de un regletero y los pines de un conector en su propio orden; la última opción
+sigue los pines del conector si solo el destino del cable lo es. Las líneas de definición de cable sin cable estándar
+numeran los conductores a lo largo de la línea.
+
+*Unidad de las longitudes de cables* en *Conexiones › Cruces de cables…* (`cable_length_unit --unit ft`) da las longitudes de
+la ventana *Cables*, del resumen de cables, del esquema de conexión de cables, de los totales de cables con sus
+bobinas y del dimensionado de cables en pies en lugar de metros. Los cables conservan sus longitudes, guardadas en metros;
+un formulario de informe encuentra la columna de longitudes en ambas unidades. La lista de materiales, las tablas, las
+definiciones de informe propias y los comandos siguen en metros.
+
 **Colocar los conductores uno a uno** en el mismo menú lleva los conductores libres de un cable, uno tras
 otro, a los hilos en los que hace clic. El conductor junto al cursor es el siguiente; la tecla de la variante
 siguiente pasa al que viene después. Un conductor de protección solo va en una conexión de protección, una pantalla en
@@ -227,6 +239,17 @@ Un artículo de cable elegido en el centro de inserción empieza con su línea d
 hilos. Se crea un cable nuevo de ese artículo, las conexiones cruzadas reciben los conductores que sirven y los
 conductores restantes se colocan uno a uno como arriba. La línea muestra la pantalla si el cable la tiene. La línea con
 sus conductores es un solo paso de deshacer.
+
+Una línea trazada a mano sin artículo numera los conductores de su cable nuevo. Con un *Cable estándar* en
+*Conexiones › Cruces de cables…* (`standard_cable --part GEN.CBL-5G2.5`), las conexiones cruzadas reciben los conductores de ese cable
+que les corresponden, con su sección; el cable nuevo solo tiene esos conductores y no toma ni el artículo ni su tipo. Una
+conexión a la que no corresponde ningún conductor no recibe ninguno, y la comprobación de la línea de definición la
+nombra. Trazada sobre hilos de un cable, la línea es de ese cable y da sus conductores libres a las demás conexiones.
+
+**Pares de conductores** en el mismo menú dice qué conductores están trenzados entre sí: por pares o en cuadretes en estrella, en el
+orden de los conductores, sin el conductor de protección. Escribir los conductores como `2x2x0.5` también lo hace, igual que un
+artículo de cable cuyos datos los nombran (`Core pairs: 1 1 2 2`). La propiedad *Pares de conductores* del cable admite cualquier otra
+división. Cada conductor muestra su par en el navegador, y la comprobación `cable_cores` notifica un par de un solo conductor.
 
 **Recopilar conexiones** en el mismo menú encuentra los hilos junto a un cable: conexiones que no están en ningún
 cable ni mazo, que no son puentes y que unen los mismos dos aparatos que una conexión dibujada del cable. Cada
@@ -490,6 +513,29 @@ hilos hacia los puntos de conexión enfrentados, `add_break_point`, `update_conn
 `list_connection_symbols` (tipo, encaminamiento, vínculos y los hilos de cada uno).
 `autoconnect` admite también los identificadores de símbolos de conexión.
 
+**Conductor a través de un transformador de corriente**: con *El conductor pasa a través* en las propiedades de un transformador de corriente
+(`function.conductor_passes`), el conductor de su primario lo atraviesa de una pieza, como en un transformador toroidal o de barra. La conexión va entonces
+del aparato anterior al posterior, con un número, una longitud y dos extremos de hilo; P1 y P2 solo muestran por dónde pasa. Los potenciales, la corriente
+y la protección pasan como antes. `list_connections` y los formatos de informe nombran los transformadores que atraviesa una conexión (`feedthroughs`), para
+quien cablea según la lista; donde varias conexiones comparten los hilos de una red, no se nombra ninguno. Sin el ajuste, los hilos terminan en P1 y P2.
+
+**Empalmes y conectores de hilo** (símbolos *Empalme*, *Empalme, cuatro conexiones* y *Conector de hilo* entre los bornes) son aparatos con identificador y
+artículos. Cada hilo termina en ellos y es una conexión propia, mientras que el potencial pasa, a diferencia de una pieza en T, que solo dice cómo está
+cableada una red. *Conexiones continuas* en las propiedades de un empalme (`function.continuous_points`, p. ej. `1:2`, o `1:2 3:4` con cuatro conexiones)
+nombra los puntos de conexión entre los que un conductor pasa sin cortarse, como en una derivación apretada sobre un hilo: es una sola conexión con un número
+y una longitud, las listas nombran el empalme entre los que atraviesa (`feedthroughs`), y la derivación sigue terminando en el empalme.
+La comprobación *Conexiones continuas de los empalmes* (`continuous_connections`) notifica un par por el que no pasa ningún conductor, por ejemplo uno con un
+punto de conexión que el empalme no tiene.
+
+**Los embarrados en el esquema** (símbolos *Conexión de embarrado*, con una o dos conexiones) se dibujan como puntos de conexión sueltos donde un hilo llega a la
+barra, en cualquier página. Todos los puntos con el identificador de la barra son un solo conductor: el potencial y la señal de uno están también en los demás,
+mientras que cada hilo en la barra es una conexión propia con su número y su longitud. Los puntos no necesitan designación; un punto colocado después de otro
+toma el identificador de la barra.
+Una copia de algunos puntos de una barra sigue en ella. Una copia de toda la barra, o una barra de una macro o de otro proyecto, es una barra propia con el
+siguiente identificador libre si el suyo está ocupado, para que nunca se una a la otra sin pedirlo; una macro insertada con *Conservar los identificadores* la une.
+El primer punto de una barra muestra referencias cruzadas a las demás páginas de la barra, y los puntos de esas páginas remiten al
+primero.
+
 ## Cortar una sección
 
 *Inicio › Cortar sección* corta la selección conservando sus conexiones: cada hilo que sale de la sección termina en un
@@ -533,8 +579,16 @@ que distingue los dos extremos, según la primera conexión del cable. Un proyec
 Las reglas se pueden mover, invertir, añadir y quitar; si ninguna decide, cuenta el origen de la primera
 conexión. Un proyecto anterior a estas reglas no tiene ninguna, así que sus informes quedan como estaban;
 *Reglas predeterminadas* (`cable_end_rules --default true`) toma las de un proyecto nuevo. La tabla pertenece al proyecto y acompaña a un esquema de ajustes.
+*Los cables llevan al aparato superior* debajo de la tabla (`cable_end_rules --superior_devices true`) toma el aparato más
+exterior en el que está anidado un extremo: dos conexiones entre regleteros de las cajas `-U1` y `-U2` dan un solo cable
+generado de `-U1` a `-U2` en lugar de uno por par de regleteros. La numeración por extremos y los extremos del resumen de
+cables lo siguen; los conductores conservan sus puntos de conexión.
 *Intercambiar origen y destino* en el menú contextual de un cable en el navegador de cables
 (`set_cable --exchange_ends true`) da la vuelta a un solo cable. Las conexiones mismas conservan su origen.
+*Mostrar los aparatos conectados en lugar de los pines* en el mismo lugar (`set_cable --connected_devices true`)
+hace que los informes de cables, regleteros y conectores nombren los aparatos detrás de los conectores de los extremos del cable, también a
+través de otros conectores. Un conector sin nada conectado detrás, o solo con otro cable, se muestra tal cual. El
+cable y las conexiones no cambian.
 
 ## Números de hilo
 
@@ -615,7 +669,7 @@ contado por cada valor del resto), dígitos y paso del contador, y tipos de pote
 no reciben número (p. ej. PE). Comandos: `renumber_devices`, `renumber_pages`,
 `set_wire_numbering`.
 
-La numeración de páginas puede tomar solo las páginas elegidas en el navegador. *Conservar las distancias entre los números* las desplaza tal como están: las páginas 1, 2, 3 y 8 desde 2 pasan a ser 2, 3, 4 y 9, y el paso no cuenta. *Conservar el texto alrededor de los números* convierte `E12b` en `E5b` y deja su nombre a una página sin número; si no, el texto desaparece. Las subpáginas se quedan con la página anterior, se cuentan desde 1 en cada página o se convierten en páginas. `renumber_pages` admite `keep_interval`, `keep_text`, `count_subpages` y `subpages`; con `dry_run` solo lista los nombres nuevos y los conflictos.
+La numeración de páginas puede tomar solo las páginas elegidas en el navegador. *Conservar las distancias entre los números* las desplaza tal como están: las páginas 1, 2, 3 y 8 desde 2 pasan a ser 2, 3, 4 y 9, y el paso no cuenta. *Conservar el texto alrededor de los números* convierte `E12b` en `E5b` y deja su nombre a una página sin número; si no, el texto desaparece. Las subpáginas se quedan con la página anterior, se cuentan desde 1 en cada página o se convierten en páginas. Un nombre de la lista se puede corregir antes de numerar las páginas; las siguientes se cuentan como sin él, y *Descartar los nombres corregidos* vuelve a tomar los números. `renumber_pages` admite `keep_interval`, `keep_text`, `count_subpages`, `names` y `subpages`; con `dry_run` solo lista los nombres nuevos y los conflictos.
 
 La numeración de páginas lista los nombres antiguos y nuevos; un nombre que entonces también tiene otra página de la misma designación, como una liberada o una no elegida, aparece en rojo, y la numeración se rechaza mientras quede alguno.
 
@@ -636,3 +690,12 @@ formato y vuelve a ajustar las designaciones a sus lugares. Un número ya asigna
 vuelve a asignar, salvo que se elija *Rellenar los huecos de dispositivos borrados*;
 cada designación asignada automáticamente queda marcada en el historial. Comandos:
 `device_tags`, `next_device_tag`.
+
+*Al colocar un símbolo* elige entre un número, un identificador para numerar después (`-K1?`, no se gasta
+ningún número) y ningún identificador. Sin identificador, un dispositivo y sus contactos quedan sin nombre;
+bornes, conectores, empalmes, conexiones de embarrado, tarjetas PLC, cajas de dispositivo y artículos colocados reciben siempre uno, igual que
+un símbolo cuyo identificador se ha escrito. *Numeración de dispositivos…* con *También los dispositivos
+sin identificador* numera las funciones principales sin identificador de las páginas de esquema; los
+contactos sin identificador siguen sin él, pues no se conoce su dispositivo. Hasta entonces, la
+comprobación `open_tags` nombra estos dispositivos. Comandos: `device_tags` con `insertion`,
+`renumber_devices` con `untagged`.

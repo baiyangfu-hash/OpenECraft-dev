@@ -292,6 +292,11 @@ function definition or the project). *Never* also leaves out the contact image o
 function and the cross reference of an interruption point. Commands:
 `set_cross_references --first_only`, `set_properties`.
 
+*Manual cross reference* (`function.manual_cross_reference`) in the *Properties* tab of a function is a text of one or
+several lines written before the automatic cross references, for example the place in a document outside the project.
+It also shows where these are switched off with *Never*; an interruption point has its own text instead. Command:
+`set_properties`.
+
 *Which representation types refer to each other* is a table of the ways a function is drawn: a cleared box
 switches the cross references of functions drawn as its row (single-line, say) to those drawn as its column
 (multi-line) off, in that direction only. Command: `set_cross_references --no_references single_line>multi_line`.
@@ -368,6 +373,17 @@ point `1:a`). `{device.short}:{pin} {ref}` shows `-XD1:1:a /3.2`. A placeholder 
 a value takes the text up to the next one along, so that a point whose conductor reaches
 no device shows only `/3.2`. An interruption point can have a text of its own in its
 property *Cross reference text*. Command: `set_cross_references --interruption_text`.
+
+An interruption point is *incoming* or *outgoing*. The properties show both types as
+pictures, for the point being placed (Tab: the other type) and for placed ones, one or
+several at once. The shipped symbol draws them with a filled arrow in the direction of
+flow: an incoming point has its connection point at the tip of the arrow, an outgoing one
+behind it, so that an incoming point at the left end of a conductor and an outgoing one at
+its right end both point to the right and connect. Changing the type keeps name, wires and
+connection point. *From the arrow* takes the type away again. Command:
+`set_interruption_direction`.
+With several points selected, the properties give all of them one name or each its own
+(Enter: the next one). Command: `rename_interruption_points`.
 
 The name and the cross reference of an interruption point follow the arrow: for
 horizontal points the name above and the cross reference below the conductor, ending at
@@ -455,7 +471,9 @@ centres), *Distribute* (evenly, horizontally or vertically), *Move selection by�
 and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers);
 attached wire ends follow. Commands: `align_items`, `distribute_items`, `copy_items`.
 *Home › Bring to front* and *Send to back* draw the selected symbols, texts, pictures and
-shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`).
+shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`); *Bring
+forward* and *Send backward* pass only the next one that overlaps them (`bring_forward`,
+`send_backward`). The context menu of the page has all four under *Order*.
 
 **Coordinates** (*Edit › Coordinates*): *Enter coordinates…* (F8) opens a small
 window while a placing or drawing tool, or *Set base point*, waits for a point on the page
@@ -526,7 +544,7 @@ as one undo step. Commands: `list_property_table`, `set_properties` with `object
 device above, digits, letters, counter and subcounter each in a column of its own. A cell renames
 the device or the cable; at a function it moves that function alone to the device of its new tag, as
 *Parts of the tag…* does. The arrow gives all rows the part, or none when one of them cannot have
-it: a device never joins another one this way. A double click on a heading names the column. Command: `set_tag_part`; `list_property_table` takes `tag.letters` and the like.
+it: a device never joins another one this way. A double click on a heading names the column, and the arrows beside it move it to the left or right. Command: `set_tag_part`; `list_property_table` takes `tag.letters` and the like.
 
 *Save scheme* keeps the columns of the table and their names in the project under the name typed; *Scheme*
 brings them back, *Delete scheme* removes them. The rows are not part of it. A scheme is an export profile
@@ -543,6 +561,24 @@ Command: `copy_items` with `tags` and `to_page`.
 no number. *Device numbering…* with *Only tags with a question mark* numbers them in one run and
 leaves all other tags. Until then the check `open_tags` names them, and cables with such a tag.
 Commands: `copy_items` with `tags` `later`, `renumber_devices` with `only_open`.
+
+*Device tags…* sets for the project what *Paste*, *Multiple copy…* and macros do with devices it already has: new tags
+(the default), keep the tags, or tags to be numbered later. *Paste with new tags* and the two commands above go before
+it. Commands: `device_tags` with `paste`; `copy_items` and `insert_macro` without `tags` follow it.
+
+Terminals numbered with digits follow the same choice: with new tags they take the next free numbers of their strip, or
+those of the numbering scheme chosen under *Pasted terminals and pins*, which numbers the pins of a new plug too; with
+the tags kept they keep their designations; to be numbered later they get a `?` in place of the number, which *Number by
+rule…* with *Only designations with ?* numbers. Command: `device_tags` with `member_scheme`.
+
+The same dialog switches the automatic numbering off for groups of devices: general devices, fluid devices, device
+boxes, terminal strips, plugs and PLC cards. A device of such a group keeps its tag when it is pasted and gets one to
+be numbered later (`-K1?`) when it is placed. *Paste with new tags* and the tags chosen beside a macro or in a command
+go before it. Command: `device_tags` with `not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
+Where tags carry a number in front of the letters (`-3M1`, `-1CR`), the same dialog can let copies with new tags count
+that number: `-3M1` becomes `-4M1` and `-3M2` beside it `-4M2`, instead of the next `-M` tag without it. Tags without
+such a number are numbered as before. Command: `device_tags` with `paste_prefix`.
 
 ## Texts
 
@@ -851,7 +887,8 @@ Commands: `create_devices`, `list_unplaced_devices`, `delete_device`.
 *Take off the page* (context menu of a symbol) keeps a function of a device in the *Unplaced* tab,
 under *Kept with their data*: tag, function text, connection points, properties and ID stay, and a
 click or a drag places the same function again. Terminals, plug pins and PLC points stay with their
-strip, plug or card. The properties of a kept function are edited once it is placed. Deleting a symbol still deletes its function. Commands: `unplace_function`,
+strip, plug or card. With several symbols selected all their functions leave the page in one step; what cannot be kept
+stays there, still selected; pointing at the message shows why. The properties of a kept function are edited once it is placed. Deleting a symbol still deletes its function. Commands: `unplace_function`,
 `place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
 
 *Generate functions…* (context menu of a device in the *Devices* tab) makes functions of a device from

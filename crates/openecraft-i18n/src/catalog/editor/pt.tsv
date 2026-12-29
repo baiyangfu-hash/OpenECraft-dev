@@ -50,6 +50,7 @@
 1 page copied to {}	1 página copiada para {}
 1 page copied to {}, with 1 definition it lacked	1 página copiada para {}, com 1 definição que faltava
 1 page copied to {}, with {} definitions it lacked	1 página copiada para {}, com {} definições que faltavam
+1 page created	1 página criada
 1 project on the server	1 projeto no servidor
 1 rail	1 trilho
 1 reference drawing lost the link to its file: link it again.	1 desenho de referência perdeu o vínculo com seu arquivo: vincule-o novamente.
@@ -513,6 +514,7 @@ Class {}	Classe {}
 Classification	Classificação
 Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it.	Claude Code, Claude Desktop, VS Code, Cursor e outros agentes podem usar o projeto aberto no editor por meio do Model Context Protocol. Somente programas deste computador que têm o token o alcançam.
 Clear	Limpar
+Clear fields	Limpar campos
 Clear the search	Limpar a pesquisa
 Clearance	Folga
 Click	Clique
@@ -681,7 +683,6 @@ Copies the symbols of the plugins into the project library, where the Insert cen
 Copies to {}	Copia para {}
 Copper busbar system: click start and end point	Sistema de barramentos de cobre: clique no ponto inicial e no ponto final
 Copy	Copiar
-Copy / cut / paste (devices get new tags)	Copiar / recortar / colar (os dispositivos recebem novos identificadores)
 Copy as new	Copiar como novo
 Copy built-in…	Copiar integrado…
 Copy of	Cópia de
@@ -708,9 +709,11 @@ Create	Criar
 Create a building with rooms in the layout first.	Crie primeiro um edifício com salas no espaço de montagem.
 Create an enclosure in the panel layout first.	Crie primeiro um gabinete no layout do painel.
 Create an enclosure or a room (Layout space › New enclosure, New room) to start the panel layout.	Crie um gabinete ou uma sala (Espaço de montagem › Novo gabinete, Nova sala) para começar o layout de montagem.
+Create and continue	Criar e continuar
 Create and open	Criar e abrir
 Create bus cables	Criar cabos de barramento
 Create draft	Criar rascunho
+Create page	Criar página
 Create revision	Criar revisão
 Created	Criado
 Created on the server	Criado no servidor
@@ -870,7 +873,6 @@ Digits	Dígitos
 Dimension	Cota
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Peça em T direcionada: onde três fios se encontram, indica o dispositivo de onde partem os dois fios da conexão e a ordem dos seus destinos
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Cruzamento direcionado: liga os dois fios que ali se cruzam; cada extremidade da sua linha é cablada primeiro em linha reta e depois transversalmente
-Direction in a chain	Direção na cadeia
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Direção do norte da quadrícula, no sentido anti-horário visto de cima a partir do fundo da instalação (-z)
 Direction of view	Direção do olhar
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Direção para a qual os módulos estão voltados, no sentido anti-horário visto de cima (0: para a frente)
@@ -963,6 +965,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Desenha
 Drawing (DXF, DWG)	Desenho (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Área de desenho {} x {} mm, largura da coluna {} mm
 Drawing as new page	Desenho como nova página
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Desenho ou imagem (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Desenhos e imagens (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o encaminhamento permanece
 Drawn form	Formulário desenhado
@@ -1129,6 +1132,7 @@ File {}	Arquivo {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Arquivos de outros sistemas (CSV, JSON, KiCad, FreeCAD)
 Fill	Preencher
 Fill and stroke	Preenchimento e contorno
+Fill in the page names	Preencher os nomes de página
 Fill:	Preenchimento:
 Filled	Preenchido
 Filled arrow	Seta preenchida
@@ -1204,7 +1208,6 @@ Freeze route	Congelar rota
 From / to	De / para
 From a region that contains it	De uma região que o contém
 From a template file…	A partir de um arquivo de modelo…
-From drawing or image…	De desenho ou imagem…
 From row to row; 0: free of shade in winter	De fileira a fileira; 0: sem sombra no inverno
 From the 3D routing	Do roteamento 3D
 From the arrow	Pela seta
@@ -1424,6 +1427,7 @@ In the middle of the first wire	No meio do primeiro fio
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	No meio da água frontal ou direita, num telhado plano inclinado para a frente; mova-o para o seu lugar
 In the project	No projeto
 In the structure of the current page	Na estrutura da página atual
+Include manually set numbers	Incluir números definidos manualmente
 Incoming point	Ponto de entrada
 Increment	Incremento
 Index	Índice
@@ -1469,6 +1473,7 @@ Inverter or charge controller (devices with PV input data)	Inversor ou controlad
 Isolines	Isolinhas
 It stands through the working plane: the points in it are no part of the plane	Ela atravessa o plano de trabalho: os pontos nela não fazem parte do plano
 It takes the place of the bundled template of this name.	Ele substitui o modelo incluído com este nome.
+Item number	Número de item
 Items copied: {}	Elementos copiados: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Elementos copiados: {} (dispositivos omitidos: {}, um dispositivo é posicionado uma única vez)
 Items cut: {}	Elementos recortados: {}
@@ -1644,6 +1649,7 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Machining	Usinagem
 Macro boxes	Caixas de macro
 Macro boxes ({})	Caixas de macro ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Macro salva apenas no projeto: está fixada em General, e a biblioteca de macros tem outra com este nome
 Macro saved to the library	Macro salva na biblioteca
 Macro {} inserted as page {}	Macro {} inserida como página {}
 Macro {} saved	Macro {} salva
@@ -1821,6 +1827,8 @@ New page	Nova página
 New page after the current one	Nova página após a atual
 New page from template	Nova página a partir de modelo
 New page in this section	Nova página nesta seção
+New page with properties	Nova página com propriedades
+New page with properties…	Nova página com propriedades…
 New pages for every group (strip, plug, cable, device …)	Novas páginas para cada grupo (régua, plugue, cabo, dispositivo …)
 New partition	Nova divisória
 New plate on stand-offs	Nova placa sobre espaçadores
@@ -1863,6 +1871,7 @@ Newer in the project	Mais recente no projeto
 Newer in the target	Mais recente no destino
 Newer version: {}	Versão mais recente: {}
 Next free contact numbers on this device	Próximos números de contato livres neste dispositivo
+Next free name	Próximo nome livre
 Next handle of the layout item being moved or placed	Próximo ponto de fixação do elemento de layout que é movido ou posicionado
 Next item	Próximo item
 Next multiple of	Próximo múltiplo de
@@ -1993,6 +2002,7 @@ Number cores	Numerar veias
 Number devices	Numerar dispositivos
 Number of points	Número de pontos
 Number prefix	Prefixo de número
+Number the copies…	Numerar as cópias…
 Number the legend	Numerar a legenda
 Number the pages with every generation	Numerar as páginas a cada geração
 Number wires	Numerar fios
@@ -2123,7 +2133,6 @@ Otherwise from the plant layout, or next to the other line-ups	Caso contrário, 
 Out since {} (pages locked)	Retirado desde {} (páginas bloqueadas)
 Outer diameter (e.g. 8 mm) or DN	Diâmetro externo (por exemplo, 8 mm) ou DN
 Outer walls	Paredes externas
-Outgoing point	Ponto de saída
 Outlets	Tomadas
 Outlets, switches, heating	Tomadas, interruptores, aquecimento
 Outlines	Contornos
@@ -3239,6 +3248,7 @@ The macro library has no macro of a whole page (Macros › Save page as macro…
 The macro wrote over values changed by hand: {}	A macro sobrescreveu valores alterados manualmente: {}
 The macro {} does not hold a whole page	A macro {} não contém uma página inteira
 The main project is closed: nothing can be copied into it.	O projeto principal está fechado: nada pode ser copiado para ele.
+The merge or update of a branch of {} needs your answer in the Project branches pane	A mesclagem ou atualização de uma ramificação de {} precisa da sua resposta no painel Project branches
 The messages are those of an earlier state: check the project again before exporting them	As mensagens são de um estado anterior: verifique o projeto novamente antes de exportá-las
 The messages of the project check go along with the request	As mensagens da verificação do projeto acompanham a solicitação
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	O centro da vista na página em mm a partir do canto superior esquerdo da área de desenho; caso contrário, ao lado das outras vistas
@@ -3371,6 +3381,7 @@ The share of the light the slats reflect	A parcela da luz que as lamelas reflete
 The share of the opening its frame and bars take	A parcela da abertura que seu caixilho e suas barras ocupam
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	A parcela do plano de trabalho em que apenas a luz do dia é suficiente em pelo menos metade das horas de uso
 The side of {} is open	O lado de {} está aberto
+The standard {} has a macro of this name: that one is inserted.	A norma {} tem uma macro com este nome: é essa que é inserida.
 The standard {} has a template of this name: choose another name	A norma {} tem um modelo com este nome: escolha outro nome
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	O estado do salvamento aparece na barra de status e no painel Servidor de projetos: salvo, ainda não salvo, salvando, aguardando o servidor, com falha ou salvo em parte. A cópia de recuperação local é mantida à parte; ela não é um salvamento no servidor de projetos.
 The states of the devices and the values at the probes over the time of the simulation	Os estados dos dispositivos e os valores nos pontos de medição ao longo do tempo da simulação
@@ -3444,7 +3455,7 @@ Timing diagram	Diagrama de tempo
 Timing diagram (SVG)	Diagrama de tempo (SVG)
 Title block by page type	Selo por tipo de página
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Selo das páginas com esta moldura que não escolhem nenhum, p. ex. um mais estreito para A4 retrato
-Title blocks and report schemes (JSON, DXF, DWG)	Legendas e esquemas de relatório (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Legendas e esquemas de relatório (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Selos, molduras de plotagem e modelos de página
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Selos, esquemas de relatório e molduras compartilhados por todos os projetos no servidor de peças (Peças › Servidor de peças)
 Title or standard, e.g. VDE 0100-600	Título ou norma, p. ex. VDE 0100-600
@@ -3594,6 +3605,8 @@ What it may do	O que ele pode fazer
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Para que servem os seus dispositivos (IEC 81346-2): dá-lhes as letras do esquema do projeto e permite que a verificação compare os seus identificadores
 What should be checked or changed?	O que deve ser verificado ou alterado?
 What the copy holds	O que a cópia contém
+What waited for the files of the project was not done: another project or branch is shown there now	O que aguardava os arquivos do projeto não foi feito: outro projeto ou outra ramificação é exibido ali agora
+What waited for the files of the project was not done: the window closes	O que aguardava os arquivos do projeto não foi feito: a janela está sendo fechada
 What's new in OpenECraft {}	Novidades do OpenECraft {}
 Wheel and touch	Roda e toque
 Wheel: zoom · drag: move · click on a room: its floor plan	Roda: zoom · arrastar: mover · clique num ambiente: a sua planta
@@ -3683,6 +3696,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Workspaces imported: {}	Espaços de trabalho importados: {}
 Wrap width (mm)	Largura de quebra (mm)
 Write the file for the other system; later imports detect conflicts against this export	Gravar o arquivo para o outro sistema; importações posteriores detectam conflitos em relação a esta exportação
+Writes the names of the numbering into the table, where each can still be changed	Escreve os nomes da numeração na tabela, onde cada um ainda pode ser alterado
 Writes the program into the project; a running simulation starts at rest with it	Grava o programa no projeto; uma simulação em andamento recomeça em repouso com ele
 Writes the saved workspaces to a file for another computer	Grava os espaços de trabalho salvos em um arquivo para outro computador
 Writing the cache of the project folder	Gravando o cache da pasta do projeto
@@ -4019,6 +4033,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}	{} páginas copiadas para {}
 {} pages copied to {}, with 1 definition it lacked	{} páginas copiadas para {}, com 1 definição que faltava
 {} pages copied to {}, with {} definitions it lacked	{} páginas copiadas para {}, com {} definições que faltavam
+{} pages created	{} páginas criadas
 {} pages generated	{} páginas geradas
 {} pages generated; macros not found: {}	{} páginas geradas; macros não encontradas: {}
 {} pages get a new name	{} páginas recebem um novo nome

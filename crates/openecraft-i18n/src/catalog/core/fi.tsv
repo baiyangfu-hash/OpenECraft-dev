@@ -919,6 +919,7 @@ Field segment {} refers to the missing node {}	Reittiosuus {} viittaa puuttuvaan
 Fieldbus	Kenttäväylä
 File name written into the file header	Tiedoston otsakkeeseen kirjoitettava tiedostonimi
 File type of the pictures: png (default), jpg, bmp, gif or tiff	Kuvien tiedostotyyppi: png (oletus), jpg, bmp, gif tai tiff
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Toinen ohjelma muutti vahvistetun tallennuksen tiedostoja ennen kuin ne siirtyivät paikoilleen: sen versio säilyy, tallennuksen versio ei ole tiedostoissa: {}
 Fill level (%)	Täyttöaste (%)
 Filled area	Täytetty alue
 Filling the cable ducts	Täytetään kaapelikouruja
@@ -1243,7 +1244,6 @@ Installation method	Asennustapa
 Installation of {}	Asennus: {}
 Installation plan	Asennussuunnitelma
 Installation plan (IEC 60617-11)	Asennuskaavio (IEC 60617-11)
-Installation plan {}	Asennussuunnitelma {}
 Installation site and location	Asennuspaikka ja sijainti
 Installation site of the page	Sivun asennuspaikka
 Installation switch	Asennuskytkin
@@ -1431,7 +1431,10 @@ MTTFd	MTTFd
 Machine (example identifiers)	Kone (esimerkkitunnukset)
 Machine frame	Koneen runko
 Machine number	Koneen numero
+Macro {} comes from standard {}, further down the list than {}	Makro {} tulee standardista {}, listassa alempana kuin {}
 Macro {} has no variant {}	Makrolla {} ei ole muunnelmaa {}
+Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projektissa ei ole enää makroa, josta tämä kehys sijoitettiin. Päivitä kehys ensin
+Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projektissa ei ole enää makroa, josta tämä kehys sijoitettiin. Kehyksen päivitys piirtää sen sijaan standardin {} makron
 Magnetic sensor	Magneettianturi
 Magnetic trip current	Magneettinen laukaisuvirta
 Main bonding	Suojapotentiaalintasaus
@@ -1468,6 +1471,7 @@ Maker's enclosure models	Valmistajan kotelomallit
 Manage project access	Hallitse projektin käyttöoikeuksia
 Manifold	Jakotukki
 Manual	Käsikirja
+Manual cross reference	Käsin kirjoitettu ristiviittaus
 Manual switch NC	Käsikytkin, avautuva
 Manual switch NC, latching	Käsikytkin, avautuva, lukittuva
 Manual switch NO	Käsikytkin, sulkeutuva
@@ -1620,6 +1624,7 @@ NO contact, timed closing (NFPA)	Sulkeutuva kosketin, hidastettu sulkeutuminen (
 NO contact, timed opening (NFPA)	Sulkeutuva kosketin, hidastettu avautuminen (NFPA)
 Nailboard {}	Naulalauta {}
 Name already used	Nimi on jo käytössä
+Name of every file with the placeholders of title blocks, / between folders, e.g. {page.function}/{page.name} {page.description}; {prop:…} for any property of the page or the project (default: the full page name)	Jokaisen tiedoston nimi otsikkotaulujen paikkamerkeillä, / kansioiden välissä, esim. {page.function}/{page.name} {page.description}; {prop:…} mille tahansa sivun tai projektin ominaisuudelle (oletus: sivun koko nimi)
 Name of the system the IDs of the file belong to, e.g. erp (default: csv)	Järjestelmän nimi, johon tiedoston ID:t kuuluvat, esim. erp (oletus: csv)
 Name written as creator and editor	Luojana ja muokkaajana kirjoitettava nimi
 Names building level {}, which the files do not have	Viittaa kerrokseen {}, jota tiedostoissa ei ole
@@ -1812,7 +1817,6 @@ Only the command {} changes what is protected	Vain komento {} muuttaa suojattua 
 Only the last name of {} may have an index	Vain kohteen {} viimeisellä nimellä saa olla indeksi
 Only {}	Vain {}
 Only {} of {} items were sent: {} cannot be written ({})	Vain {} / {} kohdetta lähetettiin: {} ei ole kirjoitettavissa ({})
-Open	Avoin
 Open area	Avoin alue
 Open connection point {} ({})	Avoin liitäntäpiste {} ({})
 Open connection points of terminals on a jumper	Avoimet liitäntäpisteet silloitetuissa riviliittimissä
@@ -1961,6 +1965,7 @@ Page {}: pages of the panel layout and of buildings stay in their project	Sivu {
 Page {}: unknown symbol {}	Sivu {}: tuntematon symboli {}
 Pages as DWG drawings (ZIP)	Sivut DWG-piirustuksina (ZIP)
 Pages as DXF drawings (ZIP)	Sivut DXF-piirustuksina (ZIP)
+Pages as PDF documents (ZIP)	Sivut PDF-asiakirjoina (ZIP)
 Pages as pictures (ZIP)	Sivut kuvina (ZIP)
 Pages by section	Sivut osioittain
 Pages by structure	Sivut rakenteittain
@@ -2546,6 +2551,7 @@ Signal name	Signaalin nimi
 Signed by	Allekirjoittaja
 Signed on	Allekirjoituspäivä
 Silencer	Äänenvaimennin
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simulaatio {}, askel {}: pysähtyi kohtaan {}, piirillä ja PLC-ohjelmalla on liikaa laskettavaa; seuraavia askeleita ei toisteta
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simulaatio {}, askel {}: kohteen {} virta on {} A, odotettiin alle {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simulaatio {}, askel {}: kohteen {} virta on {} A, odotettiin yli {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simulaatio {}, askel {}: kohteen {} teho on {} W, odotettiin alle {} W
@@ -2556,6 +2562,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simulaatio {}, askel {}: l
 Simulation {}, step {}: {} does not turn forward	Simulaatio {}, askel {}: {} ei pyöri eteenpäin
 Simulation {}, step {}: {} does not turn in reverse	Simulaatio {}, askel {}: {} ei pyöri taaksepäin
 Simulation {}, step {}: {} does not work, expected to work	Simulaatio {}, askel {}: {} ei ole toiminnassa, vaikka pitäisi
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simulaatio {}, askel {}: {} ylittää {} s, jonka skenaario saa kestää; askeleita tästä eteenpäin ei toisteta
 Simulation {}, step {}: {} is not a device of the circuit	Simulaatio {}, askel {}: {} ei ole virtapiirin laite
 Simulation {}, step {}: {} is off, expected on	Simulaatio {}, askel {}: {} on pois, odotettiin päällä
 Simulation {}, step {}: {} is on, expected off	Simulaatio {}, askel {}: {} on päällä, odotettiin pois
@@ -2950,6 +2957,8 @@ The loop does not end within a cycle	Silmukka ei pääty yhden kierron aikana
 The lower limit {} is above the upper limit {}	Alaraja {} on ylärajan {} yläpuolella
 The luminaire can hang 0 to {} mm below the ceiling	Katon valaisin voi riippua 0–{} mm katon alapuolella
 The macro box has no items left	Makrolaatikossa ei ole enää kohteita
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Makro {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
+The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	Osan makrolla {} on sama nimi kuin toisella makrolla standardissa {}: makrokehysten päivitys korvaisi sen piirustuksen
 The maintenance factor is above 0 and at most 1	Huoltokerroin on yli 0 ja enintään 1
 The masters (stencils) of the Visio file expand to too many shapes	Visio-tiedoston perusmuodoista (kaavaimista) syntyy liian monta muotoa
 The matching key {} cannot be computed for {}: {}	Kohdistusavainta {} ei voi laskea kohteelle {}: {}
@@ -2965,6 +2974,7 @@ The name of a replacement table must not be empty or start or end with a blank	K
 The netlist has no component {} with connected pins	Netlistassa ei ole komponenttia {}, jolla on kytkettyjä nastoja
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Netlistassa ei ole liittimiä (viitteet J, P, X, CN, TB): nimeä komponentit, joiden nastat ovat piirilevyn liitännät
 The next free id is already in use	Seuraava vapaa tunnus on jo käytössä
+The number of the simulation step is too large: {}	Simulaation askeleen luku on liian suuri: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Revisioindeksille valittua numerointikaaviota ei ole enää missään projektin standardissa, eikä se ole voimassa: valitse toinen tai palauta sen tiedosto
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Lajin {} numerointikaavio tulee standardista {}, listassa alempana kuin {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lajin {} numerointikaavio tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
@@ -3057,6 +3067,7 @@ The scheme has the column {} twice	Kaaviossa on sarake {} kahdesti
 The scheme needs a name	Skeema tarvitsee nimen
 The separator of join stays its first argument	join-funktion erotin pysyy sen ensimmäisenä argumenttina
 The separator of {} must be 1 or 2 characters long	Kohteen {} erottimen on oltava 1 tai 2 merkkiä pitkä
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simulaatio pysähtyi ajassa {} s askeleeseen {}: piirillä ja PLC-ohjelmalla on liikaa laskettavaa. Odota lyhyempi aika tai anna PLC:lle pidempi kierto
 The slanted walls of {} rooms: they got corners at right angles	{} tilan vinot seinät: ne saivat suorakulmaiset nurkat
 The source has no file of the library item {}	Lähteessä ei ole kirjastokohteen {} tiedostoa
 The specification has no loads	Määrittelyssä ei ole kuormia
@@ -3119,6 +3130,7 @@ This is subproject {} of {}	Tämä on projektin {1} aliprojekti {0}
 This project is not a subproject	Tämä projekti ei ole aliprojekti
 Thread	Kierre
 Threads	Kierteet
+Three links on every symbol: left to the next place of its device, right to the one before, in the middle to the main function, from there to the page of the device (with device_pages)	Kolme linkkiä jokaisessa symbolissa: vasemmalla laitteen seuraavaan paikkaan, oikealla edelliseen, keskellä päätoimintoon, sieltä laitteen sivulle (device_pages-valinnan kanssa)
 Through hole	Läpireikä
 Through hole with nut	Läpireikä mutterilla
 Through-beam receiver, 3-wire	Läpisäteilyvalokennon vastaanotin, 3-johtiminen
@@ -3149,6 +3161,7 @@ Timer relay coil, on-delay	Aikareleen kela, vetoviive
 Title block {} comes from standard {}, further down the list than {}	Nimiö {} tulee standardista {}, listassa alempana kuin {}
 Title block {}: nothing fills in the placeholder {}	Otsikkotaulu {}: mikään ei täytä paikkamerkkiä {}
 Title blocks and report forms	Nimiöt ja raporttilomakkeet
+Title page	Otsikkosivu
 To order	Tilattava
 To the left	Vasemmalle
 To the right	Oikealle
@@ -3252,6 +3265,7 @@ Unknown order of the bookmarks: {}	Tuntematon kirjanmerkkien järjestys: {}
 Unknown output mode {}, use colour, grey or bw	Tuntematon tulostustila {}, käytä arvoa colour, grey tai bw
 Unknown override level: {}	Tuntematon ohitustaso: {}
 Unknown picture type {}, use {}	Tuntematon kuvatyyppi {}, käytä: {}
+Unknown placeholder {} in the file name	Tuntematon paikkamerkki {} tiedoston nimessä
 Unknown property {} in the format	Tuntematon ominaisuus {} muotoilussa
 Unknown replacement table {} in the format	Tuntematon korvaustaulukko {} muotoilussa
 Unknown revision	Tuntematon revisio
@@ -3378,6 +3392,7 @@ Wiring marks	Johdotusmerkinnät
 Wiring problem {} – {}: {}	Johdotusongelma {} – {}: {}
 Wiring the panels	Johdotetaan keskuksia
 With the reference drawings themselves (with reference)	Itse viitepiirustusten kanssa (viitteen kanssa)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Askeleen {} myötä simuloitu aika ylittää {} s, jonka yksi kutsu tai skenaario saa kestää
 Within a suite, free-standing	Rivin sisällä, vapaasti seisova
 Within a suite, wall mounted	Rivin sisällä, seinäasennus
 Within a suite, wall mounted, roof covered	Rivin sisällä, seinäasennus, katto peitetty

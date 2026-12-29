@@ -162,7 +162,7 @@ used twice or not in the cable.
 
 The cores of a cable are typed as designations separated by blanks (`BN BK GY GNYE`) or as a
 notation: `4x1.5` gives the cores 1 to 4 of 1.5 mm², `4G1.5` three cores and the protective conductor
-GNYE, `2x2x0.5` two pairs, `3x14 AWG` a size in AWG, and `4G` the cores alone. The wires stay on the
+GNYE, `2x2x0.5` two twisted pairs, `3x14 AWG` a size in AWG, and `4G` the cores alone. The wires stay on the
 cores at their place. Enter or leaving the field takes the cores; a notation that gives no cable
 (`3x120+70`, `0x1.5`) is refused with the reason. `add_cable` and `set_cable` take the same in `cores`.
 
@@ -202,6 +202,16 @@ states it too. A core without a cross-section is no answer to a connection that 
 Connections that fit stay; *Reassign all cores* takes them anew in the order of the drawing. What no
 core fits stays where it is and is named. Spare cores are left free.
 
+*Order of the cores of cables* in *Connections › Wire crossings…* (`cable_end_rules --core_order plug_pins`) says in which
+order connections take the cores wherever they are given by rule, also on generated cables. *By the source* goes device by
+device, the terminals of a strip and the pins of a plug in their own order; the last choice goes by the pins of the plug
+where only the target of the cable is one. Cable definition lines without a standard cable number the cores along the line.
+
+*Unit of cable lengths* in *Connections › Wire crossings…* (`cable_length_unit --unit ft`) gives the lengths in the window
+*Cables*, the cable overview, the cable connection diagram, the cable totals with their drums and the cable sizing in feet
+instead of metres. The cables keep their lengths, stored in metres; a report form finds the length column in either
+unit. The bill of materials, the tables, a report definition of your own and the commands stay in metres.
+
 **Place cores one by one** in the same menu takes the free cores of a cable to the wires you click, one
 after the other. The core at the cursor is the next one, the key for the next variant goes on to the one after it.
 A protective core only goes on a protective conductor, a shield on a shield. A wire that is on a core already is
@@ -211,6 +221,17 @@ after the last core.
 A cable part chosen in the insert center starts with its definition line: draw it across the wires. A new cable of
 that part is made, the connections the line crosses get the cores that fit, and the cores left are placed one by one
 as above. The line shows the shield when the cable has one. The line with its cores is one undo step.
+
+A line drawn by hand without a part numbers the cores of its new cable. With a *Standard cable* in *Connections ›
+Wire crossings…* (`standard_cable --part GEN.CBL-5G2.5`) the connections it crosses get those cores of that cable that
+fit them, with its cross-section; the new cable has only these cores and takes neither the part nor its type. A
+connection no core fits gets none, and the check of the definition line names it. Drawn over wires of a cable, the line
+is one of that cable and gives its free cores to the other connections.
+
+**Core pairs** in the same menu says which cores are twisted with each other: in pairs or in star quads, in the order of the
+cores, without the protective conductor. Entering the cores as `2x2x0.5` does it too, and so does a cable part whose data names them
+(`Core pairs: 1 1 2 2`). The property *Core pairs* of the cable takes any other division. Each core shows its pair in the
+navigator, and the check `cable_cores` reports a pair with a single core.
 
 **Collect connections** in the same menu finds the wires beside a cable: connections on no cable, in no
 harness and no jumper, that run between the same two devices as a drawn connection of the cable. Each gets
@@ -449,6 +470,27 @@ with `autoconnect` to draw the wires to facing connection points, `add_break_poi
 `list_connection_symbols` (kind, routing, links and the wires of each). `autoconnect`
 takes the ids of connection symbols too.
 
+**Conductor through a current transformer**: with *The conductor passes through* in the properties of a current transformer (`function.conductor_passes`) the
+conductor of its primary runs through it in one piece, as in a ring or bar transformer. The connection then goes from the device before it to the device
+behind it, with one number, one length and two wire ends; P1 and P2 only show where it passes. Potentials, the current and the protection pass as
+before. `list_connections` and report formats name the transformers a connection runs through (`feedthroughs`), for whoever wires by the list; where several
+connections share the wires of a net, none is named. Without the setting the wires end at P1 and P2.
+
+**Splices and line connectors** (symbols *Splice*, *Splice, four connections* and *Line connector* among the terminals) are devices with a tag and parts.
+Every wire ends at them and is a connection of its own, while the potential passes, unlike at a T-junction, which only says how a net is wired. *Continuous
+connections* in the properties of a splice (`function.continuous_points`, e.g. `1:2`, or `1:2 3:4` at four connections) names the connection points
+between which a conductor runs through uncut, as with a tap clamped onto a wire: that is one connection with one number and one length, the lists name the
+splice as one it runs through (`feedthroughs`), and the branch still ends at the splice.
+The check *Continuous connections of splices* (`continuous_connections`) reports a pair that lets no conductor through, such as one with a connection point
+the splice lacks.
+
+**Busbars in the schematic** (symbols *Busbar connection point*, with one or two connections) are drawn as single connection points wherever a wire meets the
+bar, on any page. All points with the tag of the bar are one conductor: the potential and the signal at one of them are at the others too, while every wire at
+the bar is a connection of its own with its number and length. The points need no designations; a point placed after another takes the tag of the bar.
+A copy of some points of a bar stays on it. A copy of the whole bar, and a bar from a macro or another project, is a bar of its own with the next free tag
+where its tag is taken, so that it never joins the other one unasked; a macro inserted with *Keep the tags* joins it.
+The first point of a bar shows cross references to the other pages the bar is on, and the points there refer to the first.
+
 ## Cutting a section
 
 *Home › Cut section* cuts the selection out and keeps its connections: every wire that leaves the section ends at an
@@ -491,8 +533,15 @@ apart decides, looking at the first connection of the cable. A new project has t
 Rules can be moved, turned round, added and removed; without a rule that decides, the source of the
 first connection counts. A project from before these rules has none, so its reports stay as they were;
 *Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
+*Cables lead to the superior device* below the table (`cable_end_rules --superior_devices true`) takes the outermost
+device an end is nested in: two connections between strips in the boxes `-U1` and `-U2` give one generated cable from `-U1`
+to `-U2` instead of one per pair of strips. Numbering by ends and the ends in the cable overview follow; the cores keep
+their connection points.
 *Exchange source and target* in the context menu of a cable in the cable navigator
 (`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
+*Show connected devices instead of plug pins* there (`set_cable --connected_devices true`) makes the cable,
+terminal and plug reports name the devices behind the plugs at the ends of the cable, also through further plugs. A plug with
+nothing connected behind it, or only another cable, is shown as it is. Cable and connections stay unchanged.
 
 ## Wire numbers
 
@@ -566,7 +615,7 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
 
-The page numbering can take only the pages chosen in the navigator. *Keep the distances between the numbers* moves them as they are: pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9, and the step does not count. *Keep the text around the numbers* turns `E12b` into `E5b` and leaves a page without a number its name; otherwise the text goes. Sub-pages stay with the page before, are counted from 1 for every page, or become pages. `renumber_pages` takes `keep_interval`, `keep_text`, `count_subpages` and `subpages`; with `dry_run` it only lists the new names and the clashes.
+The page numbering can take only the pages chosen in the navigator. *Keep the distances between the numbers* moves them as they are: pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9, and the step does not count. *Keep the text around the numbers* turns `E12b` into `E5b` and leaves a page without a number its name; otherwise the text goes. Sub-pages stay with the page before, are counted from 1 for every page, or become pages. A name in the list can be corrected before the pages are numbered; the pages after it are counted as without it, and *Discard the corrected names* takes the numbers again. `renumber_pages` takes `keep_interval`, `keep_text`, `count_subpages`, `names` and `subpages`; with `dry_run` it only lists the new names and the clashes.
 
 The page numbering lists the old and new names; a name another page of the same designation has then too, such as one of a released page or of a page not chosen, is red, and the numbering is refused until none is left.
 
@@ -585,3 +634,10 @@ numbering…* starts from the same format and brings the tags in line with their
 again. Numbers once given are not given again unless *Fill the gaps of deleted devices*
 is chosen; every tag given automatically is marked in the history. Commands:
 `device_tags`, `next_device_tag`.
+
+*When a symbol is placed* chooses between a number, a tag to be numbered later (`-K1?`, no number is used
+up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, splices, busbar points, PLC cards, device
+boxes and placed parts always get one, and so does a symbol whose tag was typed. *Device numbering…* with
+*Devices without a tag too* numbers the main functions without a tag on the schematic pages; contacts
+without one keep none, as their device is not known. Until then the check `open_tags` names these
+devices. Commands: `device_tags` with `insertion`, `renumber_devices` with `untagged`.

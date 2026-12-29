@@ -38,6 +38,52 @@ impl SymbolInst {
             f => f,
         }
     }
+
+    /// The conductor of the primary runs through the current transformer in one piece (`function.conductor_passes`,
+    /// roadmap F06.10): P1 and P2 only show where, nothing is connected to them. Asked of the function itself: a further
+    /// placement is not evaluated ([`SymbolInst::func`]).
+    pub fn conductor_passes(&self) -> bool {
+        let transformer = || crate::symbols::iec_kind(crate::symbols::iec_equivalent(&self.sym).unwrap_or(&self.sym)) == Some(openecraft_parts::FnKind::CurrentTransformer);
+        !self.is_placement() && self.values.conductor_passes() == "true" && self.pins.len() > 1 && transformer()
+    }
+
+    /// Whether [`SymbolInst::passages`] can have pairs, told without the definition of the symbol.
+    pub fn may_let_through(&self) -> bool {
+        self.conductor_passes() || !self.is_placement() && !self.values.continuous_points().is_empty()
+    }
+
+    /// The pairs of connection points a conductor runs through in one piece: P1 and P2 of a current transformer
+    /// ([`SymbolInst::conductor_passes`]) and those of a splice its `function.continuous_points` name by designation. A pair
+    /// with a designation the symbol lacks, and one with a point of a pair before it, is none.
+    pub fn passages(&self, def: &SymbolDef) -> Vec<(usize, usize)> {
+        if self.conductor_passes() && def.pins.len() > 1 {
+            return vec![(0, 1)];
+        }
+        self.continuous_pairs(def).0
+    }
+
+    /// The pairs of `function.continuous_points` no conductor runs through (see [`SymbolInst::passages`]), as they are
+    /// written: all of them where the symbol is no splice.
+    pub fn idle_passages(&self, def: &SymbolDef) -> Vec<&str> {
+        if self.is_placement() { Vec::new() } else { self.continuous_pairs(def).1 }
+    }
+
+    /// The pairs of `function.continuous_points` that hold, and the others as they are written.
+    fn continuous_pairs(&self, def: &SymbolDef) -> (Vec<(usize, usize)>, Vec<&str>) {
+        let named = self.values.continuous_points().split_whitespace();
+        if self.func(def) != Func::Splice {
+            return (Vec::new(), named.collect());
+        }
+        let at = |name: &str| self.pins.iter().take(def.pins.len()).position(|p| p == name);
+        let (mut pairs, mut idle): (Vec<(usize, usize)>, Vec<&str>) = (Vec::new(), Vec::new());
+        for text in named {
+            match text.split_once(':').and_then(|(a, b)| Some((at(a)?, at(b)?))) {
+                Some((a, b)) if a != b && !pairs.iter().any(|(x, y)| [*x, *y].iter().any(|p| [a, b].contains(p))) => pairs.push((a, b)),
+                _ => idle.push(text),
+            }
+        }
+        (pairs, idle)
+    }
 }
 
 /// Where the functions were last found: page and symbol index by hidden id. Every hit is checked

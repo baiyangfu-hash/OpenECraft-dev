@@ -4912,6 +4912,39 @@ fn the_key_of_the_next_routing_places_the_next_variant_of_a_symbol() {
     assert_eq!(ed.tool, Tool::Place("coil"));
 }
 
+#[test]
+fn ctrl_and_the_pointer_around_the_symbol_choose_its_variant() {
+    let mut prj = Project::new_default();
+    let line = openecraft_core::symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false.into(), color: None, width: 0.0 };
+    let pin = |y: f32| openecraft_core::symlib::UserPin { pos: p(0.0, y), label: y.to_string(), ..Default::default() };
+    prj.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:lamp".into(), name: "Lamp".into(), prims: vec![line], pins: vec![pin(-8.0), pin(8.0)], ..Default::default() });
+    for rot in 1..4 {
+        openecraft_core::symbol_inputs::make_symbol_variant(&mut prj, "user:lamp", None, Some("A"), rot, false).unwrap();
+    }
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ed.set_tool(Tool::Place(prj.symbol("user:lamp").unwrap().key));
+    let start = pos2(500.0, 400.0);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(start)]);
+    let ctrl = Modifiers { ctrl: true, command: true, ..Default::default() };
+    frame_with(&mut ed, &ctx, &mut prj, 0, vec![], ctrl);
+    let at = ed.variant_turn.expect("the symbol stays");
+    for (dx, dy, key) in [(200.0, 0.0, "user:lamp?variant=B"), (0.0, 200.0, "user:lamp?variant=C"), (-200.0, 0.0, "user:lamp?variant=D"), (0.0, -200.0, "user:lamp"), (200.0, 0.0, "user:lamp?variant=B")] {
+        frame_with(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(start + vec2(dx, dy))], ctrl);
+        assert_eq!(ed.tool, Tool::Place(key));
+    }
+    // A click places it where it stayed, not under the pointer.
+    let end = start + vec2(200.0, 0.0);
+    for pressed in [true, false] {
+        let press = Event::PointerButton { pos: end, button: PointerButton::Primary, pressed, modifiers: ctrl };
+        frame_with(&mut ed, &ctx, &mut prj, 0, vec![press], ctrl);
+    }
+    let placed = prj.pages[0].symbols.last().unwrap();
+    assert_eq!((placed.sym.as_str(), placed.pos), ("user:lamp?variant=B", at));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(end)]);
+    assert!(ed.variant_turn.is_none() && ed.tool == Tool::Place("user:lamp?variant=B"), "without Ctrl it follows the pointer again");
+}
+
 /// F04.4: only the place of the drop counts, not the rows passed on the way.
 #[test]
 fn a_dragged_terminal_adopts_the_strip_where_it_is_dropped() {
@@ -5318,4 +5351,28 @@ fn ctrl_click_adds_to_the_selection_and_takes_out_of_it() {
     assert_eq!(ed.selection, BTreeSet::from([6]));
     drag_with(&mut ed, &ctx, &mut prj, 0, p(30.0, 140.0), p(70.0, 180.0), Modifiers::COMMAND);
     assert_eq!(ed.selection, BTreeSet::from([6, 7]));
+}
+
+#[test]
+fn incoming_and_outgoing_points_with_arrows_to_the_right_connect() {
+    let mut prj = Project::default();
+    prj.pages.push(openecraft_core::model::Page::default());
+    let page = prj.pages.len() - 1;
+    let mut editor = Editor { autoconnect: true, ..Default::default() };
+    // Turned for the symbol before; the arrow of a point starts to the right.
+    editor.place_rot = 2;
+    editor.set_tool(Tool::Place(interruption::POINT));
+    assert!(editor.places_point() && editor.place_outgoing);
+    editor.next_routing(&prj);
+    assert!(!editor.place_outgoing);
+    let mut out = CanvasOutput::default();
+    editor.place_at(&mut prj, page, interruption::POINT, &[p(40.0, 40.0)], &mut out);
+    editor.next_routing(&prj);
+    editor.place_at(&mut prj, page, interruption::POINT, &[p(200.0, 40.0)], &mut out);
+    let types: Vec<_> = prj.pages[page].symbols.iter().map(|s| references::chain_direction(&prj, s)).collect();
+    assert_eq!(types, [Some(false), Some(true)]);
+    let away: Vec<f32> = prj.pages[page].symbols.iter().map(|s| p(0.0, 1.0).transform(s.rot, s.mirror).x).collect();
+    assert!(away[0] < -0.5 && away[1] > 0.5, "{away:?}");
+    let [wire] = &prj.pages[page].wires[..] else { panic!("{:?}", prj.pages[page].wires) };
+    assert_eq!((wire.a.x.min(wire.b.x), wire.a.x.max(wire.b.x)), (40.0, 200.0));
 }

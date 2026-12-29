@@ -1040,3 +1040,27 @@ fn the_pages_of_the_devices_follow_with_links_both_ways() {
     assert_eq!((done.comments, done.outside), (0, 1));
     assert!(!document_with(&prj, &an).contains("/Title (Devices)"));
 }
+
+/// The links over the parts of a long cross reference are placed with [`Draw::measure_to`]: the same places as
+/// each beginning measured alone, in Helvetica and in the font of a text Helvetica cannot show.
+#[test]
+fn the_beginnings_of_a_text_measured_at_once_are_as_wide_as_each_alone() {
+    let d = PdfDraw::default();
+    for text in ["/2.1 =A1+CAB1/13.4 /15.4", "Ω1/2.1 Ж/13.4 中/15.4", ""] {
+        let ends: Vec<usize> = text.char_indices().map(|(at, _)| at).chain([text.len()]).collect();
+        let alone: Vec<f32> = ends.iter().map(|&end| d.measure(&text[..end], text, 1.8)).collect();
+        assert_eq!(d.measure_to(text, &ends, 1.8), alone, "{text}");
+    }
+}
+
+#[test]
+fn a_chain_of_links_leads_on_within_a_page_too() {
+    let prj = demo_project();
+    let an = openecraft_analysis::builtin_analysis(&prj);
+    let e = &an.index.devices["-K1"];
+    let page = e.mains[0].page;
+    let count = |jump_chain: bool| document_pages_with(&prj, &an, &[page], Options { jump_chain, ..Default::default() }).matches("/Subtype /Link").count();
+    let areas = device_pages::links(&prj, &an, &[page], &[], true);
+    assert!(!areas[&page].is_empty());
+    assert_eq!(count(true) - count(false), areas[&page].len());
+}

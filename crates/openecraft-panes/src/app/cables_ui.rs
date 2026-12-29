@@ -2,6 +2,7 @@
 //! numbering window.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use super::remote_ui::kept;
@@ -15,6 +16,8 @@ use openecraft_core::{ops, parts::{self, PartsDb}, structure};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
+/// Example format of the wires at PLC points (a format, not a text to translate).
+pub const PLC_FORMAT_HINT: &str = "{address}";
 /// Example format of the wire numbering (a format, not a text to translate).
 pub const FORMAT_HINT: &str = "{page}.{column}.{n}";
 
@@ -99,7 +102,11 @@ fn cable_fields(ui: &mut egui::Ui, i: usize, c: &mut Cable, sections: &[Arc<Read
         steps.push(Step::Cores(i, c.id, text));
     }
     ui.add_sized([70.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cross_section));
-    ui.add(egui::DragValue::new(&mut c.length).speed(0.5).range(0.0..=100000.0).clamp_existing_to_range(false).suffix(" m"));
+    let unit = choices.prj.wire_settings.cable_length_unit;
+    let mut length = unit.from_metres(c.length);
+    if super::forms_ui::drag(ui, &mut length, |d| d.speed(0.5).range(0.0..=100000.0).clamp_existing_to_range(false).suffix(format!(" {}", unit.key()))).changed() {
+        c.length = unit.to_metres(length);
+    }
     if let Some(why) = kept(sections, |l| l.cable_part(&c.tag)) {
         ui.label(&c.part).on_hover_text(why);
     } else {
@@ -157,6 +164,7 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
             openecraft_ui::ui_kit::table("cables").num_columns(10).spacing([8.0, 4.0]).show(ui, |ui| {
                 openecraft_ui::ui_kit::table_header(ui, &[tr("Cable"), tr("Type"), tr("Bus"), tr("Cores"), tr("Cross-section"), tr("Length"), tr("Part"), tr("Description"), tr("Used"), ""]);
                 for (i, c) in cables.iter_mut().enumerate() {
+                    let menu = row_menu::begin(ui, c.id);
                     let (row, name, gone) = (kept(sections, |l| l.cable(&c.tag)), kept(sections, |l| l.cable_name(&c.tag)), kept(sections, |l| l.cable_row(&c.tag)));
                     ui.horizontal(|ui| {
                         if let Some(why) = row.or(name).or(gone) {
@@ -169,7 +177,7 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                         }
                     });
                     if let Some(why) = row {
-                        for text in [c.cable_type.as_str(), c.bus.map_or("–", |b| b.title()), &c.cores, &c.cross_section, &format!("{} m", c.length), &c.part, &c.description] {
+                        for text in [c.cable_type.as_str(), c.bus.map_or("–", |b| b.title()), &c.cores, &c.cross_section, &format!("{} {}", choices.prj.wire_settings.cable_length_unit.from_metres(c.length), choices.prj.wire_settings.cable_length_unit.key()), &c.part, &c.description] {
                             ui.label(text).on_hover_text(why);
                         }
                     } else {
@@ -183,10 +191,11 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                         ui.label(format!("{n}/{}", c.core_list().len()));
                     }
                     let delete = ui.add_enabled_ui(gone.is_none(), |ui| icons::button(ui, Icon::Delete, tr("Delete cable (its wires are removed from it)"))).inner;
-                    if delete.on_disabled_hover_text(gone.unwrap_or_default()).clicked() {
+                    if delete.refused(gone.unwrap_or_default()).clicked() {
                         steps.push(Step::Remove(i, c.id));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
             if cables.is_empty() {

@@ -18,6 +18,7 @@ pub struct ChannelBinding {
 }
 
 pub mod bindings;
+pub mod numbering;
 
 fn is_zero(n: &u64) -> bool {
     *n == 0
@@ -886,6 +887,14 @@ impl Hardware {
     /// Connects two ports; replaces connections already on them. The port of a device without bus system
     /// joins the one of the connection and takes its kind, as it does when the bus system is chosen.
     pub fn connect(&mut self, a: PortRef, b: PortRef, cable: &str) -> Result<(), String> {
+        let bus = if self.port_bus(&a) == 0 { self.port_bus(&b) } else { self.port_bus(&a) };
+        let limit = self.bus(bus).map(|n| n.kind.cables_per_port()).unwrap_or(1);
+        self.connect_on(a, b, cable, bus, limit)
+    }
+
+    /// [`Hardware::connect`] on the bus system of ID `bus` (0: none), where a port takes `limit` cables: a station
+    /// can have ports of other kinds than the bus system it is on.
+    pub fn connect_on(&mut self, a: PortRef, b: PortRef, cable: &str, bus: u64, limit: usize) -> Result<(), String> {
         for p in [&a, &b] {
             if !self.has_port(p) {
                 return Err(match p.device_port {
@@ -897,7 +906,6 @@ impl Hardware {
         if a == b {
             return Err(tr("A port cannot be connected to itself").into());
         }
-        let bus = if self.port_bus(&a) == 0 { self.port_bus(&b) } else { self.port_bus(&a) };
         if let Some(kind) = self.bus(bus).map(|n| n.kind) {
             for p in self.ports.iter_mut().filter(|p| p.bus == 0 && [a.device_port, b.device_port].contains(&p.id)) {
                 (p.bus, p.kind) = (bus, kind);
@@ -906,9 +914,8 @@ impl Hardware {
         }
         self.connections.retain(|c| !((c.a == a && c.b == b) || (c.a == b && c.b == a)));
         // A full port gives up its oldest cable.
-        let limit = self.bus(bus).map(|n| n.kind.cables_per_port()).unwrap_or(1);
         for p in [&a, &b] {
-            while self.connections.iter().filter(|c| c.a == *p || c.b == *p).count() >= limit {
+            while self.connections.iter().filter(|c| c.a == *p || c.b == *p).count() >= limit.max(1) {
                 let i = self.connections.iter().position(|c| c.a == *p || c.b == *p).unwrap();
                 self.connections.remove(i);
             }

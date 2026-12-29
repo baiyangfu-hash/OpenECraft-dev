@@ -1,4 +1,4 @@
-use openecraft_core::cable_ends::{connections_of, devices};
+use openecraft_core::cable_ends::{connections_of, target, Shown};
 use openecraft_core::model::cable_ends::{EndBy, EndRule, EndRules};
 use openecraft_core::model::*;
 use openecraft_core::netlist::{connections, Connection, Netlist, PinRef};
@@ -27,7 +27,7 @@ fn ends(prj: &Project) -> [Vec<String>; 2] {
     let all = connections(prj, &Netlist::build(prj, true), &Netlist::build(prj, false));
     let of = connections_of(prj, &all, "-W1");
     assert!(!of.is_empty());
-    devices(prj, &of)
+    Shown::new(prj, &all).devices("-W1", &of)
 }
 
 fn from_to(from: &str, to: &str) -> [Vec<String>; 2] {
@@ -136,4 +136,92 @@ fn every_connection_runs_from_the_source_to_the_target() {
     join(&mut k, 120.0, (COIL, "-K3"), (TERM, "-X2"));
     let list = |v: [&str; 3]| v.map(String::from).to_vec();
     assert_eq!(ends(&k.prj), [vec!["-X1".to_string(), "-X2".into()], list(["-K1", "-K2", "-K3"])]);
+}
+
+/// The terminal -T1 on the cable -W1 to the plug -XP1, and what `beyond` puts behind the plug.
+fn to_a_plug(beyond: impl FnOnce(&mut Kit, u64)) -> Project {
+    let mut k = Kit::new();
+    k.cable("-W1", "1 2", "1.5 mm²", 5.0);
+    let (strip, plug) = (k.sym(TERM, 60.0, 40.0, "-T1", "1"), k.sym("plug_pair", 60.0, 80.0, "-XP1", "1"));
+    let w = k.wire_at((strip, 1), (plug, 0));
+    k.prj.pages[0].wires.iter_mut().find(|v| v.id == w).unwrap().set_cable("-W1");
+    beyond(&mut k, plug);
+    k.prj
+}
+
+/// The ends of -W1 without and with the devices behind its plugs.
+fn both(mut prj: Project) -> [[Vec<String>; 2]; 2] {
+    let pins = ends(&prj);
+    prj.cables[0].connected_devices = true;
+    [pins, ends(&prj)]
+}
+
+#[test]
+fn a_cable_shows_the_devices_behind_its_plug_when_it_asks_for_them() {
+    let one = to_a_plug(|k, plug| {
+        let coil = k.sym(COIL, 60.0, 120.0, "-K1", "");
+        k.wire_at((plug, 1), (coil, 0));
+    });
+    assert_eq!(both(one), [from_to("-T1", "-XP1"), from_to("-T1", "-K1")]);
+    let through_a_second = to_a_plug(|k, plug| {
+        let (next, coil) = (k.sym("plug_pair", 60.0, 100.0, "-XP2", "1"), k.sym(COIL, 60.0, 140.0, "-K1", ""));
+        k.wire_at((plug, 1), (next, 0));
+        k.wire_at((next, 1), (coil, 0));
+    });
+    assert_eq!(both(through_a_second), [from_to("-T1", "-XP1"), from_to("-T1", "-K1")]);
+}
+
+#[test]
+fn a_plug_with_nothing_known_behind_it_stays_the_end() {
+    assert_eq!(both(to_a_plug(|_, _| {})), [from_to("-T1", "-XP1"), from_to("-T1", "-XP1")], "nothing connected");
+    // Another cable is a cable of its own, not the way to the device at its far end.
+    let another = to_a_plug(|k, plug| {
+        k.cable("-W2", "1 2", "1.5 mm²", 5.0);
+        let coil = k.sym(COIL, 60.0, 120.0, "-K1", "");
+        let w = k.wire_at((plug, 1), (coil, 0));
+        k.prj.pages[0].wires.iter_mut().find(|v| v.id == w).unwrap().set_cable("-W2");
+    });
+    assert_eq!(both(another), [from_to("-T1", "-XP1"), from_to("-T1", "-XP1")]);
+}
+
+/// Two connections between the strips of the boxes -U1 and -U2, each between other strips, and one inside -U1.
+fn boxes() -> Project {
+    let mut k = Kit::new();
+    for (x, top, bottom) in [(60.0, "+A-U1-X1", "+B-U2-X3"), (90.0, "+A-U1-X2", "+B-U2-X4"), (120.0, "+A-U1-X1", "+A-U1-X2")] {
+        let (a, b) = (k.sym(TERM, x, 60.0, top, &x.to_string()), k.sym(TERM, x, 150.0, bottom, &x.to_string()));
+        k.wire_at((a, 1), (b, 0));
+    }
+    k.prj
+}
+
+#[test]
+fn the_target_of_a_cable_is_the_outermost_device_when_the_project_says_so() {
+    let mut prj = Project::default();
+    assert_eq!(target(&prj, "=S+A-U1-X1"), "=S+A-U1-X1");
+    prj.wire_settings.superior_ends = true;
+    for (tag, outer) in [("=S+A-U1-X1", "=S+A-U1"), ("-U1-A2-X1", "-U1"), ("+A-X1", "+A-X1"), ("-X1", "-X1"), ("", "")] {
+        assert_eq!(target(&prj, tag), outer, "{tag}");
+    }
+}
+
+#[test]
+fn cables_are_generated_from_box_to_box() {
+    use openecraft_core::cablegen::{generate, Options, Scope};
+    let made = |superior: bool, scope: Scope| {
+        let mut prj = boxes();
+        prj.wire_settings.superior_ends = superior;
+        let all = connections(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+        let out = generate(&mut prj, &all, &Options { scope, ..Default::default() });
+        out.cables.iter().map(|c| (c.from.clone(), c.to.clone(), c.cores.len())).collect::<Vec<_>>()
+    };
+    let list = |v: &[(&str, &str, usize)]| v.iter().map(|c| (c.0.to_string(), c.1.to_string(), c.2)).collect::<Vec<_>>();
+    assert_eq!(made(false, Scope::Project), list(&[("+A-U1-X1", "+B-U2-X3", 1), ("+A-U1-X2", "+B-U2-X4", 1)]));
+    let one = list(&[("+A-U1", "+B-U2", 2)]);
+    assert_eq!(made(true, Scope::Project), one);
+    // A run from the strip or from its box; the wire inside the box gets no cable.
+    for tag in ["+B-U2-X3", "+B-U2"] {
+        let from = made(true, Scope::Devices([tag.to_string()].into()));
+        assert!(from.len() == 1 && from[0].0 == "+A-U1" && from[0].1 == "+B-U2", "{tag}: {from:?}");
+    }
+    assert!(made(true, Scope::Devices(["+A-U1".to_string()].into())).iter().all(|c| c.0 != c.1));
 }

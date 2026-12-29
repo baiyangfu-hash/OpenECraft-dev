@@ -111,7 +111,7 @@ fn the_tags_chosen_in_the_macro_list_go_with_a_window_and_a_page_macro() {
     let window = macros::Macro { name: "Window".into(), kind: MacroKind::Window, ..page.clone() };
     app.macro_lib.macros = vec![window, page];
     for (tags, keeps) in [(PasteTags::New, false), (PasteTags::Keep, true)] {
-        app.eng.macro_tags = tags;
+        app.eng.macro_tags = Some(tags);
         app.insert_listed_macro(&ctx, 0);
         assert_eq!(app.editor.insert_macro.as_ref().unwrap().keeps_tags(), keeps);
         app.insert_listed_macro(&ctx, 1);
@@ -119,9 +119,14 @@ fn the_tags_chosen_in_the_macro_list_go_with_a_window_and_a_page_macro() {
         assert_eq!(coil, keeps);
         app.session.page = 1;
     }
-    // A macro of the Insert center has no list with the choice: new tags again.
+    // A macro of the Insert center has no list with the choice: what the project sets for pasting.
     app.ask_macro_properties(app.macro_lib.macros[0].clone(), Vec::new(), Default::default());
-    assert_eq!(app.eng.macro_tags, PasteTags::New);
+    assert_eq!(app.macro_tags().tags, PasteTags::New);
+    app.session.prj.test_edit().device_tags.paste = PasteTags::Keep;
+    assert_eq!(app.macro_tags().tags, PasteTags::Keep);
+    app.session.page = 1;
+    app.insert_listed_macro(&ctx, 0);
+    assert!(app.editor.insert_macro.as_ref().unwrap().keeps_tags());
 }
 
 /// One frame of `pane` in a window wide and high enough for the whole of it.
@@ -294,6 +299,17 @@ fn a_macro_with_parameters_is_armed_with_the_values_of_the_list_or_refused() {
     app.eng.macro_values.insert("outlets".into(), "3".into());
     app.insert_listed_macro(&ctx, 0);
     assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "inst_socket_outlet?outlets=3&usb=true");
+    // The standards of the project have one of this name: the preview and the box are of that one.
+    let mut acme = app.macro_lib.macros[0].clone();
+    acme.combinations[1].part = "SO-A".into();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.standards.order = vec!["acme".into()];
+    prj.standards.libraries.entry("acme".into()).or_default().component_class.push(acme.clone().into());
+    app.replace_project(prj, None);
+    app.eng.macro_values.insert("outlets".into(), "3".into());
+    app.insert_listed_macro(&ctx, 0);
+    assert_eq!(app.editor.insert_macro.as_ref().unwrap().placing().combinations, acme.combinations);
+    assert_eq!(app.editor.insert.as_ref().unwrap().devices["-X90"].parts[0].number, "SO-A");
 }
 
 /// The macros pane used with the mouse and the keyboard.
@@ -467,4 +483,25 @@ fn the_socket_outlet_with_its_parameters_is_made_in_the_pane() {
     p.app.macro_lib.macros.push(Macro { name: "Other".into(), ..row });
     p.click("☐ Other");
     assert_eq!((bindings(&p), p.app.eng.macro_sel.as_deref()), (vec!["\"Socket\"".to_string()], Some("Other")));
+}
+
+#[test]
+fn a_listed_variant_the_macro_of_the_standard_lacks_is_not_replaced_by_another_drawing() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let drawn = |sym: &str| serde_json::json!({"symbols": [{"id": 1, "sym": sym, "tag": "-K90"}]});
+    let m: Macro = serde_json::from_value(serde_json::json!({"name": "Motor", "variant": "DOL", "clip": drawn("coil"), "variants": [{"name": "SD", "clip": drawn("lamp")}]})).unwrap();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.standards.libraries.entry("acme".into()).or_default().component_class.push(Macro { variants: vec![], ..m.clone() }.into());
+    app.replace_project(prj.clone(), None);
+    app.macro_lib.macros = vec![m];
+    app.eng.macro_variant = "SD".into();
+    app.insert_listed_macro(&ctx, 0);
+    assert_eq!(app.editor.insert.take().unwrap().symbols[0].sym, "lamp", "acme is not in the list");
+    prj.standards.order = vec!["acme".into()];
+    app.replace_project(prj, None);
+    app.eng.macro_variant = "SD".into();
+    let told = app.messages.len();
+    app.insert_listed_macro(&ctx, 0);
+    assert_eq!((app.editor.insert.is_none(), app.messages.len()), (true, told + 1));
 }

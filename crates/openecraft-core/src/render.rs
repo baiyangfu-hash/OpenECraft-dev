@@ -874,6 +874,7 @@ fn with_function_texts(prj: &Project, s: &SymbolInst, tag: String) -> SymbolInst
 /// A symbol of a page with its fields, references (`xrefs`) and annotations.
 #[allow(clippy::too_many_arguments)]
 fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, structured: bool, export: bool, xrefs: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+    let def = crate::interruption::drawn_def(prj, def, s);
     let page = &prj.pages[page_i];
     let tag = if hides_tag(prj, page_i, def, s) {
         String::new()
@@ -942,6 +943,7 @@ pub fn symbol_targets(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef
 
 /// [`draw_symbol`] with the tag and label where they were placed by hand (previews of what is pasted).
 pub fn draw_placed_symbol(d: &mut dyn Draw, prj: &Project, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+    let def = crate::interruption::drawn_def(prj, def, s);
     draw_symbol(d, def, &symbol_fields::with_places(def, s, &prj.function_of(s).function_text), ink);
 }
 
@@ -2259,6 +2261,8 @@ pub struct ContactRow {
     pub kind: ContactKind,
     /// The symbol drawn instead of a contact: the key of that of a function that is none.
     pub symbol: Option<String>,
+    /// The key of the contact image variant of the symbol placed for it, drawn as it is.
+    pub drawn: Option<String>,
     pub left: String,
     pub right: String,
     /// Its cross reference: text, page and symbol.
@@ -2370,10 +2374,11 @@ fn contact_rows(prj: &Project, idx: &Index, page_i: usize, main: &SymbolInst, au
     for loc in auxs {
         let (Some(def), Some(inst)) = (find_symbol(prj, loc), find_inst(prj, loc)) else { continue };
         let reference = Some((loc.reference_from(prj, page_i), loc.page, loc.sym_id));
+        let drawn = crate::symlib::variants::contact_image_key(prj, &inst.sym);
         match def.contact_kind() {
-            Some(kind) => rows.push(contact_row(kind, &inst.pins, reference)),
+            Some(kind) => rows.push(ContactRow { drawn, ..contact_row(kind, &inst.pins, reference) }),
             None if contacts_only || !references::in_contact_image(prj, main, &def, inst) => {}
-            None => rows.push(ContactRow { symbol: Some(inst.sym.clone()), ..contact_row(ContactKind::No, &inst.pins, reference) }),
+            None => rows.push(ContactRow { symbol: Some(inst.sym.clone()), drawn, ..contact_row(ContactKind::No, &inst.pins, reference) }),
         }
     }
     // Unused contacts of the assigned parts (function templates) are shown as reserve.
@@ -2405,7 +2410,7 @@ fn contact_row(kind: ContactKind, pins: &[String], reference: Option<(String, us
     } else {
         (pins.first().cloned().unwrap_or_default(), pins.get(1).cloned().unwrap_or_default())
     };
-    ContactRow { kind, symbol: None, left, right, reference }
+    ContactRow { kind, symbol: None, drawn: None, left, right, reference }
 }
 
 pub fn draw_frame(d: &mut dyn Draw, prj: &Project, page_i: usize) {
@@ -4081,6 +4086,9 @@ impl Draw for Window<'_> {
     }
     fn measure(&self, part: &str, text: &str, size: f32) -> f32 {
         self.d.measure(part, text, size)
+    }
+    fn measure_to(&self, text: &str, ends: &[usize], size: f32) -> Vec<f32> {
+        self.d.measure_to(text, ends, size)
     }
     fn group(&mut self, ink: Ink) {
         self.d.group(ink);

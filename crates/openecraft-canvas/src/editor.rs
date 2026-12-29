@@ -1,6 +1,7 @@
 //! Interactive schematic canvas: pan/zoom, selection, moving, placing symbols,
 //! drawing wires, texts, graphics, dimensions and connection / cable definitions.
 
+use openecraft_core::{interruption, references};
 use openecraft_core::ops::ClipExt;
 use crate::commands::Cmd;
 use crate::gestures::{MouseAction, Role};
@@ -222,7 +223,7 @@ impl Tracking {
     /// Follows the connection again when the project was analysed anew.
     fn update(&mut self, prj: &Project, an: &Analysis) {
         if self.analysis != Some(an.id) {
-            self.wires = potentials::track(prj, &an.netlist, &an.open, self.wire, self.extent).unwrap_or_default().wires;
+            self.wires = potentials::track(prj, an.drawn(prj), &an.open, self.wire, self.extent).unwrap_or_default().wires;
             self.analysis = Some(an.id);
         }
     }
@@ -781,6 +782,10 @@ pub struct Editor {
     pub selection: BTreeSet<u64>,
     pub place_rot: u8,
     pub place_mirror: bool,
+    /// Where the symbol to place stays while Ctrl is held and the pointer around it chooses its drawn variant.
+    variant_turn: Option<P>,
+    /// The type of the interruption points the Place tool places: outgoing, or incoming.
+    pub place_outgoing: bool,
     /// The connection symbol the junction tools place where the wires do not decide
     /// it (R turns it).
     pub symbol_proto: Junction,
@@ -1050,7 +1055,9 @@ impl Default for Editor {
             zoom: 3.0,
             selection: BTreeSet::new(),
             place_rot: 0,
+            variant_turn: None,
             place_mirror: false,
+            place_outgoing: true,
             symbol_proto: Junction::new(JunctionKind::Tee, P::default()),
             dots: None,
             show_grid: true,
@@ -1318,12 +1325,14 @@ impl Editor {
             self.symbol_proto = junctions::next_choice(&self.symbol_proto);
         } else if let Some(next) = self.next_symbol_variant(prj) {
             self.tool = Tool::Place(next);
+        } else if self.places_point() {
+            self.place_outgoing = !self.place_outgoing;
         }
     }
 
     /// Whether [`Editor::next_routing`] changes what is placed next.
     pub fn has_next_routing(&self, prj: &Project) -> bool {
-        matches!(self.tool, Tool::Junction(_)) || self.next_symbol_variant(prj).is_some()
+        matches!(self.tool, Tool::Junction(_)) || self.next_symbol_variant(prj).is_some() || self.places_point()
     }
 
     /// The key of the symbol to place in its next variant. A function kept unplaced has its symbol already.
@@ -1331,6 +1340,37 @@ impl Editor {
         let Tool::Place(key) = &self.tool else { return None };
         let next = variants::next_key(prj, key).filter(|_| self.place_stored.is_none())?;
         prj.symbol(&next).map(|def| def.key)
+    }
+
+    /// With `turning` (Ctrl held) the symbol to place stays where it is, and the direction of the pointer from it chooses
+    /// its drawn variant: the first above it, the others clockwise. Gives where the symbol is placed.
+    fn variant_at_pointer(&mut self, prj: &Project, turning: bool, world: Option<P>, snapped: Option<P>) -> Option<P> {
+        /// Nearer to the symbol, in mm, the pointer points in no direction.
+        const NEAR: f32 = 3.0;
+        let Tool::Place(key) = self.tool.clone() else {
+            self.variant_turn = None;
+            return snapped;
+        };
+        if !turning || self.next_symbol_variant(prj).is_none() || matches!(self.drag, Drag::Row { .. }) {
+            self.variant_turn = None;
+            return snapped;
+        }
+        let at = *self.variant_turn.get_or_insert(snapped?);
+        let u = openecraft_core::symlib::library_symbol(prj, key)?;
+        if let Some(d) = world.map(|w| w - at).filter(|d| d.x.hypot(d.y) >= NEAR) {
+            let all = variants::letters(u);
+            let turn = d.x.atan2(-d.y).rem_euclid(std::f32::consts::TAU) / std::f32::consts::TAU;
+            let letter = &all[(turn * all.len() as f32).round() as usize % all.len()];
+            if let Some(def) = prj.symbol(&variants::key_of(u, key, letter)) {
+                self.tool = Tool::Place(def.key);
+            }
+        }
+        Some(at)
+    }
+
+    /// Does the tool place interruption points of a type?
+    pub fn places_point(&self) -> bool {
+        self.tool == Tool::Place(interruption::POINT) && self.place_function.is_none()
     }
 
     pub fn set_tool(&mut self, tool: Tool) {
@@ -1346,6 +1386,10 @@ impl Editor {
             }
             let dots = matches!(kind, JunctionKind::Tee | JunctionKind::Crossing | JunctionKind::Bridge);
             self.symbol_proto.dot = dots && self.dots.unwrap_or_else(openecraft_core::settings::junctions_as_dots);
+        }
+        // The arrow of an interruption point starts to the right, whatever was placed before it.
+        if tool == Tool::Place(interruption::POINT) && self.tool != tool {
+            (self.place_rot, self.place_mirror) = (0, false);
         }
         self.tool = tool;
         self.wire_start = None;
@@ -1388,7 +1432,7 @@ impl Editor {
         let Tool::Place(key) = &self.tool else { return None };
         let u = openecraft_core::symlib::library_symbol(prj, key)?;
         let letter = variants::letter_of(u, &inputs::values_of(key))?;
-        Some(tr_fmt!("Variant {} ({}) · {} next variant", letter, variants::letters(u).join(" "), self.key(Action::NextRouting.id())))
+        Some(tr_fmt!("Variant {} ({}) · {} next variant · Ctrl and the pointer around the symbol choose one", letter, variants::letters(u).join(" "), self.key(Action::NextRouting.id())))
     }
 
     /// What the current tool expects, with the user's keys.
@@ -1796,6 +1840,7 @@ impl Editor {
         to.tool = std::mem::replace(&mut self.tool, Tool::Select);
         to.place_rot = self.place_rot;
         to.place_mirror = self.place_mirror;
+        to.place_outgoing = self.place_outgoing;
         to.symbol_proto = self.symbol_proto.clone();
         to.dots = self.dots;
         to.place_ctx = std::mem::take(&mut self.place_ctx);
@@ -2287,6 +2332,8 @@ impl Editor {
         } else {
             None
         };
+        let turning = ui.input(|i| i.modifiers.ctrl || i.modifiers.command);
+        let snapped = self.variant_at_pointer(prj, turning, world, snapped);
         self.hover = world;
         // New items never go onto a hidden or locked layer.
         if !layer_usable(prj, &self.active_layer) {
@@ -2773,7 +2820,7 @@ impl Editor {
                         let b = inst.bounds(&def);
                         let r = Rect::from_two_pos(g.w2s(b.min), g.w2s(b.max)).expand(3.0);
                         g.painter.rect_filled(r, 2.0, g.pal.ghost.gamma_multiply(0.18));
-                        render::draw_symbol(g, &def, inst, Ink::Ghost);
+                        render::draw_symbol(g, interruption::drawn_def(prj, &def, inst), inst, Ink::Ghost);
                     }
                     // The commands `place_function` and `place_unplaced_function` draw no wires.
                     if self.place_function.is_none() && self.place_stored.is_none() {
@@ -3358,7 +3405,7 @@ impl Editor {
                 out.insert_cable = self.cable_part.clone().map(|part| InsertCable { part, points: [pts[0], pts[1]] });
             }
             Tool::CableDef => {
-                let id = cabledef::add(prj, page_i, pts[0], pts[1], &self.cable_target);
+                let id = openecraft_core::core_rules::draw(prj, page_i, [pts[0], pts[1]], &self.cable_target);
                 if let Some(c) = prj.pages[page_i].cable_defs.iter().find(|c| c.id == id) {
                     let result = cabledef::plan(prj, page_i, c.a, c.b, &c.cable);
                     out.message = Some(result.summary());
@@ -3587,7 +3634,7 @@ impl Editor {
         if let Some(tag) = &self.place_tag {
             ctx.last_main.insert(def.letter.to_string(), tag.clone());
             ctx.last_plc.insert(def.key.into(), tag.clone());
-            (ctx.last_strip, ctx.last_plug) = (Some(tag.clone()), Some(tag.clone()));
+            (ctx.last_strip, ctx.last_plug, ctx.last_bar) = (Some(tag.clone()), Some(tag.clone()), Some(tag.clone()));
         }
         let mut s = ops::new_symbol(prj, page_i, &ctx, &def, inst.pos, inst.rot, inst.mirror);
         if let (Some(tag), true) = (&self.place_tag, def.func.has_tag()) {
@@ -3604,9 +3651,16 @@ impl Editor {
                 s.pins = pins;
             }
         }
+        if def.key == interruption::POINT {
+            s.text_side = inst.text_side;
+        }
         self.place_ctx.remember(prj, &s);
         let id = s.id;
         prj.pages[page_i].symbols.push(s);
+        if let Some(outgoing) = references::chain_direction(prj, inst).filter(|_| def.key == interruption::POINT) {
+            let point = openecraft_core::properties::Object::Function(id);
+            openecraft_core::properties::put(prj, &point, references::DIRECTION_PROPERTY, references::direction_value(outgoing));
+        }
         out.placed = Some(id);
         out.placed_part = self.place_part.take();
         routing::insert_into_wires(prj, page_i, &BTreeSet::from([id]));
@@ -3615,7 +3669,14 @@ impl Editor {
 
     /// The symbol `def` as the Place tool puts it at `at`.
     fn inst_at(&self, prj: &Project, page_i: usize, def: &openecraft_core::symbols::SymbolDef, at: P) -> SymbolInst {
-        SymbolInst { pos: at, rot: self.place_rotation(prj, &prj.pages[page_i], def, at), mirror: self.place_mirror, ..ops::symbol_preview(prj, def) }
+        let mut s = SymbolInst { pos: at, rot: self.place_rotation(prj, &prj.pages[page_i], def, at), mirror: self.place_mirror, ..ops::symbol_preview(prj, def) };
+        if def.key == interruption::POINT && self.place_function.is_none() {
+            // Without a turn the arrow points to the right; an incoming point lies behind its connection point.
+            s.rot = (s.rot + if self.place_outgoing { 3 } else { 1 }) % 4;
+            let values = [(references::DIRECTION_PROPERTY.to_string(), references::direction_value(self.place_outgoing).to_string())].into();
+            s = SymbolInst { values, text_side: interruption::point_side(s.rot, s.mirror), ..s };
+        }
+        s
     }
 
     /// What the Place tool places with the pointer at `sn`: one symbol, or the row that is drawn.

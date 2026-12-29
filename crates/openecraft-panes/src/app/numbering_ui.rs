@@ -6,10 +6,11 @@ use openecraft_api::Plugins;
 use openecraft_core::allocation::{DeviceTags, TagFormat};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::Project;
-use openecraft_core::numbering::{DeviceNumbering, PageNumbering};
-use openecraft_core::structure;
+use openecraft_core::numbering::{self, DeviceNumbering, PageNumbering};
+use openecraft_core::structure::{self, page_name::PageNameError};
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::json;
+use std::collections::BTreeMap;
 
 #[derive(Default)]
 pub struct NumberingUi {
@@ -104,7 +105,7 @@ pub fn effective(opts: &DeviceNumbering) -> DeviceNumbering {
 pub fn number_devices(session: &mut Session, plugins: &Plugins, opts: &DeviceNumbering) -> Result<usize, String> {
     let pages = page_names(session, &opts.pages)?;
     let opts = effective(opts);
-    let mut args = json!({ "format": opts.format, "start": opts.start, "step": opts.step, "letters": opts.letters.join(","), "terminals": !opts.skip_terminals, "only_open": opts.only_open });
+    let mut args = json!({ "format": opts.format, "start": opts.start, "step": opts.step, "letters": opts.letters.join(","), "terminals": !opts.skip_terminals, "only_open": opts.only_open, "untagged": opts.untagged, "keep_plc": opts.keep_plc });
     if !pages.is_empty() {
         args["pages"] = pages.join(",").into();
     }
@@ -112,24 +113,79 @@ pub fn number_devices(session: &mut Session, plugins: &Plugins, opts: &DeviceNum
     Ok(answer["renamed"].as_array().map_or(0, Vec::len))
 }
 
-/// The new names of the pages beside the old ones, those another page has then too in red with that page.
-pub fn page_plan(ui: &mut egui::Ui, prj: &Project, plan: &[(usize, String)], clashes: &[(usize, usize)]) {
-    if plan.is_empty() {
+/// What the preview of the page numbering shows.
+pub struct PagePlan {
+    /// The pages that get a new name or were given one by hand, in their order.
+    pub rows: Vec<(usize, String)>,
+    /// [`numbering::page_clashes`]
+    pub clashes: Vec<(usize, usize)>,
+    /// [`numbering::name_errors`]
+    pub errors: Vec<(usize, PageNameError)>,
+    /// How many pages get a new name.
+    pub renamed: usize,
+}
+
+impl PagePlan {
+    pub fn new(prj: &Project, opts: &PageNumbering) -> PagePlan {
+        let plan = numbering::plan_pages(prj, opts);
+        let renamed = plan.len();
+        let mut rows: BTreeMap<usize, String> = plan.into_iter().collect();
+        for (i, page) in prj.pages.iter().enumerate().filter(|_| !opts.names.is_empty()) {
+            // As typed, with the blanks: it is edited in the row.
+            if opts.corrected(prj, i).is_some() {
+                rows.insert(i, opts.names[&page.id].clone());
+            }
+        }
+        PagePlan { rows: rows.into_iter().collect(), clashes: numbering::page_clashes(prj, opts), errors: numbering::name_errors(prj, opts), renamed }
+    }
+
+    /// Something changes and every page gets a name of its own.
+    pub fn is_ready(&self) -> bool {
+        self.renamed > 0 && self.clashes.is_empty() && self.errors.is_empty()
+    }
+}
+
+/// The new names of the pages beside the old ones, each to be corrected (into [`PageNumbering::names`]); those another
+/// page has then too, and those that are no page names, in red with the reason.
+pub fn page_plan(ui: &mut egui::Ui, prj: &Project, plan: &PagePlan, opts: &mut PageNumbering) {
+    if plan.rows.is_empty() {
         return;
     }
     let red = ui.visuals().error_fg_color;
-    if !clashes.is_empty() {
-        ui.colored_label(red, if clashes.len() == 1 { tr("1 page would get a name another page has. Choose another start, step or all pages.").to_string() } else { tr_fmt!("{} pages would get a name another page has. Choose another start, step or all pages.", clashes.len()) });
+    let clashes = plan.clashes.len();
+    if clashes > 0 {
+        ui.colored_label(red, if clashes == 1 { tr("1 page would get a name another page has. Correct its name or choose another start, step or all pages.").to_string() } else { tr_fmt!("{} pages would get a name another page has. Correct their names or choose another start, step or all pages.", clashes) });
     }
-    let row = ui.text_style_height(&egui::TextStyle::Monospace);
-    egui::ScrollArea::vertical().id_salt("page_plan").max_height(260.0).show_rows(ui, row, plan.len(), |ui, rows| {
-        for (i, name) in &plan[rows] {
+    if !opts.names.is_empty() && ui.button(tr("Discard the corrected names")).clicked() {
+        opts.names.clear();
+    }
+    let row = ui.spacing().interact_size.y;
+    egui::ScrollArea::vertical().id_salt("page_plan").max_height(260.0).show_rows(ui, row, plan.rows.len(), |ui, rows| {
+        for (i, name) in &plan.rows[rows] {
             let page = &prj.pages[*i];
-            let text = egui::RichText::new(format!("{} › {name}   {}", prj.page_full_name(page), page.description)).monospace();
-            match clashes.iter().find(|(c, _)| c == i) {
-                Some((_, other)) => ui.colored_label(red, text).on_hover_text(tr_fmt!("Page {} has this name then too", prj.page_full_name(&prj.pages[*other]))),
-                None => ui.label(text),
-            };
+            let clash = plan.clashes.iter().find(|(c, _)| c == i).map(|(_, other)| tr_fmt!("Page {} has this name then too", prj.page_full_name(&prj.pages[*other])));
+            let wrong = plan.errors.iter().find(|(c, _)| c == i).map(|(_, e)| e.message()).or(clash);
+            ui.horizontal(|ui| {
+                ui.monospace(format!("{} ›", prj.page_full_name(page)));
+                let mut text = name.clone();
+                let mut edit = egui::TextEdit::singleline(&mut text).id_salt(("page_plan_name", page.id)).desired_width(90.0);
+                if wrong.is_some() {
+                    edit = edit.text_color(red);
+                }
+                let field = ui.add(edit);
+                if field.changed() {
+                    opts.names.insert(page.id, text);
+                }
+                match wrong {
+                    Some(reason) => {
+                        ui.colored_label(red, &reason).on_hover_text(&page.description);
+                        field.on_hover_text(reason);
+                    }
+                    None => {
+                        ui.label(&page.description);
+                    }
+                }
+            });
         }
     });
 }
@@ -150,6 +206,23 @@ pub fn subpage_choice(ui: &mut egui::Ui, opts: &mut PageNumbering) {
     (opts.subpages, opts.count_subpages) = now;
 }
 
+/// How pages are counted: start, step, sub-pages, distances and text.
+pub fn count_fields(ui: &mut egui::Ui, opts: &mut PageNumbering) {
+    egui::Grid::new("pagenum").num_columns(2).show(ui, |ui| {
+        ui.label(tr("Start at"));
+        ui.add(egui::DragValue::new(&mut opts.start).range(0..=100_000).clamp_existing_to_range(false));
+        ui.end_row();
+        ui.label(tr("Step"));
+        ui.add_enabled(!opts.keep_interval, egui::DragValue::new(&mut opts.step).range(1..=1000).clamp_existing_to_range(false));
+        ui.end_row();
+        ui.label(tr("Sub-pages"));
+        subpage_choice(ui, opts);
+        ui.end_row();
+    });
+    ui.checkbox(&mut opts.keep_interval, tr("Keep the distances between the numbers")).on_hover_text(tr("Pages 1, 2, 3 and 8 from 2 become 2, 3, 4 and 9"));
+    ui.checkbox(&mut opts.keep_text, tr("Keep the text around the numbers")).on_hover_text(tr("E12b becomes E5b; a page without a number keeps its name"));
+}
+
 /// Numbers the pages as `opts` says by the command `renumber_pages` of the pages plugin, as one undo step after an
 /// edit still open. Gives how many pages got a new name.
 pub fn number_pages(session: &mut Session, plugins: &Plugins, opts: &PageNumbering) -> Result<usize, String> {
@@ -157,6 +230,11 @@ pub fn number_pages(session: &mut Session, plugins: &Plugins, opts: &PageNumberi
     let mut args = json!({ "start": opts.start, "step": opts.step, "per_structure": opts.per_structure, "subpages": opts.subpages, "count_subpages": opts.count_subpages, "keep_interval": opts.keep_interval, "keep_text": opts.keep_text, "sections": opts.sections });
     if !pages.is_empty() {
         args["pages"] = pages.join(",").into();
+    }
+    if !opts.names.is_empty() {
+        let prj = &session.prj;
+        let names = (0..prj.pages.len()).filter_map(|i| Some((i, opts.corrected(prj, i)?)));
+        args["names"] = names.map(|(i, name)| Ok((page_name(prj, i)?, name.into()))).collect::<Result<serde_json::Map<_, _>, String>>()?.into();
     }
     let answer = super::plugins_ui::run_named(session, plugins, "renumber_pages", args)?;
     Ok(answer["renamed"].as_u64().unwrap_or(0) as usize)

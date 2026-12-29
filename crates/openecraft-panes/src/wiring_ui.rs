@@ -4,6 +4,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_core::model::Project;
 use openecraft_core::panel::RoutedWire;
 use crate::panel_ui::{Others, PanelUi};
@@ -541,6 +542,7 @@ impl WiringUi {
                 ui.weak(if an.wiring.is_empty() { tr("No routed wires: place the devices in the panel layout.") } else { tr("Nothing left in this list.") });
             }
             for s in shown {
+                let menu = row_menu::begin(ui, ("wire", s.wire));
                 let w = &an.wiring[s.wire];
                 let selected = Some(s.wire) == current;
                 let frame = egui::Frame::new()
@@ -554,16 +556,16 @@ impl WiringUi {
                         if self.checking {
                             // The verdict is given beside the wire, not by a tap in the list.
                             let c = checks(s);
-                            if status_button(ui, check_badge(c), c.title()).clicked() {
+                            if status_button(ui, check_badge(c), c.title()).offered(tr("Show")).clicked() {
                                 clicked = Some(s.wire);
                             }
                         }
-                        let tip = match s.status {
-                            Status::Open | Status::OneEnd(_) => tr("Mark as wired"),
-                            Status::Locked => tr("Locked: shows the wire, where it can be opened again"),
-                            _ => tr("Mark as open"),
+                        let (tip, entry) = match s.status {
+                            Status::Open | Status::OneEnd(_) => (tr("Mark as wired"), tr("Mark as wired")),
+                            Status::Locked => (tr("Locked: shows the wire, where it can be opened again"), tr("Show")),
+                            _ => (tr("Mark as open"), tr("Mark as open")),
                         };
-                        if !self.checking && status_button(ui, badge_of(s.status), tip).clicked() {
+                        if !self.checking && status_button(ui, badge_of(s.status), tip).offered(entry).clicked() {
                             toggled = Some(s.wire);
                         }
                         swatch(ui, Palette::of(prj), &w.color, 16.0);
@@ -581,6 +583,7 @@ impl WiringUi {
                 if selected && scroll {
                     row.response.scroll_to_me(None);
                 }
+                menu.end(ui);
             }
         });
         if let Some(i) = toggled {

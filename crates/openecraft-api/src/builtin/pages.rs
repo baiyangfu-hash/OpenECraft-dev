@@ -212,7 +212,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("pages", Kind::Str, tr_const!("The pages to copy (names separated by commas)")),
             optional("after", Kind::Str, tr_const!("Inserts the copies after this page (default: after the last of the pages copied)")),
             adapt::ASSIGNMENT, adapt::FUNCTION, adapt::INSTALLATION, adapt::LOCATION, adapt::OTHER, adapt::DOCUMENT,
-            adapt::ADAPT, adapt::TAGS, adapt::AUTOMATIC_NAMES,
+            adapt::ADAPT, adapt::TAGS, adapt::AUTOMATIC_NAMES, adapt::NUMBER,
         ],
         run: duplicate_pages,
     },
@@ -221,6 +221,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Deletes a page; with the first page of a report also the pages the report continues on"),
         params: &[PAGE],
         run: delete_page,
+    },
+    CtxSpec {
+        name: "renumber_page",
+        help: tr_const!("Gives one page the next free page number of its section and designation, e.g. a page whose name another page has too"),
+        params: &[param("id", Kind::Int, tr_const!("Page id"))],
+        run: renumber_page,
     },
     CtxSpec {
         name: "renumber_pages",
@@ -236,6 +242,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("dry_run", Kind::Bool, tr_const!("Only list the new names and the pages that would have the name of another one, change nothing")),
             optional("sections", Kind::Bool, tr_const!("Number the sections 1, 2, 3 … on every level first")),
             optional("pages", Kind::Str, tr_const!("Only these pages (names separated by commas)")),
+            optional("names", Kind::Object, tr_const!("Other names for single pages than the numbering gives: {\"page\": \"new name\"}; the pages after them are counted as without it")),
         ],
         run: renumber_pages,
     },
@@ -940,27 +947,39 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
     Ok(rows.into())
 }
 
+/// The names the arguments give single pages in place of those of the numbering.
+fn correct_names(prj: &Project, a: &Args, opts: &mut PageNumbering) -> Result<(), String> {
+    let Some(names) = a.value("names") else { return Ok(()) };
+    for (page, name) in names.as_object().ok_or_else(|| tr_fmt!("{} must be an object", "names"))? {
+        let i = page_index(prj, page)?;
+        let name = structure::page_name::form(prj, name.as_str().unwrap_or_default())?;
+        opts.names.insert(prj.pages[i].id, name);
+        if opts.corrected(prj, i).is_none() {
+            return Err(tr_fmt!("Page {} is not numbered: it is released or not among the pages to number", page));
+        }
+    }
+    Ok(())
+}
+
+fn renumber_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let id = a.int("id").unwrap_or_default() as u64;
+    let i = prj.pages.iter().position(|pg| pg.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page with id {}", id)))?;
+    if prj.pages[i].locked {
+        return Err(openecraft_core::model::released::Refusal::of(prj, [id]).refuse());
+    }
+    let name = openecraft_core::sections::next_name_like(prj, i);
+    let name = structure::page_name::check(prj, Some(i), &name, &structure::page_designation(&prj.pages[i]))?;
+    let before = prj.pages[i].name.clone();
+    ctx.set(id, PropRef::PageName, Prop::Text(name.clone()))?;
+    Ok(json!({ "id": id, "before": before, "page": name }))
+}
+
 fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    let defaults = PageNumbering::default();
-    let start = a.int("start").unwrap_or(defaults.start.into());
-    let step = a.int("step").unwrap_or(defaults.step.into());
-    if !(0..=u32::MAX as i64).contains(&start) {
-        return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The first page number must not be negative").to_string()));
-    }
-    if !(1..=u32::MAX as i64).contains(&step) {
-        return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The counting step must be at least 1").to_string()));
-    }
-    let opts = PageNumbering {
-        start: start as u32,
-        step: step as u32,
-        per_structure: a.flag("per_structure"),
-        subpages: a.value("subpages").and_then(Value::as_bool).unwrap_or(defaults.subpages),
-        count_subpages: a.flag("count_subpages"),
-        keep_interval: a.flag("keep_interval"),
-        keep_text: a.flag("keep_text"),
-        sections: a.flag("sections"),
-        pages: crate::builtin::devices::page_list(ctx.project(), a.str("pages"))?,
-    };
+    let mut opts = adapt::numbering_of(a, PageNumbering::default().start)?;
+    opts.sections = a.flag("sections");
+    opts.pages = crate::builtin::devices::page_list(ctx.project(), a.str("pages"))?;
+    correct_names(ctx.project(), a, &mut opts)?;
     let clashes = numbering::page_clashes(ctx.project(), &opts);
     if a.flag("dry_run") {
         let prj = ctx.project();
@@ -1002,7 +1021,9 @@ fn duplicate_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let prj = ctx.project();
     let pages = crate::builtin::devices::page_list(prj, a.str("pages"))?;
     let at = a.str("after").map(str::trim).filter(|s| !s.is_empty()).map(|after| page_index(prj, after).map(|i| i + 1)).transpose()?;
-    let adapt = adapt::adapt_of(prj, &pages, a, Default::default())?;
+    let mut adapt = adapt::adapt_of(prj, &pages, a, Default::default())?;
+    let place = at.unwrap_or_else(|| pages.iter().max().map_or(prj.pages.len(), |i| i + 1));
+    adapt::number(&mut adapt, prj, &pages, prj, place, a)?;
     let r = ctx.edit(|p| openecraft_core::transfer::duplicate_pages_adapted(p, &pages, at, &adapt))?;
     let prj = ctx.project();
     let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|pg| pg.id == *id)).map(structure::page_full_name).collect();

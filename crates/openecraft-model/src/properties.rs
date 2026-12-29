@@ -1358,13 +1358,13 @@ impl DerivedKind {
             DerivedKind::Connection => &[
                 "number", "potential", "from", "to", "page", "color", "cross_section", "cable", "core", "wire_type", "key", "from_device", "to_device", "to_page",
                 "harness", "route_traced", "kind", "administration", "part", "length", "signal", "signal_potential", "color_name",
-                "net", "net_index", "from_termination", "to_termination", "from_termination_code", "to_termination_code", "from_strip", "to_strip", "from_end_part", "to_end_part", "description",
+                "net", "net_index", "from_termination", "to_termination", "from_termination_code", "to_termination_code", "from_strip", "to_strip", "from_end_part", "to_end_part", "description", "feedthroughs", "pair",
             ],
             DerivedKind::Terminal => &["strip", "terminal", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address", "listed", "type"],
             DerivedKind::PlugPin => &["plug", "pin", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address"],
             DerivedKind::ConnectionPoint => &["device", "point", "function", "symbol", "target", "number", "cable", "core", "color", "cross_section", "page"],
             DerivedKind::CableCore => &[
-                "cable", "type", "length", "length_text", "source", "core", "target", "number", "potential", "cross_section", "reserve",
+                "cable", "type", "length", "length_text", "source", "core", "target", "number", "potential", "cross_section", "reserve", "pair",
             ],
             DerivedKind::TerminalStrip => &["strip", "description", "enclosure", "terminals", "spares", "connected", "jumpers", "length", "length_text", "parts", "pages", "listed"],
             DerivedKind::StripElement => &["strip", "number", "element", "kind", "designation", "jumper", "part", "width", "width_text", "start", "end", "place", "listed"],
@@ -1563,7 +1563,6 @@ fn data_object<'a>(prj: &Project, obj: &'a Object, key: &str) -> std::borrow::Co
     }
 }
 
-#[cfg(test)]
 thread_local! {
     /// How often a read went through all symbols of a project on this thread.
     static WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -1571,8 +1570,13 @@ thread_local! {
 
 /// Counts a read that goes through all symbols of a project, for the tests.
 fn walked() {
-    #[cfg(test)]
     WALKS.with(|n| n.set(n.get() + 1));
+}
+
+/// How often reads of properties and objects went through all symbols of a project on this thread, for tests that count
+/// the work of a report.
+pub fn walks() -> usize {
+    WALKS.with(std::cell::Cell::get)
 }
 
 /// The symbols of one project (page, position on it): of every device by tag (an empty list for a
@@ -1776,13 +1780,15 @@ fn values_mut<'a>(prj: &'a mut Project, obj: &Object) -> Option<&'a mut dyn Valu
 /// cable of a symbol, the scope of an interruption point, the pins left free on purpose)
 /// and the values the views of a PLC channel share (`plc_hw::bindings`): fields of the values
 /// of a page or a symbol ([`PageValues`], [`SymbolValues`]), written under `values` as before.
-pub const MODEL_KEYS: [&str; 10] = [
+pub const MODEL_KEYS: [&str; 12] = [
     "page.explicit_wire_junctions",
     "page.use_drawn_wire_targets",
     "page.cable_per_connection",
     "function.cable",
     "function.connection_scope",
     "function.unused_pins",
+    "function.conductor_passes",
+    "function.continuous_points",
     "function.plc_address",
     "function.plc_symbol",
     "function.plc_comment",
@@ -2871,6 +2877,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "cable.type" => c.cable_type.clone(),
                 "cable.description" => c.description.clone(),
                 "cable.cores" => c.cores.clone(),
+                "cable.core_pairs" => c.core_pairs.clone(),
                 "cable.core_count" => c.core_list().len().to_string(),
                 "cable.cross_section" => c.cross_section.clone(),
                 "cable.length" => if c.length == 0.0 { String::new() } else { num(c.length as f64) },
@@ -2913,7 +2920,7 @@ pub fn device_role(scope: DeviceScope, def: &SymbolDef, s: &SymbolInst) -> Optio
         Func::Main { .. } => DeviceRole::Main,
         Func::Aux(_) | Func::Auxiliary => DeviceRole::Aux,
         Func::Plc => DeviceRole::Plc,
-        Func::Terminal | Func::Plug(_) | Func::Connection => DeviceRole::Other,
+        Func::Terminal | Func::Plug(_) | Func::Connection | Func::Splice | Func::Busbar => DeviceRole::Other,
         Func::Overview => DeviceRole::Overview,
         Func::Interruption | Func::Potential | Func::Junction | Func::Graphic => return None,
     })
@@ -2992,23 +2999,61 @@ pub(crate) fn seen_from(prj: &Project, page: usize) -> SeenFrom {
 /// by its number within the section if both pages are in the same section and no page has that number as its full name
 /// (a top-level page `19` beside `1.4.19`).
 pub fn position_from(prj: &Project, page: usize, pos: crate::geom::P, from: usize) -> String {
-    use crate::model::{XrefPage, XrefStructure};
-    let (there, here) = (&prj.pages[page], &prj.pages[from]);
-    let full = match prj.xref.structure {
-        XrefStructure::Always => true,
-        XrefStructure::Never => false,
-        XrefStructure::Different => prj.page_designation(there) != prj.page_designation(here),
-    };
-    let local = (prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, from))
-        .then(|| crate::sections::local_name(prj, page))
-        .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
-    let reference = crate::frame::cross_reference_named(prj, page, local.unwrap_or(there.name.as_str()), pos, page == from);
-    let text = match (full, prj.xref.format.differing_aspects) {
-        (false, _) => reference,
-        (true, false) => format!("{}{reference}", prj.page_designation(there)),
-        (true, true) => format!("{}{reference}", prj.differing_designation(there, here)),
-    };
-    if prj.xref.format.parentheses { format!("({text})") } else { text }
+    PositionsFrom::new(prj, from).text(page, pos)
+}
+
+/// [`position_from`] for many places seen from one page: what they share is looked up once (an interruption point
+/// refers to hundreds of places).
+pub struct PositionsFrom<'a> {
+    prj: &'a Project,
+    from: usize,
+    /// The designation of the page `from`, where the references compare with it.
+    here: Option<String>,
+    frames: crate::frame::KeptFrames<'a>,
+    /// Whether a page name was asked for, and from the second time on the names of all pages.
+    asked: bool,
+    names: Option<std::collections::HashSet<&'a str>>,
+}
+
+impl<'a> PositionsFrom<'a> {
+    pub fn new(prj: &'a Project, from: usize) -> Self {
+        let here = (prj.xref.structure == crate::model::XrefStructure::Different).then(|| prj.page_designation(&prj.pages[from]));
+        PositionsFrom { prj, from, here, frames: Default::default(), asked: false, names: None }
+    }
+
+    /// The place `pos` of the page `page`.
+    pub fn text(&mut self, page: usize, pos: crate::geom::P) -> String {
+        use crate::model::{XrefPage, XrefStructure};
+        let prj = self.prj;
+        let there = &prj.pages[page];
+        let designation = match prj.xref.structure {
+            XrefStructure::Never => None,
+            XrefStructure::Always | XrefStructure::Different => Some(prj.page_designation(there)).filter(|d| self.here.as_ref() != Some(d)),
+        };
+        let mut name = there.name.as_str();
+        if prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, self.from) {
+            let local = crate::sections::local_name(prj, page);
+            if !self.is_page(local) {
+                name = local;
+            }
+        }
+        let reference = crate::frame::cross_reference_in(prj, self.frames.of(prj, page), page, name, pos, page == self.from);
+        let text = match designation {
+            None => reference,
+            Some(_) if prj.xref.format.differing_aspects => prj.differing_designation(there, &prj.pages[self.from]) + &reference,
+            Some(d) => d + &reference,
+        };
+        if prj.xref.format.parentheses { format!("({text})") } else { text }
+    }
+
+    /// Whether a page has the full name `name`.
+    fn is_page(&mut self, name: &str) -> bool {
+        let prj = self.prj;
+        if !std::mem::replace(&mut self.asked, true) {
+            return prj.pages.iter().any(|p| p.name == name);
+        }
+        self.names.get_or_insert_with(|| prj.pages.iter().map(|p| p.name.as_str()).collect()).contains(name)
+    }
 }
 
 /// The position of a function as a cross reference on the page it is shown on; in full where there is none, as in a report.
@@ -3118,6 +3163,7 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                     c.cores = v.clone();
                     c.rename_core_rows(&old);
                 }
+                "cable.core_pairs" => c.set_pairs(v.split_whitespace()),
                 "cable.cross_section" => c.cross_section = v.clone(),
                 "cable.length" => c.length = f(),
                 "cable.part" => c.part = v.clone(),
