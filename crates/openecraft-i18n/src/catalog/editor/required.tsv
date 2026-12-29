@@ -1654,6 +1654,7 @@ Draw with the graphics card	Mit der Grafikkarte zeichnen	Dessiner avec la carte 
 Drawing (DXF, DWG)	Zeichnung (DXF, DWG)	Dessin (DXF, DWG)	Dibujo (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Zeichenbereich {} x {} mm, Spaltenbreite {} mm	Zone de dessin {} x {} mm, largeur de colonne {} mm	Área de dibujo {} x {} mm, ancho de columna {} mm
 Drawing as new page	Zeichnung als neue Seite	Dessin comme nouvelle page	Dibujo como página nueva
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…	Dessin ou image (DXF, DWG, SVG, PNG, JPEG)…	Dibujo o imagen (DXF, DWG, SVG, PNG, JPEG)…
 Drawing the page	Die Seite wird gezeichnet	Dessin de la page	Dibujando la página
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Zeichnungen und Bilder (DXF, DWG, SVG, PNG, JPEG)	Dessins et images (DXF, DWG, SVG, PNG, JPEG)	Dibujos e imágenes (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Als Verbindungspunkt gezeichnet; die Zielführung bleibt	Dessinée comme un point de connexion ; le routage est conservé	Dibujada como punto de conexión; el encaminamiento se mantiene
@@ -2061,7 +2062,6 @@ From a Git repository (a folder of it may follow: <repository>/folder), a folder
 From a drawing…	Aus einer Zeichnung…	Depuis un dessin…	Desde un dibujo…
 From a region that contains it	Aus einer Region, die es enthält	D'une région qui le contient	De una región que lo contiene
 From a template file…	Aus einer Vorlagendatei…	À partir d'un fichier modèle…	Desde un archivo de plantilla…
-From drawing or image…	Aus Zeichnung oder Bild…	Depuis un dessin ou une image…	Desde dibujo o imagen…
 From page	Von der Seite	Selon la page	Según la página
 From row to row; 0: free of shade in winter	Von Reihe zu Reihe; 0: im Winter verschattungsfrei	D'une rangée à l'autre ; 0 : sans ombrage en hiver	De fila a fila; 0: sin sombras en invierno
 From the 3D routing	Aus der 3D-Verlegung	Du tracé 3D	Del trazado 3D
@@ -4446,6 +4446,7 @@ Runs the script on a copy of the project and lists what it would change	Führt d
 Runs the script; what it changes is one undo step, and an error changes nothing	Führt das Skript aus; was es ändert, ist ein Schritt zum Rückgängigmachen, und ein Fehler ändert nichts	Exécute le script ; ce qu'il change est une seule étape d'annulation, et une erreur ne change rien	Ejecuta el script; lo que cambia es un solo paso de deshacer, y un error no cambia nada
 Runs through {} points	Läuft durch {} Punkte	Passe par {} points	Pasa por {} puntos
 SVG drawing	SVG-Zeichnung	Dessin SVG	Dibujo SVG
+SVG import failed: {}	SVG-Import fehlgeschlagen: {}	Échec de l’import SVG : {}	Error al importar SVG: {}
 Safety check	Sicherheitsprüfung	Vérification de sécurité	Comprobación de seguridad
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Sicherheitsfunktionen nach ISO 13849-1: jedes Teilsystem (Eingang, Logik, Ausgang) mit den Betriebsmitteln eines Kanals, seiner Kategorie, dem Diagnosedeckungsgrad und den Schaltspielen pro Jahr. Betriebsmittel zählen mit PL / PFHd, MTTFd oder B10d ihrer Artikel.	Fonctions de sécurité de l'ISO 13849-1 : chaque sous-système (entrée, logique, sortie) avec les appareils d'un canal, sa catégorie, sa couverture de diagnostic et ses manœuvres par an. Les appareils comptent avec le PL / PFHd, le MTTFd ou le B10d de leurs articles.	Funciones de seguridad de ISO 13849-1: cada subsistema (entrada, lógica, salida) con los equipos de un canal, su categoría, cobertura de diagnóstico y maniobras por año. Los equipos cuentan con el PL / PFHd, MTTFd o B10d de sus artículos.
 Same number for the same part	Gleiche Nummer für gleichen Artikel	Même numéro pour le même article	Mismo número para el mismo artículo
@@ -5045,6 +5046,7 @@ Switches, push buttons and room thermostats	Schalter, Taster und Raumthermostate
 Switching the branch	Der Zweig wird gewechselt	Changement de branche	Cambiando de rama
 Symbol editor	Symboleditor	Éditeur de symboles	Editor de símbolos
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symbolbibliothek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Bibliothèque de symboles (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
+Symbol library file…	Symbolbibliothek…	Fichier de bibliothèque de symboles…	Archivo de biblioteca de símbolos…
 Symbol sizes	Symbolgrößen	Tailles des symboles	Tamaños de los símbolos
 Symbol to replace	Zu ersetzendes Symbol	Symbole à remplacer	Símbolo que se reemplaza
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbole und Verbindungen dieser Seite werden gezeichnet, aber nicht ausgewertet (keine Betriebsmittel, Verbindungen oder Auswertungen).	Les symboles et liaisons de cette page sont dessinés mais non évalués (ni appareils, ni connexions, ni rapports).	Los símbolos y conexiones de esta página se dibujan pero no se evalúan (sin dispositivos, conexiones ni informes).
@@ -5656,11 +5658,13 @@ The selected functions with their devices, and the cables of the selected wires;
 The selected objects have no property in common; choose one kind in the list above.	Die ausgewählten Objekte haben keine gemeinsame Eigenschaft; wählen Sie oben in der Liste eine Art.	Les objets sélectionnés n'ont aucune propriété commune ; choisissez un type dans la liste ci-dessus.	Los objetos seleccionados no tienen ninguna propiedad en común; elija un tipo en la lista de arriba.
 The selected objects have no such property in common.	Die ausgewählten Objekte haben keine solche Eigenschaft gemeinsam.	Les objets sélectionnés n'ont aucune propriété de ce genre en commun.	Los objetos seleccionados no tienen ninguna propiedad así en común.
 The selected symbol as DXF drawing	Das ausgewählte Symbol als DXF-Zeichnung	Le symbole sélectionné en dessin DXF	El símbolo seleccionado como dibujo DXF
+The selected symbol as SVG drawing	Das ausgewählte Symbol als SVG-Zeichnung	Le symbole sélectionné en dessin SVG	El símbolo seleccionado como dibujo SVG
 The selected symbols are drawn with {} now, a symbol of the project	Die ausgewählten Symbole sind jetzt mit {} gezeichnet, einem Symbol des Projekts	Les symboles sélectionnés sont maintenant dessinés avec {}, un symbole du projet	Los símbolos seleccionados se dibujan ahora con {}, un símbolo del proyecto
 The selected symbols changed while this dialog was open. Select them again.	Die ausgewählten Symbole haben sich geändert, während dieser Dialog offen war. Wählen Sie sie erneut aus.	Les symboles sélectionnés ont changé pendant que cette boîte de dialogue était ouverte. Sélectionnez-les à nouveau.	Los símbolos seleccionados cambiaron mientras este diálogo estaba abierto. Selecciónelos de nuevo.
 The selected symbols have different numbers of connection points	Die ausgewählten Symbole haben unterschiedlich viele Anschlüsse	Les symboles sélectionnés ont des nombres de points de connexion différents	Los símbolos seleccionados tienen distintos números de puntos de conexión
 The selected title block as DWG drawing	Das ausgewählte Schriftfeld als DWG-Zeichnung	Le cartouche sélectionné en dessin DWG	El cajetín seleccionado como dibujo DWG
 The selected title block as DXF drawing	Das ausgewählte Schriftfeld als DXF-Zeichnung	Le cartouche sélectionné en dessin DXF	El cajetín seleccionado como dibujo DXF
+The selected title block as SVG drawing	Das ausgewählte Schriftfeld als SVG-Zeichnung	Le cartouche sélectionné en dessin SVG	El cajetín seleccionado como dibujo SVG
 The selection, or the whole page when nothing is selected	Die Auswahl, oder die ganze Seite, wenn nichts gewählt ist	La sélection, ou toute la page si rien n'est sélectionné	La selección, o toda la página si no hay nada seleccionado
 The service answered with an error ({}): {}	Der Dienst antwortete mit einem Fehler ({}): {}	Le service a répondu par une erreur ({}) : {}	El servicio respondió con un error ({}): {}
 The service answered with an error: {}	Der Dienst antwortete mit einem Fehler: {}	Le service a répondu par une erreur : {}	El servicio respondió con un error: {}
@@ -5826,7 +5830,7 @@ Title bar	Titelleiste	Barre de titre	Barra de título
 Title block by page type	Schriftfeld nach Seitentyp	Cartouche par type de page	Cajetín por tipo de página
 Title block height (mm)	Höhe des Schriftfelds (mm)	Hauteur du cartouche (mm)	Altura del cajetín (mm)
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Schriftfeld der Seiten mit diesem Rahmen, die keines wählen, z. B. ein schmaleres für A4 hoch	Cartouche des pages avec ce cadre qui n'en choisissent pas, p. ex. un plus étroit pour A4 portrait	Cajetín de las páginas con este marco que no eligen ninguno, p. ej. uno más estrecho para A4 vertical
-Title blocks and report schemes (JSON, DXF, DWG)	Schriftfelder und Berichtsschemata (JSON, DXF, DWG)	Cartouches et schémas de rapport (JSON, DXF, DWG)	Cajetines y esquemas de informe (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Schriftfelder und Berichtsschemata (JSON, DXF, DWG, SVG)	Cartouches et schémas de rapport (JSON, DXF, DWG, SVG)	Cajetines y esquemas de informe (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Schriftfelder, Plotrahmen und Seitenvorlagen	Cartouches, cadres et modèles de page	Cajetines, marcos y plantillas de página
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Schriftfelder, Auswertungsschemata und Zeichnungsrahmen, die alle Projekte auf dem Artikelserver teilen (Artikel › Artikelserver)	Cartouches, schémas d'évaluation et cadres de dessin partagés par tous les projets sur le serveur d'articles (Articles › Serveur d'articles)	Cajetines, esquemas de informe y marcos de dibujo compartidos por todos los proyectos en el servidor de artículos (Artículos › Servidor de artículos)
 Title or standard, e.g. VDE 0100-600	Titel oder Norm, z. B. VDE 0100-600	Titre ou norme, p. ex. VDE 0100-600	Título o norma, p. ej. VDE 0100-600
