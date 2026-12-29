@@ -2198,6 +2198,9 @@ fn define_macro(prj: &Project, a: &Args) -> Result<Value, String> {
 
 fn define_macro_box(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
+    if !prj.pages[i].kind.is_drawing() {
+        return Err(tr_fmt!("Page {} is no drawing", prj.pages[i].name));
+    }
     let name = a.req("name").trim();
     if name.is_empty() {
         return Err(tr("The macro needs a name").into());

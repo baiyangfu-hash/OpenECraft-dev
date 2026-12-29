@@ -8485,7 +8485,6 @@
           "description": "EMC environment",
           "title": "project.emc"
         },
-
         "0.543": {
           "anyOf": [
             {
@@ -8507,7 +8506,6 @@
           "description": "Macro project",
           "title": "project.macro_project"
         },
-
         "0.544": {
           "anyOf": [
             {

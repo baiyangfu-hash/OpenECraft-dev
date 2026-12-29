@@ -3463,6 +3463,19 @@ fn a_macro_project_generates_its_macros_equal_to_the_reference_set() {
     // A second box of the same variant is refused.
     run(&mut s, "define_macro_box", json!({"page": pages[0], "ids": [b], "name": "Motor"})).unwrap();
     assert!(generate(&mut s).is_err());
+    // Nor is a box named as a page macro.
+    run(&mut s, "define_macro_box", json!({"page": pages[0], "ids": [b], "name": "Heater circuit"})).unwrap();
+    assert!(generate(&mut s).unwrap_err().contains("as a page macro and as a window macro"));
+}
+
+#[test]
+fn macros_whose_names_make_one_file_name_get_files_of_their_own() {
+    let mut lib = MacroLibrary::default();
+    for name in ["A/B", "A:B", "a_b"] {
+        lib.upsert(macros::Macro { name: name.into(), ..Default::default() });
+    }
+    let files: std::collections::BTreeSet<String> = macro_boxes::macro_files(&lib).into_iter().map(|(name, _)| name.to_lowercase()).collect();
+    assert_eq!(files.into_iter().collect::<Vec<_>>(), ["a_b.json", "a_b_2.json", "a_b_3.json"]);
 }
 
 #[test]

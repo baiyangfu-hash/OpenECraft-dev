@@ -129,7 +129,7 @@ fn generate_macro_files(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut files = Vec::new();
     for (name, text) in openecraft_core::macro_boxes::macro_files(&lib) {
         let path = dir.join(&name);
-        std::fs::write(&path, text).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+        super::write_output(&path, text)?;
         files.push(name);
     }
     Ok(json!({ "folder": dir.display().to_string(), "files": files }))

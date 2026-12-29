@@ -709,6 +709,9 @@ pub fn generate(prj: &Project) -> Result<MacroLibrary, String> {
             lib.upsert(m);
             continue;
         };
+        if old.kind != m.kind {
+            return Err(openecraft_i18n::tr_fmt!("Macro {} is defined as a page macro and as a window macro (page {})", s.name, page));
+        }
         if old.representation_key() == s.representation {
             if old.variant_names().contains(&variant(&s)) {
                 return Err(openecraft_i18n::tr_fmt!("Macro {} variant {} is defined twice (page {})", s.name, variant(&s), page));
@@ -732,13 +735,21 @@ pub fn generate(prj: &Project) -> Result<MacroLibrary, String> {
 }
 
 /// The files of generated macros: one JSON file per macro, named after it (characters a file
-/// name cannot hold replaced by `_`), in the order of the library.
+/// name cannot hold replaced by `_`), in the order of the library. A name another file has, also in other case, gets a
+/// number.
 pub fn macro_files(lib: &MacroLibrary) -> Vec<(String, String)> {
+    let mut taken = BTreeSet::new();
     lib.macros
         .iter()
         .map(|m| {
             let name: String = m.name.chars().map(|c| if c.is_control() || r#"\/:*?"<>|"#.contains(c) { '_' } else { c }).collect();
-            (format!("{name}.json"), serde_json::to_string_pretty(m).unwrap_or_default() + "\n")
+            let mut file = format!("{name}.json");
+            let mut n = 1;
+            while !taken.insert(file.to_lowercase()) {
+                n += 1;
+                file = format!("{name}_{n}.json");
+            }
+            (file, serde_json::to_string_pretty(m).unwrap_or_default() + "\n")
         })
         .collect()
 }
