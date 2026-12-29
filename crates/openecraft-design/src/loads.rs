@@ -16,7 +16,7 @@ use crate::issue::{Issue, Severity};
 use crate::ratings::{drawn_as, keep_symbols, part_of, rated_part, OwnRatings, DC_LOADS};
 use crate::sizing::{device_parts, is_protective, parse_current, passes_current};
 use crate::symbols::Func;
-pub use crate::units::output_voltage;
+pub use crate::sizing::output_voltage;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Functions that draw power from the mains.

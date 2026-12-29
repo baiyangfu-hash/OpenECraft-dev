@@ -231,7 +231,7 @@ impl<'a> Sources<'a> {
         if drive {
             return parts.iter().find_map(|p| Some(Stated::parse(&p.voltage)?.highest().min(self.prj.electrical.supply.voltage)));
         }
-        parts.iter().find_map(|p| crate::units::output_voltage(&p.voltage)).or_else(|| parts.iter().find_map(|p| Some(Stated::parse(&p.voltage)?.highest())))
+        parts.iter().find_map(|p| output_voltage(&p.voltage)).or_else(|| parts.iter().find_map(|p| Some(Stated::parse(&p.voltage)?.highest())))
     }
 
     /// The voltage a neutral conductor of the project states.

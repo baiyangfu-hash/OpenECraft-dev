@@ -11,7 +11,7 @@ use std::borrow::Cow;
 use crate::electrical::{Conditions, ConditionsExt};
 use openecraft_i18n::{tr_const, tr_fmt};
 use crate::model::*;
-pub use crate::units::{check_rating, parse_current, parse_voltage};
+pub use crate::units::{check_rating, output_voltage, parse_current, parse_voltage};
 use crate::netlist::{Connection, Net, Netlist, PinRef};
 use crate::functions::kind_of;
 use crate::parts::{FnKind, Part};
