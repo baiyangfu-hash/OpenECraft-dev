@@ -35,7 +35,7 @@ fn a_copy_asks_for_what_has_no_not_set() {
     let asked: Vec<&str> = damaged.asked().iter().map(|m| m.path.as_str()).collect();
     assert_eq!(asked, ["cables[0].length", "cables[0].diameter", "electrical.supply.voltage", "electrical.supply.ik_min", "electrical.supply.rated_current"]);
     let e = damaged.copy(&values(&[("cables[0].length", 5.0)]), "Ann", "2026-12-28").unwrap_err();
-    assert!(e.contains("electrical.supply.voltage") && e.contains("rated_current") && !e.contains("-W1"), "{e}");
+    assert!(e.contains("electrical.supply.voltage") && e.contains("rated_current") && !e.contains("cables[0].length"), "{e}");
     let all = [("cables[0].length", 5.0), ("electrical.supply.voltage", 400.0), ("electrical.supply.rated_current", 63.0)];
     // Unknown is an answer where the field has a "not set", and nowhere else.
     let answers = |all: &[(&str, f64)]| values(all).into_iter().chain(["cables[0].diameter", "electrical.supply.ik_min"].map(|path| (path.to_string(), None))).collect::<BTreeMap<_, _>>();

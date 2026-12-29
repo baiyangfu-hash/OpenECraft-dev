@@ -2082,16 +2082,20 @@ fn a_host_and_a_guest_work_beside_a_number_too_large() {
     });
     first.fold_now();
     drop(first);
-    let mut dirs = vec![manifest.parent().unwrap().join("parts")];
+    let mut dirs = vec![manifest.parent().unwrap().to_path_buf()];
+    let mut damaged = 0;
     while let Some(dir) = dirs.pop() {
         for path in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
             if path.is_dir() {
-                dirs.push(path);
-            } else if let Some(text) = std::fs::read_to_string(&path).ok().filter(|t| t.contains("77.125")) {
+                // The past changes are no files of the project.
+                dirs.extend((path.file_name() != Some("history".as_ref())).then_some(path));
+            } else if let Some(text) = path.extension().filter(|e| *e == "json").and_then(|_| std::fs::read_to_string(&path).ok()).filter(|t| t.contains("77.125")) {
                 std::fs::write(&path, text.replace("77.125", "1e39")).unwrap();
+                damaged += 1;
             }
         }
     }
+    assert_eq!(damaged, 1);
     let mut first = open_folder(&manifest);
     let mut second = open_folder(&manifest);
     assert!(first.is_host() && second.follows_host());

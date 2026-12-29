@@ -122,7 +122,7 @@ fn a_revision_with_a_number_put_in_is_no_longer_what_was_released() {
     prj.pages[0].scale = f32::NAN;
     let id = prj.pages[0].id;
     crate::revision::create(&mut prj, "A", "2026-12-28", "Bob", "", false);
-    for (state, title) in [(State::Released, "Released"), (State::InReview, "Draft")] {
+    for (state, title) in [(State::Released, "released"), (State::InReview, "draft")] {
         prj.revisions[0].state = state;
         let (copy, _) = Rescue::of_project(&prj).unwrap().unwrap().copy(&[("pages[0].scale".to_string(), Some(1.0))].into(), "Ann", "").unwrap();
         let text = crate::revision::status_text(&copy, 0);

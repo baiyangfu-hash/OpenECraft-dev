@@ -1872,7 +1872,7 @@ fn the_safety_checks_are_all_on_the_list_of_the_sign_offs() {
     let mut found = Vec::new();
     for c in &checks {
         let entry = place(&c.name).map_or("", |at| &body[at..starts.iter().copied().find(|s| *s > at).unwrap_or(body.len())]);
-        let runs = ["::safety::", "::shortcircuit::", "::assembly::"].iter().any(|m| entry.contains(m));
+        let runs = ["::safety::", "::shortcircuit::", "::assembly::"].iter().any(|m| entry.contains(m)) || c.name == openecraft_core::signoff::NUMBERS;
         let said = format!("{} {}", c.name, c.title).to_lowercase();
         if runs || ["safety", "short circuit", "short_circuit", "short-circuit", "sccr"].iter().any(|w| said.contains(w)) {
             found.push(c.name.as_str());
@@ -2115,7 +2115,7 @@ fn a_value_left_unknown_in_a_rescue_copy_is_a_finding() {
         assert!(rescue.missing().iter().all(|m| m.rule == Rule::Unknown) && rescue.asked()[0].path == path, "{:?}", rescue.missing());
         let (mut copy, _) = rescue.copy(&[(path.to_string(), None)].into(), "Ann", "").unwrap();
         let issues = found(&copy);
-        assert!(issues.len() == 1 && issues[0].contains(path), "{path}: {issues:?}");
+        assert!(issues.len() == 1 && issues[0].contains(path), "{path}: {issues:?}, {:?}", copy.check_settings.unknown_values);
         *field(&mut copy) = 5.0;
         assert!(found(&copy).is_empty(), "{path} entered");
     }

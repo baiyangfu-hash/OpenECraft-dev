@@ -52,7 +52,16 @@ pub fn is_unknown(prj: &Project, value: &UnknownValue) -> bool {
         _ => (Some(serde_json::to_value(prj)), &value.at[..]),
     };
     let (Some(Ok(root)), Some((field, way))) = (root, way.split_last()) else { return false };
-    let Some(object) = way.iter().try_fold(&root, |v, name| step(v, name)) else { return false };
+    let mut object = &root;
+    for (i, name) in way.iter().enumerate() {
+        object = match (step(object, name), object) {
+            (Some(Value::Null), _) | (None, Value::Array(_)) => return false,
+            (Some(next), _) => next,
+            // A group of fields with their defaults is not written, an empty list neither: its entry is gone. The transformer is
+            // a group there may be none of.
+            (None, _) => return name != "transformer" && !way[i + 1..].iter().any(|step| step.contains('=') || step.parse::<usize>().is_ok()),
+        };
+    }
     step(object, field).is_none_or(|now| now.is_null() || now.as_f64() == Some(value.value))
 }
 
