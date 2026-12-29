@@ -277,13 +277,13 @@ impl Person {
         full.textures_delta.clear();
     }
 
-    /// Draws frames until nothing runs any more, the sessions' reads and writes of the folders beside the window too.
+    /// Draws frames until nothing runs any more.
     fn settle(&mut self) {
         let (start, mut calm) = (Instant::now(), 0);
         while calm < 5 {
             assert!(start.elapsed() < Duration::from_secs(400), "it does not end: {:?}", self.texts);
             self.frame(Vec::new());
-            if self.running.load(Ordering::Acquire) > 0 || self.app.reading.is_some() || self.app.leaving.is_some() || self.app.session.opening().is_some() || !self.app.folders_settled() {
+            if self.running.load(Ordering::Acquire) > 0 || self.app.reading.is_some() || self.app.is_leaving() || self.app.session.is_folding() || self.app.session.opening().is_some() {
                 calm = 0;
                 std::thread::sleep(Duration::from_millis(5));
             } else {
