@@ -53,7 +53,7 @@ impl App {
                     }
                     ui.label(tr("At PLC points"));
                     ui.horizontal(|ui| {
-                        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut s.plc_format, 160.0).hint_text("{address}").font(egui::TextStyle::Monospace)).on_hover_text(tr("Format of the connections at PLC inputs and outputs, whatever the scheme: {address}, {byte}, {bit}, {card}, {symbolic} and the other placeholders of the numbering with PLC data, and {n}; empty: like all others"));
+                        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut s.plc_format, 160.0).hint_text(PLC_FORMAT_HINT).font(egui::TextStyle::Monospace)).on_hover_text(tr("Format of the connections at PLC inputs and outputs, whatever the scheme: {address}, {byte}, {bit}, {card}, {symbolic} and the other placeholders of the numbering with PLC data, and {n}; empty: like all others"));
                         ui.add_enabled(!s.plc_format.trim().is_empty(), egui::Checkbox::new(&mut s.plc_net, tr("Also behind terminals")));
                     });
                     ui.end_row();

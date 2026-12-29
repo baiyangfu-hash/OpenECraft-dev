@@ -15,6 +15,8 @@ use openecraft_core::{ops, parts::{self, PartsDb}, structure};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
+/// Example format of the wires at PLC points (a format, not a text to translate).
+pub const PLC_FORMAT_HINT: &str = "{address}";
 /// Example format of the wire numbering (a format, not a text to translate).
 pub const FORMAT_HINT: &str = "{page}.{column}.{n}";
 
