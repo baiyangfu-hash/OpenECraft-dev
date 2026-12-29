@@ -73,7 +73,7 @@ a busbar or on the mounting rail are connected already, so a line drawn between 
 listed in the connection list as that jumper and not wired, cut or marked, and a chain of devices
 takes no second wire to them; a cable core stays a core. A wire between two terminals of one strip (a wire jumper, or a line without a jumper) is wired: it is in the wiring checklist with its length, as a link of the strip that is not laid through the ducts. Commands:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_main_terminals`, `set_area_part`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `set_main_terminals`, `set_area_part`, `set_terminals_open`, `swap_terminal_sides`, `terminal_sides_by_location`, `number_terminals`, `list_member_numberings`, `set_member_numbering`, `renumber_strip`, `renumber_jumpers`.
 
 **Terminal diagram: wiring, busbars, colours.** Beside every device of its potential the
 terminal diagram names the devices wired directly to each side with cable and core
@@ -108,6 +108,8 @@ symbol *Terminal with four connection points* has two clamps on each side: one w
 each, the terminal diagram names both wires of a side.
 
 **Numbering by rule** (strip window and plug window, *Number by rule…*; `number_terminals`, `number_plug_pins`): start value, step, prefix and suffix, the sequence (in the order shown, page by page, level by level, by external cables and their cores) and what becomes of designations with letters: they stay, keep their letters with a new number, or give way to the number. One number per block turns the levels `3`, `4+`, `5-` into `1`, `1+`, `1-`. N and PE terminals can stay, with or without a number left out for them. Only marked rows, or only designations with a `?` in place of a number, can be numbered; the numbers of all others are left out. The window lists every change before it is made. Jumpers and blocks stay on their terminals, everything keeps its place unless sorting is chosen, and the pins of a coupled counterpart plug follow, so that they still mate.
+
+A rule used again is kept as a **numbering scheme**, a library item with a name: *Save scheme* in the card, *Scheme* takes one (`set_member_numbering`, `list_member_numberings`; `number_terminals` and `number_plug_pins` with `scheme`, the other parameters given change its rule). It serves strips and plugs alike, a standard of the project can bring it, and saving or removing one renumbers nothing.
 
 **Moving and sorting** (strip window and plug window): the arrows of a marked row move all marked rows one place, with the gaps between them; *Marked rows to the start* and *Marked rows to the end* put them together (`move_terminals`, `move_plug_pins`). *Sort* orders the strip or plug once by designation, by number, alphanumerically, page by page, by the external cables and their cores or by jumpers, so that the terminals of a jumper stand side by side (`sort_strip`, `sort_plug_pins`). The levels of a block stay together, a move is one undo step, and nothing is renumbered.
 

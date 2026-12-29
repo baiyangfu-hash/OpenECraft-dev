@@ -471,6 +471,13 @@ avec l'outil le plus épais qui entre dans les angles ; une poinçonneuse les gr
 poinçon rond ou prend le poinçon rectangulaire de la taille. Si chaque outil est trop épais
 pour le rayon d'angle, le plan et le contrôle disent quel rayon les angles reçoivent.
 
+La chute d'une découpe fraisée se détache à la fin de la coupe et peut coincer l'outil. Les
+*Attaches* de la stratégie la retiennent dans la tôle : indiquez leur largeur et les longueurs à
+partir desquelles un bord en reçoit une, deux ou trois (`machining_strategy tab_width=2 one_tab_from=100`).
+L'outil est relevé au-dessus de chaque attache, qui a donc l'épaisseur de la tôle. Un quart de cercle
+compte comme un bord. Si une ou deux attaches seulement retenaient une chute, chacun de leurs bords en reçoit une de plus, pour qu'elle ne bascule pas. Le plan et le volet comptent les attaches (`tabs`), qui s'enlèvent à la main, et
+nomment une découpe qui n'a pas de place pour une attache. Les découpes grignotées n'en reçoivent pas.
+
 Pour une machine qui lit un dessin, *Données CN en DXF et DWG* dans la même fenêtre fixe le
 calque et la couleur du contour, des perçages, des filetages, des goujons soudés et des
 découpes. Un nom de calque peut contenir `{face}`, `{diameter}` et `{thread}` :

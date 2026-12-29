@@ -101,6 +101,27 @@ fn only_open_or_marked_designations_are_replaced_when_asked() {
     assert_eq!(shown(&run(&prj, &s, Overwrite::Numbered)), [row("-X1", "I10.4", "I11.0")]);
 }
 
+/// Devices pasted to be numbered later (`-S1?`) are the open ones: the data of their own points name them, the others stay.
+#[test]
+fn devices_pasted_to_number_later_are_named_by_their_points() {
+    use crate::ops;
+    let mut prj = project();
+    prj.next_id = 5_000;
+    let column: std::collections::BTreeSet<u64> = [1, 2, 3, 4, 1002, 1003, 1004].into();
+    let clip = ops::copy_with_data(&prj, 0, &column);
+    let pasted = ops::paste_as(&mut prj, 0, &clip, p(300.0, 200.0), ops::PasteTags::Later).items;
+    let tag = |prj: &Project, sym: &str, new: bool| prj.pages[0].symbols.iter().find(|s| s.sym == sym && pasted.contains(&s.id) == new).map(|s| (s.tag.clone(), s.label.clone())).unwrap();
+    let (address, open) = (tag(&prj, "plc_in", true).1, tag(&prj, "pb_no", true).0);
+    assert!(open.contains('?') && address != "I10.4", "{open} {address}");
+    let s = scheme(Numbered::Devices, Extent::FirstSensor, "{letter}{byte}.{bit}");
+    let rows = run(&prj, &s, Overwrite::Open);
+    let named = format!("-S{}", address.trim_start_matches('I'));
+    assert_eq!(shown(&rows), [row(&open, &open, &named)]);
+    apply(&mut prj, &rows, true);
+    assert_eq!((tag(&prj, "pb_no", true).0, tag(&prj, "pb_no", false).0), (named, "-S1".to_string()));
+    assert!(run(&prj, &s, Overwrite::Open).is_empty());
+}
+
 #[test]
 fn a_designation_that_is_taken_and_a_released_page_are_refused() {
     let mut prj = project();

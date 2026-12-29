@@ -459,3 +459,20 @@ fn the_next_tool_and_the_exceptions_are_set_by_commands() {
     run(&p, &mut prj, "set_cnc_machine", json!({ "id": "drill_mill_iso", "exceptions": "" })).unwrap();
     assert!(prj.layout.manufacturing.machines[0].exceptions.is_empty());
 }
+
+#[test]
+fn holding_tabs_are_set_by_the_strategy_and_counted_in_the_plan() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    run(&p, &mut prj, "place_cutout", json!({ "enclosure": "+CAB1", "x": 400, "y": 700, "width": 150, "height": 120 })).unwrap();
+    let tabs = |prj: &mut Project| run(&p, prj, "machining_plan", json!({ "enclosure": "+CAB1", "face": "plate" })).unwrap()["tabs"].as_u64().unwrap();
+    assert_eq!(tabs(&mut prj), 0);
+    let s = run(&p, &mut prj, "machining_strategy", json!({ "tab_width": 2, "one_tab_from": 60 })).unwrap();
+    assert_eq!((s["tab_width"].as_f64(), s["one_tab_from"].as_f64(), s["two_tabs_from"].as_f64()), (Some(2.0), Some(60.0), Some(250.0)));
+    assert_eq!(tabs(&mut prj), 4);
+    let kept = prj.clone();
+    for bad in [json!({ "tab_width": -1 }), json!({ "two_tabs_from": 50 })] {
+        assert!(run(&p, &mut prj, "machining_strategy", bad.clone()).is_err(), "{bad}");
+    }
+    assert_eq!(prj, kept);
+}
