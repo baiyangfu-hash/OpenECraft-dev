@@ -1553,7 +1553,7 @@ Passing NO contact, both directions	パッシング a接点 (両方向)
 Passing NO contact, on actuation	パッシング a接点 (動作時)
 Passing NO contact, on release	パッシング a接点 (復帰時)
 Passive components	受動部品
-Password a reader asks for before it opens the PDF, in letters, digits and signs of the English keyboard; the file is encrypted with AES-256 (not with pdfa)	PDF を開く前に閲覧ソフトが求めるパスワード。英語キーボードの文字、数字、記号を使用。ファイルは AES-256 で暗号化されます（pdfa とは併用不可）
+Password a reader asks for before it opens the PDF, in letters, digits and signs of the English keyboard; the file is encrypted with AES-256 (not with pdfa)	PDF を開く前に閲覧ソフトが求めるパスワード。英語キーボードの文字、数字、記号を使用。ファイルは AES-256 で暗号化されます（pdfa とは同時に使用不可）
 Performance level (PL)	パフォーマンスレベル (PL)
 Permitted (s)	許容 (s)
 Phase (L)	相導体 (L)
@@ -2218,7 +2218,7 @@ Texts of symbols that show a parameter of the placed symbol	配置したシン�
 The 3D macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	3D マクロ {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The DXF file contains nothing that can be imported	DXF ファイルにインポートできる内容がありません
 The ID {} ({}) is used more than once	ID {} ({}) が複数回使われています
-The PDF can be read, printed and copied but not changed or commented; readers keep this rule, it is no lock (not with pdfa)	PDF の閲覧、印刷、コピーはできますが、変更や注釈の追加はできません。閲覧ソフトが守る規則であり、錠ではありません（pdfa とは併用不可）
+The PDF can be read, printed and copied but not changed or commented; readers keep this rule, it is no lock (not with pdfa)	PDF の閲覧、印刷、コピーはできますが、変更や注釈の追加はできません。閲覧ソフトが守る規則であり、錠ではありません（pdfa とは同時に使用不可）
 The PDF has no pages that can be read	PDF に読み取り可能なページがありません
 The PLC has no input or output {}	PLC に入力または出力 {} がありません
 The answer is OK, Not OK or Not applicable, not {}	回答は OK、不合格、該当なしのいずれかです（{} ではありません）
