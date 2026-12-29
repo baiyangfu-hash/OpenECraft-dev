@@ -292,6 +292,11 @@ function definition or the project). *Never* also leaves out the contact image o
 function and the cross reference of an interruption point. Commands:
 `set_cross_references --first_only`, `set_properties`.
 
+*Manual cross reference* (`function.manual_cross_reference`) in the *Properties* tab of a function is a text of one or
+several lines written before the automatic cross references, for example the place in a document outside the project.
+It also shows where these are switched off with *Never*; an interruption point has its own text instead. Command:
+`set_properties`.
+
 *Which representation types refer to each other* is a table of the ways a function is drawn: a cleared box
 switches the cross references of functions drawn as its row (single-line, say) to those drawn as its column
 (multi-line) off, in that direction only. Command: `set_cross_references --no_references single_line>multi_line`.
@@ -368,6 +373,17 @@ point `1:a`). `{device.short}:{pin} {ref}` shows `-XD1:1:a /3.2`. A placeholder 
 a value takes the text up to the next one along, so that a point whose conductor reaches
 no device shows only `/3.2`. An interruption point can have a text of its own in its
 property *Cross reference text*. Command: `set_cross_references --interruption_text`.
+
+An interruption point is *incoming* or *outgoing*. The properties show both types as
+pictures, for the point being placed (Tab: the other type) and for placed ones, one or
+several at once. The shipped symbol draws them with a filled arrow in the direction of
+flow: an incoming point has its connection point at the tip of the arrow, an outgoing one
+behind it, so that an incoming point at the left end of a conductor and an outgoing one at
+its right end both point to the right and connect. Changing the type keeps name, wires and
+connection point. *From the arrow* takes the type away again. Command:
+`set_interruption_direction`.
+With several points selected, the properties give all of them one name or each its own
+(Enter: the next one). Command: `rename_interruption_points`.
 
 The name and the cross reference of an interruption point follow the arrow: for
 horizontal points the name above and the cross reference below the conductor, ending at
@@ -455,7 +471,9 @@ centres), *Distribute* (evenly, horizontally or vertically), *Move selection by�
 and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers);
 attached wire ends follow. Commands: `align_items`, `distribute_items`, `copy_items`.
 *Home › Bring to front* and *Send to back* draw the selected symbols, texts, pictures and
-shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`).
+shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`); *Bring
+forward* and *Send backward* pass only the next one that overlaps them (`bring_forward`,
+`send_backward`). The context menu of the page has all four under *Order*.
 
 **Coordinates** (*Edit › Coordinates*): *Enter coordinates…* (F8) opens a small
 window while a placing or drawing tool, or *Set base point*, waits for a point on the page
@@ -557,6 +575,10 @@ The same dialog switches the automatic numbering off for groups of devices: gene
 boxes, terminal strips, plugs and PLC cards. A device of such a group keeps its tag when it is pasted and gets one to
 be numbered later (`-K1?`) when it is placed. *Paste with new tags* and the tags chosen beside a macro or in a command
 go before it. Command: `device_tags` with `not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
+Where tags carry a number in front of the letters (`-3M1`, `-1CR`), the same dialog can let copies with new tags count
+that number: `-3M1` becomes `-4M1` and `-3M2` beside it `-4M2`, instead of the next `-M` tag without it. Tags without
+such a number are numbered as before. Command: `device_tags` with `paste_prefix`.
 
 ## Texts
 

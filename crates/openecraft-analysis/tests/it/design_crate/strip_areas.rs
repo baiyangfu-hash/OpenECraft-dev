@@ -118,6 +118,27 @@ fn pins_take_the_designations_of_the_housing() {
     assert_eq!(openecraft_core::plugs::pins(&prj, "-X10").into_iter().map(|p| p.label).collect::<std::collections::BTreeSet<_>>(), ["A", "B", "3"].map(String::from).into());
 }
 
+/// A pin numbered with PLC data keeps its designation where the rule says so, and no other pin takes that one.
+#[test]
+fn the_designations_of_the_parts_leave_what_plc_data_numbered() {
+    use openecraft_core::member_numbers::{number_pins, Numbering};
+    use openecraft_core::model::{DeviceData, PartRef, SymbolInst};
+    use openecraft_core::parts::{FnKind, FunctionTemplate, Part};
+    let numbered = |label: &str| {
+        let mut prj = Project { next_id: 100, ..Default::default() };
+        for (id, label) in [(1, label), (2, "2"), (3, "3")] {
+            prj.pages[0].symbols.push(SymbolInst { id, sym: "plug_pair".into(), tag: "-X10".into(), label: label.into(), ..Default::default() });
+        }
+        prj.pages[0].symbols[0].values.insert("function.plc_numbered".into(), "true".into());
+        prj.parts.push(Part { number: "ACME.PLUG".into(), functions: ["A", "B", "C"].map(|d| FunctionTemplate::new(FnKind::PlugPin, d)).into(), ..Default::default() });
+        prj.devices.insert("-X10".into(), DeviceData { parts: vec![PartRef { number: "ACME.PLUG".into(), count: 1, ..Default::default() }], ..Default::default() });
+        let rule = Numbering { by_part: true, keep_plc: true, ..Default::default() };
+        number_pins(&mut prj, &Default::default(), &[], "-X10", &[], &rule).map(|_| prj.pages[0].symbols.iter().map(|s| s.label.clone()).collect::<Vec<_>>())
+    };
+    assert_eq!(numbered("1").unwrap(), ["1", "B", "C"]);
+    assert!(numbered("B").unwrap_err().contains('B'), "the pin that stays has it");
+}
+
 /// With the project setting every new terminal is a device of its own; joined into a block they are one.
 #[test]
 fn new_terminals_are_main_terminals_where_the_project_says_so() {

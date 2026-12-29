@@ -141,6 +141,7 @@ pub mod branches_ui;
 pub mod git_ui;
 pub mod requests_ui;
 pub mod review_ui;
+pub mod history_ui;
 pub mod revisions_ui;
 pub mod report_blocks_ui;
 pub mod report_designer_ui;
@@ -449,6 +450,8 @@ pub enum Replace {
     Shared(String),
     /// The copy of a project of the project server (`Remote::draft`), created and opened.
     Copy,
+    /// A project read already, over the one of the number, edited since the user agreed to leave it.
+    Opened(u32),
     /// A project file of the vault.
     Vault(Box<openecraft_client::vault::FileVersion>),
     /// The window closes; with `restart` the editor starts again, updated.

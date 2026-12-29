@@ -168,6 +168,9 @@ impl App {
                 ui.radio_value(&mut t.draft.paste, tags, openecraft_panes::app::engineering::paste_tags_name(tags));
             }
             ui.label(RichText::new(tr("The other paste commands and the choice beside a macro go before this setting.")).weak());
+            openecraft_ui::ui_kit::hairline(ui);
+            ui.checkbox(&mut t.draft.paste_prefix, tr("Count the number in front of the letters (-3M1 becomes -4M1)"));
+            ui.label(RichText::new(tr("For copies with new tags. Tags without such a number are numbered as before.")).weak());
             ui.add_enabled_ui(t.draft.paste == PasteTags::New, |ui| openecraft_panes::app::member_numbers_ui::paste_scheme(ui, &self.session.prj, &mut t.draft.member_scheme));
         });
         openecraft_ui::ui_kit::card(ui, |ui| {

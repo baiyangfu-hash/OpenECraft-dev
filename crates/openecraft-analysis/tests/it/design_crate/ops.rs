@@ -1358,6 +1358,46 @@ fn a_pasted_busbar_never_joins_another_bar_silently() {
     assert_eq!(last(&other), "-W2");
 }
 
+/// One end of a bundle copied or cut stays in it; both ends together, and a bundle of a macro, are a bundle of their own where
+/// the name is taken, so that no wires are connected unasked (roadmap F06.10).
+#[test]
+fn a_pasted_bundle_never_joins_another_one_silently() {
+    use openecraft_core::macros::MacroExt;
+    let bundle = |points: &[(u64, &str)]| {
+        let mut prj = Project::default();
+        for (i, (id, number)) in points.iter().enumerate() {
+            let mut s = SymbolInst { id: *id, sym: "bundle_point".into(), label: number.to_string(), pins: vec![String::new()], pos: p(40.0 + 8.0 * i as f32, 40.0), ..Default::default() };
+            s.values.insert(openecraft_core::functions::CONNECTION_SCOPE.into(), "B1".into());
+            prj.pages[0].symbols.push(s);
+        }
+        prj
+    };
+    let last = |prj: &Project| prj.pages[0].symbols.last().unwrap().bundle().unwrap().to_string();
+    let both = bundle(&[(1, "1"), (2, "1")]);
+    let one_end = copy_with_data(&both, 0, &BTreeSet::from([1]));
+    let all = copy_with_data(&both, 0, &BTreeSet::from([1, 2]));
+    let pasted = |target: &Project, clip: &Clip, tags: PasteTags| {
+        let mut prj = target.clone();
+        paste_as(&mut prj, 0, clip, p(80.0, 80.0), tags);
+        last(&prj)
+    };
+    assert_eq!(pasted(&both, &one_end, PasteTags::New), "B1");
+    assert_eq!(pasted(&both, &all, PasteTags::New), "B2");
+    assert_eq!(pasted(&both, &all, PasteTags::Keep), "B1");
+    let m = openecraft_core::macros::Macro { name: "End".into(), clip: one_end.clone(), ..Default::default() };
+    assert_eq!(pasted(&both, &m.resolve(&BTreeMap::new()), PasteTags::New), "B2");
+    assert_eq!(pasted(&Project::default(), &m.resolve(&BTreeMap::new()), PasteTags::New), "B1", "the name is free");
+    assert_eq!(pasted(&bundle(&[(11, "1")]), &one_end, PasteTags::New), "B2", "the bundle of another project");
+    // Cut, an end comes back to the other one, and the whole bundle is the same.
+    for cut in [vec![1], vec![1, 2]] {
+        let mut prj = both.clone();
+        let sel: BTreeSet<u64> = cut.into_iter().collect();
+        let clip = cut_with_data(&prj, 0, &sel);
+        prj.pages[0].symbols.retain(|s| !sel.contains(&s.id));
+        assert_eq!(pasted(&prj, &clip, PasteTags::New), "B1");
+    }
+}
+
 /// Cut and pasted, a splice is the same device; one copied from another project keeps its tag where that is free.
 #[test]
 fn a_cut_splice_and_one_with_a_free_tag_keep_it() {
@@ -1734,6 +1774,38 @@ fn a_group_that_is_not_numbered_gets_no_number_when_placed() {
 }
 
 #[test]
+fn a_copy_counts_the_number_before_the_letters_when_the_project_says_so() {
+    let mut prj = Project::default();
+    let def = prj.symbol("coil").unwrap();
+    for (i, tag) in ["-3M1", "-3M2", "-07CR", "-K1", "-3A1-K1", "-A1-3K1"].into_iter().enumerate() {
+        let mut s = new_symbol(&mut prj, 0, &PlaceCtx::default(), &def, p(40.0 + 40.0 * i as f32, 40.0), 0, false);
+        s.set_tag(tag.to_string());
+        prj.pages[0].symbols.push(s);
+    }
+    // The numbers used up by placing the coils.
+    prj.numbering = Default::default();
+    let contact = prj.symbol("no").unwrap();
+    let s = new_symbol(&mut prj, 0, &PlaceCtx::of_tag(&contact, "-3M1"), &contact, p(40.0, 80.0), 0, false);
+    prj.pages[0].symbols.push(s);
+    let sel = prj.pages[0].symbols.iter().map(|s| s.id).collect();
+    let clip = copy_with_data(&prj, 0, &sel);
+    let paste = |prj: &mut Project, y: f32, tags: PasteTags| {
+        let n = prj.pages[0].symbols.len();
+        paste_as(prj, 0, &clip, p(40.0, y), tags);
+        prj.pages[0].symbols[n..].iter().map(|s| s.tag.clone()).collect::<Vec<_>>()
+    };
+    let off = paste(&mut prj.clone(), 140.0, PasteTags::New);
+    assert_eq!(off, ["-M1", "-M2", "-CR1", "-K2", "-3A1-K2", "-A1-K1", "-M1"], "as before");
+    prj.device_tags.paste_prefix = true;
+    let open = paste(&mut prj.clone(), 140.0, PasteTags::Later);
+    assert_eq!(open[0], "-M1?", "only copies with new tags count it");
+    let first = paste(&mut prj, 140.0, PasteTags::New);
+    assert_eq!(first, ["-4M1", "-4M2", "-08CR", "-K2", "-3A1-K2", "-A1-4K1", "-4M1"]);
+    let second = paste(&mut prj, 200.0, PasteTags::New);
+    assert_eq!(second, ["-5M1", "-5M2", "-09CR", "-K3", "-3A1-K3", "-A1-5K1", "-5M1"]);
+}
+
+#[test]
 fn a_pasted_device_of_a_group_that_is_not_numbered_keeps_its_tag_with_its_contacts() {
     use openecraft_core::allocation::DeviceGroup;
     let mut prj = Project::default();
@@ -1788,6 +1860,29 @@ fn a_copied_splice_or_busbar_gets_its_own_tag_in_a_group_that_is_not_numbered() 
     assert_eq!(pasted(PasteTags::New), ["-X8", "-W2", "-W2", "-K1"]);
     let later = pasted(PasteTags::Later);
     assert!(later[..3].iter().all(|t| t.ends_with('?')) && later[1] == later[2] && later[3] == "-K1", "{later:?}");
+}
+
+/// With the number in front of the letters counted, too: the points of a copied bar share one tag, and what is not numbered
+/// keeps its own.
+#[test]
+fn a_copied_splice_or_busbar_counts_the_number_in_front_of_its_letters() {
+    let mut prj = Project::default();
+    place(&mut prj, 1, "splice", "-3X", "", None);
+    place(&mut prj, 2, "busbar_point", "-08W1", "", None);
+    place(&mut prj, 3, "busbar_point", "-08W1", "", None);
+    place(&mut prj, 4, "coil", "-3K1", "", None);
+    prj.device_tags.paste_prefix = true;
+    let clip = copy_with_data(&prj, 0, &BTreeSet::from([1, 2, 3, 4]));
+    let pasted = |prj: &mut Project, y: f32| {
+        let n = prj.pages[0].symbols.len();
+        let rule = prj.device_tags.paste_rule();
+        paste_as(prj, 0, &clip, p(40.0, y), rule);
+        prj.pages[0].symbols[n..].iter().map(|s| s.tag.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(pasted(&mut prj.clone(), 140.0), ["-4X", "-09W1", "-09W1", "-4K1"]);
+    prj.device_tags.not_numbered = openecraft_core::allocation::DeviceGroup::ALL.into();
+    assert_eq!(pasted(&mut prj, 140.0), ["-4X", "-09W1", "-09W1", "-3K1"]);
+    assert_eq!(pasted(&mut prj, 200.0), ["-5X", "-10W1", "-10W1", "-3K1"]);
 }
 
 #[test]
@@ -2193,4 +2288,30 @@ fn a_paste_is_numbered_by_the_scheme_of_the_project() {
     };
     assert_eq!(numbered(None), ["1", "2", "PE", "3", "4", "PE"]);
     assert_eq!(numbered(Some(Numbering { designations: vec!["U1".into()], ..Default::default() })), ["1", "2", "PE", "3", "4", "PE"]);
+}
+
+/// F10.2 PR 2 (E-10-024): a PLC point takes the card of the box it sits in, then of the PLC symbol in the search
+/// direction, then the card placed last.
+#[test]
+fn a_plc_point_adopts_the_card_of_its_box_or_in_the_search_direction() {
+    let mut prj = Project::default();
+    let input = prj.symbol("plc_in").unwrap();
+    let id = prj.new_id();
+    prj.pages[0].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A7".into(), label: "I0.0".into(), pos: p(40.0, 80.0), ..Default::default() });
+    let ctx = PlaceCtx { last_plc: HashMap::from([("plc_in".to_string(), "-A1".to_string())]), ..Default::default() };
+    assert_eq!(new_symbol(&mut prj, 0, &ctx, &input, p(100.0, 80.0), 0, false).tag, "-A1", "no search direction");
+    prj.pages[0].values.insert(PAGE_SEARCH_DIRECTION.into(), "Left".into());
+    assert_eq!(new_symbol(&mut prj, 0, &ctx, &input, p(100.0, 80.0), 0, false).tag, "-A7");
+    assert_eq!(preview_tag(&prj, 0, &input, p(100.0, 80.0)).as_deref(), Some("-A7"));
+    assert_eq!(new_symbol(&mut prj, 0, &ctx, &input, p(100.0, 200.0), 0, false).tag, "-A1", "nothing that way");
+    assert_eq!(preview_tag(&prj, 0, &input, p(100.0, 200.0)), None);
+    let b = openecraft_core::device_boxes::add_box(&mut prj, 0, p(120.0, 120.0), p(200.0, 160.0), "", "").unwrap();
+    let tag = prj.pages[0].symbols.iter().find(|s| s.id == b).unwrap().tag.clone();
+    assert_eq!(new_symbol(&mut prj, 0, &ctx, &input, p(140.0, 140.0), 0, false).tag, tag);
+    assert_eq!(preview_tag(&prj, 0, &input, p(140.0, 140.0)), Some(tag));
+    // A row of points that runs into the box takes the card of the box there.
+    let next = |x: f32| openecraft_core::placing::next_tag(&prj, 0, &input, p(x, 140.0), "-A1", false);
+    assert_eq!((next(20.0).as_deref(), next(140.0)), (Some("-A1"), None));
+    let given = PlaceCtx { tag_given: true, ..ctx };
+    assert_eq!(new_symbol(&mut prj, 0, &given, &input, p(100.0, 80.0), 0, false).tag, "-A1", "a card given wins");
 }

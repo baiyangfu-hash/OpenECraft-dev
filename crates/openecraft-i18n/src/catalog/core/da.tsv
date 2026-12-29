@@ -97,6 +97,7 @@ Accuracy	Nøjagtighed
 Accuracy class	Nøjagtighedsklasse
 Activate option {} first: it hides content of these pages	Aktivér først option {}: den skjuler indhold på disse sider
 Activate option {} in the target project first	Aktivér først option {} i målprojektet
+Active channel of a safety pair	Aktiv kanal i et sikkerhedspar
 Active representation types	Aktive repræsentationstyper
 Actuated by	Aktiveret af
 Actuation	Aktivering
@@ -222,7 +223,6 @@ Build the floor plans of the sheets as a building with levels and rooms in the l
 Building (levels and rooms as locations)	Bygning (etager og rum som placeringer)
 Building 1	Bygning 1
 Buildings, levels and shafts	Bygninger, etager og skakte
-Bundle	Bundt
 Bundle list	Bundtliste
 Bundle {}	Bundt {}
 Bundle Ø {} mm	Bundt-Ø {} mm
@@ -1191,6 +1191,7 @@ Maker's enclosure models	Producentens kapslingsmodeller
 Manage project access	Administrer projektadgang
 Manifold	Fordelerblok
 Manual	Manual
+Manual cross reference	Manuel krydsreference
 Manual switch NC	Manuel afbryder, bryde
 Manual switch NC, latching	Manuel afbryder, bryde, låsende
 Manual switch NO	Manuel afbryder, slutte
@@ -1329,6 +1330,7 @@ NO contact, on-delay KT (GOST)	Sluttekontakt, tiltrækningsforsinket KT (GOST)
 NO contact, on-delay TLR (JIS)	Sluttekontakt, tiltrækningsforsinket TLR (JIS)
 NO contact, timed closing (NFPA)	Sluttekontakt, forsinket lukning (NFPA)
 Nailboard {}	Sømbræt {}
+Name of every file with the placeholders of title blocks, / between folders, e.g. {page.function}/{page.name} {page.description}; {prop:…} for any property of the page or the project (default: the full page name)	Navn på hver fil med tegningshovedernes pladsholdere, / mellem mapper, f.eks. {page.function}/{page.name} {page.description}; {prop:…} for enhver egenskab ved siden eller projektet (standard: sidens fulde navn)
 Name written as creator and editor	Navn, der skrives som opretter og redaktør
 Names building level {}, which the files do not have	Nævner etagen {}, som filerne ikke har
 Names enclosure {}, which the files do not have	Nævner kapslingen {}, som filerne ikke har
@@ -1588,6 +1590,7 @@ Page {}: its enclosure no longer exists	Side {}: Dens kapsling findes ikke læng
 Page {}: mounting layout pages stay in the main project	Side {}: sider med monteringslayout forbliver i hovedprojektet
 Page {}: pages of the panel layout and of buildings stay in their project	Side {}: sider med tavlelayout og bygninger forbliver i deres projekt
 Page {}: unknown symbol {}	Side {}: ukendt symbol {}
+Pages as PDF documents (ZIP)	Sider som PDF-dokumenter (ZIP)
 Pages of subproject {} cannot be taken out again	Sider i delprojekt {} kan ikke udtages igen
 Panel 1	Tavle 1
 Panel 2	Tavle 2
@@ -1977,6 +1980,8 @@ Safe torque off (STO)	Sikker momentfrakobling (STO)
 Safety	Sikkerhed
 Safety and security	Sikkerhed og sikring
 Safety category	Sikkerhedskategori
+Safety channel pair {} of card {} has no active point	Sikkerhedskanalparret {} på kort {} har intet aktivt punkt
+Safety channel pair {} of card {} has {} active points	Sikkerhedskanalparret {} på kort {} har {} aktive punkter
 Safety function {} has no subsystems	Sikkerhedsfunktionen {} har ingen delsystemer
 Safety function {} reaches PL {}, PL {} is required	Sikkerhedsfunktionen {} når PL {}, PL {} er påkrævet
 Safety function {}: {}	Sikkerhedsfunktion {}: {}
@@ -2292,6 +2297,7 @@ Termination (from)	Afslutning (fra)
 Termination (to)	Afslutning (til)
 Tessellation quality of imported 3D models	Tesselleringskvalitet for importerede 3D-modeller
 Text file	Tekstfil
+Text of the bookmark of every page with the placeholders of title blocks, e.g. {sheet} {page.description}; {prop:…} for any property of the page or the project (default: the full page name and the description)	Tekst på bogmærket for hver side med tegningshovedernes pladsholdere, f.eks. {sheet} {page.description}; {prop:…} for enhver egenskab ved siden eller projektet (standard: sidens fulde navn og beskrivelsen)
 Text sizes are heights of the capitals (ISO 3098)	Tekststørrelser er versalhøjder (ISO 3098)
 Texts of further placements dropped, as their functions have others: {}	Tekster fra yderligere placeringer kasseret, da deres funktioner har andre: {}
 Texts of symbols that show a parameter of the placed symbol	Tekster i symboler, der viser en parameter for det placerede symbol
@@ -2513,7 +2519,6 @@ Through-beam sensor, 3-wire	Gennemstrålingssensor, 3-leder
 Through-beam sensor, 4-wire	Gennemstrålingssensor, 4-leder
 Through-beam transmitter	Gennemstrålingssender
 Thyristor	Thyristor
-Tightening torque	Tilspændingsmoment
 Tilted on a flat roof	Skråt på fladt tag
 Time a key point stays marked after the pointer left it	Tid, et nøglepunkt forbliver markeret, efter markøren har forladt det
 Time function	Tidsfunktion
@@ -2619,6 +2624,8 @@ Unknown letter-code class: {}	Ukendt bogstavkodeklasse: {}
 Unknown mounting point: {}	Ukendt monteringspunkt: {}
 Unknown object: {}	Ukendt objekt: {}
 Unknown order of the bookmarks: {}	Ukendt rækkefølge af bogmærkerne: {}
+Unknown placeholder {} in the file name	Ukendt pladsholder {} i filnavnet
+Unknown placeholder {} in the text of the bookmarks	Ukendt pladsholder {} i bogmærkernes tekst
 Unknown revision	Ukendt revision
 Unknown settings level: {}	Ukendt indstillingsniveau: {}
 Unknown symbol '{}'	Ukendt symbol '{}'
