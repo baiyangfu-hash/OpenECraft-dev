@@ -267,7 +267,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         ui.label(tr("Item number"));
                         // Without a number of its own the one its category and name give is the hint.
                         let derived = item_numbers::macro_number(&m.category, &m.name).map(|n| n.to_string()).unwrap_or_default();
-                        let id = ui.scope_id().with(("macro_number", &m.name));
+                        let id = egui::Id::unique(("macro_number", &m.name));
                         number = super::symbol_inputs_ui::typed(ui, id, &m.number, ui.spacing().text_edit_width, &derived).map(|n| (m.name.clone(), n));
                         ui.end_row();
                         ui.label(tr("Description"));
