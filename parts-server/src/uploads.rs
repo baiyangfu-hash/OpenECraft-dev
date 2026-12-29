@@ -95,10 +95,14 @@ impl Uploads {
         &self.config
     }
 
-    /// Notes a new upload of `name` by `user` and gives it and the file to write it to.
+    /// Notes a new upload of `name` by `user` and gives it and the file to write it to, one
+    /// the folder does not have yet.
     pub fn begin(&self, name: &str, user: &str) -> (Job, PathBuf) {
         let id = {
             let mut next = self.next.lock().unwrap_or_else(|e| e.into_inner());
+            while self.config.dir.join(stored_name(*next)).exists() {
+                *next += 1;
+            }
             *next += 1;
             *next - 1
         };
@@ -294,13 +298,13 @@ fn answer(success: bool, out: &str, last_error: &str) -> Result<Value, String> {
 
 /// The name the file of upload `id` has in the folder.
 fn stored_name(id: u64) -> String {
-    format!("{id}.edz")
+    format!("upload-{id}.edz")
 }
 
 /// Whether a file of the folder is named like an upload ([`stored_name`]): others are not
 /// the server's to remove.
 fn is_upload(name: &str) -> bool {
-    name.strip_suffix(".edz").and_then(|id| id.parse().ok()).is_some_and(|id| stored_name(id) == name)
+    name.strip_prefix("upload-").and_then(|n| n.strip_suffix(".edz")).and_then(|id| id.parse().ok()).is_some_and(|id| stored_name(id) == name)
 }
 
 /// The name of an uploaded EDZ file without folders; other files are refused, and names
