@@ -2230,6 +2230,9 @@ impl App {
     /// Tool windows asked for by a flag of the tools (`open = true`) become panes; a
     /// flag follows whether its pane is shown.
     fn open_requests(&mut self, before: bool) {
+        if std::mem::take(&mut self.replay_ui.close) {
+            self.close_pane(Pane::Tool(ToolPane::ReplayConflicts));
+        }
         let shown: Vec<Pane> = crate::dock::panes(&self.dock).into_iter().chain(self.floating.iter().copied()).chain(self.shell.windows.panes()).chain(self.shell.hidden.panes()).collect();
         let mut show = Vec::new();
         for (flag, pane) in self.request_flags() {
@@ -2276,6 +2279,14 @@ impl App {
         self.panel_ui.status.clear();
         self.vault.status.clear();
         self.message = None;
+    }
+
+    /// Closes `pane` wherever it is shown.
+    pub(super) fn close_pane(&mut self, pane: Pane) {
+        self.floating.retain(|p| *p != pane);
+        self.shell.windows.remove(pane);
+        self.shell.hidden.remove(pane);
+        crate::dock::close(&mut self.dock, pane);
     }
 
     /// Clears the flag that asks for `pane` (the pane was closed).

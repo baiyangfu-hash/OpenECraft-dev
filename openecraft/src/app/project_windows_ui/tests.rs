@@ -937,6 +937,8 @@ fn the_replay_conflicts_of_a_window_are_answered_in_the_main_window() {
     assert_eq!(first_page(&app, n), "Ours");
     assert!(app.session_of(n).unwrap().replay_conflicts().is_empty());
     assert_eq!((first_page(&app, MAIN), app.session.history.rev), (was, rev), "the main project is as it was");
+    app.open_requests(false);
+    assert!(!app.pane_shown(CONFLICTS), "decided, it closes");
     // Its project closed, the pane shows the one in front, which needs no name alone.
     close_window(&mut app, &ctx, n);
     assert_eq!(app.projects.shown(&app.shell.windows, CONFLICTS), MAIN);
@@ -976,6 +978,16 @@ fn the_replay_conflicts_of_two_projects_are_answered_for_the_one_shown() {
     click_conflicts(&mut app, &ctx, "Apply (1");
     assert_eq!((first_page(&app, MAIN).as_str(), first_page(&app, n)), ("Of the main", was));
     assert_eq!([MAIN, n].map(|p| app.session_of(p).unwrap().replay_conflicts().len()), [0, 1]);
+    app.open_requests(false);
+    // Later closes it too, and the conflicts wait.
+    app.with_project(n, |app| app.run(&ctx, Cmd::ReplayConflicts));
+    app.open_requests(true);
+    assert!(app.pane_shown(CONFLICTS));
+    click_conflicts(&mut app, &ctx, "Later");
+    app.open_requests(false);
+    assert!(!app.pane_shown(CONFLICTS) && !app.replay_ui.open);
+    assert_eq!(app.session_of(n).unwrap().replay_conflicts().len(), 1);
+    app.projects.open_for(CONFLICTS, MAIN);
     // Another project takes the place of the main one: the pane was not opened for it.
     app.replace_project(Project::new_default(), None);
     app.bring_to_front(n);

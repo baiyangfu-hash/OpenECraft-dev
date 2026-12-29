@@ -1484,10 +1484,7 @@ impl App {
                                     self.projects.open_for(pane, self.current);
                                     self.show_pane(pane);
                                 } else {
-                                    self.floating.retain(|p| *p != pane);
-                                    self.shell.windows.remove(pane);
-                                    self.shell.hidden.remove(pane);
-                                    crate::dock::close(&mut self.dock, pane);
+                                    self.close_pane(pane);
                                 }
                             }
                         }
