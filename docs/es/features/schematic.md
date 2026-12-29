@@ -611,6 +611,11 @@ dispositivos que ya tiene: identificadores nuevos (predeterminado), conservar lo
 numerar después. *Pegar con identificadores nuevos* y los dos comandos anteriores tienen prioridad. Comandos:
 `device_tags` con `paste`; `copy_items` e `insert_macro` sin `tags` lo siguen.
 
+Con *Preguntar en cada pegado, con esta opción primero*, *Pegar* y `Ctrl+V` preguntan qué identificadores reciben los
+dispositivos antes de pegar nada. *Pegar siempre así en este proyecto* toma la respuesta como opción del proyecto y pone
+fin a la pregunta. Las macros y *Copia múltiple…* no preguntan. Comando: `device_tags` con `paste_ask`; los comandos
+nunca preguntan.
+
 El mismo diálogo desactiva la numeración automática de grupos de dispositivos: dispositivos generales, dispositivos de
 fluidos, cajas de dispositivo, regletas de bornes, conectores y tarjetas PLC. Un dispositivo de un grupo así conserva
 su identificador al pegarlo y recibe uno para numerar después (`-K1?`) al colocarlo. *Pegar con identificadores

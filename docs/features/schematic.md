@@ -548,6 +548,10 @@ Commands: `copy_items` with `tags` `later`, `renumber_devices` with `only_open`.
 (the default), keep the tags, or tags to be numbered later. *Paste with new tags* and the two commands above go before
 it. Commands: `device_tags` with `paste`; `copy_items` and `insert_macro` without `tags` follow it.
 
+With *Ask at each paste, with this choice first* there, *Paste* and `Ctrl+V` ask which tags the devices get before
+anything is pasted. *Always paste this way in this project* takes the answer as the project's choice and ends the
+question. Macros and *Multiple copy…* do not ask. Command: `device_tags` with `paste_ask`; commands never ask.
+
 The same dialog switches the automatic numbering off for groups of devices: general devices, fluid devices, device
 boxes, terminal strips, plugs and PLC cards. A device of such a group keeps its tag when it is pasted and gets one to
 be numbered later (`-K1?`) when it is placed. *Paste with new tags* and the tags chosen beside a macro or in a command
