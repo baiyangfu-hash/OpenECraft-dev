@@ -2053,6 +2053,7 @@ Note; empty removes that of the language	Hinweis; leer entfernt den der Sprache	
 Nothing is selected	Nichts ist ausgewählt	Rien n'est sélectionné	No hay nada seleccionado
 Nothing to copy: devices are placed once	Nichts zu kopieren: Betriebsmittel werden nur einmal platziert	Rien à copier : un appareil n'est placé qu'une fois	Nada que copiar: los dispositivos se colocan una sola vez
 Nothing to remove: {} {}	Nichts zu entfernen: {} {}	Rien à supprimer : {} {}	Nada que eliminar: {} {}
+Number in front of the letters of a copy counted when its tag has one (-3M1 gives -4M1 instead of -M1; default off)	Zahl vor den Kennbuchstaben einer Kopie hochzählen, wenn ihr Kennzeichen eine hat (-3M1 ergibt -4M1 statt -M1; Standard aus)	Compter le nombre placé devant les lettres d'une copie lorsque son repère en a un (-3M1 donne -4M1 au lieu de -M1 ; désactivé par défaut)	Contar el número situado delante de las letras de una copia cuando su identificador tiene uno (-3M1 da -4M1 en lugar de -M1; desactivado por defecto)
 Number of an enclosure part of the project or the built-in catalogs	Nummer eines Gehäuseartikels des Projekts oder der eingebauten Kataloge	Numéro d'un article d'enveloppe du projet ou des catalogues intégrés	Número de un artículo de envolvente del proyecto o de los catálogos integrados
 Number of columns	Anzahl der Spalten	Nombre de colonnes	Número de columnas
 Number of copies (default 1)	Anzahl Kopien (Standard 1)	Nombre de copies (1 par défaut)	Número de copias (1 por defecto)
