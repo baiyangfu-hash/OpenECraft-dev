@@ -49,9 +49,10 @@ and selects the macro placed last.
 
 **Devices the project has already**: with *New tags* the devices of a macro get the next free tags; with *Keep the tags*
 its functions join the device of the same tag, a further main function of it as an auxiliary one, and the device keeps its
-parts and data. Cables get tags of their own either way. The choice is beside *➕ Insert* in the Macros pane, goes back to
-new tags with another macro and applies to window and page macros on pages of the schematic; the Insert center always
-gives new tags. Commands: `insert_macro` and `insert_library_macro` with `tags` (`new` or `keep`).
+parts and data. Cables get tags of their own either way. With *Tags to be numbered later* they get tags
+such as `-K1?`. The choice is beside *➕ Insert* in the Macros pane and applies to window and page macros on pages of the
+schematic. With another macro it goes back to what *Device tags…* sets for the project, which the Insert center follows
+too. Commands: `insert_macro` and `insert_library_macro` with `tags` (`new`, `keep` or `later`).
 
 **3D macros** of the panel layout: an assembly inserted from a 3D macro remembers it.
 Saving a 3D macro again under its name (*Save as 3D macro…*)

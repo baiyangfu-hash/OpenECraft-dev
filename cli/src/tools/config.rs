@@ -121,7 +121,7 @@ pub static TOOLS: &[Tool] = &[
             optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (not for a whole page)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (not for a whole page)")),
-            optional_values("tags", tr_const!("Devices the project has already: new (default; the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic"), &openecraft_core::ops::PasteTags::KEYS),
+            optional_values("tags", tr_const!("Devices the project has already, by default as device_tags has it in paste: new (the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic"), &openecraft_core::ops::PasteTags::KEYS),
         ],
         needs_project: true,
         run: insert_library_macro,

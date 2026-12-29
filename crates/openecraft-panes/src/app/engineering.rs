@@ -47,8 +47,8 @@ pub struct EngineeringUi {
     pub saving_variant: String,
     /// Variant of the selected macro.
     pub macro_variant: String,
-    /// The tags of devices the project has already, for the next insertion.
-    pub macro_tags: PasteTags,
+    /// The tags of devices the project has already, for the next insertion; none: as the project sets for pasting.
+    pub macro_tags: Option<PasteTags>,
     pub show_strips: bool,
     pub show_potentials: bool,
     pub strip: String,
@@ -117,6 +117,15 @@ fn macro_row(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, name
     let sel = selected == Some(name);
     if ui.selectable_label(sel, format!("{icon} {}", m.name)).on_hover_text(&m.description).clicked() {
         *pick = Some(m.name.clone());
+    }
+}
+
+/// The name of a choice for the tags the project has already, in the macro list and the settings.
+pub fn paste_tags_name(tags: PasteTags) -> &'static str {
+    match tags {
+        PasteTags::New => tr("New tags"),
+        PasteTags::Keep => tr("Keep the tags"),
+        PasteTags::Later => tr("Tags to be numbered later (-K1?)"),
     }
 }
 
@@ -377,15 +386,15 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.label(tr("Devices the project has already"));
-                    let name = |t: PasteTags| match t {
-                        PasteTags::New => tr("New tags"),
-                        PasteTags::Keep => tr("Keep the tags"),
-                        PasteTags::Later => tr("Paste to number later"),
-                    };
-                    egui::ComboBox::from_id_salt("mtags").selected_text(name(*tags)).show_ui(ui, |ui| {
-                        ui.selectable_value(tags, PasteTags::New, name(PasteTags::New));
-                        ui.selectable_value(tags, PasteTags::Keep, name(PasteTags::Keep));
-                    }).response.on_hover_text(tr("Keep the tags: the functions of the macro join the devices of the same tag, on pages of the schematic"));
+                    let mut chosen = tags.unwrap_or(session.prj.device_tags.paste);
+                    let combo = egui::ComboBox::from_id_salt("mtags").selected_text(paste_tags_name(chosen)).show_ui(ui, |ui| {
+                        for t in PasteTags::ALL {
+                            if ui.selectable_value(&mut chosen, t, paste_tags_name(t)).clicked() {
+                                *tags = Some(t);
+                            }
+                        }
+                    });
+                    combo.response.on_hover_text(tr("Keep the tags: the functions of the macro join the devices of the same tag, on pages of the schematic"));
                 });
                 ui.horizontal_wrapped(|ui| {
                     let label = if m.kind == MacroKind::Page { tr("➕ Insert as new page") } else { tr("➕ Insert (click into the page)") };
@@ -407,7 +416,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
         st.macro_sel = Some(name);
         st.macro_values.clear();
         st.macro_variant.clear();
-        st.macro_tags = PasteTags::New;
+        st.macro_tags = None;
     }
     if let (Some(name), Some(m)) = (delete_variant, st.macro_sel.as_ref().and_then(|n| lib.macros.iter_mut().find(|m| &m.name == n))) {
         m.remove_variant(&name);
