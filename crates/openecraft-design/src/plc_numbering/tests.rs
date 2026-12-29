@@ -144,3 +144,29 @@ fn swapped_tags_stay_two_devices() {
     apply(&mut prj, &rows, false);
     assert_eq!((prj.pages[0].symbols[1].tag.as_str(), prj.pages[0].symbols[3].tag.as_str()), ("-S1", "-S2"));
 }
+
+/// The numbers of the connections by the page order of their wires.
+fn wire_numbers(prj: &mut Project) -> Vec<String> {
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    crate::wirenum::renumber(prj, &open, &nl, true);
+    let open = Netlist::build(prj, false);
+    let numbers = crate::wirenum::wire_numbers(prj, &open, None);
+    prj.pages[0].wires.iter().map(|w| numbers.get(&w.id).cloned().unwrap_or_default()).collect()
+}
+
+#[test]
+fn wires_at_plc_points_have_a_format_of_their_own() {
+    let mut prj = project();
+    assert_eq!(wire_numbers(&mut prj), ["1", "2", "3", "4", "5", "6"]);
+    prj.wire_numbering.plc_format = "{address}".into();
+    assert_eq!(wire_numbers(&mut prj), ["I10.4", "1", "2", "Q2.7", "3", "4"], "only the connection at the point");
+    prj.wire_numbering.plc_net = true;
+    assert_eq!(wire_numbers(&mut prj), ["I10.4", "I10.4", "I10.4", "Q2.7", "Q2.7", "1"], "through the terminals up to the contact");
+    prj.wire_numbering.plc_format = "{byte}{bit}-{n}".into();
+    assert_eq!(wire_numbers(&mut prj), ["104-1", "104-2", "104-3", "27-1", "27-2", "1"], "counted for each point");
+    prj.put_function_value(1, NONE, "true");
+    assert_eq!(wire_numbers(&mut prj), ["1", "2", "3", "27-1", "27-2", "4"]);
+    prj.wire_numbering.plc_format = "{letter}".into();
+    assert!(wire_format("{letter}").is_err() && wire_format("{n}").is_err());
+    assert_eq!(wire_numbers(&mut prj), ["1", "2", "3", "4", "5", "6"], "a format that cannot be read numbers nothing");
+}
