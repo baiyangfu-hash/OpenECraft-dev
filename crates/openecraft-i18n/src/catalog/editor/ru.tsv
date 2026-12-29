@@ -623,6 +623,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Схема сравнения {}
 Compartments: {}	Отсеки: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Полное обозначение: {}\nНедостающие аспекты берутся из листа (=функц. назначение +место установки) или из рамки структуры, в которой лежит символ.
+Completed planning data ({})	Завершённые данные планирования ({})
 Concrete base	Бетонное основание
 Condition (OPTION=value & …)	Условие (OPTION=значение & …)
 Conductive frame	Проводящая конструкция
@@ -862,7 +863,6 @@ Digits	Разряды
 Dimension	Размер
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Направленный Т-образный узел: где сходятся три провода, задаёт устройство, от которого идут два провода соединения, и порядок их целей
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Направленное пересечение: соединяет два пересекающихся там провода; каждый конец его линии соединяется сначала прямо, затем поперёк
-Direction in a chain	Направление в цепочке
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Направление севера сетки, против часовой стрелки при виде сверху от задней стороны установки (-z)
 Direction of view	Направление взгляда
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Направление, в которое обращены модули, против часовой стрелки при виде сверху (0: вперёд)
@@ -952,6 +952,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Рис�
 Drawing (DXF, DWG)	Чертёж (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Область чертежа {} x {} мм, ширина столбца {} мм
 Drawing as new page	Чертёж как новый лист
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Чертёж или изображение (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Чертежи и изображения (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Рисуется как точка соединения; маршрут сохраняется
 Drawn form	Нарисованная форма
@@ -1189,7 +1190,6 @@ Freeze route	Зафиксировать трассу
 From / to	От / к
 From a region that contains it	Из содержащей его области
 From a template file…	Из файла шаблона…
-From drawing or image…	Из чертежа или изображения…
 From row to row; 0: free of shade in winter	От ряда к ряду; 0: без затенения зимой
 From the 3D routing	Из 3D-трассировки
 From the arrow	По стрелке
@@ -1404,7 +1404,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	В проекте
 In the structure of the current page	В структуре текущего листа
 Include manually set numbers	Включить номера, заданные вручную
-Incoming point	Входящая точка
 Increment	Шаг перемещения
 Index	Индекс
 Indices	Индексы
@@ -1619,6 +1618,7 @@ Luminance of the background	Яркость фона
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Световой поток, который этот светильник даёт в аварийном режиме с собственным аварийным блоком, независимо от его изделия; 0: как у его изделия
 Macro boxes	Рамки макросов
 Macro boxes ({})	Рамки макросов ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Макрос сохранён только в проекте: он закреплён за General, а в библиотеке макросов есть другой с этим именем
 Macro saved to the library	Макрос сохранён в библиотеке
 Macro {} inserted as page {}	Макрос {} вставлен как лист {}
 Macro {} saved	Макрос {} сохранён
@@ -2001,6 +2001,7 @@ Only rows that pass all filters are shown	Показываются только 
 Only the largest body	Только самое большое тело
 Only when filled	Только если заполнено
 Only while the messages are of an earlier state and the project as it is now is analysed	Только пока сообщения относятся к прежнему состоянию, а проект в нынешнем виде проанализирован
+Only within the structure	Только в пределах структуры
 Open a specific project	Открыть определённый проект
 Open and save shared projects, lock pages	Открытие и сохранение общих проектов, блокировка листов
 Open archive…	Открыть архив…
@@ -2086,7 +2087,6 @@ Otherwise from the plant layout, or next to the other line-ups	Иначе по �
 Out since {} (pages locked)	Вынесен с {} (листы заблокированы)
 Outer diameter (e.g. 8 mm) or DN	Наружный диаметр (например, 8 мм) или DN
 Outer walls	Наружные стены
-Outgoing point	Исходящая точка
 Outlets	Розетки
 Outlets, switches, heating	Розетки, выключатели, отопление
 Outlines	Контуры
@@ -2246,6 +2246,7 @@ Places	Места
 Placing symbols	Размещение символов
 Placing {}	Размещение {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Планирование устройств на однолинейной схеме, создание схемы и их синхронизация
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Запланированные устройства, уточнённые до устройства с их значениями, а также контейнеры и сегменты, в которых больше ничего нет. Устройства остаются; запланированные мощность и напряжение также удаляются.
 Plant layout	План установки
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	План установки, сеть трасс, планирование полевых кабелей, уравнивание потенциалов и кабельные принадлежности
 Plant segments with planned devices before the schematic	Сегменты установки с запланированными устройствами до создания схемы
@@ -2978,6 +2979,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Подпрое
 Subproject {} inserted: {} pages replaced by {}	Подпроект {0} вставлен: листы ({1}) заменены на {2}
 Subprojects	Подпроекты
 Subsystem {}	Подсистема {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Например, =A1+CAB1 или =A*, вместе с нижними уровнями. Изделия, переводы, наборы свойств и коды страниц не имеют места в структуре и поэтому остаются.
 Suggested texts	Предлагаемые тексты
 Sum of the prices	Сумма цен
 Sums the column in a row below the last row of the report	Суммирует столбец в строке под последней строкой отчёта
@@ -3315,6 +3317,7 @@ The share of the light the slats reflect	Доля света, которую о�
 The share of the opening its frame and bars take	Доля проёма, которую занимают рама и переплёты
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Доля рабочей плоскости, где одного дневного света достаточно не менее чем в половине часов использования
 The side of {} is open	Сторона {} открыта
+The standard {} has a macro of this name: that one is inserted.	В стандарте {} есть макрос с этим именем: вставляется он.
 The standard {} has a template of this name: choose another name	В стандарте {} есть шаблон с этим именем: выберите другое имя
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Состояние сохранения показано в строке состояния и на панели «Сервер проектов»: сохранено, ещё не сохранено, сохранение, ожидание сервера, сбой или сохранено частично. Локальная копия восстановления ведётся дополнительно; она не является сохранением на сервере проектов.
 The states of the devices and the values at the probes over the time of the simulation	Состояния устройств и значения в точках измерения по времени симуляции
@@ -3387,7 +3390,7 @@ Timing diagram (SVG)	Временная диаграмма (SVG)
 Title	Заголовок
 Title block by page type	Основная надпись по типу листа
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Основная надпись листов с этой рамкой, которые не выбирают свою, например более узкая для A4 книжной
-Title blocks and report schemes (JSON, DXF, DWG)	Основные надписи и схемы отчётов (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Основные надписи и схемы отчётов (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Основные надписи, рамки листов и шаблоны листов
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основные надписи, схемы отчётов и рамки, общие для всех проектов на сервере изделий (Изделия › Сервер изделий)
 Title or standard, e.g. VDE 0100-600	Название или стандарт, например VDE 0100-600

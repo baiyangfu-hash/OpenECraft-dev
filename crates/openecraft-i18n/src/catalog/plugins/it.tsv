@@ -197,6 +197,7 @@ Columns of the pattern	Colonne della matrice
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Colonne per pagina (page), proseguite sul progetto (project) o sulle pagine della stessa struttura (la chiave di un aspetto: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Colonne, separate da virgola: Material, Category, Text, Count, Enclosure, Group, No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Schema di confronto per un progetto senza storia comune: gli oggetti si abbinano tramite le sue chiavi di abbinamento, non per ID (standard: lo schema fornito)
+Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	Dati di pianificazione completati: dispositivi pianificati perfezionati in un dispositivo che ha i loro valori, e i contenitori e segmenti che non contengono altro; vengono eliminate anche la loro potenza e tensione pianificate (predefinito: false)
 Conductive frame that needs equipotential bonding	Telaio conduttivo che deve essere incluso nel collegamento equipotenziale
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configurazione di un armadio per il configuratore del produttore dell'armadio: sistema, grandezza, componenti, accessori e lavorazione
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Condizione del configuratore, ad es. HEATER=yes (vuoto: commutata manualmente)
@@ -456,6 +457,7 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Genera di nuovo le pagine dei blocchi di report di un livello di struttura e dei livelli inferiori; gli altri blocchi e le pagine fisse restano come sono
 Generates the program of the busbar machine: cuts, punched holes and bends	Genera il programma della macchina per la lavorazione delle barre: tagli, fori punzonati e piegature
 Give a device tag or a part number	Indicare una sigla del dispositivo o un codice articolo
+Give a macro or the name of one the project has	Indica una macro o il nome di una macro del progetto
 Give either a page or a building and a level	Indica una pagina oppure un edificio e un piano
 Give either view or definition	Indicare view oppure definition
 Give only one of {}	Indicare solo uno tra {}
@@ -744,6 +746,7 @@ Machine of that face (empty: the sheet machine)	Macchina di quella faccia (vuoto
 Machine of the copper bars	Macchina delle barre di rame
 Machine of the sheet metal faces	Macchina delle facce in lamiera
 Machine {} is in use	La macchina {} è in uso
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	Macro della libreria (predefinito: la sua unica macro) o del progetto; quella che le norme del progetto hanno con questo nome viene prima
 Macro that generates its schematic	Macro che genera il suo schema
 Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	Fattore di manutenzione: la quota di luce che resta con lampade invecchiate e superfici sporche, superiore a 0 fino a 1 (predefinito 0,8)
 Makes a function the main function of its device: its other symbols of a main function become auxiliary	Rende una funzione la funzione principale del suo dispositivo: gli altri suoi simboli di funzione principale diventano ausiliari
@@ -841,6 +844,7 @@ Name, e.g. the location +M1	Nome, ad es. il luogo +M1
 Name, parameters, formulas and page conditions of a project template	Nome, parametri, formule e condizioni di pagina di un modello di progetto
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Nome: rotazione in gradi in senso antiorario (90 si legge dal basso in alto); senza scostamenti, 90 o 270 su un punto verticale lo dispone lungo il conduttore, un altro angolo lo ruota attorno al suo ancoraggio
 Native macro JSON, or a macro library (JSON) with the macro given by name	Macro nativa in JSON, oppure una libreria macro (JSON) con la macro indicata per nome
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	Macro nativa in JSON, oppure una libreria macro (JSON) con la macro indicata per nome; senza, la macro che il progetto ha con quel nome
 Navigators and lists of objects as definitions	Navigatori ed elenchi di oggetti come definizioni
 New corners of the outline in mm	Nuovi vertici del contorno in mm
 New device tag	Nuova sigla dispositivo
@@ -974,6 +978,7 @@ Only these pages (names separated by commas)	Solo queste pagine (nomi separati d
 Only this block	Solo questo blocco
 Only this part number	Solo questo codice articolo
 Only those of this page	Solo quelli di questa pagina
+Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	Solo ciò che si trova in questa struttura, ad esempio =A1+CAB1 o =A*: identificatori, dati di pianificazione e valori delle proprietà di pagine, simboli, dispositivi e cavi; articoli, traduzioni, disposizioni delle proprietà e codici di pagina non hanno un posto nella struttura e restano
 Only wire, cable or tube	Solo wire, cable o tube
 Only wires with this state: open, wired, changed or problem	Solo conduttori con questo stato: open, wired, changed o problem
 Opaque background in the paper colour	Sfondo opaco nel colore della carta
@@ -1381,7 +1386,7 @@ Step {} of the batch ({}): {}	Passo {} del lotto ({}): {}
 Step {} of the batch names no command	Il passo {} del lotto non indica alcun comando
 Step {} of the batch: its args must be a JSON object	Passo {} del lotto: i suoi args devono essere un oggetto JSON
 Step {} of the batch: unknown command {}	Passo {} del lotto: comando sconosciuto {}
-Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	Passi separati da ; o interruzioni di riga: press <sigla>, release <sigla>, set <sigla> on|off, wait <secondi>, expect <sigla> on|off|works|idle, expect <sigla> voltage|current|power >|< <valore>; per una variabile del PLC (nome o indirizzo) anche set <variabile> on|off|<numero>, free <variabile>, expect <variabile> on|off, expect <variabile> =|>|< <numero>; fault <sigla> short|open|earth, repair <sigla>, expect <sigla> forward|reverse; per un movimento (il suo nome) set <movimento> on|off|<percentuale>, expect <movimento> on|off|forward|reverse, expect <movimento> =|>|< <percentuale>
+Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>. The waits of one call or scenario together take at most 3600 s	Passi separati da ; o interruzioni di riga: press <sigla>, release <sigla>, set <sigla> on|off, wait <secondi>, expect <sigla> on|off|works|idle, expect <sigla> voltage|current|power >|< <valore>; per una variabile del PLC (nome o indirizzo) anche set <variabile> on|off|<numero>, free <variabile>, expect <variabile> on|off, expect <variabile> =|>|< <numero>; fault <sigla> short|open|earth, repair <sigla>, expect <sigla> forward|reverse; per un movimento (il suo nome) set <movimento> on|off|<percentuale>, expect <movimento> on|off|forward|reverse, expect <movimento> =|>|< <percentuale>. Le attese di una chiamata o di uno scenario durano insieme al massimo 3600 s
 Stock bar	Barra di magazzino
 Stock length of rails, ducts and busbars	Lunghezza di magazzino di guide, canaline e sbarre
 Stock length of the bars	Lunghezza di magazzino delle barre

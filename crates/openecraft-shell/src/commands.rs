@@ -78,6 +78,8 @@ pub enum Cmd {
     Rotate,
     Mirror,
     BringToFront,
+    BringForward,
+    SendBackward,
     SendToBack,
     Align,
     Distribute,
@@ -510,6 +512,8 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::Rotate
             | Cmd::Mirror
             | Cmd::BringToFront
+            | Cmd::BringForward
+            | Cmd::SendBackward
             | Cmd::SendToBack
             | Cmd::MoveBy
             | Cmd::MultipleCopy
@@ -735,9 +739,13 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone")),
     d(C::Rotate, "rotate", tr_const!("Rotate"), I::Rotate).keys("R").canvas().tip(tr_const!("Rotate (selection or symbol being placed)")),
     d(C::Mirror, "mirror", tr_const!("Mirror"), I::Mirror).keys("M").canvas().tip(tr_const!("Mirror (selection or symbol being placed)")),
-    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ChevronUp)
+    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ToFront)
         .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the others of their kind")),
-    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ChevronDown)
+    d(C::BringForward, "bring_forward", tr_const!("Bring forward"), I::ChevronUp)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the next one of their kind that overlaps them")),
+    d(C::SendBackward, "send_backward", tr_const!("Send backward"), I::ChevronDown)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the next one of their kind that overlaps them")),
+    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ToBack)
         .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the others of their kind")),
     d(C::Align, "align", tr_const!("Align"), I::Align).menu(),
     d(C::Distribute, "distribute", tr_const!("Distribute"), I::Distribute).menu(),
@@ -1177,10 +1185,10 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish")),
     d(C::LayoutRouteByHand, "layout_route_by_hand", tr_const!("Route by hand"), I::RouteByHand)
         .toggle()
-        .tip(tr_const!("Lay a wire, cable, hose or pipe by hand: select it (or click it first), then click the surfaces it passes, one after the other. From one control point to the next it runs with two bends at most, keeping its bend radius and clear of everything")),
+        .tip(tr_const!("Lay the route selected through points: click the surfaces it is to pass, one after the other")),
     d(C::LayoutFollowRoute, "layout_follow_route", tr_const!("Follow a route"), I::FollowRoute)
         .toggle()
-        .tip(tr_const!("Lay a wire, cable, hose or pipe beside another one: select it (or click it first), then click the one it follows. It goes along when that one changes")),
+        .tip(tr_const!("The route selected follows the course of another one: set the start and end point of following on that one")),
     d(C::LayoutSlantRoute, "layout_slant_route", tr_const!("Slanted"), I::SlantRoute)
         .toggle()
         .tip(tr_const!("While a route is laid by hand the next stretches run straight at any angle instead of in right angles, otherwise the stretch to the control point selected does")),

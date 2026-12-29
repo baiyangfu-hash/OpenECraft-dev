@@ -193,6 +193,7 @@ Columns of the pattern	阵列的列数
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	每页的列（page）、在整个项目中连续（project）或在同一结构的页面上连续（某个方面的键：function、location …）
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	列，以逗号分隔：Material, Category, Text, Count, Enclosure, Group, No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	用于没有共同历史的项目的比较方案：对象按其匹配键而不是按 ID 配对（standard：随附的方案）
+Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	已完成的规划数据：已细化为具有其值的设备的规划设备，以及不含其他内容的容器和区段；其规划的功率和电压也会删除（默认：false）
 Conductive frame that needs equipotential bonding	需要等电位联结的导电框架
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	用于机柜制造商配置器的机柜配置：系统、尺寸、组件、附件和加工
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	配置器条件，例如 HEATER=yes（留空：手动切换）
@@ -451,6 +452,7 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	重新生成某一结构层级及其下层的报表块页面；其他报表块和固定页面保持不变
 Generates the program of the busbar machine: cuts, punched holes and bends	生成母线加工机的程序：切割、冲孔和折弯
 Give a device tag or a part number	请给出设备标识或部件号
+Give a macro or the name of one the project has	请给出宏，或项目中某个宏的名称
 Give either a page or a building and a level	请指定一个页，或一个建筑和一个楼层
 Give either view or definition	请指定 view 或 definition 之一
 Give only one of {}	仅提供 {} 中的一个
@@ -732,6 +734,7 @@ Machine of that face (empty: the sheet machine)	该面的机器（留空：钣�
 Machine of the copper bars	铜排的机器
 Machine of the sheet metal faces	钣金面的机器
 Machine {} is in use	机器 {} 正在使用中
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	库中的宏（默认：库中仅有的宏）或项目的宏；项目标准中有该名称的宏时优先使用
 Macro that generates its schematic	生成其原理图的宏
 Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	维护系数：灯具老化和表面脏污后剩余的光线占比，大于 0 至 1（默认 0.8）
 Makes a function the main function of its device: its other symbols of a main function become auxiliary	将一个功能设为其设备的主功能：该设备的其他主功能符号变为辅助功能
@@ -827,6 +830,7 @@ Name, e.g. the location +M1	名称，例如位置 +M1
 Name, parameters, formulas and page conditions of a project template	项目模板的名称、参数、公式和页条件
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	名称：逆时针旋转角度。90 表示自下而上阅读。无偏移时，垂直点上的 90 或 270 使其沿导线放置，其他角度则绕锚点旋转
 Native macro JSON, or a macro library (JSON) with the macro given by name	原生宏 JSON，或按名称指定宏的宏库（JSON）
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	原生宏 JSON，或按名称指定宏的宏库（JSON）；不给出时使用项目中该名称的宏
 Navigators and lists of objects as definitions	以定义形式表示的导航器和对象列表
 New corners of the outline in mm	轮廓的新角点，单位 mm
 New device tag	新设备标识符
@@ -958,6 +962,7 @@ Only these pages (names separated by commas)	仅限这些页（名称以逗号�
 Only this block	仅此块
 Only this part number	仅限此部件编号
 Only those of this page	仅此页的
+Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	仅限此结构内的内容，例如 =A1+CAB1 或 =A*：标识符、规划数据以及页面、符号、设备和电缆的属性值；部件、翻译、属性排列和页面代码在结构中没有位置，因此会保留
 Only wire, cable or tube	仅 wire、cable 或 tube
 Only wires with this state: open, wired, changed or problem	仅限具有此状态的导线：open、wired、changed 或 problem
 Opaque background in the paper colour	纸张颜色的不透明背景
@@ -1361,7 +1366,7 @@ Step {} of the batch ({}): {}	批处理的第 {} 步（{}）：{}
 Step {} of the batch names no command	批处理的第 {} 步没有指定命令
 Step {} of the batch: its args must be a JSON object	批处理的第 {} 步：其 args 必须是 JSON 对象
 Step {} of the batch: unknown command {}	批处理的第 {} 步：未知命令 {}
-Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	步骤以 ; 或换行分隔：press <标识符>, release <标识符>, set <标识符> on|off, wait <秒数>, expect <标识符> on|off|works|idle, expect <标识符> voltage|current|power >|< <值>；对于 PLC 的变量（名称或地址）还有 set <变量> on|off|<数值>, free <变量>, expect <变量> on|off, expect <变量> =|>|< <数值>；fault <标识符> short|open|earth, repair <标识符>, expect <标识符> forward|reverse；对于运动（其名称）有 set <运动> on|off|<百分比>, expect <运动> on|off|forward|reverse, expect <运动> =|>|< <百分比>
+Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>. The waits of one call or scenario together take at most 3600 s	步骤以 ; 或换行分隔：press <标识符>, release <标识符>, set <标识符> on|off, wait <秒数>, expect <标识符> on|off|works|idle, expect <标识符> voltage|current|power >|< <值>；对于 PLC 的变量（名称或地址）还有 set <变量> on|off|<数值>, free <变量>, expect <变量> on|off, expect <变量> =|>|< <数值>；fault <标识符> short|open|earth, repair <标识符>, expect <标识符> forward|reverse；对于运动（其名称）有 set <运动> on|off|<百分比>, expect <运动> on|off|forward|reverse, expect <运动> =|>|< <百分比>。一次调用或一个场景的等待时间合计最多 3600 s
 Stock bar	原料铜排
 Stock length of rails, ducts and busbars	导轨、线槽和母线的库存长度
 Stock length of the bars	铜排的库存长度
