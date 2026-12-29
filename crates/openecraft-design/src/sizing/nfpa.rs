@@ -464,6 +464,14 @@ pub(super) struct Wiring<'a> {
     pub overloads: &'a HashMap<String, MotorOverload>,
 }
 
+impl Wiring<'_> {
+    /// The overload device in the windings of the motor `tag`: page and index of its symbol.
+    fn in_windings(&self, prj: &Project, tag: &str) -> Option<(usize, usize)> {
+        let (page, id) = self.overloads.values().filter(|o| o.in_windings.iter().any(|m| m == tag)).min_by(|a, b| a.device.cmp(&b.device))?.target;
+        Some((page, prj.pages[page].symbols.iter().position(|s| s.id == id)?))
+    }
+}
+
 /// The wires behind the protective symbol `sym` of page `page`, which has a rating of `rated` A.
 pub(super) fn device(
     prj: &Project,
@@ -481,6 +489,10 @@ pub(super) fn device(
     let mut all = Fed::default();
     for n in (0..s.pins.len()).filter(|&i| on_line_side(s, i, turned) == Some(false)).filter_map(|i| nl.pin_net.get(&(s.id, i))).collect::<BTreeSet<_>>() {
         all.add(&feed.net(nl, *n));
+    }
+    // A relay in the windings of a star-delta starter is on one of the two ways to the motor and protects it.
+    for (i, way) in all.loads.iter_mut().filter(|(i, w)| w.relay.is_none() && feed.loads[**i].motor()) {
+        way.relay = wiring.in_windings(prj, &feed.loads[*i].tag);
     }
     out.behind.extend(all.devices.iter().map(|&(p, s)| prj.pages[p].symbols[s].id));
     let circuit = Circuit::new(prj, tables, s, rated, &feed.loads, all);

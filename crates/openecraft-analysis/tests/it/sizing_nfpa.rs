@@ -875,6 +875,37 @@ fn a_nameplate_above_the_table_counts_for_the_wires_alone() {
     assert!(all.len() == 1 && all[0].1.contains("above 35 A only if"), "{all:?}");
 }
 
+/// Star-delta with the relay behind the line contactor, in the windings: it carries 14 / √3 = 8.1 A there, 1.4 times
+/// that are 11.3 A.
+#[test]
+fn a_relay_in_the_windings_is_set_by_their_current() {
+    let build = |setting: &str| {
+        let mut k = us();
+        let q = k.sym("cb3", 100.0, 20.0, "-Q1", "");
+        let (k1, k2, k3) = (k.sym("main3", 100.0, 60.0, "-K1", ""), k.sym("main3", 200.0, 63.0, "-K2", ""), k.sym("main3", 300.0, 170.0, "-K3", ""));
+        let f = k.sym("ol3", 100.0, 90.0, "-F1", "");
+        let m = k.sym("motor3_6", 100.0, 130.0, "-M1", "");
+        for (((line, load), one), other) in POLES.into_iter().zip(["U1", "V1", "W1"]).zip(["W2", "U2", "V2"]) {
+            k.wire((q, load), (k1, line));
+            k.wire((q, load), (k2, line));
+            k.wire((k1, load), (f, line));
+            k.wire((f, load), (m, one));
+            k.wire((k2, load), (m, other));
+            k.wire((m, other), (k3, line));
+        }
+        k.wire((k3, "2"), (k3, "4"));
+        k.wire((k3, "4"), (k3, "6"));
+        k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "35 A".into());
+        k.part("-F1", FnKind::Overload, "1 2 3 4 5 6", |p| p.current = setting.into());
+        k.part("-M1", FnKind::Motor3, "", |p| (p.power, p.voltage) = ("10 hp".into(), "460 V".into()));
+        size_all(&mut k, "12 AWG");
+        found(&k)
+    };
+    let about = |all: &[(Severity, String)]| all.iter().filter(|i| i.1.contains("overload protection")).cloned().collect::<Vec<_>>();
+    assert_eq!(about(&build("7 - 10 A")), []);
+    assert_eq!(about(&build("12 - 16 A")), [(Severity::Error, "-F1: set to 12 A or more, above the 11.3 A for the overload protection of -M1 with 8.1 A (NFPA 70:2026, 430.32)".into())]);
+}
+
 /// Below 1200 rpm the larger current counts for the wires, the smaller for the breaker.
 #[test]
 fn a_slow_motor_takes_the_worse_of_nameplate_and_table() {
