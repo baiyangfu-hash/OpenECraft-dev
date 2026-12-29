@@ -61,7 +61,7 @@ fn a_project_that_cannot_be_opened_is_copied_whole() {
         for to in ["Copy.oec", "Copy.oecz"] {
             let to = dir.join(to);
             assert!(rescue.write(&BTreeMap::new(), "Ann", "2026-12-28", &to).unwrap_err().contains("cables[0].length") && !to.exists());
-            let lines = rescue.write(&[("cables[0].length".to_string(), 78.125)].into(), "Ann", "2026-12-28", &to).unwrap();
+            let lines = rescue.write(&[("cables[0].length".to_string(), Some(78.125))].into(), "Ann", "2026-12-28", &to).unwrap();
             assert_eq!(lines.len(), 1);
             let (mut copy, ..) = projects::peek_path(&to).unwrap();
             assert!(copy.info.properties.remove(crate::model::unreadable::copy::NOTE).unwrap().contains("entered by Ann"));
@@ -71,7 +71,7 @@ fn a_project_that_cannot_be_opened_is_copied_whole() {
                 assert_eq!(a, b, "{name} line {at}");
             }
             assert_eq!(original.len(), copied.len());
-            assert!(rescue.write(&[("cables[0].length".to_string(), 78.125)].into(), "Ann", "", &to).is_err(), "never over a file");
+            assert!(rescue.write(&[("cables[0].length".to_string(), Some(78.125))].into(), "Ann", "", &to).is_err(), "never over a file");
         }
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -94,7 +94,7 @@ fn a_sound_project_and_one_damaged_otherwise_are_no_rescue() {
 fn a_copy_of_a_program_leaves_sign_offs_to_a_person() {
     let mut prj = demo_project();
     prj.electrical.supply.voltage = f32::INFINITY;
-    let values: BTreeMap<_, _> = [("electrical.supply.voltage".to_string(), 400.0)].into();
+    let values: Values = [("electrical.supply.voltage".to_string(), Some(400.0))].into();
     let rescue = |prj: &Project| Rescue::of_project(prj).unwrap().unwrap();
     let (copy, _) = rescue(&prj).by_program("MCP".into()).copy(&values, "MCP", "2026-12-28").unwrap();
     let changes = &copy.check_settings.agent_changes;
@@ -107,8 +107,54 @@ fn a_copy_of_a_program_leaves_sign_offs_to_a_person() {
     prj.revisions[0].state = crate::model::revision::State::Released;
     let missing = rescue(&prj);
     assert!(missing.missing().iter().any(|m| m.path.starts_with("revisions[0]")), "{:?}", missing.missing());
-    let values: BTreeMap<_, _> = [("pages[0].scale".to_string(), 1.0)].into();
+    let values: Values = [("pages[0].scale".to_string(), Some(1.0))].into();
     let e = missing.by_program("MCP".into()).copy(&values, "MCP", "").unwrap_err();
     assert!(e.contains("released revision") && e.contains("Rescue copy") && crate::error_kind::kind_of(&e) == ErrorKind::Refused, "{e}");
     assert!(rescue(&prj).copy(&values, "Ann", "").is_ok(), "a person");
+}
+
+/// Both a revision and its page got the number, so nothing differs: the revision says that it is not what was released, and
+/// its page counts as changed. One under review is a draft again.
+#[test]
+fn a_revision_with_a_number_put_in_is_no_longer_what_was_released() {
+    use crate::model::revision::State;
+    let mut prj = demo_project();
+    prj.pages[0].scale = f32::NAN;
+    let id = prj.pages[0].id;
+    crate::revision::create(&mut prj, "A", "2026-12-28", "Bob", "", false);
+    for (state, title) in [(State::Released, "Released"), (State::InReview, "Draft")] {
+        prj.revisions[0].state = state;
+        let (copy, _) = Rescue::of_project(&prj).unwrap().unwrap().copy(&[("pages[0].scale".to_string(), Some(1.0))].into(), "Ann", "").unwrap();
+        let text = crate::revision::status_text(&copy, 0);
+        assert!(text.contains(title) && text.contains("numbers replaced") && copy.revisions[0].repaired.lines[0].contains("entered by Ann"), "{text}");
+        let changed = crate::revision::pending_since(&copy, 0);
+        assert!(changed.len() == 1 && changed[0].page_id == id && changed[0].changes[0].details_text().contains("rescue copy"), "{changed:?}");
+        let again = Project::read_json(&copy.checked_json().unwrap()).unwrap();
+        assert_eq!(again.revisions[0].repaired, copy.revisions[0].repaired);
+    }
+}
+
+/// Changes that wait in the journal of a folder come along, and one that does not fit is named.
+#[test]
+fn the_changes_in_the_journal_come_along() {
+    use crate::engine::{ClientId, Op, Origin, PropRef, Txn, TypedOp, Value};
+    use crate::store::journal::{FolderSink, Journal};
+    let dir = temp_dir("journal");
+    let manifest = dir.join("Plant/Plant.oecproj");
+    let prj = project();
+    projects::write_new(&manifest, &prj, &Default::default(), &[]).unwrap();
+    let stored = projects::peek_path(&manifest).unwrap().0;
+    let page = |at: usize, before: &str, after: &str| Op::Typed(TypedOp::SetProp { object: stored.pages[at].id, page: stored.pages[at].id, prop: PropRef::PageName, before: Value::Text(before.into()), after: Value::Text(after.into()) });
+    let mut journal = Journal::inline(FolderSink::new(crate::fsys::native(), &dir.join("Plant")), 1, "s", crate::store::journal::folded_seq(&crate::fsys::Native, &dir.join("Plant")).unwrap());
+    for op in [page(1, &stored.pages[1].name, "Journaled"), page(2, "Other than there", "Lost")] {
+        journal.record(&Txn::new(ClientId(1), Origin::Editor, "rename_page", 1, vec![op])).unwrap();
+    }
+    drop(journal);
+    damage(&dir);
+    let rescue = Rescue::of_path(&manifest).unwrap().unwrap();
+    let (copy, lines) = rescue.copy(&[("cables[0].length".to_string(), Some(78.125))].into(), "Ann", "").unwrap();
+    assert_eq!((copy.pages[1].name.as_str(), &copy.pages[2].name), ("Journaled", &stored.pages[2].name));
+    let note = &copy.info.properties[NOTE];
+    assert!(lines.iter().any(|l| l.starts_with("1 changes of the operation journal")) && lines.iter().any(|l| l.contains("Not in the copy")) && lines.iter().all(|l| note.contains(l.as_str())), "{lines:?}");
+    let _ = std::fs::remove_dir_all(dir);
 }

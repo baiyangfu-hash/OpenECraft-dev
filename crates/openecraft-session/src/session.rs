@@ -1784,6 +1784,8 @@ impl Session {
                 let txn = if on_share { local::named(txn) } else { txn };
                 match journal.record(&txn) {
                     Ok(seq) => {
+                        // The guests read a number that is not finite from no message: they read the files again.
+                        refused |= self.host.is_some() && openecraft_core::finite::first_not_finite(&txn).is_some();
                         if on_share {
                             local::keep_own_line(&mut self.own_lines, seq, step, &txn);
                         }

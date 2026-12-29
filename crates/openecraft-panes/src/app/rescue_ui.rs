@@ -2,9 +2,9 @@
 
 use egui::RichText;
 use openecraft_core::model::unreadable::copy::Rule;
-use openecraft_core::rescue::Rescue;
+use openecraft_core::rescue::{Rescue, Values};
 use openecraft_i18n::{tr, tr_fmt};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The dialog: the project to copy and the values typed for the numbers it needs.
 pub struct RescueUi {
@@ -13,6 +13,8 @@ pub struct RescueUi {
     name: String,
     /// The text typed for each field a value is needed for.
     typed: BTreeMap<String, String>,
+    /// The fields said to be unknown or without a limit.
+    lacking: BTreeSet<String>,
 }
 
 /// What the dialog is to do.
@@ -26,7 +28,7 @@ pub enum Step {
 impl RescueUi {
     pub fn new(rescue: Rescue, name: String) -> RescueUi {
         let typed = rescue.asked().into_iter().map(|m| (m.path.clone(), String::new())).collect();
-        RescueUi { rescue, name, typed }
+        RescueUi { rescue, name, typed, lacking: BTreeSet::new() }
     }
 
     pub fn rescue(&self) -> &Rescue {
@@ -39,8 +41,8 @@ impl RescueUi {
     }
 
     /// The values typed; none while one is missing or no number.
-    pub fn values(&self) -> Option<BTreeMap<String, f64>> {
-        self.typed.iter().map(|(path, text)| Some((path.clone(), number(text)?))).collect()
+    pub fn values(&self) -> Option<Values> {
+        self.typed.iter().map(|(path, text)| Some((path.clone(), if self.lacking.contains(path) { None } else { Some(number(text)?) }))).collect()
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui) -> Step {
@@ -51,12 +53,23 @@ impl RescueUi {
             if !self.typed.is_empty() {
                 ui.label(RichText::new(tr("Values only you can tell")).strong()).on_hover_text(tr("A made-up value here could let a check pass that must not"));
                 for (path, text) in &mut self.typed {
-                    let place = self.rescue.missing().iter().find(|m| m.path == *path).map_or(path.as_str(), |m| m.place.as_str());
+                    let missing = self.rescue.missing().iter().find(|m| m.path == *path);
+                    let mut lacks = self.lacking.contains(path);
                     ui.horizontal(|ui| {
-                        ui.add(openecraft_ui::ui_kit::text_field(ui, text, 90.0));
-                        ui.label(place);
+                        ui.add_enabled_ui(!lacks, |ui| ui.add(openecraft_ui::ui_kit::text_field(ui, text, 90.0)));
+                        let changed = match missing.map(|m| m.rule) {
+                            Some(Rule::Unknown) => ui.checkbox(&mut lacks, tr("Unknown")).on_hover_text(tr("The copy keeps a finding that names the value until it is entered")).changed(),
+                            Some(Rule::Limit) => ui.checkbox(&mut lacks, tr("No limit")).on_hover_text(tr("The checks do not look at this limit in the copy")).changed(),
+                            _ => false,
+                        };
+                        if changed && lacks {
+                            self.lacking.insert(path.clone());
+                        } else if changed {
+                            self.lacking.remove(path);
+                        }
+                        ui.label(missing.map_or(path.as_str(), |m| m.place.as_str()));
                     });
-                    if !text.trim().is_empty() && number(text).is_none() {
+                    if !lacks && !text.trim().is_empty() && number(text).is_none() {
                         ui.colored_label(crate::style::lock(), tr("Not a number"));
                     }
                 }
@@ -87,6 +100,12 @@ impl RescueUi {
     #[cfg(any(test, feature = "test-support"))]
     pub fn set_value(&mut self, path: &str, text: &str) {
         self.typed.insert(path.into(), text.into());
+    }
+
+    /// Says that the value of the field `path` is unknown, or that its limit does not hold.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn set_lacking(&mut self, path: &str) {
+        self.lacking.insert(path.into());
     }
 }
 

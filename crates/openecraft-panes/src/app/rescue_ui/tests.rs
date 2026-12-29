@@ -9,7 +9,10 @@ fn the_copy_waits_for_the_values_only_the_user_knows() {
     prj.pages[1].symbols[0].pos.x = f32::INFINITY;
     let mut st = RescueUi::new(Rescue::of_project(&prj).unwrap().unwrap(), "Plant".into());
     assert!(st.file_name("oec").contains("Plant") && st.values().is_none());
-    for (text, taken) in [("", None), ("400 V", None), ("1e39", None), ("nan", None), (" 400,5 ", Some(400.5)), ("400", Some(400.0))] {
+    // Nobody knows the diameter of the cable.
+    assert!(prj.cables[0].length.is_finite());
+    st.set_lacking("cables[0].diameter");
+    for (text, taken) in [("", None), ("400 V", None), ("1e39", None), ("nan", None), (" 400,5 ", Some(Some(400.5))), ("400", Some(Some(400.0)))] {
         st.set_value("electrical.supply.voltage", text);
         assert_eq!(st.values().map(|v| v["electrical.supply.voltage"]), taken, "{text}");
     }

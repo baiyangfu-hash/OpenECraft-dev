@@ -122,10 +122,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   proyecto, un archivo comprimido o una carpeta de proyecto que no se puede abrir; sin él
   se copia el proyecto abierto. Sin `--output` enumera los números con su campo y objeto e
   indica cuáles necesitan un valor (`needs_value`). Con `--output <archivo nuevo>` escribe
-  la copia: las posiciones dibujadas reciben el valor predeterminado de su campo, los
-  valores que pueden quedar «sin definir» quedan sin definir y todos los demás se toman de
+  la copia: las posiciones dibujadas reciben el valor predeterminado de su campo, un
+  precio que falta queda sin definir y todos los demás valores se toman de
   `--values '{"electrical.supply.voltage": 400}'`; sin ellos se niega y nombra los campos,
-  nunca inventa un valor. La propiedad de proyecto `Replaced values` de la copia enumera
+  nunca inventa un valor. Donde `may_be_unknown` lo permite, `null` dice que nadie conoce
+  el valor: la copia conserva entonces un hallazgo que lo nombra hasta que se introduzca.
+  Que un límite no se aplica (también `null`) lo dice una persona, en el editor. Los
+  cambios del diario de una carpeta de proyecto se incluyen; los que no encajan se nombran. La propiedad de proyecto `Replaced values` de la copia enumera
   lo que se sustituyó o introdujo, quién y cuándo. El original solo se lee. Una
   copia que cambiaría una revisión liberada, una aprobación o una firma queda para una
   persona, en el editor; un valor introducido para las comprobaciones de seguridad se

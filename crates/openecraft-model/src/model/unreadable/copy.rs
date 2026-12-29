@@ -3,6 +3,7 @@
 
 use super::{holds_odd, place, set_unknown, steps, NotRead, Project, Step};
 use crate::finite::all_not_finite;
+use crate::model::checks::UnknownValue;
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -15,26 +16,39 @@ pub const NOTE: &str = "Replaced values";
 pub enum Rule {
     /// The default of its field: where something is drawn and how it looks.
     Default,
-    /// 0, which this field reads as "not set": the checks do not take it for a value.
+    /// 0, which this field reads as "not set", and no check reads it.
     NotSet,
-    /// Only a person can tell it: there is no "not set", or 0 means something a check can pass with.
+    /// Asked for; "unknown" is an answer. The field has a "not set" then, without which a check is silent: the copy says so
+    /// until the value is entered (`super::unknown`).
+    Unknown,
+    /// Asked for; "no value" is an answer: a limit that does not hold.
+    Limit,
+    /// Asked for: there is no "not set", or 0 means something a check can pass with.
     Ask,
 }
 
-/// The fields whose 0 is "not set", by their names from the project on, without the places of lists.
-const NOT_SET: [&str; 12] = [
+impl Rule {
+    /// Whether the field may be left without a value by who is asked for it.
+    pub fn may_lack(self) -> bool {
+        matches!(self, Rule::Unknown | Rule::Limit)
+    }
+}
+
+/// The fields no check or calculation of the design reads, whose 0 is "not set", by their names from the project on, without
+/// the places of lists.
+const NOT_SET: [&str; 3] = ["parts.price", "parts.prices.price", "layout.manufacturing.feedback.time"];
+
+/// The fields whose 0 is "not set" too, but whose absence silences a check or falsifies a sum.
+const UNKNOWN: [&str; 9] = [
     "electrical.supply.ik_min",
     "electrical.supply.transformer.losses",
     "electrical.coordination.selectivity",
     "electrical.coordination.backup",
     "cables.diameter",
     "pages.wires.length",
-    "parts.price",
-    "parts.prices.price",
     "parts.mounting_data.power_loss",
     "parts.connection_points.min_cross_section",
     "parts.connection_points.max_cross_section",
-    "layout.manufacturing.feedback.time",
 ];
 
 /// What a page draws and the pictures of a part: only the look depends on it.
@@ -52,6 +66,9 @@ const DRAWN: [&str; 12] = [
     "parts.model_2d",
     "parts.model_3d",
 ];
+
+/// Of [`DRAWN`] what the connections and cables of a page follow from: with a default they come out wrong without a word.
+const CONNECTS: [&str; 4] = ["pages.symbols", "pages.conn_defs", "pages.cable_defs", "pages.junctions"];
 
 /// A number that is missing in a project.
 #[derive(Clone, Debug, PartialEq)]
@@ -85,14 +102,21 @@ fn rule(path: &str) -> Rule {
     let field = field(path);
     // The prices of further currencies stand under a key of a map.
     let field = if field.starts_with("parts.prices.") { "parts.prices.price".to_string() } else { field };
-    let within = |of: &str| field.strip_prefix(of).is_some_and(|rest| rest.starts_with('.'));
-    if NOT_SET.contains(&field.as_str()) {
+    if super::is_limit(path) {
+        Rule::Limit
+    } else if UNKNOWN.contains(&field.as_str()) {
+        Rule::Unknown
+    } else if NOT_SET.contains(&field.as_str()) {
         Rule::NotSet
-    } else if DRAWN.iter().any(|of| within(of)) {
+    } else if DRAWN.iter().any(|of| is_within(&field, of)) {
         Rule::Default
     } else {
         Rule::Ask
     }
+}
+
+fn is_within(field: &str, of: &str) -> bool {
+    field.strip_prefix(of).is_some_and(|rest| rest.starts_with('.'))
 }
 
 fn at<'a>(project: &'a mut Value, path: &str) -> Option<&'a mut Value> {
@@ -154,6 +178,7 @@ impl Damaged {
             }
         };
         paths.extend(all_not_finite(&read));
+        paths.extend(super::unset(&probe, &read).into_iter().filter(|path| super::is_limit(path)));
         Ok((!paths.is_empty()).then(|| Damaged::new(project, paths)))
     }
 
@@ -162,10 +187,29 @@ impl Damaged {
         let mut project = self.project.clone();
         for m in &self.missing {
             if let Some(v) = at(&mut project, &m.path) {
-                *v = Value::from(1e300);
+                *v = Value::from(crate::finite::TOO_LARGE);
             }
         }
         Project::from_json_with_odd(&project.to_string())
+    }
+
+    /// A revision with something else in place of a number is no longer what was released or submitted: it says so, and one
+    /// under review is a draft again.
+    fn mark_revisions(&self, prj: &mut Project, lines: &[String]) {
+        for (m, line) in self.missing.iter().zip(lines) {
+            let Some((at, rest)) = m.path.strip_prefix("revisions[").and_then(|rest| rest.split_once("].")) else { continue };
+            let Some(r) = at.parse().ok().and_then(|at: usize| prj.revisions.get_mut(at)) else { continue };
+            r.repaired.lines.push(line.clone());
+            // Of the pages as the revision shows them, or of the project it keeps.
+            let pages = rest.strip_prefix("project.").unwrap_or(rest).strip_prefix("pages[");
+            if let Some(at) = pages.and_then(|rest| rest.split_once(']')).and_then(|(at, _)| at.parse::<usize>().ok()) {
+                let page = r.pages.0.get(at).or_else(|| r.project.0.pages.get(at)).map(|pg| pg.id);
+                r.repaired.pages.extend(page.filter(|id| !r.repaired.pages.contains(id)));
+            }
+            if r.state == crate::model::revision::State::InReview {
+                r.state = crate::model::revision::State::Draft;
+            }
+        }
     }
 
     fn new(project: Value, paths: Vec<String>) -> Damaged {
@@ -175,28 +219,32 @@ impl Damaged {
 
     /// The fields a value has to be given for, those of a revision's copy with the field it is a copy of.
     pub fn asked(&self) -> Vec<&Missing> {
-        self.missing.iter().filter(|m| m.rule == Rule::Ask && (own(&m.path) == m.path || self.missing.iter().all(|other| other.path != own(&m.path)))).collect()
+        self.missing.iter().filter(|m| !matches!(m.rule, Rule::Default | Rule::NotSet) && (own(&m.path) == m.path || self.missing.iter().all(|other| other.path != own(&m.path)))).collect()
     }
 
     /// The copy with `values` in the fields asked for (by path), and what stands in it for the missing numbers, a line each. The
-    /// lines stay in the copy ([`NOTE`]) with who entered the values (`by`) and the `date`.
-    pub fn copy(&self, values: &BTreeMap<String, f64>, by: &str, date: &str) -> Result<(Project, Vec<String>), String> {
+    /// lines stay in the copy ([`NOTE`]) with who entered the values (`by`) and the `date`. A value of `None` is the answer
+    /// that nobody knows it, or that there is no limit, where the field allows it ([`Rule::may_lack`]).
+    pub fn copy(&self, values: &BTreeMap<String, Option<f64>>, by: &str, date: &str) -> Result<(Project, Vec<String>), String> {
         if let Some(path) = values.keys().find(|path| self.missing.iter().all(|m| m.path != **path)) {
             return Err(tr_fmt!("No number is missing at {}", path));
         }
-        if let Some((path, _)) = values.iter().find(|(_, v)| !(**v as f32).is_finite()) {
-            return Err(tr_fmt!("{}: {} is too large", path, values[path]));
+        if let Some((path, _)) = values.iter().find(|(_, v)| v.is_some_and(|v| !(v as f32).is_finite())) {
+            return Err(tr_fmt!("{}: {} is too large", path, values[path].unwrap_or_default()));
         }
         let value = |m: &Missing| values.get(&m.path).or_else(|| values.get(own(&m.path))).copied();
-        let lacking: Vec<&str> = self.asked().into_iter().filter(|m| value(m).is_none()).map(|m| m.place.as_str()).collect();
+        let lacking: Vec<&str> = self.asked().into_iter().filter(|m| value(m).is_none_or(|v| v.is_none() && !m.rule.may_lack())).map(|m| m.place.as_str()).collect();
         if !lacking.is_empty() {
             return Err(tr_fmt!("The copy needs a value for: {}", lacking.join("; ")));
         }
+        let who = if by.trim().is_empty() { tr("unknown") } else { by.trim() };
         let lines: Vec<String> = self
             .missing
             .iter()
             .map(|m| match (value(m), m.rule) {
-                (Some(v), _) => tr_fmt!("{}: {}, entered by {}", m.place, v, if by.trim().is_empty() { tr("unknown") } else { by.trim() }),
+                (Some(Some(v)), _) => tr_fmt!("{}: {}, entered by {}", m.place, v, who),
+                (Some(None), Rule::Limit) => tr_fmt!("{}: no value, said by {}", m.place, who),
+                (Some(None), _) => tr_fmt!("{}: unknown, said by {}", m.place, who),
                 (None, Rule::Default) => tr_fmt!("{}: the default of the field", m.place),
                 (None, _) => tr_fmt!("{}: not set", m.place),
             })
@@ -205,12 +253,15 @@ impl Damaged {
         let read = |left_out: bool| {
             let mut project = self.project.clone();
             for m in &self.missing {
-                let parent = m.path.rsplit_once('.').filter(|(_, key)| left_out && m.rule == Rule::Default && value(m).is_none() && !key.contains('['));
+                let gone = m.rule == Rule::Default && value(m).is_none() && left_out || m.rule == Rule::Limit && value(m) == Some(None);
+                let parent = m.path.rsplit_once('.').filter(|(_, key)| gone && !key.contains('['));
                 match parent {
                     Some((parent, key)) => _ = at(&mut project, parent).and_then(Value::as_object_mut).and_then(|map| map.remove(key)),
                     None => {
                         if let Some(v) = at(&mut project, &m.path) {
-                            *v = Value::from(value(m).unwrap_or_default());
+                            let put = value(m).flatten().unwrap_or_default();
+                            // An id or a count is read from no number with a fraction.
+                            *v = if put.fract() == 0.0 && put.abs() < 1e15 { Value::from(put as i64) } else { Value::from(put) };
                         }
                     }
                 }
@@ -220,6 +271,15 @@ impl Damaged {
         let mut prj = read(true).or_else(|_| read(false))?;
         let note = prj.info.properties.entry(NOTE.into()).or_default();
         *note = note.lines().map(str::to_string).chain([date.trim().to_string()]).chain(lines.iter().cloned()).filter(|line| !line.is_empty()).collect::<Vec<_>>().join("\n");
+        let as_read = serde_json::to_value(&prj).map_err(|e| e.to_string())?;
+        for m in self.missing.iter().filter(|m| own(&m.path) == m.path) {
+            let silent = m.rule == Rule::Unknown && value(m) == Some(None) || m.rule == Rule::Default && CONNECTS.iter().any(|of| is_within(&field(&m.path), of));
+            if silent {
+                let now = steps(&m.path).iter().try_fold(&as_read, |v, step| step.of(v)).and_then(Value::as_f64).unwrap_or_default();
+                prj.check_settings.unknown_values.push(UnknownValue { at: super::unknown::steps_to(&as_read, &m.path), place: m.place.clone(), value: now, by: who.into(), date: date.trim().into() });
+            }
+        }
+        self.mark_revisions(&mut prj, &lines);
         match super::refused(&prj) {
             Some(why) => Err(why),
             None => Ok((prj, lines)),

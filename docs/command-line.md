@@ -115,9 +115,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   opened; without it the open project is copied. Without `--output` it lists the numbers
   with their field and object and says which need a value (`needs_value`). With
   `--output <new file>` it writes the copy: drawn positions get the default of their
-  field, values that can be "not set" are not set, and all others are taken from
+  field, a price that is missing is not set, and all others are taken from
   `--values '{"electrical.supply.voltage": 400}'`; without them it refuses and names the
-  fields, it never makes a value up. The project property `Replaced values` of the copy
+  fields, it never makes a value up. Where `may_be_unknown` says so, `null` answers that
+  nobody knows the value: the copy then keeps a finding that names it until it is entered.
+  A limit that does not hold (`null` too) is said by a person, in the editor. Changes in
+  the operation journal of a project folder come along; those that do not fit are named. The project property `Replaced values` of the copy
   lists what was replaced or entered, by whom and when. The original is only read. A copy
   that would change a released revision, an approval or a signature is left to a person, in
   the editor; a value entered for the safety checks is recorded as changed by a program.

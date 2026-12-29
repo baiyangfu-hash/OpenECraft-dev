@@ -2069,3 +2069,41 @@ fn the_save_of_a_guest_waits_for_the_turn_of_the_folder_in_the_job_of_its_host()
     assert_eq!((second.take_saved(), stored_names(&manifest)), (Some(true), ["Late".to_string(), "Of the host".into()]));
     first.set_runner(None);
 }
+
+/// Two windows or programs on a folder with a number too large for its field: the changes of both beside it reach the other
+/// and the journal, and once the host corrects the number everything is in the files.
+#[test]
+fn a_host_and_a_guest_work_beside_a_number_too_large() {
+    let (_dir, manifest) = project_folder("too-large");
+    let mut first = open_folder(&manifest);
+    first.edit(Origin::Editor, "draw", |p| {
+        let line = openecraft_core::parts::Prim2d::Line { a: [0.0; 2], b: [1.0, 77.125] };
+        p.parts[0].model_2d = Some(openecraft_core::parts::Shared::new(openecraft_core::parts::Model2d { prims: vec![line], ..Default::default() }));
+    });
+    first.fold_now();
+    drop(first);
+    let mut dirs = vec![manifest.parent().unwrap().join("parts")];
+    while let Some(dir) = dirs.pop() {
+        for path in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
+            if path.is_dir() {
+                dirs.push(path);
+            } else if let Some(text) = std::fs::read_to_string(&path).ok().filter(|t| t.contains("77.125")) {
+                std::fs::write(&path, text.replace("77.125", "1e39")).unwrap();
+            }
+        }
+    }
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    assert!(first.is_host() && second.follows_host());
+    follow_first(&mut first, &mut second);
+    second.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Of the guest".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[1].name == "Of the guest");
+    first.edit(Origin::Editor, "width", |p| p.parts[0].width = 99.0);
+    assert_eq!(first.prj.parts[0].width, 99.0);
+    first.edit(Origin::Editor, "correct", |p| p.parts[0].model_2d = None);
+    first.fold_now();
+    assert!(first.not_saved().is_none(), "{:?}", first.not_saved());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.parts[0].width == 99.0 && s[1].prj.parts[0].model_2d.is_none());
+    let stored = openecraft_core::projects::peek_path(&manifest).unwrap().0;
+    assert_eq!((stored.parts[0].width, stored.pages[1].name.as_str()), (99.0, "Of the guest"));
+}

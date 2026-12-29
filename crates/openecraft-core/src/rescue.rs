@@ -1,15 +1,20 @@
 //! A copy of a project that holds numbers no file can (`model::unreadable`): of the open project, whose save is refused, or
 //! of a project file, archive or folder that cannot be opened. The original is only read.
 
-use crate::model::unreadable::copy::{Damaged, Missing};
+use crate::issue::{Issue, Severity};
+use crate::model::unreadable::{self, copy::{Damaged, Missing, Rule, NOTE}};
 use crate::error_kind::{coded, ErrorKind};
 use crate::model::Project;
 use crate::projects;
 use crate::signoff;
 use crate::storage::Joined;
+use crate::store::replay;
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+
+/// The values for the numbers asked for, by path; `None`: unknown, or no limit.
+pub type Values = BTreeMap<String, Option<f64>>;
 
 /// A project to copy without the numbers that are missing.
 pub struct Rescue {
@@ -47,7 +52,10 @@ impl Rescue {
     pub fn read(path: &Path, bytes: &[u8]) -> Result<Option<Rescue>, String> {
         let folder = crate::store::is_split_index(path) || crate::store::layout::is_manifest(path);
         let (error, joined) = match crate::storage::broken(|| if folder { projects::peek_path(path) } else { projects::read_file(path, bytes) }) {
-            Ok((prj, ..)) => return Rescue::of_project(&prj),
+            Ok((prj, ..)) => {
+                let folder = crate::store::layout::is_manifest(path).then(|| path.to_path_buf());
+                return Ok(Rescue::of_project(&prj)?.map(|rescue| Rescue { folder, ..rescue }));
+            }
             Err(failed) => failed,
         };
         let damaged = match &joined {
@@ -71,7 +79,7 @@ impl Rescue {
     }
 
     /// Writes the copy as the new project `to` ([`Damaged::copy`]) and returns what stands in it for the missing numbers.
-    pub fn write(&self, values: &BTreeMap<String, f64>, by: &str, date: &str, to: &Path) -> Result<Vec<String>, String> {
+    pub fn write(&self, values: &Values, by: &str, date: &str, to: &Path) -> Result<Vec<String>, String> {
         if to.exists() {
             return Err(tr_fmt!("{} exists already: choose a new file for the copy", to.display()));
         }
@@ -82,28 +90,68 @@ impl Rescue {
         Ok(lines)
     }
 
-    /// The copy, and what stands in it for the missing numbers.
-    pub fn copy(&self, values: &BTreeMap<String, f64>, by: &str, date: &str) -> Result<(Project, Vec<String>), String> {
-        let copy = || {
-            let (mut prj, lines) = self.damaged.copy(values, by, date)?;
-            if let Some(program) = &self.program {
-                signoff::settle_file(&self.damaged.original()?, &mut prj, program, date).map_err(|why| coded(ErrorKind::Refused, tr_fmt!("{}. A person makes this copy in the editor (File › Rescue copy)", why)))?;
+    /// The copy, and what stands in it for the missing numbers, with what became of the changes in the journal of a folder
+    /// that are not in its files.
+    pub fn copy(&self, values: &Values, by: &str, date: &str) -> Result<(Project, Vec<String>), String> {
+        let left_to_a_person = |why: String| coded(ErrorKind::Refused, tr_fmt!("{}. A person makes this copy in the editor (File › Rescue copy)", why));
+        if self.program.is_some() {
+            if let Some(m) = self.missing().iter().find(|m| m.rule == Rule::Limit && values.get(&m.path) == Some(&None)) {
+                return Err(left_to_a_person(tr_fmt!("Only a person says that a limit does not hold: {}", m.place)));
             }
-            Ok::<_, String>((prj, lines))
-        };
-        let (mut prj, lines) = match &self.joined {
-            Some(joined) => joined.reading(copy)?,
-            None => copy()?,
+        }
+        // The project it is a copy of is needed to judge what a program puts in.
+        let read = || Ok::<_, String>((self.damaged.copy(values, by, date)?, self.program.is_some().then(|| self.damaged.original()).transpose()?));
+        let ((mut prj, mut lines), mut before) = match &self.joined {
+            Some(joined) => joined.reading(read)?,
+            None => read()?,
         };
         if let Some(manifest) = &self.folder {
-            crate::store::layout::fill_revisions(&crate::fsys::Native, manifest, &mut prj);
+            for prj in std::iter::once(&mut prj).chain(&mut before) {
+                crate::store::layout::fill_revisions(&crate::fsys::Native, manifest, prj);
+            }
             // A copy elsewhere has no other place to read them from.
             if let Some(r) = prj.revisions.iter().find(|r| (!r.snapshot.is_empty() && r.pages.0.is_empty()) || (!r.project_snapshot.is_empty() && r.project.is_default())) {
                 return Err(tr_fmt!("The revision {} cannot be read: a copy would lack it. Put back its files first.", r.name));
             }
+            let from_journal = with_journal(manifest, &mut prj, before.as_mut())?;
+            if !from_journal.is_empty() {
+                prj.info.properties.entry(NOTE.into()).or_default().push_str(&format!("\n{}", from_journal.join("\n")));
+                lines.extend(from_journal);
+            }
+            if let Some(why) = unreadable::refused(&prj) {
+                return Err(why);
+            }
+        }
+        if let (Some(program), Some(before)) = (&self.program, &before) {
+            signoff::settle_file(before, &mut prj, program, date).map_err(left_to_a_person)?;
         }
         Ok((prj, lines))
     }
+}
+
+/// Makes the changes of the journal of the project folder `manifest` that are not in its files in `prj` and `before`, as
+/// opening the folder does, and tells of them: how many, and each that does not fit.
+fn with_journal(manifest: &Path, prj: &mut Project, before: Option<&mut Project>) -> Result<Vec<String>, String> {
+    let dir = manifest.parent().unwrap_or(Path::new(""));
+    let unread = |e: std::io::Error| tr_fmt!("The operation journal cannot be read: {}", openecraft_i18n::io_error(&e));
+    let mut pending = replay::pending(&crate::fsys::Native, dir).map_err(unread)?;
+    if let Some(e) = pending.take_unread() {
+        return Err(unread(e));
+    }
+    if let Some(before) = before {
+        pending.replay_over(before);
+    }
+    let replayed = pending.replay(prj, false);
+    let mut notes = replayed.notes();
+    notes.extend(replayed.report.conflicts.iter().map(|c| tr_fmt!("Not in the copy: the change of {} {} (line {} of the journal)", c.target, crate::engine::replay::path_text(&c.property), c.seq)));
+    Ok(notes)
+}
+
+/// The numbers of `prj` that calculations take and that are not finite, and the values of a rescue copy nobody entered yet.
+pub fn problems(prj: &Project) -> Vec<Issue> {
+    let odd = unreadable::calculated_with(prj).into_iter().map(|place| crate::issue!(Severity::Error, None, "{} is not a finite number: nothing calculated from it is verified", place));
+    let unknown = unreadable::unknown::unknown(prj).map(|v| crate::issue!(Severity::Error, None, "{} was lost and is unknown: what needs it is not verified until it is entered", v.place));
+    odd.chain(unknown).collect()
 }
 
 #[cfg(test)]

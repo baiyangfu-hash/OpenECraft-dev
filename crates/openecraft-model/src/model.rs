@@ -2073,6 +2073,8 @@ impl SymbolInst {
 /// ([`SymbolInst::own_level`]); the check reports it. A whole number up to 255 is kept and
 /// saved as it was; one that does not fit (negative, larger, not a whole number) is held
 /// as 255 and left out when the project is saved.
+///
+/// Counted in [`BAD_LEVELS`], for the user.
 fn terminal_level<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u8>, D::Error> {
     #[derive(serde::Deserialize)]
     #[serde(untagged)]
@@ -2082,17 +2084,26 @@ fn terminal_level<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u8>, 
         Other(serde::de::IgnoredAny),
     }
     let raw: Option<Raw> = serde::Deserialize::deserialize(d)?;
+    let bad = || {
+        BAD_LEVELS.set(BAD_LEVELS.get() + 1);
+        Some(u8::MAX)
+    };
     let whole = |v: i64| match v {
         0 | 1 => None,
         2..=255 => Some(v as u8),
-        _ => Some(u8::MAX),
+        _ => bad(),
     };
     Ok(match raw {
         None => None,
         Some(Raw::Whole(v)) => whole(v),
         Some(Raw::Number(v)) if v.fract() == 0.0 && v.abs() < 1e15 => whole(v as i64),
-        Some(Raw::Number(_) | Raw::Other(_)) => Some(u8::MAX),
+        Some(Raw::Number(_) | Raw::Other(_)) => bad(),
     })
+}
+
+thread_local! {
+    /// The levels of terminals of the text being read that are none ([`terminal_level`]).
+    static BAD_LEVELS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Whether the level of a terminal symbol is left out of the project file: none, or one
@@ -4394,8 +4405,11 @@ impl Project {
     /// there ([`unreadable`]), and the first number too large for its field, which keeps the project from being saved.
     pub fn read_json_told(text: &str) -> Result<(Project, Vec<String>), String> {
         let mut notes = Vec::new();
-        let prj = match Project::parse(text) {
-            Ok(prj) => prj,
+        let prj = match Project::parse_told(text) {
+            Ok((prj, told)) => {
+                notes = told;
+                prj
+            }
             Err(error) => {
                 let Ok(mut project) = serde_json::from_str::<serde_json::Value>(text) else { return Err(error.message(None)) };
                 let set = unreadable::set_unknown(&mut project);
@@ -4403,7 +4417,9 @@ impl Project {
                     return Err(error.message(Some(&project)));
                 }
                 notes.extend(set.iter().map(|place| tr_fmt!("The file holds no number for {}: read as 0 (unknown).", place)));
-                Project::parse(&project.to_string()).map_err(|e| e.message(Some(&project)))?
+                let (prj, told) = Project::parse_told(&project.to_string()).map_err(|e| e.message(Some(&project)))?;
+                notes.extend(told);
+                prj
             }
         };
         if !unreadable::may_be_too_large(text) {
@@ -4414,6 +4430,28 @@ impl Project {
             notes.push(unreadable::too_large(&prj, &path));
         }
         Ok((prj, notes))
+    }
+
+    /// [`Project::parse`], and what the file holds no value for: a limit is refused like a missing number, as a check would
+    /// pass without it; other optional values are read as not set and told.
+    fn parse_told(text: &str) -> Result<(Project, Vec<String>), unreadable::NotRead> {
+        BAD_LEVELS.set(0);
+        let prj = Project::parse(text)?;
+        let mut told = Vec::new();
+        let levels = BAD_LEVELS.take();
+        if levels > 0 {
+            told.push(tr_fmt!("The file holds {} terminal levels that are no level: they are left out when the project is saved.", levels));
+        }
+        if text.contains("null") {
+            if let Ok(project) = serde_json::from_str::<serde_json::Value>(text) {
+                let unset = unreadable::unset(&project, &prj);
+                if let Some(path) = unset.iter().find(|path| unreadable::is_limit(path)) {
+                    return Err(unreadable::NotRead { path: Some(path.clone()), error: "invalid type: null, expected a number".into() });
+                }
+                told.extend(unset.iter().map(|path| tr_fmt!("The file holds no value for {}: read as not set.", unreadable::place(&project, path))));
+            }
+        }
+        Ok((prj, told))
     }
 
     fn parse(text: &str) -> Result<Project, unreadable::NotRead> {

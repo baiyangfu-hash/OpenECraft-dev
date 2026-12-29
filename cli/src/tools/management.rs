@@ -86,7 +86,7 @@ pub static TOOLS: &[Tool] = &[
         params: &[
             optional("path", Kind::Str, tr_const!("Project file, archive or project folder (.oecproj) that cannot be opened; default: the open project")),
             optional("output", Kind::Str, tr_const!("New project file, archive or .oecproj for the copy")),
-            optional("values", Kind::Object, tr_const!("The numbers for the fields listed as needing one, e.g. {\"electrical.supply.voltage\": 400}")),
+            optional("values", Kind::Object, tr_const!("The numbers for the fields listed as needing one, e.g. {\"electrical.supply.voltage\": 400}; null: nobody knows it, where may_be_unknown says so")),
         ],
         needs_project: false,
         run: rescue_project,
@@ -606,12 +606,16 @@ fn rescue_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let Some(rescue) = rescue else { return Err(tr("The project holds no number that keeps it from being saved or opened").into()) };
     let rescue = rescue.by_program(s.program_name());
     let asked: Vec<&str> = rescue.asked().iter().map(|m| m.path.as_str()).collect();
-    let numbers: Vec<Value> = rescue.missing().iter().map(|m| json!({ "field": m.path, "place": m.place, "needs_value": asked.contains(&m.path.as_str()) })).collect();
+    let numbers: Vec<Value> = rescue.missing().iter().map(|m| json!({ "field": m.path, "place": m.place, "needs_value": asked.contains(&m.path.as_str()), "may_be_unknown": m.rule.may_lack() })).collect();
     let Some(output) = given("output") else { return Ok(json!({ "numbers": numbers })) };
     s.may_replace_other(&output)?;
     let mut values = std::collections::BTreeMap::new();
     for (field, value) in a.value("values").and_then(Value::as_object).into_iter().flatten() {
-        values.insert(field.clone(), value.as_f64().ok_or_else(|| tr_fmt!("The value of {} is no number", field))?);
+        let number = value.as_f64();
+        if number.is_none() && !value.is_null() {
+            return Err(tr_fmt!("The value of {} is no number", field));
+        }
+        values.insert(field.clone(), number);
     }
     let replaced = rescue.write(&values, &s.program_name(), &today(), &output)?;
     Ok(json!({ "output": output.display().to_string(), "replaced": replaced }))

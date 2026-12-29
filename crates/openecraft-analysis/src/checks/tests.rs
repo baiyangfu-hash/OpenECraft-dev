@@ -2080,3 +2080,43 @@ fn a_number_too_large_in_a_file_never_passes_a_check() {
     }
     assert!(told > 0 && drawn > 0, "{told} told, {drawn} drawn");
 }
+
+/// A value nobody could tell when a project was rescued never lets a check pass in silence: each field a copy may leave open
+/// gives a finding that names it, for as long as nothing is entered.
+#[test]
+fn a_value_left_unknown_in_a_rescue_copy_is_a_finding() {
+    use openecraft_core::model::unreadable::copy::Rule;
+    let mut prj = demo_project();
+    prj.electrical.supply.ik_min = 900.0;
+    prj.electrical.supply.transformer = Some(openecraft_core::model::electrical::Transformer { losses: 3000.0, ..Default::default() });
+    prj.electrical.coordination = vec![openecraft_core::model::electrical::Coordination { selectivity: 1000.0, backup: 1000.0, ..Default::default() }];
+    prj.pages[1].wires[0].length = 2.0;
+    prj.cables[0].diameter = 9.0;
+    prj.parts[0].mounting_data.power_loss = 4000.0;
+    prj.parts[0].connection_points = vec![openecraft_core::parts::ConnectionPoint { name: "1".into(), min_cross_section: 1.0, max_cross_section: 4.0, ..Default::default() }];
+    let odd: [(&str, fn(&mut Project) -> &mut f32); 9] = [
+        ("electrical.supply.ik_min", |p| &mut p.electrical.supply.ik_min),
+        ("electrical.supply.transformer.losses", |p| &mut p.electrical.supply.transformer.as_mut().unwrap().losses),
+        ("electrical.coordination[0].selectivity", |p| &mut p.electrical.coordination[0].selectivity),
+        ("electrical.coordination[0].backup", |p| &mut p.electrical.coordination[0].backup),
+        ("cables[0].diameter", |p| &mut p.cables[0].diameter),
+        ("pages[1].wires[0].length", |p| &mut p.pages[1].wires[0].length),
+        ("parts[0].mounting_data.power_loss", |p| &mut p.parts[0].mounting_data.power_loss),
+        ("parts[0].connection_points[0].min_cross_section", |p| &mut p.parts[0].connection_points[0].min_cross_section),
+        ("parts[0].connection_points[0].max_cross_section", |p| &mut p.parts[0].connection_points[0].max_cross_section),
+    ];
+    let check = builtin().into_iter().find(|c| c.name == "numbers_not_finite").unwrap();
+    let found = |prj: &Project| (check.run)(prj, &openecraft_core::analysis::Analysis::build(prj)).unwrap().iter().map(|i| i.message()).collect::<Vec<_>>();
+    assert!(found(&prj).is_empty());
+    for (path, field) in odd {
+        let mut lost = prj.clone();
+        *field(&mut lost) = f32::NAN;
+        let rescue = openecraft_core::rescue::Rescue::of_project(&lost).unwrap().unwrap();
+        assert!(rescue.missing().iter().all(|m| m.rule == Rule::Unknown) && rescue.asked()[0].path == path, "{:?}", rescue.missing());
+        let (mut copy, _) = rescue.copy(&[(path.to_string(), None)].into(), "Ann", "").unwrap();
+        let issues = found(&copy);
+        assert!(issues.len() == 1 && issues[0].contains(path), "{path}: {issues:?}");
+        *field(&mut copy) = 5.0;
+        assert!(found(&copy).is_empty(), "{path} entered");
+    }
+}

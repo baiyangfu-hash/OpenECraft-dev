@@ -821,6 +821,7 @@ impl ProjectFolder {
         if let Some(found) = fs.list(dir).ok().filter(|found| !found.is_empty()) {
             return Err(not_empty(dir, &found));
         }
+        let is_new = !fs.is_dir(dir);
         make_dir(&**fs, dir)?;
         // The project's ID is the folder's (one for the folder and the GUIDs of its objects); a
         // project without one gets a new folder ID, and its own when it is saved by a session
@@ -828,7 +829,13 @@ impl ProjectFolder {
         let id = if prj.info.id.is_empty() { new_id(&**fs, dir, &prj.info.name) } else { prj.info.id.clone() };
         let manifest = Manifest { id, standards: vec!["general".into()], ..Default::default() };
         let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None, backup: true, whole: false, as_read: false, lease: None, writer: None, graphics: None };
-        folder.save(&prj.as_new_project())?;
+        if let Err(e) = folder.save(&prj.as_new_project()) {
+            // A project that is refused leaves no empty folder behind; one with files in it stays.
+            if is_new && fs.list(dir).is_ok_and(|found| found.is_empty()) {
+                _ = fs.remove_dir(dir);
+            }
+            return Err(e);
+        }
         ProjectFolder::open_in(fs, manifest_path)
     }
 

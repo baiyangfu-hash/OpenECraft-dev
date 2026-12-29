@@ -7561,3 +7561,38 @@ fn a_folder_with_a_number_too_large_says_what_is_not_saved_until_it_is_corrected
 fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
     std::fs::read_dir(dir).unwrap().flatten().flat_map(|e| if e.path().is_dir() { walk(&e.path()) } else { vec![e.path()] }).collect()
 }
+
+/// The change of an object that holds a number too large from its file is in the journal: a kill loses nothing, and the
+/// session opened again goes on with it as not saved.
+#[test]
+fn a_kill_loses_no_change_beside_a_number_too_large() {
+    let (_dir, manifest) = project_folder("too-large-kill");
+    let part = {
+        let mut s = open_folder(&manifest);
+        s.edit(openecraft_core::engine::Origin::Editor, "draw", |p| {
+            let line = openecraft_core::parts::Prim2d::Line { a: [0.0; 2], b: [1.0, 77.125] };
+            p.parts[0].model_2d = Some(openecraft_core::parts::Shared::new(openecraft_core::parts::Model2d { prims: vec![line], ..Default::default() }));
+        });
+        s.fold_now();
+        s.prj.parts[0].number.clone()
+    };
+    let odd = walk(manifest.parent().unwrap()).into_iter().find(|p| p.extension().is_some_and(|e| e == "json") && !p.to_string_lossy().contains("history") && std::fs::read_to_string(p).is_ok_and(|t| t.contains("77.125"))).unwrap();
+    std::fs::write(&odd, std::fs::read_to_string(&odd).unwrap().replace("77.125", "1e39")).unwrap();
+    let mut width = 0.0;
+    for round in 0..3 {
+        let mut s = open_folder_timed(&manifest);
+        assert_eq!(s.prj.parts[0].number, part);
+        assert!(round == 0 || s.prj.parts[0].width == width, "round {round}: {} instead of {width}", s.prj.parts[0].width);
+        width = 90.0 + round as f32;
+        s.edit(openecraft_core::engine::Origin::Editor, "width", |p| p.parts[0].width = width);
+        assert!(s.journal_error().is_none(), "{:?}", s.journal_error());
+        s.journal.as_mut().unwrap().flush().unwrap();
+        kill(s);
+    }
+    let mut s = open_folder(&manifest);
+    assert_eq!(s.prj.parts[0].width, width);
+    s.edit(openecraft_core::engine::Origin::Editor, "correct", |p| p.parts[0].model_2d = None);
+    s.fold_now();
+    assert!(s.not_saved().is_none() && !s.dirty(), "{:?}", s.not_saved());
+    assert_eq!(ProjectFolder::open(&manifest).unwrap().load().unwrap().project.parts[0].width, width);
+}

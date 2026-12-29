@@ -127,9 +127,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   das offene Projekt kopiert. Ohne `--output` listet es die Zahlen mit Feld und Objekt auf
   und sagt, welche einen Wert brauchen (`needs_value`). Mit `--output <neue Datei>`
   schreibt es die Kopie: Gezeichnete Positionen erhalten den Vorgabewert ihres Feldes,
-  Werte, die „nicht gesetzt“ sein können, werden nicht gesetzt, und alle anderen kommen aus
+  ein fehlender Preis wird nicht gesetzt, und alle anderen Werte kommen aus
   `--values '{"electrical.supply.voltage": 400}'`; ohne sie lehnt es ab und nennt die
-  Felder, es erfindet nie einen Wert. Die Projekteigenschaft `Replaced values` der Kopie
+  Felder, es erfindet nie einen Wert. Wo `may_be_unknown` es zulässt, sagt `null`, dass
+  niemand den Wert kennt: Die Kopie behält dann einen Befund, der ihn nennt, bis er
+  eingegeben ist. Dass ein Grenzwert nicht gilt (ebenfalls `null`), sagt eine Person im
+  Editor. Änderungen im Journal eines Projektordners kommen mit; die nicht passen, werden
+  genannt. Die Projekteigenschaft `Replaced values` der Kopie
   listet auf, was von wem und wann ersetzt oder eingegeben wurde. Das Original wird nur
   gelesen. Eine Kopie, die eine freigegebene Revision, eine Genehmigung oder eine
   Unterschrift ändern würde, macht eine Person im Editor; ein Wert, der für die

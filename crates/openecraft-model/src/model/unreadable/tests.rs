@@ -158,3 +158,66 @@ fn numbers_calculations_take_are_found_wherever_they_stand() {
     }
     assert_eq!(found.len(), 8, "{found:?}");
 }
+
+/// Versions before wrote NaN as `null`, which an optional field reads as "not set": a limit that is gone lets a check pass, so
+/// it is refused like a missing number; anything else is told. Data of others keeps its `null`.
+#[test]
+fn a_null_in_an_optional_field_is_never_silent() {
+    let mut prj = project();
+    prj.electrical.rule_sets.push(crate::model::rules::RuleSet { name: "Plant".into(), active: true, ..Default::default() });
+    prj.parts[0].eplan_variants.push(json!({ "symbol": null }).into());
+    let sound = prj.to_json();
+    let (back, told) = Project::read_json_told(&sound).unwrap();
+    assert!(told.is_empty() && back.parts[0].eplan_variants == prj.parts[0].eplan_variants, "{told:?}");
+    let file: Value = serde_json::from_str(&sound).unwrap();
+    for limit in ["voltage_drop", "disconnect_final", "disconnect_distribution", "min_cross_section_power", "min_cross_section_control", "load_reserve", "max_unbalance"] {
+        let mut file = file.clone();
+        file["electrical"]["rule_sets"][0]["limits"][limit] = Value::Null;
+        let e = Project::read_json(&file.to_string()).unwrap_err();
+        assert!(e.contains(&format!("electrical.rule_sets[0].limits.{limit} (Plant)")) && e.contains("rescue_project"), "{e}");
+    }
+    let mut other = file.clone();
+    other["pages"][0]["symbols"][0]["level"] = Value::Null;
+    let (_, told) = Project::read_json_told(&other.to_string()).unwrap();
+    assert!(told.len() == 1 && told[0].contains("pages[0].symbols[0].level") && told[0].contains("not set"), "{told:?}");
+    other["pages"][0]["symbols"][0]["level"] = json!(-3);
+    let (_, told) = Project::read_json_told(&other.to_string()).unwrap();
+    assert!(told.len() == 1 && told[0].contains("1 terminal levels"), "{told:?}");
+}
+
+/// Every optional number of the data is a limit ([`LIMITS`]) or listed here, as one no check misses when it is told.
+#[test]
+fn every_optional_number_is_known() {
+    const TOLD: [&str; 25] = ["weight", "zone", "transmittance", "frame", "offset", "stock", "ordered", "margin_y", "latitude", "longitude", "mounting_origin", "mounting_size", "elevation", "angle", "size", "at", "line_weight", "column", "row", "key", "bend", "text_size", "x", "y", "z"];
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut dirs = vec![src.join("model"), src.join("props"), src.join("../../openecraft-parts/src")];
+    let mut files = vec![src.join("model.rs"), src.join("symbols.rs")];
+    while let Some(dir) = dirs.pop() {
+        for path in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
+            if path.is_dir() { dirs.push(path) } else if path.extension().is_some_and(|e| e == "rs") && !path.ends_with("tests.rs") { files.push(path) }
+        }
+    }
+    let mut found = 0;
+    for file in files {
+        for line in std::fs::read_to_string(&file).unwrap().lines() {
+            let line = line.trim();
+            let Some((name, of)) = line.strip_prefix("pub ").and_then(|line| line.split_once(": Option<")) else { continue };
+            if !line.contains("fn ") && ["f32", "f64", "[f32", "[f64"].iter().any(|n| of.starts_with(n)) {
+                found += 1;
+                assert!(LIMITS.contains(&name) != TOLD.contains(&name), "{} in {}: a limit a check passes without belongs into LIMITS, any other here", name, file.display());
+            }
+        }
+    }
+    assert!(found > 30, "{found}");
+}
+
+#[test]
+fn what_defines_connections_and_cables_is_calculated_with() {
+    let mut prj = project();
+    let pg = &mut prj.pages[0];
+    pg.conn_defs.push(crate::model::ConnDef { pos: crate::geom::p(f32::NAN, 1.0), ..Default::default() });
+    pg.cable_defs.push(crate::model::CableDef { a: crate::geom::p(1.0, f32::NAN), ..Default::default() });
+    pg.junctions.push(crate::model::Junction { pos: crate::geom::p(f32::INFINITY, 1.0), ..Default::default() });
+    let odd = calculated_with(&prj);
+    assert!(["conn_defs[0]", "cable_defs[0]", "junctions[0]"].iter().all(|of| odd.iter().any(|path| path.contains(of))), "{odd:?}");
+}

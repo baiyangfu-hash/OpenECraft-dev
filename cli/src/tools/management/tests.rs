@@ -1212,6 +1212,19 @@ fn a_project_with_numbers_no_file_can_hold_is_rescued_into_a_copy() {
     run(&mut s, "open_project", json!({ "path": file("Copy.oec"), "discard": true })).unwrap();
     assert!(s.project().unwrap().info.properties["Replaced values"].contains("entered by MCP"));
     assert!(run(&mut s, "rescue_project", json!({})).is_err(), "nothing to rescue");
+    // A limit that was lost is told by a person, unless it is given again; an unknown value stays a finding.
+    let mut json: Value = serde_json::from_str(&openecraft_core::sample::demo_project().to_json()).unwrap();
+    json["electrical"]["rule_sets"] = json!([{ "name": "Plant", "active": true, "limits": { "voltage_drop": null } }]);
+    json["electrical"]["supply"]["ik_min"] = Value::Null;
+    std::fs::write(dir.join("Limit.oec"), json.to_string()).unwrap();
+    let limit = "electrical.rule_sets[0].limits.voltage_drop";
+    let mut rescue = |to: &str, value: Value| run(&mut s, "rescue_project", json!({ "path": file("Limit.oec"), "output": file(to), "values": { limit: value, "electrical.supply.ik_min": null } }));
+    let e = rescue("Limits.oec", Value::Null).unwrap_err();
+    assert!(e.contains(limit) && openecraft_api::kind_of(&e) == openecraft_api::ErrorKind::Refused && !dir.join("Limits.oec").exists(), "{e}");
+    rescue("Limits.oec", json!(3)).unwrap();
+    let copy = openecraft_core::projects::peek_path(&dir.join("Limits.oec")).unwrap().0;
+    assert_eq!(copy.electrical.rule_sets[0].limits.voltage_drop, Some(3.0));
+    assert!(openecraft_core::rescue::problems(&copy)[0].message().contains("ik_min"));
     // One that opens with a number too large for its field, whose save is refused.
     let mut odd = openecraft_core::sample::demo_project();
     let line = openecraft_core::parts::Prim2d::Line { a: [0.0; 2], b: [1.0, 77.125] };

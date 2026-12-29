@@ -69,7 +69,7 @@ pub(super) fn text_with_odd(prj: &Project, json: &str) -> Option<String> {
 }
 
 /// The numbers that are not finite and that calculations take, by their places: everywhere but in what is only drawn, the
-/// pictures of parts, the pages of switched-off options and the copies the revisions hold. Of the pages the scale, the symbols and the wires.
+/// pictures of parts, the pages of switched-off options and the copies the revisions hold. Of the pages the scale, the symbols, the wires and what defines connections and cables.
 pub fn calculated_with(prj: &Project) -> Vec<String> {
     use crate::finite::all_not_finite_beside;
     let sound = |p: &crate::geom::P| p.x.is_finite() && p.y.is_finite();
@@ -84,6 +84,10 @@ pub fn calculated_with(prj: &Project) -> Vec<String> {
         for (k, s) in pg.symbols.iter().enumerate() {
             odd(!sound(&s.pos), format!("symbols[{k}].pos"));
         }
+        let mut within = |name: &str, paths: Vec<String>| paths.into_iter().for_each(|path| odd(true, format!("{name}{path}")));
+        within("conn_defs", all_not_finite_beside(&pg.conn_defs, &[]));
+        within("cable_defs", all_not_finite_beside(&pg.cable_defs, &[]));
+        within("junctions", all_not_finite_beside(&pg.junctions, &[]));
         for (k, w) in pg.wires.iter().enumerate() {
             odd(!sound(&w.a) || !sound(&w.b) || w.bend.iter().flatten().any(|p| !sound(p)), format!("wires[{k}]"));
             odd(!w.length.is_finite(), format!("wires[{k}].length"));
@@ -188,7 +192,7 @@ pub struct Place {
 impl Place {
     /// The place where reading the project `text` stops for want of a number, if that is why.
     pub fn not_read(text: &str) -> Option<Place> {
-        let path = Project::parse(text).err()?.path?;
+        let path = Project::parse_told(text).err()?.path?;
         let project: Value = serde_json::from_str(text).ok()?;
         let (mut at, mut object, mut way) = (&project, None, Vec::new());
         for step in steps(&path) {
@@ -233,6 +237,35 @@ fn holds_odd(v: &Value) -> bool {
 /// Whether the JSON value is no number an `f32` holds: `null`, or one too large.
 fn odd(v: &Value) -> bool {
     v.is_null() || v.as_f64().is_some_and(|n| !(n as f32).is_finite())
+}
+
+/// Optional numbers whose absence means "no limit": a check passes without them. No program writes `null` for "no limit",
+/// it leaves the field out; versions before wrote it for a number that is not finite.
+pub(super) const LIMITS: [&str; 15] = [
+    "voltage_drop", "disconnect_final", "disconnect_distribution", "min_cross_section_power", "min_cross_section_control", "load_reserve", "max_unbalance",
+    "direct_metering_max", "main_breaker_default", "main_breaker_max", "rfz_height", "meter_wiring",
+    "min_room", "min", "max",
+];
+
+pub(super) fn is_limit(path: &str) -> bool {
+    LIMITS.contains(&path.rsplit('.').next().unwrap_or_default())
+}
+
+/// The places where the file `project` holds `null` and `read`, the project read from it, holds nothing: an optional value
+/// that was lost. A `null` in data kept as it is (that of other programs) is none.
+pub(super) fn unset(project: &Value, read: &Project) -> Vec<String> {
+    fn nulls(v: &Value, back: Option<&Value>, path: &str, found: &mut Vec<String>) {
+        match v {
+            Value::Null if back.is_none_or(|back| !back.is_null()) => found.push(path.to_string()),
+            Value::Array(list) => list.iter().enumerate().for_each(|(i, v)| nulls(v, back.and_then(|back| back.get(i)), &format!("{path}[{i}]"), found)),
+            Value::Object(map) => map.iter().for_each(|(key, v)| nulls(v, back.and_then(|back| back.get(key)), &if path.is_empty() { key.clone() } else { format!("{path}.{key}") }, found)),
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    let back = read.json().ok().and_then(|text| serde_json::from_str::<Value>(&text).ok());
+    nulls(project, back.as_ref(), "", &mut found);
+    found
 }
 
 /// Sets the fields of [`UNKNOWN_AS_ZERO`] a file holds no number for to 0. Returns their places, for the user.
@@ -291,6 +324,7 @@ pub(super) fn may_be_too_large(text: &str) -> bool {
 }
 
 pub mod copy;
+pub mod unknown;
 
 #[cfg(test)]
 mod tests;
