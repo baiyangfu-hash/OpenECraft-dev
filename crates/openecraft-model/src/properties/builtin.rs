@@ -688,6 +688,7 @@ pub(super) const ROWS: &[Row] = &[
     r("function.plc_numbered", tr_const!("Numbered with PLC data"), Function, Plc, Bool, ""),
     r("function.plc_numbering_beyond", tr_const!("Number with PLC data beyond this function"), Function, Plc, Bool, ""),
     r("plc.no_numbering", tr_const!("Number nothing with the data of this point"), PlcPoint, Plc, Bool, ""),
+    r("project.new_main_terminals", tr_const!("New terminals are main terminals"), Project, General, Bool, "").setting(),
     // The cores of a cable twisted with each other (F06.6, `Cable::pair_of`).
     r("cable.core_pairs", tr_const!("Core pairs"), Cable, General, Text, "").field(),
 ];

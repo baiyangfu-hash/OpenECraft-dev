@@ -6,6 +6,7 @@
 //! each cable its shield rows; changes go through the commands of the plugin `routing`.
 
 use super::pane_views::{self, PaneViews};
+use openecraft_ui::row_menu::{self, Offered};
 use super::remote_ui::kept;
 use super::*;
 use openecraft_api::Plugins;
@@ -207,6 +208,7 @@ impl CablesPane {
                             let list = c.core_list();
                             let rows = core_wires(&list, &used);
                             for (i, core) in list.iter().enumerate() {
+                                let menu = row_menu::begin(ui, ("core", &c.tag, row_menu::content(core)));
                                 ui.horizontal_wrapped(|ui| {
                                     if ui.add_enabled_ui(row.is_none() && ops::core_step(&list, i, true).is_some(), |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
                                         out.moved = Some((c.tag.clone(), i, true));
@@ -229,6 +231,7 @@ impl CablesPane {
                                         ui.add_enabled_ui(cores, |ui| core_row(ui, session, drawn, c, core, choices, &mut out.command));
                                     }
                                 });
+                                menu.end(ui);
                             }
                             ui.add_enabled_ui(cores, |ui| shield_rows(ui, c, &mut out.command));
                             // Wires with a core the cable does not have come after them.
@@ -237,10 +240,12 @@ impl CablesPane {
                             other.into_iter().for_each(|w| link(ui, w));
                             let defs = defs.get_or_init(|| pages.iter().enumerate().flat_map(|(pi, pg)| pg.cable_defs.iter().map(move |d| (d.cable.as_str(), pi, d.id))).collect());
                             for (_, pi, id) in defs.iter().filter(|d| d.0 == c.tag) {
+                                let menu = row_menu::begin(ui, ("definition", id));
                                 let page = structure::page_full_name(&pages[*pi]);
-                                if ui.link(tr_fmt!("Cable definition on page {}", page)).clicked() {
+                                if ui.link(tr_fmt!("Cable definition on page {}", page)).offered(tr("Show")).clicked() {
                                     out.jump = Some((*pi, *id));
                                 }
+                                menu.end(ui);
                             }
                         });
                         let header = if let Some(why) = why { header.header_response.on_hover_text(why) } else { header.header_response };
@@ -339,7 +344,7 @@ fn switches(ui: &mut egui::Ui, c: &Cable, enabled: bool, command: &mut Option<(&
 fn core_steps(ui: &mut egui::Ui, c: &Cable, strips: &[String], device: Option<&str>, enabled: bool, out: &mut CablesOut) {
     for (all, text, hint) in [
         (false, tr("Reassign cores"), tr("Protective conductors on protective cores, shields on shields, colour and cross-section as the wires ask; cores that fit stay")),
-        (true, tr("Reassign all cores"), tr("The same rules, all cores anew in the order of the drawing")),
+        (true, tr("Reassign all cores"), tr("The same rules, all cores anew in the order set in the project")),
     ] {
         if ui.add_enabled(enabled, egui::Button::new(text)).on_hover_text(hint).clicked() {
             out.command = Some(("reassign_cores", json!({ "cable": c.tag, "all": all })));
@@ -470,12 +475,14 @@ fn core_row(
 /// The shield rows of `c`, each to remove, and the shields to add.
 fn shield_rows(ui: &mut egui::Ui, c: &Cable, command: &mut Option<(&'static str, Value)>) {
     for s in &c.shields {
+        let menu = row_menu::begin(ui, ("shield", s.id));
         ui.horizontal_wrapped(|ui| {
             if icons::button(ui, Icon::Delete, tr("Remove shield")).clicked() {
                 *command = Some(("remove_shield", json!({ "cable": c.tag, "shield": s.id })));
             }
             ui.label(shield_text(c, s));
         });
+        menu.end(ui);
     }
     ui.menu_button(tr("Add shield"), |ui| {
         for (extent, text) in [(ShieldExtent::All, tr("Over all cores")), (ShieldExtent::External, tr("External"))] {

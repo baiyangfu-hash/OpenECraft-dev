@@ -739,6 +739,21 @@ pub fn plan<'a>(prj: &Project, open: &'a Netlist, bridged: &Netlist, run: &Run) 
     let mut per_column: HashMap<(usize, usize), u32> = HashMap::new();
     let mut numbers = Vec::new();
     let mut hoses = 0;
+    let at_points = crate::plc_numbering::wire_texts(prj, &units, bridged);
+    // Counted per text of the rest; without a counter the connections with the same text share it.
+    let mut count = |base: String, used: &HashSet<String>| {
+        if !base.contains("{n}") {
+            return base;
+        }
+        let c = groups.entry(base.clone()).or_insert(start);
+        loop {
+            let n = base.replace("{n}", &count_text(*c));
+            *c += step;
+            if !used.contains(&n) {
+                return n;
+            }
+        }
+    };
     for st in todo {
         let net = &units[st.net];
         if let Some(number) = group_of.get(&st.net).and_then(|g| group_number.get(g)) {
@@ -753,6 +768,7 @@ pub fn plan<'a>(prj: &Project, open: &'a Netlist, bridged: &Netlist, run: &Run) 
                     break n;
                 }
             },
+            _ if at_points.contains_key(&st.net) => count(at_points[&st.net].clone(), &used),
             NumberScheme::Sequential => next_counted(&used),
             NumberScheme::PageColumn => loop {
                 let k = per_column.entry((st.page, st.col)).or_insert(0);
@@ -783,20 +799,7 @@ pub fn plan<'a>(prj: &Project, open: &'a Netlist, bridged: &Netlist, run: &Run) 
                     .replace("{kind}", def.map(|d| kind_code(d.kind)).unwrap_or(""))
                     .replace("{color}", color)
                     .replace("{cross_section}", &cs.replace(' ', ""));
-                let base = format!("{}{base}", settings.prefix);
-                if base.contains("{n}") {
-                    let c = groups.entry(base.clone()).or_insert(start);
-                    loop {
-                        let n = base.replace("{n}", &count_text(*c));
-                        *c += step;
-                        if !used.contains(&n) {
-                            break n;
-                        }
-                    }
-                } else {
-                    // Shared by all connections with the same text.
-                    base
-                }
+                count(format!("{}{base}", settings.prefix), &used)
             }
         };
         used.insert(number.clone());

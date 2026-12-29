@@ -31,6 +31,14 @@ pub(super) fn list(prj: &Project) -> Value {
     })
 }
 
+/// A group given as an object of the parameter `groups`.
+fn group(v: &Value) -> Result<Group, String> {
+    let text = |key: &str| v[key].as_str().map(str::trim).unwrap_or_default();
+    let unknown = |key: &str| tr_fmt!("Unknown value {} for {}", text(key), key);
+    let extent = if text("extent").is_empty() { Extent::default() } else { Extent::parse(text("extent")).ok_or_else(|| unknown("extent"))? };
+    Ok(Group { of: Numbered::parse(text("group")).ok_or_else(|| unknown("group"))?, extent, format: text("format").to_string() })
+}
+
 pub(super) fn set(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name").trim();
@@ -55,6 +63,11 @@ pub(super) fn set(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 g.format = format.map_or_else(|| g.format.clone(), str::to_string);
                 g.extent = extent.unwrap_or(g.extent);
             }
+        }
+        if let Some(list) = a.value("groups").and_then(Value::as_array) {
+            scheme.groups = list.iter().map(group).collect::<Result<_, _>>()?;
+            scheme.groups.sort_by_key(|g| g.of);
+            scheme.groups.dedup_by_key(|g| g.of);
         }
         if let Some(text) = a.str("beyond") {
             let keys = crate::builtin::common::words(text);
