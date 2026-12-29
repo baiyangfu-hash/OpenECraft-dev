@@ -103,6 +103,7 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
     "crates/openecraft-core/src/unused_items.rs",
     "crates/openecraft-design/src/interchange.rs",
     "crates/openecraft-design/src/plc_hw/schemes.rs",
+    "crates/openecraft-design/src/plc_numbering.rs",
     "crates/openecraft-model/src/identity.rs",
     "crates/openecraft-model/src/model/member_numbering.rs",
     "crates/openecraft-model/src/model/standards.rs",
@@ -115,7 +116,7 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
 
 #[test]
 fn kinds_chosen_by_name_are_read_through_the_standards() {
-    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles", "prj.numbering_schemes", "prj.comparison_schemes", "prj.panel_label_schemes", "prj.address_schemes", "prj.member_numberings"];
+    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles", "prj.numbering_schemes", "prj.comparison_schemes", "prj.panel_label_schemes", "prj.address_schemes", "prj.member_numberings", "prj.plc_numbering_schemes"];
     let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && fields.iter().any(|f| l.contains(f)));
     let found: Vec<String> = all_rust_files()
         .iter()
@@ -638,11 +639,12 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("field", &["geom", "issue", "model", "netlist", "panel", "parts", "production", "render", "routing3d", "shortest", "structure", "svg", "symbols"]),
     // strips, plugs, tables: the potential shown, passed on through poles (`potentials::potential_at`)
     // strips: the cable cores on terminals that are on no page yet (F09.3)
-    ("strips", &["frame", "line", "model", "netlist", "parts", "potentials", "symbols", "text"]),
+    // strips, plugs: the devices behind the plugs of a cable that asks for them (F09.10)
+    ("strips", &["cable_ends", "frame", "line", "model", "netlist", "parts", "potentials", "symbols", "text"]),
     // the bill of parts: the parts of the devices as the bill of materials counts them (roadmap 2.22)
     ("bill", &["index", "model", "panel", "parts", "strips", "symbols"]),
     // plugs: the tag of a new plug and the released pages of a renamed pin (F08.15)
-    ("plugs", &["frame", "model", "netlist", "ops", "parts", "placement_ops", "potentials", "symbols", "text"]),
+    ("plugs", &["cable_ends", "frame", "model", "netlist", "ops", "parts", "placement_ops", "potentials", "symbols", "text"]),
     ("pinout", &["geom", "issue", "line", "model", "netlist", "parts", "plugs", "potentials", "render", "structure", "svg", "symbols"]),
     ("harness", &["analysis", "geom", "model", "netlist", "panel", "plugs", "production", "routing3d", "symbols"]),
     ("nailboard", &["analysis", "geom", "harness", "model", "render", "svg", "symbols"]),
@@ -654,6 +656,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("process", &["index", "model", "symbols"]),
     ("plc", &["charset", "frame", "issue", "model", "netlist", "parts", "plc_hw", "symbols", "symlib", "text"]),
     ("plc_hw", &["devdesc", "issue", "model", "ops", "parts", "plc", "properties"]),
+    ("plc_numbering", &["frame", "functions", "geom", "member_numbers", "model", "netlist", "ops", "parts", "placements", "plc", "plc_hw", "plugs", "strips", "structure", "symbols", "tracking"]),
     ("devdesc", &["model", "parts", "xml"]),
     ("lighting", &["installation", "issue", "loads", "model", "panel", "parallel", "parts", "table"]),
     ("installation", &["electrical", "frame", "functions", "geom", "issue", "letter_codes", "loads", "model", "netlist", "ops", "panel", "parts", "protection", "ratings", "rules", "shortcircuit", "sizing", "symbols"]),
@@ -683,7 +686,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // cable_ends: the ends of the connections of a cable, their devices and structure (F09.6)
     ("cable_ends", &["model", "netlist", "structure", "symbols"]),
     // cable_numbering: the devices the connections of a cable join (F09.8)
-    ("cable_numbering", &["geom", "letter_codes", "model", "netlist", "ops", "structure"]),
+    ("cable_numbering", &["cable_ends", "geom", "letter_codes", "model", "netlist", "ops", "structure"]),
     // cable_selection: what the connections of a cable need of its part (F09.9)
     ("cable_selection", &["cablegen", "model", "netlist", "ops", "parts", "production", "sizing"]),
     // core_rules: what a connection asks of its cable core (F09.4)
@@ -781,7 +784,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("object_history", &["compare", "engine", "fsys", "model", "revision", "store"]),
     ("merge_check", &["allocation", "engine", "model", "netlist", "ops", "placements", "storage", "store", "structure", "wirenum"]),
     ("seen_file", &["archive", "engine", "error_kind", "fsys"]),
-    ("projects", &["archive", "error_kind", "fsys", "index", "issue", "model", "properties", "revision", "signoff", "storage", "store", "verify"]),
+    // a batch over a project folder is a step of its history, made by a registered working copy
+    ("projects", &["archive", "engine", "error_kind", "fsys", "index", "issue", "model", "properties", "revision", "signoff", "storage", "store", "uuid", "verify", "working_copy"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
     ("share", &["archive", "model", "parts"]),
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),

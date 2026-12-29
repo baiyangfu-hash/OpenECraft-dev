@@ -3686,6 +3686,35 @@ fn a_function_keeps_its_id_and_data_off_the_page_and_is_placed_again() {
 }
 
 #[test]
+fn several_functions_leave_the_page_in_one_step_and_the_rest_stays_with_its_reason() {
+    let mut s = demo_session();
+    let before = s.project().unwrap().clone();
+    let page = before.pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.sym == "term") && p.symbols.iter().any(|s| s.sym == "coil")).or_else(|| before.pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.sym == "coil"))).unwrap();
+    let coils: Vec<u64> = page.symbols.iter().filter(|s| matches!(s.sym.as_str(), "coil" | "no") && !s.is_placement()).map(|s| s.id).take(3).collect();
+    assert!(coils.len() > 1);
+    let terminal = before.pages.iter().filter(|p| p.is_editable()).flat_map(|p| &p.symbols).find(|s| s.sym == "term").unwrap();
+    let mut ids = coils.clone();
+    ids.extend([terminal.id, 99_999_999]);
+    let done = run(&mut s, "unplace_function", json!({ "ids": ids })).unwrap();
+    let of = |v: &Value| v.as_array().unwrap().iter().map(|f| f["id"].as_u64().unwrap()).collect::<BTreeSet<_>>();
+    assert_eq!((of(&done["functions"]), of(&done["left"])), (coils.iter().copied().collect(), [terminal.id, 99_999_999].into()));
+    assert_eq!(done["left"][0]["tag"], json!(terminal.tag));
+    assert!(done["left"].as_array().unwrap().iter().all(|l| !l["reason"].as_str().unwrap().is_empty()));
+    let prj = s.project().unwrap();
+    let mut kept: Vec<_> = prj.unplaced_functions().map(|f| (f.id, f.tag.clone(), f.function_text.clone(), f.pins.clone())).collect();
+    let mut was: Vec<_> = page.symbols.iter().filter(|s| coils.contains(&s.id)).map(|f| (f.id, f.tag.clone(), f.function_text.clone(), f.pins.clone())).collect();
+    kept.sort();
+    was.sort();
+    assert_eq!(kept, was);
+    let mut s = with_project(before.clone());
+    let before = s.project().unwrap().clone();
+    // Nothing to keep, or nothing named: refused with the reason.
+    assert!(run(&mut s, "unplace_function", json!({ "ids": [terminal.id] })).unwrap_err().contains(&terminal.tag));
+    assert!(run(&mut s, "unplace_function", json!({})).is_err());
+    assert_eq!(*s.project().unwrap(), before);
+}
+
+#[test]
 fn what_is_no_function_of_a_device_is_not_kept_unplaced() {
     let mut s = demo_session();
     let of = |s: &Session, sym: &str| s.project().unwrap().pages.iter().filter(|p| p.is_editable()).flat_map(|p| &p.symbols).find(|s| s.sym == sym).map(|s| s.id).unwrap();
@@ -3752,6 +3781,63 @@ fn variants_of_a_symbol_are_made_placed_changed_and_removed_by_commands() {
     assert_eq!((removed.pages[0].symbols.last().unwrap().sym.as_str(), &removed.symbols[0]), ("user:lamp", &prj.symbols[0]));
     assert!(refused(&plugins, &placed, "remove_symbol_variant", json!({"symbol": "user:lamp", "variant": "A"})).contains('A'));
     assert!(refused(&plugins, &placed, "make_symbol_variant", json!({"symbol": "coil"})).contains("coil"));
+}
+
+#[test]
+fn a_macro_is_inserted_by_its_name_from_the_first_standard_that_has_it() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let socket = |part: &str| {
+        json!({
+            "name": "installation/socket",
+            "clip": {"symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}]},
+            "parameters": [{"name": "outlets", "kind": "number", "default": "1"}],
+            "combinations": [{"values": {"outlets": "1"}, "part": part}]
+        })
+        .to_string()
+    };
+    let part = |s: &Session, answer: &Value| {
+        let prj = s.project().unwrap();
+        let sym = prj.pages[1].symbols.iter().find(|x| answer["ids"].as_array().unwrap().contains(&json!(x.id))).unwrap();
+        prj.devices[&sym.tag].parts[0].number.clone()
+    };
+    let by_name = json!({"page": page, "name": "installation/socket", "x": 40, "y": 40});
+    assert!(run(&mut s, "insert_macro", json!({"page": page})).unwrap_err().contains("name"));
+    assert!(run(&mut s, "insert_macro", by_name.clone()).unwrap_err().contains("installation/socket"));
+    // The one given, then the copy the project keeps of it.
+    let given = run(&mut s, "insert_macro", json!({"page": page, "macro": socket("SO-1"), "x": 80, "y": 40})).unwrap();
+    assert_eq!((given["standard"].clone(), part(&s, &given)), (Value::Null, "SO-1".to_string()));
+    let kept = run(&mut s, "insert_macro", by_name.clone()).unwrap();
+    assert_eq!((kept["standard"].clone(), part(&s, &kept)), (json!("general"), "SO-1".to_string()));
+    // Copied into acme and changed there: acme's comes first, also before the one given.
+    run(&mut s, "set_standards", json!({"order": "acme"})).unwrap();
+    run(&mut s, "copy_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "acme"})).unwrap();
+    let acme = serde_json::from_str(&socket("SO-A")).unwrap();
+    s.project_mut().unwrap().standards.libraries.get_mut("acme").unwrap().put("component_class", "installation/socket", Some(acme)).unwrap();
+    for args in [by_name.clone(), json!({"page": page, "macro": socket("SO-1"), "x": 120, "y": 40})] {
+        let placed = run(&mut s, "insert_macro", args).unwrap();
+        assert_eq!((placed["standard"].clone(), part(&s, &placed)), (json!("acme"), "SO-A".to_string()));
+    }
+    let general = s.project().unwrap().component_classes.clone();
+    assert_eq!(general[0].combinations[0].part, "SO-1");
+    // The boxes of before follow by an update by name; it tells the difference and leaves General's copy.
+    let done = run(&mut s, "update_macro", json!({"name": "installation/socket"})).unwrap();
+    assert_eq!((done["updated"].clone(), done["differences"][0]["path"].clone()), (json!(2), json!("combinations[0].part")), "{done}");
+    assert_eq!((&done["standard"], part(&s, &given_again(&s, &given))), (&json!("acme"), "SO-A".to_string()));
+    assert_eq!(s.project().unwrap().component_classes, general);
+    // Neither the one given nor General's copy says what a further update does.
+    let again = run(&mut s, "update_macro", json!({"macro": socket("SO-9"), "name": "installation/socket"})).unwrap();
+    assert_eq!((&again["standard"], &again["updated"], &again["differences"]), (&json!("acme"), &json!(0), &json!([])));
+    // Pinned to General, its copy comes before acme's.
+    run(&mut s, "pin_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "general"})).unwrap();
+    let pinned = run(&mut s, "insert_macro", by_name).unwrap();
+    assert_eq!((pinned["standard"].clone(), part(&s, &pinned)), (json!("general"), "SO-1".to_string()));
+}
+
+/// The items the macro box of the answer `placed` has now.
+fn given_again(s: &Session, placed: &Value) -> Value {
+    let b = s.project().unwrap().pages[1].macro_boxes.iter().find(|b| json!(b.id) == placed["macro_box"]).unwrap();
+    json!({ "ids": b.items })
 }
 
 #[test]
@@ -4367,6 +4453,76 @@ fn a_conductor_runs_through_a_current_transformer_in_one_piece() {
 
 /// F06.10: wires end at a splice and are connections of their own of one potential; a pair of its points a conductor runs
 /// through uncut is one connection, and the branch still ends at it.
+#[test]
+fn the_points_of_a_busbar_placed_one_after_another_need_no_designations() {
+    let mut s = new_session();
+    let mut place = |x: i32, y: i32, symbol: &str| run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": x, "y": y, "tag": "-W9" })).unwrap()["id"].as_u64().unwrap();
+    let points = [place(60, 60, "busbar_point"), place(100, 60, "busbar_point"), place(140, 60, "busbar_point_2")];
+    let prj = s.project().unwrap();
+    let nl = openecraft_core::netlist::Netlist::build(prj, true);
+    let nets = [(points[0], 0), (points[1], 0), (points[2], 0), (points[2], 1)].map(|p| nl.pin_net[&p]);
+    assert!(nets.iter().all(|n| *n == nets[0]), "one conductor");
+    let twice = |prj: &openecraft_core::model::Project| {
+        let an = openecraft_analysis::builtin_analysis(prj);
+        let devices = openecraft_analysis::checks::builtin().into_iter().find(|c| c.name == "devices").unwrap();
+        (devices.run)(prj, &an).unwrap().iter().map(|i| i.message()).filter(|m| m.contains("used more than once")).collect::<Vec<_>>()
+    };
+    assert!(twice(prj).is_empty(), "{:?}", twice(prj));
+    // Designations given are told apart, those of splices with one tag too.
+    let mut prj = prj.clone();
+    for s in prj.pages[0].symbols.iter_mut().filter(|s| points[..2].contains(&s.id)) {
+        s.pins[0] = "7".into();
+    }
+    assert_eq!(twice(&prj), ["-W9: designation '7' used more than once"]);
+    let mut s = new_session();
+    for x in [60, 100] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "splice", "x": x, "y": 60, "tag": "-X9" })).unwrap();
+    }
+    assert_eq!(twice(s.project().unwrap()), ["1", "2", "3"].map(|n| format!("-X9: designation '{n}' used more than once")));
+}
+
+/// The first point of a bar names the other pages of the bar once each, and their points name the first.
+#[test]
+fn the_points_of_a_busbar_refer_to_its_first_and_back() {
+    let mut s = new_session();
+    for name in ["ZZ2", "ZZ3"] {
+        let id = s.project_mut().unwrap().new_id();
+        s.project_mut().unwrap().pages.push(openecraft_core::model::Page::new(id, name, "", openecraft_core::model::PageKind::Schematic));
+    }
+    let mut place = |page: &str, x: i32, tag: &str| run(&mut s, "place_symbol", json!({ "page": page, "symbol": "busbar_point", "x": x, "y": 60, "tag": tag })).unwrap()["id"].as_u64().unwrap();
+    let (first, beside) = (place("1", 60, "-W9"), place("1", 100, "-W9"));
+    let (second, more, third) = (place("ZZ2", 60, "-W9"), place("ZZ2", 100, "-W9"), place("ZZ3", 60, "-W9"));
+    let alone = place("ZZ3", 100, "-W8");
+    let mut refs = |id: u64| {
+        let rows = run(&mut s, "list_cross_references", json!({ "id": id })).unwrap();
+        rows[0]["references"].as_array().unwrap().iter().map(|r| r["id"].as_u64().unwrap()).collect::<Vec<_>>()
+    };
+    assert_eq!(refs(first), [second, third], "one for each page, not the point beside it");
+    assert_eq!([beside, second, more, third, alone].map(&mut refs), [vec![], vec![first], vec![first], vec![first], vec![]]);
+}
+
+/// Bars with one short tag on pages of different locations are two bars; the full tag names the other one from anywhere.
+#[test]
+fn busbars_of_two_locations_with_one_short_tag_are_two_potentials() {
+    let mut s = new_session();
+    let id = s.project_mut().unwrap().new_id();
+    s.project_mut().unwrap().pages.push(openecraft_core::model::Page::new(id, "ZZ2", "", openecraft_core::model::PageKind::Schematic));
+    for (page, location) in [("1", "MP1"), ("ZZ2", "MP2")] {
+        run(&mut s, "set_page", json!({ "page": page, "location": location })).unwrap();
+    }
+    let mut place = |page: &str, symbol: &str, x: i32, y: i32, tag: &str| {
+        let placed = run(&mut s, "place_symbol", json!({ "page": page, "symbol": symbol, "x": x, "y": y, "tag": tag })).unwrap();
+        (placed["id"].as_u64().unwrap(), placed["tag"].as_str().unwrap().to_string())
+    };
+    let (one, two) = (place("1", "busbar_point", 60, 60, "-W9"), place("ZZ2", "busbar_point", 60, 60, "-W9"));
+    let (here, there) = (place("1", "busbar_point", 100, 60, "-W9"), place("ZZ2", "busbar_point", 100, 60, "+MP1-W9"));
+    assert_eq!([&one, &two, &here, &there].map(|p| p.1.as_str()), ["+MP1-W9", "+MP2-W9", "+MP1-W9", "+MP1-W9"]);
+    let nl = openecraft_core::netlist::Netlist::build(s.project().unwrap(), true);
+    let net = |p: &(u64, String)| nl.pin_net[&(p.0, 0)];
+    assert_ne!(net(&one), net(&two), "two bars");
+    assert_eq!([net(&here), net(&there)], [net(&one); 2], "the bar of MP1, from the page of MP2 too");
+}
+
 #[test]
 fn a_splice_ends_wires_or_lets_a_conductor_through() {
     let mut s = new_session();

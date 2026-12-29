@@ -76,6 +76,8 @@ pub struct SheetRow {
     pub left_out: Vec<String>,
     /// The holes made with a tool of another size.
     pub other_size: Vec<String>,
+    /// Holding tabs left in the milled cutouts.
+    pub tabs: usize,
     /// Name and content of the program; none for a sheet without machining.
     pub program: Option<(String, String)>,
 }
@@ -101,7 +103,7 @@ pub fn sheet_rows(prj: &Project, enc: usize) -> Vec<SheetRow> {
         .into_iter()
         .filter_map(|sheet| {
             let id = mf.machine_of(sheet.face).to_string();
-            let mut row = SheetRow { title: sheet.title(e), face: Some(sheet.face.key()).filter(|k| Face::from_key(k).is_some()), machine: id.clone(), operations: 0, time: 0.0, problems: Vec::new(), assumed: Vec::new(), left_out: Vec::new(), other_size: Vec::new(), program: None };
+            let mut row = SheetRow { title: sheet.title(e), face: Some(sheet.face.key()).filter(|k| Face::from_key(k).is_some()), machine: id.clone(), operations: 0, time: 0.0, problems: Vec::new(), assumed: Vec::new(), left_out: Vec::new(), other_size: Vec::new(), tabs: 0, program: None };
             match machines::get(prj, &id) {
                 Ok(m) => {
                     let plan = strategy::plan(prj, enc, sheet, &m, &mf.strategy);
@@ -111,7 +113,7 @@ pub fn sheet_rows(prj: &Project, enc: usize) -> Vec<SheetRow> {
                     if !plan.ops.is_empty() {
                         row.program = Some((post::file_name(&plan, &m), post::program(&plan, &m)));
                     }
-                    (row.operations, row.time) = (plan.ops.len(), plan.time);
+                    (row.operations, row.time, row.tabs) = (plan.ops.len(), plan.time, plan.tabs());
                     (row.problems, row.assumed, row.left_out, row.other_size) = (plan.problems, plan.assumed, plan.left_out, plan.other_size);
                 }
                 Err(e) => row.problems.push(e),
@@ -400,6 +402,10 @@ fn left_out(ui: &mut egui::Ui, rows: &[SheetRow]) {
                 ui.label(format!("{}: {} – {why}", r.title, items.join(", ")));
             }
         }
+        if r.tabs > 0 {
+            any = true;
+            ui.label(tr_fmt!("{}: {} holding tabs are left in the cutouts, to be removed by hand", r.title, r.tabs));
+        }
     }
     if !any {
         ui.weak(tr("Nothing: every hole and cutout is made as its part says."));
@@ -450,11 +456,23 @@ fn strategy_row(ui: &mut egui::Ui, now: &Strategy, numbers: &mut Option<Strategy
         .on_hover_text(tr("Only plain holes: a thread keeps its tap drill, a cutout its size"));
         let limit = DragValue::new(&mut s.next_limit).speed(0.01).range(0.0..=5.0).clamp_existing_to_range(false).max_decimals(2).prefix("± ").suffix(" mm");
         let c = ui.add_enabled(now.next_tool != NextTool::None, limit).on_hover_text(tr("Largest difference of the next tool from the hole, mm"));
-        let fields = [a, b, c];
+        ui.label(tr("Holding tabs"));
+        let d = mm(ui, &mut s.tab_width).on_hover_text(tr("Width of the holding tabs that keep the piece of a milled cutout in the sheet, mm; 0: none"));
+        ui.label(tr("One, two and three per edge from"));
+        let [e, f, g] = &mut s.tabs_from;
+        let [e, f, g] = [
+            (e, tr("Length from which an edge of a cutout gets one holding tab, mm")),
+            (f, tr("Length from which an edge of a cutout gets two holding tabs, mm")),
+            (g, tr("Length from which an edge of a cutout gets three holding tabs, mm")),
+        ]
+        .map(|(v, hint)| ui.add_enabled_ui(now.tab_width > 0.0, |ui| mm(ui, v)).inner.on_hover_text(hint));
+        let fields = [a, b, c, d, e, f, g];
         // A number is one step when it is let go or left, not one per pixel.
         if fields.iter().any(|r| r.drag_stopped() || r.lost_focus()) {
-            if (s.drill_max, s.tolerance, s.next_limit) != (now.drill_max, now.tolerance, now.next_limit) {
-                commands.push(("machining_strategy", json!({ "drill_max": s.drill_max, "tolerance": s.tolerance, "next_limit": s.next_limit })));
+            let stored = |s: &Strategy| (s.drill_max, s.tolerance, s.next_limit, s.tab_width, s.tabs_from);
+            if stored(&s) != stored(now) {
+                let [one, two, three] = s.tabs_from;
+                commands.push(("machining_strategy", json!({ "drill_max": s.drill_max, "tolerance": s.tolerance, "next_limit": s.next_limit, "tab_width": s.tab_width, "one_tab_from": one, "two_tabs_from": two, "three_tabs_from": three })));
             }
             *numbers = None;
         } else if fields.iter().any(|r| r.changed()) {

@@ -661,7 +661,6 @@ Copies the symbols of the plugins into the project library, where the Insert cen
 Copies to {}	复制到 {}
 Copper busbar system: click start and end point	铜母线系统：单击起点和终点
 Copy	复制
-Copy / cut / paste (devices get new tags)	复制 / 剪切 / 粘贴（设备获得新标识符）
 Copy as new	复制为新项
 Copy built-in…	复制内置项…
 Copy of	复制自
@@ -1596,6 +1595,7 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Machining	加工
 Macro boxes	宏边框
 Macro boxes ({})	宏边框 ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	宏仅保存到项目中：它已固定到 General，而宏库中有另一个同名的宏
 Macro saved to the library	宏已保存到库
 Macro {} inserted as page {}	已将宏 {} 插入为页 {}
 Macro {} saved	已保存宏 {}
@@ -3257,6 +3257,7 @@ The share of the light the slats reflect	叶片反射的光线占比
 The share of the opening its frame and bars take	框架和格栅占开口的比例
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	工作面上仅靠日光在至少一半使用小时内就足够的占比
 The side of {} is open	{} 的侧面是开放的
+The standard {} has a macro of this name: that one is inserted.	标准 {} 中有同名的宏：插入的是该宏。
 The standard {} has a template of this name: choose another name	标准 {} 已有同名模板：请换一个名称
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	保存状态显示在状态栏和“项目服务器”窗格中：已保存、尚未保存、正在保存、等待服务器、失败或部分保存。本地恢复副本另行保留；它不是保存到项目服务器。
 The states of the devices and the values at the probes over the time of the simulation	仿真时间内设备的状态和测量点处的值

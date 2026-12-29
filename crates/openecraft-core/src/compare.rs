@@ -87,6 +87,7 @@ pub enum Section {
     PanelLabelSchemes,
     AddressSchemes,
     MemberNumberings,
+    PlcNumberingSchemes,
     CollectedFiles,
     Macros,
     Records,
@@ -96,7 +97,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 28] = [
+    const ALL: [Section; 29] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -119,6 +120,7 @@ impl Section {
         Section::PanelLabelSchemes,
         Section::AddressSchemes,
         Section::MemberNumberings,
+        Section::PlcNumberingSchemes,
         Section::CollectedFiles,
         Section::Macros,
         Section::Records,
@@ -151,6 +153,7 @@ impl Section {
             Section::PanelLabelSchemes => tr("Label schemes of the mounting layouts"),
             Section::AddressSchemes => tr("PLC address schemes"),
             Section::MemberNumberings => tr("Numbering schemes of terminals and pins"),
+            Section::PlcNumberingSchemes => tr("Schemes of the numbering with PLC data"),
             Section::CollectedFiles => tr("Collected files"),
             Section::Macros => tr("Macros"),
             Section::Records => tr("Records of plugins"),
@@ -185,6 +188,7 @@ impl Section {
             Section::PanelLabelSchemes => a.panel_label_schemes == b.panel_label_schemes,
             Section::AddressSchemes => a.address_schemes == b.address_schemes,
             Section::MemberNumberings => a.member_numberings == b.member_numberings,
+            Section::PlcNumberingSchemes => a.plc_numbering_schemes == b.plc_numbering_schemes,
             Section::CollectedFiles => a.collected_files == b.collected_files,
             Section::Macros => a.component_classes == b.component_classes,
             Section::Records => a.record_kinds == b.record_kinds && a.records == b.records,
@@ -313,6 +317,7 @@ impl Section {
             Section::PanelLabelSchemes => to.panel_label_schemes = from.panel_label_schemes.clone(),
             Section::AddressSchemes => to.address_schemes = from.address_schemes.clone(),
             Section::MemberNumberings => to.member_numberings = from.member_numberings.clone(),
+            Section::PlcNumberingSchemes => to.plc_numbering_schemes = from.plc_numbering_schemes.clone(),
             Section::CollectedFiles => to.collected_files = from.collected_files.clone(),
             Section::Macros => to.component_classes = from.component_classes.clone(),
             Section::Records => {
