@@ -4194,6 +4194,9 @@ pub struct ConnDef {
     /// With `order`: the software worked it out ([`wiring_rules`]) and may do so again; one set by hand it leaves alone.
     #[serde(skip_serializing_if = "is_zero")]
     pub worked_out: bool,
+    /// It gives the number of its connection only and holds no other value ([`ConnDef::keep_number_only`]).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub number_only: bool,
     /// The number is set by hand: automatic numbering keeps it.
     #[serde(skip_serializing_if = "is_zero")]
     pub fixed: bool,
@@ -4551,6 +4554,15 @@ impl ConnDef {
     pub fn set_cable(&mut self, tag: impl Into<String>) {
         self.cable = tag.into();
         self.cable_ref = Default::default();
+    }
+
+    /// Takes off every value of its connection but the number (a wiring order stays: it is of the net).
+    pub fn keep_number_only(&mut self) {
+        for value in [&mut self.color, &mut self.cross_section, &mut self.class, &mut self.wire_type, &mut self.part, &mut self.layer, &mut self.core, &mut self.description] {
+            value.clear();
+        }
+        self.length = 0.0;
+        self.set_cable("");
     }
 
     /// Binds the point to the wire of `wires` under its place: its own line while it lies

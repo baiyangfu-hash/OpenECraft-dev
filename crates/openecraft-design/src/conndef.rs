@@ -88,7 +88,8 @@ fn give(prj: &mut Project, open: &Netlist, page: usize, id: u64, cores: &mut Vec
         let points: Vec<&ConnDef> = crate::wirenum::points_in(prj, &index, &net).into_iter().filter(|c| !c.hidden).collect();
         // A point not bound to its line yet gives its own values.
         let points = if points.iter().any(|c| c.id == cd.id) { points } else { vec![&cd] };
-        let own = points.iter().find(|c| Some(c.line) == at).map_or_else(|| cd.clone(), |c| (*c).clone());
+        // A point for the number only says nothing about the cable.
+        let own = points.iter().copied().filter(|c| Some(c.line) == at).chain([&cd]).find(|c| !c.number_only).cloned();
         (values_of(&points), own)
     };
     let numbered = wire_of(&prj.pages[page], &cd).and_then(|w| crate::wirenum::unit_of_wire(prj, open, w.id));
@@ -111,7 +112,7 @@ fn give(prj: &mut Project, open: &Netlist, page: usize, id: u64, cores: &mut Vec
             }
         }
     }
-    if let Some(w) = prj.pages[page].wires.iter_mut().find(|w| Some(w.id) == at) {
+    if let Some((own, w)) = own.zip(prj.pages[page].wires.iter_mut().find(|w| Some(w.id) == at)) {
         // A point without a cable frees the cores of a wire it takes the cable from only.
         if !own.cable.is_empty() || !w.cable.is_empty() {
             cores.push((page, w.id, if own.cable.is_empty() { String::new() } else { own.core.clone() }));
@@ -136,6 +137,8 @@ pub struct Change {
     pub length: Option<f32>,
     pub layer: Option<String>,
     pub description: Option<String>,
+    /// Whether the points give the number of their connections only ([`ConnDef::number_only`]).
+    pub number_only: Option<bool>,
 }
 
 impl Change {
@@ -143,7 +146,7 @@ impl Change {
         *self == Change::default()
     }
 
-    /// Writes the fields given onto `cd`.
+    /// Writes the fields given onto `cd`; a point for the number only takes no other.
     pub fn put(&self, cd: &mut ConnDef) {
         for (field, value) in [
             (&mut cd.number, &self.number),
@@ -161,6 +164,10 @@ impl Change {
         }
         if let Some(length) = self.length {
             cd.length = length;
+        }
+        cd.number_only = self.number_only.unwrap_or(cd.number_only);
+        if cd.number_only {
+            cd.keep_number_only();
         }
     }
 }
@@ -203,8 +210,8 @@ pub fn place_across(prj: &mut Project, open: &Netlist, page: usize, a: P, b: P, 
 }
 
 /// Gives the connection of the wire `line` the values of `change`, as an edit in a list of the
-/// connections does: on its points placed by hand, all of them, else on a new one in the middle
-/// of the wire that shows its number. A value given empty is taken off the points and the wires, so
+/// connections does: on its points placed by hand, all of them but those for the number only, else on a new
+/// one in the middle of the wire that shows its number. A value given empty is taken off the points and the wires, so
 /// that the connection takes the one of its class, its potential or the project again. The
 /// number is that of the numbering unit of the wire. Returns whether anything changed.
 pub fn set_values(prj: &mut Project, open: &Netlist, line: u64, change: &Change) -> bool {
@@ -217,7 +224,7 @@ pub fn set_values(prj: &mut Project, open: &Netlist, line: u64, change: &Change)
     if !change.is_empty() {
         let mut points: Vec<(usize, u64)> = {
             let index = Index::new(prj, net.wires.iter().map(|w| w.0));
-            let ids: HashSet<u64> = definition_points_of(&index, &net.wires).into_iter().filter(|c| !c.hidden).map(|c| c.id).collect();
+            let ids: HashSet<u64> = definition_points_of(&index, &net.wires).into_iter().filter(|c| !c.hidden && !c.number_only).map(|c| c.id).collect();
             let mut pages: Vec<usize> = net.wires.iter().map(|w| w.0).collect();
             pages.sort_unstable();
             pages.dedup();
@@ -368,7 +375,8 @@ pub struct Merge {
 /// The connections with several points placed by hand, those the wires `wires` are on or all, each joined in the point that
 /// counts first ([`crate::wirenum::points_in`]): it takes the values the others give and it does not, their descriptions
 /// one after the other. The connection keeps its values; a point stays that says something of its own wire alone (a cable
-/// core, a length where several connections share the net) or whose going would change them.
+/// core, a length where several connections share the net) or whose going would change them. The point is for the number only
+/// where all of them are.
 pub fn merged(prj: &Project, open: &Netlist, wires: Option<&[u64]>) -> Vec<Merge> {
     let mut nets: Vec<&Net> = wires.map_or_else(|| open.nets.iter().collect(), |ids| ids.iter().filter_map(|w| open.net_of_wire(*w)).collect());
     let mut seen = HashSet::new();
@@ -400,6 +408,7 @@ pub fn merged(prj: &Project, open: &Netlist, wires: Option<&[u64]>) -> Vec<Merge
             }
             let mut point = (*first).clone();
             for c in &gone {
+                point.number_only &= c.number_only;
                 if point.number.is_empty() && !c.number.is_empty() {
                     point.fixed = c.fixed;
                 }
@@ -675,7 +684,8 @@ fn set_on(prj: &Project, net: &Net) -> ConnDef {
 
 /// Places the connection `id` (a wire of a drawn one, or the point of a planned one) at `pos` on the wire `line`: a new
 /// point there gives the connection of that wire what is set on the connection. A planned one is drawn then and goes. A
-/// drawn one keeps its number and its length to itself where the wire belongs to another connection. Returns the point.
+/// drawn one keeps its number and its length to itself where the wire belongs to another connection. A point for the number
+/// only that stands there takes the other values too then. Returns the point.
 pub fn place(prj: &mut Project, open: &Netlist, id: u64, page: usize, line: u64, pos: P) -> Result<u64, String> {
     let planned = prj.pages.iter().enumerate().find_map(|(pi, p)| p.conn_defs.iter().find(|c| c.id == id && c.planned().is_some()).map(|c| (pi, c.clone())));
     let run = |line: u64| crate::wirenum::unit_of_wire(prj, open, line);
@@ -705,6 +715,10 @@ pub fn place(prj: &mut Project, open: &Netlist, id: u64, page: usize, line: u64,
             field.clone_from(value);
         }
     }
+    cd.number_only = planned.as_ref().is_some_and(|(_, c)| c.number_only);
+    if cd.number_only {
+        cd.keep_number_only();
+    }
     if planned.is_some() {
         cd.length = given.length;
         cd.fixed = !cd.number.is_empty();
@@ -730,10 +744,10 @@ pub fn place(prj: &mut Project, open: &Netlist, id: u64, page: usize, line: u64,
 }
 
 /// Where the connection of the wire `line` (on the page `page`) gets the data of another one ([`place`]): its first point
-/// placed by hand, else the middle of the wire. The page, the wire and the share of its length.
+/// placed by hand that takes it, else the middle of the wire. The page, the wire and the share of its length.
 pub fn data_place(prj: &Project, open: &Netlist, page: usize, line: u64) -> (usize, u64, f32) {
     let run = crate::wirenum::unit_of_wire(prj, open, line).map(|r| r.wires).unwrap_or_default();
-    let point = run.iter().find_map(|&(pi, w)| prj.pages[pi].conn_defs.iter().find(|c| c.line == w && !c.hidden).map(|c| (pi, w, c.t)));
+    let point = run.iter().find_map(|&(pi, w)| prj.pages[pi].conn_defs.iter().find(|c| c.line == w && !c.hidden && !c.number_only).map(|c| (pi, w, c.t)));
     point.unwrap_or((page, line, 0.5))
 }
 
