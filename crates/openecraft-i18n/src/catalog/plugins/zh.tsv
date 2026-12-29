@@ -1026,6 +1026,7 @@ Part of the conductors (round wire; empty: generic)	导体的部件（圆线；�
 Part of the key or name	键或名称的一部分
 Part of the rod (empty: the one of its material and diameter)	接闪杆的部件（空：按其材料和直径选择）
 Part {} has no function with a symbol	部件 {} 没有带符号的功能
+Part {} has no symbol variant {} that can be used	部件 {} 没有可用的符号变体 {}
 Parts phased out or discontinued	即将停产或已停产的部件
 Pass ids or pages	请指定 ID 或页
 Path function text: function text of the functions in its column that have none	路径功能文本：其所在列中没有功能文本的功能所使用的功能文本
@@ -1495,6 +1496,7 @@ The regions that contain a point or a symbol, innermost first, and the structure
 The replacement table {} is used by the format of {}: after this change no standard of the project would have it	替换表 {} 被 {} 的格式使用：此更改后项目的任何标准都不再有它
 The report definition {} is used by {}: after this change no standard of the project would have it	报表定义 {} 被 {} 使用：此更改后项目的任何标准都不再有它
 The report scheme {} is used by {}: after this change no standard of the project would have it	报表方案 {} 被 {} 使用：此更改后项目的任何标准都不再有它
+The report {} has no column with device tags	报表 {} 没有包含设备标识的列
 The rotation must be 0, 90, 180 or 270	旋转角度必须为 0、90、180 或 270
 The scheme names columns the report does not have: {}	方案指定了报表中没有的列：{}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	按顺序排列的分段：带有键 key（分段 points 会与条目的连接点比较）、显示名称 name（默认：该键的随附分段的名称）和新编号步长 step（默认 1）的对象

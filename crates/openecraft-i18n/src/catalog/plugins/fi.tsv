@@ -1682,6 +1682,7 @@ Part of the rod (empty: the one of its material and diameter)	Tangon osa (tyhjä
 Part quantity exceeds the supported range	Osamäärä ylittää tuetun alueen
 Part {} has no drilling pattern {}	Osalla {} ei ole porauskaaviota {}
 Part {} has no function with a symbol	Osalla {} ei ole symbolillista toimintoa
+Part {} has no symbol variant {} that can be used	Osalla {} ei ole käytettävää symbolivarianttia {}
 Part {} is discontinued	Osa {} on poistunut valikoimasta
 Part {} is discontinued, successor {}	Osa {} on poistunut valikoimasta, seuraaja {}
 Part {} is not a cable	Osa {} ei ole kaapeli
@@ -2399,6 +2400,7 @@ The plugin program did not answer within {} s and was stopped	Laajennusohjelma e
 The plugin program failed: {}	Laajennusohjelma epäonnistui: {}
 The plugins could not be read	Laajennuksia ei voitu lukea
 The point cannot be moved there	Pistettä ei voi siirtää sinne
+The point is the active one of its safety channel pair	Piste on turvakanavaparinsa aktiivinen piste
 The points of its centre line in the floor plan of the room (x, z in mm), from the start to the exit; without: from the middle of the room to its door	Sen keskilinjan pisteet tilan pohjapiirroksessa (x, z mm:nä), alusta uloskäynnille; ilman: tilan keskeltä sen ovelle
 The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	Potentiaali jatkuu napojen läpi (1 ja 2, 3 ja 4, N ja N'): niiden jälkeiset johdot saavat sen värin ja poikkipinta-alan; ilman arvoa kuten toimintomallissa
 The profile as JSON: name, exporter (list_exports), language, options (parameter names and values as text), charset (extra, replacement, unicode, max_len, no_leading_digit, collapse)	Profiili JSON-muodossa: name, exporter (list_exports), language, options (parametrien nimet ja arvot tekstinä), charset (extra, replacement, unicode, max_len, no_leading_digit, collapse)
@@ -2425,6 +2427,7 @@ The replacement table {} is used by the format of {}: after this change no stand
 The report definition {} is used by {}: after this change no standard of the project would have it	Raporttimääritystä {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The report has no column {}	Raportissa ei ole saraketta {}
 The report scheme {} is used by {}: after this change no standard of the project would have it	Raporttimallia {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
+The report {} has no column with device tags	Raportissa {} ei ole laitetunnusten saraketta
 The report {} has no graphical form	Raportilla {} ei ole graafista muotoa
 The report's tree (e.g. the devices below the residual current device they are fed from) instead of a plain table	Raportin puurakenne (esim. laitteet niitä syöttävän vikavirtasuojan alla) tavallisen taulukon sijaan
 The results are an object of fields and values	Tulokset ovat kenttien ja arvojen objekti
