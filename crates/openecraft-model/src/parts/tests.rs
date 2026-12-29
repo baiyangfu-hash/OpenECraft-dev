@@ -133,6 +133,24 @@ fn symbols_of_the_project_fill_the_functions_of_a_part() {
 }
 
 #[test]
+fn a_copy_of_a_plc_input_counts_by_the_point_it_was_made() {
+    use crate::symbols::PlcPoint;
+    use crate::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    let kinds = [
+        (PlcPoint::DigitalInput, FnKind::PlcInput),
+        (PlcPoint::DigitalOutput, FnKind::PlcOutput),
+        (PlcPoint::AnalogInput, FnKind::PlcAnalogInput),
+        (PlcPoint::AnalogOutput, FnKind::PlcAnalogOutput),
+    ];
+    for (i, (point, kind)) in kinds.into_iter().enumerate() {
+        let key = format!("user:point{i}");
+        prj.symbols.push(UserSymbol { key: key.clone(), func: Func::Plc, based_on: "plc_in".into(), plc_point: Some(point), pins: vec![UserPin::default()], ..Default::default() });
+        assert_eq!(prj.symbol_kind(&key), Some(kind));
+    }
+}
+
+#[test]
 fn the_channels_of_a_plc_card_pair_by_their_index() {
     let mut prj = Project::default();
     let ch = |index: u16| crate::symbols::PlcChannelDef { key: format!("ch{index}"), index, input: Some(true), data_type: "Bool".into(), ..Default::default() };
