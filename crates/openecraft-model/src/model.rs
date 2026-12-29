@@ -189,7 +189,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// ([`wiring_rules`]), the order a release keeps ([`revision::Revision::wiring`]) and what cables show as their ends
 /// ([`WireSettings::superior_ends`], [`Cable::connected_devices`]), the standard cable
 /// ([`WireSettings::standard_cable`]), the order of the cores ([`WireSettings::core_order`]), the unit of cable lengths
-/// ([`WireSettings::cable_length_unit`]) and the colour of cable cores ([`WireSettings::core_colors`]), which it would drop on a save. 2026.12.22 names the device or cable of a
+/// ([`WireSettings::cable_length_unit`]), the colour of cable cores ([`WireSettings::core_colors`]) and the names of
+/// drawn shields ([`CableDef::shield_name`]), which it would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -4546,6 +4547,9 @@ pub struct CableDef {
     /// Draw a shield (ellipse around the crossing).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shield: bool,
+    /// The shield of the cable the drawn one stands for, by its name ([`line::Shield::name`]); empty: none in particular.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub shield_name: String,
     /// Drawn by the automatic cable generation, whose next run may replace it.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub generated: bool,

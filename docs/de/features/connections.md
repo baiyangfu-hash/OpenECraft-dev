@@ -270,6 +270,14 @@ noch seinen Typ. Eine Verbindung, zu der keine Ader passt, erhält keine, und di
 Über Leitungen eines Kabels gezeichnet, gehört die Linie zu diesem Kabel und gibt dessen freie Adern den anderen
 Verbindungen.
 
+Eine Kabeldefinitionslinie kann einen *Schirm* zeichnen. Mit einem Namen in ihren Eigenschaften ist er der Schirm dieses
+Namens am Kabel (`show_shield --page 1 --id 42 --name S1`): Ein neuer umfasst die Adern, die die Linie kreuzt, und eine
+weitere Linie mit demselben Namen, auch auf einer anderen Seite, zeigt denselben Schirm und fügt die Adern hinzu, die sie
+kreuzt. Ein anderer Name ist ein anderer Schirm; an der einzigen Linie eingegeben, die einen Schirm zeigt, benennt er ihn um. Der
+Name steht vor dem Anfang der Linie. Eine gekürzte Linie nimmt dem Schirm keine Ader. Die Prüfung der Kabeladern
+meldet einen Namen, zu dem das Kabel keinen Schirm hat, und eine gekreuzte Ader, die der Schirm nicht umfasst; der Befehl
+`show_shield` mit demselben Namen fügt die Ader hinzu.
+
 **Verbindungen einsammeln** im selben Menü findet die Drähte neben einem Kabel: Verbindungen, die auf keinem
 Kabel, in keinem Kabelbaum und keine Brücke sind und zwischen denselben zwei Geräten verlaufen wie eine
 gezeichnete Verbindung des Kabels. Jede erhält nach den Regeln oben eine passende freie Ader; die Verbindungen

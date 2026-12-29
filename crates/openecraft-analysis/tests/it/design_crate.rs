@@ -58,6 +58,7 @@ mod routing3d_queries;
 pub(crate) mod routing3d_room;
 pub(crate) mod shortcircuit;
 pub(crate) mod sizing;
+mod shield_symbol;
 mod spare_ends;
 pub(crate) mod strips;
 pub(crate) mod wirenum;

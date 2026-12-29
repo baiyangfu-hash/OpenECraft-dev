@@ -237,6 +237,8 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("add_shield", json!({ "cable": "-W1", "extent": "group", "cores": "BN GNYE" }));
     let shield = c.prepare("list_cable_cores", json!({ "cable": "-W1" }))["shields"][0]["id"].clone();
     c.step("remove_shield", json!({ "cable": "-W1", "shield": shield }));
+    let line = c.prepare("list_cable_cores", json!({ "cable": "-W1" }))["lines"][0].clone();
+    c.step("show_shield", json!({ "page": line["page"], "id": line["id"], "name": "S1" }));
     c.step("set_core_values", json!({ "cable": "-W1", "core": "BN", "color": "VT" }));
     c.step("select_line", json!({ "cable": "-W5", "parts": "GEN.CBL-5G2.5" }));
     let bare = c.prepare("list_connections", json!({})).as_array().unwrap().iter().find(|x| x["cable"] == "" && x["from"]["symbol"] != x["to"]["symbol"]).unwrap()["key"].clone();
@@ -336,6 +338,32 @@ fn cable_cores_carry_connections_and_shields_through_a_reload() {
     assert!(s.project().unwrap().cable("-W1").unwrap().core_row(c0).unwrap().connection.is_none());
     run(&mut s, "remove_shield", json!({ "cable": "-W1", "shield": shield["shield"] })).unwrap();
     assert!(s.project().unwrap().cable("-W1").unwrap().shields.is_empty());
+}
+
+/// F09.2: a shield drawn at a definition line by its name, taken off the line, and removed with its drawing.
+#[test]
+fn a_shield_is_drawn_at_a_definition_line_by_its_name() {
+    let mut s = demo();
+    let line = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap()["lines"][0].clone();
+    let at = |name: &str| json!({ "page": line["page"], "id": line["id"], "name": name });
+    let shown = run(&mut s, "show_shield", at("S1")).unwrap();
+    assert_eq!((shown["cable"].as_str(), shown["name"].as_str(), shown["extent"].as_str()), (Some("-W1"), Some("S1"), Some("group")));
+    assert!(!shown["cores"].as_array().unwrap().is_empty(), "{shown}");
+    let listed = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
+    assert_eq!((listed["shields"][0]["id"].clone(), listed["shields"][0]["cores"].clone()), (shown["shield"].clone(), shown["cores"].clone()));
+    assert_eq!(listed["lines"][0]["shield_name"], "S1");
+    let back = Project::from_json(&s.project().unwrap().to_json()).unwrap();
+    assert_eq!(back.pages[0].cable_defs, s.project().unwrap().pages[0].cable_defs);
+    // Off the line, the cable keeps it.
+    run(&mut s, "show_shield", json!({ "page": line["page"], "id": line["id"], "shown": false })).unwrap();
+    let listed = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
+    assert_eq!((listed["lines"][0]["shield"].as_bool(), listed["shields"].as_array().unwrap().len()), (Some(false), 1));
+    // Removed from the cable, no line shows it.
+    run(&mut s, "show_shield", at("S1")).unwrap();
+    run(&mut s, "remove_shield", json!({ "cable": "-W1", "shield": shown["shield"] })).unwrap();
+    let listed = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
+    assert_eq!((listed["lines"][0]["shield"].as_bool(), listed["lines"][0]["shield_name"].as_str()), (Some(false), Some("")));
+    assert!(run(&mut s, "show_shield", json!({ "page": line["page"], "id": 99999999, "name": "S1" })).unwrap_err().contains("No cable definition"));
 }
 
 /// Plan 2.29, PR 3c: the shield `set_cable_shield` sets is the cable's shield row over all cores,
