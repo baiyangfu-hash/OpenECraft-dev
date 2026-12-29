@@ -634,6 +634,12 @@ déjà : de nouveaux repères (par défaut), garder les repères, ou des repère
 nouveaux repères* et les deux commandes ci-dessus passent avant ce réglage. Commandes : `device_tags` avec `paste` ;
 `copy_items` et `insert_macro` sans `tags` le suivent.
 
+Les bornes numérotées suivent le même choix : avec de nouveaux repères, elles prennent les prochains numéros libres de
+leur bornier, ou ceux du schéma de numérotation choisi sous *Bornes et broches collées*, qui numérote aussi les broches
+d'un nouveau connecteur ; si les repères sont gardés, elles gardent leurs désignations ; à numéroter plus tard, elles
+reçoivent un `?` à la place du numéro, que la numérotation par règle remplace avec *Seulement les désignations avec ?*.
+Commande : `device_tags` avec `member_scheme`.
+
 La même boîte de dialogue désactive la numérotation automatique de groupes d'appareils : appareils généraux, appareils
 fluidiques, boîtes d'appareil, borniers, connecteurs et cartes API. Un appareil d'un tel groupe garde son repère lors
 du collage et en reçoit un à numéroter plus tard (`-K1?`) lors du placement. *Coller avec de nouveaux repères* et les

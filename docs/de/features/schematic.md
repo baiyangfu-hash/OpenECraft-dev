@@ -636,6 +636,11 @@ Betriebsmitteln tun, die es schon hat: neue Kennzeichen (Standard), Kennzeichen 
 Kennzeichen. *Einfügen mit neuen Kennzeichen* und die beiden Befehle oben gehen dem vor. Befehle: `device_tags` mit
 `paste`; `copy_items` und `insert_macro` ohne `tags` folgen der Einstellung.
 
+Klemmen mit Nummern folgen derselben Wahl: Bei neuen Kennzeichen bekommen sie die nächsten freien Nummern ihrer Leiste
+oder die des unter *Eingefügte Klemmen und Pins* gewählten Nummerierungsschemas, das auch die Pins eines neuen Steckers
+nummeriert; bleiben die Kennzeichen, bleiben ihre Bezeichnungen; später zu nummerieren bekommen sie ein `?` statt der
+Nummer, das *Nach Regel nummerieren…* mit *Nur Bezeichnungen mit ?* nummeriert. Befehl: `device_tags` mit `member_scheme`.
+
 Derselbe Dialog schaltet die automatische Nummerierung für Gruppen von Betriebsmitteln ab: allgemeine Betriebsmittel,
 Fluid-Betriebsmittel, Geräteboxen, Klemmenleisten, Stecker und SPS-Karten. Ein Betriebsmittel einer solchen Gruppe
 behält beim Einfügen sein Kennzeichen und bekommt beim Platzieren eines zum späteren Nummerieren (`-K1?`). *Einfügen

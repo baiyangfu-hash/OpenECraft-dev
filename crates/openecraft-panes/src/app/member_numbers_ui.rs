@@ -204,6 +204,20 @@ fn schemes_row(ui: &mut egui::Ui, prj: &Project, st: &mut NumberingUi, off: Opti
     out
 }
 
+/// The choice of the scheme pasted terminals and pins are numbered by; empty: the next free numbers.
+pub fn paste_scheme(ui: &mut egui::Ui, prj: &Project, scheme: &mut String) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Pasted terminals and pins"));
+        let next = tr("Next free numbers");
+        egui::ComboBox::from_id_salt("paste_scheme").selected_text(if scheme.is_empty() { next } else { scheme.as_str() }.to_string()).show_ui(ui, |ui| {
+            ui.selectable_value(scheme, String::new(), next);
+            for s in member_numbers::schemes(prj).into_iter().filter(|s| openecraft_core::model::member_numbering::serves_paste(&s.rule)) {
+                ui.selectable_value(scheme, s.name.clone(), &s.name);
+            }
+        });
+    });
+}
+
 /// The box that gives the designations of a list instead of numbers, and the list.
 fn list_row(ui: &mut egui::Ui, st: &mut NumberingUi) {
     let mut on = st.list.is_some();

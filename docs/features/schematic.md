@@ -566,6 +566,11 @@ Commands: `copy_items` with `tags` `later`, `renumber_devices` with `only_open`.
 (the default), keep the tags, or tags to be numbered later. *Paste with new tags* and the two commands above go before
 it. Commands: `device_tags` with `paste`; `copy_items` and `insert_macro` without `tags` follow it.
 
+Terminals numbered with digits follow the same choice: with new tags they take the next free numbers of their strip, or
+those of the numbering scheme chosen under *Pasted terminals and pins*, which numbers the pins of a new plug too; with
+the tags kept they keep their designations; to be numbered later they get a `?` in place of the number, which *Number by
+rule…* with *Only designations with ?* numbers. Command: `device_tags` with `member_scheme`.
+
 The same dialog switches the automatic numbering off for groups of devices: general devices, fluid devices, device
 boxes, terminal strips, plugs and PLC cards. A device of such a group keeps its tag when it is pasted and gets one to
 be numbered later (`-K1?`) when it is placed. *Paste with new tags* and the tags chosen beside a macro or in a command
