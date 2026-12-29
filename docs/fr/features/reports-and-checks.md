@@ -60,7 +60,9 @@ profondeur : combien en a un ensemble et combien il en faut au projet. La *Vue d
 (`plc_card_overview`) liste les cartes par station, châssis et emplacement avec leur article, les entrées et sorties
 dessinées et les octets qu'elles occupent dans l'image du processus. *Macros placées* (`placed_macros`) liste les macros de
 fenêtre des pages avec leur variante et les valeurs de leurs espaces réservés. La description et le jeu de valeurs ne sont
-indiqués que pour les macros à paramètres, que le projet conserve ; pour les autres, les deux restent vides.
+indiqués que pour les macros à paramètres, que le projet conserve ; pour les autres, les deux restent vides. *Page de titre* (`title_page`) liste les données du projet lui-même : ses
+propriétés qui ont une valeur (nom, client, installation, réseau, nombre de pages …) et les vôtres, sans les réglages. La
+page de garde dessinée reste un type de page à part.
 
 **Plan de bornes par point de raccordement** : *Plan de bornes par point de raccordement* (`terminal_points`) a une ligne
 pour chaque paire d'un point externe et d'un point interne d'une borne, donc deux pour une borne à quatre points. Chaque
@@ -465,6 +467,9 @@ nouveau les messages acceptés quand leur texte change* dans les réglages, il r
 dès qu'il dit autre chose (un appareil ou une broche renommé, une valeur modifiée), et son
 infobulle indique ce qu'il disait. L'onglet
 filtre par niveau, page et texte et exporte les messages en CSV.
+L'infobulle d'un message dit ce qu'il signifie et comment le corriger. Là où une seule correction est juste, son menu la
+propose comme correction rapide, et *Corriger les … de ce type* exécute celles de tous les messages ouverts de ce type
+dans le projet en une seule étape d'annulation ; les autres messages disent pourquoi ils n'en ont pas.
 Les réglages sont enregistrés avec le projet ; les vérifications désactivées et les
 niveaux modifiés s'échangent sous forme de fichier de **schéma de vérification** (JSON)
 entre projets. Un schéma de vérification est un élément de bibliothèque du projet : pour chaque

@@ -740,6 +740,7 @@ Field segment {} is filled to {} % (allowed {} %)	A(z) {} nyomvonalszakasz {} %-
 Field segment {} refers to the missing node {}	A(z) {} nyomvonalszakasz a hiányzó {} csomópontra hivatkozik
 Fieldbus	Terepi busz
 File name written into the file header	A fájlfejlécbe írt fájlnév
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Egy megerősített mentés fájljait egy másik program módosította, mielőtt a helyükre kerültek: az ő változata marad, a mentésé nincs a fájlokban: {}
 Fill level (%)	Töltöttség (%)
 Filled area	Kitöltött terület
 Filter fan with outlet filter	Szűrős ventilátor kilépő szűrővel
@@ -1150,7 +1151,10 @@ MTTFd	MTTFd
 Machine (example identifiers)	Gép (példaazonosítók)
 Machine frame	Gépváz
 Machine number	Gépszám
+Macro {} comes from standard {}, further down the list than {}	A(z) {} makró a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Macro {} has no variant {}	A(z) {} makrónak nincs {} változata
+Macro {}: the project no longer has the macro this box was placed from. Update the box first	{} makró: a projektben már nincs meg az a makró, amelyből ezt a keretet elhelyezték. Először frissítse a keretet
+Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	{} makró: a projektben már nincs meg az a makró, amelyből ezt a keretet elhelyezték. A keret frissítése helyette a(z) {} szabvány makróját rajzolja meg
 Magnetic sensor	Mágneses érzékelő
 Magnetic trip current	Mágneses kioldóáram
 Main bonding	Védő-potenciálkiegyenlítés
@@ -2375,6 +2379,8 @@ The lock {} was left by a program that stopped and was taken over	A leállt prog
 The loop does not end within a cycle	A hurok nem ér véget egy cikluson belül
 The luminaire can hang 0 to {} mm below the ceiling	A lámpatest 0–{} mm-rel lóghat a mennyezet alatt
 The macro box has no items left	A makródoboznak nem maradt eleme
+The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} makró a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
+The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	Az alkatrész {} makrójának neve megegyezik a(z) {} szabvány egy másik makrójáéval: a makrókeretek frissítése lecserélné a rajzát
 The maintenance factor is above 0 and at most 1	A karbantartási tényező 0 fölött van és legfeljebb 1
 The matching key {} cannot be computed for {}: {}	A(z) {} párosítási kulcs nem számítható ki ehhez: {}: {}
 The median illuminance outside is 0 or above	A kinti megvilágítás mediánja 0 vagy afölött van
@@ -2520,6 +2526,7 @@ Timer relay coil, on-delay	Időrelé tekercse, meghúzáskésleltetett
 Title block {} comes from standard {}, further down the list than {}	A(z) {} szövegmező a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Title block {}: nothing fills in the placeholder {}	Szövegmező {}: semmi sem tölti ki a helyőrzőt: {}
 Title blocks and report forms	Szövegmezők és kimutatás-űrlapok
+Title page	Címlap
 To order	Rendelendő
 To the left	Balra
 To the right	Jobbra
