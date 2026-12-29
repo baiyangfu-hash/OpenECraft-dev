@@ -738,6 +738,8 @@ fn a_host_back_from_a_branch_joins_the_program_that_has_the_folder_open_now() {
     hosted.recv().unwrap();
     s.leave_branch().unwrap();
     assert!(!s.is_host() && s.follows_host());
+    let listed = crate::testing::run(&mut s, "replay_conflicts", serde_json::json!({})).unwrap();
+    assert!(listed["note"].as_str().unwrap().contains("keeps its conflicts"), "the host has them: {listed}");
     assert_eq!(s.project().unwrap().info.name, "Theirs", "read after its fold");
     rename_in_run(&mut s, "From the guest").unwrap();
     done.store(true, Ordering::Relaxed);
@@ -1243,5 +1245,36 @@ fn a_step_of_the_server_over_several_pages_is_in_the_files_whole_or_not_at_all()
         assert_eq!(symbols(&now), symbols(&before), "{pages} pages");
         assert_eq!((now.devices.len(), &now.pages[third].name), (before.devices.len(), &before.pages[third].name));
         assert!(s.take_warnings().iter().any(|w| w.starts_with("move_placement was not made again")));
+    }
+}
+
+/// A conflict found while the project is open: the agent decides it where the steps were its own, a person where one of a
+/// person is among them.
+#[test]
+fn an_agent_decides_the_conflict_of_its_own_change_while_the_project_is_open() {
+    for mixed in [false, true] {
+        let dir = temp_dir(&format!("hosting-own-conflict-{mixed}"));
+        let file = demo_folder(&dir);
+        let mut s = mcp_on(&file);
+        crate::testing::run(&mut s, "set_page", serde_json::json!({ "page": "2", "description": "Agent" })).unwrap();
+        if mixed {
+            s.origin = Origin::Editor;
+            rename_in_run(&mut s, "Of a person").unwrap();
+            s.origin = Origin::Mcp;
+        }
+        let mut theirs = stored(&file);
+        theirs.pages[1].description = "Theirs".into();
+        let name = format!("pages/{}.json", theirs.pages[1].id);
+        std::fs::write(file.with_file_name(&name), &openecraft_core::storage::split(&theirs).unwrap()[&name]).unwrap();
+        s.fold_now().unwrap();
+        let listed = crate::testing::run(&mut s, "replay_conflicts", serde_json::json!({})).unwrap();
+        assert_eq!((listed["conflicts"].as_array().unwrap().len(), &listed["conflicts"][0]["takes"]), (1, &serde_json::json!(true)), "{listed}");
+        assert!(listed.get("note").is_none());
+        let taken = crate::testing::run(&mut s, "take_replayed", serde_json::json!({ "take": "0" }));
+        assert_eq!(taken.is_ok(), !mixed, "{taken:?}");
+        s.commit();
+        s.fold_now().unwrap();
+        assert_eq!(stored(&file).pages[1].description, if mixed { "Theirs" } else { "Agent" });
+        assert_eq!(s.replay_conflicts().len(), usize::from(mixed));
     }
 }

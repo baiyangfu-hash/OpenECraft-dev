@@ -203,8 +203,10 @@ fn a_step_that_no_longer_fits_cannot_be_taken() {
     let found = vec![Conflict::left_out(1, 0, rename, step)];
     assert!(en(|| rows(&p, &found))[0].takes);
     assert_eq!(en(|| rows(&p, &found))[0].property, "Step rename by anna");
+    assert_eq!(en(|| rows(&p, &found))[0].files.as_deref(), Some("Released"));
     p.pages[0].symbols.clear();
     let row = en(|| rows(&p, &found)).remove(0);
     assert!(!row.takes && row.held.is_none(), "half of it would fit");
+    assert!(row.files.unwrap().contains("no longer fits"), "not the reason of then");
     assert!(take_ops(&p, &found, &[0]).is_err());
 }

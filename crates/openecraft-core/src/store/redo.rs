@@ -215,17 +215,23 @@ fn with_edited_pages(files: &Project, before: &Project, now: &Project) -> Projec
 /// steps of programs refused with what guests are told.
 pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[log::Entry], gate: &Gate) -> (Project, Report, Left) {
     let files = &with_edited_pages(files, before, now);
-    let whole = super::replay::redo(files, before, now, seq);
+    let mut whole = super::replay::redo(files, before, now, seq);
     let program = log.iter().rev().take(STEPS).map(|e| line_of(e, seq)).find(|l| l.front_end != Origin::Editor);
     // Judged at once first: nearly always all of it may go in.
     let all = Line { ops: engine::diff(files, &whole.0).into_iter().map(LineOp::Typed).collect(), ..program.clone().unwrap_or_else(|| Line::at(seq, 0, "", &engine::Txn::new(engine::ClientId(0), Origin::Editor, "", 0, Vec::new()), 0)) };
     let mut after = whole.0.clone();
     let named = Line { command: String::new(), ..all.clone() };
     if !whole.1.changed() || (refused(files, &mut after, &named, gate).is_none() && same_acceptances(&after, &whole.0)) {
+        if !whole.1.conflicts.is_empty() {
+            let own = are_programs(steps(log, before, now, seq).as_deref());
+            whole.1.conflicts.iter_mut().for_each(|c| c.program = own);
+        }
         return (whole.0, whole.1, Left::default());
     }
+    let told = steps(log, before, now, seq);
+    let own = are_programs(told.as_deref());
     // Steps that cannot be told apart are judged as a program's when one of them is, and wait for a person.
-    let mut lines = steps(log, before, now, seq).unwrap_or_else(|| vec![Line { command: SEVERAL.into(), ops: counted_out(engine::diff(before, now)).into_iter().map(LineOp::Typed).collect(), ..all }]);
+    let mut lines = told.unwrap_or_else(|| vec![Line { command: SEVERAL.into(), ops: counted_out(engine::diff(before, now)).into_iter().map(LineOp::Typed).collect(), ..all }]);
     let mut next = super::replay::carried_on(files, now);
     let mut left = judged(&next, &mut lines, gate);
     let taken = super::replay::taken(files, &lines, seq);
@@ -235,8 +241,19 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64, log: &[l
     }
     report.settle(&next);
     report.conflicts.extend(taken);
+    report.conflicts.iter_mut().for_each(|c| c.program = own);
     report.conflicts.append(&mut left.conflicts);
     (next, report, left)
+}
+
+/// Whether the steps of `log` that made `now` of `before` are all known and of programs: these may decide the conflicts of
+/// them ([`Conflict::program`]), a person those of any others.
+pub fn of_programs(log: &[log::Entry], before: &Project, now: &Project) -> bool {
+    are_programs(steps(log, before, now, 0).as_deref())
+}
+
+fn are_programs(steps: Option<&[Line]>) -> bool {
+    steps.is_some_and(|steps| !steps.is_empty() && steps.iter().all(|line| line.front_end != Origin::Editor))
 }
 
 /// Whether the sign-off rules took no acceptance away.

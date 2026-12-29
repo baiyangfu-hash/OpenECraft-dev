@@ -1355,6 +1355,7 @@ impl Session {
         let steps: Vec<String> = self.history.iter().flat_map(|h| h.log().entries()).filter(|e| e.seq > self.historied).map(|e| step_txn(e).command).collect();
         let lenient = |c: &&String| matches!(c.as_str(), "branch_merge" | "replay_conflicts") || c.as_str() == openecraft_core::collab::held::BRANCH_UPDATE;
         let command = steps.iter().rev().find(|c| !lenient(c)).or(steps.last()).cloned().unwrap_or_default();
+        let own = self.history.as_ref().is_some_and(|h| redo::of_programs(h.log().entries(), &before, &now));
         let loaded = ProjectFolderStore::open(path)?.load()?;
         let waiting = std::mem::take(&mut self.replay_conflicts);
         let (replayed, raise, kept) = (self.replayed.take(), self.raise, std::mem::take(&mut self.kept));
@@ -1362,7 +1363,8 @@ impl Session {
         self.changed = loaded.changed;
         (self.replayed, self.raise, self.kept) = (replayed, raise, kept);
         let prj = self.project()?;
-        let (next, report) = replay::redo(prj, &before, &now, 0);
+        let (next, mut report) = replay::redo(prj, &before, &now, 0);
+        report.conflicts.iter_mut().for_each(|c| c.program = own);
         let (changed, left_out) = (report.changed(), conflict_texts(&next, &report.conflicts));
         self.replay_conflicts = openecraft_session::conflicts::join(waiting, report.conflicts, &now, &next);
         self.warnings.push(replay::redone_note(self.changed.len().max(1)));

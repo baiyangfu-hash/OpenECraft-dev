@@ -55,11 +55,13 @@ pub fn rows(p: &Project, conflicts: &[Conflict]) -> Vec<ConflictRow> {
                         "" => tr_fmt!("Step {}", step.command),
                         author => tr_fmt!("Step {} by {}", step.command, author),
                     };
+                    // Why it was left out, unless the project changed since so that it no longer fits.
+                    let reason = if fits { step.reason.clone() } else { tr("The journal's value cannot be put there: the object is gone or no longer fits").to_string() };
                     let journal = match step.ops.len() {
                         1 => c.values(p).1.map(text),
                         n => Some(tr_fmt!("{} changes", n)),
                     };
-                    return ConflictRow { index, seq: c.seq, subject: step_subject(p, step), property, files: Some(step.reason.clone()), journal, takes, held };
+                    return ConflictRow { index, seq: c.seq, subject: step_subject(p, step), property, files: Some(reason), journal, takes, held };
                 }
             }
             let (files, journal) = c.values(p);

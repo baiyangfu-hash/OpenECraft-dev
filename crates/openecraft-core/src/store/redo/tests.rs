@@ -222,3 +222,31 @@ fn an_edit_brings_back_the_page_another_program_removed_and_no_other() {
     assert!(next.pages.iter().any(|pg| pg.name == "Ours") && report.conflicts.is_empty());
     assert!(!next.pages.iter().any(|pg| pg.id == gone));
 }
+
+/// A program decides the conflicts of its own steps only: with a step of a person among them, or steps that are not known,
+/// a person does. Also where a step is left out and each is made again on its own.
+#[test]
+fn a_conflict_is_a_programs_only_where_all_steps_are() {
+    for released in [false, true] {
+        for (others, known, own) in [(None, true, true), (Some(Origin::Mcp), true, true), (Some(Origin::Editor), true, false), (None, false, false)] {
+            let mut made = Made::new();
+            made.rename(Origin::Mcp, 0, "Agent");
+            made.rename(Origin::Mcp, 2, "Released");
+            if let Some(origin) = others {
+                made.rename(origin, 1, "Other");
+            }
+            let mut files = made.before.clone();
+            files.pages[0].name = "Theirs".into();
+            files.pages[2].locked = released;
+            let entries = made.history.log().entries();
+            // Without the first step the log does not reach back; the last one is a program's.
+            let log = if known { entries } else { &entries[1..] };
+            let (_, report, _) = redo(&files, &made.before, &made.now, 7, log, ALL);
+            let values: Vec<bool> = report.conflicts.iter().filter(|c| c.step.is_none()).map(|c| c.program).collect();
+            // What cannot be told apart is left out as one step, which is never a program's to decide.
+            let expected = if released && !known { vec![] } else { vec![own] };
+            assert_eq!(values, expected, "{released} {others:?} {known}");
+            assert!(report.conflicts.iter().all(|c| c.step.is_none() || !c.program));
+        }
+    }
+}

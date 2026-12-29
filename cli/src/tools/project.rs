@@ -448,7 +448,11 @@ fn replay_conflicts(s: &mut Session, _: &Args) -> Result<Value, String> {
         .into_iter()
         .map(|r| json!({ "index": r.index, "seq": r.seq, "object": r.subject, "property": r.property, "files": r.files, "journal": r.journal, "takes": r.takes }))
         .collect();
-    Ok(json!({ "conflicts": rows }))
+    let mut out = json!({ "conflicts": rows });
+    if s.follows_host() {
+        out["note"] = json!(tr("Another program has the project open and keeps its conflicts: list and decide them there"));
+    }
+    Ok(out)
 }
 
 fn take_replayed(s: &mut Session, a: &Args) -> Result<Value, String> {
