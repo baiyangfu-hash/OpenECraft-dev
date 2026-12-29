@@ -329,6 +329,17 @@ un punto cuyo conductor no llega a ningún dispositivo solo muestra `/3.2`. Un p
 interrupción puede tener un texto propio en su propiedad *Texto de la referencia
 cruzada*. Comando: `set_cross_references --interruption_text`.
 
+Un punto de interrupción es *entrante* o *saliente*. Las propiedades muestran ambos tipos
+como imágenes, para el punto que se coloca (Tab: el otro tipo) y para los colocados, uno o
+varios a la vez. El símbolo incluido los dibuja con una flecha rellena en el sentido del
+flujo: un punto entrante tiene su punto de conexión en la punta de la flecha y uno saliente
+detrás, de modo que uno entrante en el extremo izquierdo de un conductor y uno saliente en
+el derecho apuntan ambos a la derecha y se conectan. Cambiar el tipo conserva el nombre,
+los hilos y el punto de conexión. *Según la flecha* quita el tipo. Comando:
+`set_interruption_direction`.
+Con varios puntos seleccionados, las propiedades dan un nombre a todos o a cada uno el
+suyo (Intro: el siguiente). Comando: `rename_interruption_points`.
+
 El nombre y la referencia cruzada de un punto de interrupción siguen a la flecha: en los
 puntos horizontales, el nombre encima y la referencia cruzada debajo del conductor,
 terminando en el punto de conexión, de modo que queden dentro de la página en su borde;
@@ -426,7 +437,8 @@ selección…* y *Copia múltiple…* (n copias a una distancia fija, identifica
 números de borne nuevos); los extremos de hilo unidos siguen. Comandos: `align_items`,
 `distribute_items`, `copy_items`. *Inicio › Traer al frente* y *Enviar al fondo* dibujan
 los símbolos, textos, imágenes y formas seleccionados sobre o debajo de los demás de su
-tipo (comandos `bring_to_front`, `send_to_back`).
+tipo (comandos `bring_to_front`, `send_to_back`); *Traer adelante* y *Enviar atrás* solo pasan el siguiente que se
+solapa con ellos (`bring_forward`, `send_backward`). El menú contextual de la página tiene los cuatro en *Orden*.
 
 **Coordenadas** (*Edición › Coordenadas*): *Introducir coordenadas…* (F8) abre una
 pequeña ventana mientras una herramienta de colocar o dibujar, o *Fijar punto base*,
@@ -686,6 +698,16 @@ Las entradas y salidas del PLC escriben el identificador de su tarjeta y su dire
 campos propios; su bloque de identificador contiene su texto de función y se coloca, se
 arrastra y se ajusta en *Colocación de propiedades* (*Presentación* en las propiedades)
 como el de los demás símbolos.
+
+El identificador de regleta y el número de un borne, y el identificador de tarjeta y la
+dirección de un punto de PLC, se arrastran como el identificador de una bobina: seleccione el
+símbolo y arrastre el texto. *Edición › Restablecer la posición del texto* (también en el menú
+contextual) devuelve el identificador, la designación o el nombre y la referencia cruzada de los
+símbolos seleccionados a su posición automática, y un texto del símbolo a su campo; comandos:
+`move_text`, `reset_text`. En el archivo de página, `tag_offset` y `label_place` colocan también
+estos textos. Si el bloque de identificador de un punto de PLC muestra un texto de función,
+`tag_offset` coloca ese bloque y el identificador de tarjeta queda en su campo; entonces se mueve
+arrastrándolo o con `move_text`.
 
 ## Modo de texto
 

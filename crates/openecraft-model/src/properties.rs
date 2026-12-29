@@ -1104,6 +1104,19 @@ pub fn remove_unknown_rows(prj: &mut Project) -> usize {
     prj.property_rows.remove_unknown(|id| known.contains(&id))
 }
 
+/// [`unknown_rows`] of the objects `pick` takes alone.
+pub fn unknown_rows_of(prj: &Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows.unknown_of(|id| schema.by_id(id).is_some(), pick)
+}
+
+/// Removes the rows [`unknown_rows_of`] counts. Returns how many.
+pub fn remove_unknown_rows_of(prj: &mut Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    let known: std::collections::BTreeSet<_> = prj.property_rows.props().into_iter().filter(|id| schema.by_id(*id).is_some()).collect();
+    prj.property_rows.remove_unknown_of(|id| known.contains(&id), pick)
+}
+
 /// Values of user defined properties kept at a level their definition no longer allows (roadmap 2.14):
 /// key, level and number of values. The walk does not read them ([`provide`]); they apply again when the
 /// level is allowed again. Region values count as the object level, which they stand in for.
@@ -1234,7 +1247,7 @@ pub enum Object {
     /// A place of a PLC card, a terminal strip or a plug, with or without a symbol: the kind, the tag and what the
     /// place is called there (`plc:-A1:I0.3`, `terminal:-X1:5`, `pin:-XP1:4`), so that a free channel keeps its key
     /// when it is placed; also a function of a part or a potential not placed yet (`function:-K1:no 13-14`,
-    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `unplaced`).
+    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `plug_side`, `unplaced`).
     /// It has no properties.
     Place(String),
     /// An object of an analysis (a net, a PLC channel, a hose, a PCT loop, a marker, a connection, a terminal, a plug pin, a connection point, a core, a route, a bundle, a field cable, a bonding conductor or point, a row of the safety functions, a rule check, a circuit, source or item of the inspection and test report, a row of the load calculation or of a power supply, a switchgear assembly): its kind and its index among the rows of one
@@ -2876,18 +2889,59 @@ pub(crate) fn seen_from(prj: &Project, page: usize) -> SeenFrom {
 /// by its number within the section if both pages are in the same section and no page has that number as its full name
 /// (a top-level page `19` beside `1.4.19`).
 pub fn position_from(prj: &Project, page: usize, pos: crate::geom::P, from: usize) -> String {
-    use crate::model::{XrefPage, XrefStructure};
-    let (there, here) = (&prj.pages[page], &prj.pages[from]);
-    let full = match prj.xref.structure {
-        XrefStructure::Always => true,
-        XrefStructure::Never => false,
-        XrefStructure::Different => crate::structure::page_designation(there) != crate::structure::page_designation(here),
-    };
-    let local = (prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, from))
-        .then(|| crate::sections::local_name(prj, page))
-        .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
-    let reference = crate::frame::cross_reference_named(prj, page, local.unwrap_or(there.name.as_str()), pos);
-    if full { format!("{}{reference}", crate::structure::page_designation(there)) } else { reference }
+    PositionsFrom::new(prj, from).text(page, pos)
+}
+
+/// [`position_from`] for many places seen from one page: what they share is looked up once (an interruption point
+/// refers to hundreds of places).
+pub struct PositionsFrom<'a> {
+    prj: &'a Project,
+    from: usize,
+    /// The designation of the page `from`, where the references compare with it.
+    here: Option<String>,
+    frames: crate::frame::KeptFrames<'a>,
+    /// Whether a page name was asked for, and from the second time on the names of all pages.
+    asked: bool,
+    names: Option<std::collections::HashSet<&'a str>>,
+}
+
+impl<'a> PositionsFrom<'a> {
+    pub fn new(prj: &'a Project, from: usize) -> Self {
+        let here = (prj.xref.structure == crate::model::XrefStructure::Different).then(|| crate::structure::page_designation(&prj.pages[from]));
+        PositionsFrom { prj, from, here, frames: Default::default(), asked: false, names: None }
+    }
+
+    /// The place `pos` of the page `page`.
+    pub fn text(&mut self, page: usize, pos: crate::geom::P) -> String {
+        use crate::model::{XrefPage, XrefStructure};
+        let prj = self.prj;
+        let there = &prj.pages[page];
+        let designation = match prj.xref.structure {
+            XrefStructure::Never => None,
+            XrefStructure::Always | XrefStructure::Different => Some(crate::structure::page_designation(there)).filter(|d| self.here.as_ref() != Some(d)),
+        };
+        let mut name = there.name.as_str();
+        if prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, self.from) {
+            let local = crate::sections::local_name(prj, page);
+            if !self.is_page(local) {
+                name = local;
+            }
+        }
+        let reference = crate::frame::cross_reference_in(prj, self.frames.of(prj, page), page, name, pos);
+        match designation {
+            Some(d) => d + &reference,
+            None => reference,
+        }
+    }
+
+    /// Whether a page has the full name `name`.
+    fn is_page(&mut self, name: &str) -> bool {
+        let prj = self.prj;
+        if !std::mem::replace(&mut self.asked, true) {
+            return prj.pages.iter().any(|p| p.name == name);
+        }
+        self.names.get_or_insert_with(|| prj.pages.iter().map(|p| p.name.as_str()).collect()).contains(name)
+    }
 }
 
 /// The position of a function as a cross reference on the page it is shown on; in full where there is none, as in a report.

@@ -100,6 +100,12 @@ fn font_of(primary: &'static Font<'static>, c: char, fallbacks: &[(u8, &'static 
     fallbacks.iter().find(|(_, f)| f.glyph(c) != 0).copied().unwrap_or((5, primary))
 }
 
+/// Width of a character in the font it is written with ([`font_of`]), in em.
+fn advance(primary: &'static Font<'static>, c: char, fallbacks: &[(u8, &'static Font<'static>)]) -> f32 {
+    let (_, font) = font_of(primary, c, fallbacks);
+    font.advance(font.glyph(c)) as f32 / font.units_per_em as f32
+}
+
 /// The text has characters Helvetica (WinAnsi) cannot show.
 fn needs_unicode(text: &str) -> bool {
     text.chars().any(|c| c != '?' && win_ansi(c) == b'?')
@@ -197,6 +203,9 @@ impl Fit {
 
 /// Entry of a page scaled to a paper: scale, left and bottom of the drawing and its height, in points.
 pub(crate) const FIT_KEY: &str = "OEC_Fit";
+/// The id of the project page a page shows, as text: comments made on it find the page in whatever selection or order
+/// it was exported ([`crate::pdf_comments`]). Only in a project whose pages have an id each.
+pub(crate) const PAGE_KEY: &str = "OEC_Page";
 
 /// Points per millimetre.
 const K: f32 = 72.0 / 25.4;
@@ -412,10 +421,7 @@ impl PdfDraw {
             Some(f) => {
                 let fallbacks = fallbacks();
                 text.chars()
-                    .map(|c| {
-                        let (_, ff) = font_of(f, c, &fallbacks);
-                        ff.advance(ff.glyph(c)) as f32 / ff.units_per_em as f32
-                    })
+                    .map(|c| advance(f, c, &fallbacks))
                     .sum::<f32>()
                     * fs
                     / K
@@ -659,6 +665,16 @@ impl Draw for PdfDraw {
 
     fn measure(&self, part: &str, text: &str, size: f32) -> f32 {
         self.width(part, &TextStyle::plain(size, Anchor::Left, VAnchor::Middle), self.font_for(text), false)
+    }
+
+    /// As [`PdfDraw::width`] measures each beginning.
+    fn measure_to(&self, text: &str, ends: &[usize], size: f32) -> Vec<f32> {
+        let Some(f) = self.font_for(text) else {
+            return openecraft_core::text::drawn_widths(text, ends, size * K, false).into_iter().map(|w| w / K).collect();
+        };
+        let fs = font_size(&TextStyle::plain(size, Anchor::Left, VAnchor::Middle), Some(f), false);
+        let fallbacks = fallbacks();
+        openecraft_core::text::sums_to(text, ends, |c| advance(f, c, &fallbacks)).into_iter().map(|w| w * fs / K).collect()
     }
 
     fn link_at(&mut self, min: P, max: P, page: usize, at: P) {
@@ -987,6 +1003,15 @@ pub fn document_pages_drawn(prj: &Project, an: &Analysis, sel: &[usize], opts: &
     document_pages_in(prj, an, sel, Options::default(), opts, over)
 }
 
+/// The ids of the pages `sel`; none when pages of the project share one or lack it (old files).
+fn page_ids(prj: &Project, sel: &[usize]) -> Vec<u64> {
+    let all: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
+    if all.len() < prj.pages.len() || all.contains(&0) {
+        return Vec::new();
+    }
+    sel.iter().map(|&i| prj.pages[i].id).collect()
+}
+
 fn document_pages_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, opts: &dyn Fn(usize) -> Opts, over: &dyn Fn(&mut dyn Draw, usize)) -> String {
     let Options { pdfa, layers, output, paper } = options;
     let idx = &an.index;
@@ -1010,6 +1035,7 @@ fn document_pages_in(prj: &Project, an: &Analysis, sel: &[usize], options: Optio
     let sheets = Sheets {
         name: &prj.info.name,
         sizes: frames.iter().map(|f| (f.width(), f.height())).collect(),
+        ids: page_ids(prj, sel),
         paper,
         titles: sel.iter().map(|&i| format!("{} {}", openecraft_core::structure::page_full_name(&prj.pages[i]), prj.pages[i].description).trim().to_string()).collect(),
         nodes: outline_nodes(prj, sel),
@@ -1055,6 +1081,7 @@ pub fn drawings(name: &str, pages: &[Drawing]) -> String {
     let sheets = Sheets {
         name,
         sizes: pages.iter().map(|p| p.size).collect(),
+        ids: Vec::new(),
         paper: None,
         titles: pages.iter().map(|p| p.title.clone()).collect(),
         nodes: (0..pages.len()).map(Outline::Page).collect(),
@@ -1073,6 +1100,8 @@ struct Sheets<'a> {
     name: &'a str,
     /// Width and height of the pages, mm.
     sizes: Vec<(f32, f32)>,
+    /// The ids of the pages ([`PAGE_KEY`]); none without them.
+    ids: Vec<u64>,
     /// The paper the pages are scaled to.
     paper: Option<OnPaper>,
     /// The bookmark of each page.
@@ -1086,7 +1115,7 @@ struct Sheets<'a> {
 
 /// The document of the drawn `pages`.
 fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> String {
-    let Sheets { name, sizes, paper, titles, nodes, place, attached } = sheets;
+    let Sheets { name, sizes, ids, paper, titles, nodes, place, attached } = sheets;
     let fits: Vec<Fit> = sizes.iter().map(|&(w, h)| paper.map_or(Fit { size: (w * K, h * K), scale: 1.0, left: 0.0, bottom: 0.0 }, |paper| paper.fit((w, h)))).collect();
     // Object numbers: 1 catalog, 2 page tree, 3 font (PDF/A: the metadata), 4 outline root, 5 info, then
     // per page: page, content, bookmark; then the link annotations.
@@ -1230,10 +1259,11 @@ fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> St
         };
         let (dw, dh) = (sizes[k].0 * K, sizes[k].1 * K);
         let fitted = if paper.is_some() { format!(" /{FIT_KEY} [{:.6} {:.2} {:.2} {dh:.2}]", fit.scale, fit.left, fit.bottom) } else { String::new() };
+        let shown = if ids.is_empty() { String::new() } else { format!(" /{PAGE_KEY} ({})", ids[k]) };
         w.obj(
             po,
             &format!(
-                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width:.2} {height:.2}]{fitted} /Resources << /Font << {standard_fonts}{}{fallback_refs} >>{xobject}{properties} >> /Contents {} 0 R /Annots [{}] >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width:.2} {height:.2}]{fitted}{shown} /Resources << /Font << {standard_fonts}{}{fallback_refs} >>{xobject}{properties} >> /Contents {} 0 R /Annots [{}] >>",
                 unicode.map(|u| format!(" /F5 {u} 0 R")).unwrap_or_default(),
                 po + 1,
                 annots.join(" ")

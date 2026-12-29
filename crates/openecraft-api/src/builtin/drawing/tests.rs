@@ -37,6 +37,10 @@ fn drawing_commands_make_only_typed_ops() {
     go(&mut prj, "align_items", json!({"page": pg, "ids": [sym, text], "align": "left"}));
     go(&mut prj, "bring_to_front", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "send_to_back", json!({"page": pg, "ids": [sym]}));
+    // A copy over it: a step passes only what overlaps.
+    go(&mut prj, "copy_items", json!({"page": pg, "ids": [sym], "dx": 2, "dy": 0}));
+    go(&mut prj, "bring_forward", json!({"page": pg, "ids": [sym]}));
+    go(&mut prj, "send_backward", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "add_cable_definition", json!({"page": pg, "points": [[50, 0], [50, 20]]}));
     go(&mut prj, "add_connection_definition", json!({"page": pg, "x": 70, "y": 10}));
     go(&mut prj, "place_definition_point", json!({"page": pg, "line": wire, "t": 0.25}));
@@ -2233,6 +2237,9 @@ fn shapes_are_updated_by_typed_steps() {
     prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "polygon", "points": [[20, 200], [60, 200], [40, 240]] }), true, &[page]);
     let poly = prj.pages[0].graphics().shapes()[2].id;
     prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "points": [[20, 200], [60, 200], [60, 240], [20, 240]], "fill": true }), true, &[page]);
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "fill_color": "#0000FF", "outline": false }), true, &[page]);
+    let filled = prj.pages.iter().find(|pg| pg.id == page).unwrap().graphics_ready().unwrap().shapes().iter().find(|s| json!(s.id) == json!(poly)).unwrap();
+    assert_eq!((filled.fill, filled.fill_color, filled.no_stroke), (true, Some([0, 0, 255]), true));
     let s = &prj.pages[0].graphics().shapes()[2];
     assert_eq!((s.pts.len(), s.fill), (4, true));
     // A shape of no size (read from an old or imported file) still takes a new pen.
@@ -3490,6 +3497,63 @@ fn a_macro_with_parameters_is_defined_and_inserted() {
 }
 
 #[test]
+fn a_macro_is_inserted_by_its_name_from_the_first_standard_that_has_it() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let socket = |part: &str| {
+        json!({
+            "name": "installation/socket",
+            "clip": {"symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}]},
+            "parameters": [{"name": "outlets", "kind": "number", "default": "1"}],
+            "combinations": [{"values": {"outlets": "1"}, "part": part}]
+        })
+        .to_string()
+    };
+    let part = |s: &Session, answer: &Value| {
+        let prj = s.project().unwrap();
+        let sym = prj.pages[1].symbols.iter().find(|x| answer["ids"].as_array().unwrap().contains(&json!(x.id))).unwrap();
+        prj.devices[&sym.tag].parts[0].number.clone()
+    };
+    let by_name = json!({"page": page, "name": "installation/socket", "x": 40, "y": 40});
+    assert!(run(&mut s, "insert_macro", json!({"page": page})).unwrap_err().contains("name"));
+    assert!(run(&mut s, "insert_macro", by_name.clone()).unwrap_err().contains("installation/socket"));
+    // The one given, then the copy the project keeps of it.
+    let given = run(&mut s, "insert_macro", json!({"page": page, "macro": socket("SO-1"), "x": 80, "y": 40})).unwrap();
+    assert_eq!((given["standard"].clone(), part(&s, &given)), (Value::Null, "SO-1".to_string()));
+    let kept = run(&mut s, "insert_macro", by_name.clone()).unwrap();
+    assert_eq!((kept["standard"].clone(), part(&s, &kept)), (json!("general"), "SO-1".to_string()));
+    // Copied into acme and changed there: acme's comes first, also before the one given.
+    run(&mut s, "set_standards", json!({"order": "acme"})).unwrap();
+    run(&mut s, "copy_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "acme"})).unwrap();
+    let acme = serde_json::from_str(&socket("SO-A")).unwrap();
+    s.project_mut().unwrap().standards.libraries.get_mut("acme").unwrap().put("component_class", "installation/socket", Some(acme)).unwrap();
+    for args in [by_name.clone(), json!({"page": page, "macro": socket("SO-1"), "x": 120, "y": 40})] {
+        let placed = run(&mut s, "insert_macro", args).unwrap();
+        assert_eq!((placed["standard"].clone(), part(&s, &placed)), (json!("acme"), "SO-A".to_string()));
+    }
+    let general = s.project().unwrap().component_classes.clone();
+    assert_eq!(general[0].combinations[0].part, "SO-1");
+    // The boxes of before follow by an update by name; it tells the difference and leaves General's copy.
+    let done = run(&mut s, "update_macro", json!({"name": "installation/socket"})).unwrap();
+    assert_eq!((done["updated"].clone(), done["differences"][0]["path"].clone()), (json!(2), json!("combinations[0].part")), "{done}");
+    assert_eq!((&done["standard"], part(&s, &given_again(&s, &given))), (&json!("acme"), "SO-A".to_string()));
+    assert_eq!(s.project().unwrap().component_classes, general);
+    // Neither the one given nor General's copy says what a further update does.
+    let again = run(&mut s, "update_macro", json!({"macro": socket("SO-9"), "name": "installation/socket"})).unwrap();
+    assert_eq!((&again["standard"], &again["updated"], &again["differences"]), (&json!("acme"), &json!(0), &json!([])));
+    // Pinned to General, its copy comes before acme's.
+    run(&mut s, "pin_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "general"})).unwrap();
+    let pinned = run(&mut s, "insert_macro", by_name).unwrap();
+    assert_eq!((pinned["standard"].clone(), part(&s, &pinned)), (json!("general"), "SO-1".to_string()));
+}
+
+/// The items the macro box of the answer `placed` has now.
+fn given_again(s: &Session, placed: &Value) -> Value {
+    let b = s.project().unwrap().pages[1].macro_boxes.iter().find(|b| json!(b.id) == placed["macro_box"]).unwrap();
+    json!({ "ids": b.items })
+}
+
+#[test]
 fn a_symbol_can_be_placed_without_a_tag() {
     let mut s = new_session();
     let bare = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb3", "x": 100, "y": 100, "untagged": true })).unwrap();
@@ -3615,6 +3679,63 @@ fn own_symbols_are_renamed_and_deleted_while_not_placed() {
     run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).unwrap();
     assert!(s.project().unwrap().symbols.is_empty());
     assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol stays");
+}
+
+#[test]
+fn a_retired_symbol_is_listed_by_its_exact_name_only_and_still_placed_and_copied() {
+    let mut s = new_session();
+    run(&mut s, "merge_symbol_definitions", json!({ "definitions": { "items": [{ "key": "user:old", "name": "Old lamp", "pins": [{ "label": "1" }] }] } })).unwrap();
+    let placed = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:old", "x": 100, "y": 100 })).unwrap();
+    let done = run(&mut s, "retire_symbol_definition", json!({ "symbol": "user:old" })).unwrap();
+    assert_eq!(done, json!({ "symbol": "user:old", "retired": true, "placements": 1 }));
+    let listed = |s: &mut Session, query: &str| run(s, "list_symbols", json!({ "query": query })).unwrap();
+    assert_eq!(listed(&mut s, "old"), json!([]), "not offered by a part of its name");
+    assert!(listed(&mut s, "").as_array().unwrap().iter().all(|d| d["key"] != "user:old"));
+    assert_eq!(listed(&mut s, "old LAMP")[0]["retired"], true);
+    assert_eq!(listed(&mut s, "user:old")[0]["pins"].as_array().unwrap().len(), 1);
+    // What is placed stays and is copied; a command that names the symbol takes it.
+    run(&mut s, "copy_items", json!({ "page": "1", "ids": [placed["id"]], "dx": 40, "dy": 0 })).unwrap();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:old", "x": 180, "y": 100 })).unwrap();
+    assert_eq!(s.project().unwrap().pages[0].symbols.iter().filter(|x| x.sym == "user:old").count(), 3);
+    assert_eq!(s.project().unwrap().symbols.len(), 1);
+    run(&mut s, "retire_symbol_definition", json!({ "symbol": "user:old", "retired": false })).unwrap();
+    assert!(listed(&mut s, "old")[0].get("retired").is_none());
+    assert!(run(&mut s, "retire_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol is not of the project");
+}
+
+#[test]
+fn a_contact_exchanged_for_another_keeps_its_function_and_its_connections() {
+    let mut s = new_session();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 60, "y": 100, "tag": "-K1" })).unwrap();
+    let id = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "no", "x": 120, "y": 100, "tag": "-K1", "function_text": "Pump on" })).unwrap()["id"].clone();
+    let ends = |s: &Session| -> Vec<_> {
+        let prj = s.project().unwrap();
+        let x = prj.pages[0].symbols.iter().find(|x| x.id == id.as_u64().unwrap()).unwrap();
+        let def = prj.symbol(&x.sym).unwrap();
+        (0..def.pins.len()).map(|i| def.pin_world(i, x.pos, x.rot, x.mirror)).collect()
+    };
+    for (end, y) in ends(&s).into_iter().zip([60.0, 140.0]) {
+        run(&mut s, "add_wire", json!({ "page": "1", "points": [[end.x, end.y], [end.x, y]] })).unwrap();
+    }
+    let kept = |s: &Session| {
+        let prj = s.project().unwrap();
+        let x = prj.pages[0].symbols.iter().find(|x| x.id == id.as_u64().unwrap()).unwrap();
+        (x.tag.clone(), x.pins.clone(), x.function_text.clone(), openecraft_core::functions::of_symbol(prj, x).unwrap().category)
+    };
+    let before = kept(&s);
+    assert_eq!((before.0.as_str(), before.2.as_str()), ("-K1", "Pump on"));
+    let offered = run(&mut s, "list_symbol_replacements", json!({ "page": "1", "ids": [id] })).unwrap();
+    let row = |key: &str| offered.as_array().unwrap().iter().find(|r| r["key"] == key);
+    assert_eq!(row("nc").unwrap()["same_category"], true);
+    assert_eq!(row("coil").unwrap()["same_category"], false);
+    assert!(row("co").is_none(), "it has more connection points");
+    for symbol in ["nc", "no_on", "no"] {
+        run(&mut s, "update_symbol", json!({ "page": "1", "id": id, "symbol": symbol })).unwrap();
+        assert_eq!(kept(&s), before, "{symbol}");
+        let ends = ends(&s);
+        let wires = &s.project().unwrap().pages[0].wires;
+        assert!(ends.iter().all(|end| wires.iter().any(|w| w.a.same(*end) || w.b.same(*end))), "{symbol}: a wire at each connection point");
+    }
 }
 
 #[test]
