@@ -425,7 +425,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
     match def.func {
         Func::Main { .. } if empty => {}
         Func::Main { .. } | Func::Splice => s.set_tag(new_tag(prj)),
-        // The points of one bar are drawn one after another.
+        // The points of one bar are drawn one after another; a point without a tag would belong to no bar.
         Func::Busbar => s.set_tag(last(ctx.last_bar.as_ref()).unwrap_or_else(|| new_tag(prj))),
         Func::Overview | Func::Auxiliary => s.set_tag(own(prj, ctx.last_main.get(def.letter))),
         Func::Aux(kind) => {
@@ -1755,28 +1755,7 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
     paste_mapped(prj, page_i, clip, at).items
 }
 
-/// The tags of pasted devices the target has already.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum PasteTags {
-    /// They are devices of their own with the next free tags.
-    #[default]
-    New,
-    /// They keep their tags: the functions join the device of the target, whose main function, parts
-    /// and data stay; a pasted main function of it is an auxiliary one. Cables get tags of their own
-    /// all the same, as a core is there only once.
-    Keep,
-    /// They are devices of their own with a tag to be numbered later: a free number and `?`
-    /// (`-K1?`, [`crate::structure::is_open_tag`]). No counter moves on.
-    Later,
-}
-
-impl PasteTags {
-    pub const KEYS: [&'static str; 3] = ["new", "keep", "later"];
-
-    pub fn from_key(key: &str) -> Option<PasteTags> {
-        [PasteTags::New, PasteTags::Keep, PasteTags::Later].into_iter().zip(PasteTags::KEYS).find(|(_, k)| *k == key).map(|(t, _)| t)
-    }
-}
+pub use crate::model::allocation::PasteTags;
 
 /// What [`paste_mapped`] added: the new items, their ids by the ids of the clip, and the device,
 /// plug and cable tags the target used already, in the structure of the target page,

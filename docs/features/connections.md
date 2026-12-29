@@ -512,10 +512,14 @@ apart decides, looking at the first connection of the cable. A new project has t
 Rules can be moved, turned round, added and removed; without a rule that decides, the source of the
 first connection counts. A project from before these rules has none, so its reports stay as they were;
 *Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
+*Cables lead to the superior device* below the table (`cable_end_rules --superior_devices true`) takes the outermost
+device an end is nested in: two connections between strips in the boxes `-U1` and `-U2` give one generated cable from `-U1`
+to `-U2` instead of one per pair of strips. Numbering by ends and the ends in the cable overview follow; the cores keep
+their connection points.
 *Exchange source and target* in the context menu of a cable in the cable navigator
 (`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
-*Show connected devices instead of plug pins* there (`set_cable --connected_devices true`) makes the cable
-reports name the devices behind the plugs at the ends of the cable, also through further plugs. A plug with
+*Show connected devices instead of plug pins* there (`set_cable --connected_devices true`) makes the cable,
+terminal and plug reports name the devices behind the plugs at the ends of the cable, also through further plugs. A plug with
 nothing connected behind it, or only another cable, is shown as it is. Cable and connections stay unchanged.
 
 ## Wire numbers
@@ -611,7 +615,7 @@ is chosen; every tag given automatically is marked in the history. Commands:
 `device_tags`, `next_device_tag`.
 
 *When a symbol is placed* chooses between a number, a tag to be numbered later (`-K1?`, no number is used
-up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, PLC cards, device
+up) and no tag. Without a tag a device and its contacts stay unnamed; terminals, plugs, busbar points, PLC cards, device
 boxes and placed parts always get one, and so does a symbol whose tag was typed. *Device numbering…* with
 *Devices without a tag too* numbers the main functions without a tag on the schematic pages; contacts
 without one keep none, as their device is not known. Until then the check `open_tags` names these

@@ -5,12 +5,13 @@ use openecraft_core::geom::P;
 use openecraft_core::model::{Page, PageKind, Project, SymbolInst};
 use openecraft_core::symbols::Func;
 use std::collections::HashSet;
+use std::sync::Arc;
 // uses of the module
 use openecraft_core::changes::ChangeSet;
 use openecraft_core::geom::p;
 
 /// What the queries give for `prj`.
-fn queried(q: &mut NetQueries, prj: &Project) -> (Netlist, Netlist, Vec<Connection>) {
+fn queried(q: &mut NetQueries, prj: &Project) -> (Arc<Netlist>, Arc<Netlist>, Vec<Connection>) {
     q.sync(prj);
     let (nl, open) = q.netlists(prj);
     let conns = Vec::clone(&q.connections(prj, &nl, &open));
@@ -26,8 +27,8 @@ fn legacy(prj: &Project) -> (Netlist, Netlist, Vec<Connection>) {
 
 fn assert_same(prj: &Project, q: &mut NetQueries, what: &str) {
     let (a, b) = (queried(q, prj), legacy(prj));
-    assert!(a.0 == b.0, "{what}: bridged netlist");
-    assert!(a.1 == b.1, "{what}: open netlist");
+    assert!(*a.0 == b.0, "{what}: bridged netlist");
+    assert!(*a.1 == b.1, "{what}: open netlist");
     assert!(a.2 == b.2, "{what}: connections");
 }
 
@@ -198,7 +199,7 @@ fn a_changed_symbol_of_a_standard_scans_every_page_again() {
     assert_same(&prj, &mut q, "and back");
     prj.standards.order.clear();
     assert_same(&prj, &mut q, "taken off the list");
-    assert!(queried(&mut q, &prj).0 == shipped.0);
+    assert!(*queried(&mut q, &prj).0 == shipped.0);
 }
 
 #[test]
@@ -537,7 +538,7 @@ fn apply_same(prj: &mut Project, q: &mut NetQueries, ops: Vec<openecraft_core::e
     let (nl, open) = q.netlists(prj);
     let conns = Vec::clone(&q.connections(prj, &nl, &open));
     let b = legacy(prj);
-    assert!(nl == b.0 && open == b.1, "{what}: netlists");
+    assert!(*nl == b.0 && *open == b.1, "{what}: netlists");
     assert!(conns == b.2, "{what}: connections");
 }
 
@@ -1118,7 +1119,7 @@ fn becomes_same(prj: &mut Project, after: Project, q: &mut NetQueries, what: &st
     let (nl, open) = q.netlists(prj);
     let conns = Vec::clone(&q.connections(prj, &nl, &open));
     let b = legacy(prj);
-    assert!(nl == b.0 && open == b.1, "{what}: netlists");
+    assert!(*nl == b.0 && *open == b.1, "{what}: netlists");
     assert!(conns == b.2, "{what}: connections");
 }
 
@@ -1309,6 +1310,42 @@ fn an_open_terminal_parts_a_net_with_a_conductor_through_a_transformer() {
     }
 }
 
+/// An opened terminal before a splice parts what is drawn there only: the wires of the splice stay on one potential,
+/// whether its conductors end at it or one runs through it uncut.
+#[test]
+fn an_opened_terminal_parts_a_net_with_a_splice() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (q, x) = (k.sym("cb1", 100.0, 60.0, "-Q1", ""), k.sym("term", 100.0, 100.0, "-X1", "1"));
+    let (splice, k1, k2) = (k.sym("splice", 100.0, 140.0, "-X7", ""), k.sym("coil", 100.0, 180.0, "-K1", ""), k.sym("coil", 180.0, 180.0, "-K2", ""));
+    k.wire_at((q, 1), (x, 0));
+    k.wire_at((x, 1), (splice, 0));
+    k.wire_at((splice, 1), (k1, 0));
+    k.wire_at((splice, 2), (k2, 0));
+    let mut prj = k.prj;
+    let mut queries = NetQueries::default();
+    for (opened, through) in [(false, false), (true, false), (true, true), (false, true)] {
+        for s in &mut prj.pages[0].symbols {
+            s.opened = opened && s.id == x;
+            if s.id == splice {
+                s.values.insert("function.continuous_points".into(), if through { "1:2" } else { "" }.into());
+            }
+        }
+        assert_same(&prj, &mut queries, "opened or closed, cut or not");
+        let nl = Netlist::build(&prj, true);
+        let drawn = as_drawn(&prj, &nl);
+        let joined = |nl: &Netlist, a: (u64, usize), b: (u64, usize)| nl.pin_net[&a] == nl.pin_net[&b];
+        for coil in [k1, k2] {
+            assert!(joined(&nl, (q, 1), (coil, 0)), "the calculations reckon with it closed");
+            assert_eq!(joined(&drawn, (q, 1), (coil, 0)), !opened);
+            assert!(joined(&drawn, (x, 1), (coil, 0)), "the splice joins its wires");
+        }
+        // The same connections whether the terminal is open or not; the uncut conductor is one of them.
+        let all = legacy(&prj).2;
+        assert_eq!(all.len(), if through { 3 } else { 4 });
+        assert_eq!(all.iter().filter(|c| c.feedthroughs == ["-X7"]).count(), usize::from(through));
+    }
+}
+
 /// The points of a busbar hand its potential on, over pages too, and each wire at the bar is a connection of its own
 /// (roadmap F06.10).
 #[test]
@@ -1356,38 +1393,36 @@ fn the_points_of_a_busbar_are_one_potential_with_a_connection_each() {
     assert_ne!(nl.pin_net[&(first, 0)], nl.pin_net[&(second, 0)]);
 }
 
-/// An opened terminal before a splice parts what is drawn there only: the wires of the splice stay on one potential,
-/// whether its conductors end at it or one runs through it uncut.
+/// A bar behind an opened terminal: its points stay one conductor in the drawn nets too, and only the calculations go on to
+/// what lies before the terminal.
 #[test]
-fn an_opened_terminal_parts_a_net_with_a_splice() {
+fn an_opened_terminal_parts_a_net_with_a_busbar() {
     let mut k = openecraft_core::testkit::Kit::new();
     let (q, x) = (k.sym("cb1", 100.0, 60.0, "-Q1", ""), k.sym("term", 100.0, 100.0, "-X1", "1"));
-    let (splice, k1, k2) = (k.sym("splice", 100.0, 140.0, "-X7", ""), k.sym("coil", 100.0, 180.0, "-K1", ""), k.sym("coil", 180.0, 180.0, "-K2", ""));
+    let bar = |k: &mut openecraft_core::testkit::Kit, at: f32| k.sym("busbar_point", at, 140.0, "-W1", "");
+    let (fed, first, second) = (bar(&mut k, 100.0), bar(&mut k, 140.0), bar(&mut k, 180.0));
+    let (y, a, b) = (k.sym("term", 140.0, 180.0, "-X2", "1"), k.sym("coil", 140.0, 220.0, "-K1", ""), k.sym("coil", 180.0, 180.0, "-K2", ""));
     k.wire_at((q, 1), (x, 0));
-    k.wire_at((x, 1), (splice, 0));
-    k.wire_at((splice, 1), (k1, 0));
-    k.wire_at((splice, 2), (k2, 0));
+    k.wire_at((x, 1), (fed, 0));
+    k.wire_at((first, 0), (y, 0));
+    k.wire_at((y, 1), (a, 0));
+    k.wire_at((second, 0), (b, 0));
     let mut prj = k.prj;
     let mut queries = NetQueries::default();
-    for (opened, through) in [(false, false), (true, false), (true, true), (false, true)] {
+    for (before, behind) in [(false, false), (true, false), (false, true), (true, true)] {
         for s in &mut prj.pages[0].symbols {
-            s.opened = opened && s.id == x;
-            if s.id == splice {
-                s.values.insert("function.continuous_points".into(), if through { "1:2" } else { "" }.into());
-            }
+            s.opened = before && s.id == x || behind && s.id == y;
         }
-        assert_same(&prj, &mut queries, "opened or closed, cut or not");
+        assert_same(&prj, &mut queries, "opened before or behind the bar");
         let nl = Netlist::build(&prj, true);
         let drawn = as_drawn(&prj, &nl);
         let joined = |nl: &Netlist, a: (u64, usize), b: (u64, usize)| nl.pin_net[&a] == nl.pin_net[&b];
-        for coil in [k1, k2] {
-            assert!(joined(&nl, (q, 1), (coil, 0)), "the calculations reckon with it closed");
-            assert_eq!(joined(&drawn, (q, 1), (coil, 0)), !opened);
-            assert!(joined(&drawn, (x, 1), (coil, 0)), "the splice joins its wires");
+        for point in [first, second] {
+            assert!(joined(&nl, (fed, 0), (point, 0)) && joined(&drawn, (fed, 0), (point, 0)), "one conductor");
         }
-        // The same connections whether the terminal is open or not; the uncut conductor is one of them.
-        let all = legacy(&prj).2;
-        assert_eq!(all.len(), if through { 3 } else { 4 });
-        assert_eq!(all.iter().filter(|c| c.feedthroughs == ["-X7"]).count(), usize::from(through));
+        assert!(joined(&nl, (q, 1), (a, 0)) && joined(&nl, (q, 1), (b, 0)), "the calculations reckon with them closed");
+        assert_eq!(joined(&drawn, (q, 1), (b, 0)), !before);
+        assert_eq!(joined(&drawn, (b, 0), (a, 0)), !behind);
+        assert_eq!(joined(&drawn, (q, 1), (a, 0)), !before && !behind);
     }
 }

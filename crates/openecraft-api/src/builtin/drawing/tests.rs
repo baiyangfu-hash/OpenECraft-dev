@@ -3686,6 +3686,35 @@ fn a_function_keeps_its_id_and_data_off_the_page_and_is_placed_again() {
 }
 
 #[test]
+fn several_functions_leave_the_page_in_one_step_and_the_rest_stays_with_its_reason() {
+    let mut s = demo_session();
+    let before = s.project().unwrap().clone();
+    let page = before.pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.sym == "term") && p.symbols.iter().any(|s| s.sym == "coil")).or_else(|| before.pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.sym == "coil"))).unwrap();
+    let coils: Vec<u64> = page.symbols.iter().filter(|s| matches!(s.sym.as_str(), "coil" | "no") && !s.is_placement()).map(|s| s.id).take(3).collect();
+    assert!(coils.len() > 1);
+    let terminal = before.pages.iter().filter(|p| p.is_editable()).flat_map(|p| &p.symbols).find(|s| s.sym == "term").unwrap();
+    let mut ids = coils.clone();
+    ids.extend([terminal.id, 99_999_999]);
+    let done = run(&mut s, "unplace_function", json!({ "ids": ids })).unwrap();
+    let of = |v: &Value| v.as_array().unwrap().iter().map(|f| f["id"].as_u64().unwrap()).collect::<BTreeSet<_>>();
+    assert_eq!((of(&done["functions"]), of(&done["left"])), (coils.iter().copied().collect(), [terminal.id, 99_999_999].into()));
+    assert_eq!(done["left"][0]["tag"], json!(terminal.tag));
+    assert!(done["left"].as_array().unwrap().iter().all(|l| !l["reason"].as_str().unwrap().is_empty()));
+    let prj = s.project().unwrap();
+    let mut kept: Vec<_> = prj.unplaced_functions().map(|f| (f.id, f.tag.clone(), f.function_text.clone(), f.pins.clone())).collect();
+    let mut was: Vec<_> = page.symbols.iter().filter(|s| coils.contains(&s.id)).map(|f| (f.id, f.tag.clone(), f.function_text.clone(), f.pins.clone())).collect();
+    kept.sort();
+    was.sort();
+    assert_eq!(kept, was);
+    let mut s = with_project(before.clone());
+    let before = s.project().unwrap().clone();
+    // Nothing to keep, or nothing named: refused with the reason.
+    assert!(run(&mut s, "unplace_function", json!({ "ids": [terminal.id] })).unwrap_err().contains(&terminal.tag));
+    assert!(run(&mut s, "unplace_function", json!({})).is_err());
+    assert_eq!(*s.project().unwrap(), before);
+}
+
+#[test]
 fn what_is_no_function_of_a_device_is_not_kept_unplaced() {
     let mut s = demo_session();
     let of = |s: &Session, sym: &str| s.project().unwrap().pages.iter().filter(|p| p.is_editable()).flat_map(|p| &p.symbols).find(|s| s.sym == sym).map(|s| s.id).unwrap();
@@ -3752,6 +3781,63 @@ fn variants_of_a_symbol_are_made_placed_changed_and_removed_by_commands() {
     assert_eq!((removed.pages[0].symbols.last().unwrap().sym.as_str(), &removed.symbols[0]), ("user:lamp", &prj.symbols[0]));
     assert!(refused(&plugins, &placed, "remove_symbol_variant", json!({"symbol": "user:lamp", "variant": "A"})).contains('A'));
     assert!(refused(&plugins, &placed, "make_symbol_variant", json!({"symbol": "coil"})).contains("coil"));
+}
+
+#[test]
+fn a_macro_is_inserted_by_its_name_from_the_first_standard_that_has_it() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let socket = |part: &str| {
+        json!({
+            "name": "installation/socket",
+            "clip": {"symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}]},
+            "parameters": [{"name": "outlets", "kind": "number", "default": "1"}],
+            "combinations": [{"values": {"outlets": "1"}, "part": part}]
+        })
+        .to_string()
+    };
+    let part = |s: &Session, answer: &Value| {
+        let prj = s.project().unwrap();
+        let sym = prj.pages[1].symbols.iter().find(|x| answer["ids"].as_array().unwrap().contains(&json!(x.id))).unwrap();
+        prj.devices[&sym.tag].parts[0].number.clone()
+    };
+    let by_name = json!({"page": page, "name": "installation/socket", "x": 40, "y": 40});
+    assert!(run(&mut s, "insert_macro", json!({"page": page})).unwrap_err().contains("name"));
+    assert!(run(&mut s, "insert_macro", by_name.clone()).unwrap_err().contains("installation/socket"));
+    // The one given, then the copy the project keeps of it.
+    let given = run(&mut s, "insert_macro", json!({"page": page, "macro": socket("SO-1"), "x": 80, "y": 40})).unwrap();
+    assert_eq!((given["standard"].clone(), part(&s, &given)), (Value::Null, "SO-1".to_string()));
+    let kept = run(&mut s, "insert_macro", by_name.clone()).unwrap();
+    assert_eq!((kept["standard"].clone(), part(&s, &kept)), (json!("general"), "SO-1".to_string()));
+    // Copied into acme and changed there: acme's comes first, also before the one given.
+    run(&mut s, "set_standards", json!({"order": "acme"})).unwrap();
+    run(&mut s, "copy_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "acme"})).unwrap();
+    let acme = serde_json::from_str(&socket("SO-A")).unwrap();
+    s.project_mut().unwrap().standards.libraries.get_mut("acme").unwrap().put("component_class", "installation/socket", Some(acme)).unwrap();
+    for args in [by_name.clone(), json!({"page": page, "macro": socket("SO-1"), "x": 120, "y": 40})] {
+        let placed = run(&mut s, "insert_macro", args).unwrap();
+        assert_eq!((placed["standard"].clone(), part(&s, &placed)), (json!("acme"), "SO-A".to_string()));
+    }
+    let general = s.project().unwrap().component_classes.clone();
+    assert_eq!(general[0].combinations[0].part, "SO-1");
+    // The boxes of before follow by an update by name; it tells the difference and leaves General's copy.
+    let done = run(&mut s, "update_macro", json!({"name": "installation/socket"})).unwrap();
+    assert_eq!((done["updated"].clone(), done["differences"][0]["path"].clone()), (json!(2), json!("combinations[0].part")), "{done}");
+    assert_eq!((&done["standard"], part(&s, &given_again(&s, &given))), (&json!("acme"), "SO-A".to_string()));
+    assert_eq!(s.project().unwrap().component_classes, general);
+    // Neither the one given nor General's copy says what a further update does.
+    let again = run(&mut s, "update_macro", json!({"macro": socket("SO-9"), "name": "installation/socket"})).unwrap();
+    assert_eq!((&again["standard"], &again["updated"], &again["differences"]), (&json!("acme"), &json!(0), &json!([])));
+    // Pinned to General, its copy comes before acme's.
+    run(&mut s, "pin_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "general"})).unwrap();
+    let pinned = run(&mut s, "insert_macro", by_name).unwrap();
+    assert_eq!((pinned["standard"].clone(), part(&s, &pinned)), (json!("general"), "SO-1".to_string()));
+}
+
+/// The items the macro box of the answer `placed` has now.
+fn given_again(s: &Session, placed: &Value) -> Value {
+    let b = s.project().unwrap().pages[1].macro_boxes.iter().find(|b| json!(b.id) == placed["macro_box"]).unwrap();
+    json!({ "ids": b.items })
 }
 
 #[test]
