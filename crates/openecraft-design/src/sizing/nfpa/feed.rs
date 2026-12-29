@@ -58,7 +58,7 @@ impl Load {
 
     /// Its circuit is a power circuit.
     pub fn power(&self) -> bool {
-        self.kind.is_some_and(|k| crate::loads::MAINS_LOADS.contains(&k))
+        self.kind.is_some_and(crate::ratings::draws_from_mains)
     }
 
     pub fn amps(&self) -> Option<f32> {

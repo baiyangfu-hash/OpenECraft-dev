@@ -47,7 +47,7 @@ impl Power {
             let own = lower[..at].rsplit(['(', ';']).next()?.rsplit(" / ").next()?;
             return horsepower(own).map(|hp| Power { hp, within: 0.01, text: text.trim().into() });
         }
-        crate::loads::parse_power(text).filter(|w| *w > 0.0).map(Power::of_watts)
+        crate::ratings::watts(text).filter(|w| *w > 0.0).map(Power::of_watts)
     }
 }
 
