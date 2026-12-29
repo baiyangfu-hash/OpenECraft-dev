@@ -108,6 +108,8 @@ pub enum Point {
     Compared,
     /// Before anything is written.
     Before,
+    /// The files another program changed are kept ([`backup::keep_changed`]) and not replaced yet.
+    Kept,
     /// The files are new, the state file is not.
     Made,
     /// Before a skipped project is looked at.
@@ -138,6 +140,10 @@ impl Write {
         let at = |point: Point| gate.iter().for_each(|gate| gate(point));
         #[cfg(test)]
         at(Point::Before);
+        #[cfg(test)]
+        let kept = || at(Point::Kept);
+        #[cfg(not(test))]
+        let kept = || ();
         let Write { dir, name, kind, entry, raised_from, files, due, .. } = self;
         let mut written = Written { name, kind, entry, files, notes: Vec::new(), made: false, due: due.is_some(), error: None };
         let Some(dir) = dir else {
@@ -151,9 +157,10 @@ impl Write {
             written.notes = taken_notes(&mut written.files);
             // A file another program changed first: the server's project counts as at every save, before a restart takes theirs.
             if done.is_ok() && written.files.as_ref().is_some_and(Tracked::lacks_files) {
-                done = FolderStore::save_replacing(&path, &written.entry.project, &mut written.files).map(|_| {
+                let (saved, copy) = save_over(&dir, &written.name, &written.entry, &mut written.files, &kept);
+                done = saved.map(|_| {
                     written.notes.extend(taken_notes(&mut written.files));
-                    tell_replaced(&written.name, &written.files, &mut written.notes);
+                    tell_replaced(&written.name, &written.files, copy, &mut written.notes);
                 });
             }
             if let Err(e) = done {
@@ -172,7 +179,7 @@ impl Write {
             written.due = false;
         }
         if kind != Kind::Record {
-            if let Err(e) = write_files(&dir, &written.name, &written.entry, raised_from, &mut written.files, &mut written.notes) {
+            if let Err(e) = write_files(&dir, &written.name, &written.entry, raised_from, &mut written.files, &mut written.notes, &kept) {
                 written.error = Some(e);
                 if kind == Kind::New {
                     remove_new(&dir, &written.name);
@@ -206,15 +213,32 @@ fn remove_new(dir: &Path, name: &str) {
     let _ = std::fs::remove_file(state_file(dir, name));
 }
 
+/// The files of another program a save replaces, kept before ([`backup::keep_changed`]): where, and how many bytes.
+type Copy = (String, usize);
+
+/// Saves the project `entry` over the files another program changed too, once a copy of them is on the disk: without it
+/// nothing is written. `kept` is called between the two.
+fn save_over(dir: &Path, name: &str, entry: &Entry, files: &mut Option<Tracked>, kept: &dyn Fn()) -> (Result<openecraft_core::store::Saved, String>, Option<Copy>) {
+    let mut copy = None;
+    let saved = FolderStore::save_replacing(&index(dir, name), &entry.project, files, &mut |theirs| {
+        let place = backup::keep_changed(dir, name, entry.revision, theirs).map_err(|e| openecraft_i18n::tr_fmt!("the server could not keep a copy of the files another program changed: {}", e))?;
+        log::info!("{name}: the files another program changed are kept in {place}");
+        copy = Some((place, theirs.values().map(Vec::len).sum()));
+        kept();
+        Ok(())
+    });
+    (saved, copy)
+}
+
 /// Writes the files of the project `entry` in its format; the first time they are raised to a newer one (`raised_from`)
 /// the state before is kept, without that copy nothing is written.
 ///
 /// Files that are recorded count as written, also when another program holds one: the next access finishes them.
 ///
 /// The server's project counts: a file changed by it and by another program is replaced, and named in `notes`; one only
-/// the other program changed stays. An error is no reason to replace anything: the files are tried again shortly, then the
+/// the other program changed stays. What is replaced is kept first ([`save_over`]). An error is no reason to replace anything: the files are tried again shortly, then the
 /// save fails, the stored project stays and the next save compares with the same files.
-fn write_files(dir: &Path, name: &str, entry: &Entry, raised_from: Option<FileFormat>, files: &mut Option<Tracked>, notes: &mut Vec<String>) -> io::Result<()> {
+fn write_files(dir: &Path, name: &str, entry: &Entry, raised_from: Option<FileFormat>, files: &mut Option<Tracked>, notes: &mut Vec<String>, kept: &dyn Fn()) -> io::Result<()> {
     if let Some(from) = raised_from {
         match backup::keep(dir, name, entry.format) {
             Ok(Some(kept)) => log::info!("{name} changes from file format {from} to {}: the project as it was is kept in {}", entry.format, kept.display()),
@@ -228,12 +252,12 @@ fn write_files(dir: &Path, name: &str, entry: &Entry, raised_from: Option<FileFo
     let path = index(dir, name);
     // A new project has no files another program could hold for a moment.
     let mut waits = AGAIN.iter().filter(|_| files.is_some()).collect::<Vec<_>>().into_iter();
-    let saved = loop {
-        let saved = FolderStore::save_replacing(&path, &entry.project, files);
+    let (saved, copy) = loop {
+        let (saved, copy) = save_over(dir, name, entry, files, kept);
         // The end of a stopped save is told once, by the try that found it.
         notes.extend(taken_notes(files));
         match (saved, waits.next()) {
-            (Ok(saved), _) => break saved,
+            (Ok(saved), _) => break (saved, copy),
             (Err(e), Some(wait)) => {
                 log::warn!("{name}: {e}; trying again");
                 std::thread::sleep(*wait);
@@ -249,7 +273,7 @@ fn write_files(dir: &Path, name: &str, entry: &Entry, raised_from: Option<FileFo
     if saved.foreign > 0 {
         log::warn!("{}: {} files were changed by another program; they are not part of the project until the server is started again", path.display(), saved.foreign);
     }
-    tell_replaced(name, files, notes);
+    tell_replaced(name, files, copy, notes);
     Ok(())
 }
 
@@ -259,19 +283,24 @@ fn why_unfinished(files: &Option<Tracked>) -> Option<&str> {
     files.pending().or_else(|| files.lacks_files().then(|| openecraft_i18n::tr("another program changed it")))
 }
 
-/// Names the files the last save replaced in the log and in `notes`.
-fn tell_replaced(name: &str, files: &Option<Tracked>, notes: &mut Vec<String>) {
+/// Names the files the last save replaced, and where they are kept, in the log and in `notes`.
+fn tell_replaced(name: &str, files: &Option<Tracked>, copy: Option<Copy>, notes: &mut Vec<String>) {
     let pending = files.as_ref().and_then(Tracked::pending);
     let replaced: Vec<&str> = files.iter().flat_map(Tracked::replaced).map(String::as_str).collect();
     if !replaced.is_empty() {
         log::warn!("{name}: replaced by the project of the server: {}", replaced.join(", "));
         let more = if replaced.len() > NAMED { ", \u{2026}" } else { "" };
         let named = format!("{}{more}", replaced[..replaced.len().min(NAMED)].join(", "));
-        notes.push(if pending.is_some() {
+        let mut note = if pending.is_some() {
             openecraft_i18n::tr_fmt!("Files another program changed and a save changed too are to be replaced by the project of the server: {}", named)
         } else {
             openecraft_i18n::tr_fmt!("Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}", named)
-        });
+        };
+        if let Some((place, bytes)) = copy {
+            note.push_str(". ");
+            note.push_str(&openecraft_i18n::tr_fmt!("What the other program had written is kept in {} in the data directory of the server ({})", place, openecraft_core::document::size_text(bytes)));
+        }
+        notes.push(note);
     }
 }
 

@@ -1287,7 +1287,15 @@ fn a_replacing_save_writes_over_the_files_changed_by_both_alone() {
         fs.write(&Path::new("/data").join(name), &others[name]).unwrap();
     }
     assert!(save_tracked_in(&fs, index, &ours, &mut tracked.clone()).unwrap_err().contains(&changed[1]), "refused for a project with a person");
-    let saved = save_replacing_in(&fs, index, &ours, &mut tracked).unwrap();
+    // Without a copy of theirs nothing is written.
+    let as_it_was = fs.read(&Path::new("/data").join(&changed[1])).unwrap();
+    let mut refused = tracked.clone();
+    assert_eq!(save_replacing_in(&fs, index, &ours, &mut refused, &mut |_| Err("no room".into())).unwrap_err(), "no room");
+    assert_eq!(fs.read(&Path::new("/data").join(&changed[1])).unwrap(), as_it_was);
+    assert!(open_in(&fs, index).unwrap().0.pages[0].description != "Ours", "nor the files only we changed");
+    let mut kept = Files::new();
+    let saved = save_replacing_in(&fs, index, &ours, &mut tracked, &mut |files| { kept = files.clone(); Ok(()) }).unwrap();
+    assert_eq!(kept, changed[1..3].iter().map(|name| (name.clone(), others[name].clone())).collect::<Files>());
     // Of the first page only the graphics are theirs: they stay, as at every save.
     assert_eq!(tracked.as_ref().unwrap().replaced().iter().collect::<Vec<_>>(), [&changed[2], &changed[1]]);
     assert_eq!((saved.changed, saved.foreign), (3, 3));
@@ -1295,11 +1303,11 @@ fn a_replacing_save_writes_over_the_files_changed_by_both_alone() {
     let is = |i: usize| (read.pages[i].description.as_str(), read.pages[i].graphics().shapes().last().unwrap().dashed);
     assert_eq!([is(0), is(1), is(2)], [("Ours", true), ("Ours", false), ("Theirs", true)]);
     // Nothing is left to replace, and theirs stay unknown to the project.
-    assert_eq!(save_replacing_in(&fs, index, &ours, &mut tracked).unwrap(), Saved { changed: 0, foreign: 3 });
+    assert_eq!(save_replacing_in(&fs, index, &ours, &mut tracked, &mut |_| Err("nothing to keep".into())).unwrap(), Saved { changed: 0, foreign: 3 });
     assert!(tracked.as_ref().unwrap().replaced().is_empty());
     // A page changed there and removed here goes with its graphics.
     ours.pages.remove(2);
-    save_replacing_in(&fs, index, &ours, &mut tracked).unwrap();
+    save_replacing_in(&fs, index, &ours, &mut tracked, &mut |_| Ok(())).unwrap();
     assert!(!fs.exists(&Path::new("/data").join(&changed[3])) && !fs.exists(&Path::new("/data").join(&changed[4])));
 }
 

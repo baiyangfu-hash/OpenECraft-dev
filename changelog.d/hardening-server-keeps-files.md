@@ -1,0 +1,1 @@
+- **Project server keeps what it replaces:** when a save replaces files another program changed in the data directory, the server first keeps them in `.backups/<name>/changed-<revision>/`, and the *Overview* names the place and the size. When that copy cannot be made, the save fails and nothing is replaced.

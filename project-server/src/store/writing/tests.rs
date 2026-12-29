@@ -114,3 +114,100 @@ fn a_skipped_project_is_looked_at_by_one_at_a_time() {
     assert_eq!(store.due_skipped(now + RETRY.0 * 3).len(), 1);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A store with the demo project, whose first page another program changed: the file of the page and what it has now.
+fn changed_elsewhere(name: &str) -> (PathBuf, Store, PathBuf, String) {
+    let dir = dir(name);
+    let mut store = Store::open(&dir).unwrap();
+    store.create("Plant", openecraft_core::sample::demo_project(), "anna", 100, None).unwrap();
+    let page = dir.join("Plant").join(page_name(&store));
+    let theirs = rewrite(&page, "Theirs");
+    (dir, store, page, theirs)
+}
+
+fn page_name(store: &Store) -> String {
+    format!("pages/{}.json", store.get("Plant").unwrap().project.pages[0].id)
+}
+
+/// Another program sets the description of the page in the file `page`.
+fn rewrite(page: &Path, text: &str) -> String {
+    let mut read: serde_json::Value = serde_json::from_slice(&std::fs::read(page).unwrap()).unwrap();
+    read["description"] = text.into();
+    let text = serde_json::to_string_pretty(&read).unwrap();
+    std::fs::write(page, &text).unwrap();
+    text
+}
+
+/// The stored project with the description `text` of its first two pages.
+fn described(store: &Store, text: &str) -> Project {
+    let mut prj = store.get("Plant").unwrap().project.clone();
+    prj.pages[0].description = text.into();
+    prj.pages[1].description = text.into();
+    prj
+}
+
+fn copies(dir: &Path) -> Vec<String> {
+    let found = std::fs::read_dir(dir.join(backup::DIR).join("Plant")).into_iter().flatten();
+    let mut names: Vec<String> = found.map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn the_files_another_program_changed_are_kept_before_a_save_replaces_them() {
+    let (dir, mut store, page, theirs) = changed_elsewhere("kept");
+    let kept = |copy: &str, store: &Store| std::fs::read_to_string(dir.join(backup::DIR).join("Plant").join(copy).join(page_name(store))).unwrap();
+    assert_eq!(store.save("Plant", described(&store, "Ours"), "ben", 200).unwrap(), 2);
+    assert!(std::fs::read_to_string(&page).unwrap().contains("Ours"));
+    assert_eq!((copies(&dir), kept("changed-2", &store)), (vec!["changed-2".to_string()], theirs.clone()));
+    let only = dir.join(backup::DIR).join("Plant").join("changed-2");
+    assert_eq!((std::fs::read_dir(&only).unwrap().count(), std::fs::read_dir(only.join("pages")).unwrap().count()), (1, 1), "only what was replaced");
+    let note = store.notes()["Plant"].last().unwrap().clone();
+    assert!(note.contains(&page_name(&store)) && note.contains(".backups/Plant/changed-2 ") && note.contains(&openecraft_core::document::size_text(theirs.len())), "{note}");
+    // A save that replaces nothing keeps nothing; the next change gets a copy of its own, and none goes.
+    store.save("Plant", described(&store, "Ours again"), "ben", 300).unwrap();
+    assert_eq!(copies(&dir), ["changed-2"]);
+    let theirs = rewrite(&page, "Theirs again");
+    store.save("Plant", described(&store, "Last"), "ben", 400).unwrap();
+    assert_eq!((copies(&dir), kept("changed-4", &store)), (vec!["changed-2".to_string(), "changed-4".to_string()], theirs));
+    // They are no project of the server.
+    let again = Store::open(&dir).unwrap();
+    assert!(again.projects.keys().eq(["Plant"]) && again.skipped().is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_save_whose_copy_of_their_files_fails_replaces_nothing() {
+    let (dir, mut store, page, theirs) = changed_elsewhere("no-copy");
+    let second = dir.join("Plant").join(format!("pages/{}.json", store.get("Plant").unwrap().project.pages[1].id));
+    let as_it_was = std::fs::read(&second).unwrap();
+    std::fs::write(dir.join(backup::DIR), "").unwrap();
+    let e = store.save("Plant", described(&store, "Ours"), "ben", 200).unwrap_err().to_string();
+    assert!(e.contains("could not keep a copy") && e.contains("save it again"), "{e}");
+    assert_eq!((std::fs::read_to_string(&page).unwrap(), std::fs::read(&second).unwrap()), (theirs.clone(), as_it_was));
+    assert!(store.get("Plant").unwrap().revision == 1 && store.get("Plant").unwrap().project.pages[0].description != "Ours");
+    std::fs::remove_file(dir.join(backup::DIR)).unwrap();
+    assert_eq!(store.save("Plant", described(&store, "Ours"), "ben", 300).unwrap(), 2);
+    assert_eq!(std::fs::read_to_string(dir.join(backup::DIR).join("Plant/changed-2").join(page_name(&store))).unwrap(), theirs);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_save_broken_off_between_the_copy_and_the_replacement_loses_neither() {
+    let (dir, mut store, page, theirs) = changed_elsewhere("between");
+    let project = described(&store, "Ours");
+    store.gate = Some(panics_at(Point::Kept));
+    let Begun::Write(write) = store.begin_save("Plant", project, "ben", 200).unwrap() else { panic!("something to write") };
+    store.gate = None;
+    assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| write.run())).is_err());
+    let copy = dir.join(backup::DIR).join("Plant/changed-2").join(page_name(&store));
+    assert_eq!((std::fs::read_to_string(&page).unwrap(), std::fs::read_to_string(&copy).unwrap()), (theirs.clone(), theirs.clone()));
+    // A restart serves what the files hold, as after any save that did not happen.
+    let read = store.interrupted("Plant").unwrap().read();
+    store.reread("Plant", read);
+    for store in [&store, &Store::open(&dir).unwrap()] {
+        let pages = &store.get("Plant").unwrap().project.pages;
+        assert_eq!((pages[0].description.as_str(), pages[1].description == "Ours"), ("Theirs", false));
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

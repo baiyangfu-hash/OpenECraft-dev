@@ -476,16 +476,37 @@ pub fn save_tracked(index: &Path, prj: &Project, tracked: &mut Option<Tracked>) 
 
 /// [`save_tracked`] on the file system `fs`.
 pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>) -> Result<Saved, String> {
-    save_changes(fs, index, prj, tracked, false)
+    save_changes(fs, index, prj, tracked, None)
 }
 
 /// [`save_tracked_in`] for a project that counts before its files (the one of a project server): a file changed by both is
-/// replaced and named ([`Tracked::replaced`]); one only another program changed stays as it is.
-pub(crate) fn save_replacing_in(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>) -> Result<Saved, String> {
-    save_changes(fs, index, prj, tracked, true)
+/// replaced and named ([`Tracked::replaced`]); one only another program changed stays as it is. `keep` gets the files to be
+/// replaced first.
+pub(crate) fn save_replacing_in(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>, keep: Keep) -> Result<Saved, String> {
+    save_changes(fs, index, prj, tracked, Some(keep))
 }
 
-fn save_changes(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>, replace: bool) -> Result<Saved, String> {
+/// Keeps the files a save is about to replace, by their paths in the folder of the project. After an error nothing is
+/// replaced or written.
+pub type Keep<'a> = &'a mut dyn FnMut(&Files) -> Result<(), String>;
+
+/// The files `names` as they are now, by their paths in the folder; those another program removed are not among them.
+fn as_they_are(fs: &dyn FileSystem, index: &Path, names: &BTreeSet<String>) -> Result<Files, String> {
+    let mut files = Files::new();
+    for name in names {
+        let path = file_path(folder(index), index, name);
+        let content = match fs.read(&path) {
+            Ok(content) => content,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(cannot_read(&path, &e)),
+        };
+        let shown = if name == INDEX { index.file_name().map(|n| n.to_string_lossy().into_owned()) } else { None };
+        files.insert(shown.unwrap_or_else(|| name.clone()), content);
+    }
+    Ok(files)
+}
+
+fn save_changes(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut Option<Tracked>, replace: Option<Keep>) -> Result<Saved, String> {
     let mut notes = recover(fs, index)?;
     settled(fs, index, tracked, &notes)?;
     super::refuse_newer_index(fs.read(index).ok().as_deref())?;
@@ -596,7 +617,7 @@ fn save_changes(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut 
     }
     let mut replaced = BTreeSet::new();
     if !both.is_empty() {
-        if !replace {
+        if replace.is_none() {
             return Err(changed_by_both(&both.iter().map(|(name, ..)| name.as_str()).collect::<Vec<_>>()));
         }
         // A page and its graphics are of one side: what is drawn of the other's page does not fit.
@@ -632,6 +653,12 @@ fn save_changes(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut 
             // An embedded file may be used by a page another program added.
             None if !foreign.is_empty() && embedded(name) => {}
             None => removes.push(name.clone()),
+        }
+    }
+    if let Some(keep) = replace.filter(|_| !replaced.is_empty()) {
+        let theirs = as_they_are(fs, index, &replaced)?;
+        if !theirs.is_empty() {
+            keep(&theirs)?;
         }
     }
     let recorded = commit(fs, dir, index, &writes.iter().map(|(name, content, _)| (name.as_str(), *content)).collect::<Vec<_>>(), &removes)?;
