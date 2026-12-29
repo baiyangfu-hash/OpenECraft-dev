@@ -978,6 +978,7 @@ fn device_list_before(prj: &Project, idx: &Index, units: &openecraft_core::table
     cols.push((tr_const!("Description"), 3.0));
     let mut t = Table::with_widths(&cols);
     t.device_link_columns = vec![0];
+    t.other_tag_columns = vec![0];
     // A column per property defined for devices, a quantity in the unit asked for.
     let props = openecraft_core::tables::property_columns(prj, openecraft_core::tables::TableKind::Devices, units);
     for c in &props {
