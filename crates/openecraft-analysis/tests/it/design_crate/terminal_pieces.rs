@@ -29,7 +29,7 @@ fn wire(prj: &mut Project, page: usize, a: (u64, usize), b: (u64, usize)) {
 fn distributed() -> (Project, u64, u64) {
     let mut prj = Project::new_default();
     let id = prj.new_id();
-    prj.pages.push(Page::new(id, "90", "Second", PageKind::Schematic).into());
+    prj.pages.push(Page::new(id, "90", "Second", PageKind::Schematic));
     let second = prj.pages.len() - 1;
     let (k1, x1) = (add(&mut prj, 0, "coil", "-K1", "", 40.0), add(&mut prj, 0, "term", "-X1", "1", 100.0));
     wire(&mut prj, 0, (k1, 1), (x1, 0));

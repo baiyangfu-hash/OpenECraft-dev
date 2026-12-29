@@ -75,6 +75,7 @@ fn the_rules_for_the_ends_of_cables_are_one_step() {
     open_wire_settings(&mut session, s.clone()).unwrap();
     s.cable_ends.0.pop();
     s.superior_ends = true;
+    s.core_order = CoreOrder::Source;
     open_wire_settings(&mut session, s.clone()).unwrap();
     session.commit(true);
     assert_eq!((session.history.rev, &session.prj.wire_settings.cable_ends), (rev + 1, &s.cable_ends));
@@ -101,4 +102,17 @@ fn the_rules_for_the_wiring_order_are_one_step() {
     assert_eq!(session.prj.wire_settings.wiring_rules, given);
     session.undo();
     assert_eq!(project(&session), before);
+}
+
+/// F09.10: choosing a standard cable brings its part along, in one step.
+#[test]
+fn the_standard_cable_is_one_step_with_its_part() {
+    let (_, mut app) = opened_demo();
+    let part = openecraft_core::parts::Part { number: "STD-3".into(), group: "Cables".into(), tech_data: "Cores: BN BU GNYE".into(), ..Default::default() };
+    app.parts_db.push(part);
+    let before = project(&app.session);
+    set_standard_cable(&mut app.session, &app.parts_db, "STD-3").unwrap();
+    assert_eq!(openecraft_core::core_rules::standard_cable(&app.session.prj).map(|p| p.number.as_str()), Some("STD-3"));
+    app.session.undo();
+    assert_eq!(project(&app.session), before);
 }

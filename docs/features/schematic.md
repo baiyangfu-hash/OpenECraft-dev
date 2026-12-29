@@ -553,6 +553,11 @@ those of the numbering scheme chosen under *Pasted terminals and pins*, which nu
 the tags kept they keep their designations; to be numbered later they get a `?` in place of the number, which *Number by
 rule…* with *Only designations with ?* numbers. Command: `device_tags` with `member_scheme`.
 
+The same dialog switches the automatic numbering off for groups of devices: general devices, fluid devices, device
+boxes, terminal strips, plugs and PLC cards. A device of such a group keeps its tag when it is pasted and gets one to
+be numbered later (`-K1?`) when it is placed. *Paste with new tags* and the tags chosen beside a macro or in a command
+go before it. Command: `device_tags` with `not_numbered` (`general`, `fluid`, `boxes`, `terminals`, `plugs`, `plc`).
+
 ## Texts
 
 Free texts with rotation (0 … 359°, e.g. reading upwards along a terminal

@@ -893,6 +893,7 @@ impl App {
         self.bug_report_window(ctx);
         self.numbering_windows(ctx);
         self.adapt_pages_window(ctx);
+        self.new_page_window(ctx);
         self.view_filter_window(ctx);
         self.maintenance_window(ctx);
         self.arrange_windows(ctx);

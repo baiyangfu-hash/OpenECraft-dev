@@ -172,6 +172,8 @@ fn the_manufacturing_commands_make_typed_steps_that_undo() {
     prj.info.id = "0190a8b4-7c1e-7d2a-9f00-123456789abc".into();
     let mut c = Chain::new(prj);
     c.step("set_cnc_machine", json!({ "id": "my_mill", "dialect": "heidenhain", "tools": "D4.2 T1; D3.3 T2; M5 T3; M4 T4; F8 T5" }));
+    let file = openecraft_core::manufacturing::machine_file::write(&machines::get(&c.prj, "my_mill").unwrap()).unwrap();
+    c.step("import_cnc_machine", json!({ "text": file, "id": "my_second_mill" }));
     c.step("machining_strategy", json!({ "face": "door", "machine": "punch_turret", "tap": false }));
     c.step("nc_dxf_settings", json!({ "hole_layer": "DRILL_{diameter}", "hole_color": 30, "limit_diameter": 12, "thread_circle": "core" }));
     c.step("add_copper_bar", json!({ "enclosure": "+CAB1", "name": "L1", "segments": "100, 200, 100", "bends": "90; 90", "end_holes": 9 }));
@@ -475,4 +477,62 @@ fn holding_tabs_are_set_by_the_strategy_and_counted_in_the_plan() {
         assert!(run(&p, &mut prj, "machining_strategy", bad.clone()).is_err(), "{bad}");
     }
     assert_eq!(prj, kept);
+}
+
+#[test]
+fn a_machine_writes_its_programs_by_its_template() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let program = |prj: &mut Project| run(&p, prj, "cnc_program", json!({ "enclosure": "+CAB1", "face": "plate" })).unwrap();
+    let iso = program(&mut prj);
+    // Without a template of its own it starts with the ISO format.
+    let m = run(&p, &mut prj, "set_cnc_machine", json!({ "id": "drill_mill_iso", "dialect": "template" })).unwrap();
+    assert!(m["template"].as_str().unwrap().contains("[drill]"));
+    assert_eq!(program(&mut prj)["content"], iso["content"]);
+    let kept = prj.clone();
+    for bad in [json!({ "template": "[drill]\n{nothing}" }), json!({ "template": "decimals = 3" }), json!({ "kind": "busbar" })] {
+        let mut args = bad.clone();
+        args["id"] = "drill_mill_iso".into();
+        assert!(run(&p, &mut prj, "set_cnc_machine", args).is_err(), "{bad}");
+    }
+    assert_eq!(prj, kept);
+    // What the template has no lines for is named and left to the hand.
+    run(&p, &mut prj, "set_cnc_machine", json!({ "id": "drill_mill_iso", "template": "extension = mpf\n[drill]\nDRILL {x} {y}\n[manual]\n; {text}" })).unwrap();
+    let own = program(&mut prj);
+    assert!(own["file"].as_str().unwrap().ends_with(".mpf"));
+    assert!(own["by_kind"].get("tap").is_none() && own["by_kind"]["manual"].as_u64() > Some(0));
+    assert!(own["problems"].as_array().unwrap().iter().any(|t| t.as_str().unwrap().contains("[tap]")), "{}", own["problems"]);
+    assert!(own["content"].as_str().unwrap().contains("; MANUAL M"));
+}
+
+#[test]
+fn a_machine_goes_to_another_project_as_a_file() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut from = demo_project();
+    run(&p, &mut from, "set_cnc_machine", json!({ "id": "drill_mill_iso", "tools": "D4.2 T1; M5 T2; F8 T5", "exceptions": "4.1 T1", "dialect": "template", "template": "[drill]\nX{x} Y{y}" })).unwrap();
+    let export = |prj: &Project, args: Value| {
+        let e = p.exporter("cnc_machine").unwrap();
+        (e.run)(prj, &openecraft_core::analysis::Analysis::default(), &Args(args.as_object().unwrap())).map(|f| f.text().unwrap())
+    };
+    // Without a name: the machine of the sheets.
+    let text = export(&from, json!({})).unwrap();
+    assert_eq!(text, export(&from, json!({ "machine": "drill_mill_iso" })).unwrap());
+    assert!(export(&from, json!({ "machine": "none" })).is_err());
+
+    // The built-in machine of the id is another one: it is replaced only when asked to.
+    let mut to = demo_project();
+    let kept = to.clone();
+    assert!(run(&p, &mut to, "import_cnc_machine", json!({ "text": text })).unwrap_err().contains("drill_mill_iso"));
+    assert!(run(&p, &mut to, "import_cnc_machine", json!({ "text": text, "id": "My mill" })).is_err());
+    assert!(run(&p, &mut to, "import_cnc_machine", json!({ "text": "{}" })).is_err());
+    assert_eq!(to, kept);
+    let beside = run(&p, &mut to, "import_cnc_machine", json!({ "text": text, "id": "shop_mill" })).unwrap();
+    assert_eq!((&beside["id"], &beside["replaced"], &beside["unknown"]), (&json!("shop_mill"), &json!(false), &json!([])));
+    assert_eq!(run(&p, &mut to, "import_cnc_machine", json!({ "text": text, "replace": true })).unwrap()["replaced"], true);
+    assert_eq!(to.layout.manufacturing.machines.len(), 2);
+    assert_eq!(to.layout.manufacturing.machines[1], from.layout.manufacturing.machines[0]);
+    // The same file again changes nothing.
+    let kept = to.clone();
+    assert_eq!(run(&p, &mut to, "import_cnc_machine", json!({ "text": text })).unwrap()["replaced"], false);
+    assert_eq!(to, kept);
 }
