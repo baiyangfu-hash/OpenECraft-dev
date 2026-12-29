@@ -50,6 +50,13 @@ fn what_is_unknown_of_a_part_is_unknown_of_its_copy() {
     prj.parts.push(Part { number: "D".into(), description: "Terminal".into(), width: 5.0, ..Default::default() });
     carry_to_copy(&mut prj, "D");
     assert_eq!(unknown(&prj).count(), 3, "another part");
+    // One of the same series, entered in full, is a copy by what it states and has a value of its own.
+    let mut series = Part { number: "F".into(), ..prj.parts[0].clone() };
+    series.mounting_data.power_loss = 12.0;
+    prj.parts.push(series);
+    carry_to_copy(&mut prj, "F");
+    carry(&mut prj, "A", "F");
+    assert_eq!((unknown(&prj).count(), prj.check_settings.unknown_values.len()), (3, 3), "entered in full");
     prj.parts[0].number = "E".into();
     carry(&mut prj, "A", "E");
     assert_eq!((unknown(&prj).count(), prj.check_settings.unknown_values.len()), (3, 3), "renamed");

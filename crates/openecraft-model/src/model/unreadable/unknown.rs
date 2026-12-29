@@ -90,7 +90,8 @@ pub fn carry(prj: &mut Project, from: &str, to: &str) {
         v.at[1].clone_from(&new);
         v.place = format!("parts.{} ({to})", v.at[2..].join("."));
     }
-    carried.retain(|v| !stays || is_unknown(prj, v) && prj.check_settings.unknown_values.iter().all(|known| known.at != v.at));
+    // A field with a value of its own gets no error.
+    carried.retain(|v| is_unknown(prj, v) && prj.check_settings.unknown_values.iter().all(|known| known.at != v.at));
     if !stays {
         prj.check_settings.unknown_values.retain(|v| !is_of(v, &old));
     }

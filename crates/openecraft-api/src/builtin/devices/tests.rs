@@ -1207,6 +1207,11 @@ fn a_part_saved_under_a_new_number_keeps_what_is_unknown_of_it() {
     part.number = "OWN.2".into();
     run(&mut s, "save_project_part", json!({ "part": part })).unwrap();
     assert_eq!(unknown::unknown(s.project().unwrap()).count(), 2);
+    // One of the same series that is entered in full stays without an error.
+    part.number = "OWN.3".into();
+    part.mounting_data.power_loss = 12.0;
+    run(&mut s, "save_project_part", json!({ "part": part })).unwrap();
+    assert_eq!(s.project().unwrap().check_settings.unknown_values.len(), 2);
 }
 
 #[test]
