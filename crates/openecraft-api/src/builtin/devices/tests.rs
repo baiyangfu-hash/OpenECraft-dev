@@ -402,7 +402,7 @@ fn new_devices_take_their_tags_by_the_format_of_the_project() {
     assert_eq!(run(&mut s, "next_device_tag", json!({ "letter": "Q", "page": page, "x": x, "y": y })).unwrap()["tag"], format!("-Q{page}01"));
     assert_eq!(run(&mut s, "next_device_tag", json!({ "letter": "K" })).unwrap()["tag"], "-K1");
     run(&mut s, "place_symbol", json!({ "page": page, "symbol": "coil", "x": x, "y": y })).unwrap();
-    run(&mut s, "place_symbol", json!({ "page": page, "symbol": "coil", "x": x, "y": y + 1.0 })).unwrap();
+    run(&mut s, "place_symbol", json!({ "page": page, "symbol": "coil", "x": x, "y": y + 4.0 })).unwrap();
     let tags: Vec<String> = s.project().unwrap().pages[0].symbols.iter().map(|s| s.tag.clone()).collect();
     assert_eq!(tags[tags.len() - 2..], [format!("-K{padded}.2B"), format!("-K{padded}.2B.2")]);
     // The offline run takes the project's format when none is given, and widths in a format given.
@@ -1240,4 +1240,16 @@ fn the_symbol_variants_of_a_part_are_listed_chosen_and_removed() {
         }
     }
     assert_eq!(s.project().unwrap(), &removed);
+}
+
+#[test]
+fn a_part_of_the_project_is_deleted_only_when_nothing_uses_it() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, mut prj) = setup();
+    prj.parts.push(openecraft_core::parts::Part { number: "OWN.1".into(), ..Default::default() });
+    let after = step(&p, &prj, "delete_project_part", json!({ "part": "OWN.1" }), true, &[]);
+    assert_eq!(after.parts.len(), prj.parts.len() - 1);
+    let used = prj.devices.iter().find_map(|(_, d)| d.parts.first()).unwrap().number.clone();
+    assert!(refused(&p, &prj, "delete_project_part", json!({ "part": used })).contains("still used"));
+    assert!(refused(&p, &prj, "delete_project_part", json!({ "part": "own.1" })).contains("not in the project"));
 }

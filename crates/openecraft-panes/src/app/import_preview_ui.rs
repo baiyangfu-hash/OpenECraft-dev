@@ -15,6 +15,7 @@ use openecraft_core::model::Project;
 use openecraft_dxf::dxf_import::{self, AttMap, DxfOptions};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use std::collections::BTreeSet;
 
 /// How a file is read.
@@ -182,6 +183,7 @@ pub fn kind_title(k: Kind) -> &'static str {
         Kind::PlcStation => tr("Station"),
         Kind::PlcNetwork => tr("Bus system"),
         Kind::PlcModule => tr("Module"),
+        Kind::Text => tr("Text"),
     }
 }
 
@@ -621,8 +623,9 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                         }
                         ui.end_row();
                         for r in rows {
+                            let menu = row_menu::begin(ui, ("record", format!("{:?}", r.kind), &r.key));
                             let mut on = if p.whole { selectable(r) } else { st.checked.contains(&r.key) };
-                            if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).changed() {
+                            if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).offered_switch(tr("Select"), &mut on).changed() {
                                 if on {
                                     st.checked.insert(r.key.clone());
                                 } else {
@@ -636,11 +639,12 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                             ui.label(key).on_hover_text(if r.foreign.is_empty() { String::new() } else { tr_fmt!("ID {}", r.foreign) });
                             ui.vertical(|ui| {
                                 for c in &r.changes {
+                                    let field = if r.kind == Kind::Text { openecraft_core::translation::language_name(&c.field) } else { field_title(&c.field) };
                                     let old = if c.old.is_empty() { "-" } else { c.old.as_str() };
                                     if c.conflict {
-                                        ui.colored_label(crate::style::warning(), tr_fmt!("{}: {} stays, the file has {} (changed on both sides since the last export)", field_title(&c.field), old, c.new));
+                                        ui.colored_label(crate::style::warning(), tr_fmt!("{}: {} stays, the file has {} (changed on both sides since the last export)", field, old, c.new));
                                     } else {
-                                        ui.label(tr_fmt!("{}: {} becomes {}", field_title(&c.field), old, c.new));
+                                        ui.label(tr_fmt!("{}: {} becomes {}", field, old, c.new));
                                     }
                                 }
                                 if !r.reason.is_empty() {
@@ -650,6 +654,7 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                                 }
                             });
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });

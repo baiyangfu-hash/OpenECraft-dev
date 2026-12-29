@@ -330,6 +330,17 @@ emporte le texte jusqu'au suivant, de sorte qu'un point dont le conducteur n'att
 aucun appareil n'affiche que `/3.2`. Un point d'interruption peut avoir son propre texte
 dans sa propriété *Texte du renvoi*. Commande : `set_cross_references --interruption_text`.
 
+Un point d'interruption est *entrant* ou *sortant*. Les propriétés montrent les deux types
+en images, pour le point à placer (Tab : l'autre type) et pour les points placés, un ou
+plusieurs à la fois. Le symbole fourni les dessine avec une flèche pleine dans le sens du
+flux : un point entrant a son point de connexion à la pointe de la flèche, un point sortant
+derrière elle, si bien qu'un point entrant à l'extrémité gauche d'un conducteur et un point
+sortant à droite pointent tous deux vers la droite et se relient. Changer le type garde le
+nom, les fils et le point de connexion. *Selon la flèche* retire le type. Commande :
+`set_interruption_direction`.
+Avec plusieurs points sélectionnés, les propriétés donnent un nom à tous ou à chacun le
+sien (Entrée : le suivant). Commande : `rename_interruption_points`.
+
 Le nom et le renvoi d'un point d'interruption suivent la flèche : pour les points
 horizontaux, le nom au-dessus et le renvoi au-dessous du conducteur, se terminant au
 point de connexion, de sorte qu'ils restent à l'intérieur de la page à son bord ; pour
@@ -429,7 +440,8 @@ numéros de bornes) ;
 les extrémités de fil attachées suivent. Commandes : `align_items`, `distribute_items`,
 `copy_items`. *Accueil › Mettre au premier plan* et *Mettre à l'arrière-plan* dessinent
 les symboles, textes, images et formes sélectionnés au-dessus ou en dessous des autres de
-leur type (commandes `bring_to_front`, `send_to_back`).
+leur type (commandes `bring_to_front`, `send_to_back`) ; *Avancer* et *Reculer* ne dépassent que le
+prochain qui les chevauche (`bring_forward`, `send_backward`). Le menu contextuel de la page a les quatre sous *Ordre*.
 
 **Coordonnées** (*Édition › Coordonnées*) : *Saisir des coordonnées…* (F8) ouvre une
 petite fenêtre pendant qu'un outil de placement ou de dessin, ou *Définir le point de
@@ -618,6 +630,20 @@ peut contourner les symboles et les autres fils
 (A) ; les tronçons de fil colinéaires peuvent être réunis. Aussi sous forme de commandes
 `route` / `autoconnect`.
 
+Faire glisser avec un symbole au curseur place une rangée : des copies suivent le pointeur
+en travers ou le long de la page, à l'écartement de la largeur du symbole par pas de 8 mm
+(les bornes à 8 mm, comme les pôles d'un appareil), et au relâchement toutes sont placées et
+reliées en une seule étape d'annulation. Les bornes continuent la numérotation de leur
+bornier, les contacts celle de leur appareil, les appareils prennent le repère suivant. La
+rangée s'arrête au bord de la page ; Échap l'abandonne et garde l'outil. Un symbole n'est pas
+placé sur le point d'insertion d'un autre symbole, ni là où un point de connexion tomberait
+sur un autre de même direction : un message nomme le symbole présent, et rien de la rangée
+n'est placé. Des points de connexion qui se font face peuvent se toucher et relient leurs
+symboles. Une pompe, une vanne ou un autre symbole à deux ports placé sur un tuyau se tourne
+dans le sens de l'écoulement, d'une pompe ou d'une alimentation vers un orifice
+d'aspiration ; si la page n'indique pas l'écoulement, il se tourne seulement dans la ligne.
+Commande : `place_symbol` (`count`, `pitch`, `down`).
+
 ## Placement des propriétés
 
 Faites glisser le bloc de repère d'un symbole sélectionné ; placez d'autres propriétés
@@ -679,6 +705,15 @@ Les entrées et sorties API écrivent leur repère de carte et leur adresse dans
 à elles ; leur bloc de repère contient leur texte de fonction et se place, se déplace et
 se règle dans *Placement des propriétés* (*Affichage* dans les propriétés) comme celui
 des autres symboles.
+
+Le repère de bornier et le numéro d'une borne, le repère de carte et l'adresse d'un point API
+se font glisser comme le repère d'une bobine : sélectionnez le symbole, puis faites glisser le
+texte. *Édition › Réinitialiser la position du texte* (aussi dans le menu contextuel) remet le
+repère, la désignation ou le nom et la référence croisée des symboles sélectionnés à leur place
+automatique, un texte du symbole dans son champ ; commandes : `move_text`, `reset_text`. Dans
+le fichier de page, `tag_offset` et `label_place` placent aussi ces textes. Quand le bloc de
+repère d'un point API montre un texte de fonction, `tag_offset` place ce bloc et le repère de
+carte reste dans son champ ; on le déplace alors en le faisant glisser ou avec `move_text`.
 
 ## Mode texte
 
@@ -795,6 +830,18 @@ par langue – les textes du projet à partir du dictionnaire, les rapports et l
 cartouches dans cette langue (anglais, allemand, français, espagnol ; les autres langues
 reçoivent des titres de rapport en anglais).
 
+**Les langues d'affichage** montrent un projet en plusieurs langues à la fois : choisissez-les dans *Données de projet ›
+Langues du projet…*, dans l'ordre des pages (ligne de commande : `set_project_languages` avec `display`).
+Les textes de fonction, les textes libres, les descriptions de page et de projet, les champs du cartouche et les titres
+des rapports sont alors dans la première langue, les autres en dessous, ou sur une ligne avec un séparateur. Un texte
+sans traduction s'affiche dans la langue source, des textes égaux une seule fois ; les repères d'appareils et les autres
+désignations restent tels quels. Un champ du cartouche garde sa place : ses langues sont écrites plus petit autour de la
+ligne d'origine. Un texte libre ou une propriété placée peut n'afficher qu'une langue (*Langues* dans ses propriétés) :
+une du projet, la langue de l'interface ou la langue d'affichage 1 à 5, qui suit l'ordre choisi. Un export dans une
+langue omet les autres, sauf dans les textes limités à une autre langue et sur les pages de rapport figées, qui gardent
+ce qu'elles montrent. Les mots qu'un rapport écrit dans ses lignes (types, états) restent dans la langue de l'interface,
+dans un export dans la langue de celui-ci. Sans langue d'affichage, les pages montrent la langue source comme avant.
+
 Une entrée couvre tous les textes qui ne diffèrent que par leurs nombres : dans la ligne
 source et sa traduction, `%0` à `%99` représentent chacun une suite de chiffres. `Motor %0`
 traduit « Motor 1 » et « Motor 40 », et « 1.3kw » est `%0.%1kw`, un nombre décimal en étant
@@ -810,6 +857,14 @@ Les noms de produits, références et autres textes qui restent tels quels vont 
 dictionnaire et *Ne pas traduire*) ; `OEC-%0` représente chaque numéro d'une série. Un texte
 de la liste reste inchangé dans chaque langue, même si le dictionnaire en a une traduction,
 n'est pas signalé comme manquant et n'est pas envoyé à une traduction automatique.
+
+Une partie du projet se traduit par ses pages (ou une section de travail) dans la même fenêtre :
+*Aperçu de la traduction* cherche les textes ouverts dans le dictionnaire système, demande le
+reste au traducteur d'un plugin et montre le résultat ; *Appliquer* le reprend en une étape
+d'annulation. Un texte utilisé aussi sur d'autres pages y est traduit également, et l'aperçu le
+dit. Pour un traducteur externe, les mots manquants de ces pages sortent en CSV ou Excel avec une
+colonne par langue, et *Importer la liste…* montre ce que la liste remplie changerait. La
+corbeille à côté d'une langue cible la retire avec toutes ses traductions.
 
 ## Modèles de projet
 

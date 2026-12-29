@@ -196,6 +196,9 @@ angegebenen Platzhalter (`DRAWINGTITLE1={page.description}`), verschachtelte Bl�
 aufgelöst, nicht geplottete Layer ausgelassen. Ein Rechteck, das niedriger als der
 Schriftfeldbereich ist, sitzt unten rechts darin; ein höheres braucht seine Höhe als
 *Höhe des Schriftfelds* des Plotrahmens (`set_frame title_height=…`).
+**Schriftfelder als SVG:** *Exportieren… › Das ausgewählte Schriftfeld als SVG-Zeichnung* schreibt das angezeigte Schriftfeld für Zeichenprogramme, seine Bilder in der Datei.
+*Importieren…* liest es mit Bedingungen und Platzhaltern (`{page.description}`) zurück und übernimmt, was dort geändert oder ergänzt wurde;
+Hilfslinien gibt es keine. `title_block_to_file` und `title_block_from_file` tun dasselbe für Dateien mit der Endung `.svg`.
 **Schriftfelder als Zeichnungen:** *Formulare und Rahmen › Schriftfelder › Exportieren…* schreibt
 das angezeigte Schriftfeld als DXF- oder DWG-Zeichnung zum Ändern in einem CAD-Programm, und
 *Importieren…* liest sie zurück, auch mit einem eigenen, darin eingesetzten Schriftfeld
@@ -276,12 +279,12 @@ Definition – die Betriebsmittel (weitere Arten von Objekten folgen), die ein F
 gruppiert: nach der Struktur (`structure`), ein Betriebsmittel auch unter seinen weiteren Kennzeichen, nach dem Typ
 (`type`) oder nach dem Wert eines Formats wie `{"format": "device.location"}`. Ohne Ebenen ist die Ansicht eine
 Liste. `leaf` gibt den Titel eines Objekts an, `sorts` die Reihenfolge und `columns` weitere Texte, alle als
-Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Zwölf Ansichten sind
+Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Dreizehn Ansichten sind
 eingebaut, `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (die Nummerierungseinheiten der Verbindungen,
 Wurzel `wire_unit`, aus der Analyse), `cables`, `messages` (die Meldungen der Prüfung, Wurzel `issue`),
 `comments` (die Kommentare des Reviews, Wurzel `comment`), `plc` (die Kanäle der SPS-Karten, platziert und frei,
 Wurzel `plc_point`), `terminal_strips` (Klemmen und Reserveklemmen, Wurzel `strip_terminal`), `plugs` (Stifte und
-unbenutzte Stifte, Wurzel `plug_contact`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
+unbenutzte Stifte, Wurzel `plug_contact`), `plug_sides` (die Seiten der Stifte, Wurzel `plug_side`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
 speichert eine Ansicht im Projekt (eine gleichen Namens wird ersetzt, der Name einer eingebauten Ansicht wird
 abgelehnt), und `delete_view` löscht eine; der Projektordner hält jede in einer eigenen Datei. `list_views` listet
 alle Ansichten auf, und `run_view` zeigt eine Gruppe einer Ansicht, auch einer als JSON angegebenen, ohne sie zu
@@ -375,6 +378,9 @@ Einstellungen ist sie wieder offen, sobald sie etwas anderes sagt (ein Gerät od
 umbenannt, ein Wert geändert), und ihr Tooltip sagt, wie sie lautete.
 Die Registerkarte filtert nach Stufe, Seite und Text und exportiert die
 Meldungen als CSV.
+Der Hinweistext einer Meldung sagt, was sie bedeutet und wie man sie behebt. Wo nur eine Behebung richtig ist, bietet
+ihr Menü sie als Schnellkorrektur an, und *Alle … dieser Art beheben* führt die aller offenen Meldungen dieser Art im
+Projekt als einen Rückgängig-Schritt aus; die übrigen Meldungen sagen, warum sie keine Schnellkorrektur haben.
 Die Einstellungen werden mit dem Projekt gespeichert; die abgeschalteten Prüfungen und die
 geänderten
 Stufen werden als **Prüfschema**-Datei (JSON) zwischen Projekten ausgetauscht. Ein Prüfschema

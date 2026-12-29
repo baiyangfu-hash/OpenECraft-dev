@@ -126,8 +126,15 @@ fn another_program_reads_the_files_after_the_fold_it_asked_for() {
 
 #[test]
 fn a_fold_another_program_asks_for_holds_the_change_to_a_file_changed_elsewhere() {
+    for beside in [false, true] {
+        fold_of_a_changed_file(beside);
+    }
+}
+
+fn fold_of_a_changed_file(beside: bool) {
     let (_dir, manifest) = project_folder("fold-foreign");
     let mut s = open_folder(&manifest);
+    s.set_runner(beside.then(crate::session::folding::threads));
     s.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Edited".into());
     let mut theirs = ProjectFolder::open(&manifest).unwrap().peek().unwrap().project;
     theirs.pages[0].description = "Theirs".into();
@@ -395,6 +402,52 @@ fn a_guest_follows_a_new_host_that_has_not_written_its_session_file_yet() {
 fn follow_first(first: &mut Session, second: &mut Session) {
     first.edit(Origin::Editor, "rename", |p| p.pages[2].name = "Followed".into());
     serve_until(&mut [first, second], |s| s[1].prj.pages[2].name == "Followed");
+}
+
+type Held = Arc<std::sync::Mutex<Vec<Box<dyn FnOnce() + Send>>>>;
+
+/// A runner whose jobs wait until [`run`].
+fn held() -> (Runner, Held) {
+    let jobs = Held::default();
+    let later = jobs.clone();
+    (Runner::new(move |work| later.lock().unwrap().push(work), || {}), jobs)
+}
+
+fn run(jobs: &Held) {
+    let jobs = std::mem::take(&mut *jobs.lock().unwrap());
+    jobs.into_iter().for_each(|job| job());
+}
+
+/// The window waits neither for the disk nor for the share: the guests hear of a step, and get their answers, once the
+/// job beside it is done, in the order they were given.
+#[test]
+fn the_guests_hear_of_the_steps_of_the_host_beside_the_window_and_in_their_order() {
+    let (_dir, manifest) = project_folder("told-beside");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let (runner, jobs) = held();
+    first.set_runner(Some(runner));
+    let name = second.prj.pages[1].name.clone();
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "From the first".into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    second.serve_clients(true);
+    serve_host_until(&mut first, "From the second");
+    for _ in 0..20 {
+        second.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(second.dirty() && second.prj.pages[1].name == name, "not told before its line is on the disk");
+    assert!(!first.to_guests.is_over());
+    run(&jobs);
+    serve_until(&mut [&mut second], |s| s[0].prj.pages[1].name == "From the first" && !s[0].dirty());
+    assert!(first.to_guests.is_over());
+    assert_eq!(second.prj.pages[0].name, "From the second");
+    // A host that goes tells what waits first.
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "The last one".into());
+    first.to_guests.finish();
+    serve_until(&mut [&mut second], |s| s[0].prj.pages[1].name == "The last one");
+    first.set_runner(None);
 }
 
 #[test]
@@ -755,6 +808,38 @@ fn a_second_editor_on_a_share_follows_the_host_over_the_network_and_takes_over_w
 }
 
 #[test]
+fn the_lease_of_a_share_is_read_beside_the_window_before_the_step_of_a_guest() {
+    let (_dir, manifest) = project_folder("share-lease-beside");
+    let mut first = open_on_share(&manifest);
+    let (runner, jobs) = held();
+    first.set_runner(Some(runner));
+    let mut second = open_on_share(&manifest);
+    assert!(first.is_host() && second.follows_host());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].leased.is_some());
+    first.serve_clients(true);
+    assert!(first.has_requests() && first.prj.pages[0].name != "From the second", "not before the lease is known");
+    // Read long ago: the computer slept since, and another one may have taken over.
+    let old = first.runner.as_ref().unwrap().start::<_, ()>("", |_| (true, 0));
+    run(&jobs);
+    first.leased = Some(old);
+    first.serve_clients(true);
+    assert!(first.leased.is_some() && first.prj.pages[0].name != "From the second", "read again");
+    let start = std::time::Instant::now();
+    while first.prj.pages[0].name != "From the second" || second.dirty() {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        run(&jobs);
+        first.serve_clients(true);
+        second.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    first.serve_clients(true);
+    assert!(first.leased.is_none(), "nothing kept for a later step");
+    first.set_runner(None);
+    run(&jobs);
+}
+
+#[test]
 fn a_guest_keeps_its_admission_and_a_host_its_editors_until_they_leave_the_folder() {
     use share::peer::Device;
     let (_dir, manifest) = project_folder("share-stay");
@@ -900,6 +985,40 @@ fn taken_over_in_the_sleep(manifest: &Path) -> (Session, Session, String) {
     (first, third, session)
 }
 
+/// A share: the new host replays the lines at once, before anything is opened again.
+#[test]
+fn a_project_saved_over_one_whose_host_on_a_share_died_gets_none_of_its_steps() {
+    let (dir, manifest) = project_folder("share-replaced");
+    let mut first = open_on_share(&manifest);
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Left".into());
+    let journal = first.journal.as_mut().unwrap();
+    journal.flush().unwrap();
+    journal.release_live();
+    // Its last heartbeat was long ago.
+    let sessions = manifest.with_file_name(local::SESSION_DIR);
+    for file in std::fs::read_dir(sessions).unwrap().flatten().map(|e| e.path()).filter(|p| p.is_file()) {
+        let Ok(mut lease) = serde_json::from_slice::<serde_json::Value>(&std::fs::read(&file).unwrap()) else { continue };
+        if lease.get("heartbeat").is_some() {
+            lease["heartbeat"] = 0.into();
+            std::fs::write(&file, lease.to_string()).unwrap();
+        }
+    }
+    let own = dir.join("own").join("own.oecproj");
+    ProjectFolder::create(own.parent().unwrap(), &demo_project()).unwrap();
+    let own = std::fs::read_dir(own.parent().unwrap()).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let mut s = open_on_share_with(&own, after_the_lease);
+    s.set_runner(Some(openecraft_jobs::Runner::new(|work| drop(std::thread::spawn(work)), || {})));
+    s.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Ours".into());
+    assert!(s.save_as_beside(manifest.to_str().unwrap()));
+    assert!(s.finish_save_as());
+    assert_eq!(s.take_saved_as(), Some(Ok(manifest.display().to_string())));
+    let names = |p: &Project| [p.pages[0].name.clone(), p.pages[1].name.clone()];
+    let ours = [demo_project().pages[0].name.clone(), "Ours".to_string()];
+    assert!(s.is_host() && names(&s.prj) == ours, "{:?}", names(&s.prj));
+    drop(s);
+    assert_eq!(names(&ProjectFolder::open(&manifest).unwrap().load().unwrap().project), ours);
+}
+
 #[test]
 fn a_host_on_a_share_that_lost_the_lease_and_closes_before_it_noticed_writes_nothing_and_sends_its_last_steps() {
     let (_dir, manifest) = project_folder("share-closed-late");
@@ -922,6 +1041,26 @@ fn a_host_on_a_share_that_follows_the_new_one_folds_nothing_when_it_closes() {
     drop(first);
     assert_eq!(stored_page_name(&manifest), before);
     serve_until(&mut [&mut third], |s| s[0].prj.pages[1].name == "After the wake");
+}
+
+/// Files a third program changed waited to be read: they are the new host's to take in.
+#[test]
+fn a_host_on_a_share_that_lost_the_lease_takes_in_no_files_of_others() {
+    let (_dir, manifest) = project_folder("share-follows-foreign");
+    let before = stored_page_name(&manifest);
+    let (mut first, mut third, _) = taken_over_in_the_sleep(&manifest);
+    let held = first.stored.clone().unwrap();
+    first.foreign = Some(super::super::Foreign { held, files: 1, unread: false });
+    first.leave_lost_host(ANNOUNCE_TRIES);
+    assert!(first.follows_host() && first.foreign.is_none() && first.reading.is_none());
+    assert_eq!(stored_page_name(&manifest), before);
+    let writes = (first.store_writes(), third.store_writes());
+    serve_until(&mut [&mut first, &mut third], |s| s[1].prj.pages[1].name == "After the wake");
+    // The fold of what it took over is due at once: the new host writes it with the first step it is asked for.
+    let stored = stored_page_name(&manifest);
+    assert_eq!((first.store_writes(), third.store_writes() > writes.1), (writes.0, stored != before), "the new host alone writes the files");
+    drop(first);
+    assert_eq!(stored_page_name(&manifest), stored, "nor does the old one as it closes");
 }
 
 #[test]
@@ -1713,4 +1852,220 @@ fn a_collected_file_of_the_guest_reaches_the_host_with_its_link() {
     second.undo();
     serve_until(&mut [&mut first, &mut second], |s| s[0].prj.collected_files.is_empty() && !s[1].dirty());
     assert_eq!(link(&first), "docs/a.pdf");
+}
+
+/// Serves `sessions` and does the jobs of `jobs` until `done` holds.
+fn serve_with_jobs(sessions: &mut [&mut Session], jobs: &Held, done: impl Fn(&[&mut Session]) -> bool) {
+    let start = std::time::Instant::now();
+    while !done(sessions) {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        run(jobs);
+        for s in sessions.iter_mut() {
+            s.serve_clients(true);
+            s.commit(true);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+/// Makes every write of the folder of `manifest` fail: a file lies where a save puts its files first.
+fn block_saves(manifest: &Path) -> PathBuf {
+    let saves = manifest.with_file_name(openecraft_core::store::fold::DIR);
+    _ = std::fs::remove_dir_all(&saves);
+    std::fs::write(&saves, b"in the way").unwrap();
+    saves
+}
+
+/// The host folds what the guest sent before; an edit made since is no part of it, is not lost and can be undone.
+#[test]
+fn the_save_of_a_guest_is_a_fold_of_its_host_and_an_edit_meanwhile_stays() {
+    let (_dir, manifest) = project_folder("guest-save");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Saved".into());
+    let (before, writes) = (stored_page_name(&manifest), second.store_writes());
+    assert!(second.save_beside());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Since".into());
+    assert!(second.is_saving() && !second.saves_here() && second.take_saved().is_none());
+    assert_eq!(stored_page_name(&manifest), before, "the guest writes no file");
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Since" && !s[1].dirty() && !s[1].guest.as_ref().unwrap().is_saving());
+    assert_eq!((second.take_saved(), second.take_saved(), second.is_saving()), (Some(true), None, false));
+    assert_eq!(stored_page_name(&manifest), "Saved");
+    assert!(second.follows_host() && first.is_host() && second.store_writes() == writes);
+    // The frame commits an undo: it goes to the host.
+    second.undo();
+    second.commit(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Saved" && !s[1].dirty());
+    second.undo();
+    second.commit(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == before && !s[1].dirty());
+}
+
+/// The window of the host goes on while the fold is written, and one asked for meanwhile gets a fold of its own.
+#[test]
+fn a_host_folds_for_its_guests_beside_the_window() {
+    let (_dir, manifest) = project_folder("host-folds-beside");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let (runner, jobs) = held();
+    first.set_runner(Some(runner));
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Saved".into());
+    assert!(second.save_beside());
+    // The answer to the step comes before the fold is asked for.
+    serve_with_jobs(&mut [&mut first], &jobs, |s| !s[0].folds_asked.is_empty());
+    assert!(first.is_folding() && first.has_requests());
+    let before = stored_page_name(&manifest);
+    assert_ne!(before, "Saved");
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Of the host meanwhile".into());
+    assert!(first.is_folding() && second.take_saved().is_none());
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let asking = std::thread::spawn(move || {
+        let Ok(Join::Joined(client)) = Client::join(&openecraft_core::fsys::Native, &dir) else { panic!("joins the host") };
+        client.fold().unwrap()
+    });
+    let start = std::time::Instant::now();
+    while first.folds_asked.len() < 2 {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "asked in vain");
+        first.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    serve_with_jobs(&mut [&mut first, &mut second], &jobs, |s| s[0].folds_asked.is_empty() && !s[1].is_saving() || s[1].save_unmade());
+    while !asking.is_finished() {
+        run(&jobs);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    asking.join().unwrap();
+    assert_eq!(second.take_saved(), Some(true));
+    assert_eq!(stored_names(&manifest), ["Saved", "Of the host meanwhile"], "the second fold has what came before it was asked for");
+    first.set_runner(None);
+}
+
+#[test]
+fn a_save_of_a_guest_the_host_cannot_write_is_told_once_and_the_next_one_works() {
+    let (_dir, manifest) = project_folder("guest-save-fails");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let saves = block_saves(&manifest);
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Kept".into());
+    assert!(second.save_beside() && second.save_beside());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].save_unmade());
+    assert_eq!(second.take_saved(), Some(false));
+    assert!(second.take_save_refused().is_some_and(|why| !why.is_empty()) && second.take_save_refused().is_none());
+    assert!(!second.is_saving() && second.follows_host() && second.prj.pages[0].name == "Kept" && first.prj.pages[0].name == "Kept");
+    std::fs::remove_file(saves).unwrap();
+    assert!(second.save_beside());
+    serve_until(&mut [&mut first, &mut second], |s| !s[1].guest.as_ref().unwrap().is_saving());
+    assert_eq!((second.take_saved(), second.take_save_refused()), (Some(true), None));
+    assert_eq!(stored_page_name(&manifest), "Kept");
+}
+
+#[test]
+fn a_guest_whose_host_goes_during_its_save_saves_as_the_next_host() {
+    let (_dir, manifest) = project_folder("guest-save-orphan");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Never taken".into());
+    assert!(second.save_beside());
+    kill(first);
+    serve_until(&mut [&mut second], |s| s[0].is_host());
+    second.finish_fold();
+    assert_eq!(second.take_saved(), Some(true));
+    assert!(!second.is_saving() && !second.dirty());
+    assert_eq!(stored_page_name(&manifest), "Never taken");
+    second.undo();
+    assert_ne!(second.prj.pages[0].name, "Never taken");
+}
+
+/// The new folder gets what the guest and the host changed meanwhile, once; the folder before has the steps of the guest.
+#[test]
+fn a_guest_is_saved_as_a_new_folder_beside_the_window() {
+    let (dir, manifest) = project_folder("guest-save-as");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let (runner, jobs) = held();
+    second.set_runner(Some(runner));
+    let copy = dir.join("copy").join("copy.oecproj");
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Before".into());
+    assert!(second.save_as_beside(copy.to_str().unwrap()));
+    assert!(second.is_saving() && second.follows_host() && !copy.exists());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Meanwhile".into());
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Of the host".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Meanwhile" && s[1].prj.pages[1].name == "Of the host" && !s[1].guest.as_ref().unwrap().is_saving());
+    assert!(second.follows_host() && second.saving_to().is_some());
+    serve_with_jobs(&mut [&mut first, &mut second], &jobs, |s| s[1].saving_to().is_none() && !s[1].is_folding());
+    assert_eq!(second.take_saved_as(), Some(Ok(copy.display().to_string())));
+    assert!(!second.follows_host() && second.is_host() && first.is_host());
+    second.fold_now();
+    assert_eq!(stored_names(&copy), ["Meanwhile", "Of the host"]);
+    second.undo();
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("Before", "Of the host"));
+    assert_eq!(first.prj.pages[0].name, "Meanwhile");
+    first.fold_now();
+    assert_eq!(stored_names(&manifest), ["Meanwhile", "Of the host"]);
+    second.set_runner(None);
+}
+
+#[test]
+fn a_host_that_goes_during_the_save_as_of_its_guest_ends_neither() {
+    let (dir, manifest) = project_folder("guest-save-as-orphan");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let (runner, jobs) = held();
+    second.set_runner(Some(runner));
+    let copy = dir.join("copy").join("copy.oecproj");
+    assert!(second.save_as_beside(copy.to_str().unwrap()));
+    kill(first);
+    second.guest.as_mut().unwrap().guest.set_other_program();
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Meanwhile".into());
+    serve_until(&mut [&mut second], |s| s[0].guest.as_ref().is_some_and(|j| j.waiting.iter().any(|e| matches!(e, Event::Gone(_)))));
+    assert!(!copy.exists() && second.saving_to().is_some(), "the takeover waits for the Save as");
+    serve_with_jobs(&mut [&mut second], &jobs, |s| s[0].saving_to().is_none() && !s[0].is_folding());
+    assert_eq!(second.take_saved_as(), Some(Ok(copy.display().to_string())));
+    second.fold_now();
+    assert_eq!((stored_page_name(&copy).as_str(), stored_page_name(&manifest).as_str()), ("Meanwhile", "Meanwhile"));
+    second.set_runner(None);
+}
+
+/// Another program writes the folder: the host's job waits for it, neither window does, and one that keeps the folder is told
+/// to the guest as the reason.
+#[test]
+fn the_save_of_a_guest_waits_for_the_turn_of_the_folder_in_the_job_of_its_host() {
+    let (_dir, manifest) = project_folder("guest-save-turn");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    first.set_runner(Some(crate::session::folding::threads()));
+    let turn = || openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, manifest.parent().unwrap()).unwrap();
+    let held = turn();
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Saved".into());
+    assert!(second.save_beside());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].is_folding());
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Of the host".into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Since".into());
+    first.serve_clients(true);
+    second.serve_clients(true);
+    assert!(first.is_folding() && second.is_saving() && second.take_saved().is_none(), "both windows go on");
+    drop(held);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Since" && !s[1].is_saving());
+    assert_eq!((second.take_saved(), stored_page_name(&manifest).as_str()), (Some(true), "Saved"));
+    // Kept longer than the host waits.
+    first.finish_fold();
+    let held = turn();
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Late".into());
+    assert!(second.save_beside());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].save_unmade());
+    assert_eq!(second.take_saved(), Some(false));
+    assert!(second.take_save_refused().is_some_and(|why| !why.is_empty()));
+    assert!(second.follows_host() && first.prj.pages[0].name == "Late", "the host has the step");
+    drop(held);
+    assert!(second.save_beside());
+    serve_until(&mut [&mut first, &mut second], |s| !s[1].is_saving());
+    assert_eq!((second.take_saved(), stored_names(&manifest)), (Some(true), ["Late".to_string(), "Of the host".into()]));
+    first.set_runner(None);
 }
