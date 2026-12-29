@@ -116,7 +116,7 @@ pub static TABS: &[Tab] = &[
                 &[L(C::WireTool), S(C::JunctionTool), S(C::CornerTool), S(C::CrossingTool), S(C::BridgeTool), S(C::BreakPointTool), S(C::DiagonalTool), S(C::ConnDefTool), S(C::CableDefTool), S(C::InterruptionPoint), S(C::PotentialPoint), S(C::PotentialDefPoint)],
             ),
             g("structure", tr_const!("Structure"), &[L(C::StructureBoxTool), S(C::RegionTool)]),
-            g("macros", tr_const!("Macros"), &[L(C::InsertMacro), S(C::SaveSelectionAsMacro), S(C::SavePageAsMacro)]),
+            g("macros", tr_const!("Macros"), &[L(C::InsertMacro), S(C::SaveSelectionAsMacro), S(C::SavePageAsMacro), S(C::GenerateMacros)]),
             g("text", tr_const!("Text"), &[L(C::TextTool), S(C::PathFunctionText), S(C::SpecialText), S(C::ReportTable)]),
             g(
                 "graphics",

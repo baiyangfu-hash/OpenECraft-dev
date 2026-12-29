@@ -649,6 +649,9 @@ pub(super) const ROWS: &[Row] = &[
     r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
     r("part.erp_number", tr_const!("ERP number"), Part, Commercial, Text, "").ro(),
     r("part.pdm_number", tr_const!("PDM number"), Part, Commercial, Text, "").ro(),
+    // A macro project and the page macros it generates (roadmap 4.3; EPLAN's project type and property 11008).
+    r("project.macro_project", tr_const!("Macro project"), Project, General, Bool, ""),
+    r("page.macro_name", tr_const!("Macro: name"), Page, General, Text, ""),
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
