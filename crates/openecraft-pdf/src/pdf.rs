@@ -66,6 +66,49 @@ fn fallback_font() -> Option<&'static Font<'static>> {
     FALLBACK.get().and_then(|f| f.as_ref())
 }
 
+/// System fonts tried lazily when a PDF text contains characters the bundled fonts lack.
+/// Only files with TrueType (`glyf`/`loca`) outlines are accepted by [`set_fallback_font`].
+#[cfg(not(target_arch = "wasm32"))]
+const SYSTEM_FALLBACK_CANDIDATES: &[&str] = &[
+    "C:/Windows/Fonts/msyh.ttc",
+    "C:/Windows/Fonts/YuGothR.ttc",
+    "C:/Windows/Fonts/malgun.ttf",
+    "C:/Windows/Fonts/simsun.ttc",
+    "/System/Library/Fonts/PingFang.ttc",
+    "/System/Library/Fonts/Hiragino Sans GB.ttc",
+    "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc",
+    "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+];
+
+/// Loads the first readable system font with TrueType outlines into the fallback slot,
+/// if [`set_fallback_font`] has not already set one. Returns whether a font is available.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn ensure_system_fallback_font() -> bool {
+    static TRIED: OnceLock<()> = OnceLock::new();
+    if fallback_font().is_some() {
+        return true;
+    }
+    let mut loaded = false;
+    TRIED.get_or_init(|| {
+        for path in SYSTEM_FALLBACK_CANDIDATES {
+            let Ok(bytes) = std::fs::read(path) else { continue };
+            if bytes.len() <= 1024 {
+                continue;
+            }
+            if set_fallback_font(bytes) {
+                loaded = true;
+                break;
+            }
+        }
+    });
+    loaded || fallback_font().is_some()
+}
+
 /// Number of the system fallback font (`/F6`); the bundled CJK fonts follow (F7 …).
 const FALLBACK_SLOT: u8 = 6;
 
@@ -97,7 +140,18 @@ fn font_of(primary: &'static Font<'static>, c: char, fallbacks: &[(u8, &'static 
     if primary.glyph(c) != 0 {
         return (5, primary);
     }
-    fallbacks.iter().find(|(_, f)| f.glyph(c) != 0).copied().unwrap_or((5, primary))
+    if let Some(found) = fallbacks.iter().find(|(_, f)| f.glyph(c) != 0).copied() {
+        return found;
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if ensure_system_fallback_font() {
+        if let Some(sys) = fallback_font() {
+            if sys.glyph(c) != 0 {
+                return (FALLBACK_SLOT, sys);
+            }
+        }
+    }
+    (5, primary)
 }
 
 /// Width of a character in the font it is written with ([`font_of`]), in em.
